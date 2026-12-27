@@ -15,7 +15,7 @@ import math
 from dataclasses import replace
 from typing import Optional
 
-from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID, SUCCESSIONS
+from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID
 from ..data.days import FIRST_DAY, day_after, season_days
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
@@ -23,9 +23,9 @@ from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_nam
 from ..queries import world_q
 from ..queries.inputs import VOIDED_STAGE
 from ..queries.world_q import BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals
-from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
+from ..queries.world_q import hold_force, inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
 from ..state.carriers import Tenure, Term, subject_of
-from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claimable_seats,
+from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claim_titles, claimable_seats, last_dead_holder, may_claim, regency_ends,
                           has_revocation_disposal, may_appeal, passes_a_seat, revocation_disposal)
 from ..state.ids import H
 
@@ -202,15 +202,14 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
             return NO_CHANGE
         nt = Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{seat}"), a.actor, seat, "hold", w.tick)
         return Change((Subject.edge(nt, "succession.claimed"),), lambda: w.add_tenure(nt))
-    listed = SUCCESSIONS.get(seat) if isinstance(seat, str) else None
-    if not listed:
+    if not isinstance(seat, str):
         return NO_CHANGE
     # B21.16 (HAPPENINGS-B edit 3): ANY LISTED TITLE MAY CLAIM, and the claim is by the ones he holds (a title is a seat,
     # `check_successions`). Taking outright, it lays down each of those that exists only to pass a seat (`passes_a_seat`) and keeps the rest: a duke
     # who takes the throne keeps his duchy, a consort whose seat still carries a grant keeps hers. Every such title is the licence
-    # of the opened seats (`tenure_write_basis`'s claim arm counts a title not laid down as still held).
-    by = [t for t in w.seat_holds(a.actor) if t.object in listed]
-    seats = claimable_seats(w, a.actor, {t.object for t in by}) if by else ()
+    # of the opened seats (`tenure_write_basis`'s claim arm counts a title not laid down as still held). A kin heir claims by no title.
+    mine = w.seat_holds(a.actor)
+    seats = claimable_seats(w, a.actor, {t.object for t in mine})
     # B21.02: the ban is asked per seat opened, as `_eff_confer` asks it (`_req_succeed` asks only the named seat's rung)
     seats = tuple(s for s in seats if not restrained(w, a.actor, BAN_KIND, at=w.offices[s].rung))
     if seat not in seats:
@@ -219,16 +218,24 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # v17 L6 (ED-FA-0080) (verb design, change 5): A PROVISIONAL CLAIM KEEPS THE TITLE, so when the term lapses the heir can claim again; only a seat
     # taken outright lays it down. At the control the term is none, and a Partial is a Success.
     term = _provisional_term(w, a) if _provisional(res) else None
-    held = [t for t in by if passes_a_seat(w.offices[t.object])] if term is None else []
+    ends = regency_ends(w, a.actor)         # v19: a regent's claim runs to the child's majority and no further
+    if ends is not None and (term is None or ends < term.matures_at):
+        term = Term(ends, a.id)
+    titles = {t for s in seats for t in claim_titles(w, s)}
+    held = [t for t in mine if t.object in titles and passes_a_seat(w.offices[t.object])] if term is None else []
     opened = [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{s}"), a.actor, s, "hold", w.tick, term=term)
               for s in seats]
     # B32.33 (v14 D-26; c_succ BS-6 (a)): A LANDED CLAIM LEAVES ITS BEATEN RIVALS A GRUDGE -- every OTHER living holder of a `successions` title of a
     # seat this claim opens gets one stance row `(winner, -1.0, field_grudge_weight)`, the lost field's grudge (`loop/effects_combat.py`'s fold, H-148):
     # one grudge weight for a contest lost. Written only here, where the claim lands (a Failure band writes nothing). Enmity passing with the seat
     # (c_succ BS-6 (b), H-195) is not built. [ASSUMPTION; medium; Jordan to correct; revert: drop `rivals`.]
-    titles = {t for s in seats for t in SUCCESSIONS[s]}
+    # v19 SUCCESSION (CRT-002): WHAT THE DEAD HOLDER HELD GOES WITH THE SEAT (lands, the title deed, the house's army), in the same write and for the same term.
+    dead = {d for d in (last_dead_holder(w, s) for s in seats) if d is not None}
+    opened += [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{o}"), a.actor, o, "hold", w.tick, term=term)
+               for o in sorted({o for d in dead for o in w.estates[d]["objects"]}) if (o in w.rungs or o in w.records) and hold_force(w, o) is None]     # a burned paper is in neither
     rivals = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in titles
-                     and t.subject != a.actor and t.subject in w.persons})
+                     and t.subject != a.actor and t.subject in w.persons
+                     and any(may_claim(w, t.subject, w.offices[s], {t.object}) for s in seats)})     # v19: only a person who could have claimed is beaten (not a warded child, not officers a kin heir shut out)
     grudge = (a.actor, -1.0, w.fixtures.get("field_grudge_weight"))
 
     def perform() -> None:
@@ -237,7 +244,8 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         for nt in opened:
             w.add_tenure(nt)
         for pid in rivals:
-            w.persons[pid].stance = list(w.persons[pid].stance or []) + [grudge]
+            if grudge not in (w.persons[pid].stance or []):          # v19 (CRT-056): one grudge for one winner, however many claims
+                w.persons[pid].stance = list(w.persons[pid].stance or []) + [grudge]
     # ⚠ THE RIVALS' STANCE ROWS ARE WRITTEN IN `perform` AND NAMED BY NO SUBJECT. A person named on a Change earns the Event's kind and WITNESS deposits
     # `(person, succession.claimed)` for him under `claim_subject_rule: both`, which `holders_named` reads as his opening the seat (measured: the four beaten
     # rivals were claim subjects of the claimed Event). The grudge is private state, as `_eff_give`'s is not (its stance subject is the patient of a paired kind).

@@ -256,12 +256,18 @@ def _accepts(w, d, pid):
     return _kinds(out)
 
 
+def _slow(w, days=200):
+    """A road so long that nothing written arrives this season: what the post has not yet brought."""
+    w.fixtures = w.fixtures.sweep("days_per_leg_rider", days)
+
+
 def _said(w, pid, rec="rec:cv_c"):
     return [c.value for c in w.persons[pid].ledger if c.subject == rec and c.predicate == "content:dispensation"]
 
 
 def _draw(w, d, pid, form="farm", key="cv_c"):
-    events = _resolve(w, d, Act(id=key, actor=DUKE, verb="covenant", via=SEAT, payload={"subject": pid, "to": OTHER, "form": form}))
+    events = _resolve(w, d, Act(id=key, actor=DUKE, verb="covenant", via=SEAT, payload={"subject": pid, "to": OTHER, "form": form},
+                                form=MET if stand_together(w, DUKE, OTHER) else WROTE))     # drawn apart it is written, and what is written takes its road
     if stand_together(w, DUKE, OTHER):      # the maker's own `give`, as `pack_scenes` packs it behind the drawing (section 5's last test)
         events = events + _resolve(w, d, Act(id=f"{key}_g", actor=DUKE, verb="give", payload={"subject": f"rec:{key}", "to": OTHER}))
     d.witness(mint_token(w, WriteClass.INTERIOR), events)
@@ -271,7 +277,7 @@ def _draw(w, d, pid, form="farm", key="cv_c"):
 
 
 def test_drawn_up_with_the_other_side_there_it_is_in_his_hand_and_both_know_the_terms():
-    """game-state. The maker's `give` follows the drawing. CONTROL: with the other side away the maker keeps it and the other knows nothing of it. Holding it binds nobody."""
+    """game-state. The maker's `give` follows the drawing. CONTROL: with the other side away the maker keeps it and, the letter still on its road, the other knows nothing of it. Holding it binds nobody."""
     w, d = _world()
     pid = _utter(w, d)
     assert _draw(w, d, pid) == ["covenant.offered"]
@@ -284,6 +290,7 @@ def test_drawn_up_with_the_other_side_there_it_is_in_his_hand_and_both_know_the_
 
     w, d = _world()
     _move(w, OTHER, "R")
+    _slow(w)
     pid = _utter(w, d)
     assert _draw(w, d, pid) == ["covenant.offered"]
     assert hold_force(w, "rec:cv_c").subject == DUKE and _said(w, OTHER) == []
@@ -291,6 +298,7 @@ def test_drawn_up_with_the_other_side_there_it_is_in_his_hand_and_both_know_the_
     # NEVER HELD: away, he gives his word without the paper and nothing binds; carried to him, it does
     w, d = _world()
     _move(w, OTHER, "R")
+    _slow(w)
     pid = _utter(w, d)
     assert _draw(w, d, pid) == ["covenant.offered"]
     assert _accepts(w, d, pid) == ["commitment.made"]
@@ -304,6 +312,53 @@ def test_drawn_up_with_the_other_side_there_it_is_in_his_hand_and_both_know_the_
 
     # DRAWN UP ALONE it is a written piece, and with the other side there a meeting
     assert reach_of("covenant", here=False).form == WROTE and reach_of("covenant", here=True).form == MET
+
+
+def test_drawn_up_apart_it_goes_by_post_and_his_word_on_what_he_read_binds():
+    """game-state (v19 DELIVERED). The post brings the other side the text, with no act of the maker's; the paper stays with the maker; a word given on it binds. CONTROL: before the road is run he reads nothing and is asked nothing."""
+    w, d = _world()
+    _move(w, OTHER, "R")
+    _slow(w)
+    pid = _utter(w, d)
+    assert _draw(w, d, pid) == ["covenant.offered"]
+    assert _said(w, OTHER) == [] and terms_in_hand(w, w.persons[OTHER]) == () and w.under_way, "it is on its road"
+    w.tick += 3                              # past the road's 200 days
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert _said(w, OTHER) == _said(w, DUKE) and hold_force(w, "rec:cv_c").subject == DUKE
+    assert terms_in_hand(w, w.persons[OTHER]) == (pid,), "there is nothing of his to tear up"
+    assert covenant_in_force(w, "rec:cv_c") == 0.0, "read, not accepted"
+    assert _commits_formed(w, pid)
+    assert _accepts(w, d, pid) == ["commitment.made"]
+    assert covenant_in_force(w, "rec:cv_c") > 0 and terms_in_hand(w, w.persons[OTHER]) == ()
+    w.fixtures = w.fixtures.sweep("ledger_cap", 1)      # a full ledger forgets; the text of a paper that stands is not what goes
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert covenant_in_force(w, "rec:cv_c") > 0, "it lapsed when he forgot the letter"
+
+
+def test_homage_travels_and_a_word_on_a_posted_paper_travels_back():
+    """game-state (v19 DELIVERED). Homage goes by post like the rest. A farm lease's answer reaches the maker. CONTROL: before the answer's road is run the maker has not heard it."""
+    w, d = _world()
+    _move(w, OTHER, "R")
+    pid = _utter(w, d)
+    assert _draw(w, d, pid, form="homage") == ["covenant.offered"]
+    assert _said(w, OTHER), "the offer of homage travels"
+
+    w, d = _world()
+    _move(w, OTHER, "R")
+    pid = _utter(w, d)
+    assert _draw(w, d, pid) == ["covenant.offered"]
+    _slow(w)
+    act = Act(id="c2", actor=OTHER, verb="commit", payload={"subject": pid}, form=WROTE)
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
+    w.log.extend(out)
+    d.act_of.update((e.id, act) for e in out)     # the season's loop records which act made an Event; a hand fold does not
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    heard = lambda: any(c.predicate == "commitment.made" and c.subject == OTHER for c in w.persons[DUKE].ledger)
+    assert not heard() and [x.to for x in w.under_way] == [DUKE], "his yes is on its road"
+    w.tick += 3
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert heard()
 
 
 def test_a_missed_due_and_a_forbidden_deed_are_each_seen_by_the_other_side():
@@ -339,6 +394,19 @@ def test_a_sworn_mans_renewed_word_on_his_houses_homage_binds():
     assert _accepts(w, d, pid) == ["commitment.refused"]
     assert _draw(w, d, pid, form="homage") == ["covenant.offered"]
     assert covenant_in_force(w, "rec:cv_c") == 0.0, "the older word is no answer to the paper"
+    assert _commits_formed(w, pid), "the renewed word is not offered him"
+    assert _accepts(w, d, pid) == ["commitment.made"]
+    assert covenant_in_force(w, "rec:cv_c") > 0 and _live(w, OTHER, pid).count("commit") == 1
+
+    w, d = _world()          # v19 DELIVERED: the same where the paper came to him by post
+    _move(w, OTHER, "R")
+    pid = _utter(w, d)
+    w.propositions[pid] = dataclasses.replace(w.propositions[pid], mood=FACTION_CREED["mood"], predicate=FACTION_CREED["predicate"])
+    w.add_tenure(Tenure("sworn", OTHER, pid, "commit", since=0))
+    w.add_tenure(Tenure("sworn_maker", DUKE, pid, "commit", since=0))
+    w.tick += 1
+    assert _draw(w, d, pid, form="farm") == ["covenant.offered"]
+    assert hold_force(w, "rec:cv_c").subject == DUKE
     assert _commits_formed(w, pid), "the renewed word is not offered him"
     assert _accepts(w, d, pid) == ["commitment.made"]
     assert covenant_in_force(w, "rec:cv_c") > 0 and _live(w, OTHER, pid).count("commit") == 1

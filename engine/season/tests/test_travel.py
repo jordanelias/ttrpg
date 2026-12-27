@@ -157,7 +157,7 @@ def test_only_the_badly_hurt_or_one_crossing_enemy_land_arrives_late_and_he_is_t
     _band(monkeypatch, band)
     w = _world()
     if hurt:
-        w.persons[WHO].body = w.persons[WHO].body_ceiling // 2      # under the health line that limits meetings, after MATTER mends a little
+        w.persons[WHO].body = w.persons[WHO].body_ceiling // 5      # still under the health line that limits meetings after MATTER mends him, and not so low he cannot ride
     if enemy:                   # the road is another faction's, and at war with his
         monkeypatch.setattr(EM, "enemy_on_road", lambda w, who, road, but: "p_foe")
     _drive(w, [(WHO, 1, _move(NEAR))])

@@ -66,7 +66,7 @@ from ..trace_log import TRACE
 # `make_chooser`'s score calls it; `options` never imports this module.
 # `seat_of` is `options.py`'s own G3 helper (`via=seat_of(...)`, below).
 from .budget import Allowance, days_taken, first_reply
-from .options import VIOLENT_OPPONENT_VERBS, opening_set, project, refusal_tolerance, scruple, seat_of
+from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, refusal_tolerance, scruple, seat_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
 # B21d.05: the war context's one reader (`duty_term`'s waiver of the price of `accept`), under a public name here, as the two above.
@@ -161,9 +161,8 @@ def _bounded(v: float, clamp: bool) -> float:
     return max(-STANCE_MAX, min(STANCE_MAX, v)) if clamp else v
 
 
-#: The kinds that say a seat changed hands (`person_q`, derived off the rows): news newer than a `held_by` claim outdates it. Less a kind emitted at a band that writes
-#: nothing (`appointment.resisted`, `succession.contested`): the try was lost, and whoever held the seat holds it still.
-HOLD_NEWS = (HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS) - {k for r in VERB_TABLE.values() for d, ks in r.emits_by_degree.items() if not r.writes_by_degree.get(d) for k in ks}
+#: The kinds that say a seat changed hands (`person_q`, derived off the rows): news newer than a `held_by` claim outdates it.
+HOLD_NEWS = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS
 
 
 def _holders_of(p: Person, seat: str, memo: Optional[dict]) -> tuple:
@@ -1157,6 +1156,17 @@ ATTRIBUTION_EPS = 1e-9
 TERM_NAMES = ("pursuit", "stance", "fit", "aim", "duty", "occasion")      # `score_terms`' tuple, in order: what `deciding_term` names
 
 
+#: v19 WORDS: a second term is named beside the largest where it spoke nearly as loudly. [ASSUMPTION; Jordan to correct]
+SPOKE_CLOSE = 0.75     # [JUSTIFIED: a telling threshold, read by the chronicle's record alone; nothing is chosen by it]
+
+
+def spoke(terms: tuple) -> list:
+    """v19 WORDS: WHAT SPOKE FOR AN ACT, off its OWN score's terms (`score_terms`' tuple): the name of the largest term above 0, and of the second where it is nearly as large
+    (`SPOKE_CLOSE`); `[]` where no term is above 0. It answers why a person did a thing; `deciding_term` answers what parted it from the next-best, and keeps its readers."""
+    said = sorted(((v, name) for name, v in zip(TERM_NAMES, terms) if v > ATTRIBUTION_EPS), key=lambda x: -x[0])
+    return [name for v, name in said[:2] if v >= SPOKE_CLOSE * said[0][0]] if said else []
+
+
 def deciding_term(cands: list, terms: list, actual: Optional[Candidate], tau: float) -> dict:
     """WHICH TERM DECIDED A TOP: THE ONE OWNER OF THE ATTRIBUTION RULE (B09.13; it was `harness/decision_spread.py::attribute_top`'s,
     moved here beside `score_order` so a reader of what the chooser saw -- the `watch` hook -- and the one that re-scores a
@@ -1207,8 +1217,8 @@ def deciding_term(cands: list, terms: list, actual: Optional[Candidate], tau: fl
 class Ranked(list):
     """A deliberation's SAMPLED ORDER (`make_ranker`'s return), a plain list that also carries `decide(c)`: the deciding term
     (`deciding_term`'s label) of candidate `c` among the candidates still unspent when `c` was taken (`c` and those after
-    it in the order), `""` for a candidate not in the order. `pack_scenes` reads it by `getattr` to stamp `Scene.decided`, so
-    a list that is not a `Ranked` (a hand-built list) packs Scenes stamped `""`; the player's pick is a `Ranked` that carries `forgone_of` only (`decision/sheet.py`). It scores nothing: `decide`
+    it in the order), `""` for a candidate not in the order. `pack_scenes` reads it by `getattr` to stamp `Act.decided`, so
+    a list that is not a `Ranked` (a hand-built list) packs Scenes stamped `""`; the player's pick is a `Ranked` that carries `forgone_of` only, and his taking the offer whole keeps `decide` and `leans` (`decision/sheet.py`). It scores nothing: `decide`
     is a closure over the terms the ranker itself summed (the ones `watch` is handed).
 
     It carries `forgone_of(lead, chunk)` beside it (B10.24; `Scene.forgone`'s docstring): the `((verb, subject, margin), ...)` a Scene
@@ -1337,7 +1347,7 @@ def settle_and_order(p: Person, cands: list, scores: dict, score: Callable, fx: 
 
 def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
                 draw: Optional[Callable[[str, str], Any]] = None,
-                watch: Optional[Callable[..., None]] = None) -> Callable[..., list]:
+                watch: Optional[Callable[..., None]] = None, declined: Optional[list] = None) -> Callable[..., list]:
     """`rank(p, v) -> list[Candidate]`: THE SHIPPED POLICY'S ORDER over the person's own candidate set
     -- `opening_set`, narrowed to `verbs`, scored, struck by his scruple (the armed gate, B10.24), effort-settled and sampled -- and
     nothing packed.
@@ -1346,12 +1356,12 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
     development space (`decision/sheet.py::development_space`) read ONE candidate set in ONE order: the
     player's sheet offers exactly this list, and a player who takes it whole is the automated chooser
     (the space's control). `[]` when the View carries no question. Person-side only, as `make_chooser`.
-    `watch` is `make_chooser`'s observer hook (B09.13); the sheet builds its ranker without one."""
+    `watch` is `make_chooser`'s observer hook (B09.13); the sheet watches its own ranking (`decision/sheet.py::development_space`)."""
     def rank(p: Person, v: View) -> list:
         q = getattr(v, "question", None)
         if q is None:
             return []
-        cands = opening_set(p, v, q, fx)
+        cands = opening_set(p, v, q, fx) if declined is None else _opening_set(p, v, q, fx, declined)      # v19 PAGE: what his own state declined, from this walk
         if verbs is not None:
             cands = [c for c in cands if c.verb in verbs]
         # `U3`: the person's pursuits are weights over the FIFTEEN (`ED-IN-0261`), so they are projected into
@@ -1384,19 +1394,19 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
             # B09.13: an OBSERVER. Copies, so a watcher that mutates what it is handed changes nothing packed; the return is ignored.
             # `_terms[id(c)]` is the entry `score(c)` last wrote for a LIVE `c` (a kept effort variant stays alive, so its id is not reused).
             watch(p, q, list(ranked), [_terms[id(c)] for c in ranked], list(sampled))
-        # `Scene.decided`: the rule is `deciding_term`'s, over the unspent tail the candidate heads, on the terms summed above (lazy:
-        # `pack_scenes` asks once per Scene it builds, so a deliberation's candidates are not all attributed). The first
-        # Scene's first act heads the whole order, which is the reading `harness/decision_spread.py` takes of it.
+        # `Act.decided`: what spoke for the candidate (`spoke`, on the terms summed above), the occasion by its name (`occasion_of`, the one matcher). Asked lazily by
+        # `pack_scenes`, once per act it builds.
         order = tuple(sampled)
-        at = {id(c): i for i, c in enumerate(order)}
-        tau = own_temperature(p, fx)
 
         def decide(c: Candidate) -> str:
-            i = at.get(id(c))
-            if i is None:
+            # the candidate as the order holds it: the one itself, else (a copy stripped of its effort) the one of its verb and subject. Never looked up by `id` alone, which a new copy can share with a dead object
+            held = next((x for x in order if x is c), None) or next((x for x in order if (x.verb, x.subject) == (c.verb, c.subject)), None)
+            if held is None:
                 return ""
-            tail = order[i:]
-            return deciding_term(list(tail), [_terms[id(x)] for x in tail], c, tau)["decider"]
+            said = spoke(_terms[id(held)])
+            if "occasion" in said:
+                said[said.index("occasion")] = "occasion:" + occasion_of(p, held, q, fx, memo)[1]
+            return "+".join(said)
 
         def forgone_of(lead: Candidate, chunk: list) -> tuple:
             # B10.24: a STRUCK candidate that out-scored the Scene's lead (what he gave up for what he did), and a standing one with a
@@ -1483,7 +1493,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     width = 1 if rule == "one_per_scene" else (len(ranked) if per is None else per)
     allow = Allowance.of(allow, fx)
 
-    decide = getattr(ranked, "decide", None)        # a `Ranked`'s: what decided a candidate (`Scene.decided`); `None` of any other list
+    decide = getattr(ranked, "decide", None)        # a `Ranked`'s: what decided a candidate (`Act.decided`); `None` of any other list
     forgone_of = getattr(ranked, "forgone_of", None)    # a `Ranked`'s: what his scruple struck (`Scene.forgone`, B10.24); `None` of any other list
     leans = getattr(ranked, "leans", None)          # the computed order's: whether he leans to it; `None` of a player's pick
 
@@ -1616,12 +1626,13 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if r.leaves and not away:
             away, gone = True, sc
     for sc in scenes:
+        for a, c in zip(sc.acts, (sc.first, *sc.lead[1:])):
+            a.decided = "" if decide is None else decide(c)
         for a in tuple(sc.acts):
             if (give := handed(a, a.form)) is not None:
                 sc.acts.append(give)
     # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
     return [Scene(mint(p.id, "scene", str(n)), p.id, sc.acts, occasion=occasion, days=sc.days,
-                  decided="" if decide is None else decide(sc.first),
                   forgone=() if forgone_of is None else forgone_of(sc.first, sc.lead)) for n, sc in enumerate(scenes)]
 
 

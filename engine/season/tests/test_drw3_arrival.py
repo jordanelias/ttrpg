@@ -69,7 +69,9 @@ def test_an_arrival_in_broken_ground_costs_one_band_once_and_locked_ground_none(
     assert w.persons[c].body == before[c], "locked ground does no harm, though the territory around it trembles"
     after = {p: w.persons[p].body for p in (a, b)}
     _barrier(w, d)
-    assert all(w.persons[p].body == after[p] + w.fixtures.get("recovery_step") for p in (a, b)), "once per arrival: the next season he only mends"
+    assert all(w.persons[p].body == after[p] for p in (a, b)), "once per arrival; the season he arrived hurt was not whole"
+    _barrier(w, d)
+    assert all(w.persons[p].body > after[p] for p in (a, b)), "a whole season without a new hurt mends a step"
 
 
 def test_one_placed_there_from_the_start_is_not_harmed():

@@ -16,7 +16,7 @@ from typing import Optional
 from ..data.days import FIRST_DAY, day_after
 from ..data.requires import Observation
 from ..data.rosters import require_member, roster
-from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, ordered_to, place_of, residence_of, restrained, road_days, route, enemy_on_road
+from ..queries.world_q import AT_STEM, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, held_in_place, ordered_to, place_of, residence_of, road_days, route, enemy_on_road
 from ..queries.world_q import governing_hold, hold_force, issuing_seat                     # B28.03: the seat he may sit in and the seat the writ was issued through
 from ..queries.person_q import COMPLIANCE_DEFERRED
 from ..state.carriers import OBEYED_WRIT, Tenure, Term, Underway, effort_of, is_clock_stage, put_off, subject_of
@@ -65,7 +65,7 @@ def _eff_move(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # ⚠ NO DESTINATION IS A REFUSAL, NEVER A SILENT SUCCESS (§42.2's polarity), and the guard is
     # `_operand`'s, the one owner: a `move` that fell through on a missing destination would close
     # every live leg and publish `travel.moved` for a move that did not happen.
-    if restrained(w, a.actor, DETAIN_KIND):
+    if held_in_place(w, a.actor):
         return _decline_custody(a, dest)
     # ⚠ A DESTINATION THE LADDER WILL NOT SEAT THE MOVER IN IS A BLOCKED TRAVEL, NOT A CRASH, and
     # this branch is `W-C`'s doing: once `move` carries a real `to`, a person can name any rung
@@ -390,7 +390,7 @@ def _eff_migrate(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     A SETTLER MAKES THE JOURNEY A TRAVELLER MAKES, through `move`'s one body (`_journey`), at the same days: two verbs pricing one journey two ways would be the S defect
     (*calculations consistent in methodology*). He settles on the day he arrives, where the throw won whole; a man already standing in `dest` (lodged there before) settles that day."""
     dest = _operand(a, "to")
-    if restrained(w, a.actor, DETAIN_KIND):
+    if held_in_place(w, a.actor):
         return _decline_custody(a, dest)
     if _arrival_only(w, dest):
         return _decline_ascent(f"a {a.verb}'s destination is reached only by a march's arrival -> {a.actor} into {dest!r}")

@@ -377,8 +377,9 @@ class SeasonDriver:
         world_q.practice_index(w)       # built here, before the choosing, as the strife is read: DELIBERATE owns nothing, and nothing inside its map may build it
         world_q.keep_strife(w)
         extra = () if flows is None else (flows,)          # the shipped call keeps its three-argument shape (a spy on `questions_for` reads it)
-        return {p.id: questions_for(w, p, self._deliberated_at.get(p.id), *extra)
-                for p in w.persons.values()}
+        with w.reading():       # v19 PAGE: everybody is asked the same places, seats and ties, and nothing is written between
+            return {p.id: questions_for(w, p, self._deliberated_at.get(p.id), *extra)
+                    for p in w.persons.values()}
 
     # -- one season --------------------------------------------------------
     def season(self, choose, question,

@@ -527,6 +527,11 @@ OFFICES_SEATS = tuple(_OFFICES_DOC.get("seats") or ())
 FOREIGN_SEATS = tuple(_OFFICES_DOC.get("foreign_seats") or ())
 #: seat id -> its row over BOTH keys. The ids share one namespace (`_load_offices` refuses a repeat), so nothing is lost.
 SEAT_ROW_BY_ID = {s["id"]: s for s in (*OFFICES_SEATS, *FOREIGN_SEATS) if isinstance(s, dict) and "id" in s}
+#: seat id -> the title whose holder it is regent for (`offices.yaml: regent_for`, v19 SUCCESSION): while that holder is a child, a claim through this seat is a regency.
+REGENT_FOR = {sid: row["regent_for"] for sid, row in SEAT_ROW_BY_ID.items() if "regent_for" in row}
+for _rs, _rw in REGENT_FOR.items():
+    require_member(_rw, SEAT_ROW_BY_ID, f"seat {_rs!r} is `regent_for` {_rw!r}, which no row of offices.yaml authors", "offices.yaml -- regent_for",
+                   law="v19 SUCCESSION -- a regent is regent for a title that exists", needs="a seat id from `offices.yaml: seats`")
 #: seat id -> `larder_reach` (`report | residence`), for the rows that author the key (B12c.30, A-116; none ships one). Read through
 #: `queries/world_q.py::larder_reach_of`, which answers `report` for every seat absent here.
 SEAT_LARDER_REACH = {sid: row["larder_reach"] for sid, row in SEAT_ROW_BY_ID.items() if "larder_reach" in row}
@@ -1646,9 +1651,8 @@ FOUNDED_CONFERRAL = _OFFICES_DOC["founding"]["conferral"]
 FOUNDED_REVOCATION = _OFFICES_DOC["founding"]["revocation"]
 # v10 IN-61 (RS-27), B21.16 (HAPPENINGS-B edit 3): `{seat: (title, ...)}` -- the titles whose holders may claim a seat of
 # conferral basis `inheritance` (`rosters.yaml: successions`); the tuple is eligibility, never an order, and a bare string
-# in the file reads as a one-title tuple. Read IN PLACE (never copied) by `state/gate.py`'s claim basis,
-# `loop/predicates.py::_req_succeed`, `loop/effects_governance.py::_eff_succeed`, `queries/world_q.py::_heir_title_holders` and
-# `decision/options.py::opening_set`, so one dict answers all five. Its cross-check against `offices.yaml`
+# in the file reads as a one-title tuple. Read IN PLACE (never copied) by `state/gate.py::claim_titles` (which adds a house's officers for
+# a head seat with no row) and `decision/options.py`. Its cross-check against `offices.yaml`
 # and `state/gate.py::FILLED_BY` is the gate's (`check_successions`), since the claim basis lives there
 # and `data/` may not import `state/`.
 SUCCESSIONS = {str(k): ((str(v),) if isinstance(v, str) else tuple(str(t) for t in v))
@@ -2015,7 +2019,7 @@ RELATION_GROUNDS = roster("relation_grounds")
 # B37p.01. THE ROLES A `kin` TENURE MAY HOLD AND A CAST ROW'S `kin:` ENTRY MAY NAME (`data/cast.py::kin_of`), bound at import.
 KIN_ROLES = roster("kin_roles")
 # B37p.03. THE CLASSES OF A DEAD MAN'S HELD OBJECTS THAT PASS AS HIS ESTATE (`World.remove_person`), and THE HEIR'S PRECEDENCE by the payload of
-# his own `kin` edge naming the dead man (`queries/world_q.py::heir_of`), ordered; each a `kin_roles` member, refused at import otherwise.
+# his own `kin` edge naming the dead man (`state/gate.py::heir_of`), ordered; each a `kin_roles` member, refused at import otherwise.
 ESTATE_OBJECT_KINDS = roster("estate_object_kinds")
 ESTATE_HEIR_ORDER = roster("estate_heir_order", ordered=True)
 if not set(ESTATE_HEIR_ORDER) <= KIN_ROLES:
@@ -2544,6 +2548,10 @@ RAZE_TARGET_KINDS = roster("raze_target_kinds")
 ARRIVAL_ONLY_KINDS = roster("arrival_only_kinds")
 #: B12b.04: the verbs whose act is a person's journey over the road to the place it names (`queries/world_q.py::_bound_for`). `march` is not in it (`march_postures` own an army's march).
 JOURNEY_VERBS = roster("journey_verbs")
+#: WOUNDS: what a person near death does not do, beside a journey (`decision/options.py::opening_set`).
+BED_VERBS = roster("bed_verbs")
+#: WOUNDS: what takes a body, which a person near death does not do (`bed_verbs`' note; a prisoner is not bound by it).
+SICKBED_VERBS = roster("sickbed_verbs")
 #: B03.68 (`09_WR_threadwork_module` edit 3): THE THREAD OPERATIONS -- the closed set of the names of the workings a
 #: practitioner attempts on the thread (leap, weave, pull, past_pull, lock, dissolve, mend). A thread operation is
 #: one named working, as an operation is one task performed. `data/verbs.py`'s verb loader refuses a row whose

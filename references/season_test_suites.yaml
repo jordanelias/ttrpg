@@ -131,6 +131,7 @@ suites:
     - in59_audience
     - in61_heir_hears_vacancy
     - in61_succession
+    - v19_succession
     - record_kind_fold
     - cr104_influence_rung
     - strife_flows
@@ -304,6 +305,7 @@ suites:
     - cl_thrust_b01_arc_reader
     - corpus_run_seasons_cap
     - cr69_chains
+    - v19_words
     - earns_contract
     - event_kind_roster
     - fold_gate_refusal

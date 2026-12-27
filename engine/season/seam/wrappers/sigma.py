@@ -122,6 +122,7 @@ from ...state.carriers import EFFORT, Said, effort_of
 from ...state.gate import BENCH_BASIS, OFFICE_AUTHORITIES, UNDECLARED_DISPOSAL, across_chains, seat_faction, seat_has_authority, sits_over
 from ...state.ids import draw_factory
 from ...state.ledgers import present_confidence
+from ...state.world import canonical
 from ._entry import entry_for, played_by
 from .pool import (POOL_ADDENDS, _capability, faculty, governing_attribute, governing_score, rank, opposing_attribute, pool_pair, register_pool_addend,  # noqa: F401  (moved: see pool.py)
                    score, untrained)
@@ -1016,7 +1017,7 @@ def _knows(p: Any, ref: Any) -> bool:
 
 
 def _relation(a: Said, b: Said) -> Optional[str]:
-    """How two filed claims stand: `contradicts` where the pairing rule's owner says so (`person_q.contradicts`, the one call of `_pair`), `agrees` where they are of the same cell and do
+    """How two filed claims stand: `contradicts` where the pairing rule's owner says so (`person_q.contradicts`, its one owner), `agrees` where they are of the same cell and do
     not, else `None` (another cell). The same cell is `(subject, predicate)`, the key the owner pairs on."""
     if (a.subject, a.predicate) != (b.subject, b.predicate):
         return None
@@ -3172,14 +3173,22 @@ class _BelievedQuery:
     """`View.odds`: `believed_chance` closed over `w` and bound to `holder` (`believed_odds_query`), called as `(act, bands) -> chance or None`;
     and `arranged(act, rig)`, what an opener reads of the hearing of the case he would open (B24p.24): `(odds, tilt)` for the sitting
     held under his arrangement at `rig`, from the same believed picture of the room. It answers for its holder alone, as the call does."""
-    __slots__ = ("w", "holder", "pools")
+    __slots__ = ("w", "holder", "pools", "told")
 
     def __init__(self, w: Any, holder: Any):
         self.w, self.holder = w, holder
         self.pools: dict = {}                       # INST-5: `odds_of`'s `pools`, the holder's own
+        self.told: dict = {}                        # v19 PAGE: each answer while the store is frozen: a page asks the same act again (its ranking, then its rows)
 
     def __call__(self, act: Any, bands: Any) -> Optional[float]:
-        return believed_chance(self.w, self.holder, act, bands, self.pools)
+        w = self.w
+        if not w.frozen:
+            return believed_chance(w, self.holder, act, bands, self.pools)
+        # the stamp is `pools`': a View can outlive the step it was built in
+        key = (w.tick, len(w.log), act.verb, act.actor, act.via, canonical(act.payload), tuple(bands))
+        if key not in self.told:
+            self.told[key] = believed_chance(w, self.holder, act, bands, self.pools)
+        return self.told[key]
 
     def arranged(self, act: Any, rig: float) -> Optional[tuple]:
         """`(odds that the matter carries for him, the tilt his rig gives the forum)`, or `None` where he cannot say (no hearing, no matter, a

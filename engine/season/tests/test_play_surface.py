@@ -39,6 +39,7 @@ from ..harness import probes as P
 from ..harness.play_surface import creation_lines, serve
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries.person_q import CAPABILITY_CLAIM
+from ..queries.world_q import questions_for
 from ..state.ids import draw_factory
 from ..state.carriers import Act, Claim, Person, View
 
@@ -661,7 +662,7 @@ def test_what_is_booked_begins_and_one_that_lapsed_stops_the_days():
     w = _world()
     p = w.persons[DUKE]
     tie = Act("t", WHO, "tie", payload={"subject": DUKE, "to": DUKE})
-    w.booked.append({"act": "t", "asker": WHO, "asked": DUKE, "season": 0, "day": 40, "days": 2, "at": None, "acts": [tie], "occasion": None, "decided": None, "forgone": ()})
+    w.booked.append({"act": "t", "asker": WHO, "asked": DUKE, "season": 0, "day": 40, "days": 2, "at": None, "acts": [tie], "occasion": None, "forgone": ()})
     blank = type("Off", (), {"rows": ()})()
     early = PS.noted(w, p, blank, PS.Kept(), (0, 19, 36))
     assert PS.stop_reasons(p, early, early) == ()
@@ -891,3 +892,15 @@ def test_the_endings_a_run_seldom_shows_are_each_told_as_what_they_were(monkeypa
     rest = PS.plan_key("tend", "me", {"subject": "me"})
     kept = PS.noted(w, p, None, PS.Kept(picks=(rest,), folded=len(w.log)), (0, 3, 3))
     assert kept.gone == () and [(r["fate"], r["why"]["reason"]) for r in PS.fates(kept)] == [("waited", "not_begun")]
+
+
+def test_the_barriers_one_reading_asks_everyone_what_a_plain_reading_asks_them():
+    """v19 PAGE: `_questions_at_barrier` asks inside `World.reading()`, where a place, a seat or a faction is read once for all. A lord's and a commoner's questions are
+    the ones each is asked alone, and nothing is kept after."""
+    w = build_realm(0)
+    plain = {p.id: questions_for(w, p) for p in w.persons.values()}
+    with w.reading():
+        assert {p.id: questions_for(w, p) for p in w.persons.values()} == plain
+        assert w.kept, "nothing was read once: this compared two plain readings"
+    assert w.kept is None
+    assert any(q.referents for qs in plain.values() for q in qs)

@@ -3,20 +3,20 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 626,
-    "uncited": 504,
+    "total": 629,
+    "uncited": 507,
     "of_which_assumption_grade": 7
   },
-  "count": 626,
+  "count": 629,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 64,
+    "engine.season": 66,
     "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 330,
+    "engine.season.settings": 331,
     "engine.season.realm": 11
   },
   "params": [
@@ -288,6 +288,17 @@
       "module": "engine.season",
       "file": "engine/season/decision/choose.py",
       "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.SPOKE_CLOSE",
+      "name": "SPOKE_CLOSE",
+      "value": 0.75,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/decision/choose.py",
+      "note": "[JUSTIFIED: a telling threshold, read by the chronicle's record alone; nothing is chosen by it]",
       "citation": null,
       "citation_grade": null
     },
@@ -786,6 +797,17 @@
       "note": "[JUSTIFIED: V2 p2 §A.2 -- `(want, hold, bond)`: the three sums a stake, a conflict and a lean are the mean of]",
       "citation": "JUSTIFIED: V2 p2 §A.2 -- `(want, hold, bond)`: the three sums a stake, a conflict and a lean are the mean of",
       "citation_grade": "source"
+    },
+    {
+      "key": "engine.season.NOTHING_LEFT",
+      "name": "NOTHING_LEFT",
+      "value": 1e-09,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/person_q.py",
+      "note": "[GROUNDED: float residue of the products in `_kept` and `fade_kept`, not a tuned value; opinions are of order 0.01 to 5]",
+      "citation": null,
+      "citation_grade": null
     },
     {
       "key": "engine.season.OBLIGE_TIE",
@@ -4067,6 +4089,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.majority_years",
+      "name": "majority_years",
+      "value": 16,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: workplans/valoria_workplan_v19_part9.md, the age of majority drafted at 16 for Jordan to correct]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.age_onset",
       "name": "age_onset",
       "value": 180,
@@ -4120,17 +4153,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1245`, swept 0.25 / 0.5 / 1.0 (control)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.recovery_step",
-      "name": "recovery_step",
-      "value": 50,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-1246`, swept 25 / 50 / 100",
       "citation": null,
       "citation_grade": null
     },
@@ -4345,6 +4367,20 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-567`, swept 1.2 / 2.4 (seed value, read only under `drawn`) / 4.8",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.escape_ob",
+      "name": "escape_ob",
+      "value": {
+        "field": 2.4,
+        "stormed": 3.4
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },

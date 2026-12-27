@@ -250,7 +250,7 @@ def fall_due(self, token: Token, day: int) -> tuple:
         for a in acts:
             if isinstance(a.payload, dict) and a.payload.get("subject") in papers:      # in place: the payload is the handle the instruments trace an act by
                 a.payload["subject"] = papers[a.payload["subject"]]
-        scenes.append(Scene(sid, asker, acts, occasion=b["occasion"], decided=b["decided"], forgone=b["forgone"], day=day, days=b["days"],
+        scenes.append(Scene(sid, asker, acts, occasion=b["occasion"], forgone=b["forgone"], day=day, days=b["days"],
                             asked=Asked(asked, YES, (w.tick, day), b["days"])))
     return events, scenes
 

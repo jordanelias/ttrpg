@@ -2893,7 +2893,8 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
         "compliance.deferred", "compliance.failed", "defiance.failed", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
-        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined"}, (
+        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined",
+            "person.taken"}, (       # WOUNDS: its three cells are 0.0: being taken is no deed of the one taken
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -6075,13 +6076,13 @@ def test_w9_the_sweeps_the_register_declares_are_executed():
         fx = fx.sweep("wear_per_season", {k: max(1, v * scale // 1000)
                                           for k, v in fx.get("wear_per_season").items()})
         # R04.c7 close: THE BODY-UNIT STEPS SCALE TOO, the confound below in another key. `wound_step` is frozen at import so a swept
-        # `condition_scale` does not move it (`data/fixtures.py`, H-432), and `recovery_step`, `spell_step` and `body_step` are body units
+        # `condition_scale` does not move it (`data/fixtures.py`, H-432), and `spell_step` and `body_step` are body units
         # as literals. Latent until a season-0 wound: 75598e558 (B26.15's own-rung fix) moved seed 0's act mix and the bailiff is now wounded in a
         # duel at tick 0, so at 10000 a fixed `wound_step` of 333 read his 2546 lost as the capped level count (the first differing Event a
         # `research` of his, Success at 1000, Partial at 10000). MEASURED (seed 0, 2 seasons, `notice_off`, run once, not kept): unscaled
         # {100: 317, 1000: 317, 10000: 267}; `wound_step` alone scaled, 317 at all three; all four scaled, 317 at all three; at 8feaa4a03
         # (before the fix, no tick-0 wound) 166 at 1000 and at 10000 unscaled.
-        for key in ("wound_step", "recovery_step", "spell_step", "body_step"):
+        for key in ("wound_step", "spell_step", "body_step"):
             fx = fx.sweep(key, max(1, int(fx.get(key)) * scale // 1000))
         # BUILT FROM THE SWEPT FIXTURES, so the site's starting condition is on the same scale as
         # the floors it is compared against. Passing them to `build_world` is the fix; the first

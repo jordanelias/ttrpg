@@ -803,7 +803,7 @@ DEFAULT_FIXTURES = Fixtures(
     # `age_step` is the chance a spell strikes added per season of age past `age_onset`, `illness_rate` the age-free chance a season (B37.02's `body_hazard`); a strike is a
     # GRADED roll (`bodies.spell`), not a death. R04.c2d B37.10 (A-15: natural death is on) SHIPPED ON: `illness_rate` 0.04, `age_step` 0.001, `mortal_wound_ob["spell"]` 1,
     # `spell_want_factor` {starving 2.5 (and hungry 1.5, a band since retired, ED-SE-0097)}, `age_onset` 180, `spell_age_every` 60, `spell_step` 200, picked from a barrier-only calibration (twelve MATTER barriers on
-    # `build_realm` seeds 0 to 7, 46 individuals, `recovery_step` and `tend` as shipped, no chooser): about one struck person in twenty-five a season at 30 to 40, one in
+    # `build_realm` seeds 0 to 7, 46 individuals, the mend and `tend` as then shipped, no chooser): about one struck person in twenty-five a season at 30 to 40, one in
     # nine at 60, falls 249 and natural deaths 16 over 96 seed-seasons (2 a twelve-season campaign; the source says one to three), none from a body at the top floor.
     # [ASSUMPTION; medium; Jordan to correct; revert: `illness_rate: 0.0`, `age_step: 0.0`]
     # R04.c2d B37.08: the 46 cast rows author `age_years` (`npcs.yaml`; B37.09), held as `Person.born` in seasons through `boot/realm.py::age_years_to_born`;
@@ -813,6 +813,9 @@ DEFAULT_FIXTURES = Fixtures(
     age_step=0.001,                    # v9 IN-34, B37.10: swept 0 (control) / 0.0005 / 0.001 (SHIPPED) / 0.002 # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures age_step`, graded `assumption`: no source states the value]
     illness_rate=0.04,                 # v9 IN-34, B37.10: swept 0 (control) / 0.02 / 0.04 (SHIPPED) / 0.08 # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures illness_rate`, graded `assumption`: no source states the value]
     age_at_build=140,                  # v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years` # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures age_at_build`, graded `assumption`: no source states the value]
+    # v19 SUCCESSION: THE AGE OF MAJORITY, in years. Under it a child with a living regent claims no seat, and the regent's claim runs to that day
+    # (`state/gate.py::regency_ends`). [ASSUMPTION; Jordan to correct]
+    majority_years=16,                 # [JUSTIFIED: workplans/valoria_workplan_v19_part9.md, the age of majority drafted at 16 for Jordan to correct]
     # R04.c2d B37.01 (`HAP_A` edit 5): THE SPELL OF ILLNESS' FIXTURES. Durations are in seasons (the year is `rosters.yaml: seasons_of_year`). All four are inert while both rates above are 0, so each lands at
     # its "proposed when on" value; B37.10 re-sets them from its two-season calibration.
     # [ASSUMPTION; medium; Jordan to correct; revert: the value in the row's `default:`]
@@ -828,10 +831,6 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `tend_share: 1.0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1245 -- `site: Fixtures tend_share`, graded `assumption`; the source gives 0.5 and no rule]
     tend_share=0.5,                    # `H-1245`, swept 0.25 / 0.5 / 1.0 (control)
-    # R04.c2d B37p.05 (CP-T10-04 item 1): HOW MUCH A NAMED PERSON MENDS A SEASON, toward his own `body_ceiling` (`loop/matter.py`'s body pass, under `body_mend`). A cohort mends by its ration instead.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `body_mend: False`]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-1246 -- `site: Fixtures recovery_step`, graded `assumption`; the source gives 50 a season and no rule]
-    recovery_step=50,                  # `H-1246`, swept 25 / 50 / 100
     # v9 IN-35 FORCE-HAZARD (#457 `:123-143`): THE LATTICE COUPLING WEIGHT -- the share, on
     # `condition_scale`, of a Site's gap down to a BROKEN Site (condition 0) in its own or a bordering territory (B12a.63: it pulls toward a broken neighbour only) that
     # it loses PER SEASON (SEAM-CLOCK, #457 `:174`: one unit, the season), added to its kind's wear in
@@ -963,9 +962,15 @@ DEFAULT_FIXTURES = Fixtures(
     # time, one whole obstacle step less lethal a term down the terms' intent (`yield`, then `blood`), on the one sampler and pool the mark roll takes.
     # v18 DAYS/1 (RS-25, Jordan: *"a duel doesn't have to be lethal"*; `rosters.yaml: context_terms`: a fight that ends at a yield is no licence to kill): `yield` AND `blood` ARE SET WHERE NO
     # ROLL FALLS SHORT, so a man felled in a fight fought to a yield or to first blood lives, with the wounds of it. War, enmity and a challenge to the death still kill at 3.0.
+    # WOUNDS (decision C7): `force` -- a warrant served or a blow answered, terms nobody agreed to -- kills at 0.0: between the realm's own people about one felled
+    # body in seven, the person sought in under one try in twenty, someone in under one in ten (2.0, C7's starting value, killed the person sought in one try in eight). [ASSUMPTION; medium; Jordan to correct]
     # [ASSUMPTION; medium; Jordan to correct (D-19, in the PR body); revert: 99.0 a cause, the control]
     # [JUSTIFIED: engine/season/hole_register.yaml H-574 -- `site: Fixtures mortal_wound_ob`, graded `assumption`; no document gives how hard a felled body is to kill, so it is injected and swept]
-    mortal_wound_ob={_c: _v for _c, _v in (("death", 3.0), ("yield", -99.0), ("blood", -99.0), ("spell", 1.0)) if _c in MORTAL_CAUSES},   # `H-574`, swept 99.0 (control) / 0..4 a cause; death 3 SHIPPED (B15.07), yield and blood -99 (nobody fails it: such a fight kills nobody) SHIPPED (v18 DAYS/1)
+    mortal_wound_ob={_c: _v for _c, _v in (("death", 3.0), ("yield", -99.0), ("blood", -99.0), ("force", 0.0), ("spell", 1.0)) if _c in MORTAL_CAUSES},   # `H-574`, swept 99.0 (control) / 0..4 a cause; death 3 SHIPPED (B15.07), yield and blood -99 (nobody fails it: such a fight kills nobody) SHIPPED (v18 DAYS/1)
+    # WOUNDS (decision A2 rule 3): how hard it is for a person of name on the beaten side to get away from a lost field, rolled once by the sampler the mark
+    # roll takes; `field` is the even line (as `mark_ob`), `stormed` -- a town taken, no way out -- one obstacle step harder. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: workplans/valoria_workplan_v19_part3.md, WOUNDS]
+    escape_ob={"field": 2.4, "stormed": 3.4},
     # `H-184` (split out of `H-98`). WHERE THE `Wounded` BAND STARTS: the threshold `wounds` must be
     # strictly above for a standing subject to read `Wounded` rather than `Untouched`. The edge is
     # `rosters.yaml: combat_band_edges` and `None` MEANS ITS VALUE (`0`, any wound), so the number is

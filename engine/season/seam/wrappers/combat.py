@@ -257,7 +257,7 @@ def duel_terms_of(verb: str, stakes: Optional[str] = None, context: Optional[str
     where = "challenge_terms" if stakes is not None else "duel_terms" if by_verb is not None else "context_terms"
     if term is not None and engine() is not None:
         closed = tuple(composition.require("combat.duel_terms"))
-        if term not in closed:
+        if STOPS_AS.get(term, term) not in closed:
             raise Forbidden(
                 f"`rosters.yaml: {where}` names {verb!r}: {term!r}, which is not one of the engine's "
                 f"{closed}", "rosters.yaml",
@@ -328,6 +328,11 @@ def believed_picture(w: Any, believer: Any, pid: str) -> tuple:
     else:
         body = ceiling = scale
     return kit, SimpleNamespace(body=body, body_ceiling=ceiling, attributes=other.attributes)
+
+
+#: WOUNDS: A TERM OF THE SEASON'S OWN and the engine term it stops as. `force` ends at a yield as `yield` does, and takes a cause of death of its own
+#: (`mortal_wound_ob["force"]`): nobody agreed to terms with a guard or an attacker.
+STOPS_AS = {"force": "yield"}
 
 
 def combat_input(w: Any, claimants: list, verb: str, record: Optional[str] = None, *, believer: Any = None,
@@ -409,7 +414,7 @@ def combat_input(w: Any, claimants: list, verb: str, record: Optional[str] = Non
         pool_add=pool_add, pool_floor=pool_floor,
         carried=(_carried_of(ba, w.fixtures), _carried_of(bb, w.fixtures)) if _carried_level_model(w.fixtures) else (0.0, 0.0),   # B05.61: `level` only
         opposition_rate=None,               # stays None (B15.03): the module reads its own constant `MU_PER_DIE`, the same owner as the social roll's fixture (A-71)
-        **({} if terms is None else dict(terms=terms)),
+        **({} if terms is None else dict(terms=STOPS_AS.get(terms, terms))),
         # B15.07: each party's mortal-wound operands at the terms the fight is fought under (the record's own default where the roster names none)
         # `wound_harm_model: total` is the control in which ANY wound kills: a man the draw spared would be removed by the arm all the same, with
         # no `person.died` (no party is Felled to license it), so the control runs with no draw -- a felling is the death, as before B15.07.
@@ -660,6 +665,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     _wounds = {pid: _wound_state(got.wounds.get(pid), got.mortal.get(pid)) for pid in (a_id, b_id)}
 
     return dict(status="RESOLVED", module=_PROVIDER, resolver="d_sigma",
+                terms=inp.terms,        # WOUNDS: what was agreed decides who may be marked for life or left near death (`_eff_kill`)
                 # THE DEGREE SOURCE. A caller reads severity from here; it does not map it from a winner, which
                 # carries none (and which this return no longer names: B14.01). `H-98`'s remaining half is which
                 # wound counts sit in which band -- an edge over a real quantity, not an invented correspondence.

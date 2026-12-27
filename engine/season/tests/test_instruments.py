@@ -113,7 +113,7 @@ def test_issue_offers_each_granted_form_and_no_blank_decree(monkeypatch):
 
 # A form planted for the reading of a period: issue-made, so it binds while its term runs (the shipped `tribute` is covenant-made and yearly, so its in-force
 # reading is the parties' word, B28.09's `covenant_in_force`, and its period four seasons).
-RENT = load_form({"id": "rent", "made_by": "issue", "grantor_act": "issue", "offered_when": "rules_a_place", "term": 4, "lapse": "reverts",
+RENT = load_form({"id": "rent", "made_by": "issue", "in_person": False, "grantor_act": "issue", "offered_when": "rules_a_place", "term": 4, "lapse": "reverts",
                   "due": [{"by": "grantee", "kind": "transfer.made", "every": 1, "to": "grantor_rung"}],
                   "forbears": [{"by": "grantor", "kind": "requisition.taken", "over": "grantee"}],
                   "grade": "assumption", "source": "test"}, DEED_KINDS)
