@@ -89,3 +89,34 @@ def test_a_besieger_his_treasury_cannot_feed_goes_home():
     assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN) and world_q.besiegers(w)
     assert "travel.turned_back" in _season(w, d)
     assert world_q.besiegers(w) == [] and world_q.holder_faction_of(w, HAF_TOWN) == HAFENMARK
+
+
+def test_the_townsfolk_beside_an_army_at_home_are_cut_by_their_whole_loss(monkeypatch):
+    """game-state (TOWN WALLS). The holder's army is at home, raised elsewhere, and the town's people stand beside it with no unit row: their body is cut by their whole share of the loss, dead, hurt
+    and fled, as when they stand alone. THE FALSIFIER: cut by the dead alone, the hurt and fled are written nowhere."""
+    from engine.season.data.fixtures import REALM_FIXTURES
+    from engine.season.loop import effects_combat as EC
+    from engine.season.state.carriers import Tenure
+    w = build_realm(0, fixtures=REALM_FIXTURES.sweep("armies_at_build", "empty"))
+    w.fixtures, d = w.fixtures.sweep("entry_draw", "off"), SeasonDriver(w)
+    army = world_q._module_of_role(world_q.ARMY_ORDER)
+    for faction, cohorts, men in ((CROWN, ("cohort_set_s_001", "cohort_set_s_002"), 1900), (HAFENMARK, ("cohort_set_s_019", "cohort_set_s_020"), 500)):
+        rec = w.records[world_q.army_of(w, faction)]
+        new = army.form(rec.subject_matter, "l", "levy")
+        for c in cohorts:
+            new = army.assign(army.raised(new, c, "levy", men), "l", c, men)
+        rec.subject_matter = new
+    for t in w.persons[DUCHESS].tenures:
+        if t.kind == "contain" and t.live:
+            t.until = w.tick
+    w.add_tenure(Tenure("t_home", DUCHESS, HAF_TOWN, "contain", w.tick))
+    seen, real = [], EC._army_aftermath
+    monkeypatch.setattr(EC, "_army_aftermath", lambda *a: seen.append(a[2]) or real(*a))
+    town = world_q.townsfolk(w, HAF_TOWN)
+    before = {p: w.persons[p].body for p in town}
+    _season(w, d, {KING: _march(KING, DUKE_SEAT, HAF_TOWN)})
+    (outcome,) = seen
+    shares = {part.id: part.share for part in outcome.defender.parts}
+    scale = w.fixtures.get("condition_scale")
+    assert town and all(shares[p] < scale for p in town), "vacuous unless the townsfolk lost men"
+    assert {p: w.persons[p].body for p in town} == {p: max(1, before[p] * shares[p] // scale) for p in town}

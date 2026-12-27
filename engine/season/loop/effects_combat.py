@@ -30,7 +30,7 @@ from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATION
 from ..gaps import Unspecified
 from ..queries.inputs import ArmyCommand, RALLY_DRAW
 from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, held_against
-from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, holder_faction_of, home_of, host_men, passage_granted, place_of, relief_of, restrained, SPENT_STAGE, towns_shut_by, withdrawal_rung
+from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, enrolled_men, faction_holding, field_defender, free_men, holder_faction_of, home_of, host_men, passage_granted, place_of, relief_of, restrained, SPENT_STAGE, towns_shut_by, withdrawal_rung
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -725,7 +725,7 @@ def _harm(p: "Person", band: str, model: str, st: dict) -> "int | None":
     return max(1, p.body * max(0, left) // full)
 
 
-def _army_aftermath(w: "World", a: "Act", outcome: "object", fielded: tuple, factions: tuple, scale: int, rally_of) -> tuple:
+def _army_aftermath(w: "World", a: "Act", outcome: "object", fielded: tuple, factions: tuple, sides: tuple, scale: int, rally_of) -> tuple:
     """B22.03 and B22.04 (`27_MB_E` 27E-2, 27E-3): WHAT A FIELD WRITES ON THE ARMY ROWS OF THE SIDES THAT FOUGHT AS AN ORDER OF BATTLE, PLANNED BEFORE ANYTHING IS WRITTEN: `(rows, dead_share)`, `rows` the
     `((army Record id, its new subject_matter, the deserted it struck as Observations), ...)` and `dead_share` `{cohort id: the share of its body that stays on the body scale}` (empty off `aftermath.recuperation`).
 
@@ -738,6 +738,8 @@ def _army_aftermath(w: "World", a: "Act", outcome: "object", fielded: tuple, fac
     `routed` (not rallied, not withdrawn in order) the share `fled_share` names at the band of the draw keyed `(field, part, "fled")` (its obstacle `fled_rally` at the band of its last rally draw) FLED. The
     dead and the taken are gone from the row, the injured and the fled held on it as `absent`; the body of the cohort is cut by the dead alone, so a loss is counted ONCE (the row's, never the body's too:
     `armyrecord.to_order_of_battle`'s reading of `assigned` with no fitness). A part's shares are applied to every unit it fed, to each cohort's count in that unit (whole men, never above what it holds).
+    THE MEN WHO STOOD BESIDE THE ARMY (the townsfolk and guard present, `seam/wrappers/mass_battle.py::_order_of_battle`) have no row to hold their hurt and fled: their part of the whole loss is
+    cut from the body, as a headcount side's is, so `dead_share` is the two mixed by the men of each [ASSUMPTION; Jordan to correct]. `sides` is the persons of each side.
     NOT DONE: the fled draw's mounted-pursuit and Discipline terms (a part carries neither, and a unit's pursuer is not named on the outcome)."""
     cfg, carry = _troops.aftermath(), _troops.fatigue()["carry"] == "on"
     recup = cfg["recuperation"] == "on"
@@ -769,6 +771,12 @@ def _army_aftermath(w: "World", a: "Act", outcome: "object", fielded: tuple, fac
                 dead = part.fight_loss - injured + part.pursuit_loss * (1.0 - part.captured)
                 dead_share[pid] = scale - round(scale * min(1.0, dead))
                 shares[pid] = (dead, injured, fled, part.pursuit_loss * part.captured)
+        if recup:
+            enrolled = enrolled_men(w)
+            for pid in (p for p in parts if p in sides[ix] and p in w.persons and w.persons[p].is_cohort):
+                beside, on_row = free_men(w, pid, enrolled), sum(n for sf in record["units"] for c, n in sf["assigned"] if c == pid)
+                if beside:
+                    dead_share[pid] = round((on_row * dead_share[pid] + beside * parts[pid].share) / (on_row + beside))
         for sf in record["units"]:
             losses, weight, tired = [], 0.0, 0.0
             for cohort, n in sf["assigned"]:
@@ -968,7 +976,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         units = {sf["name"] for sf in record["units"] if any(c == pid for c, _n in sf["assigned"])}
         bands = [d[5] for d in outcome.report.draws if d[2] == "AB"[ix] and d[4] == RALLY_DRAW and d[3] in units]
         return bands[-1] if bands else None
-    army_rows, dead_share = _army_aftermath(w, a, outcome, fielded, (seat_faction(w, a.via), field_defender(w, a.via, target)) if outcome is not None else (None, None), scale, rally_of) \
+    army_rows, dead_share = _army_aftermath(w, a, outcome, fielded, (seat_faction(w, a.via), field_defender(w, a.via, target)) if outcome is not None else (None, None), (attackers, defenders), scale, rally_of) \
         if (_troops.fatigue()["carry"] == "on" or _troops.aftermath()["recuperation"] == "on") else ((), {})
 
     def body_share(side_ix: int, pid: str) -> int:
