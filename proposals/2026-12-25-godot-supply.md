@@ -92,7 +92,7 @@ None of these is re-opened here.
 | ruling | what it fixes | where |
 |---|---|---|
 | The engine is the Godot 4.7 series | the version every page below was read at | `ED-GO-0002` |
-| Python stays the oracle; the seat is a Godot view client on a pipe; the engine port comes later, layer by layer, each proved hash-equal on seeds 0, 1 and 2 | Godot is for presentation until the port; "View layer only; no game rule in GDScript" | `ED-GO-0010`; `evidence/2026-12-14-state-of-the-union/godot_decision.md` §7 step 8 |
+| Python stays the oracle; the seat is a Godot view client on a pipe; the engine port comes later, layer by layer, each proved hash-equal on seeds 0, 1 and 2 | Godot is for presentation until the port; "View layer only; no game rule in GDScript" | `ED-GO-0010`; `FORK:bab31c2c7:evidence/2026-12-14-state-of-the-union/godot_decision.md` §7 step 8 |
 | The port's hash: BLAKE2b written in GDScript first; "if BLAKE2b proves impractical: the oracle's mix moves to SHA-256 at the next slice boundary" | the one place Godot's missing facility touches the oracle is already decided | the same record, §7 step 4 |
 | The port's data loaders read `season_registries.json` and `sim_params.json` | JSON is the form the registries cross in | the same record, §7 step 10(a) |
 | A port never corrects its oracle | a disagreement is fixed in canon and re-exported | `ED-1050`; CLAUDE.md §6 |

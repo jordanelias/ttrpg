@@ -41,7 +41,7 @@ since. `--scenario NAME` resolves through `scenarios.SCENARIOS` and the run is `
 with no `--scenario` the row is `life`, the realm as built. The line `content_hash <hash>` is the hash of the plain run on the same seed (the transcript reads and writes nothing); where the run ended on a realm ending it is followed by
 `ENDING <name> <kind>`, the last line.
 
-THE STDIO ENTRY POINT (GO.07e, `evidence/2026-12-14-state-of-the-union/godot_decision.md` §7 step 7) -- the same loop as a process a client that is not Python can drive:
+THE STDIO ENTRY POINT (GO.07e, `FORK:bab31c2c7:evidence/2026-12-14-state-of-the-union/godot_decision.md` §7 step 7) -- the same loop as a process a client that is not Python can drive:
 
     python -m engine.season.harness.play_surface --stdio --seed S --seasons K --seat P [--seat Q ...]
 
