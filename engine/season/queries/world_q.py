@@ -44,7 +44,7 @@ from ..data.requires import (SPELL_STEM,
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
 from ..data.rosters import (
-    ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
+    ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
@@ -54,7 +54,7 @@ from ..data.rosters import (
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
     roster, roster_map, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
-    ESTATE_HEIR_ORDER, task_share,
+    task_share,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
@@ -142,12 +142,13 @@ from ..state.containment import descendants, edges_all, edges_of, edges_to, pare
 # ⚠ AND `ancestry`/`home_of` BY THE SAME ROUTE: the write gate's `determination` basis asks the
 # bench's containment test of the party's home. Same function objects.
 from ..state.containment import ancestry, ground_of, home_map, home_of, home_of_one  # noqa: F401 -- re-exported
+from ..state.containment import kept_while_reading
 # B21.59: the residence kind and the one-person read live in `state/containment.py` (the gate reads a residence); `RESIDE_KIND` is read as
 # `world_q.RESIDE_KIND` by boot, the loop and the harness, so it is the one name here that is re-exported as well as used.
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, purview_of, provide_land_holder, purview_reaches, scope_reaches, seat_hold, sits_over
+from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, ban_reaches, claim_titles, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, purview_of, provide_land_holder, purview_reaches, scope_reaches, seat_hold, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -3050,8 +3051,9 @@ def restrained(w: World, person: Optional[str], kind: str, at: Optional[str] = N
         raise InstrumentDefect(f"`restrained` scoped `at` {at!r} for {kind!r}: only a ban is scoped to a purview")
     if person is None:
         return False
-    return any(t.live and (at is None or (t.object in w.offices and purview_reaches(w, w.offices[t.object], at)))
-               for t in edges_of(w, kind, person))
+    if kind == BAN_KIND:
+        return ban_reaches(w, person, at)
+    return any(t.live for t in edges_of(w, kind, person))
 
 
 def population(w: World, rung_id: str, residence: Optional[dict] = None) -> int:
@@ -3569,6 +3571,7 @@ def density(w: World, rung_id: str, faction: str) -> tuple[int, int]:
     return sum(1 for p in present if p in inside), len(present)
 
 
+@kept_while_reading
 def mustered(w: World, rung_id: str, faction: str) -> list[str]:
     """M4 (`ED-IN-0279` clause (a)). This faction's members present in `rung_id`'s subtree --
     settlement plus everything under it, Jordan's ruling on what "present at the target" means
@@ -3590,6 +3593,7 @@ def mustered(w: World, rung_id: str, faction: str) -> list[str]:
     return sorted(p for p in _present_in(w, here) if p in inside and not restrained(w, p, DETAIN_KIND))
 
 
+@kept_while_reading
 def seat_people_at(w: World, via: str, rid: str) -> list[str]:
     """B21.79 (CP-T09-07 (b), AM-F-13). A SEAT'S PEOPLE PRESENT AT `rid`: `mustered(rid, seat_faction(via))` -- its faction's
     members present in `rid`'s subtree -- UNION the seat's OBLIGEES present there and not in custody (`establishment_of(via)`,
@@ -3658,6 +3662,7 @@ def _under_accord(w: World, rung_id: str, faction: str, holder: str) -> bool:
     return bound and not at_war(w, faction, holder) and holder_faction_of(w, enclosing_territory(w, rung_id)) == holder
 
 
+@kept_while_reading
 def occupies(w: World, rung_id: str, faction: str) -> bool:
     """ED-IN-0306 phase 4. Does `faction` OCCUPY `rung_id`? Occupation is what `seize` and `raze` license on, and
     it is SOLDIERS WHO MARCHED IN (decision A1; `_marched_in`), never a member who lives there or passes through,
@@ -4057,6 +4062,7 @@ def _march_acts_lately(w: World, band: str) -> tuple:
     return got
 
 
+@kept_while_reading
 def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Optional[str]:
     """THE LICENCE OF OCCUPATION (#453 §10.4 steps 8 and 11), the one reading `seize` (a Rung) and `raze` share:
     the faction of the exercised seat `via`, when it OCCUPIES the place `rid` (`world_q.occupies`, the one
@@ -4757,6 +4763,7 @@ def provinces_of(w: World, rung_id: str) -> dict:
     return out
 
 
+@kept_while_reading
 def faction_props(w: World) -> frozenset:
     """THE ONE OWNER OF "IS THIS A FACTION" (B21b.05, IN-30): the faction Proposition ids -- the roster's
     (`data/rosters.py::FACTION_BY_PROP`) and every `w.propositions` id whose mood and predicate are
@@ -6686,12 +6693,12 @@ class Continuation(NamedTuple):
 
 
 def _heir_title_holders(w: World, p: Person) -> list:
-    """`heir_title`: the live holders of any `successions` title of each seat `p` holds (`SUCCESSIONS`, the
-    registry IN-61's claim reads), seats in `p`'s store order and titles in list order -- an order for the OFFER only (B21.16:
+    """`heir_title`: the live holders of any title of each seat `p` holds (`state/gate.py::claim_titles`,
+    what IN-61's claim reads), seats in `p`'s store order and titles in list order -- an order for the OFFER only (B21.16:
     the list is eligibility, never a ranking of who succeeds)."""
     out = []
     for s in w.seat_holds(p.id):
-        for title in SUCCESSIONS.get(s.object, ()):
+        for title in claim_titles(w, s.object):
             out += [t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == title]
     return out
 
@@ -7611,7 +7618,7 @@ def _occasion_claim(w: World, p: Person, r: str, defender: str, ctx: dict) -> bo
         ctx["titles"] = {t.object for t in w.seat_holds(p.id)}
         ctx["mine"] = faction_holding(w, p.id)
     titles = ctx["titles"]
-    if titles and any(set(SUCCESSIONS.get(o, ())) & titles for o, _ in seats_on(w, r, holder_faction_of(w, r))):
+    if titles and any(set(claim_titles(w, o)) & titles for o, _ in seats_on(w, r, holder_faction_of(w, r))):
         return True
     rungs = {r, *(x for x in descendants(w, r) if w.rungs.get(x) is not None and w.rungs[x].kind in MARCH_TARGET_KINDS)}
     lost = {t.id for t in p.tenures if t.kind == "hold" and not t.live and t.object in w.offices
@@ -9414,6 +9421,7 @@ def governors_named(w: World, p: Person) -> tuple:
     return tuple(dict.fromkeys(h for s in seats_over(w, here) for h in holders_named(p.ledger, s) if h in w.persons and h != p.id))
 
 
+@kept_while_reading
 def seats_over(w: World, here: str) -> list:
     """THE SEATS WHOSE PURVIEW REACHES `here` (`state/gate.py::purview_reaches`, the one owner), NEAREST FIRST: by how soon the walk up from `here` (`ancestry`) reaches their rung,
     then by the roster's seat order (`SEAT_ROW_BY_ID`; an unrostered seat after), then by id -- `governors_named`'s order, now shared with `aggrieved_at` (B51.04)."""
@@ -9613,10 +9621,10 @@ def heirs_named(w: World, p: Person) -> tuple:
     on the seat) for which `person_q.vacant_named` holds over his OWN ledger -- he has heard it empty. Both must hold: `claimable_seats` keeps
     the store's vacancy test (`vacancies` dropped it on purpose), so a man who wrongly believes a HELD seat empty carries no `heir` (his
     `succeed` still forms and the fold refuses it), and one who has not heard forms none. `vacancies` serves a conferrer only, so no producer
-    gave a claimant his seat as an occasion. `()` for a man holding no seat. Resolver-side and read-only: it supplies seat IDS, which
+    gave a claimant his seat as an occasion. `()` for a man holding no seat while no death is recorded (a kin heir needs none). Resolver-side and read-only: it supplies seat IDS, which
     `questions_for` stamps as the occasion `heir` (`rosters.yaml: rosters.occasion_answers`: `succeed` answers it)."""
     titles = {t.object for t in p.tenures if t.kind == "hold" and t.live}
-    if not titles:
+    if not titles and not w.estates:       # no title and nobody's heir: nothing to claim
         return ()
     return tuple(s for s in claimable_seats(w, p.id, titles) if vacant_named(p.ledger, s))
 
@@ -9631,41 +9639,36 @@ def leads_named(p: Person) -> tuple:
     return tuple(dict.fromkeys(c.subject for c in leads_held(p.ledger, p.id)))
 
 
-def heir_of(w: World, dead: str, obj: str) -> Optional[str]:
-    """WHO INHERITS `obj` FROM `dead` (B37p.03, CP-T10-07, AM-F-02): the first living person, by `rosters.yaml: estate_heir_order`, among those who
-    OWN a `kin` edge naming `dead` that closed AT HIS DEATH (`World.remove_person`'s cascade, the tick `World.estates` records); ties by id.
-    `None` where `obj` is not in his estate or no such person lives. It reads HEIR-OWNED edges only: the dead man's own left with him, and an edge
-    its owner `release`d before the death closed earlier, so he forfeits (AM-F-01, one-sided). The order is read off the edge's payload, what the
-    dead man is to the heir (`estate_heir_order`'s note)."""
-    entry = w.estates.get(dead)
-    if entry is None or obj not in entry["objects"]:
-        return None
-    rank = {role: i for i, role in enumerate(ESTATE_HEIR_ORDER)}
-    kin = sorted((rank[t.payload], p.id) for p in w.persons.values() for t in p.tenures
-                 if t.kind == "kin" and t.object == dead and t.until == entry["tick"] and t.payload in rank)
-    return kin[0][1] if kin else None
-
-
 def inherited_from(w: World, actor: Optional[str], obj: str) -> Optional[str]:
     """THE DEAD MAN WHOSE ESTATE `actor` MAY TAKE `obj` FROM BY THE `inheritance` CLAIM (B37p.03), or `None`: `obj` lies in a recorded estate
-    (`World.estates`), nobody holds it (`hold_force` is `None`: 'unclaimed' is read, not stored) and `actor` is its `heir_of`. ONE PREDICATE, TWO
+    (`World.estates`), nobody holds it (`hold_force` is `None`: 'unclaimed' is read, not stored), and `actor` is its `heir_of` or, where no kin
+    lives to take it, holds the head seat of a house whose seat the dead man held (v19: it goes back to the house). ONE PREDICATE, TWO
     READERS, `may_claim`'s shape: `loop/predicates.py::_req_succeed` asks it before the write and `_eff_succeed` again inside it, so the two cannot
     disagree. The gate's own `T-m` admits a person opening his own `hold` on a non-seat object; this is what makes the estate his to open."""
     if actor is None or hold_force(w, obj) is not None:
         return None
-    return next((dead for dead in sorted(w.estates) if heir_of(w, dead, obj) == actor), None)
+    for dead in sorted(w.estates):
+        objects = w.estates[dead]["objects"]
+        # v19: IT ALL GOES WITH THE SEAT: while a great seat they died in still waits, its claim is the one way to what they held.
+        if obj not in objects or any(o in w.offices and hold_force(w, o) is None and claim_titles(w, o) for o in objects):
+            continue
+        heir = heir_of(w, dead, obj)
+        if heir == actor or (heir is None and any(seat_hold(w, actor, HEAD_SEAT.get(w.offices[o].faction)) is not None
+                                                  for o in objects if o in w.offices)):
+            return dead
+    return None
 
 
 def estates_named(w: World, p: Person) -> tuple:
     """THE ESTATE OBJECTS `p` MAY CLAIM AND KNOWS OF (B37p.03, AM-F-02), sorted: each object of a recorded estate (`World.estates`) whose
-    `inherited_from` is `p` AND whose dead man `p`'s OWN LEDGER holds a `person.died` claim of, from any source (`places_named`' `told` shape). The
-    kin channel is cut (AM-F-01), so a far heir waits for a `tell`. Stamped by `questions_for` as the occasion `estate`, each as the class
-    `World.class_of` gives it (`Record` or `Rung`). `()` for nearly everyone: nobody's estate names him heir."""
+    `inherited_from` is `p` AND whose dead man `p`'s OWN LEDGER holds a `person.died` claim of, from any source (`places_named`' `told` shape). A seat
+    in an estate is claimed as a seat (`heirs_named`), not here. Stamped by `questions_for` as the occasion `estate`, each as the class
+    `World.class_of` gives it (`Record` or `Rung`). `()` for nearly everyone."""
     if not w.estates:
         return ()
     heard = {c.subject for c in p.ledger if c.predicate == PERSON_DIED and c.value is True}
     return tuple(sorted(o for dead, entry in w.estates.items() if dead in heard for o in entry["objects"]
-                        if inherited_from(w, p.id, o) == dead))
+                        if o not in w.offices and inherited_from(w, p.id, o) == dead))
 
 
 # v14 B48.01: THE NAME OF EACH TERM OF `questions_for`'s SPLICE, in the order the splice reads them for a person (the `added` terms, then the classed `held` terms; only membership is read): the

@@ -66,7 +66,7 @@ from ..trace_log import TRACE
 # `make_chooser`'s score calls it; `options` never imports this module.
 # `seat_of` is `options.py`'s own G3 helper (`via=seat_of(...)`, below).
 from .budget import Allowance, days_taken, first_reply
-from .options import VIOLENT_OPPONENT_VERBS, opening_set, project, refusal_tolerance, scruple, seat_of
+from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, refusal_tolerance, scruple, seat_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
 # B21d.05: the war context's one reader (`duty_term`'s waiver of the price of `accept`), under a public name here, as the two above.
@@ -161,9 +161,8 @@ def _bounded(v: float, clamp: bool) -> float:
     return max(-STANCE_MAX, min(STANCE_MAX, v)) if clamp else v
 
 
-#: The kinds that say a seat changed hands (`person_q`, derived off the rows): news newer than a `held_by` claim outdates it. Less a kind emitted at a band that writes
-#: nothing (`appointment.resisted`, `succession.contested`): the try was lost, and whoever held the seat holds it still.
-HOLD_NEWS = (HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS) - {k for r in VERB_TABLE.values() for d, ks in r.emits_by_degree.items() if not r.writes_by_degree.get(d) for k in ks}
+#: The kinds that say a seat changed hands (`person_q`, derived off the rows): news newer than a `held_by` claim outdates it.
+HOLD_NEWS = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS
 
 
 def _holders_of(p: Person, seat: str, memo: Optional[dict]) -> tuple:
@@ -1337,7 +1336,7 @@ def settle_and_order(p: Person, cands: list, scores: dict, score: Callable, fx: 
 
 def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
                 draw: Optional[Callable[[str, str], Any]] = None,
-                watch: Optional[Callable[..., None]] = None) -> Callable[..., list]:
+                watch: Optional[Callable[..., None]] = None, declined: Optional[list] = None) -> Callable[..., list]:
     """`rank(p, v) -> list[Candidate]`: THE SHIPPED POLICY'S ORDER over the person's own candidate set
     -- `opening_set`, narrowed to `verbs`, scored, struck by his scruple (the armed gate, B10.24), effort-settled and sampled -- and
     nothing packed.
@@ -1346,12 +1345,12 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
     development space (`decision/sheet.py::development_space`) read ONE candidate set in ONE order: the
     player's sheet offers exactly this list, and a player who takes it whole is the automated chooser
     (the space's control). `[]` when the View carries no question. Person-side only, as `make_chooser`.
-    `watch` is `make_chooser`'s observer hook (B09.13); the sheet builds its ranker without one."""
+    `watch` is `make_chooser`'s observer hook (B09.13); the sheet watches its own ranking (`decision/sheet.py::development_space`)."""
     def rank(p: Person, v: View) -> list:
         q = getattr(v, "question", None)
         if q is None:
             return []
-        cands = opening_set(p, v, q, fx)
+        cands = opening_set(p, v, q, fx) if declined is None else _opening_set(p, v, q, fx, declined)      # v19 PAGE: what his own state declined, from this walk
         if verbs is not None:
             cands = [c for c in cands if c.verb in verbs]
         # `U3`: the person's pursuits are weights over the FIFTEEN (`ED-IN-0261`), so they are projected into

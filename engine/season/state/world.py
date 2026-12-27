@@ -28,6 +28,7 @@ from __future__ import annotations
 import copy as _copymod
 import hashlib
 import struct
+from contextlib import contextmanager
 from dataclasses import dataclass as _dataclass, fields as _dc_fields
 from enum import Enum
 from itertools import compress as _compress, count as _count, repeat as _repeat
@@ -735,7 +736,7 @@ class World:
         # whose class is in `rosters.yaml: estate_object_kinds`, recorded by `remove_person` before his own edges leave (they leave with him). A NEW OWNER:
         # no other store keeps which objects a dead man held. Written once per death and only where he held one, never cleared, never rewritten;
         # game state, so in `_STATE_COLLECTIONS` (a dict entry, `dates`' shape, so the entity snapshot reads it). Nothing is deposited by it.
-        # 'Unclaimed' is read, not stored: an object is claimable while `world_q.hold_force(obj)` is `None`. Read by `world_q.heir_of`.
+        # 'Unclaimed' is read, not stored: an object is claimable while `world_q.hold_force(obj)` is `None`. Read by `state/gate.py::heir_of`.
         self.estates: dict[str, dict] = {}
         self.docket: list[dict] = []
         # v17 M.D3: THE MEETINGS TWO PEOPLE HAVE AGREED TO AND NOT YET HELD, in the order they were agreed: `{"act": the asking's id, "asker", "asked", "season", "day", "days", "at": the settlement, "acts"}`, and why he set out
@@ -1917,6 +1918,18 @@ class World:
             # opened.
             self.gate.close()
         return before
+
+    kept: Optional[dict] = None          # v19 PAGE: `containment.kept_while_reading`'s answers, held only inside `reading()`
+
+    @contextmanager
+    def reading(self):
+        """v19 PAGE: a stretch in which the caller only reads. Repeated readings are answered once (`containment.kept_while_reading`) and ties are read from the
+        barrier's view; both end with it, so nothing kept here can outlive a write."""
+        self.kept = {}
+        try:
+            yield
+        finally:
+            self.kept = None
 
     # -- S4: a Query MAY be cached. Built AT a barrier, read-only until the next, DISCARDED there.
     def cache_at_barrier(self, key: str, build: Callable[[], Any]) -> Any:

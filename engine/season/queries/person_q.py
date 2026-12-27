@@ -3388,7 +3388,9 @@ def _kinds_of_tenure(kind: str) -> tuple:
 #: `hold` openers' exclusive kinds, and the kinds a `hold` opener emits that a CLOSER also does -- a verb row that writes `Tenure.until` and opens no
 #: tenure kind (`_OPENERS_FROM_EFFECTS`): `confer` and `succeed` emit the closing of the incumbent they displace (`tenure.closed`, which `release`,
 #: `fight` and `accept` emit too). A death is `PERSON_DIED` (`data/rosters.py`). Derived, so a verb that opens a `hold` or closes one joins with no edit here.
-_HOLD_EMITS, HOLD_OPEN_KINDS = _kinds_of_tenure("hold")
+_HOLD_EMITS, _HOLD_EXCLUSIVE = _kinds_of_tenure("hold")
+#: Less the kinds a row emits at a band that writes nothing (`appointment.resisted`, `succession.contested`): the try was lost, and nobody came to hold anything.
+HOLD_OPEN_KINDS = _HOLD_EXCLUSIVE - frozenset(k for r in _verbs.VERB_TABLE.values() for d, ks in r.emits_by_degree.items() if not r.writes_by_degree.get(d) for k in ks)
 _OPENS_SOME = frozenset(v for vs in _verbs._OPENERS_FROM_EFFECTS.values() for v in vs)
 HOLD_CLOSE_KINDS = _HOLD_EMITS & _emitted_by(v for v, r in _verbs.VERB_TABLE.items() if "Tenure.until" in r.writes and v not in _OPENS_SOME)
 #: THE KINDS OF A PERSON'S OWN MOVEMENT, derived the same way from the `contain` openers (`move`, `march`, `migrate`, ...).
@@ -3733,10 +3735,11 @@ def _pair(told: list[Claim], own: list[Claim], key: Callable[[Claim], Any],
 
 
 def contradicts(a: Claim, b: Claim) -> bool:
-    """DO TWO CLAIMS CONTRADICT? THE PAIRING RULE'S ANSWER, EXPOSED ONCE: the same cell `(subject, predicate)` and a different value (`_pair`'s whole-value `==`, run on the cell key
-    `record` and `dissents` pair a cell claim on). It is the one call of `_pair` the host (`dossier.against`, `world_q.contradicted_tellers`) and the modules ask, so none
-    restates `==`. `decision/options.py` re-binds it by name (`options.contradicts`)."""
-    return _pair([a], [b], lambda c: (c.subject, c.predicate), None)[1] == 1
+    """DO TWO CLAIMS CONTRADICT? THE PAIRING RULE'S ANSWER, EXPOSED ONCE: the same cell `(subject, predicate)` and a different value (`_pair`'s whole-value `==`, on the cell key
+    `record` and `dissents` pair a cell claim on). The host (`dossier.against`, `world_q.contradicted_tellers`) and the modules ask it here, so none
+    restates `==`. `decision/options.py` re-binds it by name (`options.contradicts`). Written out, not run through `_pair`: of two single claims there is no belief to
+    pick, and building one per comparison was most of a late season's questions (`world_q.citable_to` compares every cite with every other)."""
+    return a.subject == b.subject and a.predicate == b.predicate and not a.value == b.value
 
 
 @dataclass(frozen=True)

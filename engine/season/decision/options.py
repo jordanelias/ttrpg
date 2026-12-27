@@ -33,7 +33,7 @@ from ..data.requires import (
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
+    CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
@@ -56,7 +56,7 @@ from ..queries.person_q import containing_rung_of      # moved to person_q at th
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, belief_contradicts, belief_denies, channel_remove,
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, heard_dead, held_against, holds_kept, known_persons, ledger_names, ledger_range,
-    holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
+    SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news,
     _judgement_factor, _judgement_rows,
@@ -498,7 +498,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         if verb in OWN_TITLE_DECLINES:
             if held is None:
                 held = _held_objects(p)
-            refs = tuple(r for r in refs if any(t in held for t in SUCCESSIONS.get(r, ())) and vacant_named(p.ledger, r))   # B21.16: any listed title
+            # v19 SUCCESSION: OR A SEAT HIS QUESTION CARRIES AS `heir` (`world_q.heirs_named`: a house's officer, or a dead holder's kin, who has heard it empty).
+            heir = {i for i, name in q.occasions if name == "heir"}
+            refs = tuple(r for r in refs if r in heir or (any(t in held for t in SUCCESSIONS.get(r, ())) and vacant_named(p.ledger, r)))   # B21.16: any listed title
+            # v19 (CRT-002): AND A DEAD PERSON'S LANDS AND PAPERS HE MAY TAKE (`world_q.estates_named`, the occasion `estate`), which no `Office` referent carries.
+            refs += tuple(i for i, name in q.occasions if name == "estate" and i not in refs)
         # v14 B49.02 (`rosters.yaml: occasion_answers`' `narrows: true`): A VERB WHOSE EVERY ANSWERING ROW NARROWS FORMS ONLY ON AN ID HIS QUESTION CARRIES UNDER ONE OF THOSE
         # OCCASIONS' NAMES (`Question.occasions`) -- `confer` only on a seat he believes vacant and his seat may fill, not on every seat he was told of. The roster names the
         # verb, never this line. His question and no World; it NARROWS and widens nothing. [ASSUMPTION; medium; Jordan to correct; revert: drop the key.]
@@ -1146,7 +1150,8 @@ def _enmity_context(p: Person, q: Question, r: str, records: list, memo: dict) -
     """ENMITY (v12 B37.13, A-16; the doer's side of ED-IN-0337's criminal context) [ASSUMPTION; medium; Jordan to correct; revert: drop
     `enmity` from `fight`'s line]: BOTH (1) A REASON -- he holds a dispute against `r` (`person_q.holds_dispute`, read at the same
     fixtures as `challenge`'s `dispute` stem, `OwnStateReader.read`), or `r` is a RIVAL for a seat: his own ledger names `r` holding a
-    seat (`person_q.holders_named`, inheriting its over-inclusion) that a title he himself holds may claim (`SUCCESSIONS`, list form);
+    seat (`person_q.holders_named`, inheriting its over-inclusion) that a title he himself holds may claim: `SUCCESSIONS`, and for a head seat with no list
+    the house's other rostered seats (v19: what a person can know of `state/gate.py::claim_titles`, which also counts seats founded in play);
     and (2) HOSTILITY -- his own rows against `r` (`person_q.held_against`, `own_stance_declines`' reader), summed as `stance_toward`
     sums (valence x weight) and read as a share of `STANCE_MAX` clamped at -1, at or below `Fixtures enmity_floor`. No new relation is
     stored. The clamp makes any floor below -1 unreachable: that is the control (-2.0, H-1321's revert), where the context never holds;
@@ -1156,7 +1161,9 @@ def _enmity_context(p: Person, q: Question, r: str, records: list, memo: dict) -
         return False
     if "rivals" not in memo:           # depends on the actor alone, never on `r`: one pass over the successions per call
         held = _held_objects(p)
-        memo["rivals"] = frozenset(h for seat, titles in SUCCESSIONS.items() if held.intersection(titles)
+        claims = {head: tuple(s for s in SEATS_OF_FACTION.get(f, ()) if s != head) for f, head in HEAD_SEAT.items()}
+        claims.update(SUCCESSIONS)
+        memo["rivals"] = frozenset(h for seat, titles in claims.items() if held.intersection(titles)
                                    for h in holders_named(p.ledger, seat) if h != p.id)
     return r in memo["rivals"] or holds_dispute(
         p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
