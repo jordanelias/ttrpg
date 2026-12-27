@@ -99,7 +99,7 @@ is reported in. Name the conflict; never silently rank them.
   a correction that a ruling, ledger row or precedent has already overruled, or that conflicts with the
   game's intent (§0.06, P-01..P-15); check before proposing. (3) Do not build while the issue can be
   resolved by simplifying or refining what exists (edit the owner, cut, reuse). If you must build, build it
-  as lightly and flexibly as the need allows, on the existing primitives.
+  on the existing primitives, **"as small and simple as possible without losing robustness" (RULED, Jordan, 2026-12-27, a standing rule for all building).**
 - **Max effort on the deliverable named by the current milestone** (done = **the behaviour executes**,
   §0.2): the most thorough path *that deliverable* warrants, verified over plausible, finished rather
   than sampled. **Work is this session's work if Jordan asked for it this session, or it traces to an

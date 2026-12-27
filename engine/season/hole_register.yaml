@@ -9769,15 +9769,15 @@ rows:
     source:    "M.C, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
   - id:        H-2323
     tier:      1
-    hole:      "WHAT KEEPS A PERSON FROM DOING EVERYTHING THAT COSTS HIM NOTHING (M.C). An order spends neither five and no day, and his own business only a day, so the computed chooser would send every order he can form (210 `issue` on three matters for one ruler, seed 0) and fill ninety days with what he does not care for."
+    hole:      "WHAT KEEPS A PERSON FROM DOING EVERYTHING HE CAN (M.C). An order spends neither five and no day, and his own business only a day, so the computed chooser would send every order he can form (210 `issue` on three matters for one ruler, seed 0) and fill ninety days, and his five meetings and five written pieces, with what he does not care for."
     kind:      "FORMULA"
     owner:     "Jordan, who corrects the assumption; `decision/choose.py::pack_scenes`"
     grade:     "assumption"
-    default:   "past the first thing he does in a stretch, what spends neither five is done only at a score above 0; one order about one matter goes to one person a stretch [ASSUMPTION; Jordan to correct]"
+    default:   "past the first thing he does in a stretch, anything, a meeting or a letter included, is done only at a score above 0; one order about one matter goes to one person a stretch [ASSUMPTION; Jordan to correct]"
     site:      "decision/choose.py::pack_scenes, off `Ranked.leans`; a player's own pick is asked neither"
     sweep:     ["both tests (SHIPPED)", "neither: everything he can form"]
     unblocks:  "the computed season in days"
-    cite:      "`engine/season/tests/test_season_days.py::test_the_computed_chooser_does_for_nothing_only_what_he_leans_to_and_orders_a_thing_once`"
+    cite:      "`engine/season/tests/test_season_days.py::test_the_computed_chooser_does_after_his_first_thing_only_what_he_leans_to_and_orders_a_thing_once`, `::test_a_letter_he_does_not_lean_to_is_not_written_to_use_up_his_letters_but_what_he_would_do_first_is`"
     source:    "M.C, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
 
   # block DAYS-ANSWER

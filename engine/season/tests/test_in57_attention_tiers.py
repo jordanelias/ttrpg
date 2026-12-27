@@ -45,6 +45,7 @@ from ..data.rosters import QUESTION_SOURCES, SITTING_PREDICATES
 from ..harness import populated as POP
 from ..boot.realm import build_realm
 from ..loop import driver as DRV
+from ..data.verbs import CONCLUDED_STEM
 from ..queries import world_q
 from ..queries.person_q import deed_valence
 from ..harness import probes as P
@@ -417,6 +418,11 @@ def _doer_stamps(w):
                 # himself"), so it records no act of its holder's whatever caused the Event, even a sitting his own act opened: `doer` None.
                 assert c.doer is None and c.subject != p.id, (p.id, c)
                 sitting += 1
+                continue
+            # A CONCLUSION IS NOT ITS MAKER'S DEED: `loop/witness.py` (B11.73) deposits what a `reconstruct` reached with `doer=None` -- it records whom he concluded did it.
+            if c.predicate.startswith(CONCLUDED_STEM + ":"):
+                assert c.doer is None, (p.id, c)
+                unstamped += 1
                 continue
             # v17 M.C: A FOUND DEED IS NOT THE FINDER'S. What an inquiry turns up is deposited `inferred`, caused by the finding and by the deed found, and records the deed
             # (`_found_claims`, `doer=None`); no realm season reached a find before the season had its days.
