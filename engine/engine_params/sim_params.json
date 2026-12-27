@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 626,
-    "uncited": 504,
+    "total": 627,
+    "uncited": 505,
     "of_which_assumption_grade": 7
   },
-  "count": 626,
+  "count": 627,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 65,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 329,
+    "engine.season.settings": 330,
     "engine.season.realm": 11
   },
   "params": [
@@ -4074,6 +4074,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years` # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures age_at_build`, graded `assumption`: no source states the value]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.majority_years",
+      "name": "majority_years",
+      "value": 16,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: workplans/valoria_workplan_v19_part9.md, the age of majority drafted at 16 for Jordan to correct]",
       "citation": null,
       "citation_grade": null
     },
