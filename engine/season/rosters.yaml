@@ -5948,14 +5948,14 @@ tables:
       whose control arm cannot break the claim is not a control.
     cells:
       harbour:
-        grain: 208   # [ASSUMPTION; Jordan to correct; v19 FIELDS: a whole year, brought in at autumn]
+        grain: 201   # [ASSUMPTION; Jordan to correct; v19 FIELDS: a whole year, brought in at autumn]
         salt:  45    # [ASSUMPTION; Jordan to correct; v18 FOOD/1, A2: a quiet season makes the salt it eats (at 30 the built realm made about 400 a season and ate 550)]
       seam:
         ore:    50
         timber: 10
       body: {}
       field:
-        grain: 208   # [ASSUMPTION; Jordan to correct; v19 FIELDS: a whole year, brought in at autumn]
+        grain: 201   # [ASSUMPTION; Jordan to correct; v19 FIELDS: a whole year, brought in at autumn]
 
   band_floors:
     source: "#353 §12.1 / L5 — the band edges a crossing fires on. `H-08`."

@@ -1371,7 +1371,9 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # B12c.02: the hands ratio, ONE per rung (`world_q.labour_ratios`), read here and handed down unchanged; `()` at `labour_mode: off`, which
     # `settlements.produce` reads as 1. It is read AFTER this season's body pass above, so a cohort that starved to its death this MATTER does not
     # work this MATTER's yield, and a body it lost counts at what it was left.
-    prod = _step_call(PRODUCE)(world_q.produce_input(w, scale_, factor, produced_on, world_q.labour_ratios(w)))
+    hands = world_q.labour_ratios(w)
+    short_of_hands = {rid for rid, ratio in hands if ratio < 1}
+    prod = _step_call(PRODUCE)(world_q.produce_input(w, scale_, factor, produced_on, hands))
     yielded = {row.rung: (dict(row.produced), dict(row.credited)) for row in prod.rows}
 
     for rid in sorted(w.rungs):
@@ -1418,7 +1420,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 causes=[c for c in (prior_y, dry) if c] or [ROOT],
                 # B12b.25 (A-54, C3-R7): THE YIELD IS A FACT WITH A SIZE -- the produced map, sorted, and the band this territory's season draw
                 # landed in (`None` at the control: nothing is drawn). A receipt field a chronicle may print; no reader in the loop branches on it.
-                spec=(tuple(sorted(produced.items())), world_q.season_band_of(w, ground)))
+                spec=(tuple(sorted(produced.items())), world_q.season_band_of(w, ground)) + (("short of hands",) if rid in short_of_hands else ()))
         prior_s = w.last_emission_of("stores.changed", rid)
         # v10 CR-23: the credit is this rung's last write of the LARDER MOTION, so the stock report rides it (the spoilage write after it attaches a second, net of spoilage like this one).
         # `r.stores` already holds the debit above (the gate applies a write in the call).

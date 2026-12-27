@@ -69,6 +69,8 @@ def test_a_town_that_lost_half_its_people_is_short_of_hands_and_brings_in_half()
     assert dict(world_q.labour_ratios(whole))[rung] == 1 and ratios[rung] == pytest.approx(0.5)
     _barrier(whole, AUTUMN), _barrier(halved, AUTUMN)
     assert 0 < _harvest(halved, rung) <= _harvest(whole, rung) // 2 + 1
+    said = {e.changes[0].subject: e.changes[0].spec for e in halved.log if e.kind == "yield.taken"}
+    assert said[rung][-1] == "short of hands", said[rung]
     unfounded = _fresh()          # control: with no founding named, the same halved town works in full
     unfounded.fixtures = unfounded.fixtures.sweep("hands_at_founding", ())
     unfounded.persons[crowd].weight //= 2
