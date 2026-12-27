@@ -942,7 +942,8 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
         key_of[e.id] = key
 
     def fall_at(e) -> Optional[str]:
-        where = _about_of(e)
+        a = act_of.get(e.id)                        # an act's own subject: a seizure writes the holding, not the town
+        where = subject_of(a) if a is not None else _about_of(e)
         return where if e.kind in FALLS and where in seats else None
 
     def weight(e) -> int:
@@ -977,7 +978,8 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             store = next((o for o in e.observed if str(o.predicate).startswith("stores:")), None)
             if e.kind == "stores.changed" and store is not None:
                 text = f"{words.name(store.subject)} had {store.value} {str(store.predicate)[7:].replace('_', ' ')} in store"
-        if where and where not in text and not e.kind.startswith("field."):
+        there = a is not None and subject_of(a) in w.rungs and e.kind not in ("march.declared", "travel.set_out")      # what was done was done to a place
+        if where and where not in text and not there:
             text += f", {'from' if e.kind in ('march.declared', 'travel.set_out') else 'at'} {where}"
         fallen = fall_at(e)
         if fallen:
