@@ -931,6 +931,12 @@ _ARC_ABEAM_TOL_DEG = 0.01   # [JUSTIFIED: float drift of the contact means is ~5
 _ARC_COINCIDENT = 1e-6       # [JUSTIFIED: a thousand times units._BODY_TOL (1e-9), far below the 5e-5 drift: two means this close have no bearing]
 
 
+def _stands_ahead(at, by, facing):
+    """Sides are judged by place (decision A, question 8): whoever stands half a cell or more ahead of `at` along `facing` is in front of it,
+    whatever the angle of the bearing."""
+    return _ahead(at, by, facing) >= CELL_RADIUS
+
+
 def _contact_face(dfd, atk, dfd_cells, atk_cells):
     """The face of `dfd` that `atk` strikes, in the struck body's frame: `F` front, `L` or `R` its two flanks, `B` rear. The reader of a
     contact's face for the arc (`_arc_of`) and for the face count (`_compute_atom_sides`); `_compute_front_fixers` reads whole-body centroids and is a separate reader."""
@@ -939,7 +945,7 @@ def _contact_face(dfd, atk, dfd_cells, atk_cells):
         return 'F'   # no bearing (the two contact means coincide): nothing is struck from a side
     front = dfd.front()
     zone, angle = octagon_angle(by, at, front)
-    if zone == 'GREEN':
+    if zone == 'GREEN' or _stands_ahead(at, by, front):
         return 'F'
     # The rear is behind: past abeam AND at least half a cell back along the front. A striker level with the end of the files is on a
     # flank, though a wheel of a few degrees puts its bearing past 90 (A3's half-cell, ED-MB-0166, for the rear alone).
@@ -1095,13 +1101,13 @@ def stand_spread(unit, t, wave=-1):
 def stand_cells(unit, atom, cells, shock):
     """Ask each cell of `cells` (`{cell id: the arc it is struck on}`) to stand, one `stand_draw` each, and apply the rolls (`stand_apply`).
     Returns the share of the body's men whose cells broke. One `draw` event names the body's outcome on the trace: Failure where the cells broken
-    by this shock hold at least `CELL_BREAK_ROUT_FRAC` of the body's men, Partial where the body gives ground, else Success."""
+    by this shock hold half the body's men or more, Partial where the body gives ground, else Success."""
     asked = sorted(c for c in cells if atom.cell_troops.get(c, 0.0) > 0 and not atom.cell_broken(c))
     if not asked:
         return 0.0
     rolls = {c: stand_draw(unit, atom, shock._replace(arc=cells[c]), c) for c in asked}
     broke, failed = stand_apply(atom, rolls)
-    band = Degree.FAILURE if broke >= CELL_BREAK_ROUT_FRAC else Degree.PARTIAL if failed >= CELL_BREAK_ROUT_FRAC else Degree.SUCCESS
+    band = Degree.FAILURE if 2 * broke >= 1 else Degree.PARTIAL if 2 * failed >= 1 else Degree.SUCCESS
     trace_event('draw', tick=shock.tick, side=unit.faction, unit=getattr(atom, 'name', '?'), kind='stand', band=DEGREE_LABEL[band])
     return broke
 
@@ -1109,7 +1115,7 @@ def stand_cells(unit, atom, cells, shock):
 def stand_apply(atom, rolls, drives=True):
     """What a body's cell rolls (`{cell id: stand_draw result}`) do: a cell that `breaks` breaks (it strikes nobody, shakes the cells beside it
     and counts toward the body's broken share, `Unit.break_cell`); the body gives ground (the `yielding` switch, `gave_ground`) when the men of
-    the cells that failed to stand (gave ground or broke) are at least `CELL_BREAK_ROUT_FRAC` of the BODY's men -- the basis the break rule
+    the cells that failed to stand (gave ground or broke) are half the BODY's men or more -- the basis the break rule
     reads (`broken_cell_share`), so a few struck cells never move a body on their own. The body itself breaks by the rule every broken cell
     already answers to (the tick's rout check), never on one roll. Returns `(broke, failed)`, both shares of the body's men."""
     men = atom.troop_total()
@@ -1120,9 +1126,9 @@ def stand_apply(atom, rolls, drives=True):
     for c, r in rolls.items():
         if r == STAND_BREAKS:
             atom.break_cell(c)
-    if not atom.cell_morale and broke >= CELL_BREAK_ROUT_FRAC:   # MB_CELL_MORALE off: no cell to break, the body breaks on the share
+    if not atom.cell_morale and 2 * broke >= 1:   # MB_CELL_MORALE off: no cell to break, the body breaks on the share
         atom.set_morale(0.0)
-    if drives and failed >= CELL_BREAK_ROUT_FRAC:
+    if drives and 2 * failed >= 1:
         atom._yield_ordered = False   # driven past what it was told: from here it is driven back, not giving ground
         if atom.unit_type != 'ranged':   # the switch is for melee bodies (`Unit.yield_active`); left set on archers it would wait for the day they take up a spear
             atom.yielding = True
@@ -1213,16 +1219,33 @@ def _charge_size(charge, dfd_cells, t):
     return _charge_shock_sigma(charge.unit_dfd, dfd_cells, charge.row['stand'], charge.dfd, t) / MB_CHARGE_SIGMA * LEVEL_CHARGE_CAP
 
 
+_ARC_OF_ZONE = {zone: arc for arc, zone in _ZONE_OF_ARC.items()}
+
+
+def _cell_arcs(atk, dfd, dfd_links):
+    """`{struck cell: 'front' | 'flank' | 'rear'}`: for each cell of `dfd` in contact, the arc the cells of `atk` it touches stand in, read off
+    where that cell's own men look (its facing; `octagon_angle` on the mean of their live positions, and `_stands_ahead`)."""
+    apos, dpos = atk.cell_positions(), dfd.cell_positions()
+    out = {}
+    for c, touching in dfd_links.items():
+        pts = [apos[a] for a in touching if a in apos]
+        if not pts or c not in dpos:
+            continue
+        centre = (fmath.ltr_sum(r for r, _c in pts) / len(pts), fmath.ltr_sum(k for _r, k in pts) / len(pts))
+        facing = dfd.get_cell_facing(*c)
+        zone, _ang = octagon_angle(centre, dpos[c], facing)
+        out[c] = 'front' if _stands_ahead(dpos[c], centre, facing) else _ARC_OF_ZONE[zone]
+    return out
+
+
 def stand_sites(reads, t, charge, bout):
     """The two contact sites of the stand draw, for the pair's `reads` (`_pair_reads`, taken BEFORE the pair's own resolution: the charge latch is set
     there), EACH STRUCK CELL ROLLING FOR ITSELF (ED-MB-0167): a CHARGE (the first tick of contact by an enemy whose closing speed was above base pace,
     once per charger and struck unit) asks every struck cell to stand with the arc it is struck on and the charge's moral shock (`_charge_size`);
-    else each struck cell asks once a bout (`bout`: the pair's first army's) on the first tick the unit is struck on a FLANK or REAR. The arc is the
-    unit's (`_arc_of`, the block's front): a cell's own facing is not yet fit to read it, since a marching cell turns to the middle of the enemy unit and
-    the outer cells of a wide line face nearly sideways in a head-on fight. [ASSUMPTION: the unit's arc until cells face by the command facing,
-    `ED-MB-0166` rulings C1 and A2b; Jordan to correct] A unit that broke already, or has no cell in contact, rolls nothing."""
+    else each struck cell asks once a bout (`bout`: the pair's first army's) on the first tick it is struck on a FLANK or REAR. Each struck cell judges
+    its own arc from where its own men look (`_cell_arcs`). A unit that broke already, or has no cell in contact, rolls nothing."""
     for _side, atk, dfd, unit_atk, unit_d, arc, dfd_cells, _atk_cells, charging, _links in reads:
-        arcs = {c: arc for c in dfd_cells}
+        arcs = _cell_arcs(atk, dfd, _links)
         rolled = getattr(dfd, '_stand_arc_cells', None)
         if rolled is None:
             rolled = dfd._stand_arc_cells = {}
@@ -1283,7 +1306,7 @@ def support_strain(atom, contacts):
     """`{cell id: strain}` for the cells of `atom` whose support is pulled more than one way (ED-MB-0168; Jordan's statements 4 to 8: one shrinking pool
     refills the front, the further apart the contacts the worse, a pincer worst). `contacts` is `[(enemy unit, atom's contact cells, its contact
     cells)]` of enemies still fighting. Each face struck (`_contact_face`) has a way into the body `a` (the mean contact axis, `_contact_axis`) and a
-    weight `q`, the share of that side's rim cells that are struck. A cell stands behind a face when it is at least `BEHIND_LINE` along `a` from the
+    weight `q`, the share of the unit's standing men struck from it, so large and small units bear the same. A cell stands behind a face when it is at least `BEHIND_LINE` along `a` from the
     foremost struck cell (the support draw's own depth test). Its strain is `sum(q) - |sum(q a)|` over the faces it stands behind: 0 for one, up to
     `2 q` for two opposite; no scale is chosen, and another contact can only add. Cells behind fewer than two faces carry none."""
     here = atom.cell_positions()
@@ -1301,15 +1324,15 @@ def support_strain(atom, contacts):
         face[2] += axis[1] * len(mine)
     if len(faces) < 2:
         return {}
-    fr, fc = atom.front()
-    outward = {'F': (fr, fc), 'B': (-fr, -fc), 'L': (-fc, fr), 'R': (fc, -fr)}
+    men = fmath.ltr_sum(atom.cell_troops.get(c, 0.0) for c in live)
+    if men <= 0:
+        return {}
     pulls = []
     for name in sorted(faces):
         struck, ar, ac = faces[name]
         mag = fmath.hypot(ar, ac) or 1.0
         ar, ac = ar / mag, ac / mag
-        rim = _rim_cells(atom, outward[name])
-        q = min(1.0, len(struck) / len(rim)) if rim else 1.0
+        q = min(1.0, fmath.ltr_sum(atom.cell_troops.get(c, 0.0) for c in struck) / men)
         pulls.append((q, ar, ac, min(here[c][0] * ar + here[c][1] * ac for c in struck)))
     strain = {}
     for c in live:
@@ -1326,8 +1349,12 @@ def stand_strain(unit_a, unit_b, pairs, t):
     """The pulled-apart pool, once a tick: every unit's strain is read off the tick's contacts before either army is asked (no order between the sides),
     then each strained cell not already asked by a flank or rear roll this bout rolls to stand against it. One draw a cell a bout (the key carries
     no tick), judged again as the strain grows. A cell that fails to stand breaks or not; strain alone never sets the body giving ground."""
-    contacts = {}
+    contacts, engaged = {}, {}
     for p in pairs:
+        for atom, cells in ((p['atom_a'], p['a_cells']), (p['atom_b'], p['b_cells'])):
+            if cells:
+                engaged.setdefault(id(atom), set()).update(cells)
+                atom._fought = True   # an army holds while a formed unit of it has not fought (`Army._line_gone`)
         for dfd, atk, mine, theirs in ((p['atom_a'], p['atom_b'], p['a_cells'], p['b_cells']), (p['atom_b'], p['atom_a'], p['b_cells'], p['a_cells'])):
             if not (dfd.routed or atk.routed or atk.disordered):
                 contacts.setdefault(id(dfd), []).append((atk, mine, theirs))
@@ -1344,6 +1371,29 @@ def stand_strain(unit_a, unit_b, pairs, t):
             if broke:
                 stand_apply(atom, broke, drives=False)
                 trace_event('draw', tick=t, side=army.faction, unit=getattr(atom, 'name', '?'), kind='strain', band=DEGREE_LABEL[Degree.FAILURE])
+    _ask_spent(unit_a, unit_b, engaged, t)
+
+
+def _ask_spent(unit_a, unit_b, engaged, t):
+    """Tired men with nobody fresh behind them are asked to stand, once a clash (decision A, question 8): each engaged cell whose column has no
+    stamina left (the column ledger holds the whole file's) rolls on the ordinary obstacle. A cell that fails to stand breaks or not."""
+    bout = getattr(unit_a, '_bout', 0)
+    for army in (unit_a, unit_b):
+        spent = {b.col for b in (getattr(army, 'col_grid', None) or ()) if b.alive() and b.stamina <= 0}
+        if not spent:
+            continue
+        for slot, atom in enumerate(army.units):
+            if atom.routed or not atom.cell_morale:
+                continue
+            rolls = {}
+            for c in sorted(engaged.get(id(atom), ())):
+                if file_key(slot, c) in spent and atom.spent_asked.get(c) != bout and atom.cell_troops.get(c, 0.0) > 0 and not atom.cell_broken(c):
+                    atom.spent_asked[c] = bout
+                    rolls[c] = stand_draw(army, atom, Shock('spent', t, 'front', False), c)
+            broke = {c: r for c, r in rolls.items() if r == STAND_BREAKS}
+            if broke:
+                stand_apply(atom, broke, drives=False)
+                trace_event('draw', tick=t, side=army.faction, unit=getattr(atom, 'name', '?'), kind='spent', band=DEGREE_LABEL[Degree.FAILURE])
 
 
 # ─── PURSUIT (G-11) ─────────────────────────────────────────────────────
@@ -1445,7 +1495,7 @@ def resolve_feigned_retreat(pursuer, feigning_unit, tick=0):
         while baits and stand_spread(feigning_unit, tick, wave):
             wave += 1
         for bait in baits:
-            if bait.routed or bait.eff_morale <= 0 or bait.broken_cell_share() >= CELL_BREAK_ROUT_FRAC:
+            if bait.routed or bait.eff_morale <= 0 or 2 * bait.broken_cell_share() >= 1:
                 return {'recognized': False, 'overextended': False, 'real': True}
     if feigned_retreat_recognized(pursuer):
         return {'recognized': True, 'overextended': False, 'real': False}

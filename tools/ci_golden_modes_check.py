@@ -70,7 +70,7 @@ FIELD_PINS = {
     # to track config.py's own default, same reason MB_AMMO_ENABLED's pin moved when THAT default
     # flipped -- an ambient ROUT_CASCADE_FRAC in the runner must produce a named red, not a silent
     # check against a superseded value.
-    'ROUT_CASCADE_FRAC': '0.6', 'REFORM_CHECK_ENABLED': '0',
+ 'REFORM_CHECK_ENABLED': '0',
     'MB_CELL_DAMAGE': '0', 'MULTI_SIDE_SHOCK': '0.5',
     'OCTAGON_LOCAL_REACH': '2.0', 'FACING_REACTION_TICKS': '2',
     'LANCHESTER_ENABLED': '1',

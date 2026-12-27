@@ -385,6 +385,9 @@ class Unit:
     cell_morale: Dict[Tuple[int, int], float] = field(default_factory=dict)
     # [ED-MB-0041 phase 2b] Per-cell strength at seed time + each cell's OWN drawn break-point.
     cell_start_troops: Dict[Tuple[int, int], float] = field(default_factory=dict)
+    column_breakpoint: Dict[int, float] = field(default_factory=dict)   # each column's own loss break-point, drawn once (`core/state.py::_break_of_losses`)
+    rout_breakpoint: float = None                                      # the unit's own, the same draw
+    spent_asked: Dict[Tuple[int, int], int] = field(default_factory=dict)  # the clash each cell was last asked to stand for being spent
     cell_breakpoint: Dict[Tuple[int, int], float] = field(default_factory=dict)
     cell_felled: Dict[Tuple[int, int], float] = field(default_factory=dict)   # men felled in each cell (`percell._apply_with_spill`); the cell's break-point reads it, so men passed forward break nothing
     panic_seen: frozenset = frozenset()   # broken cells whose neighbours have already rolled (`orchestration.stand_spread`)
@@ -2147,18 +2150,29 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         return bool(self.cell_morale) and self.cell_morale.get(cid, 1.0) <= 0.0
 
     def broken_cell_share(self):
-        """Fraction of this subunit's LIVE troops standing in broken cells.
+        """Fraction of this subunit's LIVE troops standing in COLUMNS that are gone: files with no steady cell left.
 
-        Weighted by troops, not cell count, for the same reason the morale aggregate is: three men in a
-        shattered corner should not count the same as a hundred in a broken centre.
+        A column with one steady cell is still held, whatever has given way ahead of or behind it (decision A, question 8).
+        Weighted by troops, for the same reason the morale aggregate is.
         """
         if not self.cell_morale:
             return 0.0
-        tot = sum(self.cell_troops.values())
+        files = {}
+        for cid, men in self.cell_troops.items():
+            if men > 0:
+                held = files.setdefault(cid[1], [0.0, False])
+                held[0] += men
+                held[1] = held[1] or not self.cell_broken(cid)
+        tot = sum(men for men, _held in files.values())
         if tot <= 0:
             return 0.0
-        gone = sum(t for cid, t in self.cell_troops.items() if self.cell_broken(cid))
-        return gone / tot
+        return sum(men for men, held in files.values() if not held) / tot
+
+    def unit_gone(self):
+        """A unit is gone when it has no men left, or all its columns are (no cell with men still stands)."""
+        if self.troop_total() <= 0:
+            return True
+        return bool(self.cell_morale) and not any(men > 0 and not self.cell_broken(cid) for cid, men in self.cell_troops.items())
 
     def get_cell_facing(self, orig_r, orig_c):
         """Return the facing vector for a cell. Defaults to advance_dir if never moved."""
@@ -2716,42 +2730,40 @@ class Army:
         return sum(b.stamina * b.density for b in blocks) / tot
 
     def _broken_share(self):
-        """[ED-MB-0041] Fraction of this unit's STARTING strength sitting in routed units.
+        """Fraction of this army's STARTING men who stand in columns that are gone: all of a routed unit's, and of the rest
+        the share in gone columns (`Unit.broken_cell_share`). Counted in men, so cutting the same men into more units does
+        not change it.
 
-        Weighted by `_start_troops` -- the per-BATTLE strength snapshot, re-based at each campaign
-        boundary by multi.reset_morale_between_battles -- so a unit that enters its third battle already
-        depleted measures collapse against the strength it actually started that battle with, not
-        against its original spawn size. `troop_count` is the fallback for a subunit built without the
-        snapshot; note it is itself a static nominal (it returns `self.troops`), NOT a live count, so
-        both terms are strength-at-start and neither shrinks as the body takes casualties. That is the
-        property this needs: the numerator must grow monotonically as sections break, and a live weight
-        would let a collapsing army read as progressively more intact.
+        Weighted by `_start_troops` -- the per-BATTLE strength snapshot, re-based at each campaign engagement boundary by
+        `reset_positions`. A live weight would let a collapsing army read as progressively more intact.
         """
         tot = sum((getattr(a, '_start_troops', 0) or a.troop_count) for a in self.units)
         if tot <= 0:
             return 1.0 if self.units else 0.0
-        gone = sum((getattr(a, '_start_troops', 0) or a.troop_count)
-                   for a in self.units if a.routed)
-        return gone / tot
+        return sum((getattr(a, '_start_troops', 0) or a.troop_count) * (1.0 if a.routed else a.broken_cell_share())
+                   for a in self.units) / tot
+
+    def _line_gone(self):
+        """The army's line has given way: more of its men stand in gone columns than still stand, and it has no formed unit
+        that has not yet fought, or a lull has gone by since the line went (an unused reserve holds it only that long)."""
+        gone = self._broken_share()
+        if gone <= 1.0 - gone:
+            self._gone_bout = None
+            return False
+        now = getattr(self, '_bout', 0)
+        if getattr(self, '_gone_bout', None) is None:
+            self._gone_bout = now
+        fresh = any(not u.routed and not getattr(u, '_fought', False) and u.troop_total() > 0 for u in self.units)
+        return not fresh or now > self._gone_bout
 
     def derive_rout(self):
-        # Army-level rout DERIVED from subunit state (per-subunit rout, Jordan directive): the unit routs
-        # when its general is gone (Command<=0), when the broken share of its spawn strength reaches
-        # ROUT_CASCADE_FRAC, or when its troop-weighted
-        # aggregate morale reaches 0 (the canonical Morale-0 rout, §A.4/§A.12, now read as the composite).
-        # A routed unit's units all rout (the whole body flees). Single-subunit: agg_morale == the lone
-        # subunit's morale == unit.morale, so this fires exactly when the old `unit.morale<=0` did (byte-exact).
+        # Army-level rout DERIVED from unit state: the army routs when its general is gone (Command<=0), when its line has
+        # given way (`_line_gone`), or when its troop-weighted aggregate morale reaches 0 (the canonical Morale-0 rout,
+        # §A.4/§A.12, read as the composite). A routed army's units all rout (the whole body flees).
         if self.routed:
             return
-        # [ED-MB-0041] The rout test is a contagion FRACTION of spawn strength -- see config.ROUT_CASCADE_FRAC for
-        # the mechanism. [A8, ED-MB-0067 Part A / ED-MB-0071] The threshold is live for any Army with >1
-        # subunit (byte-exact only for a single-subunit Army, where the share is a 0/1 step function regardless of
-        # the threshold's value -- see config.py's own comment for the sweep and its campaign-inertness caveat).
-        # At threshold 1.0 specifically, `share >= 1.0` is exactly `all(a.routed ...)`, since the share can only
-        # reach 1.0 when none are left unbroken -- `test_rout_contagion.py::test_threshold_1_0_is_inert` pins that
-        # boundary directly.
         # [B19.54] With the stand draw on, a commander's removal is drawn unit by unit (`battle_loop.run_battle`), not an army-wide rout here.
-        if (self.command <= 0 and STAND['arm'] != 'on') or self._broken_share() >= ROUT_CASCADE_FRAC or self.agg_morale() <= 0:
+        if (self.command <= 0 and STAND['arm'] != 'on') or self._line_gone() or self.agg_morale() <= 0:
             self.routed = True
             for a in self.units:
                 a.routed = True

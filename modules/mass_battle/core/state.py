@@ -12,6 +12,45 @@ from modules.mass_battle.percell import column_exhausted  # the one exhaustion r
 __all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase']
 
 
+def _rout_resilience(atom):
+    """[ED-MB-0031] A subunit's inherent resistance to a morale break, 0..1, from its stable quality: Discipline
+    (2->0, 5->1, saturating) blended with starting Morale on the 1-7 scale. A steady body skews its break-point toward
+    ROUT_CAP_FRAC, a loose one toward ROUT_ONSET_FRAC. Starting values, so casualty timing does not change the odds."""
+    disc = max(0.0, min(1.0, (atom.eff_discipline_start - 2.0) / 3.0))  # [canonical: FORK:c451bcb:engine/params/factions/stats_1_7_scale.md — discipline 2->0/5->1 normalization, same curve as resolution._disc_prep]
+    ms = getattr(atom, 'eff_morale_start', 0) or 0
+    # [canonical: FORK:c451bcb:engine/params/factions/stats_1_7_scale.md — attributes on the 1-7 scale] normalize starting morale to 0..1
+    mor = max(0.0, min(1.0, ms / 7.0)) if ms else 0.5
+    return 0.5 * disc + 0.5 * mor
+
+
+def _break_point(atom):
+    """[ED-MB-0031, Jordan 2026-07-23: routs at 15% (early) to 30% (upper).] One drawn break-point in the
+    [ROUT_ONSET_FRAC, ROUT_CAP_FRAC] casualty band, skewed by `_rout_resilience`."""
+    return ROUT_ONSET_FRAC + (ROUT_CAP_FRAC - ROUT_ONSET_FRAC) * rngsource.get().random() ** (1.0 / (0.5 + _rout_resilience(atom)))
+
+
+def _break_of_losses(atom):
+    """Losses break a column and a unit (ED-MB-0031): each column of `atom` draws its own point once and all its cells
+    give way when the share of its men lost crosses it; the unit draws its own and routs when its losses cross that."""
+    start, live = {}, {}
+    for cid, men in atom.cell_start_troops.items():
+        start[cid[1]] = start.get(cid[1], 0.0) + men
+        live[cid[1]] = live.get(cid[1], 0.0) + atom.cell_troops.get(cid, 0.0)
+    for col in sorted(start):
+        if start[col] <= 0:
+            continue
+        point = atom.column_breakpoint.get(col)
+        if point is None:
+            point = atom.column_breakpoint[col] = _break_point(atom)
+        if 1.0 - live[col] / start[col] >= point:
+            for cid in atom.cell_start_troops:
+                if cid[1] == col and atom.cell_troops.get(cid, 0.0) > 0 and not atom.cell_broken(cid):
+                    atom.break_cell(cid)
+    if atom.rout_breakpoint is None:
+        atom.rout_breakpoint = _break_point(atom)
+    return 1.0 - atom.cohesion >= atom.rout_breakpoint
+
+
 def morale_check_phase(unit_a, unit_b, phase_idx):  # noqa: ARG001
     """Phase-boundary morale = exhaustion pressure ONLY (D-7).
     Per-tick morale handles casualty-based triggers separately.
@@ -84,12 +123,10 @@ def morale_check_phase(unit_a, unit_b, phase_idx):  # noqa: ARG001
             # already collapsing by canon still routs; this only pulls the break EARLIER, into the band.
             # [ED-MB-0041, ED-MB-0168] The cell loop, run once per phase alongside the body-wide morale steps above: each cell gives way at its own
             # casualty break-point, drawn in the historical 15-30% band (ED-MB-0031). Panic then runs cell to cell (`orchestration.stand_spread`);
-            # no body draws a break-point of its own and no cell is pulled to the body's average.
+            # no cell is pulled to the body's average. Each column and the unit have a point of their own as well (`_break_of_losses`).
             if atom.cell_morale:
                 atom.check_cell_breaks()
-                # A subunit whose broken cells hold a decisive share of its men has come apart as a BODY, even if its aggregate morale is still
-                # positive -- the men are present but the formation is not. [ASSUMPTION: half (`CELL_BREAK_ROUT_FRAC`), Jordan to correct]
-                if not atom.routed and atom.broken_cell_share() >= CELL_BREAK_ROUT_FRAC:
+                if _break_of_losses(atom) or atom.unit_gone():
                     atom.routed = True
 
 
@@ -109,12 +146,8 @@ def rout_resolution(unit_a, unit_b, phase_idx):  # noqa: ARG001
         for atom in u.units:
             if atom.routed:
                 continue
-            # [ED-MB-0036, UNIT_ROUT_FLOOR]. A subunit also breaks when its
-            # aggregate troop total falls below UNIT_ROUT_FLOOR — too few men left to hold as a coherent
-            # body, independent of the morale track (config.py: "a subunit routs when its aggregate total
-            # falls below this"). Complements the morale<=0 break above.
-            if atom.eff_morale <= 0 or atom.troop_total() < UNIT_ROUT_FLOOR:
-                atom.routed = True   # this subunit breaks ("a section of the line") — morale collapse OR too few left
+            if atom.eff_morale <= 0 or atom.unit_gone():
+                atom.routed = True   # this subunit breaks ("a section of the line") — morale collapse, or no column left
         u.derive_rout()              # unit routs iff agg morale <= 0 / all units routed / general gone (byte-exact single-subunit)
             # No pursuit damage from Standard infantry (canonical: Fast only).
             # Pursuit damage will be handled at the battle-map level (level 2)
