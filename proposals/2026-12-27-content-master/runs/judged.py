@@ -1,5 +1,5 @@
 """Prototype, in memory only: a speech carries what it bears on; whoever heard it judges it by their own creed; speech the Church forbids may be charged.
-usage: judged.py ARM DRAW   ARM = shipped | heresy | obedience"""
+usage: judged.py ARM DRAW   ARM = shipped | heresy | obedience | leanonly (judged by creed, not chargeable) | chargeonly (chargeable, not judged by creed)"""
 import sys; sys.path.insert(0,'proposals/2026-12-27-content-master/runs')
 import io,contextlib,json
 with contextlib.redirect_stdout(io.StringIO()):
@@ -10,7 +10,7 @@ from engine.season.loop import effects_information as EI
 from engine.season.harness import storybar as SB
 from engine.season.state.carriers import subject_of
 arm,draw=sys.argv[1],int(sys.argv[2]); GAIN=2.0
-SIDE={'heresy':{"solmund_orthodoxy":-1,"einhir_restoration":1},'obedience':{"solmund_orthodoxy":1,"einhir_restoration":-1},'shipped':{}}[arm]
+SIDE={'heresy':{"solmund_orthodoxy":-1,"einhir_restoration":1},'obedience':{"solmund_orthodoxy":1,"einhir_restoration":-1},'shipped':{}}[{'leanonly':'heresy','chargeonly':'heresy'}.get(arm,arm)]
 s=Scene(); [stand(s,x,CHURCH) for x in [YRSA]+WHO]; s.knows(YRSA,YRSA)
 r=s.do(YRSA,"utter",YRSA,_id="spb6",**(ORTHO if arm=='obedience' else HERESY)); wit(s,s.last)
 PROP=next(p for p in s.w.propositions if p not in BASE.propositions)
@@ -18,13 +18,13 @@ RP=PQ.regard_parts
 def heard(led): return any(c.subject==PROP and c.predicate=='proposition.uttered' for c in led)
 def rp(p,ref,fx=None):
     x=RP(p,ref,fx)
-    if ref==YRSA and SIDE and p.id!=YRSA and heard(p.ledger):
+    if arm!='chargeonly' and ref==YRSA and SIDE and p.id!=YRSA and heard(p.ledger):
         x=x._replace(judged=x.judged+GAIN*sum(PQ.conviction_stand(p,a)*v for a,v in SIDE.items()))
     return x
 PQ.regard_parts=rp
 CO=PQ.charge_offence
 def co(led,matter,said):
-    if SIDE.get('solmund_orthodoxy',0)<0 and matter==YRSA and isinstance(said,Said) and said.predicate in('proposition.uttered','proposition.believed') and heard(led): return True,'heresy'
+    if arm!='leanonly' and SIDE.get('solmund_orthodoxy',0)<0 and matter==YRSA and isinstance(said,Said) and said.predicate in('proposition.uttered','proposition.believed') and heard(led): return True,'heresy'
     return CO(led,matter,said)
 for m in (PQ,OP,EI): m.charge_offence=co
 before={x:rg(s,x,YRSA) for x in WHO}

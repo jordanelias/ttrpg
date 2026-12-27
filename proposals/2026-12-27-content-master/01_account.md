@@ -26,3 +26,26 @@ three at most. Two reasons were found by running: a listener is treated as an op
 cancels whatever they believe; and with that floor lifted the difference was still within chance at 40. So the missing
 subject is necessary and is not enough, and any card for it has to be tested on what people *think and do next*, not only
 on who wins the argument.
+
+
+## 3. The same hole, found six times, and why it was dropped each time
+
+The place is one line: `engine/season/seam/wrappers/sigma.py`, `proceeding_input`, `bears: dict = {}`. Two more places want the same
+thing: how a person judges a deed (`queries/person_q.py::deed_valence`, by the kind of deed alone) and what a charge is about
+(`offences.yaml: tag`, which nothing reads).
+
+| when | who found it | what became of it |
+|---|---|---|
+| 6 October | the draft on creeds, kept as a note in `rosters.yaml` (`affiliation_engagement`): what is *said* offends a creed by its content, "which needs a tag on the Proposition or Record ... No such tag exists" | written down beside the table it limits. No plan item. |
+| 7 November | the premise-check of persuasion (pull request 578), hole H-268: a believer resists an argument no more than anyone | handed to the hearing redesign of mid-November, which built the empty place and left "what tags a matter bears on" undecided for a later item, B27.05. That item built the argument's direction and passed the subject along "read by nobody" |
+| 6 December | the v13 review, row SC-08, which also measured it: with random subjects **no verdict of 41 moved**; at the most extreme, 6 did | marked "after longer hearings", as low yield. Never scheduled |
+| 17 December | `ED-SC-0067`: "decided, still open", waiting on the missing piece, "nothing ships inert for it" | waited |
+| 24 December | the content session, first in its order of work ("the channel is shown to work; nothing feeds it"). Became K06 | split in two for v17. The tags on offences were written (LAW-1). The one line that reads them (SIG-1, size S) was never built |
+| 27 December | v19 | SIG-1 is named as "carried" by SENTENCE, whose work, files and test never mention it. Part 7 sends it to COURT, noting that a later source "describes it as signature places": two things had the same name. The 7 November row sits on ARGUMENT, which does not own the place |
+
+**Three reasons, in order of weight.**
+1. **It was always tested by who wins the argument, and by that test it looks worthless.** December read 0 of 41. This session read 3 of
+   40 at most. Both are right. What it changes is what the listeners *do next*, and nobody had asked.
+2. **It belongs to no part of the game.** Courts, talk, faith, war and the deck each met it, wrote it on their own list, and waited for
+   another part to supply it.
+3. **It was split into data and the line that reads the data**, and the halves went to different sessions.
