@@ -1,7 +1,7 @@
 """v16 B38.84 (the design B38.51, `U5d_SE` edit 3; A-56, A-81): THE `riot` ROW, on a hand-built town. Lane: the season loop.
 
-The town is `harness/scarce.py::governed`'s hungry settlement (its populace ONE COHORT) with a seat at the settlement itself and five Sites there. The populace's own
-ledger holds a shortfall claim about the settlement, so `queries/world_q.py::riot_place` names the settlement and the `restive` term stamps it `Restive`, the class
+The town is `harness/scarce.py::governed`'s hungry settlement (its populace ONE COHORT) with a seat at the settlement itself and five Sites there. The populace went short
+at the last MATTER, so `queries/world_q.py::riot_place` names the settlement and the `restive` term stamps it `Restive`, the class
 `riot` forms on. The band is planted (`loop/resolve.py::degree_of`), so each test asks the real fold what each band writes and emits.
 """
 from __future__ import annotations
@@ -10,7 +10,8 @@ import pytest
 
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
-from ..data.requires import SHORTFALL_PREDICATE
+from ..data.requires import Observation
+from ..data.rosters import HUNGER_BEGAN, HUNGER_ENDED
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..harness import scarce as S
@@ -18,16 +19,18 @@ from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..seam.wrappers.sigma import contest_input
-from ..state.carriers import Act, Claim, Office, Site, Tenure
+from .test_cr56_matter_stamped import _witnessed
+from ..state.carriers import Act, Event, Office, Site, Tenure
+from ..state.ids import ROOT
 
 TOWN_SEAT = "off_town_bailiff"
 # Five Sites at the town [JUSTIFIED: test-fixture conditions, not game values -- distinct, so the Site the fold chooses (the highest) is one of them by its condition]
 SITES = (("s_wall", "garrison", 900), ("s_hall", "dwelling", 700), ("s_row", "dwelling", 500), ("s_byre", "dwelling", 300), ("s_hut", "dwelling", 100))
 
 
-def _town(short: bool = True, walled: bool = True, fixtures=DEFAULT_FIXTURES):
-    """The hungry town, a seat at the settlement held by the steward, five Sites there (the garrison only if `walled`), and, if `short`, the populace's own
-    claim of a grain shortfall at the settlement (the claim MATTER's drained-larder write deposits)."""
+def _town(short: bool = True, walled: bool = True, fixtures=DEFAULT_FIXTURES, hunger: bool = True, asked: bool = True):
+    """The hungry town, a seat at the settlement held by the steward, five Sites there (the garrison only if `walled`), and, if `short`, the populace gone
+    short of grain at the last MATTER."""
     w = S.governed(0, fixtures)
     w.offices[TOWN_SEAT] = Office(TOWN_SEAT, "Bailiff of the Hungry Town", S.HUNGRY, ["issue"], faction=S.GOVERNING_FACTION)
     w.add_tenure(Tenure("t_town_seat", S.STEWARD, TOWN_SEAT, "hold", 0))
@@ -35,8 +38,16 @@ def _town(short: bool = True, walled: bool = True, fixtures=DEFAULT_FIXTURES):
         if walled or kind != "garrison":
             w.sites[sid] = Site(sid, S.HUNGRY, kind, condition=cond)
     if short:
-        w.persons[S.POPULACE].ledger.append(Claim("c_short", S.POPULACE, S.HUNGRY, f"{SHORTFALL_PREDICATE}:grain", 15, 0, "firsthand",
-                                                  w.fixtures.get("confidence_default"), "own"))
+        w._subsistence_shortfall[S.POPULACE] = {"grain": 15}      # what MATTER writes of a crowd that went short (v19 OWN HUNGER)
+    if hunger:
+        w.log.append(Event("e_hunger", HUNGER_BEGAN, [], [ROOT], emitted_at=w.tick, observed=(Observation(S.HUNGRY, "hunger", "starving"),)))
+    if asked:                                                     # it asked its lord, the letter reached the steward, and a season has gone by
+        d = SeasonDriver(w)
+        out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="a_ask", actor=S.POPULACE, verb="petition", payload={"record": "rec_ask", "subject": S.HUNGRY, "to": S.STEWARD, "from": S.HUNGRY})],
+                        contest_max_depth=w.fixtures.get("contest_max_depth"))
+        w.log.extend(out)
+        _witnessed(w, d, out)
+        w.tick += 1
     return w
 
 
@@ -56,7 +67,7 @@ def _fold(w, band, monkeypatch):
 
 
 def test_a_short_cohort_riots_at_its_town_and_each_band_writes_its_cell(monkeypatch):
-    """Formation: the short populace forms `riot` on ONE place, the settlement its nearest seat sits at; with no shortfall claim it forms none, and the steward (not short)
+    """Formation: the short populace forms `riot` on ONE place, the settlement its nearest seat sits at; fed, it forms none, and the steward (not short)
     forms none. The fold, band by band: Overwhelming and Success lower exactly one Site (the highest) and emit `riot.made`; Partial writes nothing and emits `riot.made`;
     Failure lowers the cohort's body to the next body floor beneath it and emits `riot.put_down`. Each band also moves the world's turmoil by exactly one."""
     w = _town()
@@ -81,6 +92,43 @@ def test_a_short_cohort_riots_at_its_town_and_each_band_writes_its_cell(monkeypa
         assert world_q.clock(w, "turmoil") == turmoil + 1, band
         checked += 1
     assert checked >= 4
+    # v19 OWN HUNGER (RISING, part 1): it asks before it riots, rises once for each hunger, and a plea still standing into a new hunger counts after a season of it
+    pop = lambda w: world_q.riot_place(w, w.persons[S.POPULACE])
+    assert pop(_town()) == S.HUNGRY
+    assert pop(_town(hunger=False)) is None and pop(_town(asked=False)) is None and pop(_town(short=False)) is None
+    w = _town()
+    w.tick -= 1
+    assert pop(w) is None, "it rose in the season it asked"
+    w = _town()                                                   # the hunger is a season old, the plea is this season's
+    w.log.append(Event("e_old", HUNGER_BEGAN, [], [ROOT], emitted_at=-1, observed=(Observation(S.HUNGRY, "hunger", "starving"),)))
+    w.tick = 0
+    assert pop(w) is None, "asked this season"
+    w = _town()
+    del w.records["rec_ask"]                                      # no plea stands: answered, or the paper gone
+    assert pop(w) is None, "nothing unanswered"
+    for band in ("Success", "Failure"):
+        w = _town()
+        _fold(w, band, monkeypatch)
+        assert pop(w) is None, band
+    w = _town()
+    w.sites.clear()                                               # nothing to wear: the fold refuses it, and that was its try
+    assert _fold(w, "Success", monkeypatch) == ["riot.refused"] and pop(w) is None
+    w = _town()
+    w.log.append(Event("e_fed", HUNGER_ENDED, [], [ROOT], emitted_at=w.tick, observed=(Observation(S.HUNGRY, "hunger", "fed"),)))
+    assert pop(w) is None, "the hunger is over"
+    w.tick += 1
+    w.log.append(Event("e_hunger_2", HUNGER_BEGAN, [], [ROOT], emitted_at=w.tick, observed=(Observation(S.HUNGRY, "hunger", "starving"),)))
+    w.tick += 1
+    assert pop(w) is None, "the old plea has not stood a whole season of the new hunger"
+    w.tick += 1
+    assert pop(w) == S.HUNGRY, "a plea still standing is a plea"
+    _fold(w, "Success", monkeypatch)                              # once a hunger, not once ever
+    assert pop(w) is None
+    w.log.append(Event("e_fed_2", HUNGER_ENDED, [], [ROOT], emitted_at=w.tick, observed=(Observation(S.HUNGRY, "hunger", "fed"),)))
+    w.tick += 1
+    w.log.append(Event("e_hunger_3", HUNGER_BEGAN, [], [ROOT], emitted_at=w.tick, observed=(Observation(S.HUNGRY, "hunger", "starving"),)))
+    w.tick += 2
+    assert pop(w) == S.HUNGRY, "it rose over the last hunger and may over this one"
 
 
 def test_the_walls_of_the_place_weigh_on_the_riot(monkeypatch):

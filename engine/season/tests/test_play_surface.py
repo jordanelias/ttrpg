@@ -28,6 +28,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from ..data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES
 from ..boot.realm import build_realm
 from ..data.requires import OWN_STATE_STEMS
 from ..data.verbs import VERB_TABLE
@@ -803,9 +804,13 @@ class _Seat:
 
 @pytest.fixture(scope="module")
 def seat_run():
-    """The King on the pipe for one season at seed 0."""
-    client = _Seat()
-    assert serve(0, 1, [KING], rin=client, wout=client) is not None
+    """The King on the pipe for one season at seed 0, in stretches of nine days (FORMS, v19: in the shipped eighteen the third pick now finishes inside its stretch, so nothing
+    waits; nine days hold it over, which is the fate the test asks to see told)."""
+    with pytest.MonkeyPatch.context() as m:
+        for fx in (DEFAULT_FIXTURES, REALM_FIXTURES):
+            m.setitem(fx._v, "season_laps", 10)
+        client = _Seat()
+        assert serve(0, 1, [KING], rin=client, wout=client) is not None
     return client
 
 

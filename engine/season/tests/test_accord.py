@@ -4,17 +4,20 @@ A faction's head accepts the holder of the realm's highest office and keeps thei
 """
 from __future__ import annotations
 
+import random
+
 import pytest
 
+from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import HEAD_SEAT, faction_prop_id
 from ..data.verbs import VERB_TABLE
-from ..decision import options
+from ..decision import choose as CH, options
 from ..harness.populated import build_realm
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as Q
 from ..seam.contest import Resolution
-from ..state.carriers import Act, Proposition, Tenure
+from ..state.carriers import Act, Candidate, Person, Proposition, Tenure
 
 pytestmark = pytest.mark.notice_off
 
@@ -73,6 +76,9 @@ def test_no_accord_is_drawn_on_a_war_or_a_creed():
     draft = lambda form, on: _fold(w, d, Act(f"a_{form}_{on}", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": on, "to": other, "form": form}))
     for on in ("prop_war", CROWN):
         assert draft("accord", on) == ["covenant.refused"] and draft("tribute", on) == ["covenant.offered"], on
+    # FORMS (v19): and what is offered at all -- only for a reason, one way drawn by appeal, whatever order the ways were listed in
+    _a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where_the_challenger_hates()
+    _the_way_of_a_thing_is_drawn_by_appeal_and_the_order_of_a_list_decides_nothing()
 
 
 def test_land_an_accord_binds_counts_toward_the_ending():
@@ -174,6 +180,7 @@ def test_an_accord_binds_land_and_no_seat():
 
 def test_an_army_on_bound_ground_is_there_by_leave():
     from .test_strife_flows import P
+    from ..data.requires import Observation
     from ..state.carriers import Event
     for form, occupied in (("accord", False), ("tribute", True)):
         w = _accord(form=form)
@@ -183,6 +190,24 @@ def test_an_army_on_bound_ground_is_there_by_leave():
         w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, land, "set", "Event", "exists")], ["a_arr"], w.tick))
         standing = any(t.kind == "occupation" and t.closed is None for t in Q.troubles(w))
         assert standing is occupied, (form, standing)
+        for t in w.tenures:                          # he stands there: the licence reads the same way the trouble does
+            if t.kind == "contain" and t.subject == captain and t.live:
+                t.until = w.tick
+        w.add_tenure(Tenure("t_stands", captain, land, "contain", since=w.tick))
+        w.log.append(Event("e_at", "army.arrived", [], ["a_arr"], w.tick, observed=(Observation(captain, "at", land),)))
+        assert Q.occupies(w, land, CROWN) is occupied, form
+        if not occupied:                        # the word runs both ways, and ends in war
+            theirs, mine = _lands(w, CROWN)[0], Q.hold_force(w, HEAD_SEAT["Hafenmark"]).subject
+            for t in w.tenures:
+                if t.kind == "contain" and t.subject == mine and t.live:
+                    t.until = w.tick
+            w.add_tenure(Tenure("t_guest", mine, theirs, "contain", since=w.tick))
+            w.acts.append(Act(id="a_back", actor=mine, verb="march", payload={"subject": theirs}))
+            w.log.append(Event("e_back", "army.arrived", [], ["a_back"], w.tick, observed=(Observation(mine, "at", theirs),)))
+            assert not Q.occupies(w, theirs, HAF), "the acceptor is a guest on the maker's land too"
+            _fold(w, SeasonDriver(w), Act("a_war", mine, "declare", payload={"subject": CROWN}, via=HEAD_SEAT["Hafenmark"]))
+            assert Q.at_war(w, HAF, CROWN), "fixture: the war did not stand"
+            assert Q.occupies(w, theirs, HAF), "two at war are no guests"
         if not occupied:                        # a town he came to there and that is later razed has no territory over it to look up
             town = next(r for r, g in w.rungs.items() if g.kind == "settlement" and land in Q.ancestry(w, r))
             w.acts.append(Act(id="a_town", actor=captain, verb="march", payload={"subject": town}))
@@ -210,7 +235,7 @@ def test_the_accord_is_offered_to_the_highest_head_alone(seat, offered):
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
     head, nobody = Q.hold_force(w, HEAD_SEAT["Varfell"]).subject, "p_nobody"
     got = lambda subject, to: {b.get("form") for b in options._form_fan(me, VERB_TABLE["covenant"], [{"subject": subject, "to": to}], office)}
-    assert "tribute" in got("prop_x", head), "control failed -- the seat is offered no covenant form at all"
+    assert "homage" in got("prop_x", nobody), "control failed -- the seat is offered no covenant form at all"
     assert ("accord" in got("prop_x", head)) is offered
     assert "accord" not in got("prop_x", nobody), "an accord was offered to a man who heads no faction he knows of"
     assert "accord" not in got(CROWN, head), "an accord was offered on a faction's own creed"
@@ -234,3 +259,32 @@ def test_the_leave_covers_the_acceptors_territories_and_only_what_they_hold_ther
     w.acts.append(Act(id="a_arr", actor=Q.hold_force(w, HEAD_SEAT["Valorsmark"]).subject, verb="march", payload={"subject": town}))
     w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, town, "set", "Event", "exists")], ["a_arr"], w.tick))
     assert any(t.kind == "occupation" and t.closed is None for t in Q.troubles(w)), "an army there read as there by leave"
+
+
+def _a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where_the_challenger_hates():
+    """FORMS (v19): a tribute and a ward are never offered, no decree is blank, and a wrong that is neither grave nor hated is fought to first blood."""
+    w = build_realm(0)
+    SeasonDriver(w)
+    office = HEAD_SEAT["Valorsmark"]
+    me = w.persons[Q.hold_force(w, office).subject]
+    for t in me.tenures:
+        if t.kind == "hold" and t.object == office:
+            t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
+    got = lambda verb: {b.get("form") for b in options._form_fan(me, VERB_TABLE[verb], [{"subject": "prop_x", "to": "p_nobody"}], office)}
+    assert got("covenant") and not got("covenant") & {"tribute", "capitulation", "wardship", "peace", "peace_letter"}
+    assert got("issue") and None not in got("issue"), "a blank decree was offered"
+    bags = [{"subject": "p_nobody", "stakes": term} for term in ("yield", "blood", "death")]
+    assert [b["stakes"] for b in options._form_fan(me, VERB_TABLE["challenge"], bags, fx=w.fixtures)] == ["blood"]
+
+
+def _the_way_of_a_thing_is_drawn_by_appeal_and_the_order_of_a_list_decides_nothing():
+    me, fx = Person("p_a"), DEFAULT_FIXTURES
+    ways = [Candidate("covenant", "prop_x", {"to": "p_b", "form": f}) for f in ("homage", "farm")]
+    appeal = {"homage": 0.10, "farm": 0.08}
+    led = {"homage": 0, "farm": 0}
+    for seed in range(200):
+        draw = lambda pid, purpose, seed=seed: random.Random(f"{seed}:{pid}:{purpose}")
+        heads = [CH.lead_with_drawn_ways(order, lambda c: appeal[c.operands["form"]], me, fx, draw)[0].operands["form"] for order in (ways, ways[::-1])]
+        assert heads[0] == heads[1], "the order of the list decided which way led"
+        led[heads[0]] += 1
+    assert led["homage"] > led["farm"] > 20, f"the better way must lead more often and the other still sometimes: {led}"

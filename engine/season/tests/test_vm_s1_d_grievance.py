@@ -58,6 +58,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
 from engine.dice_engine.sigma_leverage import record_odds
 from engine.substrate import composition
 
+from ._every_reason import every_reason
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import CHALLENGE_KIND, CHALLENGE_TERMS, ENDING_UNDECIDED
 from ..data.verbs import VERB_TABLE
@@ -443,7 +444,8 @@ def _ripen(w, d):
     return out
 
 
-def test_challenges_carry_two_or_more_force_values_and_a_stakes():
+def test_challenges_carry_two_or_more_force_values_and_a_stakes(monkeypatch):
+    every_reason(monkeypatch)          # v19 FORMS: every term has its reason here; which a challenger would name is `test_accord.py`'s
     w = _scene()[0]
     see(w, DUKE, OTHER, w.tick)      # `challenge`'s `with` cell: the King, whom the Duke knows, is offered only once the Duke has seen him
     stakes = sorted(c.operands.get("stakes") for c in _challenges(w))

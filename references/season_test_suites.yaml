@@ -83,6 +83,7 @@ suites:
     - vm_s1_b_documents
     - vm_s1_d_grievance
   fa:
+    - occupation_by_march
     - strife_execution
     - command_basis
     - cp_t02_01_death_names_seats
@@ -298,6 +299,7 @@ suites:
     - voices
     - wants_end
   in:
+    - measure
     - boot_module
     - check_requirements
     - cl_thrust_b01_arc_reader

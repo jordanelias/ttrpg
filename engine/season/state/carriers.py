@@ -27,6 +27,7 @@ from types import MappingProxyType
 from typing import Any, Mapping, NamedTuple, Optional
 
 from ..data.days import MET, WROTE
+from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX
 from ..data.rosters import (
@@ -749,8 +750,21 @@ class Scene:
         at effort `e` fills `1 + e` of the scene's `interactions_per_scene`, so effort's whole cost is the acts
         the person does not take in that scene. With no act carrying effort (the shipped chooser) this is
         `len(self.acts)`. DERIVED FROM THE ACTS EVERY TIME, never stored: a filter that rewrites `acts` (`loop/
-        deliberate.py::_drop_what_was_already_done`) cannot leave it stale."""
-        return sum(1 + effort_of(a) for a in self.acts)
+        deliberate.py::_drop_what_was_already_done`) cannot leave it stale.
+
+        ONE ACT FILLS NO SLOT (v19 AGREEMENTS; Jordan's `ED-IN-0600`, paperwork must not use up what a scene has): the maker's hand-over of a paper drawn earlier in this same
+        scene, to a party of that paper (`choose.py::pack_scenes` packs it only in a meeting with them) -- a `delivery_sourced` act, at no effort, whose paper is `rec:<id>` of a
+        `terms_drafted` act here, once a paper. It is the end of drawing it, not a further thing done; every other `give` fills its slot."""
+        drawn = {f"rec:{a.id}": (a.payload or {}).get("to") for a in self.acts if a.verb in TERMS_DRAFTED}
+        filled = 0
+        for a in self.acts:
+            d = a.payload if isinstance(a.payload, dict) else {}
+            paper = d.get("subject")
+            if a.verb in DELIVERY_SOURCED and paper in drawn and d.get("to") == drawn[paper] and not effort_of(a):
+                del drawn[paper]       # one hand-over a paper
+                continue
+            filled += 1 + effort_of(a)
+        return filled
 
     @property
     def met(self) -> int:

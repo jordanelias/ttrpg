@@ -295,7 +295,7 @@ rosters:
     # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
     optional:
       dispensation: [form, warrant]
-      case:         [offence] # v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
+      case:         [offence, unheard] # v19 COURT NAMED: `unheard`, the sentence saying why no court can hear it, written only then. v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
       account:      [to]      # v17 NEWS/3: the person the account concerns, `said.subject` where that is a person and not its writer; `give` then forms to him
 
   rung_kinds:
@@ -1305,7 +1305,13 @@ rosters:
       equal by a TEST (`engine/season/tests/test_pc10b_challenge_record.py`), never by an import and never re-declared
       unchecked. `_eff_challenge` refuses a `stakes` outside it; a computed challenge names none, and its duel is fought
       under `duel_terms`' `accept` line, `blood` since v11 CR-87. [ASSUMPTION; medium; Jordan to correct -- the three
-      terms; revert: no terms, a duel is lethal, as before.]
+      terms; revert: no terms, a duel is lethal, as before.] v19 FORMS (decision C9): `when` is the reason a challenger would name each term (`decision/options.py::_form_fan`):
+      `any` always; `grave_wrong` when the wrongs they hold against the challenged reach `betrayal_band`; `hatred` when what they hold against them is at or below
+      `enmity_floor`. [ASSUMPTION; Jordan to correct; revert: drop `when`]
+    when:
+      yield: grave_wrong
+      blood: any
+      death: hatred
     values: [yield, blood, death]
 
   mortal_causes:
@@ -3395,7 +3401,7 @@ rosters:
       document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads
       what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the
       addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him
-      in person; without this deposit `accept` could not tell it from any other document. A `covenant`'s dispensation is not listed: who learns what it says is `give`'s (`test_give.py`). `petition` (v12 B25.05, S2B §3 with v14 D-21 (c), H-299 [ASSUMPTION; medium;
+      in person; without this deposit `accept` could not tell it from any other document. A `covenant`'s dispensation is not listed: who learns what it says is whoever holds it (`give`'s) (`test_give.py`). `petition` (v12 B25.05, S2B §3 with v14 D-21 (c), H-299 [ASSUMPTION; medium;
       Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked.
       Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's
       fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the
@@ -3714,8 +3720,8 @@ rosters:
       transfer: [amount_share]
       # v12 B32.05 (COL_A edit 4; SYN_A §2 `choice_sourced`): `issue` AND `covenant` CARRY `form`, AN `instruments.yaml` FORM, AND ITS RANGE IS FILTERED PER CANDIDATE, NOT A CLOSED SET
       # (`data/verbs.py::FORM_KEY`, no `CHOICE_RANGES` entry): `decision/options.py::_form_fan` offers each form whose `made_by` is the verb and whose `grantor_act` the exercised
-      # seat's grant carries (`data/instruments.py::forms_made_by`), PLUS the bare decree for `issue` (the bag as it was, no `form`), so every writ formed before is formed
-      # still. A covenant always names a form (COL_A: the empty choice is `issue`'s). The chosen form rides the payload and `loop/effects_information.py::_mint_dispensation`
+      # seat's grant carries (`data/instruments.py::forms_made_by`), where the person has a reason for it (`offered_when`, v19 FORMS).
+      # Every decree and every covenant names a form: a blank one is not offered. The chosen form rides the payload and `loop/effects_information.py::_mint_dispensation`
       # writes it into the Record's content (`record_kinds.optional`). [ASSUMPTION; medium; Jordan to correct; revert: delete these two lines, and both mint bare.]
       issue: [form]
       covenant: [form]
@@ -3756,7 +3762,7 @@ rosters:
       applies to `to` as to any `with` conjunct (`decision/options.py::opening_set`): an addressee his own ledger places elsewhere
       is not offered, so an absent addressee costs no scene. Person-side and World-free (AX-2). A writ (a `dispensation` minted by
       `issue`) is proclaimed and its answers form from the claim of its issue (A-21), not from this road; the paper is still
-      evidence a bench can be shown, so it is tendered too, and a covenant and a challenge, which stay in person, reach their
+      evidence a bench can be shown, so it is tendered too, and a covenant and a challenge, which stay in person (a covenant drawn up in a meeting is given in the same scene), reach their
       addressee by it. ONE LOADER, `data/verbs.py::DELIVERY_SOURCED`, refused at import for a verb the table lacks or a row whose
       cell binds no `to`. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and a held paper is tendered only on a
       question that carries it.]
@@ -5817,6 +5823,15 @@ rosters:
     # `uncounted` (v18 COUNCIL/1): a rung he was refused for want of a council's count and still lacks (`world_q.rungs_lacking`); `petition` answers it. Its own row because `complaint` asks a shortfall
     # claim, which a lord refused a levy does not hold. [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `uncounted` term]
     uncounted:   {answered_by: [petition]}
+    # v19 AGREEMENTS (D5, `ED-SC-0102`): A PAPER OF TERMS PUT IN HIS HAND (`world_q.terms_in_hand`, the term `terms_held`): `commit` answers its terms (his word), `destroy_record` the paper
+    # itself (he tears it up: a refusal), and keeping it is neither -- a choice, never a forced yes. `give` is not named: a paper addressed to its holder is offered back to nobody. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    terms_held:  {answered_by: [commit, destroy_record]}
+    # v19 AGREEMENTS: A PAPER HE DREW, STILL IN HIS HAND, ITS ADDRESSEE NOW IN HIS TOWN (`world_q.terms_to_hand`): `give` answers it, the ordinary `give` at the common worth; silent once handed
+    # over. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    terms_to_hand: {answered_by: [give]}
+    # `own_hunger` (v19 OWN HUNGER): the town a crowd is short in this season (`world_q.short_here`); `petition` answers it. Its own row because a crowd knows its own empty belly without the claim
+    # about a store that `complaint` asks, as `uprooted` is grounded. Silent while its plea stands. [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `own_hunger` term]
+    own_hunger:  {answered_by: [petition]}
     # (Jordan, 2026-12-24): the common people move only when hungry, homeless or in danger. `uprooted` is named on the question of a cohort `world_q.uprooted` finds so placed.
     # `cohorts_only` (this row's key, boolean, default false): a cohort FORMS the answering verbs only on a question naming this occasion, a named person as before. It adds no worth: its id is
     # the person's own, which no `migrate` subject matches, so it restricts and does not pull.

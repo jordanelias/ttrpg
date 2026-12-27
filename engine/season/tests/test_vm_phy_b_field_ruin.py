@@ -18,17 +18,15 @@ def _razes(w, pid):
 
 
 def test_raze_forms_only_on_a_town_his_seat_may_ruin():
-    """Over every person at build, a formed `raze` subject is a town `towns_occupied` names, and each of those is held by another faction beside people of his own faction: the licence is
-    presence (`occupying_faction`, R-6), so the build's residents in a town held by another faction DO license it (nobody forms zero: measured, set_s_003 and four others at seed 0)."""
+    """Decision A1: as built, nobody has marched anywhere, so no person forms `raze` or has a town to ruin, though members of one faction live in another's towns. CONTROL: the next test, where an army
+    that marched in does."""
     w = build_realm(0)
-    formed = checked = 0
+    checked = 0
     for pid in sorted(w.persons):
         if w.persons[pid].tenures:
             checked += 1
-            razes = _razes(w, pid)
-            assert razes <= set(Q.towns_occupied(w, w.persons[pid])), pid
-            formed += len(razes)
-    assert checked >= 30 and formed > 0
+            assert _razes(w, pid) == set() and Q.towns_occupied(w, w.persons[pid]) == (), pid
+    assert checked >= 30
 
 
 def test_raze_forms_on_the_town_his_army_occupies_and_on_the_one_he_took_and_not_on_an_inherited_one():

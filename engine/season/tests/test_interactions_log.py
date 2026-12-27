@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import pytest
 
+from engine.season.data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED
+
 from ..harness import interactions as I
 from ..queries import person_q, world_q
 from ..state.carriers import Claim, Person, Question
@@ -47,7 +49,7 @@ def season_one():
     mp.setattr(I, "relation", spy)
     from engine.season.data.fixtures import DEFAULT_FIXTURES as _DF, REALM_FIXTURES as _RF
     for fixtures in (_DF, _RF):
-        mp.setitem(fixtures._v, "season_laps", 2)
+        mp.setitem(fixtures._v, "season_laps", 5)   # AIMS (v19): the full season (was 2): in two stretches nobody is now called to a court, so no road was taken
     mp.setitem(_DF._v, "stock_report", "crossing")   # the control: B12c.34's shipped `season` deposits a `stores:grain` claim that moves which rows are audited
     try:
         w, d, rows = I.run(FINDING_SEED, FINDING_SEASONS)
@@ -121,7 +123,8 @@ def test_the_re_read_table_is_the_choosers(season_one):
     assert acts and all(r["deliberation"] is not None for r in acts)
     # each is traced to a deliberation of the person who did it and to a candidate of that verb which he chose, an act of a meeting put off to a later day among them
     chose = {r["i"]: r["actor"] for r in delib}
-    assert all(chose[r["deliberation"]] == r["actor"] and r["candidate"]["chosen"] and r["candidate"]["verb"] == r["verb"] for r in acts)
+    # v19 AGREEMENTS: the hand-over packed behind a drawing is traced to the drawing's own candidate
+    assert all(chose[r["deliberation"]] == r["actor"] and r["candidate"]["chosen"] and (r["candidate"]["verb"] == r["verb"] or (r["candidate"]["verb"] in TERMS_DRAFTED and r["verb"] in DELIVERY_SOURCED)) for r in acts)
 
 
 @pytest.mark.stretches(2)

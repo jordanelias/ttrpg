@@ -45,7 +45,7 @@ def test_a_real_seizure_closes_the_occupation_and_does_not_erase_it():
     w = M.build_realm(0)
     town = "set_s_036"                                                                    # the Church's, held through its territory
     crown = W.mustered(w, town, M.CROWN)
-    M._weigh(w, crown, 7)                                                                 # heads enough to take it unfought
+    M._weigh(w, crown, 9)                                                                 # heads enough to take it unfought
     w.acts.append(Act(id="a_arr", actor=crown[0], verb="march", payload={"subject": town}))
     w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, town, "set", "Event", "exists")], ["a_arr"], w.tick))
     before = [(t.sides, t.closed) for t in W.troubles(w) if t.kind == "occupation"]
@@ -62,17 +62,17 @@ def test_taking_the_territory_a_town_is_held_through_keeps_the_towns_occupation(
     w = M.build_realm(0)
     town, terr = "set_s_036", "terr_T9"
     crown = W.mustered(w, town, M.CROWN)
-    M._weigh(w, crown, 7)
+    M._weigh(w, crown, 9)
     w.acts.append(Act(id="a_arr", actor=crown[0], verb="march", payload={"subject": town}))
     w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, town, "set", "Event", "exists")], ["a_arr"], w.tick))
     ended = M._resolve_one(w, M._seize_act(town)) if town_first else None
-    M._station(w, crown, terr, "t_terr")
+    M._brought(w, [next(p for p in W.members(w, M.CROWN) if p not in crown)], terr, "t_terr")     # other soldiers take the territory; the town's stay in it
     took = M._resolve_one(w, M._seize_act(terr, act_id="z2"))
     assert [e.kind for e in took] == ["rung.seized"], [e.kind for e in took]
     row = [((M.CROWN, M.CHURCH), (ended or took)[0].id)]
-    assert [(t.sides, t.closed) for t in W.troubles(w) if t.kind == "occupation"] == row
+    assert [(t.sides, t.closed) for t in W.troubles(w) if t.kind == "occupation" and t.place == town] == row
     assert [e.kind for e in M._resolve_one(w, Act(id="rl", actor="p_npc_020", verb="release", payload={"subject": terr}))] == ["tenure.closed"]
-    assert [(t.sides, t.closed) for t in W.troubles(w) if t.kind == "occupation"] == row
+    assert [(t.sides, t.closed) for t in W.troubles(w) if t.kind == "occupation" and t.place == town] == row
 
 
 def test_an_occupation_outlives_the_holders_death_and_ends_when_he_lets_his_own_town_go():

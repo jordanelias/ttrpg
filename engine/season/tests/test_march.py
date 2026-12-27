@@ -53,6 +53,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 from engine.season.data.matrix import Step, WriteClass
+from engine.season.data.requires import Observation
 from engine.season.data.rosters import faction_prop_id
 from engine.season.decision.choose import make_chooser
 from engine.season.decision.options import opening_set
@@ -557,8 +558,16 @@ def _seize_kinds(w, target, **kw):
 
 def _occupy(w, town, actor, via, **kw):
     """March `actor`'s army (exercising `via`) onto `town` through the real fold, and assert it ARRIVED."""
-    kinds = [e.kind for e in _fold_one(w, _march_act(actor, town, via, **kw))]
-    assert "army.arrived" in kinds, kinds
+    act = _march_act(actor, town, via, **kw)
+    events = _fold_one(w, act)
+    arrival = next((e for e in events if e.kind == "army.arrived"), None)
+    assert arrival is not None, [e.kind for e in events]
+    # decision A1: who marched in is read off the log. FIXTURE EDIT, NAMED: the arrival alone is logged, not the fold, so neither the entry draw's reading nor the march cap
+    # (the subjects of other tests) enters the setup.
+    if act.id not in w.acts.ids():
+        w.acts.append(act)
+    w.log.append(Event(f"ev_in_{act.id}", "army.arrived", [], [act.id], w.tick, observed=arrival.observed))
+    _thin_townsfolk(w, town)                 # FIXTURE EDIT, NAMED: the town's own people are too few to stand against the army, which is not what these tests observe
 
 
 def _lap_end(w, events):
@@ -1099,7 +1108,8 @@ def _unheld_town_with(crown, church=0, guilds=0):
     assert world_q.holder_faction_of(w, "set_s_037") is None and not any(
         world_q.mustered(w, "set_s_037", f) for f in (CROWN, CHURCH, "fac_guilds"))
     for fac, n in ((CROWN, crown), (CHURCH, church), ("fac_guilds", guilds)):
-        _station(w, world_q.members(w, fac)[:n], "set_s_037", f"t_b21b06_{fac}")
+        if n:
+            _brought(w, world_q.members(w, fac)[:n], "set_s_037", f"t_b21b06_{fac}")
         assert len(world_q.mustered(w, "set_s_037", fac)) == n, (fac, n)
     assert len(world_q.seat_people_at(w, "off_king", "set_s_037")) == crown, "a sworn man of another faction stands there and joins the seat's count"
     return w
@@ -1107,14 +1117,14 @@ def _unheld_town_with(crown, church=0, guilds=0):
 
 def test_an_unheld_town_goes_to_the_strict_plurality_of_the_factions_mustered_there():
     """B21b.06, CP-T09-04 (a), HR-4's first residue: an unheld town licenses the seat's faction only when its people there are strictly more than EVERY other
-    faction's mustered there. The Crown (the seat `off_king`'s faction) at `set_s_037`: one against the Church's two is refused (before this item one person
-    licensed it), two against two is a tie and refused, three against two takes it -- the actor then holds the town; three against the Church's two AND
+    faction's mustered there, and the town's two weights of townsfolk with them (A1). The Crown (the seat `off_king`'s faction) at `set_s_037`: one against the Church's two is refused,
+    four against two and the town's two is a tie and refused, five takes it -- the actor then holds the town; five against the Church's two AND
     the Guilds' four is refused, the third faction counting. Each arm one change from the next."""
-    for crown, church, guilds in ((1, 2, 0), (2, 2, 0), (3, 2, 4)):
+    for crown, church, guilds in ((1, 2, 0), (4, 2, 0), (5, 2, 4)):
         w = _unheld_town_with(crown, church, guilds)
         assert occupying_faction(w, "off_king", "set_s_037", unheld=True) is None, (crown, church, guilds)
         assert EFFECTS["seize"](w, _seize_act("set_s_037")) is G.NO_CHANGE, (crown, church, guilds)
-    w = _unheld_town_with(3, 2)
+    w = _unheld_town_with(5, 2)
     assert occupying_faction(w, "off_king", "set_s_037", unheld=True) == CROWN
     change = EFFECTS["seize"](w, _seize_act("set_s_037"))
     assert change is not G.NO_CHANGE
@@ -1201,7 +1211,7 @@ def test_in13_a_retaking_closes_the_seizers_hold_under_the_seizure_basis(monkeyp
     Crown seizer's `hold` CLOSES under `seizure` -- not `T-m`, he is not the actor -- and Hafenmark's
     opens. One live `hold` on the settlement after."""
     w = build_realm(0)
-    _fold_one(w, _march_act("p_npc_033", "set_s_016", "off_spymaster"))
+    _occupy(w, "set_s_016", "p_npc_033", "off_spymaster")
     assert _seize_kinds(w, "set_s_016") == ["rung.seized"]
     first = world_q.hold_force(w, "set_s_016")
     _patch_won(monkeypatch)
@@ -1264,6 +1274,24 @@ def test_in13_h212_a_lone_resident_no_longer_takes_the_church_seat_at_seed_0_wit
     assert world_q.holder_faction_of(w, "set_s_036") == CHURCH
 
 
+def _brought(w, pids, town, tid, via=None):
+    """FIXTURE EDIT, NAMED: `pids` stand at `town` as SOLDIERS WHO MARCHED IN (decision A1): `_station`, and the arrival a march logs for them."""
+    _station(w, pids, town, tid)
+    w.acts.append(_march_act(pids[0], town, via, act_id=f"m_{tid}"))
+    w.log.append(Event(f"ev_{tid}", "army.arrived", [], [f"m_{tid}"], w.tick, observed=tuple(Observation(p, "at", town) for p in pids)))
+
+
+_TOWNSFOLK = 2       # the weights of townsfolk who live in `set_s_036` and in `set_s_037` (`cohorts.yaml`), on the town's side (decision A1)
+
+
+def _thin_townsfolk(w, town):
+    """FIXTURE EDIT, NAMED: every cohort living under `town` cut to one head, so none counts as the town's own people against an army (decision A1)."""
+    here = world_q._subtree(w, town)
+    for pid, home in world_q.residence_of(w).items():
+        if home in here and pid in w.persons and w.persons[pid].is_cohort:
+            w.persons[pid].weight = 1
+
+
 def _station(w, pids, town, tid):
     """FIXTURE EDIT, NAMED: each of `pids` re-housed to stand AT `town` (a live `contain` there, the old one closed), outside any write
     (this file observes who may seize, never how a man comes to stand somewhere)."""
@@ -1283,32 +1311,34 @@ def test_a_taken_territory_still_licenses_the_settlement_held_through_it():
     assert world_q.governing_hold(w, "set_s_007").object == "terr_T3" and holder == CROWN
     assert not world_q.mustered(w, "terr_T3", holder) and not world_q.mustered(w, "set_s_007", CHURCH)
     assert occupying_faction(w, "off_cardinal_prudence", "set_s_007") is None            # nobody of the Church stands there
-    _station(w, [world_q.members(w, CHURCH)[0]], "terr_T3", "tt")
+    _brought(w, [world_q.members(w, CHURCH)[0]], "terr_T3", "tt")
+    _weigh(w, [world_q.members(w, CHURCH)[0]], 5)          # more than the four weights of townsfolk in the town
     assert world_q.occupies(w, "set_s_007", CHURCH) and not world_q.mustered(w, "set_s_007", CHURCH)   # held through the territory alone
     assert occupying_faction(w, "off_cardinal_prudence", "set_s_007") == CHURCH
 
 
 def test_a_town_is_taken_when_the_seat_faction_outnumbers_the_holder():
-    """CP-T09-04 (b)'s other half, no field fought, FALSIFIER (2): the Crown's resident plus five more is six against the Church's six
-    -- a tie, which is not 'strictly more' -- and the seizure is refused; one Crown member more (seven against six) is `rung.seized`
+    """CP-T09-04 (b)'s other half, no field fought, FALSIFIER (2): eight Crown soldiers against the Church's six and the town's two weights of
+    townsfolk -- a tie, which is not 'strictly more' -- and the seizure is refused; one more (nine against eight) is `rung.seized`
     and the Crown holds the town. The Church's six are untouched throughout, so the one change is the Crown's count."""
     w = build_realm(0)
     church = world_q.mustered(w, "set_s_036", CHURCH)
     crown_elsewhere = [p for p in world_q.members(w, CROWN) if p not in world_q.mustered(w, "set_s_036", CROWN)]
-    assert len(crown_elsewhere) >= 6, "fixture moved: the Crown has fewer than six more members"
-    _station(w, crown_elsewhere[:5], "set_s_036", "t_b21b04_tie")
-    assert len(world_q.mustered(w, "set_s_036", CROWN)) == len(church) == 6
+    assert len(crown_elsewhere) >= 8, "fixture moved: the Crown has fewer than eight more members"
+    _brought(w, world_q.mustered(w, "set_s_036", CROWN) + crown_elsewhere[:7], "set_s_036", "t_b21b04_tie")
+    assert len(world_q.mustered(w, "set_s_036", CROWN)) == len(church) + _TOWNSFOLK == 8
     assert _seize_kinds(w, "set_s_036") == ["seize.refused"]
-    _station(w, crown_elsewhere[5:6], "set_s_036", "t_b21b04_more")
-    assert len(world_q.mustered(w, "set_s_036", CROWN)) == 7 and world_q.mustered(w, "set_s_036", CHURCH) == church
+    _brought(w, crown_elsewhere[7:8], "set_s_036", "t_b21b04_more")
+    assert len(world_q.mustered(w, "set_s_036", CROWN)) == 9 and world_q.mustered(w, "set_s_036", CHURCH) == church
     assert _seize_kinds(w, "set_s_036", act_id="z2") == ["rung.seized"]
     assert world_q.holder_faction_of(w, "set_s_036") == CROWN
 
 
 def test_a_held_town_is_taken_by_the_heavier_side_and_not_the_longer_list():
-    """WAR/2 (W6), the held town: the Crown's one resident against the Church's six takes it when he stands for seven heads and the six for one each."""
+    """WAR/2 (W6), the held town: the Crown's one soldier against the Church's six and the town's two takes it when he stands for nine heads and the six for one each."""
     w = build_realm(0)
     assert len(world_q.mustered(w, "set_s_036", CROWN)) == 1 and _seize_kinds(w, "set_s_036") == ["seize.refused"]
+    _brought(w, world_q.mustered(w, "set_s_036", CROWN), "set_s_036", "t_war2_in")      # he is there as a soldier
     # a field won there exempts its winner from the count, not the side it beat: the Church's victory at its own town licensed the Crown's one man
     w.acts.append(_march_act("p_npc_021", "set_s_036", "off_confessor", act_id="m_relief"))
     w.log.append(Event("ev_relief", "field.won", [], ["m_relief"], w.tick))
@@ -1317,7 +1347,9 @@ def test_a_held_town_is_taken_by_the_heavier_side_and_not_the_longer_list():
         w.acts.append(_march_act(actor, "set_s_036", via, act_id=f"m_{via}"))        # its own win licenses; an ally's after it leaves that be; the holder's ends it
         w.log.append(Event(f"ev_{via}", "field.won", [], [f"m_{via}"], w.tick))
         assert occupying_faction(w, "off_king", "set_s_036") == licensed, via
-    _weigh(w, world_q.mustered(w, "set_s_036", CROWN), 7)
+    _weigh(w, world_q.mustered(w, "set_s_036", CROWN), 8)
+    assert _seize_kinds(w, "set_s_036", act_id="z1c") == ["seize.refused"]      # eight against eight
+    _weigh(w, world_q.mustered(w, "set_s_036", CROWN), 9)
     assert _seize_kinds(w, "set_s_036", act_id="z2") == ["rung.seized"]
 
 
@@ -1449,12 +1481,13 @@ def test_a_seats_obligee_standing_in_a_town_is_its_occupation():
     church = world_q.mustered(w, "set_s_036", CHURCH)
     assert len(church) == 6
     _station(w, church[1:], "b_s_014_barracks", "t_b21b04_church_away")
-    _station(w, ["p_npc_006"], "set_s_036", "t_b2179_006_at")
+    _brought(w, ["p_npc_006"], "set_s_036", "t_b2179_006_at", "off_spymaster")
     assert world_q.mustered(w, "set_s_036", CHURCH) == church[:1]
     assert occupying_faction(w, "off_spymaster", "set_s_036") is None
     _swear(w, "p_npc_006", "off_spymaster", "t_b2179_oath")
     assert world_q.seat_people_at(w, "off_spymaster", "set_s_036") == ["p_npc_006"]
-    assert occupying_faction(w, "off_spymaster", "set_s_036") is None            # one against one: a tie
+    _weigh(w, ["p_npc_006"], 1 + _TOWNSFOLK)
+    assert occupying_faction(w, "off_spymaster", "set_s_036") is None            # three against one and the town's two: a tie
     _station(w, church[:1], "b_s_014_barracks", "t_b21b04_last_away")
     assert occupying_faction(w, "off_spymaster", "set_s_036") == CROWN
 
@@ -1958,16 +1991,18 @@ def test_a_sworn_man_in_custody_is_not_a_head_toward_taking_a_town(held):
     for the seat, so one man and a prisoner outnumbered the town's one. CONTROL: free, the same man licenses it."""
     w = _unheld_town_with(1, 1)
     sworn = next(p for p in world_q.members(w, "fac_guilds") if p not in world_q.mustered(w, "set_s_037", CHURCH))
-    _station(w, [sworn], "set_s_037", "t_pc_sworn")
+    _brought(w, [sworn], "set_s_037", "t_pc_sworn", "off_king")
+    _weigh(w, [sworn], 1 + _TOWNSFOLK)
     w.add_tenure(Tenure("t_pc_oath", sworn, "off_king", "oblige", 0))
     if held:
         w.add_tenure(Tenure("t_pc_cell", sworn, "off_spymaster", world_q.DETAIN_KIND, 0))
     assert (sworn in world_q.seat_people_at(w, "off_king", "set_s_037")) is (not held)
+    assert not world_q.occupies(w, "set_s_037", "fac_guilds"), "a man sworn into the King's march makes no occupier of his own house"
     assert occupying_faction(w, "off_king", "set_s_037", unheld=True) == (None if held else CROWN)
     # a territory, which no count guards: the Crown's one man there, a prisoner, occupied it for the King to seize
     w = build_realm(0)
     (man,) = world_q.mustered(w, "set_s_036", CROWN)
-    _station(w, [man], "terr_T9", "t_pc_terr")
+    _brought(w, [man], "terr_T9", "t_pc_terr")
     if held:
         w.add_tenure(Tenure("t_pc_cell2", man, "off_confessor", world_q.DETAIN_KIND, 0))
     assert occupying_faction(w, "off_king", "terr_T9") == (None if held else CROWN)
