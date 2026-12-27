@@ -311,24 +311,25 @@ def test_go07_control_the_world_did_not_move_only_its_digest():
 # `encode` and `decode` in `state/world.py` sit beside the GO-07 encoder. These tests compare a world with
 # its own decoded copy and read no pin, so they hold whatever the seeded pins read.
 
-def _after_a_season(seed: int) -> World:
-    w = build_realm(seed)
+def _after_a_season(seed: int, cap: "int | None" = None) -> World:
+    w = build_realm(seed, cap)
     POP.run(1, seed, w=w)
     return w
 
 
+@pytest.mark.stretches(2)
 def test_snapshot_round_trip_hash_equal_and_the_decoded_world_runs_the_same_next_season():
-    """`decode(encode(w), w.fixtures)` hashes as `w` does, at seeds 0, 1 and 2 after a season (v17 M.C: one of ninety days, which holds more than the two it was). At seed 0 it is also the control that the act store and
-    the tick came back: one more season on the decoded world equals the same season on the original. One test, so the seed-0 world is
-    built once, not once per assertion (it was two tests that each built it)."""
+    """`decode(encode(w), w.fixtures)` hashes as `w` does, after a season of two stretches at seeds 0 and 1: between them they hold all but two of the 256 (field, type, empty or not) states the
+    entities of a full ninety-day season hold at seed 0 (a Proposition whose value is 0, a Question naming a works); seed 0 has the letters on the road and seed 1 the docket. The control that the act
+    store and the tick came back: one more season on a decoded world equals the same season on the original, read on a realm of twenty households, where a season is seconds."""
     checked = 0
-    for seed in (0, 1, 2):
-        w = _after_a_season(seed)
+    for seed, cap in ((0, None), (1, None), (0, 20)):
+        w = _after_a_season(seed, cap)
         back, named = decode(encode(w), w.fixtures)       # the shipped realm is built under `REALM_FIXTURES`, not `decode`'s default (B12b.47)
         assert isinstance(back, World) and named is None, f"seed {seed}: the snapshot did not decode: {back!r}"
         assert back.content_hash() == w.content_hash(), f"seed {seed}: a field of state did not round-trip"
         assert back.world_seed == w.world_seed and back.tick == w.tick and len(back.acts) == len(w.acts) > 0
-        if seed == 0:
+        if cap is not None:
             out_w, out_back = POP.run(1, seed, w=w), POP.run(1, seed, w=back)
             assert out_back["acts"] == out_w["acts"] > 0, "the control season did nothing: it observed nothing"
             assert back.tick == w.tick and len(back.log) == len(w.log) and len(back.acts) == len(w.acts)
@@ -358,6 +359,7 @@ def test_go07_the_realm_hash_is_the_same_in_two_fresh_processes_under_two_hash_s
     probe = ("from engine.season.boot.realm import build_realm\n"
              "import engine.season.harness.populated as P\n"
              "w = build_realm(0)\n"
+             "w.fixtures = w.fixtures.sweep('season_laps', 3)\n"          # of the shipped 5: two whole seasons cost over three processor minutes
              "P.run(1, 0, w=w)\n"
              "print(w.content_hash())\n")
     root = ROOT

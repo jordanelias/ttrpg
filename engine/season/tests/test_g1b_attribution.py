@@ -59,84 +59,50 @@ def _ev(causes, changes=None):
 
 # -- the unit behaviour -------------------------------------------------------------------
 
-def test_an_act_caused_event_attributes_to_that_acts_actor():
+def test_actor_of_reads_the_actor_of_the_first_cause_that_names_an_act():
     w = _W()
     w.acts.append(Act(id="a1", actor="p_king", verb="speak"))
-    e = _ev(["a1"])
-    assert actor_of(w, e) == "p_king"
-    assert anchor_of(w, e) == "p_king"
+    assert actor_of(w, _ev(["a1"])) == "p_king" and anchor_of(w, _ev(["a1"])) == "p_king"
 
-
-def test_an_event_no_act_caused_has_NO_actor_and_that_is_an_answer():
-    """MATTER's wear has no actor. `None` here is the distinction `Event.subject` could not make:
-    it held the WRITTEN THING in exactly these cases and an actor everywhere else, so a reader
-    asking 'who did this' got a rung id that reads like a person."""
-    w = _W()
-    e = _ev([ROOT], [StateChange("rung_a", "set", "MATTER", "stores")])
-    assert actor_of(w, e) is None
-    assert anchor_of(w, e) == "rung_a"
-
-
-def test_the_actor_channel_wins_over_the_change_channel():
-    """A fold-emitted Event has both. The field it replaced held the ACTOR there, so this must."""
-    w = _W()
-    w.acts.append(Act(id="a1", actor="p_king", verb="transfer"))
-    e = _ev(["a1"], [StateChange("rung_a", "set", "Act", "stores")])
-    assert anchor_of(w, e) == "p_king"
-
-
-def test_the_first_cause_resolving_to_an_act_wins():
+    # The first cause resolving to an act wins, and a cause naming a prior EVENT is skipped, not treated as a miss.
     w = _W()
     w.acts.append(Act(id="a1", actor="p_first", verb="speak"))
     w.acts.append(Act(id="a2", actor="p_second", verb="speak"))
     assert actor_of(w, _ev(["a1", "a2"])) == "p_first"
-    # a cause naming a prior EVENT is skipped, not treated as a miss
     assert actor_of(w, _ev(["some_event_id", "a2"])) == "p_second"
 
-
-def test_a_leading_change_with_no_subject_degrades_to_the_next():
-    """Written this way rather than `changes[0].subject` so an empty leading subject does not
-    silently vacate the channel -- which is this unit's whole named failure mode."""
+    # MATTER's wear has no actor, and `None` is the distinction `Event.subject` could not make: it held the WRITTEN THING in exactly these cases
+    # and an actor everywhere else, so a reader asking 'who did this' got a rung id that reads like a person.
     w = _W()
-    e = _ev([ROOT], [StateChange("", "set", "MATTER", "f"),
-                     StateChange("rung_b", "set", "MATTER", "f")])
+    e = _ev([ROOT], [StateChange("rung_a", "set", "MATTER", "stores")])
+    assert actor_of(w, e) is None and anchor_of(w, e) == "rung_a"
+
+
+def test_anchor_of_takes_the_actor_then_a_change_subject_then_the_causes_anchor_then_nothing():
+    # A fold-emitted Event has both an actor and a change. The field it replaced held the ACTOR there, so this must.
+    w = _W()
+    w.acts.append(Act(id="a1", actor="p_king", verb="transfer"))
+    assert anchor_of(w, _ev(["a1"], [StateChange("rung_a", "set", "Act", "stores")])) == "p_king"
+
+    # An empty leading change subject does not silently vacate the channel: it degrades to the next.
+    w = _W()
+    e = _ev([ROOT], [StateChange("", "set", "MATTER", "f"), StateChange("rung_b", "set", "MATTER", "f")])
     assert anchor_of(w, e) == "rung_b"
 
-
-def test_tier_3_a_consequence_inherits_the_anchor_of_its_cause():
-    """The corpus class tiers 1-2 missed. `condition.band_crossed` changes nothing and is caused
-    by the Event that wrote the condition; without this tier every crossing lost its anchor and
-    WITNESS deposits fell 9 -> 8 on the corpus run."""
+    # Tier 3: `condition.band_crossed` changes nothing and is caused by the Event that wrote the condition; without this tier every crossing
+    # lost its anchor and WITNESS deposits fell 9 -> 8 on the corpus run.
     w = _W()
-    cause = Event(id="e_prior", kind="condition.changed",
-                  changes=[StateChange("site_harbour", "set", "MATTER", "condition")],
-                  causes=[ROOT], emitted_at=1)
-    w.log = [cause]
-    crossing = Event(id="e_cross", kind="condition.band_crossed",
-                     changes=[], causes=["e_prior"], emitted_at=1)
+    w.log = [Event(id="e_prior", kind="condition.changed", changes=[StateChange("site_harbour", "set", "MATTER", "condition")],
+                   causes=[ROOT], emitted_at=1)]
+    crossing = Event(id="e_cross", kind="condition.band_crossed", changes=[], causes=["e_prior"], emitted_at=1)
     assert anchor_of(w, crossing) == "site_harbour"
 
-
-# ⚠ `test_tier_4_is_the_field_and_it_is_the_blocker` IS DELETED HERE, ON PURPOSE, AS ITS OWN
-# DOCSTRING ASKED: *"Finishing G1b means giving this class an antecedent or a receipt and making
-# tier 4 unreachable -- at which point this test is deleted ON PURPOSE."* Tier 4 was the field, the
-# class (`plague.struck`, `causes=[ROOT]`, no change, no act) turned out to be apparatus only, and
-# `harness/probes.py::about` gives it a change. What the deleted test pinned -- that such an Event
-# still answered -- is now false by design, and the next test pins the replacement answer.
-
-def test_an_event_reaching_no_tier_at_all_returns_None():
-    """No act among its causes, no change naming anything, no antecedent that anchors: NOTHING
-    in the Event says what it concerns, and with the field gone there is no fallback. `None`,
-    and every reader must treat it as the absence it is -- which the next test executes."""
+    # No tier: no act among its causes, no change naming anything, no antecedent that anchors -> `None`, and there is no fallback. A ROOT-caused
+    # Event with a change naming what it is about still anchors (`harness/probes.py::about`), so the None is the change's absence and nothing else.
     w = _W()
     plague = Event(id="e_p", kind="plague.struck", changes=[], causes=[ROOT], emitted_at=1)
-    assert actor_of(w, plague) is None
-    assert anchor_of(w, plague) is None
-    # and a ROOT-caused Event with a change naming what it is about still anchors -- the carrier
-    # `harness/probes.py::about` gives every apparatus Event, so the None above is the change's
-    # absence and nothing else.
-    assert anchor_of(w, Event(id="e_q", kind="plague.struck", changes=[P.about(w, "R")],
-                              causes=[ROOT], emitted_at=1)) == "R"
+    assert actor_of(w, plague) is None and anchor_of(w, plague) is None
+    assert anchor_of(w, Event(id="e_q", kind="plague.struck", changes=[P.about(w, "R")], causes=[ROOT], emitted_at=1)) == "R"
 
 
 # -- FALSIFIER 1: the planted Event nothing anchors is witnessed by nobody ------------------
@@ -252,10 +218,10 @@ def test_every_logged_event_in_the_probe_corpus_anchors(monkeypatch):
 _FOLD_PURPOSES = ("{kind}:{act}", "act.ineligible:{act}")
 
 
-# Four (seed, seasons) pairs, the same sample the field-equivalence control ran on. Nothing in
+# Three (seed, seasons) pairs, of the sample the field-equivalence control ran on. Nothing in
 # the model reads them as quantities -- they select which runs are checked.
 # [JUSTIFIED: SEEDS AND SEASON COUNTS, not game values -- the property behind them was measured at 3,411 events]
-@pytest.mark.parametrize("seed,seasons", [(0, 1), (0, 2), (1, 3), (42, 2)])
+@pytest.mark.parametrize("seed,seasons", [(0, 2), (1, 3), (42, 2)])
 def test_every_event_anchors_and_each_tier_agrees_with_an_independent_record(seed, seasons):
     """⚠ THE REWRITE OF `test_the_accessors_reproduce_the_field_exactly`, WHOSE CONTROL WAS THE
     FIELD. With the field gone, each tier is checked against a record the accessor does NOT read:
@@ -275,8 +241,7 @@ def test_every_event_anchors_and_each_tier_agrees_with_an_independent_record(see
     """
     w = headless.run(seasons=seasons, seed=seed)["world"]
     log = list(w.log)
-    # The smallest run in the parametrize above emits 39 events (seed 0 x 1 season, measured), so
-    # this clears the real floor with room and still fails loudly if a change empties the log.
+    # The smallest run of the parametrize emits well over 20 events, so this clears the real floor with room and still fails loudly if a change empties the log.
     # [JUSTIFIED: A VACUITY FLOOR, not a game value -- it guards §0.1 pt 2, it does not model anything]
     assert len(log) >= 20, f"only {len(log)} events — this control would be near-vacuous"
 

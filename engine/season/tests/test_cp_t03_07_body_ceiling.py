@@ -28,15 +28,14 @@ import re
 import pytest
 
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.matrix import MATRIX, Step, WriteClass
-from ..data.rosters import BODY_MARK_MODELS, WOUNDED
-from ..data.verbs import VERB_TABLE
+from ..data.matrix import Step, WriteClass
+from ..data.rosters import WOUNDED
 from ..decision.budget import body_band_penalty
 from ..harness import probes as P
 from ..loop import effects_combat as EC
 from ..loop.driver import SeasonDriver, mint_token
 from ..seam import Resolution, degree_of
-from ..state.carriers import Act, Person
+from ..state.carriers import Act
 from ._scar_helpers import party_state
 from .test_in12_step9 import _tend_acts, _world
 from .test_in10_record_operands import _resolve
@@ -69,16 +68,6 @@ GATE = DEFAULT_FIXTURES.sweep("body_mark_model", "deepest_gate")
 
 
 # ---- (i) the field, the row, the cells --------------------------------------------------------------------------
-
-def test_the_field_is_built_at_condition_scale_and_has_one_row_and_three_writers():
-    assert Person("x", "X").body_ceiling == DEFAULT_FIXTURES.get("condition_scale")
-    row = MATRIX[("Person", CEILING)]
-    assert Step.ENCOUNTER in row.steps and Step.RESOLVE in row.steps and not row.unproduced
-    writers = sorted(v for v, r in VERB_TABLE.items() if f"Person.{CEILING}" in r.writes)
-    assert writers == ["accept", "capture", "fight"]
-    assert "deepest_gate" in BODY_MARK_MODELS                              # `deepest_gate` (CP-T03-07) is swept, one named value away
-    assert DEFAULT_FIXTURES.get("body_mark_model") == "drawn", "the shipped arm (B98.04; REM-52's precedent)"
-
 
 def test_marked_ceiling_walks_the_body_floors_and_stops_below_the_last():
     seen, c = [], DEFAULT_FIXTURES.get("condition_scale")

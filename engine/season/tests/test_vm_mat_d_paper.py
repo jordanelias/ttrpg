@@ -38,8 +38,9 @@ def _told(w, pid):
     return [c for c in w.persons[pid].ledger if (c.subject, c.predicate) == GRAIN and c.source == "told_by"]
 
 
+@pytest.mark.stretches(2)
 def test_accounts_have_content_and_no_cohort_writes_one():
-    """Seed 0, one season, through the real chooser: the realm writes accounts, each saying something (`terms` and a `said` whose chain ends in
+    """Seed 0, one season of two stretches, through the real chooser: the realm writes accounts, each saying something (`terms` and a `said` whose chain ends in
     its writer, into whose hand it was made), and no cohort is among the writers. CONTROL: the realm's other Record kinds are minted too, so the count is the
     branch and not an idle season."""
     w = build_realm(0)
@@ -124,6 +125,7 @@ def test_a_partial_survey_is_a_thin_sheet_and_a_success_is_the_full_one():
     assert {k: v for k, v in full.items() if k not in ("members", "holdings", "seats")} == {k: v for k, v in thin.items() if k not in ("members", "holdings", "seats")}
 
 
+@pytest.mark.stretches(2)
 def test_survey_forms_only_where_the_surveyors_own_claims_name_one_faction():
     """Realm seeds 0 and 1, one season each through the real chooser: every `survey` chosen answers `faction_named` on the chooser's own claims AS THEY STOOD WHEN HE CHOSE (the decline), and
     each realm refuses no more than it surveys or fails. Two seeds because a survey is now rare (liking is no reason to draw one up): a floor over both keeps the check from passing with

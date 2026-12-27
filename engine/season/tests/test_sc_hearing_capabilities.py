@@ -6,24 +6,12 @@
 """
 from __future__ import annotations
 
-import pytest
+import re
+
 
 from engine.season.data import rosters as R
 from engine.season.gaps import Unspecified
 from engine.substrate import descriptors
-
-
-def test_rhetoric_is_not_a_capability_row():
-    rows = set(descriptors.CAPABILITIES)
-    assert "law" in rows
-    for absent in ("rhetoric", "insight", "deception"):
-        assert absent not in rows, f"{absent} is not a skill row (D-U1-03; ED-IN-0378)"
-    law = descriptors.capability("law")
-    # B05.25 step 7: a skill row carries no `base:` and no `opposed_by:` (the verb row names its attributes); was
-    # `law.base == "attr.mind.acuity" and law.opposed_by is None`
-    assert law.kind == "skill" and not hasattr(law, "base") and not hasattr(law, "opposed_by")
-    assert (law.floor, law.ceiling) == (0, 7) and law.grows_by == ("train", "practice")
-    assert "judge" not in law.gloss.lower()  # a judge's close rolls no skill (V2 part 2 §D)
 
 
 # B24.04 -- each rolled move names the skill it draws on (HCAP edit 3). A plant is a row the loader is handed, never a shipped row.
@@ -44,24 +32,28 @@ def test_each_rolled_move_draws_on_the_skill_its_rung_names():
     assert not [m for m, r in moves.items() if not r["draw"] and "capability" in r]          # a draw-free move names no skill
 
 
-def test_a_rolled_move_with_no_capability_is_refused():
-    with pytest.raises(Unspecified, match="draws and names no skill"):
-        R._load_proceeding_moves(_move(draw=True), _RUNGS)
+def test_a_capability_cell_the_roster_cannot_close_is_refused():
+    cases = [
+        ("rhetoric", True, "rhetoric"),                                                       # not a skill (D-U1-03)
+        ({**_BY_RUNG, "fact": "deception"}, True, "deception"),                              # an unknown id inside a map
+        ({k: v for k, v in _BY_RUNG.items() if k != "fact"}, True, "fact"),                  # a map missing a rung
+        ({**_BY_RUNG, "equity": "law"}, True, "equity"),                                     # a key that is no rung
+        ("argue", False, "draws nothing"),                                                    # a skill on a draw-free move
+        (dict(_BY_RUNG), False, "draws nothing"),
+        (None, True, "draws and names no skill"),                                             # a rolled move with no capability
+    ]
+    failures = []
+    for cell, draw, said in cases:
+        cells = {} if cell is None else {"capability": cell}
+        try:
+            R._load_proceeding_moves(_move(draw=draw, **cells), _RUNGS)
+            failures.append((cell, draw, "nothing raised"))
+        except Unspecified as e:
+            if not re.search(said, str(e)):
+                failures.append((cell, draw, str(e)))
     assert R._load_proceeding_moves(_move(draw=True, capability="argue"), _RUNGS)["m"]["capability"] == "argue"          # control: the same row, with one
     assert R._load_proceeding_moves(_move(draw=True, capability=dict(_BY_RUNG)), _RUNGS)["m"]["capability"] == _BY_RUNG
-
-
-@pytest.mark.parametrize("cell, draw, said", [
-    ("rhetoric", True, "rhetoric"),                                                       # not a skill (D-U1-03)
-    ({**_BY_RUNG, "fact": "deception"}, True, "deception"),                              # an unknown id inside a map
-    ({k: v for k, v in _BY_RUNG.items() if k != "fact"}, True, "fact"),                  # a map missing a rung
-    ({**_BY_RUNG, "equity": "law"}, True, "equity"),                                     # a key that is no rung
-    ("argue", False, "draws nothing"),                                                    # a skill on a draw-free move
-    (dict(_BY_RUNG), False, "draws nothing"),
-])
-def test_a_capability_cell_the_roster_cannot_close_is_refused(cell, draw, said):
-    with pytest.raises(Unspecified, match=said):
-        R._load_proceeding_moves(_move(draw=draw, capability=cell), _RUNGS)
+    assert not failures, failures
 
 
 # B24.29 -- a reading of the bench, drawn and never revealed (HCAP edit 4). A sitting that wrote one seat's public lean is witnessed; each man in its room who does not decide holds

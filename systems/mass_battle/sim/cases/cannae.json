@@ -1,0 +1,655 @@
+{
+ "id": "cannae",
+ "title": "Cannae",
+ "date": "216 BC",
+ "scale": 0.1,
+ "terrain": "open_flat",
+ "max_bouts": 6,
+ "sources": [
+  {
+   "key": "polybius_shuckburgh",
+   "cite": "Polybius, Histories 3.107-118, tr. E. S. Shuckburgh (1889), Perseus digital text",
+   "url": "https://raw.githubusercontent.com/PerseusDL/canonical-greekLit/master/data/tlg0543/tlg001/tlg0543.tlg001.perseus-eng2.xml",
+   "read": "excerpt"
+  },
+  {
+   "key": "repo_brief",
+   "cite": "research/historical/mass_battle_cannae_sources_grounding.md (relays Livy 22, Samuels 1990, Delbrueck 1920, Goldsworthy 2001, Sabin 2000 as that brief read them)",
+   "url": null,
+   "read": "full"
+  },
+  {
+   "key": "repo_casualties",
+   "cite": "research/historical/mass_battle_casualties_and_results_grounding.md (relays Sabin 2000)",
+   "url": null,
+   "read": "full"
+  }
+ ],
+ "composition_sources": [
+  {
+   "key": "dia_cannae",
+   "cite": "\"Battle of Cannae, 215 BC - Initial Roman attack\", Wikimedia Commons diagram in the West Point style",
+   "url": "https://commons.wikimedia.org/wiki/File:Battle_of_Cannae,_215_BC_-_Initial_Roman_attack.svg",
+   "read": "full (the diagram image itself was seen)",
+   "used_for": "Left-to-right order of both armies; the Punic centre as five blocks, foremost in the middle; one African block at each end; the river wing as two bodies of horse (Spanish and Gallic)."
+  },
+  {
+   "key": "spqr_cannae",
+   "cite": "R. H. Berg and M. Herman, SPQR Scenario Book (GMT Games, 2008), Cannae, pp. 11-13",
+   "url": "https://www.gmtgames.com/gbsp/SPQR08ScenarioBook.pdf",
+   "read": "excerpt (deployment lists by hex and design notes; its map was not seen)",
+   "used_for": "Centre in steps, a middle command and commands stepped back on either side; three African phalanx units on each wing, set back; 10 Celtic and 5 Iberian heavy-horse units together on one wing (the 2 to 1 split used here); 10 Numidian units on the other; eight double legions in extended depth."
+  },
+  {
+   "key": "cc_cannae",
+   "cite": "Commands & Colors: Ancients, scenario 007 Cannae, set-up map",
+   "url": "https://www.commandsandcolors.net/ancients/maps/second-punic-war-218-202-bc/007-cannae-216-bc.html",
+   "read": "full (the diagram image itself was seen)",
+   "used_for": "Check on types and on the wings: Africans as heavy foot at each end of a mixed Gallic and Spanish centre; Numidians opposite the river wing."
+  },
+  {
+   "key": "cc_cannae_epic",
+   "cite": "Commands & Colors: Ancients, EPIC01 Cannae, set-up map",
+   "url": "https://www.commandsandcolors.net/ancients/maps/second-punic-war-218-202-bc/epic01-cannae-216-bc.html",
+   "read": "full (the diagram image itself was seen)",
+   "used_for": "As the smaller scenario, with four African blocks and more light troops to a wing."
+  },
+  {
+   "key": "tw_rome2",
+   "cite": "Total War: Rome II encyclopedia, \"Historical battles\"",
+   "url": "https://r2enc.totalwar.com/en/manual/historical-info/index.html",
+   "read": "excerpt (descriptive text only; it gives no unit roster and no roster was found elsewhere)",
+   "used_for": "Checked for a roster: its text has only the outline (eight legions under Varro, horse under Hasdrubal, Africans on the wings)."
+  }
+ ],
+ "figures_note": "Rome, in action: 55,000 heavy foot and 9,000 light (Delbrueck: about 55,000 and 8,000-9,000), 6,400 horse split 1,600 citizen and 4,800 allied (Samuels p. 24). Polybius 3.113 gives 80,000 foot and rather more than 6,000 horse in all, 10,000 of the foot left in camp (3.117); the 9,000 light also keeps the velites inside one unit. Whether Rome had eight legions or four is disputed (Cantalupi: 44,000 in all), as are the Roman dead (70,000 Polybius, 50,000 Appian, about 48,000 Livy). Carthage: 40,000 foot and 10,000 horse (Polybius 3.114): 10,000 Africans in two columns (Goldsworthy 8,000-10,000), 22,000 Celts and Iberians, 8,000 light, 6,500 heavy horse and 3,500 Numidians (Samuels). Depths are this file's reading at about seven ranks a cell: Romans 7 cells (Goldsworthy about 50 ranks), Punic centre 3, so the two centres have the same front. The Africans stand 3 deep in line, not in the column most moderns give them: the engine lays the defender's extra depth toward the enemy, so a deep column would stand in front of its own centre. 'left' and 'right' are the map's, as the attacker sees them: the river wing (Hasdrubal, the citizen horse) is 'right' on both sides. The Africans are released by a signal from centre_3 once it has lost a tenth of its men: the Celts lost 4,000 dead in all (Polybius 3.117), about 18% of the 22,000 in the centre, so this is roughly half way through its fight, after it has begun to give ground. Composition, games against history: both the diagram and the games show Rome in two or three separate lines; Polybius' point is one mass with maniples many times deeper than wide, so six deep blocks are kept. Commands & Colors and SPQR put the slingers in front, where the engine has no post. The games give the Punic centre 7 or more units; five is the diagram's number and what the eleven-unit limit leaves. The size of the Spanish and of the Gallic horse apart is not recorded; the split is SPQR's.",
+ "cannot_express": [
+  "The crescent: the envelopment formation bows the whole centre forward by two rows; companies cannot be echeloned back one by one.",
+  "Hasdrubal's ride: a unit cannot be told to beat one enemy, cross the field and take another in the rear. The Gallic and Spanish horse is only told not to chase, and whatever it then turns to is the engine's nearest enemy. A route of map waypoints exists but would write the outcome in by hand, so it is not used.",
+  "The Libyans' deep columns and their turn to face inward: they stand in line and can only be released to advance on the nearest enemy.",
+  "The Numidians' skirmishing, which fixed the allied horse without a fight; and the allied horse breaking at Hasdrubal's approach before contact.",
+  "The opening light-infantry skirmish in front of the lines (no post stands ahead of the centre); the light troops stand behind.",
+  "The river on one flank, the wind and dust, and the 10,000 Romans attacking the Punic camp.",
+  "Whether the centre was pushed back or drew back on orders is disputed; here it is ordered to give ground from the start, which decides the question in favour of the plan."
+ ],
+ "control_differs_in": "The two African wings are never released: they hold where they stand for the whole battle. P3 and P6, and with them P7, should not hold in the control. P3 is read from touching, so a held column that the Romans brush past could still satisfy it.",
+ "arms": {
+  "history": {
+   "attacker": {
+    "label": "Rome (Varro and Paullus)",
+    "strategy": "advance",
+    "formation": "line",
+    "units": [
+     {
+      "name": "legions_1",
+      "troop_type": "heavy_infantry",
+      "troops": 916,
+      "posture": "aggressive",
+      "depth": 7
+     },
+     {
+      "name": "legions_2",
+      "troop_type": "heavy_infantry",
+      "troops": 916,
+      "posture": "aggressive",
+      "depth": 7
+     },
+     {
+      "name": "legions_3",
+      "troop_type": "heavy_infantry",
+      "troops": 918,
+      "posture": "aggressive",
+      "depth": 7
+     },
+     {
+      "name": "legions_4",
+      "troop_type": "heavy_infantry",
+      "troops": 918,
+      "posture": "aggressive",
+      "depth": 7
+     },
+     {
+      "name": "legions_5",
+      "troop_type": "heavy_infantry",
+      "troops": 916,
+      "posture": "aggressive",
+      "depth": 7
+     },
+     {
+      "name": "legions_6",
+      "troop_type": "heavy_infantry",
+      "troops": 916,
+      "posture": "aggressive",
+      "depth": 7
+     },
+     {
+      "name": "velites",
+      "troop_type": "skirmishers",
+      "troops": 900,
+      "post": "rear",
+      "depth": 1
+     },
+     {
+      "name": "allied_horse",
+      "troop_type": "cavalry",
+      "troops": 480,
+      "post": "left",
+      "posture": "aggressive"
+     },
+     {
+      "name": "roman_horse",
+      "troop_type": "cavalry",
+      "troops": 160,
+      "post": "right",
+      "posture": "aggressive"
+     }
+    ]
+   },
+   "defender": {
+    "label": "Carthage (Hannibal)",
+    "strategy": "envelopment",
+    "formation": "envelopment",
+    "units": [
+     {
+      "name": "centre_1",
+      "troop_type": "spearmen",
+      "troops": 440,
+      "post": "centre",
+      "depth": 3,
+      "standing_orders": [
+       [
+        "tick:0",
+        {
+         "yielding": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "centre_2",
+      "troop_type": "spearmen",
+      "troops": 440,
+      "post": "centre",
+      "depth": 3,
+      "standing_orders": [
+       [
+        "tick:0",
+        {
+         "yielding": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "centre_3",
+      "troop_type": "spearmen",
+      "troops": 440,
+      "post": "centre",
+      "depth": 3,
+      "standing_orders": [
+       [
+        "tick:0",
+        {
+         "yielding": true
+        }
+       ],
+       [
+        "own_strength:0.9",
+        {
+         "fire_signal": "libyans"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "centre_4",
+      "troop_type": "spearmen",
+      "troops": 440,
+      "post": "centre",
+      "depth": 3,
+      "standing_orders": [
+       [
+        "tick:0",
+        {
+         "yielding": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "centre_5",
+      "troop_type": "spearmen",
+      "troops": 440,
+      "post": "centre",
+      "depth": 3,
+      "standing_orders": [
+       [
+        "tick:0",
+        {
+         "yielding": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "africans_l",
+      "troop_type": "heavy_infantry",
+      "troops": 500,
+      "post": "left",
+      "posture": "hold",
+      "depth": 3,
+      "standing_orders": [
+       [
+        "signal:libyans",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "africans_r",
+      "troop_type": "heavy_infantry",
+      "troops": 500,
+      "post": "right",
+      "posture": "hold",
+      "depth": 3,
+      "standing_orders": [
+       [
+        "signal:libyans",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "slingers",
+      "troop_type": "sling",
+      "troops": 800,
+      "post": "rear",
+      "depth": 1
+     },
+     {
+      "name": "numidians",
+      "troop_type": "light_cavalry",
+      "troops": 350,
+      "post": "left",
+      "posture": "balanced",
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "pursue": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "gallic_horse",
+      "troop_type": "cavalry",
+      "troops": 430,
+      "post": "right",
+      "posture": "aggressive",
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "pursue": false
+        }
+       ]
+      ]
+     },
+     {
+      "name": "spanish_horse",
+      "troop_type": "cavalry",
+      "troops": 220,
+      "post": "right",
+      "posture": "aggressive",
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "pursue": false
+        }
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "control": {
+   "attacker": {
+    "label": "Rome (Varro and Paullus)",
+    "strategy": "advance",
+    "formation": "line",
+    "units": [
+     {
+      "name": "legions_1",
+      "troop_type": "heavy_infantry",
+      "troops": 916,
+      "posture": "aggressive",
+      "depth": 7
+     },
+     {
+      "name": "legions_2",
+      "troop_type": "heavy_infantry",
+      "troops": 916,
+      "posture": "aggressive",
+      "depth": 7
+     },
+     {
+      "name": "legions_3",
+      "troop_type": "heavy_infantry",
+      "troops": 918,
+      "posture": "aggressive",
+      "depth": 7
+     },
+     {
+      "name": "legions_4",
+      "troop_type": "heavy_infantry",
+      "troops": 918,
+      "posture": "aggressive",
+      "depth": 7
+     },
+     {
+      "name": "legions_5",
+      "troop_type": "heavy_infantry",
+      "troops": 916,
+      "posture": "aggressive",
+      "depth": 7
+     },
+     {
+      "name": "legions_6",
+      "troop_type": "heavy_infantry",
+      "troops": 916,
+      "posture": "aggressive",
+      "depth": 7
+     },
+     {
+      "name": "velites",
+      "troop_type": "skirmishers",
+      "troops": 900,
+      "post": "rear",
+      "depth": 1
+     },
+     {
+      "name": "allied_horse",
+      "troop_type": "cavalry",
+      "troops": 480,
+      "post": "left",
+      "posture": "aggressive"
+     },
+     {
+      "name": "roman_horse",
+      "troop_type": "cavalry",
+      "troops": 160,
+      "post": "right",
+      "posture": "aggressive"
+     }
+    ]
+   },
+   "defender": {
+    "label": "Carthage (Hannibal)",
+    "strategy": "envelopment",
+    "formation": "envelopment",
+    "units": [
+     {
+      "name": "centre_1",
+      "troop_type": "spearmen",
+      "troops": 440,
+      "post": "centre",
+      "depth": 3,
+      "standing_orders": [
+       [
+        "tick:0",
+        {
+         "yielding": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "centre_2",
+      "troop_type": "spearmen",
+      "troops": 440,
+      "post": "centre",
+      "depth": 3,
+      "standing_orders": [
+       [
+        "tick:0",
+        {
+         "yielding": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "centre_3",
+      "troop_type": "spearmen",
+      "troops": 440,
+      "post": "centre",
+      "depth": 3,
+      "standing_orders": [
+       [
+        "tick:0",
+        {
+         "yielding": true
+        }
+       ],
+       [
+        "own_strength:0.9",
+        {
+         "fire_signal": "libyans"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "centre_4",
+      "troop_type": "spearmen",
+      "troops": 440,
+      "post": "centre",
+      "depth": 3,
+      "standing_orders": [
+       [
+        "tick:0",
+        {
+         "yielding": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "centre_5",
+      "troop_type": "spearmen",
+      "troops": 440,
+      "post": "centre",
+      "depth": 3,
+      "standing_orders": [
+       [
+        "tick:0",
+        {
+         "yielding": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "africans_l",
+      "troop_type": "heavy_infantry",
+      "troops": 500,
+      "post": "left",
+      "posture": "hold",
+      "depth": 3
+     },
+     {
+      "name": "africans_r",
+      "troop_type": "heavy_infantry",
+      "troops": 500,
+      "post": "right",
+      "posture": "hold",
+      "depth": 3
+     },
+     {
+      "name": "slingers",
+      "troop_type": "sling",
+      "troops": 800,
+      "post": "rear",
+      "depth": 1
+     },
+     {
+      "name": "numidians",
+      "troop_type": "light_cavalry",
+      "troops": 350,
+      "post": "left",
+      "posture": "balanced",
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "pursue": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "gallic_horse",
+      "troop_type": "cavalry",
+      "troops": 430,
+      "post": "right",
+      "posture": "aggressive",
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "pursue": false
+        }
+       ]
+      ]
+     },
+     {
+      "name": "spanish_horse",
+      "troop_type": "cavalry",
+      "troops": 220,
+      "post": "right",
+      "posture": "aggressive",
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "pursue": false
+        }
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "predicates": [
+  {
+   "id": "P1",
+   "kind": "wins",
+   "args": {
+    "side": "defender"
+   },
+   "expect": "usually",
+   "why": "Hannibal destroyed the Roman army and held the field.",
+   "source": "polybius_shuckburgh 3.116-117"
+  },
+  {
+   "id": "P2",
+   "kind": "gives_ground",
+   "args": {
+    "side": "defender",
+    "unit": "centre_3",
+    "cells": 3
+   },
+   "expect": "usually",
+   "order_check": true,
+   "why": "The Celts and Iberians were overborne, 'gave way and retired to the rear' past the line of the Libyans (more than the two rows by which this formation bows the centre forward). The unit is ordered to yield, so this also passes in the control: it checks the premise, not the envelopment.",
+   "source": "polybius_shuckburgh 3.115"
+  },
+  {
+   "id": "P3",
+   "kind": "struck_on",
+   "args": {
+    "side": "attacker",
+    "unit": "legions_1",
+    "arc": "flank",
+    "by_units": [
+     "africans_l"
+    ]
+   },
+   "expect": "usually",
+   "why": "The Libyans on either wing faced inward and charged the Roman flanks; legions_1 is the outermost block on that side. The control should not show it.",
+   "source": "polybius_shuckburgh 3.115"
+  },
+  {
+   "id": "P4",
+   "kind": "struck_on",
+   "args": {
+    "side": "attacker",
+    "unit": "velites",
+    "arc": "rear",
+    "by_units": [
+     "gallic_horse",
+     "spanish_horse"
+    ]
+   },
+   "expect": "usually",
+   "why": "Hasdrubal's horse charged the Roman foot in the rear at many points; the light troops, passed back through the line, are here the rearmost rank of that mass.",
+   "source": "polybius_shuckburgh 3.116"
+  },
+  {
+   "id": "P5",
+   "kind": "breaks_before",
+   "args": {
+    "side": "attacker",
+    "unit": "roman_horse",
+    "other_side": "attacker",
+    "other_unit": "allied_horse"
+   },
+   "expect": "usually",
+   "why": "The citizen horse by the river was destroyed first; the allied horse broke only when Hasdrubal then rode across.",
+   "source": "polybius_shuckburgh 3.115-116"
+  },
+  {
+   "id": "P6",
+   "kind": "breaks_before",
+   "args": {
+    "side": "attacker",
+    "unit": "legions_3",
+    "other_side": "defender",
+    "other_unit": "centre_3"
+   },
+   "expect": "usually",
+   "why": "The Punic centre bent for the whole battle but outlasted the legions that were driving it in. The control should not show it: without the African attack nothing stops the legions.",
+   "source": "polybius_shuckburgh 3.115-116"
+  },
+  {
+   "id": "P7",
+   "kind": "loss_between",
+   "args": {
+    "side": "attacker",
+    "min": 0.5,
+    "max": 1.0
+   },
+   "expect": "usually",
+   "why": "Livy's 48,200 dead of about 86,000 is the low ancient figure (56%) and Polybius' some 70,000 the high one, so at least half the Roman army must be lost. The control should fall short.",
+   "source": "repo_brief section A2 and Q1, for Livy 22.49; polybius_shuckburgh 3.117"
+  },
+  {
+   "id": "P8",
+   "kind": "pursuit_share_at_least",
+   "args": {
+    "side": "attacker",
+    "share": 0.5
+   },
+   "expect": "rarely",
+   "why": "The Romans were killed hemmed in on the field, not run down: most of the dead must not be pursuit deaths.",
+   "source": "polybius_shuckburgh 3.116; repo_casualties A8"
+  }
+ ]
+}

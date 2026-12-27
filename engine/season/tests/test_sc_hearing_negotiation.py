@@ -8,7 +8,6 @@ from __future__ import annotations
 import hashlib
 from types import SimpleNamespace
 
-import pytest
 
 from engine.dice_engine import draw
 
@@ -232,16 +231,20 @@ def test_a_computed_covenant_opens_a_negotiation():
     assert checked == len(COVENANT_SEEDS) and sat >= 1 and accepted >= 1 and in_force == accepted, (checked, sat, accepted, in_force)
 
 
-@pytest.mark.parametrize("apart", ["another town", "on a road"])
-def test_nobody_negotiates_with_someone_who_is_not_there(apart):
+def test_nobody_negotiates_with_someone_who_is_not_there():
     """v17 M.D1: the paper is still drawn at its band where the two are apart, but no negotiation is held. CONTROL: `test_a_computed_covenant_opens_a_negotiation`, the same seeds with the two together."""
-    taken = checked = 0
-    for seed in COVENANT_SEEDS:
-        e = _computed_covenant(seed, apart=apart)[4][0]
-        assert world_q.ending_sitting(e) is None, (seed, e.degree)
-        taken += e.degree in TAKING
-        checked += 1
-    assert checked == len(COVENANT_SEEDS) and taken >= 1, (checked, taken)
+    failures = []
+    for apart in ("another town", "on a road"):
+        taken = checked = 0
+        for seed in COVENANT_SEEDS:
+            e = _computed_covenant(seed, apart=apart)[4][0]
+            if world_q.ending_sitting(e) is not None:
+                failures.append((apart, seed, e.degree))
+            taken += e.degree in TAKING
+            checked += 1
+        if not (checked == len(COVENANT_SEEDS) and taken >= 1):
+            failures.append((apart, checked, taken))
+    assert not failures, failures
 
 
 def test_each_party_binds_by_his_own_act_after_acceptance():

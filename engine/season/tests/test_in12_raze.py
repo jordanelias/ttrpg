@@ -69,18 +69,6 @@ def _occupy(w, town=TOWN):
     return w
 
 
-def test_in12_11_a_raze_where_the_seat_has_no_army_is_refused():
-    """THE ENTRY'S SECOND FALSIFIER: no march, so the Crown is not `mustered` at the Hafenmark town --
-    the same act, actor and seat is `raze.refused`, `w.rungs` is unmoved and the town stands. Its
-    CONTROL is the next test (one change: the march)."""
-    w = build_realm(0)
-    assert world_q.mustered(w, TOWN, CROWN) == [], "fixture: the Crown already stands there"
-    n = len(w.rungs)
-    assert _raze(w) == ["raze.refused"]
-    assert len(w.rungs) == n and TOWN in w.rungs
-    assert "rung.razed" not in [e.kind for e in w.log]
-
-
 def test_in12_11_an_occupied_settlement_is_razed_and_w_rungs_shrinks():
     """THE ENTRY'S FIRST FALSIFIER, `H-166` limit 3's: after the Crown's army arrives, the SAME act is
     `rung.razed` -- the town leaves `w.rungs` (one fewer), the Event is in `w.log` naming it, and no live

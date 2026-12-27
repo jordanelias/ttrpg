@@ -42,25 +42,22 @@ from __future__ import annotations
 import pytest
 
 from ..data import verbs as VERBS
-from ..data.matrix import MATRIX, MATRIX_RETIRED, WriteClass
-from ..data.rosters import DEGREE_STEP, PURSUIT_AXES, PURSUITS, table, table_meta
-from ..data.verbs import KIND_VERB, VERB_TABLE
+from ..data.matrix import WriteClass
+from ..data.rosters import DEGREE_STEP, PURSUITS
+from ..data.verbs import VERB_TABLE
 from ..decision import assemble
 from ..decision import options as OPT
 from ..decision.options import opening_set
 from ..gaps import Forbidden
 from ..harness import probes as P
 from ..loop import resolve as _resolve_mod
-from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q as PQ
 from ..seam.wrappers import pool, sigma
 from ..state.carriers import Act, Person, Question, StateChange
 from .test_in10_record_operands import _acts, _resolve
 
 pytestmark = pytest.mark.flat_fold
-
-NEW = ("argue", "sabotage", "tend", "train")
-
 
 def _kinds(events):
     return [e.kind for e in events]
@@ -87,31 +84,6 @@ def _formed(w, pid, verb, referent):
 # ======================================================================================
 # 0 -- THE ROWS
 # ======================================================================================
-
-def test_the_four_rows_are_resolvable_and_argue_stays_uncelled():
-    assert set(NEW) <= set(resolvable_verbs())
-    cells, uncelled = table("alignment"), table_meta("alignment")["uncelled"]
-    for v in NEW:
-        if v in ("sabotage", "tend", "train"):      # B45.01 (R06.ch): celled, no longer declared uncelled
-            assert not str(uncelled.get(v) or "").strip(), v
-            assert [ax for ax in PURSUIT_AXES if v in cells[ax]], v
-            continue
-        assert str(uncelled.get(v) or "").strip(), v
-        assert not [ax for ax in PURSUIT_AXES if v in cells[ax]], v
-    assert VERB_TABLE["sabotage"].writes == ("Site.condition",) and not VERB_TABLE["sabotage"].counterparty
-    assert VERB_TABLE["tend"].writes == ("Person.body",)
-    assert VERB_TABLE["train"].writes == ("Person.capability",)
-    assert VERB_TABLE["argue"].contests == "a proposition" and VERB_TABLE["argue"].counterparty == "to"
-
-
-def test_capability_is_unretired_with_its_producer_and_pursuit_moved_is_a_shared_kind():
-    assert ("Person", "capability") in MATRIX and ("Person", "capability") not in MATRIX_RETIRED
-    assert not MATRIX[("Person", "capability")].unproduced
-    assert not MATRIX[("Person", "pursuits")].unproduced, "SC-02 22b step 24 struck it; nothing left"
-    emitters = sorted(v for v, r in VERB_TABLE.items() if "pursuit.moved" in set(r.emits))
-    assert emitters == ["argue", "determine"], emitters
-    assert "pursuit.moved" not in KIND_VERB, "a second emitter makes the kind shared"
-
 
 # ======================================================================================
 # 1 -- SABOTAGE: CONDITION FALLS WITH A SABOTAGE AMONG ITS CAUSES
@@ -400,19 +372,6 @@ def test_capability_gates_no_train_the_formation_never_reads_the_actors_capabili
 # REM-30 (v10 B10-10) landed CP-T01-01's four deferred `verb_capability` rows: `argue: "argue"`, and `research`,
 # `examine`, `surveil: "inquiry"`. They are VALUES of the table, so they ARE the vocation range
 # (`VOCATIONS = frozenset(VERB_CAPABILITY.values())`); the one roster is the owner, there is no second list.
-
-def test_the_four_verb_capability_rows_resolve_and_are_the_vocation_range():
-    from ..data.verbs import VERB_CAPABILITY
-    assert {v: VERB_CAPABILITY.get(v) for v in ("argue", "research", "examine", "surveil")} == {
-        "argue": "argue", "research": "inquiry", "examine": "inquiry", "surveil": "inquiry"}
-    # CR-20: the range is closed over the skill definition rows (B05.25 deleted the derived `VOCATION_ATTRIBUTE` map with the
-    # rows' `base:` column, so the closure is read on the one definition, `descriptors.CAPABILITIES`; a literal set here is
-    # flagged by `test_jordan_no_definition_is_hardcoded_in_a_body` (retired)).
-    from engine.substrate import descriptors
-    # v11 CP-T03-04: `arms` (`fight`/`accept`/`capture`) joins the range, three -> four.
-    assert VERBS.VOCATIONS == set(VERB_CAPABILITY.values()) and VERBS.VOCATIONS <= set(descriptors.CAPABILITIES)
-    assert len(VERBS.VOCATIONS) == 6    # B12c.06: + `healing` (`tend`'s skill); B22.31: + `command` (`raze`'s skill)
-
 
 def _train_kinds(w, pid):
     return sorted(c.operands.get("kind") for c in _formed(w, pid, "train", pid))

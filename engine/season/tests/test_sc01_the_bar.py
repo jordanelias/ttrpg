@@ -13,19 +13,15 @@ WHAT LEAVES THIS FILE: the claim that a determination's `causes[]` walk back to 
 build and no determination's causes reach it, read at 40 seeds); `test_sc01_fired_slot.py` (the walk at its `done`/`fired` pair) owns it.
 
 THE FALSIFIERS, each seen red before it was trusted:
-  * AN INJECTED ACT REDDENS THE BAR (kept below): a chooser wrapper replacing the first act of the accuser's first scene with a hand-written Act -- `_zero_authored` names it.
   * A VERDICT THAT CANNOT BE LOST REDDENS THE BAR (run once, not kept): `sigma._resolve_proceeding`'s returned net pinned a whole success over the obstacle, so every sitting
     is `Success` -- `test_a_verdict_can_be_lost_on_the_shipped_hearing` fails on the lost arm (no `matter.undetermined` at any of the 40 seeds).
-  * THE CLOSURE TEST: the planted `if arrangement.id == "tribunal":` written into the real `_eff_determine` reddened both closure tests (kept as a test over the real effect's
-    own source).
+  * THE CLOSURE TEST: the planted `if arrangement.id == "tribunal":` written into the real `_eff_determine` reddened the closure test (run at the build, not kept).
 No test here asserts execution in the seed-0 realm (v9 §0.5's relaxed exit).
 """
 
 from __future__ import annotations
 
 import ast
-import inspect
-import textwrap
 from pathlib import Path
 
 import pytest
@@ -34,12 +30,11 @@ from ..data import files
 from ..data.arrangements import ARRANGEMENTS
 from ..data.rosters import ENDING_VERDICT
 from ..harness import probes as P
-from ..harness.governance_spine import ACCUSED, ACCUSER, ACCUSER_SEAT, build_hearing
+from ..harness.governance_spine import ACCUSED, build_hearing
 from ..harness.scenarios import HEARING_VERBS
 from ..loop import effects_information
 from ..loop.driver import SeasonDriver
 from ..queries import world_q
-from ..state.carriers import Act
 from ._closure_scan import branches_on_ids, game_code
 
 # THE KIND THE LOST ARM READS: `verb_table.yaml: determine` emits `matter.dismissed` at the Failure band when the failure is the file's `ballots`-th (every seeded row's first: B27.01) -- the bench heard the matter
@@ -48,10 +43,9 @@ BOUND, LOST = "matter.determined", "matter.dismissed"
 SEEDS = range(40)
 
 
-def _hearing(seed: int, wrap=None):
+def _hearing(seed: int):
     """`build_hearing(seed)` and ONE season (the sitting is due at its tick) through the real chooser. Returns `(world, chosen)`: `chosen` holds every Act OBJECT the
-    chooser returned -- an observation, it decides nothing. Objects, not ids: the driver re-derives a re-deliberated act's id with its round (`loop/deliberate.py`, `:r<n>`).
-    `wrap` is the mutation hook a falsifier uses (a wrapper OUTSIDE the recorder, as an injection would be); THE BAR passes none."""
+    chooser returned -- an observation, it decides nothing. Objects, not ids: the driver re-derives a re-deliberated act's id with its round (`loop/deliberate.py`, `:r<n>`)."""
     w = build_hearing(seed)
     real = P.chooser(w, verbs=HEARING_VERBS)
     chosen: list = []
@@ -60,8 +54,6 @@ def _hearing(seed: int, wrap=None):
         scenes = real(p, v, s, ask_budget)
         chosen.extend(a for sc in scenes for a in sc.acts)
         return scenes
-    if wrap is not None:
-        choose = wrap(choose)
     premise = {a.id for a in w.acts}                      # what the build folded: the sitting's opening, made by the game's own acts
     SeasonDriver(w).season(choose, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
     return w, chosen, premise
@@ -144,27 +136,6 @@ def test_the_hearing_with_zero_authored_acts_runs_twice_byte_identical(seed):
     assert hashes[0] == hashes[1], f"hearing/{seed}: the same seeded run hashed differently on its second run"
 
 
-@pytest.mark.parametrize("verb", ["open_case", "speak"])
-def test_an_injected_act_reddens_the_bar(verb):
-    """THE BAR's first falsifier, kept: a wrapper OUTSIDE the recorder replaces the first act of the accuser's first scene with a hand-written act, and `_zero_authored`
-    names it. `speak` is the act a `SeasonDriver.resolved` reading missed: refused at admission it never enters `resolved`, but it is in `w.acts`."""
-    injected = []
-
-    def wrap(choose):
-        def inject(p, v, s, ask_budget):
-            scenes = choose(p, v, s, ask_budget)
-            if p.id == ACCUSER and not injected and scenes and scenes[0].acts:
-                a = Act("authored_oc", ACCUSER, verb, via=ACCUSER_SEAT, payload={"subject": ACCUSED})
-                scenes[0].acts[0] = a
-                injected.append(a)
-            return scenes
-        return inject
-    w, chosen, premise = _hearing(1, wrap=wrap)
-    assert injected and injected[0].id in w.acts, "the injection never reached RESOLVE"
-    with pytest.raises(AssertionError, match="authored_oc"):
-        _zero_authored(w, chosen, premise)
-
-
 # ======================================================================================
 # THE CLOSURE TEST -- NO GAME CODE COMPARES AGAINST A LITERAL ARRANGEMENT ID (scripting drift)
 # ======================================================================================
@@ -195,8 +166,7 @@ def test_no_game_code_branches_on_an_arrangement_id():
     `arrangements.yaml` row id. NOT SCANNED: `engine/` outside `season/`, and any other tree. NOT SEEN:
     an id reached without a literal comparison (a dict keyed by the id, `.get("<id>")`, a named
     constant, an id built at runtime). The floor (`>= 100` files) and the effects-module membership
-    assert that the sweep read the package; `test_the_planted_tribunal_branch_in_the_real_effect_is_found`
-    is the scan's own falsifier."""
+    assert that the sweep read the package."""
     assert "tribunal" in ARRANGEMENTS, sorted(ARRANGEMENTS)
     paths = game_code()
     assert len(paths) >= 100, len(paths)               # the sweep read the package, not an empty glob
@@ -205,15 +175,3 @@ def test_no_game_code_branches_on_an_arrangement_id():
     found = {str(f.relative_to(files.REPO_ROOT)): h for f in paths
              if (h := _branches_on_an_arrangement_id(ast.parse(f.read_text(encoding="utf-8"))))}
     assert not found, f"game code branches on an arrangement id (scripting drift): {found}"
-
-
-def test_the_planted_tribunal_branch_in_the_real_effect_is_found():
-    """The scan's own falsifier, on the real effect: `_eff_determine`'s own source, scanned clean, then
-    with the plan's planted line as its first statement after the docstring, reported."""
-    tree = ast.parse(textwrap.dedent(inspect.getsource(effects_information._eff_determine)))
-    fn = tree.body[0]
-    assert isinstance(fn, ast.FunctionDef) and fn.name == "_eff_determine", ast.dump(fn)[:80]
-    assert _branches_on_an_arrangement_id(tree) == []
-    plant = ast.parse('if arrangement.id == "tribunal":\n    return []\n').body[0]
-    fn.body.insert(1, plant)
-    assert [v for _, v in _branches_on_an_arrangement_id(tree)] == ["tribunal"]

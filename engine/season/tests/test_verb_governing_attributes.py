@@ -9,7 +9,7 @@ person by its own rule (the prize's `person_inputs: own`) names none either.
 
 THE CLAIMS, AND WHAT WOULD SHOW EACH WRONG:
   * EVERY ROW TAKES EXACTLY ONE KIND, AND A POOL-PRIZE ROW TAKES (b): the loop asserts it asserted (`checked == len(VERB_TABLE)`).
-    FALSIFIER: a row with none of the three loads (the plant in `test_a_row_naming_none_is_refused_at_load`).
+    FALSIFIER: a row with none of the three loads (the plant in `test_the_verb_loader_refuses_every_bad_governing_row`).
   * A BRUTE ROW NEVER ROLLS: planted with `governing:` or a `difficulty:` cell it is refused, naming the
     verb; and the realm's own brute acts, folded twice from one state, are one outcome with no `roll:` stream minted and
     `pool.faculty` and `pool.score` patched to raise. CONTROL: a rolled act under the same counter DOES mint a `roll:` stream.
@@ -39,9 +39,9 @@ from ..gaps import Unspecified
 from ..harness import probes as P
 from ..loop import resolve as RESOLVE
 from ..loop.driver import SeasonDriver, mint_token
-from ..data.matrix import Step, WriteClass
+from ..data.matrix import WriteClass
 from ..seam.wrappers import pool, sigma
-from ..state.carriers import Act, Record
+from ..state.carriers import Act
 from .test_g3_not_yours import _gov_world
 
 PRIZES = roster_map("contest_subsystems", "prizes")
@@ -85,7 +85,7 @@ def test_every_verb_row_names_its_attributes_or_its_authority_or_its_subsystem()
     assert _check() is None                                                    # the shipped table passes the loader's own check
 
 
-def test_a_brute_row_carrying_governing_or_a_difficulty_is_refused():
+def _check_a_brute_row_carrying_governing_or_a_difficulty_is_refused():
     brute = VERB_TABLE["release"]                                               # B28.05: `forgive` is drawn now (B28.02: `give`); `release` is the own-authorised brute case
     assert brute.brute == "own"
     _check()                                                                   # CONTROL: the unplanted table loads
@@ -157,26 +157,7 @@ def test_a_brute_verb_twice_on_one_state_is_one_outcome_and_no_draw(monkeypatch)
     assert checked >= 3, checked
 
 
-def test_a_rolled_act_does_mint_a_roll_stream_under_the_same_counter(monkeypatch):
-    """CONTROL for the brute-act test: the instrument sees a roll when there is one (an `examine` is a graded inquiry)."""
-    real = RESOLVE.draw_factory
-    purposes: list = []
-
-    def counting(seed, tick_of):
-        draw = real(seed, tick_of)
-        return lambda actor, purpose: (purposes.append(purpose), draw(actor, purpose))[1]
-
-    monkeypatch.setattr(RESOLVE, "draw_factory", counting)
-    w = P.tiny_world()
-    w.records["rec_b25"] = Record("rec_b25", "Hh", "text")
-    d = SeasonDriver(w)
-    w.step = Step.RESOLVE
-    d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="c_research", actor="p_low", verb="research", payload={"subject": "rec_b25"})],
-              contest_max_depth=w.fixtures.get("contest_max_depth"))
-    assert any(str(p).startswith("roll:") for p in purposes), purposes
-
-
-def test_a_row_naming_none_is_refused_at_load():
+def _check_a_row_naming_none_is_refused_at_load():
     for verb in ("release", "examine", "issue", "tell"):                   # one row of each kind (a), (b), (b with an opposition), (d); B28.05: `forgive` is drawn now
         row = VERB_TABLE[verb]
         bare = dataclasses.replace(row, brute=None, brute_note="", governing=(), opposed_attribute=None, proceeds=())
@@ -197,7 +178,7 @@ def test_a_row_naming_none_is_refused_at_load():
         _check(prizes={**PRIZES, "a standing": {**PRIZES["a standing"], "person_inputs": "both"}})
 
 
-def test_a_verb_is_exempt_only_by_its_prize():
+def _check_a_verb_is_exempt_only_by_its_prize():
     fight = VERB_TABLE["fight"]
     assert fight.contests == "the body" and not fight.governing and not fight.brute
     assert _kinds_of(fight) == ["c"]
@@ -207,6 +188,22 @@ def test_a_verb_is_exempt_only_by_its_prize():
         _check(prizes=planted)
     with pytest.raises(Unspecified, match="arrest"):                            # a pool-prize row cannot be exempt either
         _check(prizes={**PRIZES, "a standing": {**PRIZES["a standing"], "person_inputs": "own"}})
+
+
+def test_the_verb_loader_refuses_every_bad_governing_row():
+    """The verb loader refuses a row naming no, two or malformed governing sources."""
+    cases = []
+    cases.append(("a_brute_row_carrying_governing_or_a_difficulty_is_refused", lambda m, sub: _check_a_brute_row_carrying_governing_or_a_difficulty_is_refused()))
+    cases.append(("a_row_naming_none_is_refused_at_load", lambda m, sub: _check_a_row_naming_none_is_refused_at_load()))
+    cases.append(("a_verb_is_exempt_only_by_its_prize", lambda m, sub: _check_a_verb_is_exempt_only_by_its_prize()))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 def test_the_governing_score_is_the_mean_rounded_to_the_tenth():

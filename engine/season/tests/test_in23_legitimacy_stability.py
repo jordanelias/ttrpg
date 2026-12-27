@@ -15,6 +15,7 @@ MUTATION (run at IN-23): `legitimacy` and `stability` stubbed to a constant redd
 """
 from __future__ import annotations
 
+
 import ast
 import dataclasses
 
@@ -52,13 +53,13 @@ def _leaning_kind(p) -> str:
     return kinds[0]
 
 
+# (a) ---------------------------------------------------------------------------------------------
+
 def test_in23_shipped_window_is_the_decay_life_of_a_claim():
     fx = DEFAULT_FIXTURES
     assert fx.get("estimate_window_seasons") == (
         fx.get("confidence_default") // fx.get("claim_decay_per_season"))
 
-
-# (a) ---------------------------------------------------------------------------------------------
 
 def test_in23_two_ledgers_read_two_estimates_and_one_ledger_reads_one():
     unrest = sorted(PQ.UNREST_KINDS)[0]
@@ -117,10 +118,16 @@ def test_in23_the_window_counts_inside_and_drops_at_its_edge():
     assert PQ.recent_claims([], 1) == []
 
 
-@pytest.mark.parametrize("window", [0, -1, True, 1.5, float("nan"), None])
-def test_in23_a_window_that_is_no_whole_number_of_seasons_raises(window):
-    with pytest.raises(ValueError, match="H-224"):
-        PQ.recent_claims([_claim("c", RUNG, "seen", 0, None)], window)
+def test_in23_a_window_that_is_no_whole_number_of_seasons_raises():
+    failures = []
+    for window in (0, -1, True, 1.5, float("nan"), None):
+        try:
+            PQ.recent_claims([_claim("c", RUNG, "seen", 0, None)], window)
+            failures.append((window, "nothing raised"))
+        except ValueError as e:
+            if "H-224" not in str(e):
+                failures.append((window, str(e)))
+    assert not failures, failures
 
 
 # (c) ---------------------------------------------------------------------------------------------
@@ -147,6 +154,8 @@ def test_in23_asking_writes_nothing(driven):
     assert after == before
 
 
+# (d) ---------------------------------------------------------------------------------------------
+
 def test_in23_no_carrier_and_no_world_attribute_holds_such_a_value(driven):
     names = ("legitimacy", "stability")
     tree = ast.parse((files.STATE_DIR / "world.py").read_text())
@@ -162,5 +171,3 @@ def test_in23_no_carrier_and_no_world_attribute_holds_such_a_value(driven):
               for f in dataclasses.fields(c)}
     assert "ledger" in fields and not [f for f in fields if any(n in f for n in names)]
 
-
-# (d) ---------------------------------------------------------------------------------------------

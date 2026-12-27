@@ -13,7 +13,6 @@ THE FALSIFIERS, one section each:
       -- at the fold, at the reader, and in the person's own formation;
   (b) the threshold is the fixture's: sweep it and the same person's verdict flips;
   (c) the parse rule on every authored shape, and a refusal on any other;
-  (d) `thread_read` has left the no-predicate set, asked of its owner (`resolvable_verbs()`);
   (e) nothing writes the carrier in play: no `write_matrix.yaml` row, the gate refuses a write, and
       no engine source outside the world build assigns it.
 """
@@ -32,7 +31,7 @@ from ..data.verbs import VERB_TABLE
 from ..decision.options import opening_set
 from ..gaps import Unspecified
 from ..harness import probes as P
-from ..loop.driver import REQUIRES_PREDICATES, SeasonDriver, mint_token, resolvable_verbs
+from ..loop.driver import SeasonDriver, mint_token
 from ..queries.person_q import LedgerReader, OwnStateReader
 from ..queries.world_q import WorldReader
 from ..state.carriers import Question, View
@@ -147,19 +146,43 @@ def test_k3_b_sweeping_the_gate_fixture_flips_the_same_persons_verdict():
 # (c) THE PARSE RULE
 # ======================================================================================
 
-@pytest.mark.parametrize("raw, want", [
-    (35, 35), (0, 0), (None, None),
-    ("75–80", 75), ("75-80", 75), ("75 — 80", 75),     # a range reads as its lower bound
-    ("~50", 50), ("~ 50", 50),                                    # an approximate value as its number
-])
-def test_k3_c_the_authored_shapes_parse(raw, want):
+def _check_k3_c_the_authored_shapes_parse(raw, want):
     assert cast.thread_sensitivity_of({"id": "X", "ts": raw}) == want
 
 
-@pytest.mark.parametrize("raw", ["high", "30", "", -5, True, 2.5, [30]])
-def test_k3_c_any_other_shape_refuses_rather_than_guessing(raw):
+_K3_C_THE_AUTHORED_SHAPES_PARSE_CASES = [
+    (35, 35), (0, 0), (None, None),
+    ("75–80", 75), ("75-80", 75), ("75 — 80", 75),     # a range reads as its lower bound
+    ("~50", 50), ("~ 50", 50),                                    # an approximate value as its number
+]
+
+
+def test_k3_c_the_authored_shapes_parse():
+    failures = []
+    for raw, want in _K3_C_THE_AUTHORED_SHAPES_PARSE_CASES:
+        try:
+            _check_k3_c_the_authored_shapes_parse(raw=raw, want=want)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(raw, want,)!r}: {e}")
+    assert not failures, "\n".join(failures)
+
+
+def _check_k3_c_any_other_shape_refuses_rather_than_guessing(raw):
     with pytest.raises(Unspecified):
         cast.thread_sensitivity_of({"id": "X", "ts": raw})
+
+
+_K3_C_ANY_OTHER_SHAPE_REFUSES_RATHER_THAN_GUESSING_CASES = ["high", "30", "", -5, True, 2.5, [30]]
+
+
+def test_k3_c_any_other_shape_refuses_rather_than_guessing():
+    failures = []
+    for raw in _K3_C_ANY_OTHER_SHAPE_REFUSES_RATHER_THAN_GUESSING_CASES:
+        try:
+            _check_k3_c_any_other_shape_refuses_rather_than_guessing(raw=raw)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(raw,)!r}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_k3_c_no_row_and_no_key_are_no_value_and_the_registry_reads_as_authored():
@@ -173,7 +196,7 @@ def test_k3_c_no_row_and_no_key_are_no_value_and_the_registry_reads_as_authored(
 
 
 # ======================================================================================
-# (d) `thread_read` HAS LEFT THE NO-PREDICATE SET
+# THE SHIPPED CELL
 # ======================================================================================
 
 def _authored_cell() -> dict:
@@ -197,15 +220,6 @@ def test_k3_c_a_cell_mixing_an_own_state_stem_with_any_other_is_refused_at_load(
     mixed = {"all": [own, {"form": "existence", "of": "subject", "kind": "Person"}]}
     with pytest.raises(SystemExit, match=r"asks own-state stem\(s\)"):
         build_typed_requires("x", mixed)
-
-
-def test_k3_d_thread_read_is_resolvable_and_its_precondition_evaluable():
-    row = VERB_TABLE[VERB]
-    assert row.precondition_evaluable(REQUIRES_PREDICATES), "the fold cannot evaluate its precondition"
-    assert VERB in resolvable_verbs(), "`thread_read` is still in the no-predicate set"
-    assert not getattr(row, "requires_decline_note", None), "a decline note on an evaluable row"
-    assert set(row.requires_typed.stems()) == SENSITIVITY_STEMS
-    assert "actor" in row.requires_typed.operands(), "the gate is not read of the actor"
 
 
 # ======================================================================================

@@ -1,0 +1,543 @@
+{
+ "_what": "Generic army composition and deployment templates for a mass-battle stress test, composed by reference to Total War guides and diagrams, war board game set-ups and historical deployments. 'share' is the fraction of the army's men (in the Total War and board-game templates it is derived from unit-card or block counts). 'left' and 'right' are the army's own. 'read' is how much of the cited page was seen; pages were read through a fetch tool that returns extracts, images marked 'full' were viewed directly. Troop-type mappings and splits called 'my' choice in 'basis' are not from a source.",
+ "templates": [
+  {
+   "id": "tw_rome2_strong_flank",
+   "title": "Total War: Rome II, 'strong flank, weak centre' Roman build",
+   "formation": "line",
+   "strategy": "line",
+   "units": [
+    {
+     "name": "velites_screen",
+     "troop_type": "skirmishers",
+     "share": 0.2105,
+     "post": "centre"
+    },
+    {
+     "name": "hastati_centre",
+     "troop_type": "heavy_infantry",
+     "share": 0.2105,
+     "post": "centre"
+    },
+    {
+     "name": "principes_left",
+     "troop_type": "heavy_infantry",
+     "share": 0.0526,
+     "post": "left"
+    },
+    {
+     "name": "principes_right",
+     "troop_type": "heavy_infantry",
+     "share": 0.0526,
+     "post": "right"
+    },
+    {
+     "name": "triarii",
+     "troop_type": "spearmen",
+     "share": 0.1053,
+     "post": "reserve"
+    },
+    {
+     "name": "equites_left",
+     "troop_type": "cavalry",
+     "share": 0.1053,
+     "post": "left"
+    },
+    {
+     "name": "equites_right",
+     "troop_type": "cavalry",
+     "share": 0.1053,
+     "post": "right"
+    },
+    {
+     "name": "general_horse",
+     "troop_type": "cavalry",
+     "share": 0.0526,
+     "post": "rear"
+    },
+    {
+     "name": "war_machines",
+     "troop_type": "artillery",
+     "share": 0.1053,
+     "post": "rear"
+    }
+   ],
+   "basis": "Card counts read off the guide's top-down deployment diagram (image seen): 4 skirmishers in front, 6 melee foot (4 hastati between 2 principes), 2 triarii behind the ends, general behind centre, 2 war machines at the back, 2 horse on each wing = 19 of the 20 cards. Shares are card counts over 19, not man counts. The general's bodyguard is taken as heavy horse (my mapping). The skirmisher screen is posted 'centre' because there is no 'front' post. Cross-check: another guide gives 4 cavalry, 4 missile, general, rest infantry, infantry in the centre and cavalry on the flanks.",
+   "sources": [
+    {
+     "cite": "Gamepressure, Total War: Rome II Game Guide, 'Sample formations and maneuvers' (text)",
+     "url": "https://www.gamepressure.com/totalwarromeii/sample-formations-and-maneuvers/z6579a",
+     "read": "excerpt"
+    },
+    {
+     "cite": "Same guide, deployment diagram image for 'Strong flank, weak center'",
+     "url": "https://www.gamepressure.com/totalwarromeii/gfx/word/58322486.jpg",
+     "read": "full"
+    },
+    {
+     "cite": "Ludo.guide, Total War: Rome II, 'Your army'",
+     "url": "https://www.ludo.guide/guide/total-war-rome-ii/your-army",
+     "read": "excerpt"
+    }
+   ]
+  },
+  {
+   "id": "tw_medieval2_spear_crossbow",
+   "title": "Total War: Medieval II, spear line with crossbows and knights",
+   "formation": "line",
+   "strategy": "line",
+   "units": [
+    {
+     "name": "spears_centre",
+     "troop_type": "spearmen",
+     "share": 0.2,
+     "post": "centre"
+    },
+    {
+     "name": "spears_left",
+     "troop_type": "spearmen",
+     "share": 0.1,
+     "post": "left"
+    },
+    {
+     "name": "spears_right",
+     "troop_type": "spearmen",
+     "share": 0.1,
+     "post": "right"
+    },
+    {
+     "name": "crossbows",
+     "troop_type": "crossbow",
+     "share": 0.35,
+     "post": "centre"
+    },
+    {
+     "name": "knights_left",
+     "troop_type": "cavalry",
+     "share": 0.1,
+     "post": "left"
+    },
+    {
+     "name": "knights_right",
+     "troop_type": "cavalry",
+     "share": 0.1,
+     "post": "right"
+    },
+    {
+     "name": "general_bodyguard",
+     "troop_type": "cavalry",
+     "share": 0.05,
+     "post": "rear"
+    }
+   ],
+   "basis": "Counts are one player's posted 20-card army: general, 4 mailed knights, 8 spearmen, 7 crossbows (shares = cards/20). Posts follow the guides' text: missiles in front in loose order (MP guide), spearmen hold the line and shield crossbows, general close behind the fighting line, cavalry at the side of the missiles (unit guide). The left/centre/right split of spears and knights is my choice. The MP guide's own recipe (3-4 missiles, 5-8 cavalry, rest heavy foot) is heavier in horse; this template is an infantry-leaning build. No diagram was seen for Medieval II.",
+   "sources": [
+    {
+     "cite": "Steam discussion, 'Share your Army composition with us' (post by Gamer Supreme)",
+     "url": "https://steamcommunity.com/app/4700/discussions/0/1368380934284749375/",
+     "read": "excerpt"
+    },
+    {
+     "cite": "Steam guide, 'MP army composition + templates to download' (text only)",
+     "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=662878613",
+     "read": "excerpt"
+    },
+    {
+     "cite": "Steam guide, 'Medieval 2: Total War Unit Guide'",
+     "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3459741435",
+     "read": "excerpt"
+    }
+   ]
+  },
+  {
+   "id": "tw_three_kingdoms_retinues",
+   "title": "Total War: Three Kingdoms, three-retinue balanced army",
+   "formation": "line",
+   "strategy": "line",
+   "units": [
+    {
+     "name": "spear_guard",
+     "troop_type": "spearmen",
+     "share": 0.1667,
+     "post": "centre"
+    },
+    {
+     "name": "sword_guard",
+     "troop_type": "heavy_infantry",
+     "share": 0.1667,
+     "post": "centre"
+    },
+    {
+     "name": "archers",
+     "troop_type": "archers",
+     "share": 0.1111,
+     "post": "centre"
+    },
+    {
+     "name": "crossbows",
+     "troop_type": "crossbow",
+     "share": 0.1111,
+     "post": "rear"
+    },
+    {
+     "name": "trebuchets",
+     "troop_type": "artillery",
+     "share": 0.1111,
+     "post": "rear"
+    },
+    {
+     "name": "cavalry_left",
+     "troop_type": "cavalry",
+     "share": 0.1667,
+     "post": "left"
+    },
+    {
+     "name": "cavalry_right",
+     "troop_type": "cavalry",
+     "share": 0.1666,
+     "post": "right"
+    }
+   ],
+   "basis": "Guide's mix: 6 infantry, 6 cavalry, 4 archer, 2 siege units (18 retinue cards, shares = cards/18); the guide's screenshot shows the three retinues as 6 foot, 4 missile + 2 trebuchet, 6 horse (image seen: an army card panel, not a deployment map). Infantry retinue in the centre, ranged and artillery kept away from the centre of the fighting, cavalry general mobile. The 3 spear / 3 sword split follows the guide's '3 units effective against cavalry'; the archer/crossbow split and horse on both wings are my choice. The three general (hero) units are left out.",
+   "sources": [
+    {
+     "cite": "Gamepressure, Total War: Three Kingdoms, 'Army structure - which units to choose?'",
+     "url": "https://www.gamepressure.com/total-war-three-kingdoms/army-structure-which-units-choose/z1c455",
+     "read": "excerpt"
+    },
+    {
+     "cite": "Same page, army-panel image",
+     "url": "https://www.gamepressure.com/total-war-three-kingdoms/gfx/word/135222937.jpg",
+     "read": "full"
+    }
+   ]
+  },
+  {
+   "id": "cc_ancients_centre_two_wings",
+   "title": "Board game: centre and two wings (Commands & Colors: Ancients, Cannae, Carthaginian set-up)",
+   "formation": "line",
+   "strategy": "line",
+   "units": [
+    {
+     "name": "centre_slingers",
+     "troop_type": "sling",
+     "share": 0.1875,
+     "post": "centre"
+    },
+    {
+     "name": "centre_warriors",
+     "troop_type": "light_infantry",
+     "share": 0.125,
+     "post": "centre"
+    },
+    {
+     "name": "centre_auxilia",
+     "troop_type": "spearmen",
+     "share": 0.125,
+     "post": "centre"
+    },
+    {
+     "name": "left_heavy_foot",
+     "troop_type": "heavy_infantry",
+     "share": 0.125,
+     "post": "left"
+    },
+    {
+     "name": "right_heavy_foot",
+     "troop_type": "heavy_infantry",
+     "share": 0.125,
+     "post": "right"
+    },
+    {
+     "name": "left_heavy_horse",
+     "troop_type": "cavalry",
+     "share": 0.125,
+     "post": "left"
+    },
+    {
+     "name": "right_light_horse",
+     "troop_type": "light_cavalry",
+     "share": 0.1875,
+     "post": "right"
+    }
+   ],
+   "basis": "Counted from the scenario map image (seen): 16 blocks - 3 light slingers, 2 warriors, 2 auxilia in a forward centre line; 2 heavy infantry on each wing, held a row back; 1 heavy and 1 medium cavalry outside the left wing; 3 light cavalry outside the right. Shares are block counts over 16. Left/right are the army's own. Warriors->light_infantry and auxilia->spearmen are my mapping. The rules page says blocks are set up exactly as the scenario map shows.",
+   "sources": [
+    {
+     "cite": "CommandsAndColors.net, Ancients scenario 007 Cannae, map image",
+     "url": "https://www.commandsandcolors.net/ancients/images/stories/CCA_maps/007.jpg",
+     "read": "full"
+    },
+    {
+     "cite": "CommandsAndColors.net, scenario 007 Cannae page (unit types)",
+     "url": "https://www.commandsandcolors.net/ancients/scenario-list/second-punic-war-218-202-bc/007-cannae-216-bc.html",
+     "read": "excerpt"
+    },
+    {
+     "cite": "CommandsAndColors.net, Ancients rules, 'Game Set-Up'",
+     "url": "https://www.commandsandcolors.net/ancients/the-game/main/03-setting-up-the-game.html",
+     "read": "excerpt"
+    }
+   ]
+  },
+  {
+   "id": "roman_consular_army",
+   "title": "Roman consular army (two legions, two alae)",
+   "formation": "line",
+   "strategy": "advance",
+   "units": [
+    {
+     "name": "velites",
+     "troop_type": "skirmishers",
+     "share": 0.25,
+     "post": "centre"
+    },
+    {
+     "name": "legions_hastati_principes",
+     "troop_type": "heavy_infantry",
+     "share": 0.25,
+     "post": "centre"
+    },
+    {
+     "name": "ala_sinistra",
+     "troop_type": "heavy_infantry",
+     "share": 0.125,
+     "post": "left"
+    },
+    {
+     "name": "ala_dextra",
+     "troop_type": "heavy_infantry",
+     "share": 0.125,
+     "post": "right"
+    },
+    {
+     "name": "triarii",
+     "troop_type": "spearmen",
+     "share": 0.125,
+     "post": "reserve"
+    },
+    {
+     "name": "equites_romani",
+     "troop_type": "cavalry",
+     "share": 0.03125,
+     "post": "right"
+    },
+    {
+     "name": "equites_sociorum",
+     "troop_type": "cavalry",
+     "share": 0.09375,
+     "post": "left"
+    }
+   ],
+   "basis": "Four 4,200-man formations (1,200 velites, 1,200 hastati, 1,200 principes, 600 triarii) with each ala taken as built like a legion (my simplification: SPQR notes alae had fewer velites and triarii), plus 600 Roman and 1,800 allied horse = 19,200 (the source's own infantry total, 17,500, differs). Legions centre, alae on the flanks, Roman horse right, allied horse left. Board-game cross-checks: SPQR's Cannae set-up stacks velites, hastati, principes and triarii lines with legion cavalry right and alae cavalry left; DBA II/33 is 2 cavalry, 2 spear, 6 blade, 2 psiloi of 12 elements.",
+   "sources": [
+    {
+     "cite": "Wikipedia, 'Roman army of the mid-Republic'",
+     "url": "https://en.wikipedia.org/wiki/Roman_army_of_the_mid-Republic",
+     "read": "excerpt"
+    },
+    {
+     "cite": "GMT Games, SPQR Scenario Book (2008), Cannae and Zama initial deployments",
+     "url": "https://www.gmtgames.com/gbsp/SPQR08ScenarioBook.pdf",
+     "read": "excerpt"
+    },
+    {
+     "cite": "GMT Games, SPQR rulebook, 5th ed., glossary (Alae Sociorum)",
+     "url": "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/gbsp/SPQR+Deluxe_Rule+book_WEB.pdf",
+     "read": "excerpt"
+    },
+    {
+     "cite": "Ancients on the Move blog, 'DBA Special ... II/33 Polybian Roman'",
+     "url": "http://soawargamesteam.blogspot.com/2018/03/dba-special-ii33-polybian-roman.html",
+     "read": "excerpt"
+    }
+   ]
+  },
+  {
+   "id": "macedonian_combined_arms",
+   "title": "Macedonian combined arms (Alexander, 334 BC pattern)",
+   "formation": "line",
+   "strategy": "advance",
+   "units": [
+    {
+     "name": "foot_companions",
+     "troop_type": "pike",
+     "share": 0.4972,
+     "post": "centre"
+    },
+    {
+     "name": "hypaspists",
+     "troop_type": "heavy_infantry",
+     "share": 0.1657,
+     "post": "right"
+    },
+    {
+     "name": "archers_agrianians",
+     "troop_type": "skirmishers",
+     "share": 0.0552,
+     "post": "right"
+    },
+    {
+     "name": "companion_cavalry",
+     "troop_type": "cavalry",
+     "share": 0.0994,
+     "post": "right"
+    },
+    {
+     "name": "prodromoi_paeonians",
+     "troop_type": "light_cavalry",
+     "share": 0.0497,
+     "post": "right"
+    },
+    {
+     "name": "thessalian_greek_horse",
+     "troop_type": "cavalry",
+     "share": 0.1328,
+     "post": "left"
+    }
+   ],
+   "basis": "Contingents as given for the Granicus line: 9,000 Foot Companions, 3,000 hypaspists, 1,000 light foot, 1,800 Companions, 1,800 Thessalians + 600 Greek horse, 900 light horse = 18,100. Left to right: Thessalians and allied horse, phalanx, hypaspists, then light horse, Companions, archers and Agrianians. All 900 light horse are put right (the source also places Thracian horse on the left). Diodorus gives the whole expedition a wider mix; the Rome II pike diagram (image seen) shows the same shape: pikes centre, spears at their ends, slingers behind, horse on both wings.",
+   "sources": [
+    {
+     "cite": "Wikipedia, 'Battle of the Granicus' (order of battle and infobox strengths)",
+     "url": "https://en.wikipedia.org/wiki/Battle_of_the_Granicus",
+     "read": "excerpt"
+    },
+    {
+     "cite": "Wikipedia, 'Battle of Gaugamela' (left/right dispositions)",
+     "url": "https://en.wikipedia.org/wiki/Battle_of_Gaugamela",
+     "read": "excerpt"
+    },
+    {
+     "cite": "Livius, 'Diodorus on Alexander's Army' (17.17.3-4)",
+     "url": "https://www.livius.org/sources/content/diodorus/diodorus-on-alexanders-army",
+     "read": "excerpt"
+    },
+    {
+     "cite": "Gamepressure Rome II guide, 'Pikemen in the center' diagram image",
+     "url": "https://www.gamepressure.com/totalwarromeii/gfx/word/58322533.jpg",
+     "read": "full"
+    }
+   ]
+  },
+  {
+   "id": "medieval_three_battles",
+   "title": "Medieval army in three 'battles' (vanguard, main, rearguard), English style",
+   "formation": "line",
+   "strategy": "defend",
+   "units": [
+    {
+     "name": "van_men_at_arms",
+     "troop_type": "armoured_foot",
+     "share": 0.0941,
+     "post": "right"
+    },
+    {
+     "name": "van_archers",
+     "troop_type": "archers",
+     "share": 0.2353,
+     "post": "right"
+    },
+    {
+     "name": "van_spearmen",
+     "troop_type": "spearmen",
+     "share": 0.1176,
+     "post": "right"
+    },
+    {
+     "name": "main_men_at_arms",
+     "troop_type": "armoured_foot",
+     "share": 0.0824,
+     "post": "centre"
+    },
+    {
+     "name": "main_archers",
+     "troop_type": "archers",
+     "share": 0.2353,
+     "post": "centre"
+    },
+    {
+     "name": "rear_men_at_arms",
+     "troop_type": "armoured_foot",
+     "share": 0.0941,
+     "post": "left"
+    },
+    {
+     "name": "rear_archers",
+     "troop_type": "archers",
+     "share": 0.1412,
+     "post": "left"
+    }
+   ],
+   "basis": "Posts follow the convention for battles drawn up abreast: van right, main centre, rear left. Strengths are Crecy's three battles (800 men-at-arms, 2,000 archers, 1,000 foot; 800 and 1,200; 700 and 2,000; total 8,500). Departure from Crecy: there the king's 2,000-archer battle stood behind as reserve and Arundel's held the left; here the king's takes the centre. Agincourt's three groups (right, centre, left, abreast; archers on the flanks, men-at-arms centre) support the abreast form. No plan image was viewed; map captions only.",
+   "sources": [
+    {
+     "cite": "Wikipedia, 'Battle (formation)'",
+     "url": "https://en.wikipedia.org/wiki/Battle_(formation)",
+     "read": "excerpt"
+    },
+    {
+     "cite": "Wikipedia, 'Battle of Crecy'",
+     "url": "https://en.wikipedia.org/wiki/Battle_of_Cr%C3%A9cy",
+     "read": "excerpt"
+    },
+    {
+     "cite": "Wikipedia, 'Battle of Agincourt'",
+     "url": "https://en.wikipedia.org/wiki/Battle_of_Agincourt",
+     "read": "excerpt"
+    }
+   ]
+  },
+  {
+   "id": "steppe_horse_army",
+   "title": "Steppe horse army (Mongol pattern)",
+   "formation": "line",
+   "strategy": "advance",
+   "units": [
+    {
+     "name": "screen_left",
+     "troop_type": "mounted_archers",
+     "share": 0.2,
+     "post": "left"
+    },
+    {
+     "name": "screen_right",
+     "troop_type": "mounted_archers",
+     "share": 0.2,
+     "post": "right"
+    },
+    {
+     "name": "centre_horse_archers",
+     "troop_type": "mounted_archers",
+     "share": 0.2,
+     "post": "centre"
+    },
+    {
+     "name": "centre_lancers",
+     "troop_type": "cavalry",
+     "share": 0.3,
+     "post": "centre"
+    },
+    {
+     "name": "reserve_lancers",
+     "troop_type": "cavalry",
+     "share": 0.1,
+     "post": "reserve"
+    }
+   ],
+   "basis": "About 60% light horse and 40% heavy (a popular-history generalisation, not a census); a five-rank main body with two heavy and three light ranks; light detachments ahead and on both flanks. DBA's Mongol list agrees in shape (12 elements: 6 fixed light horse, 4 light horse or cavalry, 2 options). Splitting the lancers into a centre body and a reserve is my choice. No deployment diagram was seen.",
+   "sources": [
+    {
+     "cite": "warhistory.org, 'Storm from the East: The Mongol Art of War'",
+     "url": "https://warhistory.org/article/storm-from-the-east-the-mongol-art-of-war",
+     "read": "excerpt"
+    },
+    {
+     "cite": "Miniatures.de, DBA army 154, Mongols 1206-1395 (element list)",
+     "url": "https://www.miniatures.de/dba-army-154-mongols.html",
+     "read": "excerpt"
+    }
+   ]
+  }
+ ]
+}

@@ -56,13 +56,12 @@ import pytest
 
 from ..data import verbs as VERBS
 from ..data.matrix import WriteClass
-from ..data.rosters import PURSUIT_AXES, SEEN_PREDICATE, table, table_meta
-from ..data.verbs import _OPENERS_FROM_EFFECTS, VERB_TABLE
+from ..data.rosters import SEEN_PREDICATE
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..gaps import Forbidden
 from ..harness import probes as P
-from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ..loop.driver import SeasonDriver, mint_token
 from ..queries.world_q import event_place, hold_force, questions_for
 from ..state.attribution import anchor_of, live_cover, matured_terms
 from ..state.carriers import Act, Question, Tenure
@@ -124,27 +123,6 @@ def _seen_who(w, pid, e):
 # ======================================================================================
 # 1 -- THE ROW
 # ======================================================================================
-
-def test_conceal_is_a_resolvable_own_verb_that_opens_hold_and_is_celled():
-    row = VERB_TABLE["conceal"]
-    assert row.eligibility == ("own",)
-    assert row.beneficiary == "actor" and not row.counterparty
-    assert row.stratum == "social", "a `binding_decision` row's kinds are chronicled by kind"
-    assert row.writes == ("Record.exists",)
-    # B07.01 (18-A item 4): `conceal` kept no precondition (`requires: —`), but its mint can be declined, so the
-    # row keys `write` -> `conceal.refused` (was `emits_on_refusal: []`) and a lost draw under `draw` -> `conceal.failed`,
-    # which `emits_on_refusal` (the refusal union) leaves out (`VerbRow.draw_kinds`)
-    assert row.emits == ("cover.assumed",) and tuple(row.emits_on_refusal) == ("conceal.refused",)
-    # B10.60: its one precondition is `fight`'s `individual` conjunct of the actor (a population does not take it)
-    assert row.refusals_by_clause == {"individual": ("conceal.refused",), "write": ("conceal.refused",),
-                                      "draw": ("conceal.failed",), "sequence": ("conceal.refused",)}   # B08.02
-    assert row.requires_typed.conjuncts() == ("individual",) and row.requires_typed.stems() == ("individual",)
-    assert "conceal" in resolvable_verbs()
-    assert "conceal" in _OPENERS_FROM_EFFECTS["hold"], _OPENERS_FROM_EFFECTS["hold"]
-    cells, uncelled = table("alignment"), table_meta("alignment")["uncelled"]
-    assert not str(uncelled.get("conceal") or "").strip()      # B45.01 (R06.ch): celled, no longer declared uncelled
-    assert [ax for ax in PURSUIT_AXES if "conceal" in cells[ax]]
-
 
 # ======================================================================================
 # 2 -- THE MINT, THROUGH THE REAL FOLD

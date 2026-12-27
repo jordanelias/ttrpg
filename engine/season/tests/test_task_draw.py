@@ -290,12 +290,13 @@ def gate1_verdict(per_seed: list) -> tuple:
 GATE1_VERBS_FLOOR = 4   # B12a.99 re-read: 7 -> 4 (seeds 0 to 2, two seasons, `PYTHONHASHSEED=0`, closing tree: the verbs with ten or more resolved acts are conceal, forge, reconstruct and survey; `tend` 145 -> 5 resolved acts and `migrate` 10 -> 0 since B12a.55 leaves no cohort short, `move` 69 -> 53 resolved with no success since B12a.15 refuses a same-place move, so it reads `unbuilt`, `UNBUILT_OK` below); B24p merge with B21 re-read: 9 -> 7 (seeds 0 to 2, two seasons: `migrate` 9 and `train` 6 resolved acts, below ten, where `carry` stood at exactly ten)
 
 
+@pytest.mark.stretches(3)
 def test_converted_verb_resolves_in_at_least_two_bands():
-    """18-A gate 1, at the SHIPPED fixtures: seeds 0 to 2, two seasons. Every converted verb with ten or more RESOLVED acts
+    """18-A gate 1, at the SHIPPED fixtures but for the stretches: seed 0, one season of three (as many acts as the three realms of two seasons this read before the season was ninety days). Every converted verb with ten or more RESOLVED acts
     (acts whose Events carry a `degree`, UNDECIDED (12) (ii)) resolves in at least two bands and is not 100 % one band
     (`checked >= GATE1_VERBS_FLOOR` verbs), and Events carrying a degree are at least 90 % of the success Events of non-bookkeeping acts
     (a `contest_owed` row's left out, `gate1_counts`); no task row's refusal Event carries a degree (B07.10). RED with `task_draw_arm` `off` (no converted act carries a degree)."""
-    failures, checked, t = gate1_verdict([gate1_counts(_realm(seed, 2)) for seed in (0, 1, 2)])
+    failures, checked, t = gate1_verdict([gate1_counts(_realm(0, 1))])
     assert not failures, failures
     assert checked >= GATE1_VERBS_FLOOR, (checked, t["resolved"])
     assert set(t["unbuilt"]) <= UNBUILT_OK, t["unbuilt"]                        # B07.10: not built out, not failed

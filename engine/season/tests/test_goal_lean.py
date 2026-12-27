@@ -111,8 +111,10 @@ def test_a_claim_landed_question_ranks_alike_at_every_gain(monkeypatch):
     assert checked == len(_GAINS)
 
 
-@pytest.mark.parametrize("how", ["no commit", "ended commit", "own want", "another goal's question"])
-def test_aim_is_read_only_where_he_holds_a_live_commit_to_the_goal_the_question_raised(how):
+_CASES_AIM_IS_READ_ONLY_WHERE_HE_HOLDS_A_LIVE_COMMIT_TO_THE_GOAL_THE_QUESTION_RAISED = ["no commit", "ended commit", "own want", "another goal's question"]
+
+
+def _check_aim_is_read_only_where_he_holds_a_live_commit_to_the_goal_the_question_raised(how):
     ga, gb, va, vb = _opposed()
     p, q = {"no commit": (_person("p_gl_n"), _need(ga)),
             "ended commit": (_person("p_gl_e", ended=[ga]), _need(ga)),
@@ -123,3 +125,17 @@ def test_aim_is_read_only_where_he_holds_a_live_commit_to_the_goal_the_question_
     assert any(x != 0.0 for x in held), "a live commit read aim 0: the control observed nothing"
     # `another goal's question`: he holds a commit, to a different goal, so the question's goal is not his: aim 0
     assert other == [0.0, 0.0], (how, other)
+
+
+def test_aim_is_read_only_where_he_holds_a_live_commit_to_the_goal_the_question_raised():
+    """Aim is zero without a live commit to the questioned goal."""
+    cases = []
+    cases += [(f"aim_is_read_only_where_he_holds_a_live_commit_to_the_goal_the_question_raised {c!r}", lambda m, sub, c=c: _check_aim_is_read_only_where_he_holds_a_live_commit_to_the_goal_the_question_raised(how=c)) for c in _CASES_AIM_IS_READ_ONLY_WHERE_HE_HOLDS_A_LIVE_COMMIT_TO_THE_GOAL_THE_QUESTION_RAISED]
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures

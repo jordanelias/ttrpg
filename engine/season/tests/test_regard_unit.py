@@ -15,7 +15,7 @@ import random
 from ..data.pursuits import pursuit
 from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH
-from ..decision.options import opening_set, subject_is_opponent
+from ..decision.options import opening_set
 from ..data.matrix import Step, WriteClass
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
@@ -30,8 +30,8 @@ SWEPT = (0.2, 0.4, 0.8)
 
 def _takes_the_act_against_him(v: float) -> tuple[int, int]:
     """`(takes, checked)` over `DRAWS` draws of one deliberation: `A`, with an authored stance of 10 toward `B`, answers one
-    question about `B`; `takes` counts the draws whose first pick is an act the verb row treats as against its subject
-    (`subject_is_opponent`, the sign `_stance_arm` reads under the shipped `declared` arm)."""
+    question about `B`; `takes` counts the draws whose first pick is an act a liking for `B` pushes away from (`regard_sign` -1, the sign `_stance_arm`
+    reads under the shipped `declared` arm; `train` is contested against its subject and authored `+1`, a kindness: B22.13)."""
     w = P.tiny_world()
     p, fx = w.persons[A], w.fixtures.sweep("stance_scale", v)
     p.stance.append((B, 2, 5))                              # valence 2 x weight 5 = 10
@@ -45,7 +45,9 @@ def _takes_the_act_against_him(v: float) -> tuple[int, int]:
     w.records["rec_regard"] = Record("rec_regard", "S", "petition", subject_matter={"terms": B, "to": [A], "from": A})
     w.add_tenure(Tenure("t_rec_regard", A, "rec_regard", "hold", since=0))
     p.ledger.append(Claim("c_regard", A, "rec_regard", "content:petition", content_value(w.records["rec_regard"].subject_matter), 0, "firsthand", 100, "own"))
-    q = Question("q:regard-unit", "need", (B,), B, classes=((B, MATTER_CLASS),), occasions=(("rec_regard", "citable"),))
+    # B22.13 (#714): `train`, the kindness this question offers him instead, forms only on a `Person`-classed referent, which `questions_for` stamps on every person; without it he has nothing
+    # friendly to do that costs his creed little, and what is read is the want of a choice and not the pull of the loyalty.
+    q = Question("q:regard-unit", "need", (B,), B, classes=((B, MATTER_CLASS), (B, "Person")), occasions=(("rec_regard", "citable"),))
     cands = opening_set(p, View(A, [], fx.get("view_k"), q), q, fx)
     memo = CH.deliberation_memo(p, fx)
     scores = {id(c): CH.score_total(CH.score_terms(p, c, fx, memo, None)) for c in cands}
@@ -56,7 +58,7 @@ def _takes_the_act_against_him(v: float) -> tuple[int, int]:
             return random.Random(f"{s}|{pid}|{purpose}")
         top = CH._sample_order(ranked, lambda c: scores[id(c)], p, fx, draw)[0]
         checked += 1
-        takes += subject_is_opponent(VERB_TABLE[top.verb]) and top.subject == B
+        takes += VERB_TABLE[top.verb].regard_sign == -1 and top.subject == B
     return takes, checked
 
 

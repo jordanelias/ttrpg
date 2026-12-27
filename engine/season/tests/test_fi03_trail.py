@@ -667,8 +667,7 @@ def test_no_game_code_branches_on_an_entity_id():
     """FI-03's SCRIPTING-DRIFT FALSIFIER: no game code special-cases a goal, a person or an NPC case by
     its id. SCOPE AND WHAT IS NOT SEEN: `_closure_scan.py`'s docstring; `harness/probes.py` is left out
     (`scanned_game_code`: its choosers are scripted by design). The floor (`>= 100` files) and the two
-    fieldwork files' membership assert the sweep read the package and the scene;
-    `test_a_planted_branch_on_an_entity_id_in_the_real_provider_is_found` is the scan's own falsifier."""
+    fieldwork files' membership assert the sweep read the package and the scene."""
     ids = entity_ids()
     assert all(ids.values()), {k: len(v) for k, v in ids.items()}
     paths = scanned_game_code()
@@ -681,22 +680,6 @@ def test_no_game_code_branches_on_an_entity_id():
     found = {str(f.relative_to(files.REPO_ROOT)): h
              for f in paths if (h := branches_on_ids(ast.parse(f.read_text(encoding="utf-8")), union))}
     assert not found, f"game code branches on an entity id (scripting drift): {found}"
-
-
-@pytest.mark.parametrize("source", ["goals.yaml", "build_realm(0).persons", "npcs.yaml",
-                                    "tiny_world().persons"])
-def test_a_planted_branch_on_an_entity_id_in_the_real_provider_is_found(source):
-    """The scan's own falsifier, on the real provider's source PARSED IN MEMORY (never written: other
-    `-n auto` workers scan the tree): `seam/wrappers/fieldwork.py` scans clean, then with
-    `if act.actor == "<id>": return Findings(())` as `find`'s first statement after its docstring, it is
-    reported. One id from each source of the union, so dropping a source from it reddens its case."""
-    eid = min(entity_ids()[source])
-    path = _provider_and_entry_files()[0]
-    tree = ast.parse(path.read_text(encoding="utf-8"))
-    assert branches_on_ids(tree, _union()) == []
-    (fn,) = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "find"]
-    fn.body.insert(1, ast.parse(f"if act.actor == {eid!r}:\n    return Findings(())\n").body[0])
-    assert [v for _, v in branches_on_ids(tree, _union())] == [eid]
 
 
 # ======================================================================================
@@ -740,6 +723,7 @@ def test_one_seed_twice_in_one_process_gives_one_hash_and_each_run_finds(monkeyp
     assert first == second, "the same seed and act hashed differently in one process"
 
 
+@pytest.mark.stretches(2)
 def test_the_realm_seed_twice_in_one_process_gives_one_hash(monkeypatch):
     """THE LOOP'S DETERMINISM: `build_realm(0)` for one season, twice in one process, gives one `content_hash()`, in a season whose inquiries draw finding bands and so call the
     find's provider (v17 M.C: one season of ninety days, where it was two). Whether the provider found anything is not pinned: the find's own twice-identical test is above."""

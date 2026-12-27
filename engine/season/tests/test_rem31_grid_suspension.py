@@ -29,6 +29,8 @@ PLAYABLE off; the mutation is a callback writing shared state, which must red it
 """
 from __future__ import annotations
 
+import pytest
+
 import importlib
 
 import functools
@@ -230,6 +232,7 @@ def test_a_differing_scripted_choice_moves_the_hash():
     assert withdraw_hash != auto_hash
 
 
+@pytest.mark.stretches(2)
 def test_the_deliberation_order_does_not_move_the_scene_set_or_the_hash_playable_on():
     play = _played_season()
     shuffled = _played_season(shuffle=True)

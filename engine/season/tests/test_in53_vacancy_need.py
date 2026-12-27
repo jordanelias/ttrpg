@@ -292,15 +292,26 @@ def _planted(monkeypatch, verb, key, value):
     monkeypatch.setattr(_verbs, "load_yaml", planted)
 
 
-@pytest.mark.parametrize("verb,key,value,match", [
-    ("confer", "referent_class", "Ofice", "not a declared class"),
-    ("confer", "counterparty_may_be_self", "true", "is `true` or `false`"),
-    ("oblige", "counterparty_may_be_self", True, "not an operand a known person fills"),
-])
-def test_in53v_c_the_loader_refuses(monkeypatch, verb, key, value, match):
-    _planted(monkeypatch, verb, key, value)
-    with pytest.raises(SystemExit, match=match):
-        _verbs._load_verb_table()
+def test_in53v_c_the_loader_refuses(monkeypatch):
+    cases = [
+        ("confer", "referent_class", "Ofice", "not a declared class"),
+        ("confer", "counterparty_may_be_self", "true", "is `true` or `false`"),
+        ("oblige", "counterparty_may_be_self", True, "not an operand a known person fills"),
+    ]
+
+    def check(verb, key, value, match, monkeypatch):
+        _planted(monkeypatch, verb, key, value)
+        with pytest.raises(SystemExit, match=match):
+            _verbs._load_verb_table()
+
+    failures = []
+    for case in cases:
+        try:
+            with monkeypatch.context() as m:
+                check(*case, m)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 # ======================================================================================
@@ -322,35 +333,55 @@ def _fold_confer(w, d, payload, via, aid="cf"):
 
 
 @pytest.mark.usefixtures("seat_at_success")       # B21.14: the computed act's admission and write, not its draw
-@pytest.mark.parametrize("to", ["p_mid", "p_king"])
-def test_in53v_d_a_computed_confer_fills_the_vacant_seat(to):
+def test_in53v_d_a_computed_confer_fills_the_vacant_seat():
     """The Candidate `opening_set` forms (subject the vacancy, `to` a known person or the conferrer
     himself, the seat it is exercised through) folds to `tenure.opened` and seats the conferee."""
-    w, d = _heard_world()
-    _know(w, "p_king", "p_mid")
-    (q,) = world_q.questions_for(w, w.persons["p_king"])
-    c = next(c for c in _formed(w, "p_king", q)
-             if c.verb == "confer" and c.subject == "off_reeve" and c.operands.get("to") == to)
-    via = c.operands.get("via") or "off_crown"
-    payload = {"subject": c.subject, **{k: v for k, v in c.operands.items() if k != "via"}}
-    kinds = _fold_confer(w, d, payload, via)
-    assert "tenure.opened" in kinds and _hold(w, "off_reeve").subject == to, kinds
+    cases = ["p_mid", "p_king"]
+
+    def check(to):
+        w, d = _heard_world()
+        _know(w, "p_king", "p_mid")
+        (q,) = world_q.questions_for(w, w.persons["p_king"])
+        c = next(c for c in _formed(w, "p_king", q)
+                 if c.verb == "confer" and c.subject == "off_reeve" and c.operands.get("to") == to)
+        via = c.operands.get("via") or "off_crown"
+        payload = {"subject": c.subject, **{k: v for k, v in c.operands.items() if k != "via"}}
+        kinds = _fold_confer(w, d, payload, via)
+        assert "tenure.opened" in kinds and _hold(w, "off_reeve").subject == to, kinds
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 @pytest.mark.usefixtures("seat_at_success")       # B21.14: the fold's refusal, not the draw
-@pytest.mark.parametrize("to", ["p_mid", "p_king"])
-def test_in53v_g_conferring_a_seat_on_its_own_holder_is_refused(to):
+def test_in53v_g_conferring_a_seat_on_its_own_holder_is_refused():
     """B-I close, Phase 3 F1: a seat conferred on the person who already holds it changes nothing but
     would close and reopen his edge, and (his ledger then naming the seat) feed itself every season.
     Red before `_req_confer`'s `holder == conferee` refusal; the first conferral and a conferral on
     somebody ELSE are the controls (both admitted)."""
-    w, d = _gov_world()
-    assert "tenure.opened" in _fold_confer(w, d, {"subject": "off_reeve", "to": to}, "off_crown")
-    first = _hold(w, "off_reeve")
-    assert first.subject == to
-    again = _fold_confer(w, d, {"subject": "off_reeve", "to": to}, "off_crown", aid="cf2")
-    assert again == ["confer.held"], again          # B21.80: the clause's own kind
-    assert _hold(w, "off_reeve") is first and first.live        # untouched: no close, no reopen
+    cases = ["p_mid", "p_king"]
+
+    def check(to):
+        w, d = _gov_world()
+        assert "tenure.opened" in _fold_confer(w, d, {"subject": "off_reeve", "to": to}, "off_crown")
+        first = _hold(w, "off_reeve")
+        assert first.subject == to
+        again = _fold_confer(w, d, {"subject": "off_reeve", "to": to}, "off_crown", aid="cf2")
+        assert again == ["confer.held"], again          # B21.80: the clause's own kind
+        assert _hold(w, "off_reeve") is first and first.live        # untouched: no close, no reopen
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_in53v_g_a_list_valued_subject_is_refused_never_raised():

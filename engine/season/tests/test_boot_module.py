@@ -1,3 +1,4 @@
+import pytest
 """`engine/season/boot/` imports no instrument -- executed (`04` §A.2's `boot/` row, PART D row 53).
 
 THE CLAIM. The World a game runs is constructed by `boot/`, and `boot/` imports nothing under
@@ -29,7 +30,7 @@ _PROBE = (
 )
 
 
-def test_importing_boot_pulls_in_no_instrument():
+def _case_importing_boot_pulls_in_no_instrument():
     proc = subprocess.run([sys.executable, "-c", _PROBE], cwd=str(files.REPO_ROOT),
                           capture_output=True, text=True)
     assert proc.returncode == 0, f"the probe did not run:\n{proc.stderr}"
@@ -45,7 +46,7 @@ def _names(node):
     return [node.module or ""] + [a.name for a in node.names]
 
 
-def test_no_harness_import_line_in_boot():
+def _case_no_harness_import_line_in_boot():
     checked = 0
     for path in sorted(files.BOOT_DIR.rglob("*.py")):
         checked += 1
@@ -54,6 +55,20 @@ def test_no_harness_import_line_in_boot():
                 for name in _names(node):
                     assert "harness" not in name.split("."), f"{path.name}:{node.lineno} imports {name}"
     assert checked >= 3, f"only {checked} files under boot/ -- the walk is broken"
+
+
+def test_boot_imports_no_instrument():
+    """Neither importing boot/ nor any line of it reaches harness/."""
+    failures = []
+    try:
+        _case_importing_boot_pulls_in_no_instrument()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("importing_boot_pulls_in_no_instrument", str(e)))
+    try:
+        _case_no_harness_import_line_in_boot()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("no_harness_import_line_in_boot", str(e)))
+    assert not failures, failures
 
 
 class _Logged(dict):

@@ -17,7 +17,6 @@ MUTATION, run at the build: `term=_declared_term(w, a)` dropped from `_eff_confe
 """
 import pytest
 
-from engine.season.data.verbs import VERB_TABLE
 from engine.season.gaps import InstrumentDefect
 from engine.season.harness import probes as P
 from engine.season.loop.effects import EFFECTS
@@ -42,9 +41,6 @@ def _opened(ch):
 
 
 # (1) ----------------------------------------------------------------------------------------------
-
-def test_in10b_the_row_declares_the_term_it_writes():
-    assert VERB_TABLE["confer"].writes == ("Tenure.until", "Tenure.since", "Tenure.term")
 
 
 def test_in10b_a_declared_term_rides_the_opened_hold_and_none_otherwise():

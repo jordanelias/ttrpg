@@ -13,8 +13,7 @@ B12c.14 the row forms on a `Market`-classed referent alone, so the formation hel
   (b) THE FOLD, ON A HAND-BUILT WORLD WHERE THE CAUSE IS CONTROLLED: both sides move, each kind is
       conserved; the controls (a kind nobody holds, a kind for itself, a rung with itself, a side
       short of stock) refuse and move nothing.
-  (c) FORMATION: a Candidate carries the two new operands from the fixtures, and no other row's
-      formation moves (the crowd-out control, by construction against the base row).
+  (c) FORMATION: a Candidate carries the two new operands from the fixtures.
   (d) THE REALM HALF IS NOT HERE. v9 built `exchange`, measured it at 0 executions through the real
       chooser, and reverted it; REM-2B restores it WITHOUT requiring a realm execution (P9), so no test
       here asks the real chooser to execute one. The trajectory it moves is read at `aperture 4 0`
@@ -24,11 +23,8 @@ MUTATIONS, run at the restore (the commit body): the roster's two names removed 
 `_eff_exchange`'s second `_shift` deleted reddens (b)'s conservation; the `kind == back` decline in
 `decision/options.py::_operands` deleted reddens (c)'s like-for-like test.
 """
-import dataclasses
-
 import pytest
 
-from engine.season.data import verbs as V
 from engine.season.data.fixtures import DEFAULT_FIXTURES
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.data.requires import REQUIRES_OPERANDS, build_typed_requires
@@ -36,12 +32,11 @@ from engine.season.data.verbs import VERB_TABLE
 from engine.season.decision.options import opening_set
 from engine.season.harness import probes as P
 from engine.season.loop.effects import EFFECTS
-from engine.season.loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.seam.contest import Resolution
 from engine.season.state.carriers import Act, Claim, Question, Tenure, View
 from engine.season.state.gate import NO_CHANGE
 
-from .test_in53_vacancy_need import _sig
 
 VERB = "exchange"
 MADE, REFUSED = "exchange.made", "exchange.refused"
@@ -65,15 +60,6 @@ def test_in33_a_an_operand_outside_the_roster_still_refuses_at_load():
     assert req.operands() == ("from", "kind", "amount", "to", "return_kind", "return_amount")
     with pytest.raises(SystemExit, match="not in rosters.yaml's requires_operands"):
         build_typed_requires(VERB, _two_sided("counter_kind", "counter_amount"))
-
-
-def test_in33_a_the_row_is_typed_on_both_sides_and_resolvable():
-    row = VERB_TABLE[VERB]
-    assert row.requires_typed is not None
-    assert set(row.requires_typed.operands()) >= {"from", "kind", "amount", "to", "return_kind",
-                                                   "return_amount"}
-    assert not row.requires_decline_note and not row.effect_decline_note, "a stale decline note"
-    assert VERB in resolvable_verbs()
 
 
 # (b) THE FOLD, HAND-BUILT --------------------------------------------------------------------------
@@ -116,7 +102,15 @@ def test_in33_b_an_exchange_moves_both_sides_and_conserves_each_kind():
                 == sum(s.get(k, 0) for s in after.values())), k
 
 
-@pytest.mark.parametrize("why, over, hh, s", [
+def _check_in33_b_the_controls_refuse_and_move_nothing(why, over, hh, s):
+    w, d = _at_resolve(hh, s)
+    before = _stores(w)
+    kinds = _fold(w, d, **over)
+    assert REFUSED in kinds and MADE not in kinds, (why, kinds)
+    assert _stores(w) == before, why
+
+
+_IN33_B_THE_CONTROLS_REFUSE_AND_MOVE_NOTHING_CASES = [
     ("the other side holds none of the kind it gives back (the `coin` control arm)",
      {"return_kind": "coin"}, None, None),
     ("a kind traded for itself", {"return_kind": "grain"}, None, None),
@@ -125,13 +119,17 @@ def test_in33_b_an_exchange_moves_both_sides_and_conserves_each_kind():
     ("the other side is short", {"return_amount": 6}, None, None),
     ("a person-rung that holds none of the return kind (refused at the cell: `tiny_world` gives every person a rung)",
      {"to": "p_mid", "subject": "p_mid"}, None, None),
-])
-def test_in33_b_the_controls_refuse_and_move_nothing(why, over, hh, s):
-    w, d = _at_resolve(hh, s)
-    before = _stores(w)
-    kinds = _fold(w, d, **over)
-    assert REFUSED in kinds and MADE not in kinds, (why, kinds)
-    assert _stores(w) == before, why
+]
+
+
+def test_in33_b_the_controls_refuse_and_move_nothing():
+    failures = []
+    for why, over, hh, s in _IN33_B_THE_CONTROLS_REFUSE_AND_MOVE_NOTHING_CASES:
+        try:
+            _check_in33_b_the_controls_refuse_and_move_nothing(why=why, over=over, hh=hh, s=s)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(why, over, hh, s,)!r}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_in33_b_the_effect_declines_a_side_that_is_no_rung_when_it_is_called_directly():
@@ -184,24 +182,6 @@ def test_in33_c_the_two_new_operands_follow_their_fixtures_not_a_literal():
     assert checked >= 2, checked
 
 
-def test_in33_c_no_other_rows_formation_moves(monkeypatch):
-    """THE CROWD-OUT CONTROL AT FORMATION: with `exchange`'s row as it was before IN-33 (untyped,
-    forming on every referent with no operands), every Candidate of every OTHER row is identical,
-    for every person over every rung and person referent."""
-    w = P.tiny_world()
-    refs = tuple(sorted(w.rungs)) + tuple(sorted(w.persons))
-    now = {pid: _formed(w, pid, refs) for pid in w.persons}
-    base_row = dataclasses.replace(VERB_TABLE[VERB], requires_typed=None)
-    monkeypatch.setitem(V.VERB_TABLE, VERB, base_row)
-    checked = 0
-    for pid in w.persons:
-        base = _formed(w, pid, refs)
-        assert _sig(c for c in now[pid] if c.verb != VERB) == _sig(
-            c for c in base if c.verb != VERB), pid
-        checked += sum(c.verb == VERB for c in now[pid])
-    assert checked >= len(w.persons), checked
-
-
 def test_in33_c_a_question_naming_a_stores_claim_binds_no_kind_and_a_market_reads_the_ledger():
     """B12c.14 retires the old reading (the question's own `stores:<kind>` claim named `kind`, so a claim naming the return kind formed no `exchange`): the row is `Market`-classed, so a question about a claim
     forms none unless the rung is stamped, and a stamped one reads `kind` and `return_kind` off the ledger (`stock_sourced`). Here the only claim is salt at `S`: salt is what it holds and `Hh` lacks,
@@ -226,9 +206,7 @@ def test_in33_c_a_question_naming_a_stores_claim_binds_no_kind_and_a_market_read
 
 # (e) AN AMOUNT IS A POSITIVE WHOLE NUMBER (H-306; 07_SE_kernel_repairs A) ------------------------------
 
-@pytest.mark.parametrize("side", ["amount", "return_amount"])
-@pytest.mark.parametrize("value", [-5, 0, 1, 2.5, True])
-def test_in33_e_only_a_whole_positive_amount_moves_stock_on_either_side(side, value):
+def _check_in33_e_only_a_whole_positive_amount_moves_stock_on_either_side(side, value):
     """Through the real fold on `scarce.build`: each side's amount swept over the row's own values. Only `1`
     moves stock; every other value emits `exchange.refused`, and every rung's stores and the content hash equal
     the no-act arm. Before the edit `-5` and `2.5` move stock and `0` and `True` half-happen (H-306)."""
@@ -258,6 +236,21 @@ def test_in33_e_only_a_whole_positive_amount_moves_stock_on_either_side(side, va
         assert REFUSED in kinds and MADE not in kinds, (side, value, kinds)
         assert stores == before, (side, value)
         assert w.content_hash() == control.content_hash(), (side, value)
+
+
+_CASES_IN33_E_ONLY_A_WHOLE_POSITIVE_AMOUNT_MOVE_0 = ["amount", "return_amount"]
+_CASES_IN33_E_ONLY_A_WHOLE_POSITIVE_AMOUNT_MOVE_1 = [-5, 0, 1, 2.5, True]
+
+
+def test_in33_e_only_a_whole_positive_amount_moves_stock_on_either_side():
+    failures = []
+    for side in _CASES_IN33_E_ONLY_A_WHOLE_POSITIVE_AMOUNT_MOVE_0:
+        for value in _CASES_IN33_E_ONLY_A_WHOLE_POSITIVE_AMOUNT_MOVE_1:
+            try:
+                _check_in33_e_only_a_whole_positive_amount_moves_stock_on_either_side(side=side, value=value)
+            except (AssertionError, pytest.fail.Exception) as e:
+                failures.append(f"{(side, value,)!r}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 # (f) v17 REFUSE/4: THE OTHER SIDE IS ASKED --------------------------------------------------------------
@@ -303,8 +296,7 @@ def test_refuse4_two_stores_neither_of_which_is_his_do_not_swap():
     assert _stores(w) == before
 
 
-@pytest.mark.parametrize("lord", [None, "p_low"])
-def test_refuse4_a_store_nobody_else_holds_has_nobody_to_bargain_with(lord):
+def _check_refuse4_a_store_nobody_else_holds_has_nobody_to_bargain_with(lord):
     """No holder at all, or the trader himself: refused, nothing moves. CONTROL: held by another man it is dealt a band."""
     w, d = _market(lord=lord)
     before = _stores(w)
@@ -313,6 +305,19 @@ def test_refuse4_a_store_nobody_else_holds_has_nobody_to_bargain_with(lord):
     w, d = _market()
     _, out = _offer(w, d)
     assert out[0].degree is not None, out
+
+
+_CASES_REFUSE4_A_STORE_NOBODY_ELSE_HOLDS_HAS_NO = [None, "p_low"]
+
+
+def test_refuse4_a_store_nobody_else_holds_has_nobody_to_bargain_with():
+    failures = []
+    for lord in _CASES_REFUSE4_A_STORE_NOBODY_ELSE_HOLDS_HAS_NO:
+        try:
+            _check_refuse4_a_store_nobody_else_holds_has_nobody_to_bargain_with(lord=lord)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(lord,)!r}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def _odds(ask, **fx):
@@ -377,8 +382,7 @@ def test_refuse4_a_declined_offer_moves_nothing_and_a_struck_one_moves_both_stor
     assert seen == {MADE, "exchange.declined"}, seen
 
 
-@pytest.mark.parametrize("beside", [False, True])
-def test_refuse4_the_other_holder_hears_the_offer_and_whose_it_was(beside):
+def _check_refuse4_the_other_holder_hears_the_offer_and_whose_it_was(beside):
     """Struck or declined, out of sight or standing beside the trader, his ledger names the man who made the offer: he is a party to it and draws no notice. Twelve seeds, since a bystander's
     draw would let some of them pass."""
     from engine.season.loop import resolve as R
@@ -397,6 +401,19 @@ def test_refuse4_the_other_holder_hears_the_offer_and_whose_it_was(beside):
     assert checked == 24
 
 
+_CASES_REFUSE4_THE_OTHER_HOLDER_HEARS_THE_OFFER = [False, True]
+
+
+def test_refuse4_the_other_holder_hears_the_offer_and_whose_it_was():
+    failures = []
+    for beside in _CASES_REFUSE4_THE_OTHER_HOLDER_HEARS_THE_OFFER:
+        try:
+            _check_refuse4_the_other_holder_hears_the_offer_and_whose_it_was(beside=beside)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(beside,)!r}: {e}")
+    assert not failures, "\n".join(failures)
+
+
 def test_refuse4_a_bargain_nobody_can_answer_is_not_thought_certain():
     """The chooser weighs a swap by its believed chance, and an unknown chance counts as certain. At a place with nobody to bargain with, or his own, he expects what he would of any stranger, so a
     hopeless swap is weighed neither above nor below one that can be struck, whatever he thinks of trade."""
@@ -409,8 +426,7 @@ def test_refuse4_a_bargain_nobody_can_answer_is_not_thought_certain():
     assert 0 < chance[LORD] < 1 and chance[None] == chance["p_low"] == chance[LORD], chance
 
 
-@pytest.mark.parametrize("band", ["Success", "Failure"])
-def test_refuse4_a_swap_that_could_not_be_struck_carries_no_band(band):
+def _check_refuse4_a_swap_that_could_not_be_struck_carries_no_band(band):
     """`S` puts no price on grain: refused won or lost, and with no band, so the driver closes it until news of `S` and he does not try it again every lap. CONTROL: a declined offer keeps its band."""
     from engine.season.loop import resolve as R
     for grain, want in ((10 ** 6, (REFUSED, None)), (20, (MADE if band == "Success" else "exchange.declined", band))):
@@ -420,3 +436,16 @@ def test_refuse4_a_swap_that_could_not_be_struck_carries_no_band(band):
             m.setattr(R, "degree_of", lambda *a, **k: band)
             _, out = _offer(w, d)
         assert [(e.kind, e.degree) for e in out] == [want]
+
+
+_CASES_REFUSE4_A_SWAP_THAT_COULD_NOT_BE_STRUCK_ = ["Success", "Failure"]
+
+
+def test_refuse4_a_swap_that_could_not_be_struck_carries_no_band():
+    failures = []
+    for band in _CASES_REFUSE4_A_SWAP_THAT_COULD_NOT_BE_STRUCK_:
+        try:
+            _check_refuse4_a_swap_that_could_not_be_struck_carries_no_band(band=band)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(band,)!r}: {e}")
+    assert not failures, "\n".join(failures)

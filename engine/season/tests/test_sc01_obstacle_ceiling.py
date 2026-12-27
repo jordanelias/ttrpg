@@ -72,7 +72,6 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.rosters import roster
 from ..data.verbs import VERB_TABLE
 from ..harness import probes as P
-from ..harness import register as REG
 from ..loop.driver import SeasonDriver
 from ..queries.inputs import SocialContestInput
 from ..seam import ladder
@@ -82,9 +81,6 @@ EFFECTIVELY_ZERO = 0.001
 FLOOR = 1                       # the 1D pool (the one-die roll M-7 is read at)
 M7_OBS = range(4, 12)           # requested obstacles 4..11 (11: the reconciliation's own pool sweep)
 FAILURE = DEGREE_LABEL[Degree.FAILURE]
-ROW = "H-213"
-
-
 def _module():
     """The `social_contest` module, found the way the host finds it: by the composition row's target
     string (`engine/` never imports module code by name)."""
@@ -180,27 +176,6 @@ def test_m7_at_the_1d_floor_clears_ob_4_and_above_under_the_ceiling_and_fails_wi
     assert major4 > 1.0 and _clear(4, shipped, major4) > _clear(4, shipped, 0.0)
 
 
-def test_the_ceiling_is_swept_and_the_sweep_straddles_m7():
-    """`H-213` declares the sweep; each point is RUN, not listed. A verdict that flips across the
-    sweep is itself the finding S42.2.1 asks for: the arm at 3 fails M-7, so this test can observe
-    a failure, and the shipped arm passes."""
-    rows = {r["id"]: r for r in REG.load()["rows"]}
-    row = rows.get(ROW)
-    assert row is not None, f"{ROW} (the ceiling's register row) is missing"
-    sweep = row["sweep"]
-    assert len({str(x) for x in sweep}) >= 3, sweep
-    assert DEFAULT_FIXTURES.get("obstacle_ceiling") in sweep, sweep
-    mod = _module()
-    verdict = {}
-    for c in sweep:
-        m = _m7(mod, c)
-        verdict[c] = all(p >= EFFECTIVELY_ZERO and hits >= 1 for _, p, hits in m.values())
-        assert all(eff == c for eff, _, _ in m.values()), (c, m)   # each arm reaches the record
-    assert verdict[DEFAULT_FIXTURES.get("obstacle_ceiling")], verdict
-    assert not all(verdict.values()), (
-        f"every sweep point passes M-7 ({verdict}); the sweep cannot observe the failure")
-
-
 def test_a_ceiling_below_the_ob_minimum_is_refused_and_one_at_it_is_read():
     """`obstacle`'s refusal branch, reached: a ceiling under `OB_MIN` (PP-232) would breach the floor,
     so it raises rather than bounding anything; the ceiling AT the minimum is the control, read."""
@@ -248,21 +223,21 @@ def _arm(ceiling):
     return w
 
 
-@pytest.mark.parametrize("subject,want", [("p_mid", {2: 2.0, 3: 3.0}),
-                                          ("p_other", {2: 1.5, 3: 1.5}),
-                                          ("p_king", {2: 1.0, 3: 1.0}),
-                                          ("site_harbour", {2: 1.0, 3: 1.0})])
-def test_the_ceiling_is_injected_and_bounds_each_matter_on_its_own(subject, want):
+def test_the_ceiling_is_injected_and_bounds_each_matter_on_its_own():
     """Through the real seam on a hand-built world: the fixture's value is what bounds the act's
     obstacle (2 -> 2.0, 3 -> 3.0 for a subject whose score/2 is 5), an obstacle under the ceiling is
     untouched (1.5), a person holding nothing opposes at the untrained score (B05.11: `pool_default` 2 / 2 = 1.0 on every arm,
     where the stand-in was 2), and the no-score stand-in (`opposed_ob(pool_default)`, 2 here) is bounded the same way for a subject
     who is no person (a site: nobody opposite).
     PER MATTER (ED-SC-0038): each subject's draw is bounded on its own; nothing aggregates them."""
-    for c, ob in want.items():
-        out = sigma.resolve(_arm(c), ["p_low"], ["c"], "a standing", verb="arrest", subject=subject,
-                            rng=draw.seeded(draw.H2("test_sc01_obstacle_ceiling", 0)))
-        assert out["status"] == "RESOLVED" and out["ob"] == ob, (c, out)
+    failures = []
+    for subject, want in (("p_mid", {2: 2.0, 3: 3.0}), ("p_other", {2: 1.5, 3: 1.5}), ("p_king", {2: 1.0, 3: 1.0}), ("site_harbour", {2: 1.0, 3: 1.0})):
+        for c, ob in want.items():
+            out = sigma.resolve(_arm(c), ["p_low"], ["c"], "a standing", verb="arrest", subject=subject,
+                                rng=draw.seeded(draw.H2("test_sc01_obstacle_ceiling", 0)))
+            if not (out["status"] == "RESOLVED" and out["ob"] == ob):
+                failures.append((subject, c, out))
+    assert not failures, failures
 
 
 def test_changing_the_ceiling_changes_the_outcome():

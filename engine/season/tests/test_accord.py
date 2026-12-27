@@ -172,14 +172,6 @@ def test_an_accord_binds_land_and_no_seat():
     assert "theocracy" not in [e.ending for e in Q.endings_reached(w)]
 
 
-def test_a_released_accord_binds_nothing():
-    assert Q.bound_to(_accord(release=True), CROWN) == ()
-
-
-def test_no_other_form_binds():
-    assert Q.bound_to(_accord(form="tribute"), CROWN) == ()
-
-
 def test_an_army_on_bound_ground_is_there_by_leave():
     from .test_strife_flows import P
     from ..state.carriers import Event

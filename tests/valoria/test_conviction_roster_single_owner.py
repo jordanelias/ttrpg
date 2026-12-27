@@ -58,7 +58,7 @@ def _py_files():
                     yield os.path.join(dirpath, fn)
 
 
-def test_the_roster_comes_from_the_registry_not_a_literal():
+def _case_the_roster_comes_from_the_registry_not_a_literal():
     from engine.substrate import descriptors
     # RE-PINNED 13 -> 15 at IN-08's cells commit (ED-IN-0261's fifteen pursuits).
     assert len(descriptors.PURSUITS) == 15
@@ -73,7 +73,7 @@ def test_the_roster_comes_from_the_registry_not_a_literal():
     assert rosters.PURSUITS is descriptors.PURSUITS
 
 
-def test_no_second_conviction_roster_in_code():
+def _case_no_second_conviction_roster_in_code():
     """A literal holding 2+ canonical Conviction names is a re-hardcoded roster.
 
     DICT LITERALS ARE INCLUDED, AND THEY ARE WHY THIS DOCSTRING EXISTS. The first version checked
@@ -119,6 +119,20 @@ def test_no_second_conviction_roster_in_code():
         'engine.substrate.descriptors.PURSUITS — read it, do not retype it:\n  '
         + '\n  '.join(offenders)
     )
+
+
+def test_the_conviction_roster_has_one_owner():
+    """The Conviction roster is read from the registry and no second literal stands in code."""
+    failures = []
+    try:
+        _case_the_roster_comes_from_the_registry_not_a_literal()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_roster_comes_from_the_registry_not_a_literal", str(e)))
+    try:
+        _case_no_second_conviction_roster_in_code()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("no_second_conviction_roster_in_code", str(e)))
+    assert not failures, failures
 
 
 def test_every_non_canonical_name_raises_and_nothing_is_silently_migrated():

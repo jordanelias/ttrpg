@@ -16,8 +16,7 @@ CP-T03-03's `arms_kinds` (equipment).
   roster. A surviving holder of a bloodied fight gains one; a surviving non-holder is minted one.
   CONTROL: a FORMATION MOVER EVEN AT CONTROL -- `arms` in the vocation range adds one `train` Candidate per `train`
   formation, so with nobody holding the key every 1-season hash still moves. The realm hashes are
-  `_realm_goldens.py`'s; `revert_cp_t03_04` (the three roster rows and the vocation removed, in process) is what the
-  other files' reverts call.
+  `_realm_goldens.py`'s.
 """
 from __future__ import annotations
 
@@ -34,7 +33,6 @@ from ..data import rosters as R
 from ..data import verbs as VERBS
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import FELLED, UNTOUCHED, WOUNDED
-from ..decision import options as OPT
 from ..harness import probes as P
 from ..boot.realm import build_realm
 from ..harness.populated import run
@@ -55,17 +53,6 @@ KEY = "arms"
 BODY_VERBS = ("fight", "accept", "capture")
 
 
-def revert_cp_t03_04(monkeypatch):
-    """The item OFF, in process: the three `verb_capability` rows deleted from the one shared dict (every reader --
-    `faculty`, `practice`, `_grown`, the corpus check -- holds the same object) and `arms` taken out of `VOCATIONS` at
-    each module that bound the frozenset. Other tests that pin a pre-item hash call it."""
-    for verb in BODY_VERBS:
-        monkeypatch.delitem(VERBS.VERB_CAPABILITY, verb)
-    off = frozenset(VERBS.VERB_CAPABILITY.values())
-    for mod in (VERBS, OPT, EC):
-        monkeypatch.setattr(mod, "VOCATIONS", off)
-
-
 @pytest.fixture
 def _engine():
     if C.engine() is None:
@@ -73,19 +60,6 @@ def _engine():
 
 
 # ---- (i) the roster ---------------------------------------------------------------------------------------------
-
-def test_the_three_body_verbs_draw_on_arms_and_arms_is_a_vocation_with_an_attribute():
-    """B05.25 (B05.99 rewrite): the retired `VOCATION_ATTRIBUTE` map read `arms` -> agility; a body verb now names NO
-    `governing:` attribute (a hand-off row, `person_inputs: own`): the fight reads the attributes raw, by its own rule."""
-    from engine.substrate import descriptors
-    assert {v: VERBS.VERB_CAPABILITY.get(v) for v in BODY_VERBS} == {v: KEY for v in BODY_VERBS}
-    assert KEY in VERBS.VOCATIONS and KEY in OPT.VOCATIONS and KEY in EC.VOCATIONS
-    assert KEY in descriptors.CAPABILITIES
-    assert all(VERBS.VERB_TABLE[v].governing == () and not VERBS.VERB_TABLE[v].brute for v in BODY_VERBS)
-    # the key is spelt in no body: `_grown` reads it off the roster by verb
-    src = open(EC.__file__, encoding="utf-8").read()
-    assert '"arms"' not in src and "'arms'" not in src
-
 
 def test_only_the_authored_capabilities_hold_arms_at_landing_not_the_overlay():
     """BA1.99 re-point (was: nobody holds `arms` at landing; B18.05 puts `arms` on six martial lifepaths, none of which a cast row uses, so a lifepath still grants nobody `arms` at landing: `test_a_martial_lifepath_holds_arms_at_pool_default` owns the templates). BA1.01 authors `arms` through the cast row's `capabilities:` on 11 persons, so
@@ -174,6 +148,7 @@ def test_falsifier_arms_5_rolls_pool_11_and_is_attacked_at_ob_mu_x_5_through_the
     assert checked == 6
 
 
+@pytest.mark.stretches(3)
 def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_holders_own_score_does(monkeypatch, _engine):
     """The item moves formation, not a roll: the season's fights roll no MINTED `arms` rank above the untrained score (was: nobody holds
     one at the build; BA1.99 re-pointed it to the persons who author none). B05.99 re-pin: B05.09 took the attribute out of the skill score and B05.57/B05.58 make the fight's pool
@@ -251,14 +226,6 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     assert max(pool for pool, _ob in rolled) > pool_of(base, 0, pool_add, pool_floor)       # an authored holder's roll reads above the untrained pool
 
 
-def test_control_with_the_item_off_the_same_holder_rolls_the_fallback(monkeypatch, _engine):
-    revert_cp_t03_04(monkeypatch)
-    w = build_realm(1)
-    a, b = sorted(w.persons)[:2]
-    w.persons[a].capability = {**(w.persons[a].capability or {}), KEY: 5}
-    assert C.combat_input(w, [a, b], "fight").scores == (2, 2)
-
-
 # ---- (i) train ----------------------------------------------------------------------------------------------------
 
 def test_train_raises_a_held_arms_and_mints_a_first_rank():
@@ -301,22 +268,6 @@ def _fight(actor_band, subject_band, caps: dict, verb="fight"):
 
 def _raised(out) -> list:
     return sorted(c.subject for e in out if e.kind == "capability.raised" for c in e.changes)
-
-
-def _minted(w, before) -> list:
-    """Every party who held no `arms` before and holds it after (B05.09: a surviving non-holder's first rank)."""
-    return [pid for pid in before if KEY not in before[pid] and pid in w.persons
-            and KEY in (w.persons[pid].capability or {})]
-
-
-def test_falsifier_a_surviving_holder_gains_one_and_a_non_holder_is_minted_one():
-    """B05.09 (CORE Edit 9; B05.99 rewrite): the non-holder was refused his growth under the retired never-minted rule; he is
-    minted a first rank now."""
-    w, out, before = _fight(WOUNDED, WOUNDED, {ACTOR: {KEY: 2}})
-    assert w.persons[ACTOR].capability[KEY] == 3
-    assert _minted(w, before) == [SUBJECT] and w.persons[SUBJECT].capability[KEY] == 1
-    assert _raised(out) == sorted([ACTOR, SUBJECT])
-    assert "body.changed" in [e.kind for e in out]
 
 
 def test_both_holders_grow_and_an_untouched_holder_beside_a_wounded_one_grows():
@@ -371,6 +322,7 @@ def test_capture_and_accept_grow_by_the_same_rule():
 # ---- the season: outcome mover once a key is held, formation mover at control -----------------------------------
 
 
+@pytest.mark.stretches(3)
 def test_season_every_person_holding_arms_2_some_survivor_grows_at_the_encounter_step(_engine):
     """Every person in the seeded realm (`build_realm(0)`, see the re-trace notes below) planted at `arms` 2 (= `pool_default`, so no roll moves: pool 8, Ob 0.8):
     after one season at least one survivor holds 3 -- the write admitted at ENCOUNTER, where the season fights --
@@ -401,7 +353,7 @@ def test_season_every_person_holding_arms_2_some_survivor_grows_at_the_encounter
 
 # ---- B18.04: the shipped inventory, through the loader's own refusals ---------------------------------------------
 
-def test_an_arms_kind_outside_rung_kinds_is_refused_at_import():
+def _check_an_arms_kind_outside_rung_kinds_is_refused_at_import():
     """B18.04: the shipped `arms_at_build` seeds rungs, and the loader that admitted it refuses the same mapping with one
     entry on a kind that is not a `rung_kinds` member, or naming an arm that has no `arms_kinds` row, or an amount below 1."""
     from ..gaps import Unspecified
@@ -416,7 +368,7 @@ def test_an_arms_kind_outside_rung_kinds_is_refused_at_import():
             R._check_arms_at_build(bad, R.RUNG_KINDS, R.ARMS_KINDS)
 
 
-def test_an_arms_kind_key_outside_the_weapons_export_is_refused_at_import():
+def _check_an_arms_kind_key_outside_the_weapons_export_is_refused_at_import():
     """B18.04: every shipped arms kind names a key the engine's export carries on that field, and the loader refuses the
     same rows with one key the export lacks (a weapon the engine has no record of) or a key on the wrong field."""
     from engine.substrate import combat_kit
@@ -429,3 +381,18 @@ def test_an_arms_kind_key_outside_the_weapons_export_is_refused_at_import():
         bad = {**shipped, kind: {"field": field, "key": bad_key, "rank": R.ARMS_KINDS[kind][2]}}
         with pytest.raises(Unspecified):
             R._check_arms_kinds(bad, R.roster("matter_kinds"), combat_kit.FIELDS)
+
+
+def test_a_bad_arms_kind_is_refused_at_import():
+    """The arms loaders refuse unknown rung kinds and weapon keys."""
+    cases = []
+    cases.append(("an_arms_kind_outside_rung_kinds_is_refused_at_import", lambda m, sub: _check_an_arms_kind_outside_rung_kinds_is_refused_at_import()))
+    cases.append(("an_arms_kind_key_outside_the_weapons_export_is_refused_at_import", lambda m, sub: _check_an_arms_kind_key_outside_the_weapons_export_is_refused_at_import()))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures

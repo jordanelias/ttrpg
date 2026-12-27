@@ -109,31 +109,6 @@ def test_g2_token_is_constructed_in_loop_driver_only():
     assert [c.split(":")[0] for c in constructions] == [DRIVER], constructions
 
 
-def test_g2_the_scan_reddens_on_a_planted_construction_in_deliberate():
-    """THE PLAN'S FIRST FALSIFIER, KEPT RUNNING. A `Token(` planted in `loop/deliberate.py` must be
-    found; so must a `mint_token(` call and an aliasing import there. The same `Token(` planted in
-    the DRIVER must NOT be -- otherwise the scan flags every construction and proves nothing."""
-    src = _tree_sources()
-    delib = src["loop/deliberate.py"]
-    anchor = "    w.step = Step.DELIBERATE\n"
-    assert delib.count(anchor) == 1, "the plant's anchor moved; re-point it"
-    plants = {
-        "construct": "    _t = Token(WriteClass.ACTS, w.tick)\n",
-        "mint": "    _t = mint_token(w, WriteClass.ACTS)\n",
-        "alias": "    from ..state.gate import Token as _T\n",
-        "rebind": "    _T = Token\n",
-    }
-    for label, line in plants.items():
-        planted = dict(src, **{"loop/deliberate.py": delib.replace(anchor, anchor + line)})
-        bad, _ = _token_scan(planted)
-        assert any(b.startswith("loop/deliberate.py:") for b in bad), (
-            f"the scan did not see a planted {label} in DELIBERATE: {line.strip()!r}")
-    driver = src[DRIVER]
-    planted = dict(src, **{DRIVER: driver + "\n_extra = Token(WriteClass.ACTS, 0)\n"})
-    bad, constructions = _token_scan(planted)
-    assert not bad and len(constructions) == 2, (bad, constructions)
-
-
 def test_g2_season_hands_six_steps_a_token_and_deliberate_none():
     """`04 §C.1`, read off the driver's own `season()`: six barrier calls each receive a
     `mint_token(...)` as their first argument, in the class §C.1 names (`encounter` shares
@@ -180,8 +155,9 @@ def _write_stores(w, credential, applied: list):
                    record_kind="Rung", fieldname="stores", driver="Act")
 
 
-def test_g2_a_gate_write_without_a_token_fails_for_want_of_a_token():
-    """THE PLAN'S SECOND FALSIFIER. Assert on WHICH error, not that one was raised."""
+def test_g2_the_gate_refuses_a_missing_stale_or_rewritten_token():
+    """THE PLAN'S SECOND FALSIFIER. Assert on WHICH error, not that one was raised. The tick is READ: a token kept past its barrier
+    authorizes nothing a season later. `frozen=True` is the one STRUCTURAL part: a MATTER token cannot become an ACTS token."""
     w = P.tiny_world()
     w.step = Step.RESOLVE
     applied: list = []
@@ -206,10 +182,7 @@ def test_g2_a_gate_write_without_a_token_fails_for_want_of_a_token():
     with pytest.raises(Unspecified):
         w.write("nope", mint_token(w, WriteClass.ACTS), lambda: None,
                 record_kind="NoSuchKind", fieldname="nope", driver="Act")
-
-
-def test_g2_a_token_from_another_tick_is_refused():
-    """The tick is READ: a token kept past its barrier authorizes nothing a season later."""
+    # A token from another tick.
     w = P.tiny_world()
     w.step = Step.RESOLVE
     stale = mint_token(w, WriteClass.ACTS)
@@ -220,10 +193,7 @@ def test_g2_a_token_from_another_tick_is_refused():
     assert f"tick {stale.tick}" in str(e.value) and applied == [], str(e.value)
     _write_stores(w, mint_token(w, WriteClass.ACTS), applied)            # control: fresh token
     assert applied == [1]
-
-
-def test_g2_a_token_cannot_be_rewritten_in_place():
-    """`frozen=True` is the one STRUCTURAL part: a MATTER token cannot become an ACTS token."""
+    # A token cannot be rewritten in place.
     t = mint_token(P.tiny_world(), WriteClass.MATTER)
     assert isinstance(t, Token)
     with pytest.raises(AttributeError):

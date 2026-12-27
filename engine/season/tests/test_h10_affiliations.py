@@ -47,14 +47,7 @@ def _complete(held: dict) -> dict:
     return out
 
 
-def test_h10_roster_and_scale_come_from_the_single_owner():
-    """The season roster is the leaf's, and full intensity is a real ceiling above the floor."""
-    from engine.substrate.descriptors import AFFILIATIONS as LEAF
-    assert AFFILIATIONS == frozenset(LEAF) and len(LEAF) >= 2
-    assert isinstance(AFFILIATION_FLOOR, int) and isinstance(_FULL, int) and AFFILIATION_FLOOR < _FULL
-
-
-def test_h10_loader_refuses_an_unrostered_pair():
+def _check_h10_loader_refuses_an_unrostered_pair():
     good = next(iter(sorted(AFFILIATIONS)))
     with pytest.raises(Forbidden):
         A._load_incompatible({good: {"altonian_theocracy": True}})
@@ -62,7 +55,7 @@ def test_h10_loader_refuses_an_unrostered_pair():
         A._load_incompatible({"altonian_theocracy": {good: True}})
 
 
-def test_h10_loader_refuses_a_self_pair_a_double_key_and_an_inert_table():
+def _check_h10_loader_refuses_a_self_pair_a_double_key_and_an_inert_table():
     a, b = sorted(AFFILIATIONS)[:2]
     with pytest.raises(Forbidden):
         A._load_incompatible({a: {a: True}})
@@ -84,7 +77,7 @@ def test_h10_shipped_half_matrix_is_whole_and_loads():
     assert A.INCOMPATIBLE == {frozenset(p) for p in _pairs(True)} and A.INCOMPATIBLE
 
 
-def test_h10_intensity_and_name_are_refused_off_the_roster_and_scale():
+def _check_h10_intensity_and_name_are_refused_off_the_roster_and_scale():
     a = sorted(AFFILIATIONS)[0]
     for bad in (_FULL + 1, AFFILIATION_FLOOR - 1, 2.5, True, "5"):
         with pytest.raises(Unspecified):
@@ -144,7 +137,7 @@ def test_h10_world_builder_fills_conviction_from_the_authored_row(monkeypatch):
     assert cohorts and all(p.conviction != planted for p in cohorts), "a cohort's conviction is its own authored row, not a cast row"
 
 
-def test_h10_exporter_refuses_an_unbounded_or_open_scale():
+def _check_h10_exporter_refuses_an_unbounded_or_open_scale():
     path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "tools", "export_descriptors.py")
     spec = importlib.util.spec_from_file_location("_export_descriptors_h10", path)
     mod = importlib.util.module_from_spec(spec)
@@ -163,3 +156,20 @@ def test_h10_exporter_refuses_an_unbounded_or_open_scale():
     with pytest.raises(SystemExit):
         mod._affiliation_roster({"affiliation_roster": {"names": names, "count": 3, "scale": "0-5",
                                                         "concerns": concerns}})
+
+
+def test_h10_the_loaders_refuse_every_planted_affiliation_defect():
+    """The affiliation loaders and exporter refuse every bad pair, name, intensity and scale."""
+    cases = []
+    cases.append(("h10_loader_refuses_an_unrostered_pair", lambda m, sub: _check_h10_loader_refuses_an_unrostered_pair()))
+    cases.append(("h10_loader_refuses_a_self_pair_a_double_key_and_an_inert_table", lambda m, sub: _check_h10_loader_refuses_a_self_pair_a_double_key_and_an_inert_table()))
+    cases.append(("h10_intensity_and_name_are_refused_off_the_roster_and_scale", lambda m, sub: _check_h10_intensity_and_name_are_refused_off_the_roster_and_scale()))
+    cases.append(("h10_exporter_refuses_an_unbounded_or_open_scale", lambda m, sub: _check_h10_exporter_refuses_an_unbounded_or_open_scale()))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures

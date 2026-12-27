@@ -325,10 +325,6 @@ def test_the_pull_is_toward_a_broken_neighbour_only():
     assert all(v == 250 * scale // scale for v in pulled.values()), pulled
 
 
-def test_in35_the_shipped_weight_is_the_control():
-    assert DEFAULT_FIXTURES.get("lattice_coupling") == 0
-
-
 def test_the_wound_switch_mints_one_site_on_t15_and_off_is_byte_identical():
     """B12a.07: `build_realm(wound=True)` mints the one Site T15's `wound:` row in the geography file names (its kind, at its
     `condition`) on `terr_T15`; off, the default, the realm is byte-identical to the build without the parameter."""
@@ -406,6 +402,7 @@ def _strained_realm(seed: int, weight: int, cohort_moves_on: bool = True) -> Wor
     return w
 
 
+@pytest.mark.stretches(1)
 def test_yield_differs_between_seeds_after_two_seasons():
     """The source's falsifier, at two seasons and planted (UNDECIDED 5): the realm's summed yield after season 1 differs between seeds 0 and 1
     at weight 250 (the front advances by drawn breaks)."""
@@ -549,6 +546,7 @@ def test_a_witnessed_crossing_at_his_rung_stamps_the_site():
         assert got and got[0].about == "c_0_self" and site not in got[0].referents_for("Site"), (kind, got)
 
 
+@pytest.mark.stretches(2)
 def test_restore_or_mend_attempted_at_a_crossed_site():
     """Played, two seasons, the wound planted and the ring strained at season 0 (the B12a.64 plant, weight 250), seeds 0 and 1 POOLED: `restore`
     is ATTEMPTED at least once by a person standing at a crossed Site (an Event of `condition.band_crossed` or `site.ruptured` anchored on it). ATTEMPTED,

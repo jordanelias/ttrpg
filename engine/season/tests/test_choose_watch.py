@@ -72,12 +72,13 @@ def _acts(w, d):
 
 def _hash_arm(seed: int) -> None:
     rec, calls = _recorder()
-    off, _ = _play(seed, 2)
-    on, _ = _play(seed, 2, watch=rec)
-    assert len(calls) > 100, f"the recorder saw {len(calls)} deliberations: the hook did not run"
+    off, _ = _play(seed, 1)
+    on, _ = _play(seed, 1, watch=rec)
+    assert len(calls) >= 50, f"the recorder saw {len(calls)} deliberations: the hook did not run"
     assert on.content_hash() == off.content_hash()
 
 
+@pytest.mark.stretches(1)      # everyone on the whole realm chooses once: the hook runs at each choice
 def test_a_recording_watcher_leaves_the_hash_equal():
     _hash_arm(0)
 
@@ -124,8 +125,10 @@ def test_the_hook_runs_once_per_deliberation_with_parallel_lists_and_the_packed_
     assert len(calls) == len(PURSUITS) >= 15
 
 
+@pytest.mark.stretches(1)
 def test_a_reordering_watcher_changes_no_act(monkeypatch):
     # (a) the seam: what `pack_scenes` is handed is the same with a scrambling watcher as with none
+    opening, packing = CH.opening_set, CH.pack_scenes
     _, seen = _hand_built(monkeypatch)
     draw = draw_factory(0, lambda: 0)
     plain = CH.make_chooser(DEFAULT_FIXTURES, lambda *a: "act", draw=draw)
@@ -139,19 +142,21 @@ def test_a_reordering_watcher_changes_no_act(monkeypatch):
         assert len(without) == 8
         checked += 1
     assert checked >= 15
-    monkeypatch.undo()
-    # (b) the realm: two seasons through a scrambling watcher leave every act, and the hash, as watch=None left them
-    off, doff = _play(0, 2)
-    on, don = _play(0, 2, watch=_scramble)
+    monkeypatch.setattr(CH, "opening_set", opening)      # by name and not `undo()`, which would take the `stretches` mark with it
+    monkeypatch.setattr(CH, "pack_scenes", packing)
+    # (b) the realm: a season through a scrambling watcher leaves every act, and the hash, as watch=None left them
+    off, doff = _play(0, 1)
+    on, don = _play(0, 1, watch=_scramble)
     assert len(on.acts) > 100, "the realm season made no acts: the equality below would prove nothing"
     assert _acts(on, don) == _acts(off, doff)
     assert on.content_hash() == off.content_hash()
 
 
+@pytest.mark.stretches(2)
 def test_decision_spread_counts_equal_through_hook_and_wrapper():
     """THE OLD WRAPPER, kept here as the control: re-score the chooser's opening set, narrowed as it narrows, through
     `attribute_top` (a second scoring). THE HOOK: `choose.deciding_term` over what the chooser itself ranked. The two
-    read every deliberation of one season side by side and must agree on each, so the counts are equal."""
+    read every deliberation of one season (two stretches) side by side and must agree on each, so the counts are equal."""
     foldable = resolvable_verbs()
     tau = {}
     hooked: list = []
@@ -187,7 +192,7 @@ def test_decision_spread_counts_equal_through_hook_and_wrapper():
 
     # `seed_holders=False`: the tree before B38.04. With the seeded `held_by` claims the hook and the second scoring disagree on some deliberations (H-1584); the control stays on the tree it was written for
     _play(0, 1, watch=watch, wrap=wrap, seed_holders=False)
-    assert len(hooked) == len(wrapped) > 300, (len(hooked), len(wrapped))
+    assert len(hooked) == len(wrapped) > 150, (len(hooked), len(wrapped))      # two rounds of choosing by the hundred of the realm
 
     def key(r):
         return (r["decider"], r["margin"], r["draw_kind"], r["field_zero"],

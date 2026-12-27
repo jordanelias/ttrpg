@@ -30,18 +30,20 @@ def _voided(w, case):
     return [st for st in w.records[case].stages if is_voided(st)]
 
 
-@pytest.mark.parametrize("band, opens, degree", [("Success", True, "Success"), ("Partial", True, "Partial"), ("Failure", False, None)])
-def test_planted_bands_open_partial_and_dismiss(band, opens, degree):
+def test_planted_bands_open_partial_and_dismiss():
     """SC-P6's gate, re-run on the ladder: a planted `Success` opens the disposal (graded `Success`), a planted `Partial` opens it graded `Partial`, a planted `Failure` opens nothing and dismisses at the
     shipped `ballots` 1 (`matter.dismissed`, the matter off the docket). No band writes a `voided` stage: a sitting that could decide is not a mistrial."""
-    w, d = _ready("determine", **JUDGE)
-    ch = EI._eff_determine(w, _determine("dt"), SimpleNamespace(degree=band, result={}))
-    ch.apply()
-    edge = [t for t in w.tenures if t.kind == "oblige" and t.subject == PARTY and t.live]
-    assert bool(edge) is opens and (edge[0].degree if edge else None) == degree
-    case = world_q.case_file_of(w, w.docket[0])
-    assert world_q.docketed(w, PARTY) == [] and any(is_dismissed(st) for st in w.records[case].stages) is (not opens)
-    assert not any(is_voided(st) for st in w.records[case].stages)
+    failures = []
+    for band, opens, degree in (("Success", True, "Success"), ("Partial", True, "Partial"), ("Failure", False, None)):
+        w, d = _ready("determine", **JUDGE)
+        EI._eff_determine(w, _determine("dt"), SimpleNamespace(degree=band, result={})).apply()
+        edge = [t for t in w.tenures if t.kind == "oblige" and t.subject == PARTY and t.live]
+        case = world_q.case_file_of(w, w.docket[0])
+        stages = w.records[case].stages
+        got = (bool(edge), edge[0].degree if edge else None, world_q.docketed(w, PARTY), any(is_dismissed(st) for st in stages), any(is_voided(st) for st in stages))
+        if got != (opens, degree, [], not opens, False):
+            failures.append((band, got))
+    assert not failures, failures
 
 
 def test_a_quorumless_sitting_is_voided_by_the_next_convene_and_the_matter_stays_docketed():

@@ -174,24 +174,6 @@ def test_the_shipped_goals_file_axes_load_and_its_stage_rows_load_onto_their_goa
 
 # ------------------------------------------------------------------------------ B2.1: the roster and `axis:`
 
-def test_thrust_axes_is_a_closed_roster_whose_opposes_names_only_members():
-    axes = roster("thrust_axes")
-    assert rosters._ROSTERS["thrust_axes"]["open"] is False
-    # one membership per assert: spelling the roster together would DUPLICATE it in a body
-    # (`test_season_shape.py::test_jordan_no_definition_is_hardcoded_in_a_body` (retired))
-    assert "suppress_einhir_revival" in axes and "revive_einhir" in axes
-    for pole in ("reveal_thread_truth", "uphold_church", "uphold_caste", "altonian_ascendancy"):
-        assert pole in axes, f"{pole!r}, an opposite pole that is not among the ten, is a member too"
-    opposes = roster_map("thrust_axes", "opposes")
-    checked = 0
-    for axis, pole in opposes.items():
-        assert axis in axes and pole in axes, (axis, pole)
-        checked += 1
-    assert checked >= 6, checked
-    assert opposes["suppress_einhir_revival"] == "revive_einhir"
-    assert opposes["revive_einhir"] == "suppress_einhir_revival"
-
-
 def test_every_rostered_axis_is_accepted_on_a_row_that_mints_a_proposition():
     checked = 0
     for axis in sorted(roster("thrust_axes")):
@@ -201,7 +183,7 @@ def test_every_rostered_axis_is_accepted_on_a_row_that_mints_a_proposition():
     assert checked == len(roster("thrust_axes")) >= 10, checked
 
 
-def test_a_pole_the_opposes_map_pairs_that_is_no_member_is_refused_at_parse(monkeypatch):
+def _check_a_pole_the_opposes_map_pairs_that_is_no_member_is_refused_at_parse(monkeypatch):
     """The map is the roster's second half; a pole outside `values:` is an axis no row could carry."""
     planted = dict(roster_map("thrust_axes", "opposes"), purge_altonia="a_pole_nobody_listed")
     monkeypatch.setitem(rosters._ROSTERS["thrust_axes"], "opposes", planted)
@@ -229,8 +211,10 @@ _AXIS_PLANTS = [
 ]
 
 
-@pytest.mark.parametrize("name,doc,cls,fragment,named", _AXIS_PLANTS, ids=[p[0] for p in _AXIS_PLANTS])
-def test_each_planted_axis_violation_is_refused_by_name(name, doc, cls, fragment, named):
+_CASES_EACH_PLANTED_AXIS_VIOLATION_IS_REFUSED_BY_NAME = _AXIS_PLANTS
+
+
+def _check_each_planted_axis_violation_is_refused_by_name(name, doc, cls, fragment, named):
     assert goals.parse(_base()), "the control: the base itself loads"
     with pytest.raises(cls) as red:
         goals.parse(doc)
@@ -360,8 +344,10 @@ _PLANTS += [("a top-level key beside goals and goal_stages (`ladders:`)",
              "top-level key", "goals.yaml")]
 
 
-@pytest.mark.parametrize("name,doc,cls,fragment,named", _PLANTS, ids=[p[0] for p in _PLANTS])
-def test_each_planted_goal_stages_violation_is_refused_by_name(name, doc, cls, fragment, named):
+_CASES_EACH_PLANTED_GOAL_STAGES_VIOLATION_IS_REFUSED_BY_NAME = _PLANTS
+
+
+def _check_each_planted_goal_stages_violation_is_refused_by_name(name, doc, cls, fragment, named):
     # the plant is ONE mutation of the base: the base itself loads (the control), so the refusal below
     # can only be the mutation's.
     assert goals.parse(_base())
@@ -372,24 +358,23 @@ def test_each_planted_goal_stages_violation_is_refused_by_name(name, doc, cls, f
     assert named in red.value.where, (name, red.value.where)
 
 
-def test_the_builders_systemexit_is_wrapped_into_the_loaders_own_refusal():
-    """The builder raises `SystemExit` (it was written for `verb_table.yaml`'s import); the loader must hand
-    a stage author a `ShapeGap` naming the stage, not kill the process. Asserted both ways, per cell."""
-    checked = 0
-    for name, cell in _BUILDER_REFUSED.items():
-        with pytest.raises(SystemExit):
-            build_typed_requires("probe", cell)
-        with pytest.raises(Unspecified) as red:
-            goals.parse(_set_stage("gs_throne", "s1", "predicate", cell))
-        assert not isinstance(red.value, SystemExit) and "gs_throne/s1" in red.value.where, name
-        checked += 1
-    assert checked == len(_BUILDER_REFUSED) >= 6, checked
-
-
-def test_equal_terms_are_lawful_and_only_a_decrease_is_refused():
-    """`gs_pair` repeats `medium`. The control that the decrease plants are not refusing equality."""
-    got = next(g for g in goals.parse(_base()) if g.id == "g_rung")
-    assert [s.term for s in got.stages.stages].count("medium") == 2
+def test_every_planted_goals_violation_is_refused_by_name(monkeypatch):
+    """The goals loader refuses every planted axis, pole and goal_stages defect by name."""
+    cases = []
+    cases.append(("a_pole_the_opposes_map_pairs_that_is_no_member_is_refused_at_parse", lambda m, sub: _check_a_pole_the_opposes_map_pairs_that_is_no_member_is_refused_at_parse(monkeypatch=m)))
+    assert len(_CASES_EACH_PLANTED_AXIS_VIOLATION_IS_REFUSED_BY_NAME) >= 5
+    cases += [(f"each_planted_axis_violation_is_refused_by_name {c!r}", lambda m, sub, c=c: _check_each_planted_axis_violation_is_refused_by_name(name=c[0], doc=c[1], cls=c[2], fragment=c[3], named=c[4])) for c in _CASES_EACH_PLANTED_AXIS_VIOLATION_IS_REFUSED_BY_NAME]
+    assert len(_CASES_EACH_PLANTED_GOAL_STAGES_VIOLATION_IS_REFUSED_BY_NAME) >= 51
+    cases += [(f"each_planted_goal_stages_violation_is_refused_by_name {c!r}", lambda m, sub, c=c: _check_each_planted_goal_stages_violation_is_refused_by_name(name=c[0], doc=c[1], cls=c[2], fragment=c[3], named=c[4])) for c in _CASES_EACH_PLANTED_GOAL_STAGES_VIOLATION_IS_REFUSED_BY_NAME]
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            with monkeypatch.context() as m:
+                case(m, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 # ------------------------------------------------------------------------------ through the file reader

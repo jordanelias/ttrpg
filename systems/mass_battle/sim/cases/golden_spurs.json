@@ -1,0 +1,381 @@
+{
+ "id": "golden_spurs",
+ "title": "The Golden Spurs (Courtrai)",
+ "date": "1302",
+ "scale": 0.1,
+ "terrain": "river_crossing",
+ "max_bouts": 6,
+ "sources": [
+  {
+   "key": "annales_gandenses",
+   "cite": "Annales Gandenses, tr. H. Johnstone (London, 1951), extract at De Re Militari",
+   "url": "https://deremilitari.org/2014/04/the-battle-of-the-golden-spurs-1302/",
+   "read": "excerpt"
+  },
+  {
+   "key": "wikipedia_spurs",
+   "cite": "\"Battle of the Golden Spurs\", Wikipedia (relays Verbruggen and others)",
+   "url": "https://en.wikipedia.org/wiki/Battle_of_the_Golden_Spurs",
+   "read": "summary"
+  },
+  {
+   "key": "whn",
+   "cite": "\"Revenge of the Flemish Lion\", Warfare History Network (popular article)",
+   "url": "https://warfarehistorynetwork.com/article/revenge-of-the-flemish-lion/",
+   "read": "summary"
+  }
+ ],
+ "composition_sources": [
+  {
+   "key": "moi_courtrai",
+   "cite": "R. H. Berg, Men of Iron battle book (GMT Games), Courtrai, deployment and special rules",
+   "url": "https://www.rulespal.com/men-of-iron-battles-tri-pack/men-of-iron-battle-book",
+   "read": "excerpt (deployment lists by hex; the placement map is not on the page)",
+   "used_for": "Flemish line of pike units under Guy of Namur and William of Julich (seven and eight) with one crossbow unit; van Renesse behind with five units, two of them dismounted men-at-arms, and three more pikes watching the castle; French foot in two battles with one crossbow unit each and mounted men-at-arms in two battles of seven and five."
+  },
+  {
+   "key": "moi_courtrai_blog",
+   "cite": "S. Ellis-Gorman, \"Men of Iron: Courtrai 1302\"",
+   "url": "https://www.stuartellisgorman.com/blog/men-of-iron-courtrai-1302",
+   "read": "summary (text; photographs not seen)",
+   "used_for": "One Flemish and two French crossbow units, brooks between the armies, a French garrison in the castle."
+  }
+ ],
+ "figures_note": "French: about 2,500 men-at-arms in ten bodies and 5,500 foot, 1,000 of them crossbowmen (Wikipedia; the Warfare History Network has 3,000 horse and 1,300 foot; the Ghent friar about 10,000 horse). Flemish: 8,000 to 10,500 (the friar's 60,000 is not followed); 10,000 is taken, in three divisions of about 3,000 less their crossbowmen, 900 crossbows, 500 under van Renesse and 500 of Ypres (1,200 in the Warfare History Network) facing the castle. The horse is taken as two wings of 900 under Clermont and Artois and a rearguard of 700. French dead: 1,000 to 1,500 men-at-arms and an unknown number of foot (the friar: up to 20,000 in all); Flemish 100 to 300. 'left' and 'right' are the map's, as the French see them: Bruges, the Flemish right, is at the left facing Clermont, and the men of Ghent and East Flanders, the Flemish left, are at the right facing Artois. The line is one cell deep, about seven ranks; the article gives eight. Composition, games against history: Men of Iron puts the French foot in front of the horse; it had been recalled before the charge, so it stands behind here, and only the crossbows are in the first line, between the two wings of horse. No modern battle map was seen (the encyclopedia page read has none) and no Total War version was found.",
+ "cannot_express": [
+  "The recall of the foot: the French crossbows and foot were winning the opening fight and were pulled back to clear the way. Here the crossbows shoot from the middle of the first line and the foot waits behind.",
+  "The two brooks as places: 'river_crossing' only changes the odds for the attacker, so there is no bank to be thrown back on, which is where many of the knights died.",
+  "The garrison's sally from the castle against the men of Ypres, who here only stand in reserve.",
+  "The order to take no prisoners.",
+  "Goedendag and pike men mixed in one front.",
+  "The rearguard riding off without fighting: it is told to stand."
+ ],
+ "control_differs_in": "The three Flemish divisions have short hand weapons (light foot) in place of the pike. P1, P2, P5 and P7 should not hold in the control.",
+ "arms": {
+  "history": {
+   "attacker": {
+    "label": "France (Robert of Artois)",
+    "strategy": "advance",
+    "formation": "line",
+    "units": [
+     {
+      "name": "clermont",
+      "troop_type": "cavalry",
+      "troops": 90,
+      "post": "left",
+      "posture": "aggressive",
+      "depth": 1
+     },
+     {
+      "name": "crossbows",
+      "troop_type": "crossbow",
+      "troops": 100,
+      "post": "centre",
+      "depth": 1
+     },
+     {
+      "name": "artois",
+      "troop_type": "cavalry",
+      "troops": 90,
+      "post": "right",
+      "posture": "aggressive",
+      "depth": 1
+     },
+     {
+      "name": "foot_l",
+      "troop_type": "light_infantry",
+      "troops": 225,
+      "post": "reserve",
+      "posture": "hold"
+     },
+     {
+      "name": "rearguard",
+      "troop_type": "cavalry",
+      "troops": 70,
+      "post": "reserve",
+      "posture": "hold"
+     },
+     {
+      "name": "foot_r",
+      "troop_type": "light_infantry",
+      "troops": 225,
+      "post": "reserve",
+      "posture": "hold"
+     }
+    ]
+   },
+   "defender": {
+    "label": "Flanders (William of Julich, Guy of Namur)",
+    "strategy": "defend",
+    "formation": "line",
+    "units": [
+     {
+      "name": "bruges",
+      "troop_type": "pike",
+      "troops": 270,
+      "post": "centre",
+      "posture": "hold",
+      "depth": 1
+     },
+     {
+      "name": "franc",
+      "troop_type": "pike",
+      "troops": 270,
+      "post": "centre",
+      "posture": "hold",
+      "depth": 1,
+      "standing_orders": [
+       [
+        "own_strength:0.9",
+        {
+         "fire_signal": "breach"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "ghent",
+      "troop_type": "pike",
+      "troops": 270,
+      "post": "centre",
+      "posture": "hold",
+      "depth": 1
+     },
+     {
+      "name": "flemish_crossbows",
+      "troop_type": "crossbow",
+      "troops": 90,
+      "post": "rear"
+     },
+     {
+      "name": "renesse",
+      "troop_type": "heavy_infantry",
+      "troops": 50,
+      "post": "reserve",
+      "posture": "hold",
+      "depth": 1,
+      "standing_orders": [
+       [
+        "signal:breach",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "ypres",
+      "troop_type": "pike",
+      "troops": 50,
+      "post": "reserve",
+      "posture": "hold",
+      "depth": 1
+     }
+    ]
+   }
+  },
+  "control": {
+   "attacker": {
+    "label": "France (Robert of Artois)",
+    "strategy": "advance",
+    "formation": "line",
+    "units": [
+     {
+      "name": "clermont",
+      "troop_type": "cavalry",
+      "troops": 90,
+      "post": "left",
+      "posture": "aggressive",
+      "depth": 1
+     },
+     {
+      "name": "crossbows",
+      "troop_type": "crossbow",
+      "troops": 100,
+      "post": "centre",
+      "depth": 1
+     },
+     {
+      "name": "artois",
+      "troop_type": "cavalry",
+      "troops": 90,
+      "post": "right",
+      "posture": "aggressive",
+      "depth": 1
+     },
+     {
+      "name": "foot_l",
+      "troop_type": "light_infantry",
+      "troops": 225,
+      "post": "reserve",
+      "posture": "hold"
+     },
+     {
+      "name": "rearguard",
+      "troop_type": "cavalry",
+      "troops": 70,
+      "post": "reserve",
+      "posture": "hold"
+     },
+     {
+      "name": "foot_r",
+      "troop_type": "light_infantry",
+      "troops": 225,
+      "post": "reserve",
+      "posture": "hold"
+     }
+    ]
+   },
+   "defender": {
+    "label": "Flanders (William of Julich, Guy of Namur)",
+    "strategy": "defend",
+    "formation": "line",
+    "units": [
+     {
+      "name": "bruges",
+      "troop_type": "light_infantry",
+      "troops": 270,
+      "post": "centre",
+      "posture": "hold",
+      "depth": 1
+     },
+     {
+      "name": "franc",
+      "troop_type": "light_infantry",
+      "troops": 270,
+      "post": "centre",
+      "posture": "hold",
+      "depth": 1,
+      "standing_orders": [
+       [
+        "own_strength:0.9",
+        {
+         "fire_signal": "breach"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "ghent",
+      "troop_type": "light_infantry",
+      "troops": 270,
+      "post": "centre",
+      "posture": "hold",
+      "depth": 1
+     },
+     {
+      "name": "flemish_crossbows",
+      "troop_type": "crossbow",
+      "troops": 90,
+      "post": "rear"
+     },
+     {
+      "name": "renesse",
+      "troop_type": "heavy_infantry",
+      "troops": 50,
+      "post": "reserve",
+      "posture": "hold",
+      "depth": 1,
+      "standing_orders": [
+       [
+        "signal:breach",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "ypres",
+      "troop_type": "pike",
+      "troops": 50,
+      "post": "reserve",
+      "posture": "hold",
+      "depth": 1
+     }
+    ]
+   }
+  }
+ },
+ "predicates": [
+  {
+   "id": "P1",
+   "kind": "wins",
+   "args": {
+    "side": "defender"
+   },
+   "expect": "usually",
+   "why": "Weavers, fullers and foot soldiers beat the flower of French knighthood. The control should not show it.",
+   "source": "annales_gandenses (battle narrative)"
+  },
+  {
+   "id": "P2",
+   "kind": "unit_stands",
+   "args": {
+    "side": "defender",
+    "unit": "franc"
+   },
+   "expect": "usually",
+   "why": "The centre was pierced but held with the reserve's help. The control should not show it.",
+   "source": "whn sequence of events; wikipedia_spurs"
+  },
+  {
+   "id": "P3",
+   "kind": "unit_breaks",
+   "args": {
+    "side": "attacker",
+    "unit": "clermont"
+   },
+   "expect": "usually",
+   "why": "The left wing of horse was destroyed at the brook.",
+   "source": "whn sequence of events"
+  },
+  {
+   "id": "P4",
+   "kind": "unit_breaks",
+   "args": {
+    "side": "attacker",
+    "unit": "artois"
+   },
+   "expect": "usually",
+   "why": "Artois was killed and his wing destroyed.",
+   "source": "annales_gandenses (battle narrative)"
+  },
+  {
+   "id": "P5",
+   "kind": "breaks_before",
+   "args": {
+    "side": "attacker",
+    "unit": "artois",
+    "other_side": "defender",
+    "other_unit": "ghent"
+   },
+   "expect": "usually",
+   "why": "The East Flemish wing held its ground against Artois. The control should not show it.",
+   "source": "whn sequence of events"
+  },
+  {
+   "id": "P6",
+   "kind": "loss_between",
+   "args": {
+    "side": "defender",
+    "min": 0.0,
+    "max": 0.1
+   },
+   "expect": "usually",
+   "why": "100 to 300 Flemish dead of some 9,000 to 10,000; the band allows three times that.",
+   "source": "wikipedia_spurs casualties"
+  },
+  {
+   "id": "P7",
+   "kind": "loss_ratio_at_least",
+   "args": {
+    "loser": "attacker",
+    "ratio": 4
+   },
+   "expect": "usually",
+   "why": "At least 1,000 to 1,500 men-at-arms and many foot against at most 300. The control should not show it.",
+   "source": "wikipedia_spurs casualties"
+  }
+ ]
+}

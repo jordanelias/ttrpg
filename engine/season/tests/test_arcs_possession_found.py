@@ -6,7 +6,6 @@ the act folded at a band the test names and then witnessed (`test_playable_inqui
 """
 from __future__ import annotations
 
-import pytest
 
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver
@@ -36,14 +35,19 @@ def _holds(w, pid=FINDER):
     return {(c.subject, c.value) for c in w.persons[pid].ledger if c.predicate == "holds"}
 
 
-@pytest.mark.parametrize("band", FOUND_BANDS)
-def test_an_inquiry_finds_who_holds_the_record(band):
+def test_an_inquiry_finds_who_holds_the_record():
     """A `research` that grades at a finding band leaves the finder a `holds` claim about the holder, at `Partial` too (ARCS: `Partial` or better).
     FALSIFIER: a deposit keyed to the wrong person, or one `finding_terms` withholds at a band, leaves the set short. CONTROL: the finder held none before."""
-    w, d = _world()
-    assert not _holds(w), "control: the finder holds no `holds` claim before the look"
-    _research(w, d, band)
-    assert _holds(w) == {(HOLDER, REC)}, (band, _holds(w))
+    assert len(FOUND_BANDS) >= 3
+    failures = []
+    for band in FOUND_BANDS:
+        w, d = _world()
+        if _holds(w):
+            failures.append((band, "control: the finder holds a `holds` claim before the look"))
+        _research(w, d, band)
+        if _holds(w) != {(HOLDER, REC)}:
+            failures.append((band, _holds(w)))
+    assert not failures, failures
 
 
 def test_a_given_away_record_names_the_new_holder():

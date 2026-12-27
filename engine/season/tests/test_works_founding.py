@@ -225,8 +225,7 @@ def test_24e_a_works_whose_master_is_gone_bounds_nothing():
 # 3 -- `work` ADVANCES A WORKS; A TEXT RECORD IS NOT ADVANCED (THE PLAN'S CONTROL)
 # ======================================================================================
 
-@pytest.mark.parametrize("kind", [world_q.WORKS_KIND, "text"])
-def test_24e_work_advances_a_works_and_a_text_record_is_not_advanced(kind):
+def _check_24e_work_advances_a_works_and_a_text_record_is_not_advanced(kind):
     """THE PLAN'S FALSIFIER, BOTH ARMS FROM ONE BODY. The harbour at 500, two of three terms ripe
     (ceiling 666), one person standing at it: `work` by the maker raises it to exactly 666 --
     `(666 - 500) * 1 // 1`, the headroom over one share -- and emits `site.worked`. The SAME
@@ -246,6 +245,19 @@ def test_24e_work_advances_a_works_and_a_text_record_is_not_advanced(kind):
     else:
         assert _kinds(out) == ["work.unavailable"], _kinds(out)
         assert harbour.condition == 500
+
+
+_CASES_24E_WORK_ADVANCES_A_WORKS_AND_A_TEXT_REC = [world_q.WORKS_KIND, "text"]
+
+
+def test_24e_work_advances_a_works_and_a_text_record_is_not_advanced():
+    failures = []
+    for kind in _CASES_24E_WORK_ADVANCES_A_WORKS_AND_A_TEXT_REC:
+        try:
+            _check_24e_work_advances_a_works_and_a_text_record_is_not_advanced(kind=kind)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(kind,)!r}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_a_works_offers_work_only_to_the_master_who_stands_at_it():
@@ -404,9 +416,7 @@ def test_24e_found_mints_one_rung_of_the_plan_under_its_at_and_census_shows_exac
     assert world_q.hold_force(w, new).subject == ABSENT
 
 
-@pytest.mark.parametrize("case", ["not_the_master", "a_text_record", "does_not_ascend",
-                                  "same_kind", "plans_a_site", "founded_twice", "r2_nested_plan"])
-def test_24e_found_is_refused_on_each_of_its_own_preconditions_and_makes_nothing(case):
+def _check_24e_found_is_refused_on_each_of_its_own_preconditions_and_makes_nothing(case):
     """EACH REFUSAL, AND NOTHING MADE ON ANY OF THEM: `found.refused` and the rung count unchanged.
     The maker's standing (another person does not hold the works), a well-formed operand (a `text`
     Record is no works), strict ascent (a duchy planned under a settlement -- and a hearth under a
@@ -435,6 +445,20 @@ def test_24e_found_is_refused_on_each_of_its_own_preconditions_and_makes_nothing
     out = _fold(w, d, _found("f1", key, actor=actor))
     assert _kinds(out) == ["found.refused"], (case, _kinds(out))
     assert len(w.rungs) == n, case
+
+
+_CASES_24E_FOUND_IS_REFUSED_ON_EACH_OF_ITS_OWN_ = ["not_the_master", "a_text_record", "does_not_ascend",
+                                  "same_kind", "plans_a_site", "founded_twice", "r2_nested_plan"]
+
+
+def test_24e_found_is_refused_on_each_of_its_own_preconditions_and_makes_nothing():
+    failures = []
+    for case in _CASES_24E_FOUND_IS_REFUSED_ON_EACH_OF_ITS_OWN_:
+        try:
+            _check_24e_found_is_refused_on_each_of_its_own_preconditions_and_makes_nothing(case=case)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(case,)!r}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_24e_the_founding_basis_admits_a_newborns_one_parent_and_nothing_else():
@@ -560,8 +584,7 @@ def test_24e_the_whole_lifecycle_runs_declare_ripen_found_build_move_in_and_rais
     assert dwelling.condition == scale
 
 
-@pytest.mark.parametrize("verb", ["found", "build"])
-def test_24e_a_works_whose_plan_or_at_is_no_plain_id_is_refused_not_a_crash(verb):
+def _check_24e_a_works_whose_plan_or_at_is_no_plain_id_is_refused_not_a_crash(verb):
     """r2's nested `{as, kind}` plan and a list for `at` are no target (`works_target`): both verbs
     refuse, and neither reaches a keyed lookup that would raise `TypeError` inside RESOLVE --
     `site_kinds` is a frozenset and `w.rungs` a dict, so an unhashable plan or `at` would."""
@@ -574,6 +597,19 @@ def test_24e_a_works_whose_plan_or_at_is_no_plain_id_is_refused_not_a_crash(verb
         out = _fold(w, d, Act(id=key, actor=actor, verb=verb, payload={"subject": works}))
         assert _kinds(out) == [f"{verb}.refused"], (works, _kinds(out))
     assert (len(w.rungs), len(w.sites)) == n
+
+
+_CASES_24E_A_WORKS_WHOSE_PLAN_OR_AT_IS_NO_PLAIN = ["found", "build"]
+
+
+def test_24e_a_works_whose_plan_or_at_is_no_plain_id_is_refused_not_a_crash():
+    failures = []
+    for verb in _CASES_24E_A_WORKS_WHOSE_PLAN_OR_AT_IS_NO_PLAIN:
+        try:
+            _check_24e_a_works_whose_plan_or_at_is_no_plain_id_is_refused_not_a_crash(verb=verb)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(verb,)!r}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 # ======================================================================================
@@ -620,25 +656,8 @@ def _formed_on(w, pid, referent, verbs, q=None, klass=None):     # B12c.22: `kla
     return [a for s in _pack(p, cands, 99, w.fixtures, mint) for a in s.acts]
 
 
-def _without_holding_class():
-    """`opening_set`'s table with `found`'s and `build`'s `referent_class` BLANKED in-process (v10 REM-25,
-    B10-05): the formation of the REM-24 tree (`f2381695`), which `test_in45_found_and_build_form_on_a_works_
-    its_maker_is_asked_about_and_execute` was written against. THE UNIT AND THE REASON: the two rows declare
-    `Record` and form on a Record-classed referent alone -- a held Record the question carries as that
-    class -- so a question merely ABOUT the Record (a `claim_landed` question whose plain referent it is)
-    forms neither; `test_rem25_found_and_build_form_on_the_works_the_maker_holds_...` below pins the shipped
-    route."""
-    import dataclasses
-    from unittest import mock
-    from ..data.verbs import VERB_TABLE
-    from ..decision import options as _opts
-    table = {**VERB_TABLE, **{v: dataclasses.replace(VERB_TABLE[v], referent_class="")
-                              for v in ("found", "build")}}
-    return mock.patch.object(_opts, "VERB_TABLE", table)
-
-
 def _maker_declares_two_works(kind):
-    """The setup of the two tests below: a hearth at `S` and a dwelling at `Hh` declared by the real
+    """The setup of the test below (and of `test_vm_mat_c_works.py`): a hearth at `S` and a dwelling at `Hh` declared by the real
     `create_record`, WITNESS's deposit of each, the dwelling's timber planted, one season on."""
     w, d = _world()
     for key, plan, at in (("wh", "hearth", SETTLEMENT), ("wd", "dwelling", HEARTH)):
@@ -689,40 +708,6 @@ def test_rem25_found_and_build_form_on_the_works_the_maker_holds_and_a_text_form
     assert "hearth:wh" in w.rungs and w.sites["dwelling:wd"].condition == 0
     about = [q for q in qs[1:] if {"wh", "wd"} & set(q.referents)]
     assert about and not [a for q in about for a in _formed_on(w, ABSENT, "wh", ("found", "build"), q=q)]
-
-
-@pytest.mark.parametrize("kind", [world_q.WORKS_KIND, "text"])
-def test_in45_found_and_build_form_on_a_works_its_maker_is_asked_about_and_execute(kind):
-    """THE MAKER IS ASKED ABOUT HIS WORKS AND `found`/`build` FORM ON IT. Two Records are declared
-    by the real `create_record`: a hearth at `S` and a dwelling at `Hh`. WITNESS deposits each
-    Record's content into the maker's own ledger, and the next season `questions_for` raises a
-    question whose referent is the Record. `found` and `build` form on it, carrying
-    `subject = the Record`, and the fold executes them: `rung.founded` for the hearth and
-    `site.built` for the dwelling. Each verb's other works is refused by that verb's own effect.
-    CONTROL, the same body with the Records declared `text`: the same questions form the same verbs,
-    and every one is refused. The kind of the Record is the only difference between the arms.
-
-    v10 REM-25 (B10-05): READ WITH `found`'S AND `build`'S `referent_class: Record` BLANKED IN-PROCESS
-    (`_without_holding_class`) -- the formation of the REM-24 tree, which these assertions were written
-    against; the shipped route (the held Record carried as a class by the head question) is the test above's.
-    RE-RECORDED AT B12c.19 (`rosters.yaml: works_verbs`, `opening_set`): even with the class blanked, `found` and `build` form only on a works the question STAMPS
-    (`Question.works`, the head's), so a question about a text forms neither verb on it, the question about the hearth works that IS the head forms `found` on it alone (was
-    `found` and `build`, the second refused), and the later question about the dwelling works, which carries no stamp, forms neither (was both). The execution this test pinned (`rung.founded` on the hearth, `site.built` on
-    the dwelling) is the shipped route's, `test_rem25_...` above and `test_vm_mat_c_works.py`; nothing is folded here."""
-    w, d = _maker_declares_two_works(kind)
-    p = w.persons[ABSENT]
-    asked = {}
-    for q in world_q.questions_for(w, p):
-        for r in q.referents:
-            asked.setdefault(r, q)
-    assert {"wh", "wd"} <= set(asked), sorted(asked)          # the maker is asked about both
-    formed = set()
-    with _without_holding_class():
-        for key in ("wh", "wd"):
-            formed |= {(a.payload["subject"], a.verb) for a in _formed_on(w, ABSENT, key, ("found", "build"), q=asked[key])}
-    # the works arm: `wh`'s question is the head (it carries the stamp), `wd`'s is a later one (no stamp): `found` on the hearth and nothing on the dwelling's
-    assert formed == ({("wh", "found")} if kind == world_q.WORKS_KIND else set()), formed
-    assert "hearth:wh" not in w.rungs and "dwelling:wd" not in w.sites
 
 
 def test_in45_work_forms_on_what_the_question_names_and_never_reaches_the_site_a_works_names(
@@ -866,8 +851,7 @@ def test_in28_a_founders_hold_stops_holder_faction_of_at_his_hearth_pinned_as_it
         assert world_q.holder_faction_of(w, hearth) == (fac if committed else None), committed
 
 
-@pytest.mark.parametrize("verb", ["found", "build"])
-def test_in28_a_works_whose_rung_cannot_pay_is_refused_and_nothing_is_made_or_spent(verb):
+def _check_in28_a_works_whose_rung_cannot_pay_is_refused_and_nothing_is_made_or_spent(verb):
     """THE CAUSE CONTROLLED: the SAME world and the SAME act, and the price is the only thing that
     differs. At the shipped price the act executes; with the price swept one unit past what the
     works' rung holds, it is refused (`<verb>.refused`), nothing is made, and no store moves -- r2
@@ -895,6 +879,19 @@ def test_in28_a_works_whose_rung_cannot_pay_is_refused_and_nothing_is_made_or_sp
             assert {r: dict(x.stores or {}) for r, x in w.rungs.items()} == stores
         ran += 1
     assert ran == 2
+
+
+_CASES_IN28_A_WORKS_WHOSE_RUNG_CANNOT_PAY_IS_RE = ["found", "build"]
+
+
+def test_in28_a_works_whose_rung_cannot_pay_is_refused_and_nothing_is_made_or_spent():
+    failures = []
+    for verb in _CASES_IN28_A_WORKS_WHOSE_RUNG_CANNOT_PAY_IS_RE:
+        try:
+            _check_in28_a_works_whose_rung_cannot_pay_is_refused_and_nothing_is_made_or_spent(verb=verb)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(verb,)!r}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_in28_a_plan_with_no_price_is_refused_and_body_is_among_them():

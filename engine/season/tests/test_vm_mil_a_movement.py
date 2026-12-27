@@ -28,7 +28,7 @@ _FAILURE = DEGREE_LABEL[Degree.FAILURE]
 
 @functools.lru_cache(maxsize=None)
 def _moves(seed: int) -> tuple:
-    """`((actor, rung he stood in, `to`, executed), ...)` for every `move` that reached its effect over `aperture 2 <seed>`; the spy reads the mover's own home before the effect runs.
+    """`((actor, rung he stood in, `to`, executed), ...)` for every `move` that reached its effect over one season of two stretches; the spy reads the mover's own home before the effect runs.
     EXECUTED is a journey made: the effect changed something AND the draw was not Failure (a Failure-band move returns a Change too, `_turned_back`, and goes nowhere)."""
     seen: list = []
     real = EFFECTS["move"]
@@ -40,10 +40,8 @@ def _moves(seed: int) -> tuple:
         return ch
     with mock.patch.dict(EFFECTS, {"move": spy}):
         w = build_realm(seed)
-        d = SeasonDriver(w)
-        chooser = P.chooser(w, verbs=resolvable_verbs())
-        for _ in range(2):
-            d.season(chooser, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+        w.fixtures = w.fixtures.sweep("season_laps", 2)      # of the shipped 5: who moves is chosen each round (READ at seed 2: 11 moves reached the effect, 3 of them journeys elsewhere)
+        SeasonDriver(w).season(P.chooser(w, verbs=resolvable_verbs()), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
     return tuple(seen), frozenset(w.persons), frozenset(w.records), frozenset(r for r, rung in w.rungs.items() if rung.kind in ARRIVAL_ONLY_KINDS)
 
 

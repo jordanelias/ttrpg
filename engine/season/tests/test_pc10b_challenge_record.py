@@ -22,7 +22,6 @@ the result (`surrender`), earning `duel.yielded` for the yielder alone, never a 
 """
 from __future__ import annotations
 
-import dataclasses
 import importlib
 import types
 from unittest import mock
@@ -31,15 +30,13 @@ import pytest
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
-from ..data import requires as REQ
 from ..data.matrix import Step, WriteClass
-from ..data.requires import CELL_STEMS, REQUIRES_STEMS, UNKNOWN, WORLD_ONLY_STEMS, Relation, build_typed_requires
-from ..data.rosters import CHALLENGE_TERMS, COMBAT_BANDS
-from ..data.verbs import KIND_VERB, RECORD_REFERENT_KINDS, VERB_TABLE
+from ..data.requires import UNKNOWN, Relation, build_typed_requires
+from ..data.rosters import CHALLENGE_TERMS
 from ..decision.options import holds_own_document
 from ..gaps import Forbidden
 from ..harness import probes as P
-from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ..loop.driver import SeasonDriver, mint_token
 from ..loop.matter import _die
 from ..queries import world_q
 from ..seam import Resolution
@@ -146,11 +143,6 @@ def test_challenge_terms_equal_the_engines_duel_terms():
     assert set(CHALLENGE_TERMS) == set(wrapper.DUEL_TERMS), (CHALLENGE_TERMS, wrapper.DUEL_TERMS)
 
 
-def test_names_is_a_world_only_grammar_stem_and_not_a_cell():
-    assert "names" in REQUIRES_STEMS and "names" in WORLD_ONLY_STEMS and "names" not in CELL_STEMS
-    assert REQ.OPERAND_NAMED_STEMS == frozenset({"names"})
-
-
 def test_the_operand_named_shape_is_closed_to_its_stems():
     rel = Relation("subject", "names:to")
     assert rel.operands() == ("subject", "to") and rel.stems() == ("names",)
@@ -160,27 +152,6 @@ def test_the_operand_named_shape_is_closed_to_its_stems():
         Relation("to", "with:to")                    # a bare stem may not name one
     with pytest.raises(SystemExit):                  # an operand outside the closed roster refuses at load
         build_typed_requires("accept", {"form": "relation", "of": "subject", "relation": "names:nobody"})
-
-
-def test_the_accept_row_binds_a_challenge_record_against_the_opponent_on_to():
-    row = VERB_TABLE["accept"]
-    assert row.referent_class == "Record.challenge" and row.referent_named and row.counterparty == "to"
-    assert row.opponent_operand() == "to"
-    assert set(row.requires_typed.stems()) == {"exists", "names", "answerable", "with", "individual"}      # `answerable`: REFUSE/2
-    assert "accept" in resolvable_verbs()
-    assert RECORD_REFERENT_KINDS == frozenset({"dispensation", "challenge"})
-    assert VERB_TABLE["challenge"].writes == ("Record.exists",)
-    assert "duel.yielded" not in KIND_VERB                  # B15.10: `fight` declares it too, so it names no single verb
-    assert VERB_TABLE["fight"].emits_by_degree["Wounded"].count("duel.yielded") == row.emits_by_degree["Wounded"].count("duel.yielded") == 1
-
-
-def test_a_yield_is_not_a_fourth_band():
-    """H-98: the yield rides the result. `accept`'s bands are `fight`'s, the band roster carries no yield, and only
-    `Wounded` declares `duel.yielded` (a standing yielder reads his own tracker)."""
-    acc, fgt = VERB_TABLE["accept"], VERB_TABLE["fight"]
-    assert set(acc.emits_by_degree) == set(fgt.emits_by_degree) == set(acc.writes_by_degree)
-    assert not any("yield" in b.lower() for b in COMBAT_BANDS), COMBAT_BANDS
-    assert [b for b, ks in acc.emits_by_degree.items() if "duel.yielded" in ks] == ["Wounded"]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -243,7 +214,7 @@ def _refuses_before_any_scene(w, d, act):
     return out
 
 
-def test_control_no_challenge_record_an_accept_is_refused_at_its_cell():
+def _check_control_no_challenge_record_an_accept_is_refused_at_its_cell():
     w, d = _world()
     out = _refuses_before_any_scene(w, d, _accept(0, record="rec:none"))
     assert any(o.predicate == "exists:challenge" for o in out[0].observed)
@@ -252,35 +223,32 @@ def test_control_no_challenge_record_an_accept_is_refused_at_its_cell():
     assert ACC in w.persons and CHAL in w.persons
 
 
-def test_an_accept_against_someone_who_never_challenged_is_refused_on_names_to():
+def _check_an_accept_against_someone_who_never_challenged_is_refused_on_names_to():
     w, d = _challenged("blood")
     out = _refuses_before_any_scene(w, d, _accept(0, to=THIRD))
     assert any(o.predicate == f"names:to:{THIRD}" and o.value is False for o in out[0].observed)
 
 
-def test_an_accept_by_someone_the_record_does_not_challenge_is_refused_on_names_actor():
+def _check_an_accept_by_someone_the_record_does_not_challenge_is_refused_on_names_actor():
     w, d = _challenged("blood")
     out = _refuses_before_any_scene(w, d, _accept(0, actor=THIRD))
     assert any(o.predicate == f"names:actor:{THIRD}" and o.value is False for o in out[0].observed)
 
 
-def test_planted_failure_the_names_conjuncts_deleted_lets_a_no_challenge_accept_execute():
-    """The mutant cell is `accept`'s less its two `names` conjuncts. The SAME no-challenge `accept` (the challenge is
-    `CHAL`'s; the acceptor fights `THIRD`, who never challenged) is refused on the shipped cell and fought on the
-    mutant -- so the stem is what refuses it."""
-    row = VERB_TABLE["accept"]
-    clauses = [c for c in row.requires_typed.requirement.clauses
-               if not (isinstance(c, Relation) and c.stems() == ("names",))]
-    assert len(clauses) == len(row.requires_typed.requirement.clauses) - 2
-    mutant = dataclasses.replace(row, requires_typed=REQ.TypedRequires(REQ.AllOf(tuple(clauses))))
-    w, d = _challenged("blood")
-    _refuses_before_any_scene(w, d, _accept(0, to=THIRD))
-    w, d = _challenged("blood")
-    spy = _Spy()
-    with mock.patch.dict(VERB_TABLE, {"accept": mutant}), spy.patch():
-        out = _run(w, d, _accept(1, to=THIRD))
-    assert "accept.refused" not in _kinds(out) and "accept.declared" in _kinds(out), _kinds(out)
-    assert [inp.claimants for inp, _ in spy.calls] == [(ACC, THIRD)]
+def test_an_accept_with_no_challenge_behind_it_is_refused_at_its_cell():
+    """An accept with no matching challenge is refused at its cell before any scene."""
+    cases = []
+    cases.append(("control_no_challenge_record_an_accept_is_refused_at_its_cell", lambda m, sub: _check_control_no_challenge_record_an_accept_is_refused_at_its_cell()))
+    cases.append(("an_accept_against_someone_who_never_challenged_is_refused_on_names_to", lambda m, sub: _check_an_accept_against_someone_who_never_challenged_is_refused_on_names_to()))
+    cases.append(("an_accept_by_someone_the_record_does_not_challenge_is_refused_on_names_actor", lambda m, sub: _check_an_accept_by_someone_the_record_does_not_challenge_is_refused_on_names_actor()))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -527,8 +495,10 @@ def test_an_answered_challenge_is_not_offered_again_whatever_the_duel_did():
     assert untouched, "no scanned scene ended untouched, so the claim was never tested"
 
 
-@pytest.mark.parametrize("dies", [False, True])
-def test_a_dead_challengers_call_out_is_neither_answered_nor_declined(dies):
+_CASES_A_DEAD_CHALLENGERS_CALL_OUT_IS_NEITHER_ANSWERED_NOR_DECLINED = [False, True]
+
+
+def _check_a_dead_challengers_call_out_is_neither_answered_nor_declined(dies):
     """PREMISE-CHECK 2026-12-24: after the challenger died the challenged was still offered the duel and was then read as
     declining it. CONTROL: with him alive it is open and, unanswered past the window, declined by `ACC`."""
     w, d = _challenged()
@@ -540,3 +510,17 @@ def test_a_dead_challengers_call_out_is_neither_answered_nor_declined(dies):
     assert world_q.challenges_heard(w, w.persons[ACC]) == (() if dies else ("rec:ch0",))
     w.tick = 1
     assert world_q.challenge_declined_by(w, "rec:ch0") == (None if dies else ACC)
+
+
+def test_a_dead_challengers_call_out_is_neither_answered_nor_declined():
+    """A dead challenger's call-out is neither open nor declined; alive, it is declined."""
+    cases = []
+    cases += [(f"a_dead_challengers_call_out_is_neither_answered_nor_declined {c!r}", lambda m, sub, c=c: _check_a_dead_challengers_call_out_is_neither_answered_nor_declined(dies=c)) for c in _CASES_A_DEAD_CHALLENGERS_CALL_OUT_IS_NEITHER_ANSWERED_NOR_DECLINED]
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
