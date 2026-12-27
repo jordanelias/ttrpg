@@ -1,0 +1,241 @@
+
+===== crowd world 0: 12 seasons, end_reason=completed, exceptions=0, head=1257f0a9c
+-- per season
+s | wall_s | acts | events | heads | named | hungry/towns | vacant/offices | major open | major closed | plots live | endings | rss_mb | hash
+1 | 2 | 1 | 240 | 109 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 65 | d65550fdfd01
+2 | 2 | 1 | 250 | 110 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 67 | d71209aea047
+3 | 2 | 2 | 254 | 111 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 70 | c877b5e3a9a2
+4 | 2 | 1 | 263 | 113 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 72 | b9fc615b60dd
+5 | 2 | 1 | 255 | 114 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 75 | 63e4fed053e4
+6 | 2 | 1 | 250 | 114 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 76 | ead829c490b2
+7 | 2 | 2 | 253 | 115 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 78 | 00c2f0cc95ac
+8 | 2 | 2 | 251 | 115 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 80 | c0981790be80
+9 | 2 | 1 | 256 | 114 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 83 | 302d035e9c81
+10 | 2 | 1 | 247 | 114 | 46 | 11/41 | 3/37 | 0 | 0 | 0 | [] | 88 | 5f017e91292a
+11 | 3 | 43 | 338 | 114 | 46 | 17/41 | 3/37 | 1 | 0 | 0 | [] | 100 | 95c9f34ff5ec
+12 | 4 | 70 | 378 | 114 | 46 | 11/41 | 3/37 | 1 | 0 | 0 | [] | 111 | 94d888d14fdd
+B7.1 heads: start 110 lowest 109 end 114
+B7.2 fully manned condition, by season (mean of 1000; n):
+   field [(1000, 9), (990, 9), (980, 9), (970, 9), (960, 11), (950, 11), (940, 11), (930, 11), (920, 11), (910, 11), (900, 11), (890, 10), (880, 9)]
+   harbour [(1000, 8), (965, 8), (955, 8), (945, 8), (935, 8), (925, 8), (915, 8), (905, 8), (878, 8), (868, 8), (845, 8), (838, 7), (806, 6)]
+   seam [(1000, 6), (990, 6), (980, 6), (970, 6), (960, 6), (950, 6), (940, 6), (930, 6), (920, 6), (910, 6), (900, 6), (890, 4), (880, 3)]
+B7.3 hungry share by season [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.268, 0.415, 0.268] mean 0.079
+     hunger starts by recorded cause {'more mouths than food': 23} ends 6
+B7.4 hunger spells: ended 6 (within 4 seasons 6), still open 17 (open more than 4 seasons 0)
+     towns: start 41 end 41, razed 0, founded 0; emptied-of-residents spells: refilled 0, still empty 3
+     offices: spells filled 0 (within 4 seasons 0), still vacant 3 (vacant over 4 seasons 3); vacant at start 3, at end 3
+B7.5 cast: start 46 end 46 new ever 0 gone 0
+B7.6 troubles over the run {kind: [begun, ended, ended in the season it began]} {'hunger': [23, 6, 0], 'dearth': [1, 0, 0]} major kinds never begun: ['contested', 'civil_war', 'foreign_war', 'occupation', 'schism']
+     per season, majors (begun/ended) by opening/closing season:
+       tick 0: begun {} ended {}
+       tick 1: begun {} ended {}
+       tick 2: begun {} ended {}
+       tick 3: begun {} ended {}
+       tick 4: begun {} ended {}
+       tick 5: begun {} ended {}
+       tick 6: begun {} ended {}
+       tick 7: begun {} ended {}
+       tick 8: begun {} ended {}
+       tick 9: begun {'hunger': 11} ended {}
+       tick 10: begun {'hunger': 11, 'dearth': 1} ended {'hunger': 2}
+       tick 11: begun {'hunger': 1} ended {'hunger': 4}
+     NB ticks are 0-based: tick 0 is the first season
+new wars / plots / grants / forging, per season:
+s | war troubles begun | war troubles ended | war.declared | plot.laid | plots gone | plot.joined | record.forged | forge acts | tenure.opened | new records by form
+1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {'petition/None': 16}
+12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {'petition/None': 21}
+B7.7 acts answering a great event, per season:
+   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] first year 0 last year 0 | great events per season [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+B7.8 top act by season (share of all acts):
+   [('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('petition', 0.593, 3), ('petition', 0.457, 4)] seasons after year 1 over a quarter: 8 of 8
+reactions: share of successful acts whose antecedents include another person's act, per season
+   [(0, 0, 0.0), (0, 1, 0.0), (0, 0, 0.0), (0, 0, 0.0), (0, 1, 0.0), (0, 0, 0.0), (0, 2, 0.0), (0, 0, 0.0), (0, 0, 0.0), (0, 0, 0.0), (0, 25, 0.0), (0, 44, 0.0)]
+refused acts per season: [(0, 1), (0, 1), (0, 2), (0, 1), (0, 1), (0, 1), (0, 2), (0, 2), (0, 1), (0, 1), (0, 27), (0, 46)]
+refusal events 96 with any recorded condition 96
+memory (items held per person) by season: named median/mean/max | crowds median/mean/max | added per named person
+  0: 105/101/141 | 80/80/94 |  | named at 3200: 0/46
+  1: 109/109/192 | 92/91/106 | 8 | named at 3200: 0/46
+  2: 116/119/247 | 105/103/120 | 10 | named at 3200: 0/46
+  3: 120/129/305 | 118/115/140 | 10 | named at 3200: 0/46
+  4: 128/141/363 | 130/126/153 | 12 | named at 3200: 0/46
+  5: 128/152/422 | 145/138/165 | 11 | named at 3200: 0/46
+  6: 132/162/477 | 158/149/180 | 10 | named at 3200: 0/46
+  7: 141/174/543 | 171/161/195 | 12 | named at 3200: 0/46
+  8: 147/184/601 | 184/173/210 | 10 | named at 3200: 0/46
+  9: 156/196/666 | 197/185/225 | 11 | named at 3200: 0/46
+  10: 162/205/720 | 210/196/242 | 9 | named at 3200: 0/46
+  11: 169/218/781 | 223/215/270 | 13 | named at 3200: 0/46
+  12: 179/232/868 | 236/242/341 | 13 | named at 3200: 0/46
+endings reached: [] | near at end: [['peninsular_sovereignty', [['Church of Solmund', 1], ['Hafenmark', 4], ['Valorsmark', 6], ['Varfell', 4]], [['dearth', 'r_valoria']]], ['theocracy', [['Valorsmark', 1]], [['dearth', 'r_valoria']]]]
+act mix, whole run, top 8: [('petition', 37), ('tend', 22), ('migrate', 21), ('riot', 6)]
+
+===== crowd world 1: 12 seasons, end_reason=completed, exceptions=0, head=1257f0a9c
+-- per season
+s | wall_s | acts | events | heads | named | hungry/towns | vacant/offices | major open | major closed | plots live | endings | rss_mb | hash
+1 | 2 | 1 | 243 | 109 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 64 | f1cb80a0efee
+2 | 2 | 2 | 246 | 109 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 66 | 3f4f80096456
+3 | 2 | 2 | 255 | 110 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 70 | 4cbb30a8f501
+4 | 2 | 1 | 256 | 111 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 72 | 288d2c16e842
+5 | 2 | 2 | 248 | 111 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 74 | 1e5cea287423
+6 | 2 | 1 | 245 | 112 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 76 | 2927f8179c0f
+7 | 2 | 0 | 243 | 113 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 77 | 120a77d2cf7b
+8 | 2 | 0 | 240 | 113 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 78 | d9a9180b5347
+9 | 2 | 1 | 251 | 113 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 82 | db5e465fa882
+10 | 2 | 1 | 247 | 113 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 86 | fcc81663e377
+11 | 2 | 1 | 253 | 114 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 88 | e52c5ea2705f
+12 | 2 | 2 | 248 | 115 | 46 | 14/41 | 3/37 | 0 | 0 | 0 | [] | 89 | cb59c95060e5
+B7.1 heads: start 110 lowest 109 end 115
+B7.2 fully manned condition, by season (mean of 1000; n):
+   field [(1000, 14), (990, 14), (980, 14), (970, 14), (960, 14), (950, 14), (940, 14), (930, 14), (920, 14), (910, 14), (900, 14), (890, 14), (880, 14)]
+   harbour [(1000, 13), (975, 13), (950, 13), (940, 13), (917, 13), (894, 13), (884, 13), (874, 13), (864, 13), (854, 13), (836, 13), (818, 13), (808, 13)]
+   seam [(1000, 8), (990, 8), (980, 8), (970, 8), (960, 8), (950, 8), (940, 8), (930, 8), (920, 8), (910, 8), (900, 8), (890, 8), (880, 8)]
+B7.3 hungry share by season [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.341] mean 0.028
+     hunger starts by recorded cause {'more mouths than food': 14} ends 0
+B7.4 hunger spells: ended 0 (within 4 seasons 0), still open 14 (open more than 4 seasons 0)
+     towns: start 41 end 41, razed 0, founded 0; emptied-of-residents spells: refilled 0, still empty 3
+     offices: spells filled 0 (within 4 seasons 0), still vacant 3 (vacant over 4 seasons 3); vacant at start 3, at end 3
+B7.5 cast: start 46 end 46 new ever 0 gone 0
+B7.6 troubles over the run {kind: [begun, ended, ended in the season it began]} {'hunger': [14, 0, 0]} major kinds never begun: ['contested', 'civil_war', 'foreign_war', 'occupation', 'dearth', 'schism']
+     per season, majors (begun/ended) by opening/closing season:
+       tick 0: begun {} ended {}
+       tick 1: begun {} ended {}
+       tick 2: begun {} ended {}
+       tick 3: begun {} ended {}
+       tick 4: begun {} ended {}
+       tick 5: begun {} ended {}
+       tick 6: begun {} ended {}
+       tick 7: begun {} ended {}
+       tick 8: begun {} ended {}
+       tick 9: begun {} ended {}
+       tick 10: begun {} ended {}
+       tick 11: begun {'hunger': 14} ended {}
+     NB ticks are 0-based: tick 0 is the first season
+new wars / plots / grants / forging, per season:
+s | war troubles begun | war troubles ended | war.declared | plot.laid | plots gone | plot.joined | record.forged | forge acts | tenure.opened | new records by form
+1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+B7.7 acts answering a great event, per season:
+   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] first year 0 last year 0 | great events per season [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+B7.8 top act by season (share of all acts):
+   [('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), (None, 0.0, 0), (None, 0.0, 0), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1)] seasons after year 1 over a quarter: 6 of 8
+reactions: share of successful acts whose antecedents include another person's act, per season
+   [(0, 0, 0.0), (0, 2, 0.0), (0, 1, 0.0), (0, 1, 0.0), (0, 1, 0.0), (0, 1, 0.0), (0, 0, 0.0), (0, 0, 0.0), (0, 0, 0.0), (0, 0, 0.0), (0, 1, 0.0), (0, 1, 0.0)]
+refused acts per season: [(0, 1), (0, 2), (0, 2), (0, 1), (0, 2), (0, 1), (0, 0), (0, 0), (0, 1), (0, 1), (0, 1), (0, 2)]
+refusal events 25 with any recorded condition 25
+memory (items held per person) by season: named median/mean/max | crowds median/mean/max | added per named person
+  0: 105/101/137 | 80/79/96 |  | named at 3200: 0/46
+  1: 108/110/191 | 91/91/115 | 9 | named at 3200: 0/46
+  2: 114/120/245 | 104/103/136 | 10 | named at 3200: 0/46
+  3: 120/132/305 | 116/114/160 | 12 | named at 3200: 0/46
+  4: 126/143/363 | 130/126/176 | 12 | named at 3200: 0/46
+  5: 132/154/421 | 144/138/186 | 10 | named at 3200: 0/46
+  6: 138/163/476 | 158/149/197 | 10 | named at 3200: 0/46
+  7: 144/172/529 | 170/161/201 | 9 | named at 3200: 0/46
+  8: 150/181/581 | 183/172/213 | 9 | named at 3200: 0/46
+  9: 154/191/637 | 196/184/230 | 10 | named at 3200: 0/46
+  10: 157/200/689 | 209/196/243 | 9 | named at 3200: 0/46
+  11: 160/210/744 | 222/207/258 | 9 | named at 3200: 0/46
+  12: 164/219/802 | 236/219/271 | 10 | named at 3200: 0/46
+endings reached: [] | near at end: [['peninsular_sovereignty', [['Church of Solmund', 1], ['Hafenmark', 4], ['Valorsmark', 6], ['Varfell', 4]], []], ['theocracy', [['Valorsmark', 1]], []]]
+act mix, whole run, top 8: [('tend', 14)]
+
+===== crowd world 2: 12 seasons, end_reason=completed, exceptions=0, head=1257f0a9c
+-- per season
+s | wall_s | acts | events | heads | named | hungry/towns | vacant/offices | major open | major closed | plots live | endings | rss_mb | hash
+1 | 2 | 1 | 239 | 110 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 64 | ea6e7b72b3dd
+2 | 2 | 1 | 245 | 112 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 67 | 38a95915a1c2
+3 | 2 | 1 | 245 | 112 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 69 | 1a9b629e160e
+4 | 2 | 1 | 249 | 112 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 71 | ce6238396fc8
+5 | 2 | 1 | 243 | 112 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 73 | 775fcd22fdc3
+6 | 2 | 1 | 254 | 114 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 75 | b164df96e16e
+7 | 2 | 3 | 254 | 113 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 77 | e89cc3ca793c
+8 | 2 | 2 | 257 | 114 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 79 | a97034a7f3c5
+9 | 2 | 3 | 258 | 113 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 82 | 6d7f0c05abf9
+10 | 2 | 2 | 251 | 113 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 87 | 5f9092ed1301
+11 | 2 | 3 | 259 | 114 | 46 | 0/41 | 3/37 | 0 | 0 | 0 | [] | 89 | a311f4cdf51c
+12 | 2 | 3 | 262 | 114 | 45 | 12/41 | 4/37 | 0 | 0 | 0 | [] | 91 | f82a1e81bc09
+B7.1 heads: start 110 lowest 110 end 114
+B7.2 fully manned condition, by season (mean of 1000; n):
+   field [(1000, 5), (990, 7), (980, 7), (970, 7), (960, 7), (950, 7), (940, 7), (930, 7), (920, 9), (910, 9), (900, 9), (890, 9), (880, 9)]
+   harbour [(1000, 11), (972, 11), (962, 11), (952, 11), (926, 11), (916, 11), (892, 11), (882, 11), (872, 11), (851, 11), (831, 11), (812, 11), (794, 11)]
+   seam [(1000, 7), (990, 7), (980, 7), (970, 7), (960, 7), (950, 7), (940, 7), (930, 7), (920, 7), (910, 7), (900, 7), (890, 7), (880, 7)]
+B7.3 hungry share by season [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.293] mean 0.024
+     hunger starts by recorded cause {'more mouths than food': 14} ends 0
+B7.4 hunger spells: ended 0 (within 4 seasons 0), still open 14 (open more than 4 seasons 0)
+     towns: start 41 end 41, razed 0, founded 0; emptied-of-residents spells: refilled 0, still empty 3
+     offices: spells filled 0 (within 4 seasons 0), still vacant 4 (vacant over 4 seasons 3); vacant at start 3, at end 4
+B7.5 cast: start 46 end 45 new ever 0 gone 1
+B7.6 troubles over the run {kind: [begun, ended, ended in the season it began]} {'hunger': [14, 0, 0]} major kinds never begun: ['contested', 'civil_war', 'foreign_war', 'occupation', 'dearth', 'schism']
+     per season, majors (begun/ended) by opening/closing season:
+       tick 0: begun {} ended {}
+       tick 1: begun {} ended {}
+       tick 2: begun {} ended {}
+       tick 3: begun {} ended {}
+       tick 4: begun {} ended {}
+       tick 5: begun {} ended {}
+       tick 6: begun {} ended {}
+       tick 7: begun {} ended {}
+       tick 8: begun {} ended {}
+       tick 9: begun {} ended {}
+       tick 10: begun {} ended {}
+       tick 11: begun {'hunger': 14} ended {}
+     NB ticks are 0-based: tick 0 is the first season
+new wars / plots / grants / forging, per season:
+s | war troubles begun | war troubles ended | war.declared | plot.laid | plots gone | plot.joined | record.forged | forge acts | tenure.opened | new records by form
+1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | {}
+B7.7 acts answering a great event, per season:
+   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] first year 0 last year 0 | great events per season [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+B7.8 top act by season (share of all acts):
+   [('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1), ('tend', 1.0, 1)] seasons after year 1 over a quarter: 8 of 8
+reactions: share of successful acts whose antecedents include another person's act, per season
+   [(0, 1, 0.0), (0, 0, 0.0), (0, 1, 0.0), (0, 0, 0.0), (0, 1, 0.0), (0, 0, 0.0), (0, 1, 0.0), (0, 0, 0.0), (0, 3, 0.0), (0, 2, 0.0), (0, 1, 0.0), (0, 2, 0.0)]
+refused acts per season: [(0, 1), (0, 1), (0, 1), (0, 1), (0, 1), (0, 1), (0, 3), (0, 2), (0, 3), (0, 2), (0, 3), (0, 3)]
+refusal events 48 with any recorded condition 48
+memory (items held per person) by season: named median/mean/max | crowds median/mean/max | added per named person
+  0: 106/101/137 | 80/79/92 |  | named at 3200: 0/46
+  1: 111/109/187 | 91/91/106 | 8 | named at 3200: 0/46
+  2: 116/118/241 | 104/103/119 | 9 | named at 3200: 0/46
+  3: 120/127/296 | 116/114/132 | 9 | named at 3200: 0/46
+  4: 127/138/351 | 130/126/145 | 11 | named at 3200: 0/46
+  5: 132/147/405 | 143/137/160 | 9 | named at 3200: 0/46
+  6: 138/157/463 | 156/149/178 | 10 | named at 3200: 0/46
+  7: 145/167/525 | 168/161/191 | 10 | named at 3200: 0/46
+  8: 152/179/587 | 180/173/207 | 11 | named at 3200: 0/46
+  9: 160/191/654 | 193/184/222 | 12 | named at 3200: 0/46
+  10: 167/201/712 | 207/196/237 | 11 | named at 3200: 0/46
+  11: 175/212/773 | 220/208/252 | 11 | named at 3200: 0/46
+  12: 179/224/842 | 234/220/267 | 12 | named at 3200: 0/45
+endings reached: [] | near at end: [['peninsular_sovereignty', [['Church of Solmund', 1], ['Hafenmark', 4], ['Valorsmark', 6], ['Varfell', 4]], []], ['theocracy', [['Valorsmark', 1]], []]]
+act mix, whole run, top 8: [('tend', 22)]
+
