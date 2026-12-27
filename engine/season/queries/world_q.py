@@ -753,7 +753,7 @@ def slot_for(w: World, matter: Optional[str]) -> Optional[dict]:
     place = waits_at(w, matter)      # v18 COUNCIL/2: a request for a count waits for its own council's sitting or one above it, never the court nearest the man who asks
     if place is None:
         return None
-    for r in [place] if stored_court(w, matter) else ancestry(w, place):      # v19 COURT NAMED: a stored court's own sittings alone
+    for r in courts_over(w, matter, place):
         slots = open_slots(w, r)
         if slots:
             return slots[0]
@@ -871,7 +871,7 @@ def venue_backlog(w: World, venue: str) -> int:
     """B28.04 (S1-D §1; OBS §2 member 23) -- HOW MANY MATTERS ARE BEFORE THE ROOM AT `venue`: the docket items naming a matter that is dated to a sitting there (`slot_venue`) or stands within it (the venue is on the
     matter's `ancestry` from `waits_at`, `slot_for`'s own match key). The `backlog` term's raw operand."""
     return sum(1 for d in w.docket if d.get("matter") is not None
-               and (slot_venue(w, d) == venue or venue in ancestry(w, waits_at(w, d["matter"]) or "")))
+               and (slot_venue(w, d) == venue or venue in courts_over(w, d["matter"], waits_at(w, d["matter"]))))
 
 
 def citable_to(w: World, p: Person, matter: str) -> tuple:
@@ -1000,6 +1000,12 @@ def docket_holds(w: World, matter: Optional[str], petition: Optional[str] = None
 def stored_court(w: World, matter: Optional[str]) -> Optional[str]:
     """v19 COURT NAMED: the court a docketed case stores (`DOCKET_VENUE`), or `None`."""
     return next((v for d in docketed(w, matter) if (v := d.get(DOCKET_VENUE)) is not None), None)
+
+
+def courts_over(w: World, matter: Optional[str], place: Optional[str]) -> tuple:
+    """The venues a sitting may hear `matter` at: the court it stores and no other (v19 COURT NAMED), else `place`, where it waits, and each rung above it."""
+    stored = stored_court(w, matter)
+    return (stored,) if stored else tuple(ancestry(w, place)) if place is not None else ()
 
 
 def waits_at(w: World, matter: Optional[str]) -> Optional[str]:
@@ -5282,7 +5288,7 @@ def bench_present(w: World, bench: list, matter: Optional[str]) -> list:
 
 def called_to(w: World, venue: Optional[str]) -> list[str]:
     """Whom a court at `venue` calls: its bench, and each person whose matter waits to be heard there."""
-    waiting = [d["matter"] for d in w.docket if _is_person_id(w, d.get("matter")) and (slot_venue(w, d) == venue if d.get("date") is not None else in_court(w, d["matter"], venue, {d["matter"]: waits_at(w, d["matter"])}))]
+    waiting = [d["matter"] for d in w.docket if _is_person_id(w, d.get("matter")) and (slot_venue(w, d) == venue if d.get("date") is not None else stored_court(w, d["matter"]) == venue if stored_court(w, d["matter"]) else in_court(w, d["matter"], venue, {d["matter"]: waits_at(w, d["matter"])}))]
     return list(dict.fromkeys([*judging_set(w, venue), *waiting]))
 
 
@@ -8471,7 +8477,7 @@ def matters_awaiting(w: World, p: Person) -> tuple:
         place = waits_at(w, matter)      # v18 COUNCIL/2: a request for a count is waiting at its council's room
         if place is None:
             continue
-        lowest = next((r for r in ancestry(w, place) if r in rungs), None)
+        lowest = next((r for r in courts_over(w, matter, place) if r in rungs), None)
         if lowest is not None:
             out.setdefault(lowest, None)
     return tuple(out)
@@ -10791,7 +10797,9 @@ class WorldReader:
                 return may_elect(w, self._actor, arg, subject, w.offices[elected])
             row = docketed_row(w, subject)          # B24a.04: the authority of the row the matter is docketed under (None: a computed matter, asked none)
             # v17 M.D6: and he is where the court is: a judge who did not come is not on that bench.
-            return may_determine(w, self._actor, arg, subject, row["id"] if row is not None else None) and in_court(w, self._actor, court_of(w, subject))
+            court = stored_court(w, subject)        # v19 COURT NAMED: a stored court is ruled by a seat that sits over it -- a duke's does not hear the King's case
+            return (may_determine(w, self._actor, arg, subject, row["id"] if row is not None else None) and in_court(w, self._actor, court_of(w, subject))
+                    and (court is None or sits_over(w, w.offices[arg], court)))
         if stem == "bench.size":
             # `determine`'s quorum, the LEFT side: how many persons sit on the bench for the
             # subject's place -- `judging_set`, the one owner of the bench (`H-32`). Distinct

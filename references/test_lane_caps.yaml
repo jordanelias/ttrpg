@@ -10,9 +10,9 @@ lanes:
     base: 3853
     warrants:
       - batch: v19 COURT NAMED (2026-12-27)
-        added: 3
+        added: 4
         behaviour: >-
-          a case opened by the act alone names its court by the opening seat and is ruled on there (a lay case and a Church one); a court with too few judges to
+          a case with a court waits for that court's sitting and no lesser seat rules it; a case opened by the act alone names its court by the opening seat and is ruled on there (a lay case and a Church one); a court with too few judges to
           sit is not named and the case file says why
       - batch: v19 AGREEMENTS (2026-12-27)
         added: 7

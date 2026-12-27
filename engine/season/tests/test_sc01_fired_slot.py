@@ -119,7 +119,7 @@ def test_open_case_with_no_open_slot_holding_the_matter_still_appends_the_datele
     does not hold `Hh`: the venue is the match key."""
     w, d = _world()
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
-    assert w.docket == [{"date": None, "matter": PARTY, world_q.DOCKET_ARRANGEMENT: None,
+    assert w.docket == [{"date": None, "matter": PARTY, world_q.DOCKET_ARRANGEMENT: "arbitration",
                          world_q.DOCKET_PETITION: None,
                          world_q.DOCKET_ARRANGER: DUKE, world_q.DOCKET_RIG: 0.0, world_q.DOCKET_CASE: "rec:oc"}], w.docket
     w, d = _world()
@@ -131,7 +131,7 @@ def test_open_case_with_no_open_slot_holding_the_matter_still_appends_the_datele
     assert world_q.slot_for(w, PARTY) is None
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
     assert w.docket == [{"date": did, "matter": None},
-                        {"date": None, "matter": PARTY, world_q.DOCKET_ARRANGEMENT: None,
+                        {"date": None, "matter": PARTY, world_q.DOCKET_ARRANGEMENT: "arbitration",
                          world_q.DOCKET_PETITION: None,
                          world_q.DOCKET_ARRANGER: DUKE, world_q.DOCKET_RIG: 0.0, world_q.DOCKET_CASE: "rec:oc"}], w.docket
 
@@ -145,7 +145,7 @@ def test_open_case_fills_the_nearest_fired_slot_holding_the_matter_and_appends_n
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
     assert len(w.docket) == 2, f"a dateless item was appended beside the slots: {w.docket}"
     filled, = world_q.docketed(w, PARTY)
-    assert filled == {"date": near, "matter": PARTY, world_q.DOCKET_ARRANGEMENT: None,
+    assert filled == {"date": near, "matter": PARTY, world_q.DOCKET_ARRANGEMENT: "arbitration",
                       world_q.DOCKET_PETITION: None,
                       world_q.DOCKET_ARRANGER: DUKE, world_q.DOCKET_RIG: 0.0, world_q.DOCKET_CASE: "rec:oc"}, filled
     assert world_q.open_slots(w, "D") == [{"date": far, "matter": None}]
@@ -216,7 +216,7 @@ def test_a_matter_that_is_no_person_fills_no_slot_and_raises_no_bench_question()
     _knows(w, DUKE, "Hh", "Rung")
     assert _kinds(_fold(w, d, _open("oc_rung", subject="Hh"))) == ["case.opened"]
     assert world_q.open_slots(w, VENUE) == [{"date": did, "matter": None}], w.docket
-    assert world_q.docketed(w, "Hh") == [{"date": None, "matter": "Hh", world_q.DOCKET_ARRANGEMENT: None,
+    assert world_q.docketed(w, "Hh") == [{"date": None, "matter": "Hh", world_q.DOCKET_ARRANGEMENT: "arbitration",
                                           world_q.DOCKET_PETITION: None,
                                           world_q.DOCKET_ARRANGER: DUKE, world_q.DOCKET_RIG: 0.0, world_q.DOCKET_CASE: "rec:oc_rung"}], w.docket
     assert world_q.sittings_before(w, duke) == []
@@ -282,7 +282,7 @@ def _w26_run():
     assert d.witness(mint_token(w, WriteClass.INTERIOR), cal) > 0
     assert any(c.predicate == "date.fired" for c in duke.ledger), "no date.fired claim reached a ledger"
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]   # fills the slot
-    assert w.docket == [{"date": did, "matter": PARTY, world_q.DOCKET_ARRANGEMENT: None,
+    assert w.docket == [{"date": did, "matter": PARTY, world_q.DOCKET_ARRANGEMENT: "arbitration",
                          world_q.DOCKET_PETITION: None,
                          world_q.DOCKET_ARRANGER: DUKE, world_q.DOCKET_RIG: 0.0, world_q.DOCKET_CASE: "rec:oc"}], "no `{'date': None}` item may be appended"
     # The bench member's COMPUTED question names the docketed party ...

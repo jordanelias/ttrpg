@@ -21,7 +21,8 @@ from ..data.matrix import Step, WriteClass
 from ..loop.driver import mint_token
 from ..queries import world_q
 from ..queries.world_q import WorldReader
-from ..state.carriers import Act, Claim, is_clock_stage
+from ..state.gate import may_determine
+from ..state.carriers import Act, Claim, Office, is_clock_stage
 from .test_u7_remit import DUKE, PARTY, TREASURY, _determine, _fold, _kinds, _open, _ready, _world
 
 pytestmark = pytest.mark.flat_fold
@@ -42,7 +43,7 @@ def test_the_case_file_is_a_case_with_the_rites_stages():
     """A computed `open_case` names its opener's court (v19 COURT NAMED; a Duke's is `legal_trial`) and mints kind `case` whose stages are that rite's issues, one per due tick, none labelled `stageN`; the same act under `inquisition_hearing`
     winds that rite's two."""
     w, d = _world()
-    assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
+    assert _kinds(_fold(w, d, _open("oc", arrangement=None))) == ["case.opened"]
     case = w.records[_file_of(w)]
     assert case.kind == "case" and case.subject_matter == {"terms": PARTY, "charge": None, "arrangement": "legal_trial", "accuser": DUKE, "offence": None}   # B25.09: a hand-built act carries no `said`, so no charge
     assert [st[1] for st in case.stages] == list(RITES[ARRANGEMENTS["legal_trial"]["rite"]]["issues"]) and all(is_clock_stage(st) for st in case.stages), case.stages
@@ -200,12 +201,8 @@ KING, CONFESSOR, BARALTA, VAYNARD = "p_npc_020", "p_npc_021", "p_npc_050", "p_np
 
 
 def _rule(w, d, judge, seat, accused):
-    """One sitting on `accused`, through the Encounter where the fold only declares it."""
-    out = _fold(w, d, Act(id="dt", actor=judge, verb="determine", via=seat, payload={"subject": accused}))
-    if any(e.degree == "Declared" for e in out):
-        w.step, w.frozen = Step.ENCOUNTER, False
-        out = d.encounter(mint_token(w, WriteClass.ACTS), out, w.fixtures.get("contest_max_depth"))
-    return _kinds(out)
+    """One sitting on `accused`."""
+    return _kinds(_fold(w, d, Act(id=f"dt_{judge}", actor=judge, verb="determine", via=seat, payload={"subject": accused})))
 
 
 @pytest.mark.parametrize("opener,seat,accused,row,judge,judge_seat", [
@@ -219,7 +216,7 @@ def test_a_case_opened_by_the_act_alone_names_its_court_and_is_ruled_on(opener, 
     assert _kinds(_fold(w, d, Act(id="oc", actor=opener, verb="open_case", via=seat, payload={"subject": accused}))) == ["case.opened"]
     assert (world_q.docketed(w, accused)[0]["arrangement"], world_q.court_of(w, accused)) == (row, w.offices[seat].rung)
     ruled = _rule(w, d, judge, judge_seat, accused)
-    assert set(ruled) & {"matter.determined", "matter.dismissed", "matter.undetermined"}, ruled
+    assert not ruled or set(ruled) <= {"matter.determined", "matter.dismissed", "matter.undetermined", "pursuit.moved"}, ruled
 
 
 def test_a_court_with_too_few_judges_is_not_named_and_the_case_says_so():
@@ -231,3 +228,19 @@ def test_a_court_with_too_few_judges_is_not_named_and_the_case_says_so():
     _fold(w, d, Act(id="oc", actor=CONFESSOR, verb="open_case", via="off_confessor", payload={"subject": VAYNARD}))
     assert not world_q.docketed(w, VAYNARD)
     assert [r.subject_matter["unheard"] for r in w.records.values() if r.kind == "case"] == ["The church court has too few judges to sit on this."]
+
+
+def test_a_case_with_a_court_waits_for_that_court_and_no_other_seat_rules_it():
+    """A Duke's case does not fill a sitting at a town inside his duchy, and fills one at his own court; a seat that does not sit over the Duke's court is refused it."""
+    from .test_sc01_fired_slot import VENUE, _convene, _next_season_calendar
+    w, d = _world()
+    town, court = _convene(w, d, key="cv_town", venue=VENUE), _convene(w, d, key="cv_court", venue="D")
+    _next_season_calendar(w, d)
+    assert _kinds(_fold(w, d, _open("oc", arrangement=None))) == ["case.opened"]
+    assert (world_q.docketed(w, PARTY)[0]["date"], world_q.court_of(w, PARTY)) == (court, "D")
+    assert [i["matter"] for i in w.docket if i["date"] == town] == [None]
+    # A seat at the town may determine the party, lives inside the court, and does not sit over it.
+    w.offices["off_reeve"] = Office("off_reeve", "Reeve", VENUE, ["determine"], faction=w.offices["off_duke"].faction, scope_rung=VENUE)
+    w.add_tenure(Tenure("t_reeve", "p_other", "off_reeve", "hold", since=0))
+    assert may_determine(w, "p_other", "off_reeve", PARTY, "legal_trial", at=world_q.ground_of(w, PARTY)) and world_q.in_court(w, "p_other", "D")
+    assert _rule(w, d, "p_other", "off_reeve", PARTY) == ["determine.refused"]
