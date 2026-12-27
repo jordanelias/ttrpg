@@ -103,13 +103,13 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     # what it returns does not depend on the order it visits persons, so the visit order is one named function
     # and the permutation falsifier varies it (`tests/test_rem31_grid_suspension.py`: the `Scene` set and the
     # season hash identical under a shuffle, PLAYABLE on and off; a callback writing shared state reds it).
-    for p in deliberation_order(w):
+    def ask_one(p: Person) -> None:
         # v17 M.D6: the sittings he will be at. Those three days are promised; one that opens in this stretch is dated and packed below, on its own day.
         courts = world_q.courts_of(w, p)
         riding = p.under_way is not None and p.under_way.place is None
         sits = [(did, when) for did, when in courts if (w.tick, first) <= when <= (w.tick, last)]
         if riding and not sits:
-            continue                            # v17 M.D1: he is on the road: he is asked again when it is done, or before, for what he will do at a court he arrives in time for
+            return                              # v17 M.D1: he is on the road: he is asked again when it is done, or before, for what he will do at a court he arrives in time for
         if courts:
             promised.setdefault(p.id, set()).update((season, day + n) for _did, (season, day) in courts for n in range(world_q.COURT_DAYS))
             # What sits in this stretch is his day's work from now: a sitting that runs into the next stretch is not given back when that one opens.
@@ -332,6 +332,25 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                     f"an Act returned by {p.id}'s choose() carries actor '{a.actor}'",
                     "S3-L1", needs="a named person, and the person deciding is that person",
                     law="L1 -- NO INSTITUTION ACTS, NO FACTION ACTS, NO THRESHOLD ACTS. An institution acts BY A NAMED PERSON AT A VENUE. Without this check the id is a free string and the law is a convention")
+
+    # v19 MEANWHILE (D11 step 1): THE SEATED ARE ASKED FIRST, AND A HOST MAY HAVE EVERYONE ELSE CHOOSE WHILE ONE OF THEM IS STILL DECIDING (`self.meanwhile`, called from
+    # inside their `choose`: `harness/play_surface.py::serve`). The map reads a frozen world and writes each person's own keys, so the order moves nothing; the Scenes are
+    # put back in the persons' own order below. `others` is one iterator, so nobody is asked twice.
+    order = deliberation_order(w)
+    others = iter([p for p in order if p.id not in self.seats])
+
+    def ask_others() -> None:
+        for p in others:
+            ask_one(p)
+
+    self.meanwhile = ask_others
+    for p in order:
+        if p.id in self.seats:
+            ask_one(p)
+    self.meanwhile = None
+    ask_others()
+    nth = {p.id: n for n, p in enumerate(order)}
+    released_scenes = dict(sorted(released_scenes.items(), key=lambda kv: nth[kv[1].actor]))
     w._in_parallel_map = False
     _settle_approaches(self, released_scenes, spread, departs, deciders, promised, last,
                        getattr(choose, "answer", None) or (lambda p, v, act: decision.answer_request(p, v, act, w.fixtures)))
