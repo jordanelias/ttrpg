@@ -2724,6 +2724,7 @@
         {
           "id": "homage",
           "made_by": "covenant",
+          "in_person": true,
           "grantor_act": "issue",
           "offered_when": "to_lower_unsworn",
           "term": null,
@@ -2759,6 +2760,7 @@
         {
           "id": "land_grant",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "holds_land",
           "term": null,
@@ -2784,6 +2786,7 @@
         {
           "id": "march",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "commands_men",
           "term": null,
@@ -2809,6 +2812,7 @@
         {
           "id": "peace",
           "made_by": "covenant",
+          "in_person": true,
           "grantor_act": "issue",
           "offered_when": "war_other_side",
           "term": null,
@@ -2827,6 +2831,7 @@
         {
           "id": "peace_letter",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "war_other_side",
           "term": null,
@@ -2845,6 +2850,7 @@
         {
           "id": "accord",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "head_accepting",
           "term": null,
@@ -2863,6 +2869,7 @@
         {
           "id": "farm",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "holds_land",
           "term": 4,
@@ -2894,6 +2901,7 @@
         {
           "id": "charter",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "rules_a_place",
           "term": null,
@@ -2924,6 +2932,7 @@
         {
           "id": "staple",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "rules_a_place",
           "term": null,
@@ -2949,6 +2958,7 @@
         {
           "id": "immunity",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "rules_a_place",
           "term": null,
@@ -2977,6 +2987,7 @@
         {
           "id": "tribute",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "never",
           "term": null,
@@ -3002,6 +3013,7 @@
         {
           "id": "wardship",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "never",
           "term": null,
@@ -3027,6 +3039,7 @@
         {
           "id": "capitulation",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "never",
           "term": null,
@@ -3057,6 +3070,7 @@
         {
           "id": "commission",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "confer",
           "offered_when": "to_officer",
           "term": null,

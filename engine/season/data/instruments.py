@@ -30,7 +30,7 @@ INSTRUMENTS_YAML = files.INSTRUMENTS_YAML
 # (`data/arrangements.py::_CLOSE_VALUES`' reason): a designer adds a form by adding a row, never a value here.
 # ---------------------------------------------------------------------------
 _TOP_KEYS = frozenset({"forms"})
-_FORM_KEYS = frozenset({"id", "made_by", "grantor_act", "offered_when", "term", "lapse", "due", "forbears", "grade", "source"})
+_FORM_KEYS = frozenset({"id", "made_by", "in_person", "grantor_act", "offered_when", "term", "lapse", "due", "forbears", "grade", "source"})
 _DUE_KEYS = frozenset({"by", "kind", "every", "to"})
 _FORBEAR_KEYS = frozenset({"by", "kind", "over"})
 #: the reasons a form is offered; `decision/options.py::FORM_REASONS` reads each, and is held to this set where it is built
@@ -60,6 +60,7 @@ class Form:
     """ONE ROW OF `instruments.yaml: forms`, checked and frozen."""
     id: str
     made_by: str
+    in_person: bool
     grantor_act: str
     offered_when: str
     term: Optional[int]
@@ -122,6 +123,8 @@ def load_form(row, deed_kinds: frozenset) -> Form:
     _refuse_unknown(row, _FORM_KEYS, name, "form")
     _need(row, _FORM_KEYS, name, "form")
     _refuse_not_in(name, "made_by", row["made_by"], MADE_BY, "a verb that mints a form")
+    if not isinstance(row["in_person"], bool):
+        raise SystemExit(f"instruments.yaml: {name!r} has `in_person: {row['in_person']!r}`, not true or false.")
     _refuse_not_in(name, "grantor_act", row["grantor_act"], REMIT_ACTS, "a `rosters.yaml: remit_acts` member")
     _refuse_not_in(name, "offered_when", row["offered_when"], OFFERED_WHEN, "a reason a form is offered")
     term = row["term"]
@@ -138,7 +141,7 @@ def load_form(row, deed_kinds: frozenset) -> Form:
     forbears = tuple(_clause(name, c, _FORBEAR_KEYS, deed_kinds) for c in row["forbears"])
     if not due and not forbears:
         raise SystemExit(f"instruments.yaml: {name!r} carries no clause; a form with none is the bare decree, which is no form.")
-    return Form(name, row["made_by"], row["grantor_act"], row["offered_when"], term, row["lapse"], due, forbears, row["grade"], row["source"])
+    return Form(name, row["made_by"], row["in_person"], row["grantor_act"], row["offered_when"], term, row["lapse"], due, forbears, row["grade"], row["source"])
 
 
 def load_forms(doc, deed_kinds: frozenset) -> dict:

@@ -332,6 +332,32 @@ def test_drawn_up_apart_it_goes_by_post_and_his_word_on_what_he_read_binds():
     assert covenant_in_force(w, "rec:cv_c") > 0 and terms_in_hand(w, w.persons[OTHER]) == ()
 
 
+def test_homage_is_never_sent_and_a_word_on_a_posted_paper_travels_back_to_its_maker():
+    """game-state (v19 DELIVERED). Homage is made with both there, so the post carries nothing of it. A farm lease's answer reaches the maker. CONTROL: before the answer's road is run the maker has not heard it."""
+    w, d = _world()
+    _move(w, OTHER, "R")
+    pid = _utter(w, d)
+    assert _draw(w, d, pid, form="homage") == ["covenant.offered"]
+    assert _said(w, OTHER) == [] and w.under_way == [], "homage does not travel"
+
+    w, d = _world()
+    _move(w, OTHER, "R")
+    pid = _utter(w, d)
+    assert _draw(w, d, pid) == ["covenant.offered"]
+    _slow(w)
+    act = Act(id="c2", actor=OTHER, verb="commit", payload={"subject": pid}, form=WROTE)
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
+    w.log.extend(out)
+    d.act_of.update((e.id, act) for e in out)     # the season's loop records which act made an Event; a hand fold does not
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    heard = lambda: any(c.predicate == "commitment.made" and c.subject == OTHER for c in w.persons[DUKE].ledger)
+    assert not heard() and [x.to for x in w.under_way] == [DUKE], "his yes is on its road"
+    w.tick += 3
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert heard()
+
+
 def test_a_missed_due_and_a_forbidden_deed_are_each_seen_by_the_other_side():
     """game-state. After the hand-over each side reads the other's breach: the grantee a grantor who seized what a homage forbears, the maker a grantee's unpaid farm rent."""
     w, d = _world()
@@ -376,7 +402,7 @@ def test_a_sworn_mans_renewed_word_on_his_houses_homage_binds():
     w.add_tenure(Tenure("sworn", OTHER, pid, "commit", since=0))
     w.add_tenure(Tenure("sworn_maker", DUKE, pid, "commit", since=0))
     w.tick += 1
-    assert _draw(w, d, pid, form="homage") == ["covenant.offered"]
+    assert _draw(w, d, pid, form="farm") == ["covenant.offered"]
     assert hold_force(w, "rec:cv_c").subject == DUKE
     assert _commits_formed(w, pid), "the renewed word is not offered him"
     assert _accepts(w, d, pid) == ["commitment.made"]

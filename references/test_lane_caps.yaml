@@ -14,6 +14,10 @@ lanes:
         behaviour: >-
           a case with a court waits for that court's sitting and no lesser seat rules it; a case opened by the act alone names its court by the opening seat and is ruled on there (a lay case and a Church one); a court with too few judges to
           sit is not named and the case file says why
+      - batch: v19 DELIVERED (2026-12-27)
+        added: 2
+        behaviour: >-
+          a covenant drawn up apart reaches its addressee by the post, he asks himself about it, and his word on it binds; homage is never sent; his answer reaches the maker only when its road is run
       - batch: v19 AGREEMENTS (2026-12-27)
         added: 7
         behaviour: >-

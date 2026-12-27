@@ -66,7 +66,7 @@ from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the 
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
-from ..data.verbs import KIND_VERB
+from ..data.verbs import KIND_VERB, PLEDGE_SOURCED
 from .person_q import paper_read, peace_letters, posted_claims      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
@@ -8198,6 +8198,18 @@ def _covenants_on(w: World, terms) -> list:
     """The covenants drawn on `terms`: the ids of the `dispensation` Records a `rosters.yaml: terms_drafted` verb made that name them."""
     return [rid for rid, rec in w.records.items() if rec.kind == "dispensation" and isinstance(rec.subject_matter, dict) and rec.subject_matter.get("terms") == terms
             and getattr(_creating_act(w, rid), "verb", None) in TERMS_DRAFTED]
+
+
+def offers_answered(w: World, act: "Act | None", e: Event) -> frozenset:
+    """WHO DREW THE PAPERS OF TERMS THAT EVENT `e` OF `act` ANSWERS (v19 DELIVERED): the living makers of the covenants on the terms a `rosters.yaml: pledge_sourced` verb gave or refused its
+    word on, among those addressed to the actor that he has read. Empty for every other act, and for a precondition refusal, which answers nothing. Resolver-side and read-only."""
+    if act is None or act.verb not in PLEDGE_SOURCED or e.degree is None:
+        return frozenset()
+    terms, who = (act.payload or {}).get("subject"), w.persons.get(act.actor)
+    if who is None:
+        return frozenset()
+    made = (issuer_of(w, rid) for rid in _covenants_on(w, terms) if act.actor in addressees_of(w.records[rid].subject_matter) and paper_read(who, rid))
+    return frozenset(m for m in made if m is not None and m != act.actor)
 
 
 def covenant_asks(w: World, pid: str, terms: str) -> bool:

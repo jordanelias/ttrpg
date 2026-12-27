@@ -23,7 +23,7 @@ from ..data.matrix import MATRIX, Step
 from ..state.gate import Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
-from ..data.instruments import PEACE_FORMS, PEACE_LETTER
+from ..data.instruments import INSTRUMENTS
 from ..data.rosters import FORM_KEY
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
@@ -149,18 +149,15 @@ def letter_taker(w, sender: str, addressee: str, rid: str, ends: Optional[tuple]
 
 
 def _sent_terms(rec, verb) -> bool:
-    """IS `rec` A PAPER OF TERMS THE POST CARRIES: a covenant's `dispensation`, but not the envoy's `peace`, which goes by hand (`ED-FA-0058`: letter and envoy both stand)? A peace by letter
-    went already (BONDS/4, v17); v19 DELIVERED sends the rest the same way, with no act of its own. The addressee reads the text and the paper stays with its maker (`ED-IN-0292` (1)); he
-    answers it by `commit` (`world_q.terms_in_hand`). It narrows decision D5 (`ED-SC-0102`: "Peace may also go by letter, as ruled. Nothing else may."). [ASSUMPTION; medium; Jordan to
-    correct; revert: `said.get(FORM_KEY) == PEACE_LETTER` alone.]"""
+    """IS `rec` A PAPER OF TERMS THE POST CARRIES: a covenant's `dispensation` of a form not made `in_person` (`instruments.yaml`, the column)? A peace by letter went already (BONDS/4,
+    v17); v19 DELIVERED sends the others the same way, with no act of the maker's own. The addressee reads the text and the paper stays with its maker (`ED-IN-0292` (1)); he answers it by
+    `commit`, written, which travels back (`world_q.offers_answered`). It narrows decision D5 (`ED-SC-0102`), on the coordinator's ruling of 2026-12-27: agreements may travel by letter as
+    peace does, homage not. [ASSUMPTION; medium; Jordan to correct; revert: `said.get(FORM_KEY) == PEACE_LETTER` alone.]"""
     said = rec.subject_matter
-    return verb == "covenant" and rec.kind == "dispensation" and isinstance(said, dict) and (said.get(FORM_KEY) == PEACE_LETTER or said.get(FORM_KEY) not in PEACE_FORMS)
-
-
-def _on_a_war(w, rec) -> bool:
-    """Is `rec` drawn on a war? Such a paper is sent only as a peace by letter."""
-    said = rec.subject_matter
-    return isinstance(said, dict) and said.get(FORM_KEY) != PEACE_LETTER and getattr(w.propositions.get(said.get("terms")), "mood", None) == world_q.WAR_MOOD
+    if verb != "covenant" or rec.kind != "dispensation" or not isinstance(said, dict):
+        return False
+    form = INSTRUMENTS.get(said.get(FORM_KEY))
+    return form is None or not form.in_person
 
 
 def proclaimed(rec, verb) -> bool:
@@ -954,7 +951,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         for e in events:
             for _h, rec in (newly_held.get(e.id) or {}).values():
                 verb = made_by.get(rec.id)
-                if not (_sent_terms(rec, verb) and not _on_a_war(w, rec)) and (rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands()):
+                if not _sent_terms(rec, verb) and (rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands()):
                     continue
                 if w.first_event_naming(rec.id).id != e.id:      # ED-FA-0059: the MAKING is delivered; a later hand-over reaches him only if he is there
                     continue
@@ -1006,6 +1003,15 @@ def witness(self, token: Token, events: list[Event]) -> int:
         for e in events:
             if e.kind in APPROACH_KINDS:
                 fan += [(pid, e, WITNESS_CHANNELS[0]) for pid in (self.act_of[e.id].actor, self._asked.pop(e.id)) if pid in w.persons]
+    # v19 DELIVERED: AN ANSWER TO A PAPER OF TERMS REACHES THE MAN WHO DREW IT, as an answer to a writ does (B28.03, above): his word given, or the draw of it lost (`world_q.offers_answered`).
+    # Appended before the post, which holds back what is written. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
+    if mode != "total":
+        admitted = {(pid, e.id) for pid, e, _ch in fan}
+        for e in events:
+            for maker in sorted(world_q.offers_answered(w, self.act_of.get(e.id), e)):
+                if (maker, e.id) not in admitted:
+                    admitted.add((maker, e.id))
+                    fan.append((maker, e, DELIVERY_CHANNEL))
     # v17 REFUSE/4: A BARGAIN'S ANSWER IS KNOWN TO THE MAN WHO GAVE IT. The keeper of the other place (`sides.bargained_with`) stood opposite in the roll, so an Event of a prize `opposed_by: keeper` that
     # carries his answer (struck or declined) joins the fan for him wherever he stands, as an answered writ does for its issuer. A bargain he agreed to that his stock could not cover reads refused, and is not put to him. Appended before the post, which holds back what is written; not under `total`.
     # [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
