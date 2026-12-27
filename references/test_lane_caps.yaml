@@ -59,6 +59,10 @@ lanes:
         behaviour: >-
           A banned kin heir does not shut the house's officers out of the seat, and an officer who may claim a head seat counts
           its holder a rival (`tests/test_v19_succession.py`).
+      - batch: v19 PAGE (2026-12-27)
+        added: 1
+        behaviour: >-
+          The questions asked of everyone inside the step's one reading are the ones each is asked alone.
   engine:
     base: 1017
     warrants: []
