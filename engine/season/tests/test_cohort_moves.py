@@ -117,7 +117,7 @@ def test_a_crowd_is_hungry_on_its_own_shortfall_and_not_on_an_old_report():
     assert may() == ((), None, False)
     p.ledger.pop()
     w._subsistence_shortfall[p.id] = {"grain": 3}                                     # went short, and no report about its own town
-    assert may() == ((here,), here, True)
+    assert may() == ((here,), None, True)                                              # it can ask and leave; `test_riot.py` owns when it may rise
 
 
 def test_a_cohort_lodged_off_its_own_ground_may_still_settle():

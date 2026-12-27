@@ -8890,13 +8890,48 @@ def uprooted(w: World, p: Person) -> bool:
 
 def riot_place(w: World, p: Person) -> Optional[str]:
     """THE ONE PLACE `p` MAY RISE AT (v16 B38.84; B38.51 D1, parity M2: one subject per (person, place), never a Site), or `None`: where he is short
-    (`short_here`), provided some seat's purview reaches it (`seats_over(w, here)`): the place IS where he stands, not the rung of the seat over it. (The first
+    (`short_here`), and, for a crowd, it has asked and been ignored and has not yet risen over this hunger (`has_asked_and_not_risen`), provided some seat's purview reaches it (`seats_over(w, here)`): the place IS where he stands, not the rung of the seat over it. (The first
     build named the nearest seat's rung; read at four seasons, `fortification_of` over a seat's whole subtree was 1.0 at 31 of 34 offices of `build_realm(1)`, so the
     `garrison` obstacle was past any pool and every riot failed: R01.motion/1's Phase 4, T2.) `None` for a man not short where he stands, or under no seat. The ONE owner of the riot's place: the `restive` term of
     `questions_for` stamps it as `Restive`. Resolver-side and read-only.
     [ASSUMPTION; medium; Jordan to correct; revert: drop the `restive` term and `riot`'s row.]"""
     here = short_here(w, p)
-    return here if here is not None and seats_over(w, here) else None
+    if here is None or not seats_over(w, here) or p.is_cohort and not has_asked_and_not_risen(w, p, here):
+        return None
+    return here
+
+
+def hunger_since(w: World, town: Optional[str]) -> Optional[int]:
+    """THE SEASON `town`'S STANDING HUNGER BEGAN, read off the log, or `None` where none stands: the last `hunger.began` MATTER wrote about it with no `hunger.ended` after
+    it (`loop/matter.py::_hardship_crossings`, one of each per hunger). Stored nowhere."""
+    since = None
+    for _i, e in w.log.of_kinds((HUNGER_BEGAN, HUNGER_ENDED)):
+        if e.observed[0].subject == town:
+            since = e.emitted_at if e.kind == HUNGER_BEGAN else None
+    return since
+
+
+def has_asked_and_not_risen(w: World, p: Person, here: str) -> bool:
+    """v19 OWN HUNGER (RISING, part 1): A CROWD ASKS BEFORE IT RIOTS, AND RISES ONCE FOR EACH HUNGER. Over the hunger now standing in its town (`hunger_since`): its petition
+    about `here`, filed since that hunger began, has stood a season unanswered (`petition_ignored_by`; no lord can refuse one yet), and it has not rioted since, won or
+    put down. `False` where no town is above it or its town reads no hunger. Read from the log, stored nowhere."""
+    since = hunger_since(w, settlement_at(w, here))
+    if since is None:
+        return False
+    asked = False
+    riots = VERB_TABLE["riot"].emits
+    for _i, e in w.log.of_kinds((VERB_TABLE["petition"].emits[0], *riots)):
+        if e.emitted_at < since:
+            continue
+        a = causing_act(w, e)
+        if a is None or a.actor != p.id:
+            continue
+        if e.kind in riots:
+            return False
+        asked = asked or e.emitted_at < w.tick and any(
+            c.subject in w.records and petition_ignored_by(w, c.subject) is not None and _petition_terms(w.records[c.subject].subject_matter) == here
+            for c in e.changes)
+    return asked
 
 
 def unfiled_matters(w: World, p: Person, matters: tuple) -> tuple:

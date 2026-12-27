@@ -10,6 +10,8 @@ import pytest
 
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
+from ..data.requires import Observation
+from ..data.rosters import HUNGER_BEGAN
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..harness import scarce as S
@@ -17,14 +19,16 @@ from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..seam.wrappers.sigma import contest_input
-from ..state.carriers import Act, Office, Site, Tenure
+from .test_cr56_matter_stamped import _witnessed
+from ..state.carriers import Act, Event, Office, Site, Tenure
+from ..state.ids import ROOT
 
 TOWN_SEAT = "off_town_bailiff"
 # Five Sites at the town [JUSTIFIED: test-fixture conditions, not game values -- distinct, so the Site the fold chooses (the highest) is one of them by its condition]
 SITES = (("s_wall", "garrison", 900), ("s_hall", "dwelling", 700), ("s_row", "dwelling", 500), ("s_byre", "dwelling", 300), ("s_hut", "dwelling", 100))
 
 
-def _town(short: bool = True, walled: bool = True, fixtures=DEFAULT_FIXTURES):
+def _town(short: bool = True, walled: bool = True, fixtures=DEFAULT_FIXTURES, hunger: bool = True, asked: bool = True):
     """The hungry town, a seat at the settlement held by the steward, five Sites there (the garrison only if `walled`), and, if `short`, the populace gone
     short of grain at the last MATTER."""
     w = S.governed(0, fixtures)
@@ -35,6 +39,15 @@ def _town(short: bool = True, walled: bool = True, fixtures=DEFAULT_FIXTURES):
             w.sites[sid] = Site(sid, S.HUNGRY, kind, condition=cond)
     if short:
         w._subsistence_shortfall[S.POPULACE] = {"grain": 15}      # what MATTER writes of a crowd that went short (v19 OWN HUNGER)
+    if hunger:
+        w.log.append(Event("e_hunger", HUNGER_BEGAN, [], [ROOT], emitted_at=w.tick, observed=(Observation(S.HUNGRY, "hunger", "starving"),)))
+    if asked:                                                     # it asked its lord, the letter reached the steward, and a season has gone by
+        d = SeasonDriver(w)
+        out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="a_ask", actor=S.POPULACE, verb="petition", payload={"record": "rec_ask", "subject": S.HUNGRY, "to": S.STEWARD, "from": S.HUNGRY})],
+                        contest_max_depth=w.fixtures.get("contest_max_depth"))
+        w.log.extend(out)
+        _witnessed(w, d, out)
+        w.tick += 1
     return w
 
 
@@ -79,6 +92,24 @@ def test_a_short_cohort_riots_at_its_town_and_each_band_writes_its_cell(monkeypa
         assert world_q.clock(w, "turmoil") == turmoil + 1, band
         checked += 1
     assert checked >= 4
+
+
+def test_a_crowd_asks_before_it_riots_and_rises_once_for_each_hunger(monkeypatch):
+    """v19 OWN HUNGER (RISING, part 1). No rising where the town reads no hunger, before the crowd has asked, or in the season it asked; once it has risen, won or put down,
+    none again over the same hunger; a new hunger wants a new petition. CONTROL: the same town, asked a season ago, rises."""
+    pop = lambda w: world_q.riot_place(w, w.persons[S.POPULACE])
+    assert pop(_town()) == S.HUNGRY
+    assert pop(_town(hunger=False)) is None and pop(_town(asked=False)) is None and pop(_town(short=False)) is None
+    w = _town()
+    w.tick -= 1
+    assert pop(w) is None, "it rose in the season it asked"
+    for band in ("Success", "Failure"):
+        w = _town()
+        _fold(w, band, monkeypatch)
+        assert pop(w) is None, band
+    w.tick += 1
+    w.log.append(Event("e_hunger_2", HUNGER_BEGAN, [], [ROOT], emitted_at=w.tick, observed=(Observation(S.HUNGRY, "hunger", "starving"),)))
+    assert pop(w) is None, "a new hunger, and it has not asked over it"
 
 
 def test_the_walls_of_the_place_weigh_on_the_riot(monkeypatch):
