@@ -11038,8 +11038,8 @@ class WorldReader:
             # `determine`'s quorum, the LEFT side: how many persons sit on the bench for the
             # subject's place -- `judging_set`, the one owner of the bench (`H-32`). Distinct
             # PERSONS, the design's *"members of the bench"*; a seat held twice by one person is not
-            # two members. A subject with no place has no bench to count: UNKNOWN, which refuses.
-            venue = place_of(w, subject)
+            # two members. A subject with no court has no bench to count: UNKNOWN, which refuses. v19 COURT (CRT-064): the court's ground, not where the accused stands -- on a road they stand nowhere.
+            venue = court_of(w, subject)
             return UNKNOWN if venue is None else len(set(bench_present(w, judging_set(w, venue, subject), subject)))        # v17 M.D6: those of them who came
         if stem == "quorum":
             # The RIGHT side, a second read on the same subject: the fixture

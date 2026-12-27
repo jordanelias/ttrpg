@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3853
     warrants:
+      - batch: v19 COURT part 4, the road is no refuge (2026-12-27)
+        added: 1
+        behaviour: >-
+          a person still on a road on the court's day is ruled on by the court of the place they left when its word reached them, and not when it did not
       - batch: v19 COURT part 1, a ride is late only for a reason (2026-12-27)
         added: 1
         behaviour: >-

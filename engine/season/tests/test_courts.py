@@ -140,10 +140,12 @@ def test_a_party_who_is_in_another_town_is_judged_without_being_there(monkeypatc
     assert _judged(w)[:1] == [(DUKE, 40)]
 
 
-@pytest.mark.parametrize("arrives,judged", [(38, True), (41, False)])
-def test_a_party_riding_to_the_court_is_judged_if_he_is_there_by_its_day(monkeypatch, arrives, judged):
-    """The court of day 40 is judged by a man who plans that stretch on day 37, with the party, called while he was in town and gone since, riding back. CONTROL: one a day late is judged by nobody."""
+@pytest.mark.parametrize("arrives,word,judged", [(38, True, True), (41, True, True), (41, False, False)], ids=["in-time", "gone-told", "gone-with-no-word"])
+def test_the_road_is_no_refuge_from_a_court_whose_word_reached_him(monkeypatch, arrives, word, judged):
+    """The court of day 40 is judged by a man who plans that stretch on day 37, with the party, called while he was in town and gone since. v19 COURT (CRT-064): still on the road on the day, he is ruled on at the
+    court of the place he left; CONTROL: with no word of it he is not."""
     w = _town(monkeypatch)
+    _seat_a_judge(w, next(x for x in w.persons if x not in (DUKE, PARTY)))      # a second judge in the room: one judge alone decides nothing
     offered = {}
 
     def rides(w, d):
@@ -155,9 +157,11 @@ def test_a_party_riding_to_the_court_is_judged_if_he_is_there_by_its_day(monkeyp
                 if t.kind == "contain" and t.live:
                     t.until = w.tick
             p.under_way = Underway(w.acts.append(_act("ride", "move", actor=PARTY, subject=VENUE)), None, ELSEWHERE, (0, 19), (0, arrives), to=VENUE, by=(VENUE,))
+            if not word:
+                p.ledger[:] = [c for c in p.ledger if c.subject not in w.dates]
             w.discard_caches()
     _play(w, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=40)), *((DUKE, n, _act(f"s{n}", "survey", via=None, subject=f"x{n}")) for n in (19, 37))], watch=rides)
-    assert offered[37] == ([(PARTY, SEAT)] if judged else []), offered
+    assert offered[37] == [(PARTY, SEAT)], offered
     assert bool([j for j in _judged(w) if j[1] == 40]) is judged, (_judged(w), [(e.kind, e.day) for e in w.log if e.day in (38, 40, 41)])
 
 
