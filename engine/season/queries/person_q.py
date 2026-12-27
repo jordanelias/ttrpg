@@ -102,6 +102,10 @@ def stance_toward(p: Person, referent: str) -> float:
     return total
 
 
+#: What fading and forgiving leave of a kept opinion that is only rounding: a row at or under it is dropped.
+NOTHING_LEFT = 1e-9         # [GROUNDED: float residue of the products in `_kept` and `fade_kept`, not a tuned value; opinions are of order 0.01 to 5]
+
+
 def _kept(p: Person, referent: str, i: int) -> float:
     """Number `i` of `Person.remembered`'s `(value, season, marks, grudge)` row for `referent`, times the factor of each forgiveness mark `p`
     made after `marks` of them (those before are already in the number)."""
@@ -128,7 +132,7 @@ def kept_grudge(p: Person, referent: str) -> float:
 
 def holds_kept(p: Person, referent: str) -> bool:
     """Is there anything from forgotten deeds that `p` could forgive `referent`?"""
-    return kept_opinion(p, referent) < -1e-9 or kept_grudge(p, referent) > 1e-9
+    return kept_opinion(p, referent) < -NOTHING_LEFT or kept_grudge(p, referent) > NOTHING_LEFT
 
 
 def tied_to(p: Person) -> set:
