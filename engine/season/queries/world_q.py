@@ -2115,7 +2115,7 @@ def without_material(w: World, rung_id: str, material: str) -> Optional[str]:
     if here not in levels or levels[here][material] != "none":
         return None
     town = settlement_at(w, rung_id)
-    towns = [town] if town is not None else [r for r, x in w.rungs.items() if x.kind == HUNGER_KIND and territory_id_of(enclosing_territory(w, r)) == here]
+    towns = [town] if town is not None else _towns_of(w, enclosing_territory(w, rung_id))
     reach = _beyond_towns(w)
     if any(levels.get(territory_id_of(enclosing_territory(w, t)), {}).get(material) == "lots" for s in towns for t in (reach.get(s) or ()) if w.rungs[t].kind == HUNGER_KIND):
         return None
@@ -2130,13 +2130,14 @@ def material_map(w: World, pid: str) -> Optional[str]:
     levels = geo_data.material_levels().get(here)
     if levels is None:
         return None
+    lacking = {m: without_material(w, town, m) for m in MATERIALS}
     words = []
     for m in MATERIALS:
         if levels[m] == "none":
-            words.append(without_material(w, town, m) or f"no {m} here; it comes by road")
+            words.append(lacking[m] or f"no {m} here; it comes by road")
         else:
             words.append(f"lots of {m}" if levels[m] == "lots" else f"{m} enough")
-    if any(x.kind == "smithy" and x.condition > 0 and settlement_at(w, x.rung) == town for x in w.sites.values()) and without_material(w, town, "iron") is None:
+    if any(x.kind == "smithy" and x.condition > 0 and settlement_at(w, x.rung) == town for x in w.sites.values()) and lacking["iron"] is None:
         words.append("a smithy offers arms")
     return "map: " + " · ".join(words)
 
@@ -3319,7 +3320,7 @@ def price_of(w: World, rung_id: str, kind: str, draw: Optional[dict] = None) -> 
 
     ONE OWNER OF THE READS, NO SECOND RATIO: `demanded` and `Rung.stores` over the `_subtree` are what `hunger` reads (REM-50), and `draw` is the same optional record `hunger` takes, so a caller
     with one pays for one walk. Integer floor division: a price is 0 only where the stock outweighs `base x (need + 1)`, and a caller dividing by it reads that (`_eff_exchange` refuses).
-    A ZERO STOCK IS NOT A DIVISION BY ZERO: `stock + 1`. The recipe-input term the source adds is dropped (CP-T08-04 is held).
+    A ZERO STOCK IS NOT A DIVISION BY ZERO: `stock + 1`.
 
     ⚠ AT `price_horizon` 0 THE NEED TERM IS 1 BUT THE STOCK TERM STANDS: two kinds are equally priced at a place only where it holds equal stocks of them. `exchange_terms` is par when scaled by
     1000; this Query is what par is made of. A kind `price_base` names no row for, or a rung the World does not hold, RAISES (`hunger`'s refusal), never reads 0."""

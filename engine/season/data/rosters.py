@@ -1222,7 +1222,15 @@ SITE_KINDS = roster("site_kinds")
 #: v19 MATERIALS (ED-SE-0105): THE MATERIALS A WORKS MAY NEED AND THE LEVELS A TERRITORY MAY HOLD, and what each plan needs.
 MATERIALS = roster("materials")
 MATERIAL_LEVELS = roster("material_levels")
-WORKS_NEEDS = {plan: tuple(wants) for plan, wants in roster_map("works_needs", "needs").items()}
+def _check_works_needs(needs: dict, plans: set, materials: set) -> dict:
+    """A plan no roster carries, an empty list or a material no `materials` row holds is refused at load."""
+    if set(needs) - plans or any(not wants or set(wants) - materials for wants in needs.values()):
+        raise Forbidden(f"`works_needs` names a plan no roster carries or a material no `materials` row holds: {needs!r}", "rosters.yaml -- works_needs",
+                        needs="a `rung_kinds` or `site_kinds` member, and a non-empty list of `materials`", law="S42.2.1 -- a table keyed past its own roster answers for a kind nobody declared")
+    return {plan: tuple(wants) for plan, wants in needs.items()}
+
+
+WORKS_NEEDS = _check_works_needs(roster_map("works_needs", "needs"), set(RUNG_KINDS) | set(SITE_KINDS), set(MATERIALS))
 
 
 def _load_works_verbs(values: dict) -> dict:

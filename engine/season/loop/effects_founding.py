@@ -49,7 +49,7 @@ def _works_named(w: "World", a: "Act") -> tuple:
     return (rec, plan, w.rungs[at])
 
 
-def _cost(w: "World", rec, plan: str, res: "Resolution | None", verb: str):
+def _cost(w: "World", rec, plan: str, res: "Resolution | None"):
     """v9 IN-28 (`H-166` limit 1), DRAWN SINCE B12c.21 (`14_VERBS_MATERIAL_C` §3 (e)) -- `(the rung that pays, {matter kind:
     (consumed, carried)}, the band it was priced at)` for a founding of `plan`, or `None` with the reason TRACEd when it cannot be
     paid. `found`'s one reading of the price (`build` pays no counted goods, v19 MATERIALS).
@@ -60,7 +60,7 @@ def _cost(w: "World", rec, plan: str, res: "Resolution | None", verb: str):
     what lets several hands stock one works. THE PRICE is `rosters.yaml: works_cost`, read through
     the fixture so `H-166`'s sweep reaches it.
 
-    THE BAND PRICES THE OUTLAY (B12c.21): `Fixtures works_outlay[verb][band]` per-mille of each price cell is CONSUMED, rounded
+    THE BAND PRICES THE OUTLAY (B12c.21): `Fixtures works_outlay["found"][band]` per-mille of each price cell is CONSUMED, rounded
     UP to whole units (`H-560`), and the rest is CARRIED into the founded rung at a winning band, so the payer puts down the whole
     price and the band decides how much arrives; at `Failure` nothing is made and nothing is carried. The payer's debit is consumed
     plus carried, per kind, at every band -- no matter is created. No band (`res` `None`: a hand-built call outside the fold)
@@ -95,7 +95,7 @@ def _cost(w: "World", rec, plan: str, res: "Resolution | None", verb: str):
                f"units, at least one, is no price")
     else:
         held = payer.stores or {}
-        owed = _outlay(w, verb, band, price)
+        owed = _outlay(w, band, price)
         if owed is not None and band == _PARTIAL and any(held.get(k, 0) < c + r for k, (c, r) in owed.items()):
             TRACE.decision(f"{rec.id} drew {band} and {payer.id!r} holds {dict(sorted(held.items()))}: short of the "
                            f"{plan}'s overrun {dict(sorted(owed.items()))}", "H-560",
@@ -103,9 +103,9 @@ def _cost(w: "World", rec, plan: str, res: "Resolution | None", verb: str):
                            alternatives=["decline it (a Partial that overran would cost nothing)",
                                          "make it and leave the store negative (matter from nowhere)"])
             band = _FAILURE
-            owed = _outlay(w, verb, band, price)
+            owed = _outlay(w, band, price)
         if owed is None:
-            why = f"`works_outlay` names no share of a {verb} at band {band!r}, or no whole per-mille one"
+            why = f"`works_outlay` names no share of a found at band {band!r}, or no whole per-mille one"
         else:
             short = {k: c + r for k, (c, r) in sorted(owed.items()) if held.get(k, 0) < c + r}
             if short:
@@ -125,13 +125,13 @@ def _price_of(w: "World", plan: str):
     return (w.fixtures.get("works_cost") or {}).get(plan)
 
 
-def _outlay(w: "World", verb: str, band, price: dict):
+def _outlay(w: "World", band, price: dict):
     """`{matter kind: (consumed, carried)}` of `price` at `band` (`_cost`'s arithmetic), or `None` where `works_outlay` prices
     no such band. `band` `None` is the arithmetic before the draw (the whole price carried). `consumed` is the per-mille share
     rounded UP; `carried` the rest of the cell where the band made something, else 0."""
     if band is None:
         return {k: (0, n) for k, n in price.items()}
-    per_mille = ((w.fixtures.get("works_outlay") or {}).get(verb) or {}).get(band)
+    per_mille = ((w.fixtures.get("works_outlay") or {}).get("found") or {}).get(band)
     lost = band == _FAILURE
     if (not isinstance(per_mille, int) or isinstance(per_mille, bool) or per_mille < 0
             # [JUSTIFIED: engine/season/hole_register.yaml H-560 -- 1000 is the per-mille unit `works_outlay` is stated in (a unit, not a tuned value)]
@@ -212,7 +212,7 @@ def _eff_found(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         return _decline_ascent(
             f"a founding does not ascend the §10 ladder -> a {plan} under the "
             f"{parent.kind} {parent.id!r}")
-    paid = _cost(w, rec, plan, res, a.verb)
+    paid = _cost(w, rec, plan, res)
     if paid is None:
         # S-R04.c6.01: an UNPRICED plan says so on the refusal's Event (`_cost` gives its reason to the trace alone); a priced plan whose rung cannot pay is the Event's other reads.
         return NO_CHANGE if _price_of(w, plan) else declined(Observation(rec.id, PRICED_STEM, False))

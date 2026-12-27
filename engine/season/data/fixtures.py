@@ -24,7 +24,7 @@ from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
 from ..gaps import Forbidden, Ungraded, Unspecified
 from .arrangements import CONTEXT      # B51.01: the keys of `context.constitutions` are `default_constitution`'s arms
 from .geography import geography, ruins
-from .rosters import CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, roster, roster_list, roster_map, table
+from .rosters import CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, WORKS_NEEDS, roster, roster_list, roster_map, table
 
 class Fixtures:
     """S42.2.1: never invent a constant. Inject it, declare it a harness fixture at
@@ -183,11 +183,7 @@ def _load_works_cost() -> dict:
     refused). The checks are the ones a cost table can fail silently: a key no ladder or site roster
     carries (a price for nothing), an empty cell or a non-positive amount (a place that rises for
     free, which is the defect this table exists to close), a matter kind no registry row carries."""
-    needs = roster_map("works_needs", "needs")
     plans = set(roster("rung_kinds")) | set(roster("site_kinds"))
-    if set(needs) - plans or any(not wants or set(wants) - set(roster("materials")) for wants in needs.values()):
-        raise Forbidden(f"`works_needs` names a plan no roster carries or a material no `materials` row holds: {needs!r}", "rosters.yaml -- works_needs",
-                        needs="a `rung_kinds` or `site_kinds` member, and a non-empty list of `materials`", law="S42.2.1 -- a table keyed past its own roster answers for a kind nobody declared")
     return _check_works_cost(roster_map("works_cost", "costs"), plans, set(roster("matter_kinds")))
 
 
@@ -291,6 +287,11 @@ WEAR_RATES, BAND_FLOORS, SUBSISTENCE_WEIGHTS, SITE_YIELD = _load_matter_tables()
 CAPACITY_FLOORS = _load_capacity_floor()
 WORKS_COST = _load_works_cost()
 SITE_ENDOWMENT = _load_site_endowment()
+
+
+def works_plans(fixtures: "Fixtures") -> set:
+    """The plans some works can make: `found`'s priced plans and `build`'s (`works_needs`). The one reading both works minters refuse by."""
+    return {*(fixtures.get("works_cost") or {}), *WORKS_NEEDS}
 
 
 def endowment_for(fixtures: "Fixtures", sid: str, territory: str) -> tuple:

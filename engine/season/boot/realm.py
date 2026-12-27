@@ -29,8 +29,8 @@ from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FO
 from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
-from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for
-from ..data.rosters import (GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, WORKS_NEEDS,
+from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for, works_plans
+from ..data.rosters import (GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
@@ -1409,7 +1409,7 @@ def mint_planned_works(w: World, rows: list, anchors: dict, authored: dict, part
     dropped the cast) skips, without a sound, a row whose master's seat was not seated, as the per-case loops
     skip their absent. No operand is coined: the act carries only what `create_record` already reads."""
     term = w.fixtures.get("record_stage_term")
-    priced = {*(w.fixtures.get("works_cost") or {}), *WORKS_NEEDS}
+    plans = works_plans(w.fixtures)
     made: list = []
     for row in rows:
         if not isinstance(row, dict) or set(row) != PLANNED_WORKS_FIELDS:
@@ -1424,7 +1424,7 @@ def mint_planned_works(w: World, rows: list, anchors: dict, authored: dict, part
                 f"{whose} names an id that is not text, or that a Record already carries",
                 "engine/season/venues.yaml -- planned_works",
                 needs="a unique text id", law="v10 IN-45 -- one Record per id; a mint would replace it")
-        if plan not in priced:
+        if plan not in plans:
             raise Unspecified(
                 f"{whose} plans {plan!r}, which neither `works_cost` nor `works_needs` names",
                 "engine/season/venues.yaml -- planned_works",
@@ -1943,7 +1943,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # sites are all in one place is the co-location defect again by another route.
     # B12a.51 (CP-T08-02): WHAT A PLACE IS ENDOWED WITH is `data/fixtures.py::endowment_for`'s answer -- one Site per entry of the settlement's list
     # under `endowment_mode`. The id is `s_<slug>_<kind>` for the first Site of a kind and `s_<slug>_<kind>_<n>` (n the 1-based ordinal) for the
-    # rest, so the `uniform` arm (`harbour`, `seam`) mints today's ids byte for byte. (Looping every `SITE_YIELD` kind would mint a `field` at
+    # rest, so the `uniform` arm (`harbour`) mints today's ids byte for byte. (Looping every `SITE_YIELD` kind would mint a `field` at
     # every settlement once the table has the row.)
     for sid in geo["settlements"]:                              # SIT-1 (b): a ruin is given its ground here and nothing else
         minted: dict = {}

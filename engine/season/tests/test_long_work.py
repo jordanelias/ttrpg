@@ -1,4 +1,4 @@
-"""v17 M.D8 (DAYS-WORK/1): LONG WORK. Founding, building, restoring, crafting, watching and researching take the days of their `reach:` rows and hold whoever does them in place.
+"""v17 M.D8 (DAYS-WORK/1): LONG WORK. Founding, building, restoring, watching and researching take the days of their `reach:` rows and hold whoever does them in place.
 
 A worn fabric at the settlement `S` of `probes.tiny_world`, and the man who restores it: a restore takes twenty days. The worlds are played by the real season with choosers that do one thing on one day."""
 

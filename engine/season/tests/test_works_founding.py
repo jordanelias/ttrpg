@@ -46,9 +46,9 @@ pytestmark = pytest.mark.flat_fold
 HARBOUR, SETTLEMENT, HEARTH = "site_harbour", "S", "Hh"
 PRESENT, ABSENT = "p_high", "p_low"          # at `S`, the harbour's rung / at `Hh`, below it
 
-#: B12c.21: `Fixtures works_outlay` AT ITS CONTROL ARM -- `found` consumes none of its stake and `build` all of it at each winning band, and no `Failure` row (a lost draw is refused):
+#: B12c.21: `Fixtures works_outlay` AT ITS CONTROL ARM -- `found` consumes none of its stake at each winning band, and no `Failure` row (a lost draw is refused):
 #: the arithmetic before `found` and `build` were drawn (`14_VERBS_MATERIAL_C` §3 (d)).
-CONTROL_OUTLAY = {"found": {"Overwhelming": 0, "Success": 0, "Partial": 0}, "build": {"Overwhelming": 1000, "Success": 1000, "Partial": 1000}}
+CONTROL_OUTLAY = {"found": {"Overwhelming": 0, "Success": 0, "Partial": 0}}
 
 
 def plant_band(monkeypatch, band="Success", outlay=CONTROL_OUTLAY):
@@ -61,7 +61,7 @@ def plant_band(monkeypatch, band="Success", outlay=CONTROL_OUTLAY):
 @pytest.fixture(autouse=True)
 def _control_outlay_at_success(monkeypatch):
     """B12c.21: every test of this file asks what a founding or a building MAKES and PAYS, which is the control's arithmetic at a winning band, so each runs at `Success` on
-    `CONTROL_OUTLAY` -- and so reads the control: the payer's whole stake carried into a founded Rung, a build's whole price consumed."""
+    `CONTROL_OUTLAY` -- and so reads the control: the payer's whole stake carried into a founded Rung."""
     plant_band(monkeypatch)
 
 

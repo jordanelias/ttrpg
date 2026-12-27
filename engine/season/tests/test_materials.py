@@ -20,7 +20,7 @@ MASTER = "p_npc_020"          # holds off_duke_valorsmark
 
 
 def _build_smithy(monkeypatch, code: str, fought: tuple, kept: str = ""):
-    """`(event kinds, whether the smithy stands)` of the master's `build` of a smithy at settlement `code`, with war in the territories of `fought`."""
+    """`(event kinds, whether the smithy stands, what the refusal says)` of the master's `build` of a smithy at settlement `code`, with war in the territories of `fought`."""
     real = boot_realm._load
     row = {"id": "works_smithy", "kind": "works", "plan": "smithy", "at": {"settlement": code}, "rung": {"settlement": kept or code},
            "master": "off_duke_valorsmark", "terms": 1}
@@ -30,8 +30,7 @@ def _build_smithy(monkeypatch, code: str, fought: tuple, kept: str = ""):
     monkeypatch.setattr(world_q, "_war_territories", lambda _w, _kinds: set(fought))
     out = SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [Act("b1", MASTER, "build", payload={"subject": "works_smithy"})],
                                   contest_max_depth=w.fixtures.get("contest_max_depth"))
-    _build_smithy.reasons = [(o.subject, o.predicate) for e in out for o in e.observed]
-    return [e.kind for e in out], "smithy:works_smithy" in w.sites
+    return [e.kind for e in out], "smithy:works_smithy" in w.sites, [(o.subject, o.predicate) for e in out for o in e.observed]
 
 
 def test_the_map_names_a_smithy_in_a_building_of_the_town():
@@ -44,8 +43,9 @@ def test_the_map_names_a_smithy_in_a_building_of_the_town():
 
 def test_a_territory_without_iron_builds_by_an_open_road_and_not_when_it_is_cut(monkeypatch):
     plant_band(monkeypatch)
-    assert _build_smithy(monkeypatch, "S-001", ()) == (["site.built"], True)
-    assert _build_smithy(monkeypatch, "S-001", ("terr_T17",)) == (["build.refused"], False)          # the iron's own territory is fought over
-    assert ("set_s_001", "lacks:iron") in _build_smithy.reasons                                     # the refusal says which material
-    assert _build_smithy(monkeypatch, "S-007", ("terr_T17",)) == (["site.built"], True)              # CONTROL: iron at home asks no road
-    assert _build_smithy(monkeypatch, "S-001", ("terr_T17",), kept="S-007") == (["build.refused"], False)    # iron is asked where the smithy goes up, not where the works is kept
+    assert _build_smithy(monkeypatch, "S-001", ())[:2] == (["site.built"], True)
+    kinds, stands, why = _build_smithy(monkeypatch, "S-001", ("terr_T17",))
+    assert (kinds, stands) == (["build.refused"], False)          # the iron's own territory is fought over
+    assert ("set_s_001", "lacks:iron") in why                                                       # the refusal says which material
+    assert _build_smithy(monkeypatch, "S-007", ("terr_T17",))[:2] == (["site.built"], True)              # CONTROL: iron at home asks no road
+    assert _build_smithy(monkeypatch, "S-001", ("terr_T17",), kept="S-007")[:2] == (["build.refused"], False)    # iron is asked where the smithy goes up, not where the works is kept
