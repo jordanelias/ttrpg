@@ -1,5 +1,5 @@
 """R04.c2d B37p.04 / B37p.05 (CP-T10-04): the wounded mend. `tend` heals a SHARE of the headroom to the person's own ceiling; the bodies pass mends a named person
-a `recovery_step` a season, to his ceiling and no further. Each is asked of the real fold and the real MATTER barrier."""
+one step a season, to his ceiling and no further. Each is asked of the real fold and the real MATTER barrier."""
 from __future__ import annotations
 
 import pytest
@@ -35,10 +35,9 @@ def _mended(body, ceiling, seasons=1, **sweeps):
     return w, pid, evs
 
 
-def test_a_named_person_mends_a_recovery_step_a_season_to_his_own_ceiling():
+def test_a_named_person_mends_one_step_a_season_to_his_own_ceiling():
     w, pid, evs = _mended(450, 1000)
-    step = w.fixtures.get("recovery_step")
-    assert w.persons[pid].body == 450 + step, "a wounded named person gained no recovery_step"
+    assert w.persons[pid].body == 500, "a badly hurt named person did not mend to the next step"
     # the rise crosses `limited` (500) upward once, and the crossing cites the mend's own write
     mend = next(e for e in evs if e.kind == "body.changed" and any(c.subject == pid for c in e.changes))
     assert [e for e in evs if e.kind == "condition.band_crossed" and e.causes == [mend.id]], "the mend across a floor is silent"

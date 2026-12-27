@@ -266,6 +266,7 @@ sentences:
   pardon.refused: "{who} could not pardon {whom}"
   peace.accepted: "{who} accepted peace over {whom}"
   person.captured: "{who} took {whom} captive"
+  person.taken: "{whom} was taken prisoner on the field"
   person.demanded: "{who} demanded that {whom} be handed over"
   person.died: "{whom} died"
   person.individuated: "{whom} stepped out of the crowd as a person in their own right"
@@ -513,6 +514,7 @@ weights:
   commitment.ended: 46
   matter.determined: 45
   person.captured: 45
+  person.taken: 45
   arrest.made: 45
   dispensation.issued: 40
   petition.filed: 40

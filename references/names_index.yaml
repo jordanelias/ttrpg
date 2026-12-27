@@ -648,6 +648,7 @@ entries:
   event.warrant.refused: {canonical: "warrant refused", category: event_kind, enforce: warn}
   event.watcher.seen: {canonical: "watcher seen", category: event_kind, enforce: warn}
   event.person.captured: {canonical: "taken captive", category: event_kind, enforce: warn}
+  event.person.taken: {canonical: "taken prisoner", category: event_kind, enforce: warn}
   event.person.demanded: {canonical: "person demanded", category: event_kind, enforce: warn}
   event.person.died: {canonical: "died", category: event_kind, enforce: warn}
   event.person.individuated: {canonical: "person singled out of the crowd", category: event_kind, enforce: warn}
