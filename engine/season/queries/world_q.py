@@ -7827,17 +7827,11 @@ def war_between(w: World, a: str, b: str) -> Optional[Proposition]:
 
 def _war_waged(w: World, p: Proposition) -> bool:
     """IS THE WAR PROPOSITION `p` LIVE: a declaration, not replaced by a newer one, and someone to wage it (`at_war` says who). The one predicate `war_between` and
-    `troubles` ask. A newer declaration between the same two through a mustering seat (or naming none) replaces an older war; a call by a head who musters nobody does not."""
+    `troubles` ask."""
     # B21b.11 (CP-T09-02 (a), AM-F-10; A-20): ONLY A DECLARATION OPENS A WAR -- the Proposition's creating act is a `declare`, so a WAR `utter` plus a
     # `commit` (a hand-built chain, or an oath sworn to a rumour) is no war however seated its committer.
-    if getattr(_creating_act(w, p.id), "verb", None) != "declare":
+    if getattr(_creating_act(w, p.id), "verb", None) != "declare" or _war_replaced_by(w, p) is not None:
         return False
-    later = list(w.propositions)
-    for q in map(w.propositions.get, later[later.index(p.id) + 1:]):
-        if q.mood == WAR_MOOD and {q.subject, q.value} == {p.subject, p.value} and minting_verb(w, q.id) == "declare":
-            via = _creating_act(w, q.id).via
-            if via not in w.offices or MUSTER_ACT in w.offices[via].remit_acts:
-                return False
     opened = {c.subject for c in w.first_event_naming(p.id).changes}     # WAR/1 (v18): what the declaration wrote, the declarer's commit among it
     return (any(t.kind == "commit" and t.object == p.id and t.live
                 and ((t.id in opened and may_wage(w, t.subject, p.subject))     # WAR/1: the declarer's own seat, membership or not
@@ -7845,6 +7839,21 @@ def _war_waged(w: World, p: Proposition) -> bool:
                      or (t.subject in members(w, p.value) and may_wage(w, t.subject, p.value)))
                 for t in w.tenures)
             or _war_inherited(w, p))
+
+
+def _war_replaced_by(w: World, p: Proposition) -> Optional[str]:
+    """THE NEWER DECLARATION BETWEEN THE SAME TWO THAT REPLACES THE WAR `p`, or `None`: one that mustered when it was made, or a call by a head who musters nobody
+    that somebody has since answered. One war stands for a pair."""
+    later = list(w.propositions)
+    rd = None
+    for q in map(w.propositions.get, later[later.index(p.id) + 1:]):
+        if q.mood != WAR_MOOD or {q.subject, q.value} != {p.subject, p.value} or minting_verb(w, q.id) != "declare":
+            continue
+        rd = rd or _StrifeReading(w)
+        act = _creating_act(w, q.id)
+        if not _call_only(rd, act, act.actor, q.subject) or _war_waged(w, q):
+            return q.id
+    return None
 
 
 def _war_inherited(w: World, p: Proposition) -> bool:
@@ -7855,10 +7864,21 @@ def _war_inherited(w: World, p: Proposition) -> bool:
     seat = hold_force(w, act.via) if act.via in w.offices else None
     if seat is None or seat.subject == act.actor or MUSTER_ACT not in seat.granted_acts or not may_wage(w, seat.subject, p.subject):
         return False
-    return _war_seat_replay(w, _StrifeReading(w), p)[1] is None
+    return _war_seat_replay(w, p)[1] is None
 
 
-def _war_seat_replay(w: World, rd: "_StrifeReading", p: Proposition) -> tuple:
+def _war_seat_replay(w: World, p: Proposition) -> tuple:
+    """`_replay_war_seat`, asked once for each length of the log (the barrier cache, as `_march_acts_lately`): `at_war` is asked per person and per pair."""
+    key = f"war_seat:{p.id}:{len(w.log)}"
+    got = w.barrier_cache_get(key)
+    if got is None:
+        got = _replay_war_seat(w, _StrifeReading(w), p)
+        if not w._in_parallel_map:
+            w.cache_at_barrier(key, lambda: got)
+    return got
+
+
+def _replay_war_seat(w: World, rd: "_StrifeReading", p: Proposition) -> tuple:
     """`(((log position, does the declaring seat wage), ...), position a sitter gave the war up or None)`: the seat `p` was declared through, replayed from its
     declaration (`_rule_replay`'s shape). It wages while it musters, someone sits who is not in custody, and no sitter has given the war up: a `release` or an accepted
     peace of theirs while sitting, until a sitter's `commit` takes it up again. Who sat is read off the acts too, so a sitter since dead is remembered. `((), None)` for
@@ -7868,10 +7888,10 @@ def _war_seat_replay(w: World, rd: "_StrifeReading", p: Proposition) -> tuple:
     via = act.via
     if via not in w.offices:
         return (), None
-    musters = MUSTER_ACT in w.offices[via].remit_acts
-    log = list(w.log)
+    musters = not _call_only(rd, act, act.actor, p.subject)
+    log = w.log
     start = next(i for i, e in enumerate(log) if e.id == made.id)
-    holder, captive, given, moved = act.actor, False, None, False
+    holder, captive, given = act.actor, False, None
     turns = [(start, musters)]
     for i in range(start + 1, len(log)):
         e = log[i]
@@ -7879,10 +7899,9 @@ def _war_seat_replay(w: World, rd: "_StrifeReading", p: Proposition) -> tuple:
             a = causing_act(w, e)
             if a is None or not isinstance(a.payload, dict) or a.payload.get("subject") != p.id:
                 continue
-            # where no Event has moved this seat, the store says who sat (a world built or edited by hand)
-            sat = (a.actor == holder and not captive) or (not moved and any(
-                t.kind == "hold" and t.object == via and t.subject == a.actor and t.since <= e.emitted_at and (t.until is None or e.emitted_at <= t.until)
-                for t in rd.tenures.values()))
+            # a captive may still make peace (ED-FA-0115); the store also says who sat, for a seating no Event of these kinds records (a bench, a hand-built world)
+            sat = a.actor == holder or any(t.kind == "hold" and t.object == via and t.subject == a.actor and t.since <= e.emitted_at
+                                           and (t.until is None or e.emitted_at < t.until) for t in rd.tenures.values())
             if not sat:
                 continue
             given = None if e.kind == COMMITMENT_MADE_KIND else i
@@ -7890,24 +7909,28 @@ def _war_seat_replay(w: World, rd: "_StrifeReading", p: Proposition) -> tuple:
             named, t = _seat_named(rd, e, via)
             a = causing_act(w, e)
             d = a.payload if a is not None and isinstance(a.payload, dict) else {}
+            about = (d.get("office") or d.get("subject")) == via          # a taker or leaver whose edge left the store with them is read off the act
             if e.kind == TENURE_CLOSED:
-                if not named or (t is not None and (t.subject != holder or t.until is None)):
+                if t is not None:
+                    if t.subject != holder or t.until != e.emitted_at:
+                        continue
+                elif not named and not (about and a.verb in ("release", "revoke")):
                     continue
-                holder, captive, moved = None, False, True
+                holder, captive = None, False
             elif t is not None:
-                holder, captive, moved = t.subject, False, True
-            elif a is not None and (d.get("office") or d.get("subject")) == via:      # the taker's edge left the store with them
-                holder, captive, moved = d.get("to") or a.actor, False, True
+                holder, captive = t.subject, False
+            elif a is not None and (about or H(w.world_seed, e.emitted_at, d.get("to") or a.actor, f"hold:{via}") in {c.subject for c in e.changes}):
+                holder, captive = d.get("to") or a.actor, False             # the second test: one `succeed` opens several seats and names one
             else:
                 continue
         elif e.kind == PERSON_DIED:
             if holder not in {c.subject for c in e.changes}:
                 continue
-            holder, captive, moved = None, False, True
-        elif e.kind in (ARREST_KIND, DETENTION_ENDED_KIND):
+            holder, captive = None, False
+        elif e.kind in (ARREST_KIND, DETENTION_ENDED_KIND, CAPTURED_KIND):
             if not any(c.subject in rd.tenures and rd.tenures[c.subject].kind == DETAIN_KIND and rd.tenures[c.subject].subject == holder for c in e.changes):
                 continue
-            captive = e.kind == ARREST_KIND
+            captive = e.kind != DETENTION_ENDED_KIND
         else:
             continue
         waged = musters and holder is not None and not captive and given is None
@@ -11944,7 +11967,7 @@ def troubles(w: World, strands: Optional[tuple] = None) -> list:
         else:
             if cond in _WAR_KINDS and matter in wars:       # a word given while the seat already waged it is the same war, not a second row
                 if matter not in replays:
-                    replays[matter] = _war_seat_replay(w, rd, w.propositions[matter])[0]
+                    replays[matter] = _war_seat_replay(w, w.propositions[matter])[0]
                 if next((waged for at, waged in reversed(replays[matter]) if at < i), False):
                     standing[(cond, matter)] = wars[matter]
                     continue
@@ -11963,13 +11986,14 @@ def _war_row(w: World, t: Trouble, p: Proposition) -> Trouble:
     declaration naming no seat is left as the log reads it. A state edited by hand, with no Event, is dated by the hold closed or the custody opened."""
     if _war_waged(w, p):
         return t._replace(closed=None, closed_season=None)
-    via = _creating_act(w, p.id).via
+    via = getattr(_creating_act(w, p.id), "via", None)
     if via not in w.offices:
         return t
-    log = list(w.log)
+    log = w.log
     at = {e.id: i for i, e in enumerate(log)}
-    turns, given = _war_seat_replay(w, _StrifeReading(w), p)
-    ends = [i for i in (at.get(t.closed), given) if i is not None]
+    turns, given = _war_seat_replay(w, p)
+    newer = _war_replaced_by(w, p)
+    ends = [i for i in (at.get(t.closed), given, at[w.first_event_naming(newer).id] if newer and t.closed is None else None) if i is not None]
     if len(turns) > 1 and not turns[-1][1]:
         ends.append(turns[-1][0])
     if ends:
@@ -11978,7 +12002,7 @@ def _war_row(w: World, t: Trouble, p: Proposition) -> Trouble:
         words = {c.subject for c in w.tenures if c.kind == "commit" and c.object == p.id and c.live}
         ticks = [h.until for h in w.tenures if h.kind == "hold" and h.object == via and h.until is not None]
         ticks += [d.since for d in w.tenures if d.kind == DETAIN_KIND and d.subject in words and d.live]
-        last = max(ticks, default=w.tick)
+        last = max(ticks, default=t.opened_season)
         e = next(e for e in reversed(log) if e.emitted_at <= last or e.id == t.opened)
     return t._replace(closed=e.id, closed_season=e.emitted_at)
 
@@ -11987,7 +12011,10 @@ def _own_restraints(w: World, t: Trouble, strands: tuple, openers: dict, at: dic
     """The restraints the closed trouble `t`'s own acts made (S3d): the act that opened each is a move of a strand that also holds one of the trouble's Events,
     or it was a taking by force (`person.captured`) between its two sides while it stood `[ASSUMPTION; Jordan to correct]`: a side is a
     faction, or for a contest a claimant. *While it stood* is read by the log's order (`at`, each Event's position), so a taking after the peace of one season is not its own."""
-    mine = {t.opened} if w.log[at[t.closed]].kind == PERSON_DIED else {t.opened, t.closed}       # a death that closed it may belong to a private quarrel of the dead
+    # a death that closed it may belong to a private quarrel of the dead; a war's row closed by its seat emptying may name an arrest that is no part of the war
+    foreign = (w.log[at[t.closed]].kind == PERSON_DIED
+               or (t.kind in _WAR_KINDS and w.log[at[t.closed]].kind not in (CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND)))
+    mine = {t.opened} if foreign else {t.opened, t.closed}
     events = frozenset(m.event for s in strands if mine & _move_events(s) for m in s.moves)
     out = []
     for tenure, e in openers.values():

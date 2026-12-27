@@ -17,7 +17,9 @@ from engine.season.loop.driver import SeasonDriver, mint_token
 from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from engine.season.queries import world_q as Q
 from engine.season.state import gate
-from engine.season.state.carriers import Act, Claim, Tenure
+from engine.season.state.carriers import Act, Claim, Event, Tenure
+from engine.season.state.ids import ROOT
+from engine.season.harness import probes as P
 
 from .test_in53_vacancy_need import _formed
 import pytest
@@ -535,7 +537,7 @@ def test_a_faction_with_no_head_seat_goes_to_war_by_any_member_who_wages():
     assert Q.at_war(w, faction, OWN)
 
 
-# --- v19 WAR'S HEIRS (WAR-009, WAR-114): a war passes to whoever takes the declaring seat, or closes with nobody left to wage it -------------
+# --- v19 WAR'S HEIRS (WAR-009): a war passes to whoever takes the declaring seat, or closes with nobody left to wage it -------------
 
 def _troubled(w):
     """The wars the trouble list holds open."""
@@ -575,7 +577,7 @@ def test_a_war_passes_to_whoever_takes_the_declaring_seat():
     w = build_realm(0)
     d = SeasonDriver(w)
     pid, war = _crown_war(w, d)
-    seat = w.first_event_naming(war) and Q._creating_act(w, war).via
+    seat = Q._creating_act(w, war).via
     _both(w, True)
     other = next(t for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and t.subject != pid and t.object != seat)
     other.until = w.tick
@@ -696,3 +698,15 @@ def test_a_newer_declaration_replaces_a_war_left_dormant_by_custody():
     assert _fold(w, d, Act("a_back", duchess, "declare", payload={"subject": OWN}, via=HEAD_SEAT["Hafenmark"]))[0].kind == "war.declared"
     held.until = w.tick
     assert Q.war_between(w, OWN, FOE).id == "prop:a_back" and len(_troubled(w)) == 1, _troubled(w)
+
+
+def test_an_arrest_event_taking_the_declarer_reads_as_no_war_in_both():
+    """The declarer is taken and an `arrest.made` Event records it (a restraint of its own, no part of the war): both readings say no war while they are held."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    king, duchess = _sitting(w, HEAD_SEAT["Valorsmark"]), _sitting(w, HEAD_SEAT["Hafenmark"])
+    assert _fold(w, d, Act("a_first", king, "declare", payload={"subject": FOE}, via=HEAD_SEAT["Valorsmark"]))[0].kind == "war.declared"
+    w.tick = 1
+    w.add_tenure(Tenure("t_taken", king, HEAD_SEAT["Valorsmark"], gate.DETAIN_KIND, w.tick))
+    w.log.append(Event("e_taken", "arrest.made", [P.apparatus_receipt(w, "t_taken", "set", "Tenure", "since")], [ROOT], w.tick))
+    _both(w, False)
