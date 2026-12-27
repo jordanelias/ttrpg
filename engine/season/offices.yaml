@@ -304,7 +304,8 @@ seats:
 # A DUKE KEEPS HIS OWN GROUND: the territory he lives in (T1, T8, T12) is his own to hear, with no separate lord, and judging is all that office grants
 # (he writes through his ducal seat; a second `issue` offered him writs no seat of that rung commands). Every other is held by a person the
 # cast already built, of the house whose land it is, one territory each, so nobody new is made.
-# `revocation` is a founded Lord's (`founding:`). The id is the one `establish` mints, so play finds the office standing. Listed ahead of the T1
+# A lord is stripped as the other appointed seats are (a founded Lord's `rung_above_in_holdings` left the heir unable to strip the lords, holding
+# none of their land); a duke's own seat by nobody. The id is the one `establish` mints, so play finds the office standing. Listed ahead of the T1
 # ministers: `seats_over` breaks a tie of rung by this order. T9 has benches already. [ASSUMPTION; Jordan to correct: who sits each; `remit_acts`;
 # revert: delete these rows. CONTROL: delete `determine` from them.]
   - id:         off_lord_terr_T1
@@ -315,7 +316,7 @@ seats:
     remit_acts: [determine, convene]
     modifier:   minor
     conferral:  appointed
-    revocation: rung_above_in_holdings
+    revocation: null
     holder:     "NPC-020"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -329,7 +330,7 @@ seats:
     remit_acts: [determine, convene, issue]
     modifier:   minor
     conferral:  appointed
-    revocation: rung_above_in_holdings
+    revocation: rung_above_same_faction
     holder:     "NPC-037"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -343,7 +344,7 @@ seats:
     remit_acts: [determine, convene, issue]
     modifier:   minor
     conferral:  appointed
-    revocation: rung_above_in_holdings
+    revocation: rung_above_same_faction
     holder:     "NPC-033"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -357,7 +358,7 @@ seats:
     remit_acts: [determine, convene, issue]
     modifier:   minor
     conferral:  appointed
-    revocation: rung_above_in_holdings
+    revocation: rung_above_same_faction
     holder:     "NPC-036"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -371,7 +372,7 @@ seats:
     remit_acts: [determine, convene, issue]
     modifier:   minor
     conferral:  appointed
-    revocation: rung_above_in_holdings
+    revocation: rung_above_same_faction
     holder:     "NPC-009"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -385,7 +386,7 @@ seats:
     remit_acts: [determine, convene, issue]
     modifier:   minor
     conferral:  appointed
-    revocation: rung_above_in_holdings
+    revocation: rung_above_same_faction
     holder:     "NPC-083"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -399,7 +400,7 @@ seats:
     remit_acts: [determine, convene, issue]
     modifier:   minor
     conferral:  appointed
-    revocation: rung_above_in_holdings
+    revocation: rung_above_same_faction
     holder:     "NPC-073"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -413,7 +414,7 @@ seats:
     remit_acts: [determine, convene, issue]
     modifier:   minor
     conferral:  appointed
-    revocation: rung_above_in_holdings
+    revocation: rung_above_same_faction
     holder:     "NPC-082"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -427,7 +428,7 @@ seats:
     remit_acts: [determine, convene]
     modifier:   minor
     conferral:  appointed
-    revocation: rung_above_in_holdings
+    revocation: null
     holder:     "NPC-052"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -441,7 +442,7 @@ seats:
     remit_acts: [determine, convene, issue]
     modifier:   minor
     conferral:  appointed
-    revocation: rung_above_in_holdings
+    revocation: rung_above_same_faction
     holder:     "NPC-074"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -455,7 +456,7 @@ seats:
     remit_acts: [determine, convene, issue]
     modifier:   minor
     conferral:  appointed
-    revocation: rung_above_in_holdings
+    revocation: rung_above_same_faction
     holder:     "NPC-071"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -469,7 +470,7 @@ seats:
     remit_acts: [determine, convene]
     modifier:   minor
     conferral:  appointed
-    revocation: rung_above_in_holdings
+    revocation: null
     holder:     "NPC-050"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -483,7 +484,7 @@ seats:
     remit_acts: [determine, convene, issue]
     modifier:   minor
     conferral:  appointed
-    revocation: rung_above_in_holdings
+    revocation: rung_above_same_faction
     holder:     "NPC-072"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
@@ -497,7 +498,7 @@ seats:
     remit_acts: [determine, convene, issue]
     modifier:   minor
     conferral:  appointed
-    revocation: rung_above_in_holdings
+    revocation: rung_above_same_faction
     holder:     "NPC-081"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"

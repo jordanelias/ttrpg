@@ -42,7 +42,7 @@ def test_off_ground_count_falls_by_the_two_ducal_homes():
                 and not purview_reaches(w, w.offices[t.object], hm.get(pid))]
     for pid in (_DUCHESS, _DUKE):
         assert off(pid, pre) and not off(pid, homes)
-    assert _off_ground(w, pre) - _off_ground(w, homes) == 2
+    assert _off_ground(w, pre) - _off_ground(w, homes) == 4     # v19 OFFICIALS: each duke holds a second seat, the lord's office of the ground he lives in
 
 
 def test_royal_family_shares_a_building():
