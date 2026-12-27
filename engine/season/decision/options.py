@@ -375,8 +375,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 said = (_content_answer(c, "subject") for c in records
                         if c.subject in writs and content_kind(c) in terms_kinds
                         and addressed_to(content_said(c), p.id))
+                # v19 OFFICIALS: a row that forms on a Proposition takes none of the other things a paper's `terms` may name (a petition's matter is often a man or a town): `commit` on one was formed and always refused. A man he knows,
+                # himself, and anything the question classes as something else are no Proposition.
+                not_one = ({p.id, *known_persons(p.ledger, p.id), *(i for i, c in q.classes if c != row.referent_class)}
+                           if row.referent_class == "Proposition" else ())
                 refs = tuple(refs) + tuple(t for t in dict.fromkeys(said)
-                                           if t is not None and t not in refs)
+                                           if t is not None and t not in refs and t not in not_one)
         # B10.72 (`rosters.yaml: held_edge_sourced`): A VERB THAT FORMS ALSO ON THE OBJECT OF A LIVE EDGE HE HOLDS -- `release` on a
         # `commit` of his own, which no question is about (the `need` question names the seat's holder). His own live Tenures, no
         # World; it ADDS the objects he holds and nothing else, so a person committed to nothing forms what he formed before.

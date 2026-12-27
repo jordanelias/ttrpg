@@ -5,7 +5,9 @@ from ..boot import realm
 from ..boot.realm import build_realm
 from ..queries import world_q
 from ..state.gate import BENCH_BASIS
-from ..state.carriers import Act
+from ..state.carriers import Act, Claim, Question, Tenure, View
+from ..decision.options import opening_set
+from ..loop.witness import content_value
 from ..loop.driver import SeasonDriver
 from .test_in45_carry import _fold, _kinds
 
@@ -63,7 +65,7 @@ def test_a_villages_plea_is_heard_at_its_territory_and_climbs_when_the_office_ca
                                                      for r in realm.OFFICES_SEATS))
     w = build_realm(0)
     _, _, climbed = _plea(w)
-    assert climbed is None or climbed[0] != terr, climbed
+    assert climbed is not None and climbed[0] in world_q.ancestry(w, terr)[1:], climbed     # it is heard above the territory, not lost
 
 
 def test_the_kings_household_and_the_cardinals_are_sworn():
@@ -94,3 +96,20 @@ def test_a_lord_of_two_territories_hears_a_plea_at_the_one_it_rose_from(monkeypa
         heard.append((terr, world_q.petition_venue(w, pid, f"pet_{terr}")))
         heard.append((terr, world_q.petition_venue(w, lord, f"pet_{terr}")))     # carried by another man (here the lord, who `give` may hand it to), it is heard where it rose
     assert len(heard) > 1 and all(v is not None and v[0] == t for t, v in heard), heard
+
+
+def test_a_petition_about_a_man_forms_no_commit_on_him():
+    """`commit`'s referent is a Proposition; a petition he is addressed by may name a man as its matter (an accusation), and the delivery must not form `commit` on him (the fold
+    refused every such act). CONTROL, in the same world: the same petition naming a Proposition still forms it."""
+    w = build_realm(0)
+    holder, accused = "p_npc_020", "p_npc_021"
+    p = w.persons[holder]
+    prop = next(i for i in sorted(w.propositions) if not any(t.kind == "commit" and t.live and t.subject == holder and t.object == i for t in w.tenures))
+    formed = {}
+    for rid, terms in (("pet_man", accused), ("pet_prop", prop)):
+        w.add_tenure(Tenure(f"t_{rid}", holder, rid, "hold", 0))
+        p.ledger.append(Claim(f"c_{rid}", holder, rid, "content:petition", content_value({"terms": terms, "to": (holder,), "from": "r_valoria"}), 0, "firsthand", 100, "own"))
+        q = Question(f"q:{rid}", "need", (rid,), rid, classes=((rid, "Record"), (terms, w.class_of(terms))))     # as `questions_for` stamps the matter of a held petition
+        formed[terms] = {c.subject for c in opening_set(p, View(holder, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "commit"}
+    assert accused not in formed[accused], formed
+    assert prop in formed[prop], formed
