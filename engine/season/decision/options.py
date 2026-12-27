@@ -78,9 +78,10 @@ _DISPOSAL_KINDS = frozenset(DISPOSAL_EVENTS.values())
 
 CITABLE_OCCASION = "citable"     # `world_q.OCCASION_TERMS`: the claims and papers a speech on the matter could file
 _ERRAND_VERBS = frozenset(OCCASION_ANSWERS.get("errand", {}).get("answered_by", ()))      # the verbs an errand is answered by (`rosters.yaml: occasion_answers`)
-_ERRAND_ORDER = "send_grain"       # v17 OFFER/4 (F11): the deed of an errand for a place known short of grain, a kind of `order_kinds.yaml`; the other four have no producer here
-if _ERRAND_ORDER not in {o.id for o in order_kinds()}:
-    raise Unspecified(f"`order_kinds.yaml` has no {_ERRAND_ORDER!r}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
+_ERRAND_ORDER = "send_grain"       # v17 OFFER/4 (F11): the deed of an errand for a place known short of grain, a kind of `order_kinds.yaml`
+_MEND_ORDER = "mend"               # v19 FIELDS: and for a place whose harbour he knows was damaged; the other three have no producer here
+if not {_ERRAND_ORDER, _MEND_ORDER} <= {o.id for o in order_kinds()}:
+    raise Unspecified(f"`order_kinds.yaml` has no {_ERRAND_ORDER!r} or no {_MEND_ORDER!r}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
 CHARGE_CONJUNCT = "charge"       # the `requires_typed` conjunct name (`verb_table.yaml`) whose `said` is the wrong he holds, not the newest thing about the man
 
 
@@ -172,12 +173,13 @@ def _asked_again(p: Person, records: list) -> frozenset:
     return frozenset(out)
 
 
-def _errand_order(p: Person, ops: dict, place: "str | None") -> dict:
-    """An errand's operands: the place, and the order's deed where what he knows the place to lack is grain (another lack, or a man's home, names none)."""
+def _errand_order(p: Person, ops: dict, place: "str | None", worn: frozenset) -> dict:
+    """An errand's operands: the place, and the order's deed where what he knows the place to lack is grain, else to mend where he knows its harbour was damaged (another lack, or a man's home, names none)."""
     if place is None:
         return ops
     short = _from_shortfall_about(p, place, "amount", only="grain") is not None or _newest_stores(p, place).get("grain") == 0
-    return {**ops, "dest": place, "deed": _ERRAND_ORDER} if short else {**ops, "dest": place}
+    deed = _ERRAND_ORDER if short else _MEND_ORDER if place in worn else None
+    return {**ops, "dest": place, "deed": deed} if deed else {**ops, "dest": place}
 
 
 def _stocked(p: Person, referent: str, fx: "Fixtures") -> bool:
@@ -302,10 +304,13 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         wounded_out = floor is not None and p.body < floor
     hearings = {(man, seat): paper for man, seat, paper in q.hearings} if q is not None else {}      # HEAR/2
     errand_at: dict = {}                # v17 OFFER/4: (man, seat) -> the place his errand is for (`errand_at` stamps)
+    worn: set = set()                   # v19 FIELDS: the places he knows a harbour was damaged (`mend_at` stamps)
     for stamp, name in sorted(q.occasions):
         if name == "errand_at":
             man, place, seat = stamp.split(ERRAND_SEP)
             errand_at.setdefault((man, seat), place)
+        elif name == "mend_at":
+            worn.add(stamp)
     errand_men = {man for man, _ in errand_at}
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
@@ -771,7 +776,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone]
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place in need that prompted it (the first by stamp order where the man has several)
                 # an errand's man is ordered only by the seat the errand is for, so no other seat of his sends him with no place
-                bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)))) for st, ops in bagged
+                bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)), worn)) for st, ops in bagged
                           if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at]
             if hearings and row.referent_class == PARTY_CLASS:      # HEAR/2: only through a seat that may hear him, and on the paper before it (`world_q.hearings_before`)
                 bagged = [(st, {**ops, HEARING_KEY: hearings[(subject, st)]}) for st, ops in bagged if (subject, st) in hearings]

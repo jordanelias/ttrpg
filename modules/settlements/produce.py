@@ -19,8 +19,8 @@ THE RULE:
     `int(base * (max(0, condition) / scale) * f * h)` -- the float expression operand for operand, since
     a reordering can move a truncation. `f` is the rung's factor for a kind in `ProduceInput.grown` (the
     stores that come from fields, B12b.22) and 1 for any other: the weather bears on what is grown. `h` is the
-    rung's hands ratio in `ProduceInput.labour` (B12c.02: the host's `min(1, labour / crew)`, one per rung) and 1 where the
-    rung is not listed, so `1` is `labour_mode: off` and `x * 1` leaves every truncation where it was. A kind
+    rung's hands ratio in `ProduceInput.labour` (the host's `world_q.labour_ratios`, one per rung) and 1 where the
+    rung is not listed, so `x * 1` leaves every truncation where it was. A kind
     the table does not list yields nothing.
   * Zero entries are dropped; a rung whose yield is empty has no row (MATTER writes nothing there).
   * THE CREDIT: `held + produced` per produced kind, where `held` is the rung's stores AFTER the same

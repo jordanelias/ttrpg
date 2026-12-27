@@ -32,11 +32,8 @@ from .test_season_weather import DEFAULT, HARDSHIP, SPREAD_BANDS, UNIT as SPREAD
 
 
 @pytest.fixture(autouse=True)
-def _hands_do_not_gate_the_yield(monkeypatch):
-    """This file builds worlds with nobody standing at the producing rungs and reads what they yield: `labour_mode` is off here (its control; B12c premise check shipped it on, where a producing rung with nobody present yields nothing)."""
-    from engine.season.data.fixtures import DEFAULT_FIXTURES
-    monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
-    # and grain does not spoil here (`store_spoil`'s control; shipped 50 per-mille since B98.33, rounded up: it takes 2 units off a stock of 40)
+def _no_spoil(monkeypatch):
+    """Grain does not spoil here (`store_spoil`'s control; shipped 50 per-mille since B98.33, rounded up: it takes 2 units off a stock of 40)."""
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
 
 
