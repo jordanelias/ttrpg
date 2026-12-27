@@ -93,7 +93,7 @@ def tiny_world(fixtures: Fixtures = DEFAULT_FIXTURES) -> World:
         w.persons[pid] = Person(pid, name)
         w.rungs[pid] = Rung(pid, "person")
     w.sites["site_harbour"] = Site("site_harbour", "S", "harbour", condition=scale * 9 // 10)
-    w.sites["site_seam"] = Site("site_seam", "S", "seam", condition=scale // 10)
+    w.sites["site_seam"] = Site("site_seam", "S", "harbour", condition=scale // 10)   # the worn second Site; the id predates v19 MATERIALS
     # roster-exempt: a FIXTURE CHOICE — this Duke holds these five of the six. The MEMBERS are
     # validated against `rosters.yaml: remit_acts` in `Office.__post_init__`, so a typo raises
     # rather than minting a remit act no `remit:` eligibility could ever match.

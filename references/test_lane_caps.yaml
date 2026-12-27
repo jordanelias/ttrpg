@@ -7,7 +7,7 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 3853
+    base: 3848
     warrants:
       - batch: v19 WORDS (2026-12-27)
         added: 3
@@ -75,6 +75,10 @@ lanes:
         added: 1
         behaviour: >-
           A person who forgets a deed keeps the opinion and the grudge it gave them.
+      - batch: v19 REFUSALS (2026-12-27)
+        added: 1
+        behaviour: >-
+          A seated person's page marks the rows they have already done this season or been turned away from.
       - batch: v19 SUCCESSION (2026-12-27)
         added: 11
         behaviour: >-
@@ -97,13 +101,8 @@ lanes:
     base: 490
     warrants: []
   mass_battle:
-    base: 421
-    warrants:
-      - batch: MB stress test (overkill, 2026-12-26)
-        added: 2
-        behaviour: >-
-          Two tests fight ticks in which more men are drawn from a unit than it has (two archer units on one unit of 100; a
-          melee on a front of one man), and read that each army's strength still equals the men in its cells.
+    base: 423
+    warrants: []
   social_contest:
     base: 0
     warrants: []

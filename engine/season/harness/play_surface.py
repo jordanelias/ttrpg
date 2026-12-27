@@ -79,11 +79,11 @@ from ..boot.realm import build_realm
 from ..data import goals as goals_data
 from ..data.days import LATER, LETTERS, NO, NO_END, REPLY, YES, stretch_days
 from ..data.geography import geography
-from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, PERSON_DIED, SEEN_PREDICATE
+from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY, UNKNOWN
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, PERSON_DIED, SEEN_PREDICATE
 from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, act_key
 from ..decision.budget import Allowance
-from ..decision.choose import TERM_NAMES
+from ..decision.choose import TERM_NAMES, _payload_of
 from ..decision.options import seat_of
 from ..decision.sheet import account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
@@ -283,12 +283,11 @@ def account_lines(p: Any, since: tuple, known: frozenset = frozenset()) -> list:
 
 def seen_at(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> tuple:
     """`(p, s, off)` of one deliberation: the person as the chooser ranked him (`loop/deliberate.py`: a stored `Person` reads his claims unfaded, so `interior_of` at the
-    tick), his `Situation` and his `Offer` over the `fx` and `draw` the chooser was built with, rows in the sheet's own order (`DevelopmentSheet.asked_index`). The one place
+    tick), his `Situation` and his `Offer`, rows in the sheet's own order. The one place
     the transcript and `surface_trace` read the two readers, so they cannot show different things. Reads `w`, writes nothing."""
     p = interior_of(w.persons[sheet.person_id], w.tick, w.fixtures.claim_decay())
     v, allow = sheet.view, Allowance.of(sheet.budget, w.fixtures)
-    return (p, situation(p, v, lambda: sheet.budget),
-            offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index, allow.reach, allow.court, sheet))
+    return p, situation(p, v, lambda: sheet.budget), offer(p, sheet, allow.reach)
 
 
 def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> list:
@@ -469,6 +468,11 @@ def _outcome(a: Any, e: Any) -> Optional[dict]:
     if not turns_away and e.kind not in (*(row.emits or ()), *row.draw_kinds, *row.access_kinds, TURNED_BACK):      # a lost draw is on neither list (`data/verbs.py`)
         return None
     o = {"act": a.id, "event": e.id, "kind": e.kind, "degree": e.degree, "refused": turns_away and e.degree is None}   # a refusal kind AT a band is a contest he made and lost (`loop/driver.py`)
+    if o["refused"] and e.kind not in APPROACH_KINDS:      # v19 REFUSALS (D9): what was short: the last read, which decided (`loop/resolve.py::_names_clause`). A person's own no is its kind
+        r = e.observed[-1] if e.observed else None
+        # no read, or a last read that held: the effect found nothing it could change and gave no reason of its own
+        o["short"] = ((None if r is None else r.subject, "clause:nothing it could change", False) if r is None or r.value is True
+                      else (r.subject, r.predicate, None if r.value is UNKNOWN else r.value))
     if put_off(a.payload):
         o.update(refused=False, put_off=True)
     elif not o["refused"] and a.form in LETTERS:
@@ -487,7 +491,7 @@ def _ended(key: tuple, got: list) -> Optional[dict]:
         return fate_row(key, RAN, outcomes=tuple({(o["kind"], o["degree"]): {"kind": o["kind"], "degree": o["degree"]} for o in done if o["kind"]}.values()))
     if no:
         return fate_row(key, GONE if all(o["kind"] == APPROACH_LAPSED for o in no) else REFUSED,
-                        outcomes=tuple({o["kind"]: {"kind": o["kind"], "heard": o["heard"]} for o in no}.values()))
+                        outcomes=tuple({o["kind"]: {k: o[k] for k in ("kind", "heard", "short") if k in o} for o in no}.values()))
     if any(o.get("put_off") for o in got):
         return fate_row(key, WAITED, reason=PUT_BY)
     return None
@@ -707,7 +711,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     """Run `surface_trace(seed, seasons, seats, pick)` with the player on a pipe, one JSON line out and one back each time.
 
     WHERE THE DAYS STOP (v17 M.D10): at a stretch's opening with a reason (`stop_reasons`), or one he asked to be stopped at, `deliberation_message` goes out with `stretch` (which of how
-    many, and their days: a stretch is folded whole, so what he sends is answered at the next one at the soonest), `why`, `calendar`, `sent`, `kept`, the rows his kept picks match, in his order, `fates`
+    many, and their days: a stretch is folded whole, so what he sends is answered at the next one at the soonest), `why`, `calendar`, `sent`, `kept`, the rows his kept picks match, in his order, `spent` (the rows he has done well this season or was turned away from with no news since: not to be shown as new), `refused` (`[index, what was short]` for those of `spent` he was refused: shown in place of the chance), `fates`
     (what became of what he chose, `noted`: each `ran`, `waited`, `refused` or `gone`, with why; a thing that is over is told once), `page` (`fold_page`), `account` (the claims of his not yet sent him) and `sheet`
     (his creation sheet). The reply is
     `{"pick": [row index, ...]}` in the order he would spend his budget (`[]` takes nothing and drops his plan; any other takes the place of what `kept` showed, and leaves what this offer did not hold); with no `pick` his plan stands. `"halt": true` beside it stops him at his next opening whatever happens.
@@ -731,6 +735,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     sent_claims: dict = {}              # person -> the ids of the claims sent him as his account
     people: dict = {}                   # person -> himself, held past his death so the end line can say what became of his last picks
     halted: set = set()                 # who asked to be stopped at his next opening
+    short_for: dict = {}                # person -> {plan_key: what was short}, of what he was refused: said on the row while it stays closed
 
     def ask(msg: dict, needs: str) -> Mapping:
         wout.write(json.dumps(msg, separators=(",", ":"), allow_nan=False) + "\n")
@@ -772,7 +777,13 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         needs = 'one JSON line `{"pick": [row index, ...]}` per deliberation'
         told = sent_claims.setdefault(pid, set())
         news = tuple(r for r in account(seen[0], (), sheet.view, w.fixtures) if r.claim.id not in told)      # his claims as faded at this tick
-        reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "why": wire(why), "calendar": wire(calendar_rows(p, kept)),
+        # v19 REFUSALS: the rows he has done well this season, or was turned away from with no news since: the chooser's own test of a second attempt (`Allowance.done`)
+        spent = [i for i, r in enumerate(off.rows) if sheet.budget.done(r.candidate.verb, _payload_of(r.candidate), seat_of(p, r.candidate))]
+        said = short_for.setdefault(pid, {})
+        for f in kept.ended:                # told once in `fates`; kept here for the row
+            said.update(((f["verb"], f["key"], f["about"]), o["short"]) for o in f["why"].get("outcomes", ()) if "short" in o)
+        refused_rows = [[i, said[k]] for i in spent if (k := plan_key(off.rows[i].candidate.verb, off.rows[i].candidate.subject, off.rows[i].candidate.operands)) in said]
+        reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "spent": spent, "refused": wire(refused_rows), "why": wire(why), "calendar": wire(calendar_rows(p, kept)),
                      "sent": wire(sent_rows(p, kept)), "kept": mine, "fates": wire(fates(kept)), "page": fold_page(w, off),
                      "account": wire(news), "sheet": wire(creation_sheet((w.persons[pid],))[0])}, needs)
         told.update(r.claim.id for r in news)
