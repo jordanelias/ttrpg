@@ -163,11 +163,18 @@ def test_a_plain_number_and_a_full_day_still_leave_writing_open():
     assert [sc.acts[0].verb for sc in _pack([Candidate("examine", "s_0"), Candidate("commit", "t_0")], full)] == ["commit"]
 
 
-def test_the_computed_chooser_does_for_nothing_only_what_he_leans_to_and_orders_a_thing_once():
+def test_the_computed_chooser_does_after_his_first_thing_only_what_he_leans_to_and_orders_a_thing_once():
     ranked = Ranked([Candidate("issue", "t_x", {"to": f"p_{n}"}) for n in range(4)] + [Candidate("examine", "s_0"), Candidate("tie", "p_z", {"to": "p_z"})])
     ranked.leans = lambda c: c.verb == "issue"
     got = pack_scenes(Person("p_a"), ranked, _allow(reach=lambda v, q, via: reach_of(v, other=q.get("to"), via=via, order=True)), DEFAULT_FIXTURES, _mint)
-    assert [(sc.acts[0].verb, sc.acts[0].payload.get("to")) for sc in got] == [("issue", "p_0"), ("tie", "p_z")]
+    assert [(sc.acts[0].verb, sc.acts[0].payload.get("to")) for sc in got] == [("issue", "p_0")], "a meeting he does not lean to is not held to use one of his five"
+
+
+def test_a_letter_he_does_not_lean_to_is_not_written_to_use_up_his_letters_but_what_he_would_do_first_is():
+    ranked = Ranked([Candidate("tie", "p_b", {"to": "p_b"}), Candidate("release", "prop_aim"), Candidate("tell", "t_m", {"to": "p_c"})])
+    ranked.leans = lambda c: c.verb == "tell"
+    got = pack_scenes(Person("p_a"), ranked, _allow(), DEFAULT_FIXTURES, _mint)
+    assert [sc.acts[0].verb for sc in got] == ["tie", "tell"], "first pick and what he leans to; the release is neither"
 
 
 def test_only_the_first_answer_is_free_and_a_thing_is_done_once_in_a_stretch():
@@ -182,7 +189,7 @@ def test_what_he_does_not_lean_to_is_no_second_meeting_with_the_man_he_is_meetin
     ranked = Ranked([Candidate("tie", "p_b", {"to": "p_b"}), Candidate("argue", "t_x", {"to": "p_b"}), Candidate("covenant", "t_y", {"to": "p_c"})])
     ranked.leans = lambda c: c.verb == "tie"
     got = pack_scenes(Person("p_a"), ranked, _allow(), DEFAULT_FIXTURES, _mint)
-    assert [[a.verb for a in sc.acts] for sc in got] == [["tie"], ["covenant"]]
+    assert [[a.verb for a in sc.acts] for sc in got] == [["tie"]]
     full = Ranked([Candidate(v, s, {"to": "p_b"}) for v, s in (("tie", "p_b"), ("covenant", "t_x"), ("argue", "t_y"), ("argue", "t_z"))])
     full.leans = lambda c: c.subject != "t_z"
     assert len(pack_scenes(Person("p_a"), full, _allow(), DEFAULT_FIXTURES, _mint)) == 1, "nor when that meeting is full"
