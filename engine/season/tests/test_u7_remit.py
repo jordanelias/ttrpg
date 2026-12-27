@@ -39,6 +39,7 @@ import pytest
 
 from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
 
+from ._every_reason import every_reason
 from ..data import verbs as _verbs
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
@@ -1149,11 +1150,12 @@ def _computed_requisitions(w, q=None):
 
 
 @pytest.mark.usefixtures("consent_waived")
-def test_in49_a_computed_requisition_of_a_larder_his_seat_reaches_executes_with_via_set():
+def test_in49_a_computed_requisition_of_a_larder_his_seat_reaches_executes_with_via_set(monkeypatch):
     """THE OBSERVABLE U9 NAMED, *"a `requisition` executes with `Act.via` set"*, FROM A COMPUTED ACT. The
     Duke is told of `S` (his own town, inside `D`): `larders_in_purview` offers exactly `S`, the
     computed `requisition` carries `subject = S` and `via = off_duke`, and the real fold executes it --
     `requisition.taken` in `w.log`, the fixtures' amount out of `S` and into the seat's treasury `D`."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w, d = _larder_world()
     assert world_q.larders_in_purview(w, w.persons[DUKE]) == ("S",)
     (lv,) = _computed_requisitions(w)
@@ -1201,10 +1203,11 @@ def test_in49_an_empty_larder_raises_no_requisition():
     assert world_q.larders_in_purview(w, w.persons[DUKE]) == ()
 
 
-def test_in49_a_requisition_never_forms_on_a_plain_referent():
+def test_in49_a_requisition_never_forms_on_a_plain_referent(monkeypatch):
     """THE PARTITION: a question whose plain referent is the clerk (`p_mid`), with nothing stamped,
     forms no `requisition` -- before the class it formed one on him and the fold refused it. CONTROL: the
     same question with `S` riding it as a `Larder` (B12c.13: the class `requisition` declares; was `Rung`) forms the requisition on `S` and nowhere else."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w, _ = _world()
     plain = _Question("q:claim:c_knows_p_mid", "claim_landed", (PARTY,), f"c_knows_{PARTY}")
     assert _computed_requisitions(w, q=plain) == []
@@ -1213,7 +1216,7 @@ def test_in49_a_requisition_never_forms_on_a_plain_referent():
     assert [a.payload.get("subject") for a in _computed_requisitions(w, q=classed)] == ["S"]
 
 
-def test_in49_a_claim_the_question_is_about_does_not_set_a_classed_levys_matter():
+def test_in49_a_claim_the_question_is_about_does_not_set_a_classed_levys_matter(monkeypatch):
     """THE OPERAND RULE, ONE PARTITION OVER (IN-45's document gate, extended to the shortfall and
     stores readers). The question he answers is about a `shortfall:salt` claim of 5 on `R`, and `S`
     rides it as a `Rung`: the requisition of `S` carries the fixtures' grain and amount -- what
@@ -1221,6 +1224,7 @@ def test_in49_a_claim_the_question_is_about_does_not_set_a_classed_levys_matter(
     COR 4 / LOG 1): a question about `S` itself, `S` riding it as a `Rung` too, still gives the requisition
     the fixtures' values -- the row is classed, so the claim does not re-aim it (this assertion read
     `("salt", 5)` before, pinning the mismatch)."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w, _ = _world()
     p = w.persons[DUKE]
     p.ledger.append(Claim("c_short_R", DUKE, "R", "shortfall:salt", 5, w.tick, "firsthand", 100,
@@ -1259,6 +1263,7 @@ def test_in49_a_claim_about_the_stamped_rung_itself_does_not_set_the_levys_matte
     `_plain_transfer`) on the same question and the same rung still reads the claim (19d's `salt`, 5) -- so the rule is the row's class, not the id's.
     MUTATION (seen red, 2026-10-16): `on_referent = q is None or subject in q.referents` restored in
     `_derive_operand` -> the requisition reads `("salt", 5)`."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w, _ = _world()
     w.persons[DUKE].ledger.append(Claim("c_short_S", DUKE, "S", "shortfall:salt", 5, w.tick,
                                         "firsthand", 100, "own"))
@@ -1277,6 +1282,7 @@ def test_in49_a_stores_claim_about_the_stamped_rung_does_not_set_the_levys_kind(
     `S`, `S` stamped `Rung`. The classed `requisition` carries the fixtures' kind; CONTROL, one change of
     row: `transfer` made plain (B12c.12: `_plain_transfer`; it is classed `Needy` since) on the same question reads `salt`. MUTATION (seen red, 2026-10-16):
     `if on_referent` dropped from `_derive_operand`'s `kind` branch -> the requisition carries `salt`."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w, _ = _world()
     w.persons[DUKE].ledger.append(Claim("c_st_S", DUKE, "S", "stores:salt", 30, w.tick,
                                         "firsthand", 100, "own"))

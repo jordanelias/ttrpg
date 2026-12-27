@@ -23,7 +23,7 @@ from .. import manifest
 from ..data import tensions as tensions_data
 from ..data.geography import adjacent_territories
 from ..data.matrix import Step
-from ..data.requires import SHORTFALL_PREDICATE, Observation
+from ..data.requires import NEED_PREDICATE, SHORTFALL_PREDICATE, Observation
 from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, GROWN_KINDS, HUNGER_BEGAN, HUNGER_ENDED, SEASONS_OF_YEAR, STANDING_CROSSED, require_member, roster,
                             roster_map)
 from ..decision import agreement, standing_of
@@ -99,9 +99,23 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
     # one by hash order; so a report on a write BEFORE the spoilage reads the level AFTER it (`spoiled` False projects it, the spoilage write's own report is already net and passes True), and
     # either report that is kept is the level the rung ends the season with.
     rate = 0 if spoiled else _spoilage().get(kind, 0)
+    last = not (rate and units)      # v19 SUPPLY: a store that spoils reports again, last; the need rides that report alone, after the towns under it are written
     if rate and units:
         units -= -(-units * rate // PER_MILLE)
-    return (Observation(rid, f"stores:{kind}", units),)
+    need = (Observation(rid, f"{NEED_PREDICATE}:{kind}", _need(w, rid, kind)),) if last else ()
+    return (Observation(rid, f"stores:{kind}", units),) + need
+
+
+def _need(w: "World", rid: str, kind: str) -> int:
+    """v19 SUPPLY: what one season asks of `rid`'s store of `kind`. A town's is its residents' subsistence (`demanded`). A store above towns is asked for what the towns under it cannot
+    cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`)."""
+    if w.rungs[rid].kind == "settlement":
+        return world_q.demanded(w, rid).get(kind, 0)
+    need = sum(max(0, world_q.demanded(w, t).get(kind, 0) - (w.rungs[t].stores or {}).get(kind, 0)) for t in descendants(w, rid) if t in w.rungs and w.rungs[t].kind == "settlement")
+    units = sum(u for u, treasury in world_q.away(w).values() if treasury == rid)
+    if units:
+        need += units * dict(provision_input(w, units, rid, (), standing=True).ration).get(kind, 0)
+    return need
 
 
 # [JUSTIFIED: engine/season/hole_register.yaml H-553 -- a unit, not a game value: the denominator of "per-mille", in which `rosters.yaml: store_spoil` states its rates]
@@ -558,6 +572,9 @@ def _standing_ration(w: "World", token: Token, larder_after: dict, short_seen: d
             starved.add(treasury)
             gaps = tuple(Observation(treasury, f"{SHORTFALL_PREDICATE}:{k}", r * (units - fed.troops)) for k, r in inp.ration if r > 0)
             short_seen[treasury] = short_seen.get(treasury, ()) + gaps
+            for k, _r in inp.ration:            # v19 SUPPLY: an unfed army is news even where the store is already empty, so the store is written (and reports) with nothing taken
+                post.setdefault(k, now.get(k, 0))
+            larder_after[treasury] = post
         if fed.consumed:
             for k, n in fed.consumed:
                 post[k] = post.get(k, 0) - n

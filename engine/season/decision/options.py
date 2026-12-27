@@ -31,7 +31,7 @@ from ..data.instruments import INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_mad
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
-    SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
+    NEED_PREDICATE, SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
     CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT,
@@ -2224,7 +2224,7 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
     if ordered is not None and bags:
         commanded = commanded_read(p, seat)
         bags = [b for b in bags if b.get(ordered, subject if ordered == "subject" else None) in commanded]
-    return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat, fx=fx, tick=tick), fx)
+    return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat, fx=fx, tick=tick), fx, seat)
 
 
 class _Offer:
@@ -2310,7 +2310,7 @@ def takes_from_subject(row: "VerbRow") -> bool:
     return _stores_giver(row) == "subject"
 
 
-def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures") -> list:
+def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", seat: Optional[str] = None) -> list:
     """B12b.19 (`07_SE_arc_needs` (b); A-56): A CHOSEN SHARE BECOMES THE BAG'S `amount`. A bag the choice fan gave an `amount_share` (`rosters.yaml: amount_shares`,
     ranged by `choice_sourced` on `requisition`, v19 LEVY: a quarter, a half or all; a one-member range is never fanned) takes
     `amount = max(1, stock_known x share // 1000)`, where `stock_known` is the LESSER of the newest `stores:<kind>` claim in HIS OWN ledger about the giving rung and the one the belief test
@@ -2324,15 +2324,47 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures") -> l
     giver = _stores_giver(row)
     seen, decay = fade_of(p)
     reader = LedgerReader(p.ledger, ledger_weigh(p, fx, seen), tick=seen, decay=decay, fades=fx.get("grievance_fades"))
-    out = []
+    seat = seat if seat is not None else exercised_seat(p, row)
+    treasury = next((t.seat_rung for t in p.tenures if t.kind == "hold" and t.live and t.object == seat), None)      # the store the levy pays into
+    out, offered = [], {}
     for b in bags:
         share, rung, kind = b.get(AMOUNT_SHARE_KEY), b.get(giver) if giver else None, b.get("kind")
-        if share is not None and rung and kind:
-            known = [n for n in (_newest_stores(p, rung).get(kind), reader.read(rung, f"{STOCK_PREDICATE}:{kind}")) if isinstance(n, int) and not isinstance(n, bool) and n > 0]
-            if known:
-                b = {**b, "amount": max(1, min(known) * int(share) // 1000)}        # [GROUNDED: a share is written in thousandths, `rosters.yaml: amount_shares`]
-        out.append(b)
+        if share is None or not rung or not kind:
+            out.append(b)
+            continue
+        stock = _newest_stores(p, rung).get(kind)
+        known = [n for n in (stock, reader.read(rung, f"{STOCK_PREDICATE}:{kind}")) if isinstance(n, int) and not isinstance(n, bool) and n > 0]
+        if known:
+            b = {**b, "amount": max(1, min(known) * int(share) // 1000)}        # [GROUNDED: a share is written in thousandths, `rosters.yaml: amount_shares`]
+        offered.setdefault((rung, kind), []).append(b)
+    for (rung, kind), shares in offered.items():
+        # v19 SUPPLY: A LEVY IS FOR SOMETHING [ASSUMPTION; Jordan to correct]: what the store it pays into is known to lack (its hungry towns, its army). None known, no levy.
+        want = _known_want(p, treasury, kind, seen) if treasury != rung else 0
+        if not want:
+            continue
+        # THE SIZE FOLLOWS THE WANT, AND IS WEIGHED AGAINST THE GIVER'S NEED: no share past the first that covers it, and none that leaves the giver short of what it is known to need.
+        shares.sort(key=lambda b: b["amount"])
+        cover = next((b["amount"] for b in shares if b["amount"] >= want), shares[-1]["amount"])
+        sized = [b for b in shares if b["amount"] <= cover]
+        need, stock = _newest_of(p, rung, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, rung).get(kind)
+        spared = [b for b in sized if not (isinstance(need, int) and isinstance(stock, int)) or stock - b["amount"] >= need]
+        out.extend(spared)
     return out
+
+
+def _newest_of(p: Person, rung, predicate: str):
+    """The value of the newest claim `(rung, predicate)` in `p`'s own ledger, `None` where he holds none."""
+    held = [((c.when, c.lap, i), c.value) for i, c in enumerate(p.ledger) if c.subject == rung and c.predicate == predicate]
+    return max(held, key=lambda h: h[0])[1] if held else None
+
+
+def _known_want(p: Person, place, kind: str, seen: int) -> int:
+    """How short `p` knows `place` to be of `kind`: what it is said to need past what it is said to hold. 0 where he has not heard both, or not since the season before `seen`: an
+    emptied store writes nothing, so its last report would otherwise stand for ever."""
+    if not any(c.subject == place and c.predicate == f"{NEED_PREDICATE}:{kind}" and c.when >= seen - 1 for c in p.ledger):
+        return 0
+    need, stock = _newest_of(p, place, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, place).get(kind)
+    return max(0, need - stock) if isinstance(need, int) and isinstance(stock, int) else 0
 
 
 def _fanned_choices(row: "VerbRow", bags: list) -> list:
