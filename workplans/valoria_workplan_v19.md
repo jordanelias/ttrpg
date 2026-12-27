@@ -231,8 +231,8 @@ A card further down a track is built by the same session after the one above it.
 | food | HEADCOUNT | a town loses to its fields the men it sent and no more | nothing |
 | food | OWN HUNGER | a starving town can ask, and can rise; a fed one does not | HEADCOUNT (same file) |
 | war record | WAR'S HEIRS | a war passes to the heir of the seat and can close | nothing |
-| battle | EVEN SIDES | two equal armies are an even fight whichever is read first | BENCH |
-| battle | UNIT SIZE | an army holds while it has fresh men to put in front; the same men in more units do not win by it; a unit still breaks of its losses between 15 and 30 in 100. **Nothing of it lands until its gate passes** | EVEN SIDES |
+| battle | EVEN SIDES (now part of UNIT SIZE, part 11) | two equal armies are an even fight whichever is read first | BENCH |
+| battle | UNIT SIZE (the card is part 11's) | an army holds while it has fresh men to put in front; the same men in more units do not win by it; a unit still breaks of its losses between 15 and 30 in 100. **Nothing of it lands until its gate passes** | EVEN SIDES |
 | readers | SECOND READING | every wave-0 reading taken again on the merged tree, and the page for point 1 | all of the above |
 
 **Battle is the least certain part of this plan.** EVEN SIDES and UNIT SIZE follow decision A as finally amended.
