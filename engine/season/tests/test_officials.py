@@ -81,4 +81,5 @@ def test_a_lord_of_two_territories_hears_a_plea_at_the_one_it_rose_from():
                                                                                  "from": world_q.containing_rung_of(w.persons[pid])}))
         assert _kinds(out) == ["petition.filed"], _kinds(out)
         heard.append((terr, world_q.petition_venue(w, pid, f"pet_{terr}")))
+        heard.append((terr, world_q.petition_venue(w, lord, f"pet_{terr}")))     # carried by another man (here the lord, who `give` may hand it to), it is heard where it rose
     assert len(heard) > 1 and all(v is not None and v[0] == t for t, v in heard), heard

@@ -125,7 +125,7 @@
 #     the Restoration leader) carries no `term:` key. [ASSUMPTION; medium; Jordan to correct; revert: no `term:` keys; swept {4, 8}.]
 
 meta:
-  source: "engine/season/offices.yaml -- the governance ladder's titles, and 32 authored seats (29, then the two Riskbreakers rows at v9 IN-64, then NPC-084's at B21.03)."
+  source: "engine/season/offices.yaml -- the governance ladder's titles, and 45 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 13 lord seats at v19 OFFICIALS)."
   derivation: "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md §A.13-§A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)"
   rule: "one seat = one row. `rung` is an ANCHOR (never an id), resolved at load against the world being built -- `CLAUDE.md` §5's hand-transcription hazard, one layer earlier."
   # A row of `seats:` or `foreign_seats:` MAY carry `larder_reach: report | residence` (B12c.30, A-116; `rosters.yaml: larder_reaches`); absent reads `report`
@@ -200,7 +200,7 @@ founding:
   conferral: appointed
   revocation: rung_above_in_holdings
 
-# THE THIRTY-TWO SEATS (29 until IN-64 added the Riskbreakers' two, B21.03 NPC-084's) -- id, post, rung anchor, body/faction, remit_acts, conferral, revocation,
+# THE FORTY-FIVE SEATS (29 until IN-64 added the Riskbreakers' two, B21.03 NPC-084's, v19 OFFICIALS the 13 lord seats) -- id, post, rung anchor, body/faction, remit_acts, conferral, revocation,
 # holder (a case id in the 46-row cast), obligees, source. `[LIVE]` / `[NEW]` are r2 `03` §A.15's
 # marks, kept as written: `[LIVE]` = the per-case loop seated this holder when r2 was drafted;
 # `[NEW]` = r2 authored the seat. They are NOT the builder's partition -- four `[NEW]` holders are
@@ -300,7 +300,7 @@ seats:
     note:       "[LIVE]. No `offices_draft.yaml` row; r2 03 §A.13.2 argues the Royal Family seats stay against the draft's silence. A title of the royal house, conferred through `off_king` (`off_heir`'s shape, IN-61); HAPPENINGS-B."
 
 # v19 OFFICIALS (ED-FA-0106/0107/0108, ED-SE-0101): THE LORD'S OFFICE OF A TERRITORY, one per held territory with no bench of its own, so a plea is judged there
-# before it climbs (`queries/world_q.py::petition_venue` takes the first bench up from the place). Held by a person the cast already built, of the house whose land it is
+# before it climbs (`person_q.petition_addressee` names the nearest lord; `queries/world_q.py::petition_venue` starts at his seat over the ground the paper rose from). Held by a person the cast already built, of the house whose land it is
 # (sworn to it, or serving it), so nobody new is made and no one holds more than two of these (`titles:`, a Lord may govern several territories). Listed ahead of the T1 ministers: `seats_over` breaks a tie of rung by this order. T9 and T12 have benches
 # already. The id is the one `establish` mints for a Lord of that territory, so play finds the office standing and does not found a second. [ASSUMPTION; Jordan to correct: who sits each; `remit_acts`; revert: delete these rows. CONTROL: delete `determine` from them.]
   - id:         off_lord_terr_T1
@@ -309,11 +309,13 @@ seats:
     body:       null
     faction:    "Valorsmark"
     remit_acts: [determine, convene, issue]
+    modifier:   minor
     conferral:  appointed
     revocation: rung_above_same_faction
     holder:     "NPC-009"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
+    note:       "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
 
   - id:         off_lord_terr_T2
     post:       "Lord"
@@ -321,11 +323,13 @@ seats:
     body:       null
     faction:    "Valorsmark"
     remit_acts: [determine, convene, issue]
+    modifier:   minor
     conferral:  appointed
     revocation: rung_above_same_faction
     holder:     "NPC-037"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
+    note:       "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
 
   - id:         off_lord_terr_T3
     post:       "Lord"
@@ -333,11 +337,13 @@ seats:
     body:       null
     faction:    "Valorsmark"
     remit_acts: [determine, convene, issue]
+    modifier:   minor
     conferral:  appointed
     revocation: rung_above_same_faction
     holder:     "NPC-033"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
+    note:       "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
 
   - id:         off_lord_terr_T5
     post:       "Lord"
@@ -345,11 +351,13 @@ seats:
     body:       null
     faction:    "Valorsmark"
     remit_acts: [determine, convene, issue]
+    modifier:   minor
     conferral:  appointed
     revocation: rung_above_same_faction
     holder:     "NPC-036"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
+    note:       "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
 
   - id:         off_lord_terr_T6
     post:       "Lord"
@@ -357,11 +365,13 @@ seats:
     body:       null
     faction:    "Valorsmark"
     remit_acts: [determine, convene, issue]
+    modifier:   minor
     conferral:  appointed
     revocation: rung_above_same_faction
     holder:     "NPC-008"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
+    note:       "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
 
   - id:         off_lord_terr_T14
     post:       "Lord"
@@ -369,11 +379,13 @@ seats:
     body:       null
     faction:    "Valorsmark"
     remit_acts: [determine, convene, issue]
+    modifier:   minor
     conferral:  appointed
     revocation: rung_above_same_faction
     holder:     "NPC-083"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
+    note:       "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
 
   - id:         off_lord_terr_T4
     post:       "Lord"
@@ -381,11 +393,13 @@ seats:
     body:       null
     faction:    "Varfell"
     remit_acts: [determine, convene, issue]
+    modifier:   minor
     conferral:  appointed
     revocation: rung_above_same_faction
     holder:     "NPC-073"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
+    note:       "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
 
   - id:         off_lord_terr_T11
     post:       "Lord"
@@ -393,11 +407,13 @@ seats:
     body:       null
     faction:    "Varfell"
     remit_acts: [determine, convene, issue]
+    modifier:   minor
     conferral:  appointed
     revocation: rung_above_same_faction
     holder:     "NPC-082"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
+    note:       "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
 
   - id:         off_lord_terr_T13
     post:       "Lord"
@@ -405,11 +421,13 @@ seats:
     body:       null
     faction:    "Varfell"
     remit_acts: [determine, convene, issue]
+    modifier:   minor
     conferral:  appointed
     revocation: rung_above_same_faction
     holder:     "NPC-074"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
+    note:       "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
 
   - id:         off_lord_terr_T7
     post:       "Lord"
@@ -417,11 +435,13 @@ seats:
     body:       null
     faction:    "Hafenmark"
     remit_acts: [determine, convene, issue]
+    modifier:   minor
     conferral:  appointed
     revocation: rung_above_same_faction
     holder:     "NPC-071"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
+    note:       "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
 
   - id:         off_lord_terr_T8
     post:       "Lord"
@@ -429,11 +449,13 @@ seats:
     body:       null
     faction:    "Hafenmark"
     remit_acts: [determine, convene, issue]
+    modifier:   minor
     conferral:  appointed
     revocation: rung_above_same_faction
     holder:     "NPC-081"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
+    note:       "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
 
   - id:         off_lord_terr_T10
     post:       "Lord"
@@ -441,11 +463,13 @@ seats:
     body:       null
     faction:    "Hafenmark"
     remit_acts: [determine, convene, issue]
+    modifier:   minor
     conferral:  appointed
     revocation: rung_above_same_faction
     holder:     "NPC-072"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
+    note:       "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
 
   - id:         off_lord_terr_T17
     post:       "Lord"
@@ -453,11 +477,13 @@ seats:
     body:       null
     faction:    "Hafenmark"
     remit_acts: [determine, convene, issue]
+    modifier:   minor
     conferral:  appointed
     revocation: rung_above_same_faction
     holder:     "NPC-071"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
+    note:       "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
 
   - id:         off_royal_marshal
     post:       "Royal Marshal"
