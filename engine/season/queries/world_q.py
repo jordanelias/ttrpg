@@ -3590,7 +3590,7 @@ def _marched_in(w: World) -> dict:
     """`{person: rung}`: WHERE A MARCH BROUGHT EACH SOLDIER, for those still to be found there (decision A1: "only soldiers who marched in occupy it"; living in a town, or visiting it, is
     not occupying it). Read off the log in order: an `army.arrived` of a `march` puts those it shows at the march's target there; any later arrival of theirs that leaves them outside that
     rung takes them off the list, however they came to go, and so does their settling anywhere. A march onto ground their own side held then (`held_by`, the arrival's own report) is coming
-    home and lists nobody. Setting out is not yet going: a man on a road stands in no place (`_leave`), and where he comes to decides.
+    home and lists nobody (his faction is read at that season, `_faction_at`: a change of house later in the same season, or a holder since dead, is a stated limit). Setting out is not yet going: a man on a road stands in no place (`_leave`), and where he comes to decides.
     STATED LIMITS: the log takes a day's Events at the day's end, so an army occupies from the day after it arrives; an army that was already standing at the target and won its
     field made no journey, and keeps only what an earlier march gave it. A march's declaration is logged, but not who set out on it, nor a beaten army's return to where it set out from, so a man
     who marched in, marched off, was beaten and later walks back keeps what the first march gave him."""
@@ -3599,21 +3599,16 @@ def _marched_in(w: World) -> dict:
     got = w.barrier_cache_get(key)
     if got is None:
         got = {}
-        for e in log:
-            if e.kind not in MOVING_KINDS:
-                continue
+        for _, e in log.of_kinds(MOVING_KINDS):
             a = causing_act(w, e) if e.kind in (ARMY_ARRIVED_KIND, RESIDENCE_CHANGED_KIND) else None
             if e.kind == RESIDENCE_CHANGED_KIND:          # he has settled, and lives there: a resident is no soldier who marched in
                 for who in (*_whereabouts(e, a, None), a.actor if a is not None else None):
                     got.pop(who, None)
                 continue
-            march = a is not None and a.verb == "march" and isinstance(a.payload, dict)
             for who, to in _whereabouts(e, a, None).items():
-                if to is None:
-                    continue
-                if march and to == a.payload.get("subject"):
-                    held_by = next((o.value for o in e.observed if o.subject == to and o.predicate == "held_by"), None)
-                    if held_by is None or faction_of(w, held_by) != seat_faction(w, a.via):
+                if a is not None and to == subject_of(a):       # only a `march` emits `army.arrived`
+                    held_by = next((o.value for o in e.observed if o.subject == to and o.predicate == HELD_BY_PREDICATE), None)
+                    if held_by is None or _faction_at(w, held_by, e.emitted_at, faction_props(w)) != seat_faction(w, a.via):
                         got[who] = to
                     else:
                         got.pop(who, None)
@@ -3636,7 +3631,7 @@ def _under_accord(w: World, rung_id: str, faction: str, holder: str) -> bool:
     """Is `faction` on `holder`'s land by an accord between them (`accords_in_force`, asked from whichever of the two heads the realm), and so there by leave? BOTH WAYS, and never between two at war.
     The land is `holder`'s by a territory above the rung, `_occupation_opens`' own condition, over the holder of today."""
     bound = holder in accords_in_force(w, faction) or faction in accords_in_force(w, holder)
-    return bound and not at_war(w, faction, holder) and any(holder_faction_of(w, r) == holder for r in ancestry(w, rung_id) if r in w.rungs and w.rungs[r].kind == "territory")
+    return bound and not at_war(w, faction, holder) and holder_faction_of(w, enclosing_territory(w, rung_id)) == holder
 
 
 def occupies(w: World, rung_id: str, faction: str) -> bool:
@@ -4075,7 +4070,11 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
 
         def men(ids, faction: Optional[str]) -> int:    # WAR/2 (W6): PEOPLE ARE COUNTED BY `Person.weight`, the troops each stands for, never by entries in a list; with their commander's army
             army, _ = army_commander(w, faction, ids)
-            return sum(w.persons[p].weight for p in ids) * per_weight + (army_men(army_read(w, w.records[army])[0]) if army else 0)
+            if not army:
+                return sum(w.persons[p].weight for p in ids) * per_weight
+            record = army_read(w, w.records[army])[0]
+            by_type = _module_of_role(ARMY_ORDER).by_type          # a cohort's men on the army's roll are counted there, and not a second time under his weight
+            return sum(max(0, w.persons[p].weight * per_weight - sum(by_type(record, p).values())) for p in ids) + army_men(record)
 
         held = governing_hold(w, rid)
         places = [rid] + ([held.object] if held is not None and held.object != rid and occupies(w, held.object, mine) else [])
@@ -4091,7 +4090,7 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
             ours = set(members(w, mine)) | sworn
             def side(faction: Optional[str]) -> int:
                 ids = [p for p in (mustered(w, at, faction) if faction else []) if p not in sworn]     # a man sworn to the seat is counted for it, and not against it too
-                return men(ids, faction) + men([p for p in crowd if p not in ours and p not in ids], None)
+                return men(ids + [p for p in crowd if p not in ours and p not in ids], faction)
             if holder:
                 return side(holder)
             return max((side(f) for f in faction_props(w) if f != mine), default=side(None))
@@ -7490,7 +7489,7 @@ def may_ruin(w: World, via: str, rid: str) -> bool:
     if mine is None or rid not in w.rungs or w.rungs[rid].kind not in RAZE_TARGET_KINDS:
         return False
     if holder_faction_of(w, rid) != mine:                    # the cheap tests first; `mustered` is the dear one
-        return occupying_faction(w, via, rid) is not None and mustered(w, rid, mine)
+        return occupying_faction(w, via, rid) is not None and any(p in _marched_in(w) for p in mustered(w, rid, mine))     # soldiers there to do it, not a member who lives there
     held = governing_hold(w, rid)
     if held is None:
         return False
