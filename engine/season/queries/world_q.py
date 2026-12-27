@@ -8704,6 +8704,19 @@ def fabric_resented(w: World, p: Person) -> tuple:
     return ()
 
 
+def places_wanting(w: World, p: Person) -> frozenset:
+    """`places_in_need`'s clause (a) alone: the rungs `p` has heard are going without -- short of a kind, or holding none of it -- newest claim per (rung, kind)."""
+    newest: dict = {}
+    for i, c in enumerate(p.ledger):
+        stem, sep, kind = str(c.predicate).partition(":")
+        if sep and kind and stem in (SHORTFALL_PREDICATE, "stores") and c.subject in w.rungs:     # `f"{scalar}:{key}"` of the `stores` form (`decision/options.py::store_kind_of`'s stem)
+            key = (c.when, c.lap, i)
+            if (c.subject, c.predicate) not in newest or key > newest[(c.subject, c.predicate)][0]:
+                newest[(c.subject, c.predicate)] = (key, stem, c.value)
+    return frozenset(rung for (rung, _pred), (_key, stem, value) in newest.items()
+                     if isinstance(value, int) and not isinstance(value, bool) and (value > 0 if stem == SHORTFALL_PREDICATE else value == 0))
+
+
 def places_in_need(w: World, p: Person) -> tuple:
     """THE RUNGS `p` HAS A REASON TO SEND STORES TO (B12c.12, `14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and
     `transfer`'s `referent_class` to `Rung`]), sorted, each once, from his OWN ledger and OWN edges, never a rung he would give from (where he stands, `place_of`; or a held seat's
@@ -8719,17 +8732,7 @@ def places_in_need(w: World, p: Person) -> tuple:
     (`data/verbs.py::NEEDY_CLASS`, no collection): `transfer` alone declares it. Resolver-side and read-only. `()` for a man who has heard of no place short, holds no unmade
     works and no seat with a known obligee, which is nearly everyone."""
     held = [t for t in p.tenures if t.kind == "hold" and t.live]
-    out: set = set()
-    newest: dict = {}
-    for i, c in enumerate(p.ledger):
-        stem, sep, kind = str(c.predicate).partition(":")
-        if sep and kind and stem in (SHORTFALL_PREDICATE, "stores") and c.subject in w.rungs:     # `f"{scalar}:{key}"` of the `stores` form (`decision/options.py::store_kind_of`'s stem)
-            key = (c.when, c.lap, i)
-            if (c.subject, c.predicate) not in newest or key > newest[(c.subject, c.predicate)][0]:
-                newest[(c.subject, c.predicate)] = (key, stem, c.value)
-    for (rung, _pred), (_key, stem, value) in newest.items():
-        if isinstance(value, int) and not isinstance(value, bool) and (value > 0 if stem == SHORTFALL_PREDICATE else value == 0):
-            out.add(rung)
+    out: set = set(places_wanting(w, p))
     out.update(w.records[rid].rung for rid, _plan in works_unmade(w, p))
     seats = {t.object for t in held if t.object in w.offices}
     if seats:
@@ -12770,15 +12773,15 @@ def _errand_rows(w: World, p: Person) -> tuple:
     seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts]
     if not seats:
         return ()
-    hungry, worn = places_in_need(w, p), worn_known(w, p)
-    needy = tuple(sorted({*hungry, *worn}))
+    hungry, worn = places_wanting(w, p), worn_known(w, p)
+    needy = tuple(sorted({*places_in_need(w, p), *worn}))
     if not needy:
         return ()
     out: set = set()
     for s in seats:
         # a place only an arriving army is placed at is none a complying man could be found in (`arrival_only`)
         reached = [r for r in needy if not arrival_only(w, r) and purview_reaches(w, w.offices[s], r)]
-        places = [r for r in reached if r in hungry] or reached      # a town going without comes before a damaged harbour
+        places = [r for r in reached if r in hungry] or [r for r in reached if r in worn] or reached      # a town going without comes first, then a damaged harbour
         if places:
             men = [x for x in commanded_read(p, s) if x in w.persons and commands(w, p.id, s, x)]
             out.update((x, r, s) for x in men for r in places if place_of(w, x) != r)      # a man already there has nowhere to be sent

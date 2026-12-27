@@ -623,10 +623,15 @@ def _borders_broken_site(w: "World", rid: str, seen: dict) -> bool:
     return any(s.condition <= 0 and world_q.enclosing_territory(w, s.rung) in near for s in w.sites.values())
 
 
+def _coming_harvest(w: "World") -> int:
+    """This season if it brings a harvest in, else the next that does."""
+    return next((t for t in range(w.tick, w.tick + len(SEASONS_OF_YEAR)) if world_q.season_term(w, "yield", t) > 0), w.tick)
+
+
 #: `data/tensions.py::CONDITIONS`, each read of the world. `None` is no condition.
 PLACE_CONDITIONS = {
     None: lambda w, rid, seen: True,
-    "not_poor_year": lambda w, rid, seen: world_q.season_spell(w, world_q.enclosing_territory(w, rid)) <= 0,
+    "not_poor_year": lambda w, rid, seen: world_q.season_spell(w, world_q.enclosing_territory(w, rid), _coming_harvest(w)) <= 0,      # the harvest a drought would reach
     "stores_above_two_seasons": _stores_above_two_seasons,
     "hungry_and_lived_in": _hungry_and_lived_in,
     "borders_broken_site": _borders_broken_site,
