@@ -184,7 +184,8 @@ def test_decision_spread_counts_equal_through_hook_and_wrapper():
                 cands = CH.strike_scruples(p, cands, fx, draw, lambda c: by[id(c)])[0]
                 by = {id(c): by[id(c)] for c in cands}
                 cands, by = CH.settle_confidences(cands, by)
-                cands, by = CH.settle_conclusions(cands, by, p, fx, draw)
+                cands, _ = CH.settle_conclusions(cands, by, p, fx, draw)
+                # efforts are NOT settled here: `attribute_top` settles them itself, and a second settling prices an effort against a pool the first has already changed
                 wrapped.append((p.id, DS.attribute_top(p, cands, fx, draw, odds, q)))
             return scenes
         return old
