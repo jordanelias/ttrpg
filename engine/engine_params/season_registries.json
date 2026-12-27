@@ -7102,7 +7102,7 @@
         },
         "bed_verbs": {
           "source": "WOUNDS (workplan v19; decision A2): near death you keep to your bed -- no travel, march, fight or duel; callers, letters and orders go on.",
-          "note": "THE VERBS, BESIDE `journey_verbs`, THAT A NAMED PERSON UNDER THE LOWEST BODY BAND IS NOT OFFERED (`decision/options.py`), custody's own list being the seats it suspends and the `move`, `migrate` and `march` it refuses.",
+          "note": "THE VERBS, BESIDE `journey_verbs`, A NAMED PERSON UNDER THE LOWEST BODY BAND IS NOT OFFERED; neither they nor a prisoner is offered these (`decision/options.py`), nor does either one that was chosen before (`loop/resolve.py::_survives`).",
           "values": [
             "march",
             "fight",
@@ -9543,6 +9543,7 @@
               "convene": -0.4,
               "found": -0.3,
               "march": -0.5,
+              "deed:person.taken": 0.0,
               "declare": -0.5,
               "conspire": 0.4,
               "deed:plot.declined": 0.0,
@@ -9666,6 +9667,7 @@
               "open_case": 0.3,
               "requisition": -0.3,
               "march": -0.4,
+              "deed:person.taken": 0.0,
               "declare": -0.5,
               "conspire": -0.5,
               "deed:plot.declined": 0.0,
@@ -9859,6 +9861,7 @@
               "build": -0.2,
               "found": -0.3,
               "march": -0.4,
+              "deed:person.taken": 0.0,
               "declare": -0.4,
               "conspire": null,
               "retain": null,
@@ -9944,6 +9947,7 @@
               "forgive": -0.3,
               "deed:forgive.failed": 0.0,
               "march": 0.4,
+              "deed:person.taken": 0.0,
               "declare": 0.3,
               "conspire": 0.5,
               "deed:plot.declined": 0.0,
@@ -14068,6 +14072,7 @@
             "Lost": [
               "Person.body",
               "Person.stance",
+              "Tenure.until",
               "Tenure.since",
               "Rung.stores",
               "Rung.stores",

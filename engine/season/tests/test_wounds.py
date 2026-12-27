@@ -92,12 +92,24 @@ def test_a_lost_field_cuts_no_named_person_and_holds_those_who_fail_to_get_away_
     w.step, w.frozen = Step.ENCOUNTER, True
     res = Resolution(C.WON, dict(parties=dict(claimants=attackers, subject_members=defenders, fielded=(None, None)),
                                  result=field_outcome(0.9, 0.3, defender_out=True)))
-    C._eff_march(w, _march_act(ACTOR, TARGET, SEAT), res).apply()
+    events = SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), _march_act(ACTOR, TARGET, SEAT), res)     # the real gate
+    assert "person.taken" in [e.kind for e in events] and "person.captured" not in [e.kind for e in events], [e.kind for e in events]
     held = {t.subject: t.object for t in w.tenures if t.kind == "detain" and t.live}
     assert held and set(held) < set(defenders), (held, defenders)           # some are taken, not all
     assert {seat_faction(w, o) for o in held.values()} == {seat_faction(w, SEAT)}, held        # the winner's side, never an enemy court
+    assert all(world_q._may_close_custody(w, o, p) for p, o in held.items()), held             # nobody is held where nothing could release them
+    holders = {o: world_q.hold_force(w, o).subject for o in held.values()}
+    assert all(world_q.place_of(w, p) == world_q.place_of(w, holders[o]) for p, o in held.items()), "a prisoner is brought to the holder of the seat"
     assert all(w.persons[p].body == bodies[p] for p in attackers), "the winning side is not harmed"
     floors = sorted(w.fixtures.get("band_floors")["body"].values(), reverse=True)
     for p in defenders:                                                     # away unhurt, or one step worse; never cut by the troops' share
         step = next((f for f in floors if f <= bodies[p]), None)
         assert w.persons[p].body in (bodies[p], step - 1), (p, bodies[p], w.persons[p].body)
+
+
+def test_what_was_chosen_before_the_hurt_is_not_done_after_it():
+    w = _near_death_world()
+    d = SeasonDriver(w)
+    w.step = Step.RESOLVE
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="f1", actor="p_low", verb="fight", payload={"subject": "p_mid"})], 1)
+    assert [e.kind for e in out] == ["act.ineligible"], [e.kind for e in out]

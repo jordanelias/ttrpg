@@ -1622,7 +1622,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
                   `WARRANT_ACT`, whose purview reaches where the prisoner is. v9 SC-03a, K-52;
                   AUTHORITY-BOUND on `via`, reading Tenures and `state/` readers only. Its producer
                   is `arrest` (v9 IN-12 step 5).
-      `field_capture` an OPENING of a `detain` on any seat, owned by a person in `taken` -- the march's own field took them (`loop/effects_combat.py::
+      `field_capture` an OPENING of a `detain` on any seat, and the presence moved (`contain`), owned by a person in `taken` -- the march's own field took them (`loop/effects_combat.py::
                   _eff_march`, handed down on its `Change`). WOUNDS.
       `detention` an OPENING of a `detain` whose OBJECT is `via` (a seat), owned by a person in `stopped`,
                   by an actor sworn to `via` (`is_sworn_to`). B37.12 (A-96/A-97); asked AFTER `warrant`,
@@ -1817,7 +1817,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # B37.12 (`HAP_C` edit 8, A-96/A-97): THE DETENTION. An OPENED `detain` on the seat exercised, owned by a man whose
     # access draw this encounter ended in a Failure (`stopped`, the caller's), by a man sworn to that seat. After
     # `warrant`, so a write `warrant` admits keeps its name; an oath alone never reaches `warrant` (A-97).
-    if opened and t.kind == DETAIN_KIND and t.subject in taken and t.object in w.offices:
+    if (t.kind == "contain" and (opened or closed) and owner in taken) or (opened and t.kind == DETAIN_KIND and t.subject in taken and t.object in w.offices):
         return FIELD_CAPTURE
     if (opened and t.kind == DETAIN_KIND and t.subject in stopped and via is not None and t.object == via
             and t.object in w.offices and is_sworn_to(w, actor, via)):

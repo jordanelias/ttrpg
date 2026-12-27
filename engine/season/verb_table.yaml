@@ -1714,7 +1714,7 @@ verbs:
     writes:
       Declared:  []
       Won:       ["Person.body", "Person.stance", "Tenure.until", "Tenure.since", "Rung.stores", "Rung.stores", "Record.subject_matter"]
-      Lost:      ["Person.body", "Person.stance", "Tenure.since", "Rung.stores", "Rung.stores", "Record.subject_matter"]
+      Lost:      ["Person.body", "Person.stance", "Tenure.until", "Tenure.since", "Rung.stores", "Rung.stores", "Record.subject_matter"]
       Unopposed: ["Tenure.until", "Tenure.since"]
       Invested:  ["Site.condition"]
       Drawn:     ["Person.body", "Rung.stores", "Rung.stores", "Record.subject_matter"]

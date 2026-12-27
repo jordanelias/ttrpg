@@ -2824,7 +2824,7 @@ def _guard_posts(w: World, rung_id: str, besides: Optional[str] = None) -> dict:
     out: dict = {}
     for s in seats:
         for t in sworn_to(w, s):
-            if t.sworn and t.subject in here:          # `Tenure.sworn`: a guard is a sworn man; a sentence is none, nor (B28.03) an obedience to the seat's writ
+            if t.sworn and t.subject in here and not held_in_place(w, t.subject):          # `Tenure.sworn`: a guard is a sworn man; a sentence is none, nor (B28.03) an obedience to the seat's writ
                 out.setdefault(t.subject, s)
     return out
 
@@ -6740,6 +6740,8 @@ def challenge_declined_by(w: World, rid: str) -> Optional[str]:
     rec = w.records.get(rid) if isinstance(rid, str) else None
     if rec is None or rec.kind != CHALLENGE_KIND or rec.subject_matter.get("force") == DEGREE_LABEL[Degree.FAILURE]:
         return None                                    # WAR/1: a call-out laughed off costs its refuser nothing
+    if any(held_in_place(w, who) and w.persons[who].hurt_at != w.tick for who in (rec.subject_matter.get(CHALLENGER_KEY), *addressees_of(rec.subject_matter))):
+        return None                                    # WOUNDS: nobody declines who cannot fight, or whose challenger cannot; a blow at this barrier came after the window
     if _call_out_void(w, rec):
         return None                                    # nobody declines a dead man: the chance to answer him went with him
     return _served_unanswered(w, rec, CHALLENGE_ANSWER_KINDS)
@@ -7024,16 +7026,17 @@ def _warrant_custody_seat(w: World, actor: str, prisoner: str, verb: str = "arre
 def _nearest_custody_seat(w: World, via: str, prisoner: str) -> Optional[str]:
     """WAR/5: THE NEAREST SEAT AT OR ABOVE THE EXERCISED SEAT `via` WHOSE HOLDER COULD CLOSE A CUSTODY OF `prisoner` (`_may_close_custody`): `via` itself,
     then the seats anchored on its rung and on each rung above (`containment.ancestry`), in id order at each; `None` where none can. `capture`'s custody,
-    and what a refusal before the fight asks. WOUNDS (CRT-008): a seat of the exercised seat's own faction only, never an enemy's court."""
+    and what a refusal before the fight asks. WOUNDS (CRT-008): of the exercised seat's own faction first, else of one not at war with it."""
     if _may_close_custody(w, via, prisoner):
         return via
     seat = w.offices.get(via)
     if seat is None or seat.rung is None:
         return None
     own = seat_faction(w, via)
-    for rung in ancestry(w, seat.rung):
-        for oid in sorted(o for o, off in w.offices.items() if off.rung == rung):
-            if seat_faction(w, oid) == own and _may_close_custody(w, oid, prisoner):
+    above = [oid for rung in ancestry(w, seat.rung) for oid in sorted(o for o, off in w.offices.items() if off.rung == rung)]
+    for allowed in (lambda f: f == own, lambda f: own is None or f is None or not at_war(w, own, f)):     # own faction first, never an enemy's court
+        for oid in above:
+            if allowed(seat_faction(w, oid)) and _may_close_custody(w, oid, prisoner):
                 return oid
     return None
 
@@ -11634,7 +11637,10 @@ def _own_moves(w: World, strand: Strand) -> frozenset:
         a = causing_act(w, e)
         held = {t.subject for t, opened in openers.values() if opened.id == e.id}
         if e.kind == TAKEN_KIND:           # a field's: the captor is the seat that holds them, never the act's marcher
-            if held & (mine | others):
+            captors = {t.id: seat_faction(w, t.object) for t, opened in openers.values() if opened.id == e.id}
+            sides = [(mine, others), (others, mine)]
+            if any(t.subject in side and captors[t.id] in {faction_of(w, p) for p in other}
+                   for t, opened in openers.values() if opened.id == e.id for side, other in sides):
                 takings.add(e.id)
         elif a is not None and ((a.actor in mine and held & others) or (a.actor in others and held & mine)):
             takings.add(e.id)

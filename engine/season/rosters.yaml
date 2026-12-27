@@ -4544,8 +4544,8 @@ rosters:
   bed_verbs:
     source: "WOUNDS (workplan v19; decision A2): near death you keep to your bed -- no travel, march, fight or duel; callers, letters and orders go on."
     note: >-
-      THE VERBS, BESIDE `journey_verbs`, THAT A NAMED PERSON UNDER THE LOWEST BODY BAND IS NOT OFFERED (`decision/options.py`), custody's own list being
-      the seats it suspends and the `move`, `migrate` and `march` it refuses.
+      THE VERBS, BESIDE `journey_verbs`, A NAMED PERSON UNDER THE LOWEST BODY BAND IS NOT OFFERED; neither they nor a prisoner is offered these
+      (`decision/options.py`), nor does either one that was chosen before (`loop/resolve.py::_survives`).
     values: [march, fight, capture, accept, challenge]
 
   said_slants:
@@ -6788,6 +6788,7 @@ tables:
         convene:        -0.4    # derived: a `remit:convene` act that gathers a venue's rung -- the remit-act family `dispatch`/`issue` sit in
         found:          -0.3    # reasoned: its effect demands strict ascent into the works' `at` -- a new rung on the containment ladder; `establish`'s reason read for a place, not an office, and `own`-eligible, so smaller
         march:          -0.5    # reasoned: `remit:dispatch`-eligible -- an army sent under an office's remit, `dispatch`'s own cell
+        "deed:person.taken": 0.0   # WOUNDS [ASSUMPTION; Jordan to correct]: being taken is no deed of the one taken; without a cell it would read `march`'s
         declare:        -0.5    # B21b.11 [ASSUMPTION; content, Jordan to correct]: `remit:dispatch`-eligible -- a war opened under an office's remit, `march`'s and `dispatch`'s own cell
         conspire:        0.4    # B21b.18 [ASSUMPTION; content, Jordan to correct]: `own`-eligible, a plot against a seat's holder -- rank defied where `retain`'s and `declare`'s rank is exercised, the opposite lean at a smaller size
         "deed:plot.declined": 0.0   # BONDS/1 (W2): `deed:forgive.failed`'s reason -- a lost draw writes nothing, and without a cell it would be judged as the act it failed to be [ASSUMPTION; medium; Jordan to correct]
@@ -6915,6 +6916,7 @@ tables:
         open_case:       0.3    # derived: the case runs by template regardless of who stands before it
         requisition:           -0.3    # derived: rank drawing on subjects -- one's own office's take
         march:          -0.4    # reasoned: `sides_of` divides the claimants into sides and the loss lands on the other one -- war for one's own against another; `requisition`'s reason, stronger
+        "deed:person.taken": 0.0   # WOUNDS [ASSUMPTION; Jordan to correct]: being taken is no deed of the one taken; without a cell it would read `march`'s
         declare:        -0.5    # B21b.11 [ASSUMPTION; content, Jordan to correct]: war declared for one's own faction against another, `march`'s -0.4 a notch stronger -- the act names the side before any field is fought
         conspire:       -0.5    # B21b.18 [ASSUMPTION; content, Jordan to correct]: a plot gathers a faction's men against another's holder -- for one's own, `retain`'s -0.5
         "deed:plot.declined": 0.0
@@ -7126,6 +7128,7 @@ tables:
         build:          -0.2    # reasoned: adds a fabric to the world -- `establish`'s reason, smaller: a site, not a seat
         found:          -0.3    # reasoned: adds a hearth to the world -- `establish`'s own reason and magnitude
         march:          -0.4    # reasoned: declared before the realm (`march.declared`) -- between `fight`'s -0.3 and `challenge`'s -0.6
+        "deed:person.taken": 0.0   # WOUNDS [ASSUMPTION; Jordan to correct]: being taken is no deed of the one taken; without a cell it would read `march`'s
         declare:        -0.4    # B21b.11 [ASSUMPTION; content, Jordan to correct]: declared before the realm (`war.declared` reaches it), `march`'s own cell
         conspire:       null    # B21b.18 [ASSUMPTION; content, Jordan to correct]: `social`, no reach beyond the place the invitation is made (`emits_note`) -- a secret act, no lean as a display
         retain:         null    # B21b.16 [ASSUMPTION; content, Jordan to correct]: `social`, no reach beyond the place the offer is made (`emits_note`) -- a private offer, no lean as a display
@@ -7219,6 +7222,7 @@ tables:
         forgive:        -0.3    # B28.05 [ASSUMPTION; content; Jordan to correct; revert: the cell null and `forgive` back in `uncelled:` with its old reason]: reasoned -- `give`'s reading, larger: the row writes no return to the forgiver at all, so it is done because it is right and for no end it buys
         "deed:forgive.failed": 0.0   # as `selfish_selfless`'s cell above: same reason, revert together
         march:           0.4    # reasoned: `fight`'s attempt, larger because the casualties land on many others -- defenders and one's own claimants -- for the outcome
+        "deed:person.taken": 0.0   # WOUNDS [ASSUMPTION; Jordan to correct]: being taken is no deed of the one taken; without a cell it would read `march`'s
         declare:        0.3     # B21b.11 [ASSUMPTION; content, Jordan to correct]: a war opened as the means to an end, smaller than `march`'s 0.4 because no casualty is yet caused
         conspire:        0.5    # B21b.18 [ASSUMPTION; content, Jordan to correct]: men gathered as the means to a holder's fall -- `retain`'s 0.3, the outcome over a scruple, larger because the end is a man's seat
         "deed:plot.declined": 0.0
