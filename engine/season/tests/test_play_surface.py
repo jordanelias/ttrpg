@@ -902,3 +902,19 @@ def test_the_barriers_one_reading_asks_everyone_what_a_plain_reading_asks_them()
         assert w.kept, "nothing was read once: this compared two plain readings"
     assert w.kept is None
     assert any(q.referents for qs in plain.values() for q in qs)
+
+
+def test_what_is_put_to_him_waits_whether_or_not_a_row_answers_it():
+    """v19 WAITING (D8 a): a plea on his question waits on him and stops the days once, with or without a row that answers it; a writ on the question is not by itself a thing put to him."""
+    from ..harness import play_surface as PS
+    from .test_letters import DUKE, _world
+    w = _world()
+    p = w.persons[DUKE]
+    asked = PS.asked_of((SimpleNamespace(occasions=(("short_town", "petition_held"), ("some_writ", "writ"))),) * 2)
+    assert asked == (("petition_held", "short_town"),), asked
+    blank = SimpleNamespace(rows=())
+    early = PS.noted(w, p, blank, PS.Kept(), (0, 19, 36), asked)
+    assert early.asks == asked and (PS.ASKS, asked[0]) in PS.stop_reasons(p, early, None)
+    assert (PS.ASKS, asked[0]) not in PS.stop_reasons(p, early, early)
+    row = SimpleNamespace(candidate=SimpleNamespace(verb="transfer", subject="short_town"), reach=SimpleNamespace(form="met"))
+    assert PS.answers_him(row, asked) == asked[0]
