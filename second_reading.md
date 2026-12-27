@@ -26,7 +26,7 @@ Figures given as 4 / 3 / 2 are for worlds 0, 1 and 2.
 ### Three things to know before saying yes to new stored results
 
 1. **One stored file cannot be rebuilt today.** The tool that rebuilds the file the Godot port is checked against refuses to write in worlds 0 and 1. It plays each world twice, once recording what people were offered, and the two no longer match. Every act is the same. Only a label differs: on a meeting put off past the season's end, the note saying how it was chosen is blank in the recorded play. The fault is older than the wave; the wave made it show. It needs a small repair first.
-2. **Most stored results that differ were already out of date before the wave.** See the second part.
+2. **Most stored results that differ were already out of date before the wave.** See the third part.
 3. **Nobody has yet read the merged game for more than two seasons with everyone acting.** The new long run is another session's.
 
 ### What surprised me
