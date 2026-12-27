@@ -136,7 +136,7 @@ def test_a_person_starts_five_meetings_and_what_is_done_in_one_spends_one():
     assert [sc.acts[0].payload["to"] for sc in _pack(six)] == [f"p_{n}" for n in range(5)]
     three = [Candidate(v, s, {"to": "p_b"}) for v, s in (("tie", "p_b"), ("covenant", "t_x"), ("argue", "t_y"))]
     one, = _pack(three)
-    assert [a.verb for a in one.acts] == ["tie", "covenant", "argue"] and (one.met, one.days) == (1, 3), "one meeting, as long as its longest part"
+    assert [a.verb for a in one.acts] == ["tie", "covenant", "argue", "give"] and (one.met, one.days) == (1, 3), "one meeting, as long as its longest part"      # v19 AGREEMENTS: the drawing ends with its hand-over, which fills no slot
     left = _pack([*three, *(Candidate("tie", f"p_{n}", {"to": f"p_{n}"}) for n in range(9))])
     assert sum(sc.met for sc in left) == 5 and len(left) == 5, "three things in one meeting leave four"
 

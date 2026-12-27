@@ -245,7 +245,8 @@ def test_beside_his_work_he_does_not_fight_nor_meet_a_man_in_another_town():
     next(t for t in w.persons["p_mid"].tenures if t.kind == "contain").until = w.tick
     w.add_tenure(Tenure("t_far", "p_mid", "D", "contain", since=0))
     reach = world_q.reach_query(w, w.persons[SMITH], {})
-    assert reach("covenant", {"subject": "t_x", "to": GUEST}).beside and not reach("covenant", {"subject": "t_x", "to": "p_mid"}).beside
+    assert reach("covenant", {"subject": "t_x", "to": GUEST}).beside and reach("covenant", {"subject": "t_x", "to": "p_mid"}).beside      # away, it is a written piece (v19 AGREEMENTS)
+    assert not reach("challenge", {"subject": "p_mid", "to": "p_mid"}).beside
     assert reach_of("determine").beside and not reach_of("determine", here=False).beside, "he judges no man in another town"
     assert reach_of("accept").beside and not reach_of("fight").beside, "he answers a duel he was called to, and starts no fight"
     allow = Allowance(5, wrote=5, day=2, last=18, end=90, held=20, reach=reach)

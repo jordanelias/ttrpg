@@ -73,7 +73,7 @@ def _kinds_by(w, who: str) -> set:
     return out
 
 
-SEED = 3        # a seed at which his creed shows: read at seeds 0 to 3, the ninety-day season gives no example at 0 and the one-act season none at 1; 2 and 3 give both on either
+SEED = 1        # a seed at which his creed shows both examples. FORMS (v19): was 3; with ways drawn, seeds 0, 3 and 7 of 0 to 7 hold no act he does on his own creed alone (his creed still changes what he does at all eight)
 
 
 def test_a_cast_shuffle_fails_an_actor_keyed_beat_in_most_permutations(tmp_path, monkeypatch):
