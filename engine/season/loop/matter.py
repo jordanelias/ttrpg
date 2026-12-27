@@ -574,7 +574,10 @@ def _holding_a_site(w: "World", site_kind: str, rung_kind: str, standing: bool =
 
 
 def _of_the_realm(w: "World", rungs: list) -> list:
-    """v19 DRAW: the rungs that stand in the realm. A foreign root and what it holds is no place for a card to fall: nobody of the realm would meet it."""
+    """v19 DRAW: the rungs that stand in the realm. A foreign root and what it holds is no place for a card to fall: nobody of the realm would meet it. A world built with
+    no realm rung at all (a hand-made one) has no foreign ground, and every rung stands."""
+    if not any(r.kind == "realm" for r in w.rungs.values()):
+        return rungs
     return [r for r in rungs if any(w.rungs[a].kind == "realm" for a in (r, *ancestry(w, r)) if a in w.rungs)]
 
 

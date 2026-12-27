@@ -10,6 +10,7 @@ from engine.substrate.names import CANONICAL
 from ..boot.realm import venues
 from ..data.rosters import MARGIN_ENDING
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
+from ..queries import world_q
 from ..queries.person_q import PAIRED_KINDS
 from ..state.carriers import subject_of
 
@@ -363,11 +364,15 @@ class Words:
         seen = getattr(said, "pairing", None)
         return self.claim(said.subject, said.predicate, said.value, getattr(seen, "who", None) or "")
 
-    def foe(self, actor: str, event) -> str:
-        """Who was fought, off what the battle wrote: an army of another faction, else a person of another faction who was hurt; `""` where neither shows."""
+    def foe(self, act, event) -> str:
+        """Who was fought, off what the battle wrote: an army of another faction, else a person of another faction who was hurt and is not sworn to the seat that marched;
+        `""` where neither shows, and where the marcher's side cannot be told. A battle's changes hold the marchers as well as those they met."""
         sides = lambda pid: {t.object for t in self.stood_for.get(pid, ())}
-        mine = sides(actor)
-        hit = [c.subject for c in event.changes if c.subject != actor]
+        mine = sides(act.actor) | {world_q.seat_faction(self.w, act.via)} - {None}
+        if not mine:
+            return ""
+        sworn = {t.subject for t in self.w.tenures if t.kind == "oblige" and t.object == act.via}
+        hit = [c.subject for c in event.changes if c.subject != act.actor and c.subject not in sworn]
         for x in hit:
             rec = self.w.records.get(x)
             if rec is not None and rec.kind == "army" and (rec.subject_matter or {}).get("faction") not in mine:

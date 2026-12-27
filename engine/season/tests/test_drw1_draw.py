@@ -177,16 +177,18 @@ def test_each_condition_refuses_some_place_of_its_kind():
 
 
 def test_a_card_is_drawn_before_its_place_and_never_on_foreign_ground():
-    """v19 DRAW: a card that fits one office falls as often as one that fits every harbour; no card but a named seat's falls outside the realm."""
-    deck = _deck(_card("c_wide", kind="harbour_town", scale="settlement"), _card("c_narrow", kind="garrison", scale="settlement"),
-                 _card("c_land", family="sickness"))
+    """v19 DRAW: a card that fits one office falls as often as one that fits every harbour; no card but a named seat's falls outside the realm. The rests are swept off so
+    that only the order of the two draws decides: place first, the one-office card would fall about once in the number of harbours and one."""
+    deck = _deck(_card("c_wide", kind="harbour_town", scale="settlement"),
+                 _card("c_narrow", kind="seat", condition="seat_held_free", scale="realm", seat="off_king", learns="addressee"))
     w = build_realm(0, tensions=False)
+    w.fixtures = w.fixtures.sweep("card_rest_seasons", 0).sweep("card_recurrence_seasons", 0)
     with tensions.deck_replaced(deck):
         for t in range(60):
             w.tick, w.step = t, Step.MATTER
             matter.draw_cards(w, mint_token(w, WriteClass.MATTER))
     draws = _draws(w)
-    fell = {c: sum(card == c for _t, _p, card in draws) for c in ("c_wide", "c_narrow")}
-    assert min(fell.values()) >= 5 and max(fell.values()) <= 12, fell            # about alike, and neither more than the rest allows
-    abroad = [(p, c) for _t, p, c in draws if not any(w.rungs[a].kind == "realm" for a in world_q.ancestry(w, p) if a in w.rungs)]
-    assert not abroad and draws, abroad
+    narrow = sum(card == "c_narrow" for _t, _p, card in draws)
+    assert len(draws) == 60 and narrow >= 20, narrow
+    abroad = [(p, c) for _t, p, c in draws if c == "c_wide" and not any(w.rungs[a].kind == "realm" for a in world_q.ancestry(w, p) if a in w.rungs)]
+    assert not abroad, abroad

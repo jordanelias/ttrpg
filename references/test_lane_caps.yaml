@@ -10,9 +10,10 @@ lanes:
     base: 3853
     warrants:
       - batch: v19 DRAW (2026-12-27)
-        added: 1
+        added: 2
         behaviour: >-
-          a card is drawn before its place, so one that fits one office falls as often as one that fits every harbour, and none falls outside the realm
+          a card is drawn before its place, so one that fits one office falls as often as one that fits every harbour, and none falls outside the realm; a battle's
+          telling names no man of the marcher's own side as the enemy
       - batch: v19 WORDS (2026-12-27)
         added: 3
         behaviour: >-

@@ -994,7 +994,7 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             return f"At {words.name(e.observed[0].subject)}, {cards.get(card) or 'something befell the place'}"
         if a is not None:
             text = words.act(a, e.kind, e.changes[0].subject if e.changes else None)
-            if e.kind.startswith("field.") and (foe := words.foe(a.actor, e)):
+            if e.kind in ("field.won", "field.lost") and (foe := words.foe(a, e)):
                 text += f" against {foe}"
         else:
             text = words.fact(e.kind, "", words.name(_about_of(e)) if _about_of(e) else "", "")
@@ -1027,7 +1027,7 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             p, e = prompt_of(at)
             if p is None or p not in items or p in seen:
                 break
-            if (e or head[p]).kind == head[k].kind and _about_of(e or head[p]) == _about_of(head[k]):     # a thing is not its own cause
+            if (e or head[p]).kind == head[k].kind and _about_of(e or head[p]) == _about_of(head[k]) and getattr(items[p][0], "actor", None) == getattr(items[k][0], "actor", None):     # a thing is not its own cause
                 seen.add(p)
                 at = p
                 continue
