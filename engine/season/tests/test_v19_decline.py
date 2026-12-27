@@ -36,7 +36,6 @@ def test_a_paper_read_by_post_is_refused_by_letter_and_closed_for_both():
     assert _noes(w) and _commits_formed(w, pid), "both answers are open to him"
     r = reach_query(w, w.persons[OTHER], {})("evade / defy", {"subject": "rec:cv_c"})
     assert (r.form, r.days, r.other) == (WROTE, 0, DUKE)
-    w.records["rec:cv_c"].stages = [(-1, "due", "cv_c")]      # its stages run out: the offer stands, and so may the no
     act = Act(id="no", actor=OTHER, verb="evade / defy", payload={"subject": "rec:cv_c"}, form=WROTE)
     w.step, w.frozen = Step.RESOLVE, False
     out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
