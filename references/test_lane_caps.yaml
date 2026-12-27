@@ -66,6 +66,10 @@ lanes:
         added: 1
         behaviour: >-
           A person who forgets a deed keeps the opinion and the grudge it gave them.
+      - batch: v19 REFUSALS (2026-12-27)
+        added: 1
+        behaviour: >-
+          A seated person's page marks the rows they have already done this season or been turned away from.
       - batch: v19 SUCCESSION (2026-12-27)
         added: 11
         behaviour: >-

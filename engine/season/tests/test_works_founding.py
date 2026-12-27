@@ -925,6 +925,10 @@ def test_c6_an_unpriced_found_says_so_on_its_refusal_and_a_poor_rung_does_not():
     poor = _fold(w, d, _found("a:wp", "wp"))
     assert _kinds(poor) == ["found.refused"], _kinds(poor)
     assert not [o for e in poor for o in e.observed if o.predicate == "priced"], poor[0].observed
+    # v19 REFUSALS (D9): the last read, the one that decided, says what was short; the store he met stands before it
+    held, why = poor[0].observed[-2], poor[0].observed[-1]
+    assert (held.subject, held.predicate, held.value) == (SETTLEMENT, f"stores:{kind}", _store(w, SETTLEMENT, kind)), poor[0].observed
+    assert why.value is False and f"needs {held.value + 1} {kind} at {SETTLEMENT}; it has {held.value}" in why.predicate, why
 
 
 # ---------------------------------------------------------------------------------------------
