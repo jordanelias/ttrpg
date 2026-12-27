@@ -8,7 +8,12 @@
 lanes:
   season_loop:
     base: 3853
-    warrants: []
+    warrants:
+      - batch: MEASURE (workplan v19)
+        added: 2
+        behaviour: >-
+          One row of data removed or shuffled changes the built world and is put back; one lesson played to a success and to
+          a failure moves the learner's next chance, where the same success twice moves none.
   engine:
     base: 1017
     warrants: []

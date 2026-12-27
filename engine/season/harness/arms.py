@@ -98,7 +98,14 @@ HOW TO ADD AN ARM. `ARMS` maps a name to the `field_casualty_model` value that a
 Keep exactly two, in one process, on the same seed sequence — running them as two invocations
 reintroduces every between-process difference the control exists to remove.
 
+TWO MORE READINGS (workplan v19, MEASURE). `--row SPEC` / `--swap a=b`: the same world and seed with one row of data
+removed (and, as its placebo, shuffled) or one function in its old form, and what differs. `--acts`: twenty acts people
+did on one saved world, each played to a success and to a failure on copies, a second success as the control, and the
+share that move any next chance by a point or more.
+
 Usage:
+    python3 -m engine.season.harness.arms --acts            # what an act changes, world 0
+    python3 -m engine.season.harness.arms --row 'card:<id>' # one card removed and shuffled, one season
     python3 -m engine.season.harness.arms                  # default: n=10, 2 seasons/seed
     python3 -m engine.season.harness.arms --n 30 --seasons 4
     python3 -m engine.season.harness.arms --seed 20260819
@@ -110,19 +117,34 @@ import ast
 import collections
 import collections.abc
 import contextlib
+import dataclasses
+import importlib
 import inspect
 import math
+import random
 import statistics
+import sys
+import time
+from typing import Optional
 
+from ..data import tensions
+from ..data.matrix import WriteClass
+from ..data.days import WORK, stretch_days
 from ..data.rosters import DRAWN, FIELD_CASUALTY_MODELS, LOST, OCCASION_ANSWERS, OCCASION_NARROWS, WON, band_reached
 from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH
-from ..loop.driver import SeasonDriver, resolvable_verbs
+from ..loop import deliberate as DELIBERATE
+from ..loop import resolve as RESOLVE
+from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ..seam.wrappers import sigma
+from ..state.carriers import Act, put_off
+from ..state.ids import draw_factory
 from ..queries import faction_q, person_q, world_q
 from . import arc as ARC
 from . import decision_spread as DS
 from . import populated
 from . import probes as P
+from . import storybar as SB
 from . import strife as ST
 from ..boot.realm import build_realm
 
@@ -336,16 +358,12 @@ def occasion_row(name: str, mode: str):
         raise ValueError(f'occasion_answers row {name!r} narrows formation (`OCCASION_NARROWS`, read at import): an edit here would not reach it, so C and P would not be what the parity reading assumes')
     if mode not in ('absent', 'shipped', 'placebo'):
         raise ValueError(f'row mode is absent, shipped or placebo, got {mode!r}')
-    saved = list(OCCASION_ANSWERS.items())
-    try:
-        if mode == 'absent':
-            del OCCASION_ANSWERS[name]
-        elif mode == 'placebo':
-            OCCASION_ANSWERS[name] = dict(OCCASION_ANSWERS[name], answered_by=(PLACEBO_VERB,))
+    if mode == 'shipped':
         yield
-    finally:
-        OCCASION_ANSWERS.clear()
-        OCCASION_ANSWERS.update(saved)
+        return
+    value = _ABSENT if mode == 'absent' else dict(OCCASION_ANSWERS[name], answered_by=(PLACEBO_VERB,))
+    with _dict_row(OCCASION_ANSWERS, name, value):
+        yield
 
 
 class Run(collections.namedtuple('Run', 'w seasons t0 law split first hash rec built_holds')):
@@ -579,6 +597,359 @@ def parity(treatment, seeds, seasons: int, occasion: str, got: dict, out=print) 
     return {'shares': sh, 'lean': lean}
 
 
+# ---------------------------------------------------------------------------------------------
+# MEASURE (workplan v19): (a) ONE ROW REMOVED and (b) WHAT AN ACT CHANGES. Both are read-only on the tree: a row or a
+# function is swapped for the length of a `with` and put back; an act is replayed on a copy of a saved world.
+# ---------------------------------------------------------------------------------------------
+
+#: The value `_dict_row` takes to delete the key.
+_ABSENT = object()
+
+
+@contextlib.contextmanager
+def _dict_row(registry: dict, key, value):
+    """`registry[key]` read as `value` (`_ABSENT`: no such key) while the `with` is open; the registry is put back in its
+    order in `finally`. The registry is edited in place, so every module that holds it by name sees the edit."""
+    saved = list(registry.items())
+    try:
+        if value is _ABSENT:
+            del registry[key]
+        else:
+            registry[key] = value
+        yield
+    finally:
+        registry.clear()
+        registry.update(saved)
+
+
+def _placebo(spec: str, rows: list):
+    """The row that stands in for `spec`'s in the SHUFFLED arm: another row of the same registry, the same one on every
+    call for one `spec`. `rows` holds the candidates, already without the row itself or anything equal to it."""
+    if not rows:
+        raise ValueError(f'{spec}: no other row differs from it, so there is nothing to shuffle in')
+    return random.Random(spec).choice(rows)
+
+
+def _attr(path: str):
+    """`(owner, name)` for `module:Name` or `module:Class.name`; a module not under a package is read from `engine.season.data`."""
+    module, sep, dotted = path.partition(':')
+    if not sep:
+        module, _, dotted = path.partition('.')
+        module = f'engine.season.data.{module}'
+    try:
+        owner = importlib.import_module(module)
+        *outer, name = dotted.split('.')
+        for part in outer:
+            owner = getattr(owner, part)
+        getattr(owner, name)
+    except (ImportError, AttributeError) as e:
+        raise ValueError(f'no such name {path!r}: {e}') from None
+    return owner, name
+
+
+@contextlib.contextmanager
+def row_edit(spec: str, mode: str):
+    """ONE ROW OF DATA `removed` or `shuffled` (a placebo: its content replaced by another row's, its id kept) for the
+    length of the `with`. `spec` is `card:<id>` (a row of the deck, `tensions.yaml` or `deck/*.yaml`) or
+    `[module.]REGISTRY[key]` (a dict registry, `rosters.OCCASION_ANSWERS[challenged]`). A copy taken from a registry at
+    import (a tuple, a set) is not reached: an arm that reads the same as the shipped one may be that, and not an idle row."""
+    if mode not in ('removed', 'shuffled'):
+        raise ValueError(f'row mode is removed or shuffled, got {mode!r}')
+    if spec.startswith('card:'):
+        cid = spec[len('card:'):]
+        deck, core = tensions.deck(), tensions.cards()
+        row = next((c for c in deck if c.id == cid), None)
+        if row is None:
+            raise ValueError(f'no card {cid!r} in the deck')
+        if mode == 'removed':
+            swap = None
+        else:
+            same = [c for c in deck if c.family == row.family and c.id != cid
+                    and dataclasses.replace(c, id=row.id, text=row.text, source=row.source) != row]
+            swap = dataclasses.replace(_placebo(spec, same), id=row.id)
+        edited = lambda cards: tuple(swap if c.id == cid else c for c in cards if c.id != cid or swap)    # noqa: E731
+        with tensions.deck_replaced(edited(deck)), tensions.cards_replaced(edited(core)):
+            yield
+        return
+    name, sep, rest = spec.partition('[')
+    if not (sep and rest.endswith(']')):
+        raise ValueError(f'a row is `card:<id>` or `REGISTRY[key]`, got {spec!r}')
+    key = rest[:-1]
+    owner, attr = _attr(name)
+    registry = getattr(owner, attr)
+    if not isinstance(registry, dict) or key not in registry:
+        raise ValueError(f'{name} has no dict row {key!r}')
+    if registry is OCCASION_ANSWERS and key in OCCASION_NARROWS:
+        raise ValueError(f'occasion_answers row {key!r} narrows formation, read at import: an edit would not reach it')
+    if mode == 'removed':
+        value = _ABSENT
+    else:
+        value = _placebo(spec, [v for k, v in sorted(registry.items(), key=repr) if k != key and v != registry[key]])
+    with _dict_row(registry, key, value):
+        yield
+
+
+@contextlib.contextmanager
+def function_swapped(spec: str):
+    """`module:name=module:old_name`: ONE named function read as its old form, everywhere the loaded modules hold it (by
+    name, in a tuple or a dict registry, or as the class attribute named)."""
+    new_path, sep, old_path = spec.partition('=')
+    if not sep:
+        raise ValueError(f'--swap is module:name=module:old_name, got {spec!r}')
+    owner, name = _attr(new_path)
+    old = getattr(*_attr(old_path))
+    own = getattr(owner, name)
+    registries = [(v, k) for m in list(sys.modules.values()) if getattr(m, '__name__', '').startswith(('engine', 'modules'))
+                  for v in list(vars(m).values()) if isinstance(v, dict) for k, x in list(v.items()) if x is own]
+    with SB._swapped(own, old):
+        try:
+            setattr(owner, name, old)
+            for registry, key in registries:
+                registry[key] = old
+            yield
+        finally:
+            setattr(owner, name, own)
+            for registry, key in registries:
+                registry[key] = own
+
+
+def _tallies(r: Run) -> dict:
+    """What one finished run did: its hash, its acts by verb and its Events by kind and band."""
+    acts = {a.id: a.verb for a in r.w.acts}
+    return {'hash': r.hash, 'acts': collections.Counter(acts.values()),
+            'events': collections.Counter(f'{e.kind}' + (f' ({e.degree})' if e.degree else '') for e in r.w.log)}
+
+
+def removed_reading(seeds, seasons: int, row: str = None, swap: str = None, out=print) -> dict:
+    """(a) ONE ROW REMOVED. Each seed is played `shipped`, then with `row` `removed` and `shuffled`, or with `swap`'s
+    function in its `old` form, and each difference from the shipped run is printed. Returns `{seed: {arm: tallies}}`."""
+    if (row is None) == (swap is None):
+        raise ValueError('name exactly one of a row and a function swap')
+    arms_ = {'shipped': contextlib.nullcontext}
+    if row:
+        arms_.update({m: lambda m=m: row_edit(row, m) for m in ('removed', 'shuffled')})
+    else:
+        arms_['old'] = lambda: function_swapped(swap)
+    got: dict = {}
+    for seed in seeds:
+        got[seed] = {}
+        for name, ctx in arms_.items():
+            with ctx():
+                got[seed][name] = _tallies(play([], seed, seasons))
+        base = got[seed]['shipped']
+        out(f'seed {seed} shipped: {sum(base["acts"].values())} acts, hash {base["hash"]}')
+        for name, x in got[seed].items():
+            if name == 'shipped':
+                continue
+            diff = [f'{what} {k}: {base[what][k]} -> {x[what][k]}' for what in ('acts', 'events')
+                    for k in sorted(set(base[what]) | set(x[what])) if base[what][k] != x[what][k]]
+            out(f'seed {seed} {name}: hash {"EQUAL" if x["hash"] == base["hash"] else x["hash"]}, {len(diff)} counts differ')
+            for line in diff:
+                out(f'    {line}')
+    return got
+
+
+#: (b): the seat verbs read toward a person are the same roll; `capture` is `fight`'s second reading of one pair of
+#: fighters and each costs a sampled fight, so only `fight` is read.
+_UNREAD_VERBS = ('capture',)
+#: A move of one point of probability in any band of any next roll.
+POINT = 0.01
+_ROLES = ('actor', 'target', 'bystander')
+
+
+def chances(w, people, toward) -> dict:
+    """`{(person, verb, other, mode): band probabilities}` of the next act each of `people` could try on each of
+    `toward`: `true`, the odds the roll would deal, and `believed`, the person's own figure (`sigma.odds_of`)."""
+    out = {}
+    for pid in people:
+        for other in toward:
+            if other == pid:
+                continue
+            for verb in VERB_TABLE:
+                if verb in _UNREAD_VERBS:
+                    continue
+                act = Act(id='measure-next', actor=pid, verb=verb, payload={'subject': other})
+                for mode, believer in (('true', None), ('believed', w.persons[pid])):
+                    odds = sigma.odds_of(w, act, believer=believer)
+                    if odds is not None:
+                        out[pid, verb, other, mode] = odds
+    return out
+
+
+def offered(w, people) -> dict:
+    """`{person: {(verb, subject)}}`: what each of `people` is offered in the stretch after the one `w` has just closed,
+    by the game's own DELIBERATE and ranker. Run on a copy: it spends nothing of `w`."""
+    w2 = SB.fork(w)
+    d = SeasonDriver(w2)
+    d.lap, d.day = 1, stretch_days(w2.fixtures, 1)[0]
+    rank = CH.make_ranker(w2.fixtures, resolvable_verbs(), draw_factory(w2.world_seed, lambda: w2.tick))
+    got = {pid: set() for pid in people}
+
+    def choose(p, v, s, ask_budget):
+        got[p.id] = {(c.verb, c.subject) for c in rank(p, v)}
+        return []
+
+    order = DELIBERATE.deliberation_order
+    with SB._swapped(order, lambda w_: [p for p in order(w_) if p.id in got]):
+        w2._rehome()
+        w2.frozen = True
+        d.deliberate(choose, None, d._questions_at_barrier())
+    return got
+
+
+def _replayed(saved, act, day: int, band: str, people, toward) -> Optional[tuple]:
+    """`act` folded on a copy of `saved` by the game's own RESOLVE and ENCOUNTER with the ladder reading `band`, its news
+    then witnessed. `(chances, offers, hash)`, or `None` where the act was not rolled (refused before the roll)."""
+    w = SB.fork(saved)
+    d = SeasonDriver(w)
+    d.lap, d.day = 0, day
+    a = dataclasses.replace(act)
+    depth = w.fixtures.get('contest_max_depth')
+    pinned = lambda result, subject, fixtures: band      # noqa: E731
+    own = RESOLVE.degree_of          # ENCOUNTER grades a fought field through RESOLVE's `_contest`, so this is the one reading
+    try:
+        RESOLVE.degree_of = pinned
+        events = d.resolve(mint_token(w, WriteClass.ACTS), [a], depth, scenes=None)
+        events = events + d.encounter(mint_token(w, WriteClass.ACTS), events, depth, None)
+    finally:
+        RESOLVE.degree_of = own
+    if not any(e.degree == band for e in events):
+        return None
+    happened = d.happen(events)
+    d.keep_day(day)
+    d.keep_holders(events)
+    d.witness(mint_token(w, WriteClass.INTERIOR), happened)
+    return chances(w, people, toward), offered(w, people), w.content_hash()
+
+
+def act_effect(saved, act, day: int, roles: tuple) -> dict:
+    """(b) for ONE act: it is played to `Success`, to `Success` again (the control) and to `Failure` on three copies of
+    `saved`. `roles` is `(actor, target or None, bystander)`. `points` and `offers` give each role's largest move in any
+    band of any next roll, in points of probability (a roll that only one of the two can price counts as 100), with
+    `largest` naming that roll, and the number of offers that differ, success against failure;
+    `control_points` and `control_offers` are the same between the two successes and must be 0."""
+    people = tuple(p for p in roles if p is not None)
+    toward = tuple(p for p in roles[:2] if p is not None)
+    runs = [_replayed(saved, act, day, band, people, toward) for band in ('Success', 'Success', 'Failure')]
+    if any(r is None for r in runs):
+        return {'landed': False}
+    (odds, offers, h), (odds2, offers2, h2), (lost, lost_offers, _h) = runs
+
+    def moved(x, y) -> dict:
+        """`{person: (gap, (verb, mode, toward))}`, the largest first found in the keys' sorted order."""
+        out = {p: (0.0, None) for p in people}
+        for k in sorted(set(x) | set(y)):
+            gap = max(abs(a - b) for a, b in zip(x[k], y[k])) if k in x and k in y else 1.0
+            if gap > out[k[0]][0]:
+                out[k[0]] = gap, (k[1], k[3], k[2])
+        return out
+
+    role = {pid: name for name, pid in zip(_ROLES, roles) if pid is not None}
+    changed = lambda x, y: {role[p]: len(x[p] ^ y[p]) for p in people}      # noqa: E731
+    gaps = moved(odds, lost)
+    return {'landed': True,
+            'points': {role[p]: round(g / POINT, 2) for p, (g, _roll) in gaps.items()},
+            'largest': {role[p]: roll for p, (_g, roll) in gaps.items() if roll},
+            'offers': changed(offers, lost_offers),
+            'control_points': round(max(g for g, _roll in moved(odds, odds2).values()) / POINT, 4),
+            'control_offers': sum(changed(offers, offers2).values()),
+            'control_hash_equal': h == h2}
+
+
+class _Enough(Exception):
+    """The first stretch is over: `saved_acts` stops the season there."""
+
+
+def saved_acts(seed: int) -> list:
+    """WHAT PEOPLE REALLY DID: the first stretch of season 1 on `build_realm(seed)`, the game's own chooser. Returns
+    `[(world as it stood before that day, day, act), ...]` for every act rolled there, in the order folded. Long work, an
+    order put off and an act hung on another's band are left out: none can be folded alone."""
+    w = build_realm(seed)
+    d = SeasonDriver(w)
+    got: list = []
+    own = d.resolve
+
+    def resolve(token, acts, depth=None, scenes=None):
+        if d.lap:
+            raise _Enough
+        before = SB.fork(w)
+        copies = [dataclasses.replace(a) for a in acts]
+        events = own(token, acts, depth, scenes=scenes)
+        rolled = {d.act_of[e.id].id for e in events if e.degree is not None and e.id in d.act_of}
+        got.extend((before, d.day, a) for a in copies
+                   if a.id in rolled and a.form != WORK and a.after is None and not put_off(a.payload))
+        return events
+
+    d.resolve = resolve
+    with contextlib.suppress(_Enough):
+        d.season(P.chooser(w, verbs=resolvable_verbs()), question=None, contest_max_depth=w.fixtures.get('contest_max_depth'))
+    return got
+
+
+def roles_of(w, act) -> tuple:
+    """`(actor, target, bystander)`: the target is the other person of the act (its counterparty, its subject, or the
+    holder of the seat it names), `None` where it has none; the bystander is the first other person in the actor's town."""
+    subject = act.payload.get('subject') if isinstance(act.payload, dict) else None
+    other = world_q.other_party(w, act.verb, act.payload)
+    held = world_q.hold_force(w, subject) if subject in w.offices else None
+    target = next((x for x in (other, subject, held.subject if held else None) if x in w.persons and x != act.actor), None)
+    near = [p for p in sorted(w.persons) if p not in (act.actor, target) and w.persons[p].weight == 1]
+    town = person_q.containing_rung_of(w.persons[act.actor])
+    bystander = next((p for p in near if person_q.containing_rung_of(w.persons[p]) == town), near[0] if near else None)
+    return act.actor, target, bystander
+
+
+def sample_order_of_acts(acts: list) -> list:
+    """The order acts are tried in: `train` first (the planted yes), then one of each verb in turn, those with another
+    person in them before those without."""
+    by_verb: dict = collections.defaultdict(list)
+    for item in acts:
+        by_verb[item[2].verb].append(item)
+    for items in by_verb.values():
+        items.sort(key=lambda x: roles_of(x[0], x[2])[1] is None)
+    verbs = sorted(by_verb, key=lambda v: (v != 'train', v))
+    return [by_verb[v][i] for i in range(max(map(len, by_verb.values()), default=0)) for v in verbs if i < len(by_verb[v])]
+
+
+def acts_reading(seed: int = 0, n: int = 20, out=print) -> dict:
+    """(b) WHAT AN ACT CHANGES, over `n` acts people did (`saved_acts`, `sample_order_of_acts`): the share that move any
+    next chance by a point or more, by how much for actor, target and bystander, and what is offered next. Returns the
+    figures with `acts`, one `act_effect` row per act read."""
+    start = time.monotonic()
+    rows, unlanded = [], 0
+    for saved, day, act in sample_order_of_acts(saved_acts(seed)):
+        if len(rows) == n:
+            break
+        roles = roles_of(saved, act)
+        got = act_effect(saved, act, day, roles)
+        if not got['landed']:
+            unlanded += 1
+            continue
+        rows.append(dict(got, verb=act.verb, roles=roles))
+        out(f'{len(rows):>3} {act.verb:<16} {roles[0]} -> {roles[1] or "-"} (by {roles[2]}): points {got["points"]}, '
+            f'offers changed {got["offers"]}; control {got["control_points"]}')
+        for name, (verb, mode, other) in got['largest'].items():
+            if got['points'][name] >= 1:
+                out(f'      {name}: {verb} toward {other}, the {mode} chance')
+    moved = [r for r in rows if max(r['points'].values()) >= 1]
+    fig = {'read': len(rows), 'moved': len(moved), 'offers_moved': sum(any(r['offers'].values()) for r in rows),
+           'by_role': {name: max((r['points'].get(name, 0) for r in rows), default=0) for name in _ROLES},
+           'control_points': max((r['control_points'] for r in rows), default=0),
+           'control_offers': sum(r['control_offers'] for r in rows),
+           'control_hash_equal': all(r['control_hash_equal'] for r in rows),
+           'planted_points': max((max(r['points'].values()) for r in rows if r['verb'] == 'train'), default=None),
+           'not_replayed': unlanded, 'seconds': round(time.monotonic() - start), 'acts': rows}
+    out(f'\nworld {seed}: {fig["moved"]} of {fig["read"]} acts moved some next chance by a point or more; '
+        f'{fig["offers_moved"]} changed what is offered next')
+    out(f'largest move in points, by role: {fig["by_role"]}')
+    out(f'control (success twice): {fig["control_points"]} points, {fig["control_offers"]} offers, hashes equal '
+        f'{fig["control_hash_equal"]}; planted yes (train): {fig["planted_points"]} points')
+    out(f'{unlanded} acts passed over (refused before the roll on replay); {fig["seconds"]}s')
+    if fig['control_points'] or fig['control_offers'] or not fig['control_hash_equal'] or not fig['planted_points']:
+        out('NOT FINISHED: the control must read 0 and the planted yes above 0')
+    return fig
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--n', type=int, default=10, help='realms PER ARM (default 10)')
@@ -593,18 +964,31 @@ def main(argv=None) -> int:
     g.add_argument('--parent', action='append', default=[], metavar='NAME=VALUE',
                    help='a sweep of the parent arm (the dial set before the flip), repeatable; none: the shipped dials')
     g.add_argument('--treatment', action='append', default=[], metavar='NAME=VALUE', help='a sweep of the treatment arm, repeatable')
-    g.add_argument('--seeds', default='0,1', help='seeds of the null, parent and treatment arms (default 0,1)')
+    g.add_argument('--seeds', default=None, help='seeds of the null, parent and treatment arms (default 0,1); of --row and --swap (default 0)')
     g.add_argument('--mirror', default='2,3', help='the disjoint seeds the parent dials run again on (default 2,3)')
     g.add_argument('--opening', default=None, metavar='SEED=HASH,...', help='the batch\'s opening hash per seed: a null arm that prints another voids the run')
     g.add_argument('--rerun-null', action='store_true', help='run each null seed twice in this process; two hashes void the run (doubles the null arm)')
     g.add_argument('--parity', default=None, metavar='OCCASION', help='add the parity reading on an `occasion_answers` row: C row absent, T row present, P row answered by `tend`')
+    m = ap.add_argument_group('MEASURE: one row removed, and what an act changes')
+    m.add_argument('--row', default=None, metavar='SPEC', help='shipped, row removed and row shuffled: `card:<id>` or `rosters.REGISTRY[key]`')
+    m.add_argument('--swap', default=None, metavar='module:name=module:old', help='shipped and one function in its old form')
+    m.add_argument('--acts', type=int, nargs='?', const=20, default=None, metavar='N',
+                   help='what an act changes: N acts (default 20) of world --world, each to a success and a failure')
+    m.add_argument('--world', type=int, default=0, help='the world --acts reads (default 0)')
     args = ap.parse_args(argv)
+
+    if args.acts is not None:
+        fig = acts_reading(args.world, args.acts)
+        return 0 if fig['planted_points'] and not (fig['control_points'] or fig['control_offers']) and fig['control_hash_equal'] else 3
+    if args.row or args.swap:
+        removed_reading(tuple(int(x) for x in (args.seeds or '0').split(',')), args.seasons or 1, args.row, args.swap)
+        return 0
 
     if args.grid:
         sweeps = lambda specs: [(n, v) for n, _, v in (x.partition('=') for x in specs)]      # noqa: E731
         ints = lambda text: tuple(int(x) for x in text.split(','))                           # noqa: E731
         opening = {int(k): v for k, _, v in (x.partition('=') for x in args.opening.split(','))} if args.opening else None
-        got = run_grid(sweeps(args.parent), sweeps(args.treatment), ints(args.seeds), ints(args.mirror),
+        got = run_grid(sweeps(args.parent), sweeps(args.treatment), ints(args.seeds or '0,1'), ints(args.mirror),
                        4 if args.seasons is None else args.seasons, opening, args.rerun_null, args.parity)
         return 3 if 'void' in got else 0
     if args.seasons is None:
