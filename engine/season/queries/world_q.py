@@ -3007,7 +3007,7 @@ def residence_of(w: World) -> dict:
     return out
 
 
-def kept(w: World, pid: Optional[str]) -> bool:
+def held_in_place(w: World, pid: Optional[str]) -> bool:
     """WOUNDS: `carriers.confined` asked by id -- can this person leave where they are? One question for custody and the sick bed."""
     p = w.persons.get(pid) if pid is not None else None
     return p is not None and confined(p, w.fixtures.get("band_floors")["body"])
@@ -3570,7 +3570,7 @@ def mustered(w: World, rung_id: str, faction: str) -> list[str]:
     TRACE.query("mustered", "resolver")
     here = _subtree(w, rung_id)
     inside = set(members(w, faction))
-    return sorted(p for p in _present_in(w, here) if p in inside and not kept(w, p))
+    return sorted(p for p in _present_in(w, here) if p in inside and not held_in_place(w, p))
 
 
 def seat_people_at(w: World, via: str, rid: str) -> list[str]:
@@ -3585,7 +3585,7 @@ def seat_people_at(w: World, via: str, rid: str) -> list[str]:
     faction = seat_faction(w, via)
     people = mustered(w, rid, faction) if faction else []
     sworn = [t.subject for t in sworn_to(w, via) if t.sworn and t.subject in w.persons    # `Tenure.sworn`: an IMPOSED oblige (a sentence) is no oath, nor (B28.03) an obedience to the seat's writ
-             and not kept(w, t.subject)]                                                  # B22.35: a man in custody musters nowhere, sworn or a member (WOUNDS: nor one near death)
+             and not held_in_place(w, t.subject)]                                                  # B22.35: a man in custody musters nowhere, sworn or a member (WOUNDS: nor one near death)
     if sworn:
         present = set(_present_in(w, _subtree(w, rid)))
         people += [p for p in dict.fromkeys(sworn) if p in present and p not in people]
@@ -3843,7 +3843,7 @@ def standing_at(w: World, rung_id: str, faction: str) -> list:
     TRACE.query("standing_at", "resolver")
     inside = set(members(w, faction))
     return sorted(t.subject for t in edges_to(w, "contain", rung_id)
-                  if t.live and t.subject in inside and not kept(w, t.subject))
+                  if t.live and t.subject in inside and not held_in_place(w, t.subject))
 
 
 def raisable_by(w: World, cohort_id: str, faction: str) -> bool:
@@ -5118,7 +5118,7 @@ def _bound_for(w: World, p: Person, verb: str, payload: Any) -> Optional[str]:
     """v17 M.D1: where an act of `p`'s would take him: the place a journey names, or the one an order to him names that he would obey (`order_destination`); `None` for any other act."""
     named = payload if isinstance(payload, dict) else {}
     if verb in JOURNEY_VERBS:
-        return None if kept(w, p.id) else named.get("to") or named.get("subject")
+        return None if held_in_place(w, p.id) else named.get("to") or named.get("subject")
     return ordered_to(w, p.id, named.get("subject")) if verb == "comply" else None
 
 
@@ -5126,7 +5126,7 @@ def ordered_to(w: World, pid: str, rid) -> Optional[str]:
     """v17 M.D1: where the order `rid` sends `pid` if he obeys it, `None` where it sends him nowhere: it names no place, it is not addressed to him, he is there, or he cannot go: in custody, a rung only an
     army is placed at, or one the §10 ladder will not seat him in. `loop/effects_migration.py::_eff_comply` sends him there."""
     dest = order_destination(w, rid)
-    if (dest is None or not addressed_to(w.records[rid].subject_matter, pid) or kept(w, pid) or arrival_only(w, dest)
+    if (dest is None or not addressed_to(w.records[rid].subject_matter, pid) or held_in_place(w, pid) or arrival_only(w, dest)
             or dest == place_of(w, pid) or not w.contain_ascends(pid, dest)):
         return None
     return dest
@@ -5292,7 +5292,7 @@ def earliest_sitting(w: World, caller: str, venue: Optional[str], now: tuple, ca
     for pid in dict.fromkeys([caller, *called]):
         p = w.persons.get(pid)
         at = place_of(w, pid) if p is not None else None
-        if at is None or in_custody(p.tenures) or (kept(w, pid) and not in_court(w, pid, venue)) or (pid != caller and (u := at_work(w, p)) is not None and not in_court(w, pid, venue)):
+        if at is None or in_custody(p.tenures) or (held_in_place(w, pid) and not in_court(w, pid, venue)) or (pid != caller and (u := at_work(w, p)) is not None and not in_court(w, pid, venue)):
             continue
         rides, goes = road_days(w, here, at, "rider"), 0 if in_court(w, pid, venue) else road_to_sitting(w, at, venue)[0]
         if rides is None or goes is None:
@@ -5317,7 +5317,7 @@ def courts_of(w: World, p: Person, now: Optional[tuple] = None) -> list[tuple]:
     called = [(did, d) for did, d in w.dates.items() if p.id in d.get("called", ()) and (d["due_at"], due_day(d)) >= now]
     if not called or in_custody(p.tenures):
         return out
-    called = [(did, d) for did, d in called if not kept(w, p.id) or in_court(w, p.id, d["venue"])]       # WOUNDS: from their bed they attend only where they lie
+    called = [(did, d) for did, d in called if not held_in_place(w, p.id) or in_court(w, p.id, d["venue"])]       # WOUNDS: from their bed they attend only where they lie
     taken = set(booked_days(w).get(p.id, ()))
     heard = []
     for did, d in called:

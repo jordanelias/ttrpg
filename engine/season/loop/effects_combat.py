@@ -32,7 +32,7 @@ from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATION
 from ..gaps import Unspecified
 from ..queries.inputs import ArmyCommand, RALLY_DRAW
 from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, held_against
-from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, hold_force, kept, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, garrison_sites, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, withdrawal_rung
+from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, hold_force, held_in_place, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, garrison_sites, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, withdrawal_rung
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -182,7 +182,7 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # WOUNDS (A-125, decision A2 rule 2): A DUEL ON AGREED TERMS NEVER LEAVES ANYONE NEAR DEATH -- the worst it does is badly hurt -- and only a fight to the
     # death marks for life. `terms` is the scene's own (`seam/wrappers/combat.py::resolve`); a result that names none was fought to the death.
     lethal = res.result.get("terms", "death") == "death"
-    if a.verb == "accept" and any(kept(w, pid) for pid in (a.actor, who)):        # WOUNDS: nobody fights a duel from a sick bed or a cell
+    if a.verb == "accept" and any(held_in_place(w, pid) for pid in (a.actor, who)):        # WOUNDS: nobody fights a duel from a sick bed or a cell
         return NO_CHANGE
     if a.verb == "accept" and not lethal:
         floor = min(w.fixtures.get("band_floors")["body"].values())
@@ -1095,7 +1095,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # arrival), a loser and a treasury the same beside a moving army and the band's kind alone when
     # nobody moves, and a loser the `total` arm
     # kills earns `person.died` beside them, his seats `tenure.closed` (`death_subjects`).
-    own = own_kinds(VERB_TABLE["march"].emits_at(res.degree))
+    own = tuple(k for k in own_kinds(VERB_TABLE["march"].emits_at(res.degree)) if k != CAPTURED)     # only a `detain` edge earns it
     loser_earns = own if movers else (_band_kind(res.degree),)
     dies = model == "total"
 
