@@ -22,6 +22,9 @@ from engine.substrate import combat_kit
 
 from ._dispatch_realm import realm_seating_dispatch as build_realm
 from .test_march import CHURCH, CROWN, _fold_one, _march_act, _station, _weigh
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 WQ = ("felled", "wounds", "max_wounds", "health_remaining", "health_full")
 SCALE = 100000

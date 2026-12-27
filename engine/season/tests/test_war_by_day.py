@@ -22,6 +22,9 @@ from ..state.gate import seat_faction
 from ..state.world import decode, encode
 from ._dispatch_realm import armyless_fixtures, realm_seating_dispatch as build_realm
 from .test_cp_t09_declare import _war
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 SPY, SEAT, TARGET = "p_npc_033", "off_spymaster", "set_s_036"
 

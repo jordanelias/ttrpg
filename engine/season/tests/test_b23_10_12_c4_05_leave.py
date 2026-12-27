@@ -28,6 +28,9 @@ from .test_b23_08_09_18_won_fold import FIELD, MARCHER, MARCHER_SEAT, _patch_fie
 from .test_b23_land import DUCHESS, DUCHY_SEAT, HAFENMARK, _fold
 from .test_in12_raze import ACTOR, CROWN, ORIGIN, SEAT, TOWN
 from .test_march import CHURCH, _contested, _fold_one, _lap_end, _march_act, _patch_lost, build_realm
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 END_STATES = ("field.won", "field.lost", "field.drawn")
 

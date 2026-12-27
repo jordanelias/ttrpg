@@ -19,8 +19,9 @@ from ._field_outcomes import SCALE
 
 import pytest
 from ._march_road import comes_up
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
-pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+pytestmark = [pytest.mark.notice_off, pytest.mark.usefixtures("before_the_walls")]      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 CROWN, CHURCH = "fac_valorsmark", "fac_church_of_solmund"
 

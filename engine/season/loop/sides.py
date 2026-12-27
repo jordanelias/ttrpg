@@ -30,7 +30,7 @@ from .. import manifest
 from ..data.verbs import VERB_TABLE, VerbRow
 from ..manifest.registry import OPPOSED_BY_HOLDER, OPPOSED_BY_KEEPER
 from ..queries.world_q import (
-    ancestry, DETAIN_KIND, field_defender, governing_hold, has_soldiers, hold_force, is_field_kind, marching, marching_host, place_of, restrained,
+    ancestry, DETAIN_KIND, field_defender, governing_hold, may_march, hold_force, is_field_kind, marching, marching_host, place_of, restrained,
 )
 from .predicates import office_named_by
 from ..state.carriers import Act, Event
@@ -170,7 +170,7 @@ def sides_of(w: World, a: Act, target: Optional[str],
         # v9 SC-03a (#453 §10.4 step 3, K-53): A PRISONER IS NOT IN THE ARMY: every claimant holding a live `detain` is excluded (`world_q.restrained`, the custody's one read), order
         # kept, as the readings above and the defenders' `mustered` (B22.35) leave him out.
         # WAR/4: A MARCH NEEDS MEN. A host of people of name alone is nobody: the row's empty-army refusal answers it
-        if not has_soldiers(w, faction, claimants):
+        if not may_march(w, faction, claimants):
             claimants = []
         # THE STAKE IS DERIVED AT THE DESTINATION, NEVER DECLARED (#453 §9.6 code edit (i), H-151's
         # reverted fix restored): `holder == mine` -- a relocation (or, if an enemy march follows, a

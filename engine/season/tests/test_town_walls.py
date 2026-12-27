@@ -64,13 +64,13 @@ def test_the_townspeoples_dead_are_written():
     assert [w.persons[p].body for p in folk if p in w.persons] < before
 
 
-def test_a_refused_march_uses_up_nothing_and_each_side_has_its_own():
-    """game-state (WAR-011, WAR-040). The one march a season into a province: a march refused as it is given does not take it, and one side's march does not take the other's."""
+def test_a_refused_march_uses_up_nothing():
+    """game-state (WAR-011). The one march a season into a province: a march refused as it is given does not take it. Control: a march that sets out does."""
     w = build_realm(0)
     _logged(w, _march_act(NOBLE, TOWN, NOBLE_SEAT, act_id="m_refused"))
-    assert world_q.marches_into(w, TOWN, NOBLE)[0] == 1, "the refused march was counted"
+    assert world_q.marches_into(w, TOWN, KING)[0] == 1, "the refused march was counted"
     _logged(w, _march_act(KING, TOWN, KING_SEAT, act_id="m_king"))
-    assert world_q.marches_into(w, TOWN, KING)[0] == 2 and world_q.marches_into(w, TOWN, NOBLE)[0] == 1
+    assert world_q.marches_into(w, TOWN, KING)[0] == 2
 
 
 def _logged(w, act):

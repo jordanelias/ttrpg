@@ -15,6 +15,10 @@ from engine.season.queries import world_q
 
 from ._dispatch_realm import realm_seating_dispatch as build_realm
 from .test_march import _fold_one, _lap_end, _march_act
+import pytest
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 CAP = "march_cap_per_territory"
 #: The two seats that may march (`_dispatch_realm.MARCH_SEATS`): the Crown's Spymaster and the Church's Cardinal.

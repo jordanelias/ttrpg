@@ -51,6 +51,9 @@ from engine.season.state.ids import H, draw_factory
 from .test_in27_endings import _all_but_one_under_the_crown, _settled_territories
 from .test_cp_t09_declare import _war
 from .test_march import _fold_one
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 EMPIRE = "Altonia"
 FID = faction_prop_id(EMPIRE)

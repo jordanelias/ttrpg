@@ -17,6 +17,10 @@ from ._dispatch_realm import realm_seating_dispatch
 from .test_cp_t09_declare import FOE, OWN, _war
 from .test_in53_vacancy_need import _formed
 from .test_march import _fold_one, _march_act, _weigh
+import pytest
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 TOWN = "set_s_036"      # the Church's six (`test_march._contested`)
 

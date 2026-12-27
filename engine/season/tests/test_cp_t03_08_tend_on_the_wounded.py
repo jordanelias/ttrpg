@@ -35,6 +35,7 @@ from ..state.carriers import Claim, Tenure
 from .test_in10_record_operands import _acts, _resolve
 from .test_in12_step9 import _world
 import pytest
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
 
 @pytest.fixture(autouse=True)
@@ -43,7 +44,7 @@ def _no_labour(monkeypatch):
     from engine.season.data.fixtures import DEFAULT_FIXTURES as _DF
     monkeypatch.setitem(_DF._v, "labour_mode", "off")
 
-pytestmark = pytest.mark.flat_fold
+pytestmark = [pytest.mark.flat_fold, pytest.mark.usefixtures("before_the_walls")]
 
 A, B = "p_low", "p_mid"            # `tiny_world`: both stand at the hearth (`with` each other)
 FAR = "p_high"                     # elsewhere

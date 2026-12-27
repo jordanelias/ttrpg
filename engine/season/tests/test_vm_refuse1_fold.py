@@ -16,6 +16,9 @@ from ..queries.world_q import garrison_sites
 from ..seam.contest import Resolution
 from ..state.carriers import Act
 from .test_in12_raze import ACTOR, SEAT, TOWN, _occupy
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 FOUGHT = {"fight", "accept", "capture", "march"}      # they leave for a scene before the fold and land on bands of their own, so the rule never asks them
 BANDS = ("Overwhelming", "Success", "Partial", "Failure")

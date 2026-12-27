@@ -37,9 +37,10 @@ from engine.season.queries.inputs import ProvisionInput
 from engine.season.state.carriers import Act
 from engine.substrate import composition
 
-pytestmark = pytest.mark.flat_fold
+pytestmark = [pytest.mark.flat_fold, pytest.mark.usefixtures("before_the_walls")]
 from ._field_outcomes import field_outcome
 from ._march_road import comes_up
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
 # `build_realm(0)`'s fixture facts this file stands on (each re-asserted where it is used): the Crown's two
 # at `set_s_014` march through `off_spymaster` (rung `terr_T1`, the treasury `requisition` fills) on

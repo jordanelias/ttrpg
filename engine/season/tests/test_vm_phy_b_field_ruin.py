@@ -9,6 +9,10 @@ from engine.season.queries import world_q as Q
 
 from .test_in53_vacancy_need import _formed
 from .test_march import _occupy, _seize_kinds, build_realm
+import pytest
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 CROWN, PID, VIA, TOWN = "fac_valorsmark", "p_npc_033", "off_spymaster", "set_s_016"
 

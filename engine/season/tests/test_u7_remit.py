@@ -58,7 +58,7 @@ from ..state import gate as G
 from ..state.carriers import Act, Claim, Tenure, Term
 from ..state.gate import DETERMINATION, NotYours
 
-pytestmark = pytest.mark.flat_fold
+pytestmark = [pytest.mark.flat_fold, pytest.mark.usefixtures("before_the_walls")]
 
 from ._seat_at_success import writ_at_success  # noqa: F401,E402  (the fixture; its reason is in its module)
 
@@ -1070,7 +1070,7 @@ def test_sc03a_a_mustered_army_excludes_a_person_held_in_custody(monkeypatch):
     every person in custody. `seat_people_at` (the seat's people, B21.79) is stubbed to a known list so the read under test is the
     exclusion alone; CONTROL: with nobody detained the list passes through unchanged."""
     w, _ = _world()
-    monkeypatch.setattr(_sides, "seat_people_at", lambda *a, **k: [DUKE, PARTY, "p_low"])
+    monkeypatch.setattr(world_q, "seat_people_at", lambda *a, **k: [DUKE, PARTY, "p_low"])      # v19: `sides_of` reads its host from `world_q.marching_host`
     march = Act(id="mr", actor=DUKE, verb="march", payload={"subject": "S"}, via=SEAT)
     claimants, _, _ = _sides.sides_of(w, march, "S", "a field")
     assert claimants == [DUKE, PARTY, "p_low"], claimants
@@ -1297,6 +1297,7 @@ from ..queries.inputs import is_dismissed, is_failed              # noqa: E402
 from ..state.carriers import is_clock_stage                       # noqa: E402
 from ..data.matrix import matrix_row                              # noqa: E402
 from ..manifest import resolve as _manifest_resolve               # noqa: E402
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
 
 def test_sc03b_determine_is_a_contested_row_keyed_on_the_four_ladder_bands():

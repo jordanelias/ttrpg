@@ -3450,11 +3450,10 @@ def marches_into(w: World, target: str, by: Optional[str] = None) -> Optional[tu
         return (0, 0)
     if by in w.persons and marching(w.persons[by]) is not None:
         return (0, cap)                 # v17 M.D7: `by` asks it of the march he is on, admitted the day it was declared: nobody on a road declares another
-    here, mine = enclosing_territory(w, target) or target, faction_holding(w, by) if by in w.persons else None
+    here = enclosing_territory(w, target) or target
     refused = {a.id for a, _subj in _march_acts_this_tick(w, None)}       # WAR-011: a march refused when given uses up nothing
     n = sum(1 for a, subj in _march_acts_this_tick(w, DECLARED)
-            if a.id not in refused and subj in w.rungs and (enclosing_territory(w, subj) or subj) == here
-            and (mine is None or seat_faction(w, a.via) == mine))        # WAR-040: each side's own count
+            if a.id not in refused and subj in w.rungs and (enclosing_territory(w, subj) or subj) == here)
     return (n + 1, cap)
 
 
@@ -4326,6 +4325,11 @@ def has_soldiers(w: World, faction: Optional[str], people) -> bool:
             return True
     army, _ = army_commander(w, faction, people)        # men on the roll but in no unit cannot take a field
     return bool(army) and any(n > 0 for sf in army_read(w, w.records[army])[0]["units"] for _c, n in sf["assigned"])
+
+
+def may_march(w: World, faction: Optional[str], host) -> bool:
+    """WAR/4: MAY `host` MARCH? Nobody without men is offered a march or sets out on one (`has_soldiers`). The one owner, for `loop/sides.py::sides_of` and `fields_in_reach`."""
+    return has_soldiers(w, faction, host)
 
 
 def marching_host(w: World, actor: str, via: Optional[str]) -> list[str]:
@@ -7367,8 +7371,8 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     war's target set (`war_fields`, which names enemy towns his ledger never did, and stays the one owner of them) and the Rungs `field_occasions` offers him on an occasion of
     `rosters.yaml: march_occasions` (B23.12: `war`, `claim`, `grievance`, A-74). Stamped by `questions_for` as `Field`, occasion-only, so `places_named`' own `Rung` stamp
     never reaches `march`. `()` for a man who holds no seat granting `MUSTER_ACT` and is party to no war."""
-    if not any(has_soldiers(w, seat_faction(w, v), marching_host(w, p.id, v)) for v in _muster_seats(w, p)):
-        return ()                                  # WAR/4: nobody without men is offered a march
+    if not any(may_march(w, seat_faction(w, v), marching_host(w, p.id, v)) for v in _muster_seats(w, p)):
+        return ()                                  # WAR/4
     out = set(war_fields(w, p)) | set(uncontrolled_in_purview(w, p))
     out.update(field_occasions(w, p, named))
     return tuple(sorted(out))

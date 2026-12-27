@@ -20,6 +20,10 @@ from ._dispatch_realm import armyless_fixtures
 from .test_in12_raze import ACTOR, CROWN, SEAT, TOWN, _occupy
 from .test_march import _fold_one, _patch_won, _station
 from ._march_road import comes_up
+import pytest
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 HAFENMARK = "fac_hafenmark"
 DUCHESS, DUCHY_SEAT = "p_npc_050", "off_duchess_hafenmark"     # the Hafenmark seat granting `issue`: she grants the leave

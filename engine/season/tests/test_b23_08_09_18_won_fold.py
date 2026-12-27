@@ -30,6 +30,10 @@ from .test_b23_04_seize_place import _copy, _formed
 from .test_b23_land import DUCHESS, DUCHY_SEAT, HAFENMARK, _fold, _march
 from .test_in12_raze import ACTOR, CROWN, TOWN
 from .test_march import CHURCH, _contested, _fold_one, _lap_end, _march_act, _new_rows, _patch_lost, _patch_won, build_realm
+import pytest
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 FIELD = "set_s_036"                                 # the Church's town; six Church persons defend it at build
 MARCHER, MARCHER_SEAT = "p_npc_033", "off_spymaster"  # a Crown seat granting `issue`; he marches from `set_s_014`

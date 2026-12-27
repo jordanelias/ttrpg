@@ -27,6 +27,9 @@ from ..loop.sides import sides_of
 from ..state.carriers import Act, Office, Rung
 from ..trace_log import TRACE
 from ..state.world import World
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 
 @pytest.fixture(autouse=True)

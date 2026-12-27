@@ -72,6 +72,9 @@ from engine.season.state.ids import H, draw_factory
 from ._dispatch_realm import realm_seating_dispatch as build_realm   # B21.03 fixture edit, named there
 from ._field_outcomes import SCALE, field_outcome
 from ._march_road import comes_up
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 
 def _march_act(actor: str, target: str, via: str, act_id: str = "m1") -> Act:
