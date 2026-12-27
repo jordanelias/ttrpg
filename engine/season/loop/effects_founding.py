@@ -277,11 +277,9 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     Site (S12), written in the same construction -- there is no Tenure to judge, so no gate basis is
     asked beyond the matrix row's own.
 
-    PAID FOR (v9 IN-28, `H-166` limit 1): the plan's `works_cost` is CONSUMED out of the works'
-    rung, one-sided -- the timber goes into the fabric (`_cost`, `found`'s one reading of the price).
-    DRAWN SINCE B12c.21 (`contests: "a task"`): the band prices the outlay (`Fixtures works_outlay`: under the price at
-    `Overwhelming`, over it at `Partial`, an overrun); at `Failure` (or a `Partial` the rung could not meet) no Site
-    stands, the `Failure` share is consumed, and the payer, named, earns `build.failed`.
+    WHAT IT NEEDS, NOT WHAT IT PAYS (v19 MATERIALS, ED-SE-0105): no counted goods are consumed. The plan's `works_needs` names wood and iron, and each must be had where the
+    works stands, from its own territory or by an open road to one with lots (`world_q.without_material`). It is drawn (`contests: "a task"`): at `Failure` no Site stands and the
+    payer earns `build.failed`.
 
     HELD THROUGH ITS RUNG, NOT BY A `hold` OF ITS OWN: a `hold` never reaches a Site
     (`rosters.yaml: hold_object_kinds` is `[Office, Rung, Record, Proposition]`; r2 §A.10.1, intent:

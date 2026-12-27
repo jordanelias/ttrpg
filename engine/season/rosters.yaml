@@ -2493,7 +2493,7 @@ rosters:
       Adding a kind means adding a row here; asking about a kind that has no row RAISES, because
       §42.2.1's worked example is exactly this table: *"a wear table that returns 20 for an
       unregistered site kind does not fail — it answers, plausibly and wrongly, forever."*
-      ⚠ `harbour`, `seam` AND `body` ARE THE INSTRUMENT'S, NOT #353's, so `H-07` is `assumption`,
+      ⚠ `harbour` AND `body` ARE THE INSTRUMENT'S, NOT #353's, so `H-07` is `assumption`,
       not transcription.
       ⚠⚠ `body` IS NOT A SITE. It is `(Person, body)`'s band row, here because `band_floors` keys on
       THIS roster and `H-38` ruled *"`Site.condition` is the model"* — no second scheme. See `p32`.
@@ -2802,10 +2802,10 @@ rosters:
       T1:  [harbour]                    # capital, river-sea nexus
       T2:  [field]                      # heartland farmland
       T3:  []                                  # border fortress, mountain pass
-      T4:  []                                  # highland timber
+      T4:  []                                  # highland wood
       T5:  [field, field]               # breadbasket
       T6:  [field]                      # southern farmland
-      T7:  []                                  # timber valley
+      T7:  []                                  # wooded valley
       T8:  [harbour]                    # west sea trade
       T9:  []                                  # mountain ridge
       T10: []                                  # border castle
