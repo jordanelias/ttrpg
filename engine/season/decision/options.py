@@ -2270,8 +2270,7 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
     granted = frozenset(a for t in p.tenures if t.kind == "hold" and t.live and t.object == seat for a in t.granted_acts) if seat else frozenset()
     forms = forms_made_by(row.verb, granted)
     offer = _Offer(p, granted)
-    return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms
-            if f is None or FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))]
+    return [{**b, FORM_KEY: f} for b in bags for f in forms if FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))]
 
 
 def _stores_giver(row: "VerbRow") -> Optional[str]:

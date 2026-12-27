@@ -3,7 +3,7 @@ minted by `issue` or `covenant` may name (`rosters.yaml: record_kinds.optional`,
 
 `data/arrangements.py`'s idiom (`_refuse_unknown`, `_refuse_not_in`), the precedent for a sibling registry whose rows are "just defined parameters": a
 load-time schema violation raises `SystemExit` naming the row, never `Unspecified` (`H-115`: a broken TABLE is not a per-act gap). Exposes `INSTRUMENTS`,
-`{id: Form}`, and `BARE_MADE_BY`, the verbs whose act may name none; `Form` and `Clause` are frozen dataclasses.
+`{id: Form}`; `Form` and `Clause` are frozen dataclasses.
 
 IMPORT ORDER. `DEED_KINDS` is derived in `data/verbs.py` (every kind a verb row emits, less the refusal kinds); it is imported inside `_load()`, as
 `data/arrangements.py` records doing for its derived map, so importing this module first imports `verbs` then and not at this module's head. `verbs` does
@@ -29,7 +29,7 @@ INSTRUMENTS_YAML = files.INSTRUMENTS_YAML
 # roster-exempt: MECHANISM. THIS LOADER'S OWN GRAMMAR -- which values a key on THE ROW ITSELF may take -- not the game's vocabulary
 # (`data/arrangements.py::_CLOSE_VALUES`' reason): a designer adds a form by adding a row, never a value here.
 # ---------------------------------------------------------------------------
-_TOP_KEYS = frozenset({"bare", "forms"})
+_TOP_KEYS = frozenset({"forms"})
 _FORM_KEYS = frozenset({"id", "made_by", "grantor_act", "offered_when", "term", "lapse", "due", "forbears", "grade", "source"})
 _DUE_KEYS = frozenset({"by", "kind", "every", "to"})
 _FORBEAR_KEYS = frozenset({"by", "kind", "over"})
@@ -141,14 +141,6 @@ def load_form(row, deed_kinds: frozenset) -> Form:
     return Form(name, row["made_by"], row["grantor_act"], row["offered_when"], term, row["lapse"], due, forbears, row["grade"], row["source"])
 
 
-def load_bare(doc) -> frozenset:
-    """`bare:`, the verbs whose act may name no form (a bare decree): a list of `MADE_BY` members, refused otherwise."""
-    bare = doc.get("bare") if isinstance(doc, dict) else None
-    if not isinstance(bare, list) or not set(bare) <= MADE_BY:
-        raise SystemExit(f"instruments.yaml: `bare: {bare!r}` is not a list of the verbs that mint a form ({sorted(MADE_BY)}).")
-    return frozenset(bare)
-
-
 def load_forms(doc, deed_kinds: frozenset) -> dict:
     """The whole document's forms: `{id: Form}`, refusing an unknown top-level key and a repeated id."""
     if not isinstance(doc, dict):
@@ -168,10 +160,10 @@ def _load() -> tuple:
     if not INSTRUMENTS_YAML.exists():
         raise SystemExit(f"instruments.yaml not found at {INSTRUMENTS_YAML}")
     doc = load_yaml(INSTRUMENTS_YAML.read_text(encoding="utf-8")) or {}
-    return load_forms(doc, DEED_KINDS), load_bare(doc)
+    return load_forms(doc, DEED_KINDS)
 
 
-INSTRUMENTS, BARE_MADE_BY = _load()
+INSTRUMENTS = _load()
 PEACE_LETTER = "peace_letter"                 # the peace that is delivered; `peace` goes by envoy (BONDS/4, v17)
 PEACE_FORMS = ("peace", PEACE_LETTER)          # the `instruments.yaml` rows whose terms are a war: the fold, the chooser and WITNESS ask for them by name
 assert set(PEACE_FORMS) <= set(INSTRUMENTS), "instruments.yaml lost a peace row"
@@ -180,7 +172,6 @@ assert ACCORD_FORM in INSTRUMENTS, "instruments.yaml lost its `accord` row"
 
 
 def forms_made_by(verb: str, granted) -> tuple:
-    """THE FORMS AN ACT OF `verb` MAY NAME THROUGH A SEAT WHOSE GRANT CARRIES `granted` (`Tenure.granted_acts`): `None` first where the verb may make a bare one
-    (`BARE_MADE_BY`), then each form whose `made_by` is the verb and whose `grantor_act` the grant carries, in file order. The one reading of *which forms are
+    """THE FORMS AN ACT OF `verb` MAY NAME THROUGH A SEAT WHOSE GRANT CARRIES `granted` (`Tenure.granted_acts`): each form whose `made_by` is the verb and whose `grantor_act` the grant carries, in file order. The one reading of *which forms are
     offered*, for `decision/options.py::_form_fan`."""
-    return ((None,) if verb in BARE_MADE_BY else ()) + tuple(f.id for f in INSTRUMENTS.values() if f.made_by == verb and f.grantor_act in granted)
+    return tuple(f.id for f in INSTRUMENTS.values() if f.made_by == verb and f.grantor_act in granted)

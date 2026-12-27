@@ -240,7 +240,7 @@ def test_the_leave_covers_the_acceptors_territories_and_only_what_they_hold_ther
 
 
 def test_a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where_the_challenger_hates():
-    """FORMS (v19): a tribute needs a victory, a ward is never offered, no decree is blank, and a wrong that is neither grave nor hated is fought to first blood."""
+    """FORMS (v19): a tribute and a ward are never offered, no decree is blank, and a wrong that is neither grave nor hated is fought to first blood."""
     w = build_realm(0)
     SeasonDriver(w)
     office = HEAD_SEAT["Valorsmark"]

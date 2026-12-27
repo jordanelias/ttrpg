@@ -39,10 +39,6 @@
 # them (`warrant`, `avoidance`, `interdict`, `tithe`, `debt`) are not landed either.
 # [ASSUMPTION; medium; Jordan to correct; revert: delete this file, `data/instruments.py` and the `form` content key, and `issue` and `covenant` mint bare.]
 
-# THE VERBS WHOSE ACT MAY NAME NO FORM (v12 B32.05; none since v19 FORMS: a decree that says nothing is not offered): `decision/options.py::_form_fan` keeps the bare bag for
-# these beside one bag per form. A verb not listed always names a form (a covenant is the drawing-up of one). A subset of the `made_by` verbs, refused otherwise.
-bare: []
-
 forms:
   # ---- THE TEN OF `audits/15_INSTITUTIONS_COLONIAL.md` §4.3 (COL_A edit 1), as SYN_A §1 changes them, less the cells the header names. ----
   - id:          homage
