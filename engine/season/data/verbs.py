@@ -2040,7 +2040,7 @@ def act_key(verb: str, subject, operands) -> str:
     if voc is not None and ops.get(voc) is not None:
         key += f"#{ops[voc]}"
     if row is not None:
-        for n in row.known_person_operands():
+        for n in (*row.known_person_operands(), *((row.counterparty,) if row.counterparty_optional else ())):      # v19 JOINING: two askings are two acts
             if ops.get(n) is not None:
                 key += f">{ops[n]}"
     # CP-T04-02: AND THE CHOICE, FOR A ROW THAT CARRIES ONE (`CHOICE_SOURCED`, `marshal`'s `role` and `retreat_at`). A

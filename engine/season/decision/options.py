@@ -33,7 +33,7 @@ from ..data.requires import (
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT, NEWCOMER_PREFIX,
+    CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT, NEWCOMER_PREFIX, PERSON_DEMANDED,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
@@ -2406,10 +2406,13 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     if sitting:
         sitters = {i for i, name in q.occasions if name == "vacancy"}
         people = tuple(x for x in people if x in sitters)
-        # v19 JOINING (C4): AND SOMEONE OF THE PLACE, where they know nobody fit to sit whom they think well of. Appointed like anyone once raised.
-        if subject is not None and not any(x != p.id and regard(p, x, fx) > 0 for x in people):
+        # v19 JOINING (C4): AND SOMEONE OF THE PLACE, weighed like any candidate: a liked person beats a stranger, a stranger beats a disliked one. Appointed like anyone once raised.
+        if subject is not None:
             newcomer = f"{NEWCOMER_PREFIX}{subject}"
             people, sitters = (*people, newcomer), sitters | {newcomer}
+            # THE APPOINTMENT FOLLOWS THE RAISING: whoever called them into being offers them the seat (their own ledger holds that asking).
+            if any(c.predicate == PERSON_DEMANDED and c.subject == newcomer and c.doer == p.id for c in p.ledger):
+                people = (newcomer,)
     out = []
     for who in people:
         ops = _operands(p, row, q, subject, fx, {n: who for n in fan}, seat)
