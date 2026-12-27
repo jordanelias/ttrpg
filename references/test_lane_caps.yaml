@@ -7,8 +7,100 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 3923
-    warrants: []
+    base: 3853
+    warrants:
+      - batch: workplan v19 TOWN WALLS
+        added: 7
+        behaviour: >-
+          Every held town is defended by its own people; nobody without men marches; a person of name adds no troops
+          among soldiers; the townspeople's dead are written; a refused march uses up nothing; a march on the land meets its
+          towns; a tolerated entry is not fought.
+      - batch: workplan v19 ARMIES (2026-12-27)
+        added: 4
+        behaviour: >-
+          Each written power starts with its army in units, the same at every seed; an organised army fields no fewer than the muster it replaces; one order raises a unit and one roll says how many come;
+          a commander at war is prompted to raise.
+      - batch: workplan v19 TOWN WALLS, the hurt beside an army (2026-12-27)
+        added: 1
+        behaviour: >-
+          The townsfolk beside an army at home are cut by their whole loss, not by their dead alone.
+      - batch: workplan v19 TOWN WALLS besieging (2026-12-27)
+        added: 5
+        behaviour: >-
+          An army that outnumbers the walls shuts a town in, hungry, and its holder may yield after a season; one that does not is refused; the holder's won relief breaks the siege;
+          a besieger its treasury cannot feed goes home; a colleague's march does not carry him off.
+      - batch: v19 WORDS (2026-12-27)
+        added: 3
+        behaviour: >-
+          the chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing; a claim and a fight name the right doer
+      - batch: v19 COURT NAMED (2026-12-27)
+        added: 4
+        behaviour: >-
+          a case with a court waits for that court's sitting and no lesser seat rules it; a case opened by the act alone names its court by the opening seat and is ruled on there (a lay case and a Church one); a court with too few judges to
+          sit is not named and the case file says why
+      - batch: v19 PINS repair (2026-12-27)
+        added: 1
+        behaviour: >-
+          the offer taken whole on the development sheet stamps what decided each scene, as the automated chooser does; a meeting put off past the season keeps that note
+      - batch: v19 DELIVERED (2026-12-27)
+        added: 3
+        behaviour: >-
+          a covenant drawn up apart reaches its addressee by the post, he asks himself about it, and his word on it binds; his answer reaches the maker only when its road is run; an accord read by post binds land
+      - batch: v19 AGREEMENTS (2026-12-27)
+        added: 7
+        behaviour: >-
+          an agreement drawn up with the other side there passes into their hand and both know its terms; either side reads the other's breach; a sworn man's renewed
+          word puts his house's homage in force; homage is offered only by and to a house that can keep it; a paper in hand asks its holder once, and word or tearing up answers it;
+          drawing up terms in a meeting brings the maker's hand-over in the same scene, which fills none of the meeting's three
+      - batch: v19 own-failure repair (2026-12-27)
+        added: 1
+        behaviour: >-
+          a man's own failed attempt on another is not held as a wrong that other did him; a wrong seen with no doer named still is
+      - batch: v19 WAR'S HEIRS (WAR-009, 2026-12-27)
+        added: 3
+        behaviour: >-
+          A declared war passes to whoever takes the seat it was declared through and reads as no war, in at_war and in
+          the trouble list, while nobody can wage it; a war given up or ended stays ended and keeps the season it ended;
+          one war stands for a pair of factions.
+      - batch: MEASURE (workplan v19)
+        added: 2
+        behaviour: >-
+          One row of data removed or shuffled changes the built world and is put back; one lesson played to a success and to
+          a failure moves the learner's next chance, where the same success twice moves none.
+      - batch: workplan v19 OCCUPATION
+        added: 6
+        behaviour: >-
+          A lone traveller's draw leaves an army's occupation as it was. Marching home occupies nothing. A soldier who settles stops occupying. Nobody occupies or may seize a town by living in it; an army that marched in occupies it until it has gone;
+          the town's own people stand against an army.
+      - batch: v19 WOUNDS (2026-12-27)
+        added: 7
+        behaviour: >-
+          a named person mends one step each whole season without a new hurt; near death a person is kept (a crowd is not) and an act chosen before is not done; a duel on
+          agreed terms leaves nobody near death or marked; a fight to the death marks once; a lost field cuts no person of name and holds those who fail to get away where the
+          winner's seat can release them; from a sick bed one speaks and does nothing that takes a body
+      - batch: v19 MEANWHILE (2026-12-27)
+        added: 1
+        behaviour: >-
+          While a seated person has their page and has not answered, everyone else at that stretch has already chosen, each once.
+      - batch: v19 MEMORY (2026-12-27)
+        added: 1
+        behaviour: >-
+          A person who forgets a deed keeps the opinion and the grudge it gave them.
+      - batch: v19 SUCCESSION (2026-12-27)
+        added: 11
+        behaviour: >-
+          When the holder of a great seat dies, kin or else the house's own officers claim it and everything it held goes with it;
+          a child waits on the widow regent; a king who abdicated does not claim again; a refused appointment is not news of a
+          filled seat; and the news of an emptied seat reaches the realm (`tests/test_v19_succession.py`).
+      - batch: v19 SUCCESSION mends (2026-12-27)
+        added: 3
+        behaviour: >-
+          A banned kin heir does not shut the house's officers out of the seat, and an officer who may claim a head seat counts
+          its holder a rival (`tests/test_v19_succession.py`).
+      - batch: v19 PAGE (2026-12-27)
+        added: 1
+        behaviour: >-
+          The questions asked of everyone inside the step's one reading are the ones each is asked alone.
   engine:
     base: 1017
     warrants: []
@@ -16,8 +108,13 @@ lanes:
     base: 490
     warrants: []
   mass_battle:
-    base: 423
-    warrants: []
+    base: 421
+    warrants:
+      - batch: MB stress test (overkill, 2026-12-26)
+        added: 2
+        behaviour: >-
+          Two tests fight ticks in which more men are drawn from a unit than it has (two archer units on one unit of 100; a
+          melee on a front of one man), and read that each army's strength still equals the men in its cells.
   social_contest:
     base: 0
     warrants: []
