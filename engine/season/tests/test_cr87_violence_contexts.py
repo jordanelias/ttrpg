@@ -753,3 +753,16 @@ def test_his_own_failure_on_a_man_is_no_wrong_the_man_did_him():
             assert person_q.holds_dispute(p, B) is disputed, (kind, doer)
             assert any(person_q.deeds_judged(p, B)) is disputed, (kind, doer)
             assert [c.id for c in person_q.attributed_deeds(p.ledger, "rec_x")] == ["c_thing"]
+
+
+def test_a_commitment_given_up_wrongs_only_those_it_touches():
+    """NEWS (v19): a man lets go of a pledge. One who holds that same pledge is wronged; one to whom it was nothing hears it and holds no wrong."""
+    for shares, disputed in ((True, True), (False, False)):
+        w = P.tiny_world()
+        p = w.persons[A]
+        if shares:
+            w.add_tenure(Tenure("t_mine", A, "their_house", "commit", since=0))
+        p.ledger.append(Claim("c_who", A, B, person_q.RELEASE_KIND, True, 0, "told_by", 100, "own", 3))
+        p.ledger.append(Claim("c_what", A, "their_house", person_q.RELEASE_KIND, True, 0, "told_by", 100, "own", 3))
+        p.pursuits = {"honour": 1.0}
+        assert bool(person_q.dispute_grounds(p, B)) is disputed, (shares, person_q.dispute_grounds(p, B))

@@ -55,7 +55,7 @@ from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
 from .queries import cache, world_q
-from .queries.person_q import DUTY_OATHS, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import GIVEN_UP_KINDS, RELEASE_KIND, DUTY_OATHS, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -263,6 +263,9 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
             for r in refs or ():
                 if r:
                     _add(r)
+    # NEWS (v19): A COMMITMENT LET GO IS TOLD WITH WHAT WAS LET GO. The edge's own id names nothing a hearer can know; the thing it was to does (`person_q._released_touching`).
+    if e.kind == RELEASE_KIND:
+        out = list(dict.fromkeys(t.object if (t := edge_named(w, s)) is not None and t.kind in GIVEN_UP_KINDS and t.until is not None else s for s in out))
     # ⚠ B42.11: A KIND WHOSE ONE EARNER IS ITS DOER (`rosters.yaml: kinds_whose_subject_is_the_doer`) IS ABOUT THE ONE WHO EARNED IT. `duel.yielded`
     # is on `fight`'s and `accept`'s rows and earned by the yielder alone (`effects_combat.py`), so the `changes[]` name him; the anchor is the act's
     # actor, who is the yielder only when the accepter gives way, and under `both` it made every hearer of a CHALLENGER's yield also hold "the

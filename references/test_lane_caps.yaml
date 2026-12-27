@@ -45,6 +45,10 @@ lanes:
         behaviour: >-
           news of the realm reaches another town the day a rider could bring it and nobody draws to hear it; what a contested letter came to reaches its writer
           after the road there and back; a seat filled and heard of late is believed filled, not empty; one who has read a paper is still told what is since done with it
+      - batch: v19 NEWS, a commitment given up (2026-12-27)
+        added: 1
+        behaviour: >-
+          a commitment given up wrongs those it touches and nobody else who hears of it
       - batch: v19 MEANWHILE (2026-12-27)
         added: 1
         behaviour: >-

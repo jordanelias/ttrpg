@@ -72,6 +72,7 @@ from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
 from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
 from .person_q import heard_dead
+from .person_q import RELEASE_KIND
 from .person_q import own_station
 from ..data.rosters import seat_rank
 from ..data.arrangements import determining_arrangement
@@ -11064,7 +11065,7 @@ PETITION_RECORD_KIND = "petition"
 # A-46 (B12a.05): the one `never` kind `flows_in` admits as a move, keyed (`_creed_released`): the vow-break a
 # `release` of a creed `commit` earns (`verb_table.yaml: release` emits `commitment.ended` when an edge it closes is
 # a `commit`). A head seat's release is already a move through `joins` (`tenure.closed`).
-CREED_RELEASE_KIND = "commitment.ended"
+CREED_RELEASE_KIND = RELEASE_KIND
 PEACE_ACCEPTED_KIND = "peace.accepted"   # BONDS/4: a war commit given up by accepting a peace
 # What a petition is about: `person_q.ABOUT_KEYS`, the one owner of what a document is about (`_eff_petition`
 # mints it from the act's `subject`). `.get`, so a lost row reaches `check_strife_openers`'s refusal, not a KeyError.
