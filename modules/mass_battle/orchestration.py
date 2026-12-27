@@ -652,7 +652,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
             _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t, first_tick=_first_tick(charge, p))
         dmg_a += _pair_a
         dmg_b += _pair_b
-        # A broken unit shakes nobody: the shock a side takes is raised only by a unit that is still standing.
+        # A broken unit raises no envelopment shock: only a unit still standing does. Its stand draws (`stand_sites`) are not touched here.
         if _sh_a and not atom_b.routed: shocked_a = True
         if _sh_b and not atom_a.routed: shocked_b = True
     return {"dmg_a": dmg_a, "dmg_b": dmg_b, "engagements": len(pairs),

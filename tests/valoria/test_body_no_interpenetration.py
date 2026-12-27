@@ -120,7 +120,7 @@ def test_no_body_is_pushed_elsewhere_because_its_army_is_listed_second():
     assert stood[0] == stood[1]
 
 
-def test_a_broken_unit_shakes_nobody(monkeypatch):
+def test_a_broken_unit_raises_no_envelopment_shock(monkeypatch):
     import modules.mass_battle.orchestration as orch
     from engine.dice_engine import draw
     from modules.mass_battle import rngsource

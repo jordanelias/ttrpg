@@ -10,9 +10,10 @@ first: A first, then B first, each standing where it stood.
 
 WHAT IT PRINTS. Per army and way round: the wins of the body handed first and of the other, the drawn count, and the
 difference of the two win counts in standard deviations of a fair coin over the decided fields, `(x - y) / sqrt(x + y)`;
-then the same over both ways round together. A win is the grade's own (B17.01): a side that stands while its opponent routed
+then the same over both ways round together, by place in the list and by deployed body (A against B). A win is the grade's own (B17.01): a side that stands while its opponent routed
 or conceded; a field in which both sides are out, or neither, is drawn. The exit code is 1 when either army's difference
-over both ways round is 1.5 standard deviations or more. A field of the mixed army takes a few seconds, so give a small `n`
+over both ways round is 1.5 standard deviations or more, read either way: the first catches the order of the list, the
+second a fault in where a body is deployed, which cancels in the first. A field of the mixed army takes a few seconds, so give a small `n`
 for a quick look.
 
 THE CONTROL IT IS. A mirror cannot show a balance, only a bias: every asymmetry it finds (deployment row, the order
@@ -81,16 +82,17 @@ def _sd(x, y):
 
 # [JUSTIFIED: the probe's own sample count, a trial number and not a game magnitude]
 def run(rows, n=300):
-    """`{way round: {'first', 'second', 'drawn'}}` for the armies `rows`, counted by place in the list."""
-    tallies = {}
+    """`({way round: {'first', 'second', 'drawn'}}, {'A', 'B', 'drawn'})` for the armies `rows`: by place in the list, and by body."""
+    tallies, bodies = {}, {"A": 0, "B": 0, "drawn": 0}
     for way, b_first in (("A first", False), ("B first", True)):
         t = {"first": 0, "second": 0, "drawn": 0}
         first = "B" if b_first else "A"
         for seed in range(n):
             won = one_field(rows, seed, b_first)
+            bodies[won] += 1
             t["drawn" if won == "drawn" else "first" if won == first else "second"] += 1
         tallies[way] = t
-    return tallies
+    return tallies, bodies
 
 
 def main(argv):
@@ -98,12 +100,13 @@ def main(argv):
     fair = True
     for name, rows in armies().items():
         print(f"mirror of two {name} armies, {sum(r.troops for r in rows):g} troops each, seeds 0..{n - 1}", flush=True)
-        tallies = run(rows, n)
+        tallies, bodies = run(rows, n)
         both = {k: sum(t[k] for t in tallies.values()) for k in ("first", "second", "drawn")}
         for way, t in [*tallies.items(), ("both ways", both)]:
             print(f"  {way:<9}: handed first wins {t['first']}, second {t['second']}, drawn {t['drawn']}"
                   f" = {_sd(t['first'], t['second']):.2f} standard deviations")
-        fair = fair and _sd(both["first"], both["second"]) < _limit()
+        print(f"  by body  : A wins {bodies['A']}, B {bodies['B']} = {_sd(bodies['A'], bodies['B']):.2f} standard deviations")
+        fair = fair and _sd(both["first"], both["second"]) < _limit() and _sd(bodies["A"], bodies["B"]) < _limit()
     return 0 if fair else 1
 
 

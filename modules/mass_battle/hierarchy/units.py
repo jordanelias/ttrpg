@@ -2267,7 +2267,7 @@ def _relax_bodies(pos, near, moving, passes, depth=None, apart=None):
     _BODY_TOL), False if `passes` ran out first. Deterministic, no RNG, and independent of the order of `pos`: pairs
     are examined in an order read off where the two cells stand, never off their indices, so no answer depends on which
     army is listed first. A cell's place is (how far from the middle of all the cells, down and across; then its own
-    point), so two mirrored pairs sort together and the raw point only splits the tie. Compares squared distances and
+    point). This says nothing about which half of the field wins: a pair and its mirror image are not examined together. Compares squared distances and
     takes a square root only for a pair it pushes.
 
     `depth`, if given, is each cell's number of contacts away from a fixed body. Pairs are then examined nearest the
