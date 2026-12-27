@@ -16,6 +16,7 @@ from engine.season.queries.person_q import content_value
 from engine.season.queries.world_q import questions_for
 from engine.season.state.carriers import Claim, Proposition, Question, Record, Tenure
 
+from ._every_reason import every_reason
 from .test_cr28_propositions_heard import HEARD, _question, _utter_witnessed
 from .test_in53_vacancy_need import _formed, _know
 from .test_larder_reach import S, _reeve_world, _requisitions, _tell
@@ -69,7 +70,8 @@ def test_a_row_asking_its_subject_to_be_with_him_forms_on_nobody_he_believes_els
     assert {c.verb for c in _on_subject(w, PRESENT, ABSENT)} == {c.verb for c in seen_by_control}
 
 
-def test_covenant_forms_only_on_a_proposition():
+def test_covenant_forms_only_on_a_proposition(monkeypatch):
+    every_reason(monkeypatch)          # v19 FORMS: this hand-built world gives nobody a reason to draw a paper; the reasons are `test_accord.py`'s
     w, _ = _world()
     _utter_witnessed(w, PRESENT)
     _know(w, PRESENT, ABSENT)

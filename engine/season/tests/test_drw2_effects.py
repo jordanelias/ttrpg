@@ -47,11 +47,11 @@ def test_an_effect_off_the_list_or_on_the_wrong_place_or_with_a_wrong_value_is_r
     with pytest.raises(Unspecified, match=r"a drought is the poorest year"):
         _deck(_with("c_d", [{"kind": "set_spell", "spell": 0}]))
     with pytest.raises(Unspecified, match=r"`harbour`"):
-        _deck(_with("c_e", [{"kind": "site_band", "site": "dwelling"}], kind="harbour_town", scale="settlement"))
+        _deck(_with("c_e", [{"kind": "site_share", "site": "dwelling", "per_mille": 200}], kind="harbour_town", scale="settlement"))
     with pytest.raises(Forbidden, match=r"a poor year is felt"):
         _deck(_with("c_quiet", [{"kind": "set_spell", "spell": 1}], learns="addressee"))
     with pytest.raises(Unspecified, match=r"`harbour`"):
-        _deck(_with("c_f", [{"kind": "site_band", "site": "body"}], kind="harbour_town", scale="settlement"))
+        _deck(_with("c_f", [{"kind": "site_share", "site": "body", "per_mille": 200}], kind="harbour_town", scale="settlement"))
     with pytest.raises(Forbidden, match=r"goal id"):
         _deck({"id": "c_1", "family": "grievance", "text": "t", "source": "s", "effects": [{"kind": "goal", "goal": _goal("goal_twice")}]},
               {"id": "c_2", "family": "grievance", "text": "t", "source": "s", "effects": [{"kind": "goal", "goal": _goal("goal_twice")}]})
@@ -59,7 +59,7 @@ def test_an_effect_off_the_list_or_on_the_wrong_place_or_with_a_wrong_value_is_r
         _deck({"id": "c_g", "family": "grievance", "text": "t", "source": "s", "effects": [{"kind": "yield_scale", "territory": "T1", "scale": 0.5}]})
 
 
-def test_rot_takes_a_share_of_the_grain_and_a_storm_lowers_the_harbour_a_band():
+def test_rot_takes_a_share_of_the_grain_and_a_storm_a_share_of_the_harbour():
     w = build_realm(0, tensions=False)
     place = next(r for r in matter.PLACE_FINDERS["settlement"](w) if world_q.demanded(w, r).get("grain"))
     for r in matter.PLACE_FINDERS["settlement"](w):
@@ -74,11 +74,9 @@ def test_rot_takes_a_share_of_the_grain_and_a_storm_lowers_the_harbour_a_band():
 
     w = build_realm(0, tensions=False)
     before = {s.id: s.condition for s in w.sites.values() if s.kind == "harbour"}
-    place = _falls(w, _with("c_quay", [{"kind": "site_band", "site": "harbour"}], kind="harbour_town", scale="settlement"))
+    place = _falls(w, _with("c_quay", [{"kind": "site_share", "site": "harbour", "per_mille": 200}], kind="harbour_town", scale="settlement"))
     hit = matter._sites_of(w, place, "harbour")[0]
-    floors = sorted(w.fixtures.get("band_floors")["harbour"].values())
-    assert sum(f <= hit.condition for f in floors) == sum(f <= before[hit.id] for f in floors) - 1, (before[hit.id], hit.condition)
-    assert hit.condition < before[hit.id]
+    assert hit.condition == before[hit.id] * 4 // 5, (before[hit.id], hit.condition)
     assert [c for c in w.log if c.kind == "condition.worn" and c.changes[0].subject == hit.id]
 
 
@@ -133,7 +131,7 @@ def test_fever_lowers_the_household_and_flux_thins_the_garrison():
     assert w.persons[men[0]].weight == 2, "never below a cohort of two"
 
 
-def test_a_drought_is_the_territorys_poorest_year_from_its_day_to_the_years_end():
+def test_a_drought_is_the_territorys_poorest_year_from_its_day_to_the_next_harvest():
     card = _with("c_drought", [{"kind": "set_spell", "spell": 1}], kind="farming_territory", condition="not_poor_year")
     for seed in range(8):                                   # a seed whose first year has a farming territory not already poor
         w = build_realm(seed, tensions=False)
@@ -141,14 +139,14 @@ def test_a_drought_is_the_territorys_poorest_year_from_its_day_to_the_years_end(
             if matter._places_for(w, tensions.deck()[0], {}):
                 break
     territories = matter.PLACE_FINDERS["territory"](w)
-    w.tick = 2                                              # the card falls in the year's third season
-    was = {(t, tick): world_q.season_spell(w, t, tick) for t in territories for tick in range(0, 8)}
+    w.tick = 3                                              # the card falls in winter, after the harvest (v19 FIELDS)
+    was = {(t, tick): world_q.season_spell(w, t, tick) for t in territories for tick in range(0, 12)}
     place = _falls(w, card)
     top = max(w.fixtures.get("season_spell_draw"))
-    assert all(world_q.season_spell(w, place, tick) == top for tick in range(2, 4)), "from its day to the year's end"
-    assert all(world_q.season_spell(w, place, tick) == was[(place, tick)] for tick in range(0, 2)), "not before its day"
-    assert all(world_q.season_spell(w, place, tick) == was[(place, tick)] for tick in range(4, 8)), "the next year is its own"
-    assert all(world_q.season_spell(w, t, tick) == was[(t, tick)] for t in territories if t != place for tick in range(0, 8))
+    assert all(world_q.season_spell(w, place, tick) == top for tick in range(3, 7)), "from its day to the next harvest"
+    assert all(world_q.season_spell(w, place, tick) == was[(place, tick)] for tick in range(0, 3)), "not before its day"
+    assert all(world_q.season_spell(w, place, tick) == was[(place, tick)] for tick in range(7, 12)), "the year after that harvest is its own"
+    assert all(world_q.season_spell(w, t, tick) == was[(t, tick)] for t in territories if t != place for tick in range(0, 12))
 
 
 def test_a_territory_cards_news_reaches_the_people_in_its_settlements():
@@ -181,8 +179,9 @@ def test_the_old_wrong_is_drawn_at_the_worlds_making_and_never_after():
 
 def test_a_harvest_a_drought_made_poorer_names_the_card_among_its_causes():
     """FALSIFIERS: the drought is in the log and no `yield.taken` of the struck territory cites it; or one outside it does; or the grain that season is what
-    it is in the same world without the card (seed 3, where the harder obstacle turns the season's draw)."""
-    w, without = build_realm(3), build_realm(3)
+    it is in the same world without the card (seed 1, where the harder obstacle turns the harvest season's draw)."""
+    w, without = build_realm(1), build_realm(1)
+    w.tick = without.tick = 2          # the harvest season, when a year's grain comes in (v19 FIELDS)
     place = _falls(w, _with("c_dry", [{"kind": "set_spell", "spell": 1}], kind="farming_territory", condition="not_poor_year"))
     card = next(e.id for e in w.log if e.kind == "card.spell")
     by_id = {e.id: e for e in w.log}

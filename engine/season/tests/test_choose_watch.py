@@ -173,8 +173,7 @@ def test_decision_spread_counts_equal_through_hook_and_wrapper():
             scenes = real(p, v, s, ask_budget)
             q = getattr(v, "question", None)
             if q is not None:
-                # THE CHOOSER'S OWN CHAIN (`make_ranker`'s), up to the effort step: `settle_efforts` swaps a contested candidate for a higher-effort variant, and `attribute_top` takes that step itself.
-                # It is taken once: a second pass prices each variant against the raised scores of the others, and can raise one the chooser left alone.
+                # THE CHOOSER'S OWN CHAIN: the strike here, and the rest by `attribute_top`, which calls `choose.settle_and_order` as `make_ranker` does.
                 odds, fx = getattr(v, "odds", None), w.fixtures
                 cands = [c for c in opening_set(p, v, q, fx) if c.verb in foldable]
                 memo = CH.deliberation_memo(p, fx)
@@ -183,9 +182,6 @@ def test_decision_spread_counts_equal_through_hook_and_wrapper():
                 by = {id(c): sc(c) for c in cands}
                 cands = CH.strike_scruples(p, cands, fx, draw, lambda c: by[id(c)])[0]
                 by = {id(c): by[id(c)] for c in cands}
-                cands, by = CH.settle_confidences(cands, by)
-                cands, _ = CH.settle_conclusions(cands, by, p, fx, draw)
-                # efforts are NOT settled here: `attribute_top` settles them itself, and a second settling prices an effort against a pool the first has already changed
                 wrapped.append((p.id, DS.attribute_top(p, cands, fx, draw, odds, q)))
             return scenes
         return old

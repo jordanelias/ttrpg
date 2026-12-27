@@ -92,7 +92,7 @@ def route(row: dict, resolvable=None) -> list:
 def natural_shocks(w) -> frozenset:
     """B21s.01 (SH, CR-73): THE `(territory, tick)` PAIRS OF `w`'S LOG THAT ARE A NATURAL SHOCK, A LOW DRAW THAT BITES. A pair is one when the larder
     pass logged a `shortfall:<kind>` Observation (`SHORTFALL_PREDICATE`) at a `settlement` rung of that territory at `tick`, AND the territory's weather
-    draw of the season BEFORE (`world_q.season_band_of(w, territory, tick - 1)`, recomputed from its key: nothing was recorded during the run) is among
+    draw of the last harvest BEFORE it (`world_q.season_band_of` at `world_q.harvest_tick(w, tick - 1)`, recomputed from its key: nothing was recorded during the run) is among
     the lowest bands of `world_q.SEASON_BAND_FACTORS`. THE LAG IS MATTER'S ORDER (`loop/matter.py`, "LARDERS, THEN YIELD"): a season's larder is drawn
     against last season's stores and the yield replenishes afterwards, so a shortfall at `tick` is what the draw of `tick - 1` (and earlier) left, never
     `tick`'s own. [ASSUMPTION; Jordan to correct; revert: same-tick reading, the draw at `tick` itself, which is the row's literal text]. A shortfall
@@ -107,7 +107,7 @@ def natural_shocks(w) -> frozenset:
             for e in w.log for o in e.observed
             if str(o.predicate).partition(":")[0] == SHORTFALL_PREDICATE
             and o.subject in w.rungs and w.rungs[o.subject].kind == "settlement"}
-    return frozenset(p for p in seen if p[1] >= 1 and world_q.season_band_of(w, p[0], p[1] - 1) in low)
+    return frozenset(p for p in seen if (at := world_q.harvest_tick(w, p[1] - 1)) is not None and world_q.season_band_of(w, p[0], at) in low)
 
 
 def grade(row: dict, seen: Counter, act: Counter, has_sig: bool) -> tuple:

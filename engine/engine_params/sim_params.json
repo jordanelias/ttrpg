@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 627,
-    "uncited": 505,
+    "total": 626,
+    "uncited": 504,
     "of_which_assumption_grade": 7
   },
-  "count": 627,
+  "count": 626,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 64,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 331,
+    "engine.season.settings": 330,
     "engine.season.realm": 11
   },
   "params": [
@@ -4146,17 +4146,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.wear_draw",
-      "name": "wear_draw",
-      "value": false,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-523`, swept False (control, SHIPPED) / True (pool 4, step 0.12) / True (pool 6, step 0.08)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.site_band_pool_scale",
       "name": "site_band_pool_scale",
       "value": 1.0,
@@ -6808,13 +6797,13 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.labour_mode",
-      "name": "labour_mode",
-      "value": "on",
-      "kind": "other",
+      "key": "engine.season.settings.hands_at_founding",
+      "name": "hands_at_founding",
+      "value": [],
+      "kind": "vector",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-551`, swept on (SHIPPED) / off (the control: yield as before the hands counted) / on with every `site_crew` 0",
+      "note": "`H-551`",
       "citation": null,
       "citation_grade": null
     },
@@ -6997,11 +6986,11 @@
     {
       "key": "engine.season.settings.enmity_floor",
       "name": "enmity_floor",
-      "value": -0.08,
+      "value": -0.16,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1321`, swept -2 (control: unreachable) / -0.12 (forms none: the band's lower bound fails) / -0.08 (SHIPPED) / 0 (every hostile stance)",
+      "note": "`H-1321`, swept -2 (control: unreachable) / -0.16 (SHIPPED) / -0.12 and -0.08 (20 in two seasons: over the band) / 0 (every hostile stance)",
       "citation": null,
       "citation_grade": null
     },

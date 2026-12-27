@@ -41,7 +41,7 @@ import pytest
 
 from ..data import verbs as VERBS
 from ..data.matrix import Step, WriteClass
-from ..data.rosters import FACTION_BY_PROP, FACTION_CREED, PURSUIT_AXES, SEEN_PREDICATE, table, table_meta
+from ..data.rosters import FACTION_BY_PROP, FACTION_CREED, HEAD_SEATS, PURSUIT_AXES, SEEN_PREDICATE, table, table_meta
 from ..data.verbs import _OPENERS_FROM_EFFECTS, VERB_TABLE
 from ..decision import assemble
 from ..decision.budget import Allowance
@@ -352,6 +352,7 @@ def test_homage_is_not_offered_to_a_man_the_maker_knows_as_another_factions():
     for their, offered in ((other, False), (mine, True), (None, True)):
         w, _d = _world()
         duke = w.persons[DUKE]
+        duke.tenures.append(Tenure("high", DUKE, HEAD_SEATS[0], "hold", since=0))      # v19 FORMS: homage goes to a man who stands lower, so the maker stands high
         if their is not None:          # what he witnessed: OTHER giving his word, to that house
             duke.ledger += [Claim("k", DUKE, OTHER, joined, True, 0, "firsthand", 100, "own"), Claim("k2", DUKE, their, joined, True, 0, "firsthand", 100, "own")]
         assert "homage" not in [b.get("form") for b in _form_fan(duke, row, [{"subject": mine, "to": OTHER}], SEAT)], "a maker outside the house offers it none"

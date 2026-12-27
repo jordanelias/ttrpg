@@ -836,6 +836,9 @@ if not {STAKES_KEY, CHALLENGER_KEY, GROUNDS_KEY} <= set(RECORD_KIND_KEYS.get(CHA
         needs=f"a `{CHALLENGE_KIND}` row with all three keys, or the challenge mint and its stakes read retired",
         law="PC-10b -- a challenge's term rides `stakes` and its maker `challenger`; the person is `terms`; B28.38 -- its `grounds` the wrongs it answers")
 CHALLENGE_TERMS = roster("challenge_terms", ordered=True)
+CHALLENGE_TERM_WHEN = dict(roster_map("challenge_terms", "when"))     # v19 FORMS: the reason a challenger would name each term
+if set(CHALLENGE_TERM_WHEN) != set(CHALLENGE_TERMS) or not set(CHALLENGE_TERM_WHEN.values()) <= {"any", "grave_wrong", "hatred"}:
+    raise ValueError(f"`rosters.yaml: challenge_terms: when` must name a reason (any, grave_wrong, hatred) for each of {CHALLENGE_TERMS}, got {CHALLENGE_TERM_WHEN}")
 # v11 CP-T04-02 (B10-12): THE `record_kinds` MEMBER A STANDING ORDER IS, its two keys (B22.32: `role` left it, H-361), and the closed set
 # its `retreat_at` ranges over (`order_retreat_at`: a pointer at the mass-battle module's own vocabulary, `from_battle_orders`). Named once here, `CHALLENGE_KIND`'s shape, for the mint (`_eff_marshal`), the read
 # (`seam/wrappers/mass_battle.py::field_input`) and the chooser's fan (`data/verbs.py::CHOICE_RANGES`). Refused at import if
@@ -1164,21 +1167,25 @@ def check_season_terms(mapping: dict, seasons) -> dict:
 SEASON_TERMS = check_season_terms(roster_map("season_terms", "values"), SEASONS_OF_YEAR)
 
 
+from engine.dice_engine.dice_engine import Degree as _Degree   # noqa: E402
+
+
+#: ED-SE-0106: THE WEATHER A PLAYER CAN NAME, read off the ladder's band the season's draw landed in. [ASSUMPTION; Jordan to correct]
+WEATHER_OF_BAND = {_Degree.OVERWHELMING: "good", _Degree.SUCCESS: "ordinary", _Degree.PARTIAL: "ordinary", _Degree.FAILURE: "bad"}
+
+
 def check_season_band_factors(mapping: dict) -> dict:
-    """B12b.03: `rosters.yaml: season_band_factors` is keyed by EXACTLY the ladder's four band names (`dice_engine.DEGREE_LABEL`'s values; a band with
-    no key would index a missing factor, a key the ladder lacks is read by nothing) and each factor is a non-negative number (a `bool` is none).
-    A function, so a test can plant a drifted mapping and watch the load refuse."""
-    from engine.dice_engine.dice_engine import DEGREE_LABEL
-    bands = set(DEGREE_LABEL.values())
-    if set(mapping) != bands:
+    """`rosters.yaml: season_band_factors` is keyed by EXACTLY the three kinds of weather (`WEATHER_OF_BAND`'s values) and each factor is a
+    non-negative number (a `bool` is none). A function, so a test can plant a drifted mapping and watch the load refuse."""
+    kinds = set(WEATHER_OF_BAND.values())
+    if set(mapping) != kinds:
         raise Unspecified(
-            f"`season_band_factors` is keyed {sorted(mapping)}, and the ladder's bands are {sorted(bands)}", "rosters.yaml -- season_band_factors",
-            needs="one factor per band of `dice_engine.DEGREE_LABEL` and no other key",
-            law="A-54 -- the season's draw is graded on the one ladder; a band it can reach must have a factor")
+            f"`season_band_factors` is keyed {sorted(mapping)}, and the kinds of weather are {sorted(kinds)}", "rosters.yaml -- season_band_factors",
+            needs="one factor per kind of weather and no other key", law="ED-SE-0106 -- weather a season can have must have a factor")
     bad = [b for b, f in mapping.items() if isinstance(f, bool) or not isinstance(f, (int, float)) or f < 0]
     if bad:
         raise Unspecified(f"`season_band_factors` has no non-negative number for {sorted(bad)}", "rosters.yaml -- season_band_factors",
-                          needs="a factor of at least 0 for each band", law="A-54 -- a band's factor multiplies a yield; a negative one would mint a debt")
+                          needs="a factor of at least 0 for each kind", law="a factor multiplies a yield; a negative one would mint a debt")
     return dict(mapping)
 
 
@@ -2086,7 +2093,6 @@ def _load_finding_terms(mapping: dict, bands, terms, reads=()) -> dict:
 # four labels is a second owner (`test_jordan_no_definition_is_hardcoded_in_a_body` (retired)).
 from engine.dice_engine.dice_engine import DEGREE_LABEL as _DEGREE_LABEL   # noqa: E402
 from engine.dice_engine.dice_engine import DEGREE_ORDINAL as _DEGREE_ORDINAL   # noqa: E402
-from engine.dice_engine.dice_engine import Degree as _Degree   # noqa: E402
 DEGREE_BANDS = frozenset(_DEGREE_LABEL.values())
 # v9 SC-02 `22b` step 24: THE LADDER'S OWN ORDINAL (`DEGREE_ORDINAL`, 0-3, the social contest kernel's
 # numeric degree), keyed by the band's label, measured FROM THE HELD BAND (`Partial`): a determination's
