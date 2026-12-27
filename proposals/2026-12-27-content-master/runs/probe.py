@@ -1,4 +1,4 @@
-"""Copied from proposals/2026-12-27-era-and-regime-of-truth/runs/probe.py so these run alone. Forced-choice reachability: put one act in a named person's hands and run it through the real RESOLVE."""
+"""Copied from proposals/2026-12-27-era-and-regime-of-truth/runs/probe.py so these run alone; WSEED picks the world. Forced-choice reachability: put one act in a named person's hands and run it through the real RESOLVE."""
 import copy, json
 from engine.season.boot.realm import build_realm
 from engine.season.harness import storybar as SB
@@ -8,7 +8,8 @@ from engine.season.data.verbs import VERB_TABLE
 from engine.season.state.carriers import Act, Claim
 from engine.season.queries.world_q import home_of
 
-BASE = build_realm(0)
+import os
+BASE = build_realm(int(os.environ.get('WSEED','0')))
 A, B, V, H_ = "p_npc_020", "p_npc_050", "p_npc_052", "p_npc_021"
 TORBEN, LENNETH, EHREN, MARET, YRSA = "p_npc_031", "p_npc_032", "p_npc_070", "p_npc_002", "p_npc_003"
 

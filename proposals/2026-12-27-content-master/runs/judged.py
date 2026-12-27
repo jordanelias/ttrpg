@@ -28,13 +28,13 @@ def co(led,matter,said):
     return CO(led,matter,said)
 for m in (PQ,OP,EI): m.charge_offence=co
 before={x:rg(s,x,YRSA) for x in WHO}
-w,d,b=SB.drive(0,1,"off",world=s.w,draw_seed=draw)
+w,d,b=SB.drive(int(os.environ.get('WSEED','0')),1,"off",world=s.w,draw_seed=draw)
 ref=SB.refusal_sets(w,max(w.tick,0))[0]; seen={}
 for e in w.log:
     a=d.act_of.get(e.id)
     if a: seen[a.id]=a
 at=[(a.actor,a.verb,a.id not in ref) for a in seen.values() if a.actor!=YRSA and a.actor.startswith('p_npc') and YRSA in (str(subject_of(a)),str((a.payload or {}).get('to')) if isinstance(a.payload,dict) else '')]
 hearers={i for i,p in w.persons.items() if i!=YRSA and heard(p.ledger)}
-print(json.dumps(dict(arm=arm,draw=draw,regard={BASE.persons[k].name:v for k,v in before.items()},end={BASE.persons[k].name:rg(s,k,YRSA) for k in WHO},heard=len(hearers),
+print(json.dumps(dict(arm=arm,seed=int(os.environ.get('WSEED','0')),draw=draw,regard={BASE.persons[k].name:v for k,v in before.items()},end={BASE.persons[k].name:rg(s,k,YRSA) for k in WHO},heard=len(hearers),
  four=[f"{BASE.persons[a].name.split()[-1]} {v}{'' if ok else ' (refused)'}" for a,v,ok in at if a in WHO],others=Counter(v for a,v,ok in at if a not in WHO).most_common(8),
  cases=[(c.subject_matter.get('terms'),c.subject_matter.get('offence')) for c in w.records.values() if c.kind=='case'])))
