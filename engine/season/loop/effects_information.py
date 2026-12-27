@@ -25,6 +25,7 @@ from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import WARRANT_MARK                     # v17 NOTICE/2: the mark `warrant`'s effect writes
 from ..data.rosters import is_faction_proposition
+from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT      # v19 COURT NAMED: whose court a seat opens a case in
 from ..data.matrix import matrix_row
 from ..data.requires import HEARING_KEY, REQUIRES_OPERANDS, Observation
 from ..data.rosters import (
@@ -54,6 +55,7 @@ from ..queries.world_q import (
     challenge_stands,                                      # WAR/1: a second call-out of a man while the first is open
     is_citation,                                           # v16 R04.c3 B28.33: a citation's answer window, wound as a challenge's
     _word_answers, made_at, minting_verb,  # v19 AGREEMENTS
+    DOCKET_VENUE, ground_of, judging_set, lawful,  # v19 COURT NAMED
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -283,7 +285,7 @@ def _determinable(row_id: str) -> bool:
     return kinds_of(row) <= DETERMINABLE_DISPOSALS and row["close"] != "consent"      # B27.02: every kind a band-mapped row may dispose; a scalar row's one, as before
 
 
-def _docket_item(matter, arrangement, petition, date=None, arranger=None, rig=0.0, case=None) -> dict:
+def _docket_item(matter, arrangement, petition, date=None, arranger=None, rig=0.0, case=None, venue=None) -> dict:
     """ONE DOCKET ITEM AS AN ACT WRITES IT -- `World.docket`'s shape, the one owner for the two
     acts that put a matter before a room (`open_case` by remit, `carry` by right) and for MATTER's `dock_petitions` (S-R04.c3.01). `date` is the
     sitting's Date when the matter fills a slot CALENDAR formed (`_eff_open_case`, v9 SC-01
@@ -291,10 +293,14 @@ def _docket_item(matter, arrangement, petition, date=None, arranger=None, rig=0.
     V2 p2 §H) are who arranged its sitting and how hard, a `rig_levels` member: the builder reads
     them (`seam/wrappers/sigma.py::arranged_by`); `carry` arranges nothing and writes `None`, `0`. `case` (B24.01, `IS-B2-SC-02`) is the
     `Record` `open_case` minted for the matter (`DOCKET_CASE`); `carry` mints none and writes `None`, the carried petition being its own file.
-    Read it through `world_q.case_file_of`, never by the key."""
-    return {"date": date, "matter": matter,
+    Read it through `world_q.case_file_of`, never by the key. v19 COURT NAMED: `venue` is the court a case opened in play waits at (`world_q.DOCKET_VENUE`, its opener's seat rung), written only
+    where there is one, so an item `carry` or MATTER writes is unchanged."""
+    item = {"date": date, "matter": matter,
             DOCKET_ARRANGEMENT: arrangement, DOCKET_PETITION: petition,
             DOCKET_ARRANGER: arranger, DOCKET_RIG: rig, DOCKET_CASE: case}
+    if venue is not None:
+        item[DOCKET_VENUE] = venue
+    return item
 
 
 def _mint_document(w: "World", a: "Act", kind: str, content, rung: str,
@@ -552,6 +558,29 @@ def _eff_marshal(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     return _mint_document(w, a, ORDER_KIND, content, _seat_rung(w, a))
 
 
+#: v19 COURT NAMED: the row a computed case names, by the authority of the seat that opens it. [ASSUMPTION; medium; Jordan to correct; replaced by the charge when SENTENCE lands]
+_COURT_BY_AUTHORITY = {"polity": "legal_trial", "church": "inquisition_hearing"}
+_COURT_OF_THE_HEAD = {"church": "excommunication_deliberation"}      # from the authority's head seat (the Confessor)
+
+
+def _court_for(w: "World", a: "Act", matter: str) -> tuple:
+    """`(row, venue, why_not)` for a case `a` opens on the person `matter`: the row by the opening seat's authority, the court the seat's rung. `why_not` is the sentence a player reads where that court may
+    not judge the accused (`gate.may_determine`) or has fewer judges able to sit than the row's `quorum` -- then `row` and `venue` are `None`. All `None` for a seat with no authority or rung."""
+    seat = w.offices.get(a.via) if a.via else None
+    authority = AUTHORITY_BY_FACTION.get(seat.faction) if seat is not None else None
+    row = _COURT_OF_THE_HEAD.get(authority) if HEAD_SEAT.get(getattr(seat, "faction", None)) == a.via else None
+    row = row or _COURT_BY_AUTHORITY.get(authority)
+    if row is None or seat.rung is None:
+        return None, None, None
+    at = ground_of(w, matter)
+    if not may_determine(w, a.actor, a.via, matter, row, at=at) or not lawful(w, ARRANGEMENTS[row]):
+        return None, None, f"No {authority} court may judge this accused where they stand."
+    able = {p for p in judging_set(w, seat.rung, matter) if p != matter and any(may_determine(w, p, t.object, matter, row, at=at) for t in w.persons[p].tenures if t.kind == "hold" and t.live and t.object in w.offices)}
+    if len(able) < (ARRANGEMENTS[row].get("quorum") or 1):
+        return None, None, f"The {authority} court has too few judges to sit on this."
+    return row, seat.rung, None
+
+
 @effect_for("open_case")
 def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """PLAN POSITION `19` -- A CASE IS OPENED: the matter goes on the docket, and a case file is
@@ -564,7 +593,7 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
       * THE CASE FILE -- `_mint_document`, the one mint (`create_record`/`issue`/`petition`'s), so
         the row's `Record.exists`/`Record.stages` are written exactly as `create_record` writes them:
         the act's declared stages, else the RITE'S (`_declared_stages`, the rite's issues as its labels; v12 B24a.05, CR-61: the `H-80` labels are gone from this kind). Kind `case`, its content `{terms: <the matter>, charge: <the opener's `said`, as a dict>, arrangement:
-        <the row the act named, else None>}` (v12 B25.09, S2C §1; `rosters.yaml: record_kinds.case`). Opening is a remit act and is not drawn: whether the case is won is `determine`'s draw.
+        <the row the act named, else the opener's court's (`_court_for`), else None>}` (v12 B25.09, S2C §1; `rosters.yaml: record_kinds.case`). Opening is a remit act and is not drawn: whether the case is won is `determine`'s draw.
       * THE DOCKET ITEM -- `{"date": ..., "matter": <subject>, DOCKET_ARRANGEMENT: ...,
         DOCKET_PETITION: ...}`, `World.docket`'s own shape. v9 SC-01 FIRED-SLOT STEP (#453 pass-1
         step 4): WHERE A SITTING WHOSE VENUE HOLDS THE MATTER HAS AN EMPTY SLOT (`world_q.slot_for`:
@@ -574,8 +603,8 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         [ASSUMPTION; medium; Jordan to correct -- Jordan names another key] THE VENUE IS THE MATCH
         KEY, walked up from the matter's place (`slot_for`'s docstring has the reading and its
         REVERT: append the dateless item always, the pre-step shape, and every slot stays empty).
-        The case file is still drawn up at the opening seat's rung; which sitting hears the matter
-        is the matter's place, not the opener's.
+        v19 COURT NAMED: a case on a person that names no row is heard by the opener's court, at
+        the opening seat's rung, and fills only that court's slot (`_court_for`).
 
     G4 -- WHAT IT NAMES: THE CASE FILE, whole, as `create_record` names its Record; it always moves
     (a new id). ⚠ THE DOCKET APPEND IS NOT A NAMED SUBJECT AND CANNOT BE ONE: `Subject`'s three shapes
@@ -599,11 +628,10 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     binds). Two readers answer `_eff_determine`'s old objection to a key *"nobody else reads"*: the
     determination reads the row's `disposes:`, and `interrogate`/the contested bench will read the
     petition's charge (#453 step 5). A COMPUTED `open_case` carries neither (no operand channel names
-    them, `H-80`/§F1) and writes both `None`. TWO MORE DECLINES, before
+    them, `H-80`/§F1), so it names no petition. TWO MORE DECLINES, before
     anything is built, so a docket never names what does not exist: an arrangement no
     `arrangements.yaml` row carries, and a petition that is not a Record of kind `petition`.
-    ⚠ WHICH arrangement a computed case is heard under is NOT DERIVED here -- no source exists
-    (`queries/world_q.py::judging_set` records the gap); a hand-built act declares it.
+    v19 COURT NAMED: where the act names no arrangement and the matter is a person, the row follows the authority of the seat that opens it (`_court_for`).
 
     v12 B24a.05 (CR-61): A RESTART IS A NEW CASE. A matter whose docket item names a case file that is gone (burned: `case_file_held`) is not before the room -- the opening is
     admitted, the dead item's matter is cleared as a determination clears one, and a new file is minted and named."""
@@ -647,30 +675,44 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         said, offence = wrong
     # S-R04.c3.04: the file records its accuser, the opener. B27.33: and rests on what he can cite -- his held claims about the accused, entered as `filed` stages by the one filer (`_filed_stages`).
     content = {"terms": matter, "charge": said._asdict() if isinstance(said, Said) else None, "arrangement": arrangement, "accuser": a.actor, "offence": offence}
+    # v19 COURT NAMED (`ED-SC-0100`): A CASE NAMES ITS COURT. Where the act named no row and the accused is a person, the row follows the authority of the seat that opens it and the court is that
+    # seat's rung; a court that may not judge the accused, or has too few judges to sit, is not named: the file says so in words and the matter is not left waiting.
+    venue, unheard = None, None
+    if arrangement is None and matter in w.persons:
+        arrangement, venue, unheard = _court_for(w, a, matter)
+    if venue is not None or unheard is not None:
+        content.update({"arrangement": arrangement, **({"unheard": unheard} if unheard else {})})
+    if unheard is not None and any(r.kind == CASE_KIND and isinstance(r.subject_matter, dict) and (r.subject_matter.get("accuser"), r.subject_matter.get("terms"), r.subject_matter.get("unheard")) == (a.actor, matter, unheard)
+                                   for r in w.records.values()):
+        return NO_CHANGE      # he has been told this already, and nothing about the court has changed
     filed, cited = _opener_cites(w, a, matter)
     made = _mint_document(w, a, CASE_KIND, content, _seat_rung(w, a),
                           stages=[*_declared_stages(w, a, RITES[ARRANGEMENTS[arrangement or _FALLBACK_ROW]["rite"]]["issues"]), *filed], earns=_CASE_OPENED)
     if not made.subjects:             # the id is taken (`_mint_document`'s decline)
         return NO_CHANGE
     case = made.subjects[0].id        # the minted Record's id: the item names the file it was opened with (B24.01, `IS-B2-SC-02`)
-    citation = _citation(w, a, matter, case)     # v16 R04.c3 B28.33: the party's summons, beside the file
+    citation = None if unheard is not None else _citation(w, a, matter, case)     # v16 R04.c3 B28.33: the party's summons, beside the file
 
     def perform() -> None:
         made.apply()
-        citation.apply()
         for dead in items:            # a restart: the matter's items whose file is gone (and his own waiting request, `docket_holds`) leave the docket, as a determination takes a matter off it
             dead["matter"] = None
-        slot = slot_for(w, matter)        # read at the write, so two cases never share one slot
+        if citation is None:          # no court to sit: the file alone, with its reason, and nothing on the docket
+            return
+        citation.apply()
+        # read at the write, so two cases never share one slot; a case with a court takes a slot of that court's sittings alone (a petition to the King is not heard by a duke)
+        slot = carried_slot(w, matter, venue) if venue is not None else slot_for(w, matter)
         arranger, level = a.actor, float(rig)
         if slot is not None:              # the sitting's slot, filled where it stands (`date` kept)
             # an opener who rigged nothing leaves the forum to the one who convened the sitting, where he rigged it (`_eff_convene`)
             convened = w.dates.get(slot.get("date")) or {}
             if level == 0 and convened.get(RIG_KEY):
                 arranger, level = convened.get(DOCKET_ARRANGER), float(convened[RIG_KEY])
-            slot.update(_docket_item(matter, arrangement, petition, slot.get("date"), arranger, level, case))
+            slot.pop(DOCKET_VENUE, None)      # a reused slot keeps no earlier case's court
+            slot.update(_docket_item(matter, arrangement, petition, slot.get("date"), arranger, level, case, venue))
         else:
-            w.docket.append(_docket_item(matter, arrangement, petition, None, arranger, level, case))
-    return Change(made.subjects + citation.subjects, perform, causes=cited)      # B27.34: the Events the filed claims were occasioned by
+            w.docket.append(_docket_item(matter, arrangement, petition, None, arranger, level, case, venue))
+    return Change(made.subjects if citation is None else made.subjects + citation.subjects, perform, causes=cited)      # B27.34: the Events the filed claims were occasioned by
 
 
 #: v16 R04.c3 B28.33: the one kind an opening earns, for the case file and the citation alike -- the row's first `emits:` (`case.opened`), read off the table; its other kind
@@ -742,6 +784,7 @@ def _dock(w: "World", matter, row, petition, slot_of) -> None:
         return
     convened = w.dates.get(slot.get("date")) or {}
     rigged = convened.get(RIG_KEY)
+    slot.pop(DOCKET_VENUE, None)
     slot.update(_docket_item(matter, row, petition, slot.get("date"), convened.get(DOCKET_ARRANGER) if rigged else None, float(rigged or 0)))
 
 
