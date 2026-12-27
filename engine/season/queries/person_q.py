@@ -128,7 +128,7 @@ def kept_grudge(p: Person, referent: str) -> float:
 
 def holds_kept(p: Person, referent: str) -> bool:
     """Is there anything from forgotten deeds that `p` could forgive `referent`?"""
-    return kept_opinion(p, referent) < 0 or kept_grudge(p, referent) > 0
+    return kept_opinion(p, referent) < -1e-9 or kept_grudge(p, referent) > 1e-9
 
 
 def tied_to(p: Person) -> set:
@@ -160,7 +160,7 @@ def held_longer(p: Person, cited, tick: int) -> "Callable":
 
 def opinions_resting_on(p: Person, going) -> list:
     """WHOM `p`'S OPINION MAY REST ON THE CLAIMS `going`: the subject and the doer of every deed he holds of a moment one of them was laid down,
-    everyone he saw at that moment (a sighting pairs a deed to its hand by `(when, lap)`), and the holder a leaving claim names. Sorted, never
+    everyone he saw at that moment (a sighting pairs a deed to its hand by `(when, lap)`), and the holder a leaving `held_by` claim names. Sorted, never
     himself."""
     when = {(c.when, c.lap) for c in going}
     seen = _seen_index(p.ledger)
@@ -174,7 +174,7 @@ def opinions_resting_on(p: Person, going) -> list:
         elif c.predicate == SEEN_PREDICATE:
             out.add(getattr(c.value, "who", None))
     for c in going:
-        if c.predicate in (HELD_BY_PREDICATE, HAND_PREDICATE) or c.predicate in HOLD_OPEN_KINDS:
+        if c.predicate == HELD_BY_PREDICATE:
             out.add(c.value)
     return sorted(r for r in out if isinstance(r, str) and r != p.id)
 
@@ -186,7 +186,7 @@ def fade_kept(p: Person, tick: int, fade: float) -> None:
     for referent, row in p.remembered.items():
         worn = (1.0 - fade) ** max(0, tick - row[1])
         value, grudge = kept_opinion(p, referent) * worn, kept_grudge(p, referent) * worn
-        if abs(value) > 1e-3 or grudge > 1e-3:
+        if abs(value) > 1e-3 or abs(grudge) > 1e-3:
             out[referent] = (value, tick, len(forgiven_since(p, referent)), grudge)
     p.remembered = out
 
@@ -1411,7 +1411,7 @@ def regard(p: Person, referent: str, fx=None) -> float:
         regard = stance_toward(p, x) + judged_gain · judged + told_valence_gain · told
                  + sentence_gain · sentenced - dues_valence · dues_unmet(p, x) + heritage_regard(p, x)
 
-    the stored half (`stance_toward`, the person's own stance rows) plus `deeds_judged`'s two
+    the stored half (`stance_toward`, the person's own stance rows, plus `kept_opinion`, what forgotten deeds still give) plus `deeds_judged`'s two
     halves (v9 IN-18 `G1`) plus the sentences he holds of `x` (B27.04, `sentenced_deeds`, at `sentence_gain`, shipped 1.0) plus the dues unmet at his door (B38.07, `dues_unmet`, at `dues_valence`, shipped 2.0) plus the caste estimate (v11 CR-31,
     `heritage_regard`, at `heritage_gain`). With no `fx`, or with every gain 0 -- the CONTROL (the first two ship live at 0.5,
     `H-192`/`H-193`) -- it is the stored half exactly and reads no ledger. ⚠ `judged_gain` IS NOT

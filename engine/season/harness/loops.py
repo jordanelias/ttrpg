@@ -158,7 +158,7 @@ STEM_READS = {
     # `dispute`'s reads; `custody_seat` -- the captive's restraint, the seats that reach him, and the warrants held or heard of with the Event that minted each
     "at_liberty":    _TENURE,
     "answerable":    (("Record.stages", "?"), ("Record.subject_matter", "?"), ("Person.claim_ledger", "?")),
-    "forgivable":    (("Person.stance", "?"), ("Person.claim_ledger", "?")) + _TENURE,
+    "forgivable":    (("Person.stance", "?"), ("Person.claim_ledger", "?"), ("Person.remembered", "?")) + _TENURE,
     "holdable":      (("Office.exists", "?"), ("Record.exists", "?"), ("Record.subject_matter", "?"), ("Person.claim_ledger", "?"), (EVENT, "?")) + _TENURE,
     "keeps":         (("Office.exists", "?"),) + _TENURE,      # REFUSE/3: `keeps_store` -- the holds, the actor's `reside` and the exercised seat's ground
     "exists":       None,
@@ -203,7 +203,7 @@ STEP_READS = (
             (("Person.claim_ledger", "+"), (EVENT, "+")), "WIT"),
     # loop/witness.py::witness -- `evict_over_cap`; emits nothing
     Process("WITNESS: eviction comparator", (("Person.claim_ledger", "+"),),
-            (("Person.claim_ledger", "-"),), "WIT"),
+            (("Person.claim_ledger", "-"), ("Person.remembered", "?")), "WIT"),
     # loop/matter.py::_lattice_strain (v9 IN-35) -- a BROKEN neighbour pulls (`-`; B12a.63), and the
     # pull is wear (`-`); emits through the wear write's `condition.worn`
     Process("MATTER: lattice coupling", (("Site.condition", "-"),),

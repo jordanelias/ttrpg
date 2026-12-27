@@ -5816,7 +5816,8 @@ def opinion_of(w: World, p: Person, faction: str) -> float:
 
 def faction_regarded(w: World, p: Person, faction: str) -> tuple:
     """WHOM `p` REGARDS ON A FACTION'S BEHALF -- `opinion_of`'s regard term's input, and the persons whose mention turns `p` toward it (B21b.08's leave
-    body asks the same set): the faction's PRESENT head (`head`, a succession moves it) or, where it has none, the subject of its creed Proposition (a
+    body asks the same set; a member known only through forgotten deeds is one of `p.remembered`, so one whose forgotten deed weighed nothing leaves
+    the set, a stated limit): the faction's PRESENT head (`head`, a succession moves it) or, where it has none, the subject of its creed Proposition (a
     living person), then every doer `p`'s OWN ledger names (`person_q.deed_doers` over every deed kind) who is a live member of it. `p` himself never."""
     inside = set(members(w, faction))
     creed = w.propositions.get(faction)

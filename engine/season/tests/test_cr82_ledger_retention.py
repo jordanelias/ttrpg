@@ -1,7 +1,7 @@
 """CR-82 (B10-09 close two, `ED-IN-0319`) -- WHAT A PERSON KNOWS OF OTHERS IS KEPT FOR YEARS, NOT SEASONS.
 Jordan, 2026-11-04: "people don't stop knowing people or claims that quickly". The lever is `ledger_cap`
 (`data/fixtures.py`, H-09's injected value), raised 200 -> 3200; the S20/S34 comparator
-(`state/ledgers.py::eviction_key`) is unchanged.
+(`state/ledgers.py::eviction_key`) is unchanged (MEMORY, v19, ranks `held_longer` ahead of it).
 
 MEASURED at four and eight seasons (`build_realm(s)`, the cap swept after build, `harness/storybar.py::drive`, PYTHONHASHSEED=0), the
 236 acquaintance claims `seed_acquaintances` writes still held at season 4: seed 1, 6 at cap 200 and 208 at
@@ -77,6 +77,7 @@ def test_a_forgotten_deed_leaves_the_opinion_it_made():
     p.ledger.extend(Claim(f"cl_fill{i}", p.id, "nobody", "filler", i, 40, "firsthand", 100, "own") for i in range(5))
     w.tick = 1
     before, held = person_q.regard(p, other, fx), list(p.ledger)
+    wronged = person_q.grievance_against(p, other, fx, w.tick).deeds
     w.step = Step.WITNESS
     token = mint_token(w, WriteClass.INTERIOR)
 
@@ -88,6 +89,7 @@ def test_a_forgotten_deed_leaves_the_opinion_it_made():
         witness.forget(w, token, p, len(p.ledger) - 1, frozenset())
     assert person_q.regard(p, other, fx) == pytest.approx(before, abs=1e-9)
     kept = person_q.kept_opinion(p, other)
+    assert person_q.grievance_against(p, other, fx, w.tick).deeds == pytest.approx(wronged, abs=1e-9)
     assert person_q.holds_kept(p, other), "a forgotten wrong can still be forgiven"
     mine, p.remembered = p.remembered, {}
     assert person_q.regard(p, other, fx) > before + 0.001, "the control: without the kept opinion the grudge is gone"

@@ -228,7 +228,7 @@ rows:
     class:   "INTERIOR"
     social:  "false"
     by:      "MEMORY (v19; ED-IN-0320): the opinion kept of a deed the ledger cap forgets, written by the forgetting"
-    emits:   "`claim.deposited`"
+    emits:   "—"
   - kind:    "Person"
     field:   "coherence"
     steps:   [RES]

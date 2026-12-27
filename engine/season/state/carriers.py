@@ -944,7 +944,7 @@ class Person:
     # A belief is a `commit` to an OUGHT, not a field (`04:179` / `04:980`, PART D row 44): `Person`
     # carries no `beliefs`.
     ledger: list[Claim] = field(default_factory=list)
-    # MEMORY (`ED-IN-0320`): `{referent: (value, season, forgiveness marks counted)}`, the opinion kept of deeds forgotten at the ledger cap. His
+    # MEMORY (`ED-IN-0320`): `{referent: (regard, season, forgiveness marks counted, wrong)}`, the opinion kept of deeds forgotten at the ledger cap. His
     # own memory, written only at WITNESS (`write_matrix.yaml` `(Person, remembered)`), read through `queries/person_q.py::kept_opinion`.
     remembered: dict = field(default_factory=dict)
     # Part D carries `(Person, body)`; a row naming a field the class lacks is

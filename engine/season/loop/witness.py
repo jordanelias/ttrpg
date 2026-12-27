@@ -727,8 +727,8 @@ def forget(w, token, p, cap: int, cited) -> None:
     lost = {}
     for r in referents:
         after = read(r)
-        value, grudge = before[r][0] - after[0], max(0.0, before[r][1] - after[1])
-        if value or grudge:
+        value, grudge = before[r][0] - after[0], before[r][1] - after[1]     # both signed: a sighting that leaves can name a hand
+        if abs(value) > 1e-9 or abs(grudge) > 1e-9:
             lost[r] = (value, grudge)
     if lost:
         w.write("remembered", token, lambda: keep_opinions(p, lost, w.tick),
@@ -1079,9 +1079,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if band != NOTICE_FAILURE:
                 seen_by.pop((pid, e.id), None)
                 fan.append((pid, e, ch))
-    # THE CAP, ONE BODY FOR EVERY DEPOSIT THAT CAN FILL A LEDGER: the fan's, and since v9 FI-03 the found
-    # deposit after it (one rule, two callers -- the loop below called it inline until then).
-    cited = set()
+    cited = set()      # what a paper or a case rests on, read for the cap at the end of this step
     for r in w.records.values():
         content = r.subject_matter if isinstance(r.subject_matter, dict) else {}
         if r.kind == CHALLENGE_KIND:
@@ -1089,15 +1087,15 @@ def witness(self, token: Token, events: list[Event]) -> int:
         elif r.kind == CASE_KIND:
             said = [content.get("charge")] + [st[4]._asdict() for st in r.stages if world_q.is_filed(st) and isinstance(st[4], Said)]
             cited.update((c["subject"], c["predicate"], str(c["value"])) for c in said if c)
+        elif r.kind == ACCOUNT_KIND and content.get(ACCOUNT_SAID_KEY):
+            c = content[ACCOUNT_SAID_KEY]
+            c = c._asdict() if isinstance(c, Said) else c
+            cited.add((c["subject"], c["predicate"], str(c["value"])))
     fade = w.fixtures.claim_decay() / w.fixtures.get("confidence_default") if w.fixtures.get("grievance_fades") else 0.0
     for _pid, p in sorted(w.persons.items()):     # kept opinions wear with the season, once, for everyone, whether or not he forgets today
         if any(row[1] < w.tick for row in p.remembered.values()):
             w.write("remembered", token, lambda p=p: fade_kept(p, w.tick, fade),
                     record_kind="Person", fieldname="remembered", driver="Event")
-
-    def _cap(p) -> None:
-        if len(p.ledger) > cap:
-            forget(w, token, p, cap, cited)
 
     def _deposit(p, c, e, also=(), found=False) -> None:
         """THE ONE GATED DEPOSIT: `c` into `p`'s own ledger, emitting `claim.deposited` caused by the
@@ -1672,8 +1670,6 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if regime:
                 ac = _credit(w, ac, pid, _chain[-1], regime, conf)
             _deposit(p, ac, e)
-        if len(p.ledger) > cap:
-            _cap(p)
     # B24p.22: A DEPOSIT BESIDE THE FAN'S AND THE FINDER'S -- WHAT A SITTING SHOWED, INTO THE OWN LEDGER OF EACH PERSON IN ITS ROOM (V2 p2 §J). One sitting is read once, off the first of
     # the Events its act emitted (each carries the same `ending`); `_sitting_claims` owns what is deposited and to whom, and nothing here reads a true attribute.
     # After the fan, as the purview append and the found deposit are, so every deposit the fan makes lands in the order it did; the cap applies as to any deposit.
@@ -1683,7 +1679,6 @@ def witness(self, token: Token, events: list[Event]) -> int:
             sat.add(e.causes[0])
             for p, c in _sitting_claims(self, w, e, conf):
                 _deposit(p, c, e)
-                _cap(p)
     # v9 FI-03 (`ED-FI-0002`): THE SIXTH DEPOSIT -- WHAT A FINDING UNCOVERED, INTO THE FINDER'S OWN LEDGER.
     # RESOLVE's per-act bookkeeping asked the `inquiry` role what each Event uncovered and kept the answer
     # on the driver (`self.findings`, `seam.find_trail`); here the finder comes to hold what a WITNESS of
@@ -1697,14 +1692,12 @@ def witness(self, token: Token, events: list[Event]) -> int:
         for e in events:
             for p, f, c in _found_claims(self, w, e, claim_rule, conf, mode, gain, cfx):
                 _deposit(p, c, e, also=(f.id,))
-                _cap(p)
     # B12c.10 (`IS-B3-SE-06`): THE SEVENTH DEPOSIT -- THE HIDDEN PLACES A SEARCH NAMED, INTO THE FINDER'S OWN LEDGER, after the found deposit and for the same reason. With no hidden place
     # authored (`World.hidden_places` empty, the control) `found_places` answers `None` at its first test and nothing is deposited.
     if w.hidden_places:
         for e in events:
             for p, c in _found_place_claims(self, w, e, conf):
                 _deposit(p, c, e, found=True)
-                _cap(p)
     # B28.06 (S1-D §3; C3-C7, D-48's precedent): A CHALLENGE NOBODY ACCEPTED READS AS DECLINED WHEN A STAGE OF ITS RECORD RIPENS. For each `term.matured` on a
     # `challenge` Record that `world_q.challenge_declined_by` reads declined (served at least `challenge_answer_ticks` ago, no answer of his), every person whose OWN
     # ledger holds a claim of the challenge takes `(the challenged, challenge.declined, True)` -- a deed of the challenged, judged at its `deed:` cells -- at
@@ -1734,7 +1727,6 @@ def witness(self, token: Token, events: list[Event]) -> int:
             dc = Claim(H(w.world_seed, w.tick, pid, f"{tag}:{e.id}"), pid, challenged, kind, True, w.tick,
                        CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], held, "own", e.day, doer=pid if pid == challenged else None)
             _deposit(p, dc, e)
-            _cap(p)
     # ED-FA-0059: AN ORDER RUN OUT UNANSWERED IS WITHHELD IN THE EYES OF WHO GAVE IT (`world_q.order_ignored_by`) -- a claim in his ledger alone, so `person_q.suspicions` counts silence as it
     # counts an open refusal, and nobody else learns of it. Once per writ: he holds no such claim already. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
     for e in (x for x in events if x.kind == world_q.STAGE_MATURED_KIND):
@@ -1745,13 +1737,16 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 continue
             _deposit(p, Claim(H(w.world_seed, w.tick, p.id, f"silent:{e.id}:{c.subject}"), p.id, c.subject, COMPLIANCE_WITHHELD, True, w.tick,
                               CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
-            _cap(p)
     w._in_parallel_map = False
     # v17 M.D2: A LETTER THAT FOUND NOBODY CAME BACK. Its writer learns of the one it was for that it lapsed, as one knows by a paper's business; what became of him he is not told.
     for writer, e, sought, day in post.lapsed:
         p = w.persons[writer]
         _deposit(p, Claim(H(w.world_seed, w.tick, writer, f"lapsed:{e.id}:{sought}"), writer, sought, LETTER_LAPSED, True, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", day), e)
-        _cap(p)
+    # THE CAP, ONCE PER PERSON, AFTER EVERY DEPOSIT OF THE STEP (`forget`): this season's claims rank with the tied, so a day's news is
+    # never dropped for arriving late in the step, and the cost of reading what is kept is paid once.
+    for _pid, p in sorted(w.persons.items()):
+        if len(p.ledger) > cap:
+            forget(w, token, p, cap, cited)
     # S9.3/S28: WITNESS NEVER TOUCHES A BELIEF. Nothing above writes `pursuits` -- its row
     # admits RES only, so a WITNESS attempt would raise rather than be caught by inspection.
     TRACE.step("WITNESS", "leave")
