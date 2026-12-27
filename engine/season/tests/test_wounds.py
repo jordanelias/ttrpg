@@ -97,7 +97,6 @@ def test_a_lost_field_cuts_no_named_person_and_holds_those_who_fail_to_get_away_
     held = {t.subject: t.object for t in w.tenures if t.kind == "detain" and t.live}
     assert held and set(held) < set(defenders), (held, defenders)           # some are taken, not all
     assert {seat_faction(w, o) for o in held.values()} == {seat_faction(w, SEAT)}, held        # the winner's side, never an enemy court
-    assert all(world_q._may_close_custody(w, o, p) for p, o in held.items()), held             # nobody is held where nothing could release them
     holders = {o: world_q.hold_force(w, o).subject for o in held.values()}
     assert all(world_q.place_of(w, p) == world_q.place_of(w, holders[o]) for p, o in held.items()), "a prisoner is brought to the holder of the seat"
     assert all(w.persons[p].body == bodies[p] for p in attackers), "the winning side is not harmed"

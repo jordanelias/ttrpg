@@ -1199,9 +1199,10 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
 def _captor_seat(w: "World", a: "Act", target: str, winners: list, attacker_won: bool, prisoner: str) -> Optional[tuple]:
     """WOUNDS (CRT-008): `(seat, place)` A PERSON TAKEN ON A LOST FIELD IS HELD AT -- a seat of the winning side, and the place its holder stands, where the
-    prisoner is brought, such that the holder could one day release them there (`may_determine` asked `at` that place; a custody nothing could release is
-    never opened, `_eff_capture`'s rule). The winner's army commander's seats first, then the seat the march was made through where the marcher won, then
-    the winning faction's others. `None`: they get away, hurt. [ASSUMPTION; medium; Jordan to correct]"""
+    prisoner is brought. The winner's army commander's seats first, then the seat the march was made through where the marcher won, then the winning
+    faction's others; of those, one whose holder could release them there (`may_determine` asked `at` that place) comes before one that could not, whose
+    prisoner waits for a peace's terms (decision B6, WAR AND PEACE's line). `None`, the winning side holding no seat: they get away, hurt. [ASSUMPTION;
+    medium; Jordan to correct]"""
     faction = seat_faction(w, a.via) if attacker_won else field_defender(w, a.via, target)
     commander = army_commander(w, faction, winners)[1]
     seats = sorted(t.object for t in (w.persons[commander].tenures if commander is not None else ()) if t.kind == "hold" and t.live and t.object in w.offices)
@@ -1209,12 +1210,13 @@ def _captor_seat(w: "World", a: "Act", target: str, winners: list, attacker_won:
         seats.append(a.via)
     if faction is not None:
         seats += sorted(o for o in w.offices if seat_faction(w, o) == faction)
-    for seat in seats:
+    found = []                              # (could not release them, order, seat, place)
+    for n, seat in enumerate(seats):
         held = hold_force(w, seat)
         place = None if held is None or held.subject == prisoner else place_of(w, held.subject)
-        if place is not None and w.contain_ascends(prisoner, place) and may_determine(w, held.subject, seat, prisoner, at=place):
-            return seat, place
-    return None
+        if place is not None and w.contain_ascends(prisoner, place):
+            found.append((not may_determine(w, held.subject, seat, prisoner, at=place), n, seat, place))
+    return min(found)[2:] if found else None
 
 
 def _siege(w: "World", target: str) -> Change:
