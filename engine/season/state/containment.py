@@ -37,7 +37,7 @@ class _LiveEdges:
     `stamp` (`World.tenure_extent`) catches: `_view` rebuilds on a changed stamp.
 
     THE BOUND. The edges are filed by `(kind, subject)` (`by`), by `(kind, object)` (`to`), by `kind` (`all`) and by id (`ids`). Outside a
-    parallel map only `edges_of` a `hold` or a `contain`, and `descendants`, read it; every other question scans the store there (`_frozen`). Any of the four rewritten in place, or a list edited by hand, moves no stamp and is not seen until the next `discard_caches`.
+    parallel map only `edges_of` and `edges_to` a `hold` or a `contain`, and `descendants`, read it; every other question scans the store there (`_frozen`). Any of the four rewritten in place, or a list edited by hand, moves no stamp and is not seen until the next `discard_caches`.
     The game does neither outside the store's own writers, which all move it; a harness that rewrites an edge by hand must discard."""
     __slots__ = ("stamp", "by", "to", "all", "ids")
 
@@ -93,8 +93,8 @@ def edges_of(w: "World", kind: str, subject: Optional[str]) -> list:
 
 
 def edges_to(w: "World", kind: str, obj: Optional[str]) -> list:
-    """`edges_of`, asked from the other end: every `kind` Tenure whose object is `obj`."""
-    view = _frozen(w)
+    """`edges_of`, asked from the other end: every `kind` Tenure whose object is `obj`; the same view answers it for the same kinds."""
+    view = _view(w) if kind in ("hold", "contain") else _frozen(w)
     if view is not None:
         return view.to.get((kind, obj), [])
     return [t for t in w.tenures if t.kind == kind and t.object == obj]
