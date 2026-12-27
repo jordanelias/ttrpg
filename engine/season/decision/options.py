@@ -2235,6 +2235,8 @@ def _war_other_side(o: _Offer, subject, to) -> bool:
     return subject in o.wars and to not in o.ours
 
 
+WAR_REASONS = frozenset({"war_other_side", "beaten_by_them"})      # the reasons for a paper drawn up on a war
+
 #: FORMS (v19, decision C9): ONE READER PER `instruments.yaml: offered_when`, each off what the person knows. A form none of them admits is not on the list.
 FORM_REASONS = {
     "war_other_side": _war_other_side,
@@ -2280,8 +2282,10 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
     granted = frozenset(a for t in p.tenures if t.kind == "hold" and t.live and t.object == seat for a in t.granted_acts) if seat else frozenset()
     forms = forms_made_by(row.verb, granted)
     offer = _Offer(p, bags, granted)
+    # A WAR IS OFFERED ONLY ITS OWN FORMS: any other paper on it would have its taker give their word to the war (`_eff_covenant`, `at_war`).
     return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms
-            if f is None or FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))]
+            if f is None or ((b.get("subject") not in offer.wars or INSTRUMENTS[f].offered_when in WAR_REASONS)
+                             and FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to")))]
 
 
 def _stores_giver(row: "VerbRow") -> Optional[str]:
