@@ -1,6 +1,6 @@
 # Valoria workplan v19, part 8: the strife deck, and what makes events a story (amendment of 27 December)
 
-## Status: ADOPTED 2026-12-27 (`ED-WR-0116`; asked for in `ED-WR-0115`). One critic read it (verdict: adopt with thirteen changes, all made below). Section 4, era and regime, is HELD and builds nothing until its cards, on the wording of `ED-WR-0117`, are adopted. Resolves nothing at runtime.
+## Status: ADOPTED 2026-12-27 (`ED-WR-0116`; asked for in `ED-WR-0115`). One critic read it (verdict: adopt with thirteen changes, all made below). Section 4, era and regime, builds only through its cards in `_part10` (adopted, `ED-WR-0120`). Section 1.3 waits on the ruling on moves (`_part10`, CARD COUNT). Resolves nothing at runtime.
 
 Seven cards, six added to wave 3 and one to wave 4. Part 4 built the first called card (GATHERINGS) and said that
 no card makes an era or an arc cause anything. Jordan has since ruled that the strife deck is built out in full,
