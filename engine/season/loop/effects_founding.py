@@ -4,7 +4,7 @@ Holds the pair that grows the
 world rather than only wearing it down (`ARCH` F.20): `found` mints a Rung of whatever kind a works
 plans, `build` mints a Site at condition 0. `_works_named` (what a works names, plans and is placed
 at) is this pair's own reading of their operand and stays local -- nothing outside `found`/`build` calls it; so does `_cost` (v9
-IN-28, `H-166`: what a plan costs the works' rung, `rosters.yaml: works_cost`). See `effects_shared.py`
+IN-28, `H-166`: what a founding costs the works' rung, `rosters.yaml: works_cost`; `build` pays no counted goods, v19 MATERIALS). See `effects_shared.py`
 for `effect_for`, `_operand` and the shared §10-ladder refusal `_decline_ascent`. v9 IN-12 step 11
 adds `raze`, the closer of `H-166` limit 3: the one verb that ends a Rung (`w.rungs` shrinks).
 """
@@ -14,8 +14,8 @@ from __future__ import annotations
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
 from ..data.requires import Observation
-from ..data.rosters import RUNG_KINDS, SITE_KINDS
-from ..queries.world_q import PRICED_STEM, made_id, may_ruin, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
+from ..data.rosters import RUNG_KINDS, SITE_KINDS, WORKS_NEEDS
+from ..queries.world_q import LACKS_STEM, PRICED_STEM, made_id, may_ruin, without_material, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
 from ..state.carriers import Rung, Site, Tenure
 from ..state.gate import NO_CHANGE, Change, Subject, declined
 from ..state.ids import H
@@ -49,10 +49,10 @@ def _works_named(w: "World", a: "Act") -> tuple:
     return (rec, plan, w.rungs[at])
 
 
-def _cost(w: "World", rec, plan: str, res: "Resolution | None", verb: str, *, carries: bool):
+def _cost(w: "World", rec, plan: str, res: "Resolution | None"):
     """v9 IN-28 (`H-166` limit 1), DRAWN SINCE B12c.21 (`14_VERBS_MATERIAL_C` §3 (e)) -- `(the rung that pays, {matter kind:
-    (consumed, carried)}, the band it was priced at)` for a works of `plan`, or `None` with the reason TRACEd when it cannot be
-    paid. `found`'s and `build`'s one reading of the price, so the two verbs cannot come to disagree about what a plan costs.
+    (consumed, carried)}, the band it was priced at)` for a founding of `plan`, or `None` with the reason TRACEd when it cannot be
+    paid. `found`'s one reading of the price (`build` pays no counted goods, v19 MATERIALS).
 
     THE PAYER IS THE WORKS' RUNG, `Record.rung` -- where the works is kept, and where a `transfer`
     delivers matter to it (r2 `04` §A.6.6, intent: *"the cost is paid by `transfer` into the works'
@@ -60,20 +60,18 @@ def _cost(w: "World", rec, plan: str, res: "Resolution | None", verb: str, *, ca
     what lets several hands stock one works. THE PRICE is `rosters.yaml: works_cost`, read through
     the fixture so `H-166`'s sweep reaches it.
 
-    THE BAND PRICES THE OUTLAY (B12c.21): `Fixtures works_outlay[verb][band]` per-mille of each price cell is CONSUMED, rounded
-    UP to whole units (`H-560`). Where the verb `carries` (`found`), the rest of the price is CARRIED into the made thing at a
-    winning band, so the payer puts down the whole price and the band decides how much arrives; at `Failure` nothing is made and
-    nothing is carried. Where it does not (`build`), the consumed share is the whole outlay: under the price a cheap build, over
-    it an overrun. The payer's debit is consumed plus carried, per kind, at every band -- no matter is created. No band (`res`
-    `None`: a hand-built call outside the fold) is the arithmetic before the draw: `found` carries the whole price, `build`
-    consumes it.
+    THE BAND PRICES THE OUTLAY (B12c.21): `Fixtures works_outlay["found"][band]` per-mille of each price cell is CONSUMED, rounded
+    UP to whole units (`H-560`), and the rest is CARRIED into the founded rung at a winning band, so the payer puts down the whole
+    price and the band decides how much arrives; at `Failure` nothing is made and nothing is carried. The payer's debit is consumed
+    plus carried, per kind, at every band -- no matter is created. No band (`res` `None`: a hand-built call outside the fold)
+    carries the whole price.
 
-    DECLINES, each a refusal that emits (`found.refused` / `build.refused`), never a free place:
+    DECLINES, each a refusal that emits (`found.refused`), never a free place:
       * the plan has NO PRICE (no `works_cost` row -- `body`, `person`, `settlement` and above:
         the roster's note says why each); a missing row is not a cost of zero;
       * the works' rung is no rung;
       * a price cell is not a whole number of units, at least one (`whole_amount`, H-306);
-      * the table names no share for the band, or a share that is no whole per-mille, at least 0 (or, where the verb carries,
+      * the table names no share for the band, or a share that is no whole per-mille, at least 0 (or
         above 1000 at a winning band: a carried part below zero) -- the control arm names no `Failure` row, so a lost draw is
         refused there, as it was before the draw;
       * the rung cannot meet the band's total of every kind -- r2 §A.6.6's MATTER-STALL, *"a scaffolding
@@ -97,7 +95,7 @@ def _cost(w: "World", rec, plan: str, res: "Resolution | None", verb: str, *, ca
                f"units, at least one, is no price")
     else:
         held = payer.stores or {}
-        owed = _outlay(w, verb, band, price, carries)
+        owed = _outlay(w, band, price)
         if owed is not None and band == _PARTIAL and any(held.get(k, 0) < c + r for k, (c, r) in owed.items()):
             TRACE.decision(f"{rec.id} drew {band} and {payer.id!r} holds {dict(sorted(held.items()))}: short of the "
                            f"{plan}'s overrun {dict(sorted(owed.items()))}", "H-560",
@@ -105,9 +103,9 @@ def _cost(w: "World", rec, plan: str, res: "Resolution | None", verb: str, *, ca
                            alternatives=["decline it (a Partial that overran would cost nothing)",
                                          "make it and leave the store negative (matter from nowhere)"])
             band = _FAILURE
-            owed = _outlay(w, verb, band, price, carries)
+            owed = _outlay(w, band, price)
         if owed is None:
-            why = f"`works_outlay` names no share of a {verb} at band {band!r}, or no whole per-mille one"
+            why = f"`works_outlay` names no share of a found at band {band!r}, or no whole per-mille one"
         else:
             short = {k: c + r for k, (c, r) in sorted(owed.items()) if held.get(k, 0) < c + r}
             if short:
@@ -127,24 +125,23 @@ def _price_of(w: "World", plan: str):
     return (w.fixtures.get("works_cost") or {}).get(plan)
 
 
-def _outlay(w: "World", verb: str, band, price: dict, carries: bool):
+def _outlay(w: "World", band, price: dict):
     """`{matter kind: (consumed, carried)}` of `price` at `band` (`_cost`'s arithmetic), or `None` where `works_outlay` prices
-    no such band. `band` `None` is the arithmetic before the draw (the whole price carried where the verb carries, else
-    consumed). `consumed` is the per-mille share rounded UP; `carried` the rest of the cell where the verb carries and the
-    band made something, else 0."""
+    no such band. `band` `None` is the arithmetic before the draw (the whole price carried). `consumed` is the per-mille share
+    rounded UP; `carried` the rest of the cell where the band made something, else 0."""
     if band is None:
-        return {k: ((0, n) if carries else (n, 0)) for k, n in price.items()}
-    per_mille = ((w.fixtures.get("works_outlay") or {}).get(verb) or {}).get(band)
+        return {k: (0, n) for k, n in price.items()}
+    per_mille = ((w.fixtures.get("works_outlay") or {}).get("found") or {}).get(band)
     lost = band == _FAILURE
     if (not isinstance(per_mille, int) or isinstance(per_mille, bool) or per_mille < 0
             # [JUSTIFIED: engine/season/hole_register.yaml H-560 -- 1000 is the per-mille unit `works_outlay` is stated in (a unit, not a tuned value)]
-            or (carries and not lost and per_mille > 1000)):
+            or (not lost and per_mille > 1000)):
         return None
     out = {}
     for k, n in price.items():
         # [JUSTIFIED: engine/season/hole_register.yaml H-560 -- 1000 is the per-mille unit `works_outlay` is stated in (a unit, not a tuned value)]
         consumed = -((-n * per_mille) // 1000)
-        out[k] = (consumed, n - consumed if carries and not lost else 0)
+        out[k] = (consumed, 0 if lost else n - consumed)
     return out
 
 
@@ -215,7 +212,7 @@ def _eff_found(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         return _decline_ascent(
             f"a founding does not ascend the §10 ladder -> a {plan} under the "
             f"{parent.kind} {parent.id!r}")
-    paid = _cost(w, rec, plan, res, a.verb, carries=True)
+    paid = _cost(w, rec, plan, res)
     if paid is None:
         # S-R04.c6.01: an UNPRICED plan says so on the refusal's Event (`_cost` gives its reason to the trace alone); a priced plan whose rung cannot pay is the Event's other reads.
         return NO_CHANGE if _price_of(w, plan) else declined(Observation(rec.id, PRICED_STEM, False))
@@ -277,11 +274,9 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     Site (S12), written in the same construction -- there is no Tenure to judge, so no gate basis is
     asked beyond the matrix row's own.
 
-    PAID FOR (v9 IN-28, `H-166` limit 1): the plan's `works_cost` is CONSUMED out of the works'
-    rung, one-sided -- the timber goes into the fabric (`_cost`, `found`'s one reading of the price).
-    DRAWN SINCE B12c.21 (`contests: "a task"`): the band prices the outlay (`Fixtures works_outlay`: under the price at
-    `Overwhelming`, over it at `Partial`, an overrun); at `Failure` (or a `Partial` the rung could not meet) no Site
-    stands, the `Failure` share is consumed, and the payer, named, earns `build.failed`.
+    WHAT IT NEEDS, NOT WHAT IT PAYS (v19 MATERIALS, ED-SE-0105): no counted goods are consumed. The plan's `works_needs` names wood and iron, and each must be had where the
+    works stands, from its own territory or by an open road to one with lots (`world_q.without_material`). It is drawn (`contests: "a task"`): at `Failure` no Site stands and the
+    maker earns `build.failed`.
 
     HELD THROUGH ITS RUNG, NOT BY A `hold` OF ITS OWN: a `hold` never reaches a Site
     (`rosters.yaml: hold_object_kinds` is `[Office, Rung, Record, Proposition]`; r2 §A.10.1, intent:
@@ -291,10 +286,10 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
     DECLINES (`NO_CHANGE` -> `build.refused`): the subject is no works or its `at` is no rung
     (`_works_named`, `found`'s one reading); the plan is not a `site_kinds` member (a works to found
-    a Rung is `found`'s); the works has already built (`made_id`'s id is taken); the plan has no
-    price or its rung cannot pay it (`_cost`). ⚠ `site_kinds` CARRIES `body`, WHICH ITS OWN NOTE SAYS
-    *"IS NOT A SITE"*: since v9 IN-28 a works planning a `body` is refused because `works_cost`
-    prices none -- the ROSTER refusing it, not a kind literal here (`H-166` limit 4, narrowed; the
+    a Rung is `found`'s); the works has already built (`made_id`'s id is taken); the plan needs wood or iron
+    the place cannot get (`rosters.yaml: works_needs`, `world_q.without_material`). ⚠ `site_kinds` CARRIES `body`, WHICH ITS OWN NOTE SAYS
+    *"IS NOT A SITE"*: a works planning a `body` is refused because `works_needs`
+    names none -- the ROSTER refusing it, not a kind literal here (`H-166` limit 4, narrowed; the
     `body` row stays in `site_kinds` for `band_floors`).
 
     G4 -- WHAT IT NAMES: THE SITE, whole, earning `site.built`; it always moves (absent -> present)."""
@@ -304,27 +299,21 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     sid = made_id(rec, plan)
     if sid in w.sites:
         return NO_CHANGE
-    paid = _cost(w, rec, plan, res, a.verb, carries=False)
-    if paid is None:
+    wants = WORKS_NEEDS.get(plan)
+    if wants is None:
         return NO_CHANGE
-    payer, owed, band = paid
-
-    def outlay() -> None:
-        # CONSUMED, ONE-SIDED: the band's outlay goes into the fabric (or, lost, into nothing) and is not credited anywhere
-        # ([ASSUMPTION; medium; Jordan to correct], rosters.yaml `works_cost`, `Fixtures works_outlay`).
-        for kind, (consumed, _carried) in sorted(owed.items()):
-            if consumed:
-                _debit(payer, kind, consumed)
-    if band == _FAILURE:
-        # B12c.21: A LOST BUILDING (or a `Partial` its rung could not meet, `_cost`): no Site, the `Failure` share consumed, the payer named.
-        return Change((Subject.entity("rungs", payer.id, "build.failed"),), outlay)
+    short = {m: why for m in wants if (why := without_material(w, rung.id, m)) is not None}
+    if short:
+        TRACE.decision(f"{rec.id} cannot build a {plan} at {rung.id!r}: {'; '.join(short.values())}", "v19 MATERIALS / ED-SE-0105",
+                       chose="change nothing, so the fold emits the refusal", alternatives=["build it from nothing"])
+        return declined(*(Observation(rung.id, f"{LACKS_STEM}:{m}", True) for m in short))       # the refusal's Event says which, so the actor holds it
+    if res is not None and res.degree == _FAILURE:
+        return NO_CHANGE
     site = Site(sid, rung.id, plan, condition=0)
 
     def perform() -> None:
         w.sites[sid] = site
-        outlay()
-    return Change((Subject.entity("sites", sid, "site.built"),
-                   Subject.entity("rungs", payer.id, "site.built")), perform)
+    return Change((Subject.entity("sites", sid, "site.built"),), perform)
 
 
 @effect_for("raze")

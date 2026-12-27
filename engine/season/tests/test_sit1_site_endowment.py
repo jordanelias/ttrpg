@@ -14,7 +14,7 @@ from ..data.geography import geography
 from ..harness.populated import run
 
 OVERRIDDEN = sorted(FX.SITE_ENDOWMENT["settlement"])
-PRODUCING = ("harbour", "seam", "field")
+PRODUCING = ("harbour", "field")          # FIXTURE EDIT, NAMED (v19 MATERIALS): the `seam` kind is gone
 
 
 def _yield(w, sid) -> dict:
@@ -38,7 +38,8 @@ def test_an_overridden_settlement_is_given_other_sites_than_its_territory_row():
         assert same != (sid in OVERRIDDEN), sid          # the ruins have no territory row to differ from; their ground is asserted below
         checked += 1
     assert checked >= 37 and [s for s in OVERRIDDEN if s < "S-101"] == ["S-030", "S-032", "S-036"]
-    assert {"grain", "ore"} <= set(_yield(shipped, "S-036")) and "grain" not in _yield(control, "S-036")
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): S-036's override is its field alone (its seam's ore is gone), against a territory row of nothing.
+    assert set(_yield(shipped, "S-036")) == {"grain"} and _yield(control, "S-036") == {}
 
 
 def test_the_three_ruins_are_given_their_ground_and_only_locked_ground_does_not_wear():

@@ -43,13 +43,13 @@ from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's 
 from ..data.requires import (SPELL_STEM, 
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
-from ..data.rosters import (
+from ..data.rosters import (MATERIALS, territory_id_of,
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
-    RECIPES, RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
+    RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
@@ -2125,6 +2125,39 @@ def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] 
     return draw_factory(w.world_seed, lambda: year)(region, "season_spell").pick(spells)
 
 
+def without_material(w: World, rung_id: str, material: str) -> Optional[str]:
+    """v19 MATERIALS (ED-SE-0105): WHY A WORKS AT `rung_id` CANNOT HAVE `material`, or `None` where it can. A territory with `some` or `lots` has its own; one with
+    `none` gets it from a territory with `lots` that an open road reaches (`_beyond_towns`: war cuts it); a works in no town is served by any town of its territory.
+    A rung in no territory of the geography file (a duchy, the realm, a hand-built world) is not asked. One line a player can read."""
+    levels = geo_data.material_levels()
+    here = territory_id_of(enclosing_territory(w, rung_id))
+    if here not in levels or levels[here][material] != "none":
+        return None
+    town = settlement_at(w, rung_id)
+    towns = [town] if town is not None else _towns_of(w, enclosing_territory(w, rung_id))
+    reach = _beyond_towns(w)
+    if any(levels.get(territory_id_of(enclosing_territory(w, t)), {}).get(material) == "lots" for s in towns for t in (reach.get(s) or ()) if w.rungs[t].kind == HUNGER_KIND):
+        return None
+    return f"no {material} here, and no open road to any"
+
+
+def material_map(w: World, pid: str) -> Optional[str]:
+    """v19 MATERIALS: what the map says where `pid` stands -- his territory's fixed wood and iron levels, and `a smithy offers arms` where a sound one stands and iron can be
+    had; `None` for a man in no town or no mapped territory. WHO READS WHAT (`04` §C.11, `AX-2`): the holder of the town or of its territory is told off the reading `build`
+    asks (`without_material`, open roads and war, now); anyone else only off what the map itself holds, a territory's own iron."""
+    town = home_settlement(w, pid)
+    land = None if town is None else enclosing_territory(w, town)
+    levels = geo_data.material_levels().get(territory_id_of(land))
+    if levels is None:
+        return None
+    words = [{"lots": f"lots of {m}", "some": f"{m} enough", "none": f"no {m} here"}[levels[m]] for m in MATERIALS]
+    if any(x.kind == "smithy" and x.condition > 0 and settlement_at(w, x.rung) == town for x in w.sites.values()):
+        holds = any(h is not None and h.subject == pid for h in (hold_force(w, town), hold_force(w, land)))
+        if (without_material(w, town, "iron") is None) if holds else levels["iron"] != "none":
+            words.append("a smithy offers arms")
+    return "map: " + " · ".join(words)
+
+
 def harvest_tick(w: World, tick: Optional[int] = None) -> Optional[int]:
     """THE LAST SEASON THAT BROUGHT A HARVEST IN, at or before `tick` (default `w.tick`): the newest one whose `season_terms` `yield` is above 0, which is autumn
     (ED-SE-0106). `None` where no harvest has come yet."""
@@ -3218,7 +3251,7 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
         D = Σ_k demanded(w, S, draw)[k]       what the cohorts under S need of the larder this season
         G = Σ_k delivered(w, S, draw)[k]      what the draw gives them (the next draw, when `draw` is None)
         A = Σ stores of S and every rung beneath it (`_subtree`), of the kinds `demanded` names
-            (timber, ore and coin are stored and not eaten, `rosters.yaml: subsistence_weight`)
+            (coin and arms are stored and not eaten, `rosters.yaml: subsistence_weight`)
 
       * `unmet` = D − G, in UNITS: what the draw leaves unfed under S. It is NOT `census`'s `eaters_short`,
         which COUNTS the persons short in the LAST MATTER's record (`World._subsistence_shortfall`);
@@ -3299,25 +3332,6 @@ def failed_harvest_at(w: World, rung_id: str) -> bool:
     return any(sum(held.get(kind, 0) for held in stores) < seasons * need for kind, need in demanded(w, rung_id).items() if kind in GROWN_KINDS)
 
 
-def makeable(w: World, site_id, kind) -> int:
-    """HOW MANY UNITS OF `kind` THE SITE `site_id` CAN MAKE NOW (B12c.25, CP-T08-04), the ONE reading of `rosters.yaml: recipes` that `craft`'s typed cell asks (`scalar_threshold`, `makeable:<kind>` against
-    `amount`) and `_eff_craft` makes by: `0` where the subject is no Site, the kind has no recipe, the Site's kind is not the recipe's workshop, or its condition is under the recipe's floor; otherwise the
-    least, over the recipe's inputs, of what its RUNG holds divided by what one unit consumes. So `makeable >= amount` is the card's *'the Site's kind admits the recipe; its condition is at or above
-    the floor; its rung holds inputs x amount'*, in one stem. UNKNOWN for a subject that is no Site (`ID-5`). The person side never answers it (`WORLD_ONLY_STEMS`): what a rung holds NOW is the world's."""
-    site = w.sites.get(site_id)
-    if site is None:
-        return UNKNOWN
-    recipe = RECIPES.get(kind)
-    if recipe is None:
-        return 0
-    inputs, site_kind, floor = recipe
-    rung = w.rungs.get(site.rung)
-    if site.kind != site_kind or site.condition < floor or rung is None:
-        return 0
-    held = rung.stores or {}
-    return min(held.get(k, 0) // n for k, n in inputs)
-
-
 def price_of(w: World, rung_id: str, kind: str, draw: Optional[dict] = None) -> int:
     """WHAT A PLACE ASKS OF ONE KIND, as a whole number in the unit `price_base` is stated in: `price_base[kind] x (need + 1) // (stock + 1)` (B12c.16, CP-T08-05 items 1-2 as AM-E-16
     repairs it [ASSUMPTION; medium; Jordan to correct; revert: equal `price_base` and `price_horizon` 0, then the Query]). HIGHER WHERE IT HAS LITTLE AND NEEDS MUCH. A price is a ratio
@@ -3329,7 +3343,7 @@ def price_of(w: World, rung_id: str, kind: str, draw: Optional[dict] = None) -> 
 
     ONE OWNER OF THE READS, NO SECOND RATIO: `demanded` and `Rung.stores` over the `_subtree` are what `hunger` reads (REM-50), and `draw` is the same optional record `hunger` takes, so a caller
     with one pays for one walk. Integer floor division: a price is 0 only where the stock outweighs `base x (need + 1)`, and a caller dividing by it reads that (`_eff_exchange` refuses).
-    A ZERO STOCK IS NOT A DIVISION BY ZERO: `stock + 1`. The recipe-input term the source adds is dropped (CP-T08-04 is held).
+    A ZERO STOCK IS NOT A DIVISION BY ZERO: `stock + 1`.
 
     ⚠ AT `price_horizon` 0 THE NEED TERM IS 1 BUT THE STOCK TERM STANDS: two kinds are equally priced at a place only where it holds equal stocks of them. `exchange_terms` is par when scaled by
     1000; this Query is what par is made of. A kind `price_base` names no row for, or a rung the World does not hold, RAISES (`hunger`'s refusal), never reads 0."""
@@ -8892,7 +8906,7 @@ def places_in_need(w: World, p: Person) -> tuple:
 
       (a) a rung his newest claim of a `shortfall:<kind>` predicate is about (a positive amount short), or his newest `stores:<kind>` claim puts at 0 -- newest per
           (rung, kind), by `(when, lap, ledger position)`, `wounded_with`'s rule (and its caveat: position is not arrival order);
-      (b) `Record.rung` of an unmade works on his own live `hold` -- the rung `loop/effects_founding.py::_cost` pays from: its made thing (`made_id`) is no rung and no site yet (`works_unmade`);
+      (b) `Record.rung` of an unmade works on his own live `hold` whose plan `works_cost` prices -- the rung `loop/effects_founding.py::_cost` pays from: its made thing (`made_id`) is no rung and no site yet (`works_unmade`);
       (c) where a person he knows to be obliged to a seat he holds stands: a live `oblige` on a seat of his live `hold`s, its subject among `ledger_names` of his ledger, at the
           rung `home_of` gives it.
 
@@ -8901,7 +8915,7 @@ def places_in_need(w: World, p: Person) -> tuple:
     works and no seat with a known obligee, which is nearly everyone."""
     held = [t for t in p.tenures if t.kind == "hold" and t.live]
     out: set = set(places_wanting(w, p))
-    out.update(w.records[rid].rung for rid, _plan in works_unmade(w, p))
+    out.update(w.records[rid].rung for rid, plan in works_unmade(w, p) if plan in (w.fixtures.get("works_cost") or {}))
     seats = {t.object for t in held if t.object in w.offices}
     if seats:
         known = ledger_names(p.ledger)
@@ -8992,8 +9006,9 @@ AT_STEM = "at"
 
 # S-R04.c6.01: THE PREDICATES OF THE TWO REASONS A DECLINE GIVES ON ITS REFUSAL EVENT (`state/gate.py::declined`), one owner each for the effect that names it and the test that reads it.
 # `(works, PRICED_STEM, False)`: no `works_cost` row prices the works' plan (`loop/effects_founding.py::_eff_found`). `(rung, LIVED_IN_STEM, False)`: the rung is a kind nobody settles
-# in (`loop/effects_migration.py::_eff_migrate`).
+# in (`loop/effects_migration.py::_eff_migrate`). `(place, f"{LACKS_STEM}:{material}", True)`: a works there cannot get the material (`_eff_build`, `without_material`).
 PRICED_STEM = "priced"
+LACKS_STEM = "lacks"
 LIVED_IN_STEM = "lived_in"
 
 
@@ -10863,10 +10878,6 @@ class WorldReader:
             if subject not in w.rungs:
                 return UNKNOWN
             return marches_into(w, subject, self._actor)[0] if stem == "march.nth" else (w.fixtures.get("march_cap_per_territory") or 0)
-        if stem == "makeable":
-            # B12c.25 (CP-T08-04): WHAT THE SITE `subject` CAN MAKE OF `arg` -- `makeable`, the one owner (the recipe's workshop, floor and inputs in one read). UNKNOWN for a subject that is no Site.
-            # The person side never answers it (`WORLD_ONLY_STEMS`): what a rung holds NOW is the world's to decide, not a belief.
-            return makeable(w, subject, arg)
         if stem in ("ration.asked", "ration.taken"):
             # v12 B12b.42 (`16_PESSIMIST_SE_A` edit 4): THE COHORT `subject`'S UNFED GAP, as `march.nth`/`march.cap`'s pair -- `cohort_ration`, the one owner, `(asked, taken)`
             # from `subsistence_draw`; `tend`'s `fed` conjunct holds `taken >= asked`. UNKNOWN for a subject that is no person (`ID-5`). The person side never answers either
