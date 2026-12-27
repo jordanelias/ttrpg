@@ -86,16 +86,16 @@ def test_a_forgotten_deed_leaves_the_opinion_it_made():
     while wrong in p.ledger:                                        # everything but the wrong outranks it
         witness.forget(w, token, p, len(p.ledger) - 1, frozenset())
     assert person_q.regard(p, other, fx) == pytest.approx(before, abs=1e-9)
-    kept = person_q.stance_toward(p, other)
+    kept = person_q.kept_opinion(p, other)
     assert person_q.held_against(p, other), "a forgotten wrong can still be forgiven"
     mine, p.remembered = p.remembered, {}
     assert person_q.regard(p, other, fx) > before + 0.001, "the control: without the kept opinion the grudge is gone"
     p.remembered = mine
     p.stance.append(person_q.forgiveness_mark(p, other, 0.5, w.tick))
-    assert person_q.stance_toward(p, other) == pytest.approx(kept * 0.5)
+    assert person_q.kept_opinion(p, other) == pytest.approx(kept * 0.5)
     del p.stance[-1]
     w.tick = 9                                                      # eight seasons on, at the next forgetting
     token = mint_token(w, WriteClass.INTERIOR)
     p.ledger.append(Claim("cl_late", p.id, "nobody", "filler", 0, 9, "firsthand", 100, "own"))
     witness.forget(w, token, p, len(p.ledger) - 1, frozenset())
-    assert 0 > person_q.stance_toward(p, other) > kept, "the kept opinion fades"
+    assert 0 > person_q.kept_opinion(p, other) > kept, "the kept opinion fades"

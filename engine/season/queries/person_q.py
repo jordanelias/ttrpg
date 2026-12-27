@@ -94,17 +94,19 @@ def stance_toward(p: Person, referent: str) -> float:
     """§F2's second term, from `p`'s OWN stance rows. #353 `:333`: `(referent, valence -5..+5,
     weight 0..5)`. Valence times weight, summed over the rows naming this referent -- weight is
     what `:333` supplies it for, and dropping it would make a 5-weight conviction and a 0-weight
-    one count alike. Plus what he keeps of `referent` from deeds he has since forgotten (`kept_opinion`)."""
+    one count alike."""
     total = 0.0
     for row in p.stance:
         if len(row) >= 3 and row[0] == referent:
             total += float(row[1]) * float(row[2])
-    return total + kept_opinion(p, referent)
+    return total
 
 
 def kept_opinion(p: Person, referent: str) -> float:
     """MEMORY (`ED-IN-0320`, D11 step 3): the regard of `referent` that deeds `p` has forgotten still give him, `Person.remembered`'s
-    `(value, season, marks)` row, times the factor of each forgiveness mark he made after `marks` of them (those before are already in `value`)."""
+    `(value, season, marks)` row, times the factor of each forgiveness mark he made after `marks` of them (those before are already in
+    `value`). It joins the stored half where an opinion is read (`regard_parts`, `grievance_against`, `held_against`) and not `stance_toward`,
+    which also weighs how much a deed done to someone matters to `p`, and so would move a third person's standing."""
     row = p.remembered.get(referent)
     if row is None:
         return 0.0
@@ -411,7 +413,7 @@ def grievance_against(p: Person, q: str, fx=None, tick: Optional[int] = None) ->
     shift, sworn, arm, kin = (0.0, 0.0, None, 0.0) if fx is None else (fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("kin_bond"))
     deeds = _deed_grievance(p, q, shift, sworn, arm, get("scar_hold"), get("scar_primary_mass"), get("confidence_default"), kin,
                             *grievance_fade(fx, fade_of(p)[0] if tick is None else tick))
-    stance = min(0.0 - MEMBER_BAND, max(0.0, 0.0 - stance_toward(p, q)))
+    stance = min(0.0 - MEMBER_BAND, max(0.0, 0.0 - stance_toward(p, q) - kept_opinion(p, q)))
     creed = 0.0
     shared = officers_named(p, office_factions(p)).get(q)
     if shared and any(t.kind == "commit" and t.live and t.object in FACTION_BY_PROP and FACTION_BY_PROP[t.object] not in shared
@@ -1337,7 +1339,7 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
     """THE ADDENDS OF `regard`, which is their sum (`regard`'s docstring has the formula and the controls; this is its one owner, `CLAUDE.md` §8).
     With no `fx`, or with the gains at 0, the `judged` and `told` addends are `0.0` and no ledger is read; a `heritage_gain` of 0 makes `heritage`
     `0.0` and reads none."""
-    stored = stance_toward(p, referent)
+    stored = stance_toward(p, referent) + kept_opinion(p, referent)
     if fx is None:
         return RegardParts(stored, 0.0, 0.0, 0.0)
     jg = float(fx.get("judged_gain"))
