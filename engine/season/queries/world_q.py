@@ -4001,8 +4001,7 @@ def fort_input(w: World, rung_id: str) -> FortInput:
 
 def garrison_sites(w: World, rung_id: str) -> list:
     """EVERY `garrison` Site in `rung_id`'s subtree, in `World.sites` order -- the walls `fortification_of` compounds
-    (`fort_input`) and the walls a `besiege` march wears (CP-T04-06, `loop/effects_combat.py::_eff_march`). One owner for
-    which Sites are a settlement's garrison, so what a siege lowers is exactly what a storm then reads."""
+    (`fort_input`). The one owner for which Sites are a settlement's garrison."""
     here = _subtree(w, rung_id)
     return [s for s in w.sites.values() if s.kind == "garrison" and s.rung in here]
 

@@ -152,8 +152,8 @@ def _fall(w: "World", site, res: "Resolution | None" = None, *, ceil: bool = Fal
       * `× share`, the SAME commons `_rise` reads (`queries/world_q.py::share`): at a harbour forty stand
         at, one saboteur takes a fortieth of it. Multiply first, divide last, as `_rise` does.
       * `× f(degree)` (B12c.04) IS `rosters.yaml: task_fraction` read off `res.degree` through `effects_shared._share`, exactly as `_rise` reads it: one table,
-        no band named here. An act with no `res` -- `sabotage` folds flat until it joins `graded_tasks`, and `besiege`'s siege is no task and carries a `march`
-        band (`Invested`) that is not on the task ladder -- is taken whole (share 1), the identity it was.
+        no band named here. An act with no `res` -- `sabotage` folds flat until it joins `graded_tasks` -- is taken whole (share 1),
+        the identity it was.
 
     So one saboteur alone at a fabric brings it to 0 in one act, exactly as one hand alone raises it to
     its ceiling -- one formula, two signs (§0.06 S) [ASSUMPTION; medium; Jordan to correct; revert: a
