@@ -1,0 +1,76 @@
+long 0
+   season 1 {'plot': 4} | 847/847 traced of 1073 acts
+   season 2 {'plot': 34} | 1015/1015 traced of 1287 acts
+   season 3 {'plot': 35} | 1010/1010 traced of 1412 acts
+   season 4 {'plot': 6} | 1160/1189 traced of 1583 acts
+   season 5 {} | 1303/1305 traced of 1619 acts
+   season 6 {'plot': 13} | 1293/1293 traced of 1617 acts
+   season 7 {'plot': 29} | 1189/1189 traced of 1436 acts
+   season 8 {'plot': 40} | 1349/1349 traced of 1479 acts
+   season 9 {'plot': 49} | 1466/1466 traced of 1603 acts
+   season 10 {'plot': 10} | 1472/1472 traced of 1519 acts
+   season 11 {'plot': 20} | 1449/1449 traced of 1488 acts
+   season 12 {'plot': 38} | 1448/1448 traced of 1478 acts
+long 1
+   season 1 {'plot': 1} | 874/874 traced of 1091 acts
+   season 2 {'plot': 22} | 913/913 traced of 1160 acts
+   season 3 {'plot': 66} | 1174/1174 traced of 1451 acts
+   season 4 {'plot': 105} | 1369/1369 traced of 1797 acts
+   season 5 {'plot': 51} | 1368/1368 traced of 1623 acts
+   season 6 {'plot': 51} | 1378/1378 traced of 1571 acts
+   season 7 {'plot': 46} | 1282/1303 traced of 1486 acts
+   season 8 {'plot': 24} | 1385/1386 traced of 1547 acts
+   season 9 {'plot': 12} | 1202/1243 traced of 1358 acts
+   season 10 {'plot': 20} | 1397/1397 traced of 1522 acts
+   season 11 {'plot': 43} | 1433/1433 traced of 1474 acts
+   season 12 {'plot': 47} | 1513/1523 traced of 1548 acts
+long 2
+   season 1 {'plot': 9, 'death': 6} | 854/854 traced of 1100 acts
+   season 2 {'plot': 9} | 940/940 traced of 1221 acts
+   season 3 {'plot': 5} | 1017/1017 traced of 1321 acts
+   season 4 {'plot': 3} | 1191/1191 traced of 1542 acts
+   season 5 {'plot': 8} | 1387/1387 traced of 1601 acts
+   season 6 {'plot': 36} | 1577/1577 traced of 1699 acts
+   season 7 {'plot': 76} | 1523/1523 traced of 1613 acts
+   season 8 {'plot': 47} | 1498/1498 traced of 1570 acts
+   season 9 {'plot': 21} | 1544/1544 traced of 1632 acts
+   season 10 {'plot': 37} | 1420/1420 traced of 1527 acts
+   season 11 {'plot': 106} | 1475/1475 traced of 1575 acts
+   season 12 {'plot': 61} | 1300/1300 traced of 1367 acts
+crowd 0
+   season 1 {} | 0/0 traced of 1 acts
+   season 2 {} | 1/1 traced of 1 acts
+   season 3 {} | 2/2 traced of 2 acts
+   season 4 {} | 1/1 traced of 1 acts
+   season 5 {} | 1/1 traced of 1 acts
+   season 6 {} | 1/1 traced of 1 acts
+   season 7 {} | 2/2 traced of 2 acts
+   season 8 {} | 2/2 traced of 2 acts
+   season 9 {} | 1/1 traced of 1 acts
+   season 10 {} | 1/1 traced of 1 acts
+   season 11 {} | 25/25 traced of 27 acts
+   season 12 {} | 45/45 traced of 46 acts
+crowd 1
+   season 1 {} | 0/0 traced of 1 acts
+   season 2 {} | 2/2 traced of 2 acts
+   season 3 {} | 2/2 traced of 2 acts
+   season 4 {} | 1/1 traced of 1 acts
+   season 5 {} | 2/2 traced of 2 acts
+   season 6 {} | 1/1 traced of 1 acts
+   season 9 {} | 0/0 traced of 1 acts
+   season 10 {} | 1/1 traced of 1 acts
+   season 11 {} | 1/1 traced of 1 acts
+   season 12 {} | 2/2 traced of 2 acts
+crowd 2
+   season 1 {} | 0/0 traced of 1 acts
+   season 2 {} | 1/1 traced of 1 acts
+   season 3 {} | 1/1 traced of 1 acts
+   season 4 {} | 1/1 traced of 1 acts
+   season 5 {} | 1/1 traced of 1 acts
+   season 6 {} | 1/1 traced of 1 acts
+   season 7 {} | 3/3 traced of 3 acts
+   season 8 {} | 2/2 traced of 2 acts
+   season 9 {} | 3/3 traced of 3 acts
+   season 10 {} | 2/2 traced of 2 acts
+   season 11 {} | 3/3 traced of 3 acts
+   season 12 {} | 3/3 traced of 3 acts

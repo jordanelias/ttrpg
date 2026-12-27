@@ -1,0 +1,100 @@
+
+===== long world 0: 12 seasons, end_reason=completed, exceptions=0, head=1257f0a9c
+-- per season
+s | wall_s | acts | events | heads | named | hungry/towns | vacant/offices | major open | major closed | plots live | endings | rss_mb | hash
+1 | 43 | 1557 | 1917 | 109 | 46 | 4/41 | 2/41 | 3 | 2 | 7 | [] | 351 | 5dd6e4434885
+2 | 113 | 2568 | 3133 | 110 | 46 | 3/41 | 3/47 | 4 | 3 | 10 | [] | 610 | 4f0eb55fcc7d
+3 | 191 | 2293 | 3060 | 111 | 46 | 0/41 | 4/50 | 7 | 3 | 17 | [] | 792 | bae152c93a86
+4 | 292 | 2110 | 3034 | 113 | 45 | 0/41 | 4/51 | 10 | 3 | 22 | [] | 954 | 4b1a5a683106
+5 | 443 | 2108 | 3096 | 114 | 45 | 0/41 | 4/51 | 13 | 3 | 23 | [] | 1150 | b5bee4269397
+6 | 542 | 2104 | 3058 | 114 | 45 | 0/41 | 4/51 | 16 | 3 | 23 | [] | 1287 | a9ea3c664671
+7 | 615 | 1859 | 2788 | 115 | 45 | 1/41 | 4/51 | 18 | 3 | 26 | [] | 1356 | 4ff9bff4f2e5
+8 | 878 | 2001 | 2883 | 115 | 45 | 0/41 | 4/51 | 20 | 3 | 26 | [] | 1569 | 081490832a60
+9 | 991 | 2006 | 2858 | 115 | 45 | 0/41 | 5/51 | 22 | 3 | 27 | [] | 1879 | 965fbd1f9144
+10 | 1075 | 1839 | 2672 | 115 | 45 | 0/41 | 5/51 | 25 | 3 | 28 | [] | 1945 | ec87cc7d48d4
+11 | 1109 | 1828 | 2651 | 114 | 44 | 14/41 | 7/51 | 25 | 4 | 31 | [] | 2102 | 304a600c9a16
+12 | 1467 | 1836 | 2686 | 114 | 43 | 0/41 | 7/51 | 24 | 5 | 32 | [] | 2299 | 11b54636a2cb
+B7.1 heads: start 110 lowest 109 end 114
+B7.2 fully manned condition, by season (mean of 1000; n):
+   field [(1000, 9), (990, 9), (982, 9), (973, 10), (963, 11), (954, 11), (947, 12), (939, 12), (933, 12), (924, 12), (916, 12), (908, 12), (898, 12)]
+   harbour [(1000, 8), (972, 11), (963, 12), (937, 11), (928, 10), (925, 12), (913, 11), (902, 10), (894, 10), (890, 11), (867, 10), (865, 11), (869, 9)]
+   seam [(1000, 6), (990, 7), (981, 7), (971, 8), (964, 7), (956, 6), (950, 6), (940, 7), (936, 6), (928, 6), (918, 6), (916, 6), (923, 5)]
+B7.3 hungry share by season [0.098, 0.073, 0.0, 0.0, 0.0, 0.0, 0.024, 0.0, 0.0, 0.0, 0.341, 0.0] mean 0.045
+     hunger starts by recorded cause {'more mouths than food': 2, 'cut off by war': 6, 'the harvest failed': 16} ends 13
+B7.4 hunger spells: ended 13 (within 4 seasons 13), still open 11 (open more than 4 seasons 0)
+     towns: start 41 end 41, razed 0, founded 0; emptied-of-residents spells: refilled 0, still empty 4
+     offices: spells filled 3 (within 4 seasons 3), still vacant 7 (vacant over 4 seasons 4); vacant at start 3, at end 7
+B7.5 cast: start 46 end 43 new ever 0 gone 3
+B7.6 troubles over the run {kind: [begun, ended, ended in the season it began]} {'foreign_war': [2, 2, 0], 'occupation': [27, 3, 2], 'hunger': [24, 13, 0]} major kinds never begun: ['contested', 'civil_war', 'dearth', 'schism']
+     per season, majors (begun/ended) by opening/closing season:
+       tick 0: begun {'foreign_war': 2, 'occupation': 3} ended {'occupation': 2}
+       tick 1: begun {'hunger': 4, 'occupation': 2} ended {'occupation': 1}
+       tick 2: begun {'hunger': 2, 'occupation': 3} ended {'hunger': 3}
+       tick 3: begun {'occupation': 3} ended {'hunger': 2}
+       tick 4: begun {'occupation': 3} ended {'hunger': 1}
+       tick 5: begun {'occupation': 3} ended {}
+       tick 6: begun {'occupation': 2} ended {}
+       tick 7: begun {'hunger': 1, 'occupation': 2} ended {}
+       tick 8: begun {'occupation': 2} ended {'hunger': 1}
+       tick 9: begun {'occupation': 3} ended {}
+       tick 10: begun {'hunger': 16, 'occupation': 1} ended {'foreign_war': 1}
+       tick 11: begun {'hunger': 1} ended {'foreign_war': 1, 'hunger': 6}
+     NB ticks are 0-based: tick 0 is the first season
+new wars / plots / grants / forging, per season:
+s | war troubles begun | war troubles ended | war.declared | plot.laid | plots gone | plot.joined | record.forged | forge acts | tenure.opened | new records by form
+1 | 2 | 0 | 2 | 7 | 0 | 3 | 62 | 121 | 7 | {'dispensation/immunity': 5, 'account/None': 67, 'dispensation/farm': 9, 'cover/None': 13, 'dispensation/homage': 4, 'dispensation/None': 20, 'faction_sheet/None': 25, 'dispensation/charter': 7, 'challenge/None': 20, 'petition/None': 13, 'case/None': 2, 'dispensation/land_grant': 6, 'dispensation/march': 4, 'dispensation/staple': 3, 'dispensation/commission': 1}
+2 | 0 | 0 | 0 | 3 | 0 | 2 | 109 | 237 | 7 | {'dispensation/None': 21, 'dispensation/homage': 24, 'petition/None': 37, 'account/None': 112, 'challenge/None': 9, 'dispensation/commission': 8, 'dispensation/farm': 14, 'dispensation/march': 7, 'dispensation/charter': 6, 'dispensation/staple': 10, 'faction_sheet/None': 15, 'cover/None': 4, 'dispensation/immunity': 10, 'dispensation/land_grant': 6, 'dispensation/accord': 2, 'case/None': 1}
+3 | 0 | 0 | 0 | 7 | 0 | 0 | 168 | 275 | 7 | {'account/None': 171, 'petition/None': 22, 'dispensation/charter': 6, 'dispensation/homage': 40, 'dispensation/None': 23, 'dispensation/farm': 17, 'dispensation/commission': 5, 'dispensation/land_grant': 3, 'dispensation/march': 3, 'dispensation/accord': 2, 'challenge/None': 8, 'dispensation/immunity': 3, 'cover/None': 3, 'faction_sheet/None': 2, 'resolution/None': 1, 'case/None': 1}
+4 | 0 | 0 | 0 | 5 | 0 | 1 | 306 | 436 | 5 | {'account/None': 282, 'petition/None': 37, 'faction_sheet/None': 12, 'dispensation/None': 21, 'challenge/None': 17, 'dispensation/farm': 15, 'dispensation/homage': 39, 'case/None': 1, 'dispensation/charter': 6, 'dispensation/land_grant': 7, 'dispensation/immunity': 6, 'dispensation/march': 13, 'resolution/None': 1, 'dispensation/staple': 7, 'dispensation/commission': 1}
+5 | 0 | 0 | 0 | 1 | 0 | 3 | 261 | 411 | 2 | {'dispensation/None': 11, 'account/None': 235, 'petition/None': 56, 'dispensation/homage': 37, 'dispensation/staple': 13, 'dispensation/farm': 14, 'case/None': 1, 'challenge/None': 18, 'dispensation/march': 5, 'dispensation/charter': 4, 'dispensation/immunity': 5, 'dispensation/commission': 4, 'dispensation/land_grant': 12, 'faction_sheet/None': 4}
+6 | 0 | 0 | 0 | 0 | 0 | 5 | 245 | 386 | 2 | {'dispensation/None': 8, 'account/None': 171, 'dispensation/homage': 34, 'petition/None': 82, 'dispensation/immunity': 3, 'dispensation/staple': 1, 'dispensation/farm': 13, 'challenge/None': 7, 'resolution/None': 1, 'dispensation/charter': 1, 'faction_sheet/None': 2, 'dispensation/march': 25, 'cover/None': 1}
+7 | 0 | 0 | 0 | 3 | 0 | 2 | 214 | 334 | 2 | {'dispensation/None': 21, 'account/None': 123, 'dispensation/homage': 35, 'petition/None': 81, 'challenge/None': 20, 'dispensation/immunity': 18, 'dispensation/farm': 11, 'faction_sheet/None': 5, 'dispensation/staple': 1, 'resolution/None': 2, 'dispensation/land_grant': 19}
+8 | 0 | 0 | 0 | 0 | 0 | 2 | 158 | 253 | 1 | {'account/None': 155, 'dispensation/farm': 15, 'dispensation/homage': 33, 'petition/None': 49, 'challenge/None': 17, 'dispensation/staple': 6, 'dispensation/immunity': 1, 'resolution/None': 1, 'faction_sheet/None': 2, 'cover/None': 1}
+9 | 0 | 0 | 0 | 2 | 1 | 2 | 202 | 318 | 1 | {'account/None': 109, 'petition/None': 70, 'challenge/None': 29, 'dispensation/homage': 46, 'dispensation/farm': 12, 'dispensation/charter': 21, 'resolution/None': 2, 'dispensation/commission': 10, 'dispensation/staple': 12, 'faction_sheet/None': 1, 'dispensation/None': 9}
+10 | 0 | 0 | 0 | 1 | 0 | 1 | 241 | 368 | 0 | {'account/None': 185, 'dispensation/homage': 37, 'dispensation/farm': 15, 'petition/None': 77, 'challenge/None': 15, 'resolution/None': 2, 'dispensation/staple': 2, 'faction_sheet/None': 1, 'dispensation/immunity': 2, 'dispensation/charter': 8, 'dispensation/None': 12}
+11 | 0 | 1 | 0 | 3 | 0 | 2 | 198 | 342 | 1 | {'dispensation/homage': 54, 'dispensation/farm': 21, 'petition/None': 66, 'challenge/None': 17, 'account/None': 136, 'faction_sheet/None': 1, 'dispensation/None': 20}
+12 | 0 | 1 | 0 | 0 | 0 | 3 | 182 | 319 | 0 | {'petition/None': 97, 'dispensation/homage': 33, 'faction_sheet/None': 1, 'challenge/None': 9, 'account/None': 123, 'dispensation/farm': 15, 'dispensation/immunity': 13}
+B7.7 acts answering a great event, per season:
+   [0, 7, 5, 7, 5, 7, 7, 9, 12, 13, 8, 12] first year 19 last year 45 | great events per season [2, 0, 1, 1, 0, 0, 0, 0, 0, 0, 2, 2]
+B7.8 top act by season (share of all acts):
+   [('oblige', 0.116, 46), ('forge', 0.184, 50), ('forge', 0.195, 53), ('forge', 0.275, 51), ('forge', 0.254, 49), ('forge', 0.239, 50), ('forge', 0.233, 47), ('forge', 0.171, 45), ('forge', 0.198, 45), ('forge', 0.242, 46), ('forge', 0.23, 49), ('forge', 0.216, 43)] seasons after year 1 over a quarter: 1 of 8
+reactions: share of successful acts whose antecedents include another person's act, per season
+   [(222, 837, 0.265), (377, 959, 0.393), (334, 1020, 0.327), (417, 1217, 0.343), (506, 1244, 0.407), (568, 1244, 0.457), (382, 1100, 0.347), (480, 1150, 0.417), (548, 1232, 0.445), (530, 1156, 0.458), (517, 1117, 0.463), (502, 1122, 0.447)]
+refused acts per season: [(36, 1073), (58, 1287), (95, 1412), (71, 1583), (73, 1619), (82, 1617), (88, 1436), (54, 1479), (67, 1603), (71, 1519), (80, 1488), (89, 1478)]
+refusal events 10163 with any recorded condition 8693
+memory (items held per person) by season: named median/mean/max | crowds median/mean/max | added per named person
+  0: 105/101/141 | 80/80/94 |  | named at 3200: 0/46
+  1: 416/505/1120 | 210/222/850 | 404 | named at 3200: 0/46
+  2: 888/1112/2641 | 406/436/1286 | 606 | named at 3200: 0/46
+  3: 1448/1679/3200 | 632/659/1587 | 567 | named at 3200: 6/46
+  4: 1986/2044/3200 | 864/881/1877 | 364 | named at 3200: 9/45
+  5: 2447/2400/3200 | 1106/1130/2105 | 356 | named at 3200: 12/45
+  6: 2848/2675/3200 | 1334/1350/2415 | 275 | named at 3200: 18/45
+  7: 3200/2881/3200 | 1595/1596/3036 | 206 | named at 3200: 26/45
+  8: 3200/2990/3200 | 1800/1812/3200 | 109 | named at 3200: 33/45
+  9: 3200/3069/3200 | 2005/2017/3200 | 79 | named at 3200: 36/45
+  10: 3200/3104/3200 | 2191/2207/3200 | 35 | named at 3200: 39/45
+  11: 3200/3128/3200 | 2372/2375/3200 | 25 | named at 3200: 39/44
+  12: 3200/3152/3200 | 2587/2550/3200 | 24 | named at 3200: 41/43
+endings reached: [] | near at end: [['peninsular_sovereignty', [['Church of Solmund', 1], ['Hafenmark', 4], ['Valorsmark', 6], ['Varfell', 4]], [['occupation', 'set_alt_1'], ['occupation', 'set_alt_1'], ['occupation', 'set_alt_1'], ['occupation', 'set_alt_1'], ['occupation', 'set_alt_1'], ['occupation', 'set_alt_1'], ['occupation', 'set_alt_1'], ['occupation', 'set_s_026'], ['occupation', 'set_s_026'], ['occupation', 'set_s_026'], ['occupation', 'set_s_026'], ['occupation', 'set_s_026'], ['occupation', 'set_s_026'], ['occupation', 'set_s_027'], ['occupation', 'set_s_028'], ['occupation', 'set_s_028'], ['occupation', 'set_s_028'], ['occupation', 'set_s_028'], ['occupation', 'set_s_028'], ['occupation', 'set_s_028'], ['occupation', 'set_s_028'], ['occupation', 'set_s_033'], ['occupation', 'set_s_033'], ['occupation', 'set_s_035']]], ['theocracy', [['Valorsmark', 1]], [['occupation', 'set_alt_1'], ['occupation', 'set_alt_1'], ['occupation', 'set_alt_1'], ['occupation', 'set_alt_1'], ['occupation', 'set_alt_1'], ['occupation', 'set_alt_1'], ['occupation', 'set_alt_1'], ['occupation', 'set_s_026'], ['occupation', 'set_s_026'], ['occupation', 'set_s_026'], ['occupation', 'set_s_026'], ['occupation', 'set_s_026'], ['occupation', 'set_s_026'], ['occupation', 'set_s_027'], ['occupation', 'set_s_028'], ['occupation', 'set_s_028'], ['occupation', 'set_s_028'], ['occupation', 'set_s_028'], ['occupation', 'set_s_028'], ['occupation', 'set_s_028'], ['occupation', 'set_s_028'], ['occupation', 'set_s_033'], ['occupation', 'set_s_033'], ['occupation', 'set_s_035']]]]
+act mix, whole run, top 8: [('forge', 3800), ('tell', 1424), ('research', 1333), ('covenant', 1323), ('lie', 1120), ('argue', 1022), ('commit', 650), ('speak', 483)]
+
+===== long world 1: 12 seasons, end_reason=None, exceptions=0, head=1257f0a9c
+-- per season
+s | wall_s | acts | events | heads | named | hungry/towns | vacant/offices | major open | major closed | plots live | endings | rss_mb | hash
+1 | 41 | 1776 | 2129 | 109 | 46 | 2/41 | 0/46 | 2 | 2 | 6 | [] | 375 | 37ad7363dee7
+2 | 83 | 1924 | 2498 | 109 | 46 | 1/41 | 1/49 | 2 | 5 | 12 | [] | 524 | 4dac9593e576
+3 | 130 | 1935 | 2669 | 110 | 45 | 1/41 | 5/50 | 1 | 7 | 14 | [] | 689 | 35ccc721e250
+4 | 254 | 2351 | 3175 | 111 | 45 | 0/41 | 3/50 | 2 | 7 | 20 | [] | 901 | d6970b9cdb2c
+5 | 435 | 2142 | 3103 | 111 | 45 | 2/41 | 3/50 | 4 | 7 | 25 | [] | 1067 | 5838b11c6a34
+6 | 535 | 2142 | 3106 | 112 | 45 | 2/41 | 4/50 | 7 | 7 | 29 | [] | 1202 | 08fc5c3f5034
+7 | 708 | 2534 | 3506 | 113 | 45 | 1/41 | 4/50 | 12 | 7 | 28 | [] | 1399 | c28cd02b955a
+8 | 887 | 2180 | 2992 | 113 | 45 | 1/41 | 4/50 | 7 | 15 | 30 | [] | 1548 | 81f7d7a47aa2
+9 | 999 | 2021 | 2762 | 115 | 45 | 2/41 | 4/50 | 7 | 20 | 31 | [] | 1670 | 07b2069a7a99
+10 | 1324 | 2142 | 2879 | 115 | 45 | 10/41 | 4/50 | 8 | 23 | 33 | [] | 1968 | 38889f9daeda
+11 | 1305 | 1936 | 2637 | 116 | 45 | 13/41 | 4/50 | 8 | 27 | 32 | [] | 2087 | 4da0007a874c
+Traceback (most recent call last):
+  File "/home/user/ttrpg/first_long_run_readers/analyse.py", line 52, in <module>
+    r, s = R[i], SS[i - 1]
+                 ~~^^^^^^^
+IndexError: list index out of range
