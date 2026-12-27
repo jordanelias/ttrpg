@@ -33,7 +33,7 @@ def _plea(w):
         here = world_q.containing_rung_of(p)
         lords = world_q.governors_named(w, p) if p.is_cohort and here else ()
         terr = next((r for r in world_q.ancestry(w, here) if r.startswith("terr_")), None) if here else None
-        if not lords or f"off_lord_{terr.partition('_')[2].lower() if terr else ''}" not in w.offices:
+        if not lords or f"off_lord_{terr}" not in w.offices:
             continue
         other = next(o for o in sorted(w.persons) if o != lords[0] and o != pid and terr in world_q.ancestry(w, world_q.home_of(w).get(o) or here))
         d = SeasonDriver(w)
@@ -47,10 +47,10 @@ def test_a_villages_plea_is_heard_at_its_territory_and_climbs_when_the_office_ca
     w = build_realm(0)
     terr, lord, venue = _plea(w)
     holders = {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live}
-    assert holders[f"off_lord_{terr.partition('_')[2].lower()}"] == lord
+    assert holders[f"off_lord_{terr}"] == lord
     assert venue is not None and venue[0] == terr, venue
     # CONTROL: the territory offices' power to judge removed.
-    monkeypatch.setattr(realm, "OFFICES_SEATS", tuple(dict(r, remit_acts=[a for a in r["remit_acts"] if a != BENCH_BASIS]) if r["id"].startswith("off_lord_t") else r
+    monkeypatch.setattr(realm, "OFFICES_SEATS", tuple(dict(r, remit_acts=[a for a in r["remit_acts"] if a != BENCH_BASIS]) if r["id"].startswith("off_lord_terr") else r
                                                      for r in realm.OFFICES_SEATS))
     w = build_realm(0)
     _, _, climbed = _plea(w)

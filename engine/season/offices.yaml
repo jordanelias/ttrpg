@@ -302,8 +302,8 @@ seats:
 # v19 OFFICIALS (ED-FA-0106/0107/0108, ED-SE-0101): THE LORD'S OFFICE OF A TERRITORY, one per held territory with no bench of its own, so a plea is judged there
 # before it climbs (`queries/world_q.py::petition_venue` takes the first bench up from the place). Held by a person the cast already built (`titles:`, a Lord may
 # govern several territories), so nobody new is made. Listed ahead of the T1 ministers: `seats_over` breaks a tie of rung by this order. T9 and T12 have benches
-# already. [ASSUMPTION; Jordan to correct: who sits each; `remit_acts`; revert: delete these rows. CONTROL: delete `determine` from them.]
-  - id:         off_lord_t1
+# already. The id is the one `establish` mints for a Lord of that territory, so play finds the office standing and does not found a second. [ASSUMPTION; Jordan to correct: who sits each; `remit_acts`; revert: delete these rows. CONTROL: delete `determine` from them.]
+  - id:         off_lord_terr_T1
     post:       "Lord"
     rung:       {territory: "T1"}
     body:       null
@@ -315,7 +315,7 @@ seats:
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
-  - id:         off_lord_t2
+  - id:         off_lord_terr_T2
     post:       "Lord"
     rung:       {territory: "T2"}
     body:       null
@@ -327,7 +327,7 @@ seats:
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
-  - id:         off_lord_t3
+  - id:         off_lord_terr_T3
     post:       "Lord"
     rung:       {territory: "T3"}
     body:       null
@@ -339,7 +339,7 @@ seats:
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
-  - id:         off_lord_t5
+  - id:         off_lord_terr_T5
     post:       "Lord"
     rung:       {territory: "T5"}
     body:       null
@@ -351,7 +351,7 @@ seats:
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
-  - id:         off_lord_t6
+  - id:         off_lord_terr_T6
     post:       "Lord"
     rung:       {territory: "T6"}
     body:       null
@@ -363,7 +363,7 @@ seats:
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
-  - id:         off_lord_t14
+  - id:         off_lord_terr_T14
     post:       "Lord"
     rung:       {territory: "T14"}
     body:       null
@@ -375,7 +375,7 @@ seats:
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
-  - id:         off_lord_t4
+  - id:         off_lord_terr_T4
     post:       "Lord"
     rung:       {territory: "T4"}
     body:       null
@@ -387,7 +387,7 @@ seats:
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
-  - id:         off_lord_t11
+  - id:         off_lord_terr_T11
     post:       "Lord"
     rung:       {territory: "T11"}
     body:       null
@@ -399,7 +399,7 @@ seats:
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
-  - id:         off_lord_t13
+  - id:         off_lord_terr_T13
     post:       "Lord"
     rung:       {territory: "T13"}
     body:       null
@@ -411,7 +411,7 @@ seats:
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
-  - id:         off_lord_t7
+  - id:         off_lord_terr_T7
     post:       "Lord"
     rung:       {territory: "T7"}
     body:       null
@@ -423,7 +423,7 @@ seats:
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
-  - id:         off_lord_t8
+  - id:         off_lord_terr_T8
     post:       "Lord"
     rung:       {territory: "T8"}
     body:       null
@@ -435,7 +435,7 @@ seats:
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
-  - id:         off_lord_t10
+  - id:         off_lord_terr_T10
     post:       "Lord"
     rung:       {territory: "T10"}
     body:       null
@@ -447,7 +447,7 @@ seats:
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
-  - id:         off_lord_t17
+  - id:         off_lord_terr_T17
     post:       "Lord"
     rung:       {territory: "T17"}
     body:       null
