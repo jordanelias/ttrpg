@@ -21,6 +21,7 @@ from .test_fa_decree_binds import DEFY, DUKE as ISSUER, OTHER as ADDRESSEE, _con
 from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture: these two tests are about what is offered, not the writ's draw)
 from .test_in12_covenant import _world
 from ..data.matrix import Step, WriteClass
+from ..data.verbs import CHOICE_RANGES
 from ..loop.driver import mint_token
 from ..seam.contest import Resolution
 from .test_larder_reach import _reeve_world, _tell
@@ -185,8 +186,9 @@ def test_a_writ_that_reads_otherwise_is_a_reason_to_construe_it(monkeypatch):
 
 @pytest.mark.usefixtures("writ_at_success")
 @pytest.mark.notice_off
-def test_three_defied_seasons_are_a_reason_to_revoke():
+def test_three_defied_seasons_are_a_reason_to_revoke(monkeypatch):
     """PROMPTS/6 (V5): after three seasons of defied writs the issuer ranks stripping the defier's seat in his first three; after two he has no such reason."""
+    monkeypatch.setitem(CHOICE_RANGES, "amount_share", ("1000",))      # v19 LEVY: one share, so the rank counts acts (the three shares of one levy are one opportunity)
     w, d = _world()                             # `_recall_scene` with a seat id no rostered row holds: `off_steward` is rostered with no revocation basis, so no `revoke` forms on it
     w.offices[SEAT2] = Office(SEAT2, "Steward", "S", ["issue"], faction="Valorsmark", revocation="rung_above_same_faction")
     w.add_tenure(Tenure("t_stw2", ADDRESSEE, SEAT2, "hold", since=w.tick))
