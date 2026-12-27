@@ -307,6 +307,7 @@ def test_courts2_a_warrant_is_issued_only_by_a_seat_that_may_judge_the_man():
     """v17 COURTS/2: the Duke's bench (scope `D`) warrants a man of the duchy and none outside it."""
     w, d = _world()
     w.persons[WATCHMAN].tenures.append(Tenure("t_oath_w", WATCHMAN, SEAT, "oblige", since=0))
+    w.discard_caches()     # a tie added by hand moves no stamp
     out = _fold_at(w, d, "Success", _act("w_out", "warrant", DUKE, SEAT, subject=FAR, to=WATCHMAN))
     assert _kinds(out) == ["warrant.refused"], _kinds(out)
     out = _fold_at(w, d, "Success", _act("w_in", "warrant", DUKE, SEAT, subject=PRISONER, to=WATCHMAN))

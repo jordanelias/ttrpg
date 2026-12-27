@@ -206,11 +206,11 @@ suites:
     - withheld_inquiry_rows
   se:
     - cr08_census_weight
-    - craft
     - demand_delivery
     - fortification_adds
     - endowment
     - hunger
+    - materials
     - in12_raze
     - in22_shortfall_reach
     - in33_exchange
