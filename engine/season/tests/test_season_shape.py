@@ -2891,7 +2891,8 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
         "compliance.deferred", "compliance.failed", "defiance.failed", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
-        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined"}, (
+        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined",
+            "person.taken"}, (       # WOUNDS: its three cells are 0.0: being taken is no deed of the one taken
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]

@@ -224,7 +224,8 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
     def _wound(pid: str, body: int) -> None:
         w.persons[pid].hurt(body, w.tick)
-        w.persons[pid].hurt_at = w.tick      # a new wound, though an agreed duel's floor may leave the body where it was
+        if a.verb == "accept" and not lethal:
+            w.persons[pid].hurt_at = w.tick  # a new wound, though an agreed duel's floor may leave the body where it was
         if body > 0:
             return
         # ⚠ `w.tenures`, NOT `p.tenures + w._unowned`: `p.tenures` is the tenures this person is the
@@ -274,7 +275,7 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         # `observation_deposit_mode` (`actor`: the act's actor alone), no new channel. A `none`-model party
         # (`bodies[pid] is None`) observes no body; a wounded ACTOR's subject also carries `hand_observed` (B42.13: who struck him).
         # [ASSUMPTION; medium; Jordan to correct; revert: the field and the Observation]
-        clamped = bodies[pid] == w.persons[pid].body and band != UNTOUCHED     # an agreed duel's floor: the body stays and the wound is new (`hurt_at`)
+        clamped = a.verb == "accept" and not lethal and bodies[pid] == w.persons[pid].body     # an agreed duel's floor: the body stays and the wound is new (`hurt_at`)
         named += (Subject.entity("persons", pid, earns=own, fields=(BODY_STEM, CEILING, "hurt_at") if clamped else (BODY_STEM, CEILING),
                                  observed=body_observed(pid, bodies[pid]) + marked_observed(w, pid, marks)
                                  + hand_observed(pid, a.actor, ending)),)       # B42.13: a wounded ACTOR names who struck him
@@ -889,9 +890,8 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     after the fight and the whole chase), so the men the chase TOOK ALIVE leave its body as the men it felled do. The loser's Subject carries the part's
     `field:rallied`, `field:pursuit_loss` and `field:captured`.
 
-    ⚠ WOUNDS (A2; ED-898): NO PERSON OF NAME IS CUT BY A SHARE, AND NONE DIES. The winners are not harmed; each of the beaten rolls once to get away, and one
-    who fails is held by the winner's side (`_captor_seat`, `person.taken`). A DRAWN field harms nobody of name, so one fought by persons of name alone, with
-    nothing eaten, writes nothing and reads `march.refused` (a limit)."""
+    ⚠ WOUNDS (A2; ED-898): NO PERSON OF NAME IS CUT BY THEIR TROOPS' SHARE, AND NONE DIES. The winners are not harmed; each of the beaten rolls once to get
+    away, and one who fails is held by the winner's side (`_captor_seat`, `person.taken`). A squad has no troops: its persons are cut by their own parts."""
     if res is None or not isinstance(res.result, dict):
         raise Unspecified(
             f"`march` on {_operand(a, 'subject')!r} was folded with no result to read a "
@@ -986,12 +986,16 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     army_rows, dead_share = _army_aftermath(w, a, outcome, fielded, (seat_faction(w, a.via), field_defender(w, a.via, target)) if outcome is not None else (None, None), scale, rally_of) \
         if (_troops.fatigue()["carry"] == "on" or _troops.aftermath()["recuperation"] == "on") else ((), {})
 
-    # WOUNDS (decision A2 rule 3; ED-898): A FIELD NEVER CUTS A PERSON OF NAME BY HIS TROOPS' SHARE, and the winners are not harmed. Each of the beaten makes
+    # WOUNDS (decision A2 rule 3; ED-898): A FIELD NEVER CUTS A PERSON OF NAME BY THEIR TROOPS' SHARE, and the winners are not harmed. Each of the beaten makes
     # ONE roll to get away (`escape_ob`, harder in a stormed town): Success or better, away unhurt; Partial, away one step worse; Failure, one step worse and
     # held at a seat of the winner's side. `total` and `none` are the controls and keep the field as it was.
+    # A SQUAD -- persons of name alone, no crowd and no army row on either side -- has no troops' share: each one's part is their own fighting and is cut as
+    # before, winners and a draw too; only the taking of the beaten is added.
     scaled = model == "scaled_by_degree"
+    squad = tuple(fielded) == (None, None) and not any(w.persons[p].is_cohort for p in (*attackers, *defenders) if p in w.persons)
+    spared = scaled and not squad
     worse, taken = {}, {}                   # pid -> his body after; pid -> the `detain` edge a failed roll opens
-    if scaled and res.degree in (WON, LOST):
+    if scaled and res.degree in (WON, LOST):      # the roll
         floors = w.fixtures.get("band_floors")["body"].values()
         stormed = res.degree == WON and target in w.rungs and w.rungs[target].kind in SUBTREE_OCCUPATION_KINDS
         ob = w.fixtures.get("escape_ob")["stormed" if stormed else "field"]
@@ -1003,7 +1007,8 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             degree = _survivor_roll(w, pid, person.body, person.body_ceiling, "field.escape", ob)
             if degree in (Degree.SUCCESS, Degree.OVERWHELMING):
                 continue
-            worse[pid] = marked_ceiling(person.body, floors)      # one step down: to just under the floor they stand at
+            if spared:
+                worse[pid] = marked_ceiling(person.body, floors)  # one step down: to just under the floor they stand at
             held = None if degree is Degree.PARTIAL else _captor_seat(w, a, target, winners, not attacker_lost, pid)
             if held is not None:
                 taken[pid] = _detain_edge(w, a, pid, held[0]), held[1]
@@ -1033,7 +1038,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         loser_set = set(losers)
         for side_ix, win_side_pids in take:
             for pid in win_side_pids:
-                if pid not in w.persons or pid in loser_set or pid in win_share or (scaled and not w.persons[pid].is_cohort):
+                if pid not in w.persons or pid in loser_set or pid in win_share or (spared and not w.persons[pid].is_cohort):
                     continue
                 mine = body_share(side_ix, pid)
                 if model == "total" and mine >= scale:
@@ -1133,7 +1138,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             p = w.persons[pid]
             if model == "total":
                 p.hurt(0, w.tick)
-            elif scaled and p.is_cohort:
+            elif scaled and (p.is_cohort or squad):
                 # B17.01: capped as the winner's is, a loss never raises; B17.03: exact integer arithmetic on the body scale
                 # B19.60: the part's own share, its men after the fight and the WHOLE chase: the men taken alive leave the body like the men the chase
                 # felled (custody is not wired, so they are the loser's loss and nobody's gain; the count rides the Event as `field:captured`)
@@ -1178,7 +1183,8 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # here, by `body` alone (the field he is written by); under `total` a dying winner is named by his death.
     # B20.14: and a winner whose row is eased is one Subject too, `stance` beside the `body` he may be written by; one who is only eased carries no `broke` Observation.
     movers_set = set(movers)
-    escaped = tuple(Subject.entity("persons", pid, earns=loser_earns, fields=None if pid in taken else ("body",)) for pid in worse if pid not in set(touched))
+    escaped = tuple(Subject.entity("persons", pid, earns=loser_earns, fields=None if pid in taken else ("body",))
+                    for pid in dict.fromkeys([*worse, *taken]) if pid not in set(touched))
     captives = tuple(Subject.edge(edge, earns=TAKEN) for edge, _place in taken.values())
     winners_named = tuple(
         s for pid in dict.fromkeys(list(win_share) + list(eased)) if pid not in movers_set

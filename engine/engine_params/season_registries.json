@@ -8086,6 +8086,7 @@
               "travel.ordered",
               "war.declared",
               "person.captured",
+              "person.taken",
               "place.surrendered",
               "order.marshaled",
               "siege.pressed",

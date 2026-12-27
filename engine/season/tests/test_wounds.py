@@ -88,6 +88,8 @@ def test_a_lost_field_cuts_no_named_person_and_holds_those_who_fail_to_get_away_
     attackers = list(MARCHERS)
     defenders = [p for p in world_q.mustered(w, TARGET, "fac_church_of_solmund") if not w.persons[p].is_cohort]
     assert len(defenders) >= 3, defenders                                   # by hand: a lost battle with people of name on the losing side
+    w.persons[attackers[1]].weight = 5                                      # troops march with them: a squad of persons alone is cut by its own fighting
+    named = [p for p in attackers if not w.persons[p].is_cohort]
     bodies = {p: w.persons[p].body for p in attackers + defenders}
     w.step, w.frozen = Step.ENCOUNTER, True
     res = Resolution(C.WON, dict(parties=dict(claimants=attackers, subject_members=defenders, fielded=(None, None)),
@@ -99,7 +101,7 @@ def test_a_lost_field_cuts_no_named_person_and_holds_those_who_fail_to_get_away_
     assert {seat_faction(w, o) for o in held.values()} == {seat_faction(w, SEAT)}, held        # the winner's side, never an enemy court
     holders = {o: world_q.hold_force(w, o).subject for o in held.values()}
     assert all(world_q.place_of(w, p) == world_q.place_of(w, holders[o]) for p, o in held.items()), "a prisoner is brought to the holder of the seat"
-    assert all(w.persons[p].body == bodies[p] for p in attackers), "the winning side is not harmed"
+    assert all(w.persons[p].body == bodies[p] for p in named), "no person of name on the winning side is harmed"
     floors = sorted(w.fixtures.get("band_floors")["body"].values(), reverse=True)
     for p in defenders:                                                     # away unhurt, or one step worse; never cut by the troops' share
         step = next((f for f in floors if f <= bodies[p]), None)

@@ -194,6 +194,7 @@ def test_the_beaten_side_withdraws_by_its_own_move(monkeypatch):
     EDGE: the Church beaten at its one town, whose only other ground is the territory around it (a march's alone to stand at), is offered none."""
     _patch_field(monkeypatch, _won_outcomes()["conceded"])
     w, guards = _defended(2)
+    w.fixtures = w.fixtures.sweep("escape_ob", {"field": -99.0, "stormed": -99.0})     # WOUNDS: both get away; one taken would be the seat's prisoner and go nowhere
     assert all(world_q.withdrawals(w, w.persons[g]) == () for g in guards), "a withdrawal offered before any field"
     events = _fold_one(w, Act(id="m1", actor=ACTOR, verb="march", payload={"subject": TOWN}, via=SEAT))
     _lap_end(w, events)

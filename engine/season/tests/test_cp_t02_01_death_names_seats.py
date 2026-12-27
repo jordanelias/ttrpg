@@ -306,6 +306,7 @@ def test_c_control_a_scaled_won_with_no_death_publishes_what_it_did_before():
             t.until = w.tick
     w.add_tenure(Tenure("t_cp01_037_moved", "p_npc_037", "b_s_002_cottage", "contain", w.tick))
     assert w.fixtures.get("field_casualty_model") == "scaled_by_degree", "the shipped arm moved"
+    w.fixtures = w.fixtures.sweep("escape_ob", {"field": -99.0, "stormed": -99.0})     # WOUNDS: everyone beaten gets away; a capture is its own kind
     defenders = world_q.mustered(w, "set_s_036", CHURCH)
     res = Resolution("Won", {"parties": {"claimants": world_q.mustered(w, "set_s_014", CROWN),
                                          "subject_members": defenders},
