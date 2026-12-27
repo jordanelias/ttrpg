@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3853
     warrants:
+      - batch: v19 WORDS (2026-12-27)
+        added: 3
+        behaviour: >-
+          the chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing; a claim and a fight name the right doer
       - batch: v19 COURT NAMED (2026-12-27)
         added: 4
         behaviour: >-
@@ -42,20 +46,10 @@ lanes:
           the town's own people stand against an army.
   engine:
     base: 1017
-    warrants:
-      - batch: v19 WORDS
-        added: 3
-        behaviour: >-
-          The chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing;
-          a claim and a fight name the right doer.
+    warrants: []
   combat:
     base: 490
-    warrants:
-      - batch: v19 WORDS
-        added: 3
-        behaviour: >-
-          The chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing;
-          a claim and a fight name the right doer.
+    warrants: []
   mass_battle:
     base: 421
     warrants:
