@@ -347,6 +347,8 @@ class Words:
         if stem == "held_by":
             holder = rest or (value if isinstance(value, str) else "")
             return f"{whom} is held by {self.name(holder)}" if holder else f"{whom} is held by no one"
+        if stem == "stores" and value == 0:
+            return f"{whom} has no {rest.replace('_', ' ') or 'goods'} left"
         if stem == "stores":
             v = f"{value} measures of {rest.replace('_', ' ') or 'goods'}"
         if stem == "seen":
@@ -390,6 +392,8 @@ class Words:
             to = self.name(d["to"])
         if kind == "order.given" and d.get("dest"):              # an errand: who is sent, where, and to do what
             return f"{who} ordered {whom} to go to {self.name(d['dest'])}" + (" and send grain there" if d.get("deed") else "")
+        if kind in ("travel.moved", "travel.set_out") and about in self.w.records:       # the journey an order sent them on, not a journey to a paper
+            return f"{who} set out under {whom}" if kind == "travel.set_out" else f"{who} travelled as {whom} asked"
         if kind == "office.established" and about in self.w.offices:
             return f"{who} set up {whom}"
         if kind == "tenure.closed" and act.verb == "release":

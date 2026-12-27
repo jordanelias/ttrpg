@@ -533,7 +533,7 @@ unattributed:
   commitment.failed: "a promise concerning {whom} was not given"
   commitment.refused: "a promise concerning {whom} was not allowed"
   covenant.failed: "terms concerning {whom} could not be drawn up"
-  covenant.offered: "terms concerning {whom} were offered"
+  covenant.offered: "{whom} was offered"
   date.scheduled: "a day was set for {whom}"
   duty.probation: "someone was taken on trial at {whom}"
   forgive.failed: "{whom} was not forgiven"
