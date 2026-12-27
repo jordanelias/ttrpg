@@ -153,6 +153,8 @@ def test_a_broken_covenant_weighs_the_word_he_broke_and_not_the_one_it_replaced(
         pid = _utter(w, d)
         w.add_tenure(Tenure("t_built", OTHER, pid, "commit", since=w.tick))
         assert _fold(w, d, _covenant(pid)) == ["covenant.offered"]
+        w.add_tenure(Tenure("t_paper", OTHER, "rec:cv_c", "hold", since=w.tick))      # the paper carried to him (a bare fold hands nothing over): nobody is bound by one he never held
+        next(t for t in w.persons[DUKE].tenures if t.object == "rec:cv_c" and t.live).until = w.tick
         assert _fold(w, d, _commit(OTHER, pid, "c_new"), band) == ["commitment.made"]
         assert "commitment.ended" in _fold(w, d, Act(id="a_rel", actor=OTHER, verb="release", payload={"subject": pid}))
         got[band] = breach_strength(w, w.log[-1])

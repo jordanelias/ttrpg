@@ -152,14 +152,14 @@ def _covenant_paper(said) -> bool:
 
 def _asked_again(p: Person, records: list) -> frozenset:
     """THE TERMS HE MAY GIVE HIS WORD ON AGAIN: each named by a covenant he holds (`records`: `held_record_claims`), addressed to him, that he read after his live word on them. An older word
-    does not answer it (`world_q.covenant_asks`, the fold's question). A word and a paper of one season are told apart by his own `commitment.made` claim on
-    that edge. Not a faction's creed (the word is his membership), not a peace (answered by giving the word up) and not a war he heard declared, whatever the form (the fold takes no second word on
+    does not answer it (`world_q.covenant_asks`, or `effects_information._paper_unanswered` for a paper in his hand, a house's creed among them: v19 AGREEMENTS, a sworn man's renewed word counts). A word and a paper of one season are told apart by his own `commitment.made` claim on
+    that edge. Not a peace (answered by giving the word up) and not a war he heard declared, whatever the form (the fold takes no second word on
     one). Nor once he has been refused a word on them since he read the paper: he may have given his before he read it and after it was drawn, which its text does not tell him, and the
     refusal does. His own Tenures and ledger, no World."""
     out = set()
     for c in records:
         said, terms = content_said(c), _content_answer(c, "subject")
-        if (not _covenant_paper(said) or said.get(FORM_KEY) in PEACE_FORMS or terms in FACTION_BY_PROP or not addressed_to(said, p.id)
+        if (not _covenant_paper(said) or said.get(FORM_KEY) in PEACE_FORMS or not addressed_to(said, p.id)
                 or any(d.predicate == "war.declared" and d.subject == terms for d in p.ledger)):
             continue
         words = {t.id: t.since for t in p.tenures if t.kind == "commit" and t.live and t.object == terms}
@@ -2239,6 +2239,10 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None)
         subject, to = b.get("subject"), b.get("to")
         if f in PEACE_FORMS:
             return subject in wars and to not in ours
+        # v19 AGREEMENTS: NOR HOMAGE ON A HOUSE TO A MAN HIS OWN LEDGER GIVES ANOTHER (`faction_named`): joining takes an admission, which homage is not. Whom else it is offered is `FORMS`'.
+        if f == "homage" and subject in FACTION_BY_PROP:      # and only by one of the house: without his own word the paper is never in force
+            if faction_named(p.ledger, to) not in (None, subject) or not any(t.kind == "commit" and t.live and t.object == subject for t in p.tenures):
+                return False
         return f != ACCORD_FORM or (to in heads and subject not in wars and subject not in FACTION_BY_PROP)      # on no war and no creed (`_eff_covenant`)
     return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms if may(b, f)]
 
