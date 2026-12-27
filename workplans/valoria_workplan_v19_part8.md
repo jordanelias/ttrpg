@@ -206,6 +206,7 @@ reasons in 1.1.
    heard. A person likewise holds a trouble to be over only once they have heard that it is.
 
 ### TROUBLES · track: strife · M
+**Amended in part 11, section 2** (`ED-WR-0121`).
 - **Notice.** Nothing yet in play. The game can now say, for any place, every trouble standing there, since when,
   between whom; and for any person, every trouble they are a side of or live within. A town seized and never given
   up is a trouble until it is ceded, returned or judged.
