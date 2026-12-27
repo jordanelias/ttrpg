@@ -1316,12 +1316,6 @@ DEFAULT_FIXTURES = Fixtures(
     # the batch's flip item sets it, once its gate reads (`16_PESSIMIST_FI_A` edits 1-3), so `newest` stays the shipped arm here.
     # [JUSTIFIED: engine/season/hole_register.yaml H-196 -- the slant arm; no document says which claim a teller chooses to pass on, so the readings are declared and swept newest / valence / unshared / unshared_first]
     said_slant="newest",               # `H-196`, swept newest (control, SHIPPED) / valence / unshared / unshared_first
-    # v11 CR-29, A-32. WHETHER NEWS OF A SEAT CHANGE TRAVELS BY KIND: `realm` (SHIPPED) leaves the tenure-kind news
-    # (`rosters.yaml: seat_news_kinds`) at the reach `witness_channels.event_reach` gives it; `local` lifts it from the
-    # `reach` channel, so it reaches a person only by presence, jurisdiction and telling (`epistemic._ch_reach`,
-    # `rosters.yaml: seat_news_arms`). A measurement arm, B of A-32, not a design.
-    # [JUSTIFIED: A-32 -- ruled: one reach row for seat changes at `realm` ships, and `local` is kept as the tested alternative, so both are declared and swept realm / local]
-    seat_news="realm",                 # A-32, swept realm (SHIPPED) / local (arm B)
     # v12 B34.24 (`16_PESSIMIST_GO` §2). WHO HAS HEARD WHO HOLDS A SEAT A GOAL NAMES, AT BUILD: for each seat a loaded goal's `seat_holders`
     # lists, each person the seat news reaches (`boot/realm.py::seed_seat_news`) holds its claims only on one keyed draw against his class's
     # chance (`holder_known_class`): `same_settlement` (he lives in the settlement the seat's holder lives in), `same_faction_or_goal` (his own

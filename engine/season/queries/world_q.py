@@ -5274,9 +5274,14 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
 
 
 def officers_heard_of(w: World, p: Person) -> frozenset:
-    """v17 M.D9: WHOM `p` BELIEVES TO HOLD AN OFFICE, of any rung: for each seat his own ledger names, the holder in his newest `held_by` claim (`person_q.believed_holder`). It may be wrong, and stays wrong until he hears."""
+    """v17 M.D9, NEWS (v19): WHOM `p` BELIEVES TO STAND ABOVE THEM: the holder, in their newest `held_by` claim (`person_q.believed_holder`), of a seat whose rung is wider than the rung of every seat
+    they hold. Someone with no office stands below every office. It may be wrong, and stays wrong until they hear."""
+    def height(seat: str) -> int:
+        rung = w.rungs.get(w.offices[seat].rung)
+        return 0 if rung is None else RUNG_KINDS.index(rung.kind)
+    own = max((height(t.object) for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices), default=-1)
     seats = {c.subject for c in p.ledger if c.predicate == HELD_BY_PREDICATE and c.subject in w.offices}
-    return frozenset(h for seat in seats if (h := believed_holder(p, seat)) is not None)
+    return frozenset(h for seat in seats if height(seat) > own and (h := believed_holder(p, seat)) is not None)
 
 
 def approached(w: World, a: Act) -> Optional[str]:

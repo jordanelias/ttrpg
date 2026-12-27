@@ -44,7 +44,7 @@ from typing import Optional
 
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
-    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, FINDING_TERMS,
+    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
@@ -123,8 +123,9 @@ def hold_holder_news(w: "World", e: "Event", late: bool = False) -> tuple:
         if t is None or t.kind != "hold":
             continue
         if late:                    # v17 M.D2: read out of a letter, which says what was so when it was written: the man the Event seated, or, of a hold it ended and gave to nobody, nobody
-            if t.object in w.offices or (t.object in w.rungs and c.field != "until"):       # an ended hold of a rung leaves whoever governs above it, whom the letter does not name
-                news[t.object] = t.subject if c.field != "until" else news.get(t.object)
+            ended = t.until == e.emitted_at     # the edge's own end: a receipt names `until` for an edge opened too, and read that way a filled seat was told as empty
+            if t.object in w.offices or (t.object in w.rungs and not ended):       # an ended hold of a rung leaves whoever governs above it, whom the letter does not name
+                news[t.object] = news.get(t.object) if ended else t.subject
             continue
         if t.object in news:
             continue
@@ -702,14 +703,13 @@ def _ch_reach(w: "World", e, pid) -> bool:
     kind that contains the event's place (`world_q.event_place`, else `_seat_place`), or is that place for `room`. Where the
     event's place has NO rung of that kind above it and the reach is wider than the place itself (Altonia, a territory in no
     `realm`), the outermost rung above it is the reach. An event no one placed, a kind with no reach or an unplaced person
-    admits nobody (a strife opener has one only while `Fixtures.strife_reach` is on, B51.12: `_reach_of`); so does a seat-change kind (`SEAT_NEWS_KINDS`) at `Fixtures.seat_news == "local"`, the A-32 arm that
-    leaves that news to presence, jurisdiction and telling. Unlike the `chronicle` it replaced, it reads `pid`: a person
+    admits nobody (a strife opener has one only while `Fixtures.strife_reach` is on, B51.12: `_reach_of`). Unlike the `chronicle` it replaced, it reads `pid`: a person
     nowhere within the reach is not admitted.
 
     ⚠ `person.died` IS NOT IN THE MAP (A-33): a death reaches those who were there, those on its trail and those told.
     The seats it empties earn `tenure.closed`, which does travel."""
     reach = _reach_of(w, e.kind)
-    if reach is None or (e.kind in SEAT_NEWS_KINDS and _seat_news(w) == "local"):
+    if reach is None:
         return False
     homes = w.places_on(e) or cache.home_index(w)
     at, here = world_q.event_place(w, e, homes=homes) or _seat_place(w, e), world_q.place_of(w, pid, homes=homes)
@@ -801,16 +801,6 @@ def _reach_of(w: "World", kind: str) -> Optional[str]:
     return EVENT_REACH.get(kind) or (STRIFE_REACH.get(kind) if w.fixtures.get("strife_reach") else None)
 
 
-def _seat_news(w: "World") -> str:
-    """`Fixtures.seat_news`, held to `rosters.yaml: seat_news_arms` (H-214): an unknown arm raises rather than reading as
-    `realm`, the control."""
-    arm = w.fixtures.get("seat_news")
-    require_member(arm, SEAT_NEWS_ARMS, f"seat_news {arm!r} is not one of the declared arms {sorted(SEAT_NEWS_ARMS)}", "H-214",
-                   law="`rosters.yaml: seat_news_arms` -- an arm outside it that read as `realm` would make every reading "
-                       "of the A-32 sweep report the control")
-    return arm
-
-
 def _event_reach(rows: dict) -> dict:
     """`{event kind: reach}` for the `reach` channel, from `rosters.yaml: witness_channels.event_reach`: an entry
     `from_stratum: {stratum: reach}` expands to every kind a verb row of that stratum emits and `from_unrest: reach` to
@@ -823,7 +813,7 @@ def _event_reach(rows: dict) -> dict:
             for stratum, reach in v.items():
                 for r in VERB_TABLE.values():
                     if r.stratum == stratum:
-                        out.update({kind: reach for kind in (r.emits or ())})
+                        out.update({kind: reach for kind in (r.emits or ()) if kind not in UNANNOUNCED_KINDS})
         elif k == REACH_FROM_UNREST:
             out.update({kind: v for kind in DOMINANCE_KINDS if kind != PERSON_DIED})
         elif k == REACH_FROM_STRIFE:
@@ -853,15 +843,6 @@ def _strife_reach(rows: dict, base: dict) -> dict:
 
 #: `{event kind: reach}` for the strife openers, read by `_reach_of` only while `Fixtures.strife_reach` is on (B51.12).
 STRIFE_REACH = _strife_reach(EVENT_REACH_ROWS, EVENT_REACH)
-_no_reach = sorted(k for k in SEAT_NEWS_KINDS if k not in EVENT_REACH)
-if _no_reach:
-    raise Unspecified(
-        f"`seat_news_kinds` names {_no_reach}, which `witness_channels.event_reach` gives no reach", "rosters.yaml -- seat_news_kinds",
-        needs="give each seat-change kind a reach in `event_reach`, or drop it from `seat_news_kinds`",
-        law="A-32 -- the `local` arm lifts the seat-change news from the map; a kind the map never carried is a lift of nothing")
-del _no_reach
-
-
 # ⚠ BUILT FROM THE ROSTER, NOT TYPED HERE. A dict literal mapping five channel names to five
 # functions is A ROSTER OF NAMES IN A PYTHON BODY, which is exactly what Jordan ruled against on
 # 2026-09-02 (*"I do not want definitions etc to be hardcoded"*) and what

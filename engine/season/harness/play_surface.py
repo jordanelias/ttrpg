@@ -90,6 +90,7 @@ from ..gaps import Forbidden
 from ..loop.driver import SeasonDriver, _refusals, resolvable_verbs
 from ..loop.effects_migration import TURNED_BACK
 from ..loop.witness import LETTER_LAPSED
+from ..state.attribution import causing_act, event_by_id
 from ..queries import faction_q, world_q
 from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, believed_holder, believed_holder_claim, content_kind, content_said, deed_doer_claims, deed_doers, dossier, holders_named, is_deed
 from ..queries.world_q import continuations
@@ -429,6 +430,7 @@ class Sent:
     subject: Optional[str]
     when: tuple
     paper: Optional[str]
+    answer: tuple = ()          # ids of his claims of what it came to where it was read
 
 
 def plan_key(verb: str, subject: Any, operands: Any) -> tuple:
@@ -495,12 +497,15 @@ def noted(w: Any, p: Any, off: Any, kept: Kept, now: tuple) -> Kept:
     got: dict = {k: list(v) for k, v in kept.so_far}    # a watched pick -> what its acts' Events have said
     known = {s.act for s in sent}
     heard: dict = {}                                    # an Event -> what reached him from it, `(subject, predicate, value)` each
+    own: dict = {}                                      # an Event of his own doing -> `(claim id, predicate)` he holds of it
     held_claims = {c.id: c for c in p.ledger}
     acted: set = set()                                  # his acts this reading of the log shows
     for e in w.log[kept.folded:]:
         if e.kind == DEPOSITED:
             for c in (c for s in e.changes if (c := held_claims.get(s.subject)) is not None and c.predicate != SEEN_PREDICATE):      # who was seen there is no reason
                 heard.setdefault(e.causes[0], []).append((c.subject, c.predicate, c.value))
+                if c.doer == p.id:
+                    own.setdefault(e.causes[0], []).append((c.id, c.predicate))
             if e.causes[0] in blows:                        # what he holds of it names whoever did it, so it is known for his by the deed and not by its subject
                 struck.update((e.causes[0], s.subject) for s in e.changes if s.subject in ledger and e.causes[0] not in struck)
             continue
@@ -523,6 +528,12 @@ def noted(w: Any, p: Any, off: Any, kept: Kept, now: tuple) -> Kept:
             if a.id not in known:
                 known.add(a.id)
                 sent.append(Sent(a.id, a.verb, a.form, a.sent_to, subject_of(a), (e.emitted_at, a.day), paper))
+    for eid, got_of in own.items():                     # NEWS (v19): what a contested letter of his came to is word of it once it has reached him
+        e = event_by_id(w, eid)
+        a = None if e is None or e.degree is None else causing_act(w, e)
+        if a is not None and a.form in LETTERS and VERB_TABLE[a.verb].contests:
+            new = tuple(cid for cid, predicate in got_of if predicate == e.kind)
+            sent = [replace(s, answer=(*s.answer, *new)) if s.act == a.id else s for s in sent]
     held = [p.under_way.act] if p.under_way is not None else []
     mine = [b for b in w.booked if p.id in (b["asker"], b["asked"])]
     held_up = {plan_key(a.verb, subject_of(a), a.payload): fate_row(plan_key(a.verb, subject_of(a), a.payload), WAITED, reason=UNDER_WAY, begins=p.under_way.begun,
@@ -596,8 +607,8 @@ def fold_page(w: Any, off: Any) -> dict:
 def last_word(p: Any, s: Sent) -> Any:
     """The newest claim in his ledger that is word of what he sent: of the paper it made, of what the one he wrote to has said of the matter since, or that it found its reader dead.
     That its paper ran out is word only where there is no other. `None` where he has heard nothing. Never the truth, only what has reached him."""
-    since = [c for c in p.ledger if (c.when, c.lap) >= s.when and c.doer != p.id and c.predicate != SEEN_PREDICATE and not c.predicate.startswith("content:")]
-    of_it = [c for c in since if (s.paper is not None and c.subject == s.paper) or (c.teller is not None and c.teller == s.to and c.subject == s.subject)
+    since = [c for c in p.ledger if (c.when, c.lap) >= s.when and (c.doer != p.id or c.id in s.answer) and c.predicate != SEEN_PREDICATE and not c.predicate.startswith("content:")]
+    of_it = [c for c in since if c.id in s.answer or (s.paper is not None and c.subject == s.paper) or (c.teller is not None and c.teller == s.to and c.subject == s.subject)
              or (c.predicate == LETTER_LAPSED and c.subject == s.to)]
     return max(of_it, key=lambda c: (c.predicate != RAN_OUT, c.when, c.lap), default=None)
 

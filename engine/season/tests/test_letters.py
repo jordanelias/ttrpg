@@ -144,12 +144,12 @@ def test_one_written_to_a_man_on_a_road_is_taken_to_where_he_is_going():
     e = Event("ev", "petition.filed", [], ["pet"], 0, day=10)
     d.act_of["ev"] = act
     w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
-    assert send(d, token, [(DUKE, e, "co_located"), (WHO, e, "document_key")], [], {}, "document_key") == [(DUKE, e, "co_located")]
+    assert send(d, token, [(DUKE, e, "co_located"), (WHO, e, "document_key")], {}, "document_key") == [(DUKE, e, "co_located")]
     assert [(x.to, x.until) for x in w.under_way] == [(WHO, (0, 30))]
     assert road_of(w, e, DUKE, WHO)[:2] == (HOME, NEAR), "the road it may be taken on is the one it goes by (`witness.letter_taker`)"
     p.under_way = Underway(Act("ride", WHO, "move"), None, FAR, (0, 9), (0, 12), to=NEAR, by=(NEAR,))
     w.under_way.clear()
-    send(d, token, [(WHO, e, "document_key")], [], {}, "document_key")
+    send(d, token, [(WHO, e, "document_key")], {}, "document_key")
     assert [(x.to, x.until) for x in w.under_way] == [(WHO, (0, 13))]
 
 
@@ -162,7 +162,7 @@ def test_one_taken_on_the_road_is_read_by_its_taker_when_it_reaches_him_and_by_n
     e = Event("ev", "petition.filed", [], ["pet"], 0, day=10)
     d.act_of["ev"] = act
     w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
-    assert send(d, token, [("p_mid", e, "document_key")], [], {}, "document_key", {("p_mid", "ev"): "rec:pet"}, {(WHO, "ev")}) == []
+    assert send(d, token, [("p_mid", e, "document_key")], {}, "document_key", {("p_mid", "ev"): "rec:pet"}, {(WHO, "ev")}) == []
     assert [(x.to, x.until, x.taken) for x in w.under_way] == [("p_mid", (0, 13), "rec:pet")]
     w.log.append(e)
     got = deliver(d, token, 18)
@@ -186,7 +186,7 @@ def test_an_offer_written_to_a_town_is_answered_by_the_man_who_kept_it_that_day_
     held.subject = STAYS
     assert (bargained_with(w, act, e), bargained_with(w, act)) == (WHO, STAYS)
     w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
-    assert send(d, token, [(WHO, e, "document_key")], [], {}, "document_key") == []
+    assert send(d, token, [(WHO, e, "document_key")], {}, "document_key") == []
     assert [(x.to, x.until) for x in w.under_way] == [(WHO, (0, 16))]
     w.rungs.pop(FAR)
     assert bargained_with(w, act, e) == WHO, "razed since, and it was still his answer"
@@ -252,17 +252,6 @@ def test_what_the_dead_wrote_is_still_read():
     assert _heard(w, WHO) == [(0, 23)]
 
 
-def test_the_news_of_a_town_is_sent_though_nobody_there_would_have_noticed_it_on_the_day(monkeypatch):
-    """Each of them draws on the day it comes, and on no day before."""
-    from ..loop import witness
-    drawn = []
-    monkeypatch.setattr(witness, "notice", lambda w, pid, e, ch, trail=None: (drawn.append((pid, e.day)) or ("Failure" if e.day == 10 else "Success")) if pid == "p_mid" else None)
-    w = _world(**{"p_mid": FAR})
-    w.fixtures = w.fixtures.sweep("notice_arm", "on")
-    _drive(w, [(DUKE, 10, _order())])
-    assert _heard(w, "p_mid") == [(0, 16)] and [x for x in drawn if x[1] != 1] == [("p_mid", 10), ("p_mid", 16)], drawn
-
-
 def test_a_letter_that_lapsed_over_the_turn_of_the_year_is_counted_from_the_day_it_was_found_out():
     from ..loop.post import deliver
     w = _world()
@@ -305,3 +294,20 @@ def test_what_came_of_a_contested_letter_reaches_its_writer_after_the_road_there
     w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
     assert send(d, token, [(DUKE, e, "co_located")], {}, "document_key") == []
     assert sorted((x.to, x.until) for x in w.under_way) == sorted([(DUKE, (0, 22)), (WHO, (0, 16))])
+
+
+def test_news_of_a_filled_seat_read_late_names_who_was_seated():
+    """NEWS (v19): a conferral read by rider seats the man it seated in the reader's belief; it does not tell them the seat is empty."""
+    from ..epistemic import hold_holder_news
+    w = _world()
+    held = Tenure("t_new", WHO, SEAT, "hold", since=0)
+    w.add_tenure(held)
+    e = Event("ev", "tenure.opened", [_receipt("t_new")], ["a"], 0, day=10)
+    assert hold_holder_news(w, e, late=True) == ((SEAT, WHO),)
+    held.until = 0
+    assert hold_holder_news(w, e, late=True) == ((SEAT, None),), "control: a hold ended and given to nobody"
+
+
+def _receipt(edge):
+    from ..state.carriers import StateChange
+    return StateChange(edge, "until", "Act")

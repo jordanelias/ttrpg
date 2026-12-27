@@ -1792,8 +1792,7 @@ def check_event_reach(mapping: dict, rung_kinds, strata) -> dict:
 
 
 EVENT_REACH_ROWS = check_event_reach(roster_map("witness_channels", "event_reach"), RUNG_KINDS, STRATA)
-SEAT_NEWS_KINDS = roster("seat_news_kinds")
-SEAT_NEWS_ARMS = roster("seat_news_arms")
+UNANNOUNCED_KINDS = frozenset(roster("unannounced_kinds"))
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:
 # pursuit_roster`, exported behind a blocking `--check`). `roster("pursuits")` resolves to the same
 # set through `from_descriptor:` -- two routes, one owner; a third route carrying its own literal is
