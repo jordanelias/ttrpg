@@ -10300,7 +10300,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # v12 B11F2.08 (CR-101): WHAT IS AT STAKE FOR HIM, read once -- his own ledger's flows (`flow_stakes`, while `stamp_flow_stakes` is on) and the flows he lives within (`flow_stakes_within`, when
     # `flows` is passed) -- is the `flow_stake` term below AND the ids `attention_key` orders by (`flow_salience_gain`, shipped 0). `()` leaves both as they stood.
     flow_stake_ids = (flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ()) + (flow_stakes_within(w, p, flows) if flows is not None else ())
-    order = attention_key(w, p, ambs, refs_of, heads, flow_stake_ids)
+    order = attention_key(w, p, ambs, refs_of, sittings, flow_stake_ids)
     out.sort(key=lambda q: (not q.mandatory, order(q)))
     # IN-53 (H-207, DECISION 2026-10-13 D1): A VACANT SEAT THE PERSON MAY FILL IS A STANDING
     # OCCASION, AND IT RIDES ON WHATEVER QUESTION HE ANSWERS. After the sort, so it displaces

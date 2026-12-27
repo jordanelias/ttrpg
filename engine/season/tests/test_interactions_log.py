@@ -111,14 +111,20 @@ def test_the_log_names_a_contested_act_between_friends_on_the_shipped_season(sea
     _assert_question_claim()
 
 
-def test_the_re_read_table_is_the_choosers(season_one):
+def test_the_re_read_table_is_the_choosers(season_one, monkeypatch):
     _, _, rows, _ = season_one
     delib = [r for r in rows if r["kind"] == "deliberation" and r["table_check"]]
     assert sum(r["table_check"]["returned_acts"] for r in delib) > 0
     assert sum(r["table_check"]["unmatched"] for r in delib) == 0
     # v17 M.D6: the one act the chooser returns that it did not rank: the road to a court the person is called to. Some are, in this season, and nobody's deliberation holds two.
-    roads = [r["table_check"]["to_court"] for r in delib]
-    assert sum(roads) >= 1 and max(roads) == 1
+    assert max(r["table_check"]["to_court"] for r in delib) <= 1
+    # v19 COURT: a court is called only where something waits, so rides to one are few and season one of this seed has none; the ride itself is read off two seasons of seed 3, which has them.
+    from engine.season.data.fixtures import DEFAULT_FIXTURES as _DF, REALM_FIXTURES as _RF
+    for fixtures in (_DF, _RF):
+        monkeypatch.setitem(fixtures._v, "season_laps", 5)
+    longer = [r["table_check"] for r in I.run(3, 2)[2] if r["kind"] == "deliberation" and r["table_check"]]
+    assert sum(t["unmatched"] for t in longer) == 0
+    assert sum(t["to_court"] for t in longer) >= 1 and max(t["to_court"] for t in longer) == 1
     acts = [r for r in rows if r["kind"] == "act"]
     assert acts and all(r["deliberation"] is not None for r in acts)
     # each is traced to a deliberation of the person who did it and to a candidate of that verb which he chose, an act of a meeting put off to a later day among them
