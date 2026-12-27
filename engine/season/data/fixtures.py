@@ -2246,12 +2246,10 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `None`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-559 -- site: Fixtures upkeep_lead, graded `assumption`; the card names the dial and no value, so it is injected and swept None / 1 / 2, shipped off]
     upkeep_lead=None,                 # `H-559`, swept None (control, SHIPPED) / 1 / 2
-    # B12c.21 (`14_VERBS_MATERIAL_C` §3 (d)). WHAT A FOUNDING OR A BUILDING CONSUMES OF ITS STAKE, BY BAND: per-mille of the plan's `rosters.yaml: works_cost`, per matter kind, rounded UP to whole units
-    # (`loop/effects_founding.py::_cost`, the one reader). For `found` the share of the stake CONSUMED: at a winning band the rest is CARRIED two-sided into the new Rung, so the payer always puts down the
-    # whole price and the band decides how much of it arrives; at Failure the share is lost and nothing is founded. For `build` the share CONSUMED, one-sided: under 1000 a band that builds cheap,
-    # over it an overrun, at Failure a loss with no Site. A payer that cannot meet a band's total declines (`found.refused` / `build.refused`), except a `Partial` it cannot meet, which is priced as
-    # `Failure`. It scales the stake CONSUMED, a different quantity from `task_fraction`'s share of an effect (U1 §3 "cost / price"), so it is the rows' own content table, not a second share table.
-    # A band the table names no share for declines: THE CONTROL is `found` 0 and `build` 1000 at the three winning bands and no `Failure` row (refused), which is the arithmetic before the draw.
+    # B12c.21 (`14_VERBS_MATERIAL_C` §3 (d)). WHAT A FOUNDING CONSUMES OF ITS STAKE, BY BAND: per-mille of the plan's `rosters.yaml: works_cost`, per matter kind, rounded UP to whole units
+    # (`loop/effects_founding.py::_cost`, the one reader). At a winning band the rest is CARRIED two-sided into the new Rung, so the payer always puts down the whole price and the band decides
+    # how much of it arrives; at Failure the share is lost and nothing is founded. A payer that cannot meet a band's total declines (`found.refused`), except a `Partial` it cannot meet, which is
+    # priced as `Failure`. v19 MATERIALS: `build` consumes no store. A band the table names no share for declines: THE CONTROL is `found` 0 at the three winning bands and no `Failure` row.
     # [ASSUMPTION; medium; Jordan to correct; revert: the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-560 -- site: Fixtures works_outlay, graded `assumption`; the source proposes these two rows and no document derives them, so they are injected at the proposal and swept against the control]
     works_outlay={"found": {"Overwhelming": 0,   "Success": 350,  "Partial": 700,  "Failure": 350}},   # `H-560`: `found` alone pays stores (v19 MATERIALS)

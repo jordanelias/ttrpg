@@ -306,7 +306,7 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if short:
         TRACE.decision(f"{rec.id} cannot build a {plan} at {rung.id!r}: {'; '.join(short.values())}", "v19 MATERIALS / ED-SE-0105",
                        chose="change nothing, so the fold emits the refusal", alternatives=["build it from nothing"])
-        return declined(*(Observation(rung.id, f"{LACKS_STEM}:{m}", True) for m in short))       # the refusal's Event says which, so a witness holds it
+        return declined(*(Observation(rung.id, f"{LACKS_STEM}:{m}", True) for m in short))       # the refusal's Event says which, so the actor holds it
     if res is not None and res.degree == _FAILURE:
         return NO_CHANGE
     site = Site(sid, rung.id, plan, condition=0)
