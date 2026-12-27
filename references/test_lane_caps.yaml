@@ -8,7 +8,18 @@
 lanes:
   season_loop:
     base: 3853
-    warrants: []
+    warrants:
+      - batch: v19 WAR'S HEIRS (WAR-009, 2026-12-27)
+        added: 3
+        behaviour: >-
+          A declared war passes to whoever takes the seat it was declared through and reads as no war, in at_war and in
+          the trouble list, while nobody can wage it; a war given up or ended stays ended and keeps the season it ended;
+          one war stands for a pair of factions.
+      - batch: MEASURE (workplan v19)
+        added: 2
+        behaviour: >-
+          One row of data removed or shuffled changes the built world and is put back; one lesson played to a success and to
+          a failure moves the learner's next chance, where the same success twice moves none.
   engine:
     base: 1017
     warrants: []

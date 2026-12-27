@@ -19,6 +19,7 @@ import pytest
 from engine.season.boot.realm import build_realm
 from engine.season.tests._dispatch_realm import armyless_fixtures
 from engine.season.data import fixtures as FX
+from engine.season.data import rosters
 from engine.season.data.fixtures import REALM_FIXTURES
 from engine.season.gaps import Forbidden
 from engine.season.queries.inputs import ArmyOptionsQuery
@@ -105,7 +106,7 @@ def _grain(w) -> int:
 
 
 def test_under_arms_counts_the_raised_troops_in_weight_units():
-    """B22.14: 300 levy of a weight-6 cohort are ONE weight unit (rounded UP by the module's own `TROOPS_PER_WEIGHT`); one man past the unit is two; men the field wrote
+    """B22.14: 300 levy of a weight-6 cohort are ONE weight unit (`under_arms` rounds the module's figure UP); one man past the unit is two; men the field wrote
     off are not counted (the Record's present strength). FALSIFIER: troops no army Record holds -- a world with no Record reports nobody under arms."""
     per = _recruitment().TROOPS_PER_WEIGHT
     assert world_q.under_arms(_world()) == {COHORT: 1}
@@ -125,14 +126,17 @@ def test_away_names_the_treasury_of_the_march():
     assert world_q.away(_world(raised=False)) == {}
 
 
-def test_the_home_rung_labour_falls_by_the_hands_under_arms():
-    """B22.15: the home rung's labour is one unit less while the army is raised than when it is disbanded (a weight-6 cohort at full body: six hands, five at arms);
-    the control is the same rung with the Record gone."""
-    w = _world()
+def test_the_home_rung_labour_falls_by_the_hands_under_arms(monkeypatch):
+    """B22.15, v19 HEADCOUNT: a town loses to its fields the men it sent and no more. 300 of a weight-6 cohort's 60,000 are 0.03 of a hand, not a whole one;
+    the control is the same rung with the Record gone. Whole units stay what `under_arms` answers."""
+    w, per = _world(), _recruitment().TROOPS_PER_WEIGHT
     assert w.persons[COHORT].body == w.fixtures.get("condition_scale"), "fixture: the cohort stands at full body"
+    monkeypatch.setitem(rosters._ROSTERS["site_crew"]["hands"], "field", 100)      # FIXTURE EDIT, NAMED: the town's field asks more hands than it has, so the ratio MATTER reads is below 1
     raised_labour = world_q.labour(w, HOME)
+    assert dict(world_q.labour_ratios(w))[HOME] == raised_labour / 100
+    assert world_q.under_arms(w) == {COHORT: 1}
     del w.records[ARMY]
-    assert world_q.labour(w, HOME) - raised_labour == 1.0, "one weight unit under arms is one hand fewer"
+    assert raised_labour == world_q.labour(w, HOME) - w.persons[COHORT].weight + (w.persons[COHORT].weight - 300 / per)
 
 
 def test_an_army_away_eats_from_its_treasury_and_not_at_home():
