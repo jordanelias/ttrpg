@@ -7,6 +7,7 @@ the lane's `strippable` helper: B21.52 and B21.53 add their arms here.
 """
 from __future__ import annotations
 
+from ..data.rosters import SEASONS_OF_YEAR
 from ..boot.realm import build_realm
 from ..data.matrix import Step, WriteClass
 from ..loop.driver import SeasonDriver, mint_token
@@ -54,6 +55,7 @@ def test_heir_holds_both_titles_after_one_succeed():
         assert king and heir and marshal and _holder(w, DUCHY) == king, "fixture: the King no longer holds both seats"
         at_build = strippable(w)
         assert {(DUCHY, MARSHAL)} <= at_build
+        w.persons[heir].born = w.tick - 16 * len(SEASONS_OF_YEAR)      # v19: this arm tests the claim, so the heir is of age (a child waits on the widow regent)
         w.step = Step.MATTER
         w._emitted_by_write = []
         _die(w, mint_token(w, WriteClass.MATTER), king)
