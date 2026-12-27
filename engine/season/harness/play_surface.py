@@ -83,10 +83,11 @@ from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY, UNKNOWN
 from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, PERSON_DIED, SEEN_PREDICATE
 from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, act_key
 from ..decision.budget import Allowance
-from ..decision.choose import TERM_NAMES
+from ..decision.choose import TERM_NAMES, _payload_of
 from ..decision.options import seat_of
 from ..decision.sheet import account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
+from ..loop.deliberate import _closed_by_refusal, _spent_opportunity
 from ..loop.driver import SeasonDriver, _refusals, resolvable_verbs
 from ..loop.effects_migration import TURNED_BACK
 from ..loop.witness import LETTER_LAPSED
@@ -699,7 +700,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     """Run `surface_trace(seed, seasons, seats, pick)` with the player on a pipe, one JSON line out and one back each time.
 
     WHERE THE DAYS STOP (v17 M.D10): at a stretch's opening with a reason (`stop_reasons`), or one he asked to be stopped at, `deliberation_message` goes out with `stretch` (which of how
-    many, and their days: a stretch is folded whole, so what he sends is answered at the next one at the soonest), `why`, `calendar`, `sent`, `kept`, the rows his kept picks match, in his order, `fates`
+    many, and their days: a stretch is folded whole, so what he sends is answered at the next one at the soonest), `why`, `calendar`, `sent`, `kept`, the rows his kept picks match, in his order, `spent` (the rows he has done well this season or was turned away from with no news since: not to be shown as new), `fates`
     (what became of what he chose, `noted`: each `ran`, `waited`, `refused` or `gone`, with why; a thing that is over is told once), `page` (`fold_page`), `account` (the claims of his not yet sent him) and `sheet`
     (his creation sheet). The reply is
     `{"pick": [row index, ...]}` in the order he would spend his budget (`[]` takes nothing and drops his plan; any other takes the place of what `kept` showed, and leaves what this offer did not hold); with no `pick` his plan stands. `"halt": true` beside it stops him at his next opening whatever happens.
@@ -764,7 +765,10 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         needs = 'one JSON line `{"pick": [row index, ...]}` per deliberation'
         told = sent_claims.setdefault(pid, set())
         news = tuple(r for r in account(seen[0], (), sheet.view, w.fixtures) if r.claim.id not in told)      # his claims as faded at this tick
-        reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "why": wire(why), "calendar": wire(calendar_rows(p, kept)),
+        # v19 REFUSALS: the rows he has done well this season, or was turned away from with no news since: the sets the computed chooser drops a second attempt by
+        done, closed = d._realised.get(pid) or set(), _closed_by_refusal(p, d._refused.get(pid))
+        spent = [i for i, r in enumerate(off.rows) if _spent_opportunity(r.candidate.verb, _payload_of(r.candidate), seat_of(p, r.candidate), done, closed)]
+        reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "spent": spent, "why": wire(why), "calendar": wire(calendar_rows(p, kept)),
                      "sent": wire(sent_rows(p, kept)), "kept": mine, "fates": wire(fates(kept)), "page": fold_page(w, off),
                      "account": wire(news), "sheet": wire(creation_sheet((w.persons[pid],))[0])}, needs)
         told.update(r.claim.id for r in news)
