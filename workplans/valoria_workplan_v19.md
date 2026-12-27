@@ -53,8 +53,8 @@ a fair placebo, with its pass and fail numbers written down before the run. One 
 not merged. The one weight of this kind already switched on moved nothing in two seasons in three worlds; it is
 tested first and deleted if it fails.
 
-**What is left out.** Era and regime: you corrected on 27 December how both words are to be read, that wording has
-not reached this plan, and part 8 holds one marked section for them and builds nothing on either. Threadwork,
+**What is left out.** Era and regime: you corrected on 27 December how both words are to be read, that wording is
+recorded (`ED-WR-0117`), and part 8 holds one marked section for them and builds nothing on either until its cards are adopted. Threadwork,
 births, and foreign armies stay held as you ruled. Also left out, each with what it costs a player in part 9's
 first table: belongings and gifts; burial and mourning; a town changing its faith; mediation by a third power;
 councils that can be called; leave for a sworn follower to go; people and land for the Guilds and Schoenland.
