@@ -5,11 +5,14 @@ from __future__ import annotations
 from ..harness import spans as SPANS
 from ..harness import storybar as SB
 from ..queries import world_q
+import pytest
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
 SEED, SEASONS, CAP = 4, 2, 20   # ED-SE-0098: a trouble must stand for the report to name one, and a fed realm has no hunger to be it. AIMS (v19): seed 4; at seed 0 the trouble was made by acts nobody wanted, and seeds 1 to 3 have none
 HUNGRY = 3, 3, 10               # and here towns starve: a trouble between no one, named by its place
 
 
+@pytest.mark.usefixtures("before_the_walls")        # its subject is the report; its world needs troubles to report
 def test_the_report_places_every_act_by_the_games_own_eras_and_strands_and_changes_nothing():
     w = SB.drive(SEED, SEASONS, "off", CAP)[0]
     before = (w.content_hash(), len(w.log))
