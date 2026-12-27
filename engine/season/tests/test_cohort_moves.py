@@ -90,26 +90,7 @@ def test_the_common_people_migrate_only_in_need():
     assert any(_DEST in q.referents_for("Settlement") for q in qs), "fixture: no destination"
     assert not world_q.uprooted(w, p)
     assert "migrate" not in _formed(w, p.id)
-
-
-@pytest.mark.parametrize("need", ["hungry", "homeless", "in_danger"])
-def test_each_of_the_three_needs_offers_migrate(need):
-    w, p = _placed()
-    here = person_q.containing_rung_of(p)
-    if need == "hungry":
-        w._subsistence_shortfall[p.id] = {"grain": 3}
-    elif need == "homeless":
-        for t in p.tenures:
-            if t.kind == "reside":
-                t.until = w.tick
-    else:
-        _hears(w, p, here, "march.declared", True)
-    assert world_q.uprooted(w, p)
-    assert "migrate" in _formed(w, p.id)
-
-
-def test_a_crowd_is_hungry_on_its_own_shortfall_and_not_on_an_old_report():
-    """v19 OWN HUNGER: a crowd that went short may complain, may rise and may leave; a fed crowd that still remembers a shortage of its town may not. CONTROL: the same crowd with neither."""
+    # v19 OWN HUNGER: a crowd that went short may complain, weighs it, and may leave; a fed one that remembers a shortage of its town may not
     w, p = _placed()
     here = person_q.containing_rung_of(p)
 
@@ -140,14 +121,20 @@ def test_a_crowd_is_hungry_on_its_own_shortfall_and_not_on_an_old_report():
     p.ledger.pop()                                              # it can ask and leave; `test_riot.py` owns when it may rise
 
 
-def test_a_crowd_that_lodged_elsewhere_this_season_does_not_complain_of_where_it_reached():
+@pytest.mark.parametrize("need", ["hungry", "homeless", "in_danger"])
+def test_each_of_the_three_needs_offers_migrate(need):
     w, p = _placed()
-    w._subsistence_shortfall[p.id] = {"grain": 3}
-    for t in p.tenures:
-        if t.kind == "contain":
-            t.until = w.tick
-    w.add_tenure(Tenure("t_lodged", p.id, "set_s_001", "contain", w.tick))
-    assert world_q.short_here(w, p) is None and world_q.uprooted(w, p)
+    here = person_q.containing_rung_of(p)
+    if need == "hungry":
+        w._subsistence_shortfall[p.id] = {"grain": 3}
+    elif need == "homeless":
+        for t in p.tenures:
+            if t.kind == "reside":
+                t.until = w.tick
+    else:
+        _hears(w, p, here, "march.declared", True)
+    assert world_q.uprooted(w, p)
+    assert "migrate" in _formed(w, p.id)
 
 
 def test_a_cohort_lodged_off_its_own_ground_may_still_settle():
@@ -158,6 +145,8 @@ def test_a_cohort_lodged_off_its_own_ground_may_still_settle():
             t.until = w.tick
     w.add_tenure(Tenure("t_lodged", p.id, "set_s_001", "contain", w.tick))
     assert world_q.uprooted(w, p) and "migrate" in _formed(w, p.id)
+    w._subsistence_shortfall[p.id] = {"grain": 3}                                   # lodged this season: it does not complain of the place it reached
+    assert world_q.short_here(w, p) is None and world_q.uprooted(w, p)
 
 
 def test_a_named_person_migrates_with_no_need():

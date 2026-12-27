@@ -92,11 +92,7 @@ def test_a_short_cohort_riots_at_its_town_and_each_band_writes_its_cell(monkeypa
         assert world_q.clock(w, "turmoil") == turmoil + 1, band
         checked += 1
     assert checked >= 4
-
-
-def test_a_crowd_asks_before_it_riots_and_rises_once_for_each_hunger(monkeypatch):
-    """v19 OWN HUNGER (RISING, part 1). No rising where the town reads no hunger, before the crowd has asked, or in the season it asked; once it has risen, won or put down,
-    none again over the same hunger; a plea still standing into a new hunger counts after a season of it. CONTROL: the same town, asked a season ago, rises."""
+    # v19 OWN HUNGER (RISING, part 1): it asks before it riots, rises once for each hunger, and a plea still standing into a new hunger counts after a season of it
     pop = lambda w: world_q.riot_place(w, w.persons[S.POPULACE])
     assert pop(_town()) == S.HUNGRY
     assert pop(_town(hunger=False)) is None and pop(_town(asked=False)) is None and pop(_town(short=False)) is None
