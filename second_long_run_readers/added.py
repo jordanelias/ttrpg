@@ -75,3 +75,9 @@ for seed in (int(x) for x in (sys.argv[2:] or ("0", "1", "2"))):
             total[v].update(c)
     for v, c in total.items():
         print(f"{v}: {sum(c.values())} acts by cause:", dict(c.most_common()))
+    print("challenges and fights by season and cause:")
+    for r in rows:
+        both = Counter()
+        for v in ("challenge", "fight"):
+            both.update(r["causes"].get(v, {}))
+        print(f"   season {r['season']}:", dict(both.most_common()))
