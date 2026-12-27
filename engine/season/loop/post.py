@@ -80,10 +80,9 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
         to = {aid for aid in to | summons if aid in w.persons or aid in then or w.departed_from(aid, e.emitted_at) is not None} - {act.actor}
         far = None                                              # NEWS (v19): where and when a letter's contest was had, `(place, (season, day))`
         # a paper the act made (a writ, a warrant) is made where it is written and is known there; a bargain offered to a town is had in that town
-        if not docs and e.degree is not None and (act.sent_to in to or act.sent_to in w.rungs) and VERB_TABLE[act.verb].contests:
-            here_, there, riding = road_of(w, e, act.actor, act.sent_to)
-            if act.sent_to in w.rungs:
-                there, riding = act.sent_to, None
+        reader = keeper if keeper in to else act.sent_to          # an offer written to a town is read by the man who keeps it
+        if not docs and e.degree is not None and reader in to and VERB_TABLE[act.verb].contests:
+            here_, there, riding = road_of(w, e, act.actor, reader)
             if (days := world_q.road_days(w, here_, there, "rider")):
                 read_on = day_after(w.fixtures, (e.emitted_at, e.day or FIRST_DAY), days)
                 far = there, max(read_on, riding.until) if riding is not None else read_on     # one on a road reads it when they arrive
@@ -138,7 +137,7 @@ def deliver(self, token, last: int) -> Post:
     """Everything of `World.under_way` due by day `last` of this season, taken out of it. A letter waits for a reader on a road until the day he arrives. One whose reader has died comes back: its
     writer learns so after as many days again, and so at once of one no road could take."""
     w, waiting, got = self.w, [], Post([], [], [], {})
-    queue, reached, towns = list(w.under_way), set(), {}
+    queue, reached, towns, papers = list(w.under_way), set(), {}, {}
     due_now = {x.event for x in queue if x.until <= (w.tick, last)}
     events = {e.id: e for e in w.log if e.id in due_now} if due_now else {}
     by_name = {(x.to, x.event) for x in queue if not x.place}   # served by name, and not again with his neighbours
@@ -163,7 +162,9 @@ def deliver(self, token, last: int) -> Post:
         e, due = events[x.event], x.until[1] if x.until[0] == w.tick else FIRST_DAY
         if x.place:
             for pid in townsfolk(due).get(x.to, ()):
-                if (pid, e.id) not in reached and (pid, e.id) not in by_name and not _has(w, w.persons[pid], e):
+                if e.id not in papers:
+                    papers[e.id] = _papers(w, e)
+                if (pid, e.id) not in reached and (pid, e.id) not in by_name and not _has(w.persons[pid], papers[e.id]):
                     reached.add((pid, e.id))
                     got.news.append((pid, replace(e, day=due), x.channel))
             continue
@@ -180,6 +181,8 @@ def deliver(self, token, last: int) -> Post:
             waiting.append(x)
             continue
         day = due if day is None else day                       # somebody in no place, on no road, is found where he is
+        if x.about is None and (act := causing_act(w, e)) is not None and act.actor == x.to and e.observed:
+            e = replace(e, observed=())                         # word come back to its writer: what they read the day they wrote is no news of today
         if x.about is not None:
             got.lapsed.append((x.to, e, x.about, day))
         else:
@@ -191,10 +194,14 @@ def deliver(self, token, last: int) -> Post:
     return got
 
 
-def _has(w, p, e) -> bool:
-    """Does `p` hold already what a document `e` made says? He was told it, or read it in another town."""
-    papers = {named for c in e.changes if c.subject for named in _public_edge_ends(w, c.subject) if named in w.records}
-    return any(c.subject in papers and str(c.predicate).startswith(f"{RECORD_CONTENT.get('predicate')}:") for c in p.ledger)
+def _papers(w, e) -> set:
+    """The documents `e` made or moved, read once per Event: naming the ends of an edge reads the whole tenure store."""
+    return {named for c in e.changes if c.subject for named in _public_edge_ends(w, c.subject) if named in w.records}
+
+
+def _has(p, papers: set) -> bool:
+    """Does `p` hold already what one of `papers` says? They were told it, or read it in another town."""
+    return bool(papers) and any(c.subject in papers and str(c.predicate).startswith(f"{RECORD_CONTENT.get('predicate')}:") for c in p.ledger)
 
 
 def _days(w, x) -> int:

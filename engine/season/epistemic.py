@@ -53,6 +53,7 @@ from .state.containment import ancestry, edge_named
 from .state.gate import purview_reaches
 from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
+from .state.gate import TENURE_CLOSED
 from .queries import cache, world_q
 from .queries.person_q import DUTY_OATHS, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
@@ -124,7 +125,9 @@ def hold_holder_news(w: "World", e: "Event", late: bool = False) -> tuple:
             continue
         if late:                    # v17 M.D2: read out of a letter, which says what was so when it was written: the man the Event seated, or, of a hold it ended and gave to nobody, nobody
             # the edge's own end, since a receipt names `until` for an edge opened too; one opened by this Event is read as it was seated, whenever it ended after
-            ended = t.until == e.emitted_at and (t.since != e.emitted_at or e.kind == "tenure.closed")
+            ended = t.until == e.emitted_at and (t.since != e.emitted_at or e.kind == TENURE_CLOSED)
+            if ended and t.object in w.offices and (now := world_q.hold_force(w, t.object)) is not None and now.since == e.emitted_at:
+                continue            # another was seated in it the same day: the Event that seated them says who holds it
             if t.object in w.offices or (t.object in w.rungs and not ended):       # an ended hold of a rung leaves whoever governs above it, whom the letter does not name
                 news[t.object] = news.get(t.object) if ended else t.subject
             continue
@@ -804,7 +807,7 @@ def _reach_of(w: "World", kind: str) -> Optional[str]:
 
 def realm_news(kind: str) -> bool:
     """NEWS (v19): IS AN EVENT OF `kind` ANNOUNCED TO THE REALM? Such news goes by rider to every town (`loop/post.py`) and nobody draws to notice it (`notice.py`)."""
-    return EVENT_REACH.get(kind) == "realm"
+    return EVENT_REACH.get(kind) == world_q.REALM_KIND
 
 
 def _event_reach(rows: dict) -> dict:

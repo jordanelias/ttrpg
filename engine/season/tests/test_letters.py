@@ -300,6 +300,9 @@ def test_news_of_a_filled_seat_read_late_names_who_was_seated():
     """NEWS (v19): a conferral read by rider seats the man it seated in the reader's belief; it does not tell them the seat is empty."""
     from ..epistemic import hold_holder_news
     w = _world()
+    for t in w.tenures:
+        if t.object == SEAT:
+            t.until = -1                                    # the seat has been empty
     held = Tenure("t_new", WHO, SEAT, "hold", since=0)
     w.add_tenure(held)
     e = Event("ev", "tenure.opened", [_receipt("t_new")], ["a"], 0, day=10)
