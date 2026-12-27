@@ -57,7 +57,7 @@ def road_of(w, e, writer: str, reader: str) -> tuple:
     return places.get(writer) or w.departed_from(writer, e.emitted_at), (places.get(reader) if riding is None else riding.to) or w.departed_from(reader, e.emitted_at), riding
 
 
-def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, forestalled: Any = ()) -> list:
+def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, forestalled: Any = (), owed: dict = {}) -> list:
     """`fan` with everything that is still on its way taken out of it and put in `World.under_way`. `papers`: `{Event id: [(document, is it proclaimed)]}`; `channel`: what a letter's reader
     learns of it by where no channel had admitted him. `taken`: `{(who took a letter on the road, Event id): the Record it is}`: it goes to him as it would have gone to whom it was for, and
     of him, `forestalled` (`(person, Event id)`), nothing is on its way."""
@@ -91,6 +91,10 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
                 far = there, max(read_on, riding.until) if riding is not None else read_on     # one on a road reads it when they arrive
                 to |= {act.actor}
         about[e.id] = act, to, realm or any(p for _rec, p in docs), summons, far
+    for eid, names in owed.items():                             # AFTERMATH (v19): whom it is owed to are written to, as a letter's reader is
+        if eid in about:
+            act, to, public, summons, far = about[eid] or (self.act_of.get(eid), set(), False, set(), None)
+            about[eid] = act, to | set(names), public, summons, far
     for eid, e in {e.id: e for _p, e, _c in fan}.items():       # NEWS (v19): a declaration of war goes to the head it is declared on by name, and from their seat to their own country
         if about.get(eid) is None or (enemy := declared_on(w, e)) is None or about[eid][0] is None:
             continue

@@ -52,7 +52,7 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QU
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, told_of, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
@@ -1091,8 +1091,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # brings joins it, dated the day it came. A letter shows nobody the deed, so its reader holds no `seen` claim. Not under `total`, where everyone learns everything at once.
     post = Post([], [], [], {})
     if mode != "total":
+        owed = {e.id: told for e in events if (told := told_of(w, e))}       # AFTERMATH (v19): sent to them by name, by rider where they are not there
+        admitted = {(pid, e.id) for pid, e, _ch in fan}
+        fan += [(pid, e, DELIVERY_CHANNEL) for e in events for pid in sorted(owed.get(e.id, ())) if (pid, e.id) not in admitted]
         fan = send(self, token, fan, {eid: [(rec, proclaimed(rec, made_by.get(rec.id))) for _h, rec in held_by.values()] for eid, held_by in newly_held.items()}, DELIVERY_CHANNEL,
-                   taken, forestalled)
+                   taken, forestalled, owed)
         post = deliver(self, token, stretch_days(w.fixtures, self.lap)[1])
         taken.update(post.taken)
         late = list({e.id: e for _pid, e, _ch in post.read + post.news if e.id not in newly_held}.values())
@@ -1774,7 +1777,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # v17 M.D2: A LETTER THAT FOUND NOBODY CAME BACK. Its writer learns of the one it was for that it lapsed, as one knows by a paper's business; what became of him he is not told.
     for writer, e, sought, day in post.lapsed:
         p = w.persons[writer]
-        _deposit(p, Claim(H(w.world_seed, w.tick, writer, f"lapsed:{e.id}:{sought}"), writer, sought, LETTER_LAPSED, True, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", day), e)
+        _deposit(p, Claim(H(w.world_seed, w.tick, writer, f"lapsed:{e.id}:{sought}"), writer, sought, LETTER_LAPSED, True if sought in w.persons else "dead",      # CHO-054: and why
+                          w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", day), e)
     # THE CAP, ONCE PER PERSON, AFTER EVERY DEPOSIT OF THE STEP (`forget`): this season's claims rank with the tied, so a day's news is
     # never dropped for arriving late in the step, and the cost of reading what is kept is paid once.
     for _pid, p in sorted(w.persons.items()):

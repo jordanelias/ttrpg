@@ -348,3 +348,38 @@ def test_a_war_declared_from_abroad_is_heard_by_the_power_it_is_declared_on():
         w.log.append(e)
         heard.append(CHANNEL_PREDICATES["reach"](w, e, head))
     assert heard == [True, False], heard
+
+
+def test_a_death_is_told_by_rider_to_those_it_touches_and_to_no_one_else():
+    """AFTERMATH (v19): a man far off who is tied to the dead learns of the death when a rider could reach him; a stranger beside him does not (A-33: told, not announced)."""
+    from ..loop.matter import _die
+    w = _world(**{"p_mid": FAR, "p_high": HOME})
+    w.add_tenure(Tenure("t_tie", WHO, DUKE, "tie", since=0))
+    d = SeasonDriver(w)
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), DUKE)
+    out = list(w._emitted_by_write)
+    w.log.extend(out)
+    d.lap = 0
+    w.step = Step.WITNESS
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    for _ in range(3):
+        from ..loop.post import deliver
+        deliver(d, mint_token(w, WriteClass.INTERIOR), 90)
+    holds = {pid: any(c.subject == DUKE and c.predicate == "person.died" for c in w.persons[pid].ledger) for pid in (WHO, "p_mid")}
+    on_road = [x for x in w.under_way if x.to == WHO]
+    assert holds["p_mid"] is False and (holds[WHO] or on_road), (holds, w.under_way)
+
+
+def test_a_letter_that_found_its_reader_dead_says_so():
+    """CHO-054: the writer learns that the one they wrote to is dead, not only that the letter came back."""
+    w = _world()
+    from ..loop.post import deliver
+    d = SeasonDriver(w)
+    w.tick, w.step = 1, Step.WITNESS
+    w.acts.append(Act("pet", DUKE, "petition", payload={"subject": WHO}, day=80, form="wrote", sent_to=WHO))
+    w.log.append(e := Event("ev", "petition.filed", [], ["pet"], 0, day=80))
+    d.act_of["ev"] = w.acts.get("pet")
+    w.under_way[:] = [Letter("ev", "p_dead", "document_key", (0, 80), (0, 86))]
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert [(c.subject, c.value) for c in w.persons[DUKE].ledger if c.predicate == LETTER_LAPSED] == [("p_dead", "dead")]

@@ -754,6 +754,32 @@ def declared_on(w: "World", e) -> Optional[tuple]:
     return None if place is None else (head, place)
 
 
+#: AFTERMATH (v19): the kinds whose news is owed to somebody by name: a death to those tied to the dead, a town taken, razed or entered to its holder. [ASSUMPTION; medium; Jordan to correct.]
+TAKEN_KINDS = frozenset(("rung.seized", "rung.razed", "field.unopposed", "army.arrived"))
+TIE_KINDS = frozenset(("tie", "knot", "succeed", "oblige"))
+
+
+def told_of(w: "World", e) -> frozenset:
+    """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
+    in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a town taken, razed or entered, whoever holds it. Empty for every other Event."""
+    if e.kind == PERSON_DIED:
+        dead = {c.subject for c in e.changes if c.field == "exists" and c.subject}
+        gone = dead | {t.object for t in w.tenures if t.kind == "hold" and t.subject in dead and t.object in w.offices and t.until in (None, e.emitted_at)}
+        out = {t.subject for t in w.tenures if t.kind in TIE_KINDS and t.object in gone and t.until in (None, e.emitted_at)}
+        out |= {t.object for t in w.tenures if t.kind in ("tie", "knot") and t.subject in dead and t.until in (None, e.emitted_at)}
+    elif e.kind in TAKEN_KINDS:
+        act = causing_act(w, e)
+        place = act.payload.get("subject") if act is not None and isinstance(act.payload, dict) else None
+        if place not in w.rungs:
+            return frozenset()
+        held = world_q.governing_hold(w, place)
+        out = {t.subject for t in w.tenures if t.kind == "hold" and t.object == place and t.until == e.emitted_at} | ({held.subject} if held is not None else set())
+        dead = {act.actor}
+    else:
+        return frozenset()
+    return frozenset(p for p in out - dead if p in w.persons and not w.persons[p].is_cohort)
+
+
 def _within(w: "World", reach: str, at: str, here: str) -> bool:
     """Is `here` within `reach` of `at`: the same place for `room`, else inside the rung of that kind that contains `at` (the outermost where none does and the reach is wider)."""
     if reach == REACH_ROOM:
