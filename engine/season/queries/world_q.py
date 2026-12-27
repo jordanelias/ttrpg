@@ -64,7 +64,7 @@ from ..data.rosters import CHALLENGER_KEY           # PREMISE-CHECK: a dead chal
 from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
-from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
+from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.verbs import KIND_VERB
 from .person_q import peace_letters      # v17 PROMPTS/8: the offers of peace he holds
@@ -3660,6 +3660,8 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
         seat = issuing_seat(w, rid)
         mine = seat_faction(w, seat) if seat is not None else None
         if mine not in pair:
+            continue
+        if _covenant_strength(w, rid) <= 0:       # v19 AGREEMENTS: by leave only where the paper is in force -- a word older than it, or from a man who never held it, grants none
             continue
         committed = {t.subject for t in w.tenures if t.kind == "commit" and t.object == terms.id and t.live}
         if maker.actor in committed and any(pid in committed and not _enemies_in(w, maker.actor, pid, terms) and any(seat_faction(w, t.object) in pair - {mine} for t in w.seat_holds(pid))
@@ -7981,6 +7983,9 @@ def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
         if t.id not in past and (t.subject == act.actor or _word_answers(w, t, drawn)):
             held[t.subject] = max(held.get(t.subject, 0.0), commit_weight(w, t))
     if set(held) != parties:
+        return 0.0
+    # v19 AGREEMENTS: NOBODY IS HELD TO TERMS THAT WERE NEVER IN HIS HANDS -- each party but the maker has held the paper, or holds it now (a peace sent by letter is read, not held)
+    if content.get(FORM_KEY) != PEACE_LETTER and any(pid != act.actor and not any(t.kind == "hold" and t.object == rid and t.subject == pid for t in w.tenures) for pid in parties):
         return 0.0
     force = _FORCE_BY_BAND.get(content.get("force"), _UNDRAWN_FORCE)
     return float(force * min(held.values()))

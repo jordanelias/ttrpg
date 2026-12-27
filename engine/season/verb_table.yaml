@@ -77,7 +77,7 @@
 # destroy_record, sabotage, examine, thread_read and work are 1, outside it. Read first by the season in days (M.C).
 # =============================================================================================
 reach:
-  covenant:         {how: person, days: 3, small: false}
+  covenant:         {how: either, days: 3, small: false}
   challenge:        {how: person, days: 1, small: true}
   tend:             {how: person, days: 1, small: false}
   interview:        {how: person, days: 1, small: true}

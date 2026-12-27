@@ -183,6 +183,7 @@ APPEAL = "appeal"
 # CAUSATION-BOUND, the mirror of `cascade`: a Tenure lives and dies THROUGH its object
 # (`holonic §15.3`), so what closes an edge through a death may also open one through a birth -- and
 # nothing else. See the block in `tenure_write_basis`.
+# It also admits (v19 AGREEMENTS) the one `hold` on a Record the same write brought into being, opened in another's name by a named actor (`tenure_write_basis`).
 FOUNDING = "founding"
 # v10 IN-61 (RS-27, Jordan 2026-10-14: *"the heir still has to claim their throne"*): AN OPENING of the
 # actor's OWN `hold` on a VACANT seat whose `rosters.yaml: successions` title the actor ended under `T-m`
@@ -1751,6 +1752,12 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     if (opened and t.kind == "contain" and t.subject in born
             and not any(o is not t and o.kind == "contain" and o.subject == t.subject and o.live
                         for o in w.tenures)):
+        return FOUNDING
+    # AND THE PAPER DRAWN UP INTO ANOTHER'S HAND (v19 AGREEMENTS; `ED-SC-0102`, D5): the act that brings a RECORD into being may open its one `hold` in another person's
+    # name -- the same birth licence, over the maker's own choice of who takes what he made. Records only (never a seat, a place or a person), born in this write, the
+    # record's only live `hold` (so one licence opens one edge), and never actorless. Who drew it up is read off the creating act, not the hold.
+    if (opened and actor is not None and t.kind == "hold" and t.object in born and t.object in w.records
+            and not any(o is not t and o.kind == "hold" and o.object == t.object and o.live for o in w.tenures)):
         return FOUNDING
     if (closed and actor is None and was.term is not None
             and was.term.matures_at <= w.tick):

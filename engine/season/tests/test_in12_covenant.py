@@ -35,19 +35,24 @@ MUTATIONS, run at the build 2026-10-20 (each RED, then restored and GREEN):
 
 from __future__ import annotations
 
+import dataclasses
+
 import pytest
 
 from ..data import verbs as VERBS
-from ..data.matrix import WriteClass
-from ..data.rosters import PURSUIT_AXES, table, table_meta
+from ..data.matrix import Step, WriteClass
+from ..data.rosters import FACTION_CREED, PURSUIT_AXES, SEEN_PREDICATE, table, table_meta
 from ..data.verbs import _OPENERS_FROM_EFFECTS, VERB_TABLE
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..gaps import Forbidden
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
-from ..queries.world_q import hold_force, questions_for
-from ..state.carriers import Act
+from ..epistemic import Seen
+from ..data.days import MET, WROTE
+from ..queries.world_q import breaches, covenant_in_force, hold_force, questions_for, reach_of
+from ..seam.contest import Resolution
+from ..state.carriers import Act, Claim, Tenure
 from .test_in10_record_operands import _acts, _resolve
 from ._seat_at_success import covenant_at_success, give_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
 
@@ -111,8 +116,17 @@ def test_covenant_is_a_resolvable_remit_issue_verb_that_opens_hold_and_is_declar
 # 2 -- THE MINT, THROUGH THE REAL FOLD
 # ======================================================================================
 
+def _move(w, pid, rung):
+    """Move `pid` on his own `contain`/`reside` edges (the fixture edit `_world` makes)."""
+    for t in w.persons[pid].tenures:
+        if t.live and t.kind in ("contain", "reside"):
+            t.object = rung
+
+
 def test_a_covenant_mints_a_dispensation_naming_the_proposition_held_by_its_maker_alone():
+    """The counterparty is away: the paper stays with its maker (the hand-over at drawing is section 5's)."""
     w, d = _world()
+    _move(w, OTHER, "R")
     pid = _utter(w, d)
     assert _kinds(_resolve(w, d, _covenant(pid))) == ["covenant.offered"]
     rec = w.records["rec:cv_c"]
@@ -177,7 +191,9 @@ def _commits_formed(w, pid):
 
 def _covenant_then_give(w, d):
     pid = _utter(w, d)
+    _move(w, OTHER, "R")                                       # away while it is drawn up, so the paper stays with its maker (v19 AGREEMENTS)
     assert _kinds(_resolve(w, d, _covenant(pid))) == ["covenant.offered"]
+    _move(w, OTHER, "S")
     # CONTROL, BEFORE THE GIVE: the addressee holds nothing, so nothing names the Proposition to him.
     assert _commits_formed(w, pid) == [], "a commit formed before the instrument reached him"
     gave = _resolve(w, d, Act(id="cv_g", actor=DUKE, verb="give",
@@ -222,3 +238,93 @@ def test_a_terms_sourced_line_naming_no_held_writ_kind_is_refused_at_load():
     for planted in ({"commit": ["faction_sheet"]}, {"commit": []}, {"no_such_verb": ["dispensation"]}):
         with pytest.raises(Forbidden, match="terms_sourced"):
             VERBS._load_terms_sourced(planted)
+
+
+# ======================================================================================
+# 5 -- v19 AGREEMENTS (`ED-SC-0102`, D5): DRAWN UP WITH THE OTHER SIDE IN THE ROOM, IT IS IN HIS HAND; HOLDING IT BINDS NOBODY
+# ======================================================================================
+
+def _accepts(w, d, pid):
+    """The addressee's `commit`, folded at Success: the question here is the paper, not the draw of his word."""
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="c2", actor=OTHER, verb="commit", payload={"subject": pid}), Resolution("Success", {}))
+    w.log.extend(out)
+    return _kinds(out)
+
+
+def _said(w, pid, rec="rec:cv_c"):
+    return [c.value for c in w.persons[pid].ledger if c.subject == rec and c.predicate == "content:dispensation"]
+
+
+def _draw(w, d, pid, form="farm", key="cv_c"):
+    events = _resolve(w, d, Act(id=key, actor=DUKE, verb="covenant", via=SEAT, payload={"subject": pid, "to": OTHER, "form": form}))
+    d.witness(mint_token(w, WriteClass.INTERIOR), events)
+    return _kinds(events)
+
+
+def test_drawn_up_with_the_other_side_there_it_is_in_his_hand_and_both_know_the_terms():
+    """game-state. CONTROL: with the other side away the maker keeps it and the other knows nothing of it. Holding it binds nobody."""
+    w, d = _world()
+    pid = _utter(w, d)
+    assert _draw(w, d, pid) == ["covenant.offered"]
+    assert hold_force(w, "rec:cv_c").subject == OTHER and _live(w, DUKE, "rec:cv_c") == []
+    assert _said(w, DUKE) and _said(w, DUKE) == _said(w, OTHER), "the maker and the holder must hold the same terms"
+    assert _said(w, "p_low") == [], "a bystander reads no covenant"
+    assert covenant_in_force(w, "rec:cv_c") == 0.0, "held, not accepted"
+    assert _accepts(w, d, pid) == ["commitment.made"]
+    assert covenant_in_force(w, "rec:cv_c") > 0
+
+    w, d = _world()
+    _move(w, OTHER, "R")
+    pid = _utter(w, d)
+    assert _draw(w, d, pid) == ["covenant.offered"]
+    assert hold_force(w, "rec:cv_c").subject == DUKE and _said(w, OTHER) == []
+
+
+def test_a_word_from_a_man_who_never_held_the_paper_binds_nothing():
+    """game-state. The other side is away and commits without it. CONTROL: the paper carried to him, and his word, put it in force."""
+    w, d = _world()
+    _move(w, OTHER, "R")
+    pid = _utter(w, d)
+    assert _draw(w, d, pid) == ["covenant.offered"]
+    assert _accepts(w, d, pid) == ["commitment.made"]
+    assert covenant_in_force(w, "rec:cv_c") == 0.0
+    _move(w, OTHER, "S")
+    assert _kinds(_resolve(w, d, Act(id="g", actor=DUKE, verb="give", payload={"subject": "rec:cv_c", "to": OTHER}))) == ["record.given"]
+    assert covenant_in_force(w, "rec:cv_c") > 0
+
+
+def test_a_missed_due_and_a_forbidden_deed_are_each_seen_by_the_other_side():
+    """game-state. After the hand-over each side reads the other's breach: the grantee a grantor who seized what a homage forbears, the maker a grantee's unpaid farm rent."""
+    w, d = _world()
+    pid = _utter(w, d)
+    events = _resolve(w, d, Act(id="cv_c", actor=DUKE, verb="covenant", via=SEAT, payload={"subject": pid, "to": OTHER, "form": "homage"}))
+    d.witness(mint_token(w, WriteClass.INTERIOR), events)
+    assert _accepts(w, d, pid) == ["commitment.made"]
+    w.tick += 1
+    duke, other = w.persons[DUKE], w.persons[OTHER]
+    assert breaches(w, duke) == () and breaches(w, other) == ()
+    other.ledger += [Claim("d1", OTHER, OTHER, "rung.seized", True, w.tick, "firsthand", 100, "own"),
+                     Claim("d2", OTHER, OTHER, SEEN_PREDICATE, Seen(stratum="contested_physical", who=DUKE), w.tick, "firsthand", 100, "own")]
+    assert breaches(w, other) == (DUKE,)
+    w2, d2 = _world()
+    pid = _utter(w2, d2)
+    assert _draw(w2, d2, pid) == ["covenant.offered"]
+    assert _accepts(w2, d2, pid) == ["commitment.made"]
+    w2.tick += 2
+    assert breaches(w2, w2.persons[DUKE]) == (OTHER,), "the maker reads the rent unpaid, which he can only do knowing the terms"
+
+
+def test_homage_is_not_drawn_up_to_a_man_already_sworn_to_that_house():
+    """game-state. CONTROL: one who is not sworn is offered it."""
+    for sworn in (True, False):
+        w, d = _world()
+        pid = _utter(w, d)
+        w.propositions[pid] = dataclasses.replace(w.propositions[pid], mood=FACTION_CREED["mood"], predicate=FACTION_CREED["predicate"])
+        if sworn:
+            w.add_tenure(Tenure("sworn", OTHER, pid, "commit", since=0))
+        assert _draw(w, d, pid, form="homage") == (["covenant.refused"] if sworn else ["covenant.offered"])
+
+
+def test_drawing_up_alone_is_a_written_piece_and_not_a_meeting():
+    assert reach_of("covenant", here=False).form == WROTE and reach_of("covenant", here=True).form == MET
