@@ -56,7 +56,7 @@ Goods and roads are planned. **A town has no self**: its past happened to nobody
 | 74 | names, descriptions and unsettled lore |  | WORDS |
 | 78 | risings, refusals and mutiny |  | HUNGER, PLEA, RISING, STRAWS |
 | 79 | a holy place | **N** | step 4 and 1 |
-| 80 | a town carries what was done to it and what it did | **N** | step 5 |
+| 80 | a town carries what was done to it and what it did | **N** | MEMORY |
 | 81 | a town's own quarrel |  | FIRST QUARRELS, QUARRELS |
 
 **What scenes here would need** (content only; the scenes are another session's)
@@ -115,12 +115,12 @@ The court is planned and will sit. **Nobody can ask "was that just?"**, and nobo
 | no. | missing | N | goes to |
 |---|---|---|---|
 | 3 | the era's own lists and measures |  | held |
-| 11 | heresy: something said or done that the Church forbids, and a hunt that finds it |  | step 1 and 7 |
+| 11 | heresy: something said or done that the Church forbids, and a hunt that finds it |  | step 1 |
 | 12 | a verdict says what was decided, and each hearer answers 'was that just?' | **N** | step 2 |
 | 13 | a verdict's afterlife: the mark lifts, a lie reopens it, a ruling is cited | **N** | step 5 |
 | 14 | a judge known to be partial | **N** | step 2 |
-| 15 | a reason to beg for mercy, and to grant it |  | step 5 |
-| 16 | the heavy sentences, and being cut off by the Church |  | step 7 |
+| 15 | a reason to beg for mercy, and to grant it |  | STRAWS |
+| 16 | the heavy sentences, and being cut off by the Church |  | decision 3 |
 | 17 | standing laws, the lighter penalties, and the missing wrongs |  | LAWS, PENALTIES |
 | 18 | what is said in a hearing: the accused's answer, and proof that fits the matter |  | left out |
 | 19 | a court above, and a quarrel over whose court it is |  | COURT NAMED |
@@ -311,7 +311,7 @@ The thinnest slice for its importance. **There are ranks, courts and a number fo
 
 - **Reads today.** Five loyalties from 0 to 5; which acts offend which; a bias by descent.
 - **Could read and never gets.** Canon's own doctrines and disputes; 41 places of worship; the inner tradition.
-- **A player would expect.** Something to believe or deny; a rite; a heretic named for a reason. Today the Senior Inquisitor's list after a season has 36 names, 29 of them churchmen.
+- **A player would expect.** Something to believe or deny; a rite; a heretic named for a reason. Today, by one reader's count whose script was not kept, the Senior Inquisitor's list after a season has 36 names, 29 of them churchmen.
 
 | no. | missing | N | goes to |
 |---|---|---|---|
@@ -319,8 +319,8 @@ The thinnest slice for its importance. **There are ranks, courts and a number fo
 | 5 | what each named person believes |  | step 3 and 1 |
 | 7 | secrets, private doubts and half-made plans that someone holds |  | step 3 |
 | 10 | the Church's faith as statements a person can hold, preach or deny |  | step 1 |
-| 11 | heresy: something said or done that the Church forbids, and a hunt that finds it | **N** | step 1 and 7 |
-| 16 | the heavy sentences, and being cut off by the Church |  | step 7 |
+| 11 | heresy: something said or done that the Church forbids, and a hunt that finds it | **N** | step 1 |
+| 16 | the heavy sentences, and being cut off by the Church |  | decision 3 |
 | 20 | the great cannot be tried, removed or contested |  | MOTION |
 | 24 | a local face: reeve, mayor, judge, priest |  | OFFICIALS, DEPUTIES, PARISH |
 | 46 | bodies people can belong to |  | JOINING |
@@ -331,7 +331,7 @@ The thinnest slice for its importance. **There are ranks, courts and a number fo
 | 65 | a custom a people or a town keeps |  | step 4 |
 | 66 | rites, feasts and a calendar | **N** | Jordan |
 | 67 | caste is something done to someone | **N** | step 1 and 2 |
-| 68 | an outrage or a death becomes a cause others carry |  | step 5 |
+| 68 | an outrage or a death becomes a cause others carry |  | step 1 and 2 |
 | 69 | the Church takes, gives and grows |  | PARISH, STRIFE DECK |
 | 70 | faith can be shaken or won |  | SWITCHES |
 
@@ -392,8 +392,8 @@ The machinery is planned at length. **A war has no cause that either side holds,
 | 37 | a broken word is known, and to whom it was given | **N** | step 2 |
 | 44 | great events reach the people they concern, and move them |  | NEWS, AFTERMATH |
 | 78 | risings, refusals and mutiny |  | HUNGER, PLEA, RISING, STRAWS |
-| 80 | a town carries what was done to it and what it did |  | step 5 |
-| 82 | two accounts of why we fight | **N** | step 6 and 1 |
+| 80 | a town carries what was done to it and what it did |  | MEMORY |
+| 82 | two accounts of why we fight | **N** | WAR AND PEACE |
 | 83 | a reason to start, answer or join a war |  | PEACE |
 | 84 | a war ends, and passes or dies with its maker |  | WAR'S HEIRS, PEACE, PACTS |
 | 85 | the taken town: who served the new master | **N** | TAKEN TOWN, SIDES |
@@ -462,7 +462,7 @@ The alarms are planned well. **What happens to the people in a quarrel is not**:
 | 63 | public occasions and the people watching |  | GATHERINGS, STRIFE DECK |
 | 67 | caste is something done to someone |  | step 1 and 2 |
 | 78 | risings, refusals and mutiny |  | HUNGER, PLEA, RISING, STRAWS |
-| 80 | a town carries what was done to it and what it did |  | step 5 |
+| 80 | a town carries what was done to it and what it did |  | MEMORY |
 | 92 | what a trouble, a rising or a plot is over | **N** | step 6 |
 | 93 | who put the rising down, and who hears of it | **N** | step 2 and 5 |
 | 94 | a face at the head of the challengers |  | left out |
@@ -528,7 +528,7 @@ Words, page and chronicle are planned. **They can only render what a memory hold
 | 60 | being talked about |  | STRAWS |
 | 61 | lies and doubt |  | LIES |
 | 62 | what is said has words and is news |  | WORDS, TELLING |
-| 68 | an outrage or a death becomes a cause others carry |  | step 5 |
+| 68 | an outrage or a death becomes a cause others carry |  | step 1 and 2 |
 | 71 | the season deck: things nobody caused |  | DRAW, SITES, ROADS, TORN GROUND |
 | 73 | the ending and the record told as a story |  | ENDING, CHRONICLE, ENDING' |
 

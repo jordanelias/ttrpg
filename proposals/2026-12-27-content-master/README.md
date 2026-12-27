@@ -9,9 +9,11 @@ Asked for by Jordan on 27 December. In reading order:
 3. `03_slices.md` - each part of the game asked what content it needs; the nine readers' full tables are in `slices/`
 4. `04_strife_deck.md` - the deck held against the research
 5. `05_proposal.md` - what to write and build, in order, as changes to v19 cards
-6. `06_decisions.md` - five things that are Jordan's to decide
+6. `06_decisions.md` - four things that are Jordan's to decide
 
-`runs/` holds the scripts behind every number run here, each with its control. Tree: `babcddcd`, and `ab2a97ab` for the runs on the AIMS branch.
+`runs/` holds the scripts; its README says which have a control. Tree: `babcddcd`, and `ab2a97ab` for the runs on the AIMS branch.
+
+One critic read it on 27 December (adopt with changes); its corrections are made.
 
 Invented people, places and facts are held back until Jordan has read them.
 Jordan's private pages were read for this and are neither quoted nor linked.

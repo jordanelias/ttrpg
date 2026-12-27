@@ -1,11 +1,14 @@
-"""Tabulates judged_results.jsonl (one row per run of judged.py on the AIMS branch, ab2a97ab)."""
+"""Tabulates judged_results.jsonl: one row per season of judged.py on the AIMS branch (ab2a97ab)."""
 import json, os
 from collections import defaultdict
-C = defaultdict(list); H = {'challenge', 'fight', 'open_case', 'warrant', 'arrest'}
+C = defaultdict(list); her = 'p_npc_003'
 for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'judged_results.jsonl')):
-    d = json.loads(line); ok = [x.split(' ', 1) for x in d['four'] if '(refused)' not in x]
-    church = [v for who, v in ok if who in ('Himlensendt', 'Klapp') and v in H]
-    C[d['arm']].append((d['regard'], sum(o == 'heresy' for _, o in map(tuple, d['cases'])) or any('heresy' in c for c in d['cases']), len(church), church.count('fight')))
-for arm, v in sorted(C.items()):
-    print(f"{arm:11} runs {len(v)}  opinion of her after the speech", {n.split()[-1]: round(sum(x[0][n] for x in v) / len(v), 1) for n in v[0][0]},
-          f" seasons with a heresy case {sum(bool(x[1]) for x in v)}  hostile acts by the two churchmen {sorted(x[2] for x in v)}  seasons with a fight {sum(x[3] > 0 for x in v)}")
+    d = json.loads(line); C[(d['arm'], d['gain'])].append(d)
+def did(d, who, *verbs): return any(x == f'{who} {v}' for x in d['four'] for v in verbs)
+print('seasons out of n in which ...  | opinion after: Church head, cardinal, sympathiser | heresy case | any case against her | cardinal fights her | cardinal challenges | sympathiser challenges | sympathiser offers a tie | words held at start>end')
+for (arm, g), v in sorted(C.items()):
+    m = lambda n: round(sum(d['regard'][n] for d in v) / len(v), 1)
+    n = lambda f: sum(bool(f(d)) for d in v)
+    print(f"{arm:10} weight {g}  n {len(v)} |", m('Arne Himlensendt'), m('Magnus Klapp'), m('Maret Uln'), '|', n(lambda d: any(c[0] == her and c[1] == 'heresy' for c in d['cases'])), '|',
+          n(lambda d: any(c[0] == her for c in d['cases'])), '|', n(lambda d: did(d, 'Klapp', 'fight')), '|', n(lambda d: did(d, 'Klapp', 'challenge')), '|', n(lambda d: did(d, 'Uln', 'challenge')), '|',
+          n(lambda d: did(d, 'Uln', 'tie')), '|', sorted({(d['words_start'], len(d['words'])) for d in v}))

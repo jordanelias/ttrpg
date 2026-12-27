@@ -6,11 +6,11 @@
 
 | what happens to it | entries |
 |---|---|
-| supplied by this proposal (`05_proposal.md`) | 36 |
-| left to a v19 card that has it | 45 |
+| supplied by this proposal (`05_proposal.md`) | 32 |
+| left to a v19 card that has it | 48 |
 | left out, cost stated | 11 |
 | held | 3 |
-| waiting on Jordan | 2 |
+| waiting on Jordan | 3 |
 
 **How to read an entry.** *Moves*: whom it makes feel or want something, and what they then do. *Wanted today*: for a conflict, what makes anyone want it in play now. *Breaks at*: the step of the path where it stops (exists, known, told, judged, used, changes something, comes back). *Found by*: number of rows in brackets. *Now*: the v19 card and what it does not supply. **NEW** means no earlier session had it.
 
@@ -20,7 +20,7 @@
 ## A. Supplied by this proposal
 
 ### 1. What a thing is about, and which question it bears on
-No speech, charge, motion, paper, remembered past or deed says what it is about. The court's slot for it is an empty map in every sitting (sigma.py::proceeding_input, bears = {}); offences.yaml's tag is read by nobody; a proposition has no tag. So creed and want count for nothing wherever people judge words.
+No speech, charge, motion, paper, remembered past or deed says what it is about. The court's slot for it is an empty map in every sitting (sigma.py::proceeding_input, bears = {}); offences.yaml's tag says what each ordinary charge bears on and is read by nobody; a proposition has no tag. So creed and want count for nothing wherever people judge words.
 
 - **Moves.** Everyone who hears a thing that touches what they hold: indignation or fellow feeling, then taking a side, accusing, befriending, breaking with the speaker.
 - **In service** · breaks at: judged, changes something · slices: argument, era, telling · both, M · tenet: faith, caste, royal order, government, Einhir
@@ -28,7 +28,7 @@ No speech, charge, motion, paper, remembered past or deed says what it is about.
 - **Found by.** December content papers and v19's basis (4); coordination and verb papers (1); era, strife and content-suite papers (10); Jordan's own sessions (3); private working pages (1)
 - **Now.** Nothing. ARGUMENT claims 'the want the speech appealed to' and owns no carrier for it; MATTERS writes questions and no marks; the era's mark on events is held.
 - **Already written or built.** the socket: sigma.py::bearing and ::_holds already read a map of tag to weight; offences.yaml already carries a tag per offence
-- **Goes to.** proposed step 1 (the one owner)
+- **Goes to.** proposed step 1: ordinary charges use the tag they already have; everything people argue about points at the one list
 
 ### 2. Written questions people take sides on, and a sworn side that counts
 No question exists but house creeds and aims (Einhir schooling, the See's tax, a levy in a hungry year, Church courts and Parliament, succession). And a person sworn to one side of a question is heard in the room exactly like an unsworn one.
@@ -104,10 +104,10 @@ Creed is five numbers and 'carries the creed of the Church'. Nothing states that
 - **Found by.** December content papers and v19's basis (2); the November docket (2); stories 31 to 55 and the character cases (3)
 - **Now.** MATTERS' named questions are custom, tax and levy; LAWS writes one starting law on Einhir practice and no doctrine.
 - **Already written or built.** canon/philosophy/08_history.md lines 229 to 386; 05_confrontation_and_sensitivity.md section 5.3 (nine doctrine rows listed in SL_faith.md)
-- **Goes to.** proposed step 1: the doctrines are rows of the one list, written from canon, each bearing on Solmund's faith
+- **Goes to.** proposed step 1: one doctrine is among the first eight questions; the other eight wait until that step's run has passed
 
 ### 11. Heresy: something said or done that the Church forbids, and a hunt that finds it
-No deed or saying is heresy. The Church's aim names as heretic whoever did any vow-shaped deed: after one season the Senior Inquisitor's memory names 36, 29 of them churchmen. A case resting on words is refused; a case with no charge is accepted.
+No deed or saying is heresy. The Church's aim names as heretic whoever did any vow-shaped deed: by one reader's count (script not kept), after one season the Senior Inquisitor's memory names 36, 29 of them churchmen. A case resting on words is refused; a case with no charge is accepted.
 
 - **Moves.** An inquisitor toward the speaker; friends toward shielding; Einhir and Restoration people toward hiding or defiance.
 - **Wanted today.** The Church's three goals want it, and they are aimed at oath-keepers. With step 1 a churchman wants it because a named person said a named thing against what he holds
@@ -116,7 +116,7 @@ No deed or saying is heresy. The Church's aim names as heretic whoever did any v
 - **Found by.** December content papers and v19's basis (3); the audits and the story and play reviews (1); Jordan's own sessions (2); private working pages (2); stories 1 to 30 (3); stories 31 to 55 and the character cases (1). **NEW in part or whole: this session**
 - **Now.** LAWS adds the offence 'speaking against a law of the Church on doctrine' and writes no doctrinal law, so heresy starts empty; its charge needs what was said to be in the hearer's memory tied to the speaker, which it does not name; the goal in goals.yaml is not in its Owns.
 - **Already written or built.** the prototype (runs/judged.py): three patches in memory, 9 of 9 heresy seasons with a case, 0 of 18 controls
-- **Goes to.** proposed steps 1 and 7: LAWS' heresy row reads the question a remembered speech bears on; the Church's goal is pointed at that and no longer at vows
+- **Goes to.** proposed step 1: LAWS' heresy row names a question; speech for the forbidden side can be charged; the Church's goal is pointed at that and not at vow-shaped deeds
 
 ### 12. A verdict says what was decided, and each hearer answers 'was that just?'
 A verdict leaves 'matter determined' and nothing else: no offence, sentence or guilt is in any memory; an acquittal attaches to the judge. Everyone takes it as true: a conviction costs about one point of regard with every hearer, the convict's own kin included, and the convicted thinks no worse of the judge.
@@ -138,7 +138,7 @@ No pardon, overturned ruling or amends removes what a sentence does to a name (t
 - **Found by.** era, strife and content-suite papers (3); the harvest of every session's findings (1); stories 31 to 55 and the character cases (3). **NEW in part or whole: this session**
 - **Now.** PENALTIES' amends end the matter and do not lift the mark; LIES catches a lie in the room only; nothing cites a ruling.
 - **Already written or built.** sockets: the disposal table's 'precedent' and 'record:acquittal'; the 'precedent' proof kind
-- **Goes to.** proposed step 5 (the lift and the reopening). Citing a ruling: leave out for now; it costs 'you let the Duke walk' as an argument, and returns once verdicts are remembered whole
+- **Goes to.** proposed step 5 (the pardon lifts the mark). Citing a ruling and reopening on a lie: leave out for now
 
 ### 14. A judge known to be partial
 A judge's tie or hatred is not known, objected to or shown: recusal is silent, the judge's own slant is 0, and a judge's regard of -5, none or +5 for the accused gives the same 13 convictions of 20.
@@ -152,28 +152,6 @@ A judge's tie or hatred is not known, objected to or shown: recusal is silent, t
 - **Already written or built.** socket: sigma.py bias (0.0) and ::conflict
 - **Goes to.** proposed step 2, as a consequence only: once a verdict names its judge and ties can be known (entry 38), the accused's side can hold the judge's tie against the ruling. The judge's own slant: leave out; it costs a court that can be bought
 
-### 15. A reason to beg for mercy, and to grant it
-Nothing makes anyone plead for a condemned person, or a ruler weigh the condemned's people before pardoning.
-
-- **Moves.** Kin: to beg; the ruler: pity, debt, fear of making a martyr.
-- **Notable** · breaks at: used · slices: courts · both, S · tenet: royal order
-- **Stories.** S1 10; S2 49
-- **Found by.** coordination and verb papers (4); the harvest of every session's findings (2)
-- **Now.** Nothing.
-- **Goes to.** proposed step 5: one answer row for kin of the sentenced (plead), one for the seat that may pardon
-
-### 16. The heavy sentences, and being cut off by the Church
-No death, exile or excommunication that changes how others treat the person; no interdict, sanctuary, release by contrition, or rule that the Church spares its own. A ban only bars seats and can strand forever.
-
-- **Moves.** Followers: terror, grief, a martyr's zeal; the faithful: shunning; a lord: sheltering; the banned: fleeing or suing for pardon.
-- **Wanted today.** Nothing. A sentence that others must enforce gives neighbours and lords a choice to keep or defy it
-- **Notable** · breaks at: used, changes something, comes back · slices: courts, faith · both, M · tenet: faith
-- **Stories.** S1 10, 21; S2 experimental arcs
-- **Found by.** December content papers and v19's basis (6); coordination and verb papers (2); era, strife and content-suite papers (2); the harvest of every session's findings (3); Jordan's own sessions (1); private working pages (1); stories 1 to 30 (1); stories 31 to 55 and the character cases (1)
-- **Now.** PENALTIES adds fine, amends, penance, censure; none of the heavy ones. COURT NAMED reaches a ban.
-- **Already written or built.** arrangements.yaml already has an excommunication deliberation as a hearing form
-- **Goes to.** proposed step 7: excommunication and exile as two sentences on PENALTIES, each a ban others must be seen to keep or break; death and sanctuary go to Jordan (decision 4)
-
 ### 25. Losing a post wrongs somebody
 A dismissal is judged by nobody, not even the person thrown out: the judging row for a closed tenure is empty (data/verbs.py::align_kind returns 0 on every axis). Run: the King strips the Royal Marshal; the marshal's regard for the King is 4.000 before and after, and no regard in the realm moves. A confer in the same harness does move witnesses.
 
@@ -183,7 +161,7 @@ A dismissal is judged by nobody, not even the person thrown out: the judging row
 - **Stories.** S1 13, 23; S2 34, 47
 - **Found by.** the harvest of every session's findings (3). **NEW in part or whole: this session**
 - **Now.** Nothing. MOTION writes the telling; OWN DEED lists appointment and lost contests, not being thrown out.
-- **Goes to.** proposed step 2: one row of judging values for a closed tenure, and the dismissed as the one it was done to
+- **Goes to.** proposed step 2(a): a dismissal gets its own kind of event, with judging values; the existing injury rule then makes the dismissed its victim. Not a value on 'a tenure closed', which five other acts share
 
 ### 26. Who was given the post, and who was passed over
 A witness to an appointment does hold the giver, the appointee and the seat (re-run today), but nothing judges by them: appointing a kinsman, an enemy or a foreigner moves every witness identically; the appointee feels no thanks; the person passed over does not exist.
@@ -194,7 +172,7 @@ A witness to an appointment does hold the giver, the appointee and the seat (re-
 - **Found by.** the audits and the story and play reviews (4); the harvest of every session's findings (3)
 - **Now.** OWN DEED gives the appointee's side and the ruler's choice of their own people; onlookers and the passed-over: nothing.
 - **Already written or built.** the witness already remembers the appointee and the seat; the reader that weighs "to whom" (`deed_counterparty`) covers twelve minor kinds of deed and not this one, switched on or off
-- **Goes to.** proposed step 2: the reader of "to whom" is widened to the person a post is given to (the reader that exists does not cover appointments: run, `towhom.py`); the passed-over arrives with entry 27
+- **Goes to.** proposed step 2(b): one added term for whom a kindness was done, beginning with a post given (the switch that exists leaves appointments out and runs backwards for them: run, `towhom.py`, `towhom3.py`)
 
 ### 27. Somebody wants a post
 No goal's object is holding a seat, so a seat given away takes nothing from anyone: no rivalry, candidacy, patron or claimant short of a written succession title.
@@ -216,9 +194,9 @@ Heirs receive records and land only; stance rows and memories die with the perso
 - **Notable** · breaks at: comes back · slices: bonds, offices · building, S · tenet: royal order
 - **Stories.** S1 20; S2 chains
 - **Found by.** December content papers and v19's basis (3); coordination and verb papers (1); the harvest of every session's findings (1); private working pages (1). **NEW in part or whole: this session**
-- **Now.** Nothing. AFTERMATH prompts kin to avenge the death, not to take up the dead one's quarrels; SUCCESSION moves lands.
+- **Now.** STRAWS passes on the dead lord's unanswered pleas and WAR AND PEACE the war. No quarrel passes. AFTERMATH prompts kin to avenge the death, not to take up the dead one's quarrels; SUCCESSION moves lands.
 - **Already written or built.** socket: the estate hand-over (World.estates, rosters.yaml: estate_object_kinds)
-- **Goes to.** proposed step 5: the heir takes up the dead person's strongest grievances and what was owed to and by the seat
+- **Goes to.** proposed step 5: the heir takes up the dead person's one strongest grievance
 
 ### 34. An order refused or obeyed is judged by what was ordered and who was defied
 A defiance is judged by each person's creed alone, the defied lord like any stranger: 15 of 46 think better of someone for refusing, the Duchess and Duke among them. Refusing to burn a town and refusing to carry grain are one claim; 34 of 46 think better of anyone who complies; ten refusals weigh as one.
@@ -247,7 +225,7 @@ A wrong done under orders leaves no trace to who ordered it. Obedience is a swit
 A member walks out on their house before witnesses: 39 to 44 people hold 'a tie closed' with an opaque id, 0 hold which house. A broken treaty is judged only by its parties. Loyalty never moves; a deserter is a count on an army record, not a person.
 
 - **Moves.** The old head: to hunt or pardon; comrades: to follow or despise; the other house: to use or suspect; onlooking houses: contempt and wariness, refusing their paper.
-- **Wanted today.** Nothing; leaving costs and gains nothing. A known betrayal gives the betrayed a reason to hunt and others a reason to distrust
+- **Wanted today.** Nothing. Breaking a pledge is judged by those who see it, as a broken vow, but not whose house was left. A known betrayal gives the betrayed a reason to hunt and others a reason to distrust
 - **Notable** · breaks at: known, told, judged, changes something · slices: bonds, houses, orders, war · both, M · tenet: royal order, faith
 - **Stories.** S2 34, 47; S1 24; experimental arcs
 - **Found by.** December content papers and v19's basis (3); the audits and the story and play reviews (2); private working pages (1); stories 1 to 30 (3); stories 31 to 55 and the character cases (8). **NEW in part or whole: this session**
@@ -275,7 +253,7 @@ A gift warms by hundredths; nursing, rescue and teaching leave no record of who 
 - **Found by.** the harvest of every session's findings (4); private working pages (2)
 - **Now.** OWN DEED credits kindness to the giver; LEVERAGE counts a gift for one season.
 - **Already written or built.** the 'to whom' reader shipped off; its withheld gate was exactly this ('give and tend above sabotage and lie', fixtures.py H-474, opened)
-- **Goes to.** proposed step 2 (the same widening: a kindness is weighed by whom it was done to)
+- **Goes to.** proposed step 2(b), the same added term, after posts given have been seen to work
 
 ### 49. A duel is fought over a wrong done to someone, and the room knows what
 18 and 14 call-outs in a season: the grounds are 'gave up a cause', 'a lesson failed', 'spoke', 'declined an interview', 'declared war'. Of 32, one rested on a hurt to the challenger, none on a death or a taking. The challenged and onlookers never learn the cause.
@@ -333,7 +311,7 @@ A descent bias ships (26 regards non-zero after a season, 11 lowering a southern
 - **Notable** · breaks at: exists, judged, used, changes something, comes back · slices: choosing, faith, strife · both, M · tenet: caste, Einhir
 - **Stories.** S1 1; S2 44; throughline resolutions
 - **Found by.** December content papers and v19's basis (1); era, strife and content-suite papers (2); the November docket (2); the audits and the story and play reviews (1); Jordan's own sessions (1); private working pages (2); stories 1 to 30 (1); stories 31 to 55 and the character cases (4). **NEW in part or whole: this session**
-- **Now.** MATTERS (a question), LAWS (suppression), ENDING (a count of towns holding southern Einhir lower, which no field supplies). Part 8 lists a quarrel over caste as not designed.
+- **Now.** MATTERS (a question), LAWS (suppression), ENDING (a count of towns holding southern Einhir lower, which must be worked out from crowds' descent and creed). Part 8 lists a quarrel over caste as not designed.
 - **Already written or built.** canon timeline 96 to 100; Almud's, Lenneth's, Strand's and Vaynard's authored beliefs on caste
 - **Goes to.** proposed steps 1 and 2: caste is a row of the one list; a refusal (of a post, a tie, a plea) remembered with whom it was done to is read as along descent when the two differ in descent. No caste act is added
 
@@ -346,7 +324,7 @@ A punished or killed believer never becomes a cause; suppression costs the suppr
 - **Stories.** S1 16; S2 experimental arcs; strife card: What the martyr left
 - **Found by.** private working pages (2); stories 1 to 30 (4); stories 31 to 55 and the character cases (2)
 - **Now.** Nothing: STRAWS and RISING read grievance, not a named dead. Part 9 leaves martyrs out.
-- **Goes to.** proposed step 5, as a consequence and not a mechanism: a sentence remembered with its charge (entry 12), judged by those who hold the other side of its question, held by the town (entry 80). No 'martyr' object is built
+- **Goes to.** proposed steps 1 and 2, as a consequence and not a mechanism: a sentence remembered with its charge (entry 12), judged by those who hold the other side of its question. No 'martyr' object is built
 
 ### 75. Somebody answers for hunger
 Why a town starves is worked out and nobody is told (loop/matter.py::_hardship_crossings writes a cause that is 'not returned to be witnessed'). Thirty towns starved by hand: 0 persons hold a cause, 0 of 54 crowds are aggrieved at anyone. No earlier taking weighs heavier because people then starved; nobody can blame wrongly.
@@ -372,30 +350,6 @@ A worship site is one condition number; damaging it is the same offence as damag
 - **Already written or built.** 41 worship sites; the seeded 'stones broken' rows; canon's ban on any node at the dissolution site
 - **Goes to.** proposed step 4: name six to eight of the 41 sites and two Einhir places, each pointing at its question; damaging one is then judged by what it bears on (step 1). No new offence
 
-### 80. A town carries what was done to it and what it did
-Residents are told nothing of a razing; all 68 seeded memories read 0 after 20 seasons and grievances fade with them; a crowd that riots or gives someone up leaves a deed nobody in the town carries; no lost charter, withdrawn amnesty or penalty on a place outlives the trouble.
-
-- **Moves.** Townsfolk and grandchildren: hatred, fear or shame years on; then shutting gates, rising again, backing the old holder, hushing it; neighbours: shunning.
-- **Wanted today.** Nothing lasts twenty seasons. A town that remembers is why the second war is about the first
-- **Notable** · breaks at: known, told, changes something, comes back · slices: places, strife, war · building, M · tenet: Einhir, royal order
-- **Stories.** S1 16; S2 43; strife scene: The year after
-- **Found by.** December content papers and v19's basis (1); coordination and verb papers (1); era, strife and content-suite papers (3); the November docket (1); the audits and the story and play reviews (3); the harvest of every session's findings (3); private working pages (2). **NEW in part or whole: this session**
-- **Now.** SIDES gives a town one authored loyalty. MEMORY (wave 4) keeps a person's opinion when the deed is forgotten. CLOSINGS writes that a trouble ended. Nothing keeps a town's memory or opens a later strand from an old one.
-- **Already written or built.** the seeded town pasts are the model of a remembered event; nothing adds one from play
-- **Goes to.** proposed step 5: a deed done to or by a town is held by its crowd and does not fade below a floor while the crowd lives
-
-### 82. Two accounts of why we fight
-A war is a bare pair of powers (effects_information.py::_eff_declare: no ground). Nobody, attacker or attacked, holds a why, so nobody can believe it just, call it a grab, or fight on after the aim is won.
-
-- **Moves.** The attacker's lords: backing it or hanging back; the attacked townsman: resisting or welcoming; the Church: blessing or condemning.
-- **Wanted today.** Any disliked rival will do; four wars in ten are on powers with no land. After AIMS these nearly vanish. A named wrong or a claim is the only thing that brings them back honestly
-- **Notable** · breaks at: exists, told, judged · slices: war · both, M · tenet: royal order, government, Einhir, faith
-- **Stories.** S1 11, 20; S2 34
-- **Found by.** the harvest of every session's findings (1); stories 1 to 30 (1); stories 31 to 55 and the character cases (1). **NEW in part or whole: this session**
-- **Now.** WAR AND PEACE: the declarer names one aim, a place. No wrong, no defender's account.
-- **Already written or built.** the Altonian case 'eight years in preparation' (story 34); the three secession accounts
-- **Goes to.** proposed step 6: a declaration names the wrong it answers (a remembered deed or a question of step 1); the declared-against hold their own account of it
-
 ### 91. The enemy's own people among us
 Altonian-born cohorts and officers exist with a creed; nothing changes for them when the Empire is named in a war or a demand.
 
@@ -418,7 +372,7 @@ A trouble is kind, place, sides, dates: no matter in dispute. A riot records no 
 - **Found by.** era, strife and content-suite papers (3); the audits and the story and play reviews (2); Jordan's own sessions (1); private working pages (1). **NEW in part or whole: this session**
 - **Now.** PLEA (the ask) and MATTERS (questions) supply part; neither puts the matter on a trouble, a riot or a plot. MOTION gives the vote and no charge.
 - **Already written or built.** sockets: the petition's terms; Trouble.sides
-- **Goes to.** proposed step 6: a plot, a riot and a trouble each name the wrong or the question they are over (a pointer, nothing stored beside it)
+- **Goes to.** proposed step 6, after step 1 has passed its run: a trouble names the wrong or the question it is about
 
 ### 93. Who put the rising down, and who hears of it
 A riot put down is the rioters' own deed: nobody did it to them. It was told to one person, the rioting crowd itself (6 of 6 towns); a riot that won reached no named person.
@@ -436,6 +390,40 @@ A riot put down is the rioters' own deed: nobody did it to them. It was told to 
 
 ## B. Left to the v19 card that has it, with a note where that card has a hole
 
+### 15. A reason to beg for mercy, and to grant it
+Nothing makes anyone plead for a condemned person, or a ruler weigh the condemned's people before pardoning.
+
+- **Moves.** Kin: to beg; the ruler: pity, debt, fear of making a martyr.
+- **Notable** · breaks at: used · slices: courts · both, S · tenet: royal order
+- **Stories.** S1 10; S2 49
+- **Found by.** coordination and verb papers (4); the harvest of every session's findings (2)
+- **Now.** Nothing.
+- **Goes to.** leave to v19 card STRAWS (its row 'a friend speaks for them'), once a verdict is remembered with its charge (entry 12)
+
+### 80. A town carries what was done to it and what it did
+Residents are told nothing of a razing; the grievance in 68 seeded memories reads 0 after 20 seasons by the game's own fading rule (computed for seeded memories, not for a razing; opinion of the doer does not fade); a crowd that riots or gives someone up leaves a deed nobody in the town carries; no lost charter, withdrawn amnesty or penalty on a place outlives the trouble.
+
+- **Moves.** Townsfolk and grandchildren: hatred, fear or shame years on; then shutting gates, rising again, backing the old holder, hushing it; neighbours: shunning.
+- **Wanted today.** Nothing lasts twenty seasons. A town that remembers is why the second war is about the first
+- **Notable** · breaks at: known, told, changes something, comes back · slices: places, strife, war · building, M · tenet: Einhir, royal order
+- **Stories.** S1 16; S2 43; strife scene: The year after
+- **Found by.** December content papers and v19's basis (1); coordination and verb papers (1); era, strife and content-suite papers (3); the November docket (1); the audits and the story and play reviews (3); the harvest of every session's findings (3); private working pages (2). **NEW in part or whole: this session**
+- **Now.** SIDES gives a town one authored loyalty. MEMORY (wave 4) keeps a person's opinion when the deed is forgotten. CLOSINGS writes that a trouble ended. Nothing keeps a town's memory or opens a later strand from an old one.
+- **Already written or built.** the seeded town pasts are the model of a remembered event; nothing adds one from play
+- **Goes to.** leave to v19 card MEMORY (wave 4), with a note: a town, and not only a person, keeps what was done to it
+
+### 82. Two accounts of why we fight
+A war is a bare pair of powers (effects_information.py::_eff_declare: no ground). Nobody, attacker or attacked, holds a why, so nobody can believe it just, call it a grab, or fight on after the aim is won.
+
+- **Moves.** The attacker's lords: backing it or hanging back; the attacked townsman: resisting or welcoming; the Church: blessing or condemning.
+- **Wanted today.** Any disliked rival will do; four wars in ten are on powers with no land. After AIMS these nearly vanish. A named wrong or a claim is the only thing that brings them back honestly
+- **Notable** · breaks at: exists, told, judged · slices: war · both, M · tenet: royal order, government, Einhir, faith
+- **Stories.** S1 11, 20; S2 34
+- **Found by.** the harvest of every session's findings (1); stories 1 to 30 (1); stories 31 to 55 and the character cases (1). **NEW in part or whole: this session**
+- **Now.** WAR AND PEACE: the declarer names one aim, a place. The card's aim is a place or a person who wronged them; the attacked side's own account is missing.
+- **Already written or built.** the Altonian case 'eight years in preparation' (story 34); the three secession accounts
+- **Goes to.** leave to v19 card WAR AND PEACE, which already asks for a place or a wrong as the aim. The attacked side's own account can wait
+
 ### 6. Each person's want is about the right person, can be met or lost, and weighs
 Each opening aim hangs on a filler id from an old test matcher (Almud's 'keep the order of the realm' is about Torvi Heljason; the Confessor's 'root out heresy' about Edeyja); every aim is 'for'; no aim has an end; one choice in 80 is for a person's own want.
 
@@ -445,7 +433,7 @@ Each opening aim hangs on a filler id from an old test matcher (Almud's 'keep th
 - **Found by.** December content papers and v19's basis (3); era, strife and content-suite papers (9); the audits and the story and play reviews (3); the harvest of every session's findings (18); Jordan's own sessions (2); private working pages (3). **NEW in part or whole: this session**
 - **Now.** WANTS. Its Owns names the want column of npcs.yaml, which is the exporter's output; the builder reads registry goals[0] (boot/realm.py near line 2550, per the choosing reader). The rows would land and the reader would not read them.
 - **Already written or built.** 68 aim sentences in references/npc_registry.yaml
-- **Goes to.** leave to v19 card WANTS, amended by step 3: write whom each written aim is about and for or against, in the registry row the builder reads
+- **Goes to.** leave to v19 card WANTS, amended by step 3: correct whom each aim concerns, and whether for or against
 
 ### 17. Standing laws, the lighter penalties, and the missing wrongs
 No law to break, keep or call unjust; no emergency rule; no penalty on a place; no fine, amends, penance or shaming; no wrong for dealing against one's lord short of arms, breaking sworn word, taking, or sheltering the hunted.
@@ -456,7 +444,7 @@ No law to break, keep or call unjust; no emergency rule; no penalty on a place; 
 - **Found by.** December content papers and v19's basis (4); era, strife and content-suite papers (3); the audits and the story and play reviews (4); the harvest of every session's findings (1); Jordan's own sessions (1); private working pages (3); stories 1 to 30 (2); stories 31 to 55 and the character cases (3)
 - **Now.** LAWS (standing rules, heresy, arms against one's lord) and PENALTIES (four lighter sentences). Left out by part 9: oath-breaking, theft, shelter, a penalty on a place.
 - **Already written or built.** canon: the settlement's suppression of Einhir practice (LAWS' one starting law)
-- **Goes to.** leave to v19 cards LAWS and PENALTIES; sheltering the hunted and a penalty on a place are added by step 7; oath-breaking follows entry 37
+- **Goes to.** leave to v19 cards LAWS and PENALTIES; sheltering the hunted is one more offence row for LAWS
 
 ### 19. A court above, and a quarrel over whose court it is
 No appeal in play; no dispute over whether Church or Crown tries a person.
@@ -1056,7 +1044,7 @@ The list of tenets, a stance for each house, crowd and institution, the state ea
 - **Goes to.** held: by Jordan, for the era and regime cards. Joins: the tenets are rows of step 1's list; a stance is a sworn word on one; a closing is a law (LAWS) with who voted against (entry 30)
 
 ### 50. An insult is a ground
-What was said is in nobody's memory, no deed is an insult, and there is no nameable honour to lose.
+What was said is kept only by those who believed it, no deed is an insult, and there is no nameable honour to lose.
 
 - **Moves.** The insulted and their house: to challenge, feud.
 - **Wanted today.** Nothing
@@ -1081,6 +1069,18 @@ Three ground kinds stand on the map with no town, post, expedition or finding; n
 
 ## E. Waiting on Jordan
 
+### 16. The heavy sentences, and being cut off by the Church
+No death, exile or excommunication that changes how others treat the person; no interdict, sanctuary, release by contrition, or rule that the Church spares its own. A ban only bars seats and can strand forever.
+
+- **Moves.** Followers: terror, grief, a martyr's zeal; the faithful: shunning; a lord: sheltering; the banned: fleeing or suing for pardon.
+- **Wanted today.** Nothing. A sentence that others must enforce gives neighbours and lords a choice to keep or defy it
+- **Notable** · breaks at: used, changes something, comes back · slices: courts, faith · both, M · tenet: faith
+- **Stories.** S1 10, 21; S2 experimental arcs
+- **Found by.** December content papers and v19's basis (6); coordination and verb papers (2); era, strife and content-suite papers (2); the harvest of every session's findings (3); Jordan's own sessions (1); private working pages (1); stories 1 to 30 (1); stories 31 to 55 and the character cases (1)
+- **Now.** PENALTIES adds fine, amends, penance, censure; none of the heavy ones. COURT NAMED reaches a ban.
+- **Already written or built.** arrangements.yaml already has an excommunication deliberation as a hearing form
+- **Goes to.** decision 3 (Jordan). A Church ban and an excommunication hearing exist; exile and death do not
+
 ### 40. Love
 No affection that is its own reason: no lover, courtship, rival suitor, affair, or match someone resists. Marriage in PACTS is a treaty between houses.
 
@@ -1091,7 +1091,7 @@ No affection that is its own reason: no lover, courtship, rival suitor, affair, 
 - **Found by.** stories 1 to 30 (1); stories 31 to 55 and the character cases (1). **NEW in part or whole: this session**
 - **Now.** Nothing; no card or row names love.
 - **Already written or built.** the pursuit 'love' is one of the fifteen and is weighted on every person; Alexios's authored aim 'keep Elske safe'
-- **Goes to.** decision 5 (Jordan). Recommended: write it as wants (step 3: a want about a person, for), not as a mechanism
+- **Goes to.** decision 4 (Jordan). Recommended: write it as wants (step 3: a want about a person, for), not as a mechanism
 
 ### 66. Rites, feasts and a calendar
 No liturgy, funeral, marriage rite, blessing, confession, consecration, feast or vigil among the 75 acts; 41 places of worship are used only for upkeep; no year, dated day, fair or quarter day.
@@ -1103,4 +1103,4 @@ No liturgy, funeral, marriage rite, blessing, confession, consecration, feast or
 - **Found by.** December content papers and v19's basis (11); coordination and verb papers (2); era, strife and content-suite papers (1); the November docket (1); the audits and the story and play reviews (1); Jordan's own sessions (2); private working pages (2); the playability files (1); stories 1 to 30 (1); stories 31 to 55 and the character cases (1). **NEW in part or whole: this session**
 - **Now.** Nothing. LAWS offers 'no rite outside a church' with no rite to forbid. Fixed days were dropped (conflict with D7); part 9 gap 27 leaves feasts out.
 - **Already written or built.** 41 worship sites; canon's consecration of a ruler
-- **Goes to.** decision 3 (Jordan). Recommended: one act, 'keep a rite', at a place of worship or in secret, whose kind is a row; no calendar
+- **Goes to.** decision 2 (Jordan). Recommended: one act, 'keep a rite', at a place of worship or in secret, whose kind is a row; no calendar
