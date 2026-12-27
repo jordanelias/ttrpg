@@ -132,7 +132,7 @@ npcs:
   name: Hedda Kronvald
   age_years: 48   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Governor of Ehrenfeld
   institution: Crown
-  home: b_s_001_court
+  home: b_s_014_barracks   # [ASSUMPTION; Jordan to correct; revert: `home: b_s_001_court`] v19 OFFICIALS: her one seat is the lordship of T14, so she lives there
   want: A governor must be able to spend a limited, renewing per-season budget across a menu of distinct
     administrative actions such that doing everything the settlement needs in one season is structurally
     impossible.
