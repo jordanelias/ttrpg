@@ -20,9 +20,9 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
 from engine.substrate import composition
 from ..gaps import InstrumentDefect
-from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
+from ..data.rosters import (BED_VERBS, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
-                            SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND, collection_class,
+                            SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, RESTRAINT_KINDS, OCCASION_ANSWERS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND, collection_class,
                             require_member, require_use_site, task_share)
 
 from types import SimpleNamespace
@@ -51,11 +51,11 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (COMPLIANCE_DEFERRED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new
+from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, warrants_for
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
-from ..state.carriers import Act, Event, StateChange, Underway, effort_of, in_custody, operand_of, put_off, subject_of
+from ..state.carriers import Act, Event, StateChange, Underway, bedridden, effort_of, operand_of, put_off, subject_of
 from ..state.gate import Change, NoOpReceipt, NotYours, Subject, Token, _seat_grants, in_holdings
 from ..state.containment import edges_of, edges_to
 from ..state.ids import SeatId, draw_factory, H
@@ -294,7 +294,10 @@ def _survives(self, w: "World", a: Act) -> list:
             f"act {a.id!r} ({a.verb}) names a SeatId as its actor: {str(a.actor)!r}. 04 §B.1 / AX-1 -- "
             "only a person acts; a seat enters through `Act.via`, and `Act.actor` is a PersonId.")
     p = w.persons.get(a.actor)
-    if p is not None and not on_road(p, a):        # v17 M.D1: whoever is on a road does nothing there, whatever he had meant to do that day, but fight for what he marched on when he comes up to it (M.D7)
+    # WOUNDS: what was chosen before the hurt or the capture is not done after it -- no march, fight or duel by either side of the duel.
+    unfit = a.verb in BED_VERBS and any(held_in_place(w, pid) for pid in (a.actor, a.payload.get("to") if a.verb == "accept" and isinstance(a.payload, dict) else None))
+    abed = p is not None and a.verb in SICKBED_VERBS and bedridden(p, w.fixtures.get("band_floors")["body"])
+    if p is not None and not unfit and not abed and not on_road(p, a):        # v17 M.D1: whoever is on a road does nothing there, whatever he had meant to do that day, but fight for what he marched on when he comes up to it (M.D7)
         return []
     TRACE.decision(f"{a.actor} does not survive to act", "S27.1",
                    chose="emit `act.ineligible`; a predecessor removed the actor",
@@ -393,7 +396,7 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
         answered = occasion_of(person, SimpleNamespace(verb=a.verb, subject=subject_of(a),
                                                        operands=a.payload if isinstance(a.payload, dict) else {}), occ, w.fixtures)
         if answered is not None and answered[0] not in occ.asked_about():
-            return _opening_of(w, a, occ, answered[0])
+            return _opening_of(w, a, occ, answered[0], answered[1])
     # Batch B-I close (F1): AN ACT ON A CLASSED REFERENT ANSWERS THE STANDING OCCASION, NOT THE
     # QUESTION IT RODE ON. A vacancy, a seat told of or a writ held is stamped onto whatever
     # question the person answers (`queries/world_q.py::questions_for`, IN-53 D1), so that
@@ -415,20 +418,29 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     return [c for c in occasioned_by(w, occ) if c != a.id]
 
 
-def _opening_of(w: "World", a: Act, occ, thing: str) -> list:
+def _opening_of(w: "World", a: Act, occ, thing: str, name: Optional[str] = None) -> list:
     """THE EVENT THAT OPENED THE STANDING OCCASION ON `thing` -- at most one id, so `causes[]` does not fan (B09.12). The class asked is the one the act's verb
     forms on (`referent_class`, a `Record.<kind>` row's bare `Record` too) where the question carries `thing` as that: a man may be carried as several things, and a quarrel is
     not opened by a wound. Where it does not (a verb of no class, a thing answered through another slot), the first class it is carried as. The latest Event
     of a kind `rosters.yaml: standing_occasion_opened_by` lists for the class answers; `[]` where the log holds none, or `standing_occasion_cause` is off.
     What a SEAT was opened by is its vacancy, so only an act that fills one (`person_q.HOLD_OPEN_KINDS`) is prompted by it: an oath to a sitting lord is not caused by his predecessor's fall.
-    THE LIMIT: the lookup is by class, not by the occasion's name, so an `arrest` on a `warrant` or a `dispatch` on an `errand` names
-    that man's last `body.changed` or nothing, not the warrant or the need."""
+    v19 WORDS (WLD-021): TWO OCCASIONS ARE OPENED BY SOMETHING OTHER THAN THE MAN THEY ARE ON, so the occasion's NAME (`name`, else the one on `thing` this verb answers) decides:
+    a `warrant` by the writing of the warrant that names him, an `errand` by the need of the place that prompted it. Neither falls back to the man's own last change."""
     if not w.fixtures.get("standing_occasion_cause"):
         return []
     # HEAR/2: A RULING ON A MAN HIS QUESTION WAS NOT ABOUT IS PROMPTED BY WHAT PUT THE CHOSEN PAPER BEFORE HIS ROOM: the docketing names the paper and not the man, so no roster row on `Party` could find it.
     if (paper := a.payload.get(HEARING_KEY) if isinstance(a.payload, dict) else None) is not None:
         docked = docketing_event_of(w, paper)
         return [docked] if docked is not None else []
+    name = name or next((n for i, n in occ.occasions if i == thing and a.verb in OCCASION_ANSWERS.get(n, {}).get("answered_by", ())), None)
+    if name in ("warrant", "errand"):
+        if name == "warrant":
+            about, kinds = warrants_for(w, a.actor, thing, a.verb), STANDING_OCCASION_OPENED_BY["Record"]
+        else:                                               # the order names the place it was given for (`decision/options.py::_errand_order`)
+            dest = a.payload.get("dest") if isinstance(a.payload, dict) else None
+            about, kinds = (dest,) if dest else (), STANDING_OCCASION_OPENED_BY["Needy"]
+        eids = [e for e in (_last_written_about(w, kinds, x) for x in about) if e is not None]
+        return [max(eids, key=w.log.positions.get)] if eids else []
     carried = [c for r, c in occ.classes if r == thing]
     row = VERB_TABLE.get(a.verb)
     forms = (row.referent_class, collection_class(row.referent_class)) if row is not None and row.referent_class else ()
@@ -1860,7 +1872,8 @@ def _apply_write(self, w: "World", token: Token, a: Act, kind: str, fld: str, ef
     _stop = _stopped(resolution)
     got = w.write(fld, token, None, record_kind=kind, fieldname=fld, driver="Act",
                   actor=a.actor, via=a.via, change=change,
-                  stopped=frozenset() if _stop is None else frozenset({_stop}))
+                  stopped=frozenset() if _stop is None else frozenset({_stop}),
+                  taken=change.taken if isinstance(change, Change) else frozenset())
     # ⚠ AN EFFECT MAY EARN SOME OF ITS DECLARED KINDS AND NOT OTHERS. A subject that earns `None`
     # earns *all* of them (the original plain-list contract); a named kind earns only that one.
     # Otherwise the fold would emit EVERY kind in `emits:` the moment anything changed -- `confer`
@@ -1904,14 +1917,14 @@ def _set_to_work(self, w: "World", token: Token, a: Act) -> "list | None":
     if p.under_way is not None and p.under_way.act.id == a.id:
         self._why[a.id] = p.under_way.why
         set_under_way(w, token, p, None)
-        if not in_custody(p.tenures):
+        if not held_in_place(w, a.actor):
             return None
     row = VERB_TABLE[a.verb]
-    if not in_custody(p.tenures) and not self._admits(w, a, row)[0]:
+    if not held_in_place(w, a.actor) and not self._admits(w, a, row)[0]:
         return None
     kind, _, fld = row.writes[0].partition(".") if row.writes else ("", "", "")
-    would = w.effect_body_observed(lambda: EFFECTS[a.verb](w, a, None), a.actor, a.via, kind, fld) if row.writes and not in_custody(p.tenures) else None
-    if place_of(w, a.actor) is None or in_custody(p.tenures) or (would is not None and not would.subjects):         # someone in no place has nowhere to work, and custody ends work (`world_q.at_work`)
+    would = w.effect_body_observed(lambda: EFFECTS[a.verb](w, a, None), a.actor, a.via, kind, fld) if row.writes and not held_in_place(w, a.actor) else None
+    if place_of(w, a.actor) is None or held_in_place(w, a.actor) or (would is not None and not would.subjects):         # someone in no place has nowhere to work, and custody or a sick bed ends work (`world_q.at_work`)
         w.acts.append(a)
         refused = _act_events(self, w, a, row.refusal_for(WRITE_CLAUSE) or (FOLD_REFUSED,), observed=would.why if would is not None else ())
         for e in refused:
@@ -2148,7 +2161,7 @@ def _put_off(self, w: "World", token: Token, a: Act, sc) -> list:
         season, day = sc.asked.when
         w.write("booked", token, lambda: w.booked.append({"act": a.id, "asker": a.actor, "asked": sc.asked.who, "season": season, "day": day,
                                                           "days": sc.asked.days, "at": sc.asked.at, "acts": [replace(x) for x in sc.asked.acts],
-                                                          "occasion": sc.occasion, "decided": sc.decided, "forgone": sc.forgone}),
+                                                          "occasion": sc.occasion, "forgone": sc.forgone}),
                 record_kind="Booking", fieldname="day", driver="Act")
     kind = APPROACH_LAPSED if missing else APPROACH_DEFERRED if sc.asked.said == LATER else APPROACH_REFUSED
     events = _act_events(self, w, a, (kind,), observed=lapse_reads(missing))

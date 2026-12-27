@@ -241,8 +241,18 @@ def test_the_accord_is_offered_to_the_highest_head_alone(seat, offered):
     assert "accord" not in got(CROWN, head), "an accord was offered on a faction's own creed"
 
 
+def test_an_accord_read_by_post_binds_as_one_handed_does():
+    """v19 DELIVERED. The paper stays with the King; what she read of it is planted as the post deposits it. CONTROL: below, with nothing read, her word binds nothing."""
+    from .test_in10_record_operands import _hold_document
+    w = _accord(handed=False)
+    duchess = Q.hold_force(w, HEAD_SEAT["Hafenmark"]).subject
+    assert Q.bound_to(w, CROWN) == ()
+    _hold_document(w, w.persons[duchess], "dispensation", w.records["rec:a_cov"].subject_matter, rec_id="rec:a_cov", held=False)
+    assert sorted(Q.bound_to(w, CROWN)) == _lands(w, HAF)
+
+
 def test_a_word_given_on_the_terms_binds_nothing_to_one_never_handed_the_accord():
-    """The commitment is to the terms, which another paper can share: the accord asks that the acceptor has had this one in hand."""
+    """The commitment is to the terms, which another paper can share: the accord asks that the acceptor has had this one, in hand or by post."""
     assert Q.bound_to(_accord(handed=False), CROWN) == ()
 
 

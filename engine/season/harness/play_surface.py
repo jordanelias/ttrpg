@@ -288,7 +288,7 @@ def seen_at(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> tuple:
     p = interior_of(w.persons[sheet.person_id], w.tick, w.fixtures.claim_decay())
     v, allow = sheet.view, Allowance.of(sheet.budget, w.fixtures)
     return (p, situation(p, v, lambda: sheet.budget),
-            offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index, allow.reach, allow.court))
+            offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index, allow.reach, allow.court, sheet))
 
 
 def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> list:

@@ -9,13 +9,13 @@ import pytest
 
 from ..boot.realm import build_realm
 from ..data.matrix import Step, WriteClass
-from ..decision.options import opening_set
+from ..decision.options import opening_set, violence_context_of
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.matter import _die
 from ..queries import world_q
 from ..queries.person_q import vacant_named
 from ..state import gate as G
-from ..state.carriers import Claim, Tenure, Term, View
+from ..state.carriers import Claim, Tenure, Term, View, fade_of
 from ._seat_at_success import seat_at_success  # noqa: F401
 from .test_in61_succession import DUCHY, THRONE, TITLE, _act, _holder, _vacate_by_release
 
@@ -159,3 +159,32 @@ def test_news_of_a_term_that_ran_out_is_not_drawn():
             emits="tenure.closed", subject=held.id, causes=[held.term.declared_by], matured_term=held.id)
     e = w._emitted_by_write[-1]
     assert all(notice(w, p, e, "reach") is None for p in w.persons if p != officer)
+
+
+def test_a_banned_kin_heir_shuts_nobody_out():
+    w = build_realm(0)
+    dead = _holder(w, VARFELL)
+    outsider = next(p for p in sorted(w.persons) if not w.persons[p].is_cohort and not w.seat_holds(p))
+    w.persons[outsider].tenures.append(Tenure("kin_banned", outsider, dead, "kin", w.tick, payload="child"))
+    w.discard_caches()
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), dead)
+    off = w.offices[VARFELL]
+    officer = _sitters(w, G.claim_titles(w, VARFELL))[0]
+    titles = {t.object for t in w.seat_holds(officer)}
+    assert not G.may_claim(w, officer, off, titles), "control: the kin heir comes first"
+    w.persons[outsider].tenures.append(Tenure("ban_kin", outsider, VARFELL, "ban", w.tick))
+    w.discard_caches()
+    assert G.may_claim(w, officer, off, titles)
+
+
+@pytest.mark.parametrize("seat", [VARFELL, HAFENMARK])
+def test_an_officer_who_may_claim_a_head_seat_counts_its_holder_a_rival(seat):
+    w = build_realm(0)
+    head, officer = _holder(w, seat), _sitters(w, G.claim_titles(w, seat))[0]
+    p = w.persons[officer]
+    p.stance = [(head, -1.0, 5.0)]
+    q = world_q.questions_for(w, p)[0]
+    memo = {"fx": w.fixtures, "fade": fade_of(p)}
+    assert violence_context_of(p, q, head, ("enmity",), [], memo) == "enmity"
+    assert head in memo["rivals"]

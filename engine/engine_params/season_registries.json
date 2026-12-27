@@ -2724,6 +2724,7 @@
         {
           "id": "homage",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "to_lower_unsworn",
           "term": null,
@@ -2759,6 +2760,7 @@
         {
           "id": "land_grant",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "holds_land",
           "term": null,
@@ -2784,6 +2786,7 @@
         {
           "id": "march",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "commands_men",
           "term": null,
@@ -2809,6 +2812,7 @@
         {
           "id": "peace",
           "made_by": "covenant",
+          "in_person": true,
           "grantor_act": "issue",
           "offered_when": "war_other_side",
           "term": null,
@@ -2827,6 +2831,7 @@
         {
           "id": "peace_letter",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "war_other_side",
           "term": null,
@@ -2845,6 +2850,7 @@
         {
           "id": "accord",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "head_accepting",
           "term": null,
@@ -2863,6 +2869,7 @@
         {
           "id": "farm",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "holds_land",
           "term": 4,
@@ -2894,6 +2901,7 @@
         {
           "id": "charter",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "rules_a_place",
           "term": null,
@@ -2924,6 +2932,7 @@
         {
           "id": "staple",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "rules_a_place",
           "term": null,
@@ -2949,6 +2958,7 @@
         {
           "id": "immunity",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "rules_a_place",
           "term": null,
@@ -2977,6 +2987,7 @@
         {
           "id": "tribute",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "never",
           "term": null,
@@ -3002,6 +3013,7 @@
         {
           "id": "wardship",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "never",
           "term": null,
@@ -3027,6 +3039,7 @@
         {
           "id": "capitulation",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "never",
           "term": null,
@@ -3057,6 +3070,7 @@
         {
           "id": "commission",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "confer",
           "offered_when": "to_officer",
           "term": null,
@@ -4767,20 +4781,20 @@
         "duel_terms": {
           "source": "CP-T03-09 (`-08` AM-C-03; home `proposals/2026-10-23-subsystem-completion/` T03 \u00a72): the terms a verb's fight is fought under.",
           "cite": "AM-C-03",
-          "note": "WHICH TERMS A VERB'S SCENE IS FOUGHT UNDER -- `verb: term`. TWO ENTRIES: `capture: yield`, the fight ends when a party has yielded and the loser is taken into a seat's custody rather than killed (`loop/effects_combat.py`), and, since v11 CR-87, `accept: blood` (below). A verb NOT named here fights under the engine's lethal terms (`PersonalCombatInput.terms`' default, the string `'death'`), so `fight` is unchanged. READ BY `seam/wrappers/combat.py::combat_input`, which fills `PersonalCombatInput.terms` from it -- the ONE path a term reaches the fight by (PC-10b extends this roster and adds no second path). \u26a0 THE CLOSED SET OF TERMS IS THE ENGINE'S (`modules/combat/wrapper.py::DUEL_TERMS`), NOT THIS FILE'S: `engine/season/data` may not import the module, so the loader (`data/verbs.py::DUEL_TERMS_BY_VERB`) refuses a verb the table lacks or a non-string, and `combat_input` refuses a value outside the engine's tuple, NAMING this roster, before the call -- a term is checked against that tuple and never re-declared here. [ASSUMPTION; medium; Jordan to correct; revert: drop this roster and `capture` fights to the death, which is `fight`.] \u26a0 AN ACT WHOSE `subject` IS A `challenge` Record (`accept`) is fought under that Record's `stakes` (`challenge_terms`), read by the same `combat_input` into the same `PersonalCombatInput.terms`; a challenge naming no stakes falls through to this roster's `accept` line. `accept: blood` (ED-IN-0336, RS-25: *\"a duel doesn't have to be lethal\"*): a duel whose challenge names no stakes (every computed `challenge`: it carries no payload) is fought to the first wound, not to the death -- through `duel_terms_of`'s fall-through, the same one path; a challenge that names its stakes is still fought under them. [ASSUMPTION; medium; Jordan to correct; revert: drop the `accept` line, and the duel is fought at `PersonalCombatInput.terms`' own `'death'` default.]",
+          "note": "WHICH TERMS A VERB'S SCENE IS FOUGHT UNDER -- `verb: term`. TWO ENTRIES: `capture: force` (stops as a yield, WOUNDS), the fight ends when a party has yielded and the loser is taken into a seat's custody rather than killed (`loop/effects_combat.py`), and, since v11 CR-87, `accept: blood` (below). A verb NOT named here fights under the engine's lethal terms (`PersonalCombatInput.terms`' default, the string `'death'`), so `fight` is unchanged. READ BY `seam/wrappers/combat.py::combat_input`, which fills `PersonalCombatInput.terms` from it -- the ONE path a term reaches the fight by (PC-10b extends this roster and adds no second path). \u26a0 THE CLOSED SET OF TERMS IS THE ENGINE'S (`modules/combat/wrapper.py::DUEL_TERMS`), NOT THIS FILE'S: `engine/season/data` may not import the module, so the loader (`data/verbs.py::DUEL_TERMS_BY_VERB`) refuses a verb the table lacks or a non-string, and `combat_input` refuses a value outside the engine's tuple, NAMING this roster, before the call -- a term is checked against that tuple and never re-declared here. [ASSUMPTION; medium; Jordan to correct; revert: drop this roster and `capture` fights to the death, which is `fight`.] \u26a0 AN ACT WHOSE `subject` IS A `challenge` Record (`accept`) is fought under that Record's `stakes` (`challenge_terms`), read by the same `combat_input` into the same `PersonalCombatInput.terms`; a challenge naming no stakes falls through to this roster's `accept` line. `accept: blood` (ED-IN-0336, RS-25: *\"a duel doesn't have to be lethal\"*): a duel whose challenge names no stakes (every computed `challenge`: it carries no payload) is fought to the first wound, not to the death -- through `duel_terms_of`'s fall-through, the same one path; a challenge that names its stakes is still fought under them. [ASSUMPTION; medium; Jordan to correct; revert: drop the `accept` line, and the duel is fought at `PersonalCombatInput.terms`' own `'death'` default.]",
           "values": {
-            "capture": "yield",
+            "capture": "force",
             "accept": "blood"
           }
         },
         "context_terms": {
           "source": "B15.08 (PHY_A A3, ED-IN-0337): the terms a `fight` is fought under, by the context of violence that formed it.",
           "cite": "ED-IN-0337",
-          "note": "WHICH TERMS A `fight` IS FOUGHT UNDER BY ITS CONTEXT -- `context: term`, `duel_terms`' shape. A CONTEXT IS A NAME OF ONE READER IN `decision/options.py::VIOLENCE_CONTEXT_READERS` (`violence_contexts`' closed set): `opening_set` records the context that admitted the subject on the Candidate's payload (`data/rosters.py::CONTEXT_KEY`), and `seam/wrappers/combat.py::combat_input` fills `PersonalCombatInput.terms` by ONE path: a challenge's `stakes`, else `duel_terms[verb]`, else THIS roster's line for the act's `context`, else the engine's lethal default (`death`). `war` is lethal; a `crime` or a `defence` fight ends when a party yields (a warrant is served, a blow is answered; neither is a licence to kill). `duel` has no line: it is no context of `fight`, a duel is `accept`'s. `enmity`, the own-motive context (A-16, B37.13), is lethal: a man who hates enough to attack of his own motive means to kill. REFUSED AT IMPORT: a key that is no context reader (`options.py`), a term that is not a non-empty string (`data/verbs.py`). REFUSED AT CALL TIME, AND ONLY WHERE THE ENGINE IS PRESENT: a term outside the engine's closed set (`seam/wrappers/combat.py::duel_terms_of`). [ASSUMPTION; medium; Jordan to correct; revert: drop this roster and every `fight` is lethal, as before B15.08.]",
+          "note": "WHICH TERMS A `fight` IS FOUGHT UNDER BY ITS CONTEXT -- `context: term`, `duel_terms`' shape. A CONTEXT IS A NAME OF ONE READER IN `decision/options.py::VIOLENCE_CONTEXT_READERS` (`violence_contexts`' closed set): `opening_set` records the context that admitted the subject on the Candidate's payload (`data/rosters.py::CONTEXT_KEY`), and `seam/wrappers/combat.py::combat_input` fills `PersonalCombatInput.terms` by ONE path: a challenge's `stakes`, else `duel_terms[verb]`, else THIS roster's line for the act's `context`, else the engine's lethal default (`death`). `war` is lethal; a `crime` or a `defence` fight is fought by `force`: it ends when a party yields, but nobody agreed to terms, so a person beaten to the ground in one may die, seldom (WOUNDS, decision C7; `seam/wrappers/combat.py::STOPS_AS`, obstacle `mortal_wound_ob[force]`). `capture`'s `duel_terms` line is the same. `duel` has no line: it is no context of `fight`, a duel is `accept`'s. `enmity`, the own-motive context (A-16, B37.13), is lethal: a man who hates enough to attack of his own motive means to kill. REFUSED AT IMPORT: a key that is no context reader (`options.py`), a term that is not a non-empty string (`data/verbs.py`). REFUSED AT CALL TIME, AND ONLY WHERE THE ENGINE IS PRESENT: a term outside the engine's closed set (`seam/wrappers/combat.py::duel_terms_of`). [ASSUMPTION; medium; Jordan to correct; revert: drop this roster and every `fight` is lethal, as before B15.08.]",
           "values": {
             "war": "death",
-            "crime": "yield",
-            "defence": "yield",
+            "crime": "force",
+            "defence": "force",
             "enmity": "death"
           }
         },
@@ -4807,6 +4821,7 @@
             "death",
             "yield",
             "blood",
+            "force",
             "spell"
           ]
         },
@@ -4839,7 +4854,7 @@
         "body_mark_models": {
           "source": "v11 CP-T03-07 (P32, a permanent injury mark). A fight can wound and every recovery heals to the scale, so no fight leaves a lasting mark; `Person.body_ceiling` is the bound a recovery heals toward.",
           "cite": "H-258",
-          "note": "WHETHER A FIGHT LEAVES A LASTING MARK. `deepest_gate` is the SHIPPED arm: a party who survives a fight at the engine's deepest gate short of felling (`wounds >= max_wounds` on his lifted tracker, both `wound_quantities` members) has his `body_ceiling` fall to one below the next `band_floors[\"body\"]` floor beneath it, so the marks are as many as the body has floors (`loop/effects_combat.py::marked_ceiling`). `none` is the CONTROL: no ceiling moves and every outcome is the pre-item tree's (the field itself is still a schema mover). `drawn` (B14.23, `U5b_PC_residue` section 7) is NOT shipped: the same survivor at his limit rolls once, on the one sampler, against the fixture `mark_ob` -- Failure lowers the ceiling twice, Partial once (as `deepest_gate` does), Success and better not at all -- and the mark is told as the Observation `marked`.",
+          "note": "WHETHER A FIGHT LEAVES A LASTING MARK. `deepest_gate` is the SHIPPED arm: a party who survives a fight at the engine's deepest gate short of felling (`wounds >= max_wounds` on his lifted tracker, both `wound_quantities` members) has his `body_ceiling` fall to one below the next `band_floors[\"body\"]` floor beneath it, so the marks are as many as the body has floors (`loop/effects_combat.py::marked_ceiling`). `none` is the CONTROL: no ceiling moves and every outcome is the pre-item tree's (the field itself is still a schema mover). `drawn` (B14.23, `U5b_PC_residue` section 7) is NOT shipped: the same survivor at his limit rolls once, on the one sampler, against the fixture `mark_ob` -- Failure and Partial lower the ceiling once (as `deepest_gate` does), Success and better not at all -- and the mark is told as the Observation `marked`.",
           "values": [
             "deepest_gate",
             "none",
@@ -6432,7 +6447,7 @@
         },
         "read_to_addressee": {
           "source": "B11 lane A (the duel chain's third link; `14_VERBS_PHYSICAL_A_custody_and_force.md` A4's *heard of*).",
-          "note": "THE RECORD KINDS WHOSE MAKING IS PUT TO THE ADDRESSEE'S FACE -- a map from a `record_kinds` member to the verbs whose mint of that kind is put to its addressee. WITNESS deposits a document's content (`content:<kind>`) to its new holder; for a kind listed here it deposits it too to a witness the document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him in person; without this deposit `accept` could not tell it from any other document. A `covenant`'s dispensation is not listed: who learns what it says is whoever holds it (`give`'s) (`test_give.py`). `petition` (v12 B25.05, S2B \u00a73 with v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked. Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the terms; a row whose cell asks the addressee present (`challenge`) is never so admitted, since he stands there. Refused at import (`data/rosters.py:: check_record_verb_rosters`, `data/verbs.py::_check_record_verb_minting`) for a key that is no record kind, a key whose content keys hold no addressee key, a verb that is no `verb_table.yaml` row or whose effect does not mint that kind, and a (kind, verb) pair also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.] `dispensation: [warrant, open_case]` (ED-FA-0059; `proposals/2026-12-23-verb-design` change 3): a warrant reaches the officer it is addressed to and a case's citation reaches the accused, wherever they stand, unless an enemy's land on the road takes it first (`loop/witness.py::letter_taker`, v17 NOTICE/4). A warrant's act is public, so those present notice one was issued; its text goes to the officer alone, and it is not an order one can obey or defy (those are the `proclaimed` verbs): its text alone offers him no answer. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]",
+          "note": "THE RECORD KINDS WHOSE MAKING IS PUT TO THE ADDRESSEE'S FACE -- a map from a `record_kinds` member to the verbs whose mint of that kind is put to its addressee. WITNESS deposits a document's content (`content:<kind>`) to its new holder; for a kind listed here it deposits it too to a witness the document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him in person; without this deposit `accept` could not tell it from any other document. A `covenant`'s dispensation is not listed: who learns what it says is whoever holds it (`give`'s) (`test_give.py`), and, for a form not `in_person`, the addressee the post brings its text (`witness.py::_sent_terms`). `petition` (v12 B25.05, S2B \u00a73 with v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked. Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the terms; a row whose cell asks the addressee present (`challenge`) is never so admitted, since he stands there. Refused at import (`data/rosters.py:: check_record_verb_rosters`, `data/verbs.py::_check_record_verb_minting`) for a key that is no record kind, a key whose content keys hold no addressee key, a verb that is no `verb_table.yaml` row or whose effect does not mint that kind, and a (kind, verb) pair also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.] `dispensation: [warrant, open_case]` (ED-FA-0059; `proposals/2026-12-23-verb-design` change 3): a warrant reaches the officer it is addressed to and a case's citation reaches the accused, wherever they stand, unless an enemy's land on the road takes it first (`loop/witness.py::letter_taker`, v17 NOTICE/4). A warrant's act is public, so those present notice one was issued; its text goes to the officer alone, and it is not an order one can obey or defy (those are the `proclaimed` verbs): its text alone offers him no answer. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]",
           "values": {
             "challenge": [
               "challenge"
@@ -6448,7 +6463,7 @@
         },
         "proclaimed": {
           "source": "B21.17 (`06_FA_decree_binds` edit 1; ruling A-21; D-U1-05's sibling-list precedent, `covert_kinds`, `forgeable_kinds`).",
-          "note": "THE RECORD KINDS WHOSE MINT IS MADE PUBLIC -- `read_to_addressee`'s shape (a `record_kinds` member to the verbs whose mint of it is covered), the other property. A-21 rules a decree proclaimed: its content reaches EVERYONE who learns of the mint, addressee or not, where `read_to_addressee` reaches only the addressee. The verb qualifier is the point: `covenant` also mints a `dispensation`, and its counterparty learns the terms only by holding the Record (A-21 keeps covenants in person), so `dispensation` is carried for `issue` and, from B21.57, `dispatch` (an order is a decree to the man it sends, `_eff_dispatch`), and for `covenant` not at all but for a peace sent by letter, which `loop/witness.py` asks by its form. No (kind, verb) pair is in both rosters (refused at import), and no `record_kinds.dispensation.public_terms` cell exists (it would give one member a second shape). Read by `loop/witness.py::proclaimed` (through `addressee_reads`, since B21.18). Refused at import as `read_to_addressee` is. [ASSUMPTION; medium; Jordan to correct; revert: `{}`, which restores the holder-and-addressee deposits alone.]",
+          "note": "THE RECORD KINDS WHOSE MINT IS MADE PUBLIC -- `read_to_addressee`'s shape (a `record_kinds` member to the verbs whose mint of it is covered), the other property. A-21 rules a decree proclaimed: its content reaches EVERYONE who learns of the mint, addressee or not, where `read_to_addressee` reaches only the addressee. The verb qualifier is the point: `covenant` also mints a `dispensation`, and its counterparty learns the terms by holding the Record, or by the post where the form is not `in_person` (v19 DELIVERED narrows A-21), so `dispensation` is carried for `issue` and, from B21.57, `dispatch` (an order is a decree to the man it sends, `_eff_dispatch`), and for `covenant` not at all here: the forms the post carries are asked of `instruments.yaml`'s `in_person` column by `loop/witness.py`. No (kind, verb) pair is in both rosters (refused at import), and no `record_kinds.dispensation.public_terms` cell exists (it would give one member a second shape). Read by `loop/witness.py::proclaimed` (through `addressee_reads`, since B21.18). Refused at import as `read_to_addressee` is. [ASSUMPTION; medium; Jordan to correct; revert: `{}`, which restores the holder-and-addressee deposits alone.]",
           "values": {
             "dispensation": [
               "issue",
@@ -6625,7 +6640,7 @@
         },
         "delivery_sourced": {
           "source": "B28.02 (S1-B \u00a71, \"Exact edits, by owner\" 1; U5c C-07; rulings A-21, A-63): a document reaches its addressee. Before this line a held writ was handed over only where a question happened to carry it, so a paper made for one man stayed in its maker's hand.",
-          "note": "THE DELIVERY OCCASION -- a verb named here forms, for each Record on the holder's OWN live `hold` whose content names an addressee other than the holder (`queries/person_q.py::addressees_of`, the one owner of the addressee key, read off his own content claim, as `decision/options.py::held_record_claims` does), ONE Candidate with `subject` the Record and `to` that addressee, on every question he answers (`held_edge_sourced`'s shape: it adds what he holds and nothing else). R-WITH applies to `to` as to any `with` conjunct (`decision/options.py::opening_set`): an addressee his own ledger places elsewhere is not offered, so an absent addressee costs no scene. Person-side and World-free (AX-2). A writ (a `dispensation` minted by `issue`) is proclaimed and its answers form from the claim of its issue (A-21), not from this road; the paper is still evidence a bench can be shown, so it is tendered too, and a covenant and a challenge, which stay in person (a covenant drawn up in a meeting is given in the same scene), reach their addressee by it. ONE LOADER, `data/verbs.py::DELIVERY_SOURCED`, refused at import for a verb the table lacks or a row whose cell binds no `to`. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and a held paper is tendered only on a question that carries it.]",
+          "note": "THE DELIVERY OCCASION -- a verb named here forms, for each Record on the holder's OWN live `hold` whose content names an addressee other than the holder (`queries/person_q.py::addressees_of`, the one owner of the addressee key, read off his own content claim, as `decision/options.py::held_record_claims` does), ONE Candidate with `subject` the Record and `to` that addressee, on every question he answers (`held_edge_sourced`'s shape: it adds what he holds and nothing else). R-WITH applies to `to` as to any `with` conjunct (`decision/options.py::opening_set`): an addressee his own ledger places elsewhere is not offered, so an absent addressee costs no scene. Person-side and World-free (AX-2). A writ (a `dispensation` minted by `issue`) is proclaimed and its answers form from the claim of its issue (A-21), not from this road; the paper is still evidence a bench can be shown, so it is tendered too, and a challenge, and a covenant of an `in_person` form, which stay in person (a covenant drawn up in a meeting is given in the same scene), reach their addressee by it. ONE LOADER, `data/verbs.py::DELIVERY_SOURCED`, refused at import for a verb the table lacks or a row whose cell binds no `to`. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and a held paper is tendered only on a question that carries it.]",
           "values": [
             "give"
           ]
@@ -7079,6 +7094,43 @@
           "values": [
             "move",
             "migrate"
+          ]
+        },
+        "bed_verbs": {
+          "source": "WOUNDS (workplan v19; decision A2): near death you keep to your bed -- no travel, march, fight or duel; callers, letters and orders go on.",
+          "note": "THE VERBS, BESIDE `journey_verbs`, A NAMED PERSON UNDER THE LOWEST BODY BAND IS NOT OFFERED; neither they nor a prisoner is offered these (`decision/options.py`), nor does either one that was chosen before (`loop/resolve.py::_survives`).",
+          "values": [
+            "march",
+            "fight",
+            "capture",
+            "accept",
+            "challenge"
+          ]
+        },
+        "sickbed_verbs": {
+          "source": "WOUNDS (workplan v19; decision A2, 'near death you keep to your bed'): what takes a body.",
+          "note": "BESIDE `bed_verbs` AND `journey_verbs`, WHAT A NAMED PERSON NEAR DEATH DOES NOT DO (a prisoner is not bound by this list): going and looking, taking by hand, work of the body and nursing. Everything a sick person does from a bed is left: speaking to who comes, writing, deciding, giving orders, making peace, pleading, naming an heir. [ASSUMPTION; Jordan to correct]",
+          "values": [
+            "surveil",
+            "train",
+            "examine",
+            "survey",
+            "research",
+            "thread_read",
+            "seize",
+            "seize_place",
+            "arrest",
+            "interrogate",
+            "sabotage",
+            "raze",
+            "riot",
+            "work",
+            "craft",
+            "build",
+            "restore",
+            "tend",
+            "destroy_record",
+            "carry"
           ]
         },
         "said_slants": {
@@ -8060,6 +8112,7 @@
               "travel.ordered",
               "war.declared",
               "person.captured",
+              "person.taken",
               "place.surrendered",
               "order.marshaled",
               "siege.pressed",
@@ -8240,6 +8293,7 @@
             ],
             "Detainee": [
               "person.captured",
+              "person.taken",
               "arrest.made",
               "matter.determined"
             ],
@@ -8279,6 +8333,7 @@
             ],
             "Restrained": [
               "person.captured",
+              "person.taken",
               "arrest.made",
               "matter.determined"
             ],
@@ -9511,6 +9566,7 @@
               "convene": -0.4,
               "found": -0.3,
               "march": -0.5,
+              "deed:person.taken": 0.0,
               "declare": -0.5,
               "conspire": 0.4,
               "deed:plot.declined": 0.0,
@@ -9634,6 +9690,7 @@
               "open_case": 0.3,
               "requisition": -0.3,
               "march": -0.4,
+              "deed:person.taken": 0.0,
               "declare": -0.5,
               "conspire": -0.5,
               "deed:plot.declined": 0.0,
@@ -9827,6 +9884,7 @@
               "build": -0.2,
               "found": -0.3,
               "march": -0.4,
+              "deed:person.taken": 0.0,
               "declare": -0.4,
               "conspire": null,
               "retain": null,
@@ -9912,6 +9970,7 @@
               "forgive": -0.3,
               "deed:forgive.failed": 0.0,
               "march": 0.4,
+              "deed:person.taken": 0.0,
               "declare": 0.3,
               "conspire": 0.5,
               "deed:plot.declined": 0.0,
@@ -12080,11 +12139,11 @@
             "Record.stages",
             "Tenure.since"
           ],
-          "writes_note": "B28.09 (S1-B \u00a73): THE INSTRUMENT'S `force` IS THE DRAFTING DRAW'S BAND (`loop/effects_information.py::_eff_covenant`, `issue`'s key, `rosters.yaml: record_kinds.dispensation`, which B21.56 added), read by `queries/world_q.py::covenant_in_force`; the row's flat `writes:` and `emits:` stand (a task row's, VRES \u00a71 item 4) and a lost draw writes nothing. BEFORE B28.09: v9 IN-12 step 7: `loop/effects_information.py::_eff_covenant` MINTS A `dispensation` through `_mint_document`, the one mint `issue` shares -- `terms` the act's `subject` (the Proposition), `to` the counterparty (`rosters.yaml: record_kinds`' `read_from`), drawn up at the exercised seat's rung (`_seat_rung`), with the maker's `hold`. NO NEW RECORD KIND (#453 K-11, K-54): a covenant is a dispensation distinguished by what its `terms` names. `Record.stages` is the TERM (#453: *'`Record.stages` as the term (matures at MAT)'*), wound by the mint (`_declared_stages`, `H-80`'s default for a computed act); the pair is check-only, as on `open_case`, whose case file is minted the same way. THE COUNTERPARTY LEARNS THE TERMS ONLY BY HOLDING THE RECORD (#453 K-54): the mint holds only the maker, no channel carries a `social` mint, so the instrument is handed on by `give` (the maker's next act in the meeting where the other side stands there: `choose.py::pack_scenes`, v19 AGREEMENTS); and the addressee's acceptance is his own `commit`, formed from the held dispensation (`rosters.yaml: terms_sourced`). ITS READER IS `queries/world_q.py::covenant_in_force` (B28.09); `loop/effects_economy.py::_renewals` reads `oblige` edges only and `queries/world_q.py::mustered` faction members only, so neither tribute nor allied sides read a covenant yet (named, not edited here). No `war` kind (war is a Proposition, K-29); no `truce` (K-32); `proclaim` deferred (K-50); no `debt` kind (deferred with its `seize` reader, K-14). BONDS/2 (v17): `Tenure.since` is the maker's own `commit` to the terms, opened in the same write (none where he holds a live one, or the terms are a war or a faction's creed).",
+          "writes_note": "B28.09 (S1-B \u00a73): THE INSTRUMENT'S `force` IS THE DRAFTING DRAW'S BAND (`loop/effects_information.py::_eff_covenant`, `issue`'s key, `rosters.yaml: record_kinds.dispensation`, which B21.56 added), read by `queries/world_q.py::covenant_in_force`; the row's flat `writes:` and `emits:` stand (a task row's, VRES \u00a71 item 4) and a lost draw writes nothing. BEFORE B28.09: v9 IN-12 step 7: `loop/effects_information.py::_eff_covenant` MINTS A `dispensation` through `_mint_document`, the one mint `issue` shares -- `terms` the act's `subject` (the Proposition), `to` the counterparty (`rosters.yaml: record_kinds`' `read_from`), drawn up at the exercised seat's rung (`_seat_rung`), with the maker's `hold`. NO NEW RECORD KIND (#453 K-11, K-54): a covenant is a dispensation distinguished by what its `terms` names. `Record.stages` is the TERM (#453: *'`Record.stages` as the term (matures at MAT)'*), wound by the mint (`_declared_stages`, `H-80`'s default for a computed act); the pair is check-only, as on `open_case`, whose case file is minted the same way. THE COUNTERPARTY LEARNS THE TERMS BY HOLDING THE RECORD (#453 K-54) OR, FOR A FORM NOT `in_person` (`instruments.yaml`), BY ITS TEXT IN THE POST (v19 DELIVERED): the mint holds only the maker, no channel carries a `social` mint, so the instrument is handed on by `give` (the maker's next act in the meeting where the other side stands there: `choose.py::pack_scenes`, v19 AGREEMENTS); and the addressee's acceptance is his own `commit`, formed from the held dispensation (`rosters.yaml: terms_sourced`). ITS READER IS `queries/world_q.py::covenant_in_force` (B28.09); `loop/effects_economy.py::_renewals` reads `oblige` edges only and `queries/world_q.py::mustered` faction members only, so neither tribute nor allied sides read a covenant yet (named, not edited here). No `war` kind (war is a Proposition, K-29); no `truce` (K-32); `proclaim` deferred (K-50); no `debt` kind (deferred with its `seize` reader, K-14). BONDS/2 (v17): `Tenure.since` is the maker's own `commit` to the terms, opened in the same write (none where he holds a live one, or the terms are a war or a faction's creed).",
           "emits": [
             "covenant.offered"
           ],
-          "emits_note": "\u26a0 A NEW KIND, NOT `dispensation.issued`: `issue`'s kind is a `binding_decision` row's, which `epistemic.py::_ch_reach` carries by kind (`rosters.yaml: witness_channels.event_reach`), and a covenant must not be read as a public writ -- #453 K-54: no channel carries a `social` mint, so the counterparty learns the terms only by holding the Record. Emitted by this row alone; `_ch_post_remit` hands it to the obligees standing at the exercised seat (the seat read off the causing act, `seize`'s note), and the content of the instrument reaches nobody but its holder and, where it is handed over in the drawing, its maker.",
+          "emits_note": "\u26a0 A NEW KIND, NOT `dispensation.issued`: `issue`'s kind is a `binding_decision` row's, which `epistemic.py::_ch_reach` carries by kind (`rosters.yaml: witness_channels.event_reach`), and a covenant must not be read as a public writ -- #453 K-54: no channel carries a `social` mint, so the counterparty learns the terms by holding the Record or by the text the post brings him (v19 DELIVERED). Emitted by this row alone; `_ch_post_remit` hands it to the obligees standing at the exercised seat (the seat read off the causing act, `seize`'s note), and the content of the instrument reaches nobody but its holder and, where it is handed over in the drawing, its maker.",
           "emits_on_refusal": {
             "eligibility": [
               "covenant.refused"
@@ -14036,6 +14095,8 @@
             "Lost": [
               "Person.body",
               "Person.stance",
+              "Tenure.until",
+              "Tenure.since",
               "Rung.stores",
               "Rung.stores",
               "Record.subject_matter"
@@ -14065,12 +14126,14 @@
               "field.won",
               "army.arrived",
               "person.died",
-              "tenure.closed"
+              "tenure.closed",
+              "person.taken"
             ],
             "Lost": [
               "field.lost",
               "person.died",
-              "tenure.closed"
+              "tenure.closed",
+              "person.taken"
             ],
             "Unopposed": [
               "field.unopposed",
