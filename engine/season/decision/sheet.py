@@ -361,7 +361,7 @@ def offer(p: PersonInterior, v: View, fx: Any, verbs: Optional[frozenset] = None
     asked = tuple(v.questions)
 
     rows = tuple(OfferRow(copy.deepcopy(c), _occasion_of(asked, c.subject), tuple(t),
-                          None if odds is None else _believed_chance(p, c, odds), reach(c.verb, _payload_of(c), seat_of(p, c))) for c, t in zip(order, terms))
+                          None if odds is None else _believed_chance(p, c, odds), reach(c.verb, _payload_of(c), seat_of(p, c))) for c, t in zip(order, terms, strict=True))
     withheld = tuple(WithheldRow(*d) for d in dict.fromkeys(own_state_declines(p, v, q, fx) if sheet is None else sheet.withheld) if verbs is None or d[0] in verbs)
     return Offer(rows, withheld)
 

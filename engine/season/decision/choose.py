@@ -1346,7 +1346,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
     development space (`decision/sheet.py::development_space`) read ONE candidate set in ONE order: the
     player's sheet offers exactly this list, and a player who takes it whole is the automated chooser
     (the space's control). `[]` when the View carries no question. Person-side only, as `make_chooser`.
-    `watch` is `make_chooser`'s observer hook (B09.13); the sheet builds its ranker without one."""
+    `watch` is `make_chooser`'s observer hook (B09.13); the sheet watches its own ranking (`decision/sheet.py::development_space`)."""
     def rank(p: Person, v: View) -> list:
         q = getattr(v, "question", None)
         if q is None:

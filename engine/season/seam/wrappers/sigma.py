@@ -1017,7 +1017,7 @@ def _knows(p: Any, ref: Any) -> bool:
 
 
 def _relation(a: Said, b: Said) -> Optional[str]:
-    """How two filed claims stand: `contradicts` where the pairing rule's owner says so (`person_q.contradicts`, the one call of `_pair`), `agrees` where they are of the same cell and do
+    """How two filed claims stand: `contradicts` where the pairing rule's owner says so (`person_q.contradicts`, its one owner), `agrees` where they are of the same cell and do
     not, else `None` (another cell). The same cell is `(subject, predicate)`, the key the owner pairs on."""
     if (a.subject, a.predicate) != (b.subject, b.predicate):
         return None

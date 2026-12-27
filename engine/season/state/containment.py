@@ -20,6 +20,8 @@ not change what the walk traces.
 
 from __future__ import annotations
 
+import functools
+
 from typing import Optional
 
 from ..gaps import Forbidden
@@ -77,7 +79,8 @@ def _frozen(w: "World") -> Optional["_LiveEdges"]:
 
 def kept_while_reading(fn):
     """v19 PAGE: inside `World.reading()` (nothing is written there), `fn(w, *args)` is worked out once for each `args` and dropped when the reading ends;
-    outside it, nothing is kept. A list is handed out as a copy."""
+    outside it, nothing is kept. A list is handed out as a copy. A repeat answered from what is kept writes no trace row, so a run's `QUERY` count falls."""
+    @functools.wraps(fn)
     def ask(w, *args, **kw):
         kept = w.kept
         if kept is None:
@@ -87,7 +90,6 @@ def kept_while_reading(fn):
             kept[key] = fn(w, *args, **kw)
         out = kept[key]
         return list(out) if type(out) is list else out
-    ask.__doc__, ask.__name__, ask.__wrapped__ = fn.__doc__, fn.__name__, fn
     return ask
 
 
