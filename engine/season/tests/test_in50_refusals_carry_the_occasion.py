@@ -239,15 +239,16 @@ def test_in50_real_run_refusals_cite_another_persons_act_and_r3_holds():
     # ARC-01 (3) and NPC-087 (3) are the first of each lane in the lane's order.
     # RE-PICKED at v17 M.D5 (the stream changed): NPC-087 ends with 0 (R3 True); NPC-088, the first of its lane, with 15, and ARC-01 with 5.
     # RE-PICKED at DAYS/1 (main merged, the stream changed): ARC-01 ends with 0 (R3 True); ARC-03, the first of its lane, with 6. All 143 cases were played: 54 end with at least one, R3 True in each.
-    wanted = {"ARC-03", "NPC-088"}
-    cases = [c for lane in ("ARC", "NPC") for c in R.load_cases(lane) if c["id"] in wanted]
-    assert {c["id"] for c in cases} == wanted, "a named corpus case is gone; re-pick the cases"
+    # v19 (the own-failure repair moved play): no case is named. The first case of each lane, in the lane's order, with such a refusal is read, so the next change of stream does not re-pick by hand.
     total = 0
-    for case in cases:
-        w, d = _play(case)
-        seen = _cross_person_refusals(w, d)
-        assert seen >= 1, (f"{case['id']}: no refusal cites another person's act-Event -- "
-                           "refused acts are dropping their occasion again")
+    for lane in ("ARC", "NPC"):
+        for case in R.load_cases(lane):
+            w, d = _play(case)
+            seen = _cross_person_refusals(w, d)
+            if seen:
+                break
+        else:
+            raise AssertionError(f"{lane}: no case's refusal cites another person's act-Event -- refused acts are dropping their occasion again")
         assert C._r3_propagates(w, d), f"{case['id']}: R3 reads False"
         total += seen
     assert total >= 2

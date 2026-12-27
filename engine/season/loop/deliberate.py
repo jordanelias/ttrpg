@@ -544,8 +544,12 @@ def _qualify_by_day(sc: Scene, n: int, w: World) -> None:
     ⚠ **RE-DERIVED, NOT RE-HASHED.** The new purpose is the original's plus `:d<day>`, so a reader can see what the id is of; an act that names nothing keeps its own id in the purpose,
     since that is all that tells two of them apart. The scene is derived from `(actor, index, day)`, `pack_scenes`'s own purpose shape with the day added. `04 PART D row 35` allows
     exactly this: `H(seed, tick, subject, purpose)`, *no counter, no service*."""
+    renamed = {}
     for a in sc.acts:
-        a.id = id_on_day(a, sc.day, w)
+        if isinstance(a.payload, dict) and (now := renamed.get(a.payload.get("subject"))) is not None:      # a paper drawn earlier in this scene goes by its maker's new id
+            a.payload["subject"] = now      # in place: the payload is the handle the instruments trace an act by
+        was, a.id = a.id, id_on_day(a, sc.day, w)
+        renamed[f"rec:{was}"] = f"rec:{a.id}"
     sc.id = H(w.world_seed, w.tick, sc.actor, f"scene:{n}:d{sc.day}")
 
 

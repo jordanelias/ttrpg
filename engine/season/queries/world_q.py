@@ -64,7 +64,7 @@ from ..data.rosters import CHALLENGER_KEY           # PREMISE-CHECK: a dead chal
 from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
-from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
+from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.verbs import KIND_VERB
 from .person_q import peace_letters      # v17 PROMPTS/8: the offers of peace he holds
@@ -316,6 +316,9 @@ DOCKET_ARRANGEMENT = "arrangement"
 # B24.01 (`IS-B2-SC-02`): THE CASE FILE THE ITEM NAMES -- the `Record` `open_case` minted for the matter, written by `_docket_item`. A computed or
 # calendar-formed item without one reads `None`; `carry` writes none, a carried petition being its own file (`case_file_of`).
 DOCKET_CASE = "case"
+#: v19 COURT NAMED: the docket item's key for the court a case opened in play waits at -- its opener's seat rung, a rung id. Read by `court_of` and `waits_at`; an item naming none (a carried petition,
+#: a hand-planted one) reads as before.
+DOCKET_VENUE = "venue"
 # B24p.24 (V2 p2 §H): THE TWO KEYS A DOCKET ITEM GAINED -- who arranged its sitting and how hard (`rig`, a `rosters.yaml: rig_levels` member). Written by
 # `_docket_item` and read by `seam/wrappers/sigma.py::arranged_by`, which hands them to the proceeding's builder.
 DOCKET_ARRANGER = "arranger"
@@ -750,7 +753,7 @@ def slot_for(w: World, matter: Optional[str]) -> Optional[dict]:
     place = waits_at(w, matter)      # v18 COUNCIL/2: a request for a count waits for its own council's sitting or one above it, never the court nearest the man who asks
     if place is None:
         return None
-    for r in ancestry(w, place):
+    for r in courts_over(w, matter, place):
         slots = open_slots(w, r)
         if slots:
             return slots[0]
@@ -868,7 +871,7 @@ def venue_backlog(w: World, venue: str) -> int:
     """B28.04 (S1-D §1; OBS §2 member 23) -- HOW MANY MATTERS ARE BEFORE THE ROOM AT `venue`: the docket items naming a matter that is dated to a sitting there (`slot_venue`) or stands within it (the venue is on the
     matter's `ancestry` from `waits_at`, `slot_for`'s own match key). The `backlog` term's raw operand."""
     return sum(1 for d in w.docket if d.get("matter") is not None
-               and (slot_venue(w, d) == venue or venue in ancestry(w, waits_at(w, d["matter"]) or "")))
+               and (slot_venue(w, d) == venue or venue in courts_over(w, d["matter"], waits_at(w, d["matter"]))))
 
 
 def citable_to(w: World, p: Person, matter: str) -> tuple:
@@ -994,9 +997,24 @@ def docket_holds(w: World, matter: Optional[str], petition: Optional[str] = None
     return any(_counted_rung(w, petition) or not _counted_rung(w, d.get(DOCKET_PETITION)) for d in docketed(w, matter))
 
 
+def stored_court(w: World, matter: Optional[str]) -> Optional[str]:
+    """v19 COURT NAMED: the court a docketed case stores (`DOCKET_VENUE`), or `None`."""
+    return next((v for d in docketed(w, matter) if (v := d.get(DOCKET_VENUE)) is not None), None)
+
+
+def courts_over(w: World, matter: Optional[str], place: Optional[str]) -> tuple:
+    """The venues a sitting may hear `matter` at: the court it stores and no other (v19 COURT NAMED), else `place`, where it waits, and each rung above it."""
+    stored = stored_court(w, matter)
+    return (stored,) if stored else tuple(ancestry(w, place)) if place is not None else ()
+
+
 def waits_at(w: World, matter: Optional[str]) -> Optional[str]:
     """v18 COUNCIL/2: WHERE A MATTER WAITS TO BE HEARD: a request for a count at its council's room (`petition_venue`, over the land it names; `None` where that council has nobody who may judge it), any other
-    where it is (`place_of`; a man on a road, at the court that called him if he will be there in time, else where he set out from, `ground_of`). Asked by `court_of`, `called_to`, `slot_for`, `matters_awaiting`, `venue_backlog` and `hears_count`."""
+    where it is (`place_of`; a man on a road, at the court that called him if he will be there in time, else where he set out from, `ground_of`). Asked by `court_of`, `called_to`, `slot_for`, `matters_awaiting`, `venue_backlog` and `hears_count`.
+    v19 COURT NAMED: a case that stores its court (`DOCKET_VENUE`) waits there, not where the accused stands -- a court sits where the court sits."""
+    stored = stored_court(w, matter)
+    if stored is not None:
+        return stored
     rid = _count_petition(w, matter)
     if rid is None:
         return (_comes_to_be_heard(w, matter) or ground_of(w, matter)) if matter in w.persons else place_of(w, matter)
@@ -3707,9 +3725,9 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
         mine = seat_faction(w, seat) if seat is not None else None
         if mine not in pair:
             continue
-        committed = {t.subject for t in edges_to(w, "commit", terms.id) if t.live}
-        if maker.actor in committed and any(pid in committed and not _enemies_in(w, maker.actor, pid, terms) and any(seat_faction(w, t.object) in pair - {mine} for t in w.seat_holds(pid))
-                                            for pid in addressees_of(content)):
+        if _covenant_strength(w, rid) <= 0:       # v19 AGREEMENTS: by leave only where the paper is in force -- a word older than it, or from a man who never held it, grants none
+            continue
+        if any(not _enemies_in(w, maker.actor, pid, terms) and any(seat_faction(w, t.object) in pair - {mine} for t in w.seat_holds(pid)) for pid in addressees_of(content)):
             return True
     return False
 
@@ -5327,8 +5345,8 @@ def in_court(w: World, pid: str, venue: Optional[str], places: Optional[dict] = 
 
 
 def court_of(w: World, matter: Optional[str]) -> Optional[str]:
-    """Where `matter` is heard: the venue of the sitting its docket item was formed for, else where the matter waits (`waits_at`)."""
-    return next((v for v in (slot_venue(w, d) for d in docketed(w, matter)) if v is not None), None) or waits_at(w, matter)
+    """Where `matter` is heard: the court its docket item stores (`DOCKET_VENUE`, v19 COURT NAMED), else the venue of the sitting the item was formed for, else where the matter waits (`waits_at`)."""
+    return stored_court(w, matter) or next((v for v in (slot_venue(w, d) for d in docketed(w, matter)) if v is not None), None) or waits_at(w, matter)
 
 
 def bench_present(w: World, bench: list, matter: Optional[str]) -> list:
@@ -5340,7 +5358,7 @@ def bench_present(w: World, bench: list, matter: Optional[str]) -> list:
 
 def called_to(w: World, venue: Optional[str]) -> list[str]:
     """Whom a court at `venue` calls: its bench, and each person whose matter waits to be heard there."""
-    waiting = [d["matter"] for d in w.docket if _is_person_id(w, d.get("matter")) and (slot_venue(w, d) == venue if d.get("date") is not None else in_court(w, d["matter"], venue, {d["matter"]: waits_at(w, d["matter"])}))]
+    waiting = [d["matter"] for d in w.docket if _is_person_id(w, d.get("matter")) and (slot_venue(w, d) == venue if d.get("date") is not None else stored_court(w, d["matter"]) == venue if stored_court(w, d["matter"]) else in_court(w, d["matter"], venue, {d["matter"]: waits_at(w, d["matter"])}))]
     return list(dict.fromkeys([*judging_set(w, venue), *waiting]))
 
 
@@ -6400,6 +6418,67 @@ def peace_offered(w: World, p: Person) -> tuple:
         if isinstance(said, dict) and said.get(FORM_KEY) in PEACE_FORMS and addressed_to(said, p.id):
             offered.add(said.get("terms"))
     return tuple(sorted(wars & offered))
+
+
+def terms_in_hand(w: World, p: Person) -> tuple:
+    """A PAPER PUT IN HIS HAND ASKS FOR AN ANSWER (v19 AGREEMENTS; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and the `terms_held` row]):
+    for each paper of terms on his own live `hold`, addressed to him, that he has read and has not answered, its TERMS (which `commit` answers: he gives his word) and the PAPER
+    (which `destroy_record` answers: he tears it up); holding it to think is doing neither. A peace is `peace_offered`'s and asks only once. Answered: a live `commit` of his on the
+    terms no older than his reading. Refused: his own lost or refused `commit` on them since. Void: the paper is gone from his hand. His own edges and ledger; never the World's
+    reading of who made it or whether it binds."""
+    held = held_record_ids(w, p)
+    if not held:
+        return ()
+    out = set()
+    lost = frozenset((*VERB_TABLE["commit"].emits_on_refusal, *VERB_TABLE["commit"].draw_kinds))
+    for c in p.ledger:
+        said = content_said(c) if c.subject in held else None
+        form = INSTRUMENTS.get((said or {}).get(FORM_KEY))
+        if form is None or form.made_by not in TERMS_DRAFTED or said.get(FORM_KEY) in PEACE_FORMS or not addressed_to(said, p.id):
+            continue
+        terms = said.get("terms")
+        if w.class_of(terms) is None:
+            continue
+        words = [t for t in p.tenures if t.kind == "commit" and t.live and t.object == terms]
+        # a war he already wages is `peace_offered`'s to ask about, never for a second word
+        if words and getattr(w.propositions.get(terms), "mood", None) == WAR_MOOD:
+            continue
+        # answered as the fold reads it (`_word_answers`: a word held since the world was built answers no paper); refused or lost, by his own claims from the moment he read it on
+        since = [d for d in p.ledger if d.doer == p.id and (d.when, d.lap) >= (c.when, c.lap)]
+        failed = {(d.when, d.lap) for d in since if d.predicate in lost}      # it names him and no terms: the terms are what else that act taught him, at the same moment
+        if any(_word_answers(w, t, c.when) for t in words) or any(d.subject == terms and (d.when, d.lap) in failed for d in since):
+            continue
+        out.update((terms, c.subject))
+    return tuple(sorted(out))
+
+
+def hands_own_terms(w: World, a: Act) -> bool:
+    """IS `a` THE MAKER HANDING A PAPER OF TERMS TO THE PERSON IT IS ADDRESSED TO -- the one hand-over `give`'s contest does not try (v19 AGREEMENTS; D5, `ED-SC-0102`: "the paper passes
+    into the other's hands in that meeting, and they accept, refuse or take it away to think about")? A delivery verb (`rosters.yaml: delivery_sourced`) on a Record a `terms_drafted`
+    verb minted, its actor that Record's maker, its `to` among the addressees. Every other `give` -- a gift, a ceded place, a forgery, another's paper -- is drawn as before. One rule,
+    read by the fold (`loop/resolve.py::_contest`) and by the chooser's odds (`seam/wrappers/sigma.py::_rolled_as`)."""
+    d = a.payload if isinstance(a.payload, dict) else {}
+    rec = w.records.get(d.get("subject")) if isinstance(d.get("subject"), str) else None
+    if a.verb not in DELIVERY_SOURCED or rec is None or d.get("to") not in addressees_of(rec.subject_matter):
+        return False
+    # the act that made it: the log's reading, or, for a paper drawn earlier this same day (its Events not yet logged), the act its Record id names (`_mint_document`'s `rec:<act id>`)
+    maker = _creating_act(w, rec.id) or w.acts.get(rec.id.removeprefix("rec:"))
+    return maker is not None and maker.verb in TERMS_DRAFTED and maker.actor == a.actor
+
+
+def terms_to_hand(w: World, p: Person) -> tuple:
+    """A PAPER OF TERMS HE DREW UP AND STILL HOLDS, ADDRESSED TO SOMEONE WHO NOW STANDS IN HIS TOWN (v19 AGREEMENTS; D5: the agreement is made when both are present; [ASSUMPTION; medium;
+    Jordan to correct; revert: drop the term in `questions_for` and the `terms_to_hand` row]), each as the Record, which `give` answers. His own live `hold`, the paper he wrote and who
+    stands before him; silent once it has left his hand. Not a crowd, which can answer nothing. `()` for nearly everyone."""
+    out = []
+    for rid in held_record_ids(w, p):
+        said = w.records[rid].subject_matter
+        if (w.records[rid].kind != FORM_KIND or not isinstance(said, dict) or said.get(FORM_KEY) == PEACE_LETTER
+                or minting_verb(w, rid) not in TERMS_DRAFTED or issuer_of(w, rid) != p.id):
+            continue
+        if any(t != p.id and t in w.persons and not w.persons[t].is_cohort and in_the_same_town(w, p.id, t) for t in addressees_of(said)):
+            out.append(rid)
+    return tuple(sorted(out))
 
 
 def recalls(w: World, p: Person) -> tuple:
@@ -8137,7 +8216,7 @@ def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
     """THE ONE BODY OF `covenant_in_force` AND `breach_strength`: `force x min(commit_weight)` over the parties of the covenant Record `rid`, `0.0` where it is none (no Record, a kind that is no dispensation, an
     instrument no act of a `rosters.yaml: terms_drafted` verb made, terms that name no Proposition) or where a party holds no `commit` on its terms. The parties are its maker (`issuer_of`) and each man its `to` names;
     a party's commit is his strongest one on the terms that is live, or, for `at` a tick, live or closed at that tick (the moment of a release, `breach_strength`). BONDS/3 (v17, change 6): a party
-    other than the maker counts only a commit no older than the paper -- a word given before the terms were drawn up is no answer to it."""
+    other than the maker counts only a commit no older than the paper -- a word given before the terms were drawn up is no answer to it. v19 AGREEMENTS: and only where he has held the paper (a peace by letter apart)."""
     rec = w.records.get(rid) if isinstance(rid, str) else None
     content = getattr(rec, "subject_matter", None)
     if rec is None or rec.kind != "dispensation" or not isinstance(content, dict):
@@ -8157,12 +8236,15 @@ def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
             held[t.subject] = max(held.get(t.subject, 0.0), commit_weight(w, t))
     if set(held) != parties:
         return 0.0
+    # v19 AGREEMENTS: NOBODY IS HELD TO TERMS THAT WERE NEVER IN HIS HANDS -- each party but the maker has held the paper, or holds it now (a peace sent by letter is read, not held)
+    if content.get(FORM_KEY) != PEACE_LETTER and not parties <= {act.actor, *(t.subject for t in edges_to(w, "hold", rid))}:
+        return 0.0
     force = _FORCE_BY_BAND.get(content.get("force"), _UNDRAWN_FORCE)
     return float(force * min(held.values()))
 
 
 def covenant_in_force(w: World, rid) -> float:
-    """HOW STRONGLY A COVENANT BINDS (B28.09, S1-B §3): `0.0` unless both its parties hold a live `commit` on its terms, else its `force` (the drafting draw's band, 3 / 2 / 1) times the weaker of the two commitments'
+    """HOW STRONGLY A COVENANT BINDS (B28.09, S1-B §3): `0.0` unless both its parties hold a live `commit` on its terms (and the party handed it has held it: `_covenant_strength`), else its `force` (the drafting draw's band, 3 / 2 / 1) times the weaker of the two commitments'
     weights (`commit_weight`, the band each gave his word at). THE ONE READER of *in force*; its consumers -- FA's tribute `_renewals`, MB's `mustered`, B32.04's reading -- are named and not wired here. A reading, computed
     on demand and stored nowhere. [ASSUMPTION; medium; Jordan to correct -- basis: S1-B §3 names `force x min(degree_weight)` and no unit; an instrument with no band reads as Success. revert: `force` 1.]"""
     return _covenant_strength(w, rid)
@@ -8465,7 +8547,7 @@ def matters_awaiting(w: World, p: Person) -> tuple:
         place = waits_at(w, matter)      # v18 COUNCIL/2: a request for a count is waiting at its council's room
         if place is None:
             continue
-        lowest = next((r for r in ancestry(w, place) if r in rungs), None)
+        lowest = next((r for r in courts_over(w, matter, place) if r in rungs), None)
         if lowest is not None:
             out.setdefault(lowest, None)
     return tuple(out)
@@ -9390,7 +9472,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
-    "complaint", "governor", "petition_held", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
+    "complaint", "governor", "petition_held", "terms_held", "terms_to_hand", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
     "estate", "uprooted",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
@@ -10179,6 +10261,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              # ADDRESSED TO HIM THAT HE HOLDS AND HAS NOT ANSWERED (`petitions_held`), each as its terms, as the class `World.class_of` gives it -- the occasion
              # `petition_held`, which `transfer` (on a short rung) and `open_case` (on an accused man) answer. `()` for a man who holds no petition.
              ("petition_held", petitions_held(w, p)),
+             ("terms_held", terms_in_hand(w, p)),     # v19 AGREEMENTS: a paper of terms in his hand, unanswered
+             ("terms_to_hand", terms_to_hand(w, p)),     # v19 AGREEMENTS: a paper of terms he drew, its addressee now in his town
              # B37p.03 (CP-T10-07, AM-F-02; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]), APPENDED LAST: THE ESTATE OBJECTS OF A DEAD
              # KINSMAN HE IS HEIR TO AND HAS HEARD DEAD (`estates_named`), as the class `World.class_of` gives each. `()` while nobody's estate names him.
              ("estate", estates_named(w, p)),
@@ -10783,7 +10867,9 @@ class WorldReader:
                 return may_elect(w, self._actor, arg, subject, w.offices[elected])
             row = docketed_row(w, subject)          # B24a.04: the authority of the row the matter is docketed under (None: a computed matter, asked none)
             # v17 M.D6: and he is where the court is: a judge who did not come is not on that bench.
-            return may_determine(w, self._actor, arg, subject, row["id"] if row is not None else None) and in_court(w, self._actor, court_of(w, subject))
+            court = stored_court(w, subject)        # v19 COURT NAMED: a stored court is ruled by a seat that sits over it -- a duke's does not hear the King's case
+            return (may_determine(w, self._actor, arg, subject, row["id"] if row is not None else None) and in_court(w, self._actor, court_of(w, subject))
+                    and (court is None or sits_over(w, w.offices[arg], court)))
         if stem == "bench.size":
             # `determine`'s quorum, the LEFT side: how many persons sit on the bench for the
             # subject's place -- `judging_set`, the one owner of the bench (`H-32`). Distinct

@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import pytest
 
+from engine.season.data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED
+
 from ..harness import interactions as I
 from ..queries import person_q, world_q
 from ..state.carriers import Claim, Person, Question
@@ -121,7 +123,8 @@ def test_the_re_read_table_is_the_choosers(season_one):
     assert acts and all(r["deliberation"] is not None for r in acts)
     # each is traced to a deliberation of the person who did it and to a candidate of that verb which he chose, an act of a meeting put off to a later day among them
     chose = {r["i"]: r["actor"] for r in delib}
-    assert all(chose[r["deliberation"]] == r["actor"] and r["candidate"]["chosen"] and r["candidate"]["verb"] == r["verb"] for r in acts)
+    # v19 AGREEMENTS: the hand-over packed behind a drawing is traced to the drawing's own candidate
+    assert all(chose[r["deliberation"]] == r["actor"] and r["candidate"]["chosen"] and (r["candidate"]["verb"] == r["verb"] or (r["candidate"]["verb"] in TERMS_DRAFTED and r["verb"] in DELIVERY_SOURCED)) for r in acts)
 
 
 @pytest.mark.stretches(2)

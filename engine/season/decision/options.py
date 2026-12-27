@@ -152,14 +152,14 @@ def _covenant_paper(said) -> bool:
 
 def _asked_again(p: Person, records: list) -> frozenset:
     """THE TERMS HE MAY GIVE HIS WORD ON AGAIN: each named by a covenant he holds (`records`: `held_record_claims`), addressed to him, that he read after his live word on them. An older word
-    does not answer it (`world_q.covenant_asks`, the fold's question). A word and a paper of one season are told apart by his own `commitment.made` claim on
-    that edge. Not a faction's creed (the word is his membership), not a peace (answered by giving the word up) and not a war he heard declared, whatever the form (the fold takes no second word on
+    does not answer it (`world_q.covenant_asks`, or `effects_information._paper_unanswered` for a paper in his hand, a house's creed among them: v19 AGREEMENTS, a sworn man's renewed word counts). A word and a paper of one season are told apart by his own `commitment.made` claim on
+    that edge. Not a peace (answered by giving the word up) and not a war he heard declared, whatever the form (the fold takes no second word on
     one). Nor once he has been refused a word on them since he read the paper: he may have given his before he read it and after it was drawn, which its text does not tell him, and the
     refusal does. His own Tenures and ledger, no World."""
     out = set()
     for c in records:
         said, terms = content_said(c), _content_answer(c, "subject")
-        if (not _covenant_paper(said) or said.get(FORM_KEY) in PEACE_FORMS or terms in FACTION_BY_PROP or not addressed_to(said, p.id)
+        if (not _covenant_paper(said) or said.get(FORM_KEY) in PEACE_FORMS or not addressed_to(said, p.id)
                 or any(d.predicate == "war.declared" and d.subject == terms for d in p.ledger)):
             continue
         words = {t.id: t.since for t in p.tenures if t.kind == "commit" and t.live and t.object == terms}
@@ -2227,11 +2227,20 @@ def _war_other_side(o: _Offer, subject, to) -> bool:
     return subject in o.wars and to not in o.ours
 
 
+def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
+    """HOMAGE IS OFFERED to someone who stands lower and holds no seat of the maker's faction. v19 AGREEMENTS: NOR ON A HOUSE TO SOMEONE THE MAKER'S OWN LEDGER GIVES ANOTHER
+    (`faction_named`: joining takes an admission, which homage is not), and only by one of the house -- without the maker's own word the paper is never in force."""
+    if subject in FACTION_BY_PROP and (faction_named(o.p.ledger, to) not in (None, subject)
+                                       or not any(t.kind == "commit" and t.live and t.object == subject for t in o.p.tenures)):
+        return False
+    return to is not None and to not in o.ours and named_station(o.p.ledger, to) < own_station(o.p)
+
+
 #: FORMS (v19, decision C9): ONE READER PER `instruments.yaml: offered_when`, each off what the person knows. A form none of them admits is not on the list.
 FORM_REASONS = {
     "war_other_side": _war_other_side,
     "head_accepting": lambda o, s, to: to in o.heads and s not in o.wars and s not in FACTION_BY_PROP,       # on no war and no creed (`_eff_covenant`)
-    "to_lower_unsworn": lambda o, s, to: to is not None and to not in o.ours and named_station(o.p.ledger, to) < own_station(o.p),
+    "to_lower_unsworn": _to_lower_unsworn,
     "holds_land": lambda o, s, to: any(x.startswith(territory_rung_id("")) for x in o.seats),
     "rules_a_place": lambda o, s, to: bool(o.seats),
     "commands_men": lambda o, s, to: "dispatch" in o.granted,

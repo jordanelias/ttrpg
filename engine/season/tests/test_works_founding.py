@@ -335,6 +335,7 @@ def test_24e_restore_is_shared_among_those_standing_at_the_fabric_and_the_sum_co
         w, d = _world()
         t = next(t for t in w.tenures if t.subject == "p_mid" and t.kind == "contain" and t.live)
         t.object = SETTLEMENT                # planted: a second person standing at the harbour
+        w.discard_caches()                   # a tie rewritten by hand moves no stamp
         assert len(world_q.presence(w, SETTLEMENT)) == 2
         harbour = w.sites[HARBOUR]
         harbour.condition = 500
@@ -345,6 +346,7 @@ def test_24e_restore_is_shared_among_those_standing_at_the_fabric_and_the_sum_co
     # AND ONE HAND AMONG TWO MOVES HALF: the share is a fraction of the commons, not the whole.
     w, d = _world()
     next(t for t in w.tenures if t.subject == "p_mid" and t.kind == "contain" and t.live).object = SETTLEMENT
+    w.discard_caches()
     w.sites[HARBOUR].condition = 500
     assert _kinds(_fold(w, d, _restore("r_one"))) == ["site.restored"]
     assert w.sites[HARBOUR].condition == 750, w.sites[HARBOUR].condition

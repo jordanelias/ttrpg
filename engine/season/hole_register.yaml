@@ -3739,7 +3739,7 @@ rows:
     sweep:     ["0 (control -- the stored half)", "0.5 (SHIPPED, Jordan 2026-10-09)", "1.0"]
     unblocks:  "regard that moves on what a person has SEEN another do, by their own pursuits (two witnesses of one deed regard its doer oppositely); R-07's regard conjunct; G2's polarity reads it in score term 2; G3's slant and G6's circle read it"
     cite:      "M0b RE-MEASURED 2026-10-09 on IN-18's base a467126a (IN-17's commit), before G1's first edit (scratch `m0b.py`, `build_realm(0)`, one season): 163 of 448 (holder, person) pairs holding a deed claim judge it non-zero at `declared` (36.4 %), 189 of 448 at `uniform` (42.2 %) -- above §6's 5 %, so G1 lands with no `deed:` cell. FALSIFIERS: `engine/season/tests/test_told_by_channel.py -k g1`. THE LADDER (`CLAUDE.md` section 0): not superseded; not irrelevant (the plan's G1); no design document gives the gain; precedent `H-187`/`H-190` for shipping the control; so it is injected and swept. B-M (v9 IN-13): `march`'s `army.arrived` is a second per-act deed claim beside the band's own kind, so a won or unopposed march gives a witness two firsthand claims `align_kind` scores with the same `march` alignment (`test_march.py`'s regard falsifier sums both); the sum stays unnormalised, as above ⚠ v9 SC-03b (B-O): `determine`'s Failure kind `matter.undetermined` is the same single-emitter shape and is authored a `0.0` deed cell; `speak`'s four `matter.*` kinds also land on the docketed party (`rosters.yaml` `grandiose_humble` `-0.4`) and stay uncelled."
-    source:    "v9 IN-18 G1 (`workplans/valoria_master_workplan_v9_part4.md`), telling workplan §3/§5, `ED-IN-0282`, 2026-10-09"
+    source:    "v9 IN-18 G1 (`workplans/valoria_master_workplan_v9_part4.md`), telling workplan §3/§5, `ED-IN-0282`, 2026-10-09. NARROWED (v19): an unpaired deed claim is NOT its subject's deed where the holder did it himself (`Claim.doer`) to a person he knows (`person_q.known_persons`, his own claims); nobody is filed for it. A thing's own row and a claim with no doer (what a third party saw) stay as before. [ASSUMPTION; medium; Jordan to correct; revert: the condition in `person_q._Filed.deeds`]"
 
   - id:        H-193
     tier:      1
@@ -9266,7 +9266,7 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "the invariant the test states (every genuine sheet's holder holds a claim equal to what it says) at every seed, so the test need not choose its seed"
-    cite:      "MEASURED 2026-12-16 on this branch: seed 1 fails the test's own assertion (`has no live hold and its maker {'cohort_set_s_035'} is alive`); on the tree after the second merge seeds 0, 1 and 3 fail the same way and 2, 4, 5 hold. Not traced past that."
+    cite:      "MEASURED 2026-12-16 on this branch: seed 1 fails the test's own assertion (`has no live hold and its maker {'cohort_set_s_035'} is alive`); on the tree after the second merge seeds 0, 1 and 3 fail the same way and 2, 4, 5 hold. TRACED 2026-12-27 at seed 2, one season, `uniform`, v19 AGREEMENTS: no defect in the mint. The maker (`p_npc_088`) drew the sheet up and later chose `release` on it, which closes the hold; the test now reads that act and allows it. What stays open is the choice: why anyone throws away a sheet they have just drawn up (`release`'s appeal)."
     source:    "workplan v16 R08.in/1 (open 74607db), Phase 4 critique"
 
   - id:        H-1484
