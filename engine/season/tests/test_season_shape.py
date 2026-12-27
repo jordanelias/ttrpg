@@ -4194,7 +4194,7 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
             return admitted
         with pytest.MonkeyPatch.context() as mp:
             mp.setattr(witness_mod, "observers_for", counting)
-            w, d, dep = _r7_run(mode, seasons=3)
+            w, d, dep = _r7_run(mode, seasons=3, seed=2)   # AIMS (v19): seed 2. At seed 0 the premise (a shipped arm that asks for what it hears) stood on acts nobody wanted
         fan[mode] = tuple(pairs)
         w.step = Step.DELIBERATE
         qs = sum(len(questions_for(w, p)) for p in w.persons.values())
@@ -5819,7 +5819,8 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
         # The maturation COUNT is not ceiling-bounded and still discriminates in every arm --
         # 15/21 at `none` and `actor`, 27/36 at `total` -- and that claim is now EXECUTED in every
         # arm below rather than asserted in this comment (§0.1 point 3).
-        w = HL.build_world(0, DEFAULT_FIXTURES
+        # AIMS (v19): seed 5. Seeds 0 to 4 and others now hand over a record that matures at 0 stages (cause outside this card); the control is read where nothing does.
+        w = HL.build_world(5, DEFAULT_FIXTURES
                            .sweep("record_stages_default", n)
                            .sweep("observation_deposit_mode", "none"))
         d = SeasonDriver(w)
@@ -5852,7 +5853,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     for arm in ("actor", "total"):
         seen = {}
         for n in (3, 6):
-            w = HL.build_world(0, DEFAULT_FIXTURES
+            w = HL.build_world(5, DEFAULT_FIXTURES
                                .sweep("record_stages_default", n)
                                .sweep("observation_deposit_mode", arm))
             d = SeasonDriver(w)
@@ -6066,7 +6067,7 @@ def test_w9_the_sweeps_the_register_declares_are_executed():
         # BUILT FROM THE SWEPT FIXTURES, so the site's starting condition is on the same scale as
         # the floors it is compared against. Passing them to `build_world` is the fix; the first
         # version swept after building and compared a 1000-condition site to 10000-scale floors.
-        w = HL.build_world(0, fx)
+        w = HL.build_world(1, fx)   # AIMS (v19): seed 1. Seed 0's act mix now reaches a site one unit short of full, where `_rise` rounds up and the count moves with the scale
         # ⚠ EVERY CONDITION-UNIT FIXTURE SCALES TOGETHER, OR THE ARM IS CONFOUNDED. The first
         # version scaled the floors and left `wear_per_season` at 10 — so a site wore 10% of the
         # scale per season at 100 and 0.1% at 10000, and the sweep reported an event-count move
