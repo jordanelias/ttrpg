@@ -83,8 +83,9 @@ def test_a_lost_pledge_is_not_formed_again_that_season(monkeypatch):
     assert kinds == ["duty.declined"], kinds
 
 
+@pytest.mark.stretches(2)
 def test_oblige_forms_and_admission_is_drawn():
-    # ONE SEASON OF ONE REALM, PLAYED PLAIN: an `oblige` in the act store was formed by the chooser and attempted, and one ninety-day season holds well over a hundred, some declined and some
+    # ONE SEASON OF TWO STRETCHES, OF ONE REALM, PLAYED PLAIN: an `oblige` in the act store was formed by the chooser and attempted, some declined and some
     # standing. It was two seasons at three seeds through `aperture.measure_world`, which plays each world twice (its own control arm, which nothing here read).
     w = build_realm(0)
     populated.run(1, 0, w=w)

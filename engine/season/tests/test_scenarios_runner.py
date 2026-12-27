@@ -124,6 +124,7 @@ def _life_seat(w):
     return pid
 
 
+@pytest.mark.stretches(2)
 def test_life_with_take_ranked_reproduces_the_realm_hash():
     """GAME-STATE, lane season_loop. The realm at seed 0, one season, the seat taking the ranking whole: `populated.run`'s content hash. The
     seat was asked, and the run played its season, or the equality shows nothing about the row."""
@@ -136,6 +137,7 @@ def test_life_with_take_ranked_reproduces_the_realm_hash():
     assert (out["ending"], out["kind"]) == ("unfinished", "drawn") and out["passed"] == (pid,)
 
 
+@pytest.mark.stretches(2)
 def test_a_scripted_pick_moves_the_realm_hash():
     """GAME-STATE, lane season_loop. One pick changed at lap 1: the seat's first candidate only. The hash moves, so the seat's pick is load-bearing in this row."""
     w = build_realm(0)
@@ -176,6 +178,7 @@ def test_a_met_ambition_ends_the_life_as_fulfilled():
     assert SC.life_reading(planted["world"], other).endswith(GATE)
 
 
+@pytest.mark.stretches(1)
 def test_a_dead_seat_is_offered_its_ties_and_an_empty_offer_ends_the_line(monkeypatch):
     """GAME-STATE, lane season_loop. The seat dies after the first reading of his ties (planted through the row's `ending`, as the matter step would kill him).
     (1) His living ties are OFFERED, in `continuation_ties` order, and the pick taken is the one the seat becomes (`passed`). (2) The same death with every tie dead too:

@@ -69,26 +69,35 @@ def test_a_rung_hold_changes_hands_by_give_and_the_event_is_named():
         "two live holders: the cession was not one write")
 
 
-def test_control_the_giver_who_does_not_hold_the_rung_cedes_nothing():
-    """One change from the cession: somebody else holds the rung. Refused, nothing moves."""
-    w, d = _world(holder=OTHER)
-    snap = w._tenure_snapshot()
-    assert [e.kind for e in _give(w, d, RUNG, RECEIVER)] == ["give.refused"]
-    assert hold_force(w, RUNG).subject == OTHER and not w._tenure_changes(snap)
+def test_control_a_rung_give_without_hold_or_presence_is_refused():
+    """A cession by a non-holder, of an unheld rung, or to an absent receiver is `give.refused` and moves nothing."""
+    def control_the_giver_who_does_not_hold_the_rung_cedes_nothing():
+        """One change from the cession: somebody else holds the rung. Refused, nothing moves."""
+        w, d = _world(holder=OTHER)
+        snap = w._tenure_snapshot()
+        assert [e.kind for e in _give(w, d, RUNG, RECEIVER)] == ["give.refused"]
+        assert hold_force(w, RUNG).subject == OTHER and not w._tenure_changes(snap)
 
+    def control_a_rung_nobody_holds_is_not_ceded():
+        w, d = _world(holder=None)
+        assert hold_force(w, RUNG) is None, "fixture: the rung is held"
+        assert [e.kind for e in _give(w, d, RUNG, RECEIVER)] == ["give.refused"]
+        assert hold_force(w, RUNG) is None
 
-def test_control_a_rung_nobody_holds_is_not_ceded():
-    w, d = _world(holder=None)
-    assert hold_force(w, RUNG) is None, "fixture: the rung is held"
-    assert [e.kind for e in _give(w, d, RUNG, RECEIVER)] == ["give.refused"]
-    assert hold_force(w, RUNG) is None
+    def control_a_receiver_who_is_not_present_is_refused():
+        """The row's `with` conjunct is unchanged by the widening: `p_high` stands in `S`, not in `Hh`."""
+        w, d = _world()
+        assert [e.kind for e in _give(w, d, RUNG, FAR)] == ["give.refused"]
+        assert hold_force(w, RUNG).subject == GIVER
 
-
-def test_control_a_receiver_who_is_not_present_is_refused():
-    """The row's `with` conjunct is unchanged by the widening: `p_high` stands in `S`, not in `Hh`."""
-    w, d = _world()
-    assert [e.kind for e in _give(w, d, RUNG, FAR)] == ["give.refused"]
-    assert hold_force(w, RUNG).subject == GIVER
+    failures = []
+    cases = (control_the_giver_who_does_not_hold_the_rung_cedes_nothing, control_a_rung_nobody_holds_is_not_ceded, control_a_receiver_who_is_not_present_is_refused,)
+    for case in cases:
+        try:
+            case()
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case.__name__}: {exc}")
+    assert not failures, failures
 
 
 def test_a_seat_is_still_not_ceded_by_give():

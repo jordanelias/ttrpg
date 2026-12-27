@@ -175,8 +175,8 @@ _MIRROR = _mirror_input()
 def test_heavier_armour_loses_fewer_men(monkeypatch):
     """Armour enters through the measured felling chance and nowhere else (MBA §1.6: never subtracted), so through `resolve_field` the
     defender's mean losses fall strictly as its armour tier rises, none > light > medium > heavy, on the same seeds. Falsifier (MBA-04
-    (e)): armour not monotone. n 200 fields per tier; the loop asserts it fought them, and that the fields were fought (losses above 0)."""
-    n, checked, means = 200, 0, []
+    (e)): armour not monotone. n 50 fields per tier (READ: the smallest step, none to light, is 9.8 standard errors of its own mean at 50); the loop asserts it fought them, and that the fields were fought (losses above 0)."""
+    n, checked, means = 50, 0, []
     for armour in ('none', 'light', 'medium', 'heavy'):
         lost = []
         for seed in range(n):

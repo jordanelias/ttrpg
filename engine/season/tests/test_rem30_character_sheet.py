@@ -57,6 +57,7 @@ def _counting(pick, seen):
     return counted
 
 
+@pytest.mark.stretches(2)
 def test_rem30_development_space_taking_the_ranking_is_the_automated_chooser():
     """At the realm's first person by id and at Carin (`headless`): seated, with the control pick, equal
     hash; and the space was really called with candidates (a seat nobody deliberated for proves nothing)."""

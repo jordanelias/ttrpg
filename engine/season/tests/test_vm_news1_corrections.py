@@ -3,6 +3,8 @@ the asker's own claim; (4) a brilliant forgery is harder to find than a good one
 
 from __future__ import annotations
 
+import pytest
+
 from types import SimpleNamespace
 
 from ..data.fixtures import DEFAULT_FIXTURES
@@ -22,7 +24,7 @@ def _said():
     return Said("Hh", "condition:granary", 900, 1.0, ())
 
 
-def test_a_half_good_look_at_condition_900_never_reports_above_the_scale():
+def _case_a_half_good_look_at_condition_900_never_reports_above_the_scale():
     w = P.tiny_world()
     seen = []
     for i in range(100):
@@ -39,7 +41,7 @@ def test_a_half_good_look_at_condition_900_never_reports_above_the_scale():
     assert max(map(max, lies.values())) <= CEIL and CEIL not in lies[CEIL] and len(lies[500]) == 2, lies
 
 
-def test_a_half_good_account_of_condition_900_never_reports_above_the_scale():
+def _case_a_half_good_account_of_condition_900_never_reports_above_the_scale():
     w = P.tiny_world()
     res = Resolution("Partial", {})
     values = []
@@ -49,6 +51,20 @@ def test_a_half_good_account_of_condition_900_never_reports_above_the_scale():
         change.apply()
         values.append(w.records[f"rec:{a.id}"].subject_matter["said"]["value"])
     assert max(values) <= CEIL and any(v != 900 for v in values), (max(values), set(values))
+
+
+def test_a_half_good_reading_never_reports_above_the_scale():
+    """A half-good look or account of a condition of 900 never reports above the scale."""
+    failures = []
+    try:
+        _case_a_half_good_look_at_condition_900_never_reports_above_the_scale()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_half_good_look_at_condition_900_never_reports_above_the_scale", str(e)))
+    try:
+        _case_a_half_good_account_of_condition_900_never_reports_above_the_scale()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_half_good_account_of_condition_900_never_reports_above_the_scale", str(e)))
+    assert not failures, failures
 
 
 def test_an_account_earns_record_created_and_no_army_roll():

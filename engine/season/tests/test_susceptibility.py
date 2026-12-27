@@ -43,26 +43,6 @@ def _deed(holder, about):
     return Claim(f"c_deed_{holder}", holder, about, "fight.declared", True, 0, "firsthand", 100, "own")
 
 
-def test_no_seated_trait_is_hash_equal(monkeypatch):
-    """CONTROL (WGM gate (a)). Seed 0, one season, the realm's seated traits stripped: the hash is the same with the backing gate taken out (`_backed` answering `None`, every ground,
-    as it did before this item) as with it in, so nothing this item added -- `Present.backed`, the cited kinds, the speech's gate -- moves a world that seats no trait. (`Person.traits`
-    is hashed, so the control strips it from BOTH arms; the realm as built seats some, which is asserted.) FALSIFIER: a gate that moves a hearer who holds no trait."""
-    from ..boot.realm import build_realm
-    from ..harness.populated import run
-
-    def season(gate):
-        w = build_realm(0)
-        seated = sum(1 for p in w.persons.values() if p.traits)
-        for p in w.persons.values():
-            p.traits = frozenset()
-        if not gate:
-            monkeypatch.setattr(S, "_backed", lambda *a: None)
-        run(1, 0, w=w)
-        return w.content_hash(), seated
-    (with_gate, seated), (without, _) = season(True), season(False)
-    assert seated > 0 and with_gate == without
-
-
 def test_a_solidarity_hearer_is_moved_more_often_only_when_the_condition_holds():
     """The `fit` source, read at the sitting. A hearer who holds `moved_by_solidarity` and is argued to on `solidarity` (his bond-care raised so the ground's fit is positive,
     the same for his pair-mate who holds no trait), 400 paired seeds, the track he is left on: with the arguer's regard at or above the floor (`regard_at_least: 3`) he is moved

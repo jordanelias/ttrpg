@@ -39,7 +39,6 @@ from __future__ import annotations
 import functools
 from typing import NamedTuple, Optional
 
-import pytest
 
 from engine.dice_engine.sigma_leverage import OB_MIN, band_odds, net_boost, pool_of, record_odds
 
@@ -260,14 +259,19 @@ def _quote(rows: list) -> str:
 # ---------------------------------------------------------------------------------------------------------------------
 # the targets, one test per row of CAL §2 against the SHIPPED fixtures
 # ---------------------------------------------------------------------------------------------------------------------
-@pytest.mark.parametrize("target", TARGETS)
-def test_target_reads_green_at_the_shipped_fixtures(target):
+def test_target_reads_green_at_the_shipped_fixtures():
     """Each target of CAL §2 against `DEFAULT_FIXTURES`. RED on C1 and C8 at the control arm (the reason for T13 commit 2), green at the calibrated one."""
+    assert len(TARGETS) >= 8
     rows = _rows("shipped")
-    checked = [r for r in rows if r.target == target]
-    assert checked, f"{target} read no cell"
-    bad = _red(rows, target)
-    assert not bad, f"{target}: {len(bad)} of {len(checked)} cells red at the shipped fixtures\n{_quote(bad)}"
+    failures = []
+    for target in TARGETS:
+        checked = [r for r in rows if r.target == target]
+        bad = _red(rows, target)
+        if not checked:
+            failures.append(f"{target} read no cell")
+        elif bad:
+            failures.append(f"{target}: {len(bad)} of {len(checked)} cells red at the shipped fixtures\n{_quote(bad)}")
+    assert not failures, "\n".join(failures)
 
 
 def test_the_grid_checked_at_least_four_ranks_by_eight_targets_cells():

@@ -184,6 +184,7 @@ def test_eleven_actors_seat_a_player_is_not_one_and_capability_lands_on_its_own_
         assert [t.object for t in w.persons[pid].tenures if t.kind == "commit"] == [f"prop_{pid}"]
 
 
+@pytest.mark.stretches(2)
 def test_an_eleven_actor_case_runs(monkeypatch):
     case = _host_case()
     monkeypatch.setitem(C.CAST, case["id"], _entries(11, waiting_at=3))

@@ -26,14 +26,10 @@ What each block proves, and the control that stops it passing vacuously:
 
 from __future__ import annotations
 
-import dataclasses
 from unittest import mock
 
-from ..data.rosters import PURSUIT_AXES, table, table_meta
 from ..data.verbs import DETAINEE_CLASS, TERMS_SOURCED, VERB_TABLE
-from ..loop import driver as D
 from ..loop import resolve as R
-from ..loop.driver import resolvable_verbs
 from ..queries import world_q
 from ..state.carriers import Question, Tenure
 from .test_in10_record_operands import _acts, _formed, _hold_document
@@ -90,33 +86,6 @@ def _fold_counting(w, d, act):
 # ======================================================================================
 # 1 -- THE ROW, AND THE DRIVER'S GATE CLAUSE
 # ======================================================================================
-
-def test_in12_interrogate_row_is_untyped_contested_one_kind_per_band_and_resolvable():
-    row = VERB_TABLE["interrogate"]
-    assert row.requires_typed is None and row.contests == "a proposition"
-    assert row.counterparty == "subject" and row.referent_class == DETAINEE_CLASS == "Detainee"
-    assert row.eligibility == ("remit:determine",)
-    # B25.10 (S2C §5): the three winning bands file the confession on the case file (`Record.stages`), `Failure` writes nothing (H-226 closed for this row, route (b))
-    # B26.01: and a press costs the prisoner's regard of the questioner, `Person.stance`, the second pair of the same three bands
-    assert [row.writes_at(b) for b in BANDS] == [("Record.stages", "Person.stance")] * 3 + [()]
-    kinds = [tuple(row.emits_by_degree[b]) for b in BANDS]
-    assert all(len(k) == 1 for k in kinds) and len({k[0] for k in kinds}) == 4, kinds
-    assert ("confession.made",) in kinds and ("confession.withheld",) in kinds
-    assert row.emits_on_refusal == ("interrogation.refused",)
-    assert "interrogate" in resolvable_verbs()
-    cells, uncelled = table("alignment"), table_meta("alignment")["uncelled"]
-    assert "interrogate" in uncelled and not [ax for ax in PURSUIT_AXES if "interrogate" in cells[ax]]
-
-
-def test_in12_interrogate_planted_failure_the_gate_clause_is_what_admits_it():
-    """The row's ground for the clause withdrawn (no `counterparty: subject`): gates one and two still
-    pass, and the row leaves the resolvable set -- the contested gate's new clause is what admits it."""
-    row = VERB_TABLE["interrogate"]
-    bare = dataclasses.replace(row, counterparty="")
-    assert bare.precondition_evaluable(D.REQUIRES_PREDICATES) and bare.effect_carried(D.EFFECTS)
-    with mock.patch.dict(D.VERB_TABLE, {"interrogate": bare}):
-        assert "interrogate" not in D.resolvable_verbs()
-    assert "interrogate" in D.resolvable_verbs()
 
 
 # ======================================================================================

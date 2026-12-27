@@ -8,8 +8,9 @@ in-test below, `test_the_planted_failure_...`). CONTROL: the one-season hash wit
 shipped one (the shipped state's movers are the authored holders': NPC-004's and NPC-088's `inquiry` among them, and the cast's authored scores since BA1.01); the shipped hash is `_realm_goldens.py`'s.
 
 Built on `build_realm` with a PLANTED `lifepath:` on a row that authors none (NPC-030), so the falsifier does not
-read the registry's own authoring; the registry's authored set is pinned separately.
+read the registry's own authoring.
 """
+
 import dataclasses
 
 import pytest
@@ -31,58 +32,33 @@ from .test_in10_record_operands import _resolve
 
 pytestmark = pytest.mark.flat_fold
 
-#: The four Niflhel ids the archived file STRIKES (it prints no row for them): never members.
-STRUCK = ("3-NI1", "3-NI2", "3-NI3", "3-NI4")
-
 PLANTED, OTHER = "NPC-030", "NPC-031"                   # two rows that author no lifepath and (BA1.99: re-picked from NPC-087, NPC-084, which BA1.01 authors `argue: 3` on) no `capabilities:`
 P_ID, Q_ID = "p_npc_030", "p_npc_031"
 LIFEPATH_TO_INQUIRY = "3-CH5"                           # Church Investigator: `holds: [inquiry]`
-
-#: `{case id: lifepath}` -- the whole authored set, pinned so a key added without its row's own text reddens here.
-AUTHORED = {"NPC-002": "3-VA1",     # notes: "Vaynard's intelligence operative" (Varfell)
-            "NPC-004": "3-CH5",     # role: "Field Inquisitor", goal "Investigate heresy" (added by the verify pass)
-            "NPC-005": "3-LO3",     # role: "TS Riskbreaker (Covert)"
-            "NPC-080": "3-LO3",     # role: "Riskbreaker (doctrine-following ...)"
-            "NPC-088": "3-CF4"}     # role: "Copyist (hand-copies suppressed Einhir cultural texts)"
-
 
 # ======================================================================================
 # THE ROSTER AND THE LOADER: closed both ways
 # ======================================================================================
 
-def test_the_roster_is_the_34_and_the_struck_niflhel_ids_are_not_members():
-    assert len(R.LIFEPATHS) == 34 and not set(STRUCK) & set(R.LIFEPATHS)
-    assert set(R.LIFEPATH_TEMPLATES) == set(R.LIFEPATHS)
-
-
-def test_every_template_names_only_defined_skills():
-    names = set(CAPABILITIES)
-    held = [k for keys in R.LIFEPATH_TEMPLATES.values() for k in keys]
-    assert held and set(held) <= names
-    assert any(not keys for keys in R.LIFEPATH_TEMPLATES.values()), "no row maps to none: the cut invented one"
-
-
 def _cells():
     return R.table("lifepath_templates")
 
 
-@pytest.mark.parametrize("mutate", [
+_CASES_A_TEMPLATE_OUTSIDE_THE_CLOSED_SET_IS_REFUSED_AT_IMPORT = [
     lambda c: c["3-CR4"].update(holds=["no_such_vocation"]),        # a key outside `descriptors.CAPABILITIES` (B04.04: a skill no verb names is still a defined skill)
     lambda c: c.update({"3-NI1": {"holds": [], "ground": "x"}}),    # an id outside the 34 (a struck one)
     lambda c: c.pop("3-CF6"),                                       # a lifepath with no row
     lambda c: c["3-CR1"].update(holds=["argue", "argue"]),          # a key held twice
     lambda c: c["3-CR2"].update(ground=""),                         # a row with no ground
     lambda c: c["3-CR3"].update(holds="argue"),                     # `holds:` not a list
-])
-def test_a_template_outside_the_closed_set_is_refused_at_import(mutate):
+]
+
+
+def _check_a_template_outside_the_closed_set_is_refused_at_import(mutate):
     cells = {k: dict(v) for k, v in _cells().items()}
     mutate(cells)
     with pytest.raises(Unspecified):
         R._load_lifepaths(cells, R.LIFEPATHS, frozenset(CAPABILITIES))
-
-
-def test_the_shipped_cells_pass_the_same_loader():
-    assert R._load_lifepaths(_cells(), R.LIFEPATHS, frozenset(CAPABILITIES)) == (R.LIFEPATH_TEMPLATES, R.LIFEPATH_RANKS)
 
 
 # ======================================================================================
@@ -97,17 +73,27 @@ def test_the_expansion_holds_each_key_at_pool_default_and_silence_is_no_key():
     assert cast.capability_of({"id": "X", "lifepath": None}, 2) == {}
 
 
-@pytest.mark.parametrize("raw", ["3-NI1", "3-cr1", "vocation", "", 3, ["3-CR1"], True])
-def test_a_cast_row_naming_no_template_is_refused(raw):
+_CASES_A_CAST_ROW_NAMING_NO_TEMPLATE_IS_REFUSED = ["3-NI1", "3-cr1", "vocation", "", 3, ["3-CR1"], True]
+
+
+def _check_a_cast_row_naming_no_template_is_refused(raw):
     with pytest.raises(Unspecified):
         cast.capability_of({"id": "X", "lifepath": raw}, 2)
 
 
-def test_the_registry_authors_only_rows_whose_own_text_states_a_lifepath():
-    authored = {cid: r["lifepath"] for cid, r in cast.load().items() if r.get("lifepath") is not None}
-    assert authored == AUTHORED
-    for cid, r in cast.load().items():
-        cast.capability_of(r, 2)                                   # every authored key validates
+def test_a_lifepath_outside_the_closed_set_is_refused():
+    """A lifepath template or cast row outside the closed set is refused."""
+    cases = []
+    cases += [(f"a_template_outside_the_closed_set_is_refused_at_import {c!r}", lambda m, sub, c=c: _check_a_template_outside_the_closed_set_is_refused_at_import(mutate=c)) for c in _CASES_A_TEMPLATE_OUTSIDE_THE_CLOSED_SET_IS_REFUSED_AT_IMPORT]
+    cases += [(f"a_cast_row_naming_no_template_is_refused {c!r}", lambda m, sub, c=c: _check_a_cast_row_naming_no_template_is_refused(raw=c)) for c in _CASES_A_CAST_ROW_NAMING_NO_TEMPLATE_IS_REFUSED]
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 # ======================================================================================

@@ -10,10 +10,20 @@ leaves it equal. Three tests, each observing a run:
 import pytest
 
 from engine.season.boot.realm import build_realm
+from engine.season.data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES
 from engine.season.harness.play_surface import surface_trace
 from engine.season.harness.populated import run as plain_run
 
-SEED, SEASONS, SEAT_COUNT = 0, 2, 3
+SEED, SEASONS, SEAT_COUNT = 0, 1, 3
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _two_stretches():
+    """A season of two rounds of choosing (`Fixtures season_laps`, shipped 5) for the file, its module fixtures included: every seat deliberates twice in each of the four runs."""
+    with pytest.MonkeyPatch.context() as mp:
+        for fixtures in (DEFAULT_FIXTURES, REALM_FIXTURES):
+            mp.setitem(fixtures._v, "season_laps", 2)
+        yield
 
 
 @pytest.fixture(scope="module")

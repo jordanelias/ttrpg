@@ -330,15 +330,20 @@ def _petition_to(addressee: str, grants: tuple = ("determine",), party_home: str
     return w
 
 
-@pytest.mark.parametrize("case,room", [
-    (dict(addressee="p_other", party_home="D2"), "D2"),   # a judge in another duchy, the accused on his ground: heard at his bench, not at the carrier's home
-    (dict(addressee="p_other"), None),                    # the same bench cannot bind a man who is not on its ground
-    (dict(addressee="p_other", grants=("issue",)), None), # no bench up the addressee's chain, though the carrier's duchy has one
-    (dict(addressee="p_king"), None),                     # he holds no seat: the walk starts where HE is (the realm), not where the carrier is
-    (dict(addressee="p_mid", rungless="p_mid"), "D"),     # a seat at no rung is no starting point: the walk starts where he is
-    (dict(addressee="p_other", grants=("issue",), second_seat="D"), "D"),   # two seats: the first walk finds no bench, the second's does
-    (dict(addressee="p_high"), "D"),                      # CONTROL: the addressee's seat is the home duchy's
-])
-def test_a_petition_is_heard_where_its_addressee_sits(case, room):
-    venue = world_q.petition_venue(_petition_to(**case), CARRY.PETITIONER, CARRY.PETITION)
-    assert (venue and venue[0]) == room, venue
+def test_a_petition_is_heard_where_its_addressee_sits():
+    cases = [
+        (dict(addressee="p_other", party_home="D2"), "D2"),   # a judge in another duchy, the accused on his ground: heard at his bench, not at the carrier's home
+        (dict(addressee="p_other"), None),                    # the same bench cannot bind a man who is not on its ground
+        (dict(addressee="p_other", grants=("issue",)), None), # no bench up the addressee's chain, though the carrier's duchy has one
+        (dict(addressee="p_king"), None),                     # he holds no seat: the walk starts where HE is (the realm), not where the carrier is
+        (dict(addressee="p_mid", rungless="p_mid"), "D"),     # a seat at no rung is no starting point: the walk starts where he is
+        (dict(addressee="p_other", grants=("issue",), second_seat="D"), "D"),   # two seats: the first walk finds no bench, the second's does
+        (dict(addressee="p_high"), "D"),                      # CONTROL: the addressee's seat is the home duchy's
+    ]
+    assert len(cases) >= 7
+    failures = []
+    for case, room in cases:
+        venue = world_q.petition_venue(_petition_to(**case), CARRY.PETITIONER, CARRY.PETITION)
+        if (venue and venue[0]) != room:
+            failures.append((case, room, venue))
+    assert not failures, failures

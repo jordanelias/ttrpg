@@ -30,7 +30,8 @@ import pytest
 from engine.substrate.descriptors import PURSUITS
 
 from ..data import verbs as V
-from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.days import stretch_days
+from ..data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES
 from ..data.pursuits import to_axes
 from ..data.rosters import PURSUIT_AXES
 from ..data.verbs import VERB_TABLE
@@ -250,6 +251,7 @@ def season_pairs():
     mp.setattr(CH, "_sample_order", order_spy)
     try:
         w = build_realm(0)
+        w.fixtures = w.fixtures.sweep("season_laps", 2)        # of the shipped 5: the least at which all three terms asserted below show (no aim in the first)
         DS.play_season(w, 1)
     finally:
         mp.undo()
@@ -360,22 +362,24 @@ def test_in62_arm_0_holds_one_vector_one_conviction_and_reads_no_goals_file():
     assert goals_data.goals(), "no_goals() did not restore the cache"
 
 
-def test_in62_under_control_the_temperature_zero_column_reads_fewer_distinct_multisets_than_the_shipped_arm():
+def _first_stretch_alone(monkeypatch):
+    """A season of eighteen days and one round of choosing: the shipped season's first stretch (days 1 to 18 of 90 in 5) and nothing after it."""
+    for fx in (DEFAULT_FIXTURES, REALM_FIXTURES):
+        whole = [stretch_days(fx, 0), fx.get("season_laps")]
+        monkeypatch.setitem(fx._v, "season_days", stretch_days(fx, 0)[1])
+        monkeypatch.setitem(fx._v, "season_laps", 1)
+        assert stretch_days(fx, 0) == whole[0] and whole[1] > 1
+
+
+def test_in62_under_control_the_temperature_zero_column_reads_fewer_distinct_multisets_than_the_shipped_arm(monkeypatch):
     """B10.29 (CHAR resolve-and-temper, Gate): the instrument's failing arm. If the control's score-order-only count is not
-    strictly below the shipped arm's, the instrument still cannot fail and the edit is wrong."""
+    strictly below the shipped arm's, the instrument still cannot fail and the edit is wrong.
+
+    Read over the season's first stretch, which is all that is played: over ninety days all 49 people do a season that is no one else's in both arms (v17 M.C: 49 against 49, the ceiling),
+    so the count could not fail there. In the first eighteen days it reads 40 against 46 (seed 0; 357 and 377 acts)."""
+    _first_stretch_alone(monkeypatch)
     shipped = DS.play_season(build_realm(0), 1)
     with DS.no_goals():
         control = DS.play_season(DS._build(0, True), 1, rebuild=lambda: DS._build(0, True))
-    # the floor keeps the count from being read off a handful of acts. B21 re-traced it 500 -> 350 (measured 425 shipped / 392 control, from
-    # 500+ at the open commit): seat grants narrowed to each row's named acts (B21.03) remove the `dispatch` and `confer` attempts offices
-    # used to mint, so a season has fewer acts to spread; the spread comparison below is the assertion that can fail.
-    # B11 merge with main re-traced it 350 -> 300 (measured 392 shipped / 348 control): both arms still play a whole season, which is all the floor is for.
-    # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1) re-traced it 300 -> 250 (measured 357 shipped / 289 control): the hotter draw spreads over more verbs, so a season holds fewer acts at the control.
-    # B38.88 (`cohort_moves_on` shipped) re-traced it 250 -> 200 (measured 242 shipped / 243 control): a cohort forms only the heavy moves, so a season holds fewer acts; both arms still play a whole season.
-    # THE COMMON PEOPLE'S MOVES (Jordan, 2026-12-24) re-traced it 200 -> 150 (measured 199 shipped / 209 control; 238 / 250 with `OCCASION_COHORT_NARROWS` emptied): a cohort forms `migrate`
-    # only when hungry, homeless or in danger, so a season holds fewer acts. The comparison below still holds (41 against 49).
-    # v17 M.C: 150 -> 600. The first stretch alone holds 355 acts, so a floor below that no longer shows a whole season was played (1,192 shipped).
-    assert shipped["acts"] >= 600 and control["acts"] >= 600, (shipped["acts"], control["acts"])
-    # THE NINETY-DAY SEASON (v17 M.C) moved the reading to the season's first stretch: over ninety days all 49 people do a season that is no one else's in both arms (49 against 49, the ceiling),
-    # so the count could not fail there. Over the first eighteen days, 355 and 354 acts by 46 people, it reads 38 against 43 (seed 0).
+    assert shipped["acts"] >= 300 and control["acts"] >= 300, (shipped["acts"], control["acts"])
     assert control["distinct_opening_t0"] < shipped["distinct_opening"], (control["distinct_opening_t0"], shipped["distinct_opening"])

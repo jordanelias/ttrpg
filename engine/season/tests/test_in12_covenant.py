@@ -128,27 +128,36 @@ def test_a_covenant_mints_a_dispensation_naming_the_proposition_held_by_its_make
     assert [e for e in w.log if e.kind == "covenant.offered"]
 
 
-def test_control_a_subject_that_is_no_proposition_is_refused_and_mints_nothing():
-    w, d = _world()
-    n = len(w.records)
-    assert _kinds(_resolve(w, d, _covenant("p_mid"))) == ["covenant.refused"]
-    assert len(w.records) == n
+def test_control_an_unlawful_covenant_is_refused_and_mints_nothing():
+    """A covenant on a non-Proposition, with oneself, or with no seat exercised is `covenant.refused` and mints nothing."""
+    def control_a_subject_that_is_no_proposition_is_refused_and_mints_nothing():
+        w, d = _world()
+        n = len(w.records)
+        assert _kinds(_resolve(w, d, _covenant("p_mid"))) == ["covenant.refused"]
+        assert len(w.records) == n
 
+    def control_a_covenant_with_oneself_is_refused():
+        w, d = _world()
+        pid = _utter(w, d)
+        n = len(w.records)
+        assert _kinds(_resolve(w, d, _covenant(pid, to=DUKE))) == ["covenant.refused"]
+        assert len(w.records) == n
 
-def test_control_a_covenant_with_oneself_is_refused():
-    w, d = _world()
-    pid = _utter(w, d)
-    n = len(w.records)
-    assert _kinds(_resolve(w, d, _covenant(pid, to=DUKE))) == ["covenant.refused"]
-    assert len(w.records) == n
+    def control_no_seat_exercised_is_not_a_covenant():
+        w, d = _world()
+        pid = _utter(w, d)
+        n = len(w.records)
+        assert _kinds(_resolve(w, d, _covenant(pid, via=None))) == ["covenant.refused"]
+        assert len(w.records) == n
 
-
-def test_control_no_seat_exercised_is_not_a_covenant():
-    w, d = _world()
-    pid = _utter(w, d)
-    n = len(w.records)
-    assert _kinds(_resolve(w, d, _covenant(pid, via=None))) == ["covenant.refused"]
-    assert len(w.records) == n
+    failures = []
+    cases = (control_a_subject_that_is_no_proposition_is_refused_and_mints_nothing, control_a_covenant_with_oneself_is_refused, control_no_seat_exercised_is_not_a_covenant,)
+    for case in cases:
+        try:
+            case()
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case.__name__}: {exc}")
+    assert not failures, failures
 
 
 # ======================================================================================

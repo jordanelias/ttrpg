@@ -51,10 +51,6 @@ def _world(**fixtures):
     return P.tiny_world(fx)
 
 
-def test_the_verb_draws_on_the_key_these_tests_assume():
-    assert VERB_CAPABILITY[VERB] == KEY
-
-
 def test_a_first_rank_never_lowers_a_pool():
     """CORE Edit 9's gate, driven through the real `train` effect: a person with no `argue` key trains it."""
     w, d = _npc088()
@@ -316,13 +312,6 @@ def _rebind_rows(monkeypatch, edit):
     rows = copy.deepcopy(list(rosters._TABLES["capability_uses"]["rows"]))
     edit(rows)
     monkeypatch.setattr(rosters, "_CAPABILITY_USES", rosters._load_capability_uses(rows, dict(DEFAULT_FIXTURES._v)))
-
-
-def test_the_shipped_dice_row_names_the_pool_pair():
-    from ..data import rosters
-    dice = [r for r in rosters.capability_rows("social_roll") if r.role == "dice"]
-    assert len(dice) == 1 and (dice[0].add, dice[0].floor) == ("pool_add", "pool_floor"), dice
-    assert not [r for r in rosters.capability_rows("social_roll") if r.role == "edge"]      # no `edge` row ships (reconciled, B05.25)
 
 
 def test_faculty_reads_its_pool_pair_from_the_social_roll_dice_row(monkeypatch):

@@ -100,15 +100,26 @@ _FACTIONS = sorted(f for f in HEAD_SEAT if set(_seats(f)) - {HEAD_SEAT[f]})
 # (1) THE DUTY DECLINE
 
 
-@pytest.mark.parametrize("faction", _FACTIONS)
-def test_an_office_holder_forms_no_fight_on_his_own_head_with_no_grievance(faction):
+def test_an_office_holder_forms_no_fight_on_his_own_head_with_no_grievance():
     """Over every faction with a head seat and another seat (the seat ids read off the roster, so a decline keyed on one name fails here): the war context
     forms `fight` on the head with the decline off (band None, the control) and not at the shipped band 2.0."""
-    w, a = _officer_and_head(faction)
-    q = _war_q(B)
-    assert _formed(a, q, _fx(band=None), "fight", B), "the war context formed no `fight`: the decline would read nothing"
-    assert not _formed(a, q, _fx(band=2.0), "fight", B)
-    assert person_q.grievance_against(a, B, _fx()).total == 0.0
+    cases = _FACTIONS
+    assert len(cases) >= 5, cases
+
+    def check(faction):
+        w, a = _officer_and_head(faction)
+        q = _war_q(B)
+        assert _formed(a, q, _fx(band=None), "fight", B), "the war context formed no `fight`: the decline would read nothing"
+        assert not _formed(a, q, _fx(band=2.0), "fight", B)
+        assert person_q.grievance_against(a, B, _fx()).total == 0.0
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_the_decline_reads_his_seat_and_his_own_ledger_not_membership_or_another_faction():

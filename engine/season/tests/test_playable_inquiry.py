@@ -107,31 +107,32 @@ LOOKS = {   # verb -> (looker, payload, the cell the liar lied on, the false val
 }
 
 
-@pytest.mark.parametrize("verb", sorted(LOOKS))
-def test_a_look_re_grades_a_liar_and_the_empty_observes_control_does_not(verb, monkeypatch):
+def test_a_look_re_grades_a_liar_and_the_empty_observes_control_does_not(monkeypatch):
     """`08_FI_03` §2 (the gate): a hearer's `record` of a liar reads 1.0 before his `examine`/`surveil` and below 1.0 after -- the look deposits
     his own firsthand cell, `queries/person_q.py::record` pairs the liar's word against it. CONTROL: the same act with the row's `observes:`
     emptied leaves the record at 1.0 (the gating reads it still deposits are not the cell the liar lied on). FALSIFIER: a look that deposits
     nothing, or a record that never pairs a told claim with a held one, reads 1.0 after."""
-    looker, payload, (subject, predicate), false = LOOKS[verb]
-    assert VERB_TABLE[verb].observes, f"`{verb}` declares no `observes:`"
+    assert len(LOOKS) >= 2
+    for verb in sorted(LOOKS):
+        looker, payload, (subject, predicate), false = LOOKS[verb]
+        assert VERB_TABLE[verb].observes, f"`{verb}` declares no `observes:`"
 
-    def run(empty):
-        w, d = _world()
-        _told_false(w, looker, subject, predicate, false)
-        assert record(w.persons[looker], LIAR, w.fixtures, w.tick) == 1.0, "before: nothing of his own to check the word against"
-        with monkeypatch.context() as m:
-            if empty:
-                m.setitem(VERB_TABLE, verb, dataclasses.replace(VERB_TABLE[verb], observes=()))
-            out = _look(w, d, Act(id=f"a_{verb}", actor=looker, verb=verb, payload=payload), "Success")
-        assert [e.kind for e in out] == ["finding.made"], [e.kind for e in out]
-        return w, record(w.persons[looker], LIAR, w.fixtures, w.tick)
+        def run(empty):
+            w, d = _world()
+            _told_false(w, looker, subject, predicate, false)
+            assert record(w.persons[looker], LIAR, w.fixtures, w.tick) == 1.0, f"{verb}: before: nothing of his own to check the word against"
+            with monkeypatch.context() as m:
+                if empty:
+                    m.setitem(VERB_TABLE, verb, dataclasses.replace(VERB_TABLE[verb], observes=()))
+                out = _look(w, d, Act(id=f"a_{verb}", actor=looker, verb=verb, payload=payload), "Success")
+            assert [e.kind for e in out] == ["finding.made"], [e.kind for e in out]
+            return w, record(w.persons[looker], LIAR, w.fixtures, w.tick)
 
-    w, after = run(empty=False)
-    own = [c for c in w.persons[looker].ledger if (c.subject, c.predicate) == (subject, predicate) and c.firsthand]
-    assert own and own[0].value != false, "the look left his own reading of the cell"
-    assert after < 1.0, after
-    assert run(empty=True)[1] == 1.0
+        w, after = run(empty=False)
+        own = [c for c in w.persons[looker].ledger if (c.subject, c.predicate) == (subject, predicate) and c.firsthand]
+        assert own and own[0].value != false, "the look left his own reading of the cell"
+        assert after < 1.0, after
+        assert run(empty=True)[1] == 1.0
 
 
 def _mine(w, pid):
@@ -147,24 +148,25 @@ READS = {"condition", "stores", "held_by", "content"}      # `rosters.yaml: look
 ACTS = {"surveil": (LOOKER, {"subject": "Hh"}), "examine": ("p_high", {"site": "site_harbour"}), "research": (LOOKER, {"subject": REC})}
 
 
-@pytest.mark.parametrize("verb", sorted(ACTS))
-def test_a_failed_look_deposits_the_gating_reads_only(verb):
+def test_a_failed_look_deposits_the_gating_reads_only():
     """FRES §8 (and `08_FI_07` §2 (b)'s `test_a_failed_look_deposits_gating_reads_only`, one test for one claim): at `Failure` the actor holds the
     reads the row's own cell made (`exists`, `present_at`: above 0) and none of the look -- no `condition`, `stores`, `held_by`, and no
     `content:` claim. CONTROL: the same act at `Success` deposits the look, so the assertion that none landed could have failed."""
-    actor, payload = ACTS[verb]
+    assert len(ACTS) >= 3
+    for verb in sorted(ACTS):
+        actor, payload = ACTS[verb]
 
-    def deposited(band):
-        w, d = _world()
-        out = _look(w, d, Act(id=f"a_{verb}", actor=actor, verb=verb, payload=payload), band)
-        return _stems(_mine(w, actor)), out
+        def deposited(band):
+            w, d = _world()
+            out = _look(w, d, Act(id=f"a_{verb}", actor=actor, verb=verb, payload=payload), band)
+            return _stems(_mine(w, actor)), out
 
-    failed, out = deposited("Failure")
-    # B26.15 (R04.c7): a failed `surveil` also emits `watcher.seen` (those present see him watch); the row's own Failure kinds, never a literal.
-    assert [e.kind for e in out] == list(VERB_TABLE[verb].emits_at("Failure")), [e.kind for e in out]
-    assert {"exists", "present_at"} <= failed, failed
-    assert not failed & READS, failed
-    assert deposited("Success")[0] & READS, "control: a success deposits what the row observes"
+        failed, out = deposited("Failure")
+        # B26.15 (R04.c7): a failed `surveil` also emits `watcher.seen` (those present see him watch); the row's own Failure kinds, never a literal.
+        assert [e.kind for e in out] == list(VERB_TABLE[verb].emits_at("Failure")), [e.kind for e in out]
+        assert {"exists", "present_at"} <= failed, failed
+        assert not failed & READS, failed
+        assert deposited("Success")[0] & READS, "control: a success deposits what the row observes"
 
 
 def test_a_look_deposits_what_finding_terms_lists_at_each_band():
@@ -301,28 +303,28 @@ def _petitions_to(w, doer):
     return [c for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "petition" and c.subject == doer]
 
 
-@pytest.mark.parametrize("variant", ["no_proposition", "mood_ought", "not_held"])
-def test_a_held_conclusion_forms_an_accusation(variant):
+def test_a_held_conclusion_forms_an_accusation():
     """B11.78 (design §1): a person who holds a `concluded:` claim AND the `HOLDS` Proposition he made of it forms a `petition` naming the doer, and folding it through the
     real driver mints a petition Record whose `terms` is the doer. CONTROL (each variant, one at a time): the same claim without the Proposition, with it in mood `OUGHT`, or
     with it uttered and no longer held forms none -- the conclusion is acted on once it is a committed assertion, not on the inference alone.
     v12 B25.05: both worlds hold the death with NO sighting of the hand (`sighted=None`): a witnessed covert deed is a matter of its own since that item
     (`world_q.complaints_held`), so a sighting naming the killer would accuse him without any conclusion and the control would no longer isolate it."""
-    w, d = _concluder(sighted=None)
-    _holds_conclusion(w)
-    assert world_q.conclusions_held(w, w.persons[CONCLUDER]) == (KILLER,)
-    (c,) = _petitions_to(w, KILLER)
-    out = _look(w, d, Act(id="a_acc", actor=CONCLUDER, verb="petition", payload={"subject": c.subject, **c.operands}), "Success")
-    assert [e.kind for e in out] == ["petition.filed"], [e.kind for e in out]
-    minted = [r for r in w.records.values() if r.kind == "petition" and r.id != REC]
-    assert [r.subject_matter["terms"] for r in minted] == [KILLER], minted
-    ctl, _ = _concluder(sighted=None)
-    if variant == "no_proposition":
-        ctl.persons[CONCLUDER].ledger.append(Claim("c_concluded", CONCLUDER, VICTIM, f"concluded:{DEED}", KILLER, 0, "inferred", 100, "own"))
-    else:
-        _holds_conclusion(ctl, **{"mood_ought": dict(mood="OUGHT"), "not_held": dict(held=False)}[variant])
-    assert world_q.conclusions_held(ctl, ctl.persons[CONCLUDER]) == ()
-    assert _petitions_to(ctl, KILLER) == []
+    for variant in ("no_proposition", "mood_ought", "not_held"):
+        w, d = _concluder(sighted=None)
+        _holds_conclusion(w)
+        assert world_q.conclusions_held(w, w.persons[CONCLUDER]) == (KILLER,)
+        (c,) = _petitions_to(w, KILLER)
+        out = _look(w, d, Act(id="a_acc", actor=CONCLUDER, verb="petition", payload={"subject": c.subject, **c.operands}), "Success")
+        assert [e.kind for e in out] == ["petition.filed"], [e.kind for e in out]
+        minted = [r for r in w.records.values() if r.kind == "petition" and r.id != REC]
+        assert [r.subject_matter["terms"] for r in minted] == [KILLER], minted
+        ctl, _ = _concluder(sighted=None)
+        if variant == "no_proposition":
+            ctl.persons[CONCLUDER].ledger.append(Claim("c_concluded", CONCLUDER, VICTIM, f"concluded:{DEED}", KILLER, 0, "inferred", 100, "own"))
+        else:
+            _holds_conclusion(ctl, **{"mood_ought": dict(mood="OUGHT"), "not_held": dict(held=False)}[variant])
+        assert world_q.conclusions_held(ctl, ctl.persons[CONCLUDER]) == ()
+        assert _petitions_to(ctl, KILLER) == []
 
 
 def _caught(w, told=True, own_value=8, own_when=0, told_by=None):

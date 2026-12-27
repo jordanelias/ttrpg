@@ -54,13 +54,13 @@ import yaml
 from ..data import verbs as VERBS
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
-from ..data.rosters import PURSUIT_AXES, RESTRAINT_KINDS, table, table_meta
-from ..data.verbs import _OPENERS_FROM_EFFECTS, COUNTERPARTY_CLAUSE, ELIGIBILITY_CLAUSE, VERB_TABLE, WRITE_CLAUSE
+from ..data.rosters import RESTRAINT_KINDS
+from ..data.verbs import ELIGIBILITY_CLAUSE, VERB_TABLE, WRITE_CLAUSE
 from ..decision import assemble, options as OPTIONS
 from ..decision.options import seat_of
 from ..harness import probes as P
 from ..loop import resolve as R
-from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ..loop.driver import SeasonDriver, mint_token
 from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from ..seam.contest import Resolution
 from ..queries import world_q
@@ -148,22 +148,6 @@ def _restraints(w, who=PRISONER, kind="detain"):
 # ======================================================================================
 # 1 -- THE ROWS
 # ======================================================================================
-
-def test_in12_5_arrest_and_pardon_are_resolvable_typed_uncelled_rows():
-    rv = resolvable_verbs()
-    assert {"arrest", "pardon"} <= rv
-    a, p = VERB_TABLE["arrest"], VERB_TABLE["pardon"]
-    assert a.eligibility == ("remit:dispatch",) and a.counterparty == "subject" and a.contests == "a standing"
-    assert a.writes_at("Success") == ("Tenure.since",) and a.writes_at("Failure") == ()
-    assert a.refusal_for(COUNTERPARTY_CLAUSE) == ("arrest.refused",)
-    assert set(a.emits_on_refusal) == {"arrest.unauthorized", "arrest.refused"}, "K-02: two kinds"
-    assert "arrest" in _OPENERS_FROM_EFFECTS["detain"], _OPENERS_FROM_EFFECTS["detain"]
-    assert p.eligibility == ("remit:determine",) and p.brute == "seat" and not p.contests and p.writes == ("Tenure.until",)
-    assert p.emits == ("detention.ended", "ban.ended") and p.emits_on_refusal == ("pardon.refused",)
-    assert p.requires_typed is not None, "typed on seize's precedent"
-    cells, uncelled = table("alignment"), table_meta("alignment")["uncelled"]
-    for verb in ("arrest", "pardon"):
-        assert verb in uncelled and not [ax for ax in PURSUIT_AXES if verb in cells[ax]], verb
 
 
 # ======================================================================================

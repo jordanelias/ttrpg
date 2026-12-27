@@ -29,7 +29,6 @@ from ..queries import world_q as W
 from ..queries.person_q import said_of
 from ..state.carriers import Act, Claim, Event, Tenure
 from ..state.ids import H
-from ._realm_goldens import BUILD, SHIPPED
 from .test_ax7_refraction import HELD_CONF, KNOTTED, NEAR, TELLER, _told
 
 OTHER = "p_other"           # a second hearer standing in `Hh` with `NEAR`, so `co_located` reaches both
@@ -180,32 +179,23 @@ def test_a_person_absent_from_the_world_reads_zero():
     assert W.commensurate(w, NEAR, TELLER) == 1, "fixture: the pair is live when both are present"
 
 
+@pytest.mark.stretches(1)
 def test_the_realm_reaches_commensurate_at_the_value_given_and_never_at_the_control(monkeypatch):
-    """THE CONTROL AND ITS LIVE ARM, on the realm, seed 0, one season. `build_realm(0)` hashes to the owner's build pin.
-    At `regime_gain` 0 (set explicitly) `commensurate` is replaced by a raise and the run completes: no told deposit
-    read an affiliation.
-    At 0.5 the same run calls `commensurate` (counted, through the real function) and ends at the shipped season's
-    hash (`_realm_goldens.py`), which is not the control's, so the realm does reach the told site and the control
-    above was not vacuous. Seeds 1 and 2, and three seasons, are the commit's scratch readings (H-275)."""
-    w = build_realm(0)
-    assert w.content_hash() == BUILD[0]
-
+    """THE CONTROL AND ITS LIVE ARM, on the realm, seed 0, one season of one stretch. At `regime_gain` 0 (set explicitly) `commensurate` is replaced by a raise and the run completes:
+    no told deposit read an affiliation. At 0.5 the same run calls `commensurate` (counted, through the real function) and ends at another hash, so the realm does reach the told
+    site and the control was not vacuous. (Which hash the shipped realm ends at is `test_go07_canonical_digest.py`'s.)"""
     def _boom(*a, **k):
         raise AssertionError("commensurate read at the control")
-    with monkeypatch.context() as m:
-        m.setattr(W, "commensurate", _boom)
-        w.fixtures = w.fixtures.sweep("regime_gain", 0.0)
-        POP.run(seasons=1, seed=0, w=w)
-    control = w.content_hash()
-    calls = []
-    real = W.commensurate
-    w2 = build_realm(0)
-    w2.fixtures = w2.fixtures.sweep("regime_gain", LIVE)
-    with monkeypatch.context() as m:
-        m.setattr(W, "commensurate", lambda *a, **k: calls.append(a) or real(*a, **k))
-        POP.run(seasons=1, seed=0, w=w2)
+    calls, real, ends = [], W.commensurate, {}
+    for gain, reader in ((0.0, _boom), (LIVE, lambda *a, **k: calls.append(a) or real(*a, **k))):
+        w = build_realm(0)
+        w.fixtures = w.fixtures.sweep("regime_gain", gain)
+        with monkeypatch.context() as m:
+            m.setattr(W, "commensurate", reader)
+            POP.run(seasons=1, seed=0, w=w)
+        ends[gain] = w.content_hash()
     assert len(calls) >= 1, "the realm never reached the told site at the value given"
-    assert w2.content_hash() == SHIPPED[(0, 1)] != control
+    assert ends[LIVE] != ends[0.0]
 
 
 def test_commensurate_takes_three_values_only_at_stands():

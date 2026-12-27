@@ -243,8 +243,10 @@ REFUSALS = {
 }
 
 
-@pytest.mark.parametrize("label", sorted(REFUSALS))
-def test_each_malformed_entry_refuses_at_load_with_a_named_error(tmp_path, monkeypatch, label):
+_CASES_EACH_MALFORMED_ENTRY_REFUSES_AT_LOAD_WITH_A_NAMED_ERROR = sorted(REFUSALS)
+
+
+def _check_each_malformed_entry_refuses_at_load_with_a_named_error(tmp_path, monkeypatch, label):
     bad, needle = REFUSALS[label]
     es = _cast(bad)
     with pytest.raises(SystemExit) as red:
@@ -273,7 +275,7 @@ def test_a_real_capability_loads_and_is_seated_so_the_refusals_above_are_not_bla
     assert "copying" in set(VERB_CAPABILITY.values()), "NPC-088's key is no longer one a verb draws on"
 
 
-def test_two_people_with_one_name_make_an_ought_about_it_refuse(tmp_path, monkeypatch):
+def _check_two_people_with_one_name_make_an_ought_about_it_refuse(tmp_path, monkeypatch):
     es = _cast({"ought": {"about": "C", "predicate": "p"}})
     es[3]["who"] = "C"
     with pytest.raises(SystemExit) as red:
@@ -281,7 +283,7 @@ def test_two_people_with_one_name_make_an_ought_about_it_refuse(tmp_path, monkey
     assert "names 2 other" in str(red.value)
 
 
-def test_a_waiting_entry_cannot_carry_what_nothing_will_read(tmp_path, monkeypatch):
+def _check_a_waiting_entry_cannot_carry_what_nothing_will_read(tmp_path, monkeypatch):
     # `capability` joined at the Batch C close: a WAITS-ON-PLAYER entry is never seated, so the
     # field would read nothing, exactly as `office:`/`ought:` would. BY KEY, NOT TRUTHINESS (fix lane
     # 4): an EMPTY `capability: {}` -- or a bare `capability:` -- on a waiting entry passed the old
@@ -304,9 +306,10 @@ def test_a_waiting_entry_cannot_carry_what_nothing_will_read(tmp_path, monkeypat
     assert _load(tmp_path, monkeypatch, es) == {"X-1": es}
 
 
-@pytest.mark.parametrize("shape", [{"who": "A", "role": "protagonist"}, None, "A"],
-                         ids=["a mapping", "an empty key", "a string"])
-def test_a_cast_that_is_not_a_list_refuses_at_load_instead_of_being_dropped(
+_CASES_A_CAST_THAT_IS_NOT_A_LIST_REFUSES_AT_LOAD_INSTEAD_OF_BEING_DROPPED = [{"who": "A", "role": "protagonist"}, None, "A"]
+
+
+def _check_a_cast_that_is_not_a_list_refuses_at_load_instead_of_being_dropped(
         tmp_path, monkeypatch, shape):
     """A mapping (or a block missing its `- `, or an empty `cast:`) used to fall through the
     `isinstance(list)` filter and be DROPPED, so the case seated the three anonymous people it had
@@ -323,12 +326,13 @@ def _write_files(tmp_path, monkeypatch, **docs):
         (tmp_path / f"{stem}.yaml").write_text(yaml.safe_dump(doc), encoding="utf-8")
 
 
-@pytest.mark.parametrize("doc", [
+_CASES_A_CAST_FILE_WITH_NO_USABLE_CASE_REFUSES_AT_LOAD_INSTEAD_OF_BEING_DROPPED = [
     {"case": None, "cast": _cast()}, {"case": "", "cast": _cast()}, {"case": "  ", "cast": _cast()},
     {"case": 7, "cast": _cast()}, {"case": ["X-1"], "cast": _cast()}, {"cast": _cast()},
-    {"cse": "X-1", "cast": _cast()}],
-    ids=["null", "empty", "blank", "an int", "a list", "no case key", "a misspelled key"])
-def test_a_cast_file_with_no_usable_case_refuses_at_load_instead_of_being_dropped(
+    {"cse": "X-1", "cast": _cast()}]
+
+
+def _check_a_cast_file_with_no_usable_case_refuses_at_load_instead_of_being_dropped(
         tmp_path, monkeypatch, doc):
     """`cast_overlay` used to read `if not doc.get("case") or "cast" not in doc: continue`, so a
     file whose `case:` was blank, missing or misspelled vanished and its case seated the three
@@ -340,7 +344,7 @@ def test_a_cast_file_with_no_usable_case_refuses_at_load_instead_of_being_droppe
         str(red.value)
 
 
-def test_two_files_naming_one_case_refuse_at_load_instead_of_the_last_one_winning(
+def _check_two_files_naming_one_case_refuse_at_load_instead_of_the_last_one_winning(
         tmp_path, monkeypatch):
     _write_files(tmp_path, monkeypatch, **{"A-1": {"case": "X-1", "cast": _cast()},
                                            "B-1": {"case": "X-1", "cast": _cast()}})
@@ -363,7 +367,7 @@ def test_the_case_refusals_have_their_positive_controls(tmp_path, monkeypatch):
     assert sorted(got) == ["X-1", "X-2"] and got["X-2"][0]["role"] == "lead", sorted(got)
 
 
-def test_two_scale_files_naming_one_case_refuse_at_load_instead_of_the_last_one_winning(
+def _check_two_scale_files_naming_one_case_refuse_at_load_instead_of_the_last_one_winning(
         tmp_path, monkeypatch):
     """`rescales()` used to `out[doc["case"]] = sc` unconditionally, so a second `scale:` file for
     one case silently replaced the first -- the defect `cast_overlay` already refuses for a `cast:`.
@@ -380,6 +384,29 @@ def test_two_scale_files_naming_one_case_refuse_at_load_instead_of_the_last_one_
         rescales()
     assert "B-1.yaml" in str(red.value) and "already the case of A-1.yaml" in str(red.value), \
         str(red.value)
+
+
+def test_the_overlay_loader_refuses_every_malformed_entry_and_file(tmp_path, monkeypatch):
+    """The exercise-overlay loader refuses every malformed entry and file."""
+    cases = []
+    assert len(_CASES_EACH_MALFORMED_ENTRY_REFUSES_AT_LOAD_WITH_A_NAMED_ERROR) >= 21
+    cases += [(f"each_malformed_entry_refuses_at_load_with_a_named_error {c!r}", lambda m, sub, c=c: _check_each_malformed_entry_refuses_at_load_with_a_named_error(tmp_path=sub, monkeypatch=m, label=c)) for c in _CASES_EACH_MALFORMED_ENTRY_REFUSES_AT_LOAD_WITH_A_NAMED_ERROR]
+    cases.append(("two_people_with_one_name_make_an_ought_about_it_refuse", lambda m, sub: _check_two_people_with_one_name_make_an_ought_about_it_refuse(tmp_path=sub, monkeypatch=m)))
+    cases.append(("a_waiting_entry_cannot_carry_what_nothing_will_read", lambda m, sub: _check_a_waiting_entry_cannot_carry_what_nothing_will_read(tmp_path=sub, monkeypatch=m)))
+    cases += [(f"a_cast_that_is_not_a_list_refuses_at_load_instead_of_being_dropped {c!r}", lambda m, sub, c=c: _check_a_cast_that_is_not_a_list_refuses_at_load_instead_of_being_dropped(tmp_path=sub, monkeypatch=m, shape=c)) for c in _CASES_A_CAST_THAT_IS_NOT_A_LIST_REFUSES_AT_LOAD_INSTEAD_OF_BEING_DROPPED]
+    cases += [(f"a_cast_file_with_no_usable_case_refuses_at_load_instead_of_being_dropped {c!r}", lambda m, sub, c=c: _check_a_cast_file_with_no_usable_case_refuses_at_load_instead_of_being_dropped(tmp_path=sub, monkeypatch=m, doc=c)) for c in _CASES_A_CAST_FILE_WITH_NO_USABLE_CASE_REFUSES_AT_LOAD_INSTEAD_OF_BEING_DROPPED]
+    cases.append(("two_files_naming_one_case_refuse_at_load_instead_of_the_last_one_winning", lambda m, sub: _check_two_files_naming_one_case_refuse_at_load_instead_of_the_last_one_winning(tmp_path=sub, monkeypatch=m)))
+    cases.append(("two_scale_files_naming_one_case_refuse_at_load_instead_of_the_last_one_winning", lambda m, sub: _check_two_scale_files_naming_one_case_refuse_at_load_instead_of_the_last_one_winning(tmp_path=sub, monkeypatch=m)))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = tmp_path / str(n)
+            sub.mkdir()
+            with monkeypatch.context() as m:
+                case(m, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 def test_the_real_scale_overlays_all_still_load():

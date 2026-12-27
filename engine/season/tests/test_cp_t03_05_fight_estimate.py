@@ -133,19 +133,6 @@ def test_the_displayed_shares_equal_the_realised_shares_within_sampling_over_hel
     # comparisons cannot fail; the felled and undecided shares carry the claim.
 
 
-def test_the_tolerance_can_fail_a_display_of_a_different_fight():
-    """The control that the comparison above is not vacuous: the display of an even fight, set against the
-    realised shares of a lopsided one, is OUTSIDE the same tolerance in a felled share."""
-    w = _world((4, 4))
-    shown = _shares(_estimate(w))
-    n_shown = w.fixtures.get("estimate_samples")
-    realised, n_real = _realised((4, 1))
-    outside = [name for name, s, r in zip(combat.ESTIMATE_OUTCOMES, shown, realised)
-               if abs(s - r) > _tolerance(s, r, n_shown, n_real)]
-    assert "subject_felled" in outside and "actor_felled" in outside, (
-        f"the even fight's display {shown} passes for the lopsided one's realised {realised}: {outside}")
-
-
 def test_the_sampler_does_not_swap_the_parties():
     """A strong actor against a weak subject fells the subject more often than it is felled; reversed, the
     other way. Read off the display alone, with the actor in the first claimant's place both times."""

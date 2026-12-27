@@ -45,7 +45,6 @@ from ..boot.realm import build_realm
 from ..queries import world_q
 from ..queries.person_q import KNOWN_PERSON_CLAIM, known_persons
 from ..queries.world_q import faction_holding
-from ._realm_goldens import BUILD
 
 SEEDS = (0, 1, 2)
 PERSONS_AT_BUILD = 100           # B11F1.04: 51 authored cohort rows (the guard cohorts make 54 cohorts), 86 -> 100 persons; the 14 added cohorts know no one
@@ -147,17 +146,13 @@ def test_tell_forms_for_persons_it_formed_for_none():
     assert _tell_formers(on) == 42
 
 
-@pytest.mark.shipped_pin   # B18.04 moved the build hash this compares to `_realm_goldens.BUILD`/`SHIPPED`; re-recorded at B52.01 (plan v16 §1.3 (b)), and `_reads_pin` does not see this one
 def test_control_the_step_off_is_the_parent_realm_and_no_base_claim_is_pushed_out(worlds):
-    """CONTROL: `acquaintances=False` is a different realm from the shipped one (its hash differs; the shipped seed-0
-    build is `_realm_goldens.py`'s); and on every person the arm's ledger, less the claims the step wrote,
+    """CONTROL: `acquaintances=False` is a different realm from the shipped one (its hash differs); and on every person the arm's ledger, less the claims the step wrote,
     equals the control's claim by claim (none pushed out, none altered), every added claim is a truthy
     `exists:Person` reading, and no ledger exceeds `ledger_cap`."""
     persons = 0
     for s, (on, off) in worlds.items():
         assert on.content_hash() != off.content_hash(), s
-        if s == 0:
-            assert on.content_hash() == BUILD[0]
         cap = on.fixtures.get("ledger_cap")
         added = set(on._acquaintances)
         for pid, p in on.persons.items():

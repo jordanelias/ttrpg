@@ -121,22 +121,32 @@ def _arm(arm):
     return w, d, actor, via
 
 
-@pytest.mark.parametrize("arm", ["ii_king_judges", "iii_not_church", "iv_held_seat", "v_second_faction"])
-def test_election_refusals(arm):
+def test_election_refusals():
     """(ii) the King as judge (a bench of another faction); (iii) a candidate committed to no Church; (iv) a seat with a live hold (one per
     object); (v) a candidate committed to a second faction too. Each is `determine.refused` at the fold -- the `bench` stem asks the gate's
     own `may_elect` -- and the election arm refuses it at the gate. CONTROL (`control`, one clause away): the same world with no arm applied
     is admitted at both, the bare opening as `determination`. (The bare gate still admits an `elected` seat by `conferral` to any seated
     holder whose purview reaches it: `elected` keeps `conferral` until CR-35 (8), B21c.03.)"""
-    w, d, actor, via = _arm("control")
-    assert _bare_opening(w, actor, via, CANDIDATE, SEAT) == G.DETERMINATION
-    assert "determine.refused" not in _kinds(_fold(w, d, _determine("ctl", via=via, actor=actor)))
-    w, d, actor, via = _arm(arm)
-    holders = _seat_holders(w, SEAT)
-    assert not G.may_elect(w, actor, via, CANDIDATE, w.offices[SEAT]), arm
-    assert _bare_opening(w, actor, via, CANDIDATE, SEAT) != G.DETERMINATION, arm
-    assert _kinds(_fold(w, d, _determine(f"r_{arm}", via=via, actor=actor))) == ["determine.refused"], arm
-    assert _seat_holders(w, SEAT) == holders, arm
+    cases = ["ii_king_judges", "iii_not_church", "iv_held_seat", "v_second_faction"]
+
+    def check(arm):
+        w, d, actor, via = _arm("control")
+        assert _bare_opening(w, actor, via, CANDIDATE, SEAT) == G.DETERMINATION
+        assert "determine.refused" not in _kinds(_fold(w, d, _determine("ctl", via=via, actor=actor)))
+        w, d, actor, via = _arm(arm)
+        holders = _seat_holders(w, SEAT)
+        assert not G.may_elect(w, actor, via, CANDIDATE, w.offices[SEAT]), arm
+        assert _bare_opening(w, actor, via, CANDIDATE, SEAT) != G.DETERMINATION, arm
+        assert _kinds(_fold(w, d, _determine(f"r_{arm}", via=via, actor=actor))) == ["determine.refused"], arm
+        assert _seat_holders(w, SEAT) == holders, arm
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_a_banned_candidate_is_not_elected():

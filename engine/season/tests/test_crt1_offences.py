@@ -34,14 +34,14 @@ def _case(kind, subject=PARTY, value=True, saw: str = ""):
     return _kinds(out), files, world_q.docketed(w, PARTY)
 
 
-def test_a_charge_names_the_offence_its_deed_is():
+def _case_a_charge_names_the_offence_its_deed_is():
     for kind, offence in (("record.forged", "forgery"), ("cover.assumed", "false_identity"), ("site.ravaged", "laying_waste"), ("plot.laid", "conspiracy"), ("plot.joined", "conspiracy")):
         kinds, files, docket = _case(kind)
         assert kinds == ["case.opened"] and docket, (kind, kinds)
         assert [f.subject_matter["offence"] for f in files] == [offence], kind
 
 
-def test_a_deed_no_row_lists_opens_no_case():
+def _case_a_deed_no_row_lists_opens_no_case():
     kinds, files, docket = _case(UNLISTED)
     assert kinds == ["case.refused"] and not files and not docket, (UNLISTED, kinds)
 
@@ -75,10 +75,28 @@ def test_the_accuseds_own_death_is_not_filed_as_their_killing():
     assert [(f.subject_matter["offence"], f.subject_matter["charge"]["subject"]) for f in files] == [("killing", VICTIM)]
 
 
-def test_a_charge_that_is_no_deed_names_no_offence():
+def _case_a_charge_that_is_no_deed_names_no_offence():
     for kind, value in (("exists:Person", 1), ("confession.made", True)):
         kinds, files, _ = _case(kind, value=value)
         assert kinds == ["case.opened"] and [f.subject_matter["offence"] for f in files] == [None], (kind, kinds)
+
+
+def test_the_offence_charged_is_the_one_the_deed_is():
+    """A case names the offence of a listed deed, none for a non-deed, and does not open on an unlisted deed."""
+    failures = []
+    try:
+        _case_a_charge_names_the_offence_its_deed_is()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_charge_names_the_offence_its_deed_is", str(e)))
+    try:
+        _case_a_deed_no_row_lists_opens_no_case()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_deed_no_row_lists_opens_no_case", str(e)))
+    try:
+        _case_a_charge_that_is_no_deed_names_no_offence()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_charge_that_is_no_deed_names_no_offence", str(e)))
+    assert not failures, failures
 
 
 @pytest.mark.usefixtures("writ_at_success")

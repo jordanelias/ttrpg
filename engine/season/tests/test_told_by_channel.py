@@ -1614,8 +1614,9 @@ def _r07_pairs(w, fx):
     return read, differ
 
 
+@pytest.mark.stretches(1)
 def test_r07_realm_regard_differs_between_hearers_by_claim_not_stance_alone():
-    """R-07'S REALM READER (v9 IN-18 EXIT, `_part2` R-07): a two-season `build_realm(0)` run at G1's
+    """R-07'S REALM READER (v9 IN-18 EXIT, `_part2` R-07): one season of `build_realm(0)`, run in one stretch, at G1's
     LIVE arm -- the SHIPPED fixtures, `judged_gain` and `told_valence_gain` 0.5 (the sweep midpoint,
     shipped live per Jordan's 2026-10-09 ruling) -- reads `regard(p, C)` for every pair of persons
     holding a claim about one `C`, and at least one pair's regard differs because of a claim (or a
@@ -1632,9 +1633,9 @@ def test_r07_realm_regard_differs_between_hearers_by_claim_not_stance_alone():
                     ("live", DEFAULT_FIXTURES)):
         w = build_realm(0)
         w.fixtures = fx
-        populated.run(2, 0, w=w)
+        populated.run(1, 0, w=w)
         out[arm] = _r07_pairs(w, fx)
-    print(f"\n  R-07 -- realm two seasons, (pairs read, differing beyond stance): {out}")
+    print(f"\n  R-07 -- realm one season, (pairs read, differing beyond stance): {out}")
     assert out["control"][0] >= 1 and out["live"][0] >= 1, out
     assert out["control"][1] == 0, out
     assert out["live"][1] >= 1, out

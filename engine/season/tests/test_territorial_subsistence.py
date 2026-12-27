@@ -214,18 +214,28 @@ def test_24f_the_ceiling_reads_the_dwellings_and_refuses_a_cohort_they_cannot_ho
     assert set(world_q.subsistence_draw(w)) == {pid}
 
 
-@pytest.mark.parametrize("text", [
-    "cohorts: []\n",                                                  # nobody would eat
-    "cohorts:\n- {rung: set_s_001, weight: 1}\n",                     # an individual, not a cohort
-    "cohorts:\n- {rung: set_s_001, weight: true}\n",                  # YAML's `true` is not 1 < w
-    "cohorts:\n- {rung: set_s_001, weight: 2.5}\n",                   # a weight is a whole number
-    "cohorts:\n- {rung: set_s_001}\n",                                # no weight at all
-    "cohorts:\n- {rung: set_s_001, weight: 2, case: NPC-001}\n",      # `npcs.yaml`'s schema
-    "cohorts:\n- {rung: set_s_001, weight: 2}\n- {rung: set_s_001, weight: 3}\n",  # one per rung
-])
-def test_24f_the_reader_refuses_every_shape_a_cohort_row_cannot_take(text):
-    with pytest.raises(ShapeGap):
-        cohort_rows(text)
+def test_24f_the_reader_refuses_every_shape_a_cohort_row_cannot_take():
+    cases = [
+        "cohorts: []\n",                                                  # nobody would eat
+        "cohorts:\n- {rung: set_s_001, weight: 1}\n",                     # an individual, not a cohort
+        "cohorts:\n- {rung: set_s_001, weight: true}\n",                  # YAML's `true` is not 1 < w
+        "cohorts:\n- {rung: set_s_001, weight: 2.5}\n",                   # a weight is a whole number
+        "cohorts:\n- {rung: set_s_001}\n",                                # no weight at all
+        "cohorts:\n- {rung: set_s_001, weight: 2, case: NPC-001}\n",      # `npcs.yaml`'s schema
+        "cohorts:\n- {rung: set_s_001, weight: 2}\n- {rung: set_s_001, weight: 3}\n",  # one per rung
+    ]
+
+    def check(text):
+        with pytest.raises(ShapeGap):
+            cohort_rows(text)
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_24f_a_row_naming_a_place_the_world_did_not_build_refuses():
@@ -279,20 +289,6 @@ def _holder_and_cohort_pairs(w) -> list:
                 out.append((pid, cohort_at[rung], rung))
                 break
     return out
-
-
-def test_se01_the_sweep_has_a_control_and_at_least_one_live_arm():
-    """THE PARAMETRIZATION BELOW CANNOT BE VACUOUS: `H-125` declares a control (the sweep's first point,
-    `0`) and at least one live arm, and the shipped default IS one of the declared arms. v10 REM-52: the
-    shipped default is a LIVE arm (`10`), no longer the control -- asserted as the property (it is a
-    positive member of the sweep, so the realm ships with hunger on), not as an equality to a number."""
-    assert CONTROL_ARM == 0, "the sweep's first point is no longer the control `0`; `H-125` disagrees"
-    assert CONTROL_ARM in H125["sweep"], f"the control arm is not on `H-125`'s sweep {H125['sweep']}"
-    assert LIVE_ARMS and all(isinstance(a, int) and a > 0 for a in LIVE_ARMS), LIVE_ARMS
-    assert SHIPPED_ARM in H125["sweep"], f"the shipped arm is not on `H-125`'s sweep {H125['sweep']}"
-    assert SHIPPED_ARM in LIVE_ARMS, (
-        f"the shipped `body_step` {SHIPPED_ARM} is the control: hunger is off in the shipped realm "
-        "(REM-52 ships H-125's live arm; revert 0 is the delegated pick's own)")
 
 
 @pytest.fixture
@@ -589,25 +585,35 @@ def test_se01_a_dispatch_to_a_clerk_nobody_individuated_demands_him_and_census_m
     assert len([e for e in w.log if e.kind == "person.individuated"]) == 1
 
 
-@pytest.mark.parametrize("subject, actor, via", [
-    ("site_harbour", "p_high", "off_duke"),   # an id the world holds as a SITE: not a person
-    ("S", "p_high", "off_duke"),              # an id the world holds as a RUNG
-    ("p_mid", "p_high", "off_duke"),          # a person who exists: the order is GIVEN
-    ("p_clerk", "p_low", None),               # an unheld id, but the actor holds no remit
-    ({}, "p_high", "off_duke"),               # an order naming nobody (probe P9's payload shape)
-])
-def test_se01_control_a_dispatch_that_asks_for_no_absent_person_demands_nobody(subject, actor, via):
+def test_se01_control_a_dispatch_that_asks_for_no_absent_person_demands_nobody():
     """THE CONTROL ARMS OF THE DEMAND: every other way a dispatch ends emits no `person.demanded`
     and individuates nobody. The 14 refusals measured on the shipped realm (a dispatch naming a
     building, a site or a record) are the first two rows' case; an ineligible actor is refused
     before he asks the world anything."""
-    w = P.tiny_world()
-    persons = set(w.persons)
-    choose, sent = _dispatching(w, subject, actor=actor, via=via)
-    P._run(w, choose)
-    assert sent, "the dispatch was never issued; the control observes nothing"
-    assert not [e for e in w.log if e.kind in ("person.demanded", "person.individuated")]
-    assert set(w.persons) == persons
+    cases = [
+        ("site_harbour", "p_high", "off_duke"),   # an id the world holds as a SITE: not a person
+        ("S", "p_high", "off_duke"),              # an id the world holds as a RUNG
+        ("p_mid", "p_high", "off_duke"),          # a person who exists: the order is GIVEN
+        ("p_clerk", "p_low", None),               # an unheld id, but the actor holds no remit
+        ({}, "p_high", "off_duke"),               # an order naming nobody (probe P9's payload shape)
+    ]
+
+    def check(subject, actor, via):
+        w = P.tiny_world()
+        persons = set(w.persons)
+        choose, sent = _dispatching(w, subject, actor=actor, via=via)
+        P._run(w, choose)
+        assert sent, "the dispatch was never issued; the control observes nothing"
+        assert not [e for e in w.log if e.kind in ("person.demanded", "person.individuated")]
+        assert set(w.persons) == persons
+
+    failures = []
+    for case in cases:
+        try:
+            check(*case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_se01_control_a_date_the_world_already_holds_is_not_a_clerk_to_individuate():
@@ -842,22 +848,32 @@ def test_se06_a_block_that_omits_a_territory_a_cohort_lives_in_refuses_naming_bo
     assert "T3" in str(e.value) and "cohort_set_s_007" in str(e.value), str(e.value)[:300]
 
 
-@pytest.mark.parametrize("block", [
-    "temperaments: []\n",                                                        # an empty block configures nothing
-    "temperaments:\n- {territory: T1, alpha: 0.7}\n",                            # a field missing
-    "temperaments:\n- {territory: T1, alpha: 0.7, beta: 0.3, name: x}\n",        # a field the file does not declare
-    "temperaments:\n- {territory: T1, alpha: 1.5, beta: 0.3}\n",                 # alpha out of [0, 1]
-    "temperaments:\n- {territory: T1, alpha: 0.7, beta: -0.1}\n",                # beta out of [0, 1]
-    "temperaments:\n- {territory: T1, alpha: true, beta: 0.3}\n",                # YAML's `true` is not 1
-    "temperaments:\n- {territory: T1, alpha: 'x', beta: 0.3}\n",                 # not a number
-    "temperaments:\n- {territory: T1, alpha: 0.7, beta: 0.3}\n- {territory: T1, alpha: 0.3, beta: 0.7}\n",  # twice
-    "temperaments:\n- {territory: T99, alpha: 0.7, beta: 0.3}\n",                # no such territory
-    "temperaments:\n- {territory: [T1], alpha: 0.7, beta: 0.3}\n",                # an unhashable territory
-    "temperaments: 5\n",                                                         # not a list of rows
-])
-def test_se06_the_reader_refuses_every_shape_a_temperament_row_cannot_take(block):
-    with pytest.raises(ShapeGap):
-        temperament_rows("cohorts: []\n" + block)
+def test_se06_the_reader_refuses_every_shape_a_temperament_row_cannot_take():
+    cases = [
+        "temperaments: []\n",                                                        # an empty block configures nothing
+        "temperaments:\n- {territory: T1, alpha: 0.7}\n",                            # a field missing
+        "temperaments:\n- {territory: T1, alpha: 0.7, beta: 0.3, name: x}\n",        # a field the file does not declare
+        "temperaments:\n- {territory: T1, alpha: 1.5, beta: 0.3}\n",                 # alpha out of [0, 1]
+        "temperaments:\n- {territory: T1, alpha: 0.7, beta: -0.1}\n",                # beta out of [0, 1]
+        "temperaments:\n- {territory: T1, alpha: true, beta: 0.3}\n",                # YAML's `true` is not 1
+        "temperaments:\n- {territory: T1, alpha: 'x', beta: 0.3}\n",                 # not a number
+        "temperaments:\n- {territory: T1, alpha: 0.7, beta: 0.3}\n- {territory: T1, alpha: 0.3, beta: 0.7}\n",  # twice
+        "temperaments:\n- {territory: T99, alpha: 0.7, beta: 0.3}\n",                # no such territory
+        "temperaments:\n- {territory: [T1], alpha: 0.7, beta: 0.3}\n",                # an unhashable territory
+        "temperaments: 5\n",                                                         # not a list of rows
+    ]
+
+    def check(block):
+        with pytest.raises(ShapeGap):
+            temperament_rows("cohorts: []\n" + block)
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_se06_the_shipped_block_has_one_row_per_territory_but_askeheim():

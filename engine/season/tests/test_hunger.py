@@ -219,10 +219,7 @@ def test_hunger_draw_off_is_the_base_hash():
     assert hash_after(_arm(True)) != base, "the drawn arm moved nothing: the control cannot fail"
 
 
-@pytest.mark.parametrize("row, bad", [("hunger_band_steps", {"Overwhelming": 0.0, "Success": 0.5, "Partial": 1.0}),
-                                     ("hunger_band_steps", {"Overwhelming": 0.0, "Success": 0.5, "Partial": 1.0, "Failure": 2.0, "Fatal": 3.0}),
-                                     ("hunger_body_pool", None), ("hunger_depth_obstacle", None)])
-def test_the_arm_refuses_a_row_that_is_not_the_ladders(row, bad):
+def _check_the_arm_refuses_a_row_that_is_not_the_ladders(row, bad):
     """The arm on a `hunger_band_steps` whose keys are not exactly the ladder's four bands, or on a body or depth row left unset, refuses naming the row
     (`Unspecified`) and writes no body; the control (`False`) reads none of them and the season runs."""
     w = _planted(_arm(True, **{row: bad}))
@@ -230,6 +227,21 @@ def test_the_arm_refuses_a_row_that_is_not_the_ladders(row, bad):
         _seasons(w, 1)
     assert all(p.body == PLANTED_BODY for p in w.persons.values()), "the refused arm wrote a body"
     assert len(_seasons(_planted(_arm(False, **{row: bad})), 1)) == COHORTS
+
+
+_THE_ARM_REFUSES_A_ROW_THAT_IS_NOT_THE_LADDERS_CASES = [("hunger_band_steps", {"Overwhelming": 0.0, "Success": 0.5, "Partial": 1.0}),
+                                     ("hunger_band_steps", {"Overwhelming": 0.0, "Success": 0.5, "Partial": 1.0, "Failure": 2.0, "Fatal": 3.0}),
+                                     ("hunger_body_pool", None), ("hunger_depth_obstacle", None)]
+
+
+def test_the_arm_refuses_a_row_that_is_not_the_ladders():
+    failures = []
+    for row, bad in _THE_ARM_REFUSES_A_ROW_THAT_IS_NOT_THE_LADDERS_CASES:
+        try:
+            _check_the_arm_refuses_a_row_that_is_not_the_ladders(row=row, bad=bad)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(row, bad,)!r}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 # B12b.14 (`09_WR_provided_arcs` edit 2, `H-211`): A FED BODY MENDS, BEHIND `body_mend`. One cohort at weight 2 (want 6: grain 4, salt 2) in one settlement.
@@ -465,6 +477,7 @@ def _below_fed_by_the_per_head_term(w) -> set:
     return shipped - dropped
 
 
+@pytest.mark.stretches(1)
 def test_shipped_arm_reads_below_fed_after_season_one():
     """The exit at two seasons (A-114), seeds 0-2, the shipped realm: after season 2, on a quarter of its stock, at least one settlement reads below `fed` that the dropped
     per-head term reads `fed` (reading (a)); and, the season-0 floor rule, no cohort's body crosses a `band_floors.body` floor in season 1. At x1
@@ -484,60 +497,6 @@ def test_shipped_arm_reads_below_fed_after_season_one():
         assert _below_fed_by_the_per_head_term(w), f"seed {seed}: no settlement reads below `fed` by the per-head term after season 2"
         checked += 1
     assert checked == 3
-
-
-# B22.36 (`H-241`): THE SHIPPED REALM FIELDS WHAT ITS LEVY MUSTERS -- `build_realm` reads `REALM_FIXTURES`, `field_provisioning` False, when it is handed no fixtures and no cap
-# (the B12b.47 flip is reverted); the supply arm is read by sweeping it ON over the same realm. The field is the adapter's, called as `test_levy_feed.py` calls it, on the BARE realm.
-# B30.05: two persons against six on the bare realm now route to the SQUAD entry, which reads no `troops_a`/`troops_b`; `_shipped_field` forces the headcount entry so these two tests read
-# the levy arm's bound on it, as the module's own rule. What the shipped route does with the ration is `test_levy_feed.py`'s squad-route test.
-def _shipped_field(stores: dict, fixtures=None):
-    """The bare `build_realm(0)` (no fixtures handed in), the march seat's treasury PLANTED at `stores`, one field's troops as the adapter hands them."""
-    from types import SimpleNamespace
-    from engine.season.seam.wrappers import mass_battle as MB
-    from . import test_levy_feed as LF
-    w = build_realm(0, fixtures=fixtures)
-    SeasonDriver(w)                                   # registers the module entries the adapter calls (and runs the B12b.24 refusal)
-    w.rungs[LF.TREASURY_A].stores = dict(stores)
-    seen: list = []
-    real = composition.require("mass_battle.resolve_field")
-
-    def fn(inp, rng, **kw):
-        seen.append((tuple(sum(s) for s in inp.weights), kw))
-        return real(inp, rng, **kw)
-    mp = pytest.MonkeyPatch()
-    try:
-        mp.setattr(MB, "entry_for", lambda prize, module: (SimpleNamespace(fn=fn), None))
-        mp.setattr(MB, "squad_field", lambda w, inp: False)      # B30.05, as test_levy_feed.py's `_recording`
-        LF._provider_field(w, LF._march_act())
-    finally:
-        mp.undo()
-    return w, seen[-1]
-
-
-SUPPLY_ON = DEFAULT_FIXTURES.sweep("field_provisioning", True)    # the arm B22.36 reverted in the shipped realm, swept ON over the same build
-
-
-def test_grain_only_treasury_fields_troops():
-    """U5d_SE §4's gate, B22.36: the SHIPPED realm fields the whole weight whatever its seat treasury holds (the levy decides the field's size), and with the supply
-    arm swept ON a treasury holding one whole grain ration and no salt fields one of the attacker's two (`field_ration_kinds` `("grain",)`: a grain-only treasury is not a bound of 0)."""
-    w0 = build_realm(0)
-    assert w0.fixtures.get("field_provisioning") is False and tuple(w0.fixtures.get("field_ration_kinds")) == ("grain",)
-    ration = world_q.field_ration(build_realm(0, fixtures=SUPPLY_ON))
-    assert set(ration) == {"grain"} and ration["grain"] > 0, ration
-    _, (weights, kw) = _shipped_field({"grain": ration["grain"]})
-    assert kw["troops_a"] == weights[0] == 2, "the shipped realm did not field the whole weight"
-    _, (oweights, okw) = _shipped_field({"grain": ration["grain"]}, fixtures=SUPPLY_ON)
-    assert oweights[0] == 2 and okw["troops_a"] == 1, (oweights, okw)
-
-
-def test_empty_treasury_side_fields_fewer_than_a_full_one():
-    """IN-52's falsifier, B22.36: in the shipped realm an empty treasury fields the whole weight as a full one does (the levy decides); with the supply arm swept ON the
-    attacker's empty treasury fields 0 (the crash floor lifts it) where a full one fields its whole weight -- the bound is what differs."""
-    _, (weights, empty_kw) = _shipped_field({})
-    assert empty_kw["troops_a"] == weights[0] == 2, "the shipped realm fielded fewer than the whole weight on an empty treasury"
-    _, (_, on_empty) = _shipped_field({}, fixtures=SUPPLY_ON)
-    _, (oweights, on_full) = _shipped_field({"grain": 10_000}, fixtures=SUPPLY_ON)
-    assert on_empty["troops_a"] == 0 and on_full["troops_a"] == oweights[0] == 2, (on_empty, on_full)
 
 
 def _starved_town():

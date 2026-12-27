@@ -32,7 +32,7 @@ def _ev(eid, causes, changes=None):
 
 # -- the act store ----------------------------------------------------------------------
 
-def test_the_act_store_is_append_only_and_refuses_a_duplicate_id():
+def _case_the_act_store_is_append_only_and_refuses_a_duplicate_id():
     s = ActStore()
     a = Act(id="a1", actor="p1", verb="speak")
     s.append(a)
@@ -44,7 +44,7 @@ def test_the_act_store_is_append_only_and_refuses_a_duplicate_id():
     assert s.get("a1") is a and len(s) == 1
 
 
-def test_iterating_the_act_store_cannot_reach_its_backing_list():
+def _case_iterating_the_act_store_cannot_reach_its_backing_list():
     """`list(store)` must be a COPY. If it aliases the store, append-only is spellable around
     in one line, and the property is a comment rather than a mechanism."""
     s = ActStore()
@@ -54,14 +54,32 @@ def test_iterating_the_act_store_cannot_reach_its_backing_list():
     assert len(s) == 1 and "forged" not in s
 
 
-def test_the_act_store_refuses_a_non_act():
+def _case_the_act_store_refuses_a_non_act():
     with pytest.raises(Unspecified):
         ActStore().append(_ev("e1", [ROOT]))
 
 
+def test_the_act_store_is_append_only_unaliased_and_holds_only_acts():
+    """The act store is append-only: no duplicate id, no alias to its backing list, no non-act."""
+    failures = []
+    try:
+        _case_the_act_store_is_append_only_and_refuses_a_duplicate_id()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_act_store_is_append_only_and_refuses_a_duplicate_id", str(e)))
+    try:
+        _case_iterating_the_act_store_cannot_reach_its_backing_list()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("iterating_the_act_store_cannot_reach_its_backing_list", str(e)))
+    try:
+        _case_the_act_store_refuses_a_non_act()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_act_store_refuses_a_non_act", str(e)))
+    assert not failures, failures
+
+
 # -- the mint ---------------------------------------------------------------------------
 
-def test_the_gate_refuses_to_mint_with_no_write_open():
+def _case_the_gate_refuses_to_mint_with_no_write_open():
     """A receipt asserts THE GATE WROTE THIS. With no write open there is nothing to assert."""
     g = Gate()
     assert not g.is_open
@@ -69,7 +87,7 @@ def test_the_gate_refuses_to_mint_with_no_write_open():
         g.mint("subj", "set", "ACTS", "field")
 
 
-def test_a_minted_receipt_is_issued_and_a_hand_built_one_is_not():
+def _case_a_minted_receipt_is_issued_and_a_hand_built_one_is_not():
     g = Gate()
     g.opening("Person", "body", "MATTER", 1)
     real = g.mint("p1", "set", "MATTER", "body")
@@ -85,7 +103,7 @@ def test_a_minted_receipt_is_issued_and_a_hand_built_one_is_not():
     assert not g.issued(forged)
 
 
-def test_closing_the_window_stops_the_mint():
+def _case_closing_the_window_stops_the_mint():
     g = Gate()
     g.opening("Person", "body", "MATTER", 1)
     g.mint("p1", "set", "MATTER", "body")
@@ -96,7 +114,7 @@ def test_closing_the_window_stops_the_mint():
 
 # -- the log: OBSERVABLE ------------------------------------------------------------------
 
-def test_a_hand_built_receipt_fails_append_and_a_minted_one_passes():
+def _case_a_hand_built_receipt_fails_append_and_a_minted_one_passes():
     """The plan's OBSERVABLE, both arms, on one log."""
     g = Gate()
     log = EventLog(g, TEST_KINDS)
@@ -108,6 +126,28 @@ def test_a_hand_built_receipt_fails_append_and_a_minted_one_passes():
     g.opening("Person", "body", "MATTER", 1)
     log.append(_ev("e1", [ROOT], [g.mint("p1", "set", "MATTER", "body")]))
     assert len(log) == 1
+
+
+def test_only_the_gate_mints_a_receipt_the_log_admits():
+    """A receipt exists only from the gate inside an open write; a hand-built or forged one is not issued and the log refuses it."""
+    failures = []
+    try:
+        _case_the_gate_refuses_to_mint_with_no_write_open()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_gate_refuses_to_mint_with_no_write_open", str(e)))
+    try:
+        _case_a_minted_receipt_is_issued_and_a_hand_built_one_is_not()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_minted_receipt_is_issued_and_a_hand_built_one_is_not", str(e)))
+    try:
+        _case_closing_the_window_stops_the_mint()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("closing_the_window_stops_the_mint", str(e)))
+    try:
+        _case_a_hand_built_receipt_fails_append_and_a_minted_one_passes()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_hand_built_receipt_fails_append_and_a_minted_one_passes", str(e)))
+    assert not failures, failures
 
 
 def test_a_bare_statechange_is_refused_and_the_event_is_not_logged():
@@ -281,7 +321,7 @@ def test_every_minted_receipt_is_in_an_event(monkeypatch):
 
 # -- the log: FALSIFIER -------------------------------------------------------------------
 
-def test_an_act_caused_event_fails_while_the_act_store_is_empty():
+def _case_an_act_caused_event_fails_while_the_act_store_is_empty():
     """The plan's FALSIFIER. 'If it passes, the assertion is not reading the store.'"""
     store = ActStore()
     log = EventLog(Gate(), TEST_KINDS, lambda: store.ids())
@@ -297,7 +337,7 @@ def test_an_act_caused_event_fails_while_the_act_store_is_empty():
     assert len(log) == 1
 
 
-def test_a_cause_naming_a_prior_event_resolves_and_an_invented_one_does_not():
+def _case_a_cause_naming_a_prior_event_resolves_and_an_invented_one_does_not():
     log = EventLog(Gate(), TEST_KINDS)
     log.append(_ev("e1", [ROOT]))
     log.append(_ev("e2", ["e1"]))
@@ -306,10 +346,28 @@ def test_a_cause_naming_a_prior_event_resolves_and_an_invented_one_does_not():
     assert len(log) == 2
 
 
-def test_root_always_resolves():
+def _case_root_always_resolves():
     log = EventLog(Gate(), TEST_KINDS, lambda: frozenset())
     log.append(_ev("e1", [ROOT]))
     assert len(log) == 1
+
+
+def test_an_event_is_logged_only_when_every_cause_resolves():
+    """The log resolves each cause against stored acts, prior events or ROOT, and refuses any other."""
+    failures = []
+    try:
+        _case_an_act_caused_event_fails_while_the_act_store_is_empty()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("an_act_caused_event_fails_while_the_act_store_is_empty", str(e)))
+    try:
+        _case_a_cause_naming_a_prior_event_resolves_and_an_invented_one_does_not()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_cause_naming_a_prior_event_resolves_and_an_invented_one_does_not", str(e)))
+    try:
+        _case_root_always_resolves()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("root_always_resolves", str(e)))
+    assert not failures, failures
 
 
 # -- the list surface the tree already depends on -------------------------------------------

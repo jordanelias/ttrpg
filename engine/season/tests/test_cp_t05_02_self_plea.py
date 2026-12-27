@@ -20,7 +20,8 @@ from __future__ import annotations
 import dataclasses
 import importlib
 
-import pytest
+import re
+
 
 from engine.substrate import composition
 
@@ -112,13 +113,6 @@ def test_a_docketed_party_is_offered_no_self_plea_since_he_has_nothing_to_cite()
     assert _speak_formed(w) == []
 
 
-def test_the_column_is_on_speak_and_utter_alone_and_confers_own_column_is_another():
-    # v12 B25.06: `utter` is the second row (the founder's creed names its own maker as the subject: `subject_may_be_self` is the one column a self-subject act needs); B22.13: `train` the third (a man may teach himself).
-    # The name says `speak and utter alone` from before `train`; the assertion below is the roster.
-    assert [v for v, r in VERB_TABLE.items() if r.subject_may_be_self] == ["speak", "train", "utter"]
-    assert [v for v, r in VERB_TABLE.items() if r.counterparty_may_be_self] == ["confer", "forge"]  # R04.c7: forge names himself
-
-
 def test_the_self_plea_executes_through_the_fold_at_a_band():
     w, d = _docketed_party()
     out = _fold(w, d, _speak("selfplea", actor=PARTY, subject=PARTY))
@@ -126,22 +120,25 @@ def test_the_self_plea_executes_through_the_fold_at_a_band():
     assert len(out) == 1 and out[0].kind in bands, _kinds(out)
 
 
-@pytest.mark.parametrize("verb,mutate,match", [
-    ("tell", lambda r: r.__setitem__("subject_may_be_self", True), "subject_may_be_self, but its act is not contested"),
-    ("speak", lambda r: r.__setitem__("subject_may_be_self", "true"), "declares subject_may_be_self 'true'"),
-])
-def test_the_loader_refuses_the_column_off_a_row_contested_against_its_subject(monkeypatch, verb, mutate, match):
-    _plant(monkeypatch, verb, mutate)
-    with pytest.raises(SystemExit, match=match):
-        _verbs._load_verb_table()
-
-
-def test_the_loader_admits_the_column_on_a_row_contested_against_its_subject(monkeypatch):
-    """`determine` names `counterparty: subject` (CR-16): the same rule admits it. Control for the refusals above."""
+def test_the_loader_admits_the_column_only_on_a_row_contested_against_its_subject(monkeypatch):
+    """The column is refused off a row contested against its subject. CONTROL: `determine` names `counterparty: subject` (CR-16), and the same rule admits it."""
+    failures = []
+    for verb, mutate, match in (
+            ("tell", lambda r: r.__setitem__("subject_may_be_self", True), "subject_may_be_self, but its act is not contested"),
+            ("speak", lambda r: r.__setitem__("subject_may_be_self", "true"), "declares subject_may_be_self 'true'")):
+        with monkeypatch.context() as m:
+            _plant(m, verb, mutate)
+            try:
+                _verbs._load_verb_table()
+                failures.append((verb, "nothing raised"))
+            except SystemExit as e:
+                if not re.search(match, str(e)):
+                    failures.append((verb, str(e)))
     row = VERB_TABLE["determine"]
     assert subject_is_opponent(row) and row.opponent_operand() == "subject"
     _plant(monkeypatch, "determine", lambda r: r.__setitem__("subject_may_be_self", True))
     assert _verbs._load_verb_table()["determine"].subject_may_be_self is True
+    assert not failures, failures
 
 
 # ---------------------------------------------------------------------------------------------

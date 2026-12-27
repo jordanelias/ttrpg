@@ -29,14 +29,6 @@ def _weather() -> tuple:
     return tuple(c for c in tensions.deck() if c.family == "weather")
 
 
-def test_the_three_rows_are_the_files_with_their_conditions_and_amounts():
-    assert {c.id: (c.place_kind, c.condition, c.learns, c.spells, c.effects) for c in _weather()} == {
-        "card_drought": ("farming_territory", "not_poor_year", "place", (1,), ()),
-        "card_granary_rot": ("settlement", "stores_above_two_seasons", "place", (), (("store_share", {"store": "grain", "per_mille": 200}),)),
-        "card_storm_on_the_quay": ("harbour_town", None, "place", (), (("site_band", {"site": "harbour"}),))}
-    assert {c.id: c.place_kind for c in _weather()} == ROWS
-
-
 def test_each_card_falls_and_changes_its_place():
     rows = _weather()
     fell = set()

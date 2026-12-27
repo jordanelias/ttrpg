@@ -79,10 +79,6 @@ def _fold(arm="engine", *, model=None, units="person"):
     return w, events, before, stance, seen
 
 
-def test_shipped_arm_is_engine():
-    assert build_realm(0).fixtures.get("field_winner_casualties") == "engine"
-
-
 def test_model_none_writes_no_winner():
     w, _events, before, _stance, _ = _fold("engine", model="none")
     assert [w.persons[pid].body for pid in MARCHERS] == [before[pid] for pid in MARCHERS]

@@ -158,20 +158,30 @@ def _arm(arm):
 
 
 @pytest.mark.usefixtures("seat_at_success")
-@pytest.mark.parametrize("arm,kind", [("ii_none_held", "revoke.no_resolution"),
-                                      ("iii_not_a_concurring_body", "revoke.unauthorized"),
-                                      ("iv_former_king", "revoke.no_resolution")])
-def test_deposition_refusals(arm, kind):
+def test_deposition_refusals():
     """(ii) the Confessor holds no resolution (it went elsewhere) -> refused at the record conjunct; (iii) the resolution held by a revoker
     whose seat is of no `concurring_bodies` body -> refused at the gate's rule (`authority`); (iv) the resolution names a former King (the
     throne passed to the heir) -> refused at the holder clause. The throne's holder is unchanged in each. CONTROL (one clause away): the
     `control` arm -- the Regent's resolution in the Confessor's hand against the King who holds the throne -- strips it."""
-    w, d, act = _arm("control")
-    assert _kinds(_fold(w, d, act)) == ["tenure.closed"] and _holders(w, THRONE) == []
-    w, d, act = _arm(arm)
-    before = _holders(w, THRONE)
-    assert _kinds(_fold(w, d, act)) == [kind], arm
-    assert _holders(w, THRONE) == before and before, arm
+    cases = [("ii_none_held", "revoke.no_resolution"),
+                                          ("iii_not_a_concurring_body", "revoke.unauthorized"),
+                                          ("iv_former_king", "revoke.no_resolution")]
+
+    def check(arm, kind):
+        w, d, act = _arm("control")
+        assert _kinds(_fold(w, d, act)) == ["tenure.closed"] and _holders(w, THRONE) == []
+        w, d, act = _arm(arm)
+        before = _holders(w, THRONE)
+        assert _kinds(_fold(w, d, act)) == [kind], arm
+        assert _holders(w, THRONE) == before and before, arm
+
+    failures = []
+    for case in cases:
+        try:
+            check(*case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 @pytest.mark.usefixtures("seat_at_success")

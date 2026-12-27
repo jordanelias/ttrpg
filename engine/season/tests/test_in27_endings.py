@@ -273,20 +273,6 @@ def test_it_is_not_reached_when_one_settled_territory_is_held_by_another_faction
     assert [r.ending for r in Q.endings_reached(w)] == ["peninsular_sovereignty"]
 
 
-def test_in27_one_faction_is_not_met_by_a_holder_who_commits_elsewhere():
-    """KILLS `want = set(facs)` (A-F2 ii): with every realm territory a Crown man's but one, that last
-    holder's own `commit` goes to the CHURCH. The holders now cohere under two factions, so `one_faction`
-    fails and nothing is reported, though an act opened an edge the mutated condition would read."""
-    w = build_realm(0)
-    last = _all_but_one_under_the_crown(w)
-    _admit(w, last, CHURCH, "stray")
-    kinds = _fold(w, SeasonDriver(w), Act(id="in27_stray", actor=last, verb="commit", payload={"subject": CHURCH}))
-    assert kinds[-1] == "commitment.made" and Q.faction_holding(w, last) == CHURCH, kinds
-    assert not Q._ending_edges(w, _row("peninsular_sovereignty"))
-    w.fixtures = w.fixtures.sweep("era_quiet_seasons", 0)   # only the gate and the condition can hold it now
-    assert Q.endings_reached(w) == [], "holders under two factions were read as under one"
-
-
 def test_in27_a_king_who_commits_to_a_third_faction_is_no_theocracy():
     """KILLS deleting `set(facs) != want` (A-F2 i): the built realm's King releases the Crown and commits
     by act to a rostered faction that is neither the Crown nor the Church. He coheres under a faction,
@@ -399,7 +385,7 @@ def _state(w):
     return w.content_hash(), len(w.log), list(w.writes)
 
 
-def test_in27_the_query_and_the_season_step_write_nothing(monkeypatch):
+def test_in27_the_queries_and_the_season_step_write_nothing(monkeypatch):
     """Called on a world that HAS reached an ending (so the Query does its whole walk), the Query moves
     no hash, log or write; and a season whose step reports that ending leaves the world byte-equal to
     the same season with the Query not called."""
@@ -407,6 +393,12 @@ def test_in27_the_query_and_the_season_step_write_nothing(monkeypatch):
     before = _state(w)
     assert Q.endings_reached(w), "fixture: the Query must have something to report"
     assert _state(w) == before, "calling the Query moved the world"
+    with monkeypatch.context() as m:                  # `endings_near`, on a world with nothing left to be near to
+        quiet = _confer_world(m)
+        quiet.tick += 5
+        held = _state(quiet)
+        assert Q.endings_reached(quiet) and Q.endings_near(quiet) == []
+        assert _state(quiet) == held
     kw = dict(contest_max_depth=w.fixtures.get("contest_max_depth"))
 
     called = SeasonDriver(w).season(P.NOCHOOSE, question=None, **kw)
@@ -432,7 +424,21 @@ def _load(members):
     return R._load_endings(members, R.FACTIONS, R.RUNG_KINDS, R.OFFICE_POSTS)
 
 
-@pytest.mark.parametrize("row, says", [
+BAND_ROW = {"victory": False, "holds": {"site_band": "bulk_shipping", "of": "harbour"}, "source": "a test fixture"}
+BAND_REFUSALS = [
+    ({"site_band": "bulk_shipping", "of": "harbour"}, {"under": "Valorsmark"}, "under"),
+    ({"site_band": "bulk_shipping", "of": "harbour"}, {"victory": True}, "victory"),
+    ({"site_band": "bulk_shipping"}, {}, "no `of:`"),
+    ({"site_band": "deep_mining", "of": "harbour"}, {}, "not in"),
+    ({"site_band": "bulk_shipping", "of": "dwelling"}, {}, "floors"),
+    ({"site_band": "bulk_shipping", "of": "nowhere"}, {}, "site_kinds"),
+    ({"site_band": "no_such_band", "of": "all"}, {}, "not in"),
+    ({"site_band": "bulk_shipping", "of": "harbour", "settled": True}, {}, "holds"),
+    ({"post": "King", "of": "harbour"}, {"under": "Valorsmark"}, "holds"),
+]
+
+
+MALFORMED_ROWS = [
     ("not a row", "is not a row"),
     (dict(_GOOD, threshold=3), "unknown key"),
     (dict(_GOOD, victory="yes"), "victory"),
@@ -449,32 +455,41 @@ def _load(members):
     (dict(_GOOD, under="Church"), "under"),
     (dict(_GOOD, under=["Church of Solmund"]), "under"),                        # non-scalar, refused by name
     ({k: v for k, v in _GOOD.items() if k != "source"}, "source"),
-])
-def test_in27_the_loader_refuses_a_malformed_ending_row_naming_it(row, says):
+]
+
+
+def test_in27_the_loader_refuses_every_malformed_ending_row_naming_it():
+    """The control first: the good rows load, and `settled: true` is admitted where it may stand (beside `rung_kind`), as is `of: all`. Then each
+    malformed row is refused naming it. GD-1: *the sole victory condition* -- the shipped roster carries exactly one, and a second is refused.
+    v17 B12b.05 gate (7): `site_band` is refused beside `under:` and `victory: true`, with no `of:`, with a band the kind's floors lack, with an
+    `of:` that is no kind or a kind with no floors, and `of:` beside any other selector."""
     assert _load({"ok": _GOOD})["ok"].holds == ("post", "King"), "control: the good row loads"
-    with pytest.raises(Unspecified) as e:
-        _load({"ok": _GOOD, "bad_row": row})
-    assert "'bad_row'" in str(e.value) and says in str(e.value), str(e.value)
-
-
-def test_in27_the_loader_admits_settled_true_beside_rung_kind():
-    """The control of the refusals above: the optional key is admitted where it may stand."""
     row = _load({"ok": dict(_GOOD, holds={"rung_kind": "territory", "settled": True})})["ok"]
     assert row.holds == ("rung_kind", "territory") and row.settled is True, row
     assert _load({"ok": dict(_GOOD, holds={"rung_kind": "territory"})})["ok"].settled is False
-
-
-def test_in27_the_loader_refuses_a_second_victory_row():
-    """GD-1: *the sole victory condition*. The shipped roster carries exactly one."""
     assert [n for n, r in R.ENDINGS.items() if r.victory] == ["peninsular_sovereignty"]
-    with pytest.raises(Unspecified, match="victory"):
-        _load({"a": dict(_GOOD, victory=True), "b": dict(_GOOD, victory=True)})
+    assert _load({"ok": BAND_ROW})["ok"].holds == ("site_band", "bulk_shipping")
+    assert _load({"ok": dict(BAND_ROW, holds={"site_band": "bulk_shipping", "of": "all"})})["ok"].of == "all"
+    cases = [(f"row {n}", {"ok": _GOOD, "bad_row": bad}, ("'bad_row'", says)) for n, (bad, says) in enumerate(MALFORMED_ROWS)]
+    cases += [(f"site_band {n}", {"ok": BAND_ROW, "bad_row": dict(BAND_ROW, holds=holds, **extra)}, ("'bad_row'", says))
+              for n, (holds, extra, says) in enumerate(BAND_REFUSALS)]
+    cases.append(("second victory", {"a": dict(_GOOD, victory=True), "b": dict(_GOOD, victory=True)}, ("victory",)))
+    assert len(cases) >= 26, len(cases)
+    failures = []
+    for name, members, says in cases:
+        try:
+            _load(members)
+            failures.append(f"{name}: not refused")
+        except Unspecified as e:
+            failures += [f"{name}: refusal lacks {t!r}: {e}" for t in says if t not in str(e)]
+    assert not failures, failures
 
 
 # ======================================================================================
 # (e) THE STEP EXECUTES IN A REAL SEASON, AND THE BUILT REALM REACHES NOTHING
 # ======================================================================================
 
+@pytest.mark.stretches(1)
 def test_in27_two_seasons_of_the_built_realm_run_the_step_and_report_no_ending(monkeypatch):
     """`season()` on `build_realm(0)`, twice: the Query is CALLED (spied, once per season, on this world)
     and its answer is that season's reported `endings`, `[]`. (The seasons' hashes are `_realm_goldens.py`'s; this
@@ -609,14 +624,6 @@ def test_the_endings_not_reached_are_listed_by_name_and_place_never_as_one_figur
     assert [kind for kind, _ in near.troubles] == ["civil_war"], near
 
 
-def test_the_queries_write_nothing(monkeypatch):
-    w = _confer_world(monkeypatch)
-    w.tick += 5
-    before = _state(w)
-    assert Q.endings_reached(w) and Q.endings_near(w) == []
-    assert _state(w) == before
-
-
 # ======================================================================================
 # (g) B12b.05: AN ENDING OVER THE CONDITION OF SITES, REACHED BY A DRAW (`09_WR_B_weather_with_memory_and_the_year` edit 4)
 # ======================================================================================
@@ -624,7 +631,6 @@ def test_the_queries_write_nothing(monkeypatch):
 # grammar the loader admits is the grammar the Query reads. Nothing here is a shipped row: none uses the selector.
 
 SEEDS = range(200)
-BAND_ROW = {"victory": False, "holds": {"site_band": "bulk_shipping", "of": "harbour"}, "source": "a test fixture"}
 
 
 def _three_harbours(monkeypatch, *conditions):
@@ -699,30 +705,3 @@ def test_site_band_two_calls_one_answer_no_ordinal(monkeypatch):
     assert checked >= 40 and hits and _state(w) == before and ordinal() == ords
     got = hits[0]
     assert got.ending == "harbours_fail" and len(got.holds) == 3, got
-
-
-BAND_REFUSALS = [
-    ({"site_band": "bulk_shipping", "of": "harbour"}, {"under": "Valorsmark"}, "under"),
-    ({"site_band": "bulk_shipping", "of": "harbour"}, {"victory": True}, "victory"),
-    ({"site_band": "bulk_shipping"}, {}, "no `of:`"),
-    ({"site_band": "deep_mining", "of": "harbour"}, {}, "not in"),
-    ({"site_band": "bulk_shipping", "of": "dwelling"}, {}, "floors"),
-    ({"site_band": "bulk_shipping", "of": "nowhere"}, {}, "site_kinds"),
-    ({"site_band": "no_such_band", "of": "all"}, {}, "not in"),
-    ({"site_band": "bulk_shipping", "of": "harbour", "settled": True}, {}, "holds"),
-    ({"post": "King", "of": "harbour"}, {"under": "Valorsmark"}, "holds"),
-]
-
-
-def test_site_band_refused_with_under_or_victory():
-    """Gate (7): the loader refuses `site_band` beside `under:` and beside `victory: true`, with no `of:`, with a band the kind's floors lack, with
-    an `of:` that is no kind or a kind with no floors, and `of:` beside any other selector. The controls: the good row loads, `of: all` loads."""
-    assert _load({"ok": BAND_ROW})["ok"].holds == ("site_band", "bulk_shipping")
-    assert _load({"ok": dict(BAND_ROW, holds={"site_band": "bulk_shipping", "of": "all"})})["ok"].of == "all"
-    checked = 0
-    for holds, row_extra, says in BAND_REFUSALS:
-        with pytest.raises(Unspecified) as e:
-            _load({"ok": BAND_ROW, "bad_row": dict(BAND_ROW, holds=holds, **row_extra)})
-        assert "'bad_row'" in str(e.value) and says in str(e.value), str(e.value)
-        checked += 1
-    assert checked == len(BAND_REFUSALS) >= 9

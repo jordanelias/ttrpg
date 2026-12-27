@@ -89,8 +89,10 @@ def test_h11_shipped_table_loads_and_its_sign_test_reads_both_clauses():
 
 # ------------------------------------------------------------------------- the falsifier, planted
 
-@pytest.mark.parametrize("mode", sorted(FAN_OUT_MODES))
-def test_h11_an_observed_violation_scars_each_observer_on_his_violated_holdings(monkeypatch, mode):
+_CASES_H11_AN_OBSERVED_VIOLATION_SCARS_EACH_OBSERVER_ON_HIS_VIOLATED_HOLDINGS = sorted(FAN_OUT_MODES)
+
+
+def _check_h11_an_observed_violation_scars_each_observer_on_his_violated_holdings(monkeypatch, mode):
     """Control 1 (no holdings) and control 2 (shipped table) leave everyone unscarred; the rebound
     table scars exactly the observers, on exactly the holdings the table says `fight` violates,
     once each, and writes no `conviction`."""
@@ -123,6 +125,22 @@ def test_h11_an_observed_violation_scars_each_observer_on_his_violated_holdings(
         assert unseen, f"{mode}: everyone observed, so nobody tests the non-observer"
         assert not unseen & set(scars), (unseen, scars)
     assert all(p.conviction == _HOLDING for p in w.persons.values()), "H11 wrote `conviction`"
+
+
+def test_h11_an_observed_violation_scars_each_observer_on_his_violated_holdings(monkeypatch):
+    """Under every fan-out mode an observed violation scars the observers only."""
+    cases = []
+    assert len(_CASES_H11_AN_OBSERVED_VIOLATION_SCARS_EACH_OBSERVER_ON_HIS_VIOLATED_HOLDINGS) >= 3
+    cases += [(f"h11_an_observed_violation_scars_each_observer_on_his_violated_holdings {c!r}", lambda m, sub, c=c: _check_h11_an_observed_violation_scars_each_observer_on_his_violated_holdings(monkeypatch=m, mode=c)) for c in _CASES_H11_AN_OBSERVED_VIOLATION_SCARS_EACH_OBSERVER_ON_HIS_VIOLATED_HOLDINGS]
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            with monkeypatch.context() as m:
+                case(m, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 def test_h11_a_per_affiliation_cell_scars_only_that_holding(monkeypatch):
@@ -165,7 +183,7 @@ def _shipped():
     return table("affiliation_engagement")
 
 
-def test_h11_loader_accepts_the_shipped_table_and_refuses_each_planted_defect():
+def _check_h11_loader_accepts_the_shipped_table_and_refuses_each_planted_defect():
     shared, cells = A._load_engagement(_shipped(), A.SHARED_COLUMN)
     assert shared == A.SHARED_COLUMN and cells == A.ENGAGEMENT
     some_aff = _ROSTER[0]
@@ -190,7 +208,7 @@ def test_h11_loader_accepts_the_shipped_table_and_refuses_each_planted_defect():
         A._load_engagement({A.SHARED_COLUMN: {verb: None}}, A.SHARED_COLUMN)
 
 
-def test_h11_loader_refuses_a_name_on_both_the_affiliation_and_pursuit_rosters(monkeypatch):
+def _check_h11_loader_refuses_a_name_on_both_the_affiliation_and_pursuit_rosters(monkeypatch):
     """`Person.scar` keys both rosters at once, so one name on both would merge two counts. The
     loader imports `rosters.PURSUITS` at call time, so rebinding it here is what the check reads;
     the control is the same call on the shipped rosters, which loads."""
@@ -199,6 +217,22 @@ def test_h11_loader_refuses_a_name_on_both_the_affiliation_and_pursuit_rosters(m
     monkeypatch.setattr(R, "PURSUITS", tuple(R.PURSUITS) + (_ROSTER[0],))
     with pytest.raises(Forbidden, match="name both an affiliation and a pursuit"):
         A._load_engagement(_shipped(), A.SHARED_COLUMN)
+
+
+def test_h11_loader_accepts_the_shipped_table_and_refuses_each_planted_defect(monkeypatch):
+    """The affiliation engagement loader refuses every planted defect."""
+    cases = []
+    cases.append(("h11_loader_accepts_the_shipped_table_and_refuses_each_planted_defect", lambda m, sub: _check_h11_loader_accepts_the_shipped_table_and_refuses_each_planted_defect()))
+    cases.append(("h11_loader_refuses_a_name_on_both_the_affiliation_and_pursuit_rosters", lambda m, sub: _check_h11_loader_refuses_a_name_on_both_the_affiliation_and_pursuit_rosters(monkeypatch=m)))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            with monkeypatch.context() as m:
+                case(m, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 def test_h11_witness_cannot_reach_the_scar_row():

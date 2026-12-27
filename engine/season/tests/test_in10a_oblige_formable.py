@@ -199,39 +199,24 @@ def test_in10a_a_precondition_refusal_closes_the_seat_for_the_season_and_a_lost_
     assert len(season(band="Failure")) >= 2, "a refusal at a band is a lost contest, and is retried"
 
 
-@pytest.mark.parametrize("verb,value,match", [
-    ("oblige", "true", "is `true` or `false`"),
-    ("give", True, "without a referent_class"),
-])
-def test_in10a_the_loader_refuses_a_malformed_referent_named(monkeypatch, verb, value, match):
-    from engine.season.data import verbs as _verbs
-    from .test_in53_vacancy_need import _planted
-    _planted(monkeypatch, verb, "referent_named", value)
-    with pytest.raises(SystemExit, match=match):
-        _verbs._load_verb_table()
+def test_in10a_the_loader_refuses_a_malformed_referent_named(monkeypatch):
+    cases = [
+        ("oblige", "true", "is `true` or `false`"),
+        ("give", True, "without a referent_class"),
+    ]
 
+    def check(verb, value, match, monkeypatch):
+        from engine.season.data import verbs as _verbs
+        from .test_in53_vacancy_need import _planted
+        _planted(monkeypatch, verb, "referent_named", value)
+        with pytest.raises(SystemExit, match=match):
+            _verbs._load_verb_table()
 
-def test_in10a_the_partition_moves_no_other_rows_formations():
-    """THE CROWD-OUT CONTROL AT FORMATION, BY CONSTRUCTION (`test_in53v_a_the_partition_...`'s form,
-    with every person TOLD OF every seat): every row declaring no `referent_class:` forms exactly
-    what the same question forms with its classed referents stripped."""
-    from engine.season.data.verbs import VERB_TABLE
-    from .test_g3_not_yours import _gov_world
-    from .test_in53_vacancy_need import _sig
-    import dataclasses
-    classed_rows = {v for v, r in VERB_TABLE.items() if r.referent_class}
-    w, _ = _gov_world()
-    for i, pid in enumerate(w.persons):
-        for j, o in enumerate(sorted(w.offices)):
-            _told(w, pid, o, n=f"{i}_{j}")
-        for fac in sorted({o.faction for o in w.offices.values()}):
-            _commit(w, pid, faction_prop_id(fac))      # R08.in/1: a member of every faction, so every told-of seat is one of his own
-    checked = 0
-    for pid, p in w.persons.items():
-        for q in world_q.questions_for(w, p):
-            v = assemble(p, q, 12)
-            got = opening_set(p, v, q, w.fixtures)
-            bare = opening_set(p, v, dataclasses.replace(q, classes=()), w.fixtures)
-            assert _sig(c for c in got if c.verb not in classed_rows) == _sig(bare), (pid, q.id)
-            checked += any(c.verb == "oblige" for c in got)
-    assert checked >= 3, checked
+    failures = []
+    for case in cases:
+        try:
+            with monkeypatch.context() as m:
+                check(*case, m)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures

@@ -72,17 +72,35 @@ def test_fa06_the_shipped_file_covers_every_seated_organization(shipped):
     assert (c["goals"], c["goal_orientation"], c["goal_dropped"]) == (15, 24, 0)   # AIM-1: the Praefectures goal is the 15th minted
 
 
-@pytest.mark.parametrize("gone, named", [
+_CASES_FA06_THE_READING_LISTS_EXACTLY_THE_ORGANIZATION_A_DELETED_ROW_LEAVES_BARE = [
     ("goal_guild_masters_trade", "body 'Guild'"),
     ("goal_varfell_southernmost_dominion", "faction 'Varfell'"),
-])
-def test_fa06_the_reading_lists_exactly_the_organization_a_deleted_row_leaves_bare(
+]
+
+
+def _check_fa06_the_reading_lists_exactly_the_organization_a_deleted_row_leaves_bare(
         monkeypatch, tmp_path, shipped, gone, named):
     rows = [r for r in _shipped_rows() if r["id"] != gone]
     if gone == "goal_varfell_southernmost_dominion":     # Varfell holds three rows; delete them all
         rows = [r for r in rows if r["org"] != {"faction": "Varfell"}]
     _plant(monkeypatch, tmp_path, rows)
     assert goals_missing(shipped, goals.goals()) == [named]
+
+
+def test_fa06_the_reading_lists_exactly_the_organization_a_deleted_row_leaves_bare(monkeypatch, tmp_path, shipped):
+    """Deleting a goal row names exactly the organization left bare."""
+    cases = []
+    cases += [(f"fa06_the_reading_lists_exactly_the_organization_a_deleted_row_leaves_bare {c!r}", lambda m, sub, c=c: _check_fa06_the_reading_lists_exactly_the_organization_a_deleted_row_leaves_bare(monkeypatch=m, tmp_path=sub, shipped=shipped, gone=c[0], named=c[1])) for c in _CASES_FA06_THE_READING_LISTS_EXACTLY_THE_ORGANIZATION_A_DELETED_ROW_LEAVES_BARE]
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = tmp_path / str(n)
+            sub.mkdir()
+            with monkeypatch.context() as m:
+                case(m, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 # ---------------------------------------------------------------------------------------------------

@@ -40,23 +40,33 @@ def planted(monkeypatch):
     return plant
 
 
-def test_an_adjacent_pair_is_one_leg_apart(realm):
+def _check_an_adjacent_pair_is_one_leg_apart(realm):
     path, cost = world_q.route(realm, S("S-001"), S("S-002"))
     assert path == (S("S-001"), S("S-002")) and cost == 1.0
     assert world_q.road_days(realm, S("S-001"), S("S-002")) == 7
 
 
-def test_aschenbach_is_four_legs_away(realm):
+def _check_aschenbach_is_four_legs_away(realm):
     """The card's probe: S-001 -> S-013 is five edges at cost 7.0, `ceil(7.0 / 2.0)` = 4 legs of seven days."""
     path, cost = world_q.route(realm, S("S-001"), S("S-013"))
     assert len(path) == 6 and path[0] == S("S-001") and path[-1] == S("S-013") and cost == 7.0
     assert world_q.road_days(realm, S("S-001"), S("S-013")) == 28
 
 
-def test_a_journey_inside_one_settlement_has_no_road_and_one_from_no_settlement_is_a_leg(realm):
+def _check_a_journey_inside_one_settlement_has_no_road_and_one_from_no_settlement_is_a_leg(realm):
     assert world_q.route(realm, S("S-001"), S("S-001")) == ((), 0.0)
     assert world_q.route(realm, "terr_T1", S("S-002")) == ((), 0.0)
     assert world_q.road_days(realm, S("S-001"), S("S-001")) == 0 and world_q.road_days(realm, "terr_T1", S("S-002")) == 7
+
+
+def test_road_days_count_legs_between_settlements(realm):
+    failures = []
+    for check in (_check_an_adjacent_pair_is_one_leg_apart, _check_aschenbach_is_four_legs_away, _check_a_journey_inside_one_settlement_has_no_road_and_one_from_no_settlement_is_a_leg):
+        try:
+            check(realm)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{check.__name__}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_journey_into_t16_is_still_travel_blocked(realm):
@@ -68,7 +78,7 @@ def test_journey_into_t16_is_still_travel_blocked(realm):
     assert _eff_move(realm, act) is NO_CHANGE
 
 
-def test_nested_mountain_pass_costs_two_not_999(realm, planted):
+def _check_nested_mountain_pass_costs_two_not_999(realm, planted):
     """A settlement inside a `mountain_pass` polygon nested in a `mountain` reads the smaller polygon (`terrain_type_at`'s smallest-area
     match), so entering it costs the matrix's 2.0 and the journey is not blocked."""
     planted("S-002", (1400, 150))
@@ -76,12 +86,22 @@ def test_nested_mountain_pass_costs_two_not_999(realm, planted):
     assert path == (S("S-001"), S("S-002")) and cost == 2.0
 
 
-def test_route_through_mountain_interior_is_none(realm, planted):
+def _check_route_through_mountain_interior_is_none(realm, planted):
     """Inside the mountain and outside both passes the ground costs the matrix's `mountain` entry: the settlement may not be entered, so
     the route is `None` (and `road_days` with it)."""
     planted("S-002", (800, 150))
     assert world_q.route(realm, S("S-001"), S("S-002")) is None
     assert world_q.road_days(realm, S("S-001"), S("S-002")) is None
+
+
+def test_a_mountain_blocks_the_road_except_through_its_pass(realm, planted):
+    failures = []
+    for check in (_check_nested_mountain_pass_costs_two_not_999, _check_route_through_mountain_interior_is_none):
+        try:
+            check(realm, planted)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{check.__name__}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_days_on_a_road_go_by_the_leg_and_by_who_travels():

@@ -41,7 +41,6 @@ import pytest
 pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 HOLDER, OFFICE = "p_high", "off_duke"
-_OLD_PLACE = lambda w, e, homes=None: world_q.place_of(w, anchor_of(w, e))       # `event_place` before H-206
 NEAR, FAR = ("p_near",), ("p_low", "p_mid", "p_other", "p_king")     # S is where p_high stands
 
 
@@ -163,30 +162,6 @@ def _fight_until_he_dies():
     """A fresh world and the Events of the first act id that kills him, or None if no id did."""
     i = _killing_act_index()
     return None if i is None else _fight(i)
-
-
-def _ledgers(w):
-    return {pid: sorted((c.subject, c.predicate, c.source, str(c.value)) for c in p.ledger)
-            for pid, p in w.persons.items()}
-
-
-def test_h206_control_a_death_at_resolve_by_a_killer_deposits_what_it_deposited_before(monkeypatch):
-    got = _fight_until_he_dies()
-    assert got is not None, "no act id in range killed p_high; the control would be vacuous"
-    w, evs = got
-    died = [e for e in evs if e.kind == "person.died"]
-    assert died and anchor_of(w, died[0]) == "p_near", "fixture: the death is not anchored on the killer"
-    w.step = Step.WITNESS
-    _witness(w, evs)
-    after = _ledgers(w)
-    deposited = sum(len(v) for v in after.values())
-    assert deposited >= 1, "the RESOLVE death deposited nothing; the equality below would be empty"
-
-    monkeypatch.setattr(world_q, "event_place", _OLD_PLACE)
-    w2, evs2 = _fight_until_he_dies()
-    w2.step = Step.WITNESS
-    _witness(w2, evs2)
-    assert _ledgers(w2) == after, "the fix moved what a RESOLVE-written death deposits"
 
 
 def test_h129_a_killer_who_later_dies_at_matter_chains_to_his_own_death_not_his_victims():

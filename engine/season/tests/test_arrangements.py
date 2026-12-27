@@ -5,11 +5,12 @@ Falsifiers named by the source docs this position builds from (`21_RECONCILIATIO
 declared-disposal row with no quorum fails the load; a thirteenth (here: another, beyond the
 seeded rows) arrangement loads with no code change. Scoped to the FIFTEEN rows (the NINE seeded games plus four new at B24p.03 and two seat-filling at B21c.02; three until v9 SC-03a,
 seven until v9 SC-04, eight until v10 SC-04; `arrangements.yaml`'s own header states why not all twelve). B27.16 deleted the `speech_kinds:` roster and six row keys nothing read; a row that carries
-one is refused as an unknown key (`test_a_fifteenth_key_fails_naming_the_row`'s refusal).
+one is refused as an unknown key (`test_the_loader_refuses_every_malformed_arrangement_row`'s refusal).
 """
 
 from __future__ import annotations
 
+import re
 import textwrap
 
 import pytest
@@ -17,55 +18,6 @@ import pytest
 from ..data import arrangements as A
 from ..data import verbs as _verbs
 from ..data.rosters import load_yaml
-
-
-def test_the_thirteen_arrangements_load():
-    """THREE until v9 SC-03a, which seeded four `<tenure>` rows (`arrangements.yaml`'s header)
-    once `detain` and `ban` became `tenure_kinds` members; EIGHT since v9 SC-04 seeded the fifth,
-    `excommunication_deliberation`; NINE since v10 SC-04 seeded `negotiation` (a `consent` close); THIRTEEN since B24p.03 added `conversation`,
-    `interrogation` (a questioning: the tree's old `interrogation` is now `examination`), `rally` and `audience`; FIFTEEN since v12 B21c.02
-    (v11 CR-35) seeded `election` and `succession` (`disposes: hold`, `close: declared`). The four dispose those two
-    kinds and nothing else, each a `bench` close -- the loader stays green on them (the position's own falsifier clause)."""
-    assert set(A.ARRANGEMENTS) == {"arbitration", "parliamentary_debate", "council_of_state",
-                                   "legal_trial", "tribunal", "examination",
-                                   "inquisition_hearing", "excommunication_deliberation",
-                                   "negotiation", "conversation", "interrogation", "rally", "audience",
-                                   "election", "succession"}
-    assert len(A.ARRANGEMENTS) == 15
-    sc03a = ("legal_trial", "tribunal", "examination", "inquisition_hearing")
-    assert {A.ARRANGEMENTS[r]["disposes"] for r in sc03a} == {"detain", "ban"}
-    assert all(A.ARRANGEMENTS[r]["close"] == "bench" for r in sc03a)
-    # §E.2's own differences, each locatable in the row (B24p.03: `order`, which said "when scripted", is gone; both rows are the one `inquisition` rite).
-    # (B24a.04: the hearing names `inquisitorial`, the `inquisition` rite's cells with `disclosed: false` written out; the examination keeps `inquisition`.)
-    assert A.ARRANGEMENTS["examination"]["rite"] == "inquisition" and A.ARRANGEMENTS["inquisition_hearing"]["rite"] == "inquisitorial"
-    assert {k: v for k, v in A.RITES["inquisitorial"].items() if k != "id"} == {k: v for k, v in A.RITES["inquisition"].items() if k != "id"} | {"disclosed": False}
-    assert (A.ARRANGEMENTS["tribunal"]["floor"], A.ARRANGEMENTS["legal_trial"]["floor"]) == \
-        ("admitted", "open")
-    # v9 SC-04: the fifth `<tenure>` row. #453 §8.1 reads excommunication as a `ban` (an opening), and it
-    # shares the Church bench's kind with `inquisition_hearing`; its other keys are §E.2's own block
-    # (03_PARAMETERS.md:648-654), each locatable: a closed, rank-ordered deliberation.
-    exc = A.ARRANGEMENTS["excommunication_deliberation"]
-    assert exc["disposes"] == A.ARRANGEMENTS["inquisition_hearing"]["disposes"] == "ban"
-    # v11 CR-34: the first `declared` row (C-7), `quorum: 2` -- `test_cr34_declared_disposal.py` reads the vote.
-    assert (exc["close"], exc["quorum"], exc["floor"], exc["rite"]) == (
-        "declared", 2, "closed", "default")        # B24.09: the one default rite, which the six judicial and deliberative rows name
-    assert [r for r, row in A.ARRANGEMENTS.items() if row["close"] == "declared"] == [
-        "excommunication_deliberation", "election", "succession"]      # B21c.02 (CR-35 step 4): the two seat-filling rows, seeded `declared`
-    for r in ("election", "succession"):
-        assert (A.ARRANGEMENTS[r]["disposes"], A.ARRANGEMENTS[r]["quorum"]) == ("hold", 1), r
-    # v10 SC-04: `negotiation`, the one `consent` close (was `mutual`) -- the deciders are the parties, so no bench
-    # (`bench_basis: none`); §E.2's block (03_PARAMETERS.md:553-565) read key by key; `succession` is CR-35's, seeded at B21c.02 (above).
-    neg = A.ARRANGEMENTS["negotiation"]
-    assert (neg["close"], neg["bench_basis"], neg["floor"], neg["rite"], neg["disposes"]) == (
-        "consent", "none", "closed", "negotiation", "oblige")
-    assert neg["admits"] == ("record", "testimony", "construal") and neg["quorum"] is None      # B25.17: `construal` joins every row that admits `record`
-    assert A.ARRANGEMENTS["arbitration"]["close"] == "bench"
-    parl = A.ARRANGEMENTS["parliamentary_debate"]
-    cos = A.ARRANGEMENTS["council_of_state"]
-    # `03_PARAMETERS.md` §E.2: "the same shape, and the opposite trade" -- every difference between
-    # the two is locatable in the row, which is PART D's own claim under test.
-    assert parl["floor"] != cos["floor"]
-    assert parl["disposes"] == cos["disposes"] == "Record"
 
 
 def _reload_with(extra_yaml_text: str):
@@ -108,8 +60,12 @@ def test_another_arrangement_loads_with_no_code_change():
     assert "summons" in arrangements and len(arrangements) == len(A.ARRANGEMENTS) + 1
 
 
-def test_a_fifteenth_key_fails_naming_the_row():
-    extra = textwrap.dedent("""
+def test_the_loader_refuses_every_malformed_arrangement_row():
+    """A fifteenth key, a `declared` disposal row with no quorum, a quorum on a non-`declared` row, and a `disposes` map reaching a band `determine` does not write an edge at
+    (`Failure`: its own write is the `failed` stage, B27.01; refused by the load-time cross-check against `VERB_TABLE`, `verbs.check_disposes_bands`, run at import over the shipped
+    rows) or naming a key outside the ladder, an empty map, or a value that is no kind or has no `disposal:` row. Each is refused naming the row. CONTROL: the shipped rows pass,
+    and a `declared` row with a quorum loads."""
+    fifteenth = textwrap.dedent("""
         arrangements:
           - id:               bad_row
             rite:               trial
@@ -124,12 +80,7 @@ def test_a_fifteenth_key_fails_naming_the_row():
             standard:     plain
             scale:              settlement
     """)
-    with pytest.raises(SystemExit, match=r"bad_row.*unknown key.*scale"):
-        _reload_with(extra)
-
-
-def test_a_declared_disposal_row_with_no_quorum_fails_the_load():
-    extra = textwrap.dedent("""
+    no_quorum = textwrap.dedent("""
         arrangements:
           - id:               vote
             rite:               trial
@@ -143,32 +94,7 @@ def test_a_declared_disposal_row_with_no_quorum_fails_the_load():
             disposes:           none
             standard:     plain
     """)
-    with pytest.raises(SystemExit, match=r"vote.*no `quorum:`"):
-        _reload_with(extra)
-
-
-def test_a_declared_disposal_row_with_a_quorum_loads():
-    extra = textwrap.dedent("""
-        arrangements:
-          - id:               vote
-            rite:               trial
-            turns:              [2, 5]
-            authority:          polity
-            reason_lean:        0
-            close:          declared
-            bench_basis:        determine
-            floor:              closed
-            admits:             []
-            disposes:           none
-            standard:     plain
-            quorum:             0.5
-    """)
-    arrangements = _reload_with(extra)
-    assert arrangements["vote"]["quorum"] == 0.5
-
-
-def test_quorum_on_a_non_declared_row_fails_the_load():
-    extra = textwrap.dedent("""
+    stray_quorum = textwrap.dedent("""
         arrangements:
           - id:               stray_quorum
             rite:               trial
@@ -183,8 +109,42 @@ def test_quorum_on_a_non_declared_row_fails_the_load():
             standard:     plain
             quorum:             0.5
     """)
-    with pytest.raises(SystemExit, match=r"stray_quorum.*quorum"):
-        _reload_with(extra)
+    assert _reload_with(textwrap.dedent("""
+        arrangements:
+          - id:               vote
+            rite:               trial
+            turns:              [2, 5]
+            authority:          polity
+            reason_lean:        0
+            close:          declared
+            bench_basis:        determine
+            floor:              closed
+            admits:             []
+            disposes:           none
+            standard:     plain
+            quorum:             0.5
+    """))["vote"]["quorum"] == 0.5          # control
+    base = _row_text("arbitration")
+    _verbs.check_disposes_bands(A.ARRANGEMENTS)                                  # control: the shipped rows pass
+    planted = A._load_arrangement({**base, "disposes": {"Success": "detain", "Failure": "ban"}})
+    cases = [
+        ("fifteenth key", lambda: _reload_with(fifteenth), r"bad_row.*unknown key.*scale"),
+        ("declared, no quorum", lambda: _reload_with(no_quorum), r"vote.*no `quorum:`"),
+        ("quorum on a bench row", lambda: _reload_with(stray_quorum), r"stray_quorum.*quorum"),
+        ("map reaches Failure", lambda: _verbs.check_disposes_bands({"arbitration": planted}), r"'arbitration'.*\['Failure'\]"),
+    ]
+    for bad, why in (({"Success": "detain", "Legendary": "ban"}, r"Legendary"), ({}, r"no band"), ({"Success": "hold_court"}, r"hold_court"), ({"Success": "knot"}, r"disposal")):
+        cases.append((f"disposes {bad}", lambda bad=bad: A._load_arrangement({**base, "disposes": bad}), why))
+    assert len(cases) >= 8
+    failures = []
+    for name, load, match in cases:
+        try:
+            load()
+            failures.append((name, "nothing raised"))
+        except SystemExit as e:
+            if not re.search(match, str(e)):
+                failures.append((name, str(e)))
+    assert not failures, failures
 
 
 def test_c1_is_a_report_not_a_refusal_and_is_honest_about_todays_state():
@@ -304,20 +264,3 @@ def test_a_scalar_disposes_normalises_to_itself():
     mapped = A._load_arrangement({**_row_text("arbitration"), "disposes": {"Overwhelming": "ban", "Partial": "oblige", "Success": "detain"}})
     assert mapped["disposes"] == "detain" and A.kind_at(mapped, "Overwhelming") == "ban" and A.kind_at(mapped, "Partial") == "oblige"
     assert A.kinds_of(mapped) == {"ban", "detain", "oblige"} and A.kind_at(mapped, "Failure") is None
-
-
-def test_a_map_naming_a_band_determine_does_not_write_at_is_refused():
-    """The map cannot reach the band the row does not write an edge at: `Failure` (its own write is the `failed` stage, B27.01) is refused by the load-time cross-check against `VERB_TABLE`
-    (`verbs.check_disposes_bands`, run at import over the shipped rows, which pass); a key outside the ladder, an empty map, and a value that is no kind or has no `disposal:` row are refused by the loader,
-    each naming the row."""
-    base = _row_text("arbitration")
-    _verbs.check_disposes_bands(A.ARRANGEMENTS)                                  # the shipped rows pass
-    planted = A._load_arrangement({**base, "disposes": {"Success": "detain", "Failure": "ban"}})
-    with pytest.raises(SystemExit, match=r"'arbitration'.*\['Failure'\]"):
-        _verbs.check_disposes_bands({"arbitration": planted})
-    refusals = 0
-    for bad, why in (({"Success": "detain", "Legendary": "ban"}, r"Legendary"), ({}, r"no band"), ({"Success": "hold_court"}, r"hold_court"), ({"Success": "knot"}, r"disposal")):
-        with pytest.raises(SystemExit, match=why):
-            A._load_arrangement({**base, "disposes": bad})
-        refusals += 1
-    assert refusals == 4

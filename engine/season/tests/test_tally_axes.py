@@ -40,6 +40,9 @@ def test_three_claims_reach_the_tally_two_do_not(monkeypatch):
     reached = _world(monkeypatch, 3)
     assert world_q.tally_reached(reached, reached.persons["p_high"]) == ("p_king",)
     assert ("p_king", "Person") in _slate(reached, "p_high")[0].classes
+    q = _slate(reached, "p_high")[0]
+    assert q.referents_for("Person") == (("p_king",)), "the question carries the referent for the rows that declare its class"
+    assert not _slate(reached, "p_low"), "and no other slate carries it"
     short = _world(monkeypatch, 2)
     assert world_q.tally_reached(short, short.persons["p_high"]) == ()
     assert _slate(short, "p_high") == [], "two claims are no occasion: he is offered no question at all"
@@ -52,8 +55,3 @@ def test_a_person_holding_none_is_offered_nothing(monkeypatch):
     assert world_q.tally_reached(w, w.persons["p_low"]) == () and _slate(w, "p_low") == []
 
 
-def test_tally_referent_is_stamped(monkeypatch):
-    w = _world(monkeypatch, 3)
-    q = _slate(w, "p_high")[0]
-    assert q.referents_for("Person") == (("p_king",)), "the question carries the referent for the rows that declare its class"
-    assert not _slate(w, "p_low"), "and no other slate carries it"

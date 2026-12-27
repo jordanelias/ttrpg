@@ -369,32 +369,41 @@ def test_the_shipped_mappings_pass_their_import_checks():
     assert G.REVOCATION_DISPOSAL["inheritance"] is None
 
 
-def test_a_filled_by_missing_a_conferral_basis_is_refused_at_import(monkeypatch):
-    monkeypatch.delitem(G.FILLED_BY, "inheritance")
-    with pytest.raises(Unspecified, match="seat openers"):
-        G.check_filled_by()
+def test_the_conferral_basis_mappings_refuse_every_gap_at_import(monkeypatch):
+    """The import checks of `FILLED_BY` and `REVOCATION_DISPOSAL` refuse every gap."""
+    def a_filled_by_missing_a_conferral_basis_is_refused_at_import(monkeypatch):
+        monkeypatch.delitem(G.FILLED_BY, "inheritance")
+        with pytest.raises(Unspecified, match="seat openers"):
+            G.check_filled_by()
 
+    def a_basis_missing_from_revocation_disposal_is_refused_at_import(monkeypatch):
+        monkeypatch.delitem(G.REVOCATION_DISPOSAL, "inheritance")
+        with pytest.raises(Unspecified, match="revocation disposals"):
+            G.check_revocation_disposal()
 
-def test_a_basis_missing_from_revocation_disposal_is_refused_at_import(monkeypatch):
-    monkeypatch.delitem(G.REVOCATION_DISPOSAL, "inheritance")
-    with pytest.raises(Unspecified, match="revocation disposals"):
-        G.check_revocation_disposal()
+    def a_new_conferral_basis_with_neither_mapping_is_refused_by_both_checks(monkeypatch):
+        """A COPIED roster with a fifth basis, the shipped file untouched: both mappings now miss it, and each
+        check refuses on its own."""
+        monkeypatch.setattr(G, "CONFERRAL_BASES", frozenset(CONFERRAL_BASES) | {"tanistry"})
+        with pytest.raises(Unspecified, match="seat openers"):
+            G.check_filled_by()
+        with pytest.raises(Unspecified, match="revocation disposals"):
+            G.check_revocation_disposal()
 
+    def a_filled_by_naming_a_basis_that_opens_no_seat_is_refused(monkeypatch):
+        monkeypatch.setitem(G.FILLED_BY, "inheritance", frozenset({G.HANDOVER}))
+        with pytest.raises(Unspecified, match="name no basis that opens a seat"):
+            G.check_filled_by()
 
-def test_a_new_conferral_basis_with_neither_mapping_is_refused_by_both_checks(monkeypatch):
-    """A COPIED roster with a fifth basis, the shipped file untouched: both mappings now miss it, and each
-    check refuses on its own."""
-    monkeypatch.setattr(G, "CONFERRAL_BASES", frozenset(CONFERRAL_BASES) | {"tanistry"})
-    with pytest.raises(Unspecified, match="seat openers"):
-        G.check_filled_by()
-    with pytest.raises(Unspecified, match="revocation disposals"):
-        G.check_revocation_disposal()
-
-
-def test_a_filled_by_naming_a_basis_that_opens_no_seat_is_refused(monkeypatch):
-    monkeypatch.setitem(G.FILLED_BY, "inheritance", frozenset({G.HANDOVER}))
-    with pytest.raises(Unspecified, match="name no basis that opens a seat"):
-        G.check_filled_by()
+    failures = []
+    cases = (a_filled_by_missing_a_conferral_basis_is_refused_at_import, a_basis_missing_from_revocation_disposal_is_refused_at_import, a_new_conferral_basis_with_neither_mapping_is_refused_by_both_checks, a_filled_by_naming_a_basis_that_opens_no_seat_is_refused,)
+    for case in cases:
+        try:
+            with monkeypatch.context() as m:
+                case(m) if case.__code__.co_argcount else case()
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case.__name__}: {exc}")
+    assert not failures, failures
 
 
 def test_a_succession_on_a_seat_the_claim_does_not_open_is_refused(monkeypatch):

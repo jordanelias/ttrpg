@@ -6,6 +6,8 @@ miss (every draw Overwhelming), and the stores are written by hand. A Query: it 
 
 from __future__ import annotations
 
+import pytest
+
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..harness import scarce as S
 from ..queries import world_q
@@ -23,20 +25,30 @@ def _town(fixtures, seasons_held):
     return w
 
 
-def test_a_failed_harvest_with_thin_stores_is_the_fact():
+def _check_a_failed_harvest_with_thin_stores_is_the_fact():
     w = _town(BAD, 1)
     assert world_q.season_band_of(w, world_q.enclosing_territory(w, S.HUNGRY)) == "Failure"
     assert world_q.failed_harvest_at(w, S.HUNGRY) is True
 
 
-def test_a_failed_harvest_with_full_stores_is_not():
+def _check_a_failed_harvest_with_full_stores_is_not():
     assert world_q.failed_harvest_at(_town(BAD, 3), S.HUNGRY) is False
 
 
-def test_empty_stores_after_a_good_harvest_are_not():
+def _check_empty_stores_after_a_good_harvest_are_not():
     w = _town(GOOD, 0)
     assert world_q.season_band_of(w, world_q.enclosing_territory(w, S.HUNGRY)) != "Failure"
     assert world_q.failed_harvest_at(w, S.HUNGRY) is False
+
+
+def test_the_fact_needs_a_failed_draw_and_thin_stores():
+    failures = []
+    for check in (_check_a_failed_harvest_with_thin_stores_is_the_fact, _check_a_failed_harvest_with_full_stores_is_not, _check_empty_stores_after_a_good_harvest_are_not):
+        try:
+            check()
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{check.__name__}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_the_line_is_the_fixtures_number_of_seasons_and_exactly_that_many_is_enough():
@@ -48,7 +60,7 @@ def test_the_line_is_the_fixtures_number_of_seasons_and_exactly_that_many_is_eno
     assert world_q.failed_harvest_at(_town(BAD.sweep("dearth_store_seasons", 1), 1), S.HUNGRY) is False
 
 
-def test_grain_running_out_is_enough_however_much_salt_is_held():
+def _check_grain_running_out_is_enough_however_much_salt_is_held():
     w = _town(BAD, 3)
     need = world_q.demanded(w, S.HUNGRY)
     w.rungs[S.HUNGRY].stores["grain"] = 0
@@ -57,12 +69,22 @@ def test_grain_running_out_is_enough_however_much_salt_is_held():
     assert world_q.failed_harvest_at(w, S.HUNGRY) is True
 
 
-def test_a_kind_no_harvest_grows_running_out_is_not_a_failed_harvest():
+def _check_a_kind_no_harvest_grows_running_out_is_not_a_failed_harvest():
     """A Failure draw scales grain alone (`grown_kinds`): a town with a full granary and no salt is not short through its harvest."""
     w = _town(BAD, 3)
     assert world_q.demanded(w, S.HUNGRY)["salt"] > 0, "vacuous: nobody eats salt"
     w.rungs[S.HUNGRY].stores["salt"] = 0
     assert world_q.failed_harvest_at(w, S.HUNGRY) is False
+
+
+def test_only_a_grown_kind_running_out_counts():
+    failures = []
+    for check in (_check_grain_running_out_is_enough_however_much_salt_is_held, _check_a_kind_no_harvest_grows_running_out_is_not_a_failed_harvest):
+        try:
+            check()
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{check.__name__}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_it_reads_this_seasons_draw_over_this_settlements_territory():
