@@ -80,7 +80,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     head = ch in (EP.WITNESS_CHANNELS[0], EP.WATCH_CHANNEL)      # v17 NOTICE/3: a watch is no harder than standing there
     if head and row is not None and row.public:
         return None
-    if any(c.subject and pid in EP._public_edge_ends(w, c.subject) for c in e.changes):      # last: `_tenure_by_id` scans every tenure
+    if any(c.subject and pid in EP._public_edge_ends(w, c.subject) for c in e.changes):
         return None
     from .seam.wrappers.pool import pool_pair, untrained       # at the call: `seam/` imports this module
     # The officer who withstood a dismissal, whose Event changes no edge; one who lost the seat later in the lap withstood it too, and WITNESS reads the world after both.

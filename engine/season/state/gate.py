@@ -38,7 +38,7 @@ from .carriers import Office, Receipt, Tenure, in_custody
 # import-cycle instrument (`tests/valoria/test_import_cycle_game_state_npe.py`) reads a guarded
 # import as an edge like any other. The functions below take the `World` they are handed and name
 # its type as a string only.
-from .containment import ancestry, descendants, edges_of, ground_of, home_of, lives_in, parent_of
+from .containment import ancestry, descendants, edges_all, edges_of, edges_to, ground_of, home_of, lives_in, parent_of
 
 
 @dataclass(frozen=True)
@@ -492,8 +492,8 @@ def sworn_seats(w: "World", seat: Office) -> list:
     swearers = {t.subject for t in sworn_to(w, seat.id) if t.sworn}
     if not swearers:
         return []
-    return [w.offices[h.object] for h in w.tenures
-            if h.kind == "hold" and h.live and h.subject in swearers and h.object in w.offices]
+    return [w.offices[h.object] for h in edges_all(w, "hold")
+            if h.live and h.subject in swearers and h.object in w.offices]
 
 
 def _ground(w: "World", seat: Office) -> set:
@@ -522,7 +522,7 @@ def sworn_to(w: "World", seat_id: Optional[str]) -> list:
     re-exports it as its Query. `[]` for an unknown seat or `None`."""
     if seat_id is None:
         return []
-    return [t for t in w.tenures if t.kind == "oblige" and t.object == seat_id and t.live]
+    return [t for t in edges_to(w, "oblige", seat_id) if t.live]
 
 
 def is_sworn_to(w: "World", person: Optional[str], seat_id: Optional[str]) -> bool:
@@ -596,8 +596,7 @@ def in_holdings(w: "World", actor: str, rung: Optional[str]) -> bool:
     included."""
     if rung is None or rung not in w.rungs:
         return False
-    return any(t.kind == "hold" and t.subject == actor and t.object == rung and t.live
-               for t in w.tenures)
+    return any(t.object == rung and t.live for t in edges_of(w, "hold", actor))
 
 
 def holdings_of(w: "World", actor: Optional[str]) -> tuple:
@@ -605,8 +604,7 @@ def holdings_of(w: "World", actor: Optional[str]) -> tuple:
     read whole). Over `w.tenures`, the aggregate, so an edge not yet re-homed onto its subject is still his.
     `in_holdings` asks one rung of the same relation and stops at the first match; `queries/world_q.py::kit_of` and
     `holdings_to_found` read the set."""
-    return tuple(sorted({t.object for t in w.tenures
-                         if t.kind == "hold" and t.subject == actor and t.live and t.object in w.rungs}))
+    return tuple(sorted({t.object for t in edges_of(w, "hold", actor) if t.live and t.object in w.rungs}))
 
 
 # THE REVOCATION BASES, DISPATCHED BY VALUE -- `H-109`'s shape: *"two VALUES of a seat's declared

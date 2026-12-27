@@ -776,6 +776,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 bagged = [(st, {**ops, HEARING_KEY: hearings[(subject, st)]}) for st, ops in bagged if (subject, st) in hearings]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
+            tested = None                   # the binding his own state and his ledger were last asked of: the forms and choices a bag fans into bind the same operands, and the answer is one
             for st, ops in bagged:
                 # ⚠ AND A TWO-SIDED ACT NEEDS A SECOND SIDE (plan position `15`, `ED-IN-0210` ruling
                 # 2). The rule above, one column over: a row naming its `counterparty:` operand forms
@@ -812,9 +813,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # B10.64, B10.65: `believes=True` -- the PERSON'S answer for a key in `SELF_BELIEVED` is his own `self:<key>` claim (read by `weigh`, so a claim he was told is
                 # graded by his regard for the teller), so the two readers differ for him alone and by design: he does not deliberately read a Thread he does not know he
                 # reads, and a hand-built act still folds.
+                if (binding := binding_of(p.id, ops, st)) != tested:
+                    tested, contradicted = binding, None
+                    if own_read:
+                        reader, bound = OwnStateReader(p, fx, believes=True, weigh=weigh), binding_of(p.id, ops)
+                        own_verdict = evaluate(row.requires_typed, reader, bound).value
                 if own_read:
-                    reader, bound = OwnStateReader(p, fx, believes=True, weigh=weigh), binding_of(p.id, ops)
-                    own_verdict = evaluate(row.requires_typed, reader, bound).value
                     if own_verdict is False or (own_only and own_verdict is not True):
                         if declined is not None:
                             declined.append((verb, subject, own_state_unmet(row, reader, bound, own_only)))
@@ -823,7 +827,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # onto `Act.via` (`pack_scenes`), so a `basis` conjunct is asked of the same seat both
                 # sides. `st` is the seat this Candidate is formed for.
                 # `T3a`: and the person reads their own ledger WEIGHING hearsay by its teller.
-                if belief_contradicts(p, row, subject, ops, st, weigh=weigh, tick=tick, decay=decay, fades=fades):
+                if contradicted is None:
+                    contradicted = belief_contradicts(p, row, subject, ops, st, weigh=weigh, tick=tick, decay=decay, fades=fades)
+                if contradicted:
                     continue
                 # B22.21, B22.25 (`rosters.yaml: army_asks`; G-04: no typed conjunct can carry it): AN ARMY VERB IS NOT FORMED ON AN ARMY HIS OWN LEDGER SAYS HAS NOTHING FOR IT TO DO -- the stem the row names
                 # (`muster_room`, `unformed`, ...) read `False` of it, the Observation his last act's Event deposited. No belief is no decline.
