@@ -4318,14 +4318,14 @@ def townsfolk(w: World, rid: str) -> list[str]:
 
 def has_soldiers(w: World, faction: Optional[str], people) -> bool:
     """DO `people` HAVE MEN (WAR/4: "nobody without men is offered a march"; A1: a person of name is one fighter): a cohort among them (a guard, a levy, a town's people) with anyone not away
-    under arms, or the commander of `faction`'s army with men on its roll."""
+    under arms, or the commander of `faction`'s army with men in its units."""
     cohorts = [p for p in people if p in w.persons and w.persons[p].is_cohort]
     if cohorts:
         enrolled = enrolled_men(w)
         if any(free_weight(w, p, enrolled) > 0 for p in cohorts):
             return True
-    army, _ = army_commander(w, faction, people)
-    return bool(army) and army_men(army_read(w, w.records[army])[0]) > 0
+    army, _ = army_commander(w, faction, people)        # men on the roll but in no unit cannot take a field
+    return bool(army) and any(n > 0 for sf in army_read(w, w.records[army])[0]["units"] for _c, n in sf["assigned"])
 
 
 def marching_host(w: World, actor: str, via: Optional[str]) -> list[str]:

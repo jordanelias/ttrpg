@@ -369,7 +369,9 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
 
     def members(side: list) -> tuple:
         # A1: A PERSON OF NAME IS ONE FIGHTER. Where either side has soldiers he adds no troops (he commands, or is an officer); two sides of names alone fight person by person.
-        return tuple(pid for pid in side if pid in w.persons and (not soldiery or w.persons[pid].is_cohort))
+        here = tuple(pid for pid in side if pid in w.persons)
+        men = tuple(pid for pid in here if w.persons[pid].is_cohort) if soldiery else here
+        return men or here                      # a side with no cohort is its army (`orders_of_battle`); with neither it fights as the persons it is
 
     def weights(side: list) -> tuple:
         # B22.33 (BS-5): a cohort fields its weight as fit as its body is (`_fit`, the army path's own `fit`), so casualties reach the next muster of a headcount side as of an army; fit 1.0 leaves the weight as it was
