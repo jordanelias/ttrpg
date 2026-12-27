@@ -450,7 +450,8 @@ def _renewals(w: "World", a: "Act", src: str, dst: str, amount) -> list:
          should read `home_of` or `residence_of` (`hole_register.yaml` H-174), and whether it
          should still cite the larder as its reason once it does.
     Then it renews, of that seat's live `oblige` edges carrying a term whose subject is present at
-    the receiving rung, as many as the amount covers at `upkeep_of(seat)` apiece (`0`: all of them),
+    the receiving rung, those of as many OBLIGEES as the amount covers at `upkeep_of(seat)` apiece
+    (`0`: all of them; v19 COURT: a man may hold a sentence beside his oath, and is one man to pay),
     SOONEST-MATURING FIRST, ties by edge id -- the man about to lapse is paid first, and the order
     is a rule, not an accident of the store. Each new term runs `oblige_term` seasons ON FROM WHERE
     THE OLD ONE STOOD (so paying early buys the next term; it is not lost), and is `declared_by`
@@ -491,5 +492,6 @@ def _renewals(w: "World", a: "Act", src: str, dst: str, amount) -> list:
                   and t.term is not None and homes.get(t.subject) == dst),
                  key=lambda t: (t.term.matures_at, t.id))
     each = upkeep_of(w, seat.id)
-    covered = len(due) if each == 0 else min(len(due), amount // each)
-    return [(t, Term(t.term.matures_at + n, a.id)) for t in due[:covered]]
+    men = list(dict.fromkeys(t.subject for t in due))            # in the order their soonest edge matures
+    paid = set(men if each == 0 else men[:amount // each])
+    return [(t, Term(t.term.matures_at + n, a.id)) for t in due if t.subject in paid]

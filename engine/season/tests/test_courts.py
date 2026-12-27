@@ -479,7 +479,8 @@ def test_an_accused_cites_the_paper_he_holds_about_himself_in_his_defence(monkey
     """v19 COURT: he is asked at the court on its day, and what he files is on his own side -- and no less where a want of his heads his questions."""
     from ..boot.chooser import chooser
     from ..queries.inputs import is_filed
-    from ..state.carriers import Proposition, Record
+    from ..state.carriers import Proposition, Question, Record
+    from .test_in10_record_operands import _formed
 
     w = _town(monkeypatch)
     if pressed:
@@ -497,3 +498,9 @@ def test_an_accused_cites_the_paper_he_holds_about_himself_in_his_defence(monkey
     d.season(choose, None, contest_max_depth=1)
     filed = [st for r in w.records.values() if r.kind == "case" for st in r.stages if is_filed(st)]
     assert [(st[2], st[4]) for st in filed if st[4] == "paper"] == [("against", "paper")], (filed, [(a.verb, a.actor, a.payload) for a in w.acts if a.verb == "speak"])
+
+    w.records["theirs"] = Record("theirs", VENUE, "petition", subject_matter={"terms": "p_low", "to": PARTY, "from": VENUE})          # the paper of another case before them is no defence in this one
+    w.add_tenure(Tenure("t_theirs", PARTY, "theirs", "hold", since=0))
+    w.persons[PARTY].ledger.append(Claim("c_theirs", PARTY, "theirs", "content:petition", w.records["theirs"].subject_matter, 0, "firsthand", 100, "own"))
+    q = Question("q:both", "claim_landed", (), "c_theirs", classes=(("p_low", "Matter"), (PARTY, "Matter")), occasions=(("paper", "citable"), ("theirs", "citable"), (PARTY, "suit")))
+    assert [c.operands["cites"] for c in _formed(w, PARTY, q) if c.verb == "speak" and c.subject == PARTY] == [("paper",)]

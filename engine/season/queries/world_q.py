@@ -943,8 +943,8 @@ def sittings_before(w: World, p: Person) -> list[tuple]:
         not stand for an earlier one. The claim is also what the question cites, so an act formed
         from it walks back to the firing (`occasioned_by`'s `claim_landed` route). Newest such
         claim, by `LedgerReader`'s comparator.
-    ⚠ ONE CONVENE IS A STANDING COURT: `open_slots` re-opens a slot a determination emptied, and
-    nothing rules when a sitting ends, so its bench is asked again whenever a new matter fills it.
+    ⚠ v19 COURT: A CALLED COURT (its Date has a `list`) CLOSES WHEN ITS DAYS ARE OVER (`court_over`) AND TAKES NO LATE MATTER. Only a date nobody called is a standing court: `open_slots` re-opens a slot a
+    determination emptied there, and its bench is asked again when a new matter fills it.
     World-reading by construction, as `vacancies` and Q4 are (`questions_for`'s docstring): what is on
     the room's docket is the room's own business, and its bench is told."""
     by_date: dict[str, list] = {}
@@ -5398,8 +5398,8 @@ def in_court(w: World, pid: str, venue: Optional[str], places: Optional[dict] = 
 
 
 def court_of(w: World, matter: Optional[str]) -> Optional[str]:
-    """Where `matter` is heard: the court its docket item stores (`DOCKET_VENUE`, v19 COURT NAMED), else the venue of the sitting the item was formed for, else where the matter waits (`waits_at`)."""
-    return stored_court(w, matter) or next((v for v in (slot_venue(w, d) for d in docketed(w, matter)) if v is not None), None) or waits_at(w, matter)
+    """Where `matter` is heard: the court it is before (`sits_at`), else where the matter waits (`waits_at`)."""
+    return sits_at(w, matter) or waits_at(w, matter)
 
 
 def bench_present(w: World, bench: list, matter: Optional[str]) -> list:

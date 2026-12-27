@@ -845,7 +845,8 @@ def sitting_events(w: World, matter: str) -> list:
 
 def hearing_ending(w: World, matter: str) -> str:
     """HOW THE LAST SITTING HELD ON `matter` ENDED: one of `HEARING_ENDINGS`, read off the log (its Event's beats, card and band) and nothing else; no sitting held is `lapsed`. In this order:
-      * `adjourned`       -- the sitting's last move was the bench's `adjourn` (`world_q.adjourned_by`; it ends `budget`, B24.06): the matter is put off to a later sitting;
+      * `adjourned`       -- the sitting's last move was the bench's `adjourn` (`world_q.adjourned_by`; it ends `budget`, B24.06), or (v19 COURT) a band that disposes emitted `matter.undetermined`, a motion
+                             held over (`world_q.HELD_OVER_KIND`): the matter is put off to a later sitting;
       * `agreed`/`parted` -- NOBODY DECIDES (`card.decided_by` empty: a consent room, where each party's own accept is the act): `agreed` where the sitting ended `yielded` (an accept is `ended
                              == "yielded"`), `parted` where it ended any other way. [No consent sitting is hosted until B28 (`_eff_determine`, B24.31), so neither is reached today.]
       * `dismissed`       -- the band is `Failure`: `matter.undetermined` (the failure left the matter docketed, `ballots` not yet reached) or `matter.dismissed` (it took it off), which `determine` emits at Failure since B27.01;
@@ -856,7 +857,7 @@ def hearing_ending(w: World, matter: str) -> str:
     if not held:
         return "lapsed"
     e = held[-1]
-    if world_q.adjourned_by(world_q.ending_beats(e)) is not None:
+    if world_q.adjourned_by(world_q.ending_beats(e)) is not None or (e.kind == world_q.HELD_OVER_KIND and e.degree != DEGREE_LABEL[Degree.FAILURE]):
         return "adjourned"
     if not world_q.ending_card(e).decided_by:
         return "agreed" if world_q.ending_sitting(e).ended == "yielded" else "parted"
@@ -872,7 +873,7 @@ def sitting_exchanges(w: World, matter: str) -> int:
 
 def sitting_writes(w: World, matter: str) -> Counter:
     """THE DURABLE WRITES THE MATTER'S EVENTS MADE since the opening (A-81: no ending leaves the stage bare), by kind: `stages` -- the case-file stages that are no clock's (an exchange, an
-    adjournment, a filed, excluded or answered item) on each case file an Event of the matter wrote; `tenures` -- Tenures opened or closed by them; `claims` -- `claim.deposited` Events caused by
+    adjournment, a filed or answered item) on each case file an Event of the matter wrote; `tenures` -- Tenures opened or closed by them; `claims` -- `claim.deposited` Events caused by
     them, the claims their witnesses were given. The Events are the sittings' own (`sitting_events`: the disposal Events of the `determine`s on `matter`), not every act that names it, so an
     ending's count is what its sitting wrote; `stages` reads the whole of each case file such an Event wrote, a sitting's filed items among them. A `determine`'s budget debit is not a write
     and is not counted. A reader: it changes nothing, and each cell reads 0 where nothing of its kind was written."""

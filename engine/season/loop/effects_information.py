@@ -1162,8 +1162,8 @@ def _failed(w: "World", a: "Act", party: str, rows: set, res: "Resolution") -> C
 def _voided(w: "World", a: "Act", party: str) -> Change:
     """B27.12 (VERD R-19-07 (b), edit 3) -- A SITTING THAT COULD NOT DECIDE LEAVES A `voided` STAGE, THE HOST'S WRITE. `evidence.standing` found every item the bearing side filed struck origin-wide by an `Overwhelming`
     impeachment and said so (`Outcome.voided`, the one reader of that fact); the draw was already made, and it decides nothing here: NO TENURE OPENS, no failed ballot is counted (so the matter is not dismissed) and `consequence_pursuits` is not
-    called. One stage `(tick, "voided", "struck", act)` (`queries/inputs.py::VOIDED_STAGE`) is appended to the case file the docket item names, its receipt earning `matter.voided`, and the matter STAYS DOCKETED (the standing court re-hears it,
-    `world_q.sittings_before`). Declines (`NO_CHANGE`, `determine.refused` on the `write` clause) where the item names no case file the world still holds: a void with no file to be written on has nowhere to go, as a failure's has not."""
+    called. One stage `(tick, "voided", "struck", act)` (`queries/inputs.py::VOIDED_STAGE`) is appended to the case file the docket item names, its receipt earning `matter.voided`, and the matter STAYS DOCKETED (another sitting re-hears it: v19 COURT, once its court's
+    days are over it waits for a new call, `world_q.court_over`). Declines (`NO_CHANGE`, `determine.refused` on the `write` clause) where the item names no case file the world still holds: a void with no file to be written on has nowhere to go, as a failure's has not."""
     case = case_file_for(w, party)
     if case is None:
         return NO_CHANGE
@@ -1185,7 +1185,7 @@ def _eff_speak(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         Overwhelming   the same at its derived weight, with the ninth cell `True`: first heard (`inputs.is_first`; B24.26 reads it)
 
     AN `answers` ACT also writes `(tick, "answered", target, band, impeached, act)` for each stage it names, at every band: the band is the target's `answered_band`, which the host reads when it builds
-    the exhibits (`sigma._exhibits_of`) and which `evidence.standing` acts on; the band decides the answer, and the answering speech's OWN items are entered or excluded by the same band (a failed answer
+    the exhibits (`sigma._exhibits_of`) and which `evidence.standing` acts on; the band decides the answer, and the answering speech's OWN items are entered, or not, by the same band (a failed answer
     does not enter the item it cited). What may be cited, what each weighs and what each answers is `world_q.filings`'s, read before the draw, so no refusal reaches here.
 
     Declines (`NO_CHANGE`) where the act cites and answers nothing (a hand-built act: a computed one always cites, OFFER/5) or the matter names no case file: `rosters.yaml: write_optional` lists the verb, so the fold

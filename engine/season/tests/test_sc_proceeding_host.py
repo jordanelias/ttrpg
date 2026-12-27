@@ -691,6 +691,14 @@ def test_an_opened_case_carries_its_arranger_and_rig():
     w, d = case_world()
     _did, item = sitting(w, d, opener={"rig": 0.5}, rig=1)
     assert item[world_q.DOCKET_RIG] == 0.5                                                  # the opener's own, where he rigged
+    w, d = case_world()
+    did, item = sitting(w, d, rig=1)
+    w.tick += 1                                                                              # v19 COURT: that court is over, and the next rigs nothing
+    assert _kinds(_fold(w, d, _act("cv2", "convene", subject="S"))) == ["date.scheduled"]
+    w.tick += 1
+    d.calendar(mint_token(w, WriteClass.CALENDAR))
+    item, = world_q.docketed(w, "p_mid")
+    assert item["date"] != did and item[world_q.DOCKET_RIG] == 0.0, item                     # the first court's rig does not follow the case
 
 
 _SHIPPED_HEARING = S._hearing

@@ -48,8 +48,10 @@ def _draw_up_lists(w, token: Token, first: int) -> None:
         said = w.last_emission_of(world_q.SCHEDULED_KIND, new)
         d = w.dates[new]
         keys = {"date": new}
-        if d.get(world_q.DOCKET_RIG) and not item.get(world_q.DOCKET_RIG):      # B24p.24: an opener who rigged nothing leaves the forum to the one who called the court, where he rigged it
-            keys.update({world_q.DOCKET_ARRANGER: d[world_q.DOCKET_ARRANGER], world_q.DOCKET_RIG: float(d[world_q.DOCKET_RIG])})
+        old = w.dates.get(item.get("date")) or {}
+        lent = old.get(world_q.DOCKET_RIG) and (item.get(world_q.DOCKET_ARRANGER), item.get(world_q.DOCKET_RIG)) == (old.get(world_q.DOCKET_ARRANGER), old.get(world_q.DOCKET_RIG))      # the rig of the court it was on, which goes with that court
+        if lent or (d.get(world_q.DOCKET_RIG) and not item.get(world_q.DOCKET_RIG)):      # B24p.24: an opener who rigged nothing leaves the forum to the one who called the court, where he rigged it
+            keys.update({world_q.DOCKET_ARRANGER: d.get(world_q.DOCKET_ARRANGER, item.get(world_q.DOCKET_ARRANGER)), world_q.DOCKET_RIG: float(d.get(world_q.DOCKET_RIG, 0.0))})
         w.write("DocketItem", token, lambda item=item, keys=keys: item.update(keys),
                 record_kind="DocketItem", fieldname="matter", driver="Event",
                 emits="docket.formed", subject=d["venue"], causes=[said] if said else [ROOT])

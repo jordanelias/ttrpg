@@ -564,8 +564,8 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
 
     B27.12 (VERD edit 2, C-17 head 1) -- A SITTING THAT COULD NOT DECIDE IS MARKED BY THE NEXT CONVENING OF ITS VENUE. A `determine` refused at its `bench` or `quorum` conjunct writes nothing (a refusal emits,
     `04` §C.4), so the mark is this act's: for each such refusal `world_q.unvoided_refusals` names at `venue` (a matter still docketed at a Date of the venue, whose case file carries no stage for that refused
-    act), a `(tick, "voided", cause, refused act)` stage is appended to the case file, earning `matter.voided`, and the matter stays docketed (nothing here touches the docket: the standing court re-hears it,
-    `sittings_before`). The Date's own receipt earns `date.scheduled` BY NAME, so the one act is two kinds, each earned by what moved for it. A venue with no such refusal writes nothing more, and the act is as it was."""
+    act), a `(tick, "voided", cause, refused act)` stage is appended to the case file, earning `matter.voided`, and the matter stays docketed (nothing here touches the docket: a sitting hears it again, v19 COURT the
+    court this act calls where it lists the matter). The Date's own receipt earns `date.scheduled` BY NAME, so the one act is two kinds, each earned by what moved for it. A venue with no such refusal writes nothing more, and the act is as it was."""
     d = (a.payload or {}) if isinstance(a.payload, dict) else {}
     venue = d.get("subject")
     rig = d.get(RIG_KEY, 0)
