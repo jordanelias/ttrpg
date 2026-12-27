@@ -16,7 +16,7 @@ from typing import Optional
 from ..data.days import FIRST_DAY, day_after
 from ..data.requires import Observation
 from ..data.rosters import require_member, roster
-from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, ordered_to, place_of, residence_of, restrained, road_days, route
+from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, ordered_to, place_of, residence_of, restrained, road_days, route, at_war
 from ..queries.world_q import governing_hold, hold_force, issuing_seat                     # B28.03: the seat he may sit in and the seat the writ was issued through
 from ..queries.person_q import COMPLIANCE_DEFERRED
 from ..state.carriers import OBEYED_WRIT, Tenure, Term, Underway, effort_of, is_clock_stage, put_off, subject_of
@@ -98,8 +98,9 @@ def _eff_move(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 def _journey(w: "World", a: "Act", who: str, dest: str, res: "Resolution | None", settles: bool = False) -> Optional[Change]:
     """v17 M.D1: THE CHANGE THAT BEGINS A JOURNEY to `dest`, or, inside one settlement, that makes it there and then; `None` where the road is blocked: he does not start (X19).
 
-    THE THROW IS THE ACT'S ONE DRAW, taken once whatever the length. A lost one arrives a leg late and nobody is sent home (V3, X19); every other band arrives on time. Effort takes a
-    day more per slot of it, as `decision/budget.py::days_taken` counts it [ASSUMPTION; Jordan to correct]."""
+    THE THROW IS THE ACT'S ONE DRAW, taken once whatever the length. v19 COURT: A LOST ONE COSTS NOTHING ON AN OPEN ROAD TO A MAN IN HEALTH -- he arrives on the day reckoned; one badly hurt, or crossing
+    an enemy's land (`_delay_reason`), arrives a leg late and is told why. Nobody is sent home (V3, X19). Effort takes a day more per slot of it, as `decision/budget.py::days_taken` counts it
+    [ASSUMPTION; Jordan to correct]."""
     days = road_days(w, place_of(w, who), dest)
     if days is None:
         TRACE.decision(f"a journey with no road open to it -> {who} into {dest!r}", "X19", chose="change nothing, so the fold emits the row's refusal",
@@ -109,9 +110,28 @@ def _journey(w: "World", a: "Act", who: str, dest: str, res: "Resolution | None"
         return Change((Subject.entity("persons", who, earns=SETTLED if settles else MOVED, observed=arrived(w, who, dest)),),
                       lambda: _come_to(w, a.id, who, dest, settles), ending=_entry_of(w, a, place_of(w, who), dest))
     days += effort_of(a)
-    if res is not None and res.degree == _FAILURE:
+    why = _delay_reason(w, who, dest) if res is not None and res.degree == _FAILURE else None
+    if why is not None:
         days += w.fixtures.get("days_per_leg_traveller")
-    return Change((Subject.entity("persons", who, earns=SET_OUT),), lambda: _set_out(w, a, who, dest, days, settles))
+    told = () if why is None else (Observation(who, LATE_STEM, why),)
+    return Change((Subject.entity("persons", who, earns=SET_OUT, observed=told),), lambda: _set_out(w, a, who, dest, days, settles))
+
+
+#: v19 COURT: the stem of what a late traveller is told, and the two reasons. [ASSUMPTION; Jordan to correct: "badly hurt" is a wound's worth of body below his own mark.]
+LATE_STEM, WOUNDED_REASON, ENEMY_REASON = "journey.late", "wounded", "enemy land"
+
+
+def _delay_reason(w: "World", who: str, dest: str) -> Optional[str]:
+    """Why a lost throw would delay `who` on the road to `dest`: he is badly hurt, or the road crosses or ends on land a faction at war with his holds; `None` on an open road in good health."""
+    p = w.persons[who]
+    if p.body <= p.body_ceiling - w.fixtures.get("wound_step"):
+        return WOUNDED_REASON
+    mine = faction_holding(w, who)
+    if mine is None:
+        return None
+    road = route(w, place_of(w, who), dest)[0][1:]
+    held = {holder_faction_of(w, r) for r in road if r in w.rungs} - {None, mine}
+    return ENEMY_REASON if any(at_war(w, mine, f) for f in sorted(held)) else None
 
 
 def _entry_of(w: "World", a: "Act", origin: Optional[str], dest: str) -> tuple:
