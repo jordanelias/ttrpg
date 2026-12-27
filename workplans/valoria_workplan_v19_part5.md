@@ -2,7 +2,7 @@
 
 ## Status: ADOPTED 2026-12-27 (see part 1). Resolves nothing at runtime.
 
-Eight cards, and one proposed in part 8 (ANSWERS), which is built before LONG PLAY so that the long run reads
+Eight cards, and one from part 8 (ANSWERS), which is built before LONG PLAY so that the long run reads
 it. Tidiness, tools and records are gathered into four of them, and most of their rows will already have
 gone by the time this wave opens: a build session takes along the small rows that sit in lines it is changing (part 2,
 rule 12), and parts 6 and 7 name the card each row rides with. What these four cards hold is what is left.
@@ -35,7 +35,7 @@ answered by deleting the thing that can be wrong without cost, or is dropped in 
 - **Does.** The long run again on the tree after wave 3: twelve seasons, three worlds, everyone acting; and the
   peaceful control of 48 seasons with crowds only. Reports decision B7's eight readings, each with its bound, and the
   six things strife should show at least once over the years (a plea granted; a plea refused and dropped; a refusal
-  bought off; a rising put down; a rising that holds; a grant broken later). *Proposed with part 8:* each season,
+  bought off; a rising put down; a rising that holds; a grant broken later). *Added by part 8:* each season,
   how many wars, plots and troubles began and how many ended, by kind and by how; how many called cards were open;
   and RETELLING's counts. A failing reading names a fault, never a
   number to tune. Each fault it finds is written as one line for the next plan.

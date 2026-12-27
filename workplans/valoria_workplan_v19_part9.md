@@ -1,6 +1,6 @@
 # Valoria workplan v19, part 9: where the game has no content, and what fills it
 
-## Status: PROPOSED (`ED-WR-0115`, Jordan, 27 December, second instruction). One critic has read it (verdict: adopt with thirteen changes, all made below); it is not adopted until Jordan says so. Resolves nothing at runtime.
+## Status: ADOPTED 2026-12-27 (`ED-WR-0116`; asked for in `ED-WR-0115`). One critic read it (verdict: adopt with thirteen changes, all made below). The invented facts are HELD BACK: adopting this part ratifies none of them (rule 3). Resolves nothing at runtime.
 
 Jordan asked that the narrative runs be gone through for every moment where content had to be built by hand
 because it did not exist:
@@ -9,13 +9,12 @@ because it did not exist:
 > didn't exist for something to run, which means we need to use those logs to identify all the regions of content
 > gaps that we have yet to identify" (27 December)
 
-That account was compiled apart from this plan and checked by one reader against the tree, the 956 recorded problems
+That account (`evidence/2026-12-27-v19-basis/content/05_content_gaps.md`) was compiled apart from this plan and checked by one reader against the tree, the 956 recorded problems
 and parts 1 to 8. It finds 35 gaps that nothing planned fills: 13 nobody had written down, and 22 known, nine of
 which sat on a card that named them and did not supply them. This part places every one: on a new card, on an
 adopted card (amended, and marked there), or left out with the reason and what it costs a player.
 
-**Ten cards: four in wave 2, six in wave 3. No session is added.** None of them needs part 8: this part can be
-adopted alone.
+**Ten cards: four in wave 2, six in wave 3. No session is added.** None of them needs a card of part 8.
 
 **Three rules.**
 1. *Written content is data read by code that is already there, and each card says what that code reads.* The first
