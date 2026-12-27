@@ -354,6 +354,9 @@ def test_a_paper_in_his_hand_asks_him_once_and_stops_when_answered():
     assert _draw(w, d, pid) == ["covenant.offered"]
     assert terms_in_hand(w, w.persons[OTHER]) == tuple(sorted((pid, "rec:cv_c")))
     assert terms_in_hand(w, w.persons[DUKE]) == ()
+    p = w.persons[OTHER]
+    offered = {(c.verb, c.subject) for q in questions_for(w, p) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures)}
+    assert {("commit", pid), ("destroy_record", "rec:cv_c")} <= offered, "giving his word or tearing it up: both are offered, so it is a choice"
     events = _accepts(w, d, pid)
     assert events == ["commitment.made"] and terms_in_hand(w, w.persons[OTHER]) == ()
 

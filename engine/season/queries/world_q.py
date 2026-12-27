@@ -6334,7 +6334,7 @@ def peace_offered(w: World, p: Person) -> tuple:
 def terms_in_hand(w: World, p: Person) -> tuple:
     """A PAPER PUT IN HIS HAND ASKS FOR AN ANSWER (v19 AGREEMENTS; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and the `terms_held` row]):
     for each paper of terms on his own live `hold`, addressed to him, that he has read and has not answered, its TERMS (which `commit` answers: he gives his word) and the PAPER
-    (which `give` answers: he hands it back or on); holding it to think is doing neither. A peace is `peace_offered`'s and asks only once. Answered: a live `commit` of his on the
+    (which `destroy_record` answers: he tears it up); holding it to think is doing neither. A peace is `peace_offered`'s and asks only once. Answered: a live `commit` of his on the
     terms no older than his reading. Refused: his own lost or refused `commit` on them since. Void: the paper is gone from his hand. His own edges and ledger; never the World's
     reading of who made it or whether it binds."""
     held = held_record_ids(w, p)
