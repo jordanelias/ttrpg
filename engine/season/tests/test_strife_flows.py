@@ -1970,6 +1970,8 @@ def test_a_covenant_offer_concludes_its_strand_only_while_both_parties_hold_thei
         w.log.append(Event("o1", "rung.seized", [P.apparatus_receipt(w, pid, "set", "Event", "exists")], [ROOT], 99, "Success"))
         with covenants_at(SUCCESS):
             _resolve(w, d, _covenant(pid))
+        W.hold_force(w, "rec:cv_c").until = w.tick      # the paper handed to the other side (v19 AGREEMENTS: nobody is bound by one never in his hands)
+        w.add_tenure(Tenure("t_paper", OTHER, "rec:cv_c", "hold", since=w.tick))
         for p in who:
             _give_word(w, d, p, pid)
         assert (W.covenant_in_force(w, "rec:cv_c") > 0) is want, who

@@ -525,11 +525,13 @@ def _the_king_dies(route):
     season (his hazard 1, everyone else newborn); `plant`: MATTER's own death write, no season."""
     from engine.season.boot.realm import build_realm
     from engine.season.loop.matter import _die
+    from engine.season.state import gate as G
     w = build_realm(0)
     king, heir = _holder_of(w, _THRONE), _holder_of(w, _HEIR_SEAT)
     assert king and heir and king != heir, "fixture: no distinct throne-holder and heir"
     if route == "hazard":
-        from engine.season.harness import populated as POP
+        from engine.season.harness import probes as P
+        from engine.season.loop.driver import resolvable_verbs
         # R04.c2d B37.04/.08: the cast is authored 26 to 66 years old and a strike is a graded roll, so the plant makes everyone else newborn, the King old, his body under
         # the top floor and the spell's roll a certain Failure (`mortal_wound_ob["spell"]` 99), and then one real season kills him.
         for p in w.persons.values():
@@ -539,17 +541,14 @@ def _the_king_dies(route):
         w.fixtures = (w.fixtures.sweep("age_step", 0.01).sweep("age_onset", 0)
                       .sweep("mortal_wound_ob", {**w.fixtures.get("mortal_wound_ob"), "spell": 99.0}))
         assert world_q.body_hazard(w, king) == 1.0
-        # v14 B49.08 SHIPS `occasion_steps` 4.5: in the season that kills him a person answers the vacancy and the throne is filled before this fixture reads it
-        # (measured at `PYTHONHASHSEED=0`: held by the heir at 4.5, vacant at 0.0). This test's premise is a vacant throne after the death, and its claim is the heir's hand-built
-        # `succeed` (the fold reads no `occasion_steps`), so the death season is played at the control arm and the shipped value restored.
-        shipped = w.fixtures.get("occasion_steps")
-        w.fixtures = w.fixtures.sweep("occasion_steps", 0.0)
-        POP.run(seasons=1, seed=0, w=w)
-        w.fixtures = w.fixtures.sweep("occasion_steps", shipped)
+        # In the season that kills him the heir claims by their own choice, and the throne is filled before this fixture reads it. This test's premise is a vacant throne after the
+        # death, and its claim is the heir's hand-built `succeed`, so nobody is offered `succeed` in the death season.
+        SeasonDriver(w).season(P.chooser(w, verbs=resolvable_verbs() - {"succeed"}), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
     else:
         w.step = Step.MATTER
         _die(w, mint_token(w, WriteClass.MATTER), king)          # `World.write` appends its own emission to the log
     assert king not in w.persons and heir in w.persons and _holder_of(w, _THRONE) is None
+    w.persons[heir].born = w.tick - G._majority(w)      # v19: these arms test the claim's causes, so the heir is of age (a child waits on the widow regent)
     return w, heir
 
 

@@ -64,7 +64,7 @@ from .resolve import _canonical_order
 def deliberation_order(w: World) -> list[Person]:
     """The order DELIBERATE's per-person map visits persons: the store's own. NOTHING MAY DEPEND ON IT
     (`04` PART D row 41a; S51, the map is a WorkerThreadPool in the port), so the order is named once, here,
-    for the permutation falsifier to vary (v10 REM-31) -- never for a caller to choose an order by."""
+    for the permutation falsifier to vary (v10 REM-31). No result may hang on it, so `deliberate` asks a host's seated persons ahead of it (v19 MEANWHILE)."""
     return list(w.persons.values())
 
 
@@ -103,13 +103,13 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     # what it returns does not depend on the order it visits persons, so the visit order is one named function
     # and the permutation falsifier varies it (`tests/test_rem31_grid_suspension.py`: the `Scene` set and the
     # season hash identical under a shuffle, PLAYABLE on and off; a callback writing shared state reds it).
-    for p in deliberation_order(w):
+    def ask_one(p: Person) -> None:
         # v17 M.D6: the sittings he will be at. Those three days are promised; one that opens in this stretch is dated and packed below, on its own day.
         courts = world_q.courts_of(w, p)
         riding = p.under_way is not None and p.under_way.place is None
         sits = [(did, when) for did, when in courts if (w.tick, first) <= when <= (w.tick, last)]
         if riding and not sits:
-            continue                            # v17 M.D1: he is on the road: he is asked again when it is done, or before, for what he will do at a court he arrives in time for
+            return                              # v17 M.D1: he is on the road: he is asked again when it is done, or before, for what he will do at a court he arrives in time for
         if courts:
             promised.setdefault(p.id, set()).update((season, day + n) for _did, (season, day) in courts for n in range(world_q.COURT_DAYS))
             # What sits in this stretch is his day's work from now: a sitting that runs into the next stretch is not given back when that one opens.
@@ -332,6 +332,25 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                     f"an Act returned by {p.id}'s choose() carries actor '{a.actor}'",
                     "S3-L1", needs="a named person, and the person deciding is that person",
                     law="L1 -- NO INSTITUTION ACTS, NO FACTION ACTS, NO THRESHOLD ACTS. An institution acts BY A NAMED PERSON AT A VENUE. Without this check the id is a free string and the law is a convention")
+
+    # v19 MEANWHILE (D11 step 1): THE SEATED ARE ASKED FIRST, AND A HOST MAY HAVE EVERYONE ELSE CHOOSE WHILE ONE OF THEM IS STILL DECIDING (`self.meanwhile`, called from
+    # inside their `choose`: `harness/play_surface.py::serve`). The map reads a frozen world and writes each person's own keys, so the order moves nothing; the Scenes are
+    # put back in the persons' own order below. `others` is one iterator, so nobody is asked twice.
+    order = deliberation_order(w)
+    others = iter([p for p in order if p.id not in self.seats])
+
+    def ask_others() -> None:
+        for p in others:
+            ask_one(p)
+
+    self.meanwhile = ask_others
+    for p in order:
+        if p.id in self.seats:
+            ask_one(p)
+    self.meanwhile = None
+    ask_others()
+    nth = {p.id: n for n, p in enumerate(order)}
+    released_scenes = dict(sorted(released_scenes.items(), key=lambda kv: nth[kv[1].actor]))
     w._in_parallel_map = False
     _settle_approaches(self, released_scenes, spread, departs, deciders, promised, last,
                        getattr(choose, "answer", None) or (lambda p, v, act: decision.answer_request(p, v, act, w.fixtures)))
@@ -423,12 +442,12 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
 def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
     """S-R03.01 (H-952's ruling): THE `refusal_key`s (opportunity key, seat, and for a ruling its paper) `p` WAS REFUSED THIS SEASON ON A PRECONDITION, OR IN ANY BY THE PERSON HE WENT TO (v17 M.D3), AND HAS HEARD NOTHING NEW ABOUT SINCE.
     A refusal is a DELAY while the world can change and a DENIAL while it cannot: the opportunity stays closed to the same person through the same seat
-    until a claim about its subject newer than the refusal, or about its counterparty of the stretch it was refused in or after (he heard of it only once he had acted; not the refusal's own claim, nor the `absent` claim a refused `with` leaves, which is the reason for the refusal and no news: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`; the ranking factor's `refusal_memory_claim` applies its strict subject leg, H-456, and not the counterparty leg), and the filter then lets the attempt through again. A refusal event AT a band (a lost contest) is never recorded: the driver's `_refused` holds degree-less refusals of acts that were not hung on another's band. A lost task draw is realised, as before.
+    until a claim about its subject newer than the refusal (no refusal's own claim is one), or about its counterparty of the stretch it was refused in or after (he heard of it only once he had acted; not the refusal's own claim, nor the `absent` claim a refused `with` leaves, which is the reason for the refusal and no news: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`; the ranking factor's `refusal_memory_claim` applies its strict subject leg, H-456, and not the counterparty leg), and the filter then lets the attempt through again. A refusal event AT a band (a lost contest) is never recorded: the driver's `_refused` holds degree-less refusals of acts that were not hung on another's band. A lost task draw is realised, as before.
     A refusal he met in custody (the entry's sixth cell) is lifted on his release too: what changed is himself, and no claim about its subject says so. A person's no is not: only news lifts it."""
     lifted = []
     for k, (subject, other, tick, day, first, held, *no) in (refused or {}).items():
         ignore = (*(VERB_TABLE[k[0][0]].emits_on_refusal or ()), *APPROACH_KINDS, ABSENT_PREDICATE)
-        if (news_since(p, subject, tick, day, others_only=any(no))
+        if (news_since(p, subject, tick, day, ignore=ignore, others_only=any(no))       # v19 REFUSALS: being turned away again is no news (`ignore`)
                 or (held and not any(no) and not in_custody(p.tenures))
                 or (other and news_since(p, other, tick, first, at_or_after=True, ignore=ignore, others_only=any(no)))):
             lifted.append(k)
@@ -544,8 +563,12 @@ def _qualify_by_day(sc: Scene, n: int, w: World) -> None:
     ⚠ **RE-DERIVED, NOT RE-HASHED.** The new purpose is the original's plus `:d<day>`, so a reader can see what the id is of; an act that names nothing keeps its own id in the purpose,
     since that is all that tells two of them apart. The scene is derived from `(actor, index, day)`, `pack_scenes`'s own purpose shape with the day added. `04 PART D row 35` allows
     exactly this: `H(seed, tick, subject, purpose)`, *no counter, no service*."""
+    renamed = {}
     for a in sc.acts:
-        a.id = id_on_day(a, sc.day, w)
+        if isinstance(a.payload, dict) and (now := renamed.get(a.payload.get("subject"))) is not None:      # a paper drawn earlier in this scene goes by its maker's new id
+            a.payload["subject"] = now      # in place: the payload is the handle the instruments trace an act by
+        was, a.id = a.id, id_on_day(a, sc.day, w)
+        renamed[f"rec:{was}"] = f"rec:{a.id}"
     sc.id = H(w.world_seed, w.tick, sc.actor, f"scene:{n}:d{sc.day}")
 
 

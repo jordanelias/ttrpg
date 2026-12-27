@@ -16,9 +16,13 @@ meta:
   status: PROVISIONAL
 
 # ─── PROVINCES (17) ───
+# v19 MATERIALS (ED-SE-0105): each province's `wood` and `iron` is none, some or lots -- nothing is mined or counted. "Lots" is a surplus others reach by road,
+# "some" is enough for itself. [ASSUMPTION; Jordan to correct]: every level below is a draft.
 provinces:
   T1:
     name: Valorsplatz
+    wood: some
+    iron: none
     faction: Crown
     region: Eastern Lowlands
     sub: Capital
@@ -31,6 +35,8 @@ provinces:
     description: Crown capital. River-sea nexus, eastern coast at Valoris river outflow.
   T2:
     name: Kronmark
+    wood: some
+    iron: none
     faction: Crown
     region: Eastern Lowlands
     sub: Heartland
@@ -43,6 +49,8 @@ provinces:
     description: Crown heartland between capital and northern pass. Italian-coded farmland.
   T3:
     name: Lowenskyst
+    wood: some
+    iron: some
     faction: Crown
     region: Northern Mountains
     sub: Border Fortress
@@ -55,6 +63,8 @@ provinces:
     description: NE Altonian pass. Primary chokepoint. Fort Level 3 (max 4).
   T4:
     name: Grauwald
+    wood: lots
+    iron: none
     faction: Varfell
     region: Central Highlands
     sub: Highland Timber
@@ -67,6 +77,8 @@ provinces:
     description: NE shore of Lake Eidursjø. Highland timber, Einhir heritage.
   T5:
     name: Feldmark
+    wood: none
+    iron: none
     faction: Crown
     region: Eastern Lowlands
     sub: Breadbasket
@@ -79,6 +91,8 @@ provinces:
     description: Crown breadbasket. Hafenmark food dependency anchor.
   T6:
     name: Stillhelm
+    wood: some
+    iron: none
     faction: Crown
     region: Southern Approaches
     sub: S. Farmland
@@ -91,6 +105,8 @@ provinces:
     description: Calamity-adjacent. Southern Crown gate to Askeheim (Gate 2).
   T7:
     name: Rendstad
+    wood: lots
+    iron: none
     faction: Hafenmark
     region: Hafenmark Highlands
     sub: Timber Valley
@@ -103,6 +119,8 @@ provinces:
     description: Hafenmark timber valley. Forested. Remote.
   T8:
     name: Gransol
+    wood: some
+    iron: none
     faction: Hafenmark
     region: Hafenmark Highlands
     sub: Hafenmark Capital
@@ -115,6 +133,8 @@ provinces:
     description: Hafenmark constitutional capital. West sea trade. Schoenland route.
   T9:
     name: Himmelenger
+    wood: some
+    iron: none
     faction: Church
     region: Mountain Ridge
     sub: Cathedral City
@@ -127,6 +147,8 @@ provinces:
     description: Church seat. Cathedral on the mountain ridge between passes. Altonian containment-placement.
   T10:
     name: Spartfell
+    wood: none
+    iron: some
     faction: Hafenmark
     region: Northern Mountains
     sub: Border Castle
@@ -139,6 +161,8 @@ provinces:
     description: NW Altonian pass. Secondary chokepoint. Fort Level 2.
   T11:
     name: Halvardshelm
+    wood: some
+    iron: none
     faction: Varfell
     region: Central Fjords
     sub: Central Fjords
@@ -151,6 +175,8 @@ provinces:
     description: Varfell central fjords. North-of-lake. Spartfell border contact.
   T12:
     name: Sigurdshelm
+    wood: some
+    iron: none
     faction: Varfell
     region: Western Fjords
     sub: Varfell Seat
@@ -163,6 +189,8 @@ provinces:
     description: "Varfell seat. West shore of Lake Eidursjø. Vaynard's court."
   T13:
     name: Oastad
+    wood: some
+    iron: none
     faction: Varfell
     region: Southern Fjords
     sub: Southern Fjords
@@ -175,6 +203,8 @@ provinces:
     description: Varfell southern gate to Askeheim (Gate 1). Calamity-adjacent.
   T14:
     name: Ehrenfeld
+    wood: some
+    iron: none
     faction: Crown
     region: Central Plains
     sub: Military Hinge
@@ -187,6 +217,8 @@ provinces:
     description: Crown military hinge. Löwenritter base. 5-way connection. Fort Level 3.
   T15:
     name: Askeheim
+    wood: none
+    iron: none
     faction: Uncontrolled
     region: Southernmost
     sub: Southernmost
@@ -200,6 +232,8 @@ provinces:
     description: "Calamity epicenter. Forgetting zone. Two gates: Oastad (T13) and Stillhelm (T6)."
   T16:
     name: Schoenland
+    wood: none
+    iron: none
     faction: Schoenland
     region: Eastern Sea
     sub: Island Republic
@@ -212,6 +246,8 @@ provinces:
     description: Independent island republic. Altonian trade. Naval choke control.
   T17:
     name: Halvarshelm
+    wood: none
+    iron: lots
     faction: Hafenmark
     region: Northern Mountains
     sub: Northern Mines

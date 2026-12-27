@@ -155,7 +155,7 @@ def test_no_seat_reaches_his_home_no_oblige():
 # The realm reading of the gate line (seeds 0-2, two seasons) is a commit-body reading, never an assertion here.
 
 
-def _short_town(seed: int = 0, petitioning: bool = False):
+def _short_town(seed: int = 0, petitioning: bool = False, withheld: frozenset = frozenset()):
     """The short town after one season on the real chooser. B25.24: the cohort that petitions in that season has filed what the dedup then withholds (a petition its
     lord holds is not offered again), so the readings of what it FORMS (and the hand filings below) are taken where the season withheld the verb (`petitioning` False);
     `test_a_cohort_that_petitioned_in_its_season_forms_no_second` is the season with it."""
@@ -166,7 +166,7 @@ def _short_town(seed: int = 0, petitioning: bool = False):
     w.persons[S.POPULACE].weight = 2
     seed_seat_news(w)
     d = SeasonDriver(w)
-    d.season(chooser(w, verbs=resolvable_verbs() if petitioning else resolvable_verbs() - {"petition"}), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    d.season(chooser(w, verbs=(resolvable_verbs() if petitioning else resolvable_verbs() - {"petition"}) - withheld), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
     return w, d
 
 
@@ -293,7 +293,7 @@ def test_a_cohort_that_petitioned_in_its_season_forms_no_second():
     """B25.24 step 2 on the real loop: the short town's season, the populace filing to the reeve through the real chooser; the petition the reeve holds is not offered
     again the season after. Control: the same town where the season withheld the verb (nothing filed) offers it."""
     from engine.season.harness import scarce as S
-    w, _d = _short_town(petitioning=True)
+    w, _d = _short_town(petitioning=True, withheld=frozenset({"transfer"}))      # PLANTED: the reeve cannot relieve the town in the season it asks, so he holds the plea unanswered
     assert "petition.filed" in [e.kind for e in w.log], "control failed -- the populace filed nothing in its season"
     assert S.HUNGRY in world_q.petitions_held(w, w.persons[S.REEVE])
     assert [c for c in _petitions_formed(w, S.POPULACE) if c.subject == S.HUNGRY and c.operands["to"] == S.REEVE] == [], "a petition the reeve holds was offered again"

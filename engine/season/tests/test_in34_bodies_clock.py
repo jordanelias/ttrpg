@@ -180,7 +180,9 @@ def test_in34_control_at_the_shipped_rates_nobody_dies_however_old():
     assert old.fixtures.get("age_step") == 0 and old.fixtures.get("illness_rate") == 0
     want = [(e.kind, e.id) for e in _matter(base)]
     got = [(e.kind, e.id) for e in _matter(old)]
-    assert len(want) >= 100, f"MATTER emitted {len(want)} events on the realm; the comparison is thin"
+    # WHAT THE FLOOR OBSERVES: that MATTER ran over the realm (stores, weights and bodies across its towns), so `got == want` compares a barrier that did something and not two near-empty lists.
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): 100 before the mining towns lost their producing Sites (93 events at the change).
+    assert len(want) >= 80, f"MATTER emitted {len(want)} events on the realm; the comparison is thin"
     assert got == want, "the shipped rates moved MATTER's output"
     assert set(old.persons) == set(base.persons)
     assert not [e for e in got if e[0] == "person.died"]
@@ -430,17 +432,19 @@ def test_mortal_terms_refuses_an_unknown_cause():
 # -- B12b.38 as FEED/1 re-forms it: CROWDS GROW BY A DRAW PER HEAD at `growth_rate` a year ------------
 
 FED = {"grain": 100000, "salt": 100000}          # [JUSTIFIED: a test-fixture stock -- more than any cohort here eats in the seasons run]
-# [JUSTIFIED: a test arm -- a rate a year at which every head's draw succeeds in every season (four to a year), so the rise is certain]
+# [JUSTIFIED: a test arm -- a rate a year above one, so every head's draw at the year's one growth succeeds and the rise is certain]
 SURE = 4.0
 
 
 def _growing(rate, weight, dwellings, stores=None, **sweeps):
     """`scarce.build` (one cohort at `set_hungry`) under `growth_rate` with the cohort's weight planted, `dwellings` dwelling Sites standing at its
-    town (capacity is their count) and the larder stocked to feed it in full unless `stores` says otherwise. Run by `_run`, no chooser."""
+    town (capacity is their count) and the larder stocked to feed it in full unless `stores` says otherwise, in the harvest season, the one a crowd grows in
+    (v19 FIELDS). Run by `_run`, no chooser."""
     fx = DEFAULT_FIXTURES.sweep("growth_rate", rate)
     for name, value in sweeps.items():
         fx = fx.sweep(name, value)
     w = scarce.build(0, fx)
+    w.tick = 2          # autumn: at tick 0 nothing grows and a "did not rise" assertion could not fail
     w.persons[scarce.POPULACE].weight = weight
     w.rungs[scarce.HUNGRY].stores = dict(FED if stores is None else stores)
     _dwell(w, dwellings)
@@ -482,8 +486,8 @@ def test_a_fed_housed_crowd_grows_by_a_draw_on_each_head():
     assert _run(w, 1) == [6], "every head drew and the crowd did not double"
     (rise,) = _rises(w)
     assert [c.subject for c in rise.changes] == [scarce.POPULACE] and rise.causes == [ROOT] and len(w.persons) == heads
-    # AT A RATE BELOW CERTAINTY a crowd of 400 gains about a tenth of its heads in a season -- not one head, and the same on a replay
-    part, again = (_growing(0.4, 400, 500) for _ in range(2))
+    # AT A RATE BELOW CERTAINTY a crowd of 400 gains about a tenth of its heads in the year -- not one head, and the same on a replay
+    part, again = (_growing(0.1, 400, 500) for _ in range(2))
     (after,) = _run(part, 1)
     assert 420 <= after <= 460 and _run(again, 1) == [after], after
     control = _growing(0, 3, 99)
@@ -491,23 +495,22 @@ def test_a_fed_housed_crowd_grows_by_a_draw_on_each_head():
     assert DEFAULT_FIXTURES.get("growth_rate") == 0.02
 
 
-def test_crowds_grow_over_eight_seasons_in_different_seasons_at_the_shipped_rate():
-    """FEED/1's proof: at `growth_rate` as shipped, two fed, housed crowds of 100 heads both grow within eight seasons, not together on one clock and not by more than
-    a few in the hundred. Lane: season_loop."""
+def test_crowds_grow_over_eight_seasons_only_at_harvest_at_the_shipped_rate():
+    """FEED/1's proof as v19 FIELDS leaves it: at `growth_rate` as shipped, two fed, housed crowds of 100 heads both grow within eight seasons, only in the
+    harvest season and not by more than a few in the hundred. Lane: season_loop."""
     w = _growing(DEFAULT_FIXTURES.get("growth_rate"), 100, 130)
     other = _second_crowd(w, 100, 130)
     d, when = SeasonDriver(w), {scarce.POPULACE: set(), other.id: set()}
     for season in range(8):
-        before = {pid: w.persons[pid].weight for pid in when}
+        before, tick = {pid: w.persons[pid].weight for pid in when}, w.tick
         w.rungs[scarce.HUNGRY].stores, w.rungs[scarce.GRANARY].stores = dict(FED), dict(FED)
         d.season(P.NOCHOOSE, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
         for pid, was in before.items():
             gain = w.persons[pid].weight - was
-            assert 0 <= gain <= 3, (season, pid, gain)          # at most a few in the hundred in any season
+            assert 0 <= gain <= 8, (season, pid, gain)          # at most a few in the hundred in any year
             if gain:
-                when[pid].add(season)
-    first, second = when.values()
-    assert first and second and first != second and len(first | second) >= 3, when
+                when[pid].add(tick % 4)
+    assert all(seasons == {2} for seasons in when.values()), when
     assert all(100 < w.persons[pid].weight <= 112 for pid in when)
 
 
@@ -526,8 +529,9 @@ def test_a_crowd_on_the_road_draws_on_no_larder_and_does_not_grow():
 def test_no_rise_past_capacity():
     w = _growing(SURE, 4, 4)
     heads = len(w.persons)
-    assert _run(w, 2) == [4, 4] and not _rises(w), "a cohort housed to the full rose past capacity"
+    assert _run(w, 1) == [4] and not _rises(w), "a cohort housed to the full rose past capacity"
     _dwell(w, 5)
+    w.tick = 6          # the next harvest
     assert _run(w, 1) == [5] and len(_rises(w)) == 1, "one more dwelling did not make room for exactly one more head"
     assert world_q.population(w, scarce.HUNGRY) == world_q.capacity(w, scarce.HUNGRY) == 5 and len(w.persons) == heads
 
@@ -554,6 +558,7 @@ def test_no_rise_in_a_short_or_hungry_town():
 
 def test_a_starved_cohort_thins_then_regrows_once_it_is_fed_and_whole():
     w = _growing(SURE, 10, 99, stores={}, famine_loss=500, hunger_loss="per_head", hunger_severity_draw=False)
+    w.tick = 1                                                            # so the fed season that follows is the harvest one
     w.persons[scarce.POPULACE].body = 90                                  # under `withdrawal_only` (100): the famine thins it
     assert _run(w, 1) == [5], "the starved cohort did not thin"
     assert len(_rises(w)) == 1

@@ -102,6 +102,108 @@ def stance_toward(p: Person, referent: str) -> float:
     return total
 
 
+#: What fading and forgiving leave of a kept opinion that is only rounding: a row at or under it is dropped.
+NOTHING_LEFT = 1e-9         # [GROUNDED: float residue of the products in `_kept` and `fade_kept`, not a tuned value; opinions are of order 0.01 to 5]
+
+
+def _kept(p: Person, referent: str, i: int) -> float:
+    """Number `i` of `Person.remembered`'s `(value, season, marks, grudge)` row for `referent`, times the factor of each forgiveness mark `p`
+    made after `marks` of them (those before are already in the number)."""
+    row = p.remembered.get(referent)
+    if row is None:
+        return 0.0
+    x = row[i]
+    for _key, factor in forgiven_since(p, referent)[row[2]:]:
+        x *= factor
+    return x
+
+
+def kept_opinion(p: Person, referent: str) -> float:
+    """MEMORY (`ED-IN-0320`, D11 step 3): the regard of `referent` that deeds `p` has forgotten still give him. It joins the stored half in
+    `regard_parts` and not `stance_toward`, which also weighs how much a deed done to someone matters to `p`, and so would move a third
+    person's standing."""
+    return _kept(p, referent, 0)
+
+
+def kept_grudge(p: Person, referent: str) -> float:
+    """The wrong (`_deed_grievance`, in stance steps) that deeds `p` has forgotten still count against `referent`."""
+    return _kept(p, referent, 3)
+
+
+def holds_kept(p: Person, referent: str) -> bool:
+    """Is there anything from forgotten deeds that `p` could forgive `referent`?"""
+    return kept_opinion(p, referent) < -NOTHING_LEFT or kept_grudge(p, referent) > NOTHING_LEFT
+
+
+def tied_to(p: Person) -> set:
+    """WHOM AND WHAT `p` IS TIED TO: himself, the referents of his stance rows, what his live Tenures name and those he holds a bond of."""
+    return ({p.id} | {row[0] for row in p.stance if len(row) >= 3 and not _is_mark(row)} | {t.object for t in p.tenures if t.live}
+            | {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)})
+
+
+def held_longer(p: Person, cited, tick: int) -> "Callable":
+    """`evict_over_cap`'s rank over `p`'s ledger: 0 for an earlier season's claim that touches nobody he is tied to; 1 for one that does, and
+    for this season's (news is not dropped the day it arrives, or nobody could pass it on); 2 for what a paper or a case rests on (`cited`:
+    claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
+    sighting of each person, which `heritage_regard` reads. [ASSUMPTION; Jordan to correct: these three ranks.]"""
+    tied = tied_to(p)
+
+    def is_cited(c) -> bool:
+        return c.id in cited or (c.subject, c.predicate, str(c.value)) in cited
+    moments = {(c.subject, c.when, c.lap) for c in p.ledger if is_cited(c)}
+    newest = {who: key for who, (key, _mark) in _filed(p.ledger).heritages.items()}
+
+    def rank(c) -> int:
+        if is_cited(c) or (c.predicate in (SEEN_PREDICATE, HAND_PREDICATE) and (c.subject, c.when, c.lap) in moments):
+            return 2
+        if c.predicate == SEEN_PREDICATE and not c.chain and newest.get(getattr(c.value, "who", None)) == (c.when, c.lap):
+            return 2
+        return int(c.when >= tick or c.subject in tied or getattr(c.value, "who", None) in tied or c.doer == p.id or done_to_holder(c))
+    return rank
+
+
+def opinions_resting_on(p: Person, going) -> list:
+    """WHOM `p`'S OPINION MAY REST ON THE CLAIMS `going`: the subject and the doer of every deed he holds of a moment one of them was laid down,
+    everyone he saw at that moment (a sighting pairs a deed to its hand by `(when, lap)`), and the holder a leaving `held_by` claim names. Sorted, never
+    himself."""
+    when = {(c.when, c.lap) for c in going}
+    seen = _seen_index(p.ledger)
+    out: set = set()
+    for c in p.ledger:
+        if (c.when, c.lap) not in when:
+            continue
+        if is_deed(c):
+            out.add(c.subject)
+            out.add(deed_doer(c, seen))
+        elif c.predicate == SEEN_PREDICATE:
+            out.add(getattr(c.value, "who", None))
+    for c in going:
+        if c.predicate == HELD_BY_PREDICATE:
+            out.add(c.value)
+    return sorted(r for r in out if isinstance(r, str) and r != p.id)
+
+
+def fade_kept(p: Person, tick: int, fade: float) -> None:
+    """Every kept number fades by `fade` for each season since its row was stamped (the rate a held claim's confidence fades at, so an old
+    grudge wears down and is never fixed at full strength). A row left at nothing is dropped. [ASSUMPTION; Jordan to correct: the rate, by
+    season and in proportion, and 0.001 as nothing.]"""
+    out = {}
+    for referent, row in p.remembered.items():
+        worn = (1.0 - fade) ** max(0, tick - row[1])
+        value, grudge = kept_opinion(p, referent) * worn, kept_grudge(p, referent) * worn
+        if abs(value) > 1e-3 or abs(grudge) > 1e-3:
+            out[referent] = (value, tick, len(forgiven_since(p, referent)), grudge)
+    p.remembered = out
+
+
+def keep_opinions(p: Person, lost: dict, tick: int) -> None:
+    """Adds what a forgetting took, `lost[referent] = (regard, grudge)`, into `Person.remembered`."""
+    out = dict(p.remembered)
+    for referent, (value, grudge) in lost.items():
+        out[referent] = (kept_opinion(p, referent) + value, tick, len(forgiven_since(p, referent)), kept_grudge(p, referent) + grudge)
+    p.remembered = dict(sorted(out.items()))
+
+
 def held_against(p: Person, referent: str) -> tuple:
     """THE ROWS `p` HOLDS AGAINST `referent`: his OWN stance rows naming it with a valence below zero,
     in order (v9 IN-12 step 13, #453 §9.4 `forgive`). A stance row is `(referent, valence, weight)` and
@@ -347,7 +449,7 @@ def grievance_against(p: Person, q: str, fx=None, tick: Optional[int] = None) ->
     get = (lambda k: DEFAULT_FIXTURES.get(k)) if fx is None else fx.get
     shift, sworn, arm, kin = (0.0, 0.0, None, 0.0) if fx is None else (fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("kin_bond"))
     deeds = _deed_grievance(p, q, shift, sworn, arm, get("scar_hold"), get("scar_primary_mass"), get("confidence_default"), kin,
-                            *grievance_fade(fx, fade_of(p)[0] if tick is None else tick))
+                            *grievance_fade(fx, fade_of(p)[0] if tick is None else tick)) + kept_grudge(p, q)
     stance = min(0.0 - MEMBER_BAND, max(0.0, 0.0 - stance_toward(p, q)))
     creed = 0.0
     shared = officers_named(p, office_factions(p)).get(q)
@@ -448,7 +550,7 @@ _UNMARKED = object()
 def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
     """THE DEED CLAIMS IN `ledger` THAT RECORD AN ACT OF `referent`'s, in ledger order -- the one owner
     of *which of a holder's claims are about what this person did* (v9 SC-02 `22a`). An unpaired kind's claim is `referent`'s when its subject is
-    ([ASSUMPTION, H-192]), told or not; a `PAIRED_KINDS` claim is `referent`'s when its
+    ([ASSUMPTION, H-192]), told or not, except the holder's own act on a person he knows (v19: that is his deed, not the other's); a `PAIRED_KINDS` claim is `referent`'s when its
     `seen.who` pairing names him (`deed_doer`, IN-58) -- the paired kinds are the ones whose subject
     may be the PATIENT, so the doer is read off the sighting's `who`, never the subject. A told paired claim
     is paired with the sighting told on its own chain at its own deposit (B11.22), so a deed heard second-hand
@@ -625,9 +727,20 @@ class _Filed:
     def deeds(self) -> dict:
         """`{doer: the deed claims that record an act of his}`, by `attributed_deeds`' rule; a paired deed whose hand nothing names is under `None`."""
         out: dict = {}
+        persons = None
         for c in self.claims:
-            if is_deed(c):
-                out.setdefault(deed_doer(c, self.seen) if c.predicate in PAIRED_KINDS else c.subject, []).append(c)
+            if not is_deed(c):
+                continue
+            if c.predicate in PAIRED_KINDS:
+                out.setdefault(deed_doer(c, self.seen), []).append(c)
+                continue
+            # v19 (H-192 narrowed): the holder's OWN act on a person he knows is not that person's deed -- his failed survey of a man is no wrong the man did him. Nobody is filed for it (nobody judges himself
+            # by this); a thing's own row stays, since what a man thinks of a paper or a creed is read off his own acts on it. A claim with no doer (what a third party saw) is as H-192 has it.
+            if c.doer is not None and c.doer != c.subject:
+                persons = frozenset(known_persons(self.claims, None)) if persons is None else persons
+                if c.subject in persons:
+                    continue
+            out.setdefault(c.subject, []).append(c)
         return out
 
     @functools.cached_property
@@ -1274,7 +1387,7 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
     """THE ADDENDS OF `regard`, which is their sum (`regard`'s docstring has the formula and the controls; this is its one owner, `CLAUDE.md` §8).
     With no `fx`, or with the gains at 0, the `judged` and `told` addends are `0.0` and no ledger is read; a `heritage_gain` of 0 makes `heritage`
     `0.0` and reads none."""
-    stored = stance_toward(p, referent)
+    stored = stance_toward(p, referent) + kept_opinion(p, referent)
     if fx is None:
         return RegardParts(stored, 0.0, 0.0, 0.0)
     jg = float(fx.get("judged_gain"))
@@ -1314,7 +1427,7 @@ def regard(p: Person, referent: str, fx=None) -> float:
         regard = stance_toward(p, x) + judged_gain · judged + told_valence_gain · told
                  + sentence_gain · sentenced - dues_valence · dues_unmet(p, x) + heritage_regard(p, x)
 
-    the stored half (`stance_toward`, the person's own stance rows) plus `deeds_judged`'s two
+    the stored half (`stance_toward`, the person's own stance rows, plus `kept_opinion`, what forgotten deeds still give) plus `deeds_judged`'s two
     halves (v9 IN-18 `G1`) plus the sentences he holds of `x` (B27.04, `sentenced_deeds`, at `sentence_gain`, shipped 1.0) plus the dues unmet at his door (B38.07, `dues_unmet`, at `dues_valence`, shipped 2.0) plus the caste estimate (v11 CR-31,
     `heritage_regard`, at `heritage_gain`). With no `fx`, or with every gain 0 -- the CONTROL (the first two ship live at 0.5,
     `H-192`/`H-193`) -- it is the stored half exactly and reads no ledger. ⚠ `judged_gain` IS NOT
@@ -2891,6 +3004,18 @@ def peace_letters(p: "Person") -> frozenset:
     return frozenset(s.get("terms") for s in said if isinstance(s, dict) and s.get(FORM_KEY) == PEACE_LETTER and addressed_to(s, p.id))
 
 
+def paper_read(p: "Person", rid: str) -> bool:
+    """DOES `p`'S OWN LEDGER SAY WHAT THE DOCUMENT `rid` SAYS -- he has held it, or its text reached him by the post (v19 DELIVERED)? His own ledger, no World."""
+    return any(c.subject == rid and content_said(c) is not None for c in p.ledger)
+
+
+def posted_claims(p: "Person") -> list:
+    """WHAT `p` HAS READ OF DOCUMENTS NEVER IN HIS HAND, as his ledger's content claims in ledger order: the post's (v19 DELIVERED), a proclamation's or a telling's. A caller asks of each what
+    it says and whom it is to. His own Tenures and ledger, no World."""
+    had = {t.object for t in p.tenures if t.kind == "hold"}
+    return [c for c in p.ledger if c.subject not in had and content_said(c) is not None]
+
+
 def addressed_to(said, pid) -> bool:
     """IS `pid` AMONG THE ADDRESSEES OF A DOCUMENT SAYING `said` -- the id list under the addressee key
     (`rosters.yaml: record_kinds.content.addressee`, `to`), which the mint stores as a list
@@ -3275,7 +3400,9 @@ def _kinds_of_tenure(kind: str) -> tuple:
 #: `hold` openers' exclusive kinds, and the kinds a `hold` opener emits that a CLOSER also does -- a verb row that writes `Tenure.until` and opens no
 #: tenure kind (`_OPENERS_FROM_EFFECTS`): `confer` and `succeed` emit the closing of the incumbent they displace (`tenure.closed`, which `release`,
 #: `fight` and `accept` emit too). A death is `PERSON_DIED` (`data/rosters.py`). Derived, so a verb that opens a `hold` or closes one joins with no edit here.
-_HOLD_EMITS, HOLD_OPEN_KINDS = _kinds_of_tenure("hold")
+_HOLD_EMITS, _HOLD_EXCLUSIVE = _kinds_of_tenure("hold")
+#: Less the kinds a row emits at a band that writes nothing (`appointment.resisted`, `succession.contested`): the try was lost, and nobody came to hold anything.
+HOLD_OPEN_KINDS = _HOLD_EXCLUSIVE - frozenset(k for r in _verbs.VERB_TABLE.values() for d, ks in r.emits_by_degree.items() if not r.writes_by_degree.get(d) for k in ks)
 _OPENS_SOME = frozenset(v for vs in _verbs._OPENERS_FROM_EFFECTS.values() for v in vs)
 HOLD_CLOSE_KINDS = _HOLD_EMITS & _emitted_by(v for v, r in _verbs.VERB_TABLE.items() if "Tenure.until" in r.writes and v not in _OPENS_SOME)
 #: THE KINDS OF A PERSON'S OWN MOVEMENT, derived the same way from the `contain` openers (`move`, `march`, `migrate`, ...).
@@ -3620,10 +3747,11 @@ def _pair(told: list[Claim], own: list[Claim], key: Callable[[Claim], Any],
 
 
 def contradicts(a: Claim, b: Claim) -> bool:
-    """DO TWO CLAIMS CONTRADICT? THE PAIRING RULE'S ANSWER, EXPOSED ONCE: the same cell `(subject, predicate)` and a different value (`_pair`'s whole-value `==`, run on the cell key
-    `record` and `dissents` pair a cell claim on). It is the one call of `_pair` the host (`dossier.against`, `world_q.contradicted_tellers`) and the modules ask, so none
-    restates `==`. `decision/options.py` re-binds it by name (`options.contradicts`)."""
-    return _pair([a], [b], lambda c: (c.subject, c.predicate), None)[1] == 1
+    """DO TWO CLAIMS CONTRADICT? THE PAIRING RULE'S ANSWER, EXPOSED ONCE: the same cell `(subject, predicate)` and a different value (`_pair`'s whole-value `==`, on the cell key
+    `record` and `dissents` pair a cell claim on). The host (`dossier.against`, `world_q.contradicted_tellers`) and the modules ask it here, so none
+    restates `==`. `decision/options.py` re-binds it by name (`options.contradicts`). Written out, not run through `_pair`: of two single claims there is no belief to
+    pick, and building one per comparison was most of a late season's questions (`world_q.citable_to` compares every cite with every other)."""
+    return a.subject == b.subject and a.predicate == b.predicate and not a.value == b.value
 
 
 @dataclass(frozen=True)

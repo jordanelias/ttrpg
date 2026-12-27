@@ -12,7 +12,7 @@ binds the seven steps onto `SeasonDriver` and owns `resolvable_verbs`.
 """
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
@@ -259,6 +259,9 @@ class SeasonDriver:
         # `season()` clears them, and reads the noes of `_refused` back from the log (v17 M.D3).
         # ---------------------------------------------------------------------
         self.lap: int = 0
+        # v19 MEANWHILE: whom DELIBERATE asks first, and while it does, the call that has everyone else choose (`loop/deliberate.py`). Order only; never world state.
+        self.seats: frozenset = frozenset()
+        self.meanwhile: Optional[Callable[[], None]] = None
         # v17 M.C: THE CURRENT DAY (`data/days.py`), held here and by no carrier: `stamp_day` writes it on what happened.
         self.day: int = 0
         # `{(person, form): n}`: what each has spent this season of his two fives (`Scene.spends`), against `budget(p, v, ...)`.
@@ -367,8 +370,9 @@ class SeasonDriver:
         world_q.practice_index(w)       # built here, before the choosing, as the strife is read: DELIBERATE owns nothing, and nothing inside its map may build it
         world_q.keep_strife(w)
         extra = () if flows is None else (flows,)          # the shipped call keeps its three-argument shape (a spy on `questions_for` reads it)
-        return {p.id: questions_for(w, p, self._deliberated_at.get(p.id), *extra)
-                for p in w.persons.values()}
+        with w.reading():       # v19 PAGE: everybody is asked the same places, seats and ties, and nothing is written between
+            return {p.id: questions_for(w, p, self._deliberated_at.get(p.id), *extra)
+                    for p in w.persons.values()}
 
     # -- one season --------------------------------------------------------
     def season(self, choose, question,
@@ -590,7 +594,7 @@ class SeasonDriver:
 # ⚠ **BOUND, NOT DELEGATED, AND THE DIFFERENCE IS LOAD-BEARING.** `SeasonDriver.witness` IS
 # `witness.witness` after this line runs, so `inspect.getsource(SeasonDriver.witness)` returns the
 # MOVED BODY. Tests read a step's source that way (`test_d9b` checks that `witness` calls
-# `ledgers.evict_over_cap(`); a delegating stub would fail them and SILENTLY VACATE any negative
+# `forget(`); a delegating stub would fail them and SILENTLY VACATE any negative
 # assertion over the step's source.
 #
 # ⚠ `season()` CALLS ALL SEVEN THROUGH `self`, so the binding is what keeps those calls resolving.

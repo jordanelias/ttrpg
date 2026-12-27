@@ -68,6 +68,9 @@ def test_a_march_under_a_live_covenant_arrives_with_no_field():
     w = _defended()
     w.propositions["prop:pass"] = Proposition(id="prop:pass", mood="OUGHT", subject=CROWN, predicate="passage", value=TOWN, when=w.tick)
     _fold(w, Act(id="cv1", actor=DUCHESS, verb="covenant", via=DUCHY_SEAT, payload={"subject": "prop:pass", "to": ACTOR}))
+    if world_q.hold_force(w, "rec:cv1").subject != ACTOR:      # v19 AGREEMENTS: nobody is held to terms never in his hands; the paper is carried to him
+        world_q.hold_force(w, "rec:cv1").until = w.tick
+        w.add_tenure(Tenure("carried:cv1", ACTOR, "rec:cv1", "hold", since=w.tick))
     _fold(w, Act(id="c1", actor=DUCHESS, verb="commit", payload={"subject": "prop:pass"}))
     _fold(w, Act(id="c2", actor=ACTOR, verb="commit", payload={"subject": "prop:pass"}))
     assert world_q.passage_granted(w, CROWN, HAFENMARK, TOWN)
@@ -191,6 +194,7 @@ def test_the_beaten_side_withdraws_by_its_own_move(monkeypatch):
     EDGE: the Church beaten at its one town, whose only other ground is the territory around it (a march's alone to stand at), is offered none."""
     _patch_field(monkeypatch, _won_outcomes()["conceded"])
     w, guards = _defended(2)
+    w.fixtures = w.fixtures.sweep("escape_ob", {"field": -99.0, "stormed": -99.0})     # WOUNDS: both get away; one taken would be the seat's prisoner and go nowhere
     assert all(world_q.withdrawals(w, w.persons[g]) == () for g in guards), "a withdrawal offered before any field"
     events = _fold_one(w, Act(id="m1", actor=ACTOR, verb="march", payload={"subject": TOWN}, via=SEAT))
     _lap_end(w, events)

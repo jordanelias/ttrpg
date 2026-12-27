@@ -678,8 +678,11 @@ def test_20iii_every_sheet_the_populated_realm_makes_says_what_its_holder_holds(
             from ..state.attribution import causing_act
             makers = {causing_act(w, e).actor for e in w.log if e.kind == "faction.surveyed"
                       and any(c.subject == rec.id for c in e.changes)}
-            assert makers and not makers & set(w.persons), (
-                f"{rec.id} has no live hold and its maker {makers} is alive")
+            # H-1483, traced: the other way a sheet ends unheld is that its holder put it away by choice (`release`), so the act that closed the last hold is read, never the seed moved.
+            put_away = {causing_act(w, e).verb for e in w.log if e.kind == "tenure.closed" and causing_act(w, e) is not None
+                        and causing_act(w, e).verb == "release" and (causing_act(w, e).payload or {}).get("subject") == rec.id}
+            assert makers and (put_away or not makers & set(w.persons)), (
+                f"{rec.id} has no live hold, nobody put it away, and its maker {makers} is alive")
             skipped += 1
             continue
         checked += 1

@@ -16,6 +16,7 @@ from engine.season.queries.person_q import content_value
 from engine.season.queries.world_q import questions_for
 from engine.season.state.carriers import Claim, Proposition, Question, Record, Tenure
 
+from ._every_reason import every_reason
 from .test_cr28_propositions_heard import HEARD, _question, _utter_witnessed
 from .test_in53_vacancy_need import _formed, _know
 from .test_larder_reach import S, _reeve_world, _requisitions, _tell
@@ -69,7 +70,8 @@ def test_a_row_asking_its_subject_to_be_with_him_forms_on_nobody_he_believes_els
     assert {c.verb for c in _on_subject(w, PRESENT, ABSENT)} == {c.verb for c in seen_by_control}
 
 
-def test_covenant_forms_only_on_a_proposition():
+def test_covenant_forms_only_on_a_proposition(monkeypatch):
+    every_reason(monkeypatch)          # v19 FORMS: this hand-built world gives nobody a reason to draw a paper; the reasons are `test_accord.py`'s
     w, _ = _world()
     _utter_witnessed(w, PRESENT)
     _know(w, PRESENT, ABSENT)
@@ -155,11 +157,15 @@ def test_a_question_put_to_him_does_not_stop_his_other_dealings():
     assert ABSENT in to("argue"), to("argue")
 
 
-def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of():
-    """W3: the levy's `amount` is the seat rung's known shortfall of the matter taken (`transfer`'s reader); with no such news it is the fixture's one unit."""
+def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of(monkeypatch):
+    """W3: with no share to choose (a one-member `amount_shares`, the roster before v19 LEVY) the levy's `amount` is the seat rung's known shortfall of the matter taken (`transfer`'s reader); with no
+    such news it is the fixture's one unit. SHIPPED (v19 LEVY) the levy is a quarter, a half or all of the known stock instead, whatever the shortfall."""
+    from engine.season.data.verbs import CHOICE_RANGES
     w = _reeve_world()
     _tell(w, S.GRANARY, 60)
     seat = w.offices[S.REEVE_SEAT].rung
+    assert [a.payload["amount"] for a in _requisitions(w)] == [15]      # shipped (v19 LEVY): this helper packs unsampled, so the roster's first share, a quarter of the 60
+    monkeypatch.setitem(CHOICE_RANGES, "amount_share", ("1000",))      # the control, on which the shortfall sizes the levy
     assert [a.payload["amount"] for a in _requisitions(w)] == [w.fixtures.get("default_transfer_amount")]
     ledger = w.persons[S.REEVE].ledger
     ledger.append(Claim("c_short", S.REEVE, seat, "shortfall:salt", 7, w.tick, "firsthand", 100, "own"))
@@ -170,13 +176,16 @@ def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of():
     assert [a.payload["amount"] for a in _requisitions(w)] == [5], "a levy larger than the known stock forms none at all"
 
 
-def test_offer1_a_requisition_never_asks_more_than_he_believes_the_store_holds():
+def test_offer1_a_requisition_never_asks_more_than_he_believes_the_store_holds(monkeypatch):
     """A later-lap, weaker claim is the newest but not the believed one: capping at it alone formed no levy."""
     w = _reeve_world()
     ledger = w.persons[S.REEVE].ledger
     ledger.append(Claim("c_short", S.REEVE, w.offices[S.REEVE_SEAT].rung, "shortfall:grain", 9, w.tick, "firsthand", 100, "own"))
     ledger.append(Claim("c_strong", S.REEVE, S.GRANARY, "stores:grain", 3, w.tick, "firsthand", 100, "own"))
     ledger.append(Claim("c_weak", S.REEVE, S.GRANARY, "stores:grain", 50, w.tick, "inferred", 40, "own", 1))
+    assert [a.payload["amount"] for a in _requisitions(w)] == [1]      # shipped: a quarter of the 3 believed (the 50 would ask 12, and form no levy)
+    from engine.season.data.verbs import CHOICE_RANGES
+    monkeypatch.setitem(CHOICE_RANGES, "amount_share", ("1000",))
     assert [a.payload["amount"] for a in _requisitions(w)] == [3]
 
 

@@ -26,6 +26,14 @@ DUCHESS, DUCHY_SEAT = "p_npc_050", "off_duchess_hafenmark"     # the Hafenmark s
 KING_SEAT = "off_king"                                          # scoped on the realm rung, granted `determine`; its bench there is four
 
 
+def _carry(w, rec, to):
+    """Where the paper was drawn up away from `to`, carry it to him (v19 AGREEMENTS: nobody is held to terms never in his hands)."""
+    held = world_q.hold_force(w, rec)
+    if held.subject != to:
+        held.until = w.tick
+        w.add_tenure(Tenure(f"carried:{rec}", to, rec, "hold", since=w.tick))
+
+
 def _fold(w, act):
     """ONE act through the real RESOLVE, the act in the act store so its Events' causes resolve."""
     w.step, w.frozen = Step.RESOLVE, False
@@ -57,6 +65,7 @@ def test_a_faction_present_under_a_live_covenant_does_not_occupy():
     assert world_q.occupies(w, TOWN, CROWN) and world_q.occupying_faction(w, SEAT, TOWN) == CROWN
     w.propositions["prop:pass"] = Proposition(id="prop:pass", mood="OUGHT", subject=CROWN, predicate="passage", value=TOWN, when=w.tick)
     assert _fold(w, Act(id="cv1", actor=DUCHESS, verb="covenant", via=DUCHY_SEAT, payload={"subject": "prop:pass", "to": ACTOR})) == ["covenant.offered"]
+    _carry(w, "rec:cv1", ACTOR)
     assert not world_q.passage_granted(w, CROWN, HAFENMARK, TOWN), "an offer nobody has accepted is no leave"
     assert _fold(w, Act(id="c1", actor=DUCHESS, verb="commit", payload={"subject": "prop:pass"})) == ["commitment.refused"]      # BONDS/2: the covenant already bound its maker
     assert _fold(w, Act(id="c2", actor=ACTOR, verb="commit", payload={"subject": "prop:pass"})) == ["commitment.made"]
@@ -203,6 +212,7 @@ def test_an_entry_under_the_holders_leave_takes_no_draw():
     w = build_realm(0)
     w.propositions["prop:pass"] = Proposition(id="prop:pass", mood="OUGHT", subject=CROWN, predicate="passage", value=TOWN, when=w.tick)
     _fold(w, Act(id="cv1", actor=DUCHESS, verb="covenant", via=DUCHY_SEAT, payload={"subject": "prop:pass", "to": ACTOR}))
+    _carry(w, "rec:cv1", ACTOR)
     _fold(w, Act(id="c1", actor=DUCHESS, verb="commit", payload={"subject": "prop:pass"}))
     _fold(w, Act(id="c2", actor=ACTOR, verb="commit", payload={"subject": "prop:pass"}))
     assert world_q.passage_granted(w, CROWN, HAFENMARK, TOWN)
@@ -257,9 +267,9 @@ def _disarm(w, pid):
 
 def test_a_move_of_an_armed_man_into_held_land_takes_the_entry_draw():
     """game-state (F2: the draw belongs to the ARRIVAL, not the verb). The Crown's marshal, armed, `move`s to the Hafenmark town at world seeds 0-39. Where
-    the journey arrives (`travel.moved`) the Event carries the entry reading, `entry_reading` reads it, and an aggression occupies and licenses `seize`
-    while a trespass (a Failure of the draw among its bands) does neither: it keeps him out of occupation though he stands there. Both readings land.
-    CONTROLS, each one change from the treated arrival: `entry_draw: off` (no ending, every entry occupies), a man who bears no arms, and a destination
+    the journey arrives (`travel.moved`) the Event carries the entry reading and `entry_reading` reads it; neither reading occupies or licenses `seize`,
+    for a man who walks in is no soldier who marched in (decision A1). Both readings land.
+    CONTROLS, each one change from the treated arrival: `entry_draw: off` (no ending), a man who bears no arms, and a destination
     the Crown holds or nobody does: none carries a reading."""
     base = build_realm(0)
     readings, arrivals, arrived = set(), 0, {}
@@ -273,9 +283,8 @@ def test_a_move_of_an_armed_man_into_held_land_takes_the_entry_draw():
         reading = world_q.entry_reading(w, TOWN, CROWN)
         assert reading in (world_q.ENTRY_AGGRESSION, world_q.ENTRY_TRESPASS) and dict(ev[0].ending)[world_q.ENTRY_TAG] == reading, seed
         assert world_q.holder_faction_of(w, TOWN) == HAFENMARK and ACTOR in world_q.mustered(w, TOWN, CROWN), "he arrives either way"
-        aggression = reading == world_q.ENTRY_AGGRESSION
-        assert world_q.occupies(w, TOWN, CROWN) == aggression, (seed, reading)
-        assert (world_q.occupying_faction(w, SEAT, TOWN) == CROWN) == aggression, (seed, reading)
+        # decision A1: only soldiers who marched in occupy. A man who walks in does not, whatever the entry draw reads.
+        assert not world_q.occupies(w, TOWN, CROWN) and world_q.occupying_faction(w, SEAT, TOWN) is None, (seed, reading)
         readings.add(reading)
         for name, control in (("off", lambda c: setattr(c, "fixtures", c.fixtures.sweep("entry_draw", "off"))),
                               ("unarmed", lambda c: _disarm(c, ACTOR))):
@@ -284,7 +293,7 @@ def test_a_move_of_an_armed_man_into_held_land_takes_the_entry_draw():
             control(c)
             cev = _move(c)
             assert [e.kind for e in cev] == ["travel.moved"] and not any(world_q._tagged(e, world_q.ENTRY_TAG) for e in cev), (name, seed)
-            assert world_q.entry_reading(c, TOWN, CROWN) is None and world_q.occupies(c, TOWN, CROWN), (name, seed)
+            assert world_q.entry_reading(c, TOWN, CROWN) is None and not world_q.occupies(c, TOWN, CROWN), (name, seed)
         for dest in (OWN_TOWN, UNHELD_TOWN):
             c = _copy(base)
             c.world_seed = seed
@@ -298,7 +307,7 @@ def test_a_move_of_an_armed_man_into_held_land_takes_the_entry_draw():
 
 def test_a_move_to_a_place_under_held_land_is_an_entry_onto_it():
     """game-state (F2, the terminal critique's reading): the draw is keyed on the place the man is sent to, and `occupies(TOWN)` reads `entry_reading(TOWN)`: a journey to a rung UNDER the
-    held town (a hearth, a building) must be read as an entry onto the town, so a trespass there keeps him out of occupation exactly as one at the town's own id does."""
+    held town (a hearth, a building) must be read as an entry onto the town, exactly as one at the town's own id is. Neither reading occupies: he walked (decision A1)."""
     base = build_realm(0)
     under = sorted(r for r in base.rungs if r != TOWN and TOWN in world_q.ancestry(base, r) and base.rungs[r].kind not in world_q.ARRIVAL_ONLY_KINDS)
     assert under, "the premise: the Hafenmark town holds a rung under it"
@@ -312,7 +321,7 @@ def test_a_move_to_a_place_under_held_land_is_an_entry_onto_it():
         arrivals += 1
         reading = world_q.entry_reading(w, TOWN, CROWN)
         assert reading in (world_q.ENTRY_AGGRESSION, world_q.ENTRY_TRESPASS), (seed, dest, reading)
-        assert world_q.occupies(w, TOWN, CROWN) == (reading == world_q.ENTRY_AGGRESSION), (seed, reading)
+        assert not world_q.occupies(w, TOWN, CROWN), (seed, reading)          # decision A1: he walked, he did not march
         readings.add(reading)
     assert arrivals >= 5 and readings == {world_q.ENTRY_AGGRESSION, world_q.ENTRY_TRESPASS}, (arrivals, readings, dest)
 

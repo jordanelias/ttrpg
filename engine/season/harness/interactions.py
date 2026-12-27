@@ -296,12 +296,17 @@ def run(seed: int, seasons: int, acquaintances: bool = True, observe: bool = Tru
         chosen = {}
         court = next((getattr(a, "court", None) for a in allowed), None)
         road = {mint(p.id, c.verb, act_key(c.verb, c.subject, c.operands)) for c in CH.road_to_court([], court)}
+        # v19 AGREEMENTS: nor does the hand-over packed behind a drawing (`choose.py::pack_scenes`) stand in the table: it is traced to the drawing's own candidate, by the paper's id
+        drawn = {f"rec:{a.id}": k for a in returned if (k := minted.get(a.id)) is not None}
         missed = to_court = 0
         for a in returned:
             k = minted.get(a.id)
             if k is None:
                 if a.id in road:
                     to_court += 1
+                elif (k := drawn.get((a.payload or {}).get("subject"))) is not None:
+                    by_act[id(a.payload)] = (row["i"], k)
+                    held.append(a.payload)
                 else:
                     missed += 1
                 continue

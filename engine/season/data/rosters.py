@@ -527,6 +527,11 @@ OFFICES_SEATS = tuple(_OFFICES_DOC.get("seats") or ())
 FOREIGN_SEATS = tuple(_OFFICES_DOC.get("foreign_seats") or ())
 #: seat id -> its row over BOTH keys. The ids share one namespace (`_load_offices` refuses a repeat), so nothing is lost.
 SEAT_ROW_BY_ID = {s["id"]: s for s in (*OFFICES_SEATS, *FOREIGN_SEATS) if isinstance(s, dict) and "id" in s}
+#: seat id -> the title whose holder it is regent for (`offices.yaml: regent_for`, v19 SUCCESSION): while that holder is a child, a claim through this seat is a regency.
+REGENT_FOR = {sid: row["regent_for"] for sid, row in SEAT_ROW_BY_ID.items() if "regent_for" in row}
+for _rs, _rw in REGENT_FOR.items():
+    require_member(_rw, SEAT_ROW_BY_ID, f"seat {_rs!r} is `regent_for` {_rw!r}, which no row of offices.yaml authors", "offices.yaml -- regent_for",
+                   law="v19 SUCCESSION -- a regent is regent for a title that exists", needs="a seat id from `offices.yaml: seats`")
 #: seat id -> `larder_reach` (`report | residence`), for the rows that author the key (B12c.30, A-116; none ships one). Read through
 #: `queries/world_q.py::larder_reach_of`, which answers `report` for every seat absent here.
 SEAT_LARDER_REACH = {sid: row["larder_reach"] for sid, row in SEAT_ROW_BY_ID.items() if "larder_reach" in row}
@@ -836,6 +841,9 @@ if not {STAKES_KEY, CHALLENGER_KEY, GROUNDS_KEY} <= set(RECORD_KIND_KEYS.get(CHA
         needs=f"a `{CHALLENGE_KIND}` row with all three keys, or the challenge mint and its stakes read retired",
         law="PC-10b -- a challenge's term rides `stakes` and its maker `challenger`; the person is `terms`; B28.38 -- its `grounds` the wrongs it answers")
 CHALLENGE_TERMS = roster("challenge_terms", ordered=True)
+CHALLENGE_TERM_WHEN = dict(roster_map("challenge_terms", "when"))     # v19 FORMS: the reason a challenger would name each term
+if set(CHALLENGE_TERM_WHEN) != set(CHALLENGE_TERMS) or not set(CHALLENGE_TERM_WHEN.values()) <= {"any", "grave_wrong", "hatred"}:
+    raise ValueError(f"`rosters.yaml: challenge_terms: when` must name a reason (any, grave_wrong, hatred) for each of {CHALLENGE_TERMS}, got {CHALLENGE_TERM_WHEN}")
 # v11 CP-T04-02 (B10-12): THE `record_kinds` MEMBER A STANDING ORDER IS, its two keys (B22.32: `role` left it, H-361), and the closed set
 # its `retreat_at` ranges over (`order_retreat_at`: a pointer at the mass-battle module's own vocabulary, `from_battle_orders`). Named once here, `CHALLENGE_KIND`'s shape, for the mint (`_eff_marshal`), the read
 # (`seam/wrappers/mass_battle.py::field_input`) and the chooser's fan (`data/verbs.py::CHOICE_RANGES`). Refused at import if
@@ -1164,21 +1172,25 @@ def check_season_terms(mapping: dict, seasons) -> dict:
 SEASON_TERMS = check_season_terms(roster_map("season_terms", "values"), SEASONS_OF_YEAR)
 
 
+from engine.dice_engine.dice_engine import Degree as _Degree   # noqa: E402
+
+
+#: ED-SE-0106: THE WEATHER A PLAYER CAN NAME, read off the ladder's band the season's draw landed in. [ASSUMPTION; Jordan to correct]
+WEATHER_OF_BAND = {_Degree.OVERWHELMING: "good", _Degree.SUCCESS: "ordinary", _Degree.PARTIAL: "ordinary", _Degree.FAILURE: "bad"}
+
+
 def check_season_band_factors(mapping: dict) -> dict:
-    """B12b.03: `rosters.yaml: season_band_factors` is keyed by EXACTLY the ladder's four band names (`dice_engine.DEGREE_LABEL`'s values; a band with
-    no key would index a missing factor, a key the ladder lacks is read by nothing) and each factor is a non-negative number (a `bool` is none).
-    A function, so a test can plant a drifted mapping and watch the load refuse."""
-    from engine.dice_engine.dice_engine import DEGREE_LABEL
-    bands = set(DEGREE_LABEL.values())
-    if set(mapping) != bands:
+    """`rosters.yaml: season_band_factors` is keyed by EXACTLY the three kinds of weather (`WEATHER_OF_BAND`'s values) and each factor is a
+    non-negative number (a `bool` is none). A function, so a test can plant a drifted mapping and watch the load refuse."""
+    kinds = set(WEATHER_OF_BAND.values())
+    if set(mapping) != kinds:
         raise Unspecified(
-            f"`season_band_factors` is keyed {sorted(mapping)}, and the ladder's bands are {sorted(bands)}", "rosters.yaml -- season_band_factors",
-            needs="one factor per band of `dice_engine.DEGREE_LABEL` and no other key",
-            law="A-54 -- the season's draw is graded on the one ladder; a band it can reach must have a factor")
+            f"`season_band_factors` is keyed {sorted(mapping)}, and the kinds of weather are {sorted(kinds)}", "rosters.yaml -- season_band_factors",
+            needs="one factor per kind of weather and no other key", law="ED-SE-0106 -- weather a season can have must have a factor")
     bad = [b for b, f in mapping.items() if isinstance(f, bool) or not isinstance(f, (int, float)) or f < 0]
     if bad:
         raise Unspecified(f"`season_band_factors` has no non-negative number for {sorted(bad)}", "rosters.yaml -- season_band_factors",
-                          needs="a factor of at least 0 for each band", law="A-54 -- a band's factor multiplies a yield; a negative one would mint a debt")
+                          needs="a factor of at least 0 for each kind", law="a factor multiplies a yield; a negative one would mint a debt")
     return dict(mapping)
 
 
@@ -1210,6 +1222,20 @@ _check_scale_of_rung(SCALE_OF_RUNG, RUNG_KINDS)
 # than read by a bare `roster(...)` at the one call site. `data/fixtures.py` reads the same row for
 # its both-direction table checks, so a kind here always has a wear and a band-floor row.
 SITE_KINDS = roster("site_kinds")
+
+
+#: v19 MATERIALS (ED-SE-0105): THE MATERIALS A WORKS MAY NEED AND THE LEVELS A TERRITORY MAY HOLD, and what each plan needs.
+MATERIALS = roster("materials")
+MATERIAL_LEVELS = roster("material_levels")
+def _check_works_needs(needs: dict, plans: set, materials: set) -> dict:
+    """A plan no roster carries, an empty list or a material no `materials` row holds is refused at load."""
+    if set(needs) - plans or any(not wants or set(wants) - materials for wants in needs.values()):
+        raise Forbidden(f"`works_needs` names a plan no roster carries or a material no `materials` row holds: {needs!r}", "rosters.yaml -- works_needs",
+                        needs="a `site_kinds` member, and a non-empty list of `materials`", law="S42.2.1 -- a table keyed past its own roster answers for a kind nobody declared")
+    return {plan: tuple(wants) for plan, wants in needs.items()}
+
+
+WORKS_NEEDS = _check_works_needs(roster_map("works_needs", "needs"), set(SITE_KINDS), set(MATERIALS))      # `build` alone reads it, and it builds sites
 
 
 def _load_works_verbs(values: dict) -> dict:
@@ -1283,37 +1309,6 @@ def _check_arms_at_build(mapping: dict, rung_kinds, arms_kinds) -> dict:
             needs="a rostered rung kind, an arms kind that `arms_kinds` declares, and an amount of at least 1",
             law="CP-T03-03 -- a seed names only arms that have a kind, on rungs that exist")
     return out
-
-
-def _check_recipes(mapping: dict, matter_kinds, site_kinds, priced) -> dict:
-    """`rosters.yaml: recipes.recipes`, VALIDATED AT LOAD (B12c.25, CP-T08-04): `{product: {inputs: {kind: n}, site_kind, floor}}`. A product and every input a `matter_kinds` member, `inputs`
-    a non-empty mapping to positive whole numbers, the product none of its own inputs, `site_kind` a `site_kinds` member `priced` (a `works_cost` row: a workshop `build` can raise), `floor` a
-    whole number of at least 0, and nothing else on a row. Refused whole naming the products. A function, so a test can plant a drifted mapping and watch it refuse.
-    Returns `{product: (inputs, site_kind, floor)}`, `inputs` a tuple of `(kind, n)` in the sorted order of the kinds (never a dict's or a set's: the debit walks it)."""
-    out, bad = {}, []
-
-    def whole(n, least):
-        return isinstance(n, int) and not isinstance(n, bool) and n >= least
-    for product, row in mapping.items():
-        row = row if isinstance(row, dict) else {}
-        inputs, site_kind, floor = row.get("inputs"), row.get("site_kind"), row.get("floor")
-        if (product not in matter_kinds or set(row) != {"inputs", "site_kind", "floor"}
-                or not isinstance(inputs, dict) or not inputs or product in inputs
-                or any(k not in matter_kinds or not whole(n, 1) for k, n in inputs.items())
-                or site_kind not in site_kinds or site_kind not in priced or not whole(floor, 0)):
-            bad.append(product)
-        else:
-            out[product] = (tuple(sorted(inputs.items())), site_kind, floor)
-    if bad:
-        raise Unspecified(
-            f"`rosters.yaml: recipes` is malformed at {sorted(bad, key=str)} (each a `matter_kinds` product with exactly `inputs` (a non-empty mapping of `matter_kinds` members, not the product, to "
-            f"positive whole numbers), `site_kind` (a `site_kinds` member with a `works_cost` row) and `floor` (a whole number, at least 0))", "rosters.yaml -- recipes",
-            needs="register every kind in `matter_kinds`, name a workshop `build` can raise, and give each product one row of exactly those three keys",
-            law="CP-T08-04 -- a recipe naming a kind or a workshop nobody registered would be a making no Site could perform, and would read as one")
-    return out
-
-
-RECIPES = _check_recipes(roster_map("recipes", "recipes"), roster("matter_kinds"), SITE_KINDS, roster_map("works_cost", "costs"))   # product -> (inputs, site kind, floor): what `craft` makes
 
 
 from engine.substrate import combat_kit as _combat_kit  # noqa: E402
@@ -1639,9 +1634,8 @@ FOUNDED_CONFERRAL = _OFFICES_DOC["founding"]["conferral"]
 FOUNDED_REVOCATION = _OFFICES_DOC["founding"]["revocation"]
 # v10 IN-61 (RS-27), B21.16 (HAPPENINGS-B edit 3): `{seat: (title, ...)}` -- the titles whose holders may claim a seat of
 # conferral basis `inheritance` (`rosters.yaml: successions`); the tuple is eligibility, never an order, and a bare string
-# in the file reads as a one-title tuple. Read IN PLACE (never copied) by `state/gate.py`'s claim basis,
-# `loop/predicates.py::_req_succeed`, `loop/effects_governance.py::_eff_succeed`, `queries/world_q.py::_heir_title_holders` and
-# `decision/options.py::opening_set`, so one dict answers all five. Its cross-check against `offices.yaml`
+# in the file reads as a one-title tuple. Read IN PLACE (never copied) by `state/gate.py::claim_titles` (which adds a house's officers for
+# a head seat with no row) and `decision/options.py`. Its cross-check against `offices.yaml`
 # and `state/gate.py::FILLED_BY` is the gate's (`check_successions`), since the claim basis lives there
 # and `data/` may not import `state/`.
 SUCCESSIONS = {str(k): ((str(v),) if isinstance(v, str) else tuple(str(t) for t in v))
@@ -2008,7 +2002,7 @@ RELATION_GROUNDS = roster("relation_grounds")
 # B37p.01. THE ROLES A `kin` TENURE MAY HOLD AND A CAST ROW'S `kin:` ENTRY MAY NAME (`data/cast.py::kin_of`), bound at import.
 KIN_ROLES = roster("kin_roles")
 # B37p.03. THE CLASSES OF A DEAD MAN'S HELD OBJECTS THAT PASS AS HIS ESTATE (`World.remove_person`), and THE HEIR'S PRECEDENCE by the payload of
-# his own `kin` edge naming the dead man (`queries/world_q.py::heir_of`), ordered; each a `kin_roles` member, refused at import otherwise.
+# his own `kin` edge naming the dead man (`state/gate.py::heir_of`), ordered; each a `kin_roles` member, refused at import otherwise.
 ESTATE_OBJECT_KINDS = roster("estate_object_kinds")
 ESTATE_HEIR_ORDER = roster("estate_heir_order", ordered=True)
 if not set(ESTATE_HEIR_ORDER) <= KIN_ROLES:
@@ -2086,7 +2080,6 @@ def _load_finding_terms(mapping: dict, bands, terms, reads=()) -> dict:
 # four labels is a second owner (`test_jordan_no_definition_is_hardcoded_in_a_body` (retired)).
 from engine.dice_engine.dice_engine import DEGREE_LABEL as _DEGREE_LABEL   # noqa: E402
 from engine.dice_engine.dice_engine import DEGREE_ORDINAL as _DEGREE_ORDINAL   # noqa: E402
-from engine.dice_engine.dice_engine import Degree as _Degree   # noqa: E402
 DEGREE_BANDS = frozenset(_DEGREE_LABEL.values())
 # v9 SC-02 `22b` step 24: THE LADDER'S OWN ORDINAL (`DEGREE_ORDINAL`, 0-3, the social contest kernel's
 # numeric degree), keyed by the band's label, measured FROM THE HELD BAND (`Partial`): a determination's
@@ -2467,8 +2460,8 @@ CASUS_GROUNDS = roster("casus_grounds", ordered=True)
 # posture is read under.
 MARCH_POSTURES = roster("march_postures", ordered=True)
 MARCH_POSTURE_KEY = "posture"
-# B12b.19 (`07_SE_arc_needs` (b); A-56): THE SHARE OF THE GIVING RUNG'S STOCK A STORE MOVE TAKES, per-mille, a payload key (`AMOUNT_SHARE_KEY`) `requisition` and `transfer`
-# carry as a choice. Ordered, because `choice_sourced` fans the Candidates in this order; shipped `["1000"]`, one member, so nothing is fanned. Spelt as strings (a closed
+# B12b.19 (`07_SE_arc_needs` (b); A-56): THE SHARE OF THE GIVING RUNG'S STOCK A STORE MOVE TAKES, per-mille, a payload key (`AMOUNT_SHARE_KEY`) `requisition`
+# carries as a choice (v19 LEVY: `transfer` no longer). Ordered, because `choice_sourced` fans the Candidates in this order; shipped a quarter, a half or all (`["250", "500", "1000"]`). Spelt as strings (a closed
 # roster's members are names); `decision/options.py::_amount_of_share` reads each as an integer per-mille. Refused at import for a member that is no whole number of
 # per-mille in 1..1000 (a share of nothing, or of more than the stock, is no choice of a share).
 AMOUNT_SHARES = roster("amount_shares", ordered=True)
@@ -2538,6 +2531,10 @@ RAZE_TARGET_KINDS = roster("raze_target_kinds")
 ARRIVAL_ONLY_KINDS = roster("arrival_only_kinds")
 #: B12b.04: the verbs whose act is a person's journey over the road to the place it names (`queries/world_q.py::_bound_for`). `march` is not in it (`march_postures` own an army's march).
 JOURNEY_VERBS = roster("journey_verbs")
+#: WOUNDS: what a person near death does not do, beside a journey (`decision/options.py::opening_set`).
+BED_VERBS = roster("bed_verbs")
+#: WOUNDS: what takes a body, which a person near death does not do (`bed_verbs`' note; a prisoner is not bound by it).
+SICKBED_VERBS = roster("sickbed_verbs")
 #: B03.68 (`09_WR_threadwork_module` edit 3): THE THREAD OPERATIONS -- the closed set of the names of the workings a
 #: practitioner attempts on the thread (leap, weave, pull, past_pull, lock, dissolve, mend). A thread operation is
 #: one named working, as an operation is one task performed. `data/verbs.py`'s verb loader refuses a row whose

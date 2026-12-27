@@ -28,6 +28,8 @@ present at the harbour -- `p_low`, `p_mid`, `p_other` in `Hh`, `p_king` in `R`.
 
 from __future__ import annotations
 
+import dataclasses
+
 import pytest
 
 from ..data.fixtures import DEFAULT_FIXTURES
@@ -44,9 +46,9 @@ pytestmark = pytest.mark.flat_fold
 HARBOUR, SETTLEMENT, HEARTH = "site_harbour", "S", "Hh"
 PRESENT, ABSENT = "p_high", "p_low"          # at `S`, the harbour's rung / at `Hh`, below it
 
-#: B12c.21: `Fixtures works_outlay` AT ITS CONTROL ARM -- `found` consumes none of its stake and `build` all of it at each winning band, and no `Failure` row (a lost draw is refused):
+#: B12c.21: `Fixtures works_outlay` AT ITS CONTROL ARM -- `found` consumes none of its stake at each winning band, and no `Failure` row (a lost draw is refused):
 #: the arithmetic before `found` and `build` were drawn (`14_VERBS_MATERIAL_C` §3 (d)).
-CONTROL_OUTLAY = {"found": {"Overwhelming": 0, "Success": 0, "Partial": 0}, "build": {"Overwhelming": 1000, "Success": 1000, "Partial": 1000}}
+CONTROL_OUTLAY = {"found": {"Overwhelming": 0, "Success": 0, "Partial": 0}}
 
 
 def plant_band(monkeypatch, band="Success", outlay=CONTROL_OUTLAY):
@@ -59,7 +61,7 @@ def plant_band(monkeypatch, band="Success", outlay=CONTROL_OUTLAY):
 @pytest.fixture(autouse=True)
 def _control_outlay_at_success(monkeypatch):
     """B12c.21: every test of this file asks what a founding or a building MAKES and PAYS, which is the control's arithmetic at a winning band, so each runs at `Success` on
-    `CONTROL_OUTLAY` -- and so reads the control: the payer's whole stake carried into a founded Rung, a build's whole price consumed."""
+    `CONTROL_OUTLAY` -- and so reads the control: the payer's whole stake carried into a founded Rung."""
     plant_band(monkeypatch)
 
 
@@ -72,6 +74,11 @@ def _world(**fx):
     d = SeasonDriver(w)
     d.matter(mint_token(w, WriteClass.MATTER), [])
     return w, d
+
+
+def _other_kind(w):
+    """FIXTURE EDIT, NAMED (v19 MATERIALS): the `seam` kind is gone and `tiny_world`'s `site_seam` is now a harbour; a test that needs a Site a harbour works does NOT name makes it a school."""
+    w.sites["site_seam"] = dataclasses.replace(w.sites["site_seam"], kind="school")
 
 
 def _fold(w, d, *acts):
@@ -108,11 +115,11 @@ def _declare(w, d, key, plan, at, actor=ABSENT, terms=3, kind=world_q.WORKS_KIND
 
 def _stock(w, rung, plan):
     """PLANTED: exactly the price of a `plan` (v9 IN-28, `rosters.yaml: works_cost`, read through the
-    fixture), added to `rung`'s stores. `tiny_world` stocks grain only, so a works that BUILDS needs
-    its timber planted, and each test says so where it does."""
+    fixture), added to `rung`'s stores."""
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): `build` pays no counted matter, so a Site plan has no price and nothing is planted for it.
     r = w.rungs[rung]
     r.stores = dict(r.stores or {})
-    for kind, n in w.fixtures.get("works_cost")[plan].items():
+    for kind, n in w.fixtures.get("works_cost").get(plan, {}).items():
         r.stores[kind] = r.stores.get(kind, 0) + n
 
 
@@ -156,7 +163,7 @@ def test_24e_a_second_live_works_on_one_target_is_declined_and_a_dead_one_frees_
     _declare(w, d, "wk1", "harbour", SETTLEMENT)
     second = _declare(w, d, "wk2", "harbour", SETTLEMENT, actor="p_mid")
     assert _kinds(second) == ["create_record.refused"] and "wk2" not in w.records, _kinds(second)
-    other = _declare(w, d, "wk3", "seam", SETTLEMENT, actor="p_mid")
+    other = _declare(w, d, "wk3", "school", SETTLEMENT, actor="p_mid")      # FIXTURE EDIT, NAMED (v19 MATERIALS): was a `seam`
     assert _kinds(other) == ["record.created"] and "wk3" in w.records
     let_go = _fold(w, d, Act(id="rel", actor=ABSENT, verb="release", payload={"subject": "wk1"}))
     assert _kinds(let_go) == ["tenure.closed"], _kinds(let_go)
@@ -175,6 +182,7 @@ def test_24e_the_ceiling_rises_one_term_at_a_time_and_is_full_where_no_works_nam
     works names, reads the full scale throughout; and a works on the harbour does not bound the seam."""
     w, d = _world()
     scale = w.fixtures.get("condition_scale")
+    _other_kind(w)
     harbour, seam = w.sites[HARBOUR], w.sites["site_seam"]
     _declare(w, d, "wk", "harbour", SETTLEMENT)
     # A SECOND RECORD RIPENING ON THE SAME BARRIERS, so a count that forgot WHOSE term ripened
@@ -263,6 +271,7 @@ def test_24e_work_advances_a_works_and_a_text_record_is_not_advanced():
 def test_a_works_offers_work_only_to_the_master_who_stands_at_it():
     """GOODS/1: a master away from his works' fabric is not offered it (a refusal would teach him he is not there and keep him off the site after he arrives); one standing at it is."""
     w, d = _world()
+    _other_kind(w)
     _declare(w, d, "wk", "harbour", SETTLEMENT, actor=ABSENT)
     assert world_q.works_sites(w, w.persons[ABSENT]) == ()
     home = next(t for t in w.tenures if t.subject == ABSENT and t.kind == "contain" and t.live)
@@ -276,6 +285,7 @@ def test_24e_work_on_a_site_of_another_kind_at_the_works_rung_is_not_advanced():
     w, d = _world()
     _declare(w, d, "wk", "harbour", SETTLEMENT)
     _ripen(w, d, 3)
+    _other_kind(w)
     seam = w.sites["site_seam"]
     seam.condition = 100
     out = _fold(w, d, _work("ws", site="site_seam"))
@@ -335,6 +345,7 @@ def test_24e_restore_is_shared_among_those_standing_at_the_fabric_and_the_sum_co
         w, d = _world()
         t = next(t for t in w.tenures if t.subject == "p_mid" and t.kind == "contain" and t.live)
         t.object = SETTLEMENT                # planted: a second person standing at the harbour
+        w.discard_caches()                   # a tie rewritten by hand moves no stamp
         assert len(world_q.presence(w, SETTLEMENT)) == 2
         harbour = w.sites[HARBOUR]
         harbour.condition = 500
@@ -345,6 +356,7 @@ def test_24e_restore_is_shared_among_those_standing_at_the_fabric_and_the_sum_co
     # AND ONE HAND AMONG TWO MOVES HALF: the share is a fraction of the commons, not the whole.
     w, d = _world()
     next(t for t in w.tenures if t.subject == "p_mid" and t.kind == "contain" and t.live).object = SETTLEMENT
+    w.discard_caches()
     w.sites[HARBOUR].condition = 500
     assert _kinds(_fold(w, d, _restore("r_one"))) == ["site.restored"]
     assert w.sites[HARBOUR].condition == 750, w.sites[HARBOUR].condition
@@ -733,6 +745,7 @@ def test_in45_work_forms_on_what_the_question_names_and_never_reaches_the_site_a
     w, d = _world()
     d.witness(mint_token(w, WriteClass.INTERIOR), _declare(w, d, "wk", "harbour", SETTLEMENT, terms=1))
     _ripen(w, d, 1)
+    _other_kind(w)
     harbour, seam = w.sites[HARBOUR], w.sites["site_seam"]
     harbour.condition, seam.condition = 500, 500
     (on_harbour,) = _formed_on(w, ABSENT, HARBOUR, ("work",), klass="Unfinished")
@@ -787,14 +800,13 @@ def _store(w, rung, kind):
     return (w.rungs[rung].stores or {}).get(kind, 0)
 
 
-def test_in28_one_season_a_founded_place_is_paid_for_and_held_and_what_is_built_in_it_is_paid_for():
+def test_in28_one_season_a_founded_place_is_paid_for_and_held_and_what_is_built_in_it_costs_no_stores():
     """ONE SEEDED HAND-BUILT SEASON, EACH HALF OBSERVED ON THE WORLD, NOT ON THE SUCCESS EVENT.
     A works plans a hearth at `S` and is kept at `S`; its maker founds it. PAID: the stake
     (`works_cost` for a hearth) LEFT `S` and IS IN the new hearth, and the world's grain is unchanged
     (two-sided); the founding Event carries `S`'s receipt, so the cost was written THROUGH THE GATE.
     HELD: the founder holds the new hearth (`hold_force`, `in_holdings`). Then a works plans a
-    dwelling in that hearth, its timber planted there: BUILT, the timber is CONSUMED (one-sided) and
-    the stake is untouched, and the dwelling is held through its rung -- by the same founder, since a
+    dwelling in that hearth: BUILT, no store moves (v19 MATERIALS), and the dwelling is held through its rung -- by the same founder, since a
     `hold` never reaches a Site. The season's MATTER barrier then runs, and the hold stands."""
     from ..state.gate import in_holdings
     w, d = _world()
@@ -811,13 +823,12 @@ def test_in28_one_season_a_founded_place_is_paid_for_and_held_and_what_is_built_
     assert {c.subject for c in out[0].changes} >= {hearth, SETTLEMENT}, out[0].changes
     assert world_q.hold_force(w, hearth).subject == ABSENT
     assert in_holdings(w, ABSENT, hearth)
-    price = w.fixtures.get("works_cost")["dwelling"]
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): a build pays no counted matter (`works_needs` asks only that wood or iron can be had), so the hearth's stores must be exactly as they were.
     _declare(w, d, "wb", "dwelling", hearth)
-    _stock(w, hearth, "dwelling")
     held_before = dict(w.rungs[hearth].stores)
     assert _kinds(_fold(w, d, _build("b1", "wb"))) == ["site.built"]
     dwelling = w.sites["dwelling:wb"]
-    assert {k: held_before[k] - _store(w, hearth, k) for k in price} == price
+    assert dict(w.rungs[hearth].stores) == held_before
     assert _store(w, hearth, kind) == amount                  # the stake is not what a fabric costs
     assert world_q.hold_force(w, dwelling.rung).subject == ABSENT
     _season(w, d)
@@ -851,47 +862,31 @@ def test_in28_a_founders_hold_stops_holder_faction_of_at_his_hearth_pinned_as_it
         assert world_q.holder_faction_of(w, hearth) == (fac if committed else None), committed
 
 
-def _check_in28_a_works_whose_rung_cannot_pay_is_refused_and_nothing_is_made_or_spent(verb):
+def test_in28_a_works_whose_rung_cannot_pay_is_refused_and_nothing_is_made_or_spent():
     """THE CAUSE CONTROLLED: the SAME world and the SAME act, and the price is the only thing that
-    differs. At the shipped price the act executes; with the price swept one unit past what the
-    works' rung holds, it is refused (`<verb>.refused`), nothing is made, and no store moves -- r2
+    differs. At the shipped price the `found` executes; with the price swept one unit past what the
+    works' rung holds, it is refused (`found.refused`), nothing is made, and no store moves -- r2
     §A.6.6's MATTER-STALL, refused at the act rather than raising the place on credit."""
-    plan = "hearth" if verb == "found" else "dwelling"
-    made = (lambda w: w.rungs) if verb == "found" else (lambda w: w.sites)
-    ran = 0
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): the `build` half is gone with the price a build no longer pays; `found` still pays its grain.
+    plan, ran = "hearth", 0
     for over in (False, True):
         w, d = _world()
-        if verb == "build":
-            _stock(w, SETTLEMENT, plan)
         cost = dict(w.fixtures.get("works_cost"))
         (kind, _amount), = cost[plan].items()
         if over:
             cost[plan] = {kind: _store(w, SETTLEMENT, kind) + 1}
             w.fixtures = w.fixtures.sweep("works_cost", cost)
         _declare(w, d, "wk", plan, SETTLEMENT)
-        stores, n = {r: dict(x.stores or {}) for r, x in w.rungs.items()}, len(made(w))
-        out = _fold(w, d, Act(id="x", actor=ABSENT, verb=verb, payload={"subject": "wk"}))
+        stores, n = {r: dict(x.stores or {}) for r, x in w.rungs.items()}, len(w.rungs)
+        out = _fold(w, d, _found("x", "wk"))
         if not over:
-            assert _kinds(out) == [{"found": "rung.founded", "build": "site.built"}[verb]], _kinds(out)
+            assert _kinds(out) == ["rung.founded"], _kinds(out)
         else:
-            assert _kinds(out) == [f"{verb}.refused"], _kinds(out)
-            assert len(made(w)) == n
+            assert _kinds(out) == ["found.refused"], _kinds(out)
+            assert len(w.rungs) == n
             assert {r: dict(x.stores or {}) for r, x in w.rungs.items()} == stores
         ran += 1
     assert ran == 2
-
-
-_CASES_IN28_A_WORKS_WHOSE_RUNG_CANNOT_PAY_IS_RE = ["found", "build"]
-
-
-def test_in28_a_works_whose_rung_cannot_pay_is_refused_and_nothing_is_made_or_spent():
-    failures = []
-    for verb in _CASES_IN28_A_WORKS_WHOSE_RUNG_CANNOT_PAY_IS_RE:
-        try:
-            _check_in28_a_works_whose_rung_cannot_pay_is_refused_and_nothing_is_made_or_spent(verb=verb)
-        except (AssertionError, pytest.fail.Exception) as e:
-            failures.append(f"{(verb,)!r}: {e}")
-    assert not failures, "\n".join(failures)
 
 
 def test_in28_a_plan_with_no_price_is_refused_and_body_is_among_them():
@@ -930,6 +925,10 @@ def test_c6_an_unpriced_found_says_so_on_its_refusal_and_a_poor_rung_does_not():
     poor = _fold(w, d, _found("a:wp", "wp"))
     assert _kinds(poor) == ["found.refused"], _kinds(poor)
     assert not [o for e in poor for o in e.observed if o.predicate == "priced"], poor[0].observed
+    # v19 REFUSALS (D9): the last read, the one that decided, says what was short; the store he met stands before it
+    held, why = poor[0].observed[-2], poor[0].observed[-1]
+    assert (held.subject, held.predicate, held.value) == (SETTLEMENT, f"stores:{kind}", _store(w, SETTLEMENT, kind)), poor[0].observed
+    assert why.value is False and f"needs {held.value + 1} {kind} at {SETTLEMENT}; it has {held.value}" in why.predicate, why
 
 
 # ---------------------------------------------------------------------------------------------

@@ -32,11 +32,8 @@ from .test_season_weather import DEFAULT, HARDSHIP, SPREAD_BANDS, UNIT as SPREAD
 
 
 @pytest.fixture(autouse=True)
-def _hands_do_not_gate_the_yield(monkeypatch):
-    """This file builds worlds with nobody standing at the producing rungs and reads what they yield: `labour_mode` is off here (its control; B12c premise check shipped it on, where a producing rung with nobody present yields nothing)."""
-    from engine.season.data.fixtures import DEFAULT_FIXTURES
-    monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
-    # and grain does not spoil here (`store_spoil`'s control; shipped 50 per-mille since B98.33, rounded up: it takes 2 units off a stock of 40)
+def _no_spoil(monkeypatch):
+    """Grain does not spoil here (`store_spoil`'s control; shipped 50 per-mille since B98.33, rounded up: it takes 2 units off a stock of 40)."""
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
 
 
@@ -259,11 +256,12 @@ def test_a_season_weather_table_of_the_wrong_shape_is_refused():
     assert not failures, "\n".join(failures)
 
 
-def test_ore_and_timber_ignore_the_weather():
+def test_salt_ignores_the_weather():
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): ore and timber are gone; salt is the yield the weather does not multiply.
     """B12b.22 (`16_PESSIMIST_SE_B` edit 1): the season's factor multiplies the GROWN kinds only. The realm at seed 0, MATTER's yield
-    step alone for two seasons, the weather arm on (bands planted) against the arm off (`()`, swept: the shipped arm is live since B12b.43): ore and timber
-    yield equal the arm-off yield rung for rung and season for season; grain differs. FALSIFIER: ore following the weather
-    (`f = factor[rung]` for every kind) reads a differing ore and reddens the second assertion."""
+    step alone for two seasons, the weather arm on (bands planted) against the arm off (`()`, swept: the shipped arm is live since B12b.43): salt
+    yield equals the arm-off yield rung for rung and season for season; grain differs. FALSIFIER: salt following the weather
+    (`f = factor[rung]` for every kind) reads a differing salt and reddens the second assertion."""
     import copy
     from ..boot.realm import build_realm
 
@@ -271,7 +269,7 @@ def test_ore_and_timber_ignore_the_weather():
     base.fixtures = base.fixtures.sweep("season_factor_draw", ()).sweep("season_spell_draw", ())      # B98.29: the control holds no spell (the shipped spell needs the table)
     on = copy.deepcopy(base)
     on.fixtures = on.fixtures.sweep("season_factor_draw", SPREAD).sweep("season_spell_draw", DEFAULT.get("season_spell_draw"))
-    seen = {k: 0 for k in ("ore", "timber", "grain")}
+    seen = {k: 0 for k in ("salt", "grain")}
     differs = {k: 0 for k in seen}
     for _ in range(2):
         for w in (base, on):
@@ -285,7 +283,7 @@ def test_ore_and_timber_ignore_the_weather():
         base.tick += 1
         on.tick += 1
     assert all(seen.values()), f"a kind yielded nowhere, so the comparison observed nothing: {seen}"
-    assert differs["ore"] == 0 and differs["timber"] == 0, f"a non-grown kind followed the weather: {differs}"
+    assert differs["salt"] == 0, f"a non-grown kind followed the weather: {differs}"
     assert differs["grain"] > 0, "the weather moved no grain; the arm is not on"
 
 

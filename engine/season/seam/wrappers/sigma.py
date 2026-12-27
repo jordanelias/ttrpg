@@ -104,7 +104,7 @@ from ...data.rosters import SUCCESSIONS, roster_map                             
 from ...state.gate import seat_on_parent_of                                        # B32.14: the rungs directly beneath a claimed seat's (the gate's one owner of the test)
 from ...state.gate import sworn_to                                                 # B32.14: the persons sworn to a claimed seat
 from ...queries.person_q import _lean, projected_axes                        # B28.02: the one scoring of a deed kind by a person's pursuits (`unwelcome`)
-from ...queries.person_q import _deed_grievance, grievance_fade, held_against                   # B28.05: the one size of the wrongs a person holds (`grievance`, `scar`); BONDS/2: and the grudge he keeps
+from ...queries.person_q import _deed_grievance, grievance_fade, held_against, kept_grudge                   # B28.05: the one size of the wrongs a person holds (`grievance`, `scar`); BONDS/2: and the grudge he keeps
 # ⚠ THE LEAF, NOT THE PACKAGE'S RE-EXPORT. `manifest/providers.py` imports nothing, so no import
 # here closes a loop back into this package (`_entry.py` says the same of the entry lookup);
 # `manifest/registry.py` imports only `data/` and `gaps` and `queries/` is below `seam/`, so the
@@ -117,11 +117,12 @@ from ...queries.inputs import (SIDE_SIGN, SIDES, Card, Choice, Input, Item, Marg
                                is_answered, is_filed, is_first, other_side)
 # The room's two resolver-side reads. The host READS them; the module composes the obstacle they move.
 from ...queries.faction_q import weight as faction_weight
-from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, guard_weight, hold_force, court_of, in_court, judging_set, ladder_distance, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of, stock_thirds_asked
+from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, guard_weight, hold_force, court_of, in_court, judging_set, ladder_distance, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of, stock_thirds_asked, hands_own_terms
 from ...state.carriers import EFFORT, Said, effort_of
 from ...state.gate import BENCH_BASIS, OFFICE_AUTHORITIES, UNDECLARED_DISPOSAL, across_chains, seat_faction, seat_has_authority, sits_over
 from ...state.ids import draw_factory
 from ...state.ledgers import present_confidence
+from ...state.world import canonical
 from ._entry import entry_for, played_by
 from .pool import (POOL_ADDENDS, _capability, faculty, governing_attribute, governing_score, rank, opposing_attribute, pool_pair, register_pool_addend,  # noqa: F401  (moved: see pool.py)
                    score, untrained)
@@ -1016,7 +1017,7 @@ def _knows(p: Any, ref: Any) -> bool:
 
 
 def _relation(a: Said, b: Said) -> Optional[str]:
-    """How two filed claims stand: `contradicts` where the pairing rule's owner says so (`person_q.contradicts`, the one call of `_pair`), `agrees` where they are of the same cell and do
+    """How two filed claims stand: `contradicts` where the pairing rule's owner says so (`person_q.contradicts`, its one owner), `agrees` where they are of the same cell and do
     not, else `None` (another cell). The same cell is `(subject, predicate)`, the key the owner pairs on."""
     if (a.subject, a.predicate) != (b.subject, b.predicate):
         return None
@@ -1683,7 +1684,7 @@ def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tupl
     fx = w.fixtures
     rest = (*(fx.get(k) for k in ("sworn_bond", "deed_counterparty", "scar_hold", "scar_primary_mass", "confidence_default", "kin_bond")), *grievance_fade(fx, w.tick))
     felt = -sum(float(row[1]) * float(row[2]) for row in held_against(p, referent))
-    size = lambda shift: max(felt, _deed_grievance(p, referent, shift, *rest))
+    size = lambda shift: max(felt, _deed_grievance(p, referent, shift, *rest) + kept_grudge(p, referent))
     plain, shift = size(0.0), fx.get("scar_weight_shift")
     return plain, max(0.0, size(shift) - plain) if shift else 0.0
 
@@ -2012,6 +2013,8 @@ def _rolled_as(w: Any, act: Any, owner: str = _PROVIDER) -> Optional[tuple]:
     payload = act.payload if isinstance(act.payload, dict) else {}
     contests = _contests_of(act, row)
     if contests:
+        if hands_own_terms(w, act):      # the maker's own terms pass undrawn (D5): no dice to weigh
+            return None
         prize = _prize_row("contest", contests[0])
         if prize is None or prize.get("provider") != owner:
             return None
@@ -3088,6 +3091,7 @@ class _Believed:
                     held[name] = mid + self.acc * (float(said) - mid)
             shell = copy.copy(self.w.persons[pid])
             shell.attributes, shell.pursuits, shell.conviction, shell.stance, shell.ledger, shell.traits = held, {}, {}, [], [], frozenset()      # B24.35: traits too -- what moves him is no more known than his pursuits (WGM edit 5, the arguer's own knowledge of it, is not built)
+            shell.remembered = {}
             self.shells[pid] = shell
         return self.shells[pid]
 
@@ -3183,14 +3187,22 @@ class _BelievedQuery:
     """`View.odds`: `believed_chance` closed over `w` and bound to `holder` (`believed_odds_query`), called as `(act, bands) -> chance or None`;
     and `arranged(act, rig)`, what an opener reads of the hearing of the case he would open (B24p.24): `(odds, tilt)` for the sitting
     held under his arrangement at `rig`, from the same believed picture of the room. It answers for its holder alone, as the call does."""
-    __slots__ = ("w", "holder", "pools")
+    __slots__ = ("w", "holder", "pools", "told")
 
     def __init__(self, w: Any, holder: Any):
         self.w, self.holder = w, holder
         self.pools: dict = {}                       # INST-5: `odds_of`'s `pools`, the holder's own
+        self.told: dict = {}                        # v19 PAGE: each answer while the store is frozen: a page asks the same act again (its ranking, then its rows)
 
     def __call__(self, act: Any, bands: Any) -> Optional[float]:
-        return believed_chance(self.w, self.holder, act, bands, self.pools)
+        w = self.w
+        if not w.frozen:
+            return believed_chance(w, self.holder, act, bands, self.pools)
+        # the stamp is `pools`': a View can outlive the step it was built in
+        key = (w.tick, len(w.log), act.verb, act.actor, act.via, canonical(act.payload), tuple(bands))
+        if key not in self.told:
+            self.told[key] = believed_chance(w, self.holder, act, bands, self.pools)
+        return self.told[key]
 
     def arranged(self, act: Any, rig: float) -> Optional[tuple]:
         """`(odds that the matter carries for him, the tilt his rig gives the forum)`, or `None` where he cannot say (no hearing, no matter, a
