@@ -340,7 +340,7 @@ def test_no_reader_in_sheet_takes_a_world():
         for name, prm in inspect.signature(fn).parameters.items():
             assert name not in ("w", "world") and not re.search(r"\bWorld\b", str(prm.annotation)), (fn.__name__, name)
             inspected += 1
-    assert inspected >= 30
+    assert inspected >= 28     # `offer` takes a sheet and a reach since v19 REFUSALS, seven operands fewer
     # the View hands the resolver's half down as plain values, never a store
     v = _view("p_reader", (_strand("s1", "r_x", ["s1"]),), (("s1", False, False, 1),))
     assert all(isinstance(getattr(v, s), tuple) for s in ("strands", "strand_facts", "calendar", "head_seats"))
