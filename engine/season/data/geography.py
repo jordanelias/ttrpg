@@ -48,7 +48,7 @@ def place_names() -> dict:
     out = {settlement_rung_id(s): row["name"] for s, row in (geo.get("settlements") or {}).items() if row.get("name")}
     out.update({territory_rung_id(t): row["name"] for t, row in (geo.get("provinces") or {}).items() if row.get("name")})
     for faction, place in FOREIGN_CAST.items():
-        out[settlement_rung_id(place["settlement"]["code"])] = f"the chief town of {faction}"
+        out[settlement_rung_id(place["settlement"]["code"])] = faction
         out[territory_rung_id(place["territory"]["code"])] = f"the lands of {faction}"
     return out
 

@@ -116,7 +116,7 @@ sentences:
   case.refused: "{who} could not open a case against {whom}"
   case.unauthorized: "{who} tried to open a case against {whom} without the right"
   challenge.declined: "{whom} declined {who}'s challenge"
-  challenge.failed: "{who} challenged {whom} clumsily"
+  challenge.failed: "{who} dared {whom} to fight"
   challenge.issued: "{who} challenged {whom}"
   challenge.refused: "{who} could not challenge {whom}"
   citation.lapsed: "the summons of {whom} lapsed unserved"
@@ -257,7 +257,7 @@ sentences:
   migrate.refused: "{who} could not move to {whom}"
   news.told: "{who} brought {to} news of {whom}"
   news.untold: "{who}'s news of {whom} was not believed"
-  office.established: "{who} set up {whom}"
+  office.established: "{who} set up an office to govern {whom}"
   office.unrecognised: "nobody recognised {who}'s setting up of {whom}"
   order.given: "{who} gave {whom} an order"
   order.marshaled: "{who} laid down standing orders for {whom}"
@@ -425,18 +425,44 @@ stakes:
   blood: "to first blood"
   "*": "on the terms of a duel"
 
-# Why the act was chosen, by the term that decided it (`decision/choose.py::deciding_term`). A `+` of terms says each.
+# What spoke for the act chosen (`decision/choose.py::spoke`), each a clause after "because".
 reasons:
-  draw: "Chance settled it"
-  tiebreak: "Nothing set this choice apart"
-  sole: "There was nothing else to do"
-  overdetermined: "Everything pointed that way"
-  pursuit: "what they care about"
-  stance: "their feelings about those concerned"
-  fit: "who was fit for it"
-  aim: "what they are after"
-  duty: "the duty of their office"
-  occasion: "the call of the moment"
+  pursuit: "it served what they care about"
+  stance: "of how they feel about those concerned"
+  fit: "of who was fit for it"
+  aim: "it served what they are after"
+  duty: "their office asked it of them"
+
+# The occasion an act answered, by its name (`rosters.yaml: occasion_answers`), each a clause after "because". Told only where no line above already says what led to it.
+occasions:
+  vacancy: "the seat stood empty"
+  writ: "an order lay on them"
+  holding: "the holding was still to be settled"
+  warrant: "they held a warrant"
+  heir: "an inheritance stood open to them"
+  petition_held: "a petition lay before them"
+  errand: "a place in their charge was in want"
+  faction_seat: "a seat of their own faction was to be had"
+  challenge: "they had been challenged"
+  works: "they had a work to finish"
+  larder: "a full store lay within their reach"
+  matter: "a matter waited to be heard"
+  party: "someone stood before their bench"
+  uncounted: "they had been refused for want of a council"
+  terms_held: "terms had been put into their hand"
+  terms_to_hand: "the one they drew terms for was at hand"
+  own_hunger: "their people were hungry"
+  uprooted: "they had no home, or were in danger"
+  accused: "someone stood accused before them"
+  complaint: "they knew of a place in want"
+  aggrieved: "they had been wronged"
+  field: "the war gave them somewhere to march"
+  occupation: "their men stood in a place that was not yet theirs"
+  lead: "there was a wrong whose doer they did not know"
+  fabric: "something beside them had fallen into disrepair"
+  asked: "they had been asked"
+  recall: "someone under them had defied them once too often"
+  peace_offered: "peace had been offered"
 
 # How large an event reads in a season's telling: the season tells its largest first, a kind with no row is told only as the cause of another. `capital` is added
 # where the place is the seat of a land (the geography file's settlement type `Seat`), so a capital's fall reads larger than a failed lesson.
@@ -574,3 +600,6 @@ unattributed:
 
 # How many of a season's events are told, its largest first.
 per_season: 12
+
+# Names that are spoken with "the".
+with_the: {Guilds: true, Restoration Movement: true, Church of Solmund: true, Löwenritter: true, Wardens: true, Crown: true}

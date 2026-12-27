@@ -248,7 +248,8 @@ class Words:
         if p is None:
             return "a matter of belief"
         if str(pid).startswith("fac_"):                 # a faction's own line: its name is the value or the subject
-            return p.value if isinstance(p.value, str) else str(p.subject)
+            faction = p.value if isinstance(p.value, str) else str(p.subject)
+            return f"the {faction}" if faction in self.t.with_the else faction
         if p.mood == "WAR":
             return f"the war between {self.name(p.subject)} and {self.name(p.value)}"
         for written in (p.predicate, p.value):                      # an aim is written out, in the predicate or the value
@@ -289,6 +290,8 @@ class Words:
         """Anything an act, claim or Event is about, by name. Never an id."""
         if not isinstance(x, str) or not x:
             return "something"
+        if x in self.t.with_the:
+            return f"the {x}"
         if x in self.names:
             n = self.names[x].replace("the guard of ", "the guard of the ")
             return next((v for v in self.titled if v.endswith(" " + n)), n)
@@ -387,6 +390,8 @@ class Words:
             to = self.name(d["to"])
         if kind == "order.given" and d.get("dest"):              # an errand: who is sent, where, and to do what
             return f"{who} ordered {whom} to go to {self.name(d['dest'])}" + (" and send grain there" if d.get("deed") else "")
+        if kind == "office.established" and about in self.w.offices:
+            return f"{who} set up {whom}"
         if kind == "tenure.closed" and act.verb == "release":
             return f"{who} gave up {whom}"
         if act.verb in ("build", "found", "work") and self.w.records.get(subject_of(act)) is not None:

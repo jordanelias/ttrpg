@@ -148,11 +148,9 @@ def test_the_realm_stores_scenes_and_folds_each_whole_in_its_choosers_order():
     assert checked >= 1, "the realm formed no scene of two interactions in the season: the order was not observed"
 
 
-def test_scene_decided_counts_equal_decision_spread():
-    """B10.05: the stamp on each Scene's first act and `decision_spread --decisions` count ONE rule (`choose.deciding_term`).
-    The `--decisions` reading is taken as it takes it (`read_decisions`: `attribute_top` over each person's common set);
-    the stamp is read off the chooser's own Scenes (`make_chooser`, the opening set narrowed to that same common set, the
-    same draw and the same believed-odds query), so a second owner of the rule on either side makes the two counts differ."""
+def test_an_act_records_what_spoke_for_it():
+    """v19 WORDS: the stamp on an act is what spoke for it on its OWN score (`choose.spoke` over `choose.score_terms`), not what parted it from the next-best. The terms
+    are reckoned again here, on the chooser's own candidates, draw and believed-odds query, and the two must name the same."""
     from collections import Counter
 
     from ..boot.realm import build_realm
@@ -162,12 +160,11 @@ def test_scene_decided_counts_equal_decision_spread():
     from ..state.ids import draw_factory
 
     w = build_realm(0)
-    spread: Counter = Counter()
-    for row in DS.read_decisions(w)["rows"]:                 # also `w._rehome()`s, as the reading does
-        spread.update(row["deciders"])
+    DS.read_decisions(w)                                     # `w._rehome()`s, as the reading does
     fx, draw, foldable = w.fixtures, draw_factory(w.world_seed, lambda: w.tick), resolvable_verbs()
     held: dict = {}
     stamped: Counter = Counter()
+    other = 0
     chooser = CH.make_chooser(fx, lambda *a: "|".join(a), verbs=foldable, draw=draw)
     real_opening_set = CH.opening_set
     CH.opening_set = lambda p, view, q, fx_: list(held[p.id])
@@ -181,9 +178,16 @@ def test_scene_decided_counts_equal_decision_spread():
                     p = w.persons[pid]
                     view = assemble(p, q, fx.get("view_k"), odds=believed_odds_query(w, p))
                     scenes = chooser(p, view, None, lambda: 99)
-                    stamped[scenes[0].acts[0].decided if scenes else "none"] += 1
+                    if not scenes:
+                        continue
+                    act = scenes[0].acts[0]
+                    c = next(c for c in held[pid] if (c.verb, c.subject) == (act.verb, (act.payload or {}).get("subject", c.subject)))
+                    said = tuple(x.partition(":")[0] for x in act.decided.split("+") if x)
+                    want = tuple(CH.spoke(CH.score_terms(p, c, fx, CH.deliberation_memo(p, fx), view.odds, view.question)))
+                    stamped[said] += 1
+                    other += said != want
     finally:
         CH.opening_set = real_opening_set
-    assert sum(spread.values()) >= 200, f"only {sum(spread.values())} readings: the claim is vacuous"
-    assert len(spread) >= 2 and "" not in stamped, (spread, stamped)       # the stamp was set, and it says more than one thing
-    assert stamped == spread, f"two owners of the rule: stamp {dict(stamped)} against decision_spread {dict(spread)}"
+    assert sum(stamped.values()) >= 100, f"only {sum(stamped.values())} acts: the claim is vacuous"
+    assert len(stamped) >= 3, stamped                                        # the record says more than one thing
+    assert other == 0, f"{other} of {sum(stamped.values())} acts are stamped otherwise than their own score says: {stamped}"

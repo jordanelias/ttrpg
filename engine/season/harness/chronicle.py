@@ -127,6 +127,7 @@ from typing import NamedTuple, Optional
 
 from ..data.files import TELLING_YAML
 from ..data.matrix import MATRIX
+from ..data.rosters import OCCASION_ANSWERS
 from ..data.rosters import ERA_CONDITIONS, ERA_RULE_STANDINGS, ERA_UNKNOWN, HEAD_SEATS, SEASONS_OF_YEAR, STRIFE_KINDS, load_yaml
 from ..data.rosters import PERSON_DIED
 from ..data.geography import capitals
@@ -135,6 +136,7 @@ from ..loop.matter import TERM_CLOSE_KINDS, TERM_LAPSED
 from ..queries.cache import deposit_index
 from ..queries.inputs import (DISMISSED_STAGE, EXCHANGE_CELLS, FAILED_STAGE, VOIDED_KIND, is_adjourned, is_answered, is_dismissed, is_excluded, is_failed,
                               is_filed, is_first, is_voided)
+from ..decision import choose as CHOOSE
 from ..decision import sheet as SHEET
 from ..gaps import Unspecified
 from ..queries import world_q
@@ -247,12 +249,14 @@ class Telling(NamedTuple):
     forms: dict
     stakes: dict
     reasons: dict
+    occasions: dict
     weights: dict
+    with_the: dict
     per_season: int
 
 
 #: The sections of `telling.yaml` beyond `meta`, `era_names` and `story_names`, each a mapping, and the keys each must hold.
-SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "stakes", "reasons", "weights")
+SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "stakes", "reasons", "occasions", "weights", "with_the")
 
 
 def era_template(t: Telling, standing: str, condition: str, regard: str) -> Optional[str]:
@@ -329,9 +333,9 @@ def load_telling(text: Optional[str] = None) -> Telling:
             if not isinstance(text, str) or not text or set(_field_names(text)) - set(fields):
                 _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")
     strays = sorted({*(k.partition("@")[0] for k in doc["unattributed"]), *(k for k in doc["weights"] if k != "capital")} - set(EVENT_KINDS))
-    strays += sorted(set(doc["reasons"]) - {*WHOLE_REASONS, "pursuit", "stance", "fit", "aim", "duty", "occasion"})
+    strays += sorted(set(doc["reasons"]) ^ {n for n in CHOOSE.TERM_NAMES if n != "occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS))
     if strays:
-        _refuse_telling(f"`unattributed`, `weights` or `reasons` name {strays}, which nothing reads", "tables", "an Event kind, or a decider label")
+        _refuse_telling(f"`unattributed`, `weights`, `reasons` or `occasions` miss or hold {strays}", "tables", "an Event kind, a term of the score, or an occasion")
     for name in ("stems", "forms", "stakes"):
         if "*" not in doc[name]:
             _refuse_telling(f"`{name}` has no `*` row", name, "a row for what no other row names")
@@ -919,8 +923,6 @@ def render_propagation(seed, seasons: int, cap, res: dict) -> str:
 
 #: The kinds whose weight `telling.yaml`'s `capital` adds to where they fall on the seat of a land.
 PROMPT_STEMS = ("ought", "stores", "held_by")
-#: The decider labels whose words are a sentence of their own; every other is a term, named after "because of".
-WHOLE_REASONS = ("draw", "tiebreak", "sole", "overdetermined")
 FALLS = ("rung.seized", "rung.razed", "place.surrendered", "field.won", "field.unopposed", "siege.pressed")
 #: Of those, the ones by which the seat of a land changes hands or is destroyed: only these are said to be its fall.
 TAKES = ("rung.seized", "rung.razed", "place.surrendered")
@@ -933,10 +935,10 @@ def _about_of(e) -> Optional[str]:
     return e.observed[0].subject if e.observed else None
 
 
-def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = None, cards: Optional[dict] = None) -> list:
+def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = None, cards: Optional[dict] = None, unspoken: Optional[list] = None) -> list:
     """THE CHRONICLE: the lines of every season `w` has run. An ITEM is one act with its Events, or one Event no act caused. A season's items with a weight are told largest
     first (a fall at the seat of a land first of all), `per_season` of them; an item many others answered weighs more. Under each, what led to it (its prompt, two steps back,
-    else what its doer had just learned or was after) and the term that decided the choice. `names` is `{person id: name}` of the dead."""
+    else what its doer had just learned or was after) and the term that decided the choice. `names` is `{person id: name}` of the dead; `unspoken` (a one-item list) counts the acts told that nothing spoke for."""
     t = telling() if t is None else t
     words = Words(w, t, names or {})
     cards = {c.id: c.text for c in tensions_data.deck()} if cards is None else cards
@@ -1002,13 +1004,28 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             text += f" ({seats[fallen]}: a capital has fallen)"
         return text[:1].upper() + text[1:]
 
+    def cause(k, p, e) -> str:
+        """The Event that prompted `k`, as its cause. A change in a store is told only as the want it answered; the figure in store says nothing of why."""
+        a = items[k][0]
+        if (e or head[p]).kind != "stores.changed":
+            return sentence(p, e)
+        place = words.name(_about_of(e or head[p]))
+        if a is None:
+            return ""
+        if a.verb == "riot":
+            return f"the people of {place} were hungry"
+        return f"{place} was in want" if a.verb in ("petition", "dispatch") else ""
+
     def led_by(k) -> list:
         out, seen, at = [], {k}, k
         while len(out) < 2:
             p, e = prompt_of(at)
             if p is None or p not in items or p in seen:
                 break
-            out.append(sentence(p, e))
+            said = cause(at, p, e)
+            if not said:
+                break
+            out.append(said)
             seen.add(p)
             at = p
         if out:
@@ -1031,16 +1048,20 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             return [f"in pursuit of {words.proposition(q.about)}"]
         return []
 
-    def why(k) -> str:
+    def why(k, led: list) -> str:
         a = items[k][0]
-        terms = [] if a is None else [x for x in a.decided.split("+") if x in t.reasons]
-        if not terms or terms[0] in WHOLE_REASONS:
-            return t.reasons[terms[0]] if terms else ""
-        said = [t.reasons[x] for x in terms]
-        return "because of " + (", ".join(said[:-1]) + " and " if len(said) > 1 else "") + said[-1]
+        said = []
+        for label in (a.decided.split("+") if a is not None and a.decided else []):
+            term, _, name = label.partition(":")
+            if name and not led:                    # an occasion, where no line above has said what led to it
+                said.append(t.occasions[name])
+            elif term in t.reasons:
+                said.append(t.reasons[term])
+        return ("because " + ", and because ".join(said)) if said else ""
 
     n = len(SEASONS_OF_YEAR)
     out: list = []
+    unspoken = [0] if unspoken is None else unspoken
     for season in sorted({e.emitted_at for e in head.values()}):
         here = [k for k in items if head[k].emitted_at == season and weight(head[k]) > 0]
         rank = {k: (not fall_at(head[k]), -(weight(head[k]) + 5 * min(answered[k], 5)), order[items[k][1][0].id]) for k in here}
@@ -1053,7 +1074,11 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             if text in told:
                 told[text][1] += 1
                 continue
-            told[text] = [[*led_by(k), *([why(k)] if why(k) else [])], 1]
+            led = led_by(k)
+            reason = why(k, led)
+            if items[k][0] is not None and not items[k][0].decided:
+                unspoken[0] += 1
+            told[text] = [[*led, *([reason] if reason else [])], 1]
         for text, (under, times) in told.items():
             out.append(f"  {text}{'' if times == 1 else f' ({times} times)'}.")
             out += [f"      {line}." for line in under]

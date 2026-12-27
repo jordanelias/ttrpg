@@ -1157,6 +1157,17 @@ ATTRIBUTION_EPS = 1e-9
 TERM_NAMES = ("pursuit", "stance", "fit", "aim", "duty", "occasion")      # `score_terms`' tuple, in order: what `deciding_term` names
 
 
+#: v19 WORDS: a second term is named beside the largest where it spoke nearly as loudly. [ASSUMPTION; Jordan to correct]
+SPOKE_CLOSE = 0.75     # [JUSTIFIED: a telling threshold, read by the chronicle's record alone; nothing is chosen by it]
+
+
+def spoke(terms: tuple) -> list:
+    """v19 WORDS: WHAT SPOKE FOR AN ACT, off its OWN score's terms (`score_terms`' tuple): the name of the largest term above 0, and of the second where it is nearly as large
+    (`SPOKE_CLOSE`); `[]` where no term is above 0. It answers why a person did a thing; `deciding_term` answers what parted it from the next-best, and keeps its readers."""
+    said = sorted(((v, name) for name, v in zip(TERM_NAMES, terms) if v > ATTRIBUTION_EPS), key=lambda x: -x[0])
+    return [name for v, name in said[:2] if v >= SPOKE_CLOSE * said[0][0]] if said else []
+
+
 def deciding_term(cands: list, terms: list, actual: Optional[Candidate], tau: float) -> dict:
     """WHICH TERM DECIDED A TOP: THE ONE OWNER OF THE ATTRIBUTION RULE (B09.13; it was `harness/decision_spread.py::attribute_top`'s,
     moved here beside `score_order` so a reader of what the chooser saw -- the `watch` hook -- and the one that re-scores a
@@ -1384,19 +1395,16 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
             # B09.13: an OBSERVER. Copies, so a watcher that mutates what it is handed changes nothing packed; the return is ignored.
             # `_terms[id(c)]` is the entry `score(c)` last wrote for a LIVE `c` (a kept effort variant stays alive, so its id is not reused).
             watch(p, q, list(ranked), [_terms[id(c)] for c in ranked], list(sampled))
-        # `Act.decided`: the rule is `deciding_term`'s, over the unspent tail the candidate heads, on the terms summed above (lazy:
-        # `pack_scenes` asks once per Scene it builds, so a deliberation's candidates are not all attributed). The first
-        # Scene's first act heads the whole order, which is the reading `harness/decision_spread.py` takes of it.
-        order = tuple(sampled)
-        at = {id(c): i for i, c in enumerate(order)}
-        tau = own_temperature(p, fx)
-
+        # `Act.decided`: what spoke for the candidate (`spoke`, on the terms summed above), the occasion by its name (`occasion_of`, the one matcher). Asked lazily by
+        # `pack_scenes`, once per act it builds.
         def decide(c: Candidate) -> str:
-            i = at.get(id(c))
-            if i is None:
+            t = _terms.get(id(c))
+            if t is None:
                 return ""
-            tail = order[i:]
-            return deciding_term(list(tail), [_terms[id(x)] for x in tail], c, tau)["decider"]
+            said = spoke(t)
+            if "occasion" in said:
+                said[said.index("occasion")] = "occasion:" + occasion_of(p, c, q, fx, memo)[1]
+            return "+".join(said)
 
         def forgone_of(lead: Candidate, chunk: list) -> tuple:
             # B10.24: a STRUCK candidate that out-scored the Scene's lead (what he gave up for what he did), and a standing one with a
