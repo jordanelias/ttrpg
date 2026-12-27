@@ -3657,9 +3657,7 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
             continue
         if _covenant_strength(w, rid) <= 0:       # v19 AGREEMENTS: by leave only where the paper is in force -- a word older than it, or from a man who never held it, grants none
             continue
-        committed = {t.subject for t in edges_to(w, "commit", terms.id) if t.live}
-        if maker.actor in committed and any(pid in committed and not _enemies_in(w, maker.actor, pid, terms) and any(seat_faction(w, t.object) in pair - {mine} for t in w.seat_holds(pid))
-                                            for pid in addressees_of(content)):
+        if any(not _enemies_in(w, maker.actor, pid, terms) and any(seat_faction(w, t.object) in pair - {mine} for t in w.seat_holds(pid)) for pid in addressees_of(content)):
             return True
     return False
 
@@ -6361,6 +6359,20 @@ def terms_in_hand(w: World, p: Person) -> tuple:
             continue
         out.update((terms, c.subject))
     return tuple(sorted(out))
+
+
+def hands_own_terms(w: World, a: Act) -> bool:
+    """IS `a` THE MAKER HANDING A PAPER OF TERMS TO THE PERSON IT IS ADDRESSED TO -- the one hand-over `give`'s contest does not try (v19 AGREEMENTS; D5, `ED-SC-0102`: "the paper passes
+    into the other's hands in that meeting, and they accept, refuse or take it away to think about")? A delivery verb (`rosters.yaml: delivery_sourced`) on a Record a `terms_drafted`
+    verb minted, its actor that Record's maker, its `to` among the addressees. Every other `give` -- a gift, a ceded place, a forgery, another's paper -- is drawn as before. One rule,
+    read by the fold (`loop/resolve.py::_contest`) and by the chooser's odds (`seam/wrappers/sigma.py::_rolled_as`)."""
+    d = a.payload if isinstance(a.payload, dict) else {}
+    rec = w.records.get(d.get("subject")) if isinstance(d.get("subject"), str) else None
+    if a.verb not in DELIVERY_SOURCED or rec is None or d.get("to") not in addressees_of(rec.subject_matter):
+        return False
+    # the act that made it: the log's reading, or, for a paper drawn earlier this same day (its Events not yet logged), the act its Record id names (`_mint_document`'s `rec:<act id>`)
+    maker = _creating_act(w, rec.id) or w.acts.get(rec.id.removeprefix("rec:"))
+    return maker is not None and maker.verb in TERMS_DRAFTED and maker.actor == a.actor
 
 
 def terms_to_hand(w: World, p: Person) -> tuple:

@@ -224,7 +224,7 @@ def test_a_computed_covenant_opens_a_negotiation():
         assert sorted(who for who, _ in sitting.cond) == sorted((DUKE, OTHER)), (seed, sitting.cond)
         if _took(w, OTHER, pid):
             accepted += 1
-            held = world_q.hold_force(w, f"rec:{act.id}")      # v19 AGREEMENTS: the maker's `give` follows the drawing and is drawn, so it may be declined; nobody is bound by a paper he never held
+            held = world_q.hold_force(w, f"rec:{act.id}")      # v19 AGREEMENTS: the maker's `give` follows the drawing where they stand together, and may not have; nobody is bound by a paper he never held
             if held.subject != OTHER:
                 assert not world_q.covenant_in_force(w, f"rec:{act.id}")
                 held.until = w.tick

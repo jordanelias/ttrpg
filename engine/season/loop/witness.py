@@ -890,7 +890,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # minting_verb`, a log scan), read once per Record here, before the parallel map, and handed to `addressee_reads`.
     made_by = {rid: world_q.minting_verb(w, rid) for held_by in newly_held.values() for rid, (_h, rec) in held_by.items()
                if rec.kind in READ_TO_ADDRESSEE or rec.kind in PROCLAIMED}
-    # v19 AGREEMENTS: THE MAKING OF A PAPER OF TERMS, `(Event id, Record id)` -- where it passed into another's hand in that same act (a covenant drawn up with the other side in the
+    # v19 AGREEMENTS: THE MAKING OF A PAPER OF TERMS, `(Event id, Record id)` -- where it passed into another's hand that same day (a covenant drawn up with the other side in the
     # room), its maker, the Event's actor, reads it below first hand as if he held it, so he knows what he wrote and can notice it broken. No later hand-over, no bystander.
     drafted = {(eid, rid) for eid, held_by in newly_held.items() for rid, (_h, rec) in held_by.items()
                if made_by.get(rid) in TERMS_DRAFTED and w.first_event_naming(rid).id == eid}

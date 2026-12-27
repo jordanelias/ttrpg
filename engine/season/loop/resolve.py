@@ -51,7 +51,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (COMPLIANCE_DEFERRED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, docketing_event_of, filings, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new
+from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -63,7 +63,6 @@ from ..data.rosters import FORM_KEY
 from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED
 from ..queries.person_q import addressees_of
 from ..state.ids import SeatId, draw_factory, H
-from ..state.attribution import causing_act
 from ..state.world import World
 from ..trace_log import TRACE
 
@@ -775,7 +774,7 @@ def _fold(self, w: "World", token: Token, a: Act,
     result decided (`degree_of`).
 
     `formed` (B37.14, `04` PART D row 52, `L1-A96`): AN ENGINE-FORMED ACT, WHOSE ADMISSION ITS CAUSE SUPPLIED -- the guard's
-    `capture` an access draw's Failure forms (`loop/encounter.py`, the one caller passing it), as RESOLVE's declaration supplies
+    `capture` an access draw's Failure forms (`loop/encounter.py`), or the maker's `give` after a drawing (`_give_what_was_drawn`), as RESOLVE's declaration supplies
     ENCOUNTER's. `_admits` is not asked (`HAP_C` "What the tree forces" 1: a guard holds no seat granting `dispatch` and may be a
     cohort); its writes still go through the gate, which admits them by their own basis (`detention`) or refuses them. Its value is
     THE ID OF THE ACT WHOSE OUTCOME FORMED IT (the failed attack), cited on every Event this fold emits right after the formed act's
@@ -1619,7 +1618,7 @@ def _give_what_was_drawn(self, w: "World", token: Token, a: Act, produced: list,
     """v19 AGREEMENTS (D5, `ED-SC-0102`; `ED-IN-0292` (1) stands: a paper reaches its addressee by being given): TERMS DRAWN UP WHERE THE OTHER SIDE STANDS ARE HANDED OVER IN THE SAME
     MEETING. Where `a` is a `terms_drafted` act that minted a paper, its one addressee a person in the maker's town (not a crowd, which can neither give its word nor tear it up) and the form
     no peace by letter, the engine forms the maker's own delivery (`rosters.yaml: delivery_sourced`, `give`) on that paper without consulting a chooser, as `_access` forms the guard's
-    `capture` (`04` PART D row 52): the existing row, effect and `handover` basis, undrawn as every hand-over of a maker's own terms is (`_hands_own_terms`),
+    `capture` (`04` PART D row 52): the existing row, effect and `handover` basis, undrawn as every hand-over of a maker's own terms is (`world_q.hands_own_terms`),
     every Event it emits citing `a` after its own id. The pair is one meeting: no scene, no day. Its admission is the row's own (`_admits`); `[]` where nothing is handed over.
     [ASSUMPTION; medium; Jordan to correct; revert: return `[]`.]"""
     if a.verb not in TERMS_DRAFTED:
@@ -1636,24 +1635,10 @@ def _give_what_was_drawn(self, w: "World", token: Token, a: Act, produced: list,
     formed = Act(H(w.world_seed, w.tick, a.actor, f"act:{verb}:{a.id}"), a.actor, verb, payload={"subject": rid, "to": to[0]})
     if not self._admits(w, formed, row)[0]:
         return []
-    given = self._contest(w, token, formed, _contests_of(formed, row), contest_max_depth if contest_max_depth is not None else w.fixtures.get("contest_max_depth"), formed=a.id)
+    given = self._contest(w, token, formed, _contests_of(formed, row), contest_max_depth, formed=a.id)
     for e in given:
         self.act_of[e.id] = formed
     return given
-
-
-def _hands_own_terms(w: "World", a: Act) -> bool:
-    """IS `a` THE MAKER HANDING A PAPER OF TERMS TO THE PERSON IT IS ADDRESSED TO -- the one hand-over `give`'s contest does not try (v19 AGREEMENTS; D5, `ED-SC-0102`: "the paper passes
-    into the other's hands in that meeting, and they accept, refuse or take it away to think about")? A delivery verb (`rosters.yaml: delivery_sourced`) on a Record a `terms_drafted`
-    verb minted, its actor that Record's maker, its `to` among the addressees. Every other `give` -- a gift, a ceded place, a forgery, another's paper -- is drawn as before."""
-    d = a.payload if isinstance(a.payload, dict) else {}
-    rec = w.records.get(d.get("subject")) if isinstance(d.get("subject"), str) else None
-    if a.verb not in DELIVERY_SOURCED or rec is None or d.get("to") not in addressees_of(rec.subject_matter):
-        return False
-    # the act that made it: the log's reading, or, for a paper drawn earlier this same day (its Events not yet logged), the act its Record id names (`_mint_document`'s `rec:<act id>`)
-    made = w.first_event_naming(rec.id)
-    maker = causing_act(w, made) if made is not None else w.acts.get(rec.id.removeprefix("rec:"))
-    return maker is not None and maker.verb in TERMS_DRAFTED and maker.actor == a.actor
 
 
 def _contest(self, w: "World", token: Token, a: Act, contests: list,
@@ -1687,7 +1672,7 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
     prize = _deferred_prize(w, contests)
     if prize is not None:
         return self._fold(w, token, a, Resolution(prize["declares"], {}), formed=formed)
-    if _hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
+    if hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
         return self._fold(w, token, a, Resolution(DEGREE_LABEL[Degree.SUCCESS], {}), formed=formed)
     if contest_max_depth is None:
         raise Forbidden(

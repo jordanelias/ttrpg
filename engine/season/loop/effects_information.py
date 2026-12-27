@@ -413,7 +413,7 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     the row asks (a Proposition, a counterparty across purview), not the document.
 
     THE MINT HOLDS ONLY THE MAKER (`_mint_document`). WHERE THE COUNTERPARTY STANDS IN HIS TOWN, the drawing is followed at once by the maker's own `give` of the paper to him
-    (`loop/resolve.py::_give_what_was_drawn`; v19 AGREEMENTS, D5, `ED-SC-0102`), which he may take or decline; holding it binds nobody, only his own word does. He learns the terms
+    (`loop/resolve.py::_give_what_was_drawn`; v19 AGREEMENTS, D5, `ED-SC-0102`), a hand-over of a maker's own terms being undrawn; holding it binds nobody, only his own word does. He learns the terms
     only when he holds the Record (#453 K-54) or, for a peace sent by letter, when its text reaches him (BONDS/4).
     His
     acceptance is his own `commit` to the Proposition, formed from the held dispensation
