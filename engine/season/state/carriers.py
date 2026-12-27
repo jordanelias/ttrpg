@@ -948,6 +948,7 @@ class Letter:
 @dataclass
 class Person:
     """S9. A COHORT IS A PERSON AT weight > 1. ONE CLASS (S9.1)."""
+    _UNWRITTEN_EMPTY = ("remembered",)     # GO-07: absent from the canonical encoding while empty, so a world in which nobody has forgotten encodes as before
     id: str
     name: str = ""
     weight: int = 1
@@ -957,6 +958,9 @@ class Person:
     # A belief is a `commit` to an OUGHT, not a field (`04:179` / `04:980`, PART D row 44): `Person`
     # carries no `beliefs`.
     ledger: list[Claim] = field(default_factory=list)
+    # MEMORY (`ED-IN-0320`): `{referent: (regard, season, forgiveness marks counted, wrong)}`, the opinion kept of deeds forgotten at the ledger cap. His
+    # own memory, written only at WITNESS (`write_matrix.yaml` `(Person, remembered)`), read through `queries/person_q.py::kept_opinion`.
+    remembered: dict = field(default_factory=dict)
     # Part D carries `(Person, body)`; a row naming a field the class lacks is
     # the `(Record, held_by)` defect (see `matrix_rows_without_a_field`). `budget` reads it, person-side, which is PLAN §3.3's
     # smaller amendment: a Person owns every Tenure whose subject they are, so office-holding
@@ -1110,6 +1114,7 @@ class PersonInterior:
     # `Fixtures.claim_decay()`, copied in by `interior_of`. `fade_of` reads them; a hand-built `Person` carries neither.
     tick: int = 0
     claim_decay: int = 0
+    remembered: Mapping = field(default_factory=lambda: MappingProxyType({}))     # `Person.remembered`, read-only (`kept_opinion`)
 
     @property
     def is_cohort(self) -> bool:
@@ -1130,7 +1135,7 @@ def interior_of(p: Person, tick: int, claim_decay: int) -> PersonInterior:
         p.id, p.name, frozen(p.capability), frozen(p.pursuits), frozen(p.conviction), frozen(p.scar),
         frozen(p.attributes), frozen(p.manner_offset),
         p.body, p.thread_sensitivity, tuple(p.stance), tuple(p.tenures), tuple(p.ledger),
-        p.weight, p.heritage, tick, claim_decay)
+        p.weight, p.heritage, tick, claim_decay, frozen(p.remembered))
 
 
 def fade_of(p) -> tuple:

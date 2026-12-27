@@ -4911,11 +4911,13 @@
           ]
         },
         "amount_shares": {
-          "source": "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_arc_needs.md (B12b.19; A-56)",
+          "source": "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_arc_needs.md (B12b.19; A-56); workplan v19 card LEVY",
           "open": false,
           "ordered": true,
-          "note": "The share of the giving rung's stock a store move takes, per-mille, spelt as a string (a closed roster's members are names). `requisition` and `transfer` carry it as the choice `amount_share` (`choice_sourced`; `data/verbs.py::CHOICE_RANGES`), and `decision/options.py::_amount_of_share` turns a chosen share into the act's `amount`, `max(1, stock_known x share // 1000)`, off the newest `stores:<kind>` claim he holds about the giving rung (falling back to the amount the bag already carries where he holds none). One member is the control: `_fanned_choices` does not fan a one-member range, so no act is renamed and no hash moves. Authoring `[\"250\", \"500\", \"1000\"]` is the flip and a declared mover (B98, after B38: `07_SE_arc_needs` \u00a76). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, the two `choice_sourced` lines and `_amount_of_share`.]",
+          "note": "The share of the giving rung's stock a levy takes, per-mille, spelt as a string (a closed roster's members are names): a quarter, a half or all of a store (v19 LEVY). `requisition` carries it as the choice `amount_share` (`choice_sourced`; `data/verbs.py::CHOICE_RANGES`), and `decision/options.py::_amount_of_share` turns a chosen share into the act's `amount`, `max(1, stock_known x share // 1000)`, off the lesser of the newest `stores:<kind>` claim he holds about the giving rung and the one the belief test reads (falling back to the amount the bag already carries where he holds none). `transfer` carries no share. [ASSUMPTION; Jordan to correct: the three amounts.]",
           "values": [
+            "250",
+            "500",
             "1000"
           ]
         },
@@ -6505,7 +6507,7 @@
         },
         "consent_acts": {
           "source": "v12 B24a.01 (CR-58; workplan v12 part 28 UNDECIDED (4) names this row the data owner, `warrant_sourced`'s shape). The discriminator of *which acts need a council's count*, held here and read by no effect.",
-          "note": "WHICH OBJECTS AN OWNER MAY NOT CEDE OR TAKE ON HIS OWN SAY -- `rung_kinds:`, the `rosters.yaml: rung_kinds` members whose cession (`give` of a rung `hold`) or requisition needs a `resolution` naming the rung, held, or addressed to the actor and heard of (v18, `world_q.consented`) (`terms`, `data/rosters.py::RESOLUTION_SEAT_KEY`). READ BY ONE STEM, `consent` (`data/requires.py`, a `relation` asked of the act's `subject` and the actor; `queries/world_q.py::consented`): a row's cell carries the conjunct `licence` where the act is consent-gated (`give`, `requisition`), the conjunct is vacuously held for a subject that is no rung of a listed kind (a handed Record, a seat), and a stem is blind to the verb, so the list says which OBJECTS and the cell says which ACTS. A refusal on it is `<verb>.unlicensed` (`verb_table.yaml`), the claim `world_q.matters_awaiting` reads to offer the owner the tier of the council that could license it. THE LIST IS CONTENT (Jordan's, P11): the row is drafted for his correction, and an empty list reproduces the pre-item world (every act unlicensed-free). [ASSUMPTION; medium; Jordan to correct; revert: `rung_kinds: []`.]",
+          "note": "WHICH OBJECTS AN OWNER MAY NOT CEDE OR TAKE ON HIS OWN SAY -- `rung_kinds:`, the `rosters.yaml: rung_kinds` members whose cession (`give` of a rung `hold`) or requisition needs a `resolution` naming the rung, held, or addressed to the actor and heard of (v18, `world_q.consented`) (`terms`, `data/rosters.py::RESOLUTION_SEAT_KEY`). READ BY ONE STEM, `consent` (`data/requires.py`, a `relation` asked of the act's `subject` and the actor; `queries/world_q.py::consented`): a row's cell carries the conjunct `licence` where the act is consent-gated (`give`, `requisition`), the conjunct is vacuously held for a subject that is no rung of a listed kind (a handed Record, a seat), and a stem is blind to the verb, so the list says which OBJECTS and the cell says which ACTS (v19 LEVY: `requisition` asks none on land the seat's lord holds -- a sworn vassal's land is the vassal's and asks the count; an officer can be licensed for no other, `queries/world_q.py::consented`). A refusal on it is `<verb>.unlicensed` (`verb_table.yaml`), the claim `world_q.matters_awaiting` reads to offer the owner the tier of the council that could license it. THE LIST IS CONTENT (Jordan's, P11): the row is drafted for his correction, and an empty list reproduces the pre-item world (every act unlicensed-free). [ASSUMPTION; medium; Jordan to correct; revert: `rung_kinds: []`.]",
           "rung_kinds": [
             "settlement",
             "territory",
@@ -6600,9 +6602,6 @@
               "stakes"
             ],
             "requisition": [
-              "amount_share"
-            ],
-            "transfer": [
               "amount_share"
             ],
             "issue": [
@@ -13918,8 +13917,8 @@
         {
           "verb": "requisition",
           "public": false,
-          "difficulty": "routine",
-          "difficulty_note": "B12c.13 (`14_VERBS_MATERIAL_B` \u00a74: `routine`, PLUS two terms of the obstacle) [ASSUMPTION; medium; Jordan to correct; revert: `plain`, and `stakes_ob.requisition` 0]: `stakes` -- `Fixtures stakes_ob`'s `requisition` per third of the stock the asker knows the larder holds that the act asks (`world_q.stock_thirds_asked`, carried by `seam/wrappers/sigma.py::_read_social_roll` as `stake_thirds`); and `regard` -- `regard_step` x the hostile half of the stance toward the actor of THE ONE COHORT whose `reside` edge is the requisitioned rung (`sigma.py::_residents_regard`, `person_q.stance_toward`; absent where none or several reside there). Read by the draw only (`task_draw_arm` `on`).",
+          "difficulty": "plain",
+          "difficulty_note": "v19 LEVY [ASSUMPTION; Jordan to correct]: `plain` again, half of B12c.13's recorded revert (the stake stays 0.5) -- at `routine`, in two-season runs of two worlds, a town resisted 24 of 30 and 24 of 34 quarter-levies. The row's earlier reasoning: B12c.13 (`14_VERBS_MATERIAL_B` \u00a74: `routine`, PLUS two terms of the obstacle) [ASSUMPTION; medium; Jordan to correct; revert: `plain`, and `stakes_ob.requisition` 0]: `stakes` -- `Fixtures stakes_ob`'s `requisition` per third of the stock the asker knows the larder holds that the act asks (`world_q.stock_thirds_asked`, carried by `seam/wrappers/sigma.py::_read_social_roll` as `stake_thirds`); and `regard` -- `regard_step` x the hostile half of the stance toward the actor of THE ONE COHORT whose `reside` edge is the requisitioned rung (`sigma.py::_residents_regard`, `person_q.stance_toward`; absent where none or several reside there). Read by the draw only (`task_draw_arm` `on`).",
           "capability": "none",
           "capability_note": "B12c.13 (`14_VERBS_MATERIAL_B` \u00a74): the office is the instrument: the exercised seat helps as the `office` level read off its row's `modifier:` (U1 D-U1-01), never as dice. No skill of `descriptor_registry.yaml: capabilities` covers `requisition`, so the dice are the untrained `pool_default` (`seam/wrappers/pool.py::faculty`). \u26a0 THE `office` LEVEL IS READ ONLY WHERE A BENCH IS OVER A ROOM (`sigma.py::_seat_modifier`), and a task has no room, so it helps nothing today; the item states the instrument, no code reads it for a task.",
           "stratum": "uncontested_material",
@@ -13961,7 +13960,7 @@
               }
             ]
           },
-          "requires_typed_note": "v12 B24a.01 (CR-58): THE LAST CONJUNCT, `licence`, is the council's count -- the actor holds a `resolution` naming the requisitioned rung where its kind is one `rosters.yaml: consent_acts` lists (`consent`, `data/requires.py`); asked after `stores`, so a bare larder is `requisition.refused` and not `unlicensed`. [ASSUMPTION; medium; Jordan to correct; revert: drop the conjunct and its key.] PLAN POSITION `19`: *'`requires: stores(...) >= amount` is untyped: author it as `transfer`'s own form-2 `stores >= amount` cell'* -- and it is, field for field, with `of: subject` where `transfer` has `of: from`: the requisitioned rung is THE SUBJECT. So `operands_for` carries `subject`, `kind` and `amount` for a computed requisition exactly as for a transfer (`kind`/`amount` from a held shortfall claim, else the fixtures, `H-94`). PLUS the conjunct the plan gives every remit verb, *'a predicate reading `via.scope`'*: `Basis` (\u00a7F.24a form 7, `data/requires.py`) with the `purview` rule, so the requisitioning seat's purview must reach the requisitioned rung (ruling (4), `04:330`) -- and a rungless seat, which reaches nothing, is refused before the effect could look for a treasury it lacks. ONE OWNER: the whole cell is typed, no predicate beside it (`test_wa_one_owner_...`).",
+          "requires_typed_note": "v12 B24a.01 (CR-58): THE LAST CONJUNCT, `licence`, is the council's count -- the actor holds a `resolution` naming the requisitioned rung where its kind is one `rosters.yaml: consent_acts` lists (`consent`, `data/requires.py`); asked after `stores`, so a bare larder is `requisition.refused` and not `unlicensed`. v19 LEVY: NO COUNT IS ASKED on land the seat's lord holds (a sworn vassal's land is the vassal's and asks it), and an officer cannot levy any other land, count or no count (`queries/world_q.py::consented`). [ASSUMPTION; medium; Jordan to correct; revert: drop the conjunct and its key.] PLAN POSITION `19`: *'`requires: stores(...) >= amount` is untyped: author it as `transfer`'s own form-2 `stores >= amount` cell'* -- and it is, field for field, with `of: subject` where `transfer` has `of: from`: the requisitioned rung is THE SUBJECT. So `operands_for` carries `subject`, `kind` and `amount` for a computed requisition exactly as for a transfer (`kind`/`amount` from a held shortfall claim, else the fixtures, `H-94`). PLUS the conjunct the plan gives every remit verb, *'a predicate reading `via.scope`'*: `Basis` (\u00a7F.24a form 7, `data/requires.py`) with the `purview` rule, so the requisitioning seat's purview must reach the requisitioned rung (ruling (4), `04:330`) -- and a rungless seat, which reaches nothing, is refused before the effect could look for a treasury it lacks. ONE OWNER: the whole cell is typed, no predicate beside it (`test_wa_one_owner_...`).",
           "writes": [
             "Rung.stores",
             "Rung.stores"
@@ -17688,6 +17687,17 @@
           "social": "false",
           "by": "DR-3 \u00b7 \u00a720 makes `witness` the only minter, and it is not an act",
           "emits": "`claim.deposited`"
+        },
+        {
+          "kind": "Person",
+          "field": "remembered",
+          "steps": [
+            "WIT"
+          ],
+          "class": "INTERIOR",
+          "social": "false",
+          "by": "MEMORY (v19; ED-IN-0320): the opinion kept of a deed the ledger cap forgets, written by the forgetting",
+          "emits": "\u2014"
         },
         {
           "kind": "Person",

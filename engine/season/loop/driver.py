@@ -593,7 +593,7 @@ class SeasonDriver:
 # ⚠ **BOUND, NOT DELEGATED, AND THE DIFFERENCE IS LOAD-BEARING.** `SeasonDriver.witness` IS
 # `witness.witness` after this line runs, so `inspect.getsource(SeasonDriver.witness)` returns the
 # MOVED BODY. Tests read a step's source that way (`test_d9b` checks that `witness` calls
-# `ledgers.evict_over_cap(`); a delegating stub would fail them and SILENTLY VACATE any negative
+# `forget(`); a delegating stub would fail them and SILENTLY VACATE any negative
 # assertion over the step's source.
 #
 # ⚠ `season()` CALLS ALL SEVEN THROUGH `self`, so the binding is what keeps those calls resolving.
