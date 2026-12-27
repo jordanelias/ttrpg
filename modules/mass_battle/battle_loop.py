@@ -98,23 +98,6 @@ def chase_step(unit_a, unit_b, t, chasing):
             broken.pursuit_lost += max(0.0, before - broken.cur_troops)
 
 
-def _keep_the_line(army):
-    """Units standing in line keep the line instead of shoving forward one at a time (decision A9, step 5, its first part): no unit of the
-    line goes more than one cell's pitch ahead of the hindmost. The line is the army's unrouted foot units under no instruction that are
-    neither holding nor retreating; horse, held reserves and units on a manoeuvre are not held to it."""
-    from modules.mass_battle.orchestration import CELL_RADIUS, is_mounted
-    line = []
-    for atom in army.units:
-        atom._line_cap = None
-        if (not atom.routed and not atom.instructions and not is_mounted(atom.troop_type)
-                and atom.eff_stance not in ('hold', 'retreat') and hasattr(atom, '_node_anchor')):
-            line.append(atom)
-    if len(line) > 1:
-        hindmost = min(a._node_anchor[0] * a.advance_dir for a in line)
-        for atom in line:
-            atom._line_cap = hindmost + 2.0 * CELL_RADIUS
-
-
 def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6)]
     """Run one engagement turn (up to 3 phases = 18 ticks).
     max_ticks=18 = one battle turn's engagement cap (3 phases).
@@ -292,8 +275,6 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # docstring.
         moving_a = [atom for atom in unit_a.units if _is_moving_atom(atom)]
         moving_b = [atom for atom in unit_b.units if _is_moving_atom(atom)]
-        for army in (unit_a, unit_b):
-            _keep_the_line(army)   # read before anyone moves, so no unit's limit depends on who moved first
         for atom in moving_a:
             # per-subunit formation-hold: each subunit advances on its OWN Discipline
             # (single-subunit inherits -> == unit.discipline -> byte-exact)

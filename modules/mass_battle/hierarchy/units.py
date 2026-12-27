@@ -386,7 +386,6 @@ class Unit:
     # [ED-MB-0041 phase 2b] Per-cell strength at seed time + each cell's OWN drawn break-point.
     cell_start_troops: Dict[Tuple[int, int], float] = field(default_factory=dict)
     column_breakpoint: Dict[int, float] = field(default_factory=dict)   # each column's own loss break-point, drawn once (`core/state.py::_break_of_losses`)
-    _line_cap: float = None   # how far along its advance this unit may go this tick (`battle_loop._keep_the_line`)
     rout_breakpoint: float = None                                      # the unit's own, the same draw
     spent_asked: Dict[Tuple[int, int], int] = field(default_factory=dict)  # the clash each cell was last asked to stand for being spent
     cell_breakpoint: Dict[Tuple[int, int], float] = field(default_factory=dict)
@@ -1651,10 +1650,8 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # (a mounted unit ordered to yield too). The figure and what bounds it are `config.MB_YIELD_PACE`'s.
         if self.yield_active:
             step = min(step, MB_YIELD_PACE)
-        ar, ac = self._node_anchor
-        if self._line_cap is not None:   # `battle_loop._keep_the_line`
-            step = min(step, max(0, self._line_cap - ar * self.advance_dir))
         toi_deferred = bool(FIELD_MOVEMENT and enemy_cells_float)
+        ar, ac = self._node_anchor
         nar, nac = ar, ac
         # [A1, ED-MB-0067 Part A] A sub-unit marching an unfinished route must advance even with no
         # target_atom/escort (target_centroid=None) and no enemy in sight -- run_battle's moving_a/moving_b include
