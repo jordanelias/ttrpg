@@ -6363,6 +6363,21 @@ def terms_in_hand(w: World, p: Person) -> tuple:
     return tuple(sorted(out))
 
 
+def terms_to_hand(w: World, p: Person) -> tuple:
+    """A PAPER OF TERMS HE DREW UP AND STILL HOLDS, ADDRESSED TO SOMEONE WHO NOW STANDS IN HIS TOWN (v19 AGREEMENTS; D5: the agreement is made when both are present; [ASSUMPTION; medium;
+    Jordan to correct; revert: drop the term in `questions_for` and the `terms_to_hand` row]), each as the Record, which `give` answers. His own live `hold`, the paper he wrote and who
+    stands before him; silent once it has left his hand. Not a crowd, which can answer nothing. `()` for nearly everyone."""
+    out = []
+    for rid in held_record_ids(w, p):
+        said = w.records[rid].subject_matter
+        if (w.records[rid].kind != FORM_KIND or not isinstance(said, dict) or said.get(FORM_KEY) == PEACE_LETTER
+                or minting_verb(w, rid) not in TERMS_DRAFTED or issuer_of(w, rid) != p.id):
+            continue
+        if any(t != p.id and t in w.persons and not w.persons[t].is_cohort and in_the_same_town(w, p.id, t) for t in addressees_of(said)):
+            out.append(rid)
+    return tuple(sorted(out))
+
+
 def recalls(w: World, p: Person) -> tuple:
     """THE RECALL OCCASION (B21.23, `06_FA_decree_binds` edit 4; rulings A-24, A-47), `vacancies`' shape: for each person `other`
     whose `person_q.suspicions` in `p`'s own ledger has reached `Fixtures recall_suspicion`, `other` (stamped `Person`) and each seat
@@ -9208,7 +9223,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
-    "complaint", "governor", "petition_held", "terms_held", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
+    "complaint", "governor", "petition_held", "terms_held", "terms_to_hand", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
     "estate", "uprooted",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
@@ -9997,6 +10012,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              # `petition_held`, which `transfer` (on a short rung) and `open_case` (on an accused man) answer. `()` for a man who holds no petition.
              ("petition_held", petitions_held(w, p)),
              ("terms_held", terms_in_hand(w, p)),     # v19 AGREEMENTS: a paper of terms in his hand, unanswered
+             ("terms_to_hand", terms_to_hand(w, p)),     # v19 AGREEMENTS: a paper of terms he drew, its addressee now in his town
              # B37p.03 (CP-T10-07, AM-F-02; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]), APPENDED LAST: THE ESTATE OBJECTS OF A DEAD
              # KINSMAN HE IS HEIR TO AND HAS HEARD DEAD (`estates_named`), as the class `World.class_of` gives each. `()` while nobody's estate names him.
              ("estate", estates_named(w, p)),

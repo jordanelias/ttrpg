@@ -51,7 +51,7 @@ from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..epistemic import Seen
 from ..data.days import MET, WROTE
 from ..queries.person_q import _COMMIT_OPEN_KINDS
-from ..queries.world_q import breaches, covenant_in_force, hold_force, questions_for, reach_of, terms_in_hand
+from ..queries.world_q import breaches, covenant_in_force, hold_force, questions_for, reach_of, terms_in_hand, terms_to_hand
 from ..seam.contest import Resolution
 from ..state.carriers import Act, Claim, Tenure
 from .test_in10_record_operands import _acts, _resolve
@@ -292,8 +292,11 @@ def test_drawn_up_with_the_other_side_there_it_is_in_his_hand_and_both_know_the_
     assert _draw(w, d, pid) == ["covenant.offered"]
     assert _accepts(w, d, pid) == ["commitment.made"]
     assert covenant_in_force(w, "rec:cv_c") == 0.0
+    assert terms_to_hand(w, w.persons[DUKE]) == (), "nobody to hand it to"
     _move(w, OTHER, "S")
+    assert terms_to_hand(w, w.persons[DUKE]) == ("rec:cv_c",)
     assert _kinds(_resolve(w, d, Act(id="g", actor=DUKE, verb="give", payload={"subject": "rec:cv_c", "to": OTHER}))) == ["record.given"]
+    assert terms_to_hand(w, w.persons[DUKE]) == (), "silent once it has left his hand"
     assert covenant_in_force(w, "rec:cv_c") > 0
 
     # A CROWD can neither give its word nor tear a paper up: it stays with its maker

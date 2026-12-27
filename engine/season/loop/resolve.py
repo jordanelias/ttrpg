@@ -63,6 +63,7 @@ from ..data.rosters import FORM_KEY
 from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED
 from ..queries.person_q import addressees_of
 from ..state.ids import SeatId, draw_factory, H
+from ..state.attribution import causing_act
 from ..state.world import World
 from ..trace_log import TRACE
 
@@ -1618,7 +1619,7 @@ def _give_what_was_drawn(self, w: "World", token: Token, a: Act, produced: list,
     """v19 AGREEMENTS (D5, `ED-SC-0102`; `ED-IN-0292` (1) stands: a paper reaches its addressee by being given): TERMS DRAWN UP WHERE THE OTHER SIDE STANDS ARE HANDED OVER IN THE SAME
     MEETING. Where `a` is a `terms_drafted` act that minted a paper, its one addressee a person in the maker's town (not a crowd, which can neither give its word nor tear it up) and the form
     no peace by letter, the engine forms the maker's own delivery (`rosters.yaml: delivery_sourced`, `give`) on that paper without consulting a chooser, as `_access` forms the guard's
-    `capture` (`04` PART D row 52): the existing row, effect and `handover` basis, drawn as any `give` is (the receiver may decline: D5's "refuse", and the paper then stays with its maker),
+    `capture` (`04` PART D row 52): the existing row, effect and `handover` basis, undrawn as every hand-over of a maker's own terms is (`_hands_own_terms`),
     every Event it emits citing `a` after its own id. The pair is one meeting: no scene, no day. Its admission is the row's own (`_admits`); `[]` where nothing is handed over.
     [ASSUMPTION; medium; Jordan to correct; revert: return `[]`.]"""
     if a.verb not in TERMS_DRAFTED:
@@ -1639,6 +1640,20 @@ def _give_what_was_drawn(self, w: "World", token: Token, a: Act, produced: list,
     for e in given:
         self.act_of[e.id] = formed
     return given
+
+
+def _hands_own_terms(w: "World", a: Act) -> bool:
+    """IS `a` THE MAKER HANDING A PAPER OF TERMS TO THE PERSON IT IS ADDRESSED TO -- the one hand-over `give`'s contest does not try (v19 AGREEMENTS; D5, `ED-SC-0102`: "the paper passes
+    into the other's hands in that meeting, and they accept, refuse or take it away to think about")? A delivery verb (`rosters.yaml: delivery_sourced`) on a Record a `terms_drafted`
+    verb minted, its actor that Record's maker, its `to` among the addressees. Every other `give` -- a gift, a ceded place, a forgery, another's paper -- is drawn as before."""
+    d = a.payload if isinstance(a.payload, dict) else {}
+    rec = w.records.get(d.get("subject")) if isinstance(d.get("subject"), str) else None
+    if a.verb not in DELIVERY_SOURCED or rec is None or d.get("to") not in addressees_of(rec.subject_matter):
+        return False
+    # the act that made it: the log's reading, or, for a paper drawn earlier this same day (its Events not yet logged), the act its Record id names (`_mint_document`'s `rec:<act id>`)
+    made = w.first_event_naming(rec.id)
+    maker = causing_act(w, made) if made is not None else w.acts.get(rec.id.removeprefix("rec:"))
+    return maker is not None and maker.verb in TERMS_DRAFTED and maker.actor == a.actor
 
 
 def _contest(self, w: "World", token: Token, a: Act, contests: list,
@@ -1672,6 +1687,8 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
     prize = _deferred_prize(w, contests)
     if prize is not None:
         return self._fold(w, token, a, Resolution(prize["declares"], {}), formed=formed)
+    if _hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
+        return self._fold(w, token, a, Resolution(DEGREE_LABEL[Degree.SUCCESS], {}), formed=formed)
     if contest_max_depth is None:
         raise Forbidden(
             "a contest was reached with no caller-supplied max_depth", "S39.3",
