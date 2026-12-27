@@ -1950,6 +1950,7 @@ def a5():
         w = tiny_world()
         site = w.sites["site_harbour"]
         next(t for t in w.tenures if t.subject == "p_low" and t.kind == "contain").object = site.rung     # GOODS/1: `work` asks presence
+        w.discard_caches()     # a tie rewritten by hand moves no stamp (`state/containment.py::_LiveEdges`)
         order = list(reversed(deltas)) if reverse else deltas
         def scenes(p):
             # the label is derived from the DELTA, not from the position, so reversing the

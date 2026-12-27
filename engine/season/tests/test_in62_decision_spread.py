@@ -362,22 +362,23 @@ def test_in62_arm_0_holds_one_vector_one_conviction_and_reads_no_goals_file():
     assert goals_data.goals(), "no_goals() did not restore the cache"
 
 
-def _first_stretch_alone(monkeypatch):
-    """A season of eighteen days and one round of choosing: the shipped season's first stretch (days 1 to 18 of 90 in 5) and nothing after it."""
+def _first_stretch_alone(monkeypatch, stretches: int = 1):
+    """A season cut after its first `stretches` rounds of choosing: the shipped season's days 1 to 18 (of 90 in 5), or 1 to 36, and nothing after."""
     for fx in (DEFAULT_FIXTURES, REALM_FIXTURES):
         whole = [stretch_days(fx, 0), fx.get("season_laps")]
-        monkeypatch.setitem(fx._v, "season_days", stretch_days(fx, 0)[1])
-        monkeypatch.setitem(fx._v, "season_laps", 1)
-        assert stretch_days(fx, 0) == whole[0] and whole[1] > 1
+        monkeypatch.setitem(fx._v, "season_days", stretch_days(fx, stretches - 1)[1])
+        monkeypatch.setitem(fx._v, "season_laps", stretches)
+        assert stretch_days(fx, 0) == whole[0] and whole[1] > stretches
 
 
 def test_in62_under_control_the_temperature_zero_column_reads_fewer_distinct_multisets_than_the_shipped_arm(monkeypatch):
     """B10.29 (CHAR resolve-and-temper, Gate): the instrument's failing arm. If the control's score-order-only count is not
     strictly below the shipped arm's, the instrument still cannot fail and the edit is wrong.
 
-    Read over the season's first stretch, which is all that is played: over ninety days all 49 people do a season that is no one else's in both arms (v17 M.C: 49 against 49, the ceiling),
-    so the count could not fail there. In the first eighteen days it reads 40 against 46 (seed 0; 357 and 377 acts)."""
-    _first_stretch_alone(monkeypatch)
+    Read over the season's first stretches, which are all that is played: over ninety days all 49 people do a season that is no one else's in both arms (v17 M.C: 49 against 49, the ceiling),
+    so the count could not fail there. AIMS (v19): read over the first TWO stretches: one now holds under 300 acts (288), since nobody does what they do not want to fill
+    it. Over two it reads 36 against 42 (seed 0; 598 and 670 acts)."""
+    _first_stretch_alone(monkeypatch, 2)
     shipped = DS.play_season(build_realm(0), 1)
     with DS.no_goals():
         control = DS.play_season(DS._build(0, True), 1, rebuild=lambda: DS._build(0, True))
