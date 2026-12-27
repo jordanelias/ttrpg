@@ -295,7 +295,7 @@ rosters:
     # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
     optional:
       dispensation: [form, warrant]
-      case:         [offence] # v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
+      case:         [offence, unheard] # v19 COURT NAMED: `unheard`, the sentence saying why no court can hear it, written only then. v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
       account:      [to]      # v17 NEWS/3: the person the account concerns, `said.subject` where that is a person and not its writer; `give` then forms to him
 
   rung_kinds:

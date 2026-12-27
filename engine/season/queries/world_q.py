@@ -316,6 +316,9 @@ DOCKET_ARRANGEMENT = "arrangement"
 # B24.01 (`IS-B2-SC-02`): THE CASE FILE THE ITEM NAMES -- the `Record` `open_case` minted for the matter, written by `_docket_item`. A computed or
 # calendar-formed item without one reads `None`; `carry` writes none, a carried petition being its own file (`case_file_of`).
 DOCKET_CASE = "case"
+#: v19 COURT NAMED: the docket item's key for the court a case opened in play waits at -- its opener's seat rung, a rung id. Read by `court_of` and `waits_at`; an item naming none (a carried petition,
+#: a hand-planted one) reads as before.
+DOCKET_VENUE = "venue"
 # B24p.24 (V2 p2 §H): THE TWO KEYS A DOCKET ITEM GAINED -- who arranged its sitting and how hard (`rig`, a `rosters.yaml: rig_levels` member). Written by
 # `_docket_item` and read by `seam/wrappers/sigma.py::arranged_by`, which hands them to the proceeding's builder.
 DOCKET_ARRANGER = "arranger"
@@ -750,7 +753,7 @@ def slot_for(w: World, matter: Optional[str]) -> Optional[dict]:
     place = waits_at(w, matter)      # v18 COUNCIL/2: a request for a count waits for its own council's sitting or one above it, never the court nearest the man who asks
     if place is None:
         return None
-    for r in ancestry(w, place):
+    for r in [place] if stored_court(w, matter) else ancestry(w, place):      # v19 COURT NAMED: a stored court's own sittings alone
         slots = open_slots(w, r)
         if slots:
             return slots[0]
@@ -994,9 +997,18 @@ def docket_holds(w: World, matter: Optional[str], petition: Optional[str] = None
     return any(_counted_rung(w, petition) or not _counted_rung(w, d.get(DOCKET_PETITION)) for d in docketed(w, matter))
 
 
+def stored_court(w: World, matter: Optional[str]) -> Optional[str]:
+    """v19 COURT NAMED: the court a docketed case stores (`DOCKET_VENUE`), or `None`."""
+    return next((v for d in docketed(w, matter) if (v := d.get(DOCKET_VENUE)) is not None), None)
+
+
 def waits_at(w: World, matter: Optional[str]) -> Optional[str]:
     """v18 COUNCIL/2: WHERE A MATTER WAITS TO BE HEARD: a request for a count at its council's room (`petition_venue`, over the land it names; `None` where that council has nobody who may judge it), any other
-    where it is (`place_of`; a man on a road, at the court that called him if he will be there in time, else where he set out from, `ground_of`). Asked by `court_of`, `called_to`, `slot_for`, `matters_awaiting`, `venue_backlog` and `hears_count`."""
+    where it is (`place_of`; a man on a road, at the court that called him if he will be there in time, else where he set out from, `ground_of`). Asked by `court_of`, `called_to`, `slot_for`, `matters_awaiting`, `venue_backlog` and `hears_count`.
+    v19 COURT NAMED: a case that stores its court (`DOCKET_VENUE`) waits there, not where the accused stands -- a court sits where the court sits."""
+    stored = stored_court(w, matter)
+    if stored is not None:
+        return stored
     rid = _count_petition(w, matter)
     if rid is None:
         return (_comes_to_be_heard(w, matter) or ground_of(w, matter)) if matter in w.persons else place_of(w, matter)
@@ -5257,8 +5269,8 @@ def in_court(w: World, pid: str, venue: Optional[str], places: Optional[dict] = 
 
 
 def court_of(w: World, matter: Optional[str]) -> Optional[str]:
-    """Where `matter` is heard: the venue of the sitting its docket item was formed for, else where the matter waits (`waits_at`)."""
-    return next((v for v in (slot_venue(w, d) for d in docketed(w, matter)) if v is not None), None) or waits_at(w, matter)
+    """Where `matter` is heard: the court its docket item stores (`DOCKET_VENUE`, v19 COURT NAMED), else the venue of the sitting the item was formed for, else where the matter waits (`waits_at`)."""
+    return stored_court(w, matter) or next((v for v in (slot_venue(w, d) for d in docketed(w, matter)) if v is not None), None) or waits_at(w, matter)
 
 
 def bench_present(w: World, bench: list, matter: Optional[str]) -> list:

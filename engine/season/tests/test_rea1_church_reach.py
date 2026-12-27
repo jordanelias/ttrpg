@@ -87,7 +87,8 @@ def test_a_fired_sitting_summons_the_church_judge_only_about_men_he_reaches():
         if admitted:
             church_land(w, "R")
         did = _sitting(w, d)
-        assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
+        # v19 COURT NAMED: a named row stores no court, so the Duke's case fills this sitting rather than waiting at his own
+        assert _kinds(_fold(w, d, _open("oc", arrangement="legal_trial"))) == ["case.opened"]
         heard, = [c for c in w.persons[DUKE].ledger if c.predicate == "date.fired" and c.subject == VENUE]
         w.persons["p_other"].ledger.append(replace(heard, id="c_heard", holder="p_other"))
         got = [(g[0], g[2]) for g in world_q.sittings_before(w, w.persons["p_other"])]

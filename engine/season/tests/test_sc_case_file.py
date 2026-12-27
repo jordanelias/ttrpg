@@ -17,7 +17,7 @@ from __future__ import annotations
 import pytest
 
 from ..data.arrangements import ARRANGEMENTS, RITES
-from ..data.matrix import WriteClass
+from ..data.matrix import Step, WriteClass
 from ..loop.driver import mint_token
 from ..queries import world_q
 from ..queries.world_q import WorldReader
@@ -39,13 +39,13 @@ def _burn(w, d, rid):
 
 
 def test_the_case_file_is_a_case_with_the_rites_stages():
-    """A computed `open_case` mints kind `case` whose stages are `default`'s issues, one per due tick, none labelled `stageN`; the same act under `inquisition_hearing`
+    """A computed `open_case` names its opener's court (v19 COURT NAMED; a Duke's is `legal_trial`) and mints kind `case` whose stages are that rite's issues, one per due tick, none labelled `stageN`; the same act under `inquisition_hearing`
     winds that rite's two."""
     w, d = _world()
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
     case = w.records[_file_of(w)]
-    assert case.kind == "case" and case.subject_matter == {"terms": PARTY, "charge": None, "arrangement": None, "accuser": DUKE, "offence": None}   # B25.09: a hand-built act carries no `said`, so no charge
-    assert [st[1] for st in case.stages] == list(RITES["default"]["issues"]) and all(is_clock_stage(st) for st in case.stages), case.stages
+    assert case.kind == "case" and case.subject_matter == {"terms": PARTY, "charge": None, "arrangement": "legal_trial", "accuser": DUKE, "offence": None}   # B25.09: a hand-built act carries no `said`, so no charge
+    assert [st[1] for st in case.stages] == list(RITES[ARRANGEMENTS["legal_trial"]["rite"]]["issues"]) and all(is_clock_stage(st) for st in case.stages), case.stages
     w, d = _world()
     assert _kinds(_fold(w, d, _open("oc", arrangement="inquisition_hearing"))) == ["case.opened"]
     rite = RITES[ARRANGEMENTS["inquisition_hearing"]["rite"]]["issues"]
@@ -190,3 +190,44 @@ def test_a_citation_unanswered_emits_a_witnessed_lapse():
         assert _lapsed(w) == expected, (arm, _lapsed(w))
         checked += 1
     assert checked == 3
+
+
+# v19 COURT NAMED (`ED-SC-0100`): a case opened by the act alone names its court, on the realm as the game builds it.
+from ..boot.realm import build_realm                                          # noqa: E402
+from ..loop.driver import SeasonDriver                                        # noqa: E402
+
+KING, CONFESSOR, BARALTA, VAYNARD = "p_npc_020", "p_npc_021", "p_npc_050", "p_npc_052"
+
+
+def _rule(w, d, judge, seat, accused):
+    """One sitting on `accused`, through the Encounter where the fold only declares it."""
+    out = _fold(w, d, Act(id="dt", actor=judge, verb="determine", via=seat, payload={"subject": accused}))
+    if any(e.degree == "Declared" for e in out):
+        w.step, w.frozen = Step.ENCOUNTER, False
+        out = d.encounter(mint_token(w, WriteClass.ACTS), out, w.fixtures.get("contest_max_depth"))
+    return _kinds(out)
+
+
+@pytest.mark.parametrize("opener,seat,accused,row,judge,judge_seat", [
+    (KING, "off_king", BARALTA, "legal_trial", KING, "off_king"),
+    (CONFESSOR, "off_confessor", VAYNARD, "excommunication_deliberation", "p_npc_004", None),
+])
+def test_a_case_opened_by_the_act_alone_names_its_court_and_is_ruled_on(opener, seat, accused, row, judge, judge_seat):
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    judge_seat = judge_seat or next(t.object for t in w.persons[judge].tenures if t.kind == "hold" and t.live and t.object in w.offices)
+    assert _kinds(_fold(w, d, Act(id="oc", actor=opener, verb="open_case", via=seat, payload={"subject": accused}))) == ["case.opened"]
+    assert (world_q.docketed(w, accused)[0]["arrangement"], world_q.court_of(w, accused)) == (row, w.offices[seat].rung)
+    ruled = _rule(w, d, judge, judge_seat, accused)
+    assert set(ruled) & {"matter.determined", "matter.dismissed", "matter.undetermined"}, ruled
+
+
+def test_a_court_with_too_few_judges_is_not_named_and_the_case_says_so():
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    for p in world_q.judging_set(w, w.offices["off_confessor"].rung, VAYNARD):
+        if p != CONFESSOR:
+            w.persons[p].tenures[:] = [t for t in w.persons[p].tenures if not (t.kind == "hold" and t.object in w.offices)]
+    _fold(w, d, Act(id="oc", actor=CONFESSOR, verb="open_case", via="off_confessor", payload={"subject": VAYNARD}))
+    assert not world_q.docketed(w, VAYNARD)
+    assert [r.subject_matter["unheard"] for r in w.records.values() if r.kind == "case"] == ["The church court has too few judges to sit on this."]
