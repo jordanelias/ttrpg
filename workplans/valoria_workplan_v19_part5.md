@@ -118,5 +118,7 @@ answered by deleting the thing that can be wrong without cost, or is dropped in 
   - What Altonia does instead of conquering, beyond the three envoy cards.
   - Battle orders that take time to reach a unit; a battle a player can read back; fleeing a fight.
   - Sides for the crowds; people and land for the Guilds and Schoenland.
+  - Density and saturation as callers of a gathering (how many of a place's parts have a trouble standing; how
+    many kinds stand in one place at once), and the Church's occasion to seize as a called card.
   - Every row marked "not in v19" in part 6, each with its reason.
 - **Rows.** Parts 6 and 7, "not in v19": each row there is left out of v19 with its reason and carried by this card.

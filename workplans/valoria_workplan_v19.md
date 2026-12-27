@@ -1,6 +1,6 @@
 # Valoria workplan v19, part 1: the page for Jordan, the waves and the cards
 
-## Status: PROPOSED 2026-12-26. Not adopted. One critic has read it and its changes are made; it is with Jordan. Resolves nothing at runtime (CLAUDE.md §0.05).
+## Status: PROPOSED 2026-12-26. One critic has read it and its changes are made. Jordan said yes to adopting it on 27 December; adoption is the merge. Resolves nothing at runtime (CLAUDE.md §0.05).
 ## Lane: IN, covering all nine lanes. On adoption it is the one active plan for every lane and replaces v17; the unmerged v18 (pull request 893) is material only.
 ## Parts: this file · `_part2` rules, the first readings and the first wave · `_part3` the chains · `_part4` strife, the deck, battle and the seat · `_part5` long play, the nine, tidying and records · `_part6` where every known issue about the game went · `_part7` the same for tools, tidiness, records and what earlier plans left.
 
@@ -24,7 +24,7 @@ This page stands alone. Everything after it is for the people who build.
 ### What you will notice after each wave
 
 **Wave 0: nothing in play.** The tools are made ready: the season is made faster with identical results, a battle
-test bench of nine historical battles lands, and the first long game is run on the game as it stands, to be the "not
+test bench of nine historical battles has landed, and the first long game is run on the game as it stands, to be the "not
 yet" that everything later is measured against.
 
 **After wave 1, what is measured can be believed.** Nine faults spoil every reading taken after them, so they go
@@ -52,7 +52,8 @@ about two thirds. A refusal says what was short. You see what waits on you, and 
 
 **After wave 3, the world has troubles of its own and they end.** Each world opens with one old quarrel. Weather,
 sickness, torn ground and foreign envoys arrive as cards nobody in the realm causes. An unanswered wrong and a fresh
-outrage together prompt somebody to act. Goods and money move between settlements, and each shows why it is rich or
+outrage together prompt somebody to act. A trouble that has stood too long in a place calls for a gathering about
+it, and whoever should call it is remembered for not doing so. Goods and money move between settlements, and each shows why it is rich or
 poor. An order is obeyed, refused or ignored, and something follows. You choose whom first and then what, read a
 digest of what concerns you, and start from a page showing the place you are in. Every ending is told from where the
 person stands.
@@ -146,7 +147,7 @@ follows each chain by hand on the merged tree before the stored results are show
 | 0 | be ready to measure | 6 | 4, and the coordinator | first readings on the unchanged tree |
 | 1 | the nine faults that spoil measurement | 11 | 8 | point 1: Jordan's word on stored results |
 | 2 | the chains, the words, the first of the deck | 32 | 13 at most, in three landings | point 2 |
-| 3 | strife, the deck, trade, battle, the seat | 21 | 12 | point 3 |
+| 3 | strife, the deck, trade, battle, the seat | 22 | 12 | point 3 |
 | 4 | long play, the nine, tidying | 8 | 6 | point 4, and the plan's own test |
 
 A card further down a track is built by the same session after the one above it. "Waits for" names cards only.
@@ -157,8 +158,8 @@ A card further down a track is built by the same session after the one above it.
 |---|---|---|
 | LEDGER | allocates every ledger id the waves will cite, before any session starts; records the forty-two decisions as ledger rows; closes pull requests 893 and 909 | adoption |
 | SPEED | lands the season-speed work already in hand, with an identical fingerprint | nothing |
-| TESTS | lands the test thinning already in hand and names the 28 failures on `main` | nothing |
-| BENCH | lands the battle test bench from Jordan's battle session: nine historical battles, each with a control | nothing |
+| TESTS | landed (pull request 940): the tests thinned, and each known failure on `main` named (19, where there were 28) | done |
+| BENCH | landed (pull request 941): the battle test bench from Jordan's battle session, nine historical battles, each with a control | done |
 | MEASURE | one tool that plays an act to a success and to a failure in two copies of a saved world and reports what changed for the next act; and one that runs the same world with a single row removed | nothing |
 | FIRST LONG RUN | twelve seasons, three worlds, everyone acting, on the tree as it stands, with the eight readings of a healthy long game | SPEED |
 
@@ -231,6 +232,7 @@ Three landings (section 4). "L" is the landing.
 | track | card | what it adds | waits for |
 |---|---|---|---|
 | prompts | STRAWS | the last straw; an answer to a broken grant; the person spoken of; soldiers kept too long; sabotage | RISING |
+| prompts | GATHERINGS | a trouble that has stood too long gives the right office-holder the occasion to call a gathering about it, and people are told why | STRAWS, COURT, NEWS |
 | orders | ORDERS | **an order, to its being obeyed, refused or ignored, to what follows** | RISING, FORMS |
 | orders | SWITCHES | every setting shipped off is turned on or deleted; the scruple, the crisis of faith and besieging are turned on | ORDERS, TOWN WALLS; RESERVES for one setting |
 | deck | QUARRELS | five more old quarrels, which need a plea that can ask for something | PLEA, FIRST QUARRELS |
@@ -271,18 +273,19 @@ Jordan's narrative session of 26 December forced the steps of the written sample
 
 | step | today | opened by | wave |
 |---|---|---|---|
-| the King's court finds against Baralta | only with the court named by hand | COURT NAMED | 1 |
+| the King's court finds against Baralta | only with the court named by hand (then 6 times in 10) | COURT NAMED | 1 |
+| Baralta's army fights the Crown | happens when the day of arrival is run, and loses 10 of 10 | already possible; TOWN WALLS and UNIT SIZE change the odds | 2 |
 | the Confessor's case against Baralta, and excommunication | only when fed: Baralta moved, the court named | COURT NAMED, then COURT | 1, 2 |
 | Maret's case, arrest and judgment | only with planted memories and a prior warrant | COURT, SENTENCE, ARREST | 2 |
 | a duke marching into the King's home province draws an answer | never | AFTERMATH | 2 |
-| Baralta claims the throne | 0 of 60 even when forced | SUCCESSION, then MOTION | 2 |
+| Baralta claims the throne by the claim act | 0 of 60 even when forced (the claim loses its draw) | SUCCESSION, then MOTION | 2 |
 | abdication, and a claim to the succession | never unaided | SUCCESSION | 2 |
 | any ban | never | SENTENCE | 2 |
 | Vaynard releases Maret | refused even when forced | PLEA ("release this prisoner" is an ask), WOUNDS | 2 |
 | a reader can follow what was said | no: speech has no content | WORDS | 2 |
 | Vaynard's understanding of Threads | nothing writes it | not in v19: threadwork is held | none |
 
-**Seventy-eight cards.** Each is written out in parts 2 to 5 with: what a player would notice; the one run that shows it and
+**Seventy-nine cards.** Each is written out in parts 2 to 5 with: what a player would notice; the one run that shows it and
 its control; the files it owns; what it waits for; what would show it wrong; the row ids it closes; its size.
 
 ---
@@ -304,7 +307,7 @@ nothing else in the file.
 **Three functions are edited by more than one card, in a fixed order.** `loop/effects_combat.py::_eff_march`: TOWN
 WALLS, then WOUNDS, then TAKEN TOWN, then AFTERMATH. The season pass in `loop/matter.py`: FIELDS, then WOUNDS.
 `queries/world_q.py::questions_for`: every card that adds a prompt owns its own stamp there and nothing else (in wave
-2: OFFICIALS, COURT, PLEA, WAR AND PEACE, AFTERMATH, RISING; in wave 3: STRAWS, TORN GROUND, INQUIRY), landing in
+2: OFFICIALS, COURT, PLEA, WAR AND PEACE, AFTERMATH, RISING; in wave 3: STRAWS, GATHERINGS, TORN GROUND, INQUIRY), landing in
 that order.
 
 **Landings.** Waves 1, 3 and 4 land in the order of their tables, each card when its waits are met. **Wave 2 lands

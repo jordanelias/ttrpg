@@ -123,25 +123,27 @@ happens in one arm shows nothing: every run is read beside its control.
 - **Rests on.** D11, step 2.
 - **Rows.** `WLD-002`, `CHO-006`, `WLD-051`, `WLD-061`. **Moves:** no. That is its test.
 
-### TESTS · the session already at work · M
-- **Does.** Lands the thinning of the tests in hand on `claude/tests-thin-1798319027`, and names each of the 28 tests
-  failing on `main` with its cause: stale, a real fault (then which card owns it), or measuring nothing.
+### TESTS · landed (pull request 940) · M
+- **Does.** Lands the thinning of the tests in hand on `claude/tests-thin-1798319027`, and names each of the tests
+  failing on `main` with its cause (19 known failures now, where there were 28): stale, a real fault (then which card owns it), or measuring nothing.
 - **Run.** The lanes before and after, with counts; each of the 28 has a line.
 - **Wrong if.** A test that observed the game is gone and nothing else observes the same thing.
 - **Rows.** `TOOL-020` and the test rows part 7 lists under TESTS. **Moves:** no.
 
-### BENCH · the battle session already at work · M
+### BENCH · landed (pull request 941; `main` at `bab31c2c`) · M
 - **Does.** Lands the battle test bench from Jordan's battle session (`run_cases.py`: nine historical battles, each
   with a control arm, a drawing of every tick, and a count of men checked every tick). It is the instrument for every
   battle card of this plan: EVEN SIDES, UNIT SIZE, RESERVES, GROUND, FRONT, RANKS and ARMS each take their first
   reading and their reading on it, beside their own table.
-- **Run.** The nine battles on `main` as it stands. Reported today: armies break with 1 to 10 in 100 lost (once 38
-  men of 100,000), on one standing roll a unit; Cannae's wings never envelop; only Hastings tells history from its
-  control. Those are the "not yet" for the battle track.
+- **Run.** The nine battles on `main` as it stands. Its first readings (`proposals/2026-12-26-mb-stress-and-history.md`,
+  section 6): the history arm meets 13 of 64 scored predicates, and only 2, both at Hastings, tell history from its
+  control; of 1,109 unit breaks 58 in 100 were of units that had lost under 1 in 100; Cannae's wings never envelop.
+  On the held per-cell standing branch (its section 6.8): 15 of 57 held, none told history from its control, and 42
+  in 100 of breaks were under 1 in 100 lost. Those are the "not yet" for the battle track.
 - **Owns.** What its pull request touches.
 - **Wrong if.** A battle's control arm reads the same as its history and the bench cannot say whether the game or the
   control is at fault.
-- **Rows.** Its three findings `MBS-1`, `MBS-2` and `MBS-3` go to GROUND and RESERVES (part 6). **Moves:** no.
+- **Rows.** Its findings `MBS-1` to `MBS-8` go to the battle cards or are left out by name (part 6). **Moves:** no.
 
 ### MEASURE · one session · M
 - **Notice.** Nothing in play. It is what lets every later card say "this happened because of that".
@@ -374,6 +376,8 @@ re-recorded until point 1.
   are judged by place. (6) Strain by the share of men struck. (7) The once-a-clash roll for spent men with nobody
   fresh behind them. (8) A first fitting of the killing figure, once for unarmoured and light foot and once for
   heavy; if one figure cannot serve both, what armour is worth in a press comes down from what it is worth in a duel.
+- **Before anything is built.** Branch `claude/mb-standing` takes `main` in by a merge, for the count fix that came
+  with BENCH; its army totals drift otherwise.
 - **Waits for.** EVEN SIDES.
 - **Wrong if.** In a hundred equal battles of any one kind of foot more than one in ten is undecided at the last lull,
   or either side wins fewer than 35 or more than 65 of those decided; a unit loses a third of its men and stands; one
@@ -383,7 +387,8 @@ re-recorded until point 1.
   contact rolls) and ED-MB-0031 (routs from 15 in 100 of losses, 30 the upper bound: **this stays, whatever any text
   says**); ED-MB-0018 (being fought on two sides is worse than half); decision A9, step 1. Decision A gives itself
   "medium to low" on the rule in full and calls it "a direction to build in and not a thing to ship".
-- **Rows.** `WAR-008`, `WAR-015`, `WAR-044`, `WAR-103`, `WAR-104`. **Moves:** yes, every stored battle, when it lands.
+- **Rows.** `WAR-008`, `WAR-015`, `WAR-044`, `WAR-103`, `WAR-104`, `WAR-109`, `MBS-1`. **Moves:** yes, every stored
+  battle, when it lands.
 - **If the gate cannot be passed.** If it still fails at point 2 with the keeping of a line brought forward, the
   track stops and Jordan is told. EVEN SIDES, ARMS and DUELS land regardless. RESERVES, GROUND, FRONT, RANKS and BATTLE
   TIDY wait, and SWITCHES leaves only the commanders' setting open. Finishing the cell-by-cell rolling Jordan ordered

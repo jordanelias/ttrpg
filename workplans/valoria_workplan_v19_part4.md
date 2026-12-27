@@ -2,7 +2,7 @@
 
 ## Status: PROPOSED 2026-12-26 (see part 1). Resolves nothing at runtime.
 
-Twenty-one cards. Strife and the deck are built in the order `open_rulings/content/03_machinery.md` gives, as the critic
+Twenty-two cards. Strife and the deck are built in the order `open_rulings/content/03_machinery.md` gives, as the critic
 adjusted it. Its items 8 and 9 (what a petition asks; a town's refusal) are already built in wave 2 by PLEA and
 RISING, because they are the middle of two chains. Its item 2 (the draw) and the two old quarrels that bring acts
 today are in wave 2 as well: nothing holds them back, and Jordan ruled the deck into this plan (ED-WR-0106). What
@@ -12,6 +12,17 @@ remains is here.
 from its people's choices. Weather, sickness, torn ground and foreign powers are events that act on the world. So no
 card starts a quarrel in play, says what anyone does, or names a date or an outcome. Old quarrels are planted at the
 start, one a world (ED-WR-0077).
+
+**Two ways a card is called.** Weather, sickness, torn ground and the outside world are *drawn* each season. A
+gathering is *called* by a trouble that has stood past its line (card GATHERINGS). Both are families in the one deck
+and the one loader, and they do not conflict: drawn cards change only physical facts, and a called card only gives
+someone an occasion.
+
+**Eras, regimes and the sample arcs.** The readers of eras, regimes and arcs stay what they are, readings over the
+record that carry nothing into play (ED-IN-0225 refused a carrier for arcs). Three cards read them: WORDS, so that
+the chronicle can say whose reign and which trouble a season fell in; ENDING, for what the realm has become; and LONG
+PLAY, for troubles that begin and end. No card makes an era or an arc cause anything, and the sample arcs are a
+test the long run forces again, not a script.
 
 **How every card here is judged.** A loud event with nothing to do about it brought no acts, and a prompt decides most
 choices where it applies. So each item is compared with the same world and seed with only its row removed (MEASURE).
@@ -54,6 +65,62 @@ Counting acts in one arm shows nothing.
   critic's contradiction 4 (**a quarrel may end by lapse as well as by an act**: Jordan, 7 December; the content's
   rule to the contrary is struck).
 - **Rows.** `BND-029`, `WLD-024` (pay is not built; the term is), `WAR-035`, `BND-039`, `WLD-041`. **Moves:** yes.
+
+### GATHERINGS · track: prompts, after STRAWS · M
+- **Notice.** A trouble that has stood too long in a place calls for a gathering about it. The holder of the office
+  that may call a court or council over that place is given the occasion to call one, and everyone the news reaches
+  is told why: "Auerheim has gone hungry two seasons; the Duke is looked to to call the province together." It is
+  called by the trouble itself and not by paper about it, so a lord cannot escape a hearing on hunger by answering
+  every plea "no". Refusing to call it, or calling one that decides nothing, is remembered by those it concerned.
+  It never chooses or acts for anyone: whether to call, who comes and what is decided are people's own acts.
+- **Run.** By hand in world 0, three arms: a town hungry for two seasons whose lord has answered every plea "no";
+  the same town hungry for one season; and the first again with the card's row removed. Only the first gives the lord
+  the occasion and tells the town why. Then the lord ignores it, and the town's people hold that against them a
+  season later; and the lord calls it and the gathering decides nothing, with the same result. Then three worlds,
+  eight seasons: gatherings called for a standing trouble, by kind of trouble, and troubles that ended within two
+  seasons of one. Today: no occasion names a standing trouble; a judge is prompted only by a single waiting case
+  (the `matter` row), and a lord only by a plea put to them. That is the "not yet". Control: the same worlds with
+  the row removed.
+- **Owns.** One row of `rosters.yaml: occasion_answers` (a standing trouble, answered by `convene`) and its stamp in
+  `queries/world_q.py::questions_for`; one new family of card, called and not drawn, in `data/tensions.py` (beside
+  `DRAWN_FAMILIES`, read by the same loader) with its rows in one new file under `deck/`: one card for each kind of
+  trouble, carrying the sentence people are told and nothing else; the line in `loop/witness.py` by which an
+  occasion left unanswered is remembered as neglect (the rule that already serves an ignored plea).
+- **What it reuses, and adds nothing beside.** The troubles are `queries/world_q.py::troubles` as WAR'S HEIRS leaves
+  it: computed when read, each with its place, its sides and the season it opened. "Too long" is the two seasons the
+  game already uses (`era_quiet_seasons`), read from that opening season; **no count is stored and there is no second
+  table of troubles**. The gathering is COURT's: the same act of calling, the same list, the same day, **no second
+  sitting**. Who is told, and how fast, is NEWS. One gathering at a time in a place; where several troubles stand,
+  the largest place first, then the longest standing.
+- **Which troubles.** Those that can be read today: hunger and dearth (the events v17 built for when each begins and
+  ends), war, occupation, and a disputed seat, all from `troubles`; and, read from their own readers and not added to
+  that table, pleas left unanswered (`petition_ignored_by`) and cases unheard (the court's list). **Left out, by
+  name:** a quarrel over creed (the reader says "against" for 4,652 of 4,950 pairs as shipped, so it would call a
+  gathering everywhere); a quarrel over caste (no data at all); orders or dues refused (ORDERS builds that chain in
+  this wave, and its reading comes first); soldiering and Altonia (no column in the design).
+- **How it does not pay twice.** PLEA prompts a lord about a paper put to them; COURT's `matter` row prompts a judge
+  about one waiting case; STRAWS prompts the aggrieved about a fresh outrage. This card prompts the holder who may
+  call a gathering, about the trouble itself. Where the same holder already has an occasion open from PLEA or from
+  `matter` about the same matter, this one **raises that occasion's worth and adds no second one**; for unheard
+  cases it is exactly the `matter` row at a higher grade, as the coordination design decided.
+- **Waits for.** STRAWS (same rows and function); COURT, NEWS, WAR'S HEIRS, PLEA and FIELDS landed.
+- **Wrong if.** More than one holder in five has such an occasion open in an ordinary season (then the line is too
+  short); two sittings are open at one bench in one season for the same matter; a gathering is called for a trouble
+  that ended before it was called; no gathering called this way ever decides anything in three worlds over eight
+  seasons; or the card's own text decides what a gathering does.
+- **Rests on.** Jordan, 24 December: "we can use thresholds and densities and saturations to trigger
+  events/cards/occurrences/conditions"; "set pieces that are probabilistic gatherings as per strife cards"; "it's not
+  chance so much as what are the saturations/aggregates of character/settlement/territory/faction states/matrices
+  and consequently what kind of strife card is called upon to coalesce and orchestrate activity"
+  (`proposals/2026-12-23-season-time-model_part2.md`, section 8, items 37 to 39). The design is that proposal's part
+  12, section B4, "Cards", and decisions D5, D6 and W06 of `proposals/2026-12-24-coordination/13_content.md`.
+  ED-WR-0106 (the strife research and event decks go into v19); ED-IN-0517 (a card never chooses or acts for anyone).
+- **Not built here.** Density and saturation, Jordan's other two words: how many of a place's parts have a trouble
+  standing, and how many kinds stand in one place at once. This card reads only the first, a line crossed in one
+  place. The Church's occasion to seize as a called card (W06) also waits. LAST WORD carries both by name.
+- **Rows.** None of the collected issues names this; the coordinator's narrative session found the gap. **Moves:**
+  yes.
+- **For Jordan to correct.** Two seasons as the line.
 
 ### ORDERS · track: orders · L
 **The chain: a lord gives an order; the person ordered obeys, refuses, reads it otherwise or says nothing; the lord
@@ -181,7 +248,7 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
   `orchestration.py::_pair_reads`; `battle_loop.py`, the part that removes the broken.
 - **Wrong if.** More battles are undecided than after RESERVES; anyone gets away from a closed ring; or a unit of
   fewer than four cells still exists to rout.
-- **Rests on.** A9 steps 3 and 4. **Rows.** `WAR-027`, `WAR-022`, `WAR-109`, `MBS-1`. **Moves:** yes.
+- **Rests on.** A9 steps 3 and 4. **Rows.** `WAR-027`, `WAR-022`. **Moves:** yes.
 
 ### FRONT · track: battle, after GROUND · L
 - **Notice.** A unit has one front, set by its commander. Units in a line keep the line instead of shoving forward
@@ -199,7 +266,7 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
   the order is mistaken and the track stops for the coordinator.
 - **Rests on.** A9 steps 5 and 6; Jordan's eleven statements of how a formation works; ED-MB-0166, whose open row on
   giving ground (slower than any pursuer, by Jordan's ruling) is met here.
-- **Rows.** `WAR-025`, `WAR-026`, `WAR-047`, `WAR-048`, `WAR-076`, `WAR-123`, `WAR-117`. **Moves:** yes.
+- **Rows.** `WAR-025`, `WAR-026`, `WAR-047`, `WAR-048`, `WAR-076`, `WAR-123`, `WAR-117`, `MBS-4`. **Moves:** yes.
 
 ### RANKS · track: battle, after FRONT · L
 - **Notice.** The tired and fallen are replaced from the block behind, and an attack from two sides hollows the

@@ -129,7 +129,7 @@ them.
 |---|---|---|
 | **WAR-007** | Two identical mixed armies with the same plan are not an even fight. The side marked attacker loses about four in five. | Named on the card: two equal mixed armies are made an even fight. |
 
-### UNIT SIZE (6)
+### UNIT SIZE (7)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
@@ -139,6 +139,7 @@ them.
 | WAR-095 | The causes were never traced for the dip at 3 to 1, the mirror match leaning to the defender and the larger-defender inversion; the … | The three untraced readings are run again as part of the card's own table. |
 | **WAR-103** | A unit taken in the rear breaks having lost almost nobody. | Named on the card, which owns the stand draw. |
 | **WAR-104** | Fights between equal forces often reach no result; between like units the loss band at which men break is never reached head on. | Named on the card: a unit breaks of its losses and equal lines are rarely undecided. |
+| **WAR-109** | A unit routs below 80 men although a unit cannot have fewer than four cells of 50 men (200). | Named on the card: the floor of 80 men is deleted. |
 
 ### PLEA (12)
 
@@ -646,14 +647,13 @@ them.
 | **FOOD-058** | How much strain spreading across the lattice can couple has no source at Askeheim, so a non-zero weight there couples ordinary wear … | Named on the card: it owns lattice_coupling. |
 | **WLD-042** | With the Thread wound switched on, decay reached two neighbouring territories in four seasons and 114 people held a claim of it, but … | Named on the card: the wound ships on and gets prompts that answer it. |
 
-### GROUND (4)
+### GROUND (3)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
 | **WAR-022** | Landing 8, the broken: a broken unit should leave or be taken on the tick it breaks and should not shock its victor; a routed unit can … | Named on the card: broken units leave or are taken and no longer frighten the victor. |
 | **WAR-027** | Landing 4: armies should open forty cells apart and empty approach bouts should not count; they open 3 rows apart or by bowshot, and … | Named on the card: armies open 240 metres apart and the walk forward does not use up the battle. |
 | WAR-059 | Narrow pass, broken forest and the slowing effect of a river crossing apply nothing, and walls apply cover only, not their no-flanking … | The card owns massbattle.py::_run_and_grade, which the row names, though its text does not mention these terrain clauses. |
-| **WAR-109** | A unit routs below 80 men although a unit cannot have fewer than four cells of 50 men (200). | Named on the card, which owns how broken units leave the field. |
 
 ### FRONT (7)
 
@@ -1039,8 +1039,9 @@ them.
 
 These are not rows of `issues/`. They are given ids here so that nothing is lost. `PLAY-21` onward are the findings of
 `proposals/2026-12-26-detail-and-playability.md` (numbered from 21 so as not to be confused with the audit's own
-findings 1 to 12, which the collection's index calls by the same prefix). `MBS-1` to `MBS-3` are from the first
-readings of the battle test bench.
+findings 1 to 12, which the collection's index calls by the same prefix). `MBS-1` to `MBS-8` are from the first
+readings of the battle test bench (`proposals/2026-12-26-mb-stress-and-history.md`, section 6.5); its two largest
+findings, that units break having lost almost nothing and that history seldom wins, are UNIT SIZE's own subject.
 
 | id | what was found | where it goes | what happens to it |
 |---|---|---|---|
@@ -1057,6 +1058,11 @@ readings of the battle test bench.
 | PLAY-31 | Three troop types "with a sidearm" should be a choice on a unit; the odds display runs 400 whole battles, and the commander's own estimate is 40 imagined battles a march. | ARMS, RESERVES | ARMS folds the sidearm types; RESERVES shows the commander's estimate and reads its cost. |
 | PLAY-32 | Courts carry duplicate and unused procedures and columns that hold one value everywhere; forging one's own forgery again fills a commoner's list. | SEASON TIDY, FORGERY | The duplicates are deleted; FORGERY stops the re-forging. |
 | PLAY-33 | A player cannot choose what a lie claims, or play the exchange in a court or a duel. | not in v19 | Carried by LAST WORD with the duel's own design. |
-| MBS-1 | A unit under about 80 men routs untouched on the first tick. | GROUND | With row WAR-109: a unit cannot be smaller than four cells. |
+| MBS-1 | A unit under about 80 men routs untouched; an order of battle that splits 200 men into seven units is accepted and routs unfought. | UNIT SIZE | With row WAR-109: the floor of 80 men is deleted, and an order of battle with units too small to stand is refused when given. |
 | MBS-2 | "Do not pursue" is ignored at the end of a bout. | RESERVES | An order given at a lull holds through the bout's end. |
 | MBS-3 | A standing order for a tick after the eighteenth is accepted and never fires. | RESERVES | Such an order is refused when given, with the reason. |
+| MBS-4 | The ends of wide lines jump: a body with a pace of one cell is moved up to 11.5 cells in a tick as a 66-cell line turns, against the ruling that no man moves faster than his unit. | FRONT | A wheel takes the time its width needs (ED-MB-0166, A2a). |
+| MBS-5 | One field takes about 40 seconds at 70,400 against 50,000. | RESERVES | Read with the cost of the commander's estimate; if a full-size field is too slow for play it is carried by LAST WORD. |
+| MBS-6 | Units stand idle while friends fight, mostly missile units. | RANKS | Idle blocks close round an enemy's end; missile units standing idle are read again there. |
+| MBS-7 | Three overlaps of opposing cells at 100,000 a side; one routed cell moved 19.3 cells in a tick. Seen, not investigated. | not in v19 | Two sightings with no cause traced; BENCH counts them at every reading, and a card is written if they recur. |
+| MBS-8 | `test_persubunit_stress.py` fails two checks; `mirror_probe.py` exits 1; `walkthrough.py` and `stress.py` under the battle sim folder do not run. | EVEN SIDES, BATTLE TIDY | EVEN SIDES owns the mirror probe; the other three go to BATTLE TIDY with the workbench that does not start. |
