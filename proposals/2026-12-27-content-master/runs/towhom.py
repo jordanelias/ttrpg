@@ -21,3 +21,4 @@ for verb in ('confer','forgive','train'):
     for arm in ('paired_only','person_subject'):
         for to in ('p_npc_003','p_npc_038','p_npc_002'):
             ok,d,st=go(arm,to,verb); print(f"{verb:8}{arm:15} to {BASE.persons[to].name:18} ok={ok} move={list(d.values())} own feeling for them={list(st.values())}")
+print('kinds the shipped reader covers:', sorted(pq.PERSON_SUBJECT_KINDS))

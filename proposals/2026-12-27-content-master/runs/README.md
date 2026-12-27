@@ -6,7 +6,9 @@ Run from the repository root with `PYTHONHASHSEED=0 PYTHONPATH=.` on the tree at
 |---|---|
 | `heresy.py`, `heresy2.py` | one heresy, step by step, against the same person preaching obedience |
 | `judge.py`, `argue.py` | what fills in a judge's mind, and who wins an argument, when the matter is given a subject |
-| `judged.py ARM DRAW` (`WSEED` picks the world) | one season after the speech: as shipped; heresy judged by creed; obedience judged by creed |
+| `judged.py ARM DRAW` (`WSEED` picks the world) | one season after the speech. Arms: `shipped`; `heresy` (judged by creed and chargeable); `leanonly`, `chargeonly` (one of the two); `obedience` (the control speech). The committed results were run on the AIMS branch at `ab2a97ab` |
+| `judged_table.py` | tabulates `judged_results.jsonl`, the 30 seasons of the line above |
+| `towhom.py`, `towhom3.py` | does it matter whom a post was given to: the existing switch; the same rule stretched to appointments, as written and with its sign put right |
 | `kinds.py` | every kind of thing people remember at the start: does anyone lean, is it proof, can it be charged |
 | `census.py SEED` | one full season: who said, argued, accused what |
 | `slice_choosing_aims.py` | whom each written aim is hung on |
