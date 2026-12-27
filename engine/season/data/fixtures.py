@@ -647,6 +647,7 @@ DEFAULT_FIXTURES = Fixtures(
     cards_per_territory=1,            # `H-2241`, the most cards one territory takes in a season
     cards_per_realm=3,                # `H-2241`, the most in the realm in a season # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures cards_per_realm`, graded `assumption`: no source states the value]
     card_recurrence_seasons=8,        # `H-2241`, seasons before a card may fall on the same place again # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures card_recurrence_seasons`, graded `assumption`: no source states the value]
+    card_rest_seasons=5,              # v19 DRAW: seasons before a fallen card may fall anywhere again [ASSUMPTION; Jordan to correct] # [JUSTIFIED: workplans/valoria_workplan_v19_part3.md card DRAW ("For Jordan to correct. Five seasons' rest.")]
     # B47.08 (H-550): THE TENSION'S GOAL ROWS, the drawn card's `Goal`s, carried by the world that drew them: `build_realm(tensions=True)` sweeps a NEW Fixtures value
     # holding them (never a mutation of this default), and `data/goals.py::goal(id, fx)` and `world_rows(fx)` read them, so the person-side readers (`decision/`, AX-2:
     # no World) and the world-side ones read one source, two worlds in one process keep their own rows and a snapshot resumes only under them (`fixtures_digest`).
