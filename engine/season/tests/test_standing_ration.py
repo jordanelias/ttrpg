@@ -154,6 +154,11 @@ def test_an_army_away_eats_from_its_treasury_and_not_at_home():
     owed = _grain(off) - _grain(on)
     _matter(on), _matter(off)
     assert _grain(off) - _grain(on) == owed, "marched home the army is fed by its own cohort's larder, and the treasury stops paying"
+    # v19 SUPPLY: an unfed army is news where the store is already empty, and the report says what the store is asked for (the army's ration among it)
+    starved = _world()
+    starved.rungs[TREASURY].stores = {"grain": 0}
+    seen = {o.predicate: o.value for e in _matter(starved) for o in (e.observed or ()) if o.subject == TREASURY}
+    assert seen.get("stores:grain") == 0 and seen.get("shortfall:grain", 0) > 0 and seen.get("need:grain", 0) >= ration, seen
 
 
 def test_a_head_eats_once():
