@@ -1414,8 +1414,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
 
     THE FIVES ARE A LIMIT, NOT A QUOTA, so the computed chooser asks two more things [ASSUMPTION; Jordan to correct; revert: drop `leans`]: of everything after what he would
     do first, that he leans to it at all (a score above 0; `Ranked.leans`), and of an order, which has no price, that one about one matter goes to one person a stretch (the ranking
-    forms one `issue` per matter and executor: 210 for one ruler on three matters, seed 0). So a man who cares for nothing does one thing in each stretch, up to one a stretch in a
-    season, and gives no aim up to fill his five. A player's own pick is asked neither.
+    forms one `issue` per matter and executor: 210 for one ruler on three matters, seed 0). So a man who cares for nothing does one thing in each stretch and no more, and gives no
+    aim up to fill his five. A player's own pick is asked neither.
 
     `H-78`: `scene_packing_rule` is `greedy` (his order; shipped), `one_per_scene` (nothing joins a meeting) or `by_subject` (his order, what shares a subject taken together)."""
     rule = fx.get("scene_packing_rule")
