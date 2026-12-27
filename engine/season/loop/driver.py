@@ -12,7 +12,7 @@ binds the seven steps onto `SeasonDriver` and owns `resolvable_verbs`.
 """
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
@@ -259,6 +259,9 @@ class SeasonDriver:
         # `season()` clears them, and reads the noes of `_refused` back from the log (v17 M.D3).
         # ---------------------------------------------------------------------
         self.lap: int = 0
+        # v19 MEANWHILE: whom DELIBERATE asks first, and while it does, the call that has everyone else choose (`loop/deliberate.py`). Order only; never world state.
+        self.seats: frozenset = frozenset()
+        self.meanwhile: Optional[Callable[[], None]] = None
         # v17 M.C: THE CURRENT DAY (`data/days.py`), held here and by no carrier: `stamp_day` writes it on what happened.
         self.day: int = 0
         # `{(person, form): n}`: what each has spent this season of his two fives (`Scene.spends`), against `budget(p, v, ...)`.
