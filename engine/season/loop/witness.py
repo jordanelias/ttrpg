@@ -1124,6 +1124,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     cited.add((c["subject"], c["predicate"], str(c["value"])))
         if r.kind == "dispensation" and content.get(FORM_KEY) in INSTRUMENTS:     # v19 DELIVERED: a paper read by post binds only while its reader has its text (`person_q.paper_read`)
             cited.add((r.id, f"{terms_stem}:{r.kind}", str(content_value(content))))
+            cited.add((r.id, COMPLIANCE_WITHHELD, "True"))     # v19 DECLINE: and the no to it stays with whoever holds that, or the paper would reopen
     fade = w.fixtures.claim_decay() / w.fixtures.get("confidence_default") if w.fixtures.get("grievance_fades") else 0.0
     for _pid, p in sorted(w.persons.items()):     # kept opinions wear with the season, once, for everyone, whether or not he forgets today
         if any(row[1] < w.tick for row in p.remembered.values()):

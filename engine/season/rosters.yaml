@@ -5807,7 +5807,7 @@ rosters:
     uncounted:   {answered_by: [petition]}
     # v19 AGREEMENTS (D5, `ED-SC-0102`), DELIVERED: A PAPER OF TERMS PUT IN HIS HAND OR BROUGHT BY THE POST (`world_q.terms_in_hand`, the term `terms_held`): `commit` answers its terms (his word), `destroy_record` the paper
     # itself (he tears it up: a refusal), and keeping it is neither -- a choice, never a forced yes. `give` is not named: a paper addressed to its holder is offered back to nobody. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
-    terms_held:  {answered_by: [commit, destroy_record]}
+    terms_held:  {answered_by: [commit, destroy_record, "evade / defy"]}      # v19 DECLINE: `evade / defy` is the no to one read by post
     # v19 AGREEMENTS: A PAPER HE DREW, STILL IN HIS HAND, ITS ADDRESSEE NOW IN HIS TOWN (`world_q.terms_to_hand`): `give` answers it, the ordinary `give` at the common worth; silent once handed
     # over. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     terms_to_hand: {answered_by: [give]}
