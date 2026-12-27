@@ -1402,8 +1402,8 @@ def mint_planned_works(w: World, rows: list, anchors: dict, authored: dict, part
     (`test_in45_planned_works.py`), and why no shipped row is `kind: text`.
 
     REFUSES (`Unspecified`), each one change from a row that mints: a row that is not a mapping of exactly
-    `PLANNED_WORKS_FIELDS`; an `id` already a Record's; a `plan` that neither `works_cost` nor `works_needs` names (every
-    `works_cost` keys are rung kinds and `works_needs` keys site kinds, checked at import; a works nothing can make is dead data); `terms` that is not a positive integer; an `at` or `rung` that resolves
+    `PLANNED_WORKS_FIELDS`; an `id` already a Record's; a `plan` that neither `works_cost` nor `works_needs` names (`works_cost`
+    keys are rung kinds and `works_needs` keys site kinds, checked at import; a works nothing can make is dead data); `terms` that is not a positive integer; an `at` or `rung` that resolves
     to no rung (`resolve_anchor`'s refusal, never a guess); a `master` seat this realm did not seat or nobody
     holds; and a second live works on one `(plan, at)` target (`create_record`'s decline). `partial` (a `cap`
     dropped the cast) skips, without a sound, a row whose master's seat was not seated, as the per-case loops

@@ -2517,7 +2517,7 @@ rosters:
     # wears them down (`wear_per_season` 0), they have no floor and no band (`capacity_floor` 0, `band_floors` {}), and
     # `works_needs` asks what any fabric asks so `build` can raise one. [ASSUMPTION; medium; Jordan to correct.]
     # B12c.25 (CP-T08-04, AM-E-15): TWO WORKSHOP KINDS, `smithy` and `mint`. A workshop yields nothing by itself (no `site_yield` cell), is raised by the shipped `build`
-    # (`works_needs`, below) and carries no band floor. v19 MATERIALS (ED-SE-0105): the mines and the making of goods from counted goods are gone; a smithy offers arms where its territory has iron or can get it.
+    # (`works_needs`, below) and carries no band floor. v19 MATERIALS (ED-SE-0105): the mines and the making of goods from counted goods are gone; the map says a smithy offers arms where its territory has iron of its own (a label: no act takes arms from it).
     # B11F1.01 (CR-106 (a)): THREE KINDS FOR THE CHURCH'S BUILDINGS, `worship`, `templar_quarters`, `school` ("schools/monasteries" is one function). SCALE is the Site's `condition`
     # against ONE three-floor `band_floors` ladder per kind (chapel, church, cathedral are bands of `worship`), so an upgrade needs no new verb. They share `garrison`'s `wear_per_season` 0 (the control arm:
     # nothing wears them), `capacity_floor` 0 and absent `site_yield` row, and differ from it in two cells: `works_needs` `[wood]` (no `iron`) and a three-floor `band_floors` ladder (a garrison's is `{}`). WHO OWNS THEM is `site_owner`'s cell, not a kind literal in code.
@@ -2746,7 +2746,7 @@ rosters:
       Rung it founds, so the grain stays in the world and provisions the new hearth (`_shift`, the one body of a conserved store move).
       `loop/effects_founding.py::_cost` is the one reader. v19 MATERIALS (ED-SE-0105): `build` no longer pays counted matter; what it needs is `works_needs`.
       ⚠ A `found` PLAN KIND WITH NO ROW HAS NO PRICE, SO NOBODY CAN PAY FOR IT, AND `found` REFUSES IT: a missing row is not a cost of zero. The loader checks one way
-      only -- every key a `rung_kinds` or `site_kinds` member, every cell non-empty, every matter kind a `matter_kinds` member, every amount a positive int
+      only -- every key a `rung_kinds` member (`found` alone pays), every cell non-empty, every matter kind a `matter_kinds` member, every amount a positive int
       (`data/fixtures.py::_load_works_cost`).
       THE AMOUNT IS INVENTED (10); `H-166` sweeps it, `halved` and `doubled` scale every cell.
     costs:

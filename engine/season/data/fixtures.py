@@ -179,8 +179,8 @@ def _load_capacity_floor() -> dict:
 def _load_works_cost() -> dict:
     """v9 IN-28 (`H-166` limit 1): `rosters.yaml: works_cost.costs`, `{plan kind: {matter kind:
     amount}}` -- what `found` charges the works' rung (the row says why, and why it is keyed
-    ONE way, not on `site_kinds` in both directions: a plan kind with no row has no price and is
-    refused). The checks are the ones a cost table can fail silently: a key no ladder or site roster
+    ONE way: a plan kind with no row has no price and is
+    refused). The checks are the ones a cost table can fail silently: a key no ladder roster
     carries (a price for nothing), an empty cell or a non-positive amount (a place that rises for
     free, which is the defect this table exists to close), a matter kind no registry row carries."""
     return _check_works_cost(roster_map("works_cost", "costs"), set(roster("rung_kinds")), set(roster("matter_kinds")))      # `found` alone pays, and it founds rungs
