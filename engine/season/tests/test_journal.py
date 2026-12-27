@@ -97,8 +97,10 @@ def test_unseen_actor_prints_unattributed():
 
 
 def test_two_persons_sharing_a_reach_get_different_journals(driven):
-    """W5 falsifier 3: two holders of ONE deed (same subject, kind, season, lap) whose channels supplied different `who` print different lines for it."""
+    """W5 falsifier 3: two holders of ONE deed (same subject and kind, deposited from one Event) whose channels supplied different `who` print different lines for it. The Event, not the day, names the deed:
+    far news is dated by the day it arrives (NEWS, v19)."""
     w, _, _ = driven
+    deed_of = {c.subject: e.causes[0] for e in w.log if e.kind == "claim.deposited" for c in e.changes}
     cells: dict = {}
     for p in w.persons.values():
         seen: dict = {}
@@ -107,12 +109,12 @@ def test_two_persons_sharing_a_reach_get_different_journals(driven):
                 seen.setdefault((c.subject, c.when, c.lap), []).append(c.value)
         sight = {k: v[0] for k, v in seen.items() if len(v) == 1}               # one sighting on the key: with two, which of them is the deed's is what this test cannot say
         for c in p.ledger:
-            if c.predicate in DEED_KINDS and c.value is True and not c.chain and (c.subject, c.when, c.lap) in sight:
-                cells.setdefault((c.subject, c.predicate, c.when, c.lap), []).append((p, c, sight[(c.subject, c.when, c.lap)]))
+            if c.predicate in DEED_KINDS and c.value is True and not c.chain:     # no sighting at all is a channel that supplied no `who`: word that came by rider
+                cells.setdefault((c.subject, c.predicate, deed_of.get(c.id)), []).append((p, c, sight.get((c.subject, c.when, c.lap))))
     checked = 0
     for holders in cells.values():
-        withwho = [h for h in holders if h[2].who is not None and h[1].doer is None]
-        without = [h for h in holders if h[2].who is None and h[1].doer is None]
+        withwho = [h for h in holders if h[2] is not None and h[2].who is not None and h[1].doer is None]
+        without = [h for h in holders if (h[2] is None or h[2].who is None) and h[1].doer is None]
         if withwho and without:
             (pa, ca, _), (pb, cb, _) = withwho[0], without[0]
             la = next(ln for ln in journal(pa, (0, 0), k=10 ** 6) if ca.id in ln)

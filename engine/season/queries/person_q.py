@@ -359,6 +359,9 @@ def holds_dispute(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond:
     return _deed_grievance(p, referent, scar_shift, sworn_bond, counterparty_arm, hold, mass, _CONTROL_CONFIDENCE, kin_bond, *fade) > 0.0
 
 
+RELEASE_KIND = "commitment.ended"           # `release`'s kind: a commitment let go (`data/verbs.py` holds its row)
+GIVEN_UP_KINDS = frozenset(("commit", "oblige", "hold", "tie", "knot", "succeed"))     # the edges `release` closes, by kind
+
 _CONTROL_CONFIDENCE = DEFAULT_FIXTURES.get("confidence_default")     # [canonical: engine/season/data/fixtures.py §confidence_default]
 
 
@@ -400,7 +403,13 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
     readers are the sum (`_deed_grievance`) and the grounds (`dispute_grounds`)."""
     groups: dict = {}
     factors: dict = {}
+    given = None            # NEWS (v19): the releases of a commitment that touch `p`, by their day and telling; read only if one is judged
     for c, factor in attributed_deeds(p.ledger, referent, forgiven_since(p, referent)):
+        if c.predicate == RELEASE_KIND:
+            if given is None:
+                given = _released_touching(p)
+            if all(who == c.subject for who in given.get((c.when, c.lap, c.chain), ())):
+                continue        # a commitment given up that was nothing to `p` is news of the man's character, no wrong done to them
         groups.setdefault((c.subject, c.predicate, c.value), []).append(c)
         factors[id(c)] = factor
     if not groups:
@@ -414,6 +423,14 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
         wrong = max(max(0.0, 0.0 - deed_steps(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, patient=patient, kin_bond=kin_bond)) * factors[id(c)] for c in claims)
         if wrong:
             yield claims, wrong * reader._support(claims)[0]
+
+
+def _released_touching(p: Person) -> dict:
+    """`{(when, lap, chain): {what was released}}` of the releases `p` holds word of that touch them: the thing given up is `p`, or something `p` is committed, sworn, seated or tied to (their house, their
+    creed, their lord's seat). A release names both who let go and what was let go (`epistemic.claim_subjects`). [ASSUMPTION; medium; Jordan to correct: `about` them is read only as the thing being them; what
+    a sworn matter is about is not on the claim.]"""
+    mine = {p.id} | {t.object for t in p.tenures if t.live and t.kind in GIVEN_UP_KINDS}
+    return {day: hit for day, what in _filed(p.ledger).releases.items() if (hit := what & mine)}
 
 
 class GrievanceParts(NamedTuple):
@@ -714,6 +731,15 @@ class _Filed:
         self.asks = 0
         self.holders: dict = {}            # `holders_named`'s answers, by the thing held
         self.recent: dict = {}             # `recent_claims`' answers, by the window
+
+    @functools.cached_property
+    def releases(self) -> dict:
+        """`{(when, lap, chain): the subjects of the release claims of that day and telling}`: who let go, and what was let go."""
+        out: dict = {}
+        for c in self.claims:
+            if c.predicate == RELEASE_KIND:
+                out.setdefault((c.when, c.lap, c.chain), set()).add(c.subject)
+        return out
 
     @functools.cached_property
     def seen(self) -> tuple:
