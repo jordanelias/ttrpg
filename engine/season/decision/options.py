@@ -54,7 +54,7 @@ from ..gaps import Forbidden, Unspecified
 from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
-    BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, belief_contradicts, belief_denies, channel_remove,
+    BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, belief_denies, channel_remove,
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, heard_dead, held_against, known_persons, ledger_names, ledger_range,
     holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
@@ -152,7 +152,7 @@ def _covenant_paper(said) -> bool:
 
 
 def _asked_again(p: Person, records: list) -> frozenset:
-    """THE TERMS HE MAY GIVE HIS WORD ON AGAIN: each named by a covenant he holds (`records`: `held_record_claims`), addressed to him, that he read after his live word on them. An older word
+    """THE TERMS HE MAY GIVE HIS WORD ON AGAIN: each named by a covenant he holds or has read by post (`records`: `held_record_claims`, `person_q.posted_claims`), addressed to him, that he read after his live word on them. An older word
     does not answer it (`world_q.covenant_asks`, or `effects_information._paper_unanswered` for a paper in his hand, a house's creed among them: v19 AGREEMENTS, a sworn man's renewed word counts). A word and a paper of one season are told apart by his own `commitment.made` claim on
     that edge. Not a peace (answered by giving the word up) and not a war he heard declared, whatever the form (the fold takes no second word on
     one). Nor once he has been refused a word on them since he read the paper: he may have given his before he read it and after it was drawn, which its text does not tell him, and the
@@ -440,7 +440,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                                   if (content_said(c) or {}).get(FORM_KEY) in PEACE_FORMS and addressed_to(content_said(c), p.id)}
                 # ANSWERED ALREADY (no live word of his left on it): not offered again -- the fold would refuse it. Still waging: offered, a lettered war added where no question carries it.
                 refs = tuple(r for r in refs if r not in peace - on) + tuple(r for r in sorted(posted & on) if r not in refs)
-                on -= peace | _asked_again(p, records)     # and a covenant put to him since he gave that word: an older word answers no later paper
+                on -= peace | _asked_again(p, records + posted_claims(p))     # and a covenant put to him since he gave that word: an older word answers no later paper
             refs = tuple(r for r in refs if r not in on)
         # v9 IN-12 step 13 (`rosters.yaml: own_stance_declines`): A VERB A PERSON FORMS ONLY ON A REFERENT HE
         # HOLDS A ROW AGAINST -- `forgive` (#453 §9.4's person-side own-state decline). His own stance rows

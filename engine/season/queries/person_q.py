@@ -2902,6 +2902,18 @@ def peace_letters(p: "Person") -> frozenset:
     return frozenset(s.get("terms") for s in said if isinstance(s, dict) and s.get(FORM_KEY) == PEACE_LETTER and addressed_to(s, p.id))
 
 
+def paper_read(p: "Person", rid: str) -> bool:
+    """DOES `p`'S OWN LEDGER SAY WHAT THE DOCUMENT `rid` SAYS -- he has held it, or its text reached him by the post (v19 DELIVERED)? His own ledger, no World."""
+    return any(c.subject == rid and content_said(c) is not None for c in p.ledger)
+
+
+def posted_claims(p: "Person") -> list:
+    """WHAT `p` HAS READ OF DOCUMENTS NEVER IN HIS HAND, as his ledger's content claims in ledger order: the post's (v19 DELIVERED), a proclamation's or a telling's. A caller asks of each what
+    it says and whom it is to. His own Tenures and ledger, no World."""
+    had = {t.object for t in p.tenures if t.kind == "hold"}
+    return [c for c in p.ledger if c.subject not in had and content_said(c) is not None]
+
+
 def addressed_to(said, pid) -> bool:
     """IS `pid` AMONG THE ADDRESSEES OF A DOCUMENT SAYING `said` -- the id list under the addressee key
     (`rosters.yaml: record_kinds.content.addressee`, `to`), which the mint stores as a list

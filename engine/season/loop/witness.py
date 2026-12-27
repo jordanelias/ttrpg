@@ -23,7 +23,7 @@ from ..data.matrix import MATRIX, Step
 from ..state.gate import Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
-from ..data.instruments import PEACE_LETTER
+from ..data.instruments import PEACE_FORMS, PEACE_LETTER
 from ..data.rosters import FORM_KEY
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
@@ -116,11 +116,11 @@ def addressee_reads(rec, pid: str, verb) -> bool:
     a decree's terms reach EVERY witness of its making), or they are put to the addressee's face (`rosters.yaml:
     read_to_addressee`) and he is among its addressees (`person_q.addressed_to`, the one owner). The content deposit's
     second reader beside the holder (below, in `witness`). The verb is what keeps a `covenant`'s dispensation in person:
-    it is made by `issue`'s body, and only `issue`'s is listed. One covenant is sent all the same, a peace by letter (`_peace_letter`, BONDS/4). [ASSUMPTION; medium; Jordan to correct; revert: both
+    it is made by `issue`'s body, and only `issue`'s is listed. A covenant's paper is sent all the same (`_sent_terms`; BONDS/4's peace, and every other since DELIVERED). [ASSUMPTION; medium; Jordan to correct; revert: both
     rosters `{}`.]"""
     if proclaimed(rec, verb):
         return True
-    if _peace_letter(rec, verb):     # BONDS/4 (v17): the one covenant that is sent
+    if _sent_terms(rec, verb):
         return addressed_to(rec.subject_matter, pid)
     return verb in READ_TO_ADDRESSEE.get(rec.kind, ()) and addressed_to(rec.subject_matter, pid)
 
@@ -148,10 +148,19 @@ def letter_taker(w, sender: str, addressee: str, rid: str, ends: Optional[tuple]
     return None
 
 
-def _peace_letter(rec, verb) -> bool:
-    """BONDS/4 (v17, C29): is `rec` a peace drawn up to be sent by letter?"""
+def _sent_terms(rec, verb) -> bool:
+    """IS `rec` A PAPER OF TERMS THE POST CARRIES: a covenant's `dispensation`, but not the envoy's `peace`, which goes by hand (`ED-FA-0058`: letter and envoy both stand)? A peace by letter
+    went already (BONDS/4, v17); v19 DELIVERED sends the rest the same way, with no act of its own. The addressee reads the text and the paper stays with its maker (`ED-IN-0292` (1)); he
+    answers it by `commit` (`world_q.terms_in_hand`). It narrows decision D5 (`ED-SC-0102`: "Peace may also go by letter, as ruled. Nothing else may."). [ASSUMPTION; medium; Jordan to
+    correct; revert: `said.get(FORM_KEY) == PEACE_LETTER` alone.]"""
     said = rec.subject_matter
-    return verb == "covenant" and rec.kind == "dispensation" and isinstance(said, dict) and said.get(FORM_KEY) == PEACE_LETTER
+    return verb == "covenant" and rec.kind == "dispensation" and isinstance(said, dict) and (said.get(FORM_KEY) == PEACE_LETTER or said.get(FORM_KEY) not in PEACE_FORMS)
+
+
+def _on_a_war(w, rec) -> bool:
+    """Is `rec` drawn on a war? Such a paper is sent only as a peace by letter."""
+    said = rec.subject_matter
+    return isinstance(said, dict) and said.get(FORM_KEY) != PEACE_LETTER and getattr(w.propositions.get(said.get("terms")), "mood", None) == world_q.WAR_MOOD
 
 
 def proclaimed(rec, verb) -> bool:
@@ -945,7 +954,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         for e in events:
             for _h, rec in (newly_held.get(e.id) or {}).values():
                 verb = made_by.get(rec.id)
-                if not _peace_letter(rec, verb) and (rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands()):
+                if not (_sent_terms(rec, verb) and not _on_a_war(w, rec)) and (rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands()):
                     continue
                 if w.first_event_naming(rec.id).id != e.id:      # ED-FA-0059: the MAKING is delivered; a later hand-over reaches him only if he is there
                     continue
