@@ -9,6 +9,11 @@ lanes:
   season_loop:
     base: 3853
     warrants:
+      - batch: workplan v19 TOWN WALLS
+        added: 5
+        behaviour: >-
+          Every held town is defended by its own people; nobody without men marches; a person of name adds no troops
+          among soldiers; the townspeople's dead are written; a refused march uses up nothing.
       - batch: v19 WAR'S HEIRS (WAR-009, 2026-12-27)
         added: 3
         behaviour: >-
