@@ -14,11 +14,11 @@
 # at the seat holder's home; a seat's holder is not his own obligee.
 meta: {authority: "A TEST FIXTURE, NOT CANON. Three places and one seat, sized to make the settlement layer bind."}
 territory: {id: terr_valley}
-settlements:
-  - {id: set_field,   sites: [field, field],  dwellings: 5, stores: {grain: 80, salt: 6}}
+settlements:       # the fields and the granary open at three seasons' grain: the first harvest is in the third season (v19 FIELDS); the harbour stays short
+  - {id: set_field,   sites: [field, field],  dwellings: 5, stores: {grain: 240, salt: 6}}
   - {id: set_harbour, sites: [harbour],       dwellings: 4, stores: {grain: 10, salt: 30}}
   - {id: set_seam,    sites: [seam],          dwellings: 3, stores: {ore: 50, timber: 10}}
-granary: {rung: terr_valley, stores: {grain: 16, salt: 8}}
+granary: {rung: terr_valley, stores: {grain: 48, salt: 8}}
 cohorts:
   - {rung: set_field, weight: 4}
   - {rung: set_harbour, weight: 3}

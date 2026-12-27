@@ -3,7 +3,7 @@
 WHAT IS ASKED, each on a hand-built town (one settlement, one cohort of weight 2, a larder) and the real MATTER barrier:
   * `want` scales the per-head weight WHERE THE DRAW IS PROJECTED (`world_q._larder_parts`), so the Query (`demanded`), REM-50's `hunger` and
     MATTER's draw read one number: a weight-2 cohort wants grain 6 at a winter tick and 4 at tick 0, and a salt weight of 1 under 1.5 is 2;
-  * `yield` multiplies `season_factor_of`'s drawn return, and only when the draw table is non-empty;
+  * `yield` multiplies `season_factor_of`'s return, with the weather drawn or not;
   * at the SHIPPED terms (every multiplier 1.0) the projection is the bare weights at every tick.
 The swept arm (winter yield 0.25, want 1.5, illness 2.0: CP-T10-03's `[ASSUMPTION]`) is planted here and shipped nowhere; its mutation is the
 falsifier: apply `want` in MATTER instead and `demanded` and the draw disagree.
@@ -96,19 +96,21 @@ def test_hunger_cover_falls_in_winter_on_unchanged_stores(monkeypatch):
     assert winter == Fraction(sum(stores.values()), 6 + 4)
 
 
-def test_yield_term_scales_the_drawn_factor_only_when_the_draw_is_on(monkeypatch):
-    """`yield` multiplies `season_factor_of`'s drawn return; an empty `season_factor_draw` returns the bare `season_factor` whatever the season says."""
+def test_yield_term_scales_the_factor_with_the_draw_on_and_off(monkeypatch):
+    """`yield` multiplies `season_factor_of`'s return: the year stands whether or not weather is drawn (v19 FIELDS)."""
     monkeypatch.setattr(world_q, "SEASON_TERMS", SWEPT)
     monkeypatch.setattr(world_q, "SEASON_BAND_FACTORS", dict.fromkeys(world_q.SEASON_BAND_FACTORS, 1.0))     # B12b.43: the shipped bands are not all 1.0; this reads the term alone
     on = DEFAULT_FIXTURES.sweep("season_factor_draw", ((1.0,),) * len(SEASONS_OF_YEAR))
     off = DEFAULT_FIXTURES.sweep("season_factor_draw", ()).sweep("season_spell_draw", ())      # B98.29: a spell with no table is refused, so the control clears both
     assert world_q.season_factor_of(_town(tick=0, fixtures=on)) == 1.0
     assert world_q.season_factor_of(_town(tick=WINTER, fixtures=on)) == 0.25
-    assert world_q.season_factor_of(_town(tick=WINTER, fixtures=off)) == DEFAULT_FIXTURES.get("season_factor")
+    assert world_q.season_factor_of(_town(tick=WINTER, fixtures=off)) == 0.25 * DEFAULT_FIXTURES.get("season_factor")
 
 
-def test_shipped_terms_are_the_identity():
-    """At the shipped row every multiplier is 1.0 and `hardship` 0, so the projection is the bare `subsistence_weight` at every tick of the year."""
-    assert all(t["yield"] == t["want"] == t["illness"] == 1.0 and t["hardship"] == 0 for t in SEASON_TERMS.values())
+def test_shipped_terms_bring_the_years_harvest_in_at_autumn_and_move_nothing_else():
+    """At the shipped row the grain comes in at autumn and at no other season (v19 FIELDS); every other multiplier is 1.0 and `hardship` 0, so the projection is the
+    bare `subsistence_weight` at every tick of the year."""
+    assert {s: t["yield"] for s, t in SEASON_TERMS.items()} == {"spring": 0.0, "summer": 0.0, "autumn": 1.0, "winter": 0.0}
+    assert all(t["want"] == t["illness"] == 1.0 and t["hardship"] == 0 for t in SEASON_TERMS.values())
     for tick in range(len(SEASONS_OF_YEAR)):
         assert _weights(_town(tick=tick)) == dict(WEIGHTS), tick
