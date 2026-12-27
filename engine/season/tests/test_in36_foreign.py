@@ -247,7 +247,7 @@ def test_a_march_formed_by_a_chooser_restricted_to_march_folds_to_the_mass_battl
     target = "set_s_001"                  # Valorsplatz: Crown-held and peopled by Crown members (a fought field)
     assert world_q.holder_faction_of(w, target) == "fac_valorsmark" and world_q.mustered(w, target, "fac_valorsmark")
     p, v, cands = _march_candidate(w, target)
-    assert [c.subject for c in cands] == [target], "the head forms no march on a realm settlement"
+    assert [(c.subject, c.operands.get("posture")) for c in cands] == [(target, "storm"), (target, "besiege")], "the head forms no march on a realm settlement"
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     for seed in range(20):                 # v19 TOWN WALLS: the two postures are drawn between; a siege fights no field, so the first seed that draws a storm is taken
         chooser = make_chooser(w.fixtures, mint, verbs=frozenset({"march"}),

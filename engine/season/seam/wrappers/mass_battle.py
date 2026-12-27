@@ -64,6 +64,7 @@ imports are dotted `modules.mass_battle.*`, a package, so it needs no path seam.
 from __future__ import annotations
 
 import sys
+import math
 from dataclasses import dataclass, replace
 from typing import Any, Callable, Optional
 
@@ -537,6 +538,8 @@ def _fed(w: Any, inp: MassBattleInput, treasuries: tuple) -> list:
         # An army eats what it drew its troops from (the cohorts' weight), not everyone mustered beside it.
         weight = sum(w.persons[pid].weight for pid in drawn if pid in w.persons) if drawn is not None else sum(side)
         p = prov(provision_input(w, weight, t, eaten.get(t, ())))
+        # a store gives whole units (`effects_shared.py::_debit`): a side of part-fit or part-enrolled cohorts eats its ration rounded up, never past what the entry let it field
+        p = replace(p, consumed=tuple((kind, math.ceil(units)) for kind, units in p.consumed))
         eaten[t] = p.consumed
         fed.append(p)
     return fed
