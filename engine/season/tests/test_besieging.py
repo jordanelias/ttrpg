@@ -1,0 +1,84 @@
+"""Workplan v19 TOWN WALLS, besieging: an army that outnumbers the men on the walls shuts the town in, and the siege ends one of three ways.
+
+Lane: the mass-battle suite (`references/season_test_suites.yaml`).
+"""
+from __future__ import annotations
+
+from engine.season.boot.chooser import chooser
+from engine.season.boot.realm import build_realm
+from engine.season.loop.driver import SeasonDriver
+from engine.season.queries import world_q
+from engine.season.state.carriers import Act
+
+KING, KING_SEAT, DUKE_SEAT, CROWN = "p_npc_020", "off_king", "off_duke_valorsmark", "fac_valorsmark"
+DUCHESS, DUCHESS_SEAT, HAFENMARK = "p_npc_050", "off_duchess_hafenmark", "fac_hafenmark"
+HAF_TOWN, CROWN_TOWN = "set_s_016", "set_s_014"
+
+
+def _season(w, d, acts=None, holder=None):
+    """One season in which only `acts` (`{person: act}`, taken in the first stretch) and `holder`'s own choice to surrender happen. The kinds it logged."""
+    pick = chooser(w, only=holder, verbs=frozenset({"surrender"})) if holder else None
+
+    def choose(p, v, s, ask):
+        if d.lap == 0 and p.id in (acts or {}):
+            return [acts[p.id]]
+        return pick(p, v, s, ask) if p.id == holder else []
+    seen = len(w.log)
+    d.season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    return [e.kind for e in list(w.log)[seen:]]
+
+
+def _march(actor, seat, town, **payload):
+    return Act(f"m_{actor}", actor, "march", payload={"subject": town, **payload}, via=seat)
+
+
+def _world(seed=0):
+    w = build_realm(seed)
+    w.fixtures = w.fixtures.sweep("entry_draw", "off")          # a march onto another's land is never read as a visit
+    return w, SeasonDriver(w)
+
+
+def _besiege(w, d, actor, seat, town):
+    return _season(w, d, {actor: _march(actor, seat, town, posture="besiege")})
+
+
+def test_a_town_shut_in_goes_hungry_and_its_holder_may_yield_after_a_season():
+    """game-state. The army outnumbers the walls: the town is cut off and the walls are not worn. Nothing is asked of its holder until a season has passed; then, hungry, she
+    may give it up, and the siege is over."""
+    w, d = _world()
+    walls = [s.condition for s in world_q.garrison_sites(w, HAF_TOWN)]
+    assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    assert world_q._beyond_towns(w)[HAF_TOWN] is None and [s.condition for s in world_q.garrison_sites(w, HAF_TOWN)] == walls
+    assert world_q.hunger(w, HAF_TOWN)[0] == world_q.HUNGER_STARVING
+    w.tick -= 1                                                    # still the season it was pressed in
+    assert world_q.towns_to_yield(w, w.persons[DUCHESS]) == ()
+    w.tick += 1
+    assert "place.surrendered" in _season(w, d, holder=DUCHESS)
+    assert world_q.holder_faction_of(w, HAF_TOWN) == CROWN and world_q.besiegers(w) == []
+
+
+def test_an_army_that_does_not_outnumber_the_walls_shuts_nothing_in():
+    """game-state. The same march against more men on the walls than the army has is refused and no siege stands."""
+    w, d = _world()
+    for p in world_q.townsfolk(w, HAF_TOWN):
+        w.persons[p].weight = 10
+    got = _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    assert "march.refused" in got and "siege.pressed" not in got and world_q.besiegers(w) == []
+
+
+def test_the_holders_relief_breaks_a_siege():
+    """game-state. The holder is offered the march on his own town though no war is declared, meets the besiegers, and winning lifts the siege."""
+    w, d = _world(seed=2)
+    assert "siege.pressed" in _besiege(w, d, DUCHESS, DUCHESS_SEAT, CROWN_TOWN)
+    assert CROWN_TOWN in world_q.fields_in_reach(w, w.persons[KING]) and world_q.field_defender(w, KING_SEAT, CROWN_TOWN) == HAFENMARK
+    assert "field.won" in _season(w, d, {KING: _march(KING, KING_SEAT, CROWN_TOWN)})
+    assert world_q.besiegers(w) == [] and world_q.holder_faction_of(w, CROWN_TOWN) == CROWN
+
+
+def test_a_besieger_his_treasury_cannot_feed_goes_home():
+    """game-state. With no grain in the march's treasury the siege is lifted at the next season's accounts, and the town keeps its holder. Control: the season before, it stood."""
+    w, d = _world()
+    w.rungs[w.offices[DUKE_SEAT].rung].stores["grain"] = 0
+    assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN) and world_q.besiegers(w)
+    assert "travel.turned_back" in _season(w, d)
+    assert world_q.besiegers(w) == [] and world_q.holder_faction_of(w, HAF_TOWN) == HAFENMARK

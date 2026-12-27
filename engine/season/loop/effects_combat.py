@@ -23,22 +23,23 @@ from ..data.rosters import (
     DECLARED, DRAWN, ENDING_FELLED, ENDING_LEFT_FOR_DEAD, ENDING_PREVAILED, ENDING_SPARED, ENDING_UNDECIDED, ENDING_YIELDED, FELLED, FIELD_AFTERMATHS, FIELD_CASUALTY_MODELS, FIELD_WINNER_CASUALTY_ARMS, INVESTED, LOST, SUBTREE_OCCUPATION_KINDS, UNOPPOSED, UNTOUCHED, WON,
     WOUND_HARM_MODELS, BODY_MARK_MODELS, CHALLENGE_KIND, STOPPED_KEY, SURRENDER_KEY, require_member,
 )
+from ..data.days import FIRST_DAY, NO_END
 from ..data.matrix import matrix_row
 from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
 from ..queries.inputs import ArmyCommand, RALLY_DRAW
 from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, held_against
-from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, garrison_sites, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, withdrawal_rung
+from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, holder_faction_of, home_of, host_men, passage_granted, place_of, relief_of, restrained, SPENT_STAGE, towns_shut_by, withdrawal_rung
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
+from ..state.carriers import Underway
 from ..state.gate import (
     NO_CHANGE, PERSON_DIED, Change, Subject, death_subjects, may_muster, own_kinds, seat_faction,
 )
 from ..state.ids import draw_factory
 
-from .effects_economy import _fall
 from ..queries.world_q import _may_close_custody, custody_seat, holds_against
 from .effects_migration import _relocate, arrived, at_observed
 from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for
@@ -886,7 +887,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if res.degree == DECLARED:
         return NO_CHANGE
     if res.degree == INVESTED:
-        return _siege(w, _operand(a, "subject"))
+        return _siege(w, a, res)
     parties = res.result.get("parties") or {}
     attackers = list(parties.get("claimants") or [])
     defenders = list(parties.get("subject_members") or [])
@@ -1030,7 +1031,9 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             fac = faction_holding(w, pid) if pid in w.persons and not (model == "total" and pid in win_share) else None
             if fac is not None and held_against(w.persons[pid], fac):
                 eased[pid] = fac
-    if not touched and not movers and not debits and not win_share and not retreat and not eased and not army_rows:
+    # A WON RELIEF BREAKS THE SIEGE: the besiegers' commander is no longer in it. A lost or drawn one leaves it standing. [ASSUMPTION; Jordan to correct]
+    relieved = relief_of(w, seat_faction(w, a.via), target) if res.degree == WON else None
+    if not touched and not movers and not debits and not win_share and not retreat and not eased and not army_rows and relieved is None:
         return NO_CHANGE
     attacker_faction = seat_faction(w, a.via)
     defender_faction = field_defender(w, a.via, target)          # B23.10: `sides_of`'s one owner of the defence, so the title tail names the defender it mustered
@@ -1039,7 +1042,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     loser_faction = attacker_faction if attacker_lost else defender_faction
     if model == "none" and winner_faction is None and loser_faction is None:
         touched = []
-        if not movers and not debits and not retreat and not eased:
+        if not movers and not debits and not retreat and not eased and relieved is None:
             return NO_CHANGE
     morale_w = w.fixtures.get("field_morale_weight")
     grudge_w = w.fixtures.get("field_grudge_weight")
@@ -1078,6 +1081,8 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             rows = list(p.stance)
             rows.pop(len(rows) - 1 - rows[::-1].index(row))
             p.stance = rows
+        if relieved is not None and relieved.actor in w.persons:
+            w.persons[relieved.actor].under_way = None
         # v9 IN-52 [LF-3]: THE FIELD EATS ITS RATION from each side's treasury, last.
         for rid, consumed in debits:
             for kind, units in consumed:
@@ -1143,6 +1148,8 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     return Change(carry_scene(losers_named + winners_named
                               + tuple(Subject.entity("persons", pid, earns=own, observed=broke_observed(pid, side_broke[0]) + arrived(w, pid, target))
                                       for pid in movers)
+                              + tuple(Subject.entity("persons", pid, earns=loser_earns, fields=("under_way",))
+                                      for pid in ((relieved.actor,) if relieved is not None and relieved.actor in w.persons else ()))
                               + tuple(Subject.entity("rungs", rid, earns=loser_earns, fields=("stores",))
                                       for rid in dict.fromkeys(rid for rid, _ in debits))
                               + tuple(Subject.entity("records", rid, earns=loser_earns, observed=seen) for rid, _new, seen in army_rows),
@@ -1150,26 +1157,26 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                   ending=entry)
 
 
-def _siege(w: "World", target: str) -> Change:
-    """CP-T04-06 (`besiege`, AM-C-11): THE `Invested` BAND. Each `garrison` Site in `target`'s subtree loses `_fall(w, site)`
-    of its condition -- `sabotage`'s one formula (`loop/effects_economy.py::_fall`: the footroom, taken at the commons'
-    share), so a siege and a saboteur are one quantity with one owner. B12c.04: IT PASSES `_fall` NO `res` -- the siege is no task, its band `Invested` is a `march` band off the task ladder (`task_share` would refuse it), so the fall is whole. WRITTEN DIRECTLY through the gate, in `perform`: wear
-    staged through `World.stage` at ENCOUNTER is never applied (`loop/encounter.py` has no `take_staged`; the accumulator is
-    RESOLVE-scoped, `World.stage`). No accumulator, no fixture and no ratio, and nobody is hurt or relocated: no `Person` and
-    no `contain` edge is written. Every fall is read before any is applied, and each Site is its own Subject.
+def _siege(w: "World", a: "Act", res: "Resolution") -> Change:
+    """THE `Invested` BAND: AN ARMY THAT OUTNUMBERS THE MEN ON THE WALLS SHUTS THE TOWN IN. Its commander is in the middle of the siege from today (`Person.under_way` with no last day; `queries/world_q.py::at_work`), and
+    that is all that is written: the walls are not worn and nobody is hurt or moved. What the siege does is read off it: the town is cut off (`world_q._beyond_towns`), the besiegers eat from
+    their march's treasury (`world_q.away`, `loop/matter.py`), the holder may surrender (`world_q.towns_to_yield`) or march to relieve it (`world_q.relief_of`).
 
-    A SITE THAT WOULD NOT FALL IS NOT NAMED (no condition to lose, or a share that rounds the fall to 0); a subtree with none
-    that would declines `NO_CHANGE`, so the band's act is `march.refused`, as a band that moves nobody always has been.
-    [ASSUMPTION; medium; Jordan to correct; revert: name every garrison and let the gate's no-op refusal decline it.]"""
-    falls = [(s, n) for s in garrison_sites(w, target) if (n := _fall(w, s)) > 0]
-    if not falls:
+    MEN ARE COUNTED THE SAME ON BOTH SIDES (`world_q.host_men`), and no ratio is asked: more than the men on the walls, not three to one. A target that shuts no town in (land with none held
+    through it) is no siege. `NO_CHANGE` otherwise, and the act is `march.refused`. [ASSUMPTION; Jordan to correct: strictly more men invests; the walls are a town's, so a march on land shuts in the towns held
+    through it]"""
+    target = _operand(a, "subject")
+    parties = res.result.get("parties") or {}
+    p, here = w.persons.get(a.actor), place_of(w, a.actor)
+    if (p is None or here is None or not towns_shut_by(w, target)
+            or host_men(w, parties.get("claimants") or (), seat_faction(w, a.via)) <= host_men(w, parties.get("subject_members") or (), field_defender(w, a.via, target))):
         return NO_CHANGE
-    kind = _band_kind(INVESTED)
+    u = p.under_way
+    sat = Underway(a, here, here, u.until if u is not None else (w.tick, FIRST_DAY), NO_END)
 
     def perform() -> None:
-        for s, n in falls:
-            s.condition = max(0, s.condition - n)
-    return Change(tuple(Subject.entity("sites", s.id, earns=kind, fields=("condition",)) for s, _ in falls), perform)
+        p.under_way = sat
+    return Change((Subject.entity("persons", p.id, earns=_band_kind(INVESTED), fields=("under_way",)),), perform)
 
 
 def _ration_debits(w: "World", res: "Resolution") -> list:

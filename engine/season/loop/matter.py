@@ -549,19 +549,22 @@ def dock_petitions(w: "World", token: Token) -> None:
                 emits="matter.docketed", subject=rid, causes=[first.id if first is not None else ROOT])
 
 
-def _standing_ration(w: "World", larder_after: dict, short_seen: dict) -> bool:
+def _standing_ration(w: "World", token: Token, larder_after: dict, short_seen: dict) -> bool:
     """B22.16 (`07_SE_campaign_supply_and_muster` (e); `standing_ration`): AN ARMY ABROAD EATS FROM ITS HOLDER'S TREASURY. Group `world_q.away` (the only reading of the army
     Records and the march MATTER makes) by the treasury of the march; for each, `settlements.provision` -- the field's own entry, on the same stock -- feeds the group's
     weight units and what it consumes is taken off the treasury's stores AFTER the larder's own draw this barrier (`larder_after`, the entry sees the stock net of it), by merging
     into `larder_after[treasury]`, which the debit loop below writes through the one `stores.changed` write. Where it fed fewer than the group's units, the write carries a
     `shortfall:<kind>` Observation exactly as a drained larder's does (`short_seen`). Nothing else is written: the occupied settlement is read nowhere. Returns whether any treasury
-    was debited, so the yield is credited on the stores as this left them."""
+    was debited, so the yield is credited on the stores as this left them.
+
+    A BESIEGER ITS MARCH'S TREASURY CANNOT FEED GOES HOME: where a treasury fed fewer than its units, each siege whose march it fed is lifted, its commander no longer in the middle of it (he stands where he set out from
+    already). [ASSUMPTION; Jordan to correct: any shortfall lifts it; the store is the marching seat's own rung, as the field's; the Event is `travel.turned_back`]"""
     if not w.fixtures.get("standing_ration"):
         return False
     units_at: dict = {}
     for _pid, (units, treasury) in sorted(world_q.away(w).items()):
         units_at[treasury] = units_at.get(treasury, 0) + units
-    prov, debited = composition.require(world_q.PROVISION), False
+    prov, debited, starved = composition.require(world_q.PROVISION), False, set()
     for treasury, units in sorted(units_at.items()):
         now = dict(w.rungs[treasury].stores or {})
         post = {**now, **larder_after.get(treasury, {})}
@@ -569,6 +572,7 @@ def _standing_ration(w: "World", larder_after: dict, short_seen: dict) -> bool:
         inp = provision_input(w, units, treasury, eaten, standing=True)
         fed = prov(inp)
         if fed.troops < units:
+            starved.add(treasury)
             gaps = tuple(Observation(treasury, f"{SHORTFALL_PREDICATE}:{k}", r * (units - fed.troops)) for k, r in inp.ration if r > 0)
             short_seen[treasury] = short_seen.get(treasury, ()) + gaps
         if fed.consumed:
@@ -576,6 +580,12 @@ def _standing_ration(w: "World", larder_after: dict, short_seen: dict) -> bool:
                 post[k] = post.get(k, 0) - n
             larder_after[treasury] = post
             debited = True
+    for p in world_q.besiegers(w):
+        act = p.under_way.act
+        if world_q.seat_treasury(w, act.via) in starved:
+            w._ended.append((p.id, p.under_way))
+            w.write("under_way", token, lambda p=p: setattr(p, "under_way", None), record_kind="Person", fieldname="under_way",
+                    driver="Event", emits="travel.turned_back", subject=p.id, causes=[act.id])
     return debited
 
 
@@ -1171,7 +1181,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # (the falls loop below, `observed=`). `unridden` is those, rung -> Observations. With `body_step` 0 there is no fall and so no such write: the crossing is then
     # unreported, which is the control arm's note. WITNESS routes it to the rung's governors by `Observation.subject` (`world_q.governors_of`), no edit there.
     # B22.16: the standing ration, after the larder's own draw and before the yield; `produced_on` is what the yield is credited on.
-    produced_on = tuple((rid, tuple(kinds.items())) for rid, kinds in sorted(larder_after.items())) if _standing_ration(w, larder_after, short_seen) else sub.larder_after
+    produced_on = tuple((rid, tuple(kinds.items())) for rid, kinds in sorted(larder_after.items())) if _standing_ration(w, token, larder_after, short_seen) else sub.larder_after
     unridden = {rid: seen for rid, seen in short_seen.items() if not larder_after.get(rid)}
     chain_of = dict(sub_in.chains)
     home_of_row = {row.pid: row.home for row in sub.draw.rows}

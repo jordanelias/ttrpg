@@ -45,13 +45,13 @@ from .resolve import _act_events, _canonical_order, _contests_of, _refuse_party_
 from .sides import sides_of
 from ..data.days import FIRST_DAY, NO_END, day_after, day_from
 from ..data.matrix import Step
-from ..data.rosters import DECLARED, INVESTED, SEEN_COMING_KEY, STOPPED_KEY, SURRENDER_KEY, UNTOUCHED
+from ..data.rosters import DECLARED, SEEN_COMING_KEY, STOPPED_KEY, SURRENDER_KEY, UNTOUCHED
 from ..data.verbs import ACCESS_CLAUSE, ACCESS_CONTEXTS, GUARD_VERB, VERB_TABLE
 from ..queries.world_q import enclosing_territory, guard_post, guard_weight, guards_at, march_origin, marching, place_of, army_days
 from ..seam import Resolution
 from ..seam.wrappers.combat import context_of
 from ..seam.wrappers.sigma import access_margin
-from ..state.carriers import Act, Underway, subject_of
+from ..state.carriers import Act, subject_of
 from ..state.gate import Change, Subject, Token
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
@@ -154,7 +154,7 @@ def _march_off(self, w, token: Token, a: Act, contests: list) -> Optional[list]:
 def _fight_for_it(self, w, token: Token, a: Act, contest_max_depth: Optional[int], host: Optional[Any]) -> list:
     """v17 M.D7: THE DAY AN ARMY COMES UP. Its march is fought by whoever set out with it and is alive (`loop/sides.py::sides_of`), unless he who ordered it is dead, and nobody exercises it; and `_eff_march` writes what it always wrote: the winners
     stand in the place, and everyone else stands again where he set out from, as a traveller turned back does, or, where that is razed, in the first town of his road that stands or the land about the place. The field takes the days of the row from the army.
-    An invested place is besieged from today: its commander is in the middle of it until it is lifted (`queries/world_q.py::at_work`)."""
+    An invested place is besieged from today: the fold puts its commander in the middle of it until it is lifted (`queries/world_q.py::at_work`)."""
     army = [p for p in w.persons.values() if (on := marching(p)) is not None and on.id == a.id]
     begun, target = army[0].under_way.begun, subject_of(a)
     for p in army:
@@ -177,8 +177,9 @@ def _fight_for_it(self, w, token: Token, a: Act, contest_max_depth: Optional[int
         if p.id not in w.persons or p.under_way is None:
             continue
         self._busy.setdefault(p.id, set()).update(range(max(FIRST_DAY, day_from(w.fixtures, w.tick, begun)), self.day + days))
-        sits_down = p.id == a.actor and any(e.kind in row.emits_at(INVESTED) for e in produced) and (here := place_of(w, p.id)) is not None
-        set_under_way(w, token, p, Underway(a, here, here, (w.tick, self.day), NO_END) if sits_down else None)
+        if p.id == a.actor and p.under_way.until == NO_END:
+            continue                      # he sat down before the walls in the fold (`effects_combat.py::_siege`): he is in the middle of the siege
+        set_under_way(w, token, p, None)
     return produced
 
 

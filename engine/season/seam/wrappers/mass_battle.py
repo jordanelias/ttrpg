@@ -340,7 +340,7 @@ def _walls_dr(w: Any, fort: float) -> Optional[int]:
 
 def field_input(w: Any, claimants: list, other: list, rung: str,
                 factions: tuple = (None, None),
-                actor: Optional[str] = None, via: Optional[str] = None) -> MassBattleInput:
+                actor: Optional[str] = None, via: Optional[str] = None, walls: bool = True) -> MassBattleInput:
     """THE HOST INPUT BUILDER (plan position `31c`, A-25): `World` -> the frozen record the field reads.
 
     Reads `w.persons` (each side member's `weight`, and the stances `_side_stance` reads), the rung
@@ -353,7 +353,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
     MB-05r: `origin` is the World half of the river-crossing fact; whether the line from it to the
     target crosses a river is the geography's, which the module reads (`terrain.py::river_crossed`) off
     the record's `geography` -- the file `data/geography.py` reads once per process; the module opens none.
-    CP-T04-05: `walls_dr` is the `field_walls_dr` fixture times `fort_level`, floored; `None` stays `None`.
+    CP-T04-05: `walls_dr` is the `field_walls_dr` fixture times `fort_level`, floored; `None` stays `None`. `walls` False: the defender is not behind the place's walls (a relief meets the besiegers outside them).
     CP-T04-01: `members` are the person ids beside `weights` (the same test, so they align) and `units` is the
     `field_units` fixture (`H-359`), handed on unread; the module reads them only on its `person` arm.
     ED-IN-0306 phase 3: `factions` is `(attacker, defender)`, each side's faction Proposition id or `None`;
@@ -391,7 +391,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
     commanders = (_side_commander(w, oobs[0], claimants, actor, via), _side_commander(w, oobs[1], other, None, None))
     pool_add, pool_floor = pool.pool_pair(w.fixtures, FIELD_SITE) if commanders != (None, None) else (0, 0)
     orders = (_standing_order(w, factions[0], rung), _standing_order(w, factions[1], rung))      # v17 ARMY/3: `marshal` writes each side's order about the place marched ON
-    fort = world_q.fortification_of(w, rung) if w.rungs[rung].kind in SUBTREE_OCCUPATION_KINDS else 0.0
+    fort = world_q.fortification_of(w, rung) if walls and w.rungs[rung].kind in SUBTREE_OCCUPATION_KINDS else 0.0
     return MassBattleInput(
         weights=(weights(claimants), weights(other)),
         territory=_territory_of(w, rung),
@@ -698,7 +698,11 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     # `claimants` instead (above). With claimants and a rung given, an absent opposing faction has
     # nobody to muster, which is this function's empty-defence shape, read as such.
     act = _causing_act(w, causes)
-    other = _defence(w, claimants, act.via if act is not None else None, rung, subject)
+    # A RELIEF: the march is on a town of its own that `subject` holds shut; who it meets is the besiegers, outside the walls, and it is a storm whatever it declared
+    siege = world_q.relief_of(w, seat_faction(w, act.via), rung) if act is not None else None
+    if siege is not None and seat_faction(w, siege.via) != subject:
+        siege = None
+    other = world_q.siege_host(w, siege) if siege is not None else _defence(w, claimants, act.via if act is not None else None, rung, subject)
     parties = {"claimants": claimants, "subject_members": other}
     # CP-T04-06: THE POSTURE THE MARCH DECLARED (`rosters.yaml: march_postures`), a payload key read off the marching act, `storm`
     # for an act that declares none. Checked against the roster BEFORE anything is answered, so an unrostered posture (a
@@ -724,10 +728,10 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
                     **_NO_FLAGS, unopposed=True,
                     result=None,
                     winner=claimants, parties=parties)
-    if declared == BESIEGE:
+    if declared == BESIEGE and siege is None:
         # CP-T04-06, AN OPPOSED SIEGE: THE ARMY SITS BEFORE THE WALLS AND NO BATTLE IS RUN -- no engine call, so no draw is
         # consumed and nobody is hurt or moved. Graded `Invested` (`seam/ladder.py::field_degree`, off the lifted `invested`
-        # marker); `_eff_march` wears the garrison. An empty defence never reaches here: it answered `Unopposed` above, as a storm.
+        # marker); `_eff_march` shuts the town in where the army outnumbers the men on its walls. An empty defence never reaches here: it answered `Unopposed` above, as a storm.
         return dict(status="RESOLVED", module=_PROVIDER, resolver="d_sigma",
                     **_NO_FLAGS, unopposed=False, invested=True,
                     result=None,
@@ -747,14 +751,16 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     factions = (seat_faction(w, act.via) if act is not None else None, subject)
     inp = field_input(w, claimants, other, rung,
                       factions=factions,
-                      actor=act.actor if act is not None else None, via=act.via if act is not None else None)
+                      actor=act.actor if act is not None else None, via=act.via if act is not None else None,
+                      walls=siege is None)
     if inp.orders_of_battle is not None:
         # WHO FOUGHT, for `_eff_march` to write casualties to (ED-IN-0306): a side fought as an order of battle drew
         # its troops from the cohorts it names, and the fight is theirs alone; a side with none (None) fought as
         # everybody mustered, as it always did.
         parties = {**parties, "fielded": _fielded_by(inp)}
     # v9 IN-52, THE LEVY-TO-FIELD FEED: `_fed` (above), the one place a side's fielded troops are read.
-    treasuries = (world_q.seat_treasury(w, act.via if act is not None else None), _defender_treasury(w, rung))
+    treasuries = (world_q.seat_treasury(w, act.via if act is not None else None),
+                  world_q.seat_treasury(w, siege.via) if siege is not None else _defender_treasury(w, rung))
     fed = _fed(w, inp, treasuries)
     # B34.15: THE PARTY TEST, ONCE (`_entry.py::played_by`): a host playing a person on either side, with a decider for this entry's role, hands it down as
     # `decide=`; otherwise nothing is passed and the call is the call before a host existed. `resolve_field` reads the keyword at each window of the field (B20.03): the decider is called once for each side, handed that side's `FieldWindowView`.
