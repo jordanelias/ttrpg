@@ -63,7 +63,10 @@ def _morale_sigma(u, atom=None):
     # [historical anchor: Ardant du Picq / Clausewitz — effectiveness degrades progressively before the rout]
     # atom (Jordan directive): per-subunit morale; None -> unit. Single-subunit eff_morale==u.morale -> byte-exact.
     if not MORALE_FIX: return 0.0
-    morale = atom.eff_morale if atom is not None else u.morale
+    morale = u.morale if atom is None else atom.eff_morale
+    if atom is not None and atom.cell_morale:   # only the men still standing strike; a broken cell's fright is already its own (it strikes nobody)
+        standing = atom.standing_morale()
+        morale = morale if standing is None else standing
     morale_start = atom.eff_morale_start if atom is not None else getattr(u, 'morale_start', 0)
     if not morale_start: return 0.0
     frac = max(0.0, min(1.0, morale / morale_start))

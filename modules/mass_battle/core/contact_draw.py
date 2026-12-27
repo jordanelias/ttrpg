@@ -19,12 +19,13 @@ from modules.mass_battle import rngsource  # single owner of engine randomness (
 from modules.mass_battle.config import *
 from modules.mass_battle.core import contact_table  # the measured felling chances the draw reads (passed in as `table`)
 from modules.mass_battle.core.attrition import engaged_files
-from modules.mass_battle.core.exchange import _pair_troops
+from modules.mass_battle.core.exchange import _pair_troops, _support_at, ranks_behind
+from modules.mass_battle.geometry import looks_at
 from modules.mass_battle.equipment.armour import TIERS as _ARMOUR_TIERS, dr_vs_piercing
 from modules.mass_battle.percell import _defender_depth, column_stamina_share, file_keys, slot_of
 from modules.mass_battle.resolution import _morale_sigma, roll_pool, trace_event
 from modules.mass_battle.troop_types.registry import is_mounted
-from modules.mass_battle.troop_types.table import loadout_for_names, matchup_row, side_arm_of, WILDCARD, PURSUIT
+from modules.mass_battle.troop_types.table import loadout_for_names, matchup_row, side_arm_of, side_hand_of, WILDCARD, PURSUIT
 
 __all__ = ['ContactVector', 'contact_mu_var', 'contact_casualties', 'contact_vector', 'contact_z', 'fighter', 'fights',
            'commitment', 'resolve_melee_pair', 'cell_felled', 'pursuit_damage', 'pursuit_z', 'captured_share', 'REARGUARD_PENALTY', 'EXPOSURE_BASE',
@@ -220,29 +221,30 @@ def _side_rolls(atk, unit_atk, a_cells, a_links, a_widths, a_share, fight_a, a_m
     """Every cell of the striking body in this contact rolls for itself (ED-MB-0167) against the cells IT touches: their own facing
     (`d_mods`, the octagon arc) sets the exposure, their own files' fatigue the round. A broken cell strikes nobody. The felled are
     written on the touched cells (`store`, `_accum_cell_damage`), and the total returned."""
-    support = {}   # (side-on or not) -> the pair's support ratio; the arm a cell uses sets how far the ranks behind reach
+    behind = ranks_behind(atk, a_share or a_cells) if fight_a and SUPPORT_STACK_ENABLED else {}
     broken = getattr(atk, 'cell_broken', None)
     troops = atk.cell_troops
     if a_links is None:   # a contact that names its cells and no links (a hand-built pair): every one of them touches every one
         a_links = {c: d_cells for c in a_cells}
-    total = 0.0
+    total, apos, dpos = 0.0, atk.cell_positions(), dfd.cell_positions()
     for c in sorted(set(a_cells)):
         if troops.get(c, 0.0) <= 0 or (broken is not None and broken(c)):
             continue
-        targets = [d for d in a_links.get(c, ()) if dfd.cell_troops.get(d, 0.0) > 0]
+        # a man strikes only the enemy he looks at; one who has come up beside him strikes first, until he has turned
+        targets = [d for d in a_links.get(c, ()) if dfd.cell_troops.get(d, 0.0) > 0 and looks_at(apos[c], dpos[d], atk.get_cell_facing(*c))]
         if not targets:
             continue
         mods = {d: d_mods.get(d, 0.0) for d in targets}
         mean_mod = sum(mods.values()) / len(mods)
         arc = min(d_weights_red, 1.0 - mean_mod * (d_weights_red - 1.0) / 2.0)
         side_on_a, side_on_d = a_mods.get(c, 0.0) <= -0.5, mean_mod <= -0.5   # struck nearer the flank than the front: the other arm
-        if side_on_a not in support:
-            support[side_on_a] = _support_ratio(atk, a_cells, dfd, d_cells, fight_a, side_on_a)
-        if support[side_on_a] <= 0.0:
+        if not fight_a:
             continue
+        hand = side_hand_of(atk.troop_type, atk.in_hand) if side_on_a else atk.in_hand   # the arm it uses sets how far the ranks behind reach
+        support = 1.0 + sum(m * _support_at(depth, atk.troop_type, hand) for depth, m in behind.get(c, ())) / troops[c]
         vec = contact_vector(dfd, unit_d, targets, d_share, atk, unit_atk, [c],
                              None if a_widths is None else a_widths.get(c, 0.0), a_share, fight_a,
-                             exposure_base * arc, levels_d, side_on_d, side_on_a, support_a=support[side_on_a])
+                             exposure_base * arc, levels_d, side_on_d, side_on_a, support_a=support)
         felled = cell_felled(vec, contact_table, contact_key(bout, t, slot_a, slot_b, side, c))
         total += felled
         if store is not None:

@@ -85,8 +85,8 @@ def chase_step(unit_a, unit_b, t, chasing):
                 entry = chasing.setdefault((id(atom), id(broken)), [atom, broken, 0, side, slot])
             entry[2] += 1
             flight = -entry[1].advance_dir * _chase_pace(entry[1])   # toward the runner's own rear, the way its rout facing looks
-            entry[1].translate(flight, 0)
-            atom.translate(flight, 0)
+            entry[1].want(flight, 0)
+            atom.want(flight, 0)
             dmg = pursuit_damage(me, atom, foe, tick=t, target=entry[1])
             if dmg <= 0:
                 continue
@@ -96,6 +96,50 @@ def chase_step(unit_a, unit_b, t, chasing):
             apply_to_subunit(foe, broken, dmg)
             foe.recalc_size()
             broken.pursuit_lost += max(0.0, before - broken.cur_troops)
+
+
+def _face_point(atom, foes):
+    """The point a unit is ordered to turn its front toward: the enemy LINE it is up against, not one unit in it. Each of its cells finds the nearest
+    standing enemy; the mean of those bearings, laid off from the unit's own centroid. An order that names one enemy unit names the line."""
+    ordered = atom.order_target_idx is not None or atom.target_condition not in (None, 'nearest')
+    line = [p for x in ((atom.target_atom,) if ordered else foes) if not x.routed for p in x.cells()] or atom.target_atom.cells()
+    mine, (r, c) = atom.cells(), atom.centroid()
+    near = [min(line, key=lambda q: (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2) for p in mine]
+    return (r + sum(q[0] - p[0] for p, q in zip(mine, near)) / len(mine), c + sum(q[1] - p[1] for p, q in zip(mine, near)) / len(mine))
+
+
+_BEHIND = 2.5   # [ASSUMPTION: two bodies and a half: a unit whose front stands no further than this behind friends in contact is held up by them]
+
+
+def _way_round(atom, friends):
+    """Where a unit goes that stands behind friends in contact: sideways, past the nearer end of them, then to its enemy. None where nothing holds it
+    up. Read before anyone moves. Shooters with arrows left stand where they are."""
+    foe = atom.target_atom
+    if foe is None or atom.halted_cells or atom.routed or atom.escort_of is not None or (atom.unit_type == 'ranged' and atom.eff_volleys > 0):
+        return None
+    (r, c), (fr, fc) = atom.centroid(), atom.front()
+    place = lambda p: ((p[0] - r) * fr + (p[1] - c) * fc, (p[1] - c) * fr - (p[0] - r) * fc)   # ahead, aside
+    mine = [place(p) for p in atom.cells_float()]
+    ahead, half = max(x for x, _y in mine), max(abs(y) for _x, y in mine)
+    spans = []
+    for f in friends:
+        ys = [y for x, y in map(place, f.cells_float()) if ahead < x <= ahead + _BEHIND] if f is not atom and not f.routed and f.cur_troops > 0 else []
+        if ys:
+            spans.append((min(ys), max(ys), bool(f.halted_cells)))
+    lo, hi, held = -half, half, False
+    grown = True
+    while grown:   # the friends in the way, and those beside them with no room between for this unit
+        grown = False
+        for a, b, fights in spans:
+            if a <= hi + (2 * half + 2.0 if held else 0.5) and b >= lo - (2 * half + 2.0 if held else 0.5) and (a < lo or b > hi or (fights and not held)):
+                lo, hi, held, grown = min(lo, a), max(hi, b), held or fights, True
+    if not held:
+        return foe.centroid() if atom._going_round else None
+    atom._going_round = True
+    right, left = hi + half + 1.0, half + 1.0 - lo
+    to = place(foe.centroid())[1]
+    y = right if right < left or (right == left and to >= 0) else -left
+    return (r - y * fc, c + y * fr)
 
 
 def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6)]
@@ -211,6 +255,10 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         for atom in unit_a.units + unit_b.units:
             if atom.target_atom:
                 cached_centroids[id(atom)] = atom.target_atom.centroid()
+        for army in (unit_a, unit_b):
+            for atom in army.units:
+                atom._round = _way_round(atom, army.units)
+        faces_to = {id(atom): _face_point(atom, foe.units) for own, foe in ((unit_a, unit_b), (unit_b, unit_a)) for atom in own.units if atom.target_atom}   # which way each turns, read with the centroids: before anyone moves
 
         # [Stage C] Escort / formation-relative positioning ("hold position in front of the marching
         # archers"). A screening subunit (escort_of set) has no enemy target yet, so it is not in
@@ -221,8 +269,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # escort_offset ROTATED into its current facing frame (not the static spawn-time advance_dir), so
         # screening survives the escorted unit wheeling/enveloping/sweeping.
         def _escort_facing(sub):
-            if MB_NODE_COHESION and getattr(sub, '_node_facing', None) is not None:
-                fr, fc = sub._node_facing
+            if MB_NODE_COHESION:
+                fr, fc = sub.front()
             elif sub.cell_facing_vec:
                 _vecs = list(sub.cell_facing_vec.values())
                 fr = sum(v[0] for v in _vecs) / len(_vecs)
@@ -249,6 +297,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                 _fr, _fc = _escort_facing(_esc)
                 _ex, _ey = _esc.centroid()
                 _dr, _dc = atom.escort_offset
+                faces_to[id(atom)] = tuple(p + f for p, f in zip(atom.centroid(), _esc.front()))   # an escort looks the way the unit it screens looks
                 cached_centroids[id(atom)] = (_ex + _dr * _fr - _dc * _fc, _ey + _dr * _fc + _dc * _fr)
 
         def _cells_float_of(unit):
@@ -279,10 +328,10 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
             # per-subunit formation-hold: each subunit advances on its OWN Discipline
             # (single-subunit inherits -> == unit.discipline -> byte-exact)
             atom.advance_cells(atom.eff_discipline, cached_centroids.get(id(atom)),
-                               enemy_cells=b_cells_set, enemy_cells_float=b_cells_float)
+                               enemy_cells=b_cells_set, enemy_cells_float=b_cells_float, face_to=faces_to.get(id(atom)))
         for atom in moving_b:
             atom.advance_cells(atom.eff_discipline, cached_centroids.get(id(atom)),
-                               enemy_cells=a_cells_set, enemy_cells_float=a_cells_float)
+                               enemy_cells=a_cells_set, enemy_cells_float=a_cells_float, face_to=faces_to.get(id(atom)))
         # [TOI refactor] On the FIELD_MOVEMENT path, the advance_cells calls above only PROPOSED (uncapped)
         # end-of-tick positions for every atom on BOTH sides -- enemy_cells_float being non-empty
         # (b_cells_float/a_cells_float, built above) signals _node_advance to defer rather than commit. Resolve
@@ -425,6 +474,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
             atom.reforming = False             # a change of weapon has cost its tick (`Unit.rearm`), whether a standing order made it this tick or the commander between two
         unit_a.recalc_size()
         unit_b.recalc_size()
+        for _do in result.get("after", ()):
+            _do()
         # Discipline degradation runs at phase_boundary (D-6). Per-tick integer Size changes are rare at
         # TroopCount HP scale. check_drift still runs per-tick for formation coherence.
         for u in [unit_a, unit_b]:
@@ -495,10 +546,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
             if (on_window is not None and t < max_ticks and not (unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied)
                     and not (unit_conceded(unit_a) or unit_conceded(unit_b))):
                 on_window(t)
-        # A cell with enemies on it turns toward them (per cell, rate-limited); then no two bodies interpenetrate at the
-        # end of any tick, whatever step last wrote a position.
+        # A cell with enemies on it turns toward them (per cell, rate-limited).
         turn_to_face_aggressors(unit_a, unit_b)
-        separate_all_bodies(unit_a, unit_b)
         if tracing_spatial():
             trace_event('positions', t=t, a=_unit_snapshot(unit_a), b=_unit_snapshot(unit_b))
     for _atom, _broken, _n, _side, _slot in chasing.values():   # [B19.59] a chaser re-enters the next bout with one clash's drain off its columns per tick it chased

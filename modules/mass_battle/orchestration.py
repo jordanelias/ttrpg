@@ -225,17 +225,6 @@ from modules.mass_battle.geometry import *  # P-A stage 2: geometry extracted
 
 # ─── ATOM ────────────────────────────────────────────────────────────────────
 
-def _cascade_depth_key(pair):
-    """Sub-phase ordering: foremost attacker resolves first.
-    [canonical: Jordan handoff §(3) — tip arrives first]"""
-    atom_a = pair["atom_a"]
-    pos = atom_a.cell_positions()
-    rows = [pos[c][0] for c in pair["a_cells"] if c in pos]   # the contact cells' live rows (floats)
-    if not rows: return 999  # [canonical: sentinel: 999 = no-cells max distance]
-    if atom_a.advance_dir == -1:
-        return min(rows)
-    return -max(rows)
-
 # === SIGMA-LEVERAGE HEAD constants + helpers (prototype, sim-tunable) ===
 # === GRADED MORALE / DAMPED ROUT (Jordan directive 2026-05-31: damp rout, more attrition; morale = inspiration not fact) ===
 
@@ -274,12 +263,12 @@ def _cell_shares(pairs):
     count_a, count_b = {}, {}
     for p in pairs:
         for c in set(p["a_cells"]):
-            k = (id(p["atom_a"]), c); count_a[k] = count_a.get(k, 0) + 1
+            k = (id(p["atom_a"]), c); count_a[k] = count_a.get(k, 0) + (p.get("a_widths") or {}).get(c, 1)
         for c in set(p["b_cells"]):
-            k = (id(p["atom_b"]), c); count_b[k] = count_b.get(k, 0) + 1
+            k = (id(p["atom_b"]), c); count_b[k] = count_b.get(k, 0) + (p.get("b_widths") or {}).get(c, 1)
     for p in pairs:
-        p["a_share"] = {c: count_a[(id(p["atom_a"]), c)] for c in set(p["a_cells"])}
-        p["b_share"] = {c: count_b[(id(p["atom_b"]), c)] for c in set(p["b_cells"])}
+        p["a_share"] = {c: m for (i, c), m in count_a.items() if i == id(p["atom_a"])}   # every cell of the body in contact this tick, not this pair's alone
+        p["b_share"] = {c: m for (i, c), m in count_b.items() if i == id(p["atom_b"])}
 
 
 def _compute_atom_sides(pairs):
@@ -294,18 +283,6 @@ def _compute_atom_sides(pairs):
                 continue   # a contact with no cells on a side has no bearing, and is no face
             sides.setdefault(id(_datom), set()).add(_contact_face(_datom, _aatom, _dcells, _acells))
     return sides
-
-
-def _merge_cell_damage(dst, src):
-    """[ED-MB-0040] Merge one cascade sub-phase's per-cell damage into the tick's accumulator."""
-    for k, (atom, cells) in src.items():
-        slot = dst.get(k)
-        if slot is None:
-            dst[k] = (atom, dict(cells))
-        else:
-            acc = slot[1]
-            for cell, d in cells.items():
-                acc[cell] = acc.get(cell, 0.0) + d
 
 
 def _expire_charger_latches(unit_a, unit_b, pairs):
@@ -354,8 +331,7 @@ def _compute_front_fixers(pairs):
             _dc = _su_centroid(_d); _ec = _su_centroid(_e)
             if _dc is None or _ec is None:
                 continue
-            _fz0, _ = octagon_angle(_ec, _dc, _d.front())
-            if _fz0 == "GREEN":
+            if _contact_face(_d, _e, *((_p["a_cells"], _p["b_cells"]) if _d is _p["atom_a"] else (_p["b_cells"], _p["a_cells"]))) == 'F':
                 ff.setdefault(id(_d), set()).add(id(_e))
     return ff
 
@@ -404,6 +380,25 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
     # resolve_engagements_cascading; a direct caller (tests / non-cascading path, where `pairs` already
     # IS the full tick) gets it computed here instead -- identical math either way.
     _front_fixers = _compute_front_fixers(pairs) if front_fixers is None else front_fixers
+    _frozen, _after = {}, []
+    # Every contact's charge, will check and stand rolls are worked out here, for all contacts, from one state; nothing is applied yet.
+    for u in (unit_a, unit_b):
+        for x in u.units:
+            x._react_frozen = dict(getattr(x, '_react_since', None) or {})
+    for p in pairs:
+        _r = _pair_reads(p, unit_a, unit_b, t)
+        _c = charge_of(_r, t)
+        _closes = True
+        if _c is not None:
+            _was = dict(_c.atk.cell_last_speed)
+            _closes = charge_closes(_c, p, t)
+            _c.atk.cell_last_speed.update(_was)
+        _frozen[id(p)] = (_r, _c, _closes)
+    if STAND['arm'] == 'on':
+        stand_sites([_frozen[id(p)] for p in pairs], t, getattr(unit_a, '_bout', 0), _after)
+    for _r, _c, _closes in _frozen.values():
+        if not _closes:
+            _after.append(lambda a=_c.atk: a.cell_last_speed.update({k: 0 for k in a.cell_last_speed}))
     for p in pairs:
         atom_a, atom_b = p["atom_a"], p["atom_b"]
         # Per-cell octagon angle — per-cell raw vectors, not centroid-to-centroid
@@ -619,7 +614,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
                             # `t` -> no double-count, which previously made a 2-sided cell's wheel order-dependent).
                             # The clock is RESET at engagement boundaries (reset_positions / reset_morale_between_
                             # battles) so it never leaks a stale stamp into a later, asymmetric re-engagement.
-                            _prev = _rs.get(_rk)
+                            _prev = defender_subunit._react_frozen.get(_rk)
                             if _prev is None or _prev[0] != t:
                                 _cnt = (0 if _prev is None else _prev[1]) + 1
                                 _rs[_rk] = (t, _cnt)
@@ -629,13 +624,14 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
                             if _cnt >= FACING_REACTION_TICKS:
                                 m = 0                   # reaction window elapsed -> wheeled to face -> penalty drops
                     # else (rear/blind or pinned): never wheels -> full penalty persists; clock cleared below
-                if _clear:
+                if _clear and _rs.get(_rk, (None,))[0] != t:
                     _rs.pop(_rk, None)   # faced/green, rear/blind/pinned, or no-tick -> not counting -> reset clock
                 mods[cid] = m
             return mods
 
-        a_fixed_other = bool(_front_fixers.get(id(atom_a), set()) - {id(atom_b)})
-        b_fixed_other = bool(_front_fixers.get(id(atom_b), set()) - {id(atom_a)})
+        # Enveloped: held in front by another body AND struck off its front by this one, by the one reader of sides.
+        a_fixed_other = bool(_front_fixers.get(id(atom_a), set()) - {id(atom_b)}) and _contact_face(atom_a, atom_b, p["a_cells"], p["b_cells"]) != 'F'
+        b_fixed_other = bool(_front_fixers.get(id(atom_b), set()) - {id(atom_a)}) and _contact_face(atom_b, atom_a, p["b_cells"], p["a_cells"]) != 'F'
         a_angle_mod = _per_cell_angle_mod(atom_a, list(set(p["a_cells"])),
                                            list(set(p["b_cells"])), atom_b, a_fixed_other)
         b_angle_mod = _per_cell_angle_mod(atom_b, list(set(p["b_cells"])),
@@ -643,12 +639,9 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
         # [B19.63, MBA-06 step 2] A contact's first tick: the charge is read once (its situation and matchup row); a row that makes the charger
         # draw its will check ends the tick here for a Failure (no contact, the charger halts), and the row's first-tick exposure and levels
         # enter the contact draw below.
-        reads = _pair_reads(p, unit_a, unit_b, t)
-        charge = charge_of(reads, t)
-        if charge is not None and not charge_closes(charge, p, t):
+        reads, charge, _closes = _frozen[id(p)]
+        if not _closes:
             continue
-        if STAND['arm'] == 'on':   # [B19.54] the stand draw's charge and flank/rear sites; at `off` the pair reads as it did
-            stand_sites(reads, t, charge, getattr(unit_a, '_bout', 0))
         _pair_a, _pair_b, _sh_a, _sh_b = resolve_melee_pair(
             p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_mod, a_fixed_other, b_fixed_other, eng_counts, _atom_sides,
             _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t, first_tick=_first_tick(charge, p))
@@ -659,7 +652,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
         if _sh_b and not atom_a.routed: shocked_b = True
     return {"dmg_a": dmg_a, "dmg_b": dmg_b, "engagements": len(pairs),
             "cell_dmg_a": cell_dmg_a, "cell_dmg_b": cell_dmg_b,
-            "shocked_a": shocked_a, "shocked_b": shocked_b}
+            "shocked_a": shocked_a, "shocked_b": shocked_b, "after": _after}
 
 def resolve_engagements_cascading(unit_a, unit_b, pairs, t=None):
     """F-iii: cascading sub-phase resolution with facing rotation.
@@ -682,99 +675,10 @@ def resolve_engagements_cascading(unit_a, unit_b, pairs, t=None):
     full_eng = count_engagements_per_atom(pairs)
     full_fixers = _compute_front_fixers(pairs)   # [ED-MB-0041 Tier-2] full-tick scope, not per-group
     _expire_charger_latches(unit_a, unit_b, pairs)   # [ED-MB-0041 Tier-2] see the latch note in resolve_engagements
-    if not CASCADING_ENABLED:
-        return resolve_engagements(unit_a, unit_b, pairs, t=t,
-                                   eng_counts=full_eng, atom_sides=full_sides,
-                                   front_fixers=full_fixers)
+    # one roll for the whole tick: no depth level rolls after another
+    _all = resolve_engagements(unit_a, unit_b, pairs, t=t, eng_counts=full_eng, atom_sides=full_sides, front_fixers=full_fixers)
+    return dict(_all, truncated_groups=0, truncated_pairs=0, truncated_troops=0.0, n_groups=1 if pairs else 0)
 
-    total_dmg_a = total_dmg_b = 0
-    total_cell_a, total_cell_b = {}, {}   # [ED-MB-0040] per-cell damage merged across sub-phases
-    # [ED-MB-0075 option (2)] OR-accumulated across every sub-phase — a unit flagged shocked in ANY
-    # sub-phase this tick stays shocked for the tick, mirroring total_dmg_a/total_dmg_b's own summing.
-    shocked_a_any = shocked_b_any = False
-    resolved_keys = set()
-
-    # Sort by attacker depth; group into sub-phases by proximity (1-row buckets)
-    keyed = sorted(((_cascade_depth_key(p), p) for p in pairs), key=lambda kp: kp[0])
-    sorted_pairs = [p for _k, p in keyed]
-    if not sorted_pairs:
-        return {"dmg_a": 0, "dmg_b": 0, "engagements": 0, "cell_dmg_a": {}, "cell_dmg_b": {},
-                "truncated_groups": 0, "truncated_pairs": 0, "truncated_troops": 0.0,
-                "n_groups": 0, "shocked_a": False, "shocked_b": False}
-
-    groups = []
-    cur_group = [sorted_pairs[0]]
-    cur_depth = keyed[0][0]
-    for d, p in keyed[1:]:
-        if abs(d - cur_depth) <= 1:
-            cur_group.append(p)
-        else:
-            groups.append(cur_group)
-            cur_group = [p]
-            cur_depth = d
-    groups.append(cur_group)
-
-    total_engagements = 0
-    # [ED-MB-0048 / plan-v2 A3] Engagement groups past MAX_SUB_PHASES deal zero damage that tick; the
-    # truncation is recorded in the result dict (`truncated_*`) so it is visible without a bespoke probe.
-    # Truncation drops the DEEPEST-sorted groups (`sorted_pairs` is ordered by `_cascade_depth_key`, tip
-    # first), so its bias is systematic against deep formations; engaged-troop WEIGHT (from
-    # `_pair_engaged_troops`, the single owner of "troops actually in contact plus depth-weighted support")
-    # expresses that where a count of ticks-that-truncated cannot. No RNG draws, no writes to engine state.
-    # `n_groups` is the control: carried against the bound MAX_SUB_PHASES it turns "0 truncations" into a
-    # headroom reading. MAX_SUB_PHASES itself is CALIBRATED-DEBT (config.py:106).
-    truncated_groups = 0
-    truncated_pairs = 0
-    truncated_troops = 0.0
-    n_groups = len(groups)
-    for sub_idx, group in enumerate(groups):
-        if sub_idx >= MAX_SUB_PHASES:
-            for _dropped in groups[sub_idx:]:
-                truncated_groups += 1
-                for _p in _dropped:
-                    # Same already-resolved filter the live path applies, so a pair that a
-                    # previous sub-phase already resolved is not double-counted as "dropped".
-                    if (id(_p["atom_a"]), id(_p["atom_b"])) in resolved_keys:
-                        continue
-                    truncated_pairs += 1
-                    truncated_troops += (_pair_engaged_troops(_p["atom_a"], _p["a_cells"], _p["atom_b"], _p["b_cells"])
-                                         + _pair_engaged_troops(_p["atom_b"], _p["b_cells"], _p["atom_a"], _p["a_cells"]))
-            break
-        active = [p for p in group
-                  if (id(p["atom_a"]), id(p["atom_b"])) not in resolved_keys]
-        if not active:
-            continue
-        result = resolve_engagements(unit_a, unit_b, active, t=t,
-                                     eng_counts=full_eng, atom_sides=full_sides,
-                                     front_fixers=full_fixers)
-        total_dmg_a += result["dmg_a"]
-        total_dmg_b += result["dmg_b"]
-        total_engagements += result["engagements"]
-        shocked_a_any = shocked_a_any or result.get("shocked_a", False)
-        shocked_b_any = shocked_b_any or result.get("shocked_b", False)
-        if MB_CELL_DAMAGE:   # [ED-MB-0040] accumulate this sub-phase's cellular placement
-            _merge_cell_damage(total_cell_a, result.get("cell_dmg_a", {}))
-            _merge_cell_damage(total_cell_b, result.get("cell_dmg_b", {}))
-        for p in active:
-            resolved_keys.add((id(p["atom_a"]), id(p["atom_b"])))
-            # Engaged cells turn toward their opponents via the live `cell_facing_vec` slew in _node_advance
-            # (MB_FACING_ATTENTION), which is what the octagon reads.
-
-    return {"dmg_a": total_dmg_a, "dmg_b": total_dmg_b, "engagements": total_engagements,
-            "cell_dmg_a": total_cell_a, "cell_dmg_b": total_cell_b,
-            "truncated_groups": truncated_groups, "truncated_pairs": truncated_pairs,
-            "truncated_troops": truncated_troops, "n_groups": n_groups,
-            "shocked_a": shocked_a_any, "shocked_b": shocked_b_any}
-
-# ─── VOLLEY (Phase 2 — ranged fire at distance): `core/volley.py`, imported above (B19.10) ──
-
-# ─── WORKBENCH TRACE SNAPSHOTS (read-only; gated by tracing_on(), zero cost when tracing is off) ──
-# [tick-by-tick visualizer, Jordan directive 2026-07-01] Extends the existing observe-only trace seam
-# (resolution.tracing()/trace_event, a scoped buffer) with a spatial 'positions' event per tick. Uses
-# atom.cells() zipped against _oriented(atom)'s stable (orig_r,orig_c) ids — both iterate in the
-# SAME order (cells() is itself built by iterating _oriented(self)), so this is a correct pairing on BOTH
-# the integer-grid and coordinate-field paths. Callers gate on tracing_on()
-# so this construction (and its cost) is skipped entirely for every normal battle run.
 def _cell_snapshot(atom):
     cells = []
     for cid, pos in zip(atom.cell_ids(), atom.cells()):
@@ -939,20 +843,24 @@ def _stands_ahead(at, by, facing):
 
 def _contact_face(dfd, atk, dfd_cells, atk_cells):
     """The face of `dfd` that `atk` strikes, in the struck body's frame: `F` front, `L` or `R` its two flanks, `B` rear. The reader of a
-    contact's face for the arc (`_arc_of`) and for the face count (`_compute_atom_sides`); `_compute_front_fixers` reads whole-body centroids and is a separate reader."""
-    at, by = dfd.mean_position(dfd_cells), atk.mean_position(atk_cells)
-    if at is None or by is None or dfd.cur_troops <= 0 or fmath.hypot(by[0] - at[0], by[1] - at[1]) < _ARC_COINCIDENT:
-        return 'F'   # no bearing (the two contact means coincide): nothing is struck from a side
-    front = dfd.front()
-    zone, angle = octagon_angle(by, at, front)
-    if zone == 'GREEN' or _stands_ahead(at, by, front):
+    contact's face, for the arc (`_arc_of`), the face count (`_compute_atom_sides`) and who fixes the front (`_compute_front_fixers`): BY PLACE, against
+    the struck unit's one front. Whoever stands past the line of its foremost men is in front, past its rearmost behind, else on the end he is off."""
+    by = atk.mean_position(atk_cells)
+    if by is None or not dfd_cells or dfd.cur_troops <= 0:
         return 'F'
-    # The rear is behind: past abeam AND at least half a cell back along the front. A striker level with the end of the files is on a
-    # flank, though a wheel of a few degrees puts its bearing past 90 (A3's half-cell, ED-MB-0166, for the rear alone).
-    behind = -(front[0] * (by[0] - at[0]) + front[1] * (by[1] - at[1])) / fmath.hypot(front[0], front[1])
-    if zone == 'RED' and angle >= _ABEAM_DEG + _ARC_ABEAM_TOL_DEG and behind >= CELL_RADIUS:
+    (cr, cc), (fr, fc) = dfd.centroid(), dfd.front()
+    ahead = [(p[0] - cr) * fr + (p[1] - cc) * fc for p in dfd.cells()]
+    aside = [(p[1] - cc) * fr - (p[0] - cr) * fc for p in dfd.cells()]
+    x, y = (by[0] - cr) * fr + (by[1] - cc) * fc, (by[1] - cc) * fr - (by[0] - cr) * fc
+    if x >= max(ahead) + CELL_RADIUS:
+        return 'F'
+    if x <= min(ahead) - CELL_RADIUS:
         return 'B'
-    return 'L' if front[0] * (by[1] - at[1]) - front[1] * (by[0] - at[0]) > 0 else 'R'
+    if octagon_angle((-atk.front()[0], -atk.front()[1]), (0.0, 0.0), (fr, fc))[0] == 'GREEN':
+        return 'F'   # the two fronts point at one another: two lines meeting, however their corners touch, and no one's flank
+    if min(aside) <= y <= max(aside):   # inside the block's width and depth: the half it stands in
+        return 'F' if x >= 0 else 'B'
+    return 'L' if y > 0 else 'R'
 
 
 _ARC_OF_FACE = {'F': 'front', 'L': 'flank', 'R': 'flank', 'B': 'rear'}
@@ -1098,6 +1006,49 @@ def stand_spread(unit, t, wave=-1):
     return broke
 
 
+def stand_sites(items, t, bout, held):
+    """Every contact's stand rolls of the tick from one state: a cell is asked once per charge on it, and once a bout for a flank or rear blow
+    (the worst of the arcs it is struck on this tick). A cell's worst result is what it does. Applied by the caller, together."""
+    worst, fresh, order, marks = {}, {}, (STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS), []
+
+    def ask(unit_d, dfd, cells, shock):
+        for c, arc in cells.items():
+            if dfd.cell_troops.get(c, 0.0) > 0 and not dfd.cell_broken(c):
+                r = stand_draw(unit_d, dfd, shock._replace(arc=arc), c)
+                slot = worst.setdefault(id(dfd), (unit_d, dfd, {}))[2]
+                slot[c] = max(slot.get(c, STAND_STANDS), r, key=order.index)
+
+    for reads, charge, closes in items:
+        for _side, atk, dfd, unit_atk, unit_d, arc, dfd_cells, _ac, charging, links in reads if closes else ():
+            arcs = _cell_arcs(atk, dfd, links)
+            if getattr(dfd, '_stand_arc_cells', None) is None:
+                dfd._stand_arc_cells = {}
+            if arc != 'front':
+                marks.append((dfd, None))
+            if charging:
+                size = _charge_size(charge if charge is not None and charge.dfd is dfd else None, dfd_cells, t)
+                ask(unit_d, dfd, arcs, Shock('charge', t, 'front', is_mounted(atk.troop_type), size, slot_of(unit_atk, atk)))
+                marks.append((dfd, {c: bout for c, x in arcs.items() if x != 'front'}))
+            else:
+                slot = fresh.setdefault(id(dfd), (unit_d, dfd, {}))[2]
+                for c, a in arcs.items():
+                    if a != 'front' and dfd._stand_arc_cells.get(c) != bout and slot.get(c) != 'rear':
+                        slot[c] = a
+    for unit_d, dfd, cells in fresh.values():
+        ask(unit_d, dfd, cells, Shock('arc', t, 'front', False))
+        marks.append((dfd, dict.fromkeys(cells, bout)))
+
+    def apply():
+        for dfd, cells in marks:
+            if cells is None:
+                dfd._stand_arc_bout = bout
+            else:
+                dfd._stand_arc_cells.update(cells)
+        for unit_d, dfd, rolls in worst.values():
+            _stand_told(unit_d, dfd, rolls, t)
+    held.append(apply)
+
+
 def stand_cells(unit, atom, cells, shock):
     """Ask each cell of `cells` (`{cell id: the arc it is struck on}`) to stand, one `stand_draw` each, and apply the rolls (`stand_apply`).
     Returns the share of the body's men whose cells broke. One `draw` event names the body's outcome on the trace: Failure where the cells broken
@@ -1106,9 +1057,14 @@ def stand_cells(unit, atom, cells, shock):
     if not asked:
         return 0.0
     rolls = {c: stand_draw(unit, atom, shock._replace(arc=cells[c]), c) for c in asked}
+    return _stand_told(unit, atom, rolls, shock.tick)
+
+
+def _stand_told(unit, atom, rolls, tick):
+    """Apply a body's stand rolls and name their outcome on the trace. Returns the share of its men whose cells broke."""
     broke, failed = stand_apply(atom, rolls)
     band = Degree.FAILURE if 2 * broke >= 1 else Degree.PARTIAL if 2 * failed >= 1 else Degree.SUCCESS
-    trace_event('draw', tick=shock.tick, side=unit.faction, unit=getattr(atom, 'name', '?'), kind='stand', band=DEGREE_LABEL[band])
+    trace_event('draw', tick=tick, side=unit.faction, unit=getattr(atom, 'name', '?'), kind='stand', band=DEGREE_LABEL[band])
     return broke
 
 
@@ -1228,38 +1184,14 @@ def _cell_arcs(atk, dfd, dfd_links):
     apos, dpos = atk.cell_positions(), dfd.cell_positions()
     out = {}
     for c, touching in dfd_links.items():
-        pts = [apos[a] for a in touching if a in apos]
-        if not pts or c not in dpos:
+        pts = [apos[a] for a in touching if a in apos and c in dpos and looks_at(apos[a], dpos[c], atk.get_cell_facing(*a))]   # only who can strike it
+        if not pts:
             continue
         centre = (fmath.ltr_sum(r for r, _c in pts) / len(pts), fmath.ltr_sum(k for _r, k in pts) / len(pts))
         facing = dfd.get_cell_facing(*c)
         zone, _ang = octagon_angle(centre, dpos[c], facing)
         out[c] = 'front' if _stands_ahead(dpos[c], centre, facing) else _ARC_OF_ZONE[zone]
     return out
-
-
-def stand_sites(reads, t, charge, bout):
-    """The two contact sites of the stand draw, for the pair's `reads` (`_pair_reads`, taken BEFORE the pair's own resolution: the charge latch is set
-    there), EACH STRUCK CELL ROLLING FOR ITSELF (ED-MB-0167): a CHARGE (the first tick of contact by an enemy whose closing speed was above base pace,
-    once per charger and struck unit) asks every struck cell to stand with the arc it is struck on and the charge's moral shock (`_charge_size`);
-    else each struck cell asks once a bout (`bout`: the pair's first army's) on the first tick it is struck on a FLANK or REAR. Each struck cell judges
-    its own arc from where its own men look (`_cell_arcs`). A unit that broke already, or has no cell in contact, rolls nothing."""
-    for _side, atk, dfd, unit_atk, unit_d, arc, dfd_cells, _atk_cells, charging, _links in reads:
-        arcs = _cell_arcs(atk, dfd, _links)
-        rolled = getattr(dfd, '_stand_arc_cells', None)
-        if rolled is None:
-            rolled = dfd._stand_arc_cells = {}
-        if arc != 'front':
-            dfd._stand_arc_bout = bout   # the unit's own mark: a `flanked` standing order reads it (`contact.check_orders`)
-        if charging:
-            size = _charge_size(charge if charge is not None and charge.dfd is dfd else None, dfd_cells, t)
-            stand_cells(unit_d, dfd, arcs, Shock('charge', t, 'front', is_mounted(atk.troop_type), size, slot_of(unit_atk, atk)))
-            rolled.update({c: bout for c, a in arcs.items() if a != 'front'})
-        else:
-            fresh = {c: a for c, a in arcs.items() if a != 'front' and rolled.get(c) != bout}
-            if fresh:
-                rolled.update({c: bout for c in fresh})
-                stand_cells(unit_d, dfd, fresh, Shock('arc', t, 'front', False))
 
 
 def _cells_at_post(army):
@@ -1604,4 +1536,4 @@ def discipline_check_cascade(unit, tick=None):
     return net >= MORALE_CASCADE_OB
 
 
-__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'may_pursue', 'stand_draw', 'stand_cells', 'stand_apply', 'stand_spread', 'support_strain', 'stand_strain', 'recall_check', 'rally_roll', 'rout_exits', 'captured_exits', 'RALLIED_MORALE', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']
+__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'may_pursue', 'stand_draw', 'stand_cells', 'stand_apply', 'stand_spread', 'support_strain', 'stand_strain', 'recall_check', 'rally_roll', 'rout_exits', 'captured_exits', 'RALLIED_MORALE', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']

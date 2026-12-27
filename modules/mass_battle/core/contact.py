@@ -49,7 +49,7 @@ def _visible_enemy_cells(sub, enemy_cells):
     # flip (e.g. validators.py) stays consistent.
     if not (_u.MB_FACING_MODEL and _u.MB_FACING_FOV_GATE):
         return enemy_cells
-    facing = getattr(sub, '_node_facing', None) or (sub.advance_dir, 0)
+    facing = sub.front()
     my = sub.centroid()
     out = []
     for e in enemy_cells:
@@ -716,11 +716,12 @@ def _find_contacts_standoff(unit_a, unit_b):
         op = _oriented(atom)
         floats = atom.cells_float(op)
         return [(o_r, o_c) for o_r, o_c, _x, _y in op], floats, _u.cell_bodies_for(atom, _u.reach_for(atom.troop_type, atom.in_hand), floats)
-    af = {id(a): side(a) for a in unit_a.units}
-    bf = {id(b): side(b) for b in unit_b.units}
-    for atom_a in unit_a.units:
+    here_a, here_b = ([u for u in army.units if u.present] for army in (unit_a, unit_b))   # a unit with no men left is no body
+    af = {id(a): side(a) for a in here_a}
+    bf = {id(b): side(b) for b in here_b}
+    for atom_a in here_a:
         ids_a, fa, bodies_a = af[id(atom_a)]
-        for atom_b in unit_b.units:
+        for atom_b in here_b:
             ids_b, fb, bodies_b = bf[id(atom_b)]
             # [v2 Stage D, ED-MB-0013] The ENGAGED cell bodies (index-deduped) feed engaged_frontage(): a CONTINUOUS
             # front-overlap width per side, the contact's frontage magnitude.
@@ -741,8 +742,7 @@ def _find_contacts_standoff(unit_a, unit_b):
             if eng_a:
                 # Representative frontage axis per side = perpendicular to the atom's live facing
                 # (matches _cell_heading's fallback chain: node facing, else advance_dir).
-                head_a = getattr(atom_a, '_node_facing', None) or (atom_a.advance_dir, 0)
-                head_b = getattr(atom_b, '_node_facing', None) or (atom_b.advance_dir, 0)
+                head_a, head_b = atom_a.front(), atom_b.front()
                 bodies_ea, bodies_eb = list(eng_a.values()), list(eng_b.values())
                 a_front = engaged_frontage(bodies_ea, bodies_eb, head_a)
                 b_front = engaged_frontage(bodies_eb, bodies_ea, head_b)
@@ -751,20 +751,14 @@ def _find_contacts_standoff(unit_a, unit_b):
                                "a_front": a_front, "b_front": b_front,
                                "a_links": {ids_a[i]: sorted(ids_b[j] for j in v) for i, v in link_a.items()},
                                "b_links": {ids_b[j]: sorted(ids_a[i] for i in v) for j, v in link_b.items()},
-                               "a_widths": _cell_widths(ids_a, eng_a, link_a, eng_b, head_a, a_front),
-                               "b_widths": _cell_widths(ids_b, eng_b, link_b, eng_a, head_b, b_front)})
+                               "a_widths": _cell_widths(atom_a, ids_a, eng_a, link_a, eng_b),
+                               "b_widths": _cell_widths(atom_b, ids_b, eng_b, link_b, eng_a)})
     return pairs
 
 
-def _cell_widths(ids, bodies, links, enemy_bodies, heading, side_width):
-    """`{cell id: width}`: how much of `side_width`, the side's engaged front, is each engaged cell's own -- its meeting width with the
-    enemy cells it touches (`engaged_frontage`), scaled so the cells' widths sum to the side's front. Two ranks that meet the same enemy
-    cells share that stretch of front instead of counting it twice."""
-    own = {i: engaged_frontage([bodies[i]], [enemy_bodies[j] for j in links[i]], heading) for i in bodies}
-    total = sum(own.values())
-    scale = side_width / total if total > 0 else 0.0
-    return {ids[i]: w * scale for i, w in own.items()}
-
+def _cell_widths(atom, ids, bodies, links, enemy_bodies):
+    """`{cell id: width}`: how much of each engaged cell's own front, across the way it looks, meets the enemy cells it touches."""
+    return {ids[i]: round(engaged_frontage([bodies[i]], [enemy_bodies[j] for j in links[i]], atom.cell_heading(ids[i])), 9) for i in bodies}   # to a billionth: float drift is no width
 
 def count_engagements_per_atom(pairs):
     counts = {}

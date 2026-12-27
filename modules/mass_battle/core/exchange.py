@@ -12,10 +12,11 @@ import math
 
 from engine.dice_engine import fmath
 from modules.mass_battle.config import *
+from modules.mass_battle.geometry import _normalize_heading
 from modules.mass_battle.troop_types.registry import support_weight
 from modules.mass_battle.troop_types.table import side_hand_of
 
-__all__ = ['clamp_command', '_pair_engaged_troops', '_pair_troops', 'D_YIELD']
+__all__ = ['clamp_command', '_pair_engaged_troops', '_pair_troops', 'ranks_behind', 'D_YIELD']
 
 
 def clamp_command(value):
@@ -53,7 +54,7 @@ def _contact_axis(atom, pos, contact, enemy, enemy_cells):
             mag = fmath.hypot(m[0] - e[0], m[1] - e[1])
             if mag > 1e-9:   # [canonical: epsilon: float magnitude guard]
                 return ((m[0] - e[0]) / mag, (m[1] - e[1]) / mag)
-    fr, fc = getattr(atom, '_node_facing', None) or (atom.advance_dir, 0)
+    fr, fc = atom.front()
     mag = fmath.hypot(fr, fc) or 1.0
     return (-fr / mag, -fc / mag)
 
@@ -102,6 +103,26 @@ def _pair_troops(atom, contact_cells, enemy=None, enemy_cells=(), side_on=False)
             if depth >= BEHIND_LINE:
                 weighted += troops * _support_at(depth, troop_type, in_hand)
     return front, weighted
+
+
+def ranks_behind(atom, engaged):
+    """`{cell in contact: [(depth, men)]}`: the standing men behind each cell of `engaged` (every cell of `atom` in contact this tick), along the way
+    that cell looks. A man backs one cell: who stands behind several of them is shared among them, so a second contact draws on the same men."""
+    pos, standing = atom.cell_positions(), {c: m for c, m in atom.cell_troops.items() if m > 0 and not atom.cell_broken(c)}
+    front = [c for c in sorted(engaged) if c in pos and c in standing]
+    out, looks = {c: [] for c in front}, {c: _normalize_heading(atom.cell_heading(c)) for c in front}
+    for q, men in standing.items():
+        if q in out or q not in pos:
+            continue
+        backs = []
+        for c in front:
+            (fr, fc), dr, dc = looks[c], pos[c][0] - pos[q][0], pos[c][1] - pos[q][1]
+            depth = dr * fr + dc * fc
+            if depth >= BEHIND_LINE - 1e-6 and abs(dc * fr - dr * fc) <= BEHIND_LINE + 1e-6:
+                backs.append((c, depth))
+        for c, depth in backs:
+            out[c].append((depth, men / len(backs)))
+    return out
 
 
 def _pair_engaged_troops(atom, contact_cells, enemy=None, enemy_cells=()):
