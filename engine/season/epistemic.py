@@ -126,10 +126,11 @@ def hold_holder_news(w: "World", e: "Event", late: bool = False) -> tuple:
         if late:                    # v17 M.D2: read out of a letter, which says what was so when it was written: the man the Event seated, or, of a hold it ended and gave to nobody, nobody
             # the edge's own end, since a receipt names `until` for an edge opened too; one opened by this Event is read as it was seated, whenever it ended after
             ended = t.until == e.emitted_at and (t.since != e.emitted_at or e.kind == TENURE_CLOSED)
-            if ended and t.object in w.offices and (now := world_q.hold_force(w, t.object)) is not None and now.since == e.emitted_at:
-                continue            # another was seated in it the same day: the Event that seated them says who holds it
+            if ended and t.object in w.offices and (now := world_q.hold_force(w, t.object)) is not None and now.id != t.id \
+                    and (made := w.first_event_naming(now.id)) is not None and made.causes[:1] == e.causes[:1]:
+                continue            # the same act seated another in it: the Event that seated them says who holds it
             if t.object in w.offices or (t.object in w.rungs and not ended):       # an ended hold of a rung leaves whoever governs above it, whom the letter does not name
-                news[t.object] = news.get(t.object) if ended else t.subject
+                news.setdefault(t.object, None if ended else t.subject)     # the edge an act opens is named before the one it closes
             continue
         if t.object in news:
             continue

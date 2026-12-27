@@ -9,12 +9,14 @@ import pytest
 from ..data.days import REPLY, WROTE
 from ..data.matrix import Step, WriteClass
 from ..harness.flat_fold import flat_fold
+from ..harness.probes import apparatus_receipt
 from ..loop import resolve as R
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import LETTER_LAPSED
 from ..queries import world_q
-from ..state.carriers import Act, Claim, Event, Letter, Tenure
+from ..state.carriers import Act, Claim, Event, Letter, Record, Tenure
 from ..state.gate import Change, death_subjects
+from ..state.ids import ROOT
 from ..state.world import decode, encode
 from .test_travel import FAR, HOME, NEAR, STAYS, WHO, _drive, _move, _world as _roads
 
@@ -315,3 +317,17 @@ def test_news_of_a_filled_seat_read_late_names_who_was_seated():
 def _receipt(edge):
     from ..state.carriers import StateChange
     return StateChange(edge, "until", "Act")
+
+
+def test_one_who_has_read_a_paper_is_still_told_what_is_since_done_with_it():
+    """NEWS (v19): a judge who read a petition hears by rider that it was docketed; that he holds its words is no word of that."""
+    from ..loop.post import deliver, send
+    w = _world()
+    d = SeasonDriver(w)
+    w.records["rec_pet"] = Record("rec_pet", HOME, kind="petition", subject_matter={"terms": STAYS, "to": [WHO], "from": DUKE})
+    w.log.append(Event("made", "petition.filed", [apparatus_receipt(w, "rec_pet", "exists", "Act")], [ROOT], 0, day=1))
+    w.log.append(e := Event("ev", "matter.docketed", [apparatus_receipt(w, "rec_pet", "matter", "Event")], ["made"], 0, day=1))
+    w.persons[WHO].ledger.append(Claim("c_read", WHO, "rec_pet", "content:petition", {}, 0, "told_by", 100, "own", 1))
+    w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
+    assert send(d, token, [(WHO, e, "reach")], {}, "document_key") == []
+    assert [who for who, _e, _ch in deliver(d, token, 90).news] == [WHO]

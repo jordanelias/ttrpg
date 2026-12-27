@@ -164,7 +164,7 @@ def deliver(self, token, last: int) -> Post:
             for pid in townsfolk(due).get(x.to, ()):
                 if e.id not in papers:
                     papers[e.id] = _papers(w, e)
-                if (pid, e.id) not in reached and (pid, e.id) not in by_name and not _has(w.persons[pid], papers[e.id]):
+                if (pid, e.id) not in reached and (pid, e.id) not in by_name and not _has(w.persons[pid], e, *papers[e.id]):
                     reached.add((pid, e.id))
                     got.news.append((pid, replace(e, day=due), x.channel))
             continue
@@ -194,14 +194,20 @@ def deliver(self, token, last: int) -> Post:
     return got
 
 
-def _papers(w, e) -> set:
-    """The documents `e` made or moved, read once per Event: naming the ends of an edge reads the whole tenure store."""
-    return {named for c in e.changes if c.subject for named in _public_edge_ends(w, c.subject) if named in w.records}
+def _papers(w, e) -> tuple:
+    """`(made, moved)`: the documents `e` made and the older ones it only names, read once per Event: naming the ends of an edge reads the whole tenure store."""
+    named = {n for c in e.changes if c.subject for n in _public_edge_ends(w, c.subject) if n in w.records}
+    made = {r for r in named if w.first_event_naming(r).id == e.id}
+    return made, named - made
 
 
-def _has(p, papers: set) -> bool:
-    """Does `p` hold already what one of `papers` says? They were told it, or read it in another town."""
-    return bool(papers) and any(c.subject in papers and str(c.predicate).startswith(f"{RECORD_CONTENT.get('predicate')}:") for c in p.ledger)
+def _has(p, e, made: set, moved: set) -> bool:
+    """Does `p` hold already what `e` says? For a document `e` made, that they were told it or read it in another town; for an older one, that this news of it has reached them by another road
+    (having read the paper is no word of what has since been done with it)."""
+    if not (made or moved):
+        return False
+    said = f"{RECORD_CONTENT.get('predicate')}:"
+    return any((c.subject in made and str(c.predicate).startswith(said)) or (c.subject in moved and c.predicate == e.kind and c.when >= e.emitted_at) for c in p.ledger)
 
 
 def _days(w, x) -> int:
