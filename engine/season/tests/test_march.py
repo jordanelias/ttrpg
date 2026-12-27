@@ -72,13 +72,21 @@ from engine.season.state.ids import H, draw_factory
 from ._dispatch_realm import realm_seating_dispatch as build_realm   # B21.03 fixture edit, named there
 from ._field_outcomes import SCALE, field_outcome
 from ._march_road import comes_up
-from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+from .test_cp_t09_declare import _war
+from ._before_walls import before_the_walls, give_army, give_men, rest_away  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
 pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 
 def _march_act(actor: str, target: str, via: str, act_id: str = "m1") -> Act:
     return Act(id=act_id, actor=actor, verb="march", payload={"subject": target}, via=via)
+
+
+def _manned(w):
+    """WAR/4: the two seats that march here (`_dispatch_realm.MARCH_SEATS`) have men with them."""
+    give_men(w, "p_npc_033", "off_spymaster")
+    give_men(w, "p_npc_013", "off_cardinal_prudence")
+    return w
 
 
 def _fold_one(w, act, contest_max_depth=2):
@@ -191,7 +199,7 @@ def test_an_unopposed_march_arrives_and_writes_no_casualty_or_stance():
     that nothing at all was written, and it would have kept passing while observing nothing about
     presence (§14.8); it now asserts the presence moved -- `mustered(w, set_s_003, fac_valorsmark)` equals
     the claimants after the fold, and the origin is emptied -- beside the unchanged no-casualty half."""
-    w = build_realm(0)
+    w = _manned(build_realm(0))
     assert world_q.holder_faction_of(w, "set_s_003") == "fac_valorsmark"
     assert world_q.mustered(w, "set_s_003", "fac_valorsmark") == []
     attackers = world_q.mustered(w, "set_s_014", "fac_valorsmark")
@@ -245,7 +253,7 @@ def test_a_march_act_reaches_self_resolved_exactly_once_across_both_folds():
     `self.resolved` is what `harness/populated.py`'s `out["acts"]` counts (`len(d.resolved)`), so
     every march inflated that report by one. `_fold` now dedupes by id, matching `w.acts`'s own
     precedent."""
-    w = build_realm(0)
+    w = _manned(build_realm(0))
     act = _march_act("p_npc_033", "set_s_036", "off_spymaster")
     d = SeasonDriver(w)
     w.step = Step.RESOLVE
@@ -282,7 +290,7 @@ def test_a_march_on_an_unheld_settlement_arrives_rather_than_crashing_the_season
     before ever reaching `holder_faction_of`, so this test stopped exercising the path it was
     written for: a settlement that IS the right kind and genuinely has no held ancestor.
     `set_s_037` is `build_realm(0)`'s one such settlement, asserted below rather than assumed."""
-    w = build_realm(0)
+    w = _manned(build_realm(0))
     assert w.rungs["set_s_037"].kind == "settlement", (
         "set_s_037 is no longer a settlement; this test needs one that is")
     assert world_q.holder_faction_of(w, "set_s_037") is None, (
@@ -564,6 +572,7 @@ def _seize_kinds(w, target, **kw):
 
 def _occupy(w, town, actor, via, **kw):
     """March `actor`'s army (exercising `via`) onto `town` through the real fold, and assert it ARRIVED."""
+    give_men(w, actor, via)                  # WAR/4: a march sets out only with men
     act = _march_act(actor, town, via, **kw)
     events = _fold_one(w, act)
     arrival = next((e for e in events if e.kind == "army.arrived"), None)
@@ -910,7 +919,7 @@ def test_in13_exit_ii_h151_a_march_on_ones_own_occupied_settlement_is_unopposed(
     folded -- and it fights nobody: `field.unopposed`, the army arrives, and the Crown already there is
     untouched. Before IN-13 it fought the faction against itself. Since v10 REM-27 the settlement rides
     as a `Rung` pair (`march`'s `referent_class`; the plain referent alone no longer forms it)."""
-    w = build_realm(0)
+    w = _manned(build_realm(0))
     present = world_q.mustered(w, "set_s_001", CROWN)
     assert world_q.holder_faction_of(w, "set_s_001") == CROWN and len(present) >= 2, present
     p = w.persons["p_npc_033"]
@@ -940,10 +949,10 @@ def test_in13_exit_iii_an_arrived_army_intercepts_a_later_march():
     CONTROL, one change (no first fold): the same Church march on the empty `set_s_003` is
     `Unopposed`, so the interception is the arrival's doing."""
     church = _march_act("p_npc_013", "set_s_003", "off_cardinal_prudence", act_id="m_church")
-    ctrl = build_realm(0)
+    ctrl = _manned(build_realm(0))
     ctrl_kinds = [e.kind for e in _fold_one(ctrl, church)]
     assert "field.unopposed" in ctrl_kinds, ctrl_kinds
-    w = build_realm(0)
+    w = _manned(build_realm(0))
     first = [e.kind for e in _fold_one(w, _march_act("p_npc_033", "set_s_003", "off_spymaster"))]
     assert "army.arrived" in first, first
     assert world_q.mustered(w, "set_s_003", CROWN), "nobody stands at set_s_003 after the arrival"
@@ -1164,7 +1173,7 @@ def test_a_seat_holder_is_offered_the_uncontrolled_territory_his_faction_stands_
     `terr_T1` for the spymaster `p_npc_033` (his faction stands there). CONTROL, one change (the term out): no pair is stamped and no `march` forms on it.
     THE PLAN'S `seize` DOES NOT FORM from this stamp: `seize` declares no `referent_class` and forms only on a subject a held warrant names
     (`rosters.yaml: warrant_sourced`); `issue` is `Proposition`-classed and forms on no `Rung`."""
-    w = build_realm(0)
+    w = _manned(build_realm(0))
     w.step = Step.MATTER
     w._emitted_by_write = []
     _die(w, mint_token(w, WriteClass.MATTER), "p_npc_020")
@@ -1217,6 +1226,7 @@ def test_in13_a_retaking_closes_the_seizers_hold_under_the_seizure_basis(monkeyp
     _occupy(w, "set_s_016", "p_npc_033", "off_spymaster")
     assert _seize_kinds(w, "set_s_016") == ["rung.seized"]
     first = world_q.hold_force(w, "set_s_016")
+    _war(w, SeasonDriver(w), "fac_hafenmark", CROWN)       # v19 TOWN WALLS: in peace the march back is judged first and may be let in unfought; this arm reads a fought field
     _patch_won(monkeypatch)
     back = _fold_one(w, _march_act("p_npc_050", "set_s_016", "off_duchess_hafenmark", act_id="m_back"))
     assert "army.arrived" in [e.kind for e in back] and "field.won" in [e.kind for e in back], [e.kind for e in back]
@@ -1250,7 +1260,7 @@ def test_in13_exit_vii_an_opposed_won_removes_no_defender_and_the_seizure_is_adm
     assert _seize_kinds(ctrl, "set_s_036") == ["seize.refused"]
 
     _patch_won(monkeypatch)
-    w = _no_resident_crown(build_realm(0))
+    w = _manned(_no_resident_crown(build_realm(0)))
     defenders = world_q.mustered(w, "set_s_036", CHURCH)
     events = _fold_one(w, _march_act("p_npc_033", "set_s_036", "off_spymaster"))
     kinds = [(e.kind, e.degree) for e in events]
@@ -1458,6 +1468,7 @@ def test_a_seats_obligee_at_home_marches_in_its_army():
     seat) adds nobody, and an obligee who is already a member (`p_npc_035`) stands once, so the union is a union and not a sum."""
     from engine.season.loop.sides import sides_of
     w = build_realm(0)
+    give_army(w, "p_npc_033", "off_spymaster")      # WAR/4: his host has men, and no man more in it
     act = _march_act("p_npc_033", "set_s_036", "off_spymaster")
     base = sides_of(w, act, "set_s_036", "a field")[0]
     assert base == ["p_npc_033", "p_npc_035"], "fixture moved: re-read it"
@@ -1506,6 +1517,7 @@ def _small_field(seed, samples=None):
     weight 1 costs half a second, and a field this small is the swingiest the model deals: two of weight 1 are won on some seeds).
     `samples` sweeps `believed_field_samples` for a test that asks many times."""
     w = build_realm(seed)
+    give_men(w, _BELIEVER, _SEAT)                        # WAR/4: the Crown's two thousand, now a cohort sworn to his seat
     _station(w, world_q.mustered(w, _TARGET, CHURCH)[2:], "b_s_014_barracks", "t_b2013_away")
     _weigh(w, world_q.mustered(w, _TARGET, CHURCH), 2)
     assert len(world_q.mustered(w, _TARGET, CHURCH)) == 2 and len(world_q.mustered(w, "set_s_014", CROWN)) == 2
@@ -1850,6 +1862,7 @@ def test_a_second_field_in_one_lap_is_entered_at_the_stamina_left(monkeypatch):
     default whatever the row holds. (The lap is a driver local the World does not hold; the unit's season is the measure.)"""
     _arms(monkeypatch, carry="on")
     w = _army_world()
+    rest_away(w, _CA)                                    # v19: a cohort's men left at home stand beside its army as units of their own; this gate reads the army's one unit
     _army_fold(w, "Drawn", _army_outcome((0.8, 0.4, "stood"), (1.0, 1.0, "stood")))
     _t, inp = _next_field_troops(w)
     assert inp.entry_stamina == ((0.7,), 1.0), inp.entry_stamina

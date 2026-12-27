@@ -27,7 +27,10 @@ def before_the_walls(monkeypatch):
 def give_men(w, actor: str, via: str, weight: int = 2) -> str:
     """THE MARCHING HOST HAS MEN: a cohort of `weight` sworn to the seat `via`, standing where `actor` marches from. Sworn and not committed, so `mustered` reads as it did (a host that
     sets out from a territory is read off its faction's members, so there he is committed too). Returns its id."""
-    origin, cid = world_q.march_origin(w, actor), f"cohort_men_{via}"
+    cid = f"cohort_men_{via}"
+    if cid in w.persons:                    # one cohort a seat: a second call is the same men
+        return cid
+    origin = world_q.march_origin(w, actor)
     plant_cohort(w, cid, origin, weight=weight)
     w.add_tenure(Tenure(f"t_{cid}_sworn", cid, via, "oblige", w.tick))
     if w.rungs[origin].kind not in world_q.SUBTREE_OCCUPATION_KINDS:
