@@ -34,8 +34,7 @@ _FORM_KEYS = frozenset({"id", "made_by", "grantor_act", "offered_when", "term", 
 _DUE_KEYS = frozenset({"by", "kind", "every", "to"})
 _FORBEAR_KEYS = frozenset({"by", "kind", "over"})
 #: the reasons a form is offered; `decision/options.py::FORM_REASONS` reads each, and is held to this set where it is built
-OFFERED_WHEN = frozenset({"war_other_side", "head_accepting", "to_lower_unsworn", "holds_land", "rules_a_place", "commands_men", "to_officer", "beaten_them",
-                          "beaten_by_them", "never"})
+OFFERED_WHEN = frozenset({"war_other_side", "head_accepting", "to_lower_unsworn", "holds_land", "rules_a_place", "commands_men", "to_officer", "never"})
 MADE_BY = frozenset({"issue", "covenant"})           # the verbs whose mint may name a form (`rosters.yaml: choice_sourced` fans `form` on exactly these)
 SIDES = frozenset({"grantor", "grantee"})            # the instrument's maker; each person its `to` names
 DUE_PLACES = frozenset({"grantor_rung", "grant_ground"})

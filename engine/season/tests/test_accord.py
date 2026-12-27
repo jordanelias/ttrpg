@@ -249,7 +249,7 @@ def test_a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where
         if t.kind == "hold" and t.object == office:
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
     got = lambda verb: {b.get("form") for b in options._form_fan(me, VERB_TABLE[verb], [{"subject": "prop_x", "to": "p_nobody"}], office)}
-    assert got("covenant") and not got("covenant") & {"tribute", "capitulation", "wardship", "peace"}
+    assert got("covenant") and not got("covenant") & {"tribute", "capitulation", "wardship", "peace", "peace_letter"}
     assert got("issue") and None not in got("issue"), "a blank decree was offered"
     bags = [{"subject": "p_nobody", "stakes": term} for term in ("yield", "blood", "death")]
     assert [b["stakes"] for b in options._form_fan(me, VERB_TABLE["challenge"], bags, fx=w.fixtures)] == ["blood"]
@@ -266,4 +266,3 @@ def test_the_way_of_a_thing_is_drawn_by_appeal_and_the_order_of_a_list_decides_n
         assert heads[0] == heads[1], "the order of the list decided which way led"
         led[heads[0]] += 1
     assert led["homage"] > led["farm"] > 20, f"the better way must lead more often and the other still sometimes: {led}"
-    assert len(CH.settle_answers(ways)) == 1, "one way of one thing is packed"

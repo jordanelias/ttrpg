@@ -18,8 +18,8 @@
 #   offered_when the reason a person would draw it up, a closed name `decision/options.py::_form_fan` reads off what that person knows (FORMS, v19; decision C9):
 #                war_other_side: on a war they heard declared, to someone not of their side. head_accepting: they hold the highest head seat, `to` another head, on no war and
 #                no creed. to_lower_unsworn: `to` stands lower and holds no seat of their faction. holds_land: they hold a territory. rules_a_place: they hold a seat.
-#                commands_men: the seat's grant carries `dispatch`. to_officer: `to` holds a seat of their faction. beaten_them: they have won a field or a place and `to` is
-#                not of their side. beaten_by_them: war_other_side, and `to` has won a field or a place. never: not offered (a ward needs an age the game does not hold).
+#                commands_men: the seat's grant carries `dispatch`. to_officer: `to` holds a seat of their faction. never: not offered -- a ward needs an age the game does not
+#                hold; a tribute and a surrender need to know who beat whom, and no claim says it (a beaten man holds `field.won` of himself).
 #                [ASSUMPTION; Jordan to correct; revert: drop the column]
 #   term         seasons the instrument runs from its making, or null (it runs while its making stands: a covenant while both keep their word, a writ while
 #                its stages are unmatured) -- read by `world_q.in_force`
@@ -186,7 +186,7 @@ forms:
   - id:          tribute
     made_by:     covenant
     grantor_act: issue
-    offered_when: beaten_them
+    offered_when: never
     term:        null
     lapse:       reverts
     due:
@@ -212,7 +212,7 @@ forms:
   - id:          capitulation
     made_by:     covenant
     grantor_act: issue
-    offered_when: beaten_by_them
+    offered_when: never
     term:        null
     lapse:       reverts
     due:

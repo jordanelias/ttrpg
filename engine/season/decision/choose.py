@@ -702,7 +702,7 @@ def _drawn(ways: list, appeal: Callable, p: Person, fx: "Fixtures", draw) -> "Ca
 
 def lead_with_drawn_ways(ranked: list, appeal: Callable, p: Person, fx: "Fixtures", draw) -> list:
     """IN A SAMPLED ORDER, THE DRAWN WAY OF EACH THING TAKES THE FIRST PLACE ANY OF ITS WAYS HELD; the others follow in the places left, so the sheet still offers them
-    all and `settle_answers` packs the one at the head."""
+    all and `pack_scenes`, which takes one of an opportunity, packs the one at the head."""
     families: dict = {}
     for i, c in enumerate(ranked):
         families.setdefault(_way_of(c), []).append(i)
@@ -718,8 +718,8 @@ def lead_with_drawn_ways(ranked: list, appeal: Callable, p: Person, fx: "Fixture
 
 def settle_confidences(cands: list, scores: dict, p: Optional[Person] = None, fx: Optional["Fixtures"] = None, draw=None) -> tuple:
     """ONE ACT PER OPPORTUNITY, FOR A TELLING'S `in_confidence` (v12 B11.10, `08_FI_02` edit 8): of the Candidates that differ only in whether the telling is made in
-    confidence (same verb, subject, hearer, claim and seat -- the same `act_key` once `in_confidence` is left out), only the best-scoring survives, a tie keeping the
-    first formed (`False`, `CHOICE_RANGES` order). `settle_efforts` is the precedent: a base and its variants are one opportunity, so one of them stays, and a teller does
+    confidence (same verb, subject, hearer, claim and seat -- the same `act_key` once `in_confidence` is left out), only one survives, drawn by how much each appeals
+    (`_drawn`, FORMS; with no person or draw given, the best-scoring). `settle_efforts` is the precedent: a base and its variants are one opportunity, so one of them stays, and a teller does
     not tell one hearer one thing twice in a scene, once in confidence and once not. A Candidate with no `in_confidence` is its own group, so every other row passes through.
     Returns `(cands, scores)` for the kept set, `scores` keyed on `id(c)` as `score_order` wants."""
     families: dict = {}
@@ -750,19 +750,14 @@ def settle_answers(ranked: list) -> list:
     by `release`, the one step both choosers share (`make_chooser`'s and the player's `development_space`), NOT inside `make_ranker`: the sheet still OFFERS both answers, and a player who takes both
     gets the one he named first, so `take_ranked` stays the automated chooser's control.
     A Candidate that is no answer, or names no writ, passes; a `Ranked` keeps its `decide` and `forgone_of`.
-
-    AND ONE WAY OF ANY OTHER THING (FORMS, v19): of the Candidates that differ only in HOW (`_way_of`: the form of a paper, the stakes of a challenge, how a man is
-    questioned, what is taught) the first stands, which the computed chooser has drawn there by appeal (`lead_with_drawn_ways`)."""
+"""
     seen: set = set()
     kept = []
     for c in ranked:
         if c.verb in ANSWER_VERBS and c.subject:
-            key = (ANSWER_VERBS, c.subject)
-        else:
-            key = _way_of(c)
-        if key in seen:
-            continue
-        seen.add(key)
+            if c.subject in seen:
+                continue
+            seen.add(c.subject)
         kept.append(c)
     if len(kept) == len(ranked):
         return ranked
@@ -1148,7 +1143,7 @@ def _sample_order(ranked: list, score, p: Person, fx: "Fixtures", draw) -> list:
         g = _gumbel(draw, p.id, f"choice:{c.verb}:{c.subject or '-'}")
         # the trailing three terms are a STABLE TOTAL ORDER for exact float ties, which continuous
         # noise makes measure-zero; they are not the tie-break -- `g` is.
-        # B49.04 (`EV o1.md` A10): candidates of one `(verb, subject)` that differ only in their counterparty (`argue`'s hearer) share `g` and tie exactly, and the tail
+        # B49.04 (`EV o1.md` A10): candidates of one `(verb, subject)` that differ only in their counterparty (`argue`'s hearer), or in their way, share `g` and tie exactly, and the tail
         # left them in FORMATION order, the sorted person id. A second keyed draw on the counterparty (the operand the row's `counterparty:` names, `counterparty_of`'s one
         # read) orders them; `g` stays the primary key, so a fan's size biases nothing. With no counterparty the second key is the constant `0.0` (not drawn) -- one value for the whole
         # group of candidates that all lack one, so it orders nothing there and formation order stands.

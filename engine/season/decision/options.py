@@ -27,7 +27,7 @@ from ..data.rosters import FORM_KEY                          # v12 B32.05: the `
 from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY, territory_rung_id
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.instruments import INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
-from ..data.fixtures import DEFAULT_FIXTURES, UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
+from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
@@ -2211,18 +2211,10 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
     return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat, fx=fx, tick=tick), fx, tick)
 
 
-#: the deed kinds that say a side won something from another (`rosters.yaml: standing_routes` dominance, the takings by arms)
-WON_KINDS = frozenset({"field.won", "rung.seized", "place.surrendered"})
-
-
-def _won(p: Person, who: str) -> bool:
-    return any(c.predicate in WON_KINDS for c in attributed_deeds(p.ledger, who))
-
-
 class _Offer:
     """What one person reads to decide whether there is a reason to draw up a form for `to` on `subject`, through the seat whose grant is `granted`."""
 
-    def __init__(self, p: Person, bags: list, granted: frozenset):
+    def __init__(self, p: Person, granted: frozenset):
         self.p, self.granted = p, granted
         self.wars = {c.subject for c in p.ledger if c.predicate == "war.declared"}
         self.ours = officers_named(p, office_factions(p))
@@ -2235,8 +2227,6 @@ def _war_other_side(o: _Offer, subject, to) -> bool:
     return subject in o.wars and to not in o.ours
 
 
-WAR_REASONS = frozenset({"war_other_side", "beaten_by_them"})      # the reasons for a paper drawn up on a war
-
 #: FORMS (v19, decision C9): ONE READER PER `instruments.yaml: offered_when`, each off what the person knows. A form none of them admits is not on the list.
 FORM_REASONS = {
     "war_other_side": _war_other_side,
@@ -2246,8 +2236,6 @@ FORM_REASONS = {
     "rules_a_place": lambda o, s, to: bool(o.seats),
     "commands_men": lambda o, s, to: "dispatch" in o.granted,
     "to_officer": lambda o, s, to: to in o.ours,
-    "beaten_them": lambda o, s, to: to not in o.ours and _won(o.p, o.p.id),
-    "beaten_by_them": lambda o, s, to: _war_other_side(o, s, to) and _won(o.p, to),
     "never": lambda o, s, to: False,
 }
 if set(FORM_REASONS) != OFFERED_WHEN:
@@ -2259,7 +2247,8 @@ def _term_reason(p: Person, when: str, against: str, fx: "Fixtures", tick: int) 
     if when == "any":
         return True
     if when == "grave_wrong":
-        return grievance_against(p, against, fx, tick).total >= fx.get("betrayal_band")
+        band = betrayal_band(fx)                      # `None` is the control: no wrong is grave
+        return band is not None and grievance_against(p, against, fx, tick).deeds >= band
     if when == "hatred":
         return _hates(p, against, fx)
     raise ValueError(f"`rosters.yaml: challenge_terms` names the reason {when!r}, which nothing reads")
@@ -2274,18 +2263,15 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
     PERSON-SIDE AND WORLD-FREE: the grant is the snapshot on his own `hold` of the seat (`Tenure.granted_acts`), the seat the bag is formed for or, for a
     Candidate formed without one, the seat the act is exercised through (`exercised_seat`). A row the roster fans by neither returns its bags untouched."""
     if STAKES_KEY in CHOICE_SOURCED.get(row.verb, ()):
-        fx = DEFAULT_FIXTURES if fx is None else fx
         return [b for b in bags if b.get(STAKES_KEY) is None or _term_reason(p, CHALLENGE_TERM_WHEN[b[STAKES_KEY]], b.get("subject"), fx, tick)]
     if FORM_KEY not in CHOICE_SOURCED.get(row.verb, ()) or not bags:
         return bags
     seat = seat if seat is not None else exercised_seat(p, row)
     granted = frozenset(a for t in p.tenures if t.kind == "hold" and t.live and t.object == seat for a in t.granted_acts) if seat else frozenset()
     forms = forms_made_by(row.verb, granted)
-    offer = _Offer(p, bags, granted)
-    # A WAR IS OFFERED ONLY ITS OWN FORMS: any other paper on it would have its taker give their word to the war (`_eff_covenant`, `at_war`).
+    offer = _Offer(p, granted)
     return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms
-            if f is None or ((b.get("subject") not in offer.wars or INSTRUMENTS[f].offered_when in WAR_REASONS)
-                             and FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to")))]
+            if f is None or FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))]
 
 
 def _stores_giver(row: "VerbRow") -> Optional[str]:
