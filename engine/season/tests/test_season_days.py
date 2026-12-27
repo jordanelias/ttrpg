@@ -171,10 +171,10 @@ def test_the_computed_chooser_does_after_his_first_thing_only_what_he_leans_to_a
 
 
 def test_a_letter_he_does_not_lean_to_is_not_written_to_use_up_his_letters_but_what_he_would_do_first_is():
-    ranked = Ranked([Candidate("tie", "p_b", {"to": "p_b"}), Candidate("release", "prop_aim"), Candidate("tell", "t_m", {"to": "p_c"})])
+    ranked = Ranked([Candidate("release", "prop_first"), Candidate("release", "prop_aim"), Candidate("tell", "t_m", {"to": "p_c"})])
     ranked.leans = lambda c: c.verb == "tell"
-    got = pack_scenes(Person("p_a"), ranked, _allow(), DEFAULT_FIXTURES, _mint)
-    assert [sc.acts[0].verb for sc in got] == ["tie", "tell"], "first pick and what he leans to; the release is neither"
+    got = pack_scenes(Person("p_a"), ranked, _allow(reach=lambda v, q, via: reach_of(v, other=q.get("to"), here=False)), DEFAULT_FIXTURES, _mint)
+    assert [(sc.acts[0].verb, sc.acts[0].form) for sc in got] == [("release", WROTE), ("tell", WROTE)], "his first pick and what he leans to; the other aim is not given up by letter"
 
 
 def test_only_the_first_answer_is_free_and_a_thing_is_done_once_in_a_stretch():
