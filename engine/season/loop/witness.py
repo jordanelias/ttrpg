@@ -1086,14 +1086,16 @@ def witness(self, token: Token, events: list[Event]) -> int:
     for r in w.records.values():
         content = r.subject_matter if isinstance(r.subject_matter, dict) else {}
         if r.kind == CHALLENGE_KIND:
-            cited.update(content.get(GROUNDS_KEY, ()))
-        elif r.kind == CASE_KIND:
-            said = [content.get("charge")] + [st[4]._asdict() for st in r.stages if world_q.is_filed(st) and isinstance(st[4], Said)]
-            cited.update((c["subject"], c["predicate"], str(c["value"])) for c in said if c)
-        elif r.kind == ACCOUNT_KIND and content.get(ACCOUNT_SAID_KEY):
-            c = content[ACCOUNT_SAID_KEY]
-            c = c._asdict() if isinstance(c, Said) else c
-            cited.add((c["subject"], c["predicate"], str(c["value"])))
+            grounds = content.get(GROUNDS_KEY, ())
+            if isinstance(grounds, (list, tuple)):
+                cited.update(x for x in grounds if isinstance(x, str))
+        elif r.kind in (CASE_KIND, ACCOUNT_KIND):
+            said = ([content.get("charge")] + [st[4] for st in r.stages if world_q.is_filed(st)] if r.kind == CASE_KIND
+                    else [content.get(ACCOUNT_SAID_KEY)])
+            for c in said:       # a paper's key may hold anything a forger wrote into it; only a claim's three cells protect one
+                c = c._asdict() if isinstance(c, Said) else c
+                if isinstance(c, dict) and {"subject", "predicate", "value"} <= set(c):
+                    cited.add((c["subject"], c["predicate"], str(c["value"])))
     fade = w.fixtures.claim_decay() / w.fixtures.get("confidence_default") if w.fixtures.get("grievance_fades") else 0.0
     for _pid, p in sorted(w.persons.items()):     # kept opinions wear with the season, once, for everyone, whether or not he forgets today
         if any(row[1] < w.tick for row in p.remembered.values()):
