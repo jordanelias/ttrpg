@@ -5,8 +5,9 @@ Lane: the faction-actions suite (`references/season_test_suites.yaml`).
 from __future__ import annotations
 
 from engine.season.boot.realm import build_realm
+from engine.season.data.requires import Observation
 from engine.season.queries import world_q
-from engine.season.state.carriers import Act
+from engine.season.state.carriers import Act, Event
 
 from .test_in12_raze import ACTOR, CROWN, SEAT, TOWN, _fold, _occupy
 
@@ -37,6 +38,15 @@ def test_an_army_that_marched_in_occupies_until_it_has_gone():
     assert world_q.may_ruin(w, SEAT, TOWN)
     assert "army.arrived" in _fold(w, Act(id="m2", actor=ACTOR, verb="march", payload={"subject": HOME}, via=SEAT), encounter=True)
     assert not world_q.occupies(w, TOWN, CROWN) and world_q.occupying_faction(w, SEAT, TOWN) is None
+
+
+def test_a_soldier_who_settles_is_a_resident():
+    """game-state. The soldiers who marched into the town stop occupying it once they settle there (`residence.changed`, planted as `migrate` logs it)."""
+    w = _occupy(build_realm(0))
+    there = world_q.mustered(w, TOWN, CROWN)
+    assert world_q.occupies(w, TOWN, CROWN)
+    w.log.append(Event("ev_settled", "residence.changed", [], [w.log[-1].id], w.tick, observed=tuple(Observation(p, "at", TOWN) for p in there)))
+    assert not world_q.occupies(w, TOWN, CROWN)
 
 
 def test_the_towns_own_people_stand_against_an_army():

@@ -3600,9 +3600,10 @@ TOWN_ON_WALLS = 10
 def _marched_in(w: World) -> dict:
     """`{person: rung}`: WHERE A MARCH BROUGHT EACH SOLDIER, for those still to be found there (decision A1: "only soldiers who marched in occupy it"; living in a town, or visiting it, is
     not occupying it). Read off the log in order: an `army.arrived` of a `march` puts those it shows at the march's target there; any later arrival of theirs that leaves them outside that
-    rung takes them off the list, however they came to go. Setting out is not yet going: a man on a road stands in no place (`_leave`), and where he comes to decides.
+    rung takes them off the list, however they came to go, and so does their settling anywhere. Setting out is not yet going: a man on a road stands in no place (`_leave`), and where he comes to decides.
     STATED LIMITS: the log takes a day's Events at the day's end, so an army occupies from the day after it arrives; an army that was already standing at the target and won its
-    field made no journey, and keeps only what an earlier march gave it."""
+    field made no journey, and keeps only what an earlier march gave it. Setting out on a march is logged by no Event, so a man whose march was beaten back elsewhere and who later walks home to the town
+    keeps what that march gave him."""
     log = w.log
     key = f"marched_in:{len(log)}"
     got = w.barrier_cache_get(key)
@@ -3611,7 +3612,11 @@ def _marched_in(w: World) -> dict:
         for e in log:
             if e.kind not in MOVING_KINDS:
                 continue
-            a = causing_act(w, e) if e.kind == ARMY_ARRIVED_KIND else None
+            a = causing_act(w, e) if e.kind in (ARMY_ARRIVED_KIND, RESIDENCE_CHANGED_KIND) else None
+            if e.kind == RESIDENCE_CHANGED_KIND:          # he has settled, and lives there: a resident is no soldier who marched in
+                for who in (*_whereabouts(e, a, None), a.actor if a is not None else None):
+                    got.pop(who, None)
+                continue
             march = a is not None and a.verb == "march" and isinstance(a.payload, dict)
             for who, to in _whereabouts(e, a, None).items():
                 if to is None:
@@ -11606,7 +11611,8 @@ HANDED_KINDS = ("rung.ceded", "place.surrendered")
 RAZED_KIND = "rung.razed"
 #: The Events that say where they left people: an arrival and a field (its movers and its beaten, `loop/effects_combat.py`), and a person's own journeys, from the day he sets out (v17 M.D1).
 SETTING_OUT_KINDS = ("travel.set_out", "travel.ordered")
-MOVING_KINDS = (ARMY_ARRIVED_KIND, "field.won", "field.lost", *SETTING_OUT_KINDS, "travel.moved", "travel.turned_back", "residence.changed")
+RESIDENCE_CHANGED_KIND = "residence.changed"
+MOVING_KINDS = (ARMY_ARRIVED_KIND, "field.won", "field.lost", *SETTING_OUT_KINDS, "travel.moved", "travel.turned_back", RESIDENCE_CHANGED_KIND)
 
 
 def _claims_standing(rd: _StrifeReading) -> list:
