@@ -2719,14 +2719,12 @@
       ]
     },
     "engine/season/instruments.yaml": {
-      "bare": [
-        "issue"
-      ],
       "forms": [
         {
           "id": "homage",
           "made_by": "covenant",
           "grantor_act": "issue",
+          "offered_when": "to_lower_unsworn",
           "term": null,
           "lapse": "reverts",
           "due": [
@@ -2761,6 +2759,7 @@
           "id": "land_grant",
           "made_by": "issue",
           "grantor_act": "issue",
+          "offered_when": "holds_land",
           "term": null,
           "lapse": "reverts",
           "due": [
@@ -2785,6 +2784,7 @@
           "id": "march",
           "made_by": "issue",
           "grantor_act": "issue",
+          "offered_when": "commands_men",
           "term": null,
           "lapse": "reverts",
           "due": [
@@ -2809,6 +2809,7 @@
           "id": "peace",
           "made_by": "covenant",
           "grantor_act": "issue",
+          "offered_when": "war_other_side",
           "term": null,
           "lapse": "reverts",
           "due": [],
@@ -2826,6 +2827,7 @@
           "id": "peace_letter",
           "made_by": "covenant",
           "grantor_act": "issue",
+          "offered_when": "war_other_side",
           "term": null,
           "lapse": "reverts",
           "due": [],
@@ -2843,6 +2845,7 @@
           "id": "accord",
           "made_by": "covenant",
           "grantor_act": "issue",
+          "offered_when": "head_accepting",
           "term": null,
           "lapse": "reverts",
           "due": [],
@@ -2860,6 +2863,7 @@
           "id": "farm",
           "made_by": "covenant",
           "grantor_act": "issue",
+          "offered_when": "holds_land",
           "term": 4,
           "lapse": "reverts",
           "due": [
@@ -2890,6 +2894,7 @@
           "id": "charter",
           "made_by": "issue",
           "grantor_act": "issue",
+          "offered_when": "rules_a_place",
           "term": null,
           "lapse": "reverts",
           "due": [
@@ -2919,6 +2924,7 @@
           "id": "staple",
           "made_by": "issue",
           "grantor_act": "issue",
+          "offered_when": "rules_a_place",
           "term": null,
           "lapse": "reverts",
           "due": [
@@ -2943,6 +2949,7 @@
           "id": "immunity",
           "made_by": "issue",
           "grantor_act": "issue",
+          "offered_when": "rules_a_place",
           "term": null,
           "lapse": "reverts",
           "due": [],
@@ -2970,6 +2977,7 @@
           "id": "tribute",
           "made_by": "covenant",
           "grantor_act": "issue",
+          "offered_when": "never",
           "term": null,
           "lapse": "reverts",
           "due": [
@@ -2994,6 +3002,7 @@
           "id": "wardship",
           "made_by": "covenant",
           "grantor_act": "issue",
+          "offered_when": "never",
           "term": null,
           "lapse": "reverts",
           "due": [
@@ -3018,6 +3027,7 @@
           "id": "capitulation",
           "made_by": "covenant",
           "grantor_act": "issue",
+          "offered_when": "never",
           "term": null,
           "lapse": "reverts",
           "due": [
@@ -3047,6 +3057,7 @@
           "id": "commission",
           "made_by": "issue",
           "grantor_act": "confer",
+          "offered_when": "to_officer",
           "term": null,
           "lapse": "reverts",
           "due": [
@@ -4784,7 +4795,12 @@
         "challenge_terms": {
           "source": "v10 PC-10b (RS-25, Jordan 2026-10-14: *a duel doesn't have to be lethal*; H-240 route (1)): the terms a challenge may name.",
           "cite": "H-240",
-          "note": "THE CLOSED SET OF A `challenge` RECORD'S `stakes` (`record_kinds.challenge`). Its members are the engine's (`modules/combat/wrapper.py::DUEL_TERMS`): `engine/season/data` may not import the module, so the two are held equal by a TEST (`engine/season/tests/test_pc10b_challenge_record.py`), never by an import and never re-declared unchecked. `_eff_challenge` refuses a `stakes` outside it; a computed challenge names none, and its duel is fought under `duel_terms`' `accept` line, `blood` since v11 CR-87. [ASSUMPTION; medium; Jordan to correct -- the three terms; revert: no terms, a duel is lethal, as before.]",
+          "note": "THE CLOSED SET OF A `challenge` RECORD'S `stakes` (`record_kinds.challenge`). Its members are the engine's (`modules/combat/wrapper.py::DUEL_TERMS`): `engine/season/data` may not import the module, so the two are held equal by a TEST (`engine/season/tests/test_pc10b_challenge_record.py`), never by an import and never re-declared unchecked. `_eff_challenge` refuses a `stakes` outside it; a computed challenge names none, and its duel is fought under `duel_terms`' `accept` line, `blood` since v11 CR-87. [ASSUMPTION; medium; Jordan to correct -- the three terms; revert: no terms, a duel is lethal, as before.] v19 FORMS (decision C9): `when` is the reason a challenger would name each term (`decision/options.py::_form_fan`): `any` always; `grave_wrong` when the wrongs they hold against the challenged reach `betrayal_band`; `hatred` when what they hold against them is at or below `enmity_floor`. [ASSUMPTION; Jordan to correct; revert: drop `when`]",
+          "when": {
+            "yield": "grave_wrong",
+            "blood": "any",
+            "death": "hatred"
+          },
           "values": [
             "yield",
             "blood",

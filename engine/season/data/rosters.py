@@ -836,6 +836,9 @@ if not {STAKES_KEY, CHALLENGER_KEY, GROUNDS_KEY} <= set(RECORD_KIND_KEYS.get(CHA
         needs=f"a `{CHALLENGE_KIND}` row with all three keys, or the challenge mint and its stakes read retired",
         law="PC-10b -- a challenge's term rides `stakes` and its maker `challenger`; the person is `terms`; B28.38 -- its `grounds` the wrongs it answers")
 CHALLENGE_TERMS = roster("challenge_terms", ordered=True)
+CHALLENGE_TERM_WHEN = dict(roster_map("challenge_terms", "when"))     # v19 FORMS: the reason a challenger would name each term
+if set(CHALLENGE_TERM_WHEN) != set(CHALLENGE_TERMS) or not set(CHALLENGE_TERM_WHEN.values()) <= {"any", "grave_wrong", "hatred"}:
+    raise ValueError(f"`rosters.yaml: challenge_terms: when` must name a reason (any, grave_wrong, hatred) for each of {CHALLENGE_TERMS}, got {CHALLENGE_TERM_WHEN}")
 # v11 CP-T04-02 (B10-12): THE `record_kinds` MEMBER A STANDING ORDER IS, its two keys (B22.32: `role` left it, H-361), and the closed set
 # its `retreat_at` ranges over (`order_retreat_at`: a pointer at the mass-battle module's own vocabulary, `from_battle_orders`). Named once here, `CHALLENGE_KIND`'s shape, for the mint (`_eff_marshal`), the read
 # (`seam/wrappers/mass_battle.py::field_input`) and the chooser's fan (`data/verbs.py::CHOICE_RANGES`). Refused at import if
