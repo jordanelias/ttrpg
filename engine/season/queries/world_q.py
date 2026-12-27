@@ -4272,11 +4272,12 @@ def unheld_since(w: World, rid: str) -> Optional[int]:
     TRACE.query("unheld_since", "resolver")
     if hold_force(w, rid) is not None:
         return None
-    last = next((e for e in reversed(w.log) if any(c.subject == rid for c in e.changes)), None)
-    if last is None:
+    named = w.log.naming((rid,))        # the log's index by the subject of a change
+    if not named:
         return None
+    last = named[-1][1]
     holder = actor_of(w, last)
-    died = next((e.emitted_at for e in reversed(w.log) if e.kind == PERSON_DIED and e.emitted_at >= last.emitted_at
+    died = next((e.emitted_at for _i, e in reversed(w.log.of_kinds((PERSON_DIED,))) if e.emitted_at >= last.emitted_at
                  and holder is not None and any(c.subject == holder for c in e.changes)), None)
     return last.emitted_at if died is None else died
 
