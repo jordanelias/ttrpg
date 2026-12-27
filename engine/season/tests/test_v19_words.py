@@ -22,7 +22,7 @@ def test_a_played_season_is_told_in_sentences_that_name_no_id_and_leave_no_blank
     lines = CH.story(w, d.act_of)
     said = [x for x in lines if x.startswith("  ") and not x.startswith("      ")]
     assert len(said) >= 5, lines                                                      # the season has something to tell, so the checks below see it
-    assert any(x.startswith("      because ") or x.startswith("      It could") for x in lines), lines                  # and why someone chose
+    assert any(x.startswith("      because ") or x.startswith("      Chance") for x in lines), lines                  # and why someone chose
     for x in lines:
         assert not ID.search(x), x
         assert "  " not in x.strip() and " ," not in x and "{" not in x, x            # no blank where a name should be
@@ -35,3 +35,15 @@ def test_an_arrest_is_prompted_by_the_writing_of_its_warrant(writ_at_success):
     act = _act("a1", "arrest", WATCHMAN, WATCH, subject=PRISONER)
     occ = Question("q1", "claim_landed", (PRISONER,), about=rid, occasions=((PRISONER, "warrant"),))
     assert R._opening_of(w, act, occ, PRISONER) == [wrote]
+
+
+def test_a_claim_and_an_act_name_the_right_doer():
+    w, _d = _world()
+    words = CH.Words(w, CH.telling(), {DUKE: "Ada", PRISONER: "Bo", WATCHMAN: "Cy"})
+    assert words.claim(DUKE, "war.declared", True) == "Ada declared war on someone"          # an unpaired deed's claim is about who did it
+    assert words.claim(PRISONER, "person.died", True) == "Bo died"                            # a paired one is about who it befell
+    assert words.claim(PRISONER, "body.changed", True, DUKE) == "Ada wounded Bo"
+    assert words.claim(PRISONER, "exists:Person", 0) == "Bo no longer exists"
+    fight = _act("f1", "fight", WATCHMAN, None, subject=PRISONER)
+    assert words.act(fight, "body.changed", WATCHMAN) == "Bo wounded Cy"                       # the attacker hurt: the other party did it
+    assert words.act(fight, "body.changed", PRISONER) == "Cy wounded Bo"

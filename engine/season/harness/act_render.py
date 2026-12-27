@@ -4,8 +4,13 @@ A leaf: `harness/storybar.py` renders a story or an overlap instance through `re
 from __future__ import annotations
 
 from ..data.geography import place_names
+from ..data.verbs import counterparty_of
+from engine.substrate.names import CANONICAL
+
+from ..boot.realm import venues
 from ..data.rosters import MARGIN_ENDING
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
+from ..queries.person_q import PAIRED_KINDS
 from ..state.carriers import subject_of
 
 
@@ -194,6 +199,10 @@ class Words:
         self.names.update(names)
         self.persons_named = frozenset(self.names.values())
         self.places = place_names()
+        rows = venues()
+        self.buildings = {b["slug"]: b["name"] for group in (*rows["buildings"].values(), *((s.get("buildings") or []) for s in (rows.get("settlements") or {}).values()))
+                          for b in group if b.get("name")}
+        self.titled = tuple(v for k, v in CANONICAL.items() if k.startswith("world."))      # the names index holds a person's title with the name
         self.tenures = {t.id: t for t in w.tenures}
         self.factions = {p.value for pid, p in w.propositions.items() if str(pid).startswith("fac_") and isinstance(p.value, str)}
         self.stood: dict = {}                       # person id -> every `contain` edge of his, ended or live
@@ -212,8 +221,10 @@ class Words:
             parts = rest.split("_")                     # `b_s_001_court`: the settlement `s_001`, then the building
             at = self.places.get("set_" + "_".join(parts[:2]))
             if at:
-                what = " ".join(parts[2:])
-                return f"the {what} quarter of {at}" if head == "q" else f"the {what} at {at}"
+                what = "_".join(parts[2:])
+                named = self.buildings.get(what) if head == "b" else None
+                what = what.replace("_", " ")
+                return f"the {what} quarter of {at}" if head == "q" else f"the {named or what} at {at}"
         if head == "duchy":
             return f"the duchy of {rest.replace('_', ' ').title()}"
         if head == "r":
@@ -279,7 +290,8 @@ class Words:
         if not isinstance(x, str) or not x:
             return "something"
         if x in self.names:
-            return self.names[x].replace("the guard of ", "the guard of the ")
+            n = self.names[x].replace("the guard of ", "the guard of the ")
+            return next((v for v in self.titled if v.endswith(" " + n)), n)
         if x in self.w.offices:
             return self.office(x)
         if x in self.w.records:
@@ -319,10 +331,19 @@ class Words:
         whom = self.name(subject)
         who = self.name(doer) if doer else ""
         if str(predicate) in self.t.sentences:
+            if not who and subject in self.names and str(predicate) not in PAIRED_KINDS and str(predicate) not in self.t.unattributed and f"{predicate}@person" not in self.t.unattributed:
+                return self.fact(str(predicate), whom, "someone", "")       # an unpaired deed's claim is about the one who did it (H-192)
             return self.fact(str(predicate), who, whom, "")
         if stem == "ought" and rest:
             return "it ought to be that " + self.claim(subject, rest, value, doer)
         v = self.name(value) if isinstance(value, str) else str(value)
+        if stem == "concluded" and rest:
+            return self.fact(rest, self.name(value) if isinstance(value, str) else "", whom, "")
+        if stem == "exists" and not value:
+            return f"{whom} no longer exists"
+        if stem == "held_by":
+            holder = rest or (value if isinstance(value, str) else "")
+            return f"{whom} is held by {self.name(holder)}" if holder else f"{whom} is held by no one"
         if stem == "stores":
             v = f"{value} measures of {rest.replace('_', ' ') or 'goods'}"
         if stem == "seen":
@@ -341,6 +362,8 @@ class Words:
         rec = self.w.records.get(about)
         if rec is not None and rec.kind == "challenge" and d.get("to"):          # a duel is between persons, not with the paper that called it
             about = d["to"]
+        if kind.startswith("argument.") or kind in ("plot.joined", "plot.declined"):     # the one argued with or asked in, not what it was about
+            about = counterparty_of(act.verb, d) or about
         whom = who if not about else "themselves" if about == act.actor else self.name(about)
         to = self.name(d["to"]) if d.get("to") and d.get("to") != about else (whom if d.get("to") else "")
         said = d.get("said")
@@ -357,11 +380,19 @@ class Words:
         if kind == "challenge.issued":
             return self.fact(kind, who, whom, to) + " " + (self.t.stakes.get(d.get("stakes")) or self.t.stakes["*"])
         if act.verb in ("fight", "accept", "capture") and kind in ("person.died", "body.changed", "duel.yielded"):
-            other = d.get("to") if hurt == act.actor else act.actor               # whoever was not hurt did it
+            other = (d.get("to") or about) if hurt == act.actor else act.actor    # whoever was not hurt did it
             whom, who = self.name(hurt or about), self.name(other)
             return f"{who} killed {whom}" if kind == "person.died" else self.fact(kind, who, whom, "")
         if kind in ("tenure.opened", "tenure.closed") and d.get("to"):
             to = self.name(d["to"])
+        if kind == "order.given" and d.get("dest"):              # an errand: who is sent, where, and to do what
+            return f"{who} ordered {whom} to go to {self.name(d['dest'])}" + (" and send grain there" if d.get("deed") else "")
+        if kind == "tenure.closed" and act.verb == "release":
+            return f"{who} gave up {whom}"
+        if act.verb in ("build", "found", "work") and self.w.records.get(subject_of(act)) is not None:
+            plan = self.w.records[subject_of(act)].subject_matter
+            if isinstance(plan, dict) and plan.get("plan"):
+                whom = f"a {str(plan['plan']).replace('_', ' ')} at {self.name(plan.get('at'))}"
         if kind == "tenure.closed":                  # who lost it: the holder of the edge the act closed
             held = self.tenures.get(hurt)
             to = self.name(held.subject) if held is not None else "its holder"

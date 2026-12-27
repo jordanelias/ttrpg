@@ -76,7 +76,7 @@ sentences:
   act.ineligible: "{who} tried something with {whom} that they had no standing to do"
   act.refused: "{who} was refused in what they tried with {whom}"
   appointment.resisted: "{who} named someone to {whom}, and it was resisted"
-  approach.deferred: "{who} put {whom} off"
+  approach.deferred: "{who}'s meeting with {whom} was put off"
   approach.lapsed: "{who} waited to see {whom} and the chance passed"
   approach.refused: "{whom} would not see {who}"
   argument.held: "{who} argued with {whom} and neither gave way"
@@ -126,11 +126,11 @@ sentences:
   commitment.failed: "{who} could not bring themselves to promise {whom}"
   commitment.made: "{who} gave their word on {whom}"
   commitment.refused: "{who} would not be bound over {whom}"
-  compliance.deferred: "{who} sent word that the order about {whom} must wait"
-  compliance.failed: "{who} failed to carry out the order about {whom}"
-  compliance.given: "{who} carried out the order about {whom}"
-  compliance.impossible: "{who} could not possibly carry out the order about {whom}"
-  compliance.withheld: "{who} refused the order about {whom}"
+  compliance.deferred: "{who} sent word that {whom} must wait"
+  compliance.failed: "{who} failed to carry out {whom}"
+  compliance.given: "{who} carried out {whom}"
+  compliance.impossible: "{who} could not possibly carry out {whom}"
+  compliance.withheld: "{who} refused {whom}"
   conceal.failed: "{who} tried to go unrecognised and failed"
   conceal.refused: "{who} could not take a false name"
   conclusion.reached: "{who} worked out what happened concerning {whom}"
@@ -427,7 +427,7 @@ stakes:
 
 # Why the act was chosen, by the term that decided it (`decision/choose.py::deciding_term`). A `+` of terms says each.
 reasons:
-  draw: "It could easily have gone otherwise"
+  draw: "Chance settled it"
   tiebreak: "Nothing set this choice apart"
   sole: "There was nothing else to do"
   overdetermined: "Everything pointed that way"
@@ -452,6 +452,7 @@ weights:
   peace.accepted: 70
   succession.claimed: 70
   siege.pressed: 65
+  order.given: 30
   field.drawn: 65
   field.unopposed: 60
   march.declared: 60
@@ -493,10 +494,8 @@ weights:
 # The sentences whose own words would name a doer wrongly where none is known: what MATTER does, and what a teller did not see done.
 unattributed:
   body.changed: "{whom} grew weaker"
-  person.died: "{whom} died"
   tenure.opened: "{whom} was taken up"
   tenure.closed: "{whom} fell vacant"
-  stores.changed: "the stores at {whom} rose or fell"
   tenure.closed@person: "{whom} lost a place they held"
   tenure.opened@person: "{whom} took up a place"
   train.refused: "{whom} could not be trained with"
@@ -572,7 +571,6 @@ unattributed:
   travel.set_out: "{whom} set out on the road"
   warrant.issued: "a warrant went out for {whom}"
   warrant.ignored: "a warrant for {whom} was ignored"
-  condition.worn: "{whom} fell further into disrepair"
 
 # How many of a season's events are told, its largest first.
 per_season: 12

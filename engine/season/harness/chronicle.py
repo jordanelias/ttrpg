@@ -1,4 +1,5 @@
-"""`harness.chronicle` -- a render of ONE seed's deepest cross-person chain, read OUTSIDE the simulation.
+"""`harness.chronicle` -- one seed's history, read OUTSIDE the simulation: by default each season told in sentences (`story`, v19 WORDS); under `--trace` (and the flags that imply it) the
+chain below.
 
 Plan position IN-37 (`STORY-READ`). `harness/storybar.py::read` already classifies every act's
 antecedents and computes its cross-person chain depth; this module composes on it and does one more
@@ -304,8 +305,8 @@ def _table(rows, section: str, keys: tuple, members: dict, fields: tuple) -> dic
 
 
 def load_telling(text: Optional[str] = None) -> Telling:
-    """`telling.yaml`, loaded and refused by name (`text` is the file's contents for a caller that plants rows; `None` reads `TELLING_YAML`). Refused: a section other than `meta`, `era_names`
-    and `story_names`; a `meta` with no `authority`; a key outside its roster (`rosters.yaml: era_rule_standings`, `era_conditions`, `decision/sheet.py::REGARD_BANDS`, the `strife_kinds`
+    """`telling.yaml`, loaded and refused by name (`text` is the file's contents for a caller that plants rows; `None` reads `TELLING_YAML`). Refused: a section other than `meta`, `era_names`,
+    `story_names`, `per_season` and `SENTENCE_SECTIONS`; an Event kind with no sentence of its own; a `meta` with no `authority`; a key outside its roster (`rosters.yaml: era_rule_standings`, `era_conditions`, `decision/sheet.py::REGARD_BANDS`, the `strife_kinds`
     `opens` and `joins` kinds, the `write_matrix.yaml` record kinds); a template naming a field its table lacks; a row with a key it does not hold; a key twice; and a table in which some
     combination of roster members finds no template (a line would be nameless). The one loader: nothing else reads the file."""
     doc = load_yaml(TELLING_YAML.read_text(encoding="utf-8") if text is None else text) or {}
@@ -327,6 +328,10 @@ def load_telling(text: Optional[str] = None) -> Telling:
         for key, text in doc[name].items():
             if not isinstance(text, str) or not text or set(_field_names(text)) - set(fields):
                 _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")
+    strays = sorted({*(k.partition("@")[0] for k in doc["unattributed"]), *(k for k in doc["weights"] if k != "capital")} - set(EVENT_KINDS))
+    strays += sorted(set(doc["reasons"]) - {*WHOLE_REASONS, "pursuit", "stance", "fit", "aim", "duty", "occasion"})
+    if strays:
+        _refuse_telling(f"`unattributed`, `weights` or `reasons` name {strays}, which nothing reads", "tables", "an Event kind, or a decider label")
     for name in ("stems", "forms", "stakes"):
         if "*" not in doc[name]:
             _refuse_telling(f"`{name}` has no `*` row", name, "a row for what no other row names")
@@ -917,6 +922,8 @@ PROMPT_STEMS = ("ought", "stores", "held_by")
 #: The decider labels whose words are a sentence of their own; every other is a term, named after "because of".
 WHOLE_REASONS = ("draw", "tiebreak", "sole", "overdetermined")
 FALLS = ("rung.seized", "rung.razed", "place.surrendered", "field.won", "field.unopposed", "siege.pressed")
+#: Of those, the ones by which the seat of a land changes hands or is destroyed: only these are said to be its fall.
+TAKES = ("rung.seized", "rung.razed", "place.surrendered")
 
 
 def _about_of(e) -> Optional[str]:
@@ -953,18 +960,25 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
 
     head = {k: max(evs, key=weight) for k, (_a, evs) in items.items()}
 
-    def prompt_of_item(k) -> Optional[str]:
+    by_id = {e.id: e for e in log}
+
+    def prompt_of(k) -> tuple:
+        """`(item key, the prompting Event or None)`: an act's prompt is an Event's id or an act's; an Event no act caused cites its first cause, but a card none (the draw chains
+        one card to the last at its place, which did not cause it)."""
         a, evs = items[k]
-        p = a.prompt if a is not None else next((c for c in evs[0].causes if c in key_of), None)
-        p = key_of.get(p, p)
+        p = a.prompt if a is not None else None if evs[0].kind == "card.drawn" else next((c for c in evs[0].causes if c in key_of), None)
+        return key_of.get(p, p), by_id.get(p)
+
+    def prompt_of_item(k) -> Optional[str]:
+        p = prompt_of(k)[0]
         return p if p in items and p != k else None
 
     answered = Counter(p for p in map(prompt_of_item, items) if p is not None)
     seen_index: dict = {}
 
-    def sentence(k) -> str:
+    def sentence(k, e=None) -> str:
         a, _evs = items[k]
-        e = head[k]
+        e = e or head[k]                    # a cause is told by the Event that prompted, not by the largest thing its act did
         if a is not None:
             where = words.where(a.actor, e.emitted_at)
         else:
@@ -984,23 +998,25 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
         if where and where not in text and not there:
             text += f", {'from' if e.kind in ('march.declared', 'travel.set_out') else 'at'} {where}"
         fallen = fall_at(e)
-        if fallen:
+        if fallen and e.kind in TAKES:
             text += f" ({seats[fallen]}: a capital has fallen)"
         return text[:1].upper() + text[1:]
 
     def led_by(k) -> list:
-        out, seen = [], {k}
-        p = prompt_of_item(k)
-        while p is not None and p not in seen and len(out) < 2:
-            out.append(sentence(p))
+        out, seen, at = [], {k}, k
+        while len(out) < 2:
+            p, e = prompt_of(at)
+            if p is None or p not in items or p in seen:
+                break
+            out.append(sentence(p, e))
             seen.add(p)
-            p = prompt_of_item(p)
+            at = p
         if out:
             return [("what led to it: " if i == 0 else "and before that: ") + s for i, s in enumerate(dict.fromkeys(out))]
         a = items[k][0]
         sc = None if a is None else w.acts.scene_of(a.id)
         q = getattr(sc, "occasion", None)
-        if q is None:
+        if q is None or subject_of(a) not in q.asked_about():     # formed on a standing matter stamped on the question, which the question did not cause
             return []
         if q.source == "claim_landed":
             ledger = getattr(w.persons.get(a.actor), "ledger", ())
@@ -1025,8 +1041,8 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
 
     n = len(SEASONS_OF_YEAR)
     out: list = []
-    for season in sorted({evs[0].emitted_at for _a, evs in items.values()}):
-        here = [k for k, (_a, evs) in items.items() if evs[0].emitted_at == season and weight(head[k]) > 0]
+    for season in sorted({e.emitted_at for e in head.values()}):
+        here = [k for k in items if head[k].emitted_at == season and weight(head[k]) > 0]
         rank = {k: (not fall_at(head[k]), -(weight(head[k]) + 5 * min(answered[k], 5)), order[items[k][1][0].id]) for k in here}
         chosen = sorted(here, key=rank.get)[:t.per_season]
         chosen.sort(key=lambda k: (not fall_at(head[k]), order[items[k][1][0].id]))
