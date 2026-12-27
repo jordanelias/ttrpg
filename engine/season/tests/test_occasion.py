@@ -243,7 +243,7 @@ def test_an_oath_to_a_seat_is_weighed_by_its_believed_holder():
     assert CH._stance_arm(p, Candidate("speak", A), fx, None) == 0.0, "control: a row that declares no Office class reads the seat id, as before"
 
 
-def _arrest_rank(w, pid, prisoner):
+def _arrest_rank(w, pid, prisoner, sizes=None):
     """The 0-based rank of `arrest` on `prisoner` among the candidates the officer's first question opens, by `score_total`; `None` where none is formed."""
     from ..decision import choose as CH, options as O
     from ..decision.questions import assemble
@@ -252,24 +252,27 @@ def _arrest_rank(w, pid, prisoner):
     cands = O.opening_set(p, assemble(p, q, w.fixtures.get("view_k")), q, w.fixtures)
     memo = CH.deliberation_memo(p, w.fixtures)
     ranked = sorted(((CH.score_total(CH.score_terms(p, c, w.fixtures, memo, None, q)), c.verb, c.subject) for c in cands), reverse=True)
+    if sizes is not None:
+        sizes.append(len(ranked))
     at = [i for i, (_, verb, subject) in enumerate(ranked) if verb == "arrest" and subject == prisoner]
     return at[0] if at else None
 
 
 def test_a_warrant_addressed_to_an_officer_lifts_arrest_on_its_man_to_the_top_of_his_slate(monkeypatch):
     """WT-4 (B48.03; the warrant row, Jordan 2026-12-07): the officer a warrant is addressed to and has heard of ranks `arrest` on the man it names at the top of what
-    his question opens once the occasion is worth a step (second, behind `comply` with the same paper, which the writ occasion lifts too), and far down it at the control (133rd);
+    his question opens once the occasion is worth a step (second, behind `comply` with the same paper, which the writ occasion lifts too), and in its second half at the control;
     the officer a warrant is NOT addressed to forms no `arrest` on him. Rank, not a drawn attempt: over draws 6 to 21 the officer attempts no `arrest` at either worth, because the
     chooser takes `comply` (0.2 ahead) every time. Whether an officer who holds both occasions ever arrests is B49's reading."""
     from .test_vm_phy_a_custody import _warrant_world, OFFICER, PRISONER, THIRD
-    ranks = {}
+    ranks, sizes = {}, []
     for steps in (0.0, STEPS):
         w, _ = _warrant_world(OFFICER, monkeypatch)
         w.fixtures = w.fixtures.sweep("occasion_steps", steps)
         assert "warrant" in {name for q in world_q.questions_for(w, w.persons[OFFICER]) for _, name in q.occasions}, "fixture: the heard warrant stamps its occasion"
-        ranks[steps] = _arrest_rank(w, OFFICER, PRISONER)
+        ranks[steps] = _arrest_rank(w, OFFICER, PRISONER, sizes)
     assert ranks[STEPS] is not None and ranks[STEPS] <= 2, ranks
-    assert ranks[0.0] is not None and ranks[0.0] > 50, ranks
+    # AT THE CONTROL IT IS IN THE SLATE'S SECOND HALF, on a slate long enough for that to mean something (v19 FORMS: it was "past 50th", which the padding of unreasoned forms set).
+    assert min(sizes) > 30 and ranks[0.0] is not None and ranks[0.0] > sizes[0] // 2, (ranks, sizes)
     w, _ = _warrant_world(THIRD, monkeypatch)
     w.fixtures = w.fixtures.sweep("occasion_steps", STEPS)
     assert _arrest_rank(w, OFFICER, PRISONER) is None, "a warrant addressed to a third man forms no arrest for the officer"

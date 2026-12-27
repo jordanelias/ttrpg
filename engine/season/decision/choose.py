@@ -1320,6 +1320,18 @@ def strike_scruples(p: Person, cands: list, fx: "Fixtures", draw, score_of: Call
     return kept, marked
 
 
+def settle_and_order(p: Person, cands: list, scores: dict, score: Callable, fx: "Fixtures", draw, most: Optional[Callable] = None) -> tuple:
+    """FROM SCORED CANDIDATES TO THE ORDER A PERSON PACKS, in one place (FORMS, v19): one suspect per conclusion, one effort per contested act, the score order, the sampled
+    order, and the drawn way of each thing at the head of its places. `make_ranker` and `harness/decision_spread.attribute_top` both call it. Returns
+    `(cands, scores, ranked, sampled)`: the kept candidates and their scores, the score order, the drawn order.
+    At certain odds (`most` scores with `odds` None) no believed chance holds a term down, and one that is a loss is left out: every effort's score is at or under it."""
+    cands, scores = settle_conclusions(cands, scores, p, fx, draw)          # B11.75: where their ledger names several doers, one suspect, drawn by support
+    cands, scores = settle_efforts(cands, scores, score, fx, most, p, draw)     # CP-T01-05: the person may put effort behind a contested act (`npc_effort`)
+    ranked = score_order(cands, scores)
+    appeal = lambda c: scores[id(c)]
+    return cands, scores, ranked, lead_with_drawn_ways(_sample_order(ranked, appeal, p, fx, draw), appeal, p, fx, draw)
+
+
 def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
                 draw: Optional[Callable[[str, str], Any]] = None,
                 watch: Optional[Callable[..., None]] = None) -> Callable[..., list]:
@@ -1363,15 +1375,8 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         # the strike leaves standing is kept too, for the fold's `scruple.overridden` (`loop/resolve.py::_scruple_overridden`).
         cands, marked = strike_scruples(p, cands, fx, draw, lambda c: _scores[id(c)])   # (Candidate, margin, score, struck): every candidate with a positive margin
         # CP-T01-05 NPC half: the person may put effort behind a contested act (`npc_effort`); `off` is a no-op.
-        cands, _scores = settle_conclusions(cands, _scores, p, fx, draw)    # B11.75: where his ledger names several doers, one suspect, drawn by support
-        # At certain odds (`odds` None) no believed chance holds a term down, and one that is a loss is left out: every effort's score is at or under it.
-        cands, _scores = settle_efforts(cands, _scores, score, fx, lambda v: ltr_sum(max(0.0, t) for t in score_terms(p, v, fx, memo, None, q)), p, draw)
-        ranked = score_order(cands, _scores)
-        # ⚠ KEYED ON `id(c)` AND THAT IS SAFE HERE, NARROWLY: `cands` holds every Candidate alive
-        # for the whole of this call, so no id can be recycled underneath the dict. A Candidate is
-        # not guaranteed hashable and `(verb, subject)` is not guaranteed unique, so neither is a
-        # key this can use.
-        sampled = lead_with_drawn_ways(_sample_order(ranked, lambda c: _scores[id(c)], p, fx, draw), lambda c: _scores[id(c)], p, fx, draw)
+        cands, _scores, ranked, sampled = settle_and_order(p, cands, _scores, score, fx, draw,
+                                                           lambda v: ltr_sum(max(0.0, t) for t in score_terms(p, v, fx, memo, None, q)))
         if watch is not None:
             # B09.13: an OBSERVER. Copies, so a watcher that mutates what it is handed changes nothing packed; the return is ignored.
             # `_terms[id(c)]` is the entry `score(c)` last wrote for a LIVE `c` (a kept effort variant stays alive, so its id is not reused).
