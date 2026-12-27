@@ -571,7 +571,7 @@ def _both(w, value):
     assert Q.at_war(w, OWN, FOE) is value and len(_troubled(w)) == int(value), (Q.at_war(w, OWN, FOE), _troubled(w))
 
 
-def test_a_war_passes_to_whoever_takes_the_declaring_seat():
+def _case_the_heir_of_a_deposed_declarer():
     """The declarer loses the seat: with nobody in it the war is closed in both readings; an heir seated on it is at war, one trouble and the same one. CONTROL:
     closing a seat that is not the declaring seat changes nothing."""
     w = build_realm(0)
@@ -591,7 +591,7 @@ def test_a_war_passes_to_whoever_takes_the_declaring_seat():
     assert _troubled(w)[0].opened == opened and len([t for t in Q.troubles(w) if t.kind == "civil_war"]) == 1
 
 
-def test_a_dead_declarers_war_waits_for_the_heir():
+def _case_the_heir_of_a_dead_declarer():
     """The declarer dies: closed in both until the seat is taken, then the heir is at war."""
     from .test_cp_t02_06_continuations import _kill
     w = build_realm(0)
@@ -605,7 +605,7 @@ def test_a_dead_declarers_war_waits_for_the_heir():
     _both(w, True)
 
 
-def test_a_peace_the_declarer_made_does_not_come_back_with_the_heir():
+def _case_a_peace_before_the_seat_passed():
     """The declarer releases his word while seated, then loses the seat: the heir inherits no war."""
     w = build_realm(0)
     d = SeasonDriver(w)
@@ -618,7 +618,7 @@ def test_a_peace_the_declarer_made_does_not_come_back_with_the_heir():
     _both(w, False)
 
 
-def test_the_heir_can_give_the_war_up():
+def _case_the_heir_gives_it_up():
     """The heir joins the war he inherited and releases his word: it ends for the seat, so it does not stand again while they sit."""
     w = build_realm(0)
     d = SeasonDriver(w)
@@ -631,7 +631,7 @@ def test_the_heir_can_give_the_war_up():
     _both(w, False)
 
 
-def test_a_newer_declaration_is_not_joined_by_an_older_one_reviving():
+def _case_a_newer_declaration_after_the_seats_emptied():
     """The head declared through a second seat and lost both; their successor declares again and makes peace. The heir of the second seat brings back no war."""
     w = build_realm(0)
     d = SeasonDriver(w)
@@ -654,8 +654,7 @@ def _claim(w, d, throne, n):
     return heir
 
 
-@pytest.mark.usefixtures("seat_at_success")
-def test_an_inherited_war_is_dated_by_its_last_holder_and_a_heirs_peace_is_remembered():
+def _case_dated_by_the_last_holder():
     """The king dies in season 0; the heir claims by `succeed` in season 2, gives their word and it is one war; they die in season 7: it closes in season 7, not 0.
     Then, in a second world, the heir makes peace before dying and the next heir inherits no war."""
     from .test_cp_t02_06_continuations import _kill
@@ -686,7 +685,7 @@ def test_an_inherited_war_is_dated_by_its_last_holder_and_a_heirs_peace_is_remem
         _both(w, not peace)
 
 
-def test_a_newer_declaration_replaces_a_war_left_dormant_by_custody():
+def _case_a_newer_declaration_during_custody():
     """A detained declarer's war is off, the enemy declares, the declarer is freed: one war stands for the pair, not two."""
     w = build_realm(0)
     d = SeasonDriver(w)
@@ -700,7 +699,7 @@ def test_a_newer_declaration_replaces_a_war_left_dormant_by_custody():
     assert Q.war_between(w, OWN, FOE).id == "prop:a_back" and len(_troubled(w)) == 1, _troubled(w)
 
 
-def test_an_arrest_event_taking_the_declarer_reads_as_no_war_in_both():
+def _case_a_declarer_arrested():
     """The declarer is taken and an `arrest.made` Event records it (a restraint of its own, no part of the war): both readings say no war while they are held."""
     w = build_realm(0)
     d = SeasonDriver(w)
@@ -712,7 +711,7 @@ def test_an_arrest_event_taking_the_declarer_reads_as_no_war_in_both():
     _both(w, False)
 
 
-def test_a_declarer_who_resigned_the_seat_does_not_end_the_war_a_second_time_by_dying():
+def _case_left_once():
     """The Duchess declares, resigns her only muster seat in season 2 and dies in season 6: the war closed in season 2 and stays dated there."""
     from .test_cp_t02_06_continuations import _kill
     w = build_realm(0)
@@ -727,3 +726,21 @@ def test_a_declarer_who_resigned_the_seat_does_not_end_the_war_a_second_time_by_
     _kill(w, duchess)
     (row,) = [t for t in Q.troubles(w) if t.kind == "civil_war"]
     assert row.closed_season == 2, row
+
+
+# The WAR'S HEIRS cases above, one test per rule.
+
+def test_a_war_passes_with_the_declaring_seat_and_is_off_while_nobody_can_wage_it():
+    for case in (_case_the_heir_of_a_deposed_declarer, _case_the_heir_of_a_dead_declarer, _case_a_declarer_arrested):
+        case()
+
+
+@pytest.mark.usefixtures("seat_at_success")
+def test_a_war_given_up_or_ended_stays_ended_and_keeps_its_season():
+    for case in (_case_a_peace_before_the_seat_passed, _case_the_heir_gives_it_up, _case_dated_by_the_last_holder, _case_left_once):
+        case()
+
+
+def test_one_war_stands_for_a_pair():
+    for case in (_case_a_newer_declaration_after_the_seats_emptied, _case_a_newer_declaration_during_custody):
+        case()
