@@ -12166,7 +12166,23 @@ class Trouble(NamedTuple):
 
 
 def troubles(w: World, strands: Optional[tuple] = None) -> list:
-    """THE ONE READING OF THE TROUBLES (S3c): one `Trouble` per matter, in the log order of its opening, computed when read, stored nowhere.
+    """`_read_troubles`, with its LAST answer kept while the world has not moved: no write, no Event, no tie added, removed or edited, the same season.
+    Held as `state/containment.py::_view` holds the tie view: in the barrier's cache (so `discard_caches` drops it, and a world edited by hand
+    must be discarded), checked against a stamp, read and never built inside a parallel map. A caller that hands its own `strands` is read afresh."""
+    if strands is not None:
+        return _read_troubles(w, strands)
+    stamp = (w.tick, len(w.log), len(w.writes), w.tenure_extent(), sum(t._v for t in w.tenures))     # `_v`: a tie edited in place counts
+    kept = (w.barrier_cache_get("troubles") or []) if w.in_parallel_map else w.cache_at_barrier("troubles", list)
+    if kept and kept[0] == stamp:
+        return list(kept[1])
+    out = _read_troubles(w)
+    if not w.in_parallel_map:
+        kept[:] = (stamp, out)
+    return list(out)
+
+
+def _read_troubles(w: World, strands: Optional[tuple] = None) -> list:
+    """THE ONE READING OF THE TROUBLES (S3c): one `Trouble` per matter, in the log order of its opening, computed when read, stored nowhere but `troubles`' last answer.
     STATED LIMITS, each of the live world read over the old log. The Tenures an Event names are read from the live store, and a dead person's
     are dropped (`state/world.py`): the commit of a dead joiner is not read, nor a captive who died held (the trouble then dates from its closing act). A WAR's row is
     open while `at_war`'s predicate holds it live (`_war_row`), its heir included; a closed one may be held open for a captive (S3d).
