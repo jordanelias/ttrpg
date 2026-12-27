@@ -27,7 +27,7 @@ from engine.season.state.carriers import Act, Proposition
 from ._dispatch_realm import undrawn
 from ._field_outcomes import field_outcome, side
 from .test_b23_04_seize_place import _copy, _formed
-from .test_b23_land import DUCHESS, DUCHY_SEAT, HAFENMARK, _fold, _march
+from .test_b23_land import DUCHESS, DUCHY_SEAT, HAFENMARK, _fold, _march, _carry
 from .test_in12_raze import ACTOR, CROWN, TOWN
 from .test_march import CHURCH, _contested, _fold_one, _lap_end, _march_act, _new_rows, _patch_lost, _patch_won, build_realm
 import pytest
@@ -106,6 +106,7 @@ def test_a_holder_by_leave_is_offered_no_seize_place():
     assert TOWN in _formed(w)
     w.propositions["prop:pass"] = Proposition(id="prop:pass", mood="OUGHT", subject=CROWN, predicate="passage", value=TOWN, when=w.tick)
     _fold(w, Act(id="cv1", actor=DUCHESS, verb="covenant", via=DUCHY_SEAT, payload={"subject": "prop:pass", "to": ACTOR}))
+    _carry(w, "rec:cv1", ACTOR)
     _fold(w, Act(id="c1", actor=DUCHESS, verb="commit", payload={"subject": "prop:pass"}))
     _fold(w, Act(id="c2", actor=ACTOR, verb="commit", payload={"subject": "prop:pass"}))
     assert world_q.passage_granted(w, CROWN, HAFENMARK, TOWN)

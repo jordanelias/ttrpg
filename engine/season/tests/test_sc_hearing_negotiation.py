@@ -19,7 +19,7 @@ from ..queries.inputs import PlayHost
 from ..seam.ladder import degree_of
 from ..seam.wrappers import sigma as S
 from ..state.attribution import actor_of
-from ..state.carriers import Act, Claim
+from ..state.carriers import Act, Claim, Tenure
 from . import test_sc_proceeding_module as M
 from . import test_u7_remit as U
 from .test_sc_proceeding_host import _build, _world
@@ -188,7 +188,7 @@ def _computed_covenant(seed: int, exchanges: int = 1, apart: str = ""):
     # in none, a `tribute` sat 10 times and was accepted twice (read 2026-12-17) [ASSUMPTION; medium; Jordan to correct; revert: read the first form].
     forms = {c.operands.get("form"): c for c in formed}
     assert len(forms) == len(formed) > 1 and None not in forms, formed
-    act, = _acts(w, DUKE, [forms["tribute"]])
+    act, *_ = _acts(w, DUKE, [forms["tribute"]])      # the drawing, with the maker's hand-over packed behind it (v19 AGREEMENTS)
     assert (act.payload["to"], act.via) == (OTHER, "off_duke"), act
     for t in w.persons[OTHER].tenures:                  # `apart`: he leaves for another town, or takes the road, after the Duke has chosen and before the paper is drawn
         if apart and t.live and t.kind == "contain":
@@ -224,6 +224,11 @@ def test_a_computed_covenant_opens_a_negotiation():
         assert sorted(who for who, _ in sitting.cond) == sorted((DUKE, OTHER)), (seed, sitting.cond)
         if _took(w, OTHER, pid):
             accepted += 1
+            held = world_q.hold_force(w, f"rec:{act.id}")      # v19 AGREEMENTS: nothing hands the paper over in a bare fold of the drawing; nobody is bound by a paper he never held
+            if held.subject != OTHER:
+                assert not world_q.covenant_in_force(w, f"rec:{act.id}")
+                held.until = w.tick
+                w.add_tenure(Tenure(f"carried:{seed}", OTHER, f"rec:{act.id}", "hold", since=w.tick))
             his, = _acts(w, OTHER, _commits_formed(w, pid)[:1])
             with commits_at():
                 _resolve(w, d, his, Act(id=f"cm_{DUKE}", actor=DUKE, verb="commit", payload={"subject": pid}))
@@ -249,8 +254,8 @@ def test_nobody_negotiates_with_someone_who_is_not_there():
 
 def test_each_party_binds_by_his_own_act_after_acceptance():
     """`IS-B2-SC-05` steps 4, 6 (R-23, R-29; C-07): the covenant, as amended by v17 BONDS/2, opens its maker's word and no other; the King's accept puts the terms in both parties' own ledgers (`sitting:accepted`) and
-    nothing else does, so the King's own `commit` on them forms exactly where he accepted; given, each binding edge's opener is the party it binds. FALSIFIER: a `commit` edge the
-    covenant opened for anyone but its maker, a King's `commit` formed with no accept or missing after one, an accept one party does not hold, or an edge opened under the other party's act."""
+    nothing else does; holding the paper he is offered his `commit` either way (v19 AGREEMENTS); given, each binding edge's opener is the party it binds. FALSIFIER: a `commit` edge the
+    covenant opened for anyone but its maker, a King's `commit` missing with the paper in his hand, an accept one party does not hold, or an edge opened under the other party's act."""
     sat = took = refused = 0
     for seed in COVENANT_SEEDS:
         w, d, pid, act, out = _computed_covenant(seed)
@@ -262,7 +267,9 @@ def test_each_party_binds_by_his_own_act_after_acceptance():
         accept = world_q.ending_sitting(out[0]).ended == "yielded" and beats[-1].mover == OTHER and beats[-1].move == "concede"
         assert _took(w, OTHER, pid) == _took(w, DUKE, pid) == accept, (seed, accept)
         formed = _commits_formed(w, pid)
-        assert bool(formed) == accept, (seed, accept, formed)
+        in_hand = world_q.hold_force(w, f"rec:{act.id}").subject == OTHER
+        assert formed or not in_hand, (seed, accept)      # v19 AGREEMENTS: with the paper in his hand his `commit` is offered, conceded at the table or not; terms he heard at the table may offer it without
+
         if not accept:
             refused += 1
             continue

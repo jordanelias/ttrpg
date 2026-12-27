@@ -43,8 +43,10 @@ from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
     CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, VERB_TABLE, act_key, align, align_choice, choice_values, opportunity_key,
-    counterparty_of, prize_step,
+    counterparty_of, prize_step, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
+from ..data.instruments import PEACE_LETTER
+from ..data.rosters import FORM_KEY
 from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
@@ -1461,6 +1463,20 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         return Act(mint(p.id, c.verb, act_key(c.verb, c.subject, c.operands)), p.id, c.verb, payload=_payload_of(c), via=seat_of(p, c), form=form,
                    after=None if prev is None else hangs_on(prev, c))
 
+    def handed(a: "Act", form: str) -> "Optional[Act]":
+        """v19 AGREEMENTS (D5, `ED-SC-0102`: the paper passes into the other's hands in that meeting): WHERE HE DRAWS UP TERMS WITH THE OTHER SIDE IN THE ROOM (a meeting with that
+        person), THE HAND-OVER IS HIS NEXT ACT IN IT -- his own `give` of that paper (`rosters.yaml: delivery_sourced`), packed in the same scene, so it costs no second meeting (`ED-IN-0600`).
+        The paper is the one the drawing mints (`rec:<act id>`, `_mint_document`); a lost drawing leaves the `give` nothing and it is refused. `None` for every other act, and for a peace
+        by letter, which travels. It is added after everything he chose and fills no slot of the meeting (`Scene.slots`), so it never pushes a chosen act out of it.
+        [ASSUMPTION; medium; Jordan to correct; revert: return `None`.]"""
+        d = a.payload or {}
+        to = d.get("to")
+        if a.verb not in TERMS_DRAFTED or form != MET or not to or to == p.id or d.get(FORM_KEY) == PEACE_LETTER:
+            return None
+        verb, = DELIVERY_SOURCED
+        paper = f"rec:{a.id}"
+        return act(Candidate(verb, paper, {"subject": paper, "to": to}), form, None)
+
     if rule == "by_subject":
         groups: dict = {}                # first appearance in the ranked list, never the subject's ID: a name is not a rank
         for c in ranked:
@@ -1565,6 +1581,10 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             joins[SMALL if r.form == SMALL else together] = sc
         if r.leaves and not away:
             away, gone = True, sc
+    for sc in scenes:
+        for a in tuple(sc.acts):
+            if (give := handed(a, a.form)) is not None:
+                sc.acts.append(give)
     # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
     return [Scene(mint(p.id, "scene", str(n)), p.id, sc.acts, occasion=occasion, days=sc.days,
                   decided="" if decide is None else decide(sc.first),

@@ -737,3 +737,19 @@ def test_no_seat_holder_dies_in_season_zero():
     populated.run(1, 0, w=w)
     died = sorted({c.subject for e in w.log if e.kind == "person.died" for c in e.changes if c.subject in seated})
     assert len(seated) >= 20 and not died, died
+
+
+def test_his_own_failure_on_a_man_is_no_wrong_the_man_did_him():
+    """v19 (H-192 narrowed): A's claim of his OWN act on B, a person he knows, is not B's deed. CONTROL, one change: the same claim with no doer on it (what H-192 reads as B's) is a dispute.
+    His own act on a thing stays filed under the thing."""
+    for kind, pursuit in (("survey.failed", "honour"), ("interview.declined", "liberty"), ("training.fruitless", "wealth")):
+        for doer, disputed in ((A, False), (None, True)):
+            w = P.tiny_world()
+            p = w.persons[A]
+            p.pursuits = {pursuit: 1.0}
+            p.ledger.append(Claim("c_knows", A, B, "exists:Person", 1, 0, "firsthand", 100, "own"))
+            p.ledger.append(Claim("c_own", A, B, kind, True, 0, "firsthand", 100, "own", doer=doer))
+            p.ledger.append(Claim("c_thing", A, "rec_x", kind, True, 0, "firsthand", 100, "own", doer=A))
+            assert person_q.holds_dispute(p, B) is disputed, (kind, doer)
+            assert any(person_q.deeds_judged(p, B)) is disputed, (kind, doer)
+            assert [c.id for c in person_q.attributed_deeds(p.ledger, "rec_x")] == ["c_thing"]

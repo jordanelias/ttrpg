@@ -53,6 +53,8 @@ def test_a_commit_older_than_the_paper_gives_a_covenant_no_force():
             out = d.resolve(mint_token(w, WriteClass.ACTS), [_covenant(pid)], contest_max_depth=w.fixtures.get("contest_max_depth"))
         w.log.extend(out)
         assert [e.kind for e in out] == ["covenant.offered"], [e.kind for e in out]
+        world_q.hold_force(w, "rec:cv_c").until = w.tick      # the paper handed to him (v19 AGREEMENTS: nobody is bound by one never in his hands)
+        w.add_tenure(Tenure("t_paper", OTHER, "rec:cv_c", "hold", since=w.tick))
         if later:
             w.tick += 1
             w.add_tenure(Tenure("t_c_other", OTHER, pid, "commit", since=w.tick))

@@ -71,6 +71,9 @@ def test_a_march_under_a_live_covenant_arrives_with_no_field():
     w = _defended()
     w.propositions["prop:pass"] = Proposition(id="prop:pass", mood="OUGHT", subject=CROWN, predicate="passage", value=TOWN, when=w.tick)
     _fold(w, Act(id="cv1", actor=DUCHESS, verb="covenant", via=DUCHY_SEAT, payload={"subject": "prop:pass", "to": ACTOR}))
+    if world_q.hold_force(w, "rec:cv1").subject != ACTOR:      # v19 AGREEMENTS: nobody is held to terms never in his hands; the paper is carried to him
+        world_q.hold_force(w, "rec:cv1").until = w.tick
+        w.add_tenure(Tenure("carried:cv1", ACTOR, "rec:cv1", "hold", since=w.tick))
     _fold(w, Act(id="c1", actor=DUCHESS, verb="commit", payload={"subject": "prop:pass"}))
     _fold(w, Act(id="c2", actor=ACTOR, verb="commit", payload={"subject": "prop:pass"}))
     assert world_q.passage_granted(w, CROWN, HAFENMARK, TOWN)
