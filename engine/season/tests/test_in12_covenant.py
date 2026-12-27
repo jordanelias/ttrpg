@@ -53,8 +53,7 @@ from ..data.days import MET, WROTE
 from ..queries.person_q import _COMMIT_OPEN_KINDS
 from ..queries.world_q import breaches, covenant_in_force, hold_force, questions_for, reach_of, terms_in_hand
 from ..seam.contest import Resolution
-from ..state.carriers import Act, Claim, Record, Tenure
-from ..state.gate import tenure_write_basis
+from ..state.carriers import Act, Claim, Tenure
 from .test_in10_record_operands import _acts, _resolve
 from ._seat_at_success import covenant_at_success, give_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
 
@@ -261,15 +260,19 @@ def _said(w, pid, rec="rec:cv_c"):
 def _draw(w, d, pid, form="farm", key="cv_c"):
     events = _resolve(w, d, Act(id=key, actor=DUKE, verb="covenant", via=SEAT, payload={"subject": pid, "to": OTHER, "form": form}))
     d.witness(mint_token(w, WriteClass.INTERIOR), events)
-    return _kinds(events)
+    kinds = _kinds(events)
+    assert kinds[1:] in ([], ["record.given"]), kinds      # the maker's own `give` follows where the other side stands there, and nothing else
+    return kinds[:1]
 
 
 def test_drawn_up_with_the_other_side_there_it_is_in_his_hand_and_both_know_the_terms():
-    """game-state. CONTROL: with the other side away the maker keeps it and the other knows nothing of it. Holding it binds nobody."""
+    """game-state. The drawing is followed by the maker's own `give`, its Events citing the drawing. CONTROL: with the other side away the maker keeps it and the other knows nothing of it. Holding it binds nobody."""
     w, d = _world()
     pid = _utter(w, d)
     assert _draw(w, d, pid) == ["covenant.offered"]
     assert hold_force(w, "rec:cv_c").subject == OTHER and _live(w, DUKE, "rec:cv_c") == []
+    given = next(e for e in w.log if e.kind == "record.given")
+    assert "cv_c" in given.causes, "the hand-over must cite the drawing it followed"
     assert _said(w, DUKE) and _said(w, DUKE) == _said(w, OTHER), "the maker and the holder must hold the same terms"
     assert _said(w, "p_low") == [], "a bystander reads no covenant"
     assert covenant_in_force(w, "rec:cv_c") == 0.0, "held, not accepted"
@@ -343,8 +346,18 @@ def test_homage_is_not_offered_to_a_man_the_maker_knows_as_another_factions():
         duke = w.persons[DUKE]
         if their is not None:          # what he witnessed: OTHER giving his word, to that house
             duke.ledger += [Claim("k", DUKE, OTHER, joined, True, 0, "firsthand", 100, "own"), Claim("k2", DUKE, their, joined, True, 0, "firsthand", 100, "own")]
+        assert "homage" not in [b.get("form") for b in _form_fan(duke, row, [{"subject": mine, "to": OTHER}], SEAT)], "a maker outside the house offers it none"
+        duke.tenures.append(Tenure("own", DUKE, mine, "commit", since=0))
         forms = [b.get("form") for b in _form_fan(duke, row, [{"subject": mine, "to": OTHER}], SEAT)]
         assert ("homage" in forms) is offered, (their, forms)
+
+
+def test_a_crowd_is_not_handed_a_paper():
+    """game-state. A crowd can neither give its word nor tear a paper up, so it stays with its maker."""
+    w, d = _world()
+    w.persons[OTHER].weight = 3
+    pid = _utter(w, d)
+    assert _draw(w, d, pid) == ["covenant.offered"] and hold_force(w, "rec:cv_c").subject == DUKE
 
 
 def test_a_paper_in_his_hand_asks_him_once_and_stops_when_answered():
@@ -363,23 +376,3 @@ def test_a_paper_in_his_hand_asks_him_once_and_stops_when_answered():
 
 def test_drawing_up_alone_is_a_written_piece_and_not_a_meeting():
     assert reach_of("covenant", here=False).form == WROTE and reach_of("covenant", here=True).form == MET
-
-
-def test_the_gate_opens_a_record_born_in_the_write_into_anothers_hand_and_nothing_else():
-    """game-state. `founding`, widened: the one `hold` on a Record the write brought into being may be opened in another's name. Refused for a Record that already stood, for a second
-    live hold, and with no actor."""
-    w, d = _world()
-    held = lambda pid, rid: Tenure(f"h:{pid}:{rid}", pid, rid, "hold", since=0)
-    born = frozenset({"rec:new"})
-    w.records["rec:new"] = Record("rec:new", "S", "text")
-    one = held(OTHER, "rec:new")
-    w.add_tenure(one)
-    assert tenure_write_basis(w, one, None, DUKE, None, frozenset(), born=born) == "founding"
-    assert tenure_write_basis(w, one, None, DUKE, None, frozenset()) is None, "a record that already stood"
-    assert tenure_write_basis(w, one, None, None, None, frozenset(), born=born) is None, "no actor"
-    two = held("p_low", "rec:new")
-    w.add_tenure(two)
-    assert tenure_write_basis(w, two, None, DUKE, None, frozenset(), born=born) is None, "a second live hold"
-    seat = held("p_low", "off_dicastery")
-    w.add_tenure(seat)
-    assert tenure_write_basis(w, seat, None, DUKE, None, frozenset(), born=frozenset({"off_dicastery"})) is None, "never a seat"

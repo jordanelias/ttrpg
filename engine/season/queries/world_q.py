@@ -6348,8 +6348,16 @@ def terms_in_hand(w: World, p: Person) -> tuple:
         if form is None or form.made_by not in TERMS_DRAFTED or said.get(FORM_KEY) in PEACE_FORMS or not addressed_to(said, p.id):
             continue
         terms = said.get("terms")
-        if (w.class_of(terms) is None or any(t.kind == "commit" and t.live and t.object == terms and t.since >= c.when for t in p.tenures)
-                or any(d.doer == p.id and d.subject == terms and d.predicate in lost and d.when >= c.when for d in p.ledger)):
+        if w.class_of(terms) is None:
+            continue
+        words = [t for t in p.tenures if t.kind == "commit" and t.live and t.object == terms]
+        # a war he already wages is `peace_offered`'s to ask about, never for a second word
+        if words and getattr(w.propositions.get(terms), "mood", None) == WAR_MOOD:
+            continue
+        # answered as the fold reads it (`_word_answers`: a word held since the world was built answers no paper); refused or lost, by his own claims from the moment he read it on
+        since = [d for d in p.ledger if d.doer == p.id and (d.when, d.lap) >= (c.when, c.lap)]
+        failed = {(d.when, d.lap) for d in since if d.predicate in lost}      # it names him and no terms: the terms are what else that act taught him, at the same moment
+        if any(_word_answers(w, t, c.when) for t in words) or any(d.subject == terms and (d.when, d.lap) in failed for d in since):
             continue
         out.update((terms, c.subject))
     return tuple(sorted(out))
@@ -7984,7 +7992,7 @@ def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
     """THE ONE BODY OF `covenant_in_force` AND `breach_strength`: `force x min(commit_weight)` over the parties of the covenant Record `rid`, `0.0` where it is none (no Record, a kind that is no dispensation, an
     instrument no act of a `rosters.yaml: terms_drafted` verb made, terms that name no Proposition) or where a party holds no `commit` on its terms. The parties are its maker (`issuer_of`) and each man its `to` names;
     a party's commit is his strongest one on the terms that is live, or, for `at` a tick, live or closed at that tick (the moment of a release, `breach_strength`). BONDS/3 (v17, change 6): a party
-    other than the maker counts only a commit no older than the paper -- a word given before the terms were drawn up is no answer to it."""
+    other than the maker counts only a commit no older than the paper -- a word given before the terms were drawn up is no answer to it. v19 AGREEMENTS: and only where he has held the paper (a peace by letter apart)."""
     rec = w.records.get(rid) if isinstance(rid, str) else None
     content = getattr(rec, "subject_matter", None)
     if rec is None or rec.kind != "dispensation" or not isinstance(content, dict):
@@ -8012,7 +8020,7 @@ def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
 
 
 def covenant_in_force(w: World, rid) -> float:
-    """HOW STRONGLY A COVENANT BINDS (B28.09, S1-B §3): `0.0` unless both its parties hold a live `commit` on its terms, else its `force` (the drafting draw's band, 3 / 2 / 1) times the weaker of the two commitments'
+    """HOW STRONGLY A COVENANT BINDS (B28.09, S1-B §3): `0.0` unless both its parties hold a live `commit` on its terms (and the party handed it has held it: `_covenant_strength`), else its `force` (the drafting draw's band, 3 / 2 / 1) times the weaker of the two commitments'
     weights (`commit_weight`, the band each gave his word at). THE ONE READER of *in force*; its consumers -- FA's tribute `_renewals`, MB's `mustered`, B32.04's reading -- are named and not wired here. A reading, computed
     on demand and stored nowhere. [ASSUMPTION; medium; Jordan to correct -- basis: S1-B §3 names `force x min(degree_weight)` and no unit; an instrument with no band reads as Success. revert: `force` 1.]"""
     return _covenant_strength(w, rid)

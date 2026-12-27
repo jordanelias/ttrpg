@@ -26,6 +26,14 @@ DUCHESS, DUCHY_SEAT = "p_npc_050", "off_duchess_hafenmark"     # the Hafenmark s
 KING_SEAT = "off_king"                                          # scoped on the realm rung, granted `determine`; its bench there is four
 
 
+def _carry(w, rec, to):
+    """Where the paper was drawn up away from `to`, carry it to him (v19 AGREEMENTS: nobody is held to terms never in his hands)."""
+    held = world_q.hold_force(w, rec)
+    if held.subject != to:
+        held.until = w.tick
+        w.add_tenure(Tenure(f"carried:{rec}", to, rec, "hold", since=w.tick))
+
+
 def _fold(w, act):
     """ONE act through the real RESOLVE, the act in the act store so its Events' causes resolve."""
     w.step, w.frozen = Step.RESOLVE, False
@@ -57,6 +65,7 @@ def test_a_faction_present_under_a_live_covenant_does_not_occupy():
     assert world_q.occupies(w, TOWN, CROWN) and world_q.occupying_faction(w, SEAT, TOWN) == CROWN
     w.propositions["prop:pass"] = Proposition(id="prop:pass", mood="OUGHT", subject=CROWN, predicate="passage", value=TOWN, when=w.tick)
     assert _fold(w, Act(id="cv1", actor=DUCHESS, verb="covenant", via=DUCHY_SEAT, payload={"subject": "prop:pass", "to": ACTOR})) == ["covenant.offered"]
+    _carry(w, "rec:cv1", ACTOR)
     assert not world_q.passage_granted(w, CROWN, HAFENMARK, TOWN), "an offer nobody has accepted is no leave"
     assert _fold(w, Act(id="c1", actor=DUCHESS, verb="commit", payload={"subject": "prop:pass"})) == ["commitment.refused"]      # BONDS/2: the covenant already bound its maker
     assert _fold(w, Act(id="c2", actor=ACTOR, verb="commit", payload={"subject": "prop:pass"})) == ["commitment.made"]
@@ -203,6 +212,7 @@ def test_an_entry_under_the_holders_leave_takes_no_draw():
     w = build_realm(0)
     w.propositions["prop:pass"] = Proposition(id="prop:pass", mood="OUGHT", subject=CROWN, predicate="passage", value=TOWN, when=w.tick)
     _fold(w, Act(id="cv1", actor=DUCHESS, verb="covenant", via=DUCHY_SEAT, payload={"subject": "prop:pass", "to": ACTOR}))
+    _carry(w, "rec:cv1", ACTOR)
     _fold(w, Act(id="c1", actor=DUCHESS, verb="commit", payload={"subject": "prop:pass"}))
     _fold(w, Act(id="c2", actor=ACTOR, verb="commit", payload={"subject": "prop:pass"}))
     assert world_q.passage_granted(w, CROWN, HAFENMARK, TOWN)

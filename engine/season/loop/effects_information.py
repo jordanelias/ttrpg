@@ -21,7 +21,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.substrate import composition
 
 from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
-from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import WARRANT_MARK                     # v17 NOTICE/2: the mark `warrant`'s effect writes
 from ..data.rosters import is_faction_proposition
@@ -33,7 +33,7 @@ from ..data.rosters import (
     ORDER_RETREAT_AT, ORDER_RETREAT_KEY, RECORD_CONTENT, RECORD_KIND_KEYS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
     RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at, pressed)
 from ..gaps import Forbidden
-from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DEED_KINDS, DISPOSING_BANDS, SAID_KEY, VERB_TABLE
+from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DEED_KINDS, DISPOSING_BANDS, SAID_KEY, TERMS_DRAFTED, VERB_TABLE
 from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
@@ -53,7 +53,7 @@ from ..queries.world_q import (
     docket_holds, hears_count,                             # v18 COUNCIL/2: only the council over the land counts for a levy on it
     challenge_stands,                                      # WAR/1: a second call-out of a man while the first is open
     is_citation,                                           # v16 R04.c3 B28.33: a citation's answer window, wound as a challenge's
-    _word_answers, in_the_same_town, made_at, minting_verb,  # v19 AGREEMENTS
+    _word_answers, made_at, minting_verb,  # v19 AGREEMENTS
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -298,7 +298,7 @@ def _docket_item(matter, arrangement, petition, date=None, arranger=None, rig=0.
 
 
 def _mint_document(w: "World", a: "Act", kind: str, content, rung: str,
-                   forgery_quality: int = 0, earns: Optional[str] = None, stages=None, holder: Optional[str] = None) -> Change:
+                   forgery_quality: int = 0, earns: Optional[str] = None, stages=None) -> Change:
     """THE ONE MINT: a `Record` of `kind` saying `content`, drawn up at `rung`, and the maker's
     `hold` on it -- `create_record`, `issue` and `petition` are three readings of an act onto this
     body, which is r2 `02` §A.6's *one function, three registrations* with the kind supplied by the
@@ -326,7 +326,7 @@ def _mint_document(w: "World", a: "Act", kind: str, content, rung: str,
     content = _addressed(content)
     rec = Record(rid, rung, kind, subject_matter=content, stages=_declared_stages(w, a) if stages is None else stages,
                  forgery_quality=forgery_quality)
-    held = _makers_hold(w, holder or a.actor, rid)     # `holder` (`_eff_covenant`): the paper drawn up into the other's hand
+    held = _makers_hold(w, a.actor, rid)
 
     def perform() -> None:
         w.records[rid] = rec
@@ -380,7 +380,7 @@ if FORCE_KEY not in RECORD_KIND_KEYS["dispensation"]:
     raise Forbidden(f"`rosters.yaml: record_kinds.dispensation` lacks {FORCE_KEY!r}, which `_eff_issue` writes (B21.56)")
 
 
-def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None, holder: Optional[str] = None) -> Change:
+def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None) -> Change:
     """`issue`'s and `covenant`'s one body: a `dispensation` read off the act, its `force` the caller's.
 
     v12 B32.05 (COL_A edit 4): AND THE FORM THE ACT CHOSE, where it chose one (`decision/options.py::_form_fan`; the payload's `form`), written into the content
@@ -393,7 +393,7 @@ def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None, h
         if getattr(INSTRUMENTS.get(form), "made_by", None) != a.verb:
             return NO_CHANGE
         content[FORM_KEY] = form
-    return _mint_document(w, a, "dispensation", content, _seat_rung(w, a), holder=holder)
+    return _mint_document(w, a, "dispensation", content, _seat_rung(w, a))
 
 
 @effect_for("warrant")
@@ -412,9 +412,9 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     new kind (K-11): what makes it a covenant rather than a writ is what its `terms` names, and what
     the row asks (a Proposition, a counterparty across purview), not the document.
 
-    WHO HOLDS IT (v19 AGREEMENTS; D5, `ED-SC-0102`): the counterparty where he stands in the maker's town -- the paper passes into his hand in that meeting and he may
-    take it, refuse it or keep it to think about -- and the maker otherwise (a written offer he carries with `give`, or, for a peace by letter, sends). Holding it binds
-    nobody: only his own word does. The counterparty learns the terms when he holds the Record (#453 K-54) or, for a peace sent by letter, when its text reaches him (BONDS/4).
+    THE MINT HOLDS ONLY THE MAKER (`_mint_document`). WHERE THE COUNTERPARTY STANDS IN HIS TOWN, the drawing is followed at once by the maker's own `give` of the paper to him
+    (`loop/resolve.py::_give_what_was_drawn`; v19 AGREEMENTS, D5, `ED-SC-0102`), which he may take or decline; holding it binds nobody, only his own word does. He learns the terms
+    only when he holds the Record (#453 K-54) or, for a peace sent by letter, when its text reaches him (BONDS/4).
     His
     acceptance is his own `commit` to the Proposition, formed from the held dispensation
     (`rosters.yaml: terms_sourced`, `decision/options.py::opening_set`). The instrument is in force
@@ -432,9 +432,7 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     # BONDS/4: a peace is drawn up on a war and on nothing else. An accord on neither a war nor a creed: to give one's word to it would be to join the war against him, or his faction, and not to accept him.
     if (form in PEACE_FORMS and not on_a_war) or (form == ACCORD_FORM and (on_a_war or creed)):
         return NO_CHANGE
-    to = _operand(a, "to")
-    in_hand = to if to != a.actor and to in w.persons and form != PEACE_LETTER and in_the_same_town(w, a.actor, to) else None
-    made = _mint_dispensation(w, a, None if res is None else res.degree, holder=in_hand)
+    made = _mint_dispensation(w, a, None if res is None else res.degree)
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
     # faction's creed, rostered or founded in play (`is_faction_proposition` -- a drafted paper enrols nobody; a member already holds his `commit`).
     if made is NO_CHANGE or _holds_commit(w, a.actor, terms) or on_a_war or creed:
@@ -2024,7 +2022,7 @@ def _paper_unanswered(w: "World", actor: str, terms: str, words: list) -> bool:
     for t in w.persons[actor].tenures:
         rec = w.records.get(t.object) if t.kind == "hold" and t.live else None
         said = rec.subject_matter if rec is not None and rec.kind == "dispensation" else None
-        if (isinstance(said, dict) and said.get("terms") == terms and addressed_to(said, actor) and minting_verb(w, rec.id) == "covenant"
+        if (isinstance(said, dict) and said.get("terms") == terms and addressed_to(said, actor) and minting_verb(w, rec.id) in TERMS_DRAFTED
                 and not any(_word_answers(w, word, made_at(w, rec.id)) for word in words)):
             return True
     return False
@@ -2170,7 +2168,10 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         return Change(tuple(Subject.edge(t, "peace.accepted") for t in older), give_up)
     if older and not (covenant_asks(w, a.actor, prop_id) or _paper_unanswered(w, a.actor, prop_id, older)):     # BONDS/2: a second live word to one thing changes nothing (`commitment.refused`)
         return NO_CHANGE
-    nt = _commit_edge(w, a.actor, prop_id, a.id, None if res is None else res.degree)
+    # A MEMBERSHIP RENEWED IS NOT RE-GRADED (v19 AGREEMENTS): a word given again on a house's creed keeps the band of the word it replaces, so renewing moves neither who heads the house
+    # (`world_q.head` takes the last graded word) nor the member's weight in it.
+    renewed = older and is_faction_proposition(prop_id, w.propositions[prop_id])
+    nt = _commit_edge(w, a.actor, prop_id, a.id, older[-1].degree if renewed else None if res is None else res.degree)
 
     # HIS WORD GIVEN AGAIN, TO A COVENANT DRAFTED SINCE HE LAST GAVE IT (`world_q.covenant_asks`; the older word is no answer to it): the new edge takes the older one's place in one
     # write, so he holds one live word and has broken none. [ASSUMPTION; medium; Jordan to correct; revert: `if older: return NO_CHANGE`.]

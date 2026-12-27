@@ -30,7 +30,7 @@ from ..gaps import Unspecified
 from ..seam import Resolution
 from ..state.ids import H
 from .test_in10_record_operands import _resolve
-from ._seat_at_success import covenant_at_success  # noqa: F401  (the fixture; its reason is in its module)
+from ._seat_at_success import covenant_at_success, give_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
 from .test_in12_covenant import DUKE, OTHER, SEAT, _covenant, _utter, _world
 from .test_in53_vacancy_need import _formed
 from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture; its reason is in its module)
@@ -77,14 +77,14 @@ def test_a_bystander_who_witnessed_the_issue_holds_its_terms():
     assert checked >= 3
 
 
-@pytest.mark.usefixtures("covenant_at_success")      # B28.09: the instrument's drafting is drawn; this test is about who learns its terms
-def test_a_covenant_counterparty_holds_no_content_claim():
-    """D-U1-05's falsifier: `covenant` mints a `dispensation` through `issue`'s body, and its counterparty, who witnesses
-    the making and is its addressee, still learns its terms only from the paper (A-21 keeps covenants in person)."""
+@pytest.mark.usefixtures("covenant_at_success", "give_at_success")      # B28.09, B28.02: the drafting and the following hand-over are drawn; this test is about who learns its terms
+def test_a_covenant_is_read_by_its_two_parties_alone():
+    """D-U1-05's falsifier: `covenant` mints a `dispensation` through `issue`'s body and proclaims nothing: its terms reach the counterparty because the paper passes into his hand where he
+    stands (v19 AGREEMENTS) and its maker, who wrote them, and no bystander (A-21 keeps covenants in person)."""
     w, d = _world()
     prop = _utter(w, d)
     out = _resolve(w, d, _covenant(prop))
-    assert [e.kind for e in out] == ["covenant.offered"]
+    assert [e.kind for e in out] == ["covenant.offered", "record.given"]
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     rec = w.records["rec:cv_c"]
     assert rec.kind == "dispensation" and addressed_to(rec.subject_matter, OTHER)
@@ -92,10 +92,10 @@ def test_a_covenant_counterparty_holds_no_content_claim():
     for pid in (OTHER, *BYSTANDERS):
         if pid == OTHER:
             assert _witnessed(w, pid, rec, "covenant.offered"), "the counterparty did not witness: the fixture moved"
-        assert _content(w, pid, rec) == [], pid
+        assert bool(_content(w, pid, rec)) == (pid == OTHER), pid
         checked += 1
     assert checked >= 4
-    assert _content(w, DUKE, rec), "CONTROL: the maker holds the paper, and so its terms"
+    assert _content(w, DUKE, rec), "the maker knows what he wrote"
 
 
 def _tell_the_issue(w, d, rec, hearer="p_low"):

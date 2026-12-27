@@ -2235,8 +2235,9 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None)
         if f in PEACE_FORMS:
             return subject in wars and to not in ours
         # v19 AGREEMENTS: NOR HOMAGE ON A HOUSE TO A MAN HIS OWN LEDGER GIVES ANOTHER (`faction_named`): joining takes an admission, which homage is not. Whom else it is offered is `FORMS`'.
-        if f == "homage" and subject in FACTION_BY_PROP and faction_named(p.ledger, to) not in (None, subject):
-            return False
+        if f == "homage" and subject in FACTION_BY_PROP:      # and only by one of the house: without his own word the paper is never in force
+            if faction_named(p.ledger, to) not in (None, subject) or not any(t.kind == "commit" and t.live and t.object == subject for t in p.tenures):
+                return False
         return f != ACCORD_FORM or (to in heads and subject not in wars and subject not in FACTION_BY_PROP)      # on no war and no creed (`_eff_covenant`)
     return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms if may(b, f)]
 

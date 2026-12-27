@@ -3394,7 +3394,7 @@ rosters:
       document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads
       what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the
       addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him
-      in person; without this deposit `accept` could not tell it from any other document. A `covenant`'s dispensation is not listed: who learns what it says is `give`'s (`test_give.py`). `petition` (v12 B25.05, S2B §3 with v14 D-21 (c), H-299 [ASSUMPTION; medium;
+      in person; without this deposit `accept` could not tell it from any other document. A `covenant`'s dispensation is not listed: who learns what it says is whoever holds it (`give`'s, or `_eff_covenant`'s hand-over at drawing) (`test_give.py`). `petition` (v12 B25.05, S2B §3 with v14 D-21 (c), H-299 [ASSUMPTION; medium;
       Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked.
       Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's
       fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the
@@ -3755,7 +3755,7 @@ rosters:
       applies to `to` as to any `with` conjunct (`decision/options.py::opening_set`): an addressee his own ledger places elsewhere
       is not offered, so an absent addressee costs no scene. Person-side and World-free (AX-2). A writ (a `dispensation` minted by
       `issue`) is proclaimed and its answers form from the claim of its issue (A-21), not from this road; the paper is still
-      evidence a bench can be shown, so it is tendered too, and a covenant and a challenge, which stay in person, reach their
+      evidence a bench can be shown, so it is tendered too, and a covenant and a challenge, which stay in person (a covenant drawn up with the other side there is in his hand already), reach their
       addressee by it. ONE LOADER, `data/verbs.py::DELIVERY_SOURCED`, refused at import for a verb the table lacks or a row whose
       cell binds no `to`. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and a held paper is tendered only on a
       question that carries it.]
