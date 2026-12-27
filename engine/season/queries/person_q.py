@@ -102,6 +102,108 @@ def stance_toward(p: Person, referent: str) -> float:
     return total
 
 
+#: What fading and forgiving leave of a kept opinion that is only rounding: a row at or under it is dropped.
+NOTHING_LEFT = 1e-9         # [GROUNDED: float residue of the products in `_kept` and `fade_kept`, not a tuned value; opinions are of order 0.01 to 5]
+
+
+def _kept(p: Person, referent: str, i: int) -> float:
+    """Number `i` of `Person.remembered`'s `(value, season, marks, grudge)` row for `referent`, times the factor of each forgiveness mark `p`
+    made after `marks` of them (those before are already in the number)."""
+    row = p.remembered.get(referent)
+    if row is None:
+        return 0.0
+    x = row[i]
+    for _key, factor in forgiven_since(p, referent)[row[2]:]:
+        x *= factor
+    return x
+
+
+def kept_opinion(p: Person, referent: str) -> float:
+    """MEMORY (`ED-IN-0320`, D11 step 3): the regard of `referent` that deeds `p` has forgotten still give him. It joins the stored half in
+    `regard_parts` and not `stance_toward`, which also weighs how much a deed done to someone matters to `p`, and so would move a third
+    person's standing."""
+    return _kept(p, referent, 0)
+
+
+def kept_grudge(p: Person, referent: str) -> float:
+    """The wrong (`_deed_grievance`, in stance steps) that deeds `p` has forgotten still count against `referent`."""
+    return _kept(p, referent, 3)
+
+
+def holds_kept(p: Person, referent: str) -> bool:
+    """Is there anything from forgotten deeds that `p` could forgive `referent`?"""
+    return kept_opinion(p, referent) < -NOTHING_LEFT or kept_grudge(p, referent) > NOTHING_LEFT
+
+
+def tied_to(p: Person) -> set:
+    """WHOM AND WHAT `p` IS TIED TO: himself, the referents of his stance rows, what his live Tenures name and those he holds a bond of."""
+    return ({p.id} | {row[0] for row in p.stance if len(row) >= 3 and not _is_mark(row)} | {t.object for t in p.tenures if t.live}
+            | {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)})
+
+
+def held_longer(p: Person, cited, tick: int) -> "Callable":
+    """`evict_over_cap`'s rank over `p`'s ledger: 0 for an earlier season's claim that touches nobody he is tied to; 1 for one that does, and
+    for this season's (news is not dropped the day it arrives, or nobody could pass it on); 2 for what a paper or a case rests on (`cited`:
+    claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
+    sighting of each person, which `heritage_regard` reads. [ASSUMPTION; Jordan to correct: these three ranks.]"""
+    tied = tied_to(p)
+
+    def is_cited(c) -> bool:
+        return c.id in cited or (c.subject, c.predicate, str(c.value)) in cited
+    moments = {(c.subject, c.when, c.lap) for c in p.ledger if is_cited(c)}
+    newest = {who: key for who, (key, _mark) in _filed(p.ledger).heritages.items()}
+
+    def rank(c) -> int:
+        if is_cited(c) or (c.predicate in (SEEN_PREDICATE, HAND_PREDICATE) and (c.subject, c.when, c.lap) in moments):
+            return 2
+        if c.predicate == SEEN_PREDICATE and not c.chain and newest.get(getattr(c.value, "who", None)) == (c.when, c.lap):
+            return 2
+        return int(c.when >= tick or c.subject in tied or getattr(c.value, "who", None) in tied or c.doer == p.id or done_to_holder(c))
+    return rank
+
+
+def opinions_resting_on(p: Person, going) -> list:
+    """WHOM `p`'S OPINION MAY REST ON THE CLAIMS `going`: the subject and the doer of every deed he holds of a moment one of them was laid down,
+    everyone he saw at that moment (a sighting pairs a deed to its hand by `(when, lap)`), and the holder a leaving `held_by` claim names. Sorted, never
+    himself."""
+    when = {(c.when, c.lap) for c in going}
+    seen = _seen_index(p.ledger)
+    out: set = set()
+    for c in p.ledger:
+        if (c.when, c.lap) not in when:
+            continue
+        if is_deed(c):
+            out.add(c.subject)
+            out.add(deed_doer(c, seen))
+        elif c.predicate == SEEN_PREDICATE:
+            out.add(getattr(c.value, "who", None))
+    for c in going:
+        if c.predicate == HELD_BY_PREDICATE:
+            out.add(c.value)
+    return sorted(r for r in out if isinstance(r, str) and r != p.id)
+
+
+def fade_kept(p: Person, tick: int, fade: float) -> None:
+    """Every kept number fades by `fade` for each season since its row was stamped (the rate a held claim's confidence fades at, so an old
+    grudge wears down and is never fixed at full strength). A row left at nothing is dropped. [ASSUMPTION; Jordan to correct: the rate, by
+    season and in proportion, and 0.001 as nothing.]"""
+    out = {}
+    for referent, row in p.remembered.items():
+        worn = (1.0 - fade) ** max(0, tick - row[1])
+        value, grudge = kept_opinion(p, referent) * worn, kept_grudge(p, referent) * worn
+        if abs(value) > 1e-3 or abs(grudge) > 1e-3:
+            out[referent] = (value, tick, len(forgiven_since(p, referent)), grudge)
+    p.remembered = out
+
+
+def keep_opinions(p: Person, lost: dict, tick: int) -> None:
+    """Adds what a forgetting took, `lost[referent] = (regard, grudge)`, into `Person.remembered`."""
+    out = dict(p.remembered)
+    for referent, (value, grudge) in lost.items():
+        out[referent] = (kept_opinion(p, referent) + value, tick, len(forgiven_since(p, referent)), kept_grudge(p, referent) + grudge)
+    p.remembered = dict(sorted(out.items()))
+
+
 def held_against(p: Person, referent: str) -> tuple:
     """THE ROWS `p` HOLDS AGAINST `referent`: his OWN stance rows naming it with a valence below zero,
     in order (v9 IN-12 step 13, #453 §9.4 `forgive`). A stance row is `(referent, valence, weight)` and
@@ -347,7 +449,7 @@ def grievance_against(p: Person, q: str, fx=None, tick: Optional[int] = None) ->
     get = (lambda k: DEFAULT_FIXTURES.get(k)) if fx is None else fx.get
     shift, sworn, arm, kin = (0.0, 0.0, None, 0.0) if fx is None else (fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("kin_bond"))
     deeds = _deed_grievance(p, q, shift, sworn, arm, get("scar_hold"), get("scar_primary_mass"), get("confidence_default"), kin,
-                            *grievance_fade(fx, fade_of(p)[0] if tick is None else tick))
+                            *grievance_fade(fx, fade_of(p)[0] if tick is None else tick)) + kept_grudge(p, q)
     stance = min(0.0 - MEMBER_BAND, max(0.0, 0.0 - stance_toward(p, q)))
     creed = 0.0
     shared = officers_named(p, office_factions(p)).get(q)
@@ -1285,7 +1387,7 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
     """THE ADDENDS OF `regard`, which is their sum (`regard`'s docstring has the formula and the controls; this is its one owner, `CLAUDE.md` §8).
     With no `fx`, or with the gains at 0, the `judged` and `told` addends are `0.0` and no ledger is read; a `heritage_gain` of 0 makes `heritage`
     `0.0` and reads none."""
-    stored = stance_toward(p, referent)
+    stored = stance_toward(p, referent) + kept_opinion(p, referent)
     if fx is None:
         return RegardParts(stored, 0.0, 0.0, 0.0)
     jg = float(fx.get("judged_gain"))
@@ -1325,7 +1427,7 @@ def regard(p: Person, referent: str, fx=None) -> float:
         regard = stance_toward(p, x) + judged_gain · judged + told_valence_gain · told
                  + sentence_gain · sentenced - dues_valence · dues_unmet(p, x) + heritage_regard(p, x)
 
-    the stored half (`stance_toward`, the person's own stance rows) plus `deeds_judged`'s two
+    the stored half (`stance_toward`, the person's own stance rows, plus `kept_opinion`, what forgotten deeds still give) plus `deeds_judged`'s two
     halves (v9 IN-18 `G1`) plus the sentences he holds of `x` (B27.04, `sentenced_deeds`, at `sentence_gain`, shipped 1.0) plus the dues unmet at his door (B38.07, `dues_unmet`, at `dues_valence`, shipped 2.0) plus the caste estimate (v11 CR-31,
     `heritage_regard`, at `heritage_gain`). With no `fx`, or with every gain 0 -- the CONTROL (the first two ship live at 0.5,
     `H-192`/`H-193`) -- it is the stored half exactly and reads no ledger. ⚠ `judged_gain` IS NOT

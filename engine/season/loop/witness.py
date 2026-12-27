@@ -23,8 +23,8 @@ from ..data.matrix import MATRIX, Step
 from ..state.gate import Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
-from ..data.instruments import INSTRUMENTS
-from ..data.rosters import FORM_KEY
+from ..data.instruments import INSTRUMENTS, PEACE_LETTER
+from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     PERSON_DIED, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
@@ -57,7 +57,7 @@ from ..epistemic import (CHANNEL_PREDICATES, RUNG_EXISTS, SEEN_PREDICATE, found_
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
-from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, WRIT_ANSWERED_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, WRIT_ANSWERED_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said
@@ -691,6 +691,59 @@ def keep_holders(self, events: list) -> None:
     self._holders.update(_holders_by(self.w, events, self.w.tick))
 
 
+def forget(w, token, p, cap: int, cited) -> None:
+    """`p`'s ledger cut to `cap`, and the opinion that rested on what left it KEPT (`ED-IN-0320`: a person's opinion of nobody moves on the day
+    a deed is forgotten). Which leaves first is `held_longer`'s rank, then S20/S34's key; `regard` of each person and faction the leaving claims
+    bear on, and the wrong held against them, are read before and after, and the difference is folded into `Person.remembered`."""
+    fx, decay = w.fixtures, w.fixtures.claim_decay()
+    rank = held_longer(p, cited, w.tick)
+    going = ledgers.evict_over_cap(list(p.ledger), cap, w.tick, decay, rank)
+    referents = [r for r in opinions_resting_on(p, going) if r in w.persons or r in FACTION_BY_PROP]
+    rest = tuple(fx.get(k) for k in ("scar_weight_shift", "sworn_bond", "deed_counterparty", "scar_hold", "scar_primary_mass",
+                                     "confidence_default", "kin_bond"))
+
+    def read(r):
+        parts = regard_parts(p, r, fx)      # the caste estimate is left out: it reads a sighting `held_longer` keeps, never a deed
+        return (parts.stored + parts.judged + parts.told + parts.sentenced + parts.dues,
+                _deed_grievance(p, r, *rest, *grievance_fade(fx, w.tick)))
+    before = {r: read(r) for r in referents}
+    # ⚠ `while`, NOT `if`: one deposit can mint SEVERAL claims -- `claim_subjects` returns one
+    # per `StateChange` under the `per_change` rule -- and a single `if` pops exactly one, so the
+    # ledger would settle above `cap`, which is not the bound `H-09` declares.
+    # The first write sorts and drops the lowest; the list is then in eviction order, so each later one takes the front.
+    def _evict():
+        ledgers.evict_over_cap(p.ledger, len(p.ledger) - 1, w.tick, decay, rank)
+    w.write("claim_ledger", token, _evict,
+            record_kind="Person", fieldname="claim_ledger", driver="Event")
+    while len(p.ledger) > cap:
+        # S20/S34 rank `confidence_live x recency`. MEMORY (v19; D11 step 3) ranks `held_longer` ahead of it, which `04` F-table
+        # row 39 (no salience in the comparator) does not yet say: named in the pull request for Jordan.
+        # ⚠ THROUGH THE GATE: #353 `:1061-1064` -- *"either the gate applies the write, or direct
+        # assignment is made impossible"*. The gate requires an emission only at MATTER, so an
+        # INTERIOR eviction passes without one -- which is also a finding worth naming: **a claim
+        # leaving a ledger is a real state change that Part D gives no kind, so nobody can
+        # witness a forgetting.** That is `(Person, claim_ledger)`'s version of `H-86`.
+        # The comparator's owner is `state/ledgers.py` (04 §A.2:149); this closure is the
+        # gated write that applies it. ⚠ ONE CLAIM PER WRITE: `World.write` mints one gate
+        # receipt, one `TRACE.write` row and one `self.writes` entry per call, and
+        # `harness/report.py`'s "N writes through the gate" plus `_trace_counts` (compared by
+        # `harness/delta.py` between two runs) count those, so draining every excess claim in
+        # one write would change those counts whenever one deposit evicts more than one.
+        # State-wise the two are identical. The second positional argument to `w.write` is the
+        # driver's own `Token` for this step (`token`, this function's own parameter).
+        w.write("claim_ledger", token, lambda: p.ledger.pop(0),
+                record_kind="Person", fieldname="claim_ledger", driver="Event")
+    lost = {}
+    for r in referents:
+        after = read(r)
+        value, grudge = before[r][0] - after[0], before[r][1] - after[1]     # both signed: a sighting that leaves can name a hand
+        if abs(value) > NOTHING_LEFT or abs(grudge) > NOTHING_LEFT:
+            lost[r] = (value, grudge)
+    if lost:
+        w.write("remembered", token, lambda: keep_opinions(p, lost, w.tick),
+                record_kind="Person", fieldname="remembered", driver="Event")
+
+
 # -- WITNESS -- barrier 4 -- THE JOIN (S28) -----------------------------
 def witness(self, token: Token, events: list[Event]) -> int:
     w = self.w
@@ -1048,36 +1101,25 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if band != NOTICE_FAILURE:
                 seen_by.pop((pid, e.id), None)
                 fan.append((pid, e, ch))
-    # THE CAP, ONE BODY FOR EVERY DEPOSIT THAT CAN FILL A LEDGER: the fan's, and since v9 FI-03 the found
-    # deposit after it (one rule, two callers -- the loop below called it inline until then).
-    def _cap(p, w=w, token=token, cap=cap) -> None:
-        # ⚠ `while`, NOT `if`: one deposit can mint SEVERAL claims -- `claim_subjects` returns one
-        # per `StateChange` under the `per_change` rule -- and a single `if` pops exactly one, so the
-        # ledger would settle above `cap`, which is not the bound `H-09` declares.
-        if len(p.ledger) <= cap:
-            return
-        # The first write sorts and drops the lowest; the list is then in eviction order, so each later one takes the front.
-        def _evict(p=p):
-            ledgers.evict_over_cap(p.ledger, len(p.ledger) - 1, w.tick, w.fixtures.claim_decay())
-        w.write("claim_ledger", token, _evict,
-                record_kind="Person", fieldname="claim_ledger", driver="Event")
-        while len(p.ledger) > cap:
-            # S20/S34: EVICTION RANKS ON `confidence_live x recency` ONLY, NEVER SALIENCE.
-            # ⚠ THROUGH THE GATE: #353 `:1061-1064` -- *"either the gate applies the write, or direct
-            # assignment is made impossible"*. The gate requires an emission only at MATTER, so an
-            # INTERIOR eviction passes without one -- which is also a finding worth naming: **a claim
-            # leaving a ledger is a real state change that Part D gives no kind, so nobody can
-            # witness a forgetting.** That is `(Person, claim_ledger)`'s version of `H-86`.
-            # The comparator's owner is `state/ledgers.py` (04 §A.2:149); this closure is the
-            # gated write that applies it. ⚠ ONE CLAIM PER WRITE: `World.write` mints one gate
-            # receipt, one `TRACE.write` row and one `self.writes` entry per call, and
-            # `harness/report.py`'s "N writes through the gate" plus `_trace_counts` (compared by
-            # `harness/delta.py` between two runs) count those, so draining every excess claim in
-            # one write would change those counts whenever one deposit evicts more than one.
-            # State-wise the two are identical. The second positional argument to `w.write` is the
-            # driver's own `Token` for this step (`token`, this function's own parameter).
-            w.write("claim_ledger", token, lambda p=p: p.ledger.pop(0),
-                    record_kind="Person", fieldname="claim_ledger", driver="Event")
+    cited = set()      # what a paper or a case rests on, read for the cap at the end of this step
+    for r in w.records.values():
+        content = r.subject_matter if isinstance(r.subject_matter, dict) else {}
+        if r.kind == CHALLENGE_KIND:
+            grounds = content.get(GROUNDS_KEY, ())
+            if isinstance(grounds, (list, tuple)):
+                cited.update(x for x in grounds if isinstance(x, str))
+        elif r.kind in (CASE_KIND, ACCOUNT_KIND):
+            said = ([content.get("charge")] + [st[4] for st in r.stages if world_q.is_filed(st)] if r.kind == CASE_KIND
+                    else [content.get(ACCOUNT_SAID_KEY)])
+            for c in said:       # a paper's key may hold anything a forger wrote into it; only a claim's three cells protect one
+                c = c._asdict() if isinstance(c, Said) else c
+                if isinstance(c, dict) and {"subject", "predicate", "value"} <= set(c):
+                    cited.add((c["subject"], c["predicate"], str(c["value"])))
+    fade = w.fixtures.claim_decay() / w.fixtures.get("confidence_default") if w.fixtures.get("grievance_fades") else 0.0
+    for _pid, p in sorted(w.persons.items()):     # kept opinions wear with the season, once, for everyone, whether or not he forgets today
+        if any(row[1] < w.tick for row in p.remembered.values()):
+            w.write("remembered", token, lambda p=p: fade_kept(p, w.tick, fade),
+                    record_kind="Person", fieldname="remembered", driver="Event")
 
     def _deposit(p, c, e, also=(), found=False) -> None:
         """THE ONE GATED DEPOSIT: `c` into `p`'s own ledger, emitting `claim.deposited` caused by the
@@ -1652,8 +1694,6 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if regime:
                 ac = _credit(w, ac, pid, _chain[-1], regime, conf)
             _deposit(p, ac, e)
-        if len(p.ledger) > cap:
-            _cap(p)
     # B24p.22: A DEPOSIT BESIDE THE FAN'S AND THE FINDER'S -- WHAT A SITTING SHOWED, INTO THE OWN LEDGER OF EACH PERSON IN ITS ROOM (V2 p2 §J). One sitting is read once, off the first of
     # the Events its act emitted (each carries the same `ending`); `_sitting_claims` owns what is deposited and to whom, and nothing here reads a true attribute.
     # After the fan, as the purview append and the found deposit are, so every deposit the fan makes lands in the order it did; the cap applies as to any deposit.
@@ -1663,7 +1703,6 @@ def witness(self, token: Token, events: list[Event]) -> int:
             sat.add(e.causes[0])
             for p, c in _sitting_claims(self, w, e, conf):
                 _deposit(p, c, e)
-                _cap(p)
     # v9 FI-03 (`ED-FI-0002`): THE SIXTH DEPOSIT -- WHAT A FINDING UNCOVERED, INTO THE FINDER'S OWN LEDGER.
     # RESOLVE's per-act bookkeeping asked the `inquiry` role what each Event uncovered and kept the answer
     # on the driver (`self.findings`, `seam.find_trail`); here the finder comes to hold what a WITNESS of
@@ -1677,14 +1716,12 @@ def witness(self, token: Token, events: list[Event]) -> int:
         for e in events:
             for p, f, c in _found_claims(self, w, e, claim_rule, conf, mode, gain, cfx):
                 _deposit(p, c, e, also=(f.id,))
-                _cap(p)
     # B12c.10 (`IS-B3-SE-06`): THE SEVENTH DEPOSIT -- THE HIDDEN PLACES A SEARCH NAMED, INTO THE FINDER'S OWN LEDGER, after the found deposit and for the same reason. With no hidden place
     # authored (`World.hidden_places` empty, the control) `found_places` answers `None` at its first test and nothing is deposited.
     if w.hidden_places:
         for e in events:
             for p, c in _found_place_claims(self, w, e, conf):
                 _deposit(p, c, e, found=True)
-                _cap(p)
     # B28.06 (S1-D §3; C3-C7, D-48's precedent): A CHALLENGE NOBODY ACCEPTED READS AS DECLINED WHEN A STAGE OF ITS RECORD RIPENS. For each `term.matured` on a
     # `challenge` Record that `world_q.challenge_declined_by` reads declined (served at least `challenge_answer_ticks` ago, no answer of his), every person whose OWN
     # ledger holds a claim of the challenge takes `(the challenged, challenge.declined, True)` -- a deed of the challenged, judged at its `deed:` cells -- at
@@ -1714,7 +1751,6 @@ def witness(self, token: Token, events: list[Event]) -> int:
             dc = Claim(H(w.world_seed, w.tick, pid, f"{tag}:{e.id}"), pid, challenged, kind, True, w.tick,
                        CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], held, "own", e.day, doer=pid if pid == challenged else None)
             _deposit(p, dc, e)
-            _cap(p)
     # ED-FA-0059: AN ORDER RUN OUT UNANSWERED IS WITHHELD IN THE EYES OF WHO GAVE IT (`world_q.order_ignored_by`) -- a claim in his ledger alone, so `person_q.suspicions` counts silence as it
     # counts an open refusal, and nobody else learns of it. Once per writ: he holds no such claim already. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
     for e in (x for x in events if x.kind == world_q.STAGE_MATURED_KIND):
@@ -1725,13 +1761,16 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 continue
             _deposit(p, Claim(H(w.world_seed, w.tick, p.id, f"silent:{e.id}:{c.subject}"), p.id, c.subject, COMPLIANCE_WITHHELD, True, w.tick,
                               CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
-            _cap(p)
     w._in_parallel_map = False
     # v17 M.D2: A LETTER THAT FOUND NOBODY CAME BACK. Its writer learns of the one it was for that it lapsed, as one knows by a paper's business; what became of him he is not told.
     for writer, e, sought, day in post.lapsed:
         p = w.persons[writer]
         _deposit(p, Claim(H(w.world_seed, w.tick, writer, f"lapsed:{e.id}:{sought}"), writer, sought, LETTER_LAPSED, True, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", day), e)
-        _cap(p)
+    # THE CAP, ONCE PER PERSON, AFTER EVERY DEPOSIT OF THE STEP (`forget`): this season's claims rank with the tied, so a day's news is
+    # never dropped for arriving late in the step, and the cost of reading what is kept is paid once.
+    for _pid, p in sorted(w.persons.items()):
+        if len(p.ledger) > cap:
+            forget(w, token, p, cap, cited)
     # S9.3/S28: WITNESS NEVER TOUCHES A BELIEF. Nothing above writes `pursuits` -- its row
     # admits RES only, so a WITNESS attempt would raise rather than be caught by inspection.
     TRACE.step("WITNESS", "leave")
