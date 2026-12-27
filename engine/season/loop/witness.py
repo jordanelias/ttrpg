@@ -1035,6 +1035,13 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # ⚠ `while`, NOT `if`: one deposit can mint SEVERAL claims -- `claim_subjects` returns one
         # per `StateChange` under the `per_change` rule -- and a single `if` pops exactly one, so the
         # ledger would settle above `cap`, which is not the bound `H-09` declares.
+        if len(p.ledger) <= cap:
+            return
+        # The first write sorts and drops the lowest; the list is then in eviction order, so each later one takes the front.
+        def _evict(p=p):
+            ledgers.evict_over_cap(p.ledger, len(p.ledger) - 1, w.tick, w.fixtures.claim_decay())
+        w.write("claim_ledger", token, _evict,
+                record_kind="Person", fieldname="claim_ledger", driver="Event")
         while len(p.ledger) > cap:
             # S20/S34: EVICTION RANKS ON `confidence_live x recency` ONLY, NEVER SALIENCE.
             # ⚠ THROUGH THE GATE: #353 `:1061-1064` -- *"either the gate applies the write, or direct
@@ -1050,9 +1057,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # one write would change those counts whenever one deposit evicts more than one.
             # State-wise the two are identical. The second positional argument to `w.write` is the
             # driver's own `Token` for this step (`token`, this function's own parameter).
-            def _evict(p=p):
-                ledgers.evict_over_cap(p.ledger, len(p.ledger) - 1, w.tick, w.fixtures.claim_decay())
-            w.write("claim_ledger", token, _evict,
+            w.write("claim_ledger", token, lambda p=p: p.ledger.pop(0),
                     record_kind="Person", fieldname="claim_ledger", driver="Event")
 
     def _deposit(p, c, e, also=(), found=False) -> None:
