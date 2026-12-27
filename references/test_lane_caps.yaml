@@ -15,6 +15,11 @@ lanes:
           Every held town is defended by its own people; nobody without men marches; a person of name adds no troops
           among soldiers; the townspeople's dead are written; a refused march uses up nothing; a march on the land meets its
           towns; a tolerated entry is not fought.
+      - batch: workplan v19 TOWN WALLS besieging (2026-12-27)
+        added: 4
+        behaviour: >-
+          An army that outnumbers the walls shuts a town in, hungry, and its holder may yield after a season; one that does not is refused; the holder's won relief breaks the siege;
+          a besieger its treasury cannot feed goes home.
       - batch: v19 COURT NAMED (2026-12-27)
         added: 4
         behaviour: >-

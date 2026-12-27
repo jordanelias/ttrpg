@@ -431,22 +431,25 @@ def test_a_real_chooser_forms_and_folds_a_march_that_reaches_a_real_field_battle
     assert "set_s_036" in march_cands, (
         f"the referent-named settlement never became a march Candidate subject; got "
         f"{sorted(march_cands)}")
+    postures = {c.operands["posture"] for c in cands if c.verb == "march"}
+    assert postures == {"storm", "besiege"}, postures
     c = march_cands["set_s_036"]
-    assert c.operands == {"subject": "set_s_036", "to": "set_s_036"}, c.operands
+    assert {k: v for k, v in c.operands.items() if k != "posture"} == {"subject": "set_s_036", "to": "set_s_036"}, c.operands
 
     # THE REAL CHOOSER, THROUGH `make_chooser`/`pack_scenes` -- NOT A HAND-BUILT `Act`. Restricting
-    # the chooser's own `verbs=` to `{"march"}` leaves exactly one ranked Candidate (this
-    # Question's one referent), so the sampler's own `len(ranked) < 2` short-circuit
-    # (`choose.py::_sample_order`) makes the pick deterministic without a seeded tie-break --
-    # confirmed by the scene/act-count assertion below rather than assumed.
+    # the chooser's own `verbs=` to `{"march"}` leaves the two postures of this Question's one referent,
+    # which the seeded draw chooses between: the first seed that draws a storm is taken, since a siege fights no field.
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
-    chooser = make_chooser(w.fixtures, mint, verbs=frozenset({"march"}),
-                           draw=draw_factory(w.world_seed, lambda: w.tick))
-    scenes = chooser(p, v, Sensation(), lambda: 1)
+    for seed in range(20):
+        chooser = make_chooser(w.fixtures, mint, verbs=frozenset({"march"}),
+                               draw=draw_factory(seed, lambda: w.tick))
+        scenes = chooser(p, v, Sensation(), lambda: 1)
+        if scenes[0].acts[0].payload["posture"] == "storm":
+            break
     assert len(scenes) == 1 and len(scenes[0].acts) == 1, (
         f"expected exactly one scene holding exactly one march act, got {scenes}")
     act = scenes[0].acts[0]
-    assert act.verb == "march" and act.payload == {"subject": "set_s_036", "to": "set_s_036"}, (
+    assert act.verb == "march" and act.payload == {"subject": "set_s_036", "to": "set_s_036", "posture": "storm"}, (
         act.verb, act.payload)
     # `via` IS READ OFF THE CHOOSER'S OWN DERIVATION, NOT HAND-SET (the antagonist's finding).
     # `pack_scenes` names it through `exercised_seat`, the SAME walk `person_side_eligible`

@@ -2510,6 +2510,7 @@ def _beyond_towns(w: World) -> dict:
     near, rung_of = geo_data.settlement_neighbours(), {c: r for r, c in geo_data.settlement_by_rung(geo_data.geography()).items() if r in w.rungs}
     fought = _war_territories(w, tuple(VERB_TABLE["march"].emits_at(band)[0] for band in (WON, LOST, DRAWN, INVESTED)))
     taken = {t.place for t in troubles(w) if t.kind == "occupation" and t.closed is None and mustered(w, t.place, t.sides[0])} if w.log.of_kinds((ARMY_ARRIVED_KIND,)) else set()
+    taken |= {town for b in besiegers(w) for town in towns_shut_by(w, subject_of(b.under_way.act))}      # a siege shuts its towns for as long as it stands
     shut = {c for c, r in rung_of.items() if enclosing_territory(w, r) in fought or taken.intersection(ancestry(w, r))}
     side: dict = {}
     foes: dict = {}                # faction -> the factions it is at war with; nothing is asked where nobody is at war
@@ -2650,8 +2651,12 @@ def produce_input(w: World, scale, factor, larder_after: tuple, labour: tuple = 
     `w.rungs` was never iterated) -- read by MATTER BEFORE its per-rung loop writes this season's
     debit, so the module overlays `larder_after` (`SubsistOutcome.larder_after`, E2) itself. `scale`
     and `factor` are MATTER's own reads (`condition_scale`; `season_factors_by_rung`, the per-territory
-    draw of the season, v10 CL-EVENTS (1)), handed through unchanged, and so is `labour` (`labour_ratios`).
+    draw of the season, v10 CL-EVENTS (1)), handed through, and so is `labour` (`labour_ratios`).
+    A TOWN SHUT IN BY A SIEGE REAPS NOTHING GROWN: its fields lie outside the walls, so every rung under it reads a factor of 0 while the siege stands. Without it a town
+    with a harvest of its own never goes hungry and no siege takes it. [ASSUMPTION; Jordan to correct; revert: hand `factor` through]
     Read-only; it writes and traces nothing."""
+    shut = {r for b in besiegers(w) for town in towns_shut_by(w, subject_of(b.under_way.act)) for r in _subtree(w, town)}
+    factor = tuple((rid, 0 if rid in shut else f) for rid, f in factor)
     return ProduceInput(
         tuple((site_kind, tuple((bases or {}).items())) for site_kind, bases in SITE_YIELD.items()),
         scale, factor,
@@ -3996,8 +4001,7 @@ def fort_input(w: World, rung_id: str) -> FortInput:
 
 def garrison_sites(w: World, rung_id: str) -> list:
     """EVERY `garrison` Site in `rung_id`'s subtree, in `World.sites` order -- the walls `fortification_of` compounds
-    (`fort_input`) and the walls a `besiege` march wears (CP-T04-06, `loop/effects_combat.py::_eff_march`). One owner for
-    which Sites are a settlement's garrison, so what a siege lowers is exactly what a storm then reads."""
+    (`fort_input`). The one owner for which Sites are a settlement's garrison."""
     here = _subtree(w, rung_id)
     return [s for s in w.sites.values() if s.kind == "garrison" and s.rung in here]
 
@@ -4136,12 +4140,29 @@ def place_seizable_by(w: World, via: str, rid: str) -> Optional[str]:
     return mine if purview_reaches(w, w.offices[via], rid) else None
 
 
+def besiegers(w: World) -> list:
+    """THE COMMANDERS IN THE MIDDLE OF A SIEGE THAT STILL STANDS (v17 M.D7: `Person.under_way` with no last day, `at_work`), in id order."""
+    return [p for _id, p in sorted(w.persons.items()) if p.under_way is not None and p.under_way.until == NO_END and at_work(w, p) is not None]
+
+
+def siege_host(w: World, act) -> list:
+    """WHO SITS BEFORE THE WALLS UNDER THE SIEGE `act`: the commander and the people who would set out with him from where he stands (`marching_host`); his army is with him. No state is
+    stored: the host is read when asked. [ASSUMPTION; Jordan to correct: the men who joined or left the station since the march are counted or not]"""
+    return marching_host(w, act.actor, act.via)
+
+
+def relief_of(w: World, faction: Optional[str], rung: str):
+    """THE SIEGE A MARCH BY `faction` ON `rung` WOULD RELIEVE, or `None`: a standing siege of another faction on a place `faction` holds."""
+    act = siege_pressed_by(w, rung) if faction is not None and holder_faction_of(w, rung) == faction else None
+    return act if act is not None and seat_faction(w, act.via) != faction else None
+
+
 def siege_pressed_by(w: World, place: str):
     """THE THREAT A `surrender` ANSWERS (CP-T04-07, AM-C-12): the `march` Act whose `Invested` band pressed a siege on `place`
     AND STILL STANDS -- its commander is in the middle of it (v17 M.D7: `Person.under_way`, `at_work`), in this season or a later one -- or `None`; of several, the one begun last. The Act, not its actor: the actor is who receives the place, and `via`
     names the seat he pressed it through. Read-only; the declared unfought `march` (CP-T04-04, held) joins it here when it lands."""
     TRACE.query("siege_pressed_by", "resolver")
-    on = [u for p in w.persons.values() if p.under_way is not None and p.under_way.until == NO_END and (u := at_work(w, p)) is not None and subject_of(u.act) == place]
+    on = [u for p in besiegers(w) if (u := p.under_way) and (subject_of(u.act) == place or place in towns_shut_by(w, subject_of(u.act)))]
     return max(on, key=lambda u: (u.begun, u.act.id)).act if on else None
 
 
@@ -4327,10 +4348,28 @@ def townsfolk(w: World, rid: str) -> list[str]:
     if w.rungs.get(rid) is None:
         return []
     if w.rungs[rid].kind not in SUBTREE_OCCUPATION_KINDS:
-        return [p for r in sorted(descendants(w, rid)) if r in w.rungs and w.rungs[r].kind in SUBTREE_OCCUPATION_KINDS
-                and (held := governing_hold(w, r)) is not None and held.object == rid for p in townsfolk(w, r)]
+        return [p for r in towns_shut_by(w, rid) for p in townsfolk(w, r)]
     here, residence = _subtree(w, rid), residence_of(w)
     return [p for p in dict.fromkeys(_present_in(w, here)) if p in w.persons and w.persons[p].is_cohort and residence.get(p) in here and not restrained(w, p, DETAIN_KIND)]
+
+
+def towns_shut_by(w: World, target: str) -> list:
+    """THE TOWNS A MARCH ON `target` STANDS AGAINST: `target` itself where it is a settlement, else the settlements held through it (a march on the land is a march on its towns)."""
+    if target not in w.rungs:
+        return []
+    if w.rungs[target].kind in SUBTREE_OCCUPATION_KINDS:
+        return [target]
+    return [r for r in sorted(descendants(w, target)) if r in w.rungs and w.rungs[r].kind in SUBTREE_OCCUPATION_KINDS
+            and (held := governing_hold(w, r)) is not None and held.object == target]
+
+
+def host_men(w: World, ids, faction: Optional[str]) -> int:
+    """THE MEN OF `faction`'s PEOPLE `ids`, COUNTED AS A SIEGE COUNTS THEM: each cohort's men not on a roll (`free_men`), one for each person of name (A1: a person of name is one fighter), and
+    the army of a commander among them (`army_men`, which counts its absent men too: a stated limit). Both sides of a siege are counted by it."""
+    here = [p for p in ids if p in w.persons]
+    enrolled = enrolled_men(w)
+    army, _ = army_commander(w, faction, here)
+    return sum(free_men(w, p, enrolled) if w.persons[p].is_cohort else 1 for p in here) + (army_men(army_read(w, w.records[army])[0]) if army else 0)
 
 
 def has_soldiers(w: World, faction: Optional[str], people) -> bool:
@@ -4439,9 +4478,10 @@ def away(w: World) -> dict:
     in two armies abroad has its men summed, then rounded once, under the first's treasury. `{}` when no army is abroad. Read-only."""
     TRACE.query("away", "resolver")
     abroad, treasuries = [], {}
+    sieges = {b.id: b.under_way.act for b in besiegers(w)}
     for rec, read in _armies(w):
         held = hold_force(w, rec.id)
-        on = marching(w.persons[held.subject]) if held is not None and held.subject in w.persons else None
+        on = (sieges.get(held.subject) or marching(w.persons[held.subject])) if held is not None and held.subject in w.persons else None
         if on is None:
             place = march_origin(w, held.subject) if held is not None else None
             theirs = holder_faction_of(w, place) if place is not None else None
@@ -4453,7 +4493,18 @@ def away(w: World) -> dict:
         abroad.append(read)
         for cohort in under_arms_exact(w, [read]):
             treasuries.setdefault(cohort, treasury)
-    return {c: (n, treasuries[c]) for c, n in under_arms(w, abroad).items()} if abroad else {}
+    out = {c: (n, treasuries[c]) for c, n in under_arms(w, abroad).items()} if abroad else {}
+    # THE GUARD AND SWORN COHORTS SITTING BEFORE THE WALLS WITH A BESIEGER eat from the march too: their men not on a roll, in weight units.
+    for b, act in sorted(sieges.items()):
+        treasury = seat_treasury(w, act.via)
+        if treasury is None:
+            continue
+        enrolled, per = enrolled_men(w), _module_of_role(ARMY_ORDER).under_arms_cap(1)
+        for c in siege_host(w, act):
+            if w.persons[c].is_cohort and (n := -(-free_men(w, c, enrolled) // per)) > 0:
+                units, at = out.get(c, (0, treasury))
+                out[c] = (min(w.persons[c].weight, units + n), at)
+    return out
 
 
 def standing_order(w: World, faction: Optional[str], place: Optional[str]):
@@ -7439,6 +7490,9 @@ def field_defender(w: World, via: str, rung: str) -> Optional[str]:
     holder = holder_faction_of(w, rung)
     if holder is not None and holder != mine and not passage_granted(w, mine, holder, rung):
         return holder
+    relieved = relief_of(w, mine, rung)          # a town of mine under siege: the besiegers are who a march on it meets
+    if relieved is not None:
+        return seat_faction(w, relieved.via)
     return next((f for f in sorted(faction_props(w)) if f != mine and at_war(w, mine, f) and mustered(w, rung, f)), None)
 
 
@@ -7456,6 +7510,10 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
         return ()                                  # WAR/4
     out = set(war_fields(w, p)) | set(uncontrolled_in_purview(w, p))
     out.update(field_occasions(w, p, named))
+    mine = {seat_faction(w, v) for v in _muster_seats(w, p)}
+    # A RELIEF: a town of his side that is shut in is a place he may march on, whatever he has been told of it [ASSUMPTION; Jordan to correct]
+    out.update(town for b in besiegers(w) for town in towns_shut_by(w, subject_of(b.under_way.act))
+               if holder_faction_of(w, town) in mine - {seat_faction(w, b.under_way.act.via)})
     return tuple(sorted(out))
 
 
@@ -9476,6 +9534,27 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
     return issuer, addressee
 
 
+def towns_to_yield(w: World, p: Person) -> tuple:
+    """THE BESIEGED TOWNS `p` MAY THINK OF SURRENDERING: a town a seat of his granting `dispatch` reaches, of that seat's own faction, under a siege that has stood a season (no help came),
+    that is hungry now. [ASSUMPTION; Jordan to correct: a season, and hunger; a town still fed holds out] Resolver-side and read-only; an occasion, never an admission: `surrender` is chosen or not."""
+    seats = [o for o in (t.object for t in w.seat_holds(p.id) if "dispatch" in t.granted_acts) if o in w.offices]
+    if not seats:
+        return ()
+    out, draw = set(), None
+    for b in besiegers(w):
+        if b.under_way.begun[0] >= w.tick:
+            continue
+        for town in towns_shut_by(w, subject_of(b.under_way.act)):
+            holder = holder_faction_of(w, town)
+            if holder is None or holder == seat_faction(w, b.under_way.act.via):
+                continue
+            if any(seat_faction(w, o) == holder and purview_reaches(w, w.offices[o], town) for o in seats):
+                draw = subsistence_draw(w) if draw is None else draw
+                if hunger(w, town, draw)[0] == HUNGER_STARVING:
+                    out.add(town)
+    return tuple(sorted(out))
+
+
 def petition_ignored_by(w: World, rid: str) -> Optional[str]:
     """THE ADDRESSEE WHO HOLDS THE PETITION `rid` AND HAS ANSWERED NOTHING (v12 B25.05, v14 D-21 (e)), or `None`: the first addressee in the Record's own list whose
     ledger holds its content claim (`petitions_held`' reading, guard included: a petition whose matter is a man the world no longer holds is moot in both) and no answer of his since (`_answered`). Read by WITNESS when the petition's first stage matures, so
@@ -9576,7 +9655,8 @@ OCCASION_TERMS = (
     "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
     "occupation", "withdrawal", "held",            # B23.04, S-R04.c4.05, B23.17 (below)
     "party", "restrained", "accused",              # S-R04.c3.02, B32.24, B32.25 (below)
-    "breach", "due", "errand_at", "mend_at")                   # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
+    "breach", "due", "errand_at", "mend_at",         # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
+    "siege")                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
@@ -10370,7 +10450,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              ("unrest", unrest_governors(w, p)),
              # v12 B32.04 (COL_A edit 5 [ASSUMPTION; medium; Jordan to correct; revert: drop the term, the `due` term and both `OCCASION_TERMS` names]), APPENDED LAST: THE OTHER PARTY OF
              # EACH INSTRUMENT HE READS AS BROKEN (`breaches`: `person_q.kept` below 0 over his own ledger), as `Person`. Empty for a man party to no formed instrument, and then the output is byte-identical.
-             ("breach", breaches(w, p)))
+             ("breach", breaches(w, p)),
+             # APPENDED LAST: THE BESIEGED TOWNS HE MAY THINK OF SURRENDERING (`towns_to_yield`), as `Rung` -- the occasion `siege`, which `surrender` alone answers (`narrows: true`).
+             ("siege", towns_to_yield(w, p)))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no

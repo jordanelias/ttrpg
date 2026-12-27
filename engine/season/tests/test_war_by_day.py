@@ -179,16 +179,11 @@ def test_a_march_counts_once_in_its_territory_and_its_own_fight_is_not_refused_f
 
 
 def _besieged():
-    from ..data import rosters
     w = build_realm(0)
+    w.persons[SPY].weight = 10          # a siege wants more men than stand on the walls
     d = SeasonDriver(w)
-    was = rosters.MARCH_POSTURES
-    rosters.MARCH_POSTURES = ("storm", "besiege")
-    try:
-        _on(d, 1, _march(1, posture="besiege"))
-        got = _on(d, 1 + _road_from(w))
-    finally:
-        rosters.MARCH_POSTURES = was
+    _on(d, 1, _march(1, posture="besiege"))
+    got = _on(d, 1 + _road_from(w))
     return w, d, got
 
 

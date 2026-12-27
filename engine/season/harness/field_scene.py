@@ -37,7 +37,6 @@ from __future__ import annotations
 
 import argparse
 import sys
-from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from typing import Callable, Optional
 
@@ -258,20 +257,6 @@ def ending_kind(report: "Report") -> Optional[str]:
 # ======================================================================================
 # THE PLAY
 # ======================================================================================
-@contextmanager
-def _both_postures():
-    """`march_postures: [storm, besiege]` FOR THIS WORLD'S PLAY ONLY: the roster the seam checks a march's posture against and the range the chooser fans it over
-    (`data/verbs.py::CHOICE_RANGES`), widened for the run and put back after, so the shipped `[storm]` is what every other run reads. A `Fixtures` value cannot
-    carry it (the roster is read off the module, not a world), so the widening is this one scope. B22 ships the roster as `[storm, besiege]` and deletes this."""
-    was, was_range = rosters.MARCH_POSTURES, verbs.CHOICE_RANGES[rosters.MARCH_POSTURE_KEY]
-    both = tuple(was) + tuple(p for p in (rosters.BESIEGE,) if p not in was)
-    rosters.MARCH_POSTURES, verbs.CHOICE_RANGES[rosters.MARCH_POSTURE_KEY] = both, both
-    try:
-        yield
-    finally:
-        rosters.MARCH_POSTURES, verbs.CHOICE_RANGES[rosters.MARCH_POSTURE_KEY] = was, was_range
-
-
 def _records(w: World, tick0: int) -> tuple:
     """Each band Event of a field or a siege in the log, as a `FieldRecord`, in order. A season is the ticks since the build (`w.tick` advances once a season)."""
     out = []
@@ -376,7 +361,7 @@ def play(seed: int, policy: Policy, seasons: int = 2) -> Report:
         apply_orders(w, policy)         # a WRITE, the one `on_build` makes: the standing orders are the army's own record, given before any season as `install` raised it
         held.update(w=w, tick0=w.tick, asked=set(), named=_named(w))
         held["before"] = _row(w, held["named"])
-    out = scenarios.run("field", seed, seasons, pick=None if policy.march is None else pick, on_build=on_build,      # the `field` row's `scope` widens `march_postures` (`_both_postures`)
+    out = scenarios.run("field", seed, seasons, pick=None if policy.march is None else pick, on_build=on_build,
                         host=PlayHost(playing, deciders={FIELD_ROLE: window_decider(policy)} if policy.march is not None else {}))
     w, named = out["world"], held["named"]
     before, after = held["before"], _row(w, named)
