@@ -140,6 +140,9 @@ def calendar(self, token: Token, lap: int = 0) -> list[Event]:
         due = d.get("due_at")
         if d.get("fired") or due is None or (due, due_day(d)) > (w.tick, last):
             continue
+        if "list" in d and not world_q.list_waits(w, did):       # v19 COURT: nothing on its list is left -- it closes and does not sit
+            w.write("Date", token, lambda d=d: d.update(fired=True, closed=True), record_kind="Date", fieldname="fired", driver="Event")
+            continue
         day, _at = (max(first, due_day(d)) if due == w.tick else first), len(w.log)
         vacant = not d.get("holder")
         TRACE.decision(f"date {did} came due", "S24",

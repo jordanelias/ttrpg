@@ -2586,7 +2586,7 @@ CITED_KEY = "cited"
 # `cites`. The act's own band is the `answered_band` of each (`queries/inputs.py::ANSWERED_STAGE`). Read by `queries/world_q.py::filings`; bound by no cell and not a choice (as `CITED_KEY`).
 ANSWERS_KEY = "answers"
 # B27.01 (PRES §4.5): `NEW_ITEMS_KEY` IS WHAT A RE-OPENING ACT BRINGS THAT IS NEW, a tuple of ids, each a held item (a `Claim` in the actor's own ledger or a Record he holds, `cites`' sense) the matter's earlier
-# case files do not already carry as `filed` or `excluded`. Carried by an `open_case` or `carry` on a matter a dismissal or lapse bars; with it the `fresh` conjunct is waived for that act (`loop/resolve.py::_admits`,
+# case files do not already carry as `filed`. Carried by an `open_case` or `carry` on a matter a dismissal or lapse bars; with it the `fresh` conjunct is waived for that act (`loop/resolve.py::_admits`,
 # `queries/world_q.py::something_new`). Bound by no cell, dropped by `binding_of`, and not a choice (no `CHOICE_RANGES` entry: a computed act carries none, so it never re-opens a barred matter).
 NEW_ITEMS_KEY = "new_items"
 # v12 B32.05 (COL_A edit 4): `FORM_KEY` IS A CHOICE WHOSE RANGE IS FILTERED PER CANDIDATE -- the `instruments.yaml` forms the verb makes whose `grantor_act` the exercised

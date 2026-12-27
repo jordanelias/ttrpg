@@ -521,14 +521,15 @@ def test_every_ending_of_a_sitting_leaves_a_durable_write():
 
 
 def test_an_adjourned_stage_is_found_on_the_file_by_a_later_sitting():
-    """A bench that adjourns (the sitting ends `budget` on the bench member's own `adjourn`) leaves ONE `adjourned` stage on the case file, under the act of the member who adjourned, and
-    the Event reads `adjourned`; the next sitting of the matter on the same file finds it (the file holds 1 `adjourned` stage before it sits, and the stage stays one after it), and its own
-    ending reads by its band. CONTROL: the same sitting with its last move `rule` writes no `adjourned` stage; a sitting whose item names no case file writes none either."""
+    """A bench that adjourns (the sitting ends `budget` on the bench member's own `adjourn`) disposes of nothing (v19 COURT): the matter stays docketed, ONE `adjourned` stage is left on the case file, under the
+    act of the member who adjourned, and the Event reads `adjourned`; the next sitting of the matter on the same file finds it (the file holds 1 `adjourned` stage before it sits, and the stage stays one after
+    it), and its own ending reads by its band. CONTROL: the same sitting with its last move `rule` writes no `adjourned` stage; a sitting whose item names no case file writes none either."""
     from dataclasses import replace as _replace
 
     from ..data.matrix import WriteClass
     from ..harness import governance_spine as G
     from ..loop.driver import mint_token
+    from ..queries import world_q
     from ..queries.inputs import is_adjourned
     from ..seam import Resolution
     from .test_sc_proceeding_host import _beat, _planted
@@ -548,15 +549,11 @@ def test_an_adjourned_stage_is_found_on_the_file_by_a_later_sitting():
     file = w.records["rec:oc"]
     before = list(file.stages)
     w.tick = G.HEARING_OPENS
-    first = [e for e in sit(w, d, "dt1", "adjourn") if e.kind == "matter.determined"]
+    first = [e for e in sit(w, d, "dt1", "adjourn") if e.kind == "matter.undetermined"]
     w.log.extend(first)
     assert first and file.stages == before + [("adjourned", "p_mid")] and adjournments(w, "rec:oc") == 1
     assert G.hearing_ending(w, PARTY) == "adjourned"
-    for item in w.docket:                                           # the matter is back before the room (the disposal took it off), the file the same, the first edge spent
-        item["matter"] = PARTY
-    for t in w.tenures:
-        if t.kind == "oblige" and t.subject == PARTY:
-            t.until = w.tick
+    assert world_q.docketed(w, PARTY) and not [t for t in w.tenures if t.kind == "oblige" and t.subject == PARTY]      # still before the room, nothing bound
     assert adjournments(w, "rec:oc") == 1                   # what the next sitting reads, before it sits
     w.tick += 1
     second = [e for e in sit(w, d, "dt2", "rule") if e.kind == "matter.determined"]

@@ -3998,7 +3998,7 @@ rosters:
       WHICH VERBS FILE THE ITEMS THEY CITE -- a list of verbs. A listed verb's act may carry `cites` (held claim ids and Record ids) and `answers` (the filed stages it
       answers), and `loop/resolve.py::_admits` refuses it BEFORE THE DRAW when a cite is not held, is of a kind the matter's row does not admit, or contradicts an item already
       standing for the citer's own side, or an answer names no filed stage of the other side (`queries/world_q.py::filings`, the one reader); the verb's effect then writes the
-      case file's stages by the speech's own band (`queries/inputs.py`: `filed`, `excluded`, `answered`). ONE LOADER, `data/verbs.py::FILING_VERBS`, refused at import when a
+      case file's stages by the speech's own band (`queries/inputs.py`: `filed`, `answered`). ONE LOADER, `data/verbs.py::FILING_VERBS`, refused at import when a
       member names a verb the table lacks or one whose row writes no `Record.stages`. [ASSUMPTION; medium; Jordan to correct; revert: empty `values`, and no act is
       refused for its cites; the stage writes stay, filing nothing.]
     values: [speak]

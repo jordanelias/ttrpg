@@ -16,7 +16,7 @@ from dataclasses import replace
 from typing import Optional
 
 from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID, SUCCESSIONS
-from ..data.days import FIRST_DAY, day_after, first_free, season_days
+from ..data.days import FIRST_DAY, day_after, season_days
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
 from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
@@ -581,7 +581,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     else:
         if any(not x.get("fired") and named in (None, x["due_at"]) and (x.get("caller"), x["venue"], x["holder"]) == (a.actor, venue, a.via) for x in w.dates.values()):
             return NO_CHANGE
-        due = first_free(w.fixtures, world_q.booked_days(w).get(a.actor, set()) | world_q.days_called(w, a.actor), max(lawful, (int(named), FIRST_DAY)) if named is not None else lawful, world_q.COURT_DAYS)
+        due = world_q.first_court_day(w, a.actor, max(lawful, (int(named), FIRST_DAY)) if named is not None else lawful)
         if named is not None and due[0] != int(named):
             return NO_CHANGE
     did = H(w.world_seed, w.tick, a.actor, f"convene:{a.via or '-'}:{venue or '-'}:{due[0]}.{due[1]}")

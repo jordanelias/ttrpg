@@ -953,8 +953,13 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             out.append(Candidate(verb, subject, operands=c_ops))
                         # B24.27 (EVID_B edit 6; FI_05_B E-1): AND THE SPEECH THAT CITES, where he holds claims about the matter a speech could be admitted on -- the one variant citing
                         # ALL of them (`held_cites`), each with the `Said` it carries (`CITED_KEY`, copied out of his own ledger now, as `said` is), and the Records he holds whose content names the matter (`held_record_claims`' `subject`, B24.43: a Record's id is cited, its content claim is the reading that names the matter). It rides a plain speech's score terms; what it costs is the room learning the items and their chain (E-7).
-                        # NEVER ON HIS OWN PLEA (`subject == p.id`): the ledger arm weighs the opponent's deeds and reads 0.0 where the opponent is the actor (`world_q.proofs`), so a citing variant there is a speech no proof backs.
-                        if cites_of and subject != p.id:
+                        # ON HIS OWN PLEA (`subject == p.id`, v19 COURT) HE CITES PAPERS, NOT CLAIMS: his own deeds are no defence, and what he holds that `citable` admits (a paper about him, or the one
+                        # his matter rests on) is filed on his own side.
+                        if cites_of and subject == p.id:
+                            papers = tuple(sorted(t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in citable))
+                            if papers:
+                                out.append(Candidate(verb, subject, operands={**c_ops, CITES_KEY: papers, CITED_KEY: {}}))
+                        elif cites_of:
                             if subject not in held_of_entity:
                                 held_of_entity[subject] = held_cites(p.ledger, subject)
                             cited_held = tuple(c for c in held_of_entity[subject] if c.id in citable)      # NOT `held`: that name is the person's titles above (`OWN_TITLE_DECLINES`), read by every later verb of this call

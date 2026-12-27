@@ -391,3 +391,87 @@ def test_a_judge_far_off_rides_to_the_court_he_is_called_to_and_judges_the_day_h
     his = [(a.verb, a.day) for a in w.acts if a.actor == OUTSIDER]
     assert ("move", 19) in his and [e.day for e in w.log if e.kind == "travel.moved"][:1] == [40], (his, done)
     assert all(day == 40 for verb, day in his if verb == "determine") and any(verb == "determine" for verb, _day in his), (his, done)
+
+
+def _called_for_day_1(w, *called):
+    """`d1`, a court of `VENUE` called for day 1 and sitting, the matter on its list, each of `called` holding word of it."""
+    w.dates["d1"] = {"id": "d1", "venue": VENUE, "holder": SEAT, "due_at": 0, "due_day": 1, "fired": True, "caller": DUKE, "called": (DUKE, PARTY), "list": (PARTY,)}
+    w.docket[0]["date"] = "d1"
+    for pid in called:
+        w.persons[pid].ledger.append(Claim(f"c_word_{pid}", pid, "d1", "date.scheduled", True, 0, "told_by", 100, "own"))
+    w.discard_caches()
+
+
+def test_a_bench_that_adjourns_holds_the_matter_over_to_a_new_day_of_that_court(monkeypatch):
+    """v19 COURT (v17 M.B4): no sentence, the case stays, the court gets a later day, nobody rules it before that day, and it is ruled on when the day comes."""
+    from dataclasses import replace as _replace
+
+    from ..data.matrix import WriteClass
+    from ..loop.driver import mint_token
+    from ..queries.inputs import is_adjourned
+    from ..seam import Resolution
+    from .test_sc_proceeding_host import _beat, _planted
+
+    w = _town(monkeypatch)
+    d = SeasonDriver(w)
+    _seat_a_judge(w, OUTSIDER)
+    _stands(w, OUTSIDER, VENUE)
+    _called_for_day_1(w, PARTY, OUTSIDER)
+    beats = [_beat(1, "p_low", "for", 0.1), _replace(_beat(2, OUTSIDER, "against", -0.1), move="adjourn")]
+    act = _act("dt1", "determine", actor=OUTSIDER, via="off_second", subject=PARTY)
+    w.acts.append(act)
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", _planted(beats, ended="budget")))
+    w.log.extend(out)
+    assert "matter.undetermined" in _kinds(out) and "matter.determined" not in _kinds(out), _kinds(out)
+    assert not [t for t in w.tenures if t.kind == "oblige" and t.subject == PARTY], "an adjourned matter is not disposed of"
+    assert any(is_adjourned(st) for st in w.records["rec:oc"].stages)
+    (item,) = world_q.docketed(w, PARTY)
+    new = w.dates[item["date"]]
+    assert item["date"] != "d1" and not new.get("fired") and (new["venue"], new["holder"]) == (VENUE, SEAT), (item, new)
+    assert (new["due_at"], new["due_day"]) > (0, 3), "not on the days of the court that adjourned"
+    assert not world_q.WorldReader(w, OUTSIDER, via="off_second").read(PARTY, "bench:off_second"), "nobody rules on it before its new day"
+    _play(w, [])
+    w.discard_caches()
+    sat = [e.day for e in w.log if e.kind == "date.fired"]
+    assert sat == [new["due_day"]] and [day for _who, day in _judged(w) if day == new["due_day"]], (sat, _judged(w), new)
+
+
+@pytest.mark.parametrize("emptied", [True, False], ids=["emptied", "control"])
+def test_a_called_court_with_nothing_left_on_its_list_does_not_sit(monkeypatch, emptied):
+    w = _town(monkeypatch)
+
+    def watch(w, d):
+        if d.day == 19 and emptied:
+            for item in w.docket:
+                item["matter"] = None
+    _play(w, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=40))], watch=watch)
+    assert [e.day for e in w.log if e.kind == "date.fired"] == ([] if emptied else [40])
+    (did,) = w.dates
+    assert world_q.court_over(w, did)
+    if emptied:
+        assert not world_q.courts_of(w, w.persons[DUKE], (0, 19)), "nobody is held to a court that will not sit"
+
+
+@pytest.mark.parametrize("pressed", [False, True], ids=["at-leisure", "with-a-need-he-may-not-pass-over"])
+def test_an_accused_cites_the_paper_he_holds_about_himself_in_his_defence(monkeypatch, pressed):
+    """v19 COURT: he is asked at the court on its day, and what he files is on his own side -- and no less where a want of his heads his questions."""
+    from ..boot.chooser import chooser
+    from ..queries.inputs import is_filed
+    from ..state.carriers import Proposition, Record
+
+    w = _town(monkeypatch)
+    if pressed:
+        w.propositions["want"] = Proposition("want", "OUGHT", DUKE, "the Duke thrives", True, 0)
+        w.add_tenure(Tenure("t_want", PARTY, "want", "commit", since=0))
+        monkeypatch.setattr(world_q, "opens_mandatory", lambda w_, p, pid: True)
+    w.records["paper"] = Record("paper", VENUE, "petition", subject_matter={"terms": PARTY, "to": None, "from": VENUE})
+    w.add_tenure(Tenure("t_paper", PARTY, "paper", "hold", since=0))
+    d, real = SeasonDriver(w), chooser(w, verbs=frozenset({"speak"}))
+
+    def choose(p, v, s, ask):
+        if p.id == DUKE:
+            return [_act("cv", "convene", subject=VENUE, when=0, day=40)] if d.day == 1 else []
+        return real(p, v, s, ask) if p.id == PARTY else []
+    d.season(choose, None, contest_max_depth=1)
+    filed = [st for r in w.records.values() if r.kind == "case" for st in r.stages if is_filed(st)]
+    assert [(st[2], st[4]) for st in filed if st[4] == "paper"] == [("against", "paper")], (filed, [(a.verb, a.actor, a.payload) for a in w.acts if a.verb == "speak"])

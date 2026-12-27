@@ -538,7 +538,7 @@ def noted(w: Any, p: Any, off: Any, kept: Kept, now: tuple) -> Kept:
     open_now = {plan_key(r.candidate.verb, r.candidate.subject, r.candidate.operands) for r in rows}
     asks = [x for r in rows if (x := answers_him(r)) is not None]
     booked = tuple(((b["season"], b["day"]), b["days"], b["asked"] if b["asker"] == p.id else b["asker"], b["acts"][0].verb, subject_of(b["acts"][0])) for b in mine)
-    called = tuple((when, w.dates[did]["venue"], next(c.id for c in p.ledger if c.subject == did and c.predicate == world_q.SCHEDULED_KIND)) for did, when in world_q.courts_of(w, p))
+    called = tuple((when, w.dates[did]["venue"], next(c.id for c in p.ledger if world_q.tells_of_sitting(w, c, did))) for did, when in world_q.courts_of(w, p))
     # An offer is formed on what is asked of him, so a pick may be missing from one and be in the next: it is past doing only where, by the newest he has heard, what it is about is no more.
     # `exists:<class>` is also what a refusal reads of the wrong kind of thing (a Record of a person's id), which says nothing of whether it stands.
     stands: dict = {}                                   # what is no more, by the claim that says so; `None` for what he has newest heard stands
