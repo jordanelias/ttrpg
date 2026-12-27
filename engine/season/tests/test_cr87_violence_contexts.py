@@ -461,7 +461,14 @@ def _dispute(w) -> None:
 def test_enmity_forms_only_with_both_conjuncts(monkeypatch):
     """A dispute joined to a hostile stance at or below the floor forms `fight` on its subject under `enmity`; the dispute alone,
     the hostile stance alone, and a stance above the floor each form none. At the control floor (-2.0, the revert) the same man forms none.
-    FALSIFIER: drop either conjunct from the reader and the matching negative arm reads red."""
+    FALSIFIER: drop either conjunct from the reader and the matching negative arm reads red.
+    THE CONTEXT IS ALIVE AT THE SHIPPED FLOOR (`HAP_C` "Gate", its lower half; -0.16, `H-1321`; nothing planted): a man with a reason whose rows read -4 of 25 forms the fight and
+    one whose rows read -3 does not. The realm's own lower bound is a reading, not a test (`H-1321`)."""
+    for weight, formed in ((4, 1), (3, 0)):
+        w = P.tiny_world()
+        _dispute(w)
+        _grudge(w, valence=-1, weight=weight)
+        assert len(_enmity_fights(w, _q())) == formed, (weight, DEFAULT_FIXTURES.get("enmity_floor"))
     w = P.tiny_world()
     _dispute(w)
     assert person_q.holds_dispute(w.persons[A], B)
@@ -477,17 +484,6 @@ def test_enmity_forms_only_with_both_conjuncts(monkeypatch):
     _grudge(w2, valence=-5, weight=5)
     assert person_q.held_against(w2.persons[A], B) and not person_q.holds_dispute(w2.persons[A], B)
     assert not _fights(w2, _q()), "a hostile stance with no reason is no enmity"
-
-
-def test_the_context_is_alive_at_the_shipped_floor_and_dead_one_step_weaker():
-    """`HAP_C` "Gate", its lower half, at the SHIPPED `enmity_floor` (-0.16, `H-1321`; nothing planted): a man with a reason whose rows read -4 of 25 forms the fight, and one whose
-    rows read -3 does not. The realm's own lower bound is a reading, not a test (`H-1321`)."""
-    for weight, formed in ((4, 1), (3, 0)):
-        w = P.tiny_world()
-        _dispute(w)
-        _grudge(w, valence=-1, weight=weight)
-        assert person_q.holds_dispute(w.persons[A], B)
-        assert len(_enmity_fights(w, _q())) == formed, (weight, DEFAULT_FIXTURES.get("enmity_floor"))
 
 
 def _rival(w) -> None:
@@ -723,7 +719,7 @@ def _seated(w) -> set:
 def test_the_realm_has_not_returned_to_slaughter():
     """`HAP_C` "Gate", its upper half, at the shipped floor: over one whole season on two seeds, fewer than one `fight` attempted under `enmity` per seed-season (one a season means the
     old regicide has returned). ZERO IS EXPECTED AND ALLOWED HERE: at -0.16 no first season holds one at seeds 0 to 7. That the context can fire at all is
-    `test_the_context_is_alive_at_the_shipped_floor_and_dead_one_step_weaker`; the realm's two-season band, its lower bound included, is a reading in `H-1321`."""
+    `test_enmity_forms_only_with_both_conjuncts`; the realm's two-season band, its lower bound included, is a reading in `H-1321`."""
     from ..harness import populated
     counts = []
     for seed in BAND_SEEDS:
