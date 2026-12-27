@@ -161,9 +161,8 @@ def _bounded(v: float, clamp: bool) -> float:
     return max(-STANCE_MAX, min(STANCE_MAX, v)) if clamp else v
 
 
-#: The kinds that say a seat changed hands (`person_q`, derived off the rows): news newer than a `held_by` claim outdates it. Less a kind emitted at a band that writes
-#: nothing (`appointment.resisted`, `succession.contested`): the try was lost, and whoever held the seat holds it still.
-HOLD_NEWS = (HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS) - {k for r in VERB_TABLE.values() for d, ks in r.emits_by_degree.items() if not r.writes_by_degree.get(d) for k in ks}
+#: The kinds that say a seat changed hands (`person_q`, derived off the rows): news newer than a `held_by` claim outdates it.
+HOLD_NEWS = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS
 
 
 def _holders_of(p: Person, seat: str, memo: Optional[dict]) -> tuple:

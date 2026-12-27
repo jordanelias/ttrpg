@@ -124,6 +124,11 @@ class Tenure:
         return self.until is None
 
     @property
+    def ran_out(self) -> bool:
+        """Ended because its term matured, not because somebody closed it early."""
+        return self.until is not None and self.term is not None and self.until >= self.term.matures_at
+
+    @property
     def imposed(self) -> bool:
         """A determination imposed this edge (an `oblige` sentence); it is not an oath the holder swore."""
         return isinstance(self.payload, dict) and DETERMINED_BY in self.payload
