@@ -874,7 +874,7 @@ def settle_efforts(cands: list, scores: dict, score: Callable, fx: "Fixtures", m
 
     `off` returns its arguments untouched (the CONTROL); a verb that has no believed chance to ask, a
     chance of `None`, and `odds_weighting` `none` all leave a variant scoring as its base, so the base stays.
-    `most(c)`, where given, is a score no effort can take `c` past. The others under its base are the least any effort costs it, so one that could not win
+    `most(v)`, where given, is a score no variant like `v` can pass, whatever its effort. The others under its base are the least any effort costs it, so one that could not win
     even at that score and that price is not weighed: no chance is asked, and the choice is the same.
     Returns `(cands, scores)` for the kept set, `scores` keyed on `id(c)` as `score_order` wants."""
     if _npc_effort_arm(fx) == "off":
@@ -894,9 +894,11 @@ def settle_efforts(cands: list, scores: dict, score: Callable, fx: "Fixtures", m
     for c in cands:
         base = scores[id(c)]
         best, best_net, best_score = c, base, base
-        if _writing_bands(c) is not None and (most is None or most(c) - price(base, base, 1) > base - ATTRIBUTION_EPS):
+        if _writing_bands(c) is not None:
             for e in range(1, per):
                 v = Candidate(c.verb, c.subject, {**(c.operands or {}), EFFORT: e})
+                if e == 1 and most is not None and most(v) - price(base, base, 1) <= base - ATTRIBUTION_EPS:
+                    break
                 raw = score(v)
                 if raw <= base:
                     continue                # the price is never negative, so a variant that does not out-score its base cannot win
@@ -1337,7 +1339,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         cands, _scores = settle_confidences(cands, _scores)       # B11.10: a telling in confidence and one not are one opportunity
         cands, _scores = settle_conclusions(cands, _scores, p, fx, draw)    # B11.75: where his ledger names several doers, one suspect, drawn by support
         # At certain odds (`odds` None) no believed chance holds a term down, and one that is a loss is left out: every effort's score is at or under it.
-        cands, _scores = settle_efforts(cands, _scores, score, fx, lambda c: ltr_sum(max(0.0, t) for t in score_terms(p, c, fx, memo, None, q)))
+        cands, _scores = settle_efforts(cands, _scores, score, fx, lambda v: ltr_sum(max(0.0, t) for t in score_terms(p, v, fx, memo, None, q)))
         ranked = score_order(cands, _scores)
         # ⚠ KEYED ON `id(c)` AND THAT IS SAFE HERE, NARROWLY: `cands` holds every Candidate alive
         # for the whole of this call, so no id can be recycled underneath the dict. A Candidate is
