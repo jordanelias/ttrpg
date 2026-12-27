@@ -70,17 +70,17 @@ Yes for new wars, plots and grants of office or land. No for hunger and occupati
 
 ## The nine requirements
 
-The plan's second measure. Each requirement is a list of conditions, and each condition names a command. "Typed" is what the project's file says (readings of 18 December, on older code). "Today" is what those commands gave on `401adbd5e`. The command behind `register --requirements` only checks that the typed words agree with each other; it runs nothing.
+The plan's second measure. Each requirement is a list of conditions, and each condition names a command. "Typed" is what the project's file says (readings of 18 December, on older code). "Today" is what those commands gave on `401adbd5e`. The command behind `register --requirements` only checks that the typed words agree with each other; it runs nothing. In short: two requirements (2 and 7) read fully met today; 3 and 9, typed "met", do not.
 
 | Requirement, in short | Typed | Today |
 |---|---|---|
 | 1. Decisions spread to others | partial | two of three hold; the third **cannot be taken** |
 | 2. Decisions affect later decisions | met | met |
 | 3. Scene follows scene | met | **one of three fails**: a stored fingerprint of a season no longer matches |
-| 4. All scales of play | partial | @R4@ |
+| 4. All scales of play | partial | five of nine hold, but not the same five: rule by government **now holds** (typed "no"), settlement building **now fails** (the "work" verb was never done). Also failing: two office powers are rarely used, and no beaten side was seen to move away after a battle |
 | 5. Every verb built out | not met | not met: 32 to 35 of 75 verbs built out after two seasons; the third condition **cannot be taken** |
 | 6. Goals and convictions | partial | one holds, **one typed "yes" now fails** (world 1: what a person cares about decides 57.7% of close choices, against 58.4% when everyone is given the same values); one **cannot be taken** |
-| 7. Memory, feeling, partial knowledge | partial | @R7@ |
+| 7. Memory, feeling, partial knowledge | partial | **all four conditions hold** (two were typed "no") |
 | 8. Choices not perfectly rational | partial | two hold; the third **cannot be taken** |
 | 9. Chains of events are chancy | met | **one of five fails** (a second stored fingerprint); one **cannot be taken**; three hold |
 
@@ -169,6 +169,7 @@ t_sheet exit=0 secs=14 :: python -m pytest engine/season/tests -q -k test_creati
 t_valley exit=0 secs=128 :: python -m pytest engine/season/tests/test_valley.py engine/season/tests/test_in37_chronicle.py -q
 t_none_dec exit=5 secs=7 :: python -m pytest engine/season/tests -q -k test_none_decider_equals_no_decider
 t_field_grid exit=0 secs=539 :: python -m pytest engine/season/tests/test_field_scene.py engine/season/tests/test_squad_field.py -q
+aperture4 exit=0 secs=5594 :: python -m engine.season.harness.aperture 4 --seeds 0 1 2
 tests/valoria/test_army_battle.py -k test_none_decider_equals_no_decider : 1 passed (run by hand)
 ```
 
@@ -195,4 +196,9 @@ decision_spread --persons:  100 of 100 hold values
 aperture 2 (two seasons), seeds 0|1|2:  built out 35 | 34 | 32 of 75
     seat-gated verbs done through a seat: requisition 0|2|0, determine 0|0|6, open_case 3|0|2, the other six above 0 at all three
     challenge done 22 | 28 | 18
+aperture 4 (four seasons), seeds 0|1|2:  fought fields 9 | 2 | 6, unopposed 17 | 31 | 15, stance marks on the losing side 11 | 3 | 8
+    beaten side offered a way out 3 | 5 | 6, left 0 | 0 | 0
+    requisition 0 | 6 | 0, determine 8 | 6 | 12, work 0 | 0 | 0, build 8 | 6 | 7, found 3 | 2 | 4
+    built out 37 | 37 | 39 of 75
+pytest test_field_scene.py test_squad_field.py: 21 passed.  test_valley.py test_in37_chronicle.py: 26 passed, 1 skipped.
 ```
