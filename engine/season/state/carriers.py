@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Mapping, NamedTuple, Optional
 
-from ..data.days import MET, WROTE
+from ..data.days import DRAFT, MET, WROTE
 from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX
@@ -779,7 +779,7 @@ class Scene:
     @property
     def wrote(self) -> int:
         """v17 M.C: the written pieces it spends of his five: one per act that is one. An order and a first reply are none."""
-        return sum(1 for a in self.acts if a.form == WROTE)
+        return sum(1 for a in self.acts if a.form in (WROTE, DRAFT))     # FORGERY: a drafted paper is one of his five too
 
     @property
     def spends(self) -> dict:

@@ -7126,7 +7126,8 @@
             "restore",
             "tend",
             "destroy_record",
-            "carry"
+            "carry",
+            "forge"
           ]
         },
         "said_slants": {
@@ -11450,8 +11451,8 @@
           "small": false
         },
         "forge": {
-          "how": "alone",
-          "days": 1,
+          "how": "drafting",
+          "days": 0,
           "small": false
         },
         "forgive": {
@@ -12829,6 +12830,7 @@
         {
           "verb": "forge",
           "public": false,
+          "regard_sign": -1,
           "difficulty": "plain",
           "difficulty_note": "B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`).",
           "capability": "copying",

@@ -60,6 +60,10 @@ lanes:
           When the holder of a great seat dies, kin or else the house's own officers claim it and everything it held goes with it;
           a child waits on the widow regent; a king who abdicated does not claim again; a refused appointment is not news of a
           filled seat; and the news of an emptied seat reaches the realm (`tests/test_v19_succession.py`).
+      - batch: v19 FORGERY (2026-12-27)
+        added: 2
+        behaviour: >-
+          a forgery spends a written piece, not days, and is slipped to the person it is for without a meeting; with no written piece left nobody forges
   engine:
     base: 1017
     warrants: []

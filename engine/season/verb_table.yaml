@@ -147,7 +147,7 @@ reach:
   conceal:          {how: alone, days: 1, small: false}
   create_record:    {how: alone, days: 1, small: false}
   "evade / defy":   {how: alone, days: 1, small: false}
-  forge:            {how: alone, days: 1, small: false}
+  forge:            {how: drafting, days: 0, small: false}  # FORGERY: a written piece, sent to nobody
   forgive:          {how: alone, days: 1, small: false}
   construe:         {how: alone, days: 1, small: false}
   survey:           {how: alone, days: 1, small: false}
@@ -879,6 +879,7 @@ verbs:
     source:      "W3 -- #353 `:1899` names it and Part E omits it. Modelled on `transfer`, whose scarcity property (§27.1) it must share: the second party on an emptied larder gets a DIFFERENT Event, not a raise. B12c.14: `14_VERBS_MATERIAL_B` §3, CR-49."
   - verb:        "forge"
     public:      false
+    regard_sign: -1     # FORGERY: it is made against the person the paper names (`decision/choose.py::stance_referent`), so a grudge pulls toward it
     difficulty:  "plain"
     difficulty_note: "B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`)."
     capability:  "copying"

@@ -36,7 +36,7 @@ from typing import Any, Callable, NamedTuple, Optional
 from engine.dice_engine import fmath
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
-from ..data.days import LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
+from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import CHALLENGE_KIND, FORM_KEY, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
@@ -46,6 +46,7 @@ from ..data.verbs import (
     counterparty_of, prize_step, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
+from ..data.rosters import PASSED_KEY, SHOWN_KEY
 from ..data.rosters import FORM_KEY
 from ..gaps import Unspecified
 from ..data.matrix import Step
@@ -206,6 +207,9 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     row = VERB_TABLE.get(c.verb)
     if fx.get("stance_polarity") == "legacy" or row is None:
         return own
+    # FORGERY: a drafted paper is made against the person it names (`to`), so he is who it is weighed toward, not the paper copied.
+    if row.how == "drafting":
+        return (getattr(c, "operands", None) or {}).get(row.counterparty) or own
     # ED-FA-0059: an answer to a writ is regarded toward whoever HIS OWN ledger names as holding the seat that sent it (else the seat id), not toward the paper.
     sent_by = (getattr(c, "operands", None) or {}).get(ISSUER_SEAT_KEY)        # a bare stand-in candidate carries no operands
     if sent_by is not None:
@@ -1571,7 +1575,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             held += longer if held >= sc.at else 0
             packed.add(chance)
             continue
-        if r.form in left and left[r.form] <= 0 or r.calls and left[MET] <= 0:
+        spends = WROTE if r.form == DRAFT else r.form
+        if spends in left and left[spends] <= 0 or r.calls and left[MET] <= 0:
             continue
         if r.form == ORDER and leans is not None and (c.verb, c.subject) in ordered:
             continue
@@ -1579,7 +1584,16 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if r.form == WORK and need > 1:      # H-2355 [ASSUMPTION; Jordan to correct; revert: drop this branch]
             carried = Candidate(c.verb, c.subject, {k: v for k, v in (c.operands or {}).items() if k != EFFORT})
         a = act(carried, r.form, None)
-        days = days_taken([a], [r])
+        with_it, reaches = [], [r]
+        shown = (c.operands or {}).get(SHOWN_KEY)
+        if shown is not None:           # FORGERY: forged to be handed to `shown`, who stands here (`give` is face to face), in his next act
+            paper = f"rec:{a.id}"
+            hand = Candidate("give", paper, {"subject": paper, "to": shown, PASSED_KEY: True})
+            rh = allow.reach(hand.verb, _payload_of(hand), None)
+            if rh.form in left and left[rh.form] <= 0:
+                continue
+            with_it, reaches = [(hand, rh)], [r, rh]
+        days = days_taken([a, *(act(h, x.form, None) for h, x in with_it)], reaches)
         at, free, holds = take_days(day, held, days, r.form, r.beside)
         if days and r.form != WORK and not r.leaves and at + days - 1 > allow.end:
             # An act at effort that no longer fits is done without it, as one the budget could not carry was; anything else waits.
@@ -1596,14 +1610,18 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if days and at > allow.last:
             wait(c)                      # his days in this stretch are gone, or his work has them: it waits
             continue
-        sc = _Packed([a], [carried], days, c, at, bool(days) and held >= at)
+        handing = [act(h, x.form, None) for h, x in with_it]
+        for _h, x in with_it:
+            if x.form in left:
+                left[x.form] -= 1
+        sc = _Packed([a, *handing], [carried, *(h for h, _x in with_it)], days, c, at, bool(days) and held >= at)
         day, held = free, holds
         scenes.append(sc)
         packed.add(chance)
         if r.form == REPLY:
             answered.add((r.other, c.subject))
-        if r.form in left:
-            left[r.form] -= 1
+        if spends in left:
+            left[spends] -= 1
         if r.calls:
             left[MET] -= 1
         if r.form == ORDER:
