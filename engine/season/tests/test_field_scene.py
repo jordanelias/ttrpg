@@ -127,7 +127,7 @@ def test_field_event_names_the_orders_that_fired_and_the_actions_taken(monkeypat
 
 
 @pytest.mark.stretches(1)
-def test_two_policies_end_in_different_bands():
+def test_two_policies_end_in_different_bands(monkeypatch):
     """SCN gate 1 (B20.11): `field_scene.play` at one seed under two policies (storm at once; besiege then storm) ends in different bands with different
     persons hurt; the same policy at two seeds differs. The policies are written here (B20.12 lands `POLICIES`): a `Policy` is what the seat's player
     chooses -- the posture to march with this season (or none), and the answer at a window.
@@ -136,7 +136,16 @@ def test_two_policies_end_in_different_bands():
     world drew, in order) and on `hurt` (the persons whose `body` fell); an equal pair at every seed read is the choice being cosmetic.
     Season 0 is read alone as well: it is the policy's, whatever the cap. Game state: the real fold's Events and Persons of the `field` scenario.
     Lane: season_loop; suite: mb."""
+    from dataclasses import replace
     from ..harness import field_scene as FS
+    from ..harness import scenarios
+    row = scenarios.SCENARIOS["field"]
+
+    def manned(seed=0):            # v19 TOWN WALLS: the holder's own men stand at the target after its duke has marched off, or the march meets nobody
+        w = row.build(seed)
+        give_men(w, FS._army_holder(w, FS.FOE), "off_skald_chief", at=FS.TARGET)      # sworn to a seat that does not march with the duke
+        return w
+    monkeypatch.setitem(scenarios.SCENARIOS, "field", replace(row, build=manned))
     storm = FS.Policy("storm", march=lambda sight: "storm" if sight.season == 0 else None)
     besiege_then_storm = FS.Policy("besiege_then_storm", march=lambda sight: "besiege" if sight.season == 0 else "storm")
     # seed 1 for the pair, one stretch a season (the mark above): the storm of season 0 fights a field and the siege of season 0 fights none, and both runs leave persons hurt. At seed 0 the duke who holds

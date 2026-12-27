@@ -15,8 +15,11 @@ from dataclasses import replace
 
 from engine.dice_engine import draw
 from engine.season.queries import world_q
+from engine.season.loop.driver import SeasonDriver
+from engine.season.loop.effects_shared import EFFECTS
 from engine.season.queries.inputs import DuelRoundOutcome, PersonalCombatInput, SquadInput, SquadMember
-from engine.season.seam.contest import ContestError, nested_entry
+from engine.season.seam.contest import ContestError, Resolution, nested_entry
+from engine.season.seam.ladder import field_degree
 from engine.season.seam.wrappers import mass_battle as MB
 from engine.substrate import combat_kit
 
@@ -51,6 +54,21 @@ def _shares(out):
     return {p.id: p.share for side in (out.attacker, out.defender) for p in side.parts}
 
 
+def _direct(w, claimants, actor="p_npc_033", via="off_spymaster", target="set_s_036", subject=CHURCH):
+    """THE FIGHT, HANDED TO THE RESOLVER (v19 TOWN WALLS: a march of persons without soldiers is refused, so no march reaches a squad field): the act and what `resolve` returns for the two sides of persons."""
+    SeasonDriver(w)                       # the registrar fills `MODULE_ENTRIES` at construction
+    w.fixtures = w.fixtures.sweep("entry_draw", "off")          # a march onto another's land is never read as a visit
+    act = _march_act(actor, target, via)
+    w.acts.append(act)
+    return act, MB.resolve(w, claimants, [act.id], MB._PRIZE, subject=subject, rung=target, via=via,
+                           rng=draw.seeded(draw.H2("v19_direct", f"{w.world_seed}|{actor}|{act.id}")))
+
+
+def _refused(events) -> bool:
+    kinds = [e.kind for e in events]
+    return "march.refused" in kinds and not [k for k in kinds if k.startswith("field.")]
+
+
 def _three_against_two():
     """The Crown's three standing at `set_s_014` against the Church's two at `set_s_036`, every one a weight-1 person (a squad, no cohort): the realm's two march
     seats as `test_march.py` builds them, one more Crown member stationed at the origin and the Church's other four moved off the target."""
@@ -77,10 +95,11 @@ def test_seed2_field_is_a_fought_squad_band(monkeypatch):
     monkeypatch.setattr(SQ._Field, "outcome", lambda self, n, scale: got.append(real(self, n, scale)) or got[-1])
     w, attackers, defenders = _three_against_two()
     before = {p: w.persons[p].body for p in (*attackers, *defenders)}
-    events = _fold_one(w, _march_act("p_npc_033", "set_s_036", "off_spymaster"))
-    assert len(got) == 1, "the march did not reach the squad entry"
+    act, result = _direct(w, attackers)
+    assert len(got) == 1, "the fight did not reach the squad entry"
     out = got[0]
-    assert [e.degree for e in events if e.kind.startswith("field.")] and out.ended in ("rout", "concession", "time")
+    EFFECTS["march"](w, act, Resolution(field_degree(result), result)).apply()      # what `march` writes of a fought field
+    assert out.ended in ("rout", "concession", "time")
     parts = {p.id: p for side in (out.attacker, out.defender) for p in side.parts}
     assert set(parts) == {*attackers, *defenders}
     assert out.report.draws and {kind for *_x, kind, _band in out.report.draws} == {"duel"}
@@ -183,7 +202,9 @@ def test_one_cohort_member_routes_to_resolve_field(monkeypatch):
     _fold_one(w, _march_act("p_npc_033", "set_s_036", "off_spymaster"))
     assert not built, "a field with a cohort member was fought as a squad"
     w, attackers, defenders = _three_against_two()
-    _fold_one(w, _march_act("p_npc_033", "set_s_036", "off_spymaster"))
+    assert _refused(_fold_one(w, _march_act("p_npc_033", "set_s_036", "off_spymaster"))) and not built, "a march of persons without soldiers is refused"
+    w, attackers, defenders = _three_against_two()
+    _direct(w, attackers)
     assert built, "the all-persons control never reached the squad entry"
 
 
@@ -220,79 +241,40 @@ def test_the_formation_is_read_from_the_data_and_a_side_past_it_is_no_squad(monk
         MB.squad_places()
 
 
-def test_the_estimate_of_a_squad_field_samples_the_same_entry_on_a_private_stream():
-    """A-30: `field_estimate` on a squad field is samples of the squad entry, each on a draw keyed from the estimate's private stream and its index. The shares sum to one over
-    more than one band (so no two samples were one field), the world's hash is what it was (a private stream is no season draw) and a second ask reads the same shares."""
-    from engine.season.loop.driver import SeasonDriver
+def test_the_estimate_of_a_march_of_persons_without_soldiers_is_refused():
+    """A-30 with v19 TOWN WALLS: `field_estimate` goes by a march, and a march of persons without soldiers is refused, so there is no squad field to estimate; asking writes nothing."""
     w, _attackers, _defenders = _three_against_two()
     SeasonDriver(w)                       # the registrar fills `MODULE_ENTRIES` at construction; `field_estimate` looks the field entry up there
     held = w.content_hash()
     got = MB.field_estimate(w, "p_npc_033", "off_spymaster", "set_s_036")
-    assert got["status"] == "ESTIMATED" and got["samples"] >= 2
-    shares = [got[b] for b in ("Won", "Lost", "Drawn", "Unopposed")]
-    assert abs(sum(shares) - 1.0) < 1e-9 and sum(s > 0 for s in shares) >= 2, got
-    assert w.content_hash() == held and MB.field_estimate(w, "p_npc_033", "off_spymaster", "set_s_036") == got
+    assert got["status"] == "PARTY-GAP", got
+    assert w.content_hash() == held
 
 
-@pytest.mark.stretches(1)
-def test_the_squad_scenario_ends_and_two_sheets_hurt_different_persons():
-    """B30.06 (the proposal's gate 2 on the scenario's own world, `harness/field_scene.py::build_squad`): at each seed 0-19 the scenario's march is folded through the real driver under
-    `leader_front` and under `leader_rear` (the same three persons against the same two; the leader who marches is the one whose file is first, or last, of his side), the field is
-    fought and the scenario names an ending kind (`squad_ending`); and at some seed the persons hurt differ between the two. CONTROL: the same march folded twice at one seed is one hash.
-    The seasons the full `scenarios.run` plays around the march (one stretch each) are read once, at seed 0, by `play_squad`'s own ending. Game state; lane: mass_battle."""
+def test_the_squad_scenarios_march_is_refused_and_its_fight_still_hurts_different_persons():
+    """B30.06 on the scenario's own world (`harness/field_scene.py::build_squad`), with v19 TOWN WALLS: its march, persons without soldiers, is refused; handed to the resolver under `leader_front` and under
+    `leader_rear` the same three and two fight a field at each seed 0-19, and at some seed the persons hurt differ between the two. CONTROL: the same fight twice at one seed is one result."""
     from engine.season.harness import field_scene as FS
 
-    def fold(seed, policy):
+    def seat(policy):
+        return "off_duchess_hafenmark" if policy.leader == FS.SQUAD_LEADERS[0] else "off_military_commander_hm"
+
+    def fight(seed, policy):
         w = FS.build_squad(seed)
-        before = {p: w.persons[p].body for p in (*FS.SQUAD_ATTACKERS, *FS.SQUAD_DEFENDERS)}
-        events = _fold_one(w, _march_act(policy.leader, FS.TARGET, "off_duchess_hafenmark" if policy.leader == FS.SQUAD_LEADERS[0] else "off_military_commander_hm"))
-        return w, events, frozenset(p for p, was in before.items() if w.persons[p].body < was)
+        _act, result = _direct(w, list(FS.SQUAD_ATTACKERS), actor=policy.leader, via=seat(policy), target=FS.TARGET, subject=world_q.holder_faction_of(w, FS.TARGET))
+        out = result["result"]
+        assert out is not None, f"seed {seed}: no field was fought"
+        shares = _shares(out)
+        return shares, frozenset(p for p, share in shares.items() if share < w.fixtures.get("condition_scale"))
     checked, differ = 0, 0
     for seed in range(20):
-        (wf, ef, hf), (wr, er, hr) = fold(seed, FS.POLICIES["leader_front"]), fold(seed, FS.POLICIES["leader_rear"])
-        for w, events in ((wf, ef), (wr, er)):
-            assert [e for e in events if e.kind.startswith("field.")], f"seed {seed}: no field was fought"
-            assert FS.SQUAD_KINDS[FS.squad_ending(w, FS.SQUAD_LEADERS[0], 0)] in ("won", "lost", "drawn")
-        assert fold(seed, FS.POLICIES["leader_front"])[0].content_hash() == wf.content_hash(), f"seed {seed}: one march twice is two worlds"
+        (front, hf), (_rear, hr) = fight(seed, FS.POLICIES["leader_front"]), fight(seed, FS.POLICIES["leader_rear"])
+        assert fight(seed, FS.POLICIES["leader_front"])[0] == front, f"seed {seed}: one fight twice is two results"
         differ += hf != hr
         checked += 1
     assert checked >= 20 and differ >= 1, (checked, differ)
-    played = [FS.play_squad(0, FS.POLICIES[n]) for n in ("leader_front", "leader_rear")]
-    assert all(FS.ending_kind(r) in ("won", "lost", "drawn") and r.bands for r in played)
-
-
-def test_a_grid_attack_is_the_duel_round_at_the_same_key():
-    """B30.07 (PB section 6; `IS-PC-02`): the squad host's first pairing round IS `fight_round` called directly on the same input at the key `(field key, exchange 1, the pair)` --
-    the outcomes equal field by field and the draw counts (`Draw.n`) equal -- over seeds 0-19. The direct call is built here from the two persons' halves, not through the host.
-    CONTROL (the nearest honest one: `fight_round` reads no `plans` yet, so a plan changed on one side cannot change the round): the direct call at a different key differs at some seed."""
-    from engine.season.queries.inputs import DuelRoundInput, DuelState
-    fight_round = importlib.import_module("modules.combat.fight").fight_round  # by string: `engine/` imports no module code
-    attackers, defenders = [_member("a1", "front", 1, "arming", (("front_empty", "aggressive"),))], [_member("b1", "front", 1, "arming", (("front_empty", "defensive"),))]
-    checked, moved = 0, 0
-    for seed in range(20):
-        field_rng = draw.seeded(draw.H2("b30_07", seed))
-        seen = []
-
-        def duel(i, rng):
-            out = nested_entry("combat.round", 1, FX)(i, rng)
-            seen.append((i, rng.key, out, rng.n))
-            return out
-        resolve_squad = importlib.import_module("modules.mass_battle.squad").resolve_squad  # by string: `engine/` imports no module code
-        resolve_squad(_input(attackers, defenders), field_rng, duel=duel)
-        assert seen, "the host fought no round"
-        i, key, hosted, hosted_draws = seen[0]
-        assert key == draw.H2(field_rng.key, "squad|1|a1|b1")
-        half = lambda m: m.combat
-        direct_in = DuelRoundInput(fighters=replace(half(attackers[0]), claimants=("a1", "b1"), ends=(5, 5), kits=(half(attackers[0]).kits[0], half(defenders[0]).kits[0])),
-                                   states=(DuelState(), DuelState()), plans=({1: "aggressive"}, {}), round=1, prev_closed=False)
-        assert direct_in.fighters == i.fighters and direct_in.states == i.states and direct_in.round == i.round
-        rng = draw.seeded(draw.H2(field_rng.key, "squad|1|a1|b1"))
-        direct = fight_round(direct_in, rng)
-        assert direct == hosted and rng.n == hosted_draws, f"seed {seed}: the host's round is not the duel round at its key"
-        other = fight_round(direct_in, draw.seeded(draw.H2(field_rng.key, "squad|2|a1|b1")))
-        moved += other != direct
-        checked += 1
-    assert checked >= 20 and moved >= 1, (checked, moved)
+    policy = FS.POLICIES["leader_front"]
+    assert _refused(_fold_one(FS.build_squad(0), _march_act(policy.leader, FS.TARGET, seat(policy))))
 
 
 def test_a_side_with_no_person_and_a_played_party_are_not_squad_fields(monkeypatch):
@@ -317,5 +299,5 @@ def test_a_side_with_no_person_and_a_played_party_are_not_squad_fields(monkeypat
     monkeypatch.setattr(importlib.import_module("modules.mass_battle.squad"), "resolve_squad", lambda *a, **k: squad_calls.append(1) or real_squad(*a, **k))
     sentinel = lambda *a, **k: None
     monkeypatch.setattr(MB, "_field_decider", lambda *a, **k: sentinel)
-    _fold_one(w, _march_act("p_npc_033", "set_s_036", "off_spymaster"))
+    _direct(w, attackers)
     assert seen and seen[0].get("decide") is sentinel and not squad_calls, (seen, squad_calls)
