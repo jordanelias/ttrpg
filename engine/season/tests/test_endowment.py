@@ -138,6 +138,8 @@ def test_a_settlement_override_comes_before_its_territory_row(monkeypatch):
     assert endowment_for(GROUND, sid, "T5") == ("school",)
     assert endowment_for(GROUND, _settlements("T5")[1], "T5") == ("field", "field")
     assert endowment_for(UNIFORM, sid, "T5") == ("harbour",)          # the control reads no override
+    monkeypatch.setattr(FX, "SITE_ENDOWMENT", {**FX.SITE_ENDOWMENT, "settlement": {sid: ()}})
+    assert endowment_for(GROUND, sid, "T5") == ()                     # an empty override is a row, not a missing one
 
 
 def _bands(w) -> dict:

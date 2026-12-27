@@ -2106,7 +2106,7 @@ def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] 
     return draw_factory(w.world_seed, lambda: year)(region, "season_spell").pick(spells)
 
 
-def without_material(w: World, rung_id: str, material: str, reach: Optional[dict] = None) -> Optional[str]:
+def without_material(w: World, rung_id: str, material: str) -> Optional[str]:
     """v19 MATERIALS (ED-SE-0105): WHY A WORKS AT `rung_id` CANNOT HAVE `material`, or `None` where it can. A territory with `some` or `lots` has its own; one with
     `none` gets it from a territory with `lots` that an open road reaches (`_beyond_towns`: war cuts it); a works in no town is served by any town of its territory.
     A rung in no territory of the geography file (a duchy, the realm, a hand-built world) is not asked. One line a player can read."""
@@ -2116,7 +2116,7 @@ def without_material(w: World, rung_id: str, material: str, reach: Optional[dict
         return None
     town = settlement_at(w, rung_id)
     towns = [town] if town is not None else [r for r, x in w.rungs.items() if x.kind == HUNGER_KIND and territory_id_of(enclosing_territory(w, r)) == here]
-    reach = _beyond_towns(w) if reach is None else reach
+    reach = _beyond_towns(w)
     if any(levels.get(territory_id_of(enclosing_territory(w, t)), {}).get(material) == "lots" for s in towns for t in (reach.get(s) or ()) if w.rungs[t].kind == HUNGER_KIND):
         return None
     return f"no {material} here, and no open road to any"
@@ -2124,7 +2124,7 @@ def without_material(w: World, rung_id: str, material: str, reach: Optional[dict
 
 def material_map(w: World, pid: str) -> Optional[str]:
     """v19 MATERIALS: what the map says where `pid` stands -- his territory's wood and iron, `no <material> here` with whether a road brings any, and `a smithy offers
-    arms` where one stands and iron can be had; `None` for a man in no town or no mapped territory."""
+    arms` where one stands (its condition above 0) and iron can be had; `None` for a man in no town or no mapped territory."""
     town = home_settlement(w, pid)
     here = territory_id_of(enclosing_territory(w, town)) if town is not None else None
     levels = geo_data.material_levels().get(here)
@@ -2135,8 +2135,8 @@ def material_map(w: World, pid: str) -> Optional[str]:
         if levels[m] == "none":
             words.append(without_material(w, town, m) or f"no {m} here; it comes by road")
         else:
-            words.append(f"{levels[m]} {m}" if levels[m] == "lots" else f"{m} enough")
-    if any(x.kind == "smithy" and settlement_at(w, x.rung) == town for x in w.sites.values()) and without_material(w, town, "iron") is None:
+            words.append(f"lots of {m}" if levels[m] == "lots" else f"{m} enough")
+    if any(x.kind == "smithy" and x.condition > 0 and settlement_at(w, x.rung) == town for x in w.sites.values()) and without_material(w, town, "iron") is None:
         words.append("a smithy offers arms")
     return "map: " + " · ".join(words)
 
@@ -3227,7 +3227,7 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
         D = Σ_k demanded(w, S, draw)[k]       what the cohorts under S need of the larder this season
         G = Σ_k delivered(w, S, draw)[k]      what the draw gives them (the next draw, when `draw` is None)
         A = Σ stores of S and every rung beneath it (`_subtree`), of the kinds `demanded` names
-            (timber, ore and coin are stored and not eaten, `rosters.yaml: subsistence_weight`)
+            (coin and arms are stored and not eaten, `rosters.yaml: subsistence_weight`)
 
       * `unmet` = D − G, in UNITS: what the draw leaves unfed under S. It is NOT `census`'s `eaters_short`,
         which COUNTS the persons short in the LAST MATTER's record (`World._subsistence_shortfall`);

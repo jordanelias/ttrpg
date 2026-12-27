@@ -1426,10 +1426,10 @@ def mint_planned_works(w: World, rows: list, anchors: dict, authored: dict, part
                 needs="a unique text id", law="v10 IN-45 -- one Record per id; a mint would replace it")
         if plan not in priced:
             raise Unspecified(
-                f"{whose} plans {plan!r}, which is no priced `rung_kinds` or `site_kinds` member",
+                f"{whose} plans {plan!r}, which neither `works_cost` nor `works_needs` names",
                 "engine/season/venues.yaml -- planned_works",
                 needs="a plan `found` or `build` can make: a `works_cost` or `works_needs` row",
-                law="v9 IN-28 (H-166 limit 1) -- a plan with no price has nobody to pay for it")
+                law="v9 IN-28 (H-166 limit 1) -- a works nothing can make is dead data")
         if isinstance(terms, bool) or not isinstance(terms, int) or terms < 1:
             raise Unspecified(
                 f"{whose} declares terms {terms!r}", "engine/season/venues.yaml -- planned_works",

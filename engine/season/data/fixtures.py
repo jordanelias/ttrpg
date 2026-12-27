@@ -302,7 +302,8 @@ def endowment_for(fixtures: "Fixtures", sid: str, territory: str) -> tuple:
     if mode == "uniform":
         return () if ruin else SITE_ENDOWMENT["uniform"]
     if mode == "ground":
-        return SITE_ENDOWMENT["settlement"].get(sid) or (() if ruin else SITE_ENDOWMENT["ground"][territory])
+        own = SITE_ENDOWMENT["settlement"].get(sid)            # `[]` is an override too: a place whose ground yields nothing
+        return own if own is not None else (() if ruin else SITE_ENDOWMENT["ground"][territory])
     raise Forbidden(
         f"endowment_mode {mode!r} is no arm", "data/fixtures.py", needs="`uniform` (the control) or `ground`",
         law="CP-T08-02 -- an arm outside the two is refused, never read as the control")

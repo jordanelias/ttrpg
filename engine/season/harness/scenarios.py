@@ -653,7 +653,8 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
 def board_lines(w: World, pid: str) -> list:
     """The board's lines for `pid`, printed before each stretch's offered acts: `play_surface.board(w.persons[pid], w.fixtures)` rendered one line a row (a `dossier` row, the suspects
     line, a held document). A person the world no longer holds has no board. It prints what he holds and nothing of the world's truth (A-49): a claim's own fields, its support
-    and the ids of his claims that disagree with it."""
+    and the ids of his claims that disagree with it. THE ONE EXCEPTION is the first line, `world_q.material_map` (v19 MATERIALS): it reads the world, so it also says whether
+    war has shut the road to wood or iron now."""
     p = w.persons.get(pid)
     lines: list = []
     where = None if p is None else world_q.material_map(w, pid)

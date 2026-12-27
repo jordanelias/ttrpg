@@ -4,7 +4,7 @@ Holds the pair that grows the
 world rather than only wearing it down (`ARCH` F.20): `found` mints a Rung of whatever kind a works
 plans, `build` mints a Site at condition 0. `_works_named` (what a works names, plans and is placed
 at) is this pair's own reading of their operand and stays local -- nothing outside `found`/`build` calls it; so does `_cost` (v9
-IN-28, `H-166`: what a plan costs the works' rung, `rosters.yaml: works_cost`). See `effects_shared.py`
+IN-28, `H-166`: what a founding costs the works' rung, `rosters.yaml: works_cost`; `build` pays no counted goods, v19 MATERIALS). See `effects_shared.py`
 for `effect_for`, `_operand` and the shared §10-ladder refusal `_decline_ascent`. v9 IN-12 step 11
 adds `raze`, the closer of `H-166` limit 3: the one verb that ends a Rung (`w.rungs` shrinks).
 """

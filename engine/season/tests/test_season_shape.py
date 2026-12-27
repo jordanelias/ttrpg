@@ -3488,7 +3488,7 @@ def test_w9_check5_every_declared_exercises_verb_runs_or_is_recorded_not_assesse
 
 #: v19 FIELDS: NOTHING BUILT WEARS ON THE CLOCK ANY MORE (ED-SE-0106), so a test of the clock's chain PLANTS a rate for the kinds its world builds; the chain it reads is unchanged.
 def _wearing():
-    return P.DEFAULT_FIXTURES.sweep("wear_per_season", {**P.DEFAULT_FIXTURES.get("wear_per_season"), "harbour": 10, "seam": 10, "body": 10})
+    return P.DEFAULT_FIXTURES.sweep("wear_per_season", {**P.DEFAULT_FIXTURES.get("wear_per_season"), "harbour": 10, "body": 10})
 
 
 def _w4_run(seasons: int, seed: int = 0, condition: int | None = None):

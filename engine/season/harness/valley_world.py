@@ -178,8 +178,8 @@ def _works(w: World, planned: list, persons: list) -> None:
     for row in planned:
         rid, plan, terms = row["id"], row["plan"], row["terms"]
         if rid in w.records or plan not in priced or isinstance(terms, bool) or not isinstance(terms, int) or terms < 1:
-            _refuse(f"`valley.yaml` planned work {rid!r} is a duplicate id, an unpriced plan {plan!r} or has terms {terms!r}", "planned_works",
-                    "a unique id, a priced plan and a positive whole number of terms")
+            _refuse(f"`valley.yaml` planned work {rid!r} is a duplicate id, plans {plan!r} that neither `works_cost` nor `works_needs` names, or has terms {terms!r}", "planned_works",
+                    "a unique id, a `works_cost` or `works_needs` plan and a positive whole number of terms")
         for k in ("at", "rung"):
             if row[k] not in w.rungs:
                 _refuse(f"`valley.yaml` planned work {rid!r} names {k} {row[k]!r}, which the file does not build", "planned_works", "a rung the file builds")
