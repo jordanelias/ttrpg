@@ -837,7 +837,7 @@ def carried_matter(w: World, petition: Optional[str]) -> Optional[str]:
 def petition_venue(w: World, actor: str, petition: Optional[str]) -> Optional[tuple]:
     """B28.04 (S1-D §1, "Exact edits" 2) -- THE ROOM A PETITION IS CARRIED TO: `(venue, arrangement)` or `None`.
 
-    WHERE THE WALK STARTS (v17 COURTS/1): at the `Office.rung` of each live seat the first addressee (`to`) holds, in `seat_holds` order; an addressee with no seat at a rung: where they are (on a road, where they set out from); a paper addressed to
+    WHERE THE WALK STARTS (v17 COURTS/1; v19 OFFICIALS): at the `Office.rung` of each live seat the first addressee (`to`) holds, the rungs over the petitioner's ground first and the nearest of those first, the rest in `seat_holds` order; an addressee with no seat at a rung: where they are (on a road, where they set out from); a paper addressed to
     nobody: where the actor is; an addressee who is nowhere (dead): no venue. [ASSUMPTION; medium; Jordan to correct]
 
     A PETITION FOR A COUNCIL'S COUNT (v18 COUNCIL/2) starts at the rung it names, whoever it is addressed to (`matters_awaiting`'s own walk): the council over the land to be levied hears it, not one over the
@@ -856,7 +856,8 @@ def petition_venue(w: World, actor: str, petition: Optional[str]) -> Optional[tu
     to = next(iter(addressees_of(rec.subject_matter)), None) if rec is not None else None
     seats = [w.offices[t.object].rung for t in w.seat_holds(to) if w.offices[t.object].rung is not None] if to else []
     counted = _counted_rung(w, petition)
-    starts = [petition_matter(w, petition)] if counted else seats or [s for s in (place_of(w, to or actor) or ground_of(w, to or actor),) if s is not None]
+    chain = ancestry(w, ground_of(w, actor)) if ground_of(w, actor) is not None else []      # v19 OFFICIALS: of an addressee with several seats, the one over the petitioner's ground first, the nearest such rung
+    starts = [petition_matter(w, petition)] if counted else sorted(seats, key=lambda s: chain.index(s) if s in chain else len(chain)) or [s for s in (place_of(w, to or actor) or ground_of(w, to or actor),) if s is not None]
     asked = ARRANGEMENTS[row]["disposes"] == RECORD_DISPOSAL or _is_person_id(w, matter)
     council = members_of(w, PARLIAMENT) if counted else ()
     own = bench_seats(w, w.persons[matter]) if counted and matter in w.persons else ()      # where the asker himself judges, the men beneath him do not judge him

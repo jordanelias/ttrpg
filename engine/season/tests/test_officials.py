@@ -63,3 +63,22 @@ def test_the_kings_household_and_the_cardinals_are_sworn():
                           ("off_confessor", ("off_cardinal_justice", "off_cardinal_prudence", "off_cardinal_fortitude", "off_cardinal_temperance"))):
         holders = {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live}
         assert {holders[o] for o in offices} <= set(world_q.establishment_of(w, seat)), seat
+
+
+def test_a_lord_of_two_territories_hears_a_plea_at_the_one_it_rose_from():
+    w = build_realm(0)
+    holds = {}
+    for t in w.tenures:
+        if t.kind == "hold" and t.live and t.object.startswith("off_lord_terr"):
+            holds.setdefault(t.subject, []).append(w.offices[t.object].rung)
+    lord, lands = next((l, r) for l, r in sorted(holds.items()) if len(r) > 1)
+    heard = []
+    for terr in lands:
+        pid = next(i for i in sorted(w.persons) if w.persons[i].is_cohort and terr in world_q.ancestry(w, world_q.containing_rung_of(w.persons[i])))
+        other = next(o for o in sorted(w.persons) if o not in (lord, pid) and terr in world_q.ancestry(w, world_q.home_of(w).get(o) or "r_valoria"))
+        d = SeasonDriver(w)
+        out = _fold(w, d, Act(id=f"f_{terr}", actor=pid, verb="petition", payload={"record": f"pet_{terr}", "subject": other, "to": lord,
+                                                                                 "from": world_q.containing_rung_of(w.persons[pid])}))
+        assert _kinds(out) == ["petition.filed"], _kinds(out)
+        heard.append((terr, world_q.petition_venue(w, pid, f"pet_{terr}")))
+    assert len(heard) > 1 and all(v is not None and v[0] == t for t, v in heard), heard

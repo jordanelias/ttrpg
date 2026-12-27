@@ -300,8 +300,8 @@ seats:
     note:       "[LIVE]. No `offices_draft.yaml` row; r2 03 §A.13.2 argues the Royal Family seats stay against the draft's silence. A title of the royal house, conferred through `off_king` (`off_heir`'s shape, IN-61); HAPPENINGS-B."
 
 # v19 OFFICIALS (ED-FA-0106/0107/0108, ED-SE-0101): THE LORD'S OFFICE OF A TERRITORY, one per held territory with no bench of its own, so a plea is judged there
-# before it climbs (`queries/world_q.py::petition_venue` takes the first bench up from the place). Held by a person the cast already built (`titles:`, a Lord may
-# govern several territories), so nobody new is made. Listed ahead of the T1 ministers: `seats_over` breaks a tie of rung by this order. T9 and T12 have benches
+# before it climbs (`queries/world_q.py::petition_venue` takes the first bench up from the place). Held by a person the cast already built, of the house whose land it is
+# (sworn to it, or serving it), so nobody new is made and no one holds more than two of these (`titles:`, a Lord may govern several territories). Listed ahead of the T1 ministers: `seats_over` breaks a tie of rung by this order. T9 and T12 have benches
 # already. The id is the one `establish` mints for a Lord of that territory, so play finds the office standing and does not found a second. [ASSUMPTION; Jordan to correct: who sits each; `remit_acts`; revert: delete these rows. CONTROL: delete `determine` from them.]
   - id:         off_lord_terr_T1
     post:       "Lord"
@@ -323,7 +323,7 @@ seats:
     remit_acts: [determine, convene, issue]
     conferral:  appointed
     revocation: rung_above_same_faction
-    holder:     "NPC-083"
+    holder:     "NPC-037"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
@@ -335,7 +335,7 @@ seats:
     remit_acts: [determine, convene, issue]
     conferral:  appointed
     revocation: rung_above_same_faction
-    holder:     "NPC-083"
+    holder:     "NPC-033"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
@@ -347,7 +347,7 @@ seats:
     remit_acts: [determine, convene, issue]
     conferral:  appointed
     revocation: rung_above_same_faction
-    holder:     "NPC-083"
+    holder:     "NPC-036"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
@@ -359,7 +359,7 @@ seats:
     remit_acts: [determine, convene, issue]
     conferral:  appointed
     revocation: rung_above_same_faction
-    holder:     "NPC-083"
+    holder:     "NPC-008"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
@@ -395,7 +395,7 @@ seats:
     remit_acts: [determine, convene, issue]
     conferral:  appointed
     revocation: rung_above_same_faction
-    holder:     "NPC-073"
+    holder:     "NPC-082"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
@@ -407,7 +407,7 @@ seats:
     remit_acts: [determine, convene, issue]
     conferral:  appointed
     revocation: rung_above_same_faction
-    holder:     "NPC-073"
+    holder:     "NPC-074"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
@@ -431,7 +431,7 @@ seats:
     remit_acts: [determine, convene, issue]
     conferral:  appointed
     revocation: rung_above_same_faction
-    holder:     "NPC-071"
+    holder:     "NPC-081"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
@@ -443,7 +443,7 @@ seats:
     remit_acts: [determine, convene, issue]
     conferral:  appointed
     revocation: rung_above_same_faction
-    holder:     "NPC-071"
+    holder:     "NPC-072"
     obligees:   []
     source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
