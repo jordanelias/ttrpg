@@ -223,6 +223,13 @@ rows:
     by:      "DR-3 · §20 makes `witness` the only minter, and it is not an act"
     emits:   "`claim.deposited`"
   - kind:    "Person"
+    field:   "remembered"
+    steps:   [WIT]
+    class:   "INTERIOR"
+    social:  "false"
+    by:      "MEMORY (v19; ED-IN-0320): the opinion kept of a deed the ledger cap forgets, written by the forgetting"
+    emits:   "`claim.deposited`"
+  - kind:    "Person"
     field:   "coherence"
     steps:   [RES]
     class:   "ACTS"

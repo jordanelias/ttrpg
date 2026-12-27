@@ -24,7 +24,7 @@ from ..state.gate import Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import FORM_KEY
+from ..data.rosters import CHALLENGE_KIND, FORM_KEY, GROUNDS_KEY
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     PERSON_DIED, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
@@ -57,7 +57,7 @@ from ..epistemic import (CHANNEL_PREDICATES, RUNG_EXISTS, SEEN_PREDICATE, found_
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
-from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, WRIT_ANSWERED_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, WRIT_ANSWERED_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said
@@ -685,6 +685,43 @@ def keep_holders(self, events: list) -> None:
     self._holders.update(_holders_by(self.w, events, self.w.tick))
 
 
+def forget(w, token, p, cap: int, cited) -> None:
+    """`p`'s ledger cut to `cap`, and the opinion that rested on what left it KEPT (`ED-IN-0320`: a person's opinion of nobody moves on the day
+    a deed is forgotten). Which leaves first is `held_longer`'s rank, then S20/S34's key; `regard` of each referent the leaving claims bear on is
+    read before and after, and the difference is folded into `Person.remembered` (`keep_opinions`)."""
+    fx, decay = w.fixtures, w.fixtures.claim_decay()
+    rank = held_longer(p, cited)
+    referents = opinions_resting_on(p, ledgers.evict_over_cap(list(p.ledger), cap, w.tick, decay, rank))
+    before = {r: regard(p, r, fx) for r in referents}
+    # ⚠ `while`, NOT `if`: one deposit can mint SEVERAL claims -- `claim_subjects` returns one
+    # per `StateChange` under the `per_change` rule -- and a single `if` pops exactly one, so the
+    # ledger would settle above `cap`, which is not the bound `H-09` declares.
+    while len(p.ledger) > cap:
+        # S20/S34: EVICTION RANKS ON `confidence_live x recency` ONLY, NEVER SALIENCE.
+        # ⚠ THROUGH THE GATE: #353 `:1061-1064` -- *"either the gate applies the write, or direct
+        # assignment is made impossible"*. The gate requires an emission only at MATTER, so an
+        # INTERIOR eviction passes without one -- which is also a finding worth naming: **a claim
+        # leaving a ledger is a real state change that Part D gives no kind, so nobody can
+        # witness a forgetting.** That is `(Person, claim_ledger)`'s version of `H-86`.
+        # The comparator's owner is `state/ledgers.py` (04 §A.2:149); this closure is the
+        # gated write that applies it. ⚠ ONE CLAIM PER WRITE: `World.write` mints one gate
+        # receipt, one `TRACE.write` row and one `self.writes` entry per call, and
+        # `harness/report.py`'s "N writes through the gate" plus `_trace_counts` (compared by
+        # `harness/delta.py` between two runs) count those, so draining every excess claim in
+        # one write would change those counts whenever one deposit evicts more than one.
+        # State-wise the two are identical. The second positional argument to `w.write` is the
+        # driver's own `Token` for this step (`token`, this function's own parameter).
+        def _evict():
+            ledgers.evict_over_cap(p.ledger, len(p.ledger) - 1, w.tick, decay, rank)
+        w.write("claim_ledger", token, _evict,
+                record_kind="Person", fieldname="claim_ledger", driver="Event")
+    lost = {r: d for r in referents if (d := before[r] - regard(p, r, fx))}
+    if lost or p.remembered:
+        fade = decay / fx.get("confidence_default") if fx.get("grievance_fades") else 0.0
+        w.write("remembered", token, lambda: keep_opinions(p, lost, w.tick, fade),
+                record_kind="Person", fieldname="remembered", driver="Event")
+
+
 # -- WITNESS -- barrier 4 -- THE JOIN (S28) -----------------------------
 def witness(self, token: Token, events: list[Event]) -> int:
     w = self.w
@@ -1031,29 +1068,12 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 fan.append((pid, e, ch))
     # THE CAP, ONE BODY FOR EVERY DEPOSIT THAT CAN FILL A LEDGER: the fan's, and since v9 FI-03 the found
     # deposit after it (one rule, two callers -- the loop below called it inline until then).
-    def _cap(p, w=w, token=token, cap=cap) -> None:
-        # ⚠ `while`, NOT `if`: one deposit can mint SEVERAL claims -- `claim_subjects` returns one
-        # per `StateChange` under the `per_change` rule -- and a single `if` pops exactly one, so the
-        # ledger would settle above `cap`, which is not the bound `H-09` declares.
-        while len(p.ledger) > cap:
-            # S20/S34: EVICTION RANKS ON `confidence_live x recency` ONLY, NEVER SALIENCE.
-            # ⚠ THROUGH THE GATE: #353 `:1061-1064` -- *"either the gate applies the write, or direct
-            # assignment is made impossible"*. The gate requires an emission only at MATTER, so an
-            # INTERIOR eviction passes without one -- which is also a finding worth naming: **a claim
-            # leaving a ledger is a real state change that Part D gives no kind, so nobody can
-            # witness a forgetting.** That is `(Person, claim_ledger)`'s version of `H-86`.
-            # The comparator's owner is `state/ledgers.py` (04 §A.2:149); this closure is the
-            # gated write that applies it. ⚠ ONE CLAIM PER WRITE: `World.write` mints one gate
-            # receipt, one `TRACE.write` row and one `self.writes` entry per call, and
-            # `harness/report.py`'s "N writes through the gate" plus `_trace_counts` (compared by
-            # `harness/delta.py` between two runs) count those, so draining every excess claim in
-            # one write would change those counts whenever one deposit evicts more than one.
-            # State-wise the two are identical. The second positional argument to `w.write` is the
-            # driver's own `Token` for this step (`token`, this function's own parameter).
-            def _evict(p=p):
-                ledgers.evict_over_cap(p.ledger, len(p.ledger) - 1, w.tick, w.fixtures.claim_decay())
-            w.write("claim_ledger", token, _evict,
-                    record_kind="Person", fieldname="claim_ledger", driver="Event")
+    cited = frozenset(i for r in w.records.values() if r.kind == CHALLENGE_KIND and isinstance(r.subject_matter, dict)
+                      for i in r.subject_matter.get(GROUNDS_KEY, ()))
+
+    def _cap(p) -> None:
+        if len(p.ledger) > cap:
+            forget(w, token, p, cap, cited)
 
     def _deposit(p, c, e, also=(), found=False) -> None:
         """THE ONE GATED DEPOSIT: `c` into `p`'s own ledger, emitting `claim.deposited` caused by the

@@ -245,12 +245,12 @@ def _str_bytes(s: str) -> bytes:
     return b"s%d:%b" % (len(b), b)
 
 
-def _object_head(cls: type) -> tuple:
-    """A dataclass's encoding prefix and its fields in declaration order, encoded once per class."""
-    head = _OBJECT_HEADS.get(cls)
+def _object_head(cls: type, omit=None) -> tuple:
+    """A dataclass's encoding prefix and its fields in declaration order, encoded once per class and per set of fields left out."""
+    head = _OBJECT_HEADS.get((cls, omit))
     if head is None:
-        names = tuple(f.name for f in _dc_fields(cls))
-        head = _OBJECT_HEADS[cls] = (
+        names = tuple(f.name for f in _dc_fields(cls) if not omit or f.name not in omit)
+        head = _OBJECT_HEADS[(cls, omit)] = (
             b"o" + _str_bytes(cls.__name__) + b"%d:" % len(names),
             tuple((n, _str_bytes(n)) for n in names))
     return head
@@ -282,7 +282,8 @@ def _encode_into(v: Any, out: bytearray, ordered: bool = False) -> None:
     elif t is bool:
         out += b"T" if v else b"F"
     elif hasattr(t, "__dataclass_fields__"):
-        prefix, names = _object_head(t)
+        omit = getattr(t, "_UNWRITTEN_EMPTY", None)
+        prefix, names = _object_head(t, omit and tuple(n for n in omit if not getattr(v, n)))
         out += prefix
         for n, nb in names:
             out += nb
@@ -483,7 +484,7 @@ def _decode_object(name: str, fields: dict) -> Any:
         raise _SnapshotError(f"no class {name!r} in the snapshot's type table")
     declared = (set(cls._DECLARED) if getattr(cls, "_DECLARED", None) is not None
                 else set(cls._fields) if hasattr(cls, "_fields") else {f.name for f in _dc_fields(cls)})
-    if set(fields) != declared:
+    if set(fields) | set(getattr(cls, "_UNWRITTEN_EMPTY", ())) != declared:
         raise _SnapshotError(f"{name} holds {sorted(declared)}, the snapshot {sorted(fields)}")
     if getattr(cls, "_DECLARED", None) is not None:                  # `Rung`: not a dataclass
         rest = dict(fields)

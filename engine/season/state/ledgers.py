@@ -31,12 +31,14 @@ def eviction_key(confidence: float, recency: int) -> float:
     return confidence * (recency + 1)
 
 
-def evict_over_cap(ledger: list, cap: int, tick: int = 0, decay: int = 0) -> list:
+def evict_over_cap(ledger: list, cap: int, tick: int = 0, decay: int = 0, held=None) -> list:
     """Sort `ledger` in place by `eviction_key(present_confidence(c.confidence, c.when, tick, decay), c.when)`
     -- the confidence a holder has the claim at NOW, not the one it was deposited at -- and pop from the front until
     `len(ledger) <= cap`. Returns the evicted claims, in eviction order. The sort is stable, so the
-    list stays sorted after each pop -- the same claims leave as when each pop re-sorted first."""
-    ledger.sort(key=lambda c: eviction_key(present_confidence(c.confidence, c.when, tick, decay), c.when))
+    list stays sorted after each pop -- the same claims leave as when each pop re-sorted first.
+
+    `held(c)`, where given, ranks before the key: a lower rank leaves first (`queries/person_q.py::held_longer`)."""
+    ledger.sort(key=lambda c: (0 if held is None else held(c), eviction_key(present_confidence(c.confidence, c.when, tick, decay), c.when)))
     evicted = []
     while len(ledger) > cap:
         evicted.append(ledger.pop(0))

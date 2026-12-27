@@ -94,12 +94,73 @@ def stance_toward(p: Person, referent: str) -> float:
     """§F2's second term, from `p`'s OWN stance rows. #353 `:333`: `(referent, valence -5..+5,
     weight 0..5)`. Valence times weight, summed over the rows naming this referent -- weight is
     what `:333` supplies it for, and dropping it would make a 5-weight conviction and a 0-weight
-    one count alike."""
+    one count alike. Plus what he keeps of `referent` from deeds he has since forgotten (`kept_opinion`)."""
     total = 0.0
     for row in p.stance:
         if len(row) >= 3 and row[0] == referent:
             total += float(row[1]) * float(row[2])
-    return total
+    return total + kept_opinion(p, referent)
+
+
+def kept_opinion(p: Person, referent: str) -> float:
+    """MEMORY (`ED-IN-0320`, D11 step 3): the regard of `referent` that deeds `p` has forgotten still give him, `Person.remembered`'s
+    `(value, season, marks)` row, times the factor of each forgiveness mark he made after `marks` of them (those before are already in `value`)."""
+    row = p.remembered.get(referent)
+    if row is None:
+        return 0.0
+    value = row[0]
+    for _key, factor in forgiven_since(p, referent)[row[2]:]:
+        value *= factor
+    return value
+
+
+def tied_to(p: Person) -> set:
+    """WHOM AND WHAT `p` IS TIED TO: himself, the referents of his stance rows, what his live Tenures name and those he holds a bond of."""
+    return ({p.id} | {row[0] for row in p.stance if len(row) >= 3 and not _is_mark(row)} | {t.object for t in p.tenures if t.live}
+            | {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)})
+
+
+def held_longer(p: Person, cited) -> "Callable":
+    """`evict_over_cap`'s rank over `p`'s ledger: 0 for what touches nobody he is tied to, 1 for what does, 2 for a claim a paper or a case
+    cites (`cited`, claim ids)."""
+    tied = tied_to(p)
+
+    def rank(c) -> int:
+        if c.id in cited:
+            return 2
+        return int(c.subject in tied or getattr(c.value, "who", None) in tied)
+    return rank
+
+
+def opinions_resting_on(p: Person, going) -> list:
+    """THE REFERENTS WHOSE REGARD MAY REST ON THE CLAIMS `going`: the doer or subject of a deed, the person a sighting shows and whose deed it
+    paired, the holder a claim names. Sorted, never `p` himself."""
+    out: set = set()
+    seen = {(c.when, c.lap) for c in going if c.predicate == SEEN_PREDICATE}
+    for c in going:
+        if is_deed(c):
+            out.add(c.subject)
+        elif c.predicate == SEEN_PREDICATE:
+            out.add(getattr(c.value, "who", None))
+        elif c.predicate == HELD_BY_PREDICATE or c.predicate in HOLD_OPEN_KINDS:
+            out.add(c.value)
+    if seen:
+        out.update(c.subject for c in p.ledger if (c.when, c.lap) in seen and is_deed(c))
+    return sorted(r for r in out if isinstance(r, str) and r != p.id)
+
+
+def keep_opinions(p: Person, lost: dict, tick: int, fade: float) -> None:
+    """Folds what a forgetting took into `Person.remembered`: every kept value fades by `fade` for each season since it was stamped (the rate a
+    held claim's confidence fades at, so an old grudge wears down and is never fixed at full strength), then `lost[referent]` is added.
+    A referent left at nothing is dropped."""
+    out = {}
+    for referent in sorted(set(p.remembered) | set(lost)):
+        row = p.remembered.get(referent)
+        value = 0.0 if row is None else kept_opinion(p, referent) * (1.0 - fade) ** max(0, tick - row[1])
+        value += lost.get(referent, 0.0)
+        if abs(value) > 1e-9:
+            out[referent] = (value, tick, len(forgiven_since(p, referent)))
+    p.remembered = out
 
 
 def held_against(p: Person, referent: str) -> tuple:
@@ -110,8 +171,10 @@ def held_against(p: Person, referent: str) -> tuple:
     (`loop/effects_combat.py::_eff_forgive`, which removes these rows, or at Partial keeps them at half their weight) and its person-side
     decline (`decision/options.py::opening_set`, `rosters.yaml: own_stance_declines`, which forms the verb
     where this is non-empty or `holds_dispute` holds)."""
-    return tuple(row for row in p.stance
+    rows = tuple(row for row in p.stance
                  if len(row) >= 3 and row[0] == referent and float(row[1]) < 0)
+    kept = kept_opinion(p, referent)            # a forgotten wrong is held against him too; no row of `p.stance`, so `forgive` reaches it by its mark
+    return rows + ((referent, kept, 1.0),) if kept < 0 else rows
 
 
 def forgiveness_mark(p: Person, referent: str, factor: float, tick: int) -> tuple:

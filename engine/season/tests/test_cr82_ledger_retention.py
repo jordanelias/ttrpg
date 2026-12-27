@@ -20,9 +20,18 @@ the measurement in H-09's `cite:`; this test observes the lever, not the horizon
 from __future__ import annotations
 
 
-from ..data.fixtures import DEFAULT_FIXTURES
-from ..harness import storybar
+import pytest
+
 from ..boot.realm import build_realm
+from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.matrix import Step, WriteClass
+from ..data.verbs import DEED_KINDS
+from ..harness import storybar
+from ..loop import witness
+from ..queries import person_q
+from ..queries.person_q import PAIRED_KINDS
+from ..state.carriers import Claim
+from ..loop.driver import mint_token
 
 SEED = 1
 SEASONS = 2
@@ -44,3 +53,49 @@ def _held_after(cap: int) -> tuple[int, int]:
     return len(acq), held
 
 
+
+
+def test_a_forgotten_deed_leaves_the_opinion_it_made():
+    """MEMORY (v19; `ED-IN-0320`, D11 step 3): past the cap a deed is forgotten and the regard it made is unchanged, kept in
+    `Person.remembered`, which fades and can be forgiven; a deed a challenge cites, or one done by someone he is tied to, is not let go first.
+    CONTROL: the same person with the kept opinion removed."""
+    w = build_realm(SEED)
+    fx = w.fixtures
+    p = next(p for _, p in sorted(w.persons.items()) if p.pursuits and not p.is_cohort)
+    other = next(q for q in sorted(w.persons) if q != p.id and q not in person_q.tied_to(p))
+    base = len(p.ledger)
+
+    def deed(kind):
+        return Claim("cl_wrong", p.id, other, kind, True, 0, "firsthand", 100, "own")
+    for kind in sorted(DEED_KINDS - PAIRED_KINDS):
+        p.ledger.append(deed(kind))
+        if person_q.regard(p, other, fx) < -0.01:
+            break
+        del p.ledger[base:]
+    wrong = p.ledger[-1]
+    p.ledger.extend(Claim(f"cl_fill{i}", p.id, "nobody", "filler", i, 40, "firsthand", 100, "own") for i in range(5))
+    w.tick = 1
+    before, held = person_q.regard(p, other, fx), list(p.ledger)
+    w.step = Step.WITNESS
+    token = mint_token(w, WriteClass.INTERIOR)
+
+    witness.forget(w, token, p, len(held) - 1, {wrong.id})          # cited: something else goes
+    assert wrong in p.ledger
+    p.ledger[:] = held
+    p.ledger.remove(wrong); p.ledger.insert(0, wrong)
+    while wrong in p.ledger:                                        # everything but the wrong outranks it
+        witness.forget(w, token, p, len(p.ledger) - 1, frozenset())
+    assert person_q.regard(p, other, fx) == pytest.approx(before, abs=1e-9)
+    kept = person_q.stance_toward(p, other)
+    assert person_q.held_against(p, other), "a forgotten wrong can still be forgiven"
+    mine, p.remembered = p.remembered, {}
+    assert person_q.regard(p, other, fx) > before + 0.001, "the control: without the kept opinion the grudge is gone"
+    p.remembered = mine
+    p.stance.append(person_q.forgiveness_mark(p, other, 0.5, w.tick))
+    assert person_q.stance_toward(p, other) == pytest.approx(kept * 0.5)
+    del p.stance[-1]
+    w.tick = 9                                                      # eight seasons on, at the next forgetting
+    token = mint_token(w, WriteClass.INTERIOR)
+    p.ledger.append(Claim("cl_late", p.id, "nobody", "filler", 0, 9, "firsthand", 100, "own"))
+    witness.forget(w, token, p, len(p.ledger) - 1, frozenset())
+    assert 0 > person_q.stance_toward(p, other) > kept, "the kept opinion fades"
