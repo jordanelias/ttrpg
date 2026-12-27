@@ -611,6 +611,42 @@ def matter_of_proposition(w: World, pid) -> Optional[str]:
     return PROPOSITION_MATTER.get(minting_verb(w, pid)) if isinstance(pid, str) and pid in w.propositions else None
 
 
+def _citer(w: World, p: Person, d: dict, answering: bool) -> tuple:
+    """`(case, its stages, take)` FOR ONE PERSON CITING ON ONE MATTER (`filings`' rules, read once): `take(cid, items)` is `(Filing, the claim or None)` where the cite `cid` is
+    admitted beside `items`, the filings already taken, else `None`. Whether a cite is admitted turns on those before it only through `items`, so `citable_to` asks each once."""
+    case = case_file_for(w, d.get("subject"))
+    stages = w.records[case].stages if case is not None else []
+    side = side_of(p.id, d.get("subject"), asks_count(w, d.get("subject")))
+    admits = admitted_kinds(w.fixtures, docketed_row(w, d.get("subject")))
+    own = claims_by_id(p.ledger) if d.get(CITES_KEY) else {}      # read only by a cite
+    held = {t.object for t in p.tenures if t.kind == "hold" and t.live}
+    cited, weigh = d.get(CITED_KEY) or {}, teller_weight(p, w.fixtures, w.tick)
+    standing = [st[4] for st in stages if is_filed(st) and st[2] == side and isinstance(st[4], Said)]       # what stands for his own side already
+
+    def take(cid: str, items) -> "tuple | None":
+        if cid in own:
+            c = own[cid]
+            ref = cited.get(cid) or cited_said(c)
+            kind = proof_kind(ref) or ("testimony" if answering else None)
+            if kind is None or any(contradicts(ref, o) for o in (*standing, *(i.ref for i in items if isinstance(i.ref, Said)))):
+                return None
+            weight = (float(proof_weight(ref)) if proof_kind(ref) is not None else 1.0) * weigh(c)
+            item = Filing(ref, kind, MATTERS[kind]["bears_on"], weight, claim_origin(ref.chain, p.id))
+        elif cid in held and cid in w.records:
+            kind = matter_of_record(w.records[cid].kind)
+            item = Filing(cid, kind, MATTERS[kind]["bears_on"], 1.0, cid)
+        elif cid in held and matter_of_proposition(w, cid) is not None:      # B25.17: a construal he holds, cited by its id beside the terms' writ (origin the reading itself, as a Record's)
+            kind = matter_of_proposition(w, cid)
+            item = Filing(cid, kind, MATTERS[kind]["bears_on"], 1.0, cid)
+        else:
+            return None
+        if admits is not None and item.kind not in admits:
+            return None
+        return item, (own[cid] if cid in own else None)
+
+    return case, stages, take
+
+
 def filings(w: World, a) -> Filings:
     """B24.25 (EVID_B "Exact edits" 4; FI_05_B E-1, E-2; ADM) -- WHAT AN ACT THAT CITES OR ANSWERS FILES, AND WHETHER IT MAY BE ATTEMPTED AT ALL. The ONE READER: `loop/resolve.py::_admits` refuses
     on `refused` BEFORE THE DRAW, and `loop/effects_information.py::_eff_speak` writes the stages from `items` and `answers`, so what was admitted is what is written.
@@ -632,37 +668,18 @@ def filings(w: World, a) -> Filings:
     p = w.persons.get(a.actor)
     if p is None or not isinstance(cites if cites is not None else (), (list, tuple)) or not isinstance(answers if answers is not None else (), (list, tuple)):
         return refuse
-    case = case_file_for(w, d.get("subject"))
-    stages = w.records[case].stages if case is not None else []
-    admits = admitted_kinds(w.fixtures, docketed_row(w, d.get("subject")))
-    answering = bool(answers)
-    own = claims_by_id(p.ledger) if cites else {}      # read only by a cite
-    held = {t.object for t in p.tenures if t.kind == "hold" and t.live}
-    cited, weigh = d.get(CITED_KEY) or {}, teller_weight(p, w.fixtures, w.tick)
-    standing = [st[4] for st in stages if is_filed(st) and st[2] == side and isinstance(st[4], Said)]       # what stands for his own side already
+    case, stages, take = _citer(w, p, d, bool(answers))
     items, claims = [], []
     if any(not isinstance(cid, str) for cid in (cites or ())):      # BEFORE the dedupe hashes them: an unhashable cite (a list) is a refusal, not a TypeError
         return refuse
     for cid in dict.fromkeys(cites or ()):
-        if cid in own:
-            c = own[cid]
-            ref = cited.get(cid) or cited_said(c)
-            kind = proof_kind(ref) or ("testimony" if answering else None)
-            if kind is None or any(contradicts(ref, o) for o in (*standing, *(i.ref for i in items if isinstance(i.ref, Said)))):
-                return refuse
-            weight = (float(proof_weight(ref)) if proof_kind(ref) is not None else 1.0) * weigh(c)
-            item, claims = Filing(ref, kind, MATTERS[kind]["bears_on"], weight, claim_origin(ref.chain, a.actor)), [*claims, c]
-        elif cid in held and cid in w.records:
-            kind = matter_of_record(w.records[cid].kind)
-            item = Filing(cid, kind, MATTERS[kind]["bears_on"], 1.0, cid)
-        elif cid in held and matter_of_proposition(w, cid) is not None:      # B25.17: a construal he holds, cited by its id beside the terms' writ (origin the reading itself, as a Record's)
-            kind = matter_of_proposition(w, cid)
-            item = Filing(cid, kind, MATTERS[kind]["bears_on"], 1.0, cid)
-        else:
+        got = take(cid, items)
+        if got is None:
             return refuse
-        if admits is not None and item.kind not in admits:
-            return refuse
+        item, c = got
         items.append(item)
+        if c is not None:
+            claims.append(c)
     marked = []
     for idx in answers or ():
         if not isinstance(idx, int) or isinstance(idx, bool) or not 0 <= idx < len(stages) or not is_filed(stages[idx]) or stages[idx][2] == side:
@@ -886,12 +903,13 @@ def citable_to(w: World, p: Person, matter: str) -> tuple:
     p_ids = [c.id for c in held_cites(p.ledger, matter)] + about
     wanted = set(p_ids)
     said = {c.id: cited_said(c) for c in p.ledger if c.id in wanted}
-    kept: list = []
+    _case, _stages, take = _citer(w, p, {"subject": matter, CITES_KEY: p_ids, CITED_KEY: said}, False)
+    kept, items = [], []
     for cid in p_ids:
-        trial = {"subject": matter, CITES_KEY: [*kept, cid], CITED_KEY: {k: said[k] for k in [*kept, cid] if k in said}}
-        f = filings(w, Act(id="citable", actor=p.id, verb="speak", payload=trial))
-        if f.refused is None and f.case is not None:
+        got = take(cid, items)
+        if got is not None:
             kept.append(cid)
+            items.append(got[0])
     return tuple(kept)
 
 
