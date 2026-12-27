@@ -2319,7 +2319,7 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures") -> l
         if share is not None and rung and kind:
             known = [n for n in (_newest_stores(p, rung).get(kind), reader.read(rung, f"{STOCK_PREDICATE}:{kind}")) if isinstance(n, int) and not isinstance(n, bool) and n > 0]
             if known:
-                b = {**b, "amount": max(1, min(known) * int(share) // 1000)}
+                b = {**b, "amount": max(1, min(known) * int(share) // 1000)}        # [GROUNDED: a share is written in thousandths, `rosters.yaml: amount_shares`]
         out.append(b)
     return out
 
