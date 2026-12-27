@@ -199,19 +199,29 @@ def test_in31_a_judging_seat_admits_a_ban_by_its_own_authority(bases):
 
 # 5 -- THE BAN BITES THROUGH ITS EXISTING READERS --------------------------------------------------------
 
-@pytest.mark.parametrize("basis,banned", [("appointed", True), ("elected", False)])
-def test_in31_the_ban_bars_seating_and_service(basis, banned):
-    w, d = _gov(basis)
-    _fold(w, d, _revoke("rv_bite"))
-    assert restrained(w, DUKE, BAN_KIND) is banned
-    kinds, opened = _fold(w, d, Act(id="cf_bite", actor=KING, verb="confer", via=VIA,
-                                    payload={"subject": "off_reeve", "office": "off_reeve", "to": DUKE}))
-    if banned:
-        assert kinds == ["confer.banned"] and opened == set(), (kinds, opened)
-    else:
-        assert "tenure.opened" in kinds and ("hold", DUKE, "off_reeve") in opened, (kinds, opened)
-    serve = Act(id="ob_bite", actor=DUKE, verb="oblige", payload={"subject": "off_mayor"})
-    assert bool(_preds._req_oblige(w, serve)) is (not banned)
+def test_in31_the_ban_bars_seating_and_service():
+    cases = [("appointed", True), ("elected", False)]
+
+    def check(basis, banned):
+        w, d = _gov(basis)
+        _fold(w, d, _revoke("rv_bite"))
+        assert restrained(w, DUKE, BAN_KIND) is banned
+        kinds, opened = _fold(w, d, Act(id="cf_bite", actor=KING, verb="confer", via=VIA,
+                                        payload={"subject": "off_reeve", "office": "off_reeve", "to": DUKE}))
+        if banned:
+            assert kinds == ["confer.banned"] and opened == set(), (kinds, opened)
+        else:
+            assert "tenure.opened" in kinds and ("hold", DUKE, "off_reeve") in opened, (kinds, opened)
+        serve = Act(id="ob_bite", actor=DUKE, verb="oblige", payload={"subject": "off_mayor"})
+        assert bool(_preds._req_oblige(w, serve)) is (not banned)
+
+    failures = []
+    for case in cases:
+        try:
+            check(*case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 # 6, 7 -- NO SELF-BAN; NO SECOND BAN ---------------------------------------------------------------------

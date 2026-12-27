@@ -338,6 +338,12 @@ def _inserts_a_systems_path(text, path=None):
         tree = ast.parse(text)
     except SyntaxError:
         return False
+    # The calls this answers about, found first: a file with none inserts nothing, and is not worth resolving its names (80 s over the tree).
+    inserts = [n for n in ast.walk(tree)
+               if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in ("insert", "append")
+               and ast.unparse(n.func.value).replace(" ", "") in ("sys.path", "path")]
+    if not inserts:
+        return False
     assigned = {}
     lines = _source_lines(text)
     for node in ast.walk(tree):
@@ -368,13 +374,7 @@ def _inserts_a_systems_path(text, path=None):
         for const, expr in mod_assigned.items():
             assigned[f'{alias}.{const}'] = (
                 _ROOT_LITERAL if _chain_hits(expr, mod_assigned, names_re) else '')
-    for node in ast.walk(tree):
-        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)):
-            continue
-        if node.func.attr not in ("insert", "append"):
-            continue
-        if ast.unparse(node.func.value).replace(" ", "") not in ("sys.path", "path"):
-            continue
+    for node in inserts:
         for arg in node.args:
             if _chain_hits(_segment(lines, arg) or "", assigned, names_re):
                 return True

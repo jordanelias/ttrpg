@@ -107,6 +107,7 @@ def test_r01_control_with_witness_cut_no_act_is_so_occasioned(monkeypatch):
     assert hit == 0
 
 
+@pytest.mark.stretches(2)
 @pytest.mark.parametrize("seed", SEEDS)
 def test_r02_withholding_what_acts_observe_changes_later_acts_at_the_shipped_budget(seed):
     _w, shipped = _play(seed)
@@ -118,6 +119,7 @@ def test_r02_withholding_what_acts_observe_changes_later_acts_at_the_shipped_bud
     assert prefix > 0, f"seed {seed}: the arms part at the first act, so they did not start equal"
 
 
+@pytest.mark.stretches(2)
 def test_r02_control_one_seed_played_twice_is_one_sequence():
     _w, first = _play(0)
     _w, again = _play(0)
@@ -133,6 +135,7 @@ def _not_the_top(seed: int, fx: Fixtures | None = None) -> tuple[int, int]:
     return sp["strict_outvoted"], sp["strict"]
 
 
+@pytest.mark.stretches(2)
 @pytest.mark.parametrize("seed", SEEDS)
 def test_r08_some_chosen_acts_were_not_the_top_candidate_and_none_at_zero_temperature(seed):
     shipped, deliberated = _not_the_top(seed)

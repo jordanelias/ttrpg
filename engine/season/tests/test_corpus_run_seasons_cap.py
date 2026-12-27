@@ -2,6 +2,8 @@
 seasons a case (D-17). The cap is read off the case's own `temporal`, not off `seasons_for`."""
 from __future__ import annotations
 
+import pytest
+
 from engine.season.harness import corpus_run as C
 from engine.season.harness import run_cases as R
 
@@ -20,7 +22,7 @@ def _shipped(case: dict) -> int:
     return C.DEFAULT_SEASONS
 
 
-def test_with_no_cap_every_case_runs_the_shipped_clamp():
+def _case_with_no_cap_every_case_runs_the_shipped_clamp():
     checked = 0
     for c in _cases():
         assert C.seasons_for(c) == _shipped(c), c.get("id")
@@ -28,7 +30,7 @@ def test_with_no_cap_every_case_runs_the_shipped_clamp():
     assert checked >= 100
 
 
-def test_a_cap_of_two_bounds_every_case():
+def _case_a_cap_of_two_bounds_every_case():
     checked, saw_long, saw_one = 0, False, False
     for c in _cases():
         got = C.seasons_for(c, 2)
@@ -44,6 +46,20 @@ def test_a_cap_of_two_bounds_every_case():
     assert checked >= 100
     # the cap was exercised against a case it cuts, and a case it leaves alone
     assert saw_long and saw_one
+
+
+def test_the_season_cap_bounds_every_case_and_nothing_without_it():
+    """A cap bounds every corpus case's seasons; with none each runs the shipped clamp."""
+    failures = []
+    try:
+        _case_with_no_cap_every_case_runs_the_shipped_clamp()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("with_no_cap_every_case_runs_the_shipped_clamp", str(e)))
+    try:
+        _case_a_cap_of_two_bounds_every_case()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_cap_of_two_bounds_every_case", str(e)))
+    assert not failures, failures
 
 
 def test_the_command_line_reads_the_cap():

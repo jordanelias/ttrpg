@@ -111,18 +111,28 @@ def _kinds(events):
 # 1 -- THE TERM: DECLARED BY THE OPENING ACT
 # ======================================================================================
 
-@pytest.mark.parametrize("arm", [None, 1, 4])
-def test_17b_oblige_declares_its_term_and_the_control_arm_declares_none(arm):
+def test_17b_oblige_declares_its_term_and_the_control_arm_declares_none():
     """`_eff_oblige` opens the edge with `Term(tick + oblige_term, <the oblige act>)` -- T-n's *"the
     opening act declares the terms"*. At `H-159`'s control arm (`None`) the edge opens with no term,
     which is the `17a` edge exactly. All three sweep points run, so a fixture that stopped reaching
     the effect would fail at two of them."""
-    w, d = _world(oblige_term=arm)
-    out = _oblige(w, d, "p_mid", "ob1")
-    assert _kinds(out) == ["duty.taken"], _kinds(out)
-    t = _edge(w, "p_mid")
-    assert t.live
-    assert t.term == (None if arm is None else Term(w.tick + arm, "ob1")), t.term
+    cases = [None, 1, 4]
+
+    def check(arm):
+        w, d = _world(oblige_term=arm)
+        out = _oblige(w, d, "p_mid", "ob1")
+        assert _kinds(out) == ["duty.taken"], _kinds(out)
+        t = _edge(w, "p_mid")
+        assert t.live
+        assert t.term == (None if arm is None else Term(w.tick + arm, "ob1")), t.term
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 # ======================================================================================
@@ -307,17 +317,28 @@ _ONE_CLAUSE_BROKEN = {
 }
 
 
-@pytest.mark.parametrize("why", sorted(_ONE_CLAUSE_BROKEN))
-def test_17b_a_transfer_is_upkeep_only_when_every_clause_holds(why):
-    w, d = _world(oblige_term=2)
-    _oblige(w, d, "p_mid", "ob1")
-    broken = _ONE_CLAUSE_BROKEN[why]
-    out = _pay(w, d, "pay", **broken)
-    his = "via" not in broken and "actor" not in broken
-    assert _kinds(out) == ["transfer.made" if his else "transfer.refused"], (why, _kinds(out))
-    a = Act(id="x", actor=broken.get("actor", DUKE), verb="transfer", via=broken.get("via", SEAT), payload={})
-    assert EF._renewals(w, a, broken.get("frm", TREASURY), broken.get("to", HOME), 1) == [], why
-    assert _edge(w, "p_mid").term == Term(2, "ob1"), why
+def test_17b_a_transfer_is_upkeep_only_when_every_clause_holds():
+    cases = sorted(_ONE_CLAUSE_BROKEN)
+    assert len(cases) >= 4, cases
+
+    def check(why):
+        w, d = _world(oblige_term=2)
+        _oblige(w, d, "p_mid", "ob1")
+        broken = _ONE_CLAUSE_BROKEN[why]
+        out = _pay(w, d, "pay", **broken)
+        his = "via" not in broken and "actor" not in broken
+        assert _kinds(out) == ["transfer.made" if his else "transfer.refused"], (why, _kinds(out))
+        a = Act(id="x", actor=broken.get("actor", DUKE), verb="transfer", via=broken.get("via", SEAT), payload={})
+        assert EF._renewals(w, a, broken.get("frm", TREASURY), broken.get("to", HOME), 1) == [], why
+        assert _edge(w, "p_mid").term == Term(2, "ob1"), why
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_17b_the_control_for_every_broken_clause_renews():
@@ -455,18 +476,29 @@ _RENEWAL_REFUSED = {
 }
 
 
-@pytest.mark.parametrize("why", sorted(_RENEWAL_REFUSED))
-def test_17b_gate_renewal_is_refused_one_clause_away(why):
+def test_17b_gate_renewal_is_refused_one_clause_away():
     """Every refusal puts the term back EXACTLY -- which is only possible because `term` is one of
     the fields the tenure snapshot records (`world.py::_written_fields`). Were it not, the gate
     would see no change at all and this would fail as `NoOpReceipt`, not `NotYours`."""
-    w, d, t = _gate_world()
-    pick, term, kw = _RENEWAL_REFUSED[why]
-    target = pick(w, t)
-    was = target.term
-    with pytest.raises(NotYours):
-        _wind(w, target, term, **kw)
-    assert target.term == was, (why, target.term)
+    cases = sorted(_RENEWAL_REFUSED)
+    assert len(cases) >= 8, cases
+
+    def check(why):
+        w, d, t = _gate_world()
+        pick, term, kw = _RENEWAL_REFUSED[why]
+        target = pick(w, t)
+        was = target.term
+        with pytest.raises(NotYours):
+            _wind(w, target, term, **kw)
+        assert target.term == was, (why, target.term)
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_17b_gate_renewal_control_the_seated_holder_pushing_it_later():
@@ -480,10 +512,20 @@ def test_17b_gate_renewal_control_the_seated_holder_pushing_it_later():
 # 5 -- THE TYPES, THE FIXTURES, THE CELL
 # ======================================================================================
 
-@pytest.mark.parametrize("bad", [-1, True, 1.5, "1"])
-def test_17b_office_upkeep_refuses_what_cannot_count_obligees(bad):
-    with pytest.raises(Forbidden):
-        Office("off_x", "Reeve", "S", ["issue"], faction="Crown", upkeep=bad)
+def test_17b_office_upkeep_refuses_what_cannot_count_obligees():
+    cases = [-1, True, 1.5, "1"]
+
+    def check(bad):
+        with pytest.raises(Forbidden):
+            Office("off_x", "Reeve", "S", ["issue"], faction="Crown", upkeep=bad)
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_17b_upkeep_is_read_at_one_owner_with_the_fixture_behind_it():
@@ -500,11 +542,21 @@ def test_17b_upkeep_is_read_at_one_owner_with_the_fixture_behind_it():
         world_q.upkeep_of(_world(default_upkeep=0.5)[0], SEAT)
 
 
-@pytest.mark.parametrize("bad", [0, -1, True, 1.5])
-def test_17b_a_term_that_cannot_outlive_its_own_season_is_refused(bad):
-    w, _ = _world(oblige_term=bad)
-    with pytest.raises(Forbidden):
-        EF._oblige_term(w)
+def test_17b_a_term_that_cannot_outlive_its_own_season_is_refused():
+    cases = [0, -1, True, 1.5]
+
+    def check(bad):
+        w, _ = _world(oblige_term=bad)
+        with pytest.raises(Forbidden):
+            EF._oblige_term(w)
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_17b_the_term_cell_is_an_act_cell_and_matter_cannot_move_it():

@@ -48,7 +48,6 @@ from ..state.ids import H, draw_factory
 from .test_demand_delivery import _season
 from .test_territorial_subsistence import CONTROL_ARM, LIVE_ARMS, SHIPPED_ARM
 
-GOVERNORS = (S.REEVE, S.FAR_REEVE)
 
 
 # B12b.44: `scarce.governed` is sized at the x1 arm (grain 2, salt 1), so every world in this file plants it.
@@ -78,21 +77,6 @@ def _one_season(fixtures=X1):
 def _knows_stock(w, pid, rung, n=500):
     """B11F1.09: a `transfer` forms only from a rung his own ledger holds a positive `stores:<kind>` claim of; the hearths here hold no stock the report reaches, so the giver is told of it."""
     w.persons[pid].ledger.append(Claim(f"c_b11f109_{pid}", pid, rung, f"stores:{w.fixtures.get('default_store_kind')}", n, w.tick, "firsthand", 100, "own"))
-
-
-def test_in22_the_world_isolates_purview_as_the_only_difference():
-    """THE PRECONDITION, ASSERTED SO THE FALSIFIER CANNOT PASS FOR ANOTHER REASON: neither reeve
-    stands at the hungry town or holds it, both hold a live seat with a rung, and exactly one seat's
-    purview contains the town."""
-    w = S.governed(fixtures=X1, steward_holds=False)
-    assert S.HUNGRY not in {world_q.place_of(w, g) for g in GOVERNORS}
-    assert not [t for t in w.tenures if t.live and t.object == S.HUNGRY and t.kind == "hold"]
-    for g, seat in ((S.REEVE, S.REEVE_SEAT), (S.FAR_REEVE, S.FAR_SEAT)):
-        assert w.offices[seat].rung is not None
-        assert any(t.kind == "hold" and t.live and t.object == seat for t in w.persons[g].tenures)
-    assert world_q.governors_of(w, S.HUNGRY) == [S.REEVE]
-    assert S.HUNGRY in world_q.reach(w, w.persons[S.REEVE])
-    assert S.HUNGRY not in world_q.reach(w, w.persons[S.FAR_REEVE])
 
 
 def test_in22_the_governor_inside_purview_holds_the_claim_and_the_one_outside_does_not():

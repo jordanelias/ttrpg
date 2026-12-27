@@ -11,8 +11,6 @@ withdrawn by ED-IN-0351).
 
   FALSIFIER: every roll a seeded season's fights make reads (8, 0.8) -- no verb names a combat key, so `faculty` is
   `pool_default` 2 and the module reads pool `max(5, 2 + 6)` against Ob `MU_PER_DIE x 2` (0.8).
-  PLANTED: a party holding the combat key at 5 (a test-local `VERB_CAPABILITY` row, no roster row) rolls pool 11 and
-  his opponent rolls against Ob 2.0 (`MU_PER_DIE x 5`).
   MUTATION (executed, not by hand): the seam's read dropped (`scores` and `addends` left empty, the module default 3) reproduces
   (9, 1.2), and the falsifier's check goes red.
   CONTROL: the realm hashes are `_realm_goldens.py`'s.
@@ -31,7 +29,6 @@ import pytest
 from ..boot.realm import build_realm
 from ..harness.populated import run
 from ..seam.wrappers import combat as C
-from ..seam.wrappers import pool, sigma
 from ._fresh_process import entry_target
 
 import pytest
@@ -54,7 +51,6 @@ def _no_season_stock_report(monkeypatch):
     monkeypatch.setitem(_DF._v, "stock_report", "crossing")
 
 
-_KEY = "cr85_test_arms"   # a test-local capability key: no roster row is added
 _ARMS = "arms"             # the roster key BA1.01 authors scores on
 
 
@@ -101,7 +97,7 @@ def _season_rolls(monkeypatch, seed) -> tuple:
 # stopped every authored `arms` holder from rolling in a one-season season: seed 2 held at c32f7d2 and reads only untrained `{(8, 0.8): 4311}` from b8bb8dd; seed 4 read
 # `{(8, 0.8): 2562}` from c32f7d2 (B43.04 (c)) and reads no roll from b8bb8dd. Seeds 1..120 at one season, this test's own body (`PYTHONHASHSEED=0`, run once, not kept):
 # none holds both halves (22, 32 and 73 roll for an authored holder with no untrained pair). Seeds 0..7 that hold the first half: 0, 2 and 7; 0 and 2 are taken. The
-# authored holder's reading above 8 is observed by the planted test below (a held key reads pool 11) and, on the post-season world, by `test_cp_t03_04_arms`.
+# authored holder's reading above 8 is observed (a held key reads pool 11) by `test_cp_t03_04_arms`.
 # [ASSUMPTION; medium; Jordan to correct; revert: restore `any(pool > 8 ...)` below and seeds [2, 4] once a season again samples an authored holder's roll.]
 # RE-PICKED AT B25, seeds [0, 2] -> [9, 2]: B25.04 (`oblige` a draw against the seat) and B25.06 (`utter` against the room) moved the season, and at seed 0 no roll is read (`{}`). THE SWEEP, this test's own body,
 # seeds 0 to 16, `PYTHONHASHSEED=0`, run once and not kept: it holds at 2, 9, 10 and 15 (no roll is read at the others); 2 is kept and the first new one, 9, replaces 0. A selected-seed existence claim, not a rate.
@@ -113,6 +109,7 @@ def _season_rolls(monkeypatch, seed) -> tuple:
 # [ASSUMPTION; medium; Jordan to correct; revert: seed 9, with R04.c6/2's content undone.]
 # AT THE R04.c5 MERGE WITH MAIN (both re-picks above, one tree): THE SWEEP, this test's own body, seeds 0 to 17, `PYTHONHASHSEED=0`, run once and not kept, holds at 0, 1, 2, 3, 11, 15
 # and 17; main's [0, 2] holds under the merged tree and is kept. A selected-seed existence claim, not a rate.
+@pytest.mark.stretches(3)
 @pytest.mark.parametrize("seed", [0, 2])
 def test_falsifier_every_season_roll_reads_pool_8_against_ob_1_unless_an_authored_holder_is_party(seed, monkeypatch):
     """BA1.99 re-point (was: every roll reads pool 8 against Ob 1.0). On the world with no attribute seated (B11 lane A's persons-hold-scores
@@ -120,7 +117,7 @@ def test_falsifier_every_season_roll_reads_pool_8_against_ob_1_unless_an_authore
     pool 8 against Ob `MU_PER_DIE x 2` (0.8, B15.03) unless a party holds a key above the untrained score; BA1.01 authors `arms` on 11 persons (3 or 5), so such rolls
     exist and each reads `pool_of(attacker's score)` against `opposed_ob(defender's score)` for a score the build seats or one `_grown` raises
     by one -- no other pool or Ob is read. The season sample observes the untrained reading (8, `MU_PER_DIE x 2`) for the persons who author
-    nothing; a pool above 8 for an authored holder is observed by the planted test below (B43.99: no one-season season samples one any more). The realm's hash is `_realm_goldens.py`'s."""
+    nothing; a pool above 8 for an authored holder is observed by `test_cp_t03_04_arms.py` (B43.99: no one-season season samples one any more). The realm's hash is `_realm_goldens.py`'s."""
     from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
     from ..seam.wrappers.pool import FIGHT_DICE_SITE, pool_pair, untrained
     from .test_b11a_scores_and_obstacle import revert_b11a_scores
@@ -134,27 +131,6 @@ def test_falsifier_every_season_roll_reads_pool_8_against_ob_1_unless_an_authore
     seen, _ = _season_rolls(monkeypatch, seed)
     assert set(seen) <= allowed, sorted(set(seen) - allowed)
     assert (8, MU_PER_DIE * 2) in seen, dict(seen)
-
-
-def test_planted_a_party_holding_the_combat_key_at_5_rolls_11_and_is_attacked_at_ob_2_5(monkeypatch):
-    """A test-local `VERB_CAPABILITY` row names `fight`'s key; one party holds it at 5, the other none (the fallback,
-    `pool_default` 2). His rolls are pool 11 against his opponent's Ob 0.8; his opponent's are pool 8 against 2.0."""
-    monkeypatch.setattr(pool, "VERB_CAPABILITY", {**pool.VERB_CAPABILITY, "fight": _KEY})
-    w = build_realm(1)
-    a, b = sorted(w.persons)[:2]
-    w.persons[a].capability = {**(w.persons[a].capability or {}), _KEY: 5}
-    assert _KEY not in (w.persons[b].capability or {})
-    inp = C.combat_input(w, [a, b], "fight")
-    assert inp.scores == (5, 2) and inp.addends == (0, 0), (inp.scores, inp.addends)
-    mod, attr = entry_target("the body")[1].split(":", 1)
-    entry = getattr(importlib.import_module(mod), attr)
-    seen = _spy(monkeypatch)
-    checked = 0
-    for s in range(6):
-        entry(inp, draw.seeded(draw.H2("test_cr85_faculty_replaces_history", s)))
-        checked += 1
-    assert set(seen) == {(11, MU_PER_DIE * 2), (8, MU_PER_DIE * 5)}, dict(seen)
-    assert checked == 6
 
 
 def test_the_record_carries_the_opposition_rate_to_the_module():

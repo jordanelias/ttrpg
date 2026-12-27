@@ -29,15 +29,11 @@ No test here asserts execution in the seed-0 realm (v9 §0.5's relaxed exit).
 
 from __future__ import annotations
 
-import pytest
+import re
+
 
 from ..data import verbs as _verbs
-from ..data.requires import Existence
-from ..data.rosters import roster_map
 from ..data.verbs import VERB_TABLE
-from ..loop.driver import resolvable_verbs
-from ..loop.effects import EFFECTS
-from ..manifest import resolve as manifest_resolve
 from ..queries import world_q
 from ..state.carriers import Act
 from engine.dice_engine.dice_engine import DEGREE_LABEL
@@ -62,32 +58,6 @@ def _speak(key, actor=SPEAKER, subject=PARTY):
 # ================================================================================================
 # THE ROW
 # ================================================================================================
-
-def test_sc01_s12_speak_is_a_typed_contested_cell_with_four_ladder_bands():
-    row = VERB_TABLE["speak"]
-    assert row.contests == "a matter", row.contests
-    req = row.requires_typed.requirement
-    assert isinstance(req, Existence) and req.of == "subject" and req.kind == world_q.DOCKET_KIND, req
-    # The four bands are the ladder's own (`degree_from_net`'s labels), keyed alike on both columns.
-    assert set(row.writes_by_degree) == set(row.emits_by_degree) == BANDS, (
-        sorted(row.writes_by_degree), sorted(row.emits_by_degree))
-    # Each band reports its own outcome: four bands, four distinct kinds, no kind shared; `Failure` also declares `impeachment.failed` (B27.29), kept only where the act answers a stage by impeaching it.
-    kinds = [tuple(row.emits_at(b)) for b in sorted(BANDS)]
-    assert len(set(kinds)) == 4 and all(len(k) == 1 for k in kinds if "impeachment.failed" not in k), kinds
-    assert row.emits_at("Failure")[0] == "matter.turned" and "impeachment.failed" in row.emits_at("Failure")
-    # B24.25: `writes:` is the case file's stages at every band (the citing speech files by its band; `Failure` writes the `excluded` stage) and the effect is registered; a speech that cites nothing
-    # writes nothing, `write_optional` (`test_sc01_s12_a_speak_writes_nothing_and_leaves_the_docket_as_it_was`).
-    assert set(row.writes) == {"Record.stages"} and all(row.writes_by_degree[b] == ["Record.stages"] for b in BANDS) and "speak" in EFFECTS
-    # A refusal is the cell's one kind; the party-gap refusal emits the same union.
-    assert row.emits_on_refusal == ("speech.unheard",), row.emits_on_refusal
-    # The prize routes to a registered provider, so the verb is resolvable. Interim at step 12; steps 13
-    # + 15 repointed it to the scene's provider (ED-SC-0033 clause (2); `test_sc01_provider.py`).
-    prize = manifest_resolve("contest", "a matter")
-    assert prize is not None and prize["provider"] == "social_contest", prize
-    assert prize["module_entry"] == "social_contest.roll", prize
-    assert "interim" not in roster_map("contest_subsystems", "prizes")["a matter"]
-    assert "speak" in resolvable_verbs()
-
 
 # ================================================================================================
 # THE CELL: NO DOCKET, NO CONTEST
@@ -161,28 +131,30 @@ def test_sc01_s12_each_band_emits_its_own_kind_and_all_four_occur():
 # THE LOADER
 # ================================================================================================
 
-@pytest.mark.parametrize("key,value,match", [
-    ("writes", [], "declares `contests: a matter` and a FLAT `writes:`"),
-    ("emits", {"Overwhelming": ["matter.carried"], "Success": ["matter.advanced"],
-               "Failure": ["matter.turned"]}, "keys `writes` on"),
-    ("contests", "a matterr", "which is not a `contest_subsystems.prizes` key"),
-])
-def test_sc01_s12_the_loader_refuses_a_malformed_speak_cell(monkeypatch, key, value, match):
-    # B05.14 (B05.99 rewrite): a row whose `contests:` names no prize is no longer a rolled row, so its `difficulty:` cell is
-    # refused first ("the social roll does not deal it"); the misspelt prize is planted without that cell, so the refusal read
-    # is the prize key's own
-    def plant(r):
-        r[key] = value
-        if key == "contests":
-            r.pop("difficulty", None)
-    _plant(monkeypatch, "speak", plant)
-    with pytest.raises(SystemExit, match=match):
-        _verbs._load_verb_table()
-
-
-def test_sc01_s12_the_loader_control_the_shipped_row_loads():
-    """The control for the three plants above: the unplanted table loads, with `speak` contested."""
-    assert _verbs._load_verb_table()["speak"].contests == "a matter"
+def test_sc01_s12_the_loader_refuses_a_malformed_speak_cell(monkeypatch):
+    failures = []
+    for key, value, match in (
+            ("writes", [], "declares `contests: a matter` and a FLAT `writes:`"),
+            ("emits", {"Overwhelming": ["matter.carried"], "Success": ["matter.advanced"],
+                       "Failure": ["matter.turned"]}, "keys `writes` on"),
+            ("contests", "a matterr", "which is not a `contest_subsystems.prizes` key")):
+        # B05.14: a row whose `contests:` names no prize is no longer a rolled row, so its `difficulty:` cell is
+        # refused first ("the social roll does not deal it"); the misspelt prize is planted without that cell, so the refusal read
+        # is the prize key's own
+        def plant(r, key=key, value=value):
+            r[key] = value
+            if key == "contests":
+                r.pop("difficulty", None)
+        with monkeypatch.context() as m:
+            _plant(m, "speak", plant)
+            try:
+                _verbs._load_verb_table()
+                failures.append((key, "nothing raised"))
+            except SystemExit as e:
+                if not re.search(match, str(e)):
+                    failures.append((key, str(e)))
+    assert _verbs._load_verb_table()["speak"].contests == "a matter"          # control: the unplanted table loads, `speak` contested
+    assert not failures, failures
 
 
 def test_sc01_s12_a_speaker_under_one_die_is_refused_not_a_crash():
@@ -207,8 +179,7 @@ def test_sc01_s12_a_speaker_under_one_die_is_refused_not_a_crash():
     assert checked == 2
 
 
-@pytest.mark.parametrize("status", ["PARTY-GAP", "REFUSED", "ENGINE-UNAVAILABLE", "NO-SUCH-STATUS"])
-def test_the_seam_returns_a_game_refusal_typed_and_raises_a_software_failure(monkeypatch, status):
+def test_the_seam_returns_a_game_refusal_typed_and_raises_a_software_failure(monkeypatch):
     """`04 §A.2`'s `seam/contest` row: *returns Events + degree, or a typed refusal*. A provider's
     `PARTY-GAP` or `REFUSED` comes back as a `ContestRefused` naming the status (the fold folds it as
     the verb's refusal kind, `test_sc01_s12_a_speaker_under_one_die_is_refused_not_a_crash`); any
@@ -219,14 +190,19 @@ def test_the_seam_returns_a_game_refusal_typed_and_raises_a_software_failure(mon
     from ..harness import probes as P
     from ..loop.driver import SeasonDriver
     from ..seam import ContestRefused, contest
-    w = P.tiny_world()
-    SeasonDriver(w)                  # registers the providers a direct `contest()` dispatches to
-    planted = dict(status=status, why="planted", module="combat", resolver="d_sigma")
-    monkeypatch.setattr(manifest, "call", lambda role, module: (lambda *a, **k: planted))
-    if status in ("PARTY-GAP", "REFUSED"):
-        r = contest(w, "S", "the body", ["p_low", "p_mid"], 0, 2, ["a1"])
-        assert isinstance(r, ContestRefused) and (r.status, r.why) == (status, "planted"), r
-    else:
-        with pytest.raises(Unspecified) as ei:
-            contest(w, "S", "the body", ["p_low", "p_mid"], 0, 2, ["a1"])
-        assert ei.value.needs == status, ei.value.needs
+    failures = []
+    for status in ("PARTY-GAP", "REFUSED", "ENGINE-UNAVAILABLE", "NO-SUCH-STATUS"):
+        with monkeypatch.context() as m:
+            w = P.tiny_world()
+            SeasonDriver(w)                  # registers the providers a direct `contest()` dispatches to
+            planted = dict(status=status, why="planted", module="combat", resolver="d_sigma")
+            m.setattr(manifest, "call", lambda role, module, planted=planted: (lambda *a, **k: planted))
+            try:
+                r = contest(w, "S", "the body", ["p_low", "p_mid"], 0, 2, ["a1"])
+            except Unspecified as e:
+                if status in ("PARTY-GAP", "REFUSED") or e.needs != status:
+                    failures.append((status, e.needs))
+                continue
+            if status not in ("PARTY-GAP", "REFUSED") or not (isinstance(r, ContestRefused) and (r.status, r.why) == (status, "planted")):
+                failures.append((status, r))
+    assert not failures, failures

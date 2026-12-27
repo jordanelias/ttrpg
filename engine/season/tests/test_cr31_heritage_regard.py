@@ -132,10 +132,26 @@ def test_the_term_is_in_regards_own_units_and_scales_with_the_gain():
     assert regard(p, TELLER) == 0.0                                  # no fixtures: the stored half exactly
 
 
-@pytest.mark.parametrize("bad", [-0.1, float("nan")])
-def test_a_negative_or_nan_gain_raises(bad):
+_CASES_A_NEGATIVE_OR_NAN_GAIN_RAISES = [-0.1, float("nan")]
+
+
+def _check_a_negative_or_nan_gain_raises(bad):
     with pytest.raises(ValueError):
         heritage_regard(_hearer("h", {"einhir_restoration": 5}), TELLER, _fx(bad))
+
+
+def test_a_negative_or_nan_gain_raises():
+    """A negative or NaN heritage gain raises."""
+    cases = []
+    cases += [(f"a_negative_or_nan_gain_raises {c!r}", lambda m, sub, c=c: _check_a_negative_or_nan_gain_raises(bad=c)) for c in _CASES_A_NEGATIVE_OR_NAN_GAIN_RAISES]
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 def test_the_term_reads_the_hearers_own_ledger_alone():

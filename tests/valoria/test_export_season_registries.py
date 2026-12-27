@@ -1,3 +1,4 @@
+import pytest
 """The season's registries are exported to `engine/engine_params/season_registries.json`, with a
 blocking round trip (GO-09, B03g.01).
 
@@ -37,7 +38,7 @@ def test_season_registries_current():
     assert esr.main(['--check']) == 0
 
 
-def test_a_deleted_key_reds_the_check(tmp_path, monkeypatch):
+def _case_a_deleted_key_reds_the_check(tmp_path, monkeypatch):
     art, untouched = _artifact(), _artifact()   # both read before OUT is pointed at a copy
     assert 'verbs' in art['files'][VERB_TABLE], 'nothing to delete: the control cannot observe'
     del art['files'][VERB_TABLE]['verbs']
@@ -52,7 +53,7 @@ def test_a_deleted_key_reds_the_check(tmp_path, monkeypatch):
     assert esr.main(['--check']) == 0
 
 
-def test_a_registry_row_added_without_a_reexport_reds_the_check(tmp_path):
+def _case_a_registry_row_added_without_a_reexport_reds_the_check(tmp_path):
     import yaml
     text = (Path(ROOT) / VERB_TABLE).read_text(encoding='utf-8')
     doc = load_yaml(text)
@@ -71,6 +72,25 @@ def test_a_registry_row_added_without_a_reexport_reds_the_check(tmp_path):
     clean = tmp_path / 'clean_verb_table.yaml'
     clean.write_text(text, encoding='utf-8')
     assert esr.main(['--check'], overrides={VERB_TABLE: clean}) == 0
+
+
+def test_a_drifted_artifact_reds_the_check(tmp_path, monkeypatch):
+    """The exporter's --check fails a deleted key and a row added without a re-export."""
+    failures = []
+    sub = tmp_path / "a_deleted_key_reds_the_check"
+    sub.mkdir()
+    try:
+        with monkeypatch.context() as m:
+            _case_a_deleted_key_reds_the_check(sub, m)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_deleted_key_reds_the_check", str(e)))
+    sub = tmp_path / "a_registry_row_added_without_a_reexport_reds_the_check"
+    sub.mkdir()
+    try:
+        _case_a_registry_row_added_without_a_reexport_reds_the_check(sub)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_registry_row_added_without_a_reexport_reds_the_check", str(e)))
+    assert not failures, failures
 
 
 def test_the_loader_over_the_json_equals_the_loader_over_the_yaml():
@@ -95,7 +115,7 @@ def test_sources_names_every_registry_a_data_loader_reads():
     assert read == set(esr.SOURCES), (sorted(read - set(esr.SOURCES)), sorted(set(esr.SOURCES) - read))
 
 
-def test_a_value_json_would_coerce_is_refused_naming_the_file(tmp_path):
+def _case_a_value_json_would_coerce_is_refused_naming_the_file(tmp_path):
     # a date key and an integer key are what an author adding a YAML entry could write by accident
     for body, what in (("verbs:\n  - verb: x\n    2026-01-01: y\n", 'a date key'),
                        ("verbs:\n  - verb: x\n    1: y\n", 'an integer key')):
@@ -109,7 +129,7 @@ def test_a_value_json_would_coerce_is_refused_naming_the_file(tmp_path):
             raise AssertionError(f'{what} was exported instead of refused')
 
 
-def test_the_overrides_seam_refuses_to_write_the_artifact(tmp_path):
+def _case_the_overrides_seam_refuses_to_write_the_artifact(tmp_path):
     doctored = tmp_path / 'verb_table.yaml'
     doctored.write_text((Path(ROOT) / VERB_TABLE).read_text(encoding='utf-8'), encoding='utf-8')
     before = Path(esr.OUT).read_text(encoding='utf-8')
@@ -120,3 +140,21 @@ def test_the_overrides_seam_refuses_to_write_the_artifact(tmp_path):
     else:
         raise AssertionError('a build with overrides was allowed to run')
     assert Path(esr.OUT).read_text(encoding='utf-8') == before
+
+
+def test_the_exporter_refuses_what_it_must_not_write(tmp_path):
+    """The exporter refuses a value JSON would coerce and an overridden write."""
+    failures = []
+    sub = tmp_path / "a_value_json_would_coerce_is_refused_naming_the_file"
+    sub.mkdir()
+    try:
+        _case_a_value_json_would_coerce_is_refused_naming_the_file(sub)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_value_json_would_coerce_is_refused_naming_the_file", str(e)))
+    sub = tmp_path / "the_overrides_seam_refuses_to_write_the_artifact"
+    sub.mkdir()
+    try:
+        _case_the_overrides_seam_refuses_to_write_the_artifact(sub)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_overrides_seam_refuses_to_write_the_artifact", str(e)))
+    assert not failures, failures

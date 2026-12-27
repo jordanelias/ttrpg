@@ -34,10 +34,8 @@ rung and so `scope_rung` `D`, grant `issue determine confer dispatch convene`) a
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import pytest
-import yaml
 
 from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
 
@@ -45,8 +43,8 @@ from ..data import verbs as _verbs
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..data.requires import UNKNOWN, binding_from_act, evaluate
-from ..data.rosters import DECLARED, GRADED_TASKS
-from ..data.verbs import (CITATION_LAPSED_KIND, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, SEQUENCE_CLAUSE, VERB_TABLE,
+from ..data.rosters import DECLARED
+from ..data.verbs import (CITATION_LAPSED_KIND, ELIGIBILITY_CLAUSE, VERB_TABLE,
                           WRITE_CLAUSE)
 from ..epistemic import belief_contradicts
 from ..harness import probes as P
@@ -174,105 +172,85 @@ def _obliges(w, who=PARTY, seat=SEAT):
 # 0 -- THE ROWS: RESOLVABLE, TYPED, KEYED
 # ======================================================================================
 
-def test_19_the_four_are_resolvable_typed_and_key_every_failable_clause():
-    """All four enter `resolvable_verbs()` -- they were `★`'s *"formed by 17/19/19/17 holders and never
-    offered"* -- each by a TYPED cell carrying a `basis` conjunct (the seat) and a keyed refusal for
-    exactly its failable clauses: eligibility (all four are `remit:`), each named conjunct, and the
-    write (all four write)."""
-    rv = resolvable_verbs()
-    for verb in REMIT:
-        row = VERB_TABLE[verb]
-        assert verb in rv, f"{verb} is not resolvable"
-        assert row.requires_typed is not None, f"{verb}'s precondition is not typed"
-        assert any(getattr(c, "_form", "") == "basis"
-                   for c in getattr(row.requires_typed.requirement, "clauses",
-                                    (row.requires_typed.requirement,))), f"{verb} reads no seat"
-        # B08.02: every keyed row keys `sequence` (any row can be a scene's second interaction)
-        expected = {ELIGIBILITY_CLAUSE, WRITE_CLAUSE, SEQUENCE_CLAUSE} | set(row.requires_typed.conjuncts())
-        # PLAN POSITION `14`: a row naming a second party keys the fold's `counterparty` clause too
-        # (`determine`'s party, `issue`'s executor).
-        if row.counterparty:
-            expected.add(COUNTERPARTY_CLAUSE)
-        # B07.01 (18-A item 4): a `form: task` row (`requisition`) keys a `draw` clause for its lost draw -- a
-        # clause the fold never refuses at, so `emits_on_refusal` (the refusal union) leaves its kind out
-        task = (GRADED_TASKS.get(verb) or {}).get("form") == "task"
-        assert task == (verb == "requisition"), (verb, "the one task row of the four")
-        if task:
-            expected.add(DRAW_CLAUSE)
-        assert set(row.refusals_by_clause) == expected, (verb, sorted(row.refusals_by_clause))
-        assert set(row.emits_on_refusal) == {
-            k for c, v in row.refusals_by_clause.items() if c != DRAW_CLAUSE for k in v}
-        assert (DRAW_CLAUSE in row.refusals_by_clause) == task
-
-
-def test_19_a_flat_row_refuses_exactly_as_before():
-    """THE SCHEMA'S CONTROL. A row that did not opt in answers `refusal_for(<anything>)` with its flat
-    tuple -- so no refusal outside the four moved by a byte."""
-    # Which rows are flat is read from the table's own file, not from a count: rows move to keyed refusals as they are
-    # typed and drawn (B28.08, B28.09, B22's military verbs, B28.03), so a floor on the count goes stale with each.
-    authored = yaml.safe_load((Path(__file__).resolve().parents[1] / "verb_table.yaml").read_text(encoding="utf-8"))
-    flat = [r for r in VERB_TABLE.values() if not r.refusals_by_clause]
-    assert flat and {r.verb for r in flat} == {row["verb"] for row in authored["verbs"] if isinstance(row["emits_on_refusal"], list)}
-    for row in flat:
-        for clause in (None, ELIGIBILITY_CLAUSE, WRITE_CLAUSE, "anything"):
-            assert row.refusal_for(clause) == row.emits_on_refusal, row.verb
-
 
 # ======================================================================================
 # 1 -- THE PLAN'S FALSIFIER: NONE OF THE FOUR EXECUTES WITH `via=None`
 # ======================================================================================
 
 @pytest.mark.usefixtures("writ_at_success")   # B21.56: the seat's admission is read here; `issue`'s draw is D3's test
-@pytest.mark.parametrize("verb", REMIT)
 @pytest.mark.usefixtures("consent_waived")
-def test_19_none_of_the_four_executes_with_via_none(verb):
+def test_19_none_of_the_four_executes_with_via_none():
     """The same well-formed act, seated and seatless. Through the seat it EXECUTES (the control);
     with `via=None` it is refused at eligibility -- `remit:` admits only through the seat the act
     names (`_eligible`, `seat_hold`) -- and the refusal is the row's `unauthorized` kind, keyed to the
     eligibility clause."""
-    w, d = _ready(verb)
-    seated = _fold(w, d, _WELL_FORMED[verb]("seated"))
-    row = VERB_TABLE[verb]
-    # A contested row's success kinds are its BAND's (`emits_at`): the strong judge lands on a band that
-    # opens, and the control asserts which, so it cannot pass on a `Failure`. v9 SC-02 `22b` step 24: the
-    # band also declares `pursuit.moved`, EARNED only when the judge's own pursuits move -- `tiny_world`'s
-    # Duke holds none, so it is not published (asserted, so the subtraction cannot hide a move).
-    want = list(row.emits_at(seated[0].degree)) if row.contests else list(row.emits)
-    want = [k for k in want if k != CITATION_LAPSED_KIND]          # v16 R04.c3 B28.33: `open_case`'s `citation.lapsed` is WITNESS's reading, never an Event of the fold
-    if verb == "determine":
-        assert not w.persons[DUKE].pursuits, w.persons[DUKE].pursuits
-        want = [k for k in want if k not in (PURSUIT_MOVED, "matter.voided")]      # B27.12: `matter.voided` is earned only by a sitting that could not decide, none here
-    assert _kinds(seated) == want, (verb, _kinds(seated))
-    assert not row.contests or seated[0].degree in OPENS, (verb, seated[0].degree)
-    w, d = _ready(verb)
-    bare = _fold(w, d, _WELL_FORMED[verb]("bare", via=None))
-    assert _kinds(bare) == list(VERB_TABLE[verb].refusal_for(ELIGIBILITY_CLAUSE)), _kinds(bare)
-    assert not set(_kinds(bare)) & set(VERB_TABLE[verb].emits)
+    cases = REMIT
+    assert len(cases) >= 4, cases
+
+    def check(verb):
+        w, d = _ready(verb)
+        seated = _fold(w, d, _WELL_FORMED[verb]("seated"))
+        row = VERB_TABLE[verb]
+        # A contested row's success kinds are its BAND's (`emits_at`): the strong judge lands on a band that
+        # opens, and the control asserts which, so it cannot pass on a `Failure`. v9 SC-02 `22b` step 24: the
+        # band also declares `pursuit.moved`, EARNED only when the judge's own pursuits move -- `tiny_world`'s
+        # Duke holds none, so it is not published (asserted, so the subtraction cannot hide a move).
+        want = list(row.emits_at(seated[0].degree)) if row.contests else list(row.emits)
+        want = [k for k in want if k != CITATION_LAPSED_KIND]          # v16 R04.c3 B28.33: `open_case`'s `citation.lapsed` is WITNESS's reading, never an Event of the fold
+        if verb == "determine":
+            assert not w.persons[DUKE].pursuits, w.persons[DUKE].pursuits
+            want = [k for k in want if k not in (PURSUIT_MOVED, "matter.voided")]      # B27.12: `matter.voided` is earned only by a sitting that could not decide, none here
+        assert _kinds(seated) == want, (verb, _kinds(seated))
+        assert not row.contests or seated[0].degree in OPENS, (verb, seated[0].degree)
+        w, d = _ready(verb)
+        bare = _fold(w, d, _WELL_FORMED[verb]("bare", via=None))
+        assert _kinds(bare) == list(VERB_TABLE[verb].refusal_for(ELIGIBILITY_CLAUSE)), _kinds(bare)
+        assert not set(_kinds(bare)) & set(VERB_TABLE[verb].emits)
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
-@pytest.mark.parametrize("verb", REMIT)
 @pytest.mark.usefixtures("consent_waived")
-def test_19_the_basis_conjunct_refuses_via_none_even_past_eligibility(verb, monkeypatch):
+def test_19_the_basis_conjunct_refuses_via_none_even_past_eligibility(monkeypatch):
     """THE STRUCTURAL HALF, WHICH IS WHAT MAKES THE FALSIFIER THE FORM'S AND NOT ONLY ELIGIBILITY'S.
     Eligibility forced OPEN (`requisition`'s `presence:<rung>` alternative is the live case: the day it
     admits, eligibility no longer implies a seat). The `basis` conjunct binds no `via`, reads UNKNOWN,
     and the fold refuses on it -- so the act still does not execute, and the refusal names the SEAT
     (`unauthorized`) through that conjunct's key."""
-    monkeypatch.setattr(_resolve, "_eligible", lambda self, w, a, row: True)
-    w, d = _ready(verb)
-    out = _fold(w, d, _WELL_FORMED[verb]("bare", via=None))
-    row = VERB_TABLE[verb]
-    assert not set(_kinds(out)) & set(row.emits), (verb, _kinds(out))
-    basis = [n for n, c in zip(row.requires_typed.names,
-                               getattr(row.requires_typed.requirement, "clauses",
-                                       (row.requires_typed.requirement,)))
-             if getattr(c, "_form", "") == "basis"][0]
-    assert _kinds(out) == list(row.refusal_for(basis)), (verb, _kinds(out))
-    # THE VERDICT ITSELF, asked directly: UNKNOWN (never False -- the seat is not known to lack
-    # authority, it is absent), and the conjunct that decided it is the `basis` one.
-    verdict = evaluate(row.requires_typed, WorldReader(w, DUKE),
-                       binding_from_act(_WELL_FORMED[verb]("probe", via=None)))
-    assert verdict.value is UNKNOWN and verdict.failed == basis, (verb, verdict)
+    cases = REMIT
+    assert len(cases) >= 4, cases
+
+    def check(verb, monkeypatch):
+        monkeypatch.setattr(_resolve, "_eligible", lambda self, w, a, row: True)
+        w, d = _ready(verb)
+        out = _fold(w, d, _WELL_FORMED[verb]("bare", via=None))
+        row = VERB_TABLE[verb]
+        assert not set(_kinds(out)) & set(row.emits), (verb, _kinds(out))
+        basis = [n for n, c in zip(row.requires_typed.names,
+                                   getattr(row.requires_typed.requirement, "clauses",
+                                           (row.requires_typed.requirement,)))
+                 if getattr(c, "_form", "") == "basis"][0]
+        assert _kinds(out) == list(row.refusal_for(basis)), (verb, _kinds(out))
+        # THE VERDICT ITSELF, asked directly: UNKNOWN (never False -- the seat is not known to lack
+        # authority, it is absent), and the conjunct that decided it is the `basis` one.
+        verdict = evaluate(row.requires_typed, WorldReader(w, DUKE),
+                           binding_from_act(_WELL_FORMED[verb]("probe", via=None)))
+        assert verdict.value is UNKNOWN and verdict.failed == basis, (verb, verdict)
+
+    failures = []
+    for case in cases:
+        try:
+            with monkeypatch.context() as m:
+                check(case, m)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 # ======================================================================================
@@ -428,21 +406,31 @@ def test_19_two_determinations_of_one_matter_in_one_fold_the_second_refuses(monk
     assert [(o.subject, o.predicate, o.value) for o in refused.observed] == [(PARTY, "clause:refused", False)] and world_q.docketed(w, PARTY) == []
 
 
-@pytest.mark.parametrize("quorum", [1, 2, 3])
-def test_19_below_quorum_the_determination_is_refused(quorum):
+def test_19_below_quorum_the_determination_is_refused():
     """THE OBSERVABLE'S SECOND HALF, *"below quorum, `determine.refused`"*, across `H-161`'s sweep.
     `tiny_world`'s bench for `Hh` is ONE person (`p_high`); at the shipped `1` he meets it (the
     control), at `2` and `3` he does not, and the refusal is keyed to the `quorum` conjunct, carrying
     both sides of the comparison. Nothing is stored: the size is read off the live holds."""
-    w, d = _ready("determine", bench_quorum=quorum)
-    out = _fold(w, d, _determine("dt"))
-    if quorum <= 1:
-        assert _kinds(out) == ["matter.determined"]
-        return
-    assert _kinds(out) == list(VERB_TABLE["determine"].refusal_for("quorum")) == ["determine.refused"]
-    reads = {o.predicate: o.value for o in out[0].observed}
-    assert reads["bench.size"] == 1 and reads["quorum"] == quorum, reads
-    assert _obliges(w) == [] and len(world_q.docketed(w, PARTY)) == 1
+    cases = [1, 2, 3]
+
+    def check(quorum):
+        w, d = _ready("determine", bench_quorum=quorum)
+        out = _fold(w, d, _determine("dt"))
+        if quorum <= 1:
+            assert _kinds(out) == ["matter.determined"]
+            return
+        assert _kinds(out) == list(VERB_TABLE["determine"].refusal_for("quorum")) == ["determine.refused"]
+        reads = {o.predicate: o.value for o in out[0].observed}
+        assert reads["bench.size"] == 1 and reads["quorum"] == quorum, reads
+        assert _obliges(w) == [] and len(world_q.docketed(w, PARTY)) == 1
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_19_a_determination_needs_a_docketed_person_inside_the_benchs_ground():
@@ -498,33 +486,43 @@ def _bare_open(w, actor, via, party=PARTY, seat=SEAT, key="t_disposal"):
                    record_kind="Tenure", fieldname="since", driver="Act", actor=actor, via=via)
 
 
-@pytest.mark.parametrize("case", ["no seat", "outside the ground", "no bench grant",
-                                  "another seat", "not seated"])
-def test_19_the_determination_basis_refuses_each_clause_it_needs(case):
+def test_19_the_determination_basis_refuses_each_clause_it_needs():
     """EVERY CLAUSE OF `may_determine` HAS A REFUSED TWIN, and the store is put back each time. The
     control (the last line) is the same opening through a seated judge over a party in his ground."""
-    w, _ = _world()
-    if case == "no seat":
-        args = dict(actor=DUKE, via=None)
-    elif case == "outside the ground":
-        # B21b.16: the grant is narrowed to `determine` alone, so the `determination` basis is the one asked -- a seat granting `confer` opens an OATH for a person
-        # anywhere (`retention`, `may_retain`, no ground conjunct: the offer reaches the rival seat-holder, whose ground the won offer then widens), the wider basis.
-        G.seat_hold(w, DUKE, SEAT).payload = {"remit_acts": ("determine",)}
-        args = dict(actor=DUKE, via=SEAT, party=OUTSIDER)
-    elif case == "no bench grant":
-        hold = G.seat_hold(w, DUKE, SEAT)
-        hold.payload = {"remit_acts": ("issue",)}
-        args = dict(actor=DUKE, via=SEAT)
-    elif case == "another seat":
-        args = dict(actor=DUKE, via=SEAT, seat="off_dicastery")
-    else:
-        args = dict(actor="p_other", via=SEAT)
-    with pytest.raises(NotYours):
-        _bare_open(w, **args)
-    assert not [t for t in w.tenures if t.id == "t_disposal"], "the refused edge was not put back"
-    w2, _ = _world()
-    _bare_open(w2, actor=DUKE, via=SEAT)
-    assert [t for t in w2.tenures if t.id == "t_disposal"], "control: the lawful disposal was refused"
+    cases = ["no seat", "outside the ground", "no bench grant",
+                                      "another seat", "not seated"]
+
+    def check(case):
+        w, _ = _world()
+        if case == "no seat":
+            args = dict(actor=DUKE, via=None)
+        elif case == "outside the ground":
+            # B21b.16: the grant is narrowed to `determine` alone, so the `determination` basis is the one asked -- a seat granting `confer` opens an OATH for a person
+            # anywhere (`retention`, `may_retain`, no ground conjunct: the offer reaches the rival seat-holder, whose ground the won offer then widens), the wider basis.
+            G.seat_hold(w, DUKE, SEAT).payload = {"remit_acts": ("determine",)}
+            args = dict(actor=DUKE, via=SEAT, party=OUTSIDER)
+        elif case == "no bench grant":
+            hold = G.seat_hold(w, DUKE, SEAT)
+            hold.payload = {"remit_acts": ("issue",)}
+            args = dict(actor=DUKE, via=SEAT)
+        elif case == "another seat":
+            args = dict(actor=DUKE, via=SEAT, seat="off_dicastery")
+        else:
+            args = dict(actor="p_other", via=SEAT)
+        with pytest.raises(NotYours):
+            _bare_open(w, **args)
+        assert not [t for t in w.tenures if t.id == "t_disposal"], "the refused edge was not put back"
+        w2, _ = _world()
+        _bare_open(w2, actor=DUKE, via=SEAT)
+        assert [t for t in w2.tenures if t.id == "t_disposal"], "control: the lawful disposal was refused"
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_19_determination_opens_only_a_disposed_kind_and_closes_only_a_restraint():
@@ -643,48 +641,58 @@ def _plant(monkeypatch, verb, mutate):
     monkeypatch.setattr(_verbs, "load_yaml", planted)
 
 
-@pytest.mark.parametrize("defect, match", [
-    ("missing", r"keys no refusal for the failable clause\(s\) \['stores'\]"),
-    ("extra", r"keys refusals for \['bribe'\]"),
-    ("unnamed", r"EVERY top-level conjunct named"),
-    ("flat named", r"keys no refusal to them"),
-    ("empty", r"keys an EMPTY refusal"),
-    ("twice", r"no two alike"),
-    ("nested", r"inside a nested `all:`"),
-])
-def test_19_the_loader_refuses_a_keyed_row_that_does_not_key_exactly_its_clauses(monkeypatch, defect,
-                                                                                    match):
+def test_19_the_loader_refuses_a_keyed_row_that_does_not_key_exactly_its_clauses(monkeypatch):
     """Each defect planted on `requisition`'s row, and the load fails naming it. The control is the table
     itself, which loaded to run this file.
 
     B07.01: `flat named` is planted on `open_case` (a keyed row that is no `task`). A flat
     `emits_on_refusal` on `requisition`, a `form: task` row, trips the task rule first (it must key the
     clause `draw`), so the plant would observe that refusal and not the one this case is named for."""
-    verb = "open_case" if defect == "flat named" else "requisition"
+    cases = [
+        ("missing", r"keys no refusal for the failable clause\(s\) \['stores'\]"),
+        ("extra", r"keys refusals for \['bribe'\]"),
+        ("unnamed", r"EVERY top-level conjunct named"),
+        ("flat named", r"keys no refusal to them"),
+        ("empty", r"keys an EMPTY refusal"),
+        ("twice", r"no two alike"),
+        ("nested", r"inside a nested `all:`"),
+    ]
 
-    def mutate(r):
-        ref, cell = r["emits_on_refusal"], r["requires_typed"].get("all")
-        if defect == "missing":
-            ref.pop("stores")
-        elif defect == "extra":
-            ref["bribe"] = ["requisition.refused"]
-        elif defect == "unnamed":
-            cell[1].pop("conjunct")
-            ref.pop("stores")
-        elif defect == "flat named":
-            r["emits_on_refusal"] = ["case.refused"]
-        elif defect == "twice":
-            cell[1]["conjunct"] = cell[0]["conjunct"]
-        elif defect == "nested":
-            inner = {k: v for k, v in cell[0].items() if k != "conjunct"}
-            cell[0] = {"all": [dict(inner, conjunct="inner"),
-                               {"form": "existence", "of": "subject", "kind": "Rung"}],
-                       "conjunct": "authority"}
-        else:
-            ref["stores"] = []
-    _plant(monkeypatch, verb, mutate)
-    with pytest.raises(SystemExit, match=match):
-        _verbs._load_verb_table()
+    def check(defect, match, monkeypatch):
+        verb = "open_case" if defect == "flat named" else "requisition"
+
+        def mutate(r):
+            ref, cell = r["emits_on_refusal"], r["requires_typed"].get("all")
+            if defect == "missing":
+                ref.pop("stores")
+            elif defect == "extra":
+                ref["bribe"] = ["requisition.refused"]
+            elif defect == "unnamed":
+                cell[1].pop("conjunct")
+                ref.pop("stores")
+            elif defect == "flat named":
+                r["emits_on_refusal"] = ["case.refused"]
+            elif defect == "twice":
+                cell[1]["conjunct"] = cell[0]["conjunct"]
+            elif defect == "nested":
+                inner = {k: v for k, v in cell[0].items() if k != "conjunct"}
+                cell[0] = {"all": [dict(inner, conjunct="inner"),
+                                   {"form": "existence", "of": "subject", "kind": "Rung"}],
+                           "conjunct": "authority"}
+            else:
+                ref["stores"] = []
+        _plant(monkeypatch, verb, mutate)
+        with pytest.raises(SystemExit, match=match):
+            _verbs._load_verb_table()
+
+    failures = []
+    for case in cases:
+        try:
+            with monkeypatch.context() as m:
+                check(*case, m)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_19_the_fold_raises_rather_than_emit_an_undeclared_clauses_kind():

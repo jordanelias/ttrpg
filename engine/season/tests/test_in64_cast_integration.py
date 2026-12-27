@@ -57,7 +57,7 @@ def test_in64_every_registry_row_loads_fifteen_pursuits_and_a_member_of_every_co
     assert checked >= 46, checked
 
 
-def test_in64_a_row_naming_fourteen_pursuits_is_refused_by_name():
+def _check_in64_a_row_naming_fourteen_pursuits_is_refused_by_name():
     r = _real_row()
     assert set(cast.pursuits_of(r)) == set(PURSUITS), "control: the real row loads"
     dropped = _primary(r)[-1]["conviction"]
@@ -69,7 +69,7 @@ def test_in64_a_row_naming_fourteen_pursuits_is_refused_by_name():
     assert dropped in str(red.value), str(red.value)
 
 
-def test_in64_a_row_without_an_altonia_member_is_refused_by_name():
+def _check_in64_a_row_without_an_altonia_member_is_refused_by_name():
     r = _real_row()
     cast.conviction_of(r)                                     # control: the real row loads
     altonia = set(AFFILIATION_CONCERNS["altonia"])
@@ -129,7 +129,7 @@ def test_in64_the_export_carries_concerns_and_check_is_red_against_a_stale_json(
     assert ex.main(["--check"]) == 1, "--check stayed green against a json the registry moved past"
 
 
-def test_in64_the_exporter_refuses_an_unrostered_or_twice_filed_member(tmp_path, monkeypatch):
+def _check_in64_the_exporter_refuses_an_unrostered_or_twice_filed_member(tmp_path, monkeypatch):
     ex = _exporter()
     text = pathlib.Path(ex.SRC).read_text(encoding="utf-8")
     refused = 0
@@ -142,6 +142,24 @@ def test_in64_the_exporter_refuses_an_unrostered_or_twice_filed_member(tmp_path,
             ex.build()
         refused += 1
     assert refused == 3
+
+
+def test_in64_the_loader_and_exporter_refuse_every_planted_registry_defect(tmp_path, monkeypatch):
+    """Bad registry rows and concern members are refused."""
+    cases = []
+    cases.append(("in64_a_row_naming_fourteen_pursuits_is_refused_by_name", lambda m, sub: _check_in64_a_row_naming_fourteen_pursuits_is_refused_by_name()))
+    cases.append(("in64_a_row_without_an_altonia_member_is_refused_by_name", lambda m, sub: _check_in64_a_row_without_an_altonia_member_is_refused_by_name()))
+    cases.append(("in64_the_exporter_refuses_an_unrostered_or_twice_filed_member", lambda m, sub: _check_in64_the_exporter_refuses_an_unrostered_or_twice_filed_member(tmp_path=sub, monkeypatch=m)))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = tmp_path / str(n)
+            sub.mkdir()
+            with monkeypatch.context() as m:
+                case(m, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 # ------------------------------------------------------------------------------ the built realm

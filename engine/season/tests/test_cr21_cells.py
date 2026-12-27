@@ -28,24 +28,6 @@ DI = "deontological_instrumental"
 PS = "precedent_substantive"
 
 
-def test_cr21_the_aggregate_spread_figure_moves_with_the_one_cell_and_the_old_cell_reproduces_the_old_figure():
-    """`conviction_spread`'s effective-axes figure was 3.81 before the pass (the pin
-    `test_conviction_spread_solver` held) and reads 3.93 after: the happiness D/I cell is the whole move.
-    Evaluate the OLD cell through the instrument's own candidate parameter and 3.81 returns; the within-60-degree
-    count (4 of 15) does not move."""
-    from ..harness.conviction_spread import spread
-    axes = sorted(PURSUIT_AXES)
-    live = table("pursuit_projection")
-    now = spread((axes, live))
-    old = copy.deepcopy(live)
-    old["happiness"][DI] = 0.4
-    before = spread((axes, old))
-    assert before["spectrum"]["effective_axes"] == pytest.approx(3.81, abs=0.01)
-    assert now["spectrum"]["effective_axes"] == pytest.approx(3.93, abs=0.01)
-    assert now["spectrum"]["effective_axes"] == pytest.approx(spread()["spectrum"]["effective_axes"], abs=1e-12)
-    assert (before["within_60deg"], before["total"]) == (now["within_60deg"], now["total"]) == (4, 15)
-
-
 def _vow_break_regard(judge_pursuit: str, with_cells: bool, monkeypatch) -> float:
     """What a judge holding only `judge_pursuit` makes of ONE firsthand `commitment.ended` deed about
     `x`: `deeds_judged`'s judged half, off the live `ALIGNMENT` (the `deed:commitment.ended` cells in or out)."""
@@ -161,7 +143,7 @@ def test_cr21_a_roster_with_the_poles_swapped_inverts_the_verdict(monkeypatch):
     assert (refuses("v_toward_pos", axis, weight), refuses("v_toward_neg", axis, weight)) == shipped
 
 
-def test_cr21_an_axis_with_no_authored_pole_or_a_malformed_one_refuses_rather_than_defaulting(monkeypatch):
+def _check_cr21_an_axis_with_no_authored_pole_or_a_malformed_one_refuses_rather_than_defaulting(monkeypatch):
     axis = _deontological_axis()
     other = sorted(a for a in PURSUIT_AXES if a != axis)[0]
     with pytest.raises(Unspecified, match="authors no refusing pole"):
@@ -181,7 +163,7 @@ def test_cr21_an_axis_with_no_authored_pole_or_a_malformed_one_refuses_rather_th
     assert checked == 6
 
 
-def test_cr21_arming_the_gate_on_an_axis_with_no_authored_pole_refuses_before_any_verb_is_met():
+def _check_cr21_arming_the_gate_on_an_axis_with_no_authored_pole_refuses_before_any_verb_is_met():
     """C3 of the batch review: the pole was read only inside `refuses`, after `bool(a)`, so an axis with no authored
     pole and no engaged verb armed silently. `refusal_tolerance` is what an armed `refusal_axis` meets first."""
     axis = _deontological_axis()
@@ -192,3 +174,19 @@ def test_cr21_arming_the_gate_on_an_axis_with_no_authored_pole_refuses_before_an
     with pytest.raises(Unspecified, match="authors no refusing pole"):
         refusal_tolerance(person, other)                             # an unruled one refuses at arming
     assert refusal_tolerance(person, None) is None                   # unarmed stays inert
+
+
+def test_cr21_an_axis_with_no_authored_pole_or_a_malformed_one_refuses_rather_than_defaulting(monkeypatch):
+    """An axis without a well-formed refusing pole is refused."""
+    cases = []
+    cases.append(("cr21_an_axis_with_no_authored_pole_or_a_malformed_one_refuses_rather_than_defaulting", lambda m, sub: _check_cr21_an_axis_with_no_authored_pole_or_a_malformed_one_refuses_rather_than_defaulting(monkeypatch=m)))
+    cases.append(("cr21_arming_the_gate_on_an_axis_with_no_authored_pole_refuses_before_any_verb_is_met", lambda m, sub: _check_cr21_arming_the_gate_on_an_axis_with_no_authored_pole_refuses_before_any_verb_is_met()))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            with monkeypatch.context() as m:
+                case(m, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures

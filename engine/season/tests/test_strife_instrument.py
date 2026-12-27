@@ -25,7 +25,7 @@ def _known(w):
     return {pid: W.flows_known(w, p) for pid, p in w.persons.items()}
 
 
-def test_a_strand_nobody_remembers_reads_dormant():
+def test_a_strand_nobody_remembers_reads_dormant_and_a_concluded_one_concluded():
     w, s = _arrested()
     assert not W.concluded(w, s) and s.subject                                  # open in the world reading, about something
     assert all(not ss for ss in _known(w).values())                             # every ledger emptied of it
@@ -39,9 +39,7 @@ def test_a_strand_nobody_remembers_reads_dormant():
         assert W.strand_state(w2, s2, _known(w2)) == "open"
         checked += 1
     assert checked == 2
-
-
-def test_a_concluded_strand_reads_concluded_whoever_holds_it():
+    # CONCLUDED: whoever holds it.
     w = _world()
     ev(w, "e1", "field.lost", ["S", "S2"], tick=1)
     ev(w, "e2", "rung.ceded", ["S", "S2"], tick=2)
@@ -287,7 +285,8 @@ def test_cr97_the_block_prints_columns_a_to_h_and_the_spread_and_writes_nothing(
 _A, _B, _C = sorted(H.terminal_codes(H.MOVES))[:3]
 
 
-def test_guard_reads_fail_on_a_planted_concentrator():
+def test_strife_guard_reads_fail_blind_or_pass_over_planted_arms():
+    """FAIL on a planted concentrator or a closed route, BLIND on a one-code off arm, PASS on two identical arms."""
     off = {0: {_A: 5, _B: 5}, 1: {_A: 6, _B: 4}, 2: {_A: 5, _B: 5}}
     spread = {0: {_A: 6, _B: 4}, 1: {_A: 5, _B: 5}}
     assert H.strife_guard(off, spread)[0] == "PASS" and H.strife_guard(off, spread)[1] == 2   # control: movement inside the off arm's own spread
@@ -304,16 +303,12 @@ def test_guard_reads_fail_on_a_planted_concentrator():
     # a closed route is seen even by a one-code off arm, which cannot judge a concentration (BLIND replaces PASS, never FAIL)
     assert H.strife_guard({0: {_A: 10}}, {0: {_B: 10}}) == ("FAIL", 1)
     assert H.strife_guard({0: {_A: 5, _B: 5}, 1: {}}, {0: {_A: 100, _B: 1}}) == ("FAIL", 2)      # a seed that reached no terminal does not widen the spread and hide a concentrator
-
-
-def test_guard_reads_blind_on_a_one_code_off_arm():
+    # BLIND: an off arm that saw one code saw nothing.
     off = {0: {_A: 10}, 1: {_A: 8}}
     assert H.strife_guard(off, {s: dict(h) for s, h in off.items()}) == ("BLIND", 1)        # identical arms, but a guard that saw one code saw nothing
     assert H.strife_guard(off, {0: {_A: 5, _B: 5}, 1: {_A: 5, _B: 5}}) == ("BLIND", 1)      # an on arm that concentrates nothing and spreads out is still unread
     assert H.strife_guard({0: {}, 1: {}}, {0: {_A: 1}}) == ("BLIND", 0)                      # no terminal at all in the off arm
-
-
-def test_guard_reads_pass_on_two_identical_arms():
+    # PASS: two identical arms.
     off = {0: {_A: 4, _B: 3, _C: 1}, 1: {_A: 2, _B: 4, _C: 2}}
     assert H.strife_guard(off, {s: dict(h) for s, h in off.items()}) == ("PASS", 3)
 

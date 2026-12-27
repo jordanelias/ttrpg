@@ -231,11 +231,12 @@ def test_the_estimate_of_a_squad_field_samples_the_same_entry_on_a_private_strea
     assert w.content_hash() == held and MB.field_estimate(w, "p_npc_033", "off_spymaster", "set_s_036") == got
 
 
+@pytest.mark.stretches(1)
 def test_the_squad_scenario_ends_and_two_sheets_hurt_different_persons():
     """B30.06 (the proposal's gate 2 on the scenario's own world, `harness/field_scene.py::build_squad`): at each seed 0-19 the scenario's march is folded through the real driver under
     `leader_front` and under `leader_rear` (the same three persons against the same two; the leader who marches is the one whose file is first, or last, of his side), the field is
     fought and the scenario names an ending kind (`squad_ending`); and at some seed the persons hurt differ between the two. CONTROL: the same march folded twice at one seed is one hash.
-    The seasons the full `scenarios.run` plays around the march (about 16 s each) are read once, at seed 0, by `play_squad`'s own ending. Game state; lane: mass_battle."""
+    The seasons the full `scenarios.run` plays around the march (one stretch each) are read once, at seed 0, by `play_squad`'s own ending. Game state; lane: mass_battle."""
     from engine.season.harness import field_scene as FS
 
     def fold(seed, policy):

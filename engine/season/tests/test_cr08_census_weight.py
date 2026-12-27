@@ -12,6 +12,8 @@ planted. Each season is read from the world's own people and log, so the writer 
 """
 from __future__ import annotations
 
+import pytest
+
 from ..boot.realm import place_person
 from ..data.fixtures import DEFAULT_FIXTURES, X1_FIXTURES
 from ..harness import probes as P
@@ -46,16 +48,26 @@ def _falls(hunger_loss):
     return lost
 
 
-def test_per_head_halves_the_loss_at_weight_two():
+def _check_per_head_halves_the_loss_at_weight_two():
     control, per_head = _falls("per_cohort"), _falls("per_head")
     assert per_head["light"] * LIGHT == control["light"], (control, per_head)       # halved at the shipped weight 2
     assert per_head["heavy"] == per_head["light"] > 0, per_head                     # a weight-20 cohort loses what a weight-2 one does
 
 
-def test_per_cohort_is_the_control():
+def _check_per_cohort_is_the_control():
     control = _falls("per_cohort")
     assert _falls(None) == _falls("per_head") != control, "the shipped arm is not `per_head` (B98.31) or the control reads as it"
     assert control["heavy"] == control["light"] * (HEAVY // LIGHT), control          # H-305's defect, visible at the control
+
+
+def test_per_head_halves_the_loss_and_per_cohort_does_not():
+    failures = []
+    for check in (_check_per_head_halves_the_loss_at_weight_two, _check_per_cohort_is_the_control):
+        try:
+            check()
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{check.__name__}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def _famine(weight, body, seasons, famine_loss):

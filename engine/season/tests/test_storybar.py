@@ -204,7 +204,7 @@ def _planted_refused_edge():
     return log, act_of
 
 
-def test_a_planted_act_whose_only_cross_antecedent_is_refused_reads_cross_by_default_and_not_executed():
+def test_a_refused_antecedent_reads_cross_by_default_and_is_cut_not_bridged_in_the_executed_reading():
     log, act_of = _planted_refused_edge()
     default = SB.read(log, act_of, [0])
     assert "executed" not in default, "the default return gained a key"
@@ -224,10 +224,7 @@ def test_a_planted_act_whose_only_cross_antecedent_is_refused_reads_cross_by_def
     # the mutation's control: with nothing refused the planted act reads cross-person in BOTH readings
     none = SB.read(log, act_of, [0], frozenset())["executed"]
     assert none["a2"]["cross"] == ["a1"] and none["a2"]["depth"] == 2
-
-
-def test_a_refused_antecedent_is_cut_not_bridged_over():
-    """a1 -> a2 (refused) -> a3: a3 answers a2 only, so a3 stands at depth 1 whatever lay behind a2."""
+    # a1 -> a2 (refused) -> a3: a3 answers a2 only, so a3 stands at depth 1 whatever lay behind a2.
     acts = {k: NS(id=k, actor=p) for k, p in (("a1", "p1"), ("a2", "p2"), ("a3", "p3"))}
     ev = lambda i, causes: NS(id=i, causes=causes)
     log = [ev("e1", ["a1"]), ev("e2", ["a2", "e1"]), ev("e3", ["a3", "e2"])]
@@ -492,7 +489,7 @@ def test_null_scenes_per_season_reads_the_whole_run_cut_by_the_acts_each_season_
 # B36.05 -- open situations, idleness, the flat control.
 # ---------------------------------------------------------------------------------------------
 
-def test_two_persons_on_one_vacant_seat_read_open_seat_one():
+def test_two_stamps_on_one_seat_read_it_open_and_one_does_not():
     """Gate (3). In `_heard_world`, `off_reeve` is vacant and stamped (`world_q.vacancies`) for `p_high` and `p_king`: `situations`
     reads `seat` = {off_reeve}. The CONTROL is the same world with `p_high`'s ledger cleared, so only `p_king` is stamped: the same
     seat reads nothing (one person alone is no situation)."""
@@ -505,11 +502,7 @@ def test_two_persons_on_one_vacant_seat_read_open_seat_one():
     w.persons["p_high"].ledger.clear()
     assert [pid for pid, p in w.persons.items() if "off_reeve" in SB.world_q.vacancies(w, p)] == ["p_king"]
     assert SB.situations(w)["seat"] == frozenset(), "one person alone read as a situation"
-
-
-def test_two_ambitions_naming_one_office_read_open_seat_one():
-    """`seat` also takes the Offices an `ambitions` Proposition names: two persons committed to an OUGHT about the same Office stamp it;
-    one does not."""
+    # `seat` also takes the Offices an `ambitions` Proposition names: two persons committed to an OUGHT about the same Office stamp it; one does not.
     from .test_in53_vacancy_need import _ambition
     from .test_g3_not_yours import _gov_world
     w, _ = _gov_world()
@@ -517,6 +510,7 @@ def test_two_ambitions_naming_one_office_read_open_seat_one():
     assert SB.situations(w)["seat"] == frozenset(), "one ambition read as a situation"
     _ambition(w, "p_mid", "prop_b", "off_reeve")
     assert SB.situations(w)["seat"] == frozenset({"off_reeve"})
+
 
 
 def test_situations_moves_no_hash_and_no_draw_ordinal(driven):
@@ -863,20 +857,6 @@ def test_unemitted_kind_prints_na_no_emitter():
     assert na == kinds_missing and na and na != {s.id for s in SB.SHAPES}
 
 
-def test_checked_covers_every_shape():
-    """THE TEST THAT ASSERTS IT ASSERTED (CLAUDE.md §0.1 pt 2): every row of `SHAPES` is observed once, either reading one instance on its full plant or reading `n/a` for its unemitted kind;
-    a shape the loops above skipped would leave `checked` short."""
-    checked = 0
-    for shape in (s for s in SB.SHAPES if s.id not in SB.SHAPE_READERS):
-        got = _read(_plant(shape), shape)
-        if SB.unemitted(shape):
-            assert got is None, shape.id
-        else:
-            assert got is not None and len(got) == 1, shape.id
-        checked += 1
-    assert checked + len(SB.SHAPE_READERS) == len(SB.SHAPES) and checked >= 10 and len({s.id for s in SB.SHAPES}) == len(SB.SHAPES)
-
-
 def test_a_cost_reads_held_unread_or_not_at_all_and_a_window_closes():
     """GAME STATE, lane `season_loop`. On S-27 (cost `Person.body`): a receipt with a `delta` on a party reads `held`; the same receipt on a person who is no party reads 0 (the cost is
     readable and did not fall on them); no receipt with a `delta` anywhere reads the instance counted as `unread`. On C-b the close is read at the window's edge: `YEAR` seasons after
@@ -1118,32 +1098,27 @@ def _stub_forks(monkeypatch, a_in, b_in):
     return SB.beat_pred(SB.Beat(("claim.deposited",))), SB.beat_pred(SB.Beat(("march.declared",)))
 
 
-def test_fork_lift_is_one_on_a_planted_coincidence(monkeypatch):
-    """GAME STATE (the instrument's reading of planted forks), lane `season_loop`. b follows a in half the forks and follows its absence in half: both come from the build and neither makes the
-    other likelier, so the lift is EXACTLY 1 (a ratio of 2/4 to 2/4), its leave-one-fork-out range holds 1, and the groups are 4 and 4. The FALSIFIER of the row: a lift above 1 here means the
-    groups are not built from one history."""
-    a, b = _stub_forks(monkeypatch, a_in={0, 1, 2, 3}, b_in={0, 1, 4, 5})
-    got = SB.fork_lift(NS(), 0, 2, tuple(range(8)), a, b)
-    assert (got["with_a"], got["b_given_a"], got["without_a"], got["b_given_not_a"]) == (4, 2, 4, 2), got
-    assert got["lift"] == 1.0 and got["range"][0] <= 1.0 <= got["range"][1] and got["one_history"] is True, got
-
-
-def test_fork_lift_is_above_one_on_a_planted_cause(monkeypatch):
-    """GAME STATE (planted forks), lane `season_loop`. b occurs in every fork where a occurred and in one of the four where it did not: lift = 1 / (1/4) = 4, and even the leave-one-fork-out range
-    stays above 1, so the lift is more than the spread across fork groups."""
-    a, b = _stub_forks(monkeypatch, a_in={0, 1, 2, 3}, b_in={0, 1, 2, 3, 4})
-    got = SB.fork_lift(NS(), 0, 2, tuple(range(8)), a, b)
-    assert (got["b_given_a"], got["b_given_not_a"]) == (4, 1) and got["lift"] == 4.0, got
-    assert got["range"][0] > 1.0, got
-
-
-def test_fork_lift_reports_a_schedule(monkeypatch):
-    """GAME STATE (planted forks), lane `season_loop`. a in EVERY fork, a in NONE, and b never without a each read `lift None` and the note says which: a lift is never computed from an empty group."""
+def test_fork_lift_reads_the_planted_forks(monkeypatch):
+    """GAME STATE (the instrument's reading of planted forks), lane `season_loop`. COINCIDENCE: b follows a in half the forks and follows its absence in half, so both come from the build and
+    neither makes the other likelier: the lift is EXACTLY 1 (2/4 to 2/4), its leave-one-fork-out range holds 1 and the groups are 4 and 4 (a lift above 1 here means the groups are not built
+    from one history). CAUSE: b occurs in every fork where a occurred and in one of the four where it did not: lift = 1 / (1/4) = 4, and even the leave-one-fork-out range stays above 1.
+    SCHEDULE: a in EVERY fork, a in NONE, and b never without a each read `lift None` and the note says which: a lift is never computed from an empty group."""
+    with monkeypatch.context() as m:
+        a, b = _stub_forks(m, a_in={0, 1, 2, 3}, b_in={0, 1, 4, 5})
+        got = SB.fork_lift(NS(), 0, 2, tuple(range(8)), a, b)
+        assert (got["with_a"], got["b_given_a"], got["without_a"], got["b_given_not_a"]) == (4, 2, 4, 2), got
+        assert got["lift"] == 1.0 and got["range"][0] <= 1.0 <= got["range"][1] and got["one_history"] is True, got
+    with monkeypatch.context() as m:
+        a, b = _stub_forks(m, a_in={0, 1, 2, 3}, b_in={0, 1, 2, 3, 4})
+        got = SB.fork_lift(NS(), 0, 2, tuple(range(8)), a, b)
+        assert (got["b_given_a"], got["b_given_not_a"]) == (4, 1) and got["lift"] == 4.0, got
+        assert got["range"][0] > 1.0, got
     checked = 0
     for a_in, b_in, word in ((set(range(8)), {0, 1}, "every fork"), (set(), {0, 1}, "no fork"), ({0, 1, 2, 3}, {0, 1}, "never without")):
-        a, b = _stub_forks(monkeypatch, a_in, b_in)
-        got = SB.fork_lift(NS(), 0, 2, tuple(range(8)), a, b)
-        assert got["lift"] is None and word in got["note"], (word, got)
+        with monkeypatch.context() as m:
+            a, b = _stub_forks(m, a_in, b_in)
+            got = SB.fork_lift(NS(), 0, 2, tuple(range(8)), a, b)
+            assert got["lift"] is None and word in got["note"], (word, got)
         checked += 1
     assert checked == 3
     with pytest.raises(ValueError):

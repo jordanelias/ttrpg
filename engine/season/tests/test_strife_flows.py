@@ -463,22 +463,33 @@ def test_incompatible_span_reads_a_true_pair_among_the_living_parties():
     assert not W.incompatible_span(w, s)
 
 
-@pytest.mark.parametrize("arm", ["detain", "docket", "at_war"])
-def test_an_open_referent_keeps_the_era_open(arm, monkeypatch):
-    w, _, _ = _ceded_world()
-    assert W.concluded(w, W.flows_in(w).strands[0])                  # control: with nothing open it concludes
-    if arm == "detain":
-        w.add_tenure(Tenure("t_cr76_held", "p_low", "off_duke", DETAIN_KIND, 2))
-        ev(w, "e_taken", "arrest.made", ["t_cr76_held", "p_low", "p_mid"], tick=2)      # the strand's own act made it
-        ev(w, "e3", "rung.ceded", ["S", "S2", "p_low", "p_mid"], tick=3)                # and a terminal move lands after
-    elif arm == "docket":
-        w.docket.append({"date": None, "matter": "S2", W.DOCKET_ARRANGEMENT: None, W.DOCKET_PETITION: None})
-    else:
-        _fake_war(monkeypatch)
-    fl = W.flows_in(w)
-    s0 = fl.strands[0]
-    assert not W.concluded(w, s0), arm
-    assert W.open_referents(w, s0.parties, s0.referents, frozenset(m.event for m in s0.moves)), arm
+def test_an_open_referent_keeps_the_era_open(monkeypatch):
+    cases = ["detain", "docket", "at_war"]
+
+    def check(arm, monkeypatch):
+        w, _, _ = _ceded_world()
+        assert W.concluded(w, W.flows_in(w).strands[0])                  # control: with nothing open it concludes
+        if arm == "detain":
+            w.add_tenure(Tenure("t_cr76_held", "p_low", "off_duke", DETAIN_KIND, 2))
+            ev(w, "e_taken", "arrest.made", ["t_cr76_held", "p_low", "p_mid"], tick=2)      # the strand's own act made it
+            ev(w, "e3", "rung.ceded", ["S", "S2", "p_low", "p_mid"], tick=3)                # and a terminal move lands after
+        elif arm == "docket":
+            w.docket.append({"date": None, "matter": "S2", W.DOCKET_ARRANGEMENT: None, W.DOCKET_PETITION: None})
+        else:
+            _fake_war(monkeypatch)
+        fl = W.flows_in(w)
+        s0 = fl.strands[0]
+        assert not W.concluded(w, s0), arm
+        assert W.open_referents(w, s0.parties, s0.referents, frozenset(m.event for m in s0.moves)), arm
+
+    failures = []
+    for case in cases:
+        try:
+            with monkeypatch.context() as m:
+                check(case, m)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_a_person_within_the_realm_flow_need_not_hold_any_of_its_moves():
@@ -675,20 +686,30 @@ def test_arrest_then_petition_on_one_referent_does_not_read_concluded_at_the_per
     assert checked == 3
 
 
-@pytest.mark.parametrize("a, b, want", [
-    ({"inner_tradition": 3}, {"thread_truth": 3}, 1),              # a `false` pair
-    ({"altonian_civics": 2}, {"altonian_civics": 4}, 1),           # a shared affiliation (its pairs all null)
-    ({"solmund_orthodoxy": 3}, {"thread_truth": 1}, -1),           # a `true` pair
-    ({"solmund_orthodoxy": 3, "inner_tradition": 3}, {"thread_truth": 2}, -1),   # a `true` pair beside a `false`
-    ({"solmund_orthodoxy": 3, "thread_truth": 1}, {"thread_truth": 2}, -1),      # a `true` pair beside a shared one
-    ({"inner_tradition": 3}, {"einhir_restoration": 3}, 0),        # only `null` pairs
-    ({}, {"thread_truth": 3}, 0),                                  # one holds none
-    ({"thread_truth": 0}, {"solmund_orthodoxy": 5}, 0),            # 0 is not held
-])
-def test_commensurate(a, b, want):
-    w = _world()
-    w.persons["p_low"].conviction, w.persons["p_mid"].conviction = a, b
-    assert W.commensurate(w, "p_low", "p_mid") == want == W.commensurate(w, "p_mid", "p_low")
+def test_commensurate():
+    cases = [
+        ({"inner_tradition": 3}, {"thread_truth": 3}, 1),              # a `false` pair
+        ({"altonian_civics": 2}, {"altonian_civics": 4}, 1),           # a shared affiliation (its pairs all null)
+        ({"solmund_orthodoxy": 3}, {"thread_truth": 1}, -1),           # a `true` pair
+        ({"solmund_orthodoxy": 3, "inner_tradition": 3}, {"thread_truth": 2}, -1),   # a `true` pair beside a `false`
+        ({"solmund_orthodoxy": 3, "thread_truth": 1}, {"thread_truth": 2}, -1),      # a `true` pair beside a shared one
+        ({"inner_tradition": 3}, {"einhir_restoration": 3}, 0),        # only `null` pairs
+        ({}, {"thread_truth": 3}, 0),                                  # one holds none
+        ({"thread_truth": 0}, {"solmund_orthodoxy": 5}, 0),            # 0 is not held
+    ]
+
+    def check(a, b, want):
+        w = _world()
+        w.persons["p_low"].conviction, w.persons["p_mid"].conviction = a, b
+        assert W.commensurate(w, "p_low", "p_mid") == want == W.commensurate(w, "p_mid", "p_low")
+
+    failures = []
+    for case in cases:
+        try:
+            check(*case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_incompatibility_keeps_every_cell_and_incompatible_is_its_true_half():
@@ -1038,26 +1059,37 @@ def test_a_move_reads_each_record_s_about_key_and_no_other():
                    "rec_disp": {"rec_disp", "S2"}}, got
 
 
-@pytest.mark.parametrize("arm", ["docket", "at_war"])
-def test_an_arm_with_no_ledger_source_does_not_hold_his_strand_open(arm, monkeypatch):
+def test_an_arm_with_no_ledger_source_does_not_hold_his_strand_open(monkeypatch):
     """The docket and war arms (named gap (1)): the world reads the strand open, a docketed matter or the parties
     at war; he concludes on the terminal claim alone."""
-    w, e1, e2 = _ceded_world()
-    assert W.concluded(w, W.flows_in(w).strands[0])                   # control: with nothing open it concludes
-    if arm == "docket":
-        case = ev(w, "e_case", "case.opened", ["rec_case"], actor="p_high", verb="open_case",
-                  payload={"subject": "p_low"}, tick=2)
-        w.docket.append({"date": None, "matter": "p_low", W.DOCKET_ARRANGEMENT: None, W.DOCKET_PETITION: None})
-    else:
-        _fake_war(monkeypatch)
-    (s,) = W.flows_in(w).strands
-    assert not W.concluded(w, s), arm                                 # the world: open
-    witness(w, "p_other", e1)
-    witness(w, "p_other", e2)
-    if arm == "docket":
-        assert "p_low" not in witness(w, "p_other", case)            # the case's deposit names no matter
-    seen = reading(w, "p_other")
-    assert len(seen) >= 2 and all(done for _, done in seen), (arm, seen)
+    cases = ["docket", "at_war"]
+
+    def check(arm, monkeypatch):
+        w, e1, e2 = _ceded_world()
+        assert W.concluded(w, W.flows_in(w).strands[0])                   # control: with nothing open it concludes
+        if arm == "docket":
+            case = ev(w, "e_case", "case.opened", ["rec_case"], actor="p_high", verb="open_case",
+                      payload={"subject": "p_low"}, tick=2)
+            w.docket.append({"date": None, "matter": "p_low", W.DOCKET_ARRANGEMENT: None, W.DOCKET_PETITION: None})
+        else:
+            _fake_war(monkeypatch)
+        (s,) = W.flows_in(w).strands
+        assert not W.concluded(w, s), arm                                 # the world: open
+        witness(w, "p_other", e1)
+        witness(w, "p_other", e2)
+        if arm == "docket":
+            assert "p_low" not in witness(w, "p_other", case)            # the case's deposit names no matter
+        seen = reading(w, "p_other")
+        assert len(seen) >= 2 and all(done for _, done in seen), (arm, seen)
+
+    failures = []
+    for case in cases:
+        try:
+            with monkeypatch.context() as m:
+                check(case, m)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_a_petition_deposit_does_not_carry_its_matter_so_it_never_attaches_on_it():
@@ -1786,20 +1818,30 @@ def _occupied(w):
     return [(t.opened, t.closed) for t in W.troubles(w) if t.kind == "occupation"]
 
 
-@pytest.mark.parametrize("taker,own_hold,ends", [("p_other", False, True), ("p_other", True, False), ("p_king", False, False)])
-def test_an_occupied_town_changes_hands_with_the_land_above_it(taker, own_hold, ends):
+def test_an_occupied_town_changes_hands_with_the_land_above_it():
     """A town is mostly held through its duchy. The occupier's taking the duchy ends his occupation of a town in it, and a man who marched into his own faction's town is no occupier because the
     land was taken from it later. CONTROLS: a town with a hold of its own does not move with the duchy; anyone else's taking the duchy leaves the army standing in the town."""
-    w = _crowned()
-    w.add_tenure(Tenure("t_haf", "p_other", "fac_hafenmark", "commit", 0))
-    w.add_tenure(Tenure("t_val", "p_mid", "fac_valorsmark", "commit", 0))
-    if own_hold:
-        w.add_tenure(Tenure("t_town", "p_king", "S", "hold", 0))
-    _enters(w, "e_foe", "p_other", "S", 2)
-    _enters(w, "e_own", "p_mid", "S", 2)
-    assert _occupied(w) == [("e_foe", None)]
-    seized = _seize(w, "D", taker, 5)
-    assert _occupied(w) == [("e_foe", seized if ends else None)]
+    cases = [("p_other", False, True), ("p_other", True, False), ("p_king", False, False)]
+
+    def check(taker, own_hold, ends):
+        w = _crowned()
+        w.add_tenure(Tenure("t_haf", "p_other", "fac_hafenmark", "commit", 0))
+        w.add_tenure(Tenure("t_val", "p_mid", "fac_valorsmark", "commit", 0))
+        if own_hold:
+            w.add_tenure(Tenure("t_town", "p_king", "S", "hold", 0))
+        _enters(w, "e_foe", "p_other", "S", 2)
+        _enters(w, "e_own", "p_mid", "S", 2)
+        assert _occupied(w) == [("e_foe", None)]
+        seized = _seize(w, "D", taker, 5)
+        assert _occupied(w) == [("e_foe", seized if ends else None)]
+
+    failures = []
+    for case in cases:
+        try:
+            check(*case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_an_occupation_the_occupiers_side_ended_stays_ended_when_the_taker_dies():

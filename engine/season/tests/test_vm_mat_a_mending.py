@@ -34,7 +34,7 @@ def _control_arm(monkeypatch):
     monkeypatch.setitem(rosters.TASK_FRACTION, "Failure", Fraction(0))
 
 
-def test_scaled_at_control_is_whole(monkeypatch):
+def _check_scaled_at_control_is_whole(monkeypatch):
     _control_arm(monkeypatch)
     w, _d = _world()
     site = w.sites[SITE]
@@ -51,7 +51,7 @@ def test_scaled_at_control_is_whole(monkeypatch):
     assert _scaled(7, Resolution("Failure", {})) == 0 and _fall(w, site, Resolution("Failure", {})) == 0
 
 
-def test_a_partial_moves_half_floored():
+def _check_a_partial_moves_half_floored():
     partial, win, fail = Resolution("Partial", {}), Resolution("Success", {}), Resolution("Failure", {})
     assert [_scaled(n, partial) for n in (10, 11, 3)] == [5, 5, 1]
     assert [_scaled(n, win) for n in (10, 11, 3)] == [10, 11, 3] and _scaled(10, fail) == 0
@@ -62,9 +62,24 @@ def test_a_partial_moves_half_floored():
     assert _scaled(1, fail, ceil=True) == 0 and _scaled(0, partial, ceil=True) == 0
 
 
-def test_scaled_with_no_resolution_is_whole():
+def _check_scaled_with_no_resolution_is_whole():
     # the plan's name for this test says "is a defect"; B07.02 landed `res=None` as the whole effect (the arm `off`), and the realm hash rests on it
     assert _scaled(7, None) == 7 and _scaled(1, None, ceil=True) == 1
+
+
+def test_scaled_is_whole_at_a_win_and_half_floored_at_partial(monkeypatch):
+    failures = []
+    for check, args in (
+        (_check_scaled_at_control_is_whole, lambda m: (m, )),
+        (_check_a_partial_moves_half_floored, lambda m: ()),
+        (_check_scaled_with_no_resolution_is_whole, lambda m: ()),
+    ):
+        try:
+            with monkeypatch.context() as m:
+                check(*args(m))
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{check.__name__}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_fall_reads_the_ladder_as_rise_does():

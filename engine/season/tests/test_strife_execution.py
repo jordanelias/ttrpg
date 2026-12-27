@@ -153,28 +153,50 @@ def _fold_fight(w, d, holder, victim):
 # (a) -- FORMATION AND ADMISSION, BOTH ROUTES
 # ---------------------------------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("route", sorted(ROUTES))
-def test_fight_forms_for_the_holder_on_a_held_party_as_crime_and_the_fold_admits_it(route):
-    w, d, holder, victim = ROUTES[route]()
-    assert len(_custody(w, victim)) == 1, "the route left no live detain: the measure would read a free man"
-    cands = _fights(w, holder, victim)
-    assert cands, f"{route}: `fight` did not form for {holder} on the held {victim}"
-    assert _context(w, holder, victim) == "crime"
-    assert (victim, "Detainee") in _question(w, holder).classes
-    act, kinds = _fold_fight(w, d, holder, victim)
-    assert "fight.declared" in kinds and "fight.refused" not in kinds, (route, kinds)
+def test_fight_forms_for_the_holder_on_a_held_party_as_crime_and_the_fold_admits_it():
+    cases = sorted(ROUTES)
+    assert len(cases) >= 2, cases
+
+    def check(route):
+        w, d, holder, victim = ROUTES[route]()
+        assert len(_custody(w, victim)) == 1, "the route left no live detain: the measure would read a free man"
+        cands = _fights(w, holder, victim)
+        assert cands, f"{route}: `fight` did not form for {holder} on the held {victim}"
+        assert _context(w, holder, victim) == "crime"
+        assert (victim, "Detainee") in _question(w, holder).classes
+        act, kinds = _fold_fight(w, d, holder, victim)
+        assert "fight.declared" in kinds and "fight.refused" not in kinds, (route, kinds)
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
-@pytest.mark.parametrize("route", sorted(ROUTES))
-def test_control_the_release_of_the_detain_withdraws_the_formation(route):
+def test_control_the_release_of_the_detain_withdraws_the_formation():
     """The same actor, world and question with the `detain` closed: the held state is what carried the formation."""
-    w, d, holder, victim = ROUTES[route]()
-    assert _fights(w, holder, victim), "CONTROL: formed while held"
-    for t in _custody(w, victim):
-        t.until = w.tick
-    assert not _custody(w, victim)
-    assert _context(w, holder, victim) is None
-    assert not _fights(w, holder, victim)
+    cases = sorted(ROUTES)
+    assert len(cases) >= 2, cases
+
+    def check(route):
+        w, d, holder, victim = ROUTES[route]()
+        assert _fights(w, holder, victim), "CONTROL: formed while held"
+        for t in _custody(w, victim):
+            t.until = w.tick
+        assert not _custody(w, victim)
+        assert _context(w, holder, victim) is None
+        assert not _fights(w, holder, victim)
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_control_the_admission_read_sees_a_refusal_when_the_holder_stands_elsewhere():
@@ -199,16 +221,26 @@ def _held_world(since=3, until=None, subject=PRISONER):
     return SimpleNamespace(tenures=[Tenure("t_detain", subject, DUKE, DETAIN_KIND, since, until)])
 
 
-@pytest.mark.parametrize("changed_field", ["body", "exists"])
-def test_a_hand_built_execution_reads_xe(changed_field):
+def test_a_hand_built_execution_reads_xe():
     """The real death's change is on `body`; the held man's `detain` is live at the tick. The read names him a victim
     and `classify` reads the fight-caused death as XE, not KL. CONTROLS: the `detain` closed a tick before the death,
     and a `detain` on another man, both read KL, so the read can see a refusal."""
-    e = _death(changed_field)
-    fight = lambda w: Readers(lambda _: "fight", lambda _: None, readers_for(w).victim_held)
-    w = _held_world()
-    assert readers_for(w).victim_held(e) is True
-    assert [c for c, _ in classify(e, fight(w))] == ["XE"]
-    for free in (_held_world(until=8), _held_world(subject="someone_else")):
-        assert readers_for(free).victim_held(e) is False
-        assert [c for c, _ in classify(e, fight(free))] == ["KL"]
+    cases = ["body", "exists"]
+
+    def check(changed_field):
+        e = _death(changed_field)
+        fight = lambda w: Readers(lambda _: "fight", lambda _: None, readers_for(w).victim_held)
+        w = _held_world()
+        assert readers_for(w).victim_held(e) is True
+        assert [c for c, _ in classify(e, fight(w))] == ["XE"]
+        for free in (_held_world(until=8), _held_world(subject="someone_else")):
+            assert readers_for(free).victim_held(e) is False
+            assert [c for c, _ in classify(e, fight(free))] == ["KL"]
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures

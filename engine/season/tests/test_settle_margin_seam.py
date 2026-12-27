@@ -86,7 +86,7 @@ def test_resolve_draws_nothing_beyond_the_roll_at_a_whole_or_a_fractional_ob():
     assert checked == 80
 
 
-def test_the_records_margin_is_the_real_margin_not_a_whole():
+def test_the_record_carries_the_entrys_fields_and_the_real_margin():
     w = _world(3)                                     # Ob 1.5
     fractional = 0
     for seed in range(40):
@@ -94,10 +94,7 @@ def test_the_records_margin_is_the_real_margin_not_a_whole():
         assert out["settled_margin"] == out["net"] - out["ob"], out
         fractional += out["settled_margin"] != round(out["settled_margin"])
     assert fractional >= 30, fractional               # the margin is a real: a whole margin is the exception
-
-
-def test_the_records_own_fields_are_the_entrys_and_only_one_is_added():
-    w = _world(3)
+    # the record's own fields are the entry's, and only `settled_margin` is added
     out = _resolve(w, draw.seeded(draw.H2("test_settle_margin_seam", 5)))
     inp = sigma.contest_input(w, ["p_low"], verb="arrest", subject="p_mid")
     margin = _module().roll(inp, draw.seeded(draw.H2("test_settle_margin_seam", 5)))

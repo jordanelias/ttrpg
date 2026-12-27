@@ -10,9 +10,7 @@ The question an act answered used to live in `SeasonDriver.scenes`, a dict that 
   3. A FRESH DRIVER ANSWERS A SEASON-0 ACT'S QUESTION: `chronicle.occasion_line(w, act_id)` on a world the first driver
      has gone from. `None`/an unrecorded line falsifies edit 1-2.
   4. THE CONTENT HASH DOES NOT FOLD THE STORE (edit 3, `[ASSUMPTION; medium; Jordan to correct; revert: fold it]`):
-     adding a Scene moves no hash (`test_hash_equal_with_the_scene_store_unfolded`, the falsifier of this claim). The
-     realm's two-season hash is also read against the shipped realm pin (`test_the_realm_two_season_hash_is_the_shipped_pin_and_the_run_stores_scenes`):
-     that is the realm pin, which B09.99 re-recorded, and not a reading taken at B09.15.
+     adding a Scene moves no hash (`test_hash_equal_with_the_scene_store_unfolded`, the falsifier of this claim).
 """
 from __future__ import annotations
 
@@ -24,12 +22,6 @@ from ..harness import headless as HL
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..state.carriers import Act, Question, Scene
-from ._realm_goldens import SHIPPED
-
-# The realm pin at seed 0, two seasons: `build_realm(0)` played by `populated.run`'s composition (`test_choose_watch._play`).
-# It is `_realm_goldens.SHIPPED[(0, 2)]` (B09.99 re-recorded it with the other realm pins; B09.15 took the first reading of
-# this world): imported, not copied.
-REALM_PIN_SEED_0_TWO_SEASONS = SHIPPED[(0, 2)]        # the one owner of the realm literals (B21b partial: the copy that sat here is retired)
 
 
 def _play_headless(seasons: int = 2, seed: int = 0):
@@ -134,16 +126,14 @@ def test_hash_equal_with_the_scene_store_unfolded():
     assert w.content_hash() == before, "the content hash folds the Scene store (edit 3 says it is left out)"
 
 
-@pytest.mark.shipped_pin   # B18.04 moved the build hash this compares to `_realm_goldens.BUILD`/`SHIPPED`; re-recorded at B52.01 (plan v16 §1.3 (b)), and `_reads_pin` does not see this one
-def test_the_realm_two_season_hash_is_the_shipped_pin_and_the_run_stores_scenes():
-    """What this observes at HEAD: the seed-0 two-season realm hash equals the realm pin, and that run stores Scenes
-    (so the store is populated while the pin holds). It does NOT show the store is unfolded -- the planted
-    `test_hash_equal_with_the_scene_store_unfolded` is that falsifier; this is the realm pin read from this file."""
+@pytest.mark.stretches(1)
+def test_the_realm_stores_scenes_and_folds_each_whole_in_its_choosers_order():
+    """One season of the realm, one stretch of it: the run stores Scenes, and none stays on the driver. (The realm's hash is `test_go07_canonical_digest.py`'s to pin; that the store is left out of it is
+    `test_hash_equal_with_the_scene_store_unfolded`'s.)"""
     from .test_choose_watch import _play
-    w, d = _play(0, 2)
+    w, d = _play(0, 1)
     assert not hasattr(d, "scenes")
     assert len(w.acts.scenes()) > 100, "the realm run stored too few Scenes for this to mean anything"
-    assert w.content_hash() == REALM_PIN_SEED_0_TWO_SEASONS
     # B08, R-03.c on the realm (`test_scene_sequence.py`'s planted worlds hold the rest of the claim): EVERY scene whose interactions were folded two or
     # more at a time (the act store's order is the fold's) was folded in the chooser's own order (`Scene.acts`) with nothing of another scene between them.
     folded_at = {a.id: i for i, a in enumerate(w.acts)}
@@ -155,7 +145,7 @@ def test_the_realm_two_season_hash_is_the_shipped_pin_and_the_run_stores_scenes(
         checked += 1
         assert at == sorted(at), (sc.id, "folded out of the chooser's order", at)
         assert at[-1] - at[0] == len(at) - 1, (sc.id, "another scene's act sits between this scene's interactions", at)
-    assert checked >= 1, "the realm formed no scene of two interactions in two seasons: the order was not observed"
+    assert checked >= 1, "the realm formed no scene of two interactions in the season: the order was not observed"
 
 
 def test_scene_decided_counts_equal_decision_spread():

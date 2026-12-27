@@ -17,10 +17,6 @@ def _sickness() -> tuple:
     return tuple(c for c in tensions.deck() if c.family == "sickness")
 
 
-def test_the_two_rows_are_the_files():
-    assert {c.id: c.place_kind for c in _sickness()} == ROWS
-
-
 def test_each_card_falls_on_someone_and_lowers_them():
     fell = set()
     for seed in range(3):

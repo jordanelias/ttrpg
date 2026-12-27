@@ -34,8 +34,10 @@ def realm():
     return w, army.subject, army.object
 
 
-@pytest.mark.parametrize("verb", ORDERS)
-def test_a_prisoner_commands_no_army(realm, verb):
+CASES_A_PRISONER_COMMANDS_NO_ARMY = ORDERS
+
+
+def _case_a_prisoner_commands_no_army(realm, verb):
     w, commander, army = realm
     act = Act(id=verb, actor=commander, verb=verb, payload={"subject": army})
     assert _cell(w, act)[0] is True, "CONTROL: the commander at liberty is admitted"
@@ -48,6 +50,18 @@ def test_a_prisoner_commands_no_army(realm, verb):
         assert [e.kind for e in out] == [f"{verb}.refused"] and out[0].observed[-1].predicate == f"at_liberty:{commander}", out[0].observed
     finally:
         held.until = w.tick
+
+
+def test_a_prisoner_commands_no_army_by_any_order(realm):
+    """A commander in custody is refused every army order, and admitted at liberty."""
+    failures = []
+    assert CASES_A_PRISONER_COMMANDS_NO_ARMY
+    for i, verb in enumerate(CASES_A_PRISONER_COMMANDS_NO_ARMY):
+        try:
+            _case_a_prisoner_commands_no_army(realm=realm, verb=verb)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append((f"a_prisoner_commands_no_army[{i}]", str(e)))
+    assert not failures, failures
 
 
 def test_forgive_asks_whether_there_is_anything_to_forgive():

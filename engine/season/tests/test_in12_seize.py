@@ -150,12 +150,44 @@ def test_a_seize_over_a_held_warrant_writes_record_seized_and_moves_the_hold(mon
     assert bases[taken.id] == SEIZURE and bases[hold_force(w, "rec_pet").id] == T_M, bases
 
 
-def test_control_no_held_warrant_is_a_refusal_and_nothing_moves():
-    w, d = _world(warrant_names=None)
-    out = _resolve(w, d, _seize())
-    assert _kinds(out) == ["seize.refused"], _kinds(out)
-    assert hold_force(w, "rec_pet").subject == HOLDER
-    assert not [e for e in w.log if e.kind == "record.seized"]
+def test_control_a_seize_without_a_licence_over_the_record_moves_nothing():
+    """Every seize with no licence over the Record is `seize.refused` and moves nothing: no warrant, a warrant naming another Record, another person's warrant, a Record the actor holds."""
+    def control_no_held_warrant_is_a_refusal_and_nothing_moves():
+        w, d = _world(warrant_names=None)
+        out = _resolve(w, d, _seize())
+        assert _kinds(out) == ["seize.refused"], _kinds(out)
+        assert hold_force(w, "rec_pet").subject == HOLDER
+        assert not [e for e in w.log if e.kind == "record.seized"]
+
+    def control_a_warrant_naming_another_record_licenses_nothing():
+        w, d = _world(warrant_names="rec_other")
+        out = _resolve(w, d, _seize())
+        assert _kinds(out) == ["seize.refused"], _kinds(out)
+        assert hold_force(w, "rec_pet").subject == HOLDER
+
+    def control_a_warrant_the_actor_does_not_hold_licenses_nothing():
+        """The warrant exists and names the Record, but a THIRD person holds it: the licence is the
+        seizer's own held warrant, not any warrant in the world."""
+        w, d = _world(warrant_names=None)
+        _hold_document(w, w.persons["p_other"], "dispensation", _warrant("rec_pet"), rec_id="rec_w")
+        out = _resolve(w, d, _seize())
+        assert _kinds(out) == ["seize.refused"], _kinds(out)
+        assert hold_force(w, "rec_pet").subject == HOLDER
+
+    def control_a_record_the_actor_already_holds_moves_nothing():
+        w, d = _world(warrant_names="rec_w")             # the warrant names ITSELF: a Record the Duke holds
+        assert hold_force(w, "rec_w").subject == DUKE
+        assert _kinds(_resolve(w, d, _seize(subject="rec_w"))) == ["seize.refused"]
+        assert sum(t.live for t in _holds_on(w, "rec_w")) == 1
+
+    failures = []
+    cases = (control_no_held_warrant_is_a_refusal_and_nothing_moves, control_a_warrant_naming_another_record_licenses_nothing, control_a_warrant_the_actor_does_not_hold_licenses_nothing, control_a_record_the_actor_already_holds_moves_nothing,)
+    for case in cases:
+        try:
+            case()
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case.__name__}: {exc}")
+    assert not failures, failures
 
 
 @pytest.mark.parametrize("band", ["Partial", "Failure"])
@@ -168,30 +200,6 @@ def test_an_unwarranted_seizure_is_refused_on_a_losing_roll_too(band):
         out = d._fold(w, mint_token(w, WriteClass.ACTS), _seize(), Resolution(band, {}))
         assert _kinds(out) == [kind], (warrant, _kinds(out))
         assert hold_force(w, "rec_pet").subject == HOLDER
-
-
-def test_control_a_warrant_naming_another_record_licenses_nothing():
-    w, d = _world(warrant_names="rec_other")
-    out = _resolve(w, d, _seize())
-    assert _kinds(out) == ["seize.refused"], _kinds(out)
-    assert hold_force(w, "rec_pet").subject == HOLDER
-
-
-def test_control_a_warrant_the_actor_does_not_hold_licenses_nothing():
-    """The warrant exists and names the Record, but a THIRD person holds it: the licence is the
-    seizer's own held warrant, not any warrant in the world."""
-    w, d = _world(warrant_names=None)
-    _hold_document(w, w.persons["p_other"], "dispensation", _warrant("rec_pet"), rec_id="rec_w")
-    out = _resolve(w, d, _seize())
-    assert _kinds(out) == ["seize.refused"], _kinds(out)
-    assert hold_force(w, "rec_pet").subject == HOLDER
-
-
-def test_control_a_record_the_actor_already_holds_moves_nothing():
-    w, d = _world(warrant_names="rec_w")             # the warrant names ITSELF: a Record the Duke holds
-    assert hold_force(w, "rec_w").subject == DUKE
-    assert _kinds(_resolve(w, d, _seize(subject="rec_w"))) == ["seize.refused"]
-    assert sum(t.live for t in _holds_on(w, "rec_w")) == 1
 
 
 # ======================================================================================

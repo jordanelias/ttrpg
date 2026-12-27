@@ -154,22 +154,32 @@ def test_14_a_give_to_oneself_opens_nothing_and_a_give_to_another_moves_the_hold
 # 3 -- THE BARE-STRING OBLIGE
 # ======================================================================================
 
-@pytest.mark.parametrize("seat, ok", [("einhir_texts", False), ("off_duke", True)])
-def test_14_an_oblige_to_a_bare_string_opens_no_edge_and_one_to_a_seat_does(seat, ok):
-    w = P.tiny_world()
-    if ok:          # swearing to a seat is a draw (B25.04): the control plants a Success band, so it observes the edge and not the dice
-        d = SeasonDriver(w)
-        w.step, w.frozen = Step.RESOLVE, False
-        w.log.extend(d._fold(w, mint_token(w, WriteClass.ACTS), P.Act_(w, w.persons["p_low"], "oblige", payload={"subject": seat}), Resolution("Success", {})))
-    else:           # the refusal precedes the draw, but the contested fold still needs its depth
-        P._run_d(w, lambda p, v, s, b: ([P.Act_(w, p, "oblige", payload={"subject": seat})]
-                                        if p.id == "p_low" else []), contest_max_depth=w.fixtures.get("contest_max_depth"))
-    edges = [t for t in w.tenures if t.kind == "oblige" and t.subject == "p_low" and t.live]
-    kinds = {e.kind for e in w.log}
-    if ok:          # CONTROL: a real seat the actor does not hold
-        assert [t.object for t in edges] == [seat] and "duty.taken" in kinds, (edges, kinds)
-    else:
-        assert not edges and "duty.no_seat" in kinds and "duty.taken" not in kinds, (edges, kinds)      # B21.83: the `seat` clause's kind
+def test_14_an_oblige_to_a_bare_string_opens_no_edge_and_one_to_a_seat_does():
+    cases = [("einhir_texts", False), ("off_duke", True)]
+
+    def check(seat, ok):
+        w = P.tiny_world()
+        if ok:          # swearing to a seat is a draw (B25.04): the control plants a Success band, so it observes the edge and not the dice
+            d = SeasonDriver(w)
+            w.step, w.frozen = Step.RESOLVE, False
+            w.log.extend(d._fold(w, mint_token(w, WriteClass.ACTS), P.Act_(w, w.persons["p_low"], "oblige", payload={"subject": seat}), Resolution("Success", {})))
+        else:           # the refusal precedes the draw, but the contested fold still needs its depth
+            P._run_d(w, lambda p, v, s, b: ([P.Act_(w, p, "oblige", payload={"subject": seat})]
+                                            if p.id == "p_low" else []), contest_max_depth=w.fixtures.get("contest_max_depth"))
+        edges = [t for t in w.tenures if t.kind == "oblige" and t.subject == "p_low" and t.live]
+        kinds = {e.kind for e in w.log}
+        if ok:          # CONTROL: a real seat the actor does not hold
+            assert [t.object for t in edges] == [seat] and "duty.taken" in kinds, (edges, kinds)
+        else:
+            assert not edges and "duty.no_seat" in kinds and "duty.taken" not in kinds, (edges, kinds)      # B21.83: the `seat` clause's kind
+
+    failures = []
+    for case in cases:
+        try:
+            check(*case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 # ======================================================================================

@@ -158,15 +158,17 @@ def test_the_rosters_are_acts_class_cells_of_the_write_matrix():
     assert A.validate_roster(A.ARC_SELF) == A.ARC_SELF and A.validate_roster(A.ARC_WORLD) == A.ARC_WORLD
 
 
-@pytest.mark.parametrize("pair,why", [
+CASES_THE_LOADER_REFUSES_WHAT_THE_ROSTER_MAY_NOT_HOLD = [
     (("Nowhere", "field"), "not a key"),
     (("Person", "claim_ledger"), "claim_ledger"),
     (("Person", "under_way"), "excluded by name"),
     (("Person", "exists"), "excluded by name"),
     (("Person", "weight"), "no RES step"),      # CENSUS only
     (("Rung", "yield"), "no RES step"),         # MATTER only
-])
-def test_the_loader_refuses_what_the_roster_may_not_hold(pair, why):
+]
+
+
+def _case_the_loader_refuses_what_the_roster_may_not_hold(pair, why):
     with pytest.raises(A.ArcRosterRefused, match=why):
         A.validate_roster({pair})
     w, d, log, _ids = _chain()
@@ -174,6 +176,18 @@ def test_the_loader_refuses_what_the_roster_may_not_hold(pair, why):
         _read(w, d, log, _by("p_low"), world_fields=A.ARC_WORLD | {pair})
     with pytest.raises(A.ArcRosterRefused, match=why):
         _read(w, d, log, _by("p_low"), self_fields={pair})
+
+
+def test_the_arc_roster_refuses_every_forbidden_cell():
+    """The arc roster loader, and the reader handed a roster, refuse every cell the roster may not hold."""
+    failures = []
+    assert len(CASES_THE_LOADER_REFUSES_WHAT_THE_ROSTER_MAY_NOT_HOLD) >= 6
+    for i, (pair, why) in enumerate(CASES_THE_LOADER_REFUSES_WHAT_THE_ROSTER_MAY_NOT_HOLD):
+        try:
+            _case_the_loader_refuses_what_the_roster_may_not_hold(pair=pair, why=why)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append((f"the_loader_refuses_what_the_roster_may_not_hold[{i}]", str(e)))
+    assert not failures, failures
 
 
 # ---------------------------------------------------------------------------------------------
@@ -187,7 +201,7 @@ def test_i_a_linked_self_and_world_chain_reads_true():
     assert r.persons == ("p_low",) and r.count() == 1
 
 
-def test_ii_both_effects_with_no_causes_link_reads_false():
+def _case_ii_both_effects_with_no_causes_link_reads_false():
     w, d, log, ids = _chain(link=False)
     r = _read(w, d, log, _on(*ids))
     assert r.persons == ("p_low",) and not r.holds("p_low") and r.arcs == {}
@@ -196,7 +210,7 @@ def test_ii_both_effects_with_no_causes_link_reads_false():
     assert _read(w, d, log, _on(*ids)).holds("p_low")
 
 
-def test_iii_acts_that_write_nothing_read_false():
+def _case_iii_acts_that_write_nothing_read_false():
     w, d, log, ids = _chain(self_write=False, world_write=False)
     r = _read(w, d, log, _on(*ids))
     assert r.persons == ("p_low",) and not r.holds("p_low")
@@ -209,7 +223,7 @@ def test_iii_acts_that_write_nothing_read_false():
     assert _read(w, d, log, _on(*ids)).holds("p_low")
 
 
-def test_iv_a_witnessed_move_reads_false(monkeypatch):
+def _case_iv_a_witnessed_move_reads_false(monkeypatch):
     journeys_arrive(monkeypatch)                      # B22.08: `move` is drawn; this test reads what a move that ARRIVED wrote
     w, d, actor = _witnessed("move")
     on = _by(actor)
@@ -224,7 +238,7 @@ def test_iv_a_witnessed_move_reads_false(monkeypatch):
     assert seen, "the move was not witnessed; the FALSE above observed no bookkeeping"
 
 
-def test_v_a_witnessed_tell_reads_false():
+def _case_v_a_witnessed_tell_reads_false():
     w, d, actor = _witnessed("tell")
     on = _by(actor)
     assert A.read_arcs(w, d, on).persons == (actor,)
@@ -252,7 +266,7 @@ def test_vi_a_petition_answered_by_the_conferrers_confer_of_the_petitioner_reads
 # THE REFUSAL NULL
 # ---------------------------------------------------------------------------------------------
 
-def test_the_refusal_null_an_arc_whose_clause_one_act_was_refused_reads_false():
+def _case_the_refusal_null_an_arc_whose_clause_one_act_was_refused_reads_false():
     w, d = _petition_answered()
     on = _on("pet1")
     assert A.read_arcs(w, d, on).holds("p_mid")                  # the control, read BEFORE the plant
@@ -269,11 +283,38 @@ def test_the_refusal_null_an_arc_whose_clause_one_act_was_refused_reads_false():
     assert A.read_arcs(w, d, on, refused=frozenset()).holds("p_mid")
 
 
+def test_a_chain_missing_a_link_or_a_world_write_reads_false(monkeypatch):
+    """The arc reader reads false for every planted chain that lacks a link, a world write or an admitted clause-one act."""
+    failures = []
+    try:
+        _case_ii_both_effects_with_no_causes_link_reads_false()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("ii_both_effects_with_no_causes_link_reads_false", str(e)))
+    try:
+        _case_iii_acts_that_write_nothing_read_false()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("iii_acts_that_write_nothing_read_false", str(e)))
+    try:
+        with monkeypatch.context() as m:
+            _case_iv_a_witnessed_move_reads_false(m)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("iv_a_witnessed_move_reads_false", str(e)))
+    try:
+        _case_v_a_witnessed_tell_reads_false()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("v_a_witnessed_tell_reads_false", str(e)))
+    try:
+        _case_the_refusal_null_an_arc_whose_clause_one_act_was_refused_reads_false()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_refusal_null_an_arc_whose_clause_one_act_was_refused_reads_false", str(e)))
+    assert not failures, failures
+
+
 # ---------------------------------------------------------------------------------------------
 # WHAT THE CLAUSES TURN ON: ownership, deaths, the kind of a Receipt
 # ---------------------------------------------------------------------------------------------
 
-def test_a_write_on_ones_own_record_is_not_a_world_write_and_anothers_is():
+def _case_a_write_on_ones_own_record_is_not_a_world_write_and_anothers_is():
     # `Rung.stores` of the actor's OWN person-rung (id == the person's) is his, so it is no world effect ...
     w, d, log, ids = _chain(world_subject="p_low", world_field="stores", world_kind="stores.changed")
     assert not _read(w, d, log, _on(*ids)).holds("p_low")
@@ -282,7 +323,7 @@ def test_a_write_on_ones_own_record_is_not_a_world_write_and_anothers_is():
     assert _read(w, d, log, _on(*ids)).holds("p_low")
 
 
-def test_a_death_is_counted_apart_and_is_not_the_arcs_world_effect():
+def _case_a_death_is_counted_apart_and_is_not_the_arcs_world_effect():
     # `Person.body` is on the world roster (a wound to another); the same Receipt on a `person.died`
     # Event is a death, which is not
     w, d, log, ids = _chain(world_subject="p_mid", world_field="body", world_kind="body.changed")
@@ -293,7 +334,7 @@ def test_a_death_is_counted_apart_and_is_not_the_arcs_world_effect():
     assert not _read(w, d, log, _on(*ids), unrestricted=True).holds("p_low")
 
 
-def test_a_seat_receipt_on_a_tenure_closed_event_is_a_deaths_and_is_not_the_arcs_world_effect():
+def _case_a_seat_receipt_on_a_tenure_closed_event_is_a_deaths_and_is_not_the_arcs_world_effect():
     # v10 CP-T02-01: a death's `tenure.closed` Event carries a SEAT Receipt, subject the OFFICE the dead holder held
     # and the write's own field (`body` on a fight, `exists` at MATTER). `_Records.of` reads that pair as a write on
     # the Office id, a world write; the reader skips it. PLANTED FAILURE: with the skip gone this reads True.
@@ -305,7 +346,7 @@ def test_a_seat_receipt_on_a_tenure_closed_event_is_a_deaths_and_is_not_the_arcs
     assert _read(w, d, log, _on(*ids)).holds("p_low")
 
 
-def test_a_receipt_is_read_as_the_record_it_wrote():
+def _case_a_receipt_is_read_as_the_record_it_wrote():
     w = P.tiny_world()
     rec = A._Records(w)
     ev = lambda kind: Event("ev", kind, [], [ROOT], 0)
@@ -321,6 +362,28 @@ def test_a_receipt_is_read_as_the_record_it_wrote():
     # a deposit is its holder's
     w.persons["p_mid"].ledger.append(Claim("c_h", "p_mid", "p_high", "exists:Person", 1, 0, "firsthand", 100, "own"))
     assert A._Records(w).of(_rc("c_h", "claim_ledger", 1), ev("claim.deposited")) == (CLAIM_LEDGER, "p_mid")
+
+
+def test_which_receipts_the_arc_reader_counts():
+    """The arc reader reads each receipt as the record it wrote: own writes, deaths and seat receipts are not the world effect."""
+    failures = []
+    try:
+        _case_a_write_on_ones_own_record_is_not_a_world_write_and_anothers_is()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_write_on_ones_own_record_is_not_a_world_write_and_anothers_is", str(e)))
+    try:
+        _case_a_death_is_counted_apart_and_is_not_the_arcs_world_effect()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_death_is_counted_apart_and_is_not_the_arcs_world_effect", str(e)))
+    try:
+        _case_a_seat_receipt_on_a_tenure_closed_event_is_a_deaths_and_is_not_the_arcs_world_effect()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_seat_receipt_on_a_tenure_closed_event_is_a_deaths_and_is_not_the_arcs_world_effect", str(e)))
+    try:
+        _case_a_receipt_is_read_as_the_record_it_wrote()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_receipt_is_read_as_the_record_it_wrote", str(e)))
+    assert not failures, failures
 
 
 # ---------------------------------------------------------------------------------------------
