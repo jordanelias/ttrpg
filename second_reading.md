@@ -99,3 +99,81 @@ So one stored file that was right before the wave is wrong now (`sim_params.json
 | speed (964) | same | same | same | |
 
 **The file that cannot be rebuilt.** `python tools/export_oracle_pins.py --build` refuses on the frozen tree: "surface.seeds.0.content_hash, surface.seeds.1.content_hash is not its slice 2 hash". Before the wave it wrote. In world 1 the two plays make the same 3,867 acts; the only difference in the whole world is the `decided` note on two booked meetings of `p_npc_002`, `draw` in the plain play and blank in the recorded one. The recorded play goes through `decision/sheet.py::development_space`, which drops `decide` on purpose; `World.booked` keeps the note over the season's end (`state/world.py:742`), so it reaches the fingerprint. The merge before FORMS (`628e536ab`) agrees in world 1 both ways; FORMS only changed who had a meeting waiting. World 0 was not traced. No card owns it; TOOLS is nearest.
+
+---
+
+# Fourth part: where each chain of wave 2 stops today (world 0)
+
+Paths are under `engine/season/`. "Played" means everyone acting for two seasons; "by hand" means I made the first step myself.
+
+### A town asks for help (PLEA, RISING)
+Played. Four towns starve from the second season, three because war cut them off. Six hungry crowds write to their lord on the first day; the letters reach him in 3 to 10 days.
+**It stops at the lord.** The paper is `{terms, to, from}`: it names the town, not the cause or what is wanted (`loop/effects_information.py`, the petition's mint). The lord holds it (`queries/world_q.py::petition_ignored_by` names him) and answers none of the six. The one row that answers a held petition offers `transfer` or `open_case` (`rosters.yaml: occasion_answers.petition_held`): Magnus Vaynard is offered one gift of grain for Yrnastead and does not take it; Björn Holdar is offered nothing that helps his two towns. There is no way to refuse.
+**The second stop is the rising.** No crowd rose in two seasons. Of the seven crowds still hungry at the end, five have left the town they wrote about and one never wrote; `world_q.py::has_asked_and_not_risen` asks for a plea about the place where they stand now. One may rise.
+
+### A wrong comes to court (COURT, SENTENCE, ARREST)
+By hand: Sigrid Torsvald wounds Gerik Strand at court, before others. The King and two more who saw it are offered a petition or a challenge; the King, who can judge, is also offered a case. He opens it and it names its court.
+**First stop:** the case waits with no date (`world_q.py::slot_for` finds no sitting) until someone convenes one, and nobody is called because of it.
+**Second stop:** the sentence. Baralta, condemned by the King on day 55, is held on paper on his seat (`loop/effects_information.py::_disposal`) and loses the use of her own: four orders the same week are refused. But no one takes her. The King's warrant is issued and no arrest follows; she trains, spies, and burns a paper.
+Played: three cases were opened, two dismissed and one decided. `convene` was refused 11 times.
+
+### A war is fought and ends (WAR AND PEACE, TOWN WALLS)
+By hand: the King declares war on Hafenmark, his marshal marches into a Hafenmark town unopposed and takes it.
+**First stop:** the Duchess is not told, of the war or of the town, that day or in the season that follows.
+**Second stop:** nobody is offered a peace. A peace is offered only on a question about the war itself (`decision/options.py::_form_fan`, reason `war_other_side`), and neither head is asked one: nothing marks the aim as met.
+The last steps work if made by hand: the Duchess's letter of peace reaches the King, he is offered the answer, accepts, and the war closes that day in both lists. The town stays his. Taking a town asks nothing about prisoners, and none were held.
+Played: the two wars of the first season are still open after the second.
+
+### A seat falls empty (SUCCESSION)
+By hand: the Duke of Varfell and the Duchess of Hafenmark die on day 1.
+**It stops at the news.** After two seasons nobody knows of either death: `person.died` has no reach (`epistemic.py::_ch_reach`; ruling A-33) and nobody was in the room. That the seats are empty is known to 3 and 7 people. `world_q.py::heirs_named` offers a claim only to someone who holds a listed title and has heard. Nobody claims. All 14 of their lands, titles and armies have no holder. The only attempt is the King's offer of Varfell to an outsider, which failed.
+
+### A wound (WOUNDS)
+By hand: the King and his marshal are set at 60 of 1,000. They mend 50 a season (`loop/matter.py`, the body pass), so about nineteen seasons to be whole. Neither keeps to bed: they spy, convene courts and train, and the marshal issues a challenge.
+**It stops at the choice.** Nothing in what a person is offered asks how badly hurt they are.
+Played: 7 of 46 are at or under 100 after two seasons (4 and 1 in the other worlds); before the wave 11, 8 and 8.
+**Lost battles:** two fields were won against people of name; nobody was held. A field never takes a prisoner (`loop/effects_combat.py`; only the separate `capture` does), and no capture was made.
+
+### News of a great event (NEWS, AFTERMATH)
+Played, of 46 people of name:
+
+| event | who knows after two seasons |
+|---|---|
+| Altonia declares war on Varfell | 3; none of Varfell's five |
+| Altonia takes Sundfjord | 2; not its lord, the Duke |
+| four towns begin to starve | nobody by news; the lords learn from the letters |
+| a court decides a case | 10 |
+
+**It stops in two places.** The fall of a town reaches only that town, and a hunger nobody (`epistemic.py::_ch_reach`). A declaration of war should reach the whole realm, but each hearer must then pass the draw made for bystanders who might notice a deed (`notice.py::notice`, asked in `loop/witness.py::witness`). For Altonia, outside the realm, the reach is its own land alone.
+
+---
+
+# Fifth part: the carried items
+
+Part 7 says 183 items are unchecked and does not say which 40 were drawn, so all 220 recorded as fixed or overtaken were read by five readers. I opened the lines of the main ones myself; the rest rest on one reader. **24 are still present in whole or part, 2 cannot be told by reading, the others are gone or concern the process.** Several name one fault.
+
+| item | what is still there | where | card |
+|---|---|---|---|
+| G2-006 | the newest member with a graded pledge is read as head before the seat's holder. In the six worlds I checked it named nobody wrongly | `queries/world_q.py:8164` | WAR AND PEACE (BND-026) |
+| E1-018 | a wrong done to oneself weighs nothing; the ruling that a struck person keeps the grudge is not built | `queries/person_q.py:1083` | OWN DEED (BND-058) |
+| P3-053 | a levy still needs a council's leave | `verb_table.yaml`, `requisition`, `licence` | LEVY (CRT-009) |
+| E3-009 | a beaten defender is not moved off the field unless the winner may command them | `loop/effects_combat.py:1018` | ROAD AND HOME (WAR-088) |
+| E3-116 | how strongly a sentence was won is stored and read by nothing | `loop/effects_information.py:1352` | SENTENCE (no row) |
+| P3-052, P3-096 | order kinds are read only to check one name; the sentences listed for offences are read by nothing | `data/content.py:4` | ORDERS; SENTENCE (CRT-017) |
+| G2-049 | a failed throw adds a leg on an open road for a healthy traveller | `loop/effects_migration.py:112` | COURT (its text on decision D7) |
+| E1-057 | winter is the same as every other season | `rosters.yaml:2950` | FIELDS (PLAY-22) |
+| G4-031 | duellists' schools and techniques never reach a duel | `seam/wrappers/combat.py:395` | not in v19; LAST WORD (DUEL-025) |
+| E3-039 | the journal and the recap are not shown to a player | `queries/person_q.py:4296`, `harness/chronicle.py:451` | WORDS (WLD-031) |
+| P3-097 | the two outside cards are missing | `deck/` | SITES |
+| M3-098 | the want column still holds requirement text | `npcs.yaml:38` | WANTS (REC-030) |
+| M3-067, B1-027, G2-008 | nothing prompts a person to draw a conclusion within their reach | `rosters.yaml:5864` | none; left out of v19 as PROMPTS/4; INQUIRY nearest |
+| P5-034 | no occasion for being summoned, dearth, sickness, instruction or failing together | `rosters.yaml: occasion_answers` | TORN GROUND for the last two; none for the rest |
+| P3-068 | nothing prompts a lord to retain someone | `rosters.yaml: occasion_answers` | none; OFFERS has the offer (CHO-009) |
+| E4-058, E1-046 | no one weighs danger to themselves when choosing; the setting was deleted on purpose on 17 December | `decision/choose.py:600` | none |
+| G1-085 | everyone chooses once as a stretch opens, before its days are played | `loop/driver.py:440` | none; CHO-024 was dropped |
+| M2-074 | the pinned file for the port is stale | `engine/engine_params/oracle_pins.json` | point 1; TOOLS |
+| P4-028 | a battle moved a tenth of a cell differs in the twelfth decimal, so an exact test fails | `tests/valoria/test_mass_battle_contact_draw.py:237` | none; BATTLE TIDY nearest |
+| G2-005 | an old report still says a lie can never be found out; the code is fixed | `verb_premise_check_part5.md:24` | none |
+
+**Cannot be told by reading:** E3-043 (the other repository); B1-073 (whether anyone dies in eight seasons; nobody did in two). A third, X-11, I settled by the played world: `restore` worked 8 times of 19 and `revoke` 4 of 10, so it is gone.
+**Row REC-005** (the war repairs of closed pull request 911): all six are on the frozen tree. The one helper not found, `_holder_as_of`, was replaced by `_governor_at` (`queries/world_q.py:11986`).
