@@ -1,6 +1,6 @@
 # Valoria workplan v19, part 8: the strife deck, and what makes events a story (amendment of 27 December)
 
-## Status: ADOPTED 2026-12-27 (`ED-WR-0116`; asked for in `ED-WR-0115`). One critic read it (verdict: adopt with thirteen changes, all made below). Section 4, era and regime, is HELD and builds nothing until Jordan's wording reaches it. Resolves nothing at runtime.
+## Status: ADOPTED 2026-12-27 (`ED-WR-0116`; asked for in `ED-WR-0115`). One critic read it (verdict: adopt with thirteen changes, all made below). Section 4, era and regime, is HELD and builds nothing until its cards, on the wording of `ED-WR-0117`, are adopted. Resolves nothing at runtime.
 
 Seven cards, six added to wave 3 and one to wave 4. Part 4 built the first called card (GATHERINGS) and said that
 no card makes an era or an arc cause anything. Jordan has since ruled that the strife deck is built out in full,
@@ -484,7 +484,7 @@ spans gains the story column and, with this amendment, reports each season how m
 ## 4. HELD: era and regime
 
 **Nothing in this part reads, weights or names an era or a regime.** Jordan corrected on 27 December how both words
-are to be read, and that wording has not reached this plan. Until it does:
+are to be read. The wording is now in `ED-WR-0117`; the cards that carry it are not written yet. Until they are adopted:
 
 - what exists stays as it is: the reader that cuts eras by war and peace, the three era names, the court's reading
   of the realm's standing conditions, the reader of regimes; TROUBLES keeps an era's printed list of conditions
@@ -494,7 +494,7 @@ are to be read, and that wording has not reached this plan. Until it does:
 - saturation of the whole realm (most kinds of trouble standing at once) calls no card;
 - CHRONICLE leaves the era's and the regime's names alone.
 
-When the wording comes, this section becomes cards, and those four points are where they join.
+When the cards come, they take the place of this section, and those four points are where they join.
 
 ---
 
