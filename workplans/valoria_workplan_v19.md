@@ -59,21 +59,23 @@ person stands.
 
 *Proposed amendment (part 8), wave 3.* Every kind of trouble the game can hold has its card, not only the first
 five: a town held and never given up, an empty or disputed seat, an order or a due refused, a broken grant, a
-rising, soldiers kept too long, captives, sickness, torn ground, the Church asking for ground. When the same
-trouble stands across a province the province is called together once; when a place has three troubles at once one
-card names them all and the lord's superior is looked to as well. Every trouble has a way to end that someone can
-choose. Troubles have names, and the chronicle is told by them.
+rising, soldiers kept too long, captives, sickness, torn ground, the Church asking for ground and, from the band
+you ruled on 5 November, taking it. The holder is looked to and so is each side; when the gathering meets, the
+trouble is the thing it hears and decides. When the same trouble stands across most of a province the province is
+called together once; when a place has three troubles at once one card names them all and the lord's superior is
+looked to as well. Every trouble has a way to end that someone can choose. Troubles have names, and the chronicle
+is told by them, largest first.
 
 **After wave 4, we know how a long game goes.** Nobody has yet run past the fourth season with everyone acting. The
 long game is run at every point; the nine requirements are read by running them; and a fresh session given only the
 page plays a season and says what it tried, what came of it and why.
 
-*Proposed amendment (part 8), wave 4.* Three small weights are added to how people choose, and each is first shown
-not to be doing nothing: a person in a trouble turns to its matters more often; a person's own want counts for more
-than that; and something just done to them or theirs counts for most, and what they do about it says what it
-answers. Nothing is taken from anyone's choices and no roll is touched. **Era and regime are not designed there**:
-your correction of 27 December on how to read both words has not reached the plan, and part 8 holds one marked
-section for them.
+*Proposed amendment (part 8), wave 4.* One more reason is added to how people choose, and it is first shown not
+to be doing nothing: something just done to you or yours prompts you to answer it, and what you do says what it
+answers. It makes settling, complaining and forgiving likelier; going to law and challenging are already raised by
+what a person feels and gain nothing more. Nothing is taken from anyone's choices and no roll is touched. **Era and
+regime are not designed there**: your correction of 27 December on how to read both words has not reached the
+plan, and part 8 holds one marked section for them.
 
 ### What is least certain
 
@@ -88,8 +90,9 @@ section for them.
    edits anything, and that is where a wrong card will show.
 3. **Whether a weight on choices makes a story at all** (proposed amendment, part 8). The one weight of this kind
    already switched on moved nothing in two seasons in three worlds, and its test was never run. So the amendment
-   supplies first (news, occasions, endings, what prompted what) and adds weights last, each against a placebo. It
-   is possible that every one of them fails that test and is taken out again; the cards say so.
+   supplies first (news, occasions, endings, what prompted what) and tilts last, each row against a fair placebo
+   with its pass and fail numbers fixed before the run. A row that ends that run undecided is not merged, so it is
+   possible that the sides' rows and the answering rows all come out again; the cards say so.
 
 ### What was reversed or replaced
 
@@ -118,12 +121,6 @@ section for them.
 4. **One thing to hear before it happens.** An older instruction would delete the threadwork acts when the nine
    requirements are counted; a later one keeps them as yours. This plan deletes nothing of threadwork, and the last
    card asks you before the count is taken. [ED-IN-0413; ED-IN-0515]
-
-5. **One question from the proposed amendment** (part 8, card SIDES), built as "no" and marked. *Should a trouble
-   also tilt the choices of people who live within it but have not heard of it?* Yes: whole towns lean toward a
-   trouble's matters before the news arrives, as you allowed on 8 November, and you direct the change to the rule
-   that nobody decides from what they do not hold. No, as built: a trouble moves only those the news has reached,
-   so slow news makes slow politics.
 
 Nothing else is required. The forty-two decisions taken on your behalf stand until you reverse one; section 6 lists
 the few whose reversal would change the game most, and the values that were guessed and are yours to correct.
@@ -170,8 +167,8 @@ follows each chain by hand on the merged tree before the stored results are show
 | 0 | be ready to measure | 6 | 4, and the coordinator | first readings on the unchanged tree |
 | 1 | the nine faults that spoil measurement | 11 | 8 | point 1: Jordan's word on stored results |
 | 2 | the chains, the words, the first of the deck | 32 | 13 at most, in three landings | point 2 |
-| 3 | strife, the deck, trade, battle, the seat | 22, and 7 proposed in part 8 | 12, and 1 for the proposed strife track | point 3 |
-| 4 | long play, the nine, tidying | 8, and 3 proposed in part 8 | 6, and 1 for the proposed tilt track | point 4, and the plan's own test |
+| 3 | strife, the deck, trade, battle, the seat | 22, and 6 proposed in part 8 | 12, and 1 for the proposed strife track | point 3 |
+| 4 | long play, the nine, tidying | 8, and 1 proposed in part 8 | 6, and 1 for the proposed card | point 4, and the plan's own test |
 
 A card further down a track is built by the same session after the one above it. "Waits for" names cards only.
 
@@ -277,17 +274,17 @@ Three landings (section 4). "L" is the landing.
 | talk | LIES | a lie can be caught and seen to be caught; the dead leave the conversation; a claim carries when it was seen | INQUIRY, TELLING |
 | talk | FORGERY | forging has a use and a cost | INQUIRY |
 
-**Proposed in part 8 (not adopted), wave 3: supply.**
+**Proposed in part 8 (not adopted), wave 3: supply.** The strife track is one more session, which makes thirteen
+at once, the plan's ceiling; RETELLING is built by the reader session that makes the long runs.
 
 | track | card | what it adds | waits for |
 |---|---|---|---|
-| strife | TROUBLES | every kind of trouble in the one table, with a place's row, its density and its saturation; counts how often each line would be crossed before any line is set | GATHERINGS, WAR'S HEIRS, RISING, ORDERS, TAKEN TOWN |
-| strife | STRIFE DECK | a called card for every kind that can be read, each with what the holder may do and what a side may do | TROUBLES, GATHERINGS, NEWS, ORDERS, STRAWS |
-| strife | DENSITY | one card for a province when a trouble stands across it; one card naming all of a place's troubles when there are three | STRIFE DECK |
+| strife | TROUBLES | every kind of trouble in the one table, with a place's row, its density and its saturation; counts how often each line would be crossed before any line is set | GATHERINGS, STRAWS, WAR'S HEIRS, RISING, ORDERS, TAKEN TOWN |
+| strife | STRIFE DECK | a called card for every kind that can be read; an occasion for the holder and for each side; the trouble is the item the gathering hears | TROUBLES, GATHERINGS, RETELLING, NEWS, COURT, ORDERS, STRAWS |
+| strife | DENSITY | one card for a province when a trouble stands across most of it; one card naming all of a place's troubles when there are three | STRIFE DECK |
 | orders | CLOSINGS | every trouble has a way to end that someone can choose, and people hear that it ended | SWITCHES, TROUBLES, AGREEMENTS, FORMS, WAR AND PEACE |
-| readers | RETELLING | the run that can show a card or a weight does nothing: off, on, placebo, and a stranger retelling one person's season | MEASURE, WORDS |
-| talk | SIZE | one size for each event; riders, the digest and the chronicle read it; no choice does | NEWS, TELLING |
-| seat | CHRONICLE | troubles and cards have names; the chronicle is told by trouble and story; the page lists the troubles you are in | PAGE, ENDING, TROUBLES, SIZE, WORDS |
+| readers | RETELLING | the run that can show a row or a card does nothing: off, on, a fair placebo and a shuffle, with numbers fixed beforehand, and a stranger retelling one person's season | MEASURE, WORDS, STRAWS |
+| seat | CHRONICLE | troubles and cards have names; each event has a size; the chronicle is told by trouble and story, largest first; the page lists the troubles you are in | PAGE, ENDING, TROUBLES, WORDS, RETELLING |
 
 ### Wave 4: long play, the nine, tidying
 
@@ -302,13 +299,12 @@ Three landings (section 4). "L" is the landing.
 | RECORDS | record-keeping rows: stale comments, ledger rows that say the wrong thing, retired files | wave 3 |
 | LAST WORD | the plan's own test is played; Jordan hears about threadwork before the count; what is unbuilt is carried by name | all |
 
-**Proposed in part 8 (not adopted), wave 4: the tilt.** One track, built before LONG PLAY so that the long run reads it.
+**Proposed in part 8 (not adopted), wave 4: the tilt.** One card, one session, built before LONG PLAY so that the
+long run reads it.
 
 | track | card | what it adds | waits for |
 |---|---|---|---|
-| tilt | SIDES | a person who is a side of a trouble, or lives in it, and has heard of it, turns to its matters more often | STRIFE DECK, RETELLING |
-| tilt | ANSWERS | a fresh wrong or kindness done to you or yours is answered, and the answer says what it answers | SIDES, AFTERMATH, STRAWS, OWN DEED, CLOSINGS |
-| tilt | GRADES | the order is kept: a trouble, then your own want, then what was just done to you | ANSWERS, WANTS |
+| tilt | ANSWERS | a fresh wrong or kindness done to you or yours is answered, and the answer says what it answers; the order is kept: a trouble, then your own want, then what was just done to you | STRIFE DECK, RETELLING, AFTERMATH, STRAWS, OWN DEED, WANTS, CLOSINGS |
 
 ### Which steps of the sample stories each wave opens
 
@@ -328,7 +324,7 @@ Jordan's narrative session of 26 December forced the steps of the written sample
 | a reader can follow what was said | no: speech has no content | WORDS | 2 |
 | Vaynard's understanding of Threads | nothing writes it | not in v19: threadwork is held | none |
 
-**Seventy-nine cards adopted, and ten proposed in part 8.** Each is written out in parts 2 to 5 and part 8 with: what a player would notice; the one run that shows it and
+**Seventy-nine cards adopted, and seven proposed in part 8.** Each is written out in parts 2 to 5 and part 8 with: what a player would notice; the one run that shows it and
 its control; the files it owns; what it waits for; what would show it wrong; the row ids it closes; its size.
 
 ---
@@ -352,7 +348,7 @@ WALLS, then WOUNDS, then TAKEN TOWN, then AFTERMATH. The season pass in `loop/ma
 `queries/world_q.py::questions_for`: every card that adds a prompt owns its own stamp there and nothing else (in wave
 2: OFFICIALS, COURT, PLEA, WAR AND PEACE, AFTERMATH, RISING; in wave 3: STRAWS, GATHERINGS, TORN GROUND, INQUIRY), landing in
 that order. The proposed amendment adds, in order: after GATHERINGS, TROUBLES (the table `troubles`, not a
-stamp), STRIFE DECK and DENSITY; and in wave 4, SIDES and then ANSWERS.
+stamp), STRIFE DECK and DENSITY; and in wave 4, ANSWERS.
 
 **Landings.** Waves 1, 3 and 4 land in the order of their tables, each card when its waits are met. **Wave 2 lands
 in three landings**, because its cards wait on one another across tracks:
@@ -445,7 +441,10 @@ rises from land nobody has held for two seasons (canon GD-3): not in v19. RISING
 time, and it needs a design of who that power is; LAST WORD carries it by name.
 
 **From the proposed amendment (part 8).** Guessed and yours to correct: every line that calls a card (set only
-after TROUBLES has counted the crossings); a third of a place's parts for density; three kinds for saturation; the
-three worths in GRADES; the sentences on the cards. Whose reversal would change the game most: SIDES' question on
-page 1; and the rule that a called card is never answered by rising or refusal alone, which is how "possible, never
-favoured" is kept. Held and not designed: era and regime.
+after TROUBLES has counted the crossings); "more than half, and at least two" for density; three kinds for
+saturation; the band (60) at which the Church may take land; the worths in ANSWERS; the sentences and questions on
+the cards. Whose reversal would change the game most: that the Church's head may claim and take ground at that band
+(your ruling of 5 November, built as the Church's own choice); and the rule that a called card is never answered
+by rising or refusal alone, which is how "possible, never favoured" is kept. Not asked of you: whether a trouble
+should tilt people who have not heard of it. Your ruling of 8 November already allows it once it is measured, and
+STRIFE DECK builds it only if that measurement calls for it. Held and not designed: era and regime.

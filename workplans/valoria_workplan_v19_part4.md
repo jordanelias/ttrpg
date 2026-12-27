@@ -8,8 +8,8 @@ RISING, because they are the middle of two chains. Its item 2 (the draw) and the
 today are in wave 2 as well: nothing holds them back, and Jordan ruled the deck into this plan (ED-WR-0106). What
 remains is here.
 
-**A proposed amendment (part 8, `ED-WR-0115`) adds seven cards to this wave**: TROUBLES, STRIFE DECK, DENSITY,
-CLOSINGS, RETELLING, SIZE and CHRONICLE. Where this part and part 8 differ, this part is what was adopted and part 8
+**A proposed amendment (part 8, `ED-WR-0115`) adds six cards to this wave**: TROUBLES, STRIFE DECK, DENSITY,
+CLOSINGS, RETELLING and CHRONICLE. Where this part and part 8 differ, this part is what was adopted and part 8
 is what is proposed.
 
 **The line every card in the deck respects** (Jordan, 31 August; ED-IN-0517): change in the peninsula's society comes
@@ -126,7 +126,8 @@ Counting acts in one arm shows nothing.
 - **Not built here.** Density and saturation, Jordan's other two words: how many of a place's parts have a trouble
   standing, and how many kinds stand in one place at once. This card reads only the first, a line crossed in one
   place. The Church's occasion to seize as a called card (W06) also waits. LAST WORD carries both by name.
-  *The proposed amendment builds all three: DENSITY, and the Church's cards in STRIFE DECK (part 8).*
+  *The proposed amendment builds all three: DENSITY, and the Church's cards in STRIFE DECK, where at the 60 band
+  the Church's head may claim and take ground (part 8).*
 - **Rows.** None of the collected issues names this; the coordinator's narrative session found the gap. **Moves:**
   yes.
 - **For Jordan to correct.** Two seasons as the line.
