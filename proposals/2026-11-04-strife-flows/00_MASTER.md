@@ -1,5 +1,10 @@
 # Strife flows: master design
 
+
+> **Era, replaced 2026-12-27 (Jordan, ED-WR-0117).** Wherever this document says what an era is (the opening list, R11,
+> "The era", "Conclusion", "The era is a regime's unity", A10), that wording no longer holds. An era is the space in which
+> regimes of truth contend, always present, and known by changes in its fundamental tenets. The rest of the document stands.
+
 ## Status: RATIFIED (2026-11-04, Jordan's instruction "Ratify strife master and kind list", ED-IN-0316). Reference under CLAUDE.md §0.05, not a mechanism. Built so far: the instrument of §8 S1 and S1r (`engine/season/harness/strife.py`). The rulings R1 to R18 and the assumptions A1 to A12 are ratified with this file; each assumption keeps its revert (§10). Its build is scheduled by the master workplan v11 (`workplans/valoria_master_workplan_v11.md` §4; the positions in `workplans/valoria_master_workplan_v11_part16.md`, the plan's `-11`); where the plan corrected this file before ratification, the correction is made here and marked "(v11)".
 ## Lane: IN
 
