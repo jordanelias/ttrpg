@@ -184,6 +184,8 @@ def _drafted(seed: int = 1, band: str | None = None):
         with covenants_at(band):
             out = _resolve(w, d, _covenant(pid))
     rid = "rec:cv_c" if "rec:cv_c" in w.records else None
+    if rid is not None:      # the maker's hand-over, the next act of the meeting (v19 AGREEMENTS; it passes undrawn)
+        _resolve(w, d, Act(id="cv_g", actor=DUKE, verb="give", payload={"subject": rid, "to": OTHER}))
     return w, d, pid, rid, out
 
 
@@ -203,7 +205,7 @@ def test_a_covenant_is_drawn_up_by_a_draw_and_its_band_is_its_force_over_20_seed
             assert kinds == ["covenant.failed"], (seed, kinds)
             lost += 1
         else:
-            assert kinds == ["covenant.offered", "record.given"] and w.records[rid].subject_matter["force"] == out[0].degree != BANDS[Degree.FAILURE], (seed, kinds, w.records[rid].subject_matter)
+            assert kinds == ["covenant.offered"] and w.records[rid].subject_matter["force"] == out[0].degree != BANDS[Degree.FAILURE], (seed, kinds, w.records[rid].subject_matter)
             forces.add(out[0].degree)
             made += 1
     assert made + lost >= 20 and lost >= 1 and len(forces) >= 2, (made, lost, forces)

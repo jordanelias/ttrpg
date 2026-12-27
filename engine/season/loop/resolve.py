@@ -58,10 +58,6 @@ from ..seam.ladder import is_margin_result
 from ..state.carriers import Act, Event, StateChange, Underway, effort_of, in_custody, operand_of, put_off, subject_of
 from ..state.gate import Change, NoOpReceipt, NotYours, Subject, Token, _seat_grants, in_holdings
 from ..state.containment import edges_of, edges_to
-from ..data.instruments import PEACE_LETTER
-from ..data.rosters import FORM_KEY
-from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED
-from ..queries.person_q import addressees_of
 from ..state.ids import SeatId, draw_factory, H
 from ..state.world import World
 from ..trace_log import TRACE
@@ -774,7 +770,7 @@ def _fold(self, w: "World", token: Token, a: Act,
     result decided (`degree_of`).
 
     `formed` (B37.14, `04` PART D row 52, `L1-A96`): AN ENGINE-FORMED ACT, WHOSE ADMISSION ITS CAUSE SUPPLIED -- the guard's
-    `capture` an access draw's Failure forms (`loop/encounter.py`), or the maker's `give` after a drawing (`_give_what_was_drawn`), as RESOLVE's declaration supplies
+    `capture` an access draw's Failure forms (`loop/encounter.py`, the one caller passing it), as RESOLVE's declaration supplies
     ENCOUNTER's. `_admits` is not asked (`HAP_C` "What the tree forces" 1: a guard holds no seat granting `dispatch` and may be a
     cohort); its writes still go through the gate, which admits them by their own basis (`detention`) or refuses them. Its value is
     THE ID OF THE ACT WHOSE OUTCOME FORMED IT (the failed attack), cited on every Event this fold emits right after the formed act's
@@ -1614,35 +1610,8 @@ def _sequence_refusal(self, w: "World", a: Act, *in_hand: list) -> list:
     return skipped
 
 
-def _give_what_was_drawn(self, w: "World", token: Token, a: Act, produced: list, contest_max_depth: Optional[int]) -> list:
-    """v19 AGREEMENTS (D5, `ED-SC-0102`; `ED-IN-0292` (1) stands: a paper reaches its addressee by being given): TERMS DRAWN UP WHERE THE OTHER SIDE STANDS ARE HANDED OVER IN THE SAME
-    MEETING. Where `a` is a `terms_drafted` act that minted a paper, its one addressee a person in the maker's town (not a crowd, which can neither give its word nor tear it up) and the form
-    no peace by letter, the engine forms the maker's own delivery (`rosters.yaml: delivery_sourced`, `give`) on that paper without consulting a chooser, as `_access` forms the guard's
-    `capture` (`04` PART D row 52): the existing row, effect and `handover` basis, undrawn as every hand-over of a maker's own terms is (`world_q.hands_own_terms`),
-    every Event it emits citing `a` after its own id. The pair is one meeting: no scene, no day. Its admission is the row's own (`_admits`); `[]` where nothing is handed over.
-    [ASSUMPTION; medium; Jordan to correct; revert: return `[]`.]"""
-    if a.verb not in TERMS_DRAFTED:
-        return []
-    rid = next((c.subject for e in produced for c in e.changes if c.subject in w.records), None)
-    said = w.records[rid].subject_matter if rid is not None else None
-    if not isinstance(said, dict) or said.get(FORM_KEY) == PEACE_LETTER:
-        return []
-    to = addressees_of(said)
-    if len(to) != 1 or to[0] == a.actor or to[0] not in w.persons or w.persons[to[0]].is_cohort or not in_the_same_town(w, a.actor, to[0]):
-        return []
-    verb, = DELIVERY_SOURCED
-    row = VERB_TABLE[verb]
-    formed = Act(H(w.world_seed, w.tick, a.actor, f"act:{verb}:{a.id}"), a.actor, verb, payload={"subject": rid, "to": to[0]})
-    if not self._admits(w, formed, row)[0]:
-        return []
-    given = self._contest(w, token, formed, _contests_of(formed, row), contest_max_depth, formed=a.id)
-    for e in given:
-        self.act_of[e.id] = formed
-    return given
-
-
 def _contest(self, w: "World", token: Token, a: Act, contests: list,
-             contest_max_depth: Optional[int], host: Optional[Any] = None, *, formed: Optional[str] = None) -> list:
+             contest_max_depth: Optional[int], host: Optional[Any] = None) -> list:
     """S39.2, and M4's deferral fork (`ED-IN-0279` clause (a)). Extracted from `resolve()`'s own
     seam branch so RESOLVE and `loop/encounter.py` share the ONE body (§8) -- both call this for
     the same act, at different steps, and the STEP is what decides which of the two things it
@@ -1671,9 +1640,9 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
     provider untouched; it enters neither the generator's purpose below nor the fold."""
     prize = _deferred_prize(w, contests)
     if prize is not None:
-        return self._fold(w, token, a, Resolution(prize["declares"], {}), formed=formed)
+        return self._fold(w, token, a, Resolution(prize["declares"], {}))
     if hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
-        return self._fold(w, token, a, Resolution(DEGREE_LABEL[Degree.SUCCESS], {}), formed=formed)
+        return self._fold(w, token, a, Resolution(DEGREE_LABEL[Degree.SUCCESS], {}))
     if contest_max_depth is None:
         raise Forbidden(
             "a contest was reached with no caller-supplied max_depth", "S39.3",
@@ -1748,7 +1717,7 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
         return _refuse_party_gap(self, w, a, r)
     if not isinstance(r, dict):
         return r
-    produced = self._fold(w, token, a, Resolution(degree_of(r, _target, w.fixtures), r), formed=formed)
+    produced = self._fold(w, token, a, Resolution(degree_of(r, _target, w.fixtures), r))
     TRACE.decision(
         f"contest for {contests[0]!r} resolved", "S39/H-98",
         chose=f"read the degree off the scene and fold at it "
@@ -2092,7 +2061,6 @@ def resolve(self, token: Token, acts: list[Act],
         # accumulator WHICH acts a site's total came from, which judging that total's write needs.
         # `_eff_work` stages its own delta through the gate instead (`World.stage`).
         out.extend(produced)
-        out.extend(_give_what_was_drawn(self, w, token, a, produced, contest_max_depth))
         # v17 M.D8: A WATCH IS FOLDED ON ITS FIRST DAY (how well he watches decides what he sees) and then holds him; one the rules turned away holds nobody.
         if a.form == WORK and a.verb == WATCH_CHANNEL and any(_e.degree is not None for _e in produced):
             _hold_to(self, w, token, a)

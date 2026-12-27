@@ -247,9 +247,10 @@ def _hand_over(w, d, maker, war, to):
         if t.live and t.kind in ("contain", "reside"):
             t.object = here[0]
     rec = f"rec:cv_{to}"
-    drawn = _fold(w, d, Act(f"cv_{to}", maker, "covenant", via=seat, payload={"subject": war, "to": to}))
-    assert [e.kind for e in drawn] == ["covenant.offered", "record.given"], "drawn up with him there, the maker's `give` follows (v19 AGREEMENTS)"
-    d.witness(mint_token(w, WriteClass.INTERIOR), drawn)
+    assert [e.kind for e in _fold(w, d, Act(f"cv_{to}", maker, "covenant", via=seat, payload={"subject": war, "to": to}))] == ["covenant.offered"]
+    gave = _fold(w, d, Act(f"cvg_{to}", maker, "give", payload={"subject": rec, "to": to}))
+    assert [e.kind for e in gave] == ["record.given"], [e.kind for e in gave]
+    d.witness(mint_token(w, WriteClass.INTERIOR), gave)
     return rec
 
 

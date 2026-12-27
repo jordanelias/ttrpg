@@ -84,6 +84,7 @@ def test_a_covenant_is_read_by_its_two_parties_alone():
     w, d = _world()
     prop = _utter(w, d)
     out = _resolve(w, d, _covenant(prop))
+    out += _resolve(w, d, Act(id="cv_g", actor=DUKE, verb="give", payload={"subject": "rec:cv_c", "to": OTHER}))      # the maker's hand-over, the next act of the meeting
     assert [e.kind for e in out] == ["covenant.offered", "record.given"]
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     rec = w.records["rec:cv_c"]

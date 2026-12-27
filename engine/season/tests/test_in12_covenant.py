@@ -44,6 +44,8 @@ from ..data.matrix import Step, WriteClass
 from ..data.rosters import FACTION_BY_PROP, FACTION_CREED, PURSUIT_AXES, SEEN_PREDICATE, table, table_meta
 from ..data.verbs import _OPENERS_FROM_EFFECTS, VERB_TABLE
 from ..decision import assemble
+from ..decision.budget import Allowance
+from ..decision.choose import pack_scenes
 from ..decision.options import _form_fan, opening_set
 from ..gaps import Forbidden
 from ..harness import probes as P
@@ -51,9 +53,10 @@ from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..epistemic import Seen
 from ..data.days import MET, WROTE
 from ..queries.person_q import _COMMIT_OPEN_KINDS
-from ..queries.world_q import breaches, covenant_in_force, hold_force, questions_for, reach_of, terms_in_hand, terms_to_hand
+from ..queries.world_q import stand_together, breaches, covenant_in_force, hold_force, questions_for, reach_of, terms_in_hand, terms_to_hand
 from ..seam.contest import Resolution
-from ..state.carriers import Act, Claim, Tenure
+from ..data.fixtures import DEFAULT_FIXTURES
+from ..state.carriers import Act, Candidate, Claim, Person, Tenure
 from .test_in10_record_operands import _acts, _resolve
 from ._seat_at_success import covenant_at_success, give_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
 
@@ -259,20 +262,20 @@ def _said(w, pid, rec="rec:cv_c"):
 
 def _draw(w, d, pid, form="farm", key="cv_c"):
     events = _resolve(w, d, Act(id=key, actor=DUKE, verb="covenant", via=SEAT, payload={"subject": pid, "to": OTHER, "form": form}))
+    if stand_together(w, DUKE, OTHER):      # the maker's own `give`, as `pack_scenes` packs it behind the drawing (section 5's last test)
+        events = events + _resolve(w, d, Act(id=f"{key}_g", actor=DUKE, verb="give", payload={"subject": f"rec:{key}", "to": OTHER}))
     d.witness(mint_token(w, WriteClass.INTERIOR), events)
     kinds = _kinds(events)
-    assert kinds[1:] in ([], ["record.given"]), kinds      # the maker's own `give` follows where the other side stands there, and nothing else
+    assert kinds[1:] in ([], ["record.given"]), kinds
     return kinds[:1]
 
 
 def test_drawn_up_with_the_other_side_there_it_is_in_his_hand_and_both_know_the_terms():
-    """game-state. The drawing is followed by the maker's own `give`, its Events citing the drawing. CONTROL: with the other side away the maker keeps it and the other knows nothing of it. Holding it binds nobody."""
+    """game-state. The maker's `give` follows the drawing. CONTROL: with the other side away the maker keeps it and the other knows nothing of it. Holding it binds nobody."""
     w, d = _world()
     pid = _utter(w, d)
     assert _draw(w, d, pid) == ["covenant.offered"]
     assert hold_force(w, "rec:cv_c").subject == OTHER and _live(w, DUKE, "rec:cv_c") == []
-    given = next(e for e in w.log if e.kind == "record.given")
-    assert "cv_c" in given.causes, "the hand-over must cite the drawing it followed"
     assert _said(w, DUKE) and _said(w, DUKE) == _said(w, OTHER), "the maker and the holder must hold the same terms"
     assert _said(w, "p_low") == [], "a bystander reads no covenant"
     assert covenant_in_force(w, "rec:cv_c") == 0.0, "held, not accepted"
@@ -299,12 +302,6 @@ def test_drawn_up_with_the_other_side_there_it_is_in_his_hand_and_both_know_the_
     assert terms_to_hand(w, w.persons[DUKE]) == (), "silent once it has left his hand"
     assert covenant_in_force(w, "rec:cv_c") > 0
 
-    # A CROWD can neither give its word nor tear a paper up: it stays with its maker
-    w, d = _world()
-    w.persons[OTHER].weight = 3
-    pid = _utter(w, d)
-    assert _draw(w, d, pid) == ["covenant.offered"] and hold_force(w, "rec:cv_c").subject == DUKE
-
     # DRAWN UP ALONE it is a written piece, and with the other side there a meeting
     assert reach_of("covenant", here=False).form == WROTE and reach_of("covenant", here=True).form == MET
 
@@ -314,6 +311,7 @@ def test_a_missed_due_and_a_forbidden_deed_are_each_seen_by_the_other_side():
     w, d = _world()
     pid = _utter(w, d)
     events = _resolve(w, d, Act(id="cv_c", actor=DUKE, verb="covenant", via=SEAT, payload={"subject": pid, "to": OTHER, "form": "homage"}))
+    events += _resolve(w, d, Act(id="cv_g", actor=DUKE, verb="give", payload={"subject": "rec:cv_c", "to": OTHER}))
     d.witness(mint_token(w, WriteClass.INTERIOR), events)
     assert _accepts(w, d, pid) == ["commitment.made"]
     w.tick += 1
@@ -374,3 +372,16 @@ def test_a_paper_in_his_hand_asks_him_once_and_stops_when_answered():
     assert {("commit", pid), ("destroy_record", "rec:cv_c")} <= offered, "giving his word or tearing it up: both are offered, so it is a choice"
     events = _accepts(w, d, pid)
     assert events == ["commitment.made"] and terms_in_hand(w, w.persons[OTHER]) == ()
+
+
+def test_drawing_up_in_a_meeting_the_maker_packs_his_own_hand_over_behind_it():
+    """game-state. In a meeting with the other side the drawing brings the maker's `give` of that paper, one scene. CONTROLS: apart it is a written piece and brings none; a peace by letter none."""
+    for form, met in (("homage", True), ("homage", False), ("peace_letter", True)):
+        c = Candidate("covenant", "prop:x", {"subject": "prop:x", "to": OTHER, "form": form})
+        allow = Allowance(5, wrote=5, day=1, last=90, end=90, held=0, reach=lambda *a, _m=met: reach_of("covenant", other=OTHER, here=_m))
+        scenes = pack_scenes(Person(DUKE), [c], allow, DEFAULT_FIXTURES, lambda *a: ":".join(a))
+        acts = [a for sc in scenes for a in sc.acts]
+        hands = met and form != "peace_letter"
+        assert len(scenes) == 1 and [a.verb for a in acts] == (["covenant", "give"] if hands else ["covenant"]), (form, met)
+        if hands:
+            assert acts[1].payload == {"subject": f"rec:{acts[0].id}", "to": OTHER}

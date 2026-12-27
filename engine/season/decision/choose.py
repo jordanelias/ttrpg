@@ -43,8 +43,10 @@ from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
     CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, VERB_TABLE, act_key, align, align_choice, choice_values, opportunity_key,
-    counterparty_of, prize_step,
+    counterparty_of, prize_step, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
+from ..data.instruments import PEACE_LETTER
+from ..data.rosters import FORM_KEY
 from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
@@ -1461,6 +1463,19 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         return Act(mint(p.id, c.verb, act_key(c.verb, c.subject, c.operands)), p.id, c.verb, payload=_payload_of(c), via=seat_of(p, c), form=form,
                    after=None if prev is None else hangs_on(prev, c))
 
+    def handed(a: "Act", c: "Candidate", form: str) -> "Optional[tuple]":
+        """v19 AGREEMENTS (D5, `ED-SC-0102`: the paper passes into the other's hands in that meeting): WHERE HE DRAWS UP TERMS WITH THE OTHER SIDE IN THE ROOM (a meeting with that
+        person), THE HAND-OVER IS HIS NEXT ACT IN IT -- his own `give` of that paper (`rosters.yaml: delivery_sourced`), packed in the same scene, so it costs no second meeting (`ED-IN-0600`).
+        The paper is the one the drawing mints (`rec:<act id>`, `_mint_document`); a lost drawing leaves the `give` nothing and it is refused. `None` for every other act, and for a peace
+        by letter, which travels. [ASSUMPTION; medium; Jordan to correct; revert: return `None`.]"""
+        to = (c.operands or {}).get("to")
+        if c.verb not in TERMS_DRAFTED or form != MET or not to or to == p.id or (c.operands or {}).get(FORM_KEY) == PEACE_LETTER:
+            return None
+        verb, = DELIVERY_SOURCED
+        paper = f"rec:{a.id}"
+        g = Candidate(verb, paper, {"subject": paper, "to": to})
+        return act(g, form, None), g
+
     if rule == "by_subject":
         groups: dict = {}                # first appearance in the ranked list, never the subject's ID: a name is not a rank
         for c in ranked:
@@ -1521,6 +1536,9 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 x.at += longer
             sc.acts.append(act(c, r.form, None if sc.acts[0].form == SMALL else sc.lead[-1]))      # among people met in passing one thing hangs on no other
             sc.lead.append(c)
+            if sc.slots + 1 <= width and (more := handed(sc.acts[-1], c, r.form)) is not None:
+                sc.acts.append(more[0])
+                sc.lead.append(more[1])
             sc.days += longer
             day += longer
             held += longer if held >= sc.at else 0
@@ -1554,6 +1572,9 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             wait(c)                      # his days in this stretch are gone, or his work has them: it waits
             continue
         sc = _Packed([a], [carried], days, c, at, bool(days) and held >= at)
+        if need + 1 <= width and (more := handed(a, carried, r.form)) is not None:
+            sc.acts.append(more[0])
+            sc.lead.append(more[1])
         day, held = free, holds
         scenes.append(sc)
         packed.add(chance)

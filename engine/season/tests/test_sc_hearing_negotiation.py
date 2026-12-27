@@ -188,7 +188,7 @@ def _computed_covenant(seed: int, exchanges: int = 1, apart: str = ""):
     # in none, a `tribute` sat 10 times and was accepted twice (read 2026-12-17) [ASSUMPTION; medium; Jordan to correct; revert: read the first form].
     forms = {c.operands.get("form"): c for c in formed}
     assert len(forms) == len(formed) > 1 and None not in forms, formed
-    act, = _acts(w, DUKE, [forms["tribute"]])
+    act, *_ = _acts(w, DUKE, [forms["tribute"]])      # the drawing, with the maker's hand-over packed behind it (v19 AGREEMENTS)
     assert (act.payload["to"], act.via) == (OTHER, "off_duke"), act
     for t in w.persons[OTHER].tenures:                  # `apart`: he leaves for another town, or takes the road, after the Duke has chosen and before the paper is drawn
         if apart and t.live and t.kind == "contain":
@@ -224,7 +224,7 @@ def test_a_computed_covenant_opens_a_negotiation():
         assert sorted(who for who, _ in sitting.cond) == sorted((DUKE, OTHER)), (seed, sitting.cond)
         if _took(w, OTHER, pid):
             accepted += 1
-            held = world_q.hold_force(w, f"rec:{act.id}")      # v19 AGREEMENTS: the maker's `give` follows the drawing where they stand together, and may not have; nobody is bound by a paper he never held
+            held = world_q.hold_force(w, f"rec:{act.id}")      # v19 AGREEMENTS: nothing hands the paper over in a bare fold of the drawing; nobody is bound by a paper he never held
             if held.subject != OTHER:
                 assert not world_q.covenant_in_force(w, f"rec:{act.id}")
                 held.until = w.tick

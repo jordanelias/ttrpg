@@ -412,8 +412,8 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     new kind (K-11): what makes it a covenant rather than a writ is what its `terms` names, and what
     the row asks (a Proposition, a counterparty across purview), not the document.
 
-    THE MINT HOLDS ONLY THE MAKER (`_mint_document`). WHERE THE COUNTERPARTY STANDS IN HIS TOWN, the drawing is followed at once by the maker's own `give` of the paper to him
-    (`loop/resolve.py::_give_what_was_drawn`; v19 AGREEMENTS, D5, `ED-SC-0102`), a hand-over of a maker's own terms being undrawn; holding it binds nobody, only his own word does. He learns the terms
+    THE MINT HOLDS ONLY THE MAKER (`_mint_document`). WHERE HE DREW IT IN A MEETING WITH THE COUNTERPARTY, his own `give` of the paper is the next act he packs
+    (`decision/choose.py::pack_scenes`; v19 AGREEMENTS, D5, `ED-SC-0102`), a hand-over of a maker's own terms being undrawn; holding it binds nobody, only his own word does. He learns the terms
     only when he holds the Record (#453 K-54) or, for a peace sent by letter, when its text reaches him (BONDS/4).
     His
     acceptance is his own `commit` to the Proposition, formed from the held dispensation

@@ -29,10 +29,10 @@ assert SEAT and VERB_TABLE["revoke"].contests == SEAT == VERB_TABLE["succeed"].c
 def seat_at_success(monkeypatch):
     drawn = SeasonDriver._contest
 
-    def at_success(self, w, token, a, contests, contest_max_depth, host=None, **kw):
+    def at_success(self, w, token, a, contests, contest_max_depth, host=None):
         if contests and contests[0] == SEAT:
-            return self._fold(w, token, a, Resolution(DEGREE_LABEL[Degree.SUCCESS], {}), **kw)
-        return drawn(self, w, token, a, contests, contest_max_depth, host, **kw)
+            return self._fold(w, token, a, Resolution(DEGREE_LABEL[Degree.SUCCESS], {}))
+        return drawn(self, w, token, a, contests, contest_max_depth, host)
 
     monkeypatch.setattr(SeasonDriver, "_contest", at_success)
 
@@ -45,10 +45,10 @@ assert VERB_TABLE[WRIT].contests, WRIT
 def writ_at_success(monkeypatch):
     drawn = SeasonDriver._contest
 
-    def at_success(self, w, token, a, contests, contest_max_depth, host=None, **kw):
+    def at_success(self, w, token, a, contests, contest_max_depth, host=None):
         if a.verb == WRIT:
-            return self._fold(w, token, a, Resolution(DEGREE_LABEL[Degree.SUCCESS], {}), **kw)
-        return drawn(self, w, token, a, contests, contest_max_depth, host, **kw)
+            return self._fold(w, token, a, Resolution(DEGREE_LABEL[Degree.SUCCESS], {}))
+        return drawn(self, w, token, a, contests, contest_max_depth, host)
 
     monkeypatch.setattr(SeasonDriver, "_contest", at_success)
 
@@ -67,10 +67,10 @@ def give_at_success(monkeypatch):
     drawn, folded = SeasonDriver._contest, SeasonDriver._fold
     success = Resolution(DEGREE_LABEL[Degree.SUCCESS], {})
 
-    def at_success(self, w, token, a, contests, contest_max_depth, host=None, **kw):
+    def at_success(self, w, token, a, contests, contest_max_depth, host=None):
         if a.verb == GIVE:
-            return folded(self, w, token, a, success, **kw)
-        return drawn(self, w, token, a, contests, contest_max_depth, host, **kw)
+            return folded(self, w, token, a, success)
+        return drawn(self, w, token, a, contests, contest_max_depth, host)
 
     def fold(self, w, token, a, resolution=None, *, formed=None):
         return folded(self, w, token, a, success if resolution is None and a.verb == GIVE else resolution, formed=formed)
@@ -92,10 +92,10 @@ def challenge_at_success(monkeypatch):
     drawn, folded = SeasonDriver._contest, SeasonDriver._fold
     success = Resolution(DEGREE_LABEL[Degree.SUCCESS], {})
 
-    def at_success(self, w, token, a, contests, contest_max_depth, host=None, **kw):
+    def at_success(self, w, token, a, contests, contest_max_depth, host=None):
         if a.verb == CHALLENGE:
-            return folded(self, w, token, a, success, **kw)
-        return drawn(self, w, token, a, contests, contest_max_depth, host, **kw)
+            return folded(self, w, token, a, success)
+        return drawn(self, w, token, a, contests, contest_max_depth, host)
 
     def fold(self, w, token, a, resolution=None, *, formed=None):
         return folded(self, w, token, a, success if resolution is None and a.verb == CHALLENGE else resolution, formed=formed)
