@@ -1270,10 +1270,10 @@ def test_in13_h212_a_lone_resident_no_longer_takes_the_church_seat_at_seed_0_wit
     assert world_q.holder_faction_of(w, "set_s_036") == CHURCH
 
 
-def _brought(w, pids, town, tid):
+def _brought(w, pids, town, tid, via=None):
     """FIXTURE EDIT, NAMED: `pids` stand at `town` as SOLDIERS WHO MARCHED IN (decision A1): `_station`, and the arrival a march logs for them."""
     _station(w, pids, town, tid)
-    w.acts.append(_march_act(pids[0], town, None, act_id=f"m_{tid}"))
+    w.acts.append(_march_act(pids[0], town, via, act_id=f"m_{tid}"))
     w.log.append(Event(f"ev_{tid}", "army.arrived", [], [f"m_{tid}"], w.tick, observed=tuple(Observation(p, "at", town) for p in pids)))
 
 
@@ -1477,7 +1477,7 @@ def test_a_seats_obligee_standing_in_a_town_is_its_occupation():
     church = world_q.mustered(w, "set_s_036", CHURCH)
     assert len(church) == 6
     _station(w, church[1:], "b_s_014_barracks", "t_b21b04_church_away")
-    _brought(w, ["p_npc_006"], "set_s_036", "t_b2179_006_at")
+    _brought(w, ["p_npc_006"], "set_s_036", "t_b2179_006_at", "off_spymaster")
     assert world_q.mustered(w, "set_s_036", CHURCH) == church[:1]
     assert occupying_faction(w, "off_spymaster", "set_s_036") is None
     _swear(w, "p_npc_006", "off_spymaster", "t_b2179_oath")
@@ -1987,12 +1987,13 @@ def test_a_sworn_man_in_custody_is_not_a_head_toward_taking_a_town(held):
     for the seat, so one man and a prisoner outnumbered the town's one. CONTROL: free, the same man licenses it."""
     w = _unheld_town_with(1, 1)
     sworn = next(p for p in world_q.members(w, "fac_guilds") if p not in world_q.mustered(w, "set_s_037", CHURCH))
-    _brought(w, [sworn], "set_s_037", "t_pc_sworn")
+    _brought(w, [sworn], "set_s_037", "t_pc_sworn", "off_king")
     _weigh(w, [sworn], 1 + _TOWNSFOLK)
     w.add_tenure(Tenure("t_pc_oath", sworn, "off_king", "oblige", 0))
     if held:
         w.add_tenure(Tenure("t_pc_cell", sworn, "off_spymaster", world_q.DETAIN_KIND, 0))
     assert (sworn in world_q.seat_people_at(w, "off_king", "set_s_037")) is (not held)
+    assert not world_q.occupies(w, "set_s_037", "fac_guilds"), "a man sworn into the King's march makes no occupier of his own house"
     assert occupying_faction(w, "off_king", "set_s_037", unheld=True) == (None if held else CROWN)
     # a territory, which no count guards: the Crown's one man there, a prisoner, occupied it for the King to seize
     w = build_realm(0)
