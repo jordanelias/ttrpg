@@ -256,14 +256,9 @@ def matured_terms(w, rid: str, stop: Optional[int] = None) -> int:
     `ceiling`): `live_cover` (above) asks it from `anchor_of`, and `state/` imports nothing from
     `queries/` (`world_q` imports this module), so the one owner moved down rather than gaining a copy."""
     # `stop`: a caller that asks only whether the count REACHES a number (`a_stage_unmatured`: every
-    # declared stage) ends the scan there; the answer is `min(count, stop)`, which is all it reads.
-    n = 0
-    for e in w.log:
-        if e.kind == "term.matured" and any(c.subject == rid for c in e.changes):
-            n += 1
-            if stop is not None and n >= stop:
-                break
-    return n
+    # declared stage) is answered `min(count, stop)`, which is all it reads.
+    n = sum(1 for _, e in w.log.naming((rid,)) if e.kind == "term.matured")
+    return n if stop is None else min(n, stop)
 
 
 def event_by_id(w, eid: str):
