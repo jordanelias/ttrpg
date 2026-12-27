@@ -93,7 +93,7 @@ def tiny_world(fixtures: Fixtures = DEFAULT_FIXTURES) -> World:
         w.persons[pid] = Person(pid, name)
         w.rungs[pid] = Rung(pid, "person")
     w.sites["site_harbour"] = Site("site_harbour", "S", "harbour", condition=scale * 9 // 10)
-    w.sites["site_seam"] = Site("site_seam", "S", "seam", condition=scale // 10)
+    w.sites["site_seam"] = Site("site_seam", "S", "harbour", condition=scale // 10)   # the worn second Site; the id predates v19 MATERIALS
     # roster-exempt: a FIXTURE CHOICE — this Duke holds these five of the six. The MEMBERS are
     # validated against `rosters.yaml: remit_acts` in `Office.__post_init__`, so a typo raises
     # rather than minting a remit act no `remit:` eligibility could ever match.
@@ -759,7 +759,7 @@ def p17():
 @probe("P18", "a crossing compels a person to act", "S3-L5", by="construction",
        tests="a counter reaching an edge must be able to force a named person to answer")
 def p18():
-    w = tiny_world()
+    w = tiny_world(_wearing())
     site = w.sites["site_harbour"]
     floors = w.fixtures.get("band_floors")[site.kind]
     _seed_near_floor(w, site)      # a harness fixture; see the helper for why. The loop stays.
@@ -1693,6 +1693,11 @@ def f19():
 # W-SERIES -- THE WORLD. T8's churn, the three licensed clocks.
 # ===========================================================================
 
+def _wearing(fixtures: Fixtures = DEFAULT_FIXTURES) -> Fixtures:
+    """v19 FIELDS: nothing built wears on the clock, so a probe of the clock PLANTS a harbour that does."""
+    return fixtures.sweep("wear_per_season", {**fixtures.get("wear_per_season"), "harbour": 10})
+
+
 def _seed_near_floor(w, site) -> None:
     """Put a site one season's wear above its highest band floor.
 
@@ -1728,7 +1733,7 @@ def _seed_near_floor(w, site) -> None:
 @probe("W1", "a site decays until a verb leaves its set", "S12.1", by="construction",
        tests="a place must be able to fall into disrepair until things can no longer be done there")
 def w1():
-    w = tiny_world()
+    w = tiny_world(_wearing())
     site = w.sites["site_harbour"]
     floors = w.fixtures.get("band_floors")[site.kind]
     assert "bulk_shipping" in world_q.verbs(w, site, floors)
@@ -1760,11 +1765,11 @@ def w1x():
        tests="the world must be able to change while no character is doing anything")
 def w2():
     w = tiny_world()
-    before = w.sites["site_seam"].condition
+    before = w.rungs["S"].stores["grain"]
     r = _run(w)
-    assert r["acts"] == 0 and w.sites["site_seam"].condition < before
-    return (f"PASS: ZERO acts, and matter still moved ({before} -> "
-            f"{w.sites['site_seam'].condition}). T8 holds; the player is not necessary")
+    assert r["acts"] == 0 and w.rungs["S"].stores["grain"] < before
+    return (f"PASS: ZERO acts, and matter still moved (grain {before} -> "
+            f"{w.rungs['S'].stores['grain']}, spoilage). T8 holds; the player is not necessary")
 
 
 @probe("W3", "the world sours a mood", "S3-L4", by="construction",
@@ -1781,10 +1786,10 @@ def w3():
        tests="an environmental or material condition must be able to worsen on its own")
 def w4():
     w = tiny_world()
-    before = w.sites["site_harbour"].condition
+    before = w.rungs["S"].stores["grain"]
     _run(w)
-    assert w.sites["site_harbour"].condition < before
-    return ("PASS: MATTER is a licensed clock and the substrate is a Site kind. AN AMBIENT "
+    assert w.rungs["S"].stores["grain"] < before
+    return ("PASS: MATTER is a licensed clock and the substrate is a rung's stores. AN AMBIENT "
             "MATERIAL QUANTITY IS LAWFUL; only an ambient SOCIAL one is not (W3). The in-chain "
             "arc test's most expensive correction was conflating these two -- 8 arcs became 3")
 
@@ -1945,6 +1950,7 @@ def a5():
         w = tiny_world()
         site = w.sites["site_harbour"]
         next(t for t in w.tenures if t.subject == "p_low" and t.kind == "contain").object = site.rung     # GOODS/1: `work` asks presence
+        w.discard_caches()     # a tie rewritten by hand moves no stamp (`state/containment.py::_LiveEdges`)
         order = list(reversed(deltas)) if reverse else deltas
         def scenes(p):
             # the label is derived from the DELTA, not from the position, so reversing the
@@ -2764,7 +2770,8 @@ def a31c():
             # deposits -> claims -> §F1 questions -> acts -> `work`/`restore` on the site -> condition
             # -> crossings. Copying this line into a chooser-driven test would give a confounded arm.
             f = f.sweep("fan_out_mode", "presence_only")
-            w = tiny_world(f)
+            # v19 FIELDS: nothing built wears any more, so the sweep's clock is PLANTED (a harbour at 10 a season) and only the floor varies.
+            w = tiny_world(_wearing(f))
             site = w.sites["site_harbour"]
             n = 0
             # ⚠ REV 4: filter on the SWEPT VERB. Rev 3 filtered on the site, so at floor 950 --

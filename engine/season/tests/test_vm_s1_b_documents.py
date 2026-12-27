@@ -184,6 +184,8 @@ def _drafted(seed: int = 1, band: str | None = None):
         with covenants_at(band):
             out = _resolve(w, d, _covenant(pid))
     rid = "rec:cv_c" if "rec:cv_c" in w.records else None
+    if rid is not None:      # the maker's hand-over, the next act of the meeting (v19 AGREEMENTS; it passes undrawn)
+        _resolve(w, d, Act(id="cv_g", actor=DUKE, verb="give", payload={"subject": rid, "to": OTHER}))
     return w, d, pid, rid, out
 
 

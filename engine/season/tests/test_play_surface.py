@@ -28,6 +28,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from ..data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES
 from ..boot.realm import build_realm
 from ..data.requires import OWN_STATE_STEMS
 from ..data.verbs import VERB_TABLE
@@ -38,20 +39,23 @@ from ..harness import probes as P
 from ..harness.play_surface import creation_lines, serve
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries.person_q import CAPABILITY_CLAIM
+from ..queries.world_q import questions_for
 from ..state.ids import draw_factory
 from ..state.carriers import Act, Claim, Person, View
 
 SEATED = "p_npc_001"
 
 
-_CHOOSER = {}       # the fixtures and the draw `_deliberations`' chooser was built with: what `offer` is handed (it cannot reach them through `(p, v)`)
+_CHOOSER = {}       # the fixtures and the draw `_deliberations`' chooser was built with: what the sheet is built from (`(p, v)` cannot reach them)
 
 
-def _offer(p, v):
-    """The one call of `decision/sheet.py::offer` this file makes: `offer(p, v)` plus the `fx`, `verbs` and `draw` `make_ranker` needs, which are the
-    chooser's own (`offer`'s docstring says why the source's two-argument form cannot carry them)."""
-    from ..decision.sheet import offer
-    return offer(p, v, _CHOOSER["fx"], _CHOOSER["verbs"], _CHOOSER["draw"])
+def _offer(p, v, asked_index=0):
+    """The one call of `decision/sheet.py::offer` this file makes: the sheet `development_space` builds for `(p, v)` with the chooser's own `fx`, `verbs` and `draw`, ranked on question `asked_index`, and its offer."""
+    from ..decision.sheet import development_space, offer
+    got: list = []
+    ask = (lambda s: asked_index) if asked_index else None
+    development_space(_CHOOSER["fx"], lambda who, verb, subj: f"{who}:{verb}:{subj}", lambda sheet: (got.append(sheet), [])[1], _CHOOSER["verbs"], _CHOOSER["draw"], ask=ask)(p, v, None, lambda: 5)
+    return offer(p, got[0])
 
 
 def _deliberations(seed: int, per_person=None, limit: int = 10 ** 9, overlay=None):
@@ -275,7 +279,7 @@ def test_development_space_ranks_for_the_picked_question():
             assert all(c.subject not in head or c.subject in mine for c in second.candidates), (p.id, rule, want.id)
             formed[0] += any(c.subject in mine for c in second.candidates)
             assert [a.question.id for a in situation(p, v, lambda: 5).asked] == [q.id for q in v.questions]
-            assert [r.candidate.subject for r in _offer_at(p, v, 1).rows] == [c.subject for c in second.candidates]
+            assert [r.candidate.subject for r in _offer(p, v, 1).rows] == [c.subject for c in second.candidates]
             for ask, q in ((None, v.question), (lambda s: 0, v.question), (lambda s: 1, want)):
                 scenes = under(ask, take_ranked)[1]
                 assert all(sc.occasion is q for sc in scenes), (p.id, rule, [sc.occasion.id for sc in scenes], q.id)
@@ -286,11 +290,6 @@ def test_development_space_ranks_for_the_picked_question():
     arm("first")
     assert seen["first"][0] == 40, f"only {seen['first'][0]} deliberations asked two questions at the shipped rule: the arm did not run"
     assert seen["first"][1] >= 1 and seen["first"][2] >= 1, "a pick of the second question formed no candidate on it at the shipped rule: the arm observed nothing"
-
-
-def _offer_at(p, v, asked_index):
-    from ..decision.sheet import offer
-    return offer(p, v, _CHOOSER["fx"], _CHOOSER["verbs"], _CHOOSER["draw"], asked_index)
 
 
 # -- gate 3 of `11_GO_fidelity_and_campaign_modes` (B34.08) ------------------------------------------------------
@@ -660,7 +659,7 @@ def test_what_is_booked_begins_and_one_that_lapsed_stops_the_days():
     w = _world()
     p = w.persons[DUKE]
     tie = Act("t", WHO, "tie", payload={"subject": DUKE, "to": DUKE})
-    w.booked.append({"act": "t", "asker": WHO, "asked": DUKE, "season": 0, "day": 40, "days": 2, "at": None, "acts": [tie], "occasion": None, "decided": None, "forgone": ()})
+    w.booked.append({"act": "t", "asker": WHO, "asked": DUKE, "season": 0, "day": 40, "days": 2, "at": None, "acts": [tie], "occasion": None, "forgone": ()})
     blank = type("Off", (), {"rows": ()})()
     early = PS.noted(w, p, blank, PS.Kept(), (0, 19, 36))
     assert PS.stop_reasons(p, early, early) == ()
@@ -803,9 +802,13 @@ class _Seat:
 
 @pytest.fixture(scope="module")
 def seat_run():
-    """The King on the pipe for one season at seed 0."""
-    client = _Seat()
-    assert serve(0, 1, [KING], rin=client, wout=client) is not None
+    """The King on the pipe for one season at seed 0, in stretches of nine days (FORMS, v19: in the shipped eighteen the third pick now finishes inside its stretch, so nothing
+    waits; nine days hold it over, which is the fate the test asks to see told)."""
+    with pytest.MonkeyPatch.context() as m:
+        for fx in (DEFAULT_FIXTURES, REALM_FIXTURES):
+            m.setitem(fx._v, "season_laps", 10)
+        client = _Seat()
+        assert serve(0, 1, [KING], rin=client, wout=client) is not None
     return client
 
 
@@ -872,7 +875,8 @@ def test_the_endings_a_run_seldom_shows_are_each_told_as_what_they_were(monkeypa
     kept = PS.noted(w, p, None, PS.Kept(picks=picks, watch=(*picks, begun)), (0, 1, 1))
     got = {r["verb"]: (r["fate"], r["why"]) for r in PS.fates(kept)}
     assert got["survey"][0] == "ran" and got["survey"][1]["outcomes"] == ({"kind": "survey.failed", "degree": "Failure"},)
-    assert got["march"][0] == "refused" and got["march"][1]["outcomes"] == ({"kind": "march.refused", "heard": (("shut", "march.refused", True),)},)
+    assert got["march"][0] == "refused" and got["march"][1]["outcomes"] == ({"kind": "march.refused", "heard": (("shut", "march.refused", True),),
+                                                                          "short": (None, "clause:nothing it could change", False)},)
     assert got["comply"] == ("waited", {"reason": "put_off"}) and "comply" not in {k[0] for k in kept.watch}
     assert got["found"] == ("gone", {"reason": "broken_off"})
 
@@ -886,3 +890,15 @@ def test_the_endings_a_run_seldom_shows_are_each_told_as_what_they_were(monkeypa
     rest = PS.plan_key("tend", "me", {"subject": "me"})
     kept = PS.noted(w, p, None, PS.Kept(picks=(rest,), folded=len(w.log)), (0, 3, 3))
     assert kept.gone == () and [(r["fate"], r["why"]["reason"]) for r in PS.fates(kept)] == [("waited", "not_begun")]
+
+
+def test_the_barriers_one_reading_asks_everyone_what_a_plain_reading_asks_them():
+    """v19 PAGE: `_questions_at_barrier` asks inside `World.reading()`, where a place, a seat or a faction is read once for all. A lord's and a commoner's questions are
+    the ones each is asked alone, and nothing is kept after."""
+    w = build_realm(0)
+    plain = {p.id: questions_for(w, p) for p in w.persons.values()}
+    with w.reading():
+        assert {p.id: questions_for(w, p) for p in w.persons.values()} == plain
+        assert w.kept, "nothing was read once: this compared two plain readings"
+    assert w.kept is None
+    assert any(q.referents for qs in plain.values() for q in qs)

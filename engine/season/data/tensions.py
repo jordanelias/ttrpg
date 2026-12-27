@@ -45,7 +45,7 @@ CARD_DRAWN, CARD_SPREAD, CARD_SPELL = "card.drawn", "card.spread", "card.spell"
 CARD_KINDS = (CARD_DRAWN, CARD_SPREAD, CARD_SPELL)
 CARD_PREDICATE = "card"
 #: THE EFFECTS THAT FALL ON A DRAWN CARD'S OWN PLACE, and the kinds of place each can fall on.
-PLACE_EFFECTS = {"store_share": ("settlement",), "site_band": ("harbour_town",), "body_step": ("household", "garrison"),
+PLACE_EFFECTS = {"store_share": ("settlement",), "site_share": ("harbour_town",), "body_step": ("household", "garrison"),
                  "garrison_loss": ("garrison",), "set_spell": ("territory", "farming_territory")}
 #: E01 (DRW-1): THE FAMILIES MATTER DRAWS FROM IN PLAY. `tension` is drawn once at the world's making and `grievance` beside it (K11); neither is drawn here.
 DRAWN_FAMILIES = ("weather", "sickness", "tear", "outside")
@@ -218,10 +218,10 @@ def _place_effect(cid, kind: str, left: dict) -> dict:
         store = left.pop("store", None)
         require_member(store, roster("matter_kinds"), f"tension {cid!r}: `store:` {store!r} is no matter kind", f"tensions.yaml -- {cid}", law=_LAW)
         return {"store": store, "per_mille": _share(cid, kind, left)}
-    site = left.pop("site", None)          # `site_band`
+    site = left.pop("site", None)          # `site_share`
     if site != "harbour":          # the one kind of place it falls on is `harbour_town`; a second site kind comes with its place kind
-        _refuse(Unspecified, cid, f"a `site_band` effect's `site:` is {site!r}", "`harbour`")
-    return {"site": site}
+        _refuse(Unspecified, cid, f"a `site_share` effect's `site:` is {site!r}", "`harbour`")
+    return {"site": site, "per_mille": _share(cid, kind, left)}
 
 
 def _card(row, base: dict) -> Card:

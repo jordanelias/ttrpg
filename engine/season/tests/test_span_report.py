@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from ..boot.realm import build_realm
 from ..harness import spans as SPANS
 from ..harness import storybar as SB
 from ..queries import world_q
 
-SEED, SEASONS, CAP = 0, 2, 20   # ED-SE-0098: a trouble must stand for the report to name one, and a fed realm has no hunger to be it. In the ninety-day season no capped world of 10 read had both a strand and a trouble; this one has three and a war
-HUNGRY = 3, 3, 10               # and here towns starve: a trouble between no one, named by its place
+SEED, SEASONS, CAP = 4, 2, 20   # ED-SE-0098: a trouble must stand for the report to name one, and a fed realm has no hunger to be it. AIMS (v19): seed 4; at seed 0 the trouble was made by acts nobody wanted, and seeds 1 to 3 have none
+HUNGRY = 3, 3, 10               # and here, its stores cut to a twentieth, towns starve: a trouble between no one, named by its place
 
 
 def test_the_report_places_every_act_by_the_games_own_eras_and_strands_and_changes_nothing():
@@ -33,7 +34,10 @@ def test_the_report_places_every_act_by_the_games_own_eras_and_strands_and_chang
                                                              + [sorted({act_of[e].id for e in (t.opened, t.closed) if e in act_of}) for t in rows])
     assert rows and not any(s.name.endswith(": ") for s in strands)
     seed, seasons, cap = HUNGRY
-    starving = SB.drive(seed, seasons, "off", cap)[0]
+    lean = build_realm(seed, cap)
+    for rung in lean.rungs.values():       # the realm opens holding a year's food (v19 FIELDS), so no town starves in these seasons uncut
+        rung.stores = {k: n // 20 for k, n in (rung.stores or {}).items()}
+    starving = SB.drive(seed, seasons, "off", world=lean)[0]
     alone = [t for t in world_q.troubles(starving) if not t.sides]
     names = [s.name for s in SPANS.report(starving).of("strife")]
     assert alone and len(names) >= len(alone) and not any(n.endswith(": ") for n in names)      # a trouble between no one is named by its place

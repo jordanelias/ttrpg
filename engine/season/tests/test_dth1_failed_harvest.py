@@ -19,6 +19,7 @@ GOOD = DEFAULT_FIXTURES.sweep("season_spell_draw", (-100,))     # an obstacle ev
 def _town(fixtures, seasons_held):
     """The hungry settlement, its stores set to `seasons_held` seasons of its cohort's need."""
     w = S.build(fixtures=fixtures)
+    w.tick = 2          # the harvest season (v19 FIELDS): before the first one, no harvest has failed
     need = world_q.demanded(w, S.HUNGRY)
     assert sum(need.values()) > 0, "vacuous: nobody eats here"
     w.rungs[S.HUNGRY].stores = {kind: int(units * seasons_held) for kind, units in need.items()}
@@ -27,7 +28,7 @@ def _town(fixtures, seasons_held):
 
 def _check_a_failed_harvest_with_thin_stores_is_the_fact():
     w = _town(BAD, 1)
-    assert world_q.season_band_of(w, world_q.enclosing_territory(w, S.HUNGRY)) == "Failure"
+    assert world_q.season_band_of(w, world_q.enclosing_territory(w, S.HUNGRY)) == "bad"
     assert world_q.failed_harvest_at(w, S.HUNGRY) is True
 
 
@@ -37,7 +38,7 @@ def _check_a_failed_harvest_with_full_stores_is_not():
 
 def _check_empty_stores_after_a_good_harvest_are_not():
     w = _town(GOOD, 0)
-    assert world_q.season_band_of(w, world_q.enclosing_territory(w, S.HUNGRY)) != "Failure"
+    assert world_q.season_band_of(w, world_q.enclosing_territory(w, S.HUNGRY)) != "bad"
     assert world_q.failed_harvest_at(w, S.HUNGRY) is False
 
 
@@ -91,11 +92,11 @@ def test_it_reads_this_seasons_draw_over_this_settlements_territory():
     """The shipped spread: a seed and tick where this territory's draw is a Failure, and neither the realm-wide key's nor the season before's is."""
     for seed in range(400):
         w = S.build(seed)
-        w.tick = 1
+        w.tick = 2
         territory = world_q.enclosing_territory(w, S.HUNGRY)
         here = world_q.season_band_of(w, territory)
-        others = (world_q.season_band_of(w), world_q.season_band_of(w, S.HUNGRY), world_q.season_band_of(w, territory, 0))
-        if here == "Failure" and "Failure" not in others:
+        others = (world_q.season_band_of(w), world_q.season_band_of(w, S.HUNGRY), world_q.season_band_of(w, territory, 1))
+        if here == "bad" and "bad" not in others:
             break
     else:
         raise AssertionError("no seed separates this territory's draw from the others")
@@ -106,6 +107,7 @@ def test_it_reads_this_seasons_draw_over_this_settlements_territory():
 def test_a_place_with_nobody_to_feed_has_none_and_nothing_is_written():
     """Empty stores, a failed harvest, and no mouths."""
     w = S.build(fixtures=BAD)
+    w.tick = 2          # the harvest season
     w.rungs[S.GRANARY].stores = {}
     before = w.content_hash()
     assert sum(world_q.demanded(w, S.GRANARY).values()) == 0

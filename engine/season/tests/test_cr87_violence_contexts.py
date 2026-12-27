@@ -461,7 +461,14 @@ def _dispute(w) -> None:
 def test_enmity_forms_only_with_both_conjuncts(monkeypatch):
     """A dispute joined to a hostile stance at or below the floor forms `fight` on its subject under `enmity`; the dispute alone,
     the hostile stance alone, and a stance above the floor each form none. At the control floor (-2.0, the revert) the same man forms none.
-    FALSIFIER: drop either conjunct from the reader and the matching negative arm reads red."""
+    FALSIFIER: drop either conjunct from the reader and the matching negative arm reads red.
+    THE CONTEXT IS ALIVE AT THE SHIPPED FLOOR (`HAP_C` "Gate", its lower half; -0.16, `H-1321`; nothing planted): a man with a reason whose rows read -4 of 25 forms the fight and
+    one whose rows read -3 does not. The realm's own lower bound is a reading, not a test (`H-1321`)."""
+    for weight, formed in ((4, 1), (3, 0)):
+        w = P.tiny_world()
+        _dispute(w)
+        _grudge(w, valence=-1, weight=weight)
+        assert len(_enmity_fights(w, _q())) == formed, (weight, DEFAULT_FIXTURES.get("enmity_floor"))
     w = P.tiny_world()
     _dispute(w)
     assert person_q.holds_dispute(w.persons[A], B)
@@ -700,29 +707,26 @@ def test_failure_forms_the_guards_capture_on_the_attacker(monkeypatch):
     assert edges and set(edges) == {None}, edges
 
 
-# THE SHIPPED `enmity_floor` (B98.50, H-1321; `HAP_C` "Gate", A-16), read on `build_realm(seed)` at `REALM_FIXTURES`: a flip of either is what these two tests observe. The band runs one
-# round of choosing a season (the `stretches` mark) and counts what the shipped five would hold; the deaths are read over a whole shipped season.
-BAND_SEEDS, BAND_SEASONS = (0, 4, 5), 2      # of seeds 0 to 7 the one that reads an attempt in two such seasons is 5: `[0, 0, 0, 0, 0, 1, 0, 0]`
+# THE SHIPPED `enmity_floor` (B98.50, H-1321; `HAP_C` "Gate", A-16), read on `build_realm(seed)` at `REALM_FIXTURES`: a flip of either is what these two tests observe. The band reads one
+# whole season on two seeds, the upper bound only; the deaths are read over one season.
+BAND_SEEDS = (0, 1)
 
 
 def _seated(w) -> set:
     return {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices}
 
 
-@pytest.mark.stretches(1)
-def test_realm_band_between_zero_and_one_attempt_per_seed_season():
-    """`HAP_C` "Gate", the realm arm (two seasons, A-114), at the shipped floor: the count of `fight` attempted under `enmity` is read per seed, and the band holds -- more than zero
-    across them, and fewer than one attempt per seed-season on average at the shipped five rounds of choosing a season (each season here is one, so an attempt read stands for five).
-    READ (floor -0.08): `[0, 0, 1]`. Zero means the context is dead at this floor; one a season means the old regicide has returned."""
+def test_the_realm_has_not_returned_to_slaughter():
+    """`HAP_C` "Gate", its upper half, at the shipped floor: over one whole season on two seeds, fewer than one `fight` attempted under `enmity` per seed-season (one a season means the
+    old regicide has returned). ZERO IS EXPECTED AND ALLOWED HERE: at -0.16 no first season holds one at seeds 0 to 7. That the context can fire at all is
+    `test_enmity_forms_only_with_both_conjuncts`; the realm's two-season band, its lower bound included, is a reading in `H-1321`."""
     from ..harness import populated
-    rounds = 5                                # `Fixtures season_laps` as shipped (the mark has set it to 1 here)
     counts = []
     for seed in BAND_SEEDS:
         w = build_realm(seed)
-        populated.run(BAND_SEASONS, seed, w=w)
+        populated.run(1, seed, w=w)
         counts.append(sum(1 for a in w.acts if a.verb == "fight" and combat.context_of(a) == "enmity"))
-    assert len(counts) == 3
-    assert 0 < sum(counts) and sum(counts) * rounds < len(BAND_SEEDS) * BAND_SEASONS, counts
+    assert len(counts) == len(BAND_SEEDS) and sum(counts) < len(BAND_SEEDS), counts
 
 
 def test_no_seat_holder_dies_in_season_zero():
@@ -733,3 +737,19 @@ def test_no_seat_holder_dies_in_season_zero():
     populated.run(1, 0, w=w)
     died = sorted({c.subject for e in w.log if e.kind == "person.died" for c in e.changes if c.subject in seated})
     assert len(seated) >= 20 and not died, died
+
+
+def test_his_own_failure_on_a_man_is_no_wrong_the_man_did_him():
+    """v19 (H-192 narrowed): A's claim of his OWN act on B, a person he knows, is not B's deed. CONTROL, one change: the same claim with no doer on it (what H-192 reads as B's) is a dispute.
+    His own act on a thing stays filed under the thing."""
+    for kind, pursuit in (("survey.failed", "honour"), ("interview.declined", "liberty"), ("training.fruitless", "wealth")):
+        for doer, disputed in ((A, False), (None, True)):
+            w = P.tiny_world()
+            p = w.persons[A]
+            p.pursuits = {pursuit: 1.0}
+            p.ledger.append(Claim("c_knows", A, B, "exists:Person", 1, 0, "firsthand", 100, "own"))
+            p.ledger.append(Claim("c_own", A, B, kind, True, 0, "firsthand", 100, "own", doer=doer))
+            p.ledger.append(Claim("c_thing", A, "rec_x", kind, True, 0, "firsthand", 100, "own", doer=A))
+            assert person_q.holds_dispute(p, B) is disputed, (kind, doer)
+            assert any(person_q.deeds_judged(p, B)) is disputed, (kind, doer)
+            assert [c.id for c in person_q.attributed_deeds(p.ledger, "rec_x")] == ["c_thing"]

@@ -63,7 +63,7 @@ def test_every_case_file_carries_its_openers_charge():
     assert _kinds(_fold(w, d, _open("oc", said=said, subject=PARTY))) == ["case.opened"]
     file = w.records["rec:oc"]
     assert file.kind == "case"
-    assert file.subject_matter == {"terms": PARTY, "charge": said._asdict(), "arrangement": None, "accuser": DUKE, "offence": None}, file.subject_matter
+    assert file.subject_matter == {"terms": PARTY, "charge": said._asdict(), "arrangement": "arbitration", "accuser": DUKE, "offence": None}, file.subject_matter
     assert _held(w, DUKE, file.subject_matter["charge"]), "the charge is a claim the opener holds"
     # `ABOUT_KEYS` reads what a case file is about from its `terms` (the one owner of "what a document is about")
     assert person_q.ABOUT_KEYS["case"] == "terms"

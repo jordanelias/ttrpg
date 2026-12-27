@@ -20,6 +20,8 @@ not change what the walk traces.
 
 from __future__ import annotations
 
+import functools
+
 from typing import Optional
 
 from ..gaps import Forbidden
@@ -27,6 +29,10 @@ from ..trace_log import TRACE
 
 # NO `World` IMPORT, even under `TYPE_CHECKING`: `world` imports `gate`, which imports this module,
 # and the import-cycle instrument counts a guarded import as an edge. The type is named as a string.
+
+
+#: The kinds `edges_of` and `edges_to` read off the view outside a parallel map: those asked inside loops (oaths and commitments beside seats and places).
+VIEWED = ("hold", "contain", "oblige", "commit")
 
 
 class _LiveEdges:
@@ -37,7 +43,7 @@ class _LiveEdges:
     `stamp` (`World.tenure_extent`) catches: `_view` rebuilds on a changed stamp.
 
     THE BOUND. The edges are filed by `(kind, subject)` (`by`), by `(kind, object)` (`to`), by `kind` (`all`) and by id (`ids`). Outside a
-    parallel map only `edges_of` a `hold` or a `contain`, and `descendants`, read it; every other question scans the store there (`_frozen`). Any of the four rewritten in place, or a list edited by hand, moves no stamp and is not seen until the next `discard_caches`.
+    parallel map only `edges_of` and `edges_to` a `VIEWED` kind, and `descendants`, read it; every other question scans the store there (`_frozen`). Any of the four rewritten in place, or a list edited by hand, moves no stamp and is not seen until the next `discard_caches`.
     The game does neither outside the store's own writers, which all move it; a harness that rewrites an edge by hand must discard."""
     __slots__ = ("stamp", "by", "to", "all", "ids")
 
@@ -71,8 +77,24 @@ def _view(w: "World") -> Optional["_LiveEdges"]:
 
 
 def _frozen(w: "World") -> Optional["_LiveEdges"]:
-    """`_view` inside a parallel map, where nothing may write a tie, by hand or otherwise; elsewhere `None`, and the reader scans the store."""
-    return _view(w) if w.in_parallel_map else None
+    """`_view` inside a parallel map or a `World.reading()`, where nothing may write a tie, by hand or otherwise; elsewhere `None`, and the reader scans the store."""
+    return _view(w) if w.in_parallel_map or w.kept is not None else None
+
+
+def kept_while_reading(fn):
+    """v19 PAGE: inside `World.reading()` (nothing is written there), `fn(w, *args)` is worked out once for each `args` and dropped when the reading ends;
+    outside it, nothing is kept. A list is handed out as a copy. A repeat answered from what is kept writes no trace row, so a run's `QUERY` count falls."""
+    @functools.wraps(fn)
+    def ask(w, *args, **kw):
+        kept = w.kept
+        if kept is None:
+            return fn(w, *args, **kw)
+        key = (fn, *args, *sorted(kw.items()))
+        if key not in kept:
+            kept[key] = fn(w, *args, **kw)
+        out = kept[key]
+        return list(out) if type(out) is list else out
+    return ask
 
 
 def edges_of(w: "World", kind: str, subject: Optional[str]) -> list:
@@ -86,15 +108,15 @@ def edges_of(w: "World", kind: str, subject: Optional[str]) -> list:
 
     This lives in `state/` and not in `queries/cache.py` because `state/` may not import `queries/`
     (`gate.py` is a reader); the key and the shape have this one owner."""
-    view = _view(w) if kind in ("hold", "contain") else _frozen(w)
+    view = _view(w) if kind in VIEWED else _frozen(w)
     if view is not None:
         return view.by.get((kind, subject), [])
     return [t for t in w.tenures if t.kind == kind and t.subject == subject]
 
 
 def edges_to(w: "World", kind: str, obj: Optional[str]) -> list:
-    """`edges_of`, asked from the other end: every `kind` Tenure whose object is `obj`."""
-    view = _frozen(w)
+    """`edges_of`, asked from the other end: every `kind` Tenure whose object is `obj`; the same view answers it for the same kinds."""
+    view = _view(w) if kind in VIEWED else _frozen(w)
     if view is not None:
         return view.to.get((kind, obj), [])
     return [t for t in w.tenures if t.kind == kind and t.object == obj]
@@ -138,6 +160,7 @@ def parent_of(w: "World", rung_id: str) -> Optional[str]:
     return None
 
 
+@kept_while_reading
 def descendants(w: "World", rung_id: str) -> list[str]:
     """S6.1 -- the CONTAINMENT TREE and only it. S38.1: ITERATIVE, with a visited set --
     the reference graph is cyclic ON PURPOSE and a tree walk hangs on the NORMAL case."""

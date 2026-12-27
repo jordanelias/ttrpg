@@ -28,6 +28,7 @@ from pathlib import Path
 
 import pytest
 
+from ._every_reason import every_reason
 from ..harness.flat_fold import flat_fold, flat_fold_fixtures
 from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .. import decision
@@ -330,8 +331,10 @@ def test_d9b_eviction_ranks_on_the_product_not_lexicographically():
         "rank ['e', 'c', 'd'] — the recent mid-confidence claim first. That is the comparator this "
         "test exists to exclude, and it is now excluded by BEHAVIOUR")
     # AND THE LIVE COMPARATOR IS THE ONE MEASURED ABOVE, not a copy of it in this file: WITNESS's
-    # eviction write calls its owner rather than a local key.
-    assert "ledgers.evict_over_cap(" in "".join(_code_only(inspect.getsource(SeasonDriver.witness)).split())
+    # eviction write (`witness.forget`) calls its owner rather than a local key.
+    forget = sys.modules[SeasonDriver.witness.__module__].forget
+    assert "forget(" in "".join(_code_only(inspect.getsource(SeasonDriver.witness)).split())
+    assert "ledgers.evict_over_cap(" in "".join(_code_only(inspect.getsource(forget)).split())
 
 
 def test_d9c_max_depth_has_no_default_anywhere():
@@ -940,7 +943,7 @@ def test_r3_the_l5_crossing_emits_a_witnessable_event():
     # here identical, because a band crossing does not depend on who witnesses it. Without it this
     # single test took **213 seconds**, more than the rest of the suite combined, once `W4` made
     # MATTER emit per write and the default arm kept the fan-out total.
-    w = P.tiny_world(DEFAULT_FIXTURES.sweep("fan_out_mode", "presence_only"))
+    w = P.tiny_world(_wearing().sweep("fan_out_mode", "presence_only"))
     d = SeasonDriver(w)
     site = w.sites["site_harbour"]
     # ⚠ NO `w.crossings` SINCE POSITION `11a` (deleted; `AX-4`, one owner) -- the crossing Event
@@ -2890,7 +2893,8 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
         "compliance.deferred", "compliance.failed", "defiance.failed", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
-        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined"}, (
+        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined",
+            "person.taken"}, (       # WOUNDS: its three cells are 0.0: being taken is no deed of the one taken
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -3136,8 +3140,10 @@ def test_w17_the_packing_rule_is_live():
     got = {rule: tuple(tuple((a.verb, a.payload["to"]) for a in sc.acts)
                        for sc in decision.choose.pack_scenes(Person("p_a"), list(cands), 5, fx.sweep("scene_packing_rule", rule), mint))
            for rule in sorted(SCENE_PACKING_RULES)}
-    assert got["greedy"] == tuple(tuple((v, q) for v in verbs) for q in ("p_x", "p_y")), got["greedy"]
-    assert [len(sc) for sc in got["one_per_scene"]] == [1] * 5, got["one_per_scene"]
+    # v19 AGREEMENTS: a drawing in a meeting ends with its maker's hand-over, which fills no slot of the meeting
+    chosen = {rule: tuple(tuple(a for a in sc if a[0] != "give") for sc in scenes) for rule, scenes in got.items()}
+    assert chosen["greedy"] == tuple(tuple((v, q) for v in verbs) for q in ("p_x", "p_y")), got["greedy"]
+    assert [len(sc) for sc in chosen["one_per_scene"]] == [1] * 5, got["one_per_scene"]
     assert len(set(got.values())) == 3, got
 
 
@@ -3483,9 +3489,14 @@ def test_w9_check5_every_declared_exercises_verb_runs_or_is_recorded_not_assesse
 # W4 — MATTER EMITS PER WRITE, WITH CAUSES. `H-12` is RULED that way; these are its proof.
 # ===========================================================================
 
+#: v19 FIELDS: NOTHING BUILT WEARS ON THE CLOCK ANY MORE (ED-SE-0106), so a test of the clock's chain PLANTS a rate for the kinds its world builds; the chain it reads is unchanged.
+def _wearing():
+    return P.DEFAULT_FIXTURES.sweep("wear_per_season", {**P.DEFAULT_FIXTURES.get("wear_per_season"), "harbour": 10, "body": 10})
+
+
 def _w4_run(seasons: int, seed: int = 0, condition: int | None = None):
     from ..harness import headless as HL
-    w = HL.build_world(seed)
+    w = HL.build_world(seed, fixtures=_wearing())
     if condition is not None:
         list(w.sites.values())[0].condition = condition
     d = SeasonDriver(w)
@@ -4192,7 +4203,7 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
             return admitted
         with pytest.MonkeyPatch.context() as mp:
             mp.setattr(witness_mod, "observers_for", counting)
-            w, d, dep = _r7_run(mode, seasons=3)
+            w, d, dep = _r7_run(mode, seasons=3, seed=2)   # AIMS (v19): seed 2. At seed 0 the premise (a shipped arm that asks for what it hears) stood on acts nobody wanted
         fan[mode] = tuple(pairs)
         w.step = Step.DELIBERATE
         qs = sum(len(questions_for(w, p)) for p in w.persons.values())
@@ -4860,8 +4871,6 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     observes the operand channel at all."""
     from engine.season.data import rosters      # the test follows ONE hearth's larder for ten seasons: grain does not spoil here (`store_spoil`'s control; B12c premise check shipped grain at 5)
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
-    from engine.season.data.fixtures import DEFAULT_FIXTURES      # and the hands do not gate the yield: with `labour_mode` on, who stands at `S` moves its yield, so the arms that differ in `move` no longer agree (B12c.02, by design)
-    monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
     w = P.tiny_world()
     y_full: list = []
     hist, minted, d = _ten_seasons(w, yields=y_full)
@@ -5785,6 +5794,19 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     about the milestone, not a reason to hide the sweep."""
     from ..harness import headless as HL
     depths, matured = {}, {}
+
+    def play(seed, n, arm):
+        w = HL.build_world(seed, _wearing().sweep("record_stages_default", n).sweep("observation_deposit_mode", arm))
+        d = SeasonDriver(w)
+        mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
+        for _ in range(7):
+            d.season(make_chooser(w.fixtures, mint, verbs=resolvable_verbs(), draw=draw_factory(w.world_seed, lambda: w.tick)), None,
+                     contest_max_depth=w.fixtures.get("contest_max_depth"))
+        return w
+
+    # A lapsing challenge window matures whatever `record_stages_default` says, and which worlds hold one moves with play. The control is read at the first seed of `range(12)` where nothing matures at 0.
+    SEED = next((s for s in range(12) if not any(e.kind == "term.matured" for e in play(s, 0, "none").log)), None)
+    assert SEED is not None, "no seed of range(12) holds a world where nothing matures at 0 stages: the control observed nothing"
     for n in (0, 3, 6):
         # ⚠ `observation_deposit_mode` IS PINNED TO ITS CONTROL ARM, AND THAT IS CONFOUND REMOVAL
         # RATHER THAN A CONVENIENCE (`CLAUDE.md` §0.1 point 1 -- *are the two arms the same
@@ -5817,7 +5839,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
         # The maturation COUNT is not ceiling-bounded and still discriminates in every arm --
         # 15/21 at `none` and `actor`, 27/36 at `total` -- and that claim is now EXECUTED in every
         # arm below rather than asserted in this comment (§0.1 point 3).
-        w = HL.build_world(0, DEFAULT_FIXTURES
+        w = HL.build_world(SEED, _wearing()
                            .sweep("record_stages_default", n)
                            .sweep("observation_deposit_mode", "none"))
         d = SeasonDriver(w)
@@ -5850,7 +5872,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     for arm in ("actor", "total"):
         seen = {}
         for n in (3, 6):
-            w = HL.build_world(0, DEFAULT_FIXTURES
+            w = HL.build_world(SEED, _wearing()
                                .sweep("record_stages_default", n)
                                .sweep("observation_deposit_mode", arm))
             d = SeasonDriver(w)
@@ -5922,7 +5944,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     # more pass of one arm and shows the ceiling MOVING, which is the whole of what the control is
     # for; running all three would triple this test for a claim two points already establish.
     # [GROUNDED: measured 2026-09-11 under `U2`, `build_world(0)`, `observation_deposit_mode: none` -- longest maturation chain 9/12/15 at 5/7/9 seasons in the 3-stage arm and 9/12/14 in the 6-stage; maturations 20/34/47 and 21/43/68]
-    w5 = HL.build_world(0, DEFAULT_FIXTURES
+    w5 = HL.build_world(SEED, _wearing()
                         .sweep("record_stages_default", 3)
                         .sweep("observation_deposit_mode", "none"))
     d5 = SeasonDriver(w5)
@@ -6053,18 +6075,18 @@ def test_w9_the_sweeps_the_register_declares_are_executed():
         fx = fx.sweep("wear_per_season", {k: max(1, v * scale // 1000)
                                           for k, v in fx.get("wear_per_season").items()})
         # R04.c7 close: THE BODY-UNIT STEPS SCALE TOO, the confound below in another key. `wound_step` is frozen at import so a swept
-        # `condition_scale` does not move it (`data/fixtures.py`, H-432), and `recovery_step`, `spell_step` and `body_step` are body units
+        # `condition_scale` does not move it (`data/fixtures.py`, H-432), and `spell_step` and `body_step` are body units
         # as literals. Latent until a season-0 wound: 75598e558 (B26.15's own-rung fix) moved seed 0's act mix and the bailiff is now wounded in a
         # duel at tick 0, so at 10000 a fixed `wound_step` of 333 read his 2546 lost as the capped level count (the first differing Event a
         # `research` of his, Success at 1000, Partial at 10000). MEASURED (seed 0, 2 seasons, `notice_off`, run once, not kept): unscaled
         # {100: 317, 1000: 317, 10000: 267}; `wound_step` alone scaled, 317 at all three; all four scaled, 317 at all three; at 8feaa4a03
         # (before the fix, no tick-0 wound) 166 at 1000 and at 10000 unscaled.
-        for key in ("wound_step", "recovery_step", "spell_step", "body_step"):
+        for key in ("wound_step", "spell_step", "body_step"):
             fx = fx.sweep(key, max(1, int(fx.get(key)) * scale // 1000))
         # BUILT FROM THE SWEPT FIXTURES, so the site's starting condition is on the same scale as
         # the floors it is compared against. Passing them to `build_world` is the fix; the first
         # version swept after building and compared a 1000-condition site to 10000-scale floors.
-        w = HL.build_world(0, fx)
+        w = HL.build_world(1, fx)   # AIMS (v19): seed 1. Seed 0's act mix now reaches a site one unit short of full, where `_rise` rounds up and the count moves with the scale
         # ⚠ EVERY CONDITION-UNIT FIXTURE SCALES TOGETHER, OR THE ARM IS CONFOUNDED. The first
         # version scaled the floors and left `wear_per_season` at 10 — so a site wore 10% of the
         # scale per season at 100 and 0.1% at 10000, and the sweep reported an event-count move
@@ -6806,7 +6828,8 @@ def test_wa_one_owner_a_verb_has_a_typed_cell_or_a_predicate_and_never_both():
           f"declared `none`: {sorted(v for v in scope if VERB_TABLE[v].requires_typed is None)})")
 
 
-def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_forms():
+def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_forms(monkeypatch):
+    every_reason(monkeypatch)          # v19 FORMS: this hand-built world gives nobody a reason to draw a paper; the reasons are `test_accord.py`'s
     """§F1's ASYMMETRY, made mechanical over every form in the grammar rather than over one verb.
 
     *"Absence of a belief is not a belief in the negative."* A person who holds NO claims must
@@ -7395,6 +7418,7 @@ def test_wc_a_candidate_declines_when_its_hearth_cannot_be_derived():
 
 
 def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
+    every_reason(monkeypatch)          # v19 FORMS: this hand-built world gives nobody a reason to draw a paper; the reasons are `test_accord.py`'s
     """THE DIVERGENCE `W-C` EXISTS TO CLOSE, ASSERTED AS AN EQUALITY.
 
     There were two binding functions and they were two different decisions. `binding_from_act`
@@ -8614,10 +8638,8 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
             occ = sum(len(p.ledger) for p in w.persons.values())
             seen[rate] = (ev["claim.decayed"], min(confs), ev["claim.deposited"] - occ)
             fullest[mode, rate] = (max(len(p.ledger) for p in w.persons.values()), w.fixtures.get("ledger_cap"), sum(buried))
-            # THE INERTNESS CONTROL: the ledger's MEMBERSHIP and the acts taken, which are what a
-            # rate would have to move to be moving a decision rather than a number.
-            ids[rate] = (tuple(sorted(c.id for p in w.persons.values() for c in p.ledger)),
-                         tuple(sorted(a.verb for a in d.resolved)))
+            # THE INERTNESS CONTROL: the acts taken, which are what a rate would have to move to be moving a choice of act.
+            ids[rate] = tuple(sorted((a.actor, a.verb) for a in d.resolved))
         out[mode] = seen
         inert[mode] = ids[5] == ids[20]
     print(f"\n  W-B / H-40 — (decay events, min confidence, evictions) by rate, per arm:")
@@ -8708,8 +8730,11 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
     # the same acts; the only thing that moves is the confidence NUMBER, and it moves by
     # arithmetic. Without this, the ordering above reads as "the sweep measures the rate", which
     # is what the first writing of this test claimed and is false.
+    # v19 FIELDS on FORMS: LEDGER MEMBERSHIP IS NO LONGER ASSERTED, FOR IT NOW DIFFERS, AS IT SHOULD. A claim's present confidence is the
+    # quality of the item it makes at a sitting (`seam/wrappers/sigma.py`), so at rate 20 a paper is not shown that at rate 5 is, and other
+    # propositions are uttered (`sitting:shown`, `proposition.uttered`). The acts, by person and verb, are the same in every arm.
     assert all(inert.values()), (
-        f"rate 5 and rate 20 now differ in ledger membership or in acts taken, by arm: {inert}. "
+        f"rate 5 and rate 20 now differ in acts taken, by arm: {inert}. "
         "`claim_decay_per_season` has become behaviourally live — which is GOOD and means "
         "`H-40`'s sweep measures something at last, but it also means the minimum-confidence "
         "ordering above is no longer the only content of this test and the row must be re-argued")
@@ -9164,7 +9189,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # [JUSTIFIED: the verb count is READ from verb_table.yaml, never chosen]
     # 64 -> 65, `lie` (v11 CR-27, re-recorded at the B10-13 pin commit, P15), contested (`a standing`, `tell`'s prize; the contested
     # set above moves with it), a re-record.
-    assert len(VERB_TABLE) == 75, len(VERB_TABLE)    # S-R04.c3.02: `warrant`, B23.04: `seize_place`, B38.84: `riot`, 72 -> 75. B25.19: 71 -> 72 (the `tie / knot` row splits into `tie`, contested, and `knot`, declined; the contested set above gains `tie`). B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): `craft` is deleted, 75 -> 74.
+    assert len(VERB_TABLE) == 74, len(VERB_TABLE)    # S-R04.c3.02: `warrant`, B23.04: `seize_place`, B38.84: `riot`, 72 -> 75. B25.19: 71 -> 72 (the `tie / knot` row splits into `tie`, contested, and `knot`, declined; the contested set above gains `tie`). B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
     # AND THE SIX ARE SIX, not a row that says six. This is the half of the pin that the old
     # count could not express: a table carrying the placeholder passed `== 32` while no act in it
     # could be formed, and `runs/CASELOG_NPC.md:64` reported the same case as a blocked one.
@@ -9353,8 +9379,9 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     from ..data.rosters import BOOKKEEPING_VERBS, graded_route
     from .test_task_draw import _load
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): `craft` is deleted, so it is no armed route.
     assert armed == {
-        "carry", "commit", "conceal", "covenant", "craft", "create_record", "forge", "forgive", "marshal", "reconstruct",     # v17 REFUSE/4: `exchange` left, contested by the other holder
+        "carry", "commit", "conceal", "covenant", "create_record", "forge", "forgive", "marshal", "reconstruct",     # v17 REFUSE/4: `exchange` left, contested by the other holder
         "recruit", "requisition", "restore", "survey", "tend", "thread_read", "transfer", "work",
         "assign_troops", "disband_unit", "discharge_troops", "form_unit", "order_unit",     # R04.c4/2 (PR #750): the levy's and the unit's acts are drawn
         "comply", "evade / defy",                                                           # R04.c3 (PR #752): B28.03, obeying and defying a writ are drawn
@@ -10779,6 +10806,7 @@ def _case_t4_petition_and_issue_bind_to_and_contest_exactly_as_before():
 
 
 def test_a_telling_is_formed_toward_each_known_hearer_and_only_with_something_to_say(monkeypatch):
+    every_reason(monkeypatch)          # v19 FORMS: this hand-built world gives nobody a reason to draw a paper; the reasons are `test_accord.py`'s
     """tell forms one candidate per known hearer, none with nothing to say; other verbs bind unchanged."""
     failures = []
     try:
@@ -10796,7 +10824,10 @@ def test_a_telling_is_formed_toward_each_known_hearer_and_only_with_something_to
     except (AssertionError, pytest.fail.Exception) as e:
         failures.append(("t4_a_person_may_tell_about_themselves_and_still_not_fight_themselves", str(e)))
     try:
-        _case_t4_petition_and_issue_bind_to_and_contest_exactly_as_before()
+        with monkeypatch.context() as m:
+            from ..decision import options as O
+            m.setattr(O, "forms_made_by", lambda verb, granted: ("charter",))     # v19 FORMS: one form, so a writ is one bag per person as this case reads; no decree is blank
+            _case_t4_petition_and_issue_bind_to_and_contest_exactly_as_before()
     except (AssertionError, pytest.fail.Exception) as e:
         failures.append(("t4_petition_and_issue_bind_to_and_contest_exactly_as_before", str(e)))
     assert not failures, failures

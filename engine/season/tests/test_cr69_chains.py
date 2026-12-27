@@ -146,7 +146,7 @@ def test_the_chain_reader_over_a_planted_world():
 def _run_main(monkeypatch, capsys, *flags):
     events, act_of = _plant()
     monkeypatch.setattr(SB, "drive", lambda *a, **k: (_world(events), NS(act_of=act_of), [0]))
-    assert CH.main(["--seed", "0", "--seasons", "1", *flags]) == 0
+    assert CH.main(["--seed", "0", "--seasons", "1", "--trace", *flags]) == 0
     return capsys.readouterr().out.splitlines()
 
 

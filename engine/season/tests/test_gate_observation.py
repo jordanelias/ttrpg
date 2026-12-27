@@ -134,6 +134,11 @@ def test_the_live_edge_view_follows_a_membership_change_that_keeps_the_counts():
     assert home_of_one(w, "p_high") == "S" and walk() == scanned() and "p_high" not in walk(), "a closed edge is still walked"
 
 
+def _wearing_world():
+    """v19 FIELDS: nothing built wears on the clock, so the harbour's rate is planted for these."""
+    return P.tiny_world(P.DEFAULT_FIXTURES.sweep("wear_per_season", {**P.DEFAULT_FIXTURES.get("wear_per_season"), "harbour": 10}))
+
+
 def _matter(w):
     """MATTER alone, through the real barrier and a real MATTER token; returns what it emitted."""
     w.step = Step.MATTER
@@ -152,8 +157,8 @@ def _worn(w, evs) -> dict:
 def test_a_zero_wear_write_emits_no_condition_worn():
     """H-135: a Site whose wear this season is 0 is not written and emits nothing. The falsifier is a
     `condition.worn` whose Site's condition did not move; the CONTROL, in the same MATTER pass, is a Site
-    that wears (harbour, seam), which still writes, emits one and moves."""
-    w = P.tiny_world()
+    that wears (a harbour), which still writes, emits one and moves."""
+    w = _wearing_world()
     scale = w.fixtures.get("condition_scale")
     w.sites["s_h135_dwelling"] = Site("s_h135_dwelling", "Hh", "dwelling", condition=scale)
     assert w.fixtures.wear("dwelling") == 0 and w.fixtures.wear("harbour") > 0, "the fixture's rates are not what the test reads"
@@ -179,7 +184,7 @@ def test_a_site_already_at_condition_zero_is_not_written_and_emits_no_condition_
     """H-135 (B09.21), the second half: a Site that wears but whose condition is already 0 would write
     `max(0, 0 - wear)` = 0, move nothing and still emit `condition.worn`. It is not written. CONTROL, in
     the same MATTER pass: a Site of the same kind with condition above 0, which still writes once."""
-    w = P.tiny_world()
+    w = _wearing_world()
     scale = w.fixtures.get("condition_scale")
     w.sites["s_b0921_ruin"] = Site("s_b0921_ruin", "Hh", "harbour", condition=0)
     w.sites["s_b0921_sound"] = Site("s_b0921_sound", "Hh", "harbour", condition=scale)

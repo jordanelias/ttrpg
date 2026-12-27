@@ -139,6 +139,9 @@ def _requisition(key, subject="S", amount=5, **kw):
 
 
 def _open(key, subject=PARTY, **kw):
+    # v19 COURT NAMED: an act naming no row now takes its opener's court (custody, heard at his rung). The tests that use this helper are about the case that names none -- the fallback row's service, heard by
+    # whichever sitting holds the party -- so it names that row. The computed court is observed in `test_sc_case_file.py`.
+    kw.setdefault("arrangement", "arbitration")
     return _act(key, "open_case", subject=subject, **kw)
 
 
@@ -328,7 +331,7 @@ def test_19_open_case_puts_the_matter_on_the_docket_and_the_reader_now_sees_it()
     assert reader.read(PARTY, "exists:DocketItem") == 1
     # v9 SC-03a: the item names its arrangement and petition -- `None` for an act declaring neither.
     assert world_q.docketed(w, PARTY) == [{"date": None, "matter": PARTY,
-                                           world_q.DOCKET_ARRANGEMENT: None,
+                                           world_q.DOCKET_ARRANGEMENT: "arbitration",
                                            world_q.DOCKET_PETITION: None,
                                            world_q.DOCKET_ARRANGER: DUKE, world_q.DOCKET_RIG: 0.0,
                                            world_q.DOCKET_CASE: "rec:oc"}]    # B24p.24: who arranged the sitting, and how hard; B24.01: the case file
@@ -379,7 +382,7 @@ def test_19_a_determination_opens_the_disposal_tenure_on_its_subject_via_the_sea
     assert DETERMINATION in seen, seen
     assert PARTY in world_q.establishment_of(w, SEAT)
     assert world_q.docketed(w, PARTY) == [] and w.docket == [{"date": None, "matter": None,
-                                                              world_q.DOCKET_ARRANGEMENT: None,
+                                                              world_q.DOCKET_ARRANGEMENT: "arbitration",
                                                               world_q.DOCKET_PETITION: None,
                                                               world_q.DOCKET_ARRANGER: DUKE, world_q.DOCKET_RIG: 0.0,
                                                               world_q.DOCKET_CASE: "rec:oc"}]   # B24p.24: the emptied slot keeps who arranged it (B24.01: and the file it was opened with)
@@ -755,7 +758,7 @@ def _sentenced(kind):
 def test_sc03a_an_open_case_under_a_seeded_arrangement_names_that_row_and_the_petition():
     """#453 §10.4 step 2b's observable: the docket item names the arrangement row it is heard under
     and the petition it rose from. Controls, each one clause away: an act naming no arrangement (every
-    computed `open_case`) dockets both as `None`; an arrangement no row carries, or a "petition" that
+    computed `open_case`) dockets its opener's court (v19 COURT NAMED) and no petition; an arrangement no row carries, or a "petition" that
     is a Record of another kind, is refused before anything is docketed (`case.refused`)."""
     row = _row_disposing(BAN_KIND)
     w, d = _world()
@@ -765,9 +768,9 @@ def test_sc03a_an_open_case_under_a_seeded_arrangement_names_that_row_and_the_pe
     assert item[world_q.DOCKET_ARRANGEMENT] == row and item[world_q.DOCKET_PETITION] == PETITION, item
     assert world_q.docketed_under(w, PARTY) == {row}
     w, d = _world()
-    assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
+    assert _kinds(_fold(w, d, _open("oc", arrangement=None))) == ["case.opened"]
     item, = world_q.docketed(w, PARTY)
-    assert item[world_q.DOCKET_ARRANGEMENT] is None and item[world_q.DOCKET_PETITION] is None, item
+    assert item[world_q.DOCKET_ARRANGEMENT] == "legal_trial" and item[world_q.DOCKET_PETITION] is None, item
     w, d = _world()
     assert _kinds(_fold(w, d, _open("oc", arrangement="no_such_row"))) == ["case.refused"]
     assert _kinds(_fold(w, d, _open("oc2", arrangement=row,
@@ -1262,7 +1265,7 @@ def test_in49_a_claim_about_the_stamped_rung_itself_does_not_set_the_levys_matte
                   classes=(("S", "Larder"),))
     fx = (w.fixtures.get("default_store_kind"), w.fixtures.get("default_transfer_amount"))
     assert fx != ("salt", 5)                                     # anti-vacuity
-    assert [(o.get("kind"), o.get("amount")) for o in _formed(w, "requisition", q)] == [fx]
+    assert {(o.get("kind"), o.get("amount")) for o in _formed(w, "requisition", q)} == {fx}      # one candidate per share (v19 LEVY), each the fixtures' matter
     _plain_transfer(monkeypatch)
     assert ("salt", 5) in [(o.get("kind"), o.get("amount")) for o in _formed(w, "transfer", q)
                            if o.get("to") == "S"]
@@ -1278,7 +1281,7 @@ def test_in49_a_stores_claim_about_the_stamped_rung_does_not_set_the_levys_kind(
                                         "firsthand", 100, "own"))
     q = _Question("q:claim:c_st_S", "claim_landed", ("S",), "c_st_S", classes=(("S", "Larder"),))
     assert w.fixtures.get("default_store_kind") != "salt"        # anti-vacuity
-    assert [o.get("kind") for o in _formed(w, "requisition", q)] == [w.fixtures.get("default_store_kind")]
+    assert {o.get("kind") for o in _formed(w, "requisition", q)} == {w.fixtures.get("default_store_kind")}
     _plain_transfer(monkeypatch)
     assert "salt" in [o.get("kind") for o in _formed(w, "transfer", q) if o.get("to") == "S"]
 

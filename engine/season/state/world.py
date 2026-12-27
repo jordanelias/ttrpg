@@ -28,6 +28,7 @@ from __future__ import annotations
 import copy as _copymod
 import hashlib
 import struct
+from contextlib import contextmanager
 from dataclasses import dataclass as _dataclass, fields as _dc_fields
 from enum import Enum
 from itertools import compress as _compress, count as _count, repeat as _repeat
@@ -232,7 +233,8 @@ def rung_kind_ascends(child_kind: str, parent_kind: str) -> bool:
 # name. Dataclass fields are never sorted. A class is encoded by its bare `__name__`, an Enum member
 # by its value alone. `t`/`l` and `u`/`z` follow the stored Python type, which the oracle's writers
 # fix per site (`_grant_remit`'s `remit_acts` is a tuple, an addressee list a list). Nested mapping
-# key order is not state. EVERY declared field folds, `repr=False` and `compare=False` ones included.
+# key order is not state. EVERY declared field folds, `repr=False` and `compare=False` ones included,
+# save a field a class names in `_UNWRITTEN_EMPTY` while it is empty (`Person.remembered`), which is left out of the field count too.
 # A float is its bits as stored: a NaN
 # has no canonical form here and `-0.0` differs from `0.0`, as under `repr`; neither was seen when the
 # encoder was spied over four worlds at GO-07 (a one-off reading, not kept).
@@ -245,12 +247,12 @@ def _str_bytes(s: str) -> bytes:
     return b"s%d:%b" % (len(b), b)
 
 
-def _object_head(cls: type) -> tuple:
-    """A dataclass's encoding prefix and its fields in declaration order, encoded once per class."""
-    head = _OBJECT_HEADS.get(cls)
+def _object_head(cls: type, omit=None) -> tuple:
+    """A dataclass's encoding prefix and its fields in declaration order, encoded once per class and per set of fields left out."""
+    head = _OBJECT_HEADS.get((cls, omit))
     if head is None:
-        names = tuple(f.name for f in _dc_fields(cls))
-        head = _OBJECT_HEADS[cls] = (
+        names = tuple(f.name for f in _dc_fields(cls) if not f.metadata.get("unhashed") and (not omit or f.name not in omit))
+        head = _OBJECT_HEADS[(cls, omit)] = (
             b"o" + _str_bytes(cls.__name__) + b"%d:" % len(names),
             tuple((n, _str_bytes(n)) for n in names))
     return head
@@ -282,7 +284,8 @@ def _encode_into(v: Any, out: bytearray, ordered: bool = False) -> None:
     elif t is bool:
         out += b"T" if v else b"F"
     elif hasattr(t, "__dataclass_fields__"):
-        prefix, names = _object_head(t)
+        omit = getattr(t, "_UNWRITTEN_EMPTY", None)
+        prefix, names = _object_head(t, omit and tuple(n for n in omit if not getattr(v, n)))
         out += prefix
         for n, nb in names:
             out += nb
@@ -482,8 +485,8 @@ def _decode_object(name: str, fields: dict) -> Any:
     if cls is None:
         raise _SnapshotError(f"no class {name!r} in the snapshot's type table")
     declared = (set(cls._DECLARED) if getattr(cls, "_DECLARED", None) is not None
-                else set(cls._fields) if hasattr(cls, "_fields") else {f.name for f in _dc_fields(cls)})
-    if set(fields) != declared:
+                else set(cls._fields) if hasattr(cls, "_fields") else {n for n, _ in _object_head(cls)[1]})
+    if set(fields) | set(getattr(cls, "_UNWRITTEN_EMPTY", ())) != declared:
         raise _SnapshotError(f"{name} holds {sorted(declared)}, the snapshot {sorted(fields)}")
     if getattr(cls, "_DECLARED", None) is not None:                  # `Rung`: not a dataclass
         rest = dict(fields)
@@ -733,11 +736,11 @@ class World:
         # whose class is in `rosters.yaml: estate_object_kinds`, recorded by `remove_person` before his own edges leave (they leave with him). A NEW OWNER:
         # no other store keeps which objects a dead man held. Written once per death and only where he held one, never cleared, never rewritten;
         # game state, so in `_STATE_COLLECTIONS` (a dict entry, `dates`' shape, so the entity snapshot reads it). Nothing is deposited by it.
-        # 'Unclaimed' is read, not stored: an object is claimable while `world_q.hold_force(obj)` is `None`. Read by `world_q.heir_of`.
+        # 'Unclaimed' is read, not stored: an object is claimable while `world_q.hold_force(obj)` is `None`. Read by `state/gate.py::heir_of`.
         self.estates: dict[str, dict] = {}
         self.docket: list[dict] = []
         # v17 M.D3: THE MEETINGS TWO PEOPLE HAVE AGREED TO AND NOT YET HELD, in the order they were agreed: `{"act": the asking's id, "asker", "asked", "season", "day", "days", "at": the settlement, "acts"}`, and why he set out
-        # (`"occasion"`, `"decided"`, `"forgone"`, the asking Scene's own: the Scene store is not saved, and the meeting's acts are folded against them).
+        # (`"occasion"`, `"forgone"`, the asking Scene's own: the Scene store is not saved, and the meeting's acts are folded against them).
         # Written by RESOLVE, which carries out what was answered, and emptied by `loop/calendar.py::fall_due` on the day.
         self.booked: list[dict] = []
         # v17 M.D2: WHAT IS WRITTEN AND NOT YET ARRIVED (`state/carriers.py::Letter`), in the order it was sent. `loop/post.py` alone fills and empties it, at WITNESS.
@@ -1543,7 +1546,7 @@ class World:
               matured_term: Optional[str] = None,
               observed: tuple = (),
               spec: Any = None,
-              stopped: frozenset = frozenset()) -> Any:
+              stopped: frozenset = frozenset(), taken: frozenset = frozenset()) -> Any:
         """`G4`. A WRITE IS HANDED EITHER A CLOSURE (`apply`) OR A `Change` (`change`), NEVER BOTH.
 
         A `Change` is the fold's: the subjects an effect writes, named before it runs, and the
@@ -1789,7 +1792,7 @@ class World:
                     # caller claims neither set; the store's before-and-after is the evidence.
                     born = frozenset().union(*(set(store) - was_ids for was_ids, (_, store)
                                                in zip(existed, self._entity_stores())))
-                    refused = refuse_unauthored(self, changes, actor, via, gone, born, stopped=stopped)
+                    refused = refuse_unauthored(self, changes, actor, via, gone, born, stopped=stopped, taken=taken)
                     if refused:
                         # THE REFUSAL IS ONLY HONEST IF THE EDGE IS AS IT WAS: the store goes back
                         # first, the trace records a refused write, and the mint window SHUTS -- a
@@ -1915,6 +1918,18 @@ class World:
             # opened.
             self.gate.close()
         return before
+
+    kept: Optional[dict] = None          # v19 PAGE: `containment.kept_while_reading`'s answers, held only inside `reading()`
+
+    @contextmanager
+    def reading(self):
+        """v19 PAGE: a stretch in which the caller only reads. Repeated readings are answered once (`containment.kept_while_reading`) and ties are read from the
+        barrier's view; both end with it, so nothing kept here can outlive a write."""
+        self.kept = {}
+        try:
+            yield
+        finally:
+            self.kept = None
 
     # -- S4: a Query MAY be cached. Built AT a barrier, read-only until the next, DISCARDED there.
     def cache_at_barrier(self, key: str, build: Callable[[], Any]) -> Any:

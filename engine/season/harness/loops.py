@@ -144,8 +144,6 @@ STEM_READS = {
     # B12b.42: `world_q.cohort_ration` -- the draw's walk over the larders and the eaters' weights, through the containment and residence edges
     "ration.asked":  (("Rung.stores", "+"), ("Person.weight", "?")) + _TENURE,
     "ration.taken":  (("Rung.stores", "+"), ("Person.weight", "?")) + _TENURE,
-    # B12c.25: `world_q.makeable` -- the Site's rung's stores against a recipe's inputs, and the Site's condition against its floor
-    "makeable":      (("Rung.stores", "+"), ("Site.condition", "+")),
     # B11.17: `a_stage_unmatured` -- the Record's declared stages and whether each has matured
     "stage_open":    (("Record.stages", "?"), ("Record.matured", "?")),
     # B21b.01: `marches_into` counts this tick's admitted `march.declared` Events by the territory over the target (the containment Tenures); `march.cap` is the fixture
@@ -158,7 +156,7 @@ STEM_READS = {
     # `dispute`'s reads; `custody_seat` -- the captive's restraint, the seats that reach him, and the warrants held or heard of with the Event that minted each
     "at_liberty":    _TENURE,
     "answerable":    (("Record.stages", "?"), ("Record.subject_matter", "?"), ("Person.claim_ledger", "?")),
-    "forgivable":    (("Person.stance", "?"), ("Person.claim_ledger", "?")) + _TENURE,
+    "forgivable":    (("Person.stance", "?"), ("Person.claim_ledger", "?"), ("Person.remembered", "?")) + _TENURE,
     "holdable":      (("Office.exists", "?"), ("Record.exists", "?"), ("Record.subject_matter", "?"), ("Person.claim_ledger", "?"), (EVENT, "?")) + _TENURE,
     "keeps":         (("Office.exists", "?"),) + _TENURE,      # REFUSE/3: `keeps_store` -- the holds, the actor's `reside` and the exercised seat's ground
     "exists":       None,
@@ -203,7 +201,7 @@ STEP_READS = (
             (("Person.claim_ledger", "+"), (EVENT, "+")), "WIT"),
     # loop/witness.py::witness -- `evict_over_cap`; emits nothing
     Process("WITNESS: eviction comparator", (("Person.claim_ledger", "+"),),
-            (("Person.claim_ledger", "-"),), "WIT"),
+            (("Person.claim_ledger", "-"), ("Person.remembered", "?")), "WIT"),
     # loop/matter.py::_lattice_strain (v9 IN-35) -- a BROKEN neighbour pulls (`-`; B12a.63), and the
     # pull is wear (`-`); emits through the wear write's `condition.worn`
     Process("MATTER: lattice coupling", (("Site.condition", "-"),),

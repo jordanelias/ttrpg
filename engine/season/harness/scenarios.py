@@ -47,7 +47,7 @@ from typing import Callable, Mapping, Optional
 from ...substrate import composition
 from ..data import goals as goals_data
 from ..data.days import season_days
-from ..data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES, Fixtures
+from ..data.fixtures import DEFAULT_FIXTURES, Fixtures
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import COVERT_KINDS, SEEN_PREDICATE, faction_prop_id
 from ..data.verbs import CONCLUDED_STEM
@@ -55,7 +55,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..seam import Resolution
 from ..decision.sheet import DevelopmentSheet, creation_sheet, development_space, seat as bind_seat, take_ranked
 from ..boot.chooser import chooser
-from ..boot.realm import build_realm, draw_tension, place_person, seed_goals, with_tension
+from ..boot.realm import build_realm, place_person, seed_goals
 from ..gaps import Forbidden
 from ..loop.effects_migration import SET_OUT
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
@@ -168,18 +168,17 @@ def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSh
     The seat is not saved: it is the row's `seat` of the decoded world, or `person`, the client's own choice (`run`'s; a row with no `seat` refuses a call with no `person`).
     `tie` and `ask` are `run`'s, forwarded to `_play` as `run` forwards them (`None` for each, the default, is the first continuation and the first question).
     The returned dict is `run`'s; its `premise` is the acts the snapshot held, so the run's own are the others, and `seasons` counts those played since the resume.
-    `fixtures` is forwarded to `decode`: the fixtures the saved world was built under, which the snapshot holds only as a digest. Left `None`, the two a scenario row
-    builds under are tried in turn: `DEFAULT_FIXTURES` (every hand-built row), then `REALM_FIXTURES` (`life`: `build_realm(seed)`, uncapped) bare and then swept with the tension its snapshot's `world_seed` draws (`boot/realm.py::with_tension`), so a client need not know which
+    `fixtures` is forwarded to `decode`: the fixtures the saved world was built under, which the snapshot holds only as a digest. Left `None`, `DEFAULT_FIXTURES` (every
+    hand-built row) is tried, then the fixtures of the realm the snapshot's `world_seed` builds (`life`: `build_realm(seed)`, uncapped), so a client need not know which
     row it saved; a snapshot neither accepts comes back as the first's `SnapshotRefused("fixtures_digest", ...)`."""
     got = decode(snapshot, DEFAULT_FIXTURES if fixtures is None else fixtures)
     if fixtures is None and isinstance(got, SnapshotRefused) and got.reason == "fixtures_digest":
-        # `life`'s world carries its drawn tension's rows in its own fixtures (B47.08), a function of the seed the snapshot holds: the third try is `REALM_FIXTURES` so swept.
+        # `life`'s world carries rows drawn or read at its making in its own fixtures (its tension, B47.08; the heads each town was made with, v19 FIELDS), all a
+        # function of the seed the snapshot holds: the second try is that realm's own fixtures, at the cost of building it once.
         seed = snapshot_world_seed(snapshot)
-        for tried in (REALM_FIXTURES, None if seed is None else with_tension(REALM_FIXTURES, draw_tension(seed))):
-            again = None if tried is None else decode(snapshot, tried)
-            if again is not None and not isinstance(again, SnapshotRefused):
-                got = again
-                break
+        again = None if seed is None else decode(snapshot, build_realm(seed).fixtures)
+        if again is not None and not isinstance(again, SnapshotRefused):
+            got = again
     if isinstance(got, SnapshotRefused):
         return got
     w, name = got
@@ -654,9 +653,13 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
 def board_lines(w: World, pid: str) -> list:
     """The board's lines for `pid`, printed before each stretch's offered acts: `play_surface.board(w.persons[pid], w.fixtures)` rendered one line a row (a `dossier` row, the suspects
     line, a held document). A person the world no longer holds has no board. It prints what he holds and nothing of the world's truth (A-49): a claim's own fields, its support
-    and the ids of his claims that disagree with it."""
+    and the ids of his claims that disagree with it. The first line is the map's (`world_q.material_map`, v19 MATERIALS):
+    fixed levels, and for the holder of the land whether its smithy can get iron now."""
     p = w.persons.get(pid)
     lines: list = []
+    where = None if p is None else world_q.material_map(w, pid)
+    if where:
+        lines.append(where)
     for x in [] if p is None else board(p, w.fixtures):
         if x["kind"] == "claim":
             row = x["row"]

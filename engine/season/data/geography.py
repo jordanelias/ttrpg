@@ -22,7 +22,8 @@ from typing import Optional
 
 from engine.dice_engine.fmath import ltr_sum
 from .files import GEOGRAPHY_YAML
-from .rosters import load_yaml, settlement_rung_id, territory_rung_id
+from ..gaps import Unspecified
+from .rosters import FOREIGN_CAST, MATERIAL_LEVELS, MATERIALS, load_yaml, settlement_rung_id, territory_rung_id
 
 _CACHE: Optional[dict] = None
 
@@ -36,9 +37,41 @@ def geography() -> dict:
     return _CACHE
 
 
+def material_levels() -> dict:
+    """v19 MATERIALS: `{territory code: {material: level}}`, the file's `wood` and `iron` per province. A row lacking one, or naming a level `material_levels` does not
+    hold, is refused: nothing about a territory's wood or iron is defaulted."""
+    out: dict = {}
+    for code, row in (geography().get("provinces") or {}).items():
+        out[code] = {m: row.get(m) for m in MATERIALS}
+        bad = {m: v for m, v in out[code].items() if v not in MATERIAL_LEVELS}
+        if bad:
+            raise Unspecified(f"territory {code} gives {bad} -- every province states {list(MATERIALS)} as one of {list(MATERIAL_LEVELS)}", "valoria_geography_v30.yaml",
+                              needs="a `wood:` and an `iron:` line under the province", law="ED-SE-0105")
+    return out
+
+
 def load() -> dict:
-    """`data.load_all`'s handle on this loader: read the file now. The same cache `geography()` fills."""
+    """`data.load_all`'s handle on this loader: read the file now, refusing a province with no wood or iron level. The same cache `geography()` fills."""
+    material_levels()
     return geography()
+
+
+def place_names() -> dict:
+    """v19 WORDS: `{rung id: the place's name}` for every settlement and province the file names, and the foreign places `rosters.yaml: foreign_cast` seats (the file
+    names none of them, so they read as their faction's). Display only: nothing resolves on a name."""
+    geo = geography()
+    out = {settlement_rung_id(s): row["name"] for s, row in (geo.get("settlements") or {}).items() if row.get("name")}
+    out.update({territory_rung_id(t): row["name"] for t, row in (geo.get("provinces") or {}).items() if row.get("name")})
+    for faction, place in FOREIGN_CAST.items():
+        out[settlement_rung_id(place["settlement"]["code"])] = faction
+        out[territory_rung_id(place["territory"]["code"])] = f"the lands of {faction}"
+    return out
+
+
+def capitals() -> dict:
+    """v19 WORDS: `{rung id: the first sentence of its description}` for each settlement the file types `Seat`, the seat of a land, whose fall reads larger than other events."""
+    return {settlement_rung_id(s): str(row.get("description") or "").split(". ")[0].rstrip(".")
+            for s, row in (geography().get("settlements") or {}).items() if row.get("type") == "Seat"}
 
 
 def ruins() -> frozenset:

@@ -114,7 +114,7 @@ def test_a_computed_case_is_heard_under_the_default_rite():
 
     w, d = _world(sitting_exchanges=0)
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
-    assert world_q.docketed(w, PARTY)[0][world_q.DOCKET_ARRANGEMENT] is None            # a computed case: the item names no row
+    assert world_q.docketed(w, PARTY)[0][world_q.DOCKET_ARRANGEMENT] == "arbitration"     # the helper's row, whose rite is `default` (v19 COURT NAMED: a computed case now names its opener's court)
     row, form, inp = _heard(w, _determine("dt"), [DUKE, PARTY])
     cells, rite = RITES["default"], inp.rite
     assert (form, row["rite"], rite.id) == ("full", "default", "default")

@@ -34,17 +34,20 @@ from itertools import chain
 from typing import Any, Callable, NamedTuple, Optional
 
 from engine.dice_engine import fmath
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
 from ..data.days import LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.requires import ISSUER_SEAT_KEY
-from ..data.rosters import CHALLENGE_KIND, RUNG_KINDS, STANCE_MAX, collection_class
+from ..data.rosters import CHALLENGE_KIND, FORM_KEY, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
-    CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, VERB_TABLE, act_key, align, align_choice, choice_values, opportunity_key,
-    counterparty_of, prize_step,
+    CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
+    counterparty_of, prize_step, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
+from ..data.instruments import PEACE_LETTER
+from ..data.rosters import FORM_KEY
 from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
@@ -64,7 +67,7 @@ from ..trace_log import TRACE
 # `make_chooser`'s score calls it; `options` never imports this module.
 # `seat_of` is `options.py`'s own G3 helper (`via=seat_of(...)`, below).
 from .budget import Allowance, days_taken, first_reply
-from .options import VIOLENT_OPPONENT_VERBS, opening_set, project, refusal_tolerance, scruple, seat_of
+from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, refusal_tolerance, scruple, seat_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
 # B21d.05: the war context's one reader (`duty_term`'s waiver of the price of `accept`), under a public name here, as the two above.
@@ -159,9 +162,8 @@ def _bounded(v: float, clamp: bool) -> float:
     return max(-STANCE_MAX, min(STANCE_MAX, v)) if clamp else v
 
 
-#: The kinds that say a seat changed hands (`person_q`, derived off the rows): news newer than a `held_by` claim outdates it. Less a kind emitted at a band that writes
-#: nothing (`appointment.resisted`, `succession.contested`): the try was lost, and whoever held the seat holds it still.
-HOLD_NEWS = (HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS) - {k for r in VERB_TABLE.values() for d, ks in r.emits_by_degree.items() if not r.writes_by_degree.get(d) for k in ks}
+#: The kinds that say a seat changed hands (`person_q`, derived off the rows): news newer than a `held_by` claim outdates it.
+HOLD_NEWS = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS
 
 
 def _holders_of(p: Person, seat: str, memo: Optional[dict]) -> tuple:
@@ -375,6 +377,15 @@ def _believed_chance(p: Person, c: Candidate, odds: Callable) -> Optional[float]
     bands (nothing a chance can price) and for the query's own `None` (a factor he cannot know)."""
     bands = _writing_bands(c)
     if bands is None:
+        return None
+    return odds(Act(f"odds:{c.verb}", p.id, c.verb, payload=_payload_of(c), via=seat_of(p, c)), bands)
+
+
+def chance_well(p: Person, c: Candidate, odds: Callable) -> Optional[float]:
+    """v19 REFUSALS: THE CHANCE A PLAYER IS SHOWN, of doing it WELL: `_believed_chance` over the writing bands less `Failure`, which writes what a lost attempt costs and is not doing it.
+    The chooser still weighs by every writing band (`odds_weight`), which the coordinator holds (it would move twelve verbs' choices)."""
+    bands = tuple(b for b in (_writing_bands(c) or ()) if b != DEGREE_LABEL[Degree.FAILURE])
+    if not bands:
         return None
     return odds(Act(f"odds:{c.verb}", p.id, c.verb, payload=_payload_of(c), via=seat_of(p, c)), bands)
 
@@ -676,25 +687,52 @@ def _npc_effort_arm(fx: "Fixtures") -> str:
     return arm
 
 
-def settle_confidences(cands: list, scores: dict) -> tuple:
-    """ONE ACT PER OPPORTUNITY, FOR A TELLING'S `in_confidence` (v12 B11.10, `08_FI_02` edit 8): of the Candidates that differ only in whether the telling is made in
-    confidence (same verb, subject, hearer, claim and seat -- the same `act_key` once `in_confidence` is left out), only the best-scoring survives, a tie keeping the
-    first formed (`False`, `CHOICE_RANGES` order). `settle_efforts` is the precedent: a base and its variants are one opportunity, so one of them stays, and a teller does
-    not tell one hearer one thing twice in a scene, once in confidence and once not. A Candidate with no `in_confidence` is its own group, so every other row passes through.
-    Returns `(cands, scores)` for the kept set, `scores` keyed on `id(c)` as `score_order` wants."""
-    best: dict = {}
-    for c in cands:
-        ops = c.operands or {}
-        if ops.get(IN_CONFIDENCE_KEY) is None:
-            continue
-        key = (c.verb, act_key(c.verb, c.subject, {**ops, IN_CONFIDENCE_KEY: None}))
-        if key not in best or scores[id(c)] > scores[id(best[key])]:
-            best[key] = c
-    if not best:
-        return cands, scores
-    kept = [c for c in cands if (c.operands or {}).get(IN_CONFIDENCE_KEY) is None
-            or best[(c.verb, act_key(c.verb, c.subject, {**c.operands, IN_CONFIDENCE_KEY: None}))] is c]
-    return kept, {id(c): scores[id(c)] for c in kept}
+def _content(c: "Candidate") -> str:
+    """THE WHOLE CONTENT OF A CHOICE, as one key: what its noise is drawn on and what orders an exact tie, so no list's order ever does (FORMS, v19). It is `act_key`, the one
+    owner of what an act IS (subject, hearer, seat, every closed choice): never the operands' text, which carries how sure a person still is of a claim, so the noise would
+    move as their memory faded."""
+    return f"{c.verb}:{act_key(c.verb, c.subject, c.operands)}"
+
+
+def _way_of(c: "Candidate") -> tuple:
+    """WHAT THE WAYS OF ONE THING SHARE: the verb, and `act_key` with every key that says only HOW left out -- the same person, about the same matter, through the same seat."""
+    how = (*WAY_KEYS, VOCATION_SOURCED.get(c.verb))
+    return (c.verb, act_key(c.verb, c.subject, {k: v for k, v in (c.operands or {}).items() if k not in how}))
+
+
+def _drawn(ways: list, appeal: Callable, p: Person, fx: "Fixtures", draw) -> "Candidate":
+    """ONE WAY OF DOING A THING, DRAWN BY HOW MUCH EACH APPEALS (FORMS, v19; decision D15 as the critic corrected it): never simply the best. Gumbel-max on
+    `appeal / temperature`, each way's noise keyed on its whole content, so the order the ways were listed in changes nothing. At temperature 0, or with no draw, there is
+    none: the most appealing, a tie by content."""
+    if len(ways) == 1:
+        return ways[0]
+    tau = own_temperature(p, fx)
+    if tau == 0:                              # no draw: the most appealing, a tie going to the smallest content (open before confided, calm before pressed)
+        return min(ways, key=lambda c: (-appeal(c), _content(c)))
+    if draw is None:
+        raise Unspecified("the draw of a way", "H-96", needs=f"a draw at choice_temperature={tau}",
+                          law="FORMS -- a way of doing a thing is drawn by appeal; a chooser built without a draw would silently take the best")
+    return max(ways, key=lambda c: (appeal(c) / tau + _gumbel(draw, p.id, f"way:{_content(c)}"), _content(c)))
+
+
+def lead_with_drawn_ways(ranked: list, appeal: Callable, p: Person, fx: "Fixtures", draw) -> list:
+    """IN A SAMPLED ORDER, THE DRAWN WAY OF EACH THING TAKES THE FIRST PLACE ANY OF ITS WAYS HELD; the others follow in the places left, so the sheet still offers them
+    all and `pack_scenes`, which takes one of an opportunity, packs the one at the head."""
+    families: dict = {}
+    for i, c in enumerate(ranked):
+        families.setdefault(_way_of(c), []).append(i)
+    out = list(ranked)
+    for places in families.values():
+        if len(places) > 1:
+            ways = [ranked[i] for i in places]
+            lead = _drawn(ways, appeal, p, fx, draw)
+            for i, c in zip(places, [lead, *(c for c in ways if c is not lead)]):
+                out[i] = c
+    return out
+
+
+#: FORMS (v19): THE PAYLOAD KEYS THAT SAY HOW A THING IS DONE AND NOT WHAT; a row's `capability:` vocation key joins them (`_way_of`)
+WAY_KEYS = (FORM_KEY, *CHOICE_RANGES)      # every closed choice a row is fanned over, so a new one is drawn without being listed here
 
 
 #: B43.11 (ED-FA-0059): THE VERBS THAT ANSWER A WRIT, derived off the rows (the verbs whose `emits` holds a kind of `WRIT_ANSWERED_KINDS`: `comply` and `evade / defy`), never spelt.
@@ -707,7 +745,8 @@ def settle_answers(ranked: list) -> list:
     answers form in one deliberation, before either is witnessed, so without this he complied and defied the one writ in one scene (8 of 8 spine worlds at two seasons). It is applied
     by `release`, the one step both choosers share (`make_chooser`'s and the player's `development_space`), NOT inside `make_ranker`: the sheet still OFFERS both answers, and a player who takes both
     gets the one he named first, so `take_ranked` stays the automated chooser's control.
-    A Candidate that is no answer, or names no writ, passes; a `Ranked` keeps its `decide` and `forgone_of`."""
+    A Candidate that is no answer, or names no writ, passes; a `Ranked` keeps its `decide` and `forgone_of`.
+"""
     seen: set = set()
     kept = []
     for c in ranked:
@@ -812,7 +851,7 @@ def _gumbel(draw, pid, purpose: str) -> float:
 
 def settle_conclusions(cands: list, scores: dict, p: Person, fx: "Fixtures", draw) -> tuple:
     """ONE SUSPECT PER CONCLUSION, DRAWN BY HIS SUPPORT (v12 B11.75, `19_LACUNA` R-19-04): of the `reconstruct` Candidates that differ only in WHICH DOER his ledger names (same verb,
-    subject and seat -- the same `act_key` once `CONCLUDED_RANK_KEY` is left out), exactly one survives, `settle_confidences`' shape. The Candidates are the variants `opening_set`
+    subject and seat -- the same `act_key` once `CONCLUDED_RANK_KEY` is left out), exactly one survives. The Candidates are the variants `opening_set`
     formed, one per `(deed kind, doer)`, each carrying the deed claims that name him (`CITES_KEY`); a variant's SUPPORT is `person_q.cited_support` over them (`LedgerReader._support`: over
     distinct origins, under his own `ledger_weigh`), so a doer named by two independent tellers stands above one named by a single one, and a claim he has half forgotten weighs half.
 
@@ -855,19 +894,19 @@ def settle_conclusions(cands: list, scores: dict, p: Person, fx: "Fixtures", dra
     return kept, {id(c): scores[id(c)] for c in kept}
 
 
-def settle_efforts(cands: list, scores: dict, score: Callable, fx: "Fixtures", most: Optional[Callable] = None) -> tuple:
+def settle_efforts(cands: list, scores: dict, score: Callable, fx: "Fixtures", most: Optional[Callable] = None, p: Optional[Person] = None, draw=None) -> tuple:
     """THE CHOOSER FORMS `effort` (CP-T01-05, NPC half; `H-249`): for each CONTESTED candidate whose believed
     chance can price it (`_writing_bands`), the variants at effort `1 .. interactions_per_scene - 1` are
     ordinary Candidates (`effort` an operand, `carriers.EFFORT`, which `_payload_of` carries to the act and
     to the odds query), scored by the SAME `score` as their base -- so a variant scores higher exactly where
     the believed chance of the bands the term prices rises with the effort (CR-17's factor; this function
-    never asks a chance itself). One act per opportunity: of a base and its variants only the best survives,
-    since they would share one act id.
+    never asks a chance itself). One act per opportunity: of a base and its variants one survives, since they
+    would share one act id, drawn by how much each appeals (`_drawn`, FORMS; with no person or draw given, the best).
 
     THE PRICE. Effort `e` fills `1 + e` slots (`Scene.slots`), so it costs the `e` acts the person does not take
     beside it: a variant scoring `r` is NET of the `e` best-scoring OTHER candidates ranked beneath `r` (the ones
-    its extra slots push out of the scene; a negative score is no loss, so each counts at least 0). It survives only
-    if that net strictly beats the base's own score; a tie keeps the base. With nothing ranked beneath it, effort
+    its extra slots push out of the scene; a negative score is no loss, so each counts at least 0). It is in the draw only
+    if that net strictly beats the base's own score. With nothing ranked beneath it, effort
     displaces nothing and a believed gain is free in slots. No flat bonus: the only thing that lifts a variant is
     the believed chance in the pursuit term. What an effort scene takes (a slot of its meeting, or a day more) is
     `pack_scenes`'s `take()`, through `days_taken`.
@@ -893,7 +932,8 @@ def settle_efforts(cands: list, scores: dict, score: Callable, fx: "Fixtures", m
     kept, kept_scores = [], {}
     for c in cands:
         base = scores[id(c)]
-        best, best_net, best_score = c, base, base
+        worth = {id(c): (base, base)}            # way -> (its appeal, net of what its slots displace; its score)
+        ways = [c]
         if _writing_bands(c) is not None:
             for e in range(1, per):
                 v = Candidate(c.verb, c.subject, {**(c.operands or {}), EFFORT: e})
@@ -903,10 +943,12 @@ def settle_efforts(cands: list, scores: dict, score: Callable, fx: "Fixtures", m
                 if raw <= base:
                     continue                # the price is never negative, so a variant that does not out-score its base cannot win
                 priced = raw - price(raw, base, e)
-                if priced > best_net:
-                    best, best_net, best_score = v, priced, raw
+                if priced > base:
+                    ways.append(v)
+                    worth[id(v)] = (priced, raw)
+        best = (_drawn(ways, lambda v: worth[id(v)][0], p, fx, draw) if p is not None else max(ways, key=lambda v: worth[id(v)][0]))     # no person given: a reader's call, not a choice
         kept.append(best)
-        kept_scores[id(best)] = best_score
+        kept_scores[id(best)] = worth[id(best)][1]
     return kept, kept_scores
 
 
@@ -1097,12 +1139,9 @@ def _sample_order(ranked: list, score, p: Person, fx: "Fixtures", draw) -> list:
         g = _gumbel(draw, p.id, f"choice:{c.verb}:{c.subject or '-'}")
         # the trailing three terms are a STABLE TOTAL ORDER for exact float ties, which continuous
         # noise makes measure-zero; they are not the tie-break -- `g` is.
-        # B49.04 (`EV o1.md` A10): candidates of one `(verb, subject)` that differ only in their counterparty (`argue`'s hearer) share `g` and tie exactly, and the tail
-        # left them in FORMATION order, the sorted person id. A second keyed draw on the counterparty (the operand the row's `counterparty:` names, `counterparty_of`'s one
-        # read) orders them; `g` stays the primary key, so a fan's size biases nothing. With no counterparty the second key is the constant `0.0` (not drawn) -- one value for the whole
-        # group of candidates that all lack one, so it orders nothing there and formation order stands.
-        cp = counterparty_of(c.verb, c.operands)
-        g2 = _gumbel(draw, p.id, f"choice:{c.verb}:{c.subject or '-'}:{cp}") if cp is not None else 0.0
+        # FORMS (v19; before it B49.04's key on the counterparty alone): candidates of one `(verb, subject)` share `g`, so a second keyed draw on the WHOLE CONTENT orders
+        # them -- a hearer, a form, a term -- and never the order they were formed in. `g` stays the primary key, so a fan's size biases nothing.
+        g2 = _gumbel(draw, p.id, f"choice:{_content(c)}")
         keyed.append((-(score(c) / tau + g), c.verb, c.subject or "", -g2, c))
     keyed.sort(key=lambda t: t[:4])
     return [t[4] for t in keyed]
@@ -1125,6 +1164,17 @@ def score_order(cands: list, scores: dict) -> list:
 # [JUSTIFIED: a float-tie tolerance for the attribution (two scores within it are a tie), an instrument constant and not a game number]
 ATTRIBUTION_EPS = 1e-9
 TERM_NAMES = ("pursuit", "stance", "fit", "aim", "duty", "occasion")      # `score_terms`' tuple, in order: what `deciding_term` names
+
+
+#: v19 WORDS: a second term is named beside the largest where it spoke nearly as loudly. [ASSUMPTION; Jordan to correct]
+SPOKE_CLOSE = 0.75     # [JUSTIFIED: a telling threshold, read by the chronicle's record alone; nothing is chosen by it]
+
+
+def spoke(terms: tuple) -> list:
+    """v19 WORDS: WHAT SPOKE FOR AN ACT, off its OWN score's terms (`score_terms`' tuple): the name of the largest term above 0, and of the second where it is nearly as large
+    (`SPOKE_CLOSE`); `[]` where no term is above 0. It answers why a person did a thing; `deciding_term` answers what parted it from the next-best, and keeps its readers."""
+    said = sorted(((v, name) for name, v in zip(TERM_NAMES, terms) if v > ATTRIBUTION_EPS), key=lambda x: -x[0])
+    return [name for v, name in said[:2] if v >= SPOKE_CLOSE * said[0][0]] if said else []
 
 
 def deciding_term(cands: list, terms: list, actual: Optional[Candidate], tau: float) -> dict:
@@ -1177,8 +1227,8 @@ def deciding_term(cands: list, terms: list, actual: Optional[Candidate], tau: fl
 class Ranked(list):
     """A deliberation's SAMPLED ORDER (`make_ranker`'s return), a plain list that also carries `decide(c)`: the deciding term
     (`deciding_term`'s label) of candidate `c` among the candidates still unspent when `c` was taken (`c` and those after
-    it in the order), `""` for a candidate not in the order. `pack_scenes` reads it by `getattr` to stamp `Scene.decided`, so
-    a list that is not a `Ranked` (a hand-built list) packs Scenes stamped `""`; the player's pick is a `Ranked` that carries `forgone_of` only (`decision/sheet.py`). It scores nothing: `decide`
+    it in the order), `""` for a candidate not in the order. `pack_scenes` reads it by `getattr` to stamp `Act.decided`, so
+    a list that is not a `Ranked` (a hand-built list) packs Scenes stamped `""`; the player's pick is a `Ranked` that carries `forgone_of` only, and his taking the offer whole keeps `decide` and `leans` (`decision/sheet.py`). It scores nothing: `decide`
     is a closure over the terms the ranker itself summed (the ones `watch` is handed).
 
     It carries `forgone_of(lead, chunk)` beside it (B10.24; `Scene.forgone`'s docstring): the `((verb, subject, margin), ...)` a Scene
@@ -1293,9 +1343,21 @@ def strike_scruples(p: Person, cands: list, fx: "Fixtures", draw, score_of: Call
     return kept, marked
 
 
+def settle_and_order(p: Person, cands: list, scores: dict, score: Callable, fx: "Fixtures", draw, most: Optional[Callable] = None) -> tuple:
+    """FROM SCORED CANDIDATES TO THE ORDER A PERSON PACKS, in one place (FORMS, v19): one suspect per conclusion, one effort per contested act, the score order, the sampled
+    order, and the drawn way of each thing at the head of its places. `make_ranker` and `harness/decision_spread.attribute_top` both call it. Returns
+    `(cands, scores, ranked, sampled)`: the kept candidates and their scores, the score order, the drawn order.
+    At certain odds (`most` scores with `odds` None) no believed chance holds a term down, and one that is a loss is left out: every effort's score is at or under it."""
+    cands, scores = settle_conclusions(cands, scores, p, fx, draw)          # B11.75: where their ledger names several doers, one suspect, drawn by support
+    cands, scores = settle_efforts(cands, scores, score, fx, most, p, draw)     # CP-T01-05: the person may put effort behind a contested act (`npc_effort`)
+    ranked = score_order(cands, scores)
+    appeal = lambda c: scores[id(c)]
+    return cands, scores, ranked, lead_with_drawn_ways(_sample_order(ranked, appeal, p, fx, draw), appeal, p, fx, draw)
+
+
 def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
                 draw: Optional[Callable[[str, str], Any]] = None,
-                watch: Optional[Callable[..., None]] = None) -> Callable[..., list]:
+                watch: Optional[Callable[..., None]] = None, declined: Optional[list] = None) -> Callable[..., list]:
     """`rank(p, v) -> list[Candidate]`: THE SHIPPED POLICY'S ORDER over the person's own candidate set
     -- `opening_set`, narrowed to `verbs`, scored, struck by his scruple (the armed gate, B10.24), effort-settled and sampled -- and
     nothing packed.
@@ -1304,12 +1366,12 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
     development space (`decision/sheet.py::development_space`) read ONE candidate set in ONE order: the
     player's sheet offers exactly this list, and a player who takes it whole is the automated chooser
     (the space's control). `[]` when the View carries no question. Person-side only, as `make_chooser`.
-    `watch` is `make_chooser`'s observer hook (B09.13); the sheet builds its ranker without one."""
+    `watch` is `make_chooser`'s observer hook (B09.13); the sheet watches its own ranking (`decision/sheet.py::development_space`)."""
     def rank(p: Person, v: View) -> list:
         q = getattr(v, "question", None)
         if q is None:
             return []
-        cands = opening_set(p, v, q, fx)
+        cands = opening_set(p, v, q, fx) if declined is None else _opening_set(p, v, q, fx, declined)      # v19 PAGE: what his own state declined, from this walk
         if verbs is not None:
             cands = [c for c in cands if c.verb in verbs]
         # `U3`: the person's pursuits are weights over the FIFTEEN (`ED-IN-0261`), so they are projected into
@@ -1336,33 +1398,25 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         # the strike leaves standing is kept too, for the fold's `scruple.overridden` (`loop/resolve.py::_scruple_overridden`).
         cands, marked = strike_scruples(p, cands, fx, draw, lambda c: _scores[id(c)])   # (Candidate, margin, score, struck): every candidate with a positive margin
         # CP-T01-05 NPC half: the person may put effort behind a contested act (`npc_effort`); `off` is a no-op.
-        cands, _scores = settle_confidences(cands, _scores)       # B11.10: a telling in confidence and one not are one opportunity
-        cands, _scores = settle_conclusions(cands, _scores, p, fx, draw)    # B11.75: where his ledger names several doers, one suspect, drawn by support
-        # At certain odds (`odds` None) no believed chance holds a term down, and one that is a loss is left out: every effort's score is at or under it.
-        cands, _scores = settle_efforts(cands, _scores, score, fx, lambda v: ltr_sum(max(0.0, t) for t in score_terms(p, v, fx, memo, None, q)))
-        ranked = score_order(cands, _scores)
-        # ⚠ KEYED ON `id(c)` AND THAT IS SAFE HERE, NARROWLY: `cands` holds every Candidate alive
-        # for the whole of this call, so no id can be recycled underneath the dict. A Candidate is
-        # not guaranteed hashable and `(verb, subject)` is not guaranteed unique, so neither is a
-        # key this can use.
-        sampled = _sample_order(ranked, lambda c: _scores[id(c)], p, fx, draw)
+        cands, _scores, ranked, sampled = settle_and_order(p, cands, _scores, score, fx, draw,
+                                                           lambda v: ltr_sum(max(0.0, t) for t in score_terms(p, v, fx, memo, None, q)))
         if watch is not None:
             # B09.13: an OBSERVER. Copies, so a watcher that mutates what it is handed changes nothing packed; the return is ignored.
             # `_terms[id(c)]` is the entry `score(c)` last wrote for a LIVE `c` (a kept effort variant stays alive, so its id is not reused).
             watch(p, q, list(ranked), [_terms[id(c)] for c in ranked], list(sampled))
-        # `Scene.decided`: the rule is `deciding_term`'s, over the unspent tail the candidate heads, on the terms summed above (lazy:
-        # `pack_scenes` asks once per Scene it builds, so a deliberation's candidates are not all attributed). The first
-        # Scene's first act heads the whole order, which is the reading `harness/decision_spread.py` takes of it.
+        # `Act.decided`: what spoke for the candidate (`spoke`, on the terms summed above), the occasion by its name (`occasion_of`, the one matcher). Asked lazily by
+        # `pack_scenes`, once per act it builds.
         order = tuple(sampled)
-        at = {id(c): i for i, c in enumerate(order)}
-        tau = own_temperature(p, fx)
 
         def decide(c: Candidate) -> str:
-            i = at.get(id(c))
-            if i is None:
+            # the candidate as the order holds it: the one itself, else (a copy stripped of its effort) the one of its verb and subject. Never looked up by `id` alone, which a new copy can share with a dead object
+            held = next((x for x in order if x is c), None) or next((x for x in order if (x.verb, x.subject) == (c.verb, c.subject)), None)
+            if held is None:
                 return ""
-            tail = order[i:]
-            return deciding_term(list(tail), [_terms[id(x)] for x in tail], c, tau)["decider"]
+            said = spoke(_terms[id(held)])
+            if "occasion" in said:
+                said[said.index("occasion")] = "occasion:" + occasion_of(p, held, q, fx, memo)[1]
+            return "+".join(said)
 
         def forgone_of(lead: Candidate, chunk: list) -> tuple:
             # B10.24: a STRUCK candidate that out-scored the Scene's lead (what he gave up for what he did), and a standing one with a
@@ -1431,10 +1485,10 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     An order he would obey and cannot begin in the stretch he PUTS OFF (M.D5): it stays in his hands, and its giver hears once that it waits.
     What he has done this season, or been refused with nothing new heard since, he does not pack (`Allowance.done`).
 
-    ⚠ WHAT SPENDS NEITHER FIVE HAS NO PRICE BUT DAYS, AND SOMETIMES NOT THAT, so the computed chooser asks two more things of it [ASSUMPTION; Jordan to correct; revert: drop
-    `leans`]: that he leans to it at all (a score above 0; `Ranked.leans`), unless it is what he would do first, and that an order about one matter goes to one person a stretch
-    (the ranking forms one `issue` per matter and executor: 210 for one ruler on three matters, seed 0). So a man who cares for nothing spends his
-    two fives, as he spent his five scenes before days, and his other days go to what he wants. A player's own pick is asked neither.
+    THE FIVES ARE A LIMIT, NOT A QUOTA, so the computed chooser asks two more things [ASSUMPTION; Jordan to correct; revert: drop `leans`]: of everything after what he would
+    do first, that he leans to it at all (a score above 0; `Ranked.leans`), and of an order, which has no price, that one about one matter goes to one person a stretch (the ranking
+    forms one `issue` per matter and executor: 210 for one ruler on three matters, seed 0). So a man who cares for nothing does one thing in each stretch and no more, and gives no
+    aim up to fill his five. A player's own pick is asked neither.
 
     `H-78`: `scene_packing_rule` is `greedy` (his order; shipped), `one_per_scene` (nothing joins a meeting) or `by_subject` (his order, what shares a subject taken together)."""
     rule = fx.get("scene_packing_rule")
@@ -1449,7 +1503,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     width = 1 if rule == "one_per_scene" else (len(ranked) if per is None else per)
     allow = Allowance.of(allow, fx)
 
-    decide = getattr(ranked, "decide", None)        # a `Ranked`'s: what decided a candidate (`Scene.decided`); `None` of any other list
+    decide = getattr(ranked, "decide", None)        # a `Ranked`'s: what decided a candidate (`Act.decided`); `None` of any other list
     forgone_of = getattr(ranked, "forgone_of", None)    # a `Ranked`'s: what his scruple struck (`Scene.forgone`, B10.24); `None` of any other list
     leans = getattr(ranked, "leans", None)          # the computed order's: whether he leans to it; `None` of a player's pick
 
@@ -1460,6 +1514,20 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         # B08.04: `after` -- the bands of the interaction packed just before it, where it hangs on them (`hangs_on`).
         return Act(mint(p.id, c.verb, act_key(c.verb, c.subject, c.operands)), p.id, c.verb, payload=_payload_of(c), via=seat_of(p, c), form=form,
                    after=None if prev is None else hangs_on(prev, c))
+
+    def handed(a: "Act", form: str) -> "Optional[Act]":
+        """v19 AGREEMENTS (D5, `ED-SC-0102`: the paper passes into the other's hands in that meeting): WHERE HE DRAWS UP TERMS WITH THE OTHER SIDE IN THE ROOM (a meeting with that
+        person), THE HAND-OVER IS HIS NEXT ACT IN IT -- his own `give` of that paper (`rosters.yaml: delivery_sourced`), packed in the same scene, so it costs no second meeting (`ED-IN-0600`).
+        The paper is the one the drawing mints (`rec:<act id>`, `_mint_document`); a lost drawing leaves the `give` nothing and it is refused. `None` for every other act, and for a peace
+        by letter, which travels. It is added after everything he chose and fills no slot of the meeting (`Scene.slots`), so it never pushes a chosen act out of it.
+        [ASSUMPTION; medium; Jordan to correct; revert: return `None`.]"""
+        d = a.payload or {}
+        to = d.get("to")
+        if a.verb not in TERMS_DRAFTED or form != MET or not to or to == p.id or d.get(FORM_KEY) == PEACE_LETTER:
+            return None
+        verb, = DELIVERY_SOURCED
+        paper = f"rec:{a.id}"
+        return act(Candidate(verb, paper, {"subject": paper, "to": to}), form, None)
 
     if rule == "by_subject":
         groups: dict = {}                # first appearance in the ranked list, never the subject's ID: a name is not a rank
@@ -1474,15 +1542,11 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     waiting: list = []                   # what waits for the end of the work that holds him: placed last, so the days he has beside it are not lost to it
     gone = None                          # the journey he sets out on, if he does
 
-    def begun() -> bool:
-        """Has he anything to do yet? Word that an order waits is nothing done (v17 M.D5)."""
-        return any(not put_off(sc.acts[0].payload) for sc in scenes)
-
     def wait(c: "Candidate") -> None:
         """v17 M.D5: `c` cannot be begun in this stretch. Where it is an order he would obey, he sends word back that it waits, the first time: the same act marked `PUT_OFF`, which takes no
         day, and which goes before he does. Of anything else nothing is said."""
         row = VERB_TABLE.get(c.verb)
-        if (row is None or COMPLIANCE_DEFERRED not in row.emits or allow.away or (begun() and leans is not None and not leans(c))
+        if (row is None or COMPLIANCE_DEFERRED not in row.emits or allow.away
                 or any(x.subject == c.subject and x.predicate == COMPLIANCE_DEFERRED and x.doer == p.id for x in p.ledger)):
             return
         later = Candidate(c.verb, c.subject, {**(c.operands or {}), PUT_OFF: True})
@@ -1491,6 +1555,10 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         packed.add(opportunity_key(c.verb, c.subject, _payload_of(c)))
 
     for n, c in enumerate(chain(ranked, waiting)):
+        # Past what he would do first he does only what he leans to: none of his five is used up for its own sake, and no unwanted thing joins a meeting. Word that an order waits is
+        # nothing done (v17 M.D5). `leans` is asked LAST: the ride to a court (`road_to_court`) heads the order and has no score.
+        if leans is not None and any(not put_off(sc.acts[0].payload) for sc in scenes) and not leans(c):
+            continue
         payload, seat = _payload_of(c), seat_of(p, c)
         chance = opportunity_key(c.verb, c.subject, payload)
         if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
@@ -1509,8 +1577,6 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             sc = joins.get(SMALL)        # no meeting of theirs has room for it: the day he goes about the place he is in
         if sc is not None and sc.beside and not r.beside:
             sc = None                    # what his work does not let him do is no part of a meeting beside it
-        if sc is not None and leans is not None and not leans(c):
-            continue                     # what he would not do in a meeting he has is no reason for a second one
         if sc is not None and sc.slots + need <= width:
             longer = max(0, r.days - sc.days)
             after = [x for x in scenes[scenes.index(sc) + 1:] if x.days]
@@ -1527,8 +1593,6 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             packed.add(chance)
             continue
         if r.form in left and left[r.form] <= 0 or r.calls and left[MET] <= 0:
-            continue
-        if r.form not in left and begun() and leans is not None and not leans(c):
             continue
         if r.form == ORDER and leans is not None and (c.verb, c.subject) in ordered:
             continue
@@ -1569,9 +1633,14 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             joins[SMALL if r.form == SMALL else together] = sc
         if r.leaves and not away:
             away, gone = True, sc
+    for sc in scenes:
+        for a, c in zip(sc.acts, (sc.first, *sc.lead[1:])):
+            a.decided = "" if decide is None else decide(c)
+        for a in tuple(sc.acts):
+            if (give := handed(a, a.form)) is not None:
+                sc.acts.append(give)
     # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
     return [Scene(mint(p.id, "scene", str(n)), p.id, sc.acts, occasion=occasion, days=sc.days,
-                  decided="" if decide is None else decide(sc.first),
                   forgone=() if forgone_of is None else forgone_of(sc.first, sc.lead)) for n, sc in enumerate(scenes)]
 
 

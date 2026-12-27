@@ -277,7 +277,7 @@ rows:
     kind:      "SCHEMA_ROW"
     owner:     "params"
     grade:     "assumption"
-    default:   "B12b.43 (CL-EVENTS (2)): the keyed draw is LIVE -- `season_factor_draw` ships a table of one entry per season (the switch; its entries are read by nothing), `()` is the control arm (v9 IN-21: the constant `1`, swept, nothing drawn). B12b.03 (A-54): non-empty, the draw is one roll on the four-band ladder (pool `season_endurance`, 0 shipped; obstacle the season's `hardship` plus the year's regional spell `season_spell_draw`, `(-1, 0, 1)` shipped since B98.29), the band choosing a factor of `rosters.yaml: season_band_factors`, shipped (1.25, 1.0, 0.8, 0.4) for (Overwhelming, Success, Partial, Failure), the set whose long-run mean at the shipped pool is one (H-549); the multiplier-table form is withdrawn"
+    default:   "B12b.43 (CL-EVENTS (2)): the keyed draw is LIVE -- `season_factor_draw` ships a table of one entry per season (the switch; its entries are read by nothing), `()` is the control arm (v9 IN-21: the constant `1`, swept, nothing drawn). B12b.03 (A-54): non-empty, the draw is one roll on the four-band ladder (pool `season_endurance`, 0 shipped; obstacle the season's `hardship` plus the year's regional spell `season_spell_draw`, `(-1, 0, 1)` shipped since B98.29), the band choosing a factor of `rosters.yaml: season_band_factors`, shipped (v19 FIELDS) good 1.1, ordinary 1.0, bad 0.7, long-run mean one at the shipped pool with no spell; the multiplier-table form is withdrawn"
     site:      "matter.season_factor -- DEFAULT_FIXTURES `season_factor`, `season_factor_draw`, `season_spell_draw`, `season_endurance` and `territory_yield_scale` (B12b.45: a Tensions card's per-territory scale, `()` shipped), read through world_q.season_factor_of and world_q.season_spell by SeasonDriver.matter's yield step"
     sweep:     [0.5, 1, 2]
     unblocks:  "1"
@@ -541,7 +541,7 @@ rows:
     owner:     "Person"
     grade:     "measured"
     default:   "none"
-    site:      "Three Fixtures: `hunger_loss` ships `per_head` since B98.31 (R04.c6/2), `growth_rate` 0.02 since FEED/1 (drafted; it replaces `regrow_seasons`), `famine_loss` 250 since ED-SE-0098. `hunger_loss` (B12b.35), read by `world_q.subsist_input`: `per_cohort` (control) leaves the body loss as `body_step x units short`, `per_head` divides it by the eater's weight. `famine_loss` (B12b.36), read by `loop/matter.py`'s hunger fall loop: a cohort whose body stands under `band_floors.body.withdrawal_only` loses `max(1, weight x famine_loss // 1000)` heads, written as `weight.changed` caused by the body write, and dies at body 0 only at weight 1. `growth_rate` (FEED/1), read by `loop/matter.py`'s growth block: each head of a housed cohort at full body, fed in full this season, in a town that is not starving, is drawn at `growth_rate` a year, up to the room under `world_q.capacity`, written as `weight.changed`"
+    site:      "Three Fixtures: `hunger_loss` ships `per_head` since B98.31 (R04.c6/2), `growth_rate` 0.02 since FEED/1 (drafted; it replaces `regrow_seasons`), `famine_loss` 250 since ED-SE-0098. `hunger_loss` (B12b.35), read by `world_q.subsist_input`: `per_cohort` (control) leaves the body loss as `body_step x units short`, `per_head` divides it by the eater's weight. `famine_loss` (B12b.36), read by `loop/matter.py`'s hunger fall loop: a cohort whose body stands under `band_floors.body.withdrawal_only` loses `max(1, weight x famine_loss // 1000)` heads, written as `weight.changed` caused by the body write, and dies at body 0 only at weight 1. `growth_rate` (FEED/1), read by `loop/matter.py`'s growth block: each head of a housed cohort at full body, fed in full this season, in a town that is not starving and draws on a year's food (v19 FIELDS), is drawn once a year, in the harvest season, at `growth_rate`, up to the room under `world_q.capacity`, written as `weight.changed`"
     sweep:     ["hunger_loss per_cohort (control)", "hunger_loss per_head", "famine_loss 0 (control)", "famine_loss 250", "famine_loss 500", "growth_rate 0 (control)", "growth_rate 0.005", "growth_rate 0.02", "growth_rate 0.05"]
     unblocks:  "unmeasured"
     cite:      "MEASURED at B12b.38 (2026-11-27), the grade the row now carries: DECLINED FOR CLOSURE BY IN-43 (batch B-C, 2026-10-08) because nothing emitted the row's `weight.changed`: `weight` was set only when a Person was constructed (`harness/populated.py`, `harness/scarce.py`, `harness/probes.py`), so the row stayed `absent`. B12b.36 BUILT THE FALLING WRITER behind `famine_loss` and B12b.38 THE RISING WRITER behind `regrow_seasons` (the write-matrix row is `[MAT, CEN]`, `emits weight.changed`); each is executed by `engine/season/tests/test_cr08_census_weight.py` and `test_in34_bodies_clock.py` on `harness/scarce.build` through the real season driver, with the arm 0 reproducing the shipped hash. Every arm ships at its control, so no shipped world moves a `weight` yet; the flips are B98's and carry no target reading (`BLOCKED (design: no target reading)`)."
@@ -3739,7 +3739,7 @@ rows:
     sweep:     ["0 (control -- the stored half)", "0.5 (SHIPPED, Jordan 2026-10-09)", "1.0"]
     unblocks:  "regard that moves on what a person has SEEN another do, by their own pursuits (two witnesses of one deed regard its doer oppositely); R-07's regard conjunct; G2's polarity reads it in score term 2; G3's slant and G6's circle read it"
     cite:      "M0b RE-MEASURED 2026-10-09 on IN-18's base a467126a (IN-17's commit), before G1's first edit (scratch `m0b.py`, `build_realm(0)`, one season): 163 of 448 (holder, person) pairs holding a deed claim judge it non-zero at `declared` (36.4 %), 189 of 448 at `uniform` (42.2 %) -- above §6's 5 %, so G1 lands with no `deed:` cell. FALSIFIERS: `engine/season/tests/test_told_by_channel.py -k g1`. THE LADDER (`CLAUDE.md` section 0): not superseded; not irrelevant (the plan's G1); no design document gives the gain; precedent `H-187`/`H-190` for shipping the control; so it is injected and swept. B-M (v9 IN-13): `march`'s `army.arrived` is a second per-act deed claim beside the band's own kind, so a won or unopposed march gives a witness two firsthand claims `align_kind` scores with the same `march` alignment (`test_march.py`'s regard falsifier sums both); the sum stays unnormalised, as above ⚠ v9 SC-03b (B-O): `determine`'s Failure kind `matter.undetermined` is the same single-emitter shape and is authored a `0.0` deed cell; `speak`'s four `matter.*` kinds also land on the docketed party (`rosters.yaml` `grandiose_humble` `-0.4`) and stay uncelled."
-    source:    "v9 IN-18 G1 (`workplans/valoria_master_workplan_v9_part4.md`), telling workplan §3/§5, `ED-IN-0282`, 2026-10-09"
+    source:    "v9 IN-18 G1 (`workplans/valoria_master_workplan_v9_part4.md`), telling workplan §3/§5, `ED-IN-0282`, 2026-10-09. NARROWED (v19): an unpaired deed claim is NOT its subject's deed where the holder did it himself (`Claim.doer`) to a person he knows (`person_q.known_persons`, his own claims); nobody is filed for it. A thing's own row and a claim with no doer (what a third party saw) stay as before. [ASSUMPTION; medium; Jordan to correct; revert: the condition in `person_q._Filed.deeds`]"
 
   - id:        H-193
     tier:      1
@@ -7279,19 +7279,6 @@ rows:
     cite:      "B18-pc-content's close (the terminal critic and B18.09's receipt): the yari and greatsword rows were read on the workbench (`FR.party_of_spec` with a `secondary` key, default decider, `PYTHONHASHSEED=0`, position-swapped, the tracker's felled share as `census` reads it); the Gate 3 reading is in the commit body of the `Item: B18.09` commit and in the close's Phase 3 commit; the batch's record is `git log 70b3b617b..518528882` (`FORK:518528882:workplans/valoria_master_workplan_v12_part28_cont2.md`). Whether the rule is wanted as written is a design call (CLAUDE.md section 0's ladder: no document, ruling or precedent answers it). B42.03 built the open-measure reach clause and reverted it (its STOPS IF held: the clause fired in 0 of 200 yari and 3 of 200 greatsword fights, so the rows did not move); ED-PC-0073 (needs_jordan) carries the two readings, in the `Item: B42.03` commit body."
     source:    "workplan v12 B18 (batch B18-pc-content), B18.09 and close Phase 3, 2026-11-27"
 
-  - id:        H-523
-    tier:      1
-    hole:      "WEAR IS DRAWN, AND THE DRAW'S TWO [CALIBRATE] VALUES ARE UNSET. `09_WR_B_draws_not_thresholds` edit 1: per Site per season one keyed draw, the obstacle from the kind's wear row plus the lattice pull, the pool a fixture row, the bands Overwhelming 0 / Success half the rate / Partial the rate / Failure twice (the standing rule: we do not do deterministic). The source names the pool and the obstacle's per-point size as `[CALIBRATE: joint calibration, OWED §B]` and gives neither, so `wear_draw_pool` and `wear_draw_ob_step` ship `None` and the arm (`wear_draw: True`) REFUSES with `Unspecified` naming the row until B98 sets them; the shipped `wear_draw: False` is today's exact rate. The band multipliers are `[ASSUMPTION; medium; Jordan to correct]`."
-    kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; B98 sets the two rows (the arm's flip). `engine/season/data/fixtures.py` the one home of the three rows; READER: `engine/season/loop/matter.py::_wear_draw_rows` and `_drawn_wear` (the Site loop of the wear barrier)"
-    grade:     "assumption"
-    default:   "wear_draw False -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: none, the control is the shipped value]: no draw taken, no row read, today's rate byte for byte. `True` with either row `None` raises `Unspecified`. The eligibility is the control's own: a Site whose wear (kind rate plus pull) is 0, or whose condition is 0, takes no draw"
-    site:      "Fixtures wear_draw, wear_draw_pool, wear_draw_ob_step, read ONLY by `engine/season/loop/matter.py`'s Site loop (`_wear_draw_rows`, `_drawn_wear`)"
-    sweep:     ["False (the control, SHIPPED: no draw taken, today's exact rate)", "True with pool 4.0, ob_step 0.12 (a test arm, not a chosen value)", "True with pool 6.0, ob_step 0.08 (a test arm, not a chosen value)"]
-    unblocks:  "B98's flip of `wear_draw`; `09_WR_B_draws_not_thresholds` gate (2): two harbours of equal condition and kind diverge at some seed and the realm's mean wear lies within the control's rate plus or minus its own spread; the Calamity's uneven front (the wound's strain enters only as obstacle on its neighbours' wear draws)"
-    cite:      "MEASURED at B12a.10 on its working tree, `PYTHONHASHSEED=0`, a hand-built world (one territory, one harbour at the full scale, seeds 0 to 199, one season; a session probe, not a repo artifact): at pool 4.0 / ob_step 0.12 the harbour's wear was 0 at 11 seeds, 5 at 64, 10 at 48, 20 at 77 (mean 11.7 against the control's 10); at pool 6.0 / ob_step 0.08 it was 0 at 54, 5 at 71, 10 at 34, 20 at 41 (mean 7.575). Both arms are test arms and the means sit either side of the control's rate, so the realm's calibration is B98's. CONTROL: `build_realm(0)`'s content hash at `wear_draw: False`, 0 / 1 / 2 seasons, equals B12a.09's after-reading (08a3ac15... / 94dc5293... / ba502b30...). FALSIFIERS: `engine/season/tests/test_wear_draw.py` (two harbours of one condition and kind diverge at some of seeds 0 to 19; a wear-0 kind and a Site at condition 0 take no draw; the arm refuses each unset row and the control reads neither)."
-    source:    "workplan v12 B12a.10 (`09_WR_B_draws_not_thresholds` edit 1; B12a's H block slot 1)"
-
   - id:        H-524
     tier:      1
     hole:      "⚠ RETIRED AT v17 SPANS/5 (S8; R21, R28) -- AN ENDING IS COUNTED, NEVER ROLLED: no draw exists to size. `ending_draw`, `ending_draw_pool_step` and `ending_draw_ob` are deleted; an eligible row is reached once no major trouble stands and `Fixtures era_quiet_seasons` (H-2282) seasons have passed (`queries/world_q.py::_settled`). The id is kept for citations."
@@ -7359,7 +7346,7 @@ rows:
 
   - id:        H-529
     tier:      1
-    hole:      "HUNGER IS DRAWN (the arm flipped to `True` at B12a.62; the rest of this sentence is as of B12a.58). `16_PESSIMIST_GAME_the_world_draws` edit 1: every hungry cohort fell by the same step (`body_step` times the units short) and died in the same season; the arm takes one keyed draw per eater short this season, graded on the one ladder, and the band chooses a multiple of that step. The arm ships `False` at B12a.58, THE CONTROL: no draw taken, none of the rows below read, today's exact step. B12a.59 to B12a.61 build the reader (`SubsistInput.severity`, `subsist`'s step, the host's draw) and B12a.62 flips the arm, its own declared mover. The shape matches `wear_draw` (`H-523`); unlike that row's two `[CALIBRATE]` values, the three rows it reads ship valued (B12a.57's design), so the arm does not refuse."
+    hole:      "HUNGER IS DRAWN (the arm flipped to `True` at B12a.62; the rest of this sentence is as of B12a.58). `16_PESSIMIST_GAME_the_world_draws` edit 1: every hungry cohort fell by the same step (`body_step` times the units short) and died in the same season; the arm takes one keyed draw per eater short this season, graded on the one ladder, and the band chooses a multiple of that step. The arm ships `False` at B12a.58, THE CONTROL: no draw taken, none of the rows below read, today's exact step. B12a.59 to B12a.61 build the reader (`SubsistInput.severity`, `subsist`'s step, the host's draw) and B12a.62 flips the arm, its own declared mover. Unlike a `[CALIBRATE]` arm, the three rows it reads ship valued (B12a.57's design), so the arm does not refuse."
     kind:      "MECHANISM"
     owner:     "Jordan, who corrects the assumption; B12a.62 flips the arm. `engine/season/data/fixtures.py` the one home of the row; READER: none at B12a.58 (the host's draw, `engine/season/queries/world_q.py::subsist_input`, is B12a.61's)"
     grade:     "assumption"
@@ -7372,7 +7359,7 @@ rows:
 
   - id:        H-530
     tier:      1
-    hole:      "HOW MUCH OF THE STEP EACH BAND CHARGES. `09_WR_B_draws_not_thresholds` edit 2, taken by `16_PESSIMIST_GAME_the_world_draws` edit 1: the band a hungry eater's draw lands on chooses a multiple of the control's step (`body_step` times the units short): Overwhelming 0.0 (spared), Success 0.5, Partial 1.0 (today's step), Failure 2.0. The shape is the wear draw's (`H-523`, `_WEAR_BAND_SHARE`). The four multiples are `[ASSUMPTION; medium; Jordan to correct]`, as in the source; the design (B12a.57) leaves them unchanged. A dict keyed by the ladder's band names."
+    hole:      "HOW MUCH OF THE STEP EACH BAND CHARGES. `09_WR_B_draws_not_thresholds` edit 2, taken by `16_PESSIMIST_GAME_the_world_draws` edit 1: the band a hungry eater's draw lands on chooses a multiple of the control's step (`body_step` times the units short): Overwhelming 0.0 (spared), Success 0.5, Partial 1.0 (today's step), Failure 2.0. The four multiples are `[ASSUMPTION; medium; Jordan to correct]`, as in the source; the design (B12a.57) leaves them unchanged. A dict keyed by the ladder's band names."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption. `engine/season/data/fixtures.py` the one home of the row; READER: none at B12a.58; since B12a.60 `queries/world_q.py::_hunger_rows` (`subsist` reads the severity it yields)"
     grade:     "assumption"
@@ -7598,7 +7585,7 @@ rows:
     kind:      "MEASURED-GAP"
     owner:     "B98 (hardship values move the band mix and the mean)"
     grade:     "ruled"
-    default:   "live -- `season_factor_draw` a table of one entry per season and `season_band_factors` (1.25, 1.0, 0.8, 0.4) (set D); `()` is the control"
+    default:   "live -- `season_factor_draw` a table of one entry per season and `season_band_factors` (good 1.1, ordinary 1.0, bad 0.7) (set D); `()` is the control; v19 FIELDS (ED-SE-0106) reads the bands as three kinds of weather and ships good 1.1, ordinary 1.0, bad 0.7"
     site:      "`engine/season/data/fixtures.py` season_factor_draw, season_endurance; `engine/season/rosters.yaml` season_band_factors; H-26"
     sweep:     ["off ()", "set A", "set B", "set C", "set D (SHIPPED)"]
     unblocks:  "B12b.43's live arm; B12b.44's per-head need (CR-22 reads the live weather draw), B12b.45 and B12b.46 behind it"
@@ -7659,29 +7646,16 @@ rows:
 
   - id:        H-551
     tier:      1
-    hole:      "WHETHER A RUNG'S YIELD IS MADE BY THE HANDS AT WORK. CP-T08-01 as AM-E-12 repairs it: `labour(w, rung)` is the sum of weight x body / body scale over the persons present at the rung, and the rung's Sites yield by `min(1, labour / the summed crew of its producing Sites)`. The arm is a switch, `on` shipped (the B12c premise check, Jordan's direction: `off` let a producing rung with nobody at it yield in full); `off` is the control, the season before the hands counted."
+    hole:      "WHAT MAKES A TOWN SHORT OF HANDS. v19 FIELDS (ED-SE-0106) replaces the table of hands a Site asked for with one state: a rung with fewer free crowd heads than it was made with brings in less in proportion."
     kind:      "NUMBER"
-    owner:     "Jordan, who corrects the arm; B12c shipped it `on`; the arithmetic is `queries/world_q.py::labour_ratios`'s (one owner) and `modules/settlements/produce.py`'s"
+    owner:     "Jordan, who has still to say whether a town that loses people should grow less at all; `queries/world_q.py::labour_ratios` the one arithmetic."
     grade:     "assumption"
-    default:   "`on` [ASSUMPTION; medium; Jordan to correct; revert: `off`]; at 2 hands a site, seeds 0 to 2 over three seasons, grain, ore and timber stocks fell 14 to 15% and no settlement's hunger band moved (the populated realm, `populated.run`)"
-    site:      "`engine/season/data/fixtures.py::Fixtures` labour_mode; read by `queries/world_q.py::labour_ratios`, built in `loop/matter.py`, carried by `ProduceInput.labour` to `modules/settlements/produce.py`"
-    sweep:     ["off (the control)", "on (SHIPPED)", "on with every `site_crew` 0 (the ratio is 1 at every rung: inert by construction)"]
-    unblocks:  "`07_SE_capability_rate_B` §4 (e)'s first half and `07_SE_campaign_supply_and_muster` (c) (B22.15), which compose on `labour`; R-04.c6 (a famine spiral to be felt) when the arm is set"
-    cite:      "B12c.02. CONTROL and FALSIFIER: `engine/season/tests/test_labour_yield.py::test_arm_off_is_byte_identical` (off ignores the crew, on does not); the planted mutation (count the persons present instead of weighting them) reds `::test_halving_weight_halves_yield`."
-    source:    "workplan v12 B12c.02 (B12c's H block slot 1; H-550 was already B12b.45's, so the block's slots 1 and 2 read H-551 and H-552)"
-
-  - id:        H-552
-    tier:      1
-    hole:      "HOW MANY HANDS A PRODUCING SITE ASKS FOR. `rosters.yaml: site_crew.hands`, per producing kind (`harbour`, `seam`, `field`): the hands at which the kind's yield reaches its condition-scaled base. The card sets no magnitude; the shipped number, 2 for each kind, is the smallest cohort weight (S9, and what `cohorts.yaml` ships), so one whole-bodied cohort is exactly one Site's crew, and the three kinds are not told apart by an invented difference."
-    kind:      "NUMBER"
-    owner:     "Jordan, who corrects the values (content, D-19: listed in the PR body; JQ-6's family); `labour_mode`, which is what reads them, ships `on` (B12c premise check)"
-    grade:     "assumption"
-    default:   "harbour 2, seam 2, field 2 [ASSUMPTION; JQ-6; Jordan to correct; revert: `labour_mode: off`, which reads none of them]"
-    site:      "`engine/season/rosters.yaml: site_crew` (`hands:`); read by `queries/world_q.py::labour_ratios` through `roster_map`"
-    sweep:     ["every crew 0 (the ratio is 1 at every rung: the control)", "2 for each kind (SHIPPED)", "a crew above the realm's cohort weight at every kind (a rung runs short of hands and yields less)"]
-    unblocks:  "the same readers as H-551"
-    cite:      "B12c.02. `engine/season/tests/test_labour_yield.py` sets the harbour's crew above and below the cohort's weight and reads the yield each way."
-    source:    "workplan v12 B12c.02 (B12c's H block slot 2)"
+    default:   "the heads at each rung at the world's making, handed in by `build_realm` [ASSUMPTION; Jordan to correct; revert: `()`, which names no founding]"
+    site:      "`engine/season/data/fixtures.py::Fixtures` hands_at_founding; read by `queries/world_q.py::labour_ratios`"
+    sweep:     ["() (no founding named: every town works in full)", "the built heads (SHIPPED)", "twice the built heads (every town short)"]
+    unblocks:  "a levy or a plague that lowers the harvest"
+    cite:      "v19 FIELDS; `engine/season/tests/test_labour_yield.py`"
+    source:    "workplan v19 FIELDS card, replacing B12c.02's rows H-551 and H-552"
 
   - id:        H-553
     tier:      1
@@ -7776,7 +7750,7 @@ rows:
 
   - id:        H-560
     tier:      1
-    hole:      "WHAT A FOUNDING OR A BUILDING CONSUMES OF ITS STAKE AT EACH BAND. `Fixtures.works_outlay`, per-mille of the plan's `rosters.yaml: works_cost`, per matter kind, rounded up (`14_VERBS_MATERIAL_C` §3 (d)): for `found` the share of the stake CONSUMED, the rest carried two-sided into the new Rung at a winning band; for `build` the share consumed, one-sided (under the price a cheap build, over it an overrun); at `Failure` the share is lost and nothing is made. A `Partial` the payer cannot meet is priced as `Failure`. It scales the stake consumed, a different quantity from `task_fraction`'s share of an effect (U1 §3 `cost / price`), so it is the rows' own content table and no second share table. The source proposes found {Overwhelming 0, Success 350, Partial 700, Failure 350} and build {Overwhelming 700, Success 1000, Partial 1350, Failure 500}; no document derives the numbers."
+    hole:      "[v19 MATERIALS: `found` ALONE PAYS; `build` consumes nothing and its rows here are history] WHAT A FOUNDING OR A BUILDING CONSUMES OF ITS STAKE AT EACH BAND. `Fixtures.works_outlay`, per-mille of the plan's `rosters.yaml: works_cost`, per matter kind, rounded up (`14_VERBS_MATERIAL_C` §3 (d)): for `found` the share of the stake CONSUMED, the rest carried two-sided into the new Rung at a winning band; for `build` the share consumed, one-sided (under the price a cheap build, over it an overrun); at `Failure` the share is lost and nothing is made. A `Partial` the payer cannot meet is priced as `Failure`. It scales the stake consumed, a different quantity from `task_fraction`'s share of an effect (U1 §3 `cost / price`), so it is the rows' own content table and no second share table. The source proposes found {Overwhelming 0, Success 350, Partial 700, Failure 350} and build {Overwhelming 700, Success 1000, Partial 1350, Failure 500}; no document derives the numbers."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.works_outlay` the one home. READER: `engine/season/loop/effects_founding.py::_cost` (`_outlay`), through the band `Resolution.degree` of the drawn `found` / `build`"
     grade:     "assumption"
@@ -7787,18 +7761,6 @@ rows:
     cite:      "B12c.21; `14_VERBS_MATERIAL_C` §3 (d), (e). CONTROL: `engine/season/tests/test_vm_mat_c_works.py::test_the_debit_is_consumed_plus_carried_at_every_band[control]` (a founding carries its whole stake and a building consumes its whole price at every winning band; a lost draw is refused), and `test_works_founding.py`, which runs at `Success` on the control."
     source:    "workplan v12 B12c.21 (B12c's H block slot 10; H-551 to H-559 were slots 1 to 9)"
 
-  - id:        H-561
-    tier:      1
-    hole:      "WHAT A WORKSHOP MAKES, AND WHAT IT COSTS TO MAKE IT. `rosters.yaml: recipes`, `{product: {inputs: {kind: n}, site_kind, floor}}` (CP-T08-04, AM-E-15; `craft`): the card names `coin <- ore` at a mint and `arms <- ore + timber` at a smithy and no quantity or floor, and the two workshop kinds' `works_cost` (timber 10, ore 10: the military works' price) and `wear_per_season` (10: a harbour's) are as invented. One ore a coin, one ore and one timber an arms, a floor of 500 (half of `condition_scale`) at both; the quantities are JQ-6's family."
-    kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption (content: listed in the PR body); `engine/season/rosters.yaml: recipes`, `works_cost` and `wear_per_season` the one home of each. READER: `engine/season/queries/world_q.py::makeable` (the typed cell's stem) and `engine/season/loop/effects_economy.py::_eff_craft` (the debit), through `data/rosters.py::RECIPES`"
-    grade:     "assumption"
-    default:   "coin: ore 1 at a mint, floor 500; arms: ore 1 and timber 1 at a smithy, floor 500; each workshop costs timber 10 and ore 10 and wears 10 a season -- SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: withhold the verb (`Fixtures withheld_verbs`, which it ships in), then delete the recipes, the roster, the two kinds and `arms`]"
-    site:      "rosters.yaml recipes, read by `world_q.makeable` once per `craft` formation or fold and by `_eff_craft` once per executed craft: `makeable = min over inputs of (rung stores // n)`, 0 under the floor or at another workshop kind; what is made is `_scaled(amount, res)` and the inputs debited are `n x made`"
-    sweep:     ["the shipped quantities and floors", "every input and floor halved", "every input and floor doubled"]
-    unblocks:  "`craft` (B12c.25): goods made from goods at a workshop `build` raised; the arm that drops it from `withheld_verbs` is a declared mover, read for scene crowding"
-    cite:      "B12c.25; CP-T08-04. CONTROL: `engine/season/tests/test_craft.py::test_coin_is_crafted_from_ore_by_the_recipe` (inputs out equal recipe x made; dropping the debit reds it) and `test_craft_forms_for_nobody_while_withheld_and_forms_on_the_sink_arm`."
-    source:    "workplan v12 B12c.25 (B12c's H block slot 11; H-551 to H-560 were slots 1 to 10)"
 
   - id:        H-563
     tier:      1
@@ -7955,22 +7917,9 @@ rows:
     cite:      "B12c.10; `IS-B3-SE-06` (A-109; H-325, H-326 (r)); `proposals/v12_B11_finding_what_is_hidden.md` (4), (6), (9), (11), (12); `engine/season/tests/test_finding_what_is_hidden.py`."
     source:    "B12c.10, read on its own tree (hand-built `tiny_world`; the realm's one-season seed-0 hash read before and after)"
 
-  - id:        H-1350
-    tier:      1
-    hole:      "NO STEP OF THE SWEEP {0.06, 0.12, 0.18, 0.24} SATISFIES B98.23'S RULE (U4): THE DRAWN WEAR'S MEAN IS TOO STEEP IN `wear_draw_ob_step`, SO `wear_draw` STAYS `False` AND `wear_draw_pool`, `wear_draw_ob_step` STAY `None`. At pool 6 (`max(pool_add, pool_floor)`) the realm's mean wear per Site per season is 0.90 / 0.83 / 0.97 at step 0.06, 1.12 / 1.14 / 1.26 at 0.12, 1.37 / 1.40 / 1.56 at 0.18 and 1.66 / 1.60 / 1.83 at 0.24, against the control's 1.295 at every seed; the band that holds the control's mean +- 10 percent (1.166 to 1.425) would lie between 0.12 and 0.18 (read off the means, not run), where no sweep point stands (and at 0.12 and 0.18 one or two of the three seeds each fall outside). Rules (a) and the 80 percent dominance bound pass at every step, so the arm separates Sites and no band dominates; only (b) fails."
-    kind:      "NUMBER"
-    owner:     "Jordan: the value of `wear_draw_ob_step` (a number in (0.12, 0.18), or a second sweep set), or a wider band than +- 10 percent of the control's mean where the spread is 0"
-    grade:     "measured"
-    default:   "`wear_draw` False, `wear_draw_pool` None, `wear_draw_ob_step` None -- THE CONTROL, as shipped by B12a.10 [ASSUMPTION; medium; Jordan to correct; revert: none, nothing was changed]"
-    site:      "`engine/season/data/fixtures.py` `Fixtures wear_draw`, `wear_draw_pool`, `wear_draw_ob_step` (`H-523`); `engine/season/loop/matter.py::_drawn_wear`"
-    sweep:     ["step 0.06", "step 0.12", "step 0.18", "step 0.24", "control (wear_draw False)"]
-    unblocks:  "the flip of `wear_draw` (B98.23, B12a.10): wear taken as a draw on the one ladder instead of the kind's rate every season"
-    cite:      "MEASURED 2026-12-17 (B98.23) on the tree at 4f2d336 (R04.c6's wear and winter settings read on the merged realm; a later merge of main, which carries a provisional content pass, will move these readings), PYTHONHASHSEED=0, `build_realm(s)`, `w.fixtures.sweep` for the three rows (pool 6), `populated.run(2, s, w=w)`, seeds 0-2, two seasons, one process per (step, seed); wear read from each `condition.worn` write, bands from `_drawn_wear` (the wear against the kind's rate 10: 0, 5, 10, 20). 332 Sites, 43 of a non-zero rate, 86 draws a seed (258 over three). CONTROL (wear_draw False): mean wear per Site per season 1.2952 at seeds 0, 1 and 2 (the spread is 0, so the band is +- 10 percent of the mean, 1.1657 to 1.4247). TABLE step: (a) Sites whose two-season wear differs from the control's, seeds 0/1/2 | band shares 0, half, rate, twice | (b) mean wear per Site per season, seeds 0/1/2: 0.06: 39/38/38 | 0.267, 0.407, 0.159, 0.167 | 0.9036, 0.8283, 0.9714 (all outside); 0.12: 36/38/40 | 0.155, 0.388, 0.202, 0.256 | 1.1220, 1.1446, 1.2575 (seeds 0 and 1 outside, seed 2 inside); 0.18: 41/39/39 | 0.089, 0.345, 0.190, 0.376 | 1.3705, 1.4006, 1.5587 (seed 2 outside); 0.24: 41/42/42 | 0.050, 0.248, 0.217, 0.484 | 1.6566, 1.6039, 1.8298 (all outside). Largest band share at any step 0.484. THE TWO READINGS OF THE RULE THAT THE PROBE FIXED: the control's mean taken over the three seeds (they are equal), and the spread 0, so the stated +- 10 percent of the mean. Falsifier: `engine/season/tests/test_wear_draw.py` at the shipped rows (unchanged, passes)."
-    source:    "workplan v16 B98.23 (the batch's probe; ships nothing)"
-
   - id:        H-1352
     tier:      1
-    hole:      "THE SHIPPED REALM'S SAVED GAME NO LONGER RESUMES WITHOUT THE CLIENT NAMING ITS FIXTURES (B98.28's flip, on B47.08). With `tensions` True, `build_realm(seed)` sweeps `tension_goals` into the world's own fixtures, so a `life` snapshot's `fixtures_digest` is neither `DEFAULT_FIXTURES`' nor `REALM_FIXTURES`', the two `scenarios.resume` tries with `fixtures=None`, and `resume` returns `SnapshotRefused('fixtures_digest')`. `test_go07_canonical_digest.py::test_the_shipped_realms_saved_game_resumes_without_the_client_naming_its_fixtures` reads it red. Not caused by the draw: by the per-world rows B47.08 made necessary. Options: `resume` redraws the tension from the snapshot's `world_seed` (read from the frame before `decode`; `boot/realm.py::draw_tension` is the owner) and sweeps `tension_goals` into `REALM_FIXTURES` for its third try; or the client passes `fixtures=w.fixtures` (the test changes, the port's save format must carry the digest's inputs); or the test's claim is dropped. RESOLVED IN R04.c6/2'S CLOSE by option one: `scenarios.resume` tries a third fixture set when `REALM_FIXTURES` is refused, `REALM_FIXTURES` swept with the tension the snapshot's `world_seed` draws (`state/world.py::snapshot_world_seed`, `boot/realm.py::with_tension`, which `build_realm` also calls: one code path, no second draw); a client still need not name fixtures. `test_hunger`'s snapshot test decodes under the world's own fixtures."
+    hole:      "THE SHIPPED REALM'S SAVED GAME NO LONGER RESUMES WITHOUT THE CLIENT NAMING ITS FIXTURES (B98.28's flip, on B47.08). With `tensions` True, `build_realm(seed)` sweeps `tension_goals` into the world's own fixtures, so a `life` snapshot's `fixtures_digest` is neither `DEFAULT_FIXTURES`' nor `REALM_FIXTURES`', the two `scenarios.resume` tries with `fixtures=None`, and `resume` returns `SnapshotRefused('fixtures_digest')`. `test_go07_canonical_digest.py::test_the_shipped_realms_saved_game_resumes_without_the_client_naming_its_fixtures` reads it red. Not caused by the draw: by the per-world rows B47.08 made necessary. Options: `resume` redraws the tension from the snapshot's `world_seed` (read from the frame before `decode`; `boot/realm.py::draw_tension` is the owner) and sweeps `tension_goals` into `REALM_FIXTURES` for its third try; or the client passes `fixtures=w.fixtures` (the test changes, the port's save format must carry the digest's inputs); or the test's claim is dropped. RESOLVED IN R04.c6/2'S CLOSE by option one: `scenarios.resume` tries a third fixture set when `REALM_FIXTURES` is refused, `REALM_FIXTURES` swept with the tension the snapshot's `world_seed` draws (`state/world.py::snapshot_world_seed`, `boot/realm.py::with_tension`, which `build_realm` also calls: one code path, no second draw); a client still need not name fixtures. `test_hunger`'s snapshot test decodes under the world's own fixtures. SINCE v19 FIELDS the build also reads `hands_at_founding` off the world, so `resume`'s second try is `build_realm(seed).fixtures` itself and the `REALM_FIXTURES` tries are gone."
     kind:      "RULING"
     owner:     "R04.c1's closer or Jordan: which option (the first keeps the client ignorant of fixtures; the port reads `resume`'s contract, GO.07e)"
     grade:     "measured"
@@ -8007,18 +7956,6 @@ rows:
     cite:      "B98.31; B12b.35, B12b.36, B12b.38; `07_SE_population_census` R1, R2; f5 D-13, D-25; readings on cdcdd75 (pre-#737)."
     source:    "B98.31's producer, 4- and 8-season runs at seeds 0 to 2, on its own tree"
 
-  - id:        H-1355
-    tier:      1
-    hole:      "B98.35 SHIPS NOTHING: `craft` DROPPED FROM `withheld_verbs` FORMS ON EVERY REFERENT AND NEVER MAKES A GOOD (RULE (a) FAILS). Readings (pre-#737 base 3355abd, `PYTHONHASHSEED=0`, `harness.aperture 2 <seed>`, two seasons, realm, seeds 0 to 2; both arms run fresh, the on arm by patching `DEFAULT_FIXTURES._v['withheld_verbs']` in the instrument's process). `goods.made` Events: 0 / 0 / 0 at seeds 0 / 1 / 2 (the log holds `craft.refused` 52 / 39 / 45 and no `craft.failed`); rule (a) needs above 0 at some seed. `craft` attempted acts (all refused, executed 0, every one `clause:exists`; 100 persons form it): 52 / 39 / 45 of 1168 / 1156 / 1145 attempted acts in the per-verb block (4.5 / 3.4 / 3.9 %, under the 20 % bound; rule (b) holds on share). NULL SCENES null: 0 / 0 / 0 on both arms (not above the withheld arm's); BUILT OUT verb count 28 / 29 / 31 on both arms, no verb leaves it. So the crowding bound passes and the formation yields no making: the row forms person-side on referents that are no Site, and the act is refused at its first conjunct. Seed-0 `content_hash` (storybar.drive, off): withheld (control, shipped) one season 52123517f6e344b8740283991b6ec79c, two seasons 95be37a92427258d6a0d47b30c16f78e (equal to the last committed flip's reading); craft dropped one season a5a21b07d3753ccbc4b7f7b4dc8071a6, two seasons 5df9be02bcb4654f69511202552560b0; seeds 1 and 2 at two seasons withheld 0ca1174e000c3d8db425c2b726cbffc6 / a4492af28df5378b947817a28f3ad9c6, dropped b6d80a3e66229d009c05d090b2bf8d3d / e8b0190911862a3d8132e5b81f67c6c3. The flip would move every seeded hash for acts that all refuse."
-    kind:      "RULING"
-    owner:     "Jordan: whether `craft` forms only at a Site where the workshop stands (a person-side presence read) before it leaves `withheld_verbs`, or stays withheld until a workshop is built in the shipped realm"
-    grade:     "measured"
-    default:   "`withheld_verbs` keeps `craft` [ASSUMPTION; medium; Jordan to correct; revert: none, nothing shipped]"
-    site:      "`engine/season/data/fixtures.py::withheld_verbs`; `engine/season/decision/options.py::opening_set`; `engine/season/verb_table.yaml` `craft` row (`exists` conjunct); `engine/season/tests/test_craft.py`"
-    sweep:     ["withheld_verbs with and without `craft`, seeds 0 to 2, two seasons: `goods.made` count, `craft` attempted share, NULL SCENES, BUILT OUT set", "the same at a realm with a workshop Site built, once one is"]
-    unblocks:  "B98.35's flip; B99's quote of row 44"
-    cite:      "B98.35; B12c.25; CP-T08-04; H-156; readings on 3355abd (pre-#737)."
-    source:    "B98.35's producer, two-season aperture runs at seeds 0 to 2 both arms, on its own tree"
 
   - id:        H-1356
     tier:      1
@@ -8411,11 +8348,11 @@ rows:
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.enmity_floor` the one home. READER: `engine/season/decision/options.py::_enmity_context` (`VIOLENCE_CONTEXT_READERS['enmity']`)"
     grade:     "assumption"
-    default:   "-0.08 -- SHIPPED (B98.50) [ASSUMPTION; medium; Jordan to correct; revert: -2.0, the control: below the clamp's -1, so no stance reaches it and `enmity` never holds]: the most hostile of the realm's own hostile `held_against` shares at build (seeds 0-7: -0.2, -0.16, -0.12, -0.08, -0.04, 0) at which the shipped realm's band holds"
+    default:   "-0.16 -- SHIPPED (v19 AIMS) [ASSUMPTION; medium; Jordan to correct; revert: -2.0, the control: below the clamp's -1, so no stance reaches it and `enmity` never holds]: the most hostile of the realm's own hostile `held_against` shares (seeds 0-7: -0.2, -0.16, -0.12, -0.08, -0.04, 0) at which the shipped realm's band holds over two seasons"
     site:      "Fixtures enmity_floor, read by `decision/options.py::_enmity_context` once per (actor, subject) pair that `fight`'s earlier contexts did not admit and the actor holds a row against"
-    sweep:     ["-2 (the control: unreachable)", "-0.12 (forms none at seeds 0-7, two seasons: the band's lower bound fails)", "-0.08 (SHIPPED)", "0 (every hostile stance: the source's falsifier; at two seasons it reads the same count as -0.08, so its upper bound is not observed failing)"]
+    sweep:     ["-2 (the control: unreachable; none)", "-0.16 (SHIPPED; 1 then 6)", "-0.12 (5 then 15: over)", "-0.08 (5 then 15: over)", "0 (every hostile stance: the source's falsifier)"]
     unblocks:  "B37.14's access draw (an own-motive attack that reaches a guarded target), and B98.50's flip into the realm's band"
-    cite:      "B98.50 READING (the shipped realm, `build_realm(seed)`, seeds 0-7, two seasons, in-process): `fight` formed under `enmity` per seed [1,0,0,0,0,0,0,0] at -0.08 and at 0 (the one: p_npc_013 at seed 0), [0]*8 at -0.12; no seat-holder at build dies in season 0 at any of the three. No person holds a dispute at build, so the source's list (`held_against` over the dispute holders) is empty; it was widened to every hostile pair's share (a context nobody can reach ships inert). HASH(0, 2): bdd3f78322d6184fb3c89bd56d50bb99 at -2.0 (the control) -> a2135546eeb5c1f1d18b49310b8b346e at -0.08; seeds 1-7 unmoved. B37.13: CONTROL: at -2.0 the seed-0 one-season realm hash is B37.12's. `engine/season/tests/test_cr87_violence_contexts.py::test_enmity_forms_only_with_both_conjuncts` and `::test_rival_title_holder_with_hostile_stance_forms_it` plant the floor reachable (-0.5) and read the context form with both conjuncts and not with either alone."
+    cite:      "AIMS READING (v19; `build_realm(seed)` at `REALM_FIXTURES`, seeds 0-7, two full shipped seasons, `fight` attempted under `enmity`, season 1 then season 2, per seed): -0.08 [0,0,1,1,0,0,3,0] then [2,1,1,0,4,1,4,2] = 5 and 15; -0.12 the same worlds as -0.08 to the hash; -0.16 [0,0,0,0,0,0,1,0] then [1,1,1,0,1,1,0,1] = 1 and 6; -2 none. The ceiling is under one per seed-season (under 16 in all, no season over 8). On `main` before AIMS -0.08 read 1 and 6. READ AGAIN on the tree AIMS merged OCCUPATION (#956) into: -0.16 [0,0,0,0,0,0,0,0] then [1,0,0,1,4,1,0,0] = 0 and 7; -0.08 [1,2,0,1,0,0,1,0] then [4,3,2,1,6,1,3,0] = 5 and 20 (over). No first season holds an attempt at -0.16, so the realm's LOWER bound is a reading and no longer a test (the context being alive at the shipped floor is `test_enmity_forms_only_with_both_conjuncts`); it is taken again at each of v19's four points, on the merged tree also beside -0.2 and -2 (none; none). THE COMMAND, one seed of 0-7 per run, F the floor, under PYTHONHASHSEED=0: `from engine.season.tests.test_cr87_violence_contexts import build_realm, combat; from engine.season.data.fixtures import REALM_FIXTURES as R; from engine.season.harness import populated; w = build_realm(SEED, fixtures=R.sweep('enmity_floor', F)); populated.run(2, SEED, w=w, on_season=lambda w: print(sum(1 for a in w.acts if a.verb == 'fight' and combat.context_of(a) == 'enmity')))` (the second figure less the first is season two). ⚠ WHAT THE FIGHTS ARE OVER, read at -0.16: five of seven are one man hearing that another gave up a commitment (a stance of -1, the weakest valence), two have no dispute at all (a rival for a seat). Those read as slight causes: the reason, not the floor, is what a later card should look at. THE OLDER READING FOLLOWS. || B98.50 READING (the shipped realm, `build_realm(seed)`, seeds 0-7, two seasons, in-process): `fight` formed under `enmity` per seed [1,0,0,0,0,0,0,0] at -0.08 and at 0 (the one: p_npc_013 at seed 0), [0]*8 at -0.12; no seat-holder at build dies in season 0 at any of the three. No person holds a dispute at build, so the source's list (`held_against` over the dispute holders) is empty; it was widened to every hostile pair's share (a context nobody can reach ships inert). HASH(0, 2): bdd3f78322d6184fb3c89bd56d50bb99 at -2.0 (the control) -> a2135546eeb5c1f1d18b49310b8b346e at -0.08; seeds 1-7 unmoved. B37.13: CONTROL: at -2.0 the seed-0 one-season realm hash is B37.12's. `engine/season/tests/test_cr87_violence_contexts.py::test_enmity_forms_only_with_both_conjuncts` and `::test_rival_title_holder_with_hostile_stance_forms_it` plant the floor reachable (-0.5) and read the context form with both conjuncts and not with either alone."
     source:    "workplan v12 B37.13 (R04.c5's H block slot 1); B98.50 (the flip)"
 
   - id:        H-1322
@@ -8509,18 +8446,6 @@ rows:
     cite:      "`engine/season/tests/test_recovery.py` (tend at 250 under ceiling 1000 reads 625; under ceiling 799, 524; never 1000)"
     source:    "workplan v16 R04.c2d, B37p.04 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part34_cont.md#B37p.04`); id block H-1241..1260"
 
-  - id:        H-1246
-    tier:      1
-    hole:      "HOW MUCH A NAMED PERSON MENDS A SEASON (R04.c2d, B37p.05; CP-T10-04 item 1). `Fixtures recovery_step`, read by `loop/matter.py`'s body pass only, under `body_mend`: a living individual below his own `body_ceiling` gains it, capped at the ceiling. A cohort mends by its ration (B12b.14). The source gives 50 and no rule for it."
-    kind:      "NUMBER"
-    owner:     "Jordan (the pace of mending)"
-    grade:     "assumption"
-    default:   "50 -- SHIPPED ON with `body_mend` True, the source's value"
-    site:      "Fixtures recovery_step, read by `engine/season/loop/matter.py`'s body pass"
-    sweep:     ["25", "50 (SHIPPED)", "100"]
-    unblocks:  "the wounded named person who mends over seasons, and a mend that is news (`world_q.wounded_with`)"
-    cite:      "`engine/season/tests/test_recovery.py` (a named person at 450 reads 500 then 550; a marked person at 799 gains nothing past it)"
-    source:    "workplan v16 R04.c2d, B37p.05 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part34_cont.md#B37p.05`); id block H-1241..1260"
   - id:        H-1247
     tier:      1
     hole:      "S-R04 CLOSE: 82 LANE REDS ARE NOT RED AT THE SLICE BASE. The lanes (`-m \"(combat or pc_season or mass_battle or mb_season or season_loop or social_contest or sc_season) and not shipped_pin\"` over tests/valoria, engine/season/tests, engine/tests, python 3.13) read 89 failed, 5007 passed, 3 xfailed. Run again at 0dff2df0: 7 of the 59 ids that exist there are red (cp_t03_08 tend, cr27_lie numeric, sc_hearing_sitting echo, season_shape task-draw, three mass_battle_partition: the named list); 52 are red only at the tip, and 30 ids do not exist or are parametrised there. NOT bisected, NOT repaired. Clusters read from the failure line: (1) `record.created` expected, `record.spoiled` read: test_vm_mil_c_muster x4, test_vm_mil_d_order_of_battle x3, test_vm_mat_d_paper x3, test_b23_08_09_18_won_fold; (2) `build.refused`/`found.refused`/missing `q:works:wh`: test_vm_mat_a_mending x4, test_vm_mat_c_works x3; (3) stale counts or pins: test_governance_build x3, test_in62_decision_spread x4, test_cr17_odds_weighting x3, test_mass_battle_partition x5, test_in36_foreign, test_u7_remit; (4) other single reds in test_boot_module x2 (boot/realm.py:2546 imports harness), test_import_cycle_game_state_npe (5 cycles, 3 declared), test_sc01_the_bar (scripting drift: effects_combat.py:965 'rally'), test_season_shape, test_in61_succession, test_k3_thread_sensitivity x2, test_self_knowledge x3, test_fa_levy_through_the_seat x2, test_army_phase5 x3, and twenty-odd more. Every one reads red under a re-run at the tip (89 of 89, 244 s)."
@@ -9266,7 +9191,7 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "the invariant the test states (every genuine sheet's holder holds a claim equal to what it says) at every seed, so the test need not choose its seed"
-    cite:      "MEASURED 2026-12-16 on this branch: seed 1 fails the test's own assertion (`has no live hold and its maker {'cohort_set_s_035'} is alive`); on the tree after the second merge seeds 0, 1 and 3 fail the same way and 2, 4, 5 hold. Not traced past that."
+    cite:      "MEASURED 2026-12-16 on this branch: seed 1 fails the test's own assertion (`has no live hold and its maker {'cohort_set_s_035'} is alive`); on the tree after the second merge seeds 0, 1 and 3 fail the same way and 2, 4, 5 hold. TRACED 2026-12-27 at seed 2, one season, `uniform`, v19 AGREEMENTS: no defect in the mint. The maker (`p_npc_088`) drew the sheet up and later chose `release` on it, which closes the hold; the test now reads that act and allows it. What stays open is the choice: why anyone throws away a sheet they have just drawn up (`release`'s appeal)."
     source:    "workplan v16 R08.in/1 (open 74607db), Phase 4 critique"
 
   - id:        H-1484
@@ -9438,14 +9363,14 @@ rows:
     source:    "provisional content pass (Jordan, 2026-12-16), lane L2; block P.content H-1641..1700"
   - id:        H-1671
     tier:      1
-    hole:      "PROVISIONAL-CONTENT: A SMITHY PLANNED AT SCHMIEDHOF (S-025), THE GUILD'S, so `build` reaches its effect in the shipped `ground` world. The one shipped `build` works (`works_dwelling_court`) is paid by S-001, which under `endowment_mode: ground` is a harbour alone and holds no timber, so every `build` was `build.refused` (`clause:write`, H-1481's cite). S-025's two seams yield ore 100 and timber 20 a season, which pays `works_cost.smithy` `{timber: 10, ore: 10}`. The built Site is the realm's first workshop (`recipes.arms` reads a `smithy`), so `craft` has somewhere to make goods once it leaves `withheld_verbs` (R04.c6's B98.35, not this row)."
+    hole:      "PROVISIONAL-CONTENT: A SMITHY PLANNED AT SCHMIEDHOF (S-025), THE GUILD'S, so `build` reaches its effect in the shipped `ground` world. Since v19 MATERIALS a smithy asks for iron and wood of its own land or by road (`rosters.yaml: works_needs`, `ED-SE-0105`), pays no counted stores, and S-025's territory has both."
     kind:      "CONTENT"
     owner:     "`engine/season/venues.yaml` (`planned_works`, row `works_smithy_schmiedhof`)"
     grade:     "assumption"
     default:   "none"
     site:      "venues.yaml planned_works"
     sweep:     []
-    unblocks:  "`build` executes (`site.built`, and `build.failed` on a lost draw); `work` forms on the built smithy (`works_sites`) and advances it toward the works' ceiling; `craft`'s workshop precondition (`world_q.makeable`) can be met"
+    unblocks:  "`build` executes (`site.built`, and `build.failed` on a lost draw); `work` forms on the built smithy (`works_sites`) and advances it toward the works' ceiling"
     cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the row `works_smithy_schmiedhof` from `venues.yaml: planned_works`]. Premise: geography S-025 'Smithing village', T17 'Northern mines. Iron and copper. Guild operations.' (`systems/settlements/valoria_geography_v30.yaml`); precedent `works_dwelling_court` / `works_hearth_auerheim` (IN-45 M5 option (B)). P-01..P-15 govern no material economy; none is touched."
     source:    "content lane L3 (economy, places, roads), 2026-12-16"
 
@@ -9464,14 +9389,14 @@ rows:
 
   - id:        H-1673
     tier:      1
-    hole:      "PROVISIONAL-CONTENT: LODGINGS AT THE CATHEDRAL OF HIMMELENGER (S-036), a `dwelling` works mastered by the Cardinal of Temperance and paid in timber by Himmelenger's own seam. Seven seated persons lodge in `b_s_036_cathedral` at `build_realm(0)`, which holds one dwelling (`world_q.capacity` counts dwelling Sites, `ED-SE-0051`)."
+    hole:      "PROVISIONAL-CONTENT: LODGINGS AT THE CATHEDRAL OF HIMMELENGER (S-036), a `dwelling` works mastered by the Cardinal of Temperance (it asks for wood, which T9 has; nothing is paid, v19 MATERIALS). Seven seated persons lodge in `b_s_036_cathedral` at `build_realm(0)`, which holds one dwelling (`world_q.capacity` counts dwelling Sites, `ED-SE-0051`)."
     kind:      "CONTENT"
     owner:     "`engine/season/venues.yaml` (`planned_works`, row `works_dwelling_himmelenger`)"
     grade:     "assumption"
     default:   "none"
     site:      "venues.yaml planned_works"
     sweep:     []
-    unblocks:  "a payable `build` of a dwelling (the court works' shape, which S-001 cannot pay), a second dwelling under the cathedral hearth and Himmelenger"
+    unblocks:  "a second dwelling under the cathedral hearth and Himmelenger"
     cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the row `works_dwelling_himmelenger` from `venues.yaml: planned_works`]. Premise: geography S-036 'Sovereign ecclesiastical city-state'; precedent `works_dwelling_court`. Not the Church's buildings themselves (worship, templar_quarters, school), which are R04.c6/2's B11F1.02 content row."
     source:    "content lane L3 (economy, places, roads), 2026-12-16"
 
@@ -9769,15 +9694,15 @@ rows:
     source:    "M.C, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
   - id:        H-2323
     tier:      1
-    hole:      "WHAT KEEPS A PERSON FROM DOING EVERYTHING THAT COSTS HIM NOTHING (M.C). An order spends neither five and no day, and his own business only a day, so the computed chooser would send every order he can form (210 `issue` on three matters for one ruler, seed 0) and fill ninety days with what he does not care for."
+    hole:      "WHAT KEEPS A PERSON FROM DOING EVERYTHING HE CAN (M.C). An order spends neither five and no day, and his own business only a day, so the computed chooser would send every order he can form (210 `issue` on three matters for one ruler, seed 0) and fill ninety days, and his five meetings and five written pieces, with what he does not care for."
     kind:      "FORMULA"
     owner:     "Jordan, who corrects the assumption; `decision/choose.py::pack_scenes`"
     grade:     "assumption"
-    default:   "past the first thing he does in a stretch, what spends neither five is done only at a score above 0; one order about one matter goes to one person a stretch [ASSUMPTION; Jordan to correct]"
+    default:   "past the first thing he does in a stretch, anything, a meeting or a letter included, is done only at a score above 0; one order about one matter goes to one person a stretch [ASSUMPTION; Jordan to correct]"
     site:      "decision/choose.py::pack_scenes, off `Ranked.leans`; a player's own pick is asked neither"
     sweep:     ["both tests (SHIPPED)", "neither: everything he can form"]
     unblocks:  "the computed season in days"
-    cite:      "`engine/season/tests/test_season_days.py::test_the_computed_chooser_does_for_nothing_only_what_he_leans_to_and_orders_a_thing_once`"
+    cite:      "`engine/season/tests/test_season_days.py::test_the_computed_chooser_does_after_his_first_thing_only_what_he_leans_to_and_orders_a_thing_once`, `::test_a_letter_he_does_not_lean_to_is_not_written_to_use_up_his_letters_but_what_he_would_do_first_is`"
     source:    "M.C, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
 
   # block DAYS-ANSWER
@@ -9981,6 +9906,19 @@ rows:
     unblocks:  "a fair and an unfair price being refused at different rates"
     cite:      "`tests/test_in33_exchange.py` runs the shipped value and the control; the other arms have not been run"
     source:    "workplan v17 part 3, REFUSE/4"
+
+  - id:        H-2372
+    tier:      1
+    hole:      "HOW HARD IT IS TO GET AWAY FROM A LOST FIELD (v19 WOUNDS, decision A2 rule 3). `Fixtures.escape_ob`, one obstacle for an open field and one for a stormed town: each person of name on the beaten side rolls once, and one who fails is taken to a seat of the winner's side. No document gives how many of a beaten side's lords are taken."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.escape_ob` the one home. READER: `engine/season/loop/effects_combat.py`"
+    grade:     "assumption"
+    default:   "field 2.4, stormed 3.4 -- SHIPPED [ASSUMPTION; Jordan to correct]: the even line in the open, one step harder where a town is taken"
+    site:      "Fixtures escape_ob, read once per person of name on the beaten side of a decided field; a winner that holds no seat takes nobody"
+    sweep:     ["field 1.4, stormed 2.4", "field 2.4, stormed 3.4 (SHIPPED)", "field 3.4, stormed 4.4"]
+    unblocks:  "prisoners of war, and what a peace says of them"
+    cite:      "`engine/season/tests/test_wounds.py` runs the shipped values; the other arms have not been run"
+    source:    "workplan v19 part 3, WOUNDS"
 
 discharges:
   D1:   "row:H-01"

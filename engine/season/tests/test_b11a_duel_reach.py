@@ -22,6 +22,7 @@ from dataclasses import replace
 
 import pytest
 
+from ._every_reason import every_reason
 from ..data import verbs as V
 from ..data.requires import AllOf, TypedRequires
 from ..data.verbs import VERB_TABLE
@@ -94,7 +95,8 @@ def test_the_rows_declare_their_classes_and_challenge_asks_individuals():
     assert rels.count("individual") == 2
 
 
-def test_a_grievance_beside_him_is_stamped_and_forms_the_challenge_and_none_without_it():
+def test_a_grievance_beside_him_is_stamped_and_forms_the_challenge_and_none_without_it(monkeypatch):
+    every_reason(monkeypatch)          # v19 FORMS: every term has its reason here; which a challenger would name is `test_accord.py`'s
     w, _ = _world()
     assert world_q.disputes_held(w, w.persons[A]) == ()
     assert not _formed(w, A, "challenge"), "CONTROL: no grievance, no challenge"
