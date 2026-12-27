@@ -1433,10 +1433,10 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     An order he would obey and cannot begin in the stretch he PUTS OFF (M.D5): it stays in his hands, and its giver hears once that it waits.
     What he has done this season, or been refused with nothing new heard since, he does not pack (`Allowance.done`).
 
-    ⚠ WHAT SPENDS NEITHER FIVE HAS NO PRICE BUT DAYS, AND SOMETIMES NOT THAT, so the computed chooser asks two more things of it [ASSUMPTION; Jordan to correct; revert: drop
-    `leans`]: that he leans to it at all (a score above 0; `Ranked.leans`), unless it is what he would do first, and that an order about one matter goes to one person a stretch
-    (the ranking forms one `issue` per matter and executor: 210 for one ruler on three matters, seed 0). So a man who cares for nothing spends his
-    two fives, as he spent his five scenes before days, and his other days go to what he wants. A player's own pick is asked neither.
+    THE FIVES ARE A LIMIT, NOT A QUOTA, so the computed chooser asks two more things [ASSUMPTION; Jordan to correct; revert: drop `leans`]: of everything after what he would
+    do first, that he leans to it at all (a score above 0; `Ranked.leans`), and of an order, which has no price, that one about one matter goes to one person a stretch (the ranking
+    forms one `issue` per matter and executor: 210 for one ruler on three matters, seed 0). So a man who cares for nothing does one thing in each stretch and no more, and gives no
+    aim up to fill his five. A player's own pick is asked neither.
 
     `H-78`: `scene_packing_rule` is `greedy` (his order; shipped), `one_per_scene` (nothing joins a meeting) or `by_subject` (his order, what shares a subject taken together)."""
     rule = fx.get("scene_packing_rule")
@@ -1490,15 +1490,11 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     waiting: list = []                   # what waits for the end of the work that holds him: placed last, so the days he has beside it are not lost to it
     gone = None                          # the journey he sets out on, if he does
 
-    def begun() -> bool:
-        """Has he anything to do yet? Word that an order waits is nothing done (v17 M.D5)."""
-        return any(not put_off(sc.acts[0].payload) for sc in scenes)
-
     def wait(c: "Candidate") -> None:
         """v17 M.D5: `c` cannot be begun in this stretch. Where it is an order he would obey, he sends word back that it waits, the first time: the same act marked `PUT_OFF`, which takes no
         day, and which goes before he does. Of anything else nothing is said."""
         row = VERB_TABLE.get(c.verb)
-        if (row is None or COMPLIANCE_DEFERRED not in row.emits or allow.away or (begun() and leans is not None and not leans(c))
+        if (row is None or COMPLIANCE_DEFERRED not in row.emits or allow.away
                 or any(x.subject == c.subject and x.predicate == COMPLIANCE_DEFERRED and x.doer == p.id for x in p.ledger)):
             return
         later = Candidate(c.verb, c.subject, {**(c.operands or {}), PUT_OFF: True})
@@ -1507,6 +1503,10 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         packed.add(opportunity_key(c.verb, c.subject, _payload_of(c)))
 
     for n, c in enumerate(chain(ranked, waiting)):
+        # Past what he would do first he does only what he leans to: none of his five is used up for its own sake, and no unwanted thing joins a meeting. Word that an order waits is
+        # nothing done (v17 M.D5). `leans` is asked LAST: the ride to a court (`road_to_court`) heads the order and has no score.
+        if leans is not None and any(not put_off(sc.acts[0].payload) for sc in scenes) and not leans(c):
+            continue
         payload, seat = _payload_of(c), seat_of(p, c)
         chance = opportunity_key(c.verb, c.subject, payload)
         if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
@@ -1525,8 +1525,6 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             sc = joins.get(SMALL)        # no meeting of theirs has room for it: the day he goes about the place he is in
         if sc is not None and sc.beside and not r.beside:
             sc = None                    # what his work does not let him do is no part of a meeting beside it
-        if sc is not None and leans is not None and not leans(c):
-            continue                     # what he would not do in a meeting he has is no reason for a second one
         if sc is not None and sc.slots + need <= width:
             longer = max(0, r.days - sc.days)
             after = [x for x in scenes[scenes.index(sc) + 1:] if x.days]
@@ -1543,8 +1541,6 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             packed.add(chance)
             continue
         if r.form in left and left[r.form] <= 0 or r.calls and left[MET] <= 0:
-            continue
-        if r.form not in left and begun() and leans is not None and not leans(c):
             continue
         if r.form == ORDER and leans is not None and (c.verb, c.subject) in ordered:
             continue

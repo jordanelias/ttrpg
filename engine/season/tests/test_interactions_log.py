@@ -49,7 +49,7 @@ def season_one():
     mp.setattr(I, "relation", spy)
     from engine.season.data.fixtures import DEFAULT_FIXTURES as _DF, REALM_FIXTURES as _RF
     for fixtures in (_DF, _RF):
-        mp.setitem(fixtures._v, "season_laps", 2)
+        mp.setitem(fixtures._v, "season_laps", 5)   # AIMS (v19): the full season (was 2): in two stretches nobody is now called to a court, so no road was taken
     mp.setitem(_DF._v, "stock_report", "crossing")   # the control: B12c.34's shipped `season` deposits a `stores:grain` claim that moves which rows are audited
     try:
         w, d, rows = I.run(FINDING_SEED, FINDING_SEASONS)
