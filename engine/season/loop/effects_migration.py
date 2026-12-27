@@ -16,7 +16,7 @@ from typing import Optional
 from ..data.days import FIRST_DAY, day_after
 from ..data.requires import Observation
 from ..data.rosters import require_member, roster
-from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, held_in_place, ordered_to, place_of, residence_of, road_days, route
+from ..queries.world_q import AT_STEM, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, held_in_place, ordered_to, place_of, residence_of, road_days, route
 from ..queries.world_q import governing_hold, hold_force, issuing_seat                     # B28.03: the seat he may sit in and the seat the writ was issued through
 from ..queries.person_q import COMPLIANCE_DEFERRED
 from ..state.carriers import OBEYED_WRIT, Tenure, Term, Underway, effort_of, is_clock_stage, put_off, subject_of

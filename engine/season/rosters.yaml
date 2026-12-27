@@ -1252,7 +1252,7 @@ rosters:
     source: "CP-T03-09 (`-08` AM-C-03; home `proposals/2026-10-23-subsystem-completion/` T03 §2): the terms a verb's fight is fought under."
     cite: "AM-C-03"
     note: >-
-      WHICH TERMS A VERB'S SCENE IS FOUGHT UNDER -- `verb: term`. TWO ENTRIES: `capture: yield`, the fight ends when a
+      WHICH TERMS A VERB'S SCENE IS FOUGHT UNDER -- `verb: term`. TWO ENTRIES: `capture: force` (stops as a yield, WOUNDS), the fight ends when a
       party has yielded and the loser is taken into a seat's custody rather than killed (`loop/effects_combat.py`),
       and, since v11 CR-87, `accept: blood` (below). A verb NOT named here fights under the engine's lethal terms
       (`PersonalCombatInput.terms`' default, the string `'death'`), so `fight` is unchanged. READ BY `seam/wrappers/combat.py::combat_input`, which fills
@@ -1389,7 +1389,7 @@ rosters:
       (`loop/effects_combat.py::marked_ceiling`). `none` is the CONTROL: no ceiling moves and
       every outcome is the pre-item tree's (the field itself is still a schema mover). `drawn` (B14.23,
       `U5b_PC_residue` section 7) is NOT shipped: the same survivor at his limit rolls once, on the one
-      sampler, against the fixture `mark_ob` -- Failure lowers the ceiling twice, Partial once (as
+      sampler, against the fixture `mark_ob` -- Failure and Partial lower the ceiling once (as
       `deepest_gate` does), Success and better not at all -- and the mark is told as the Observation `marked`.
     values: [deepest_gate, none, drawn]
 
@@ -5721,7 +5721,7 @@ rosters:
       Office:      [tenure.closed, office.established]
       Record:      [dispensation.issued, dispensation.ignored, warrant.issued, warrant.ignored, petition.filed, record.created, challenge.issued, challenge.failed]   # B21.56: a writ exists at every band, so its Failure kind opens it too; B28.06, WAR/1: a challenge is a Record its mint earns `challenge.issued` on, or `challenge.failed` when laughed off, so an `accept` cites the challenge
       Person:      [body.changed]              # `wounded_with`
-      Detainee:    [person.captured, arrest.made, matter.determined]      # a court's sentence opens a custody too (`arrangements.yaml: disposes: detain`)
+      Detainee:    [person.captured, person.taken, arrest.made, matter.determined]      # a court's sentence opens a custody too (`arrangements.yaml: disposes: detain`)
       Rung:        [stores.changed, rung.seized]
       Site:        [condition.band_crossed, site.ruptured]       # B12a.64: a rupture is a Site's standing occasion too (`world_q.CROSSING_KINDS`)
       Proposition: [proposition.uttered]
@@ -5737,7 +5737,7 @@ rosters:
       Larder:      [stores.changed]
       Unfinished:  [site.built]
       Worn:        [site.ravaged, site.damaged, condition.worn]
-      Restrained:  [person.captured, arrest.made, matter.determined]
+      Restrained:  [person.captured, person.taken, arrest.made, matter.determined]
       Restive:     [stores.changed]
 
   # ── B12b.13 (`09_WR_provided_arcs` edit 1; A-47, A-48, L3 clause 1, L5): THE CLOSED REGISTRY OF A PERSON'S PRIVATE TALLIES ──

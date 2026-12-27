@@ -737,7 +737,7 @@ def _arrival_harm(w: "World", token: Token) -> list:
     no edge before the stay came from nowhere (placed there when the world was made, or minted there) and is not harmed, and one whose last place was razed
     long since came from somewhere and is. One band: to just under the highest body floor he stands at; a man already under every floor is not
     lowered, and harm never takes a body to nothing. The write cites the act's Event that opened the stay (its leg's id is `_relocate`'s) and carries the `(pid, "body", v)`
-    Observation the mend's does, so who stands with him sees him hurt. He mends from the next season as anyone does. One who goes in and comes out within
+    Observation the mend's does, so who stands with him sees him hurt. He mends after a whole season without a new hurt, as anyone does. One who goes in and comes out within
     a season is not harmed. [ASSUMPTION; Jordan to correct]
     ⚠ LAYER 1, GRADED CONVENTION: `04` §A.2:174 gives MATTER Sites and bodies to read; this reads `contain` Tenures and the log too, as `dock_petitions` does."""
     harms = {s.rung: GROUND_HARMS[s.kind] for s in w.sites.values() if s.kind in GROUND_HARMS}

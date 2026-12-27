@@ -8088,7 +8088,7 @@ def _replay_war_seat(w: World, rd: "_StrifeReading", p: Proposition) -> tuple:
             if holder not in {c.subject for c in e.changes}:
                 continue
             holder, captive = None, False
-        elif e.kind in (ARREST_KIND, DETENTION_ENDED_KIND, CAPTURED_KIND):
+        elif e.kind in (ARREST_KIND, DETENTION_ENDED_KIND, CAPTURED_KIND, TAKEN_KIND):
             if not any(c.subject in rd.tenures and rd.tenures[c.subject].kind == DETAIN_KIND and rd.tenures[c.subject].subject == holder for c in e.changes):
                 continue
             captive = e.kind != DETENTION_ENDED_KIND
@@ -11628,12 +11628,15 @@ def _own_moves(w: World, strand: Strand) -> frozenset:
         return moves
     start = strand.moves[0].index
     takings, openers = set(), restraint_openers(w)
-    for i, e in w.log.of_kinds((CAPTURED_KIND,)):
+    for i, e in w.log.of_kinds((CAPTURED_KIND, TAKEN_KIND)):
         if i < start:
             continue
         a = causing_act(w, e)
         held = {t.subject for t, opened in openers.values() if opened.id == e.id}
-        if a is not None and ((a.actor in mine and held & others) or (a.actor in others and held & mine)):
+        if e.kind == TAKEN_KIND:           # a field's: the captor is the seat that holds them, never the act's marcher
+            if held & (mine | others):
+                takings.add(e.id)
+        elif a is not None and ((a.actor in mine and held & others) or (a.actor in others and held & mine)):
             takings.add(e.id)
     return moves | takings
 
@@ -11728,6 +11731,7 @@ TENURE_OPENED = "tenure.opened"
 SEAT_OPENING_KINDS = (TENURE_OPENED, "succession.claimed")
 ARREST_KIND, DETENTION_ENDED_KIND = "arrest.made", "detention.ended"
 CAPTURED_KIND = "person.captured"
+TAKEN_KIND = "person.taken"        # WOUNDS: a prisoner of a lost field (`loop/effects_combat.py::TAKEN`)
 ERA_BUILT = "era@built"            # the id of the first era while it holds no move (every other id is an Event's)
 
 
@@ -11796,12 +11800,12 @@ def _rule_replay(w: World, rd: _StrifeReading, seat: Optional[str] = None) -> tu
                 continue                                     # the closing of a hold the replay's holder does not hold (a conferral's displaced one, named after the new opening)
             held, captive = e.kind != TENURE_CLOSED, False
             holder = t.subject if held and t is not None else None
-        elif e.kind in (ARREST_KIND, DETENTION_ENDED_KIND):
+        elif e.kind in (ARREST_KIND, DETENTION_ENDED_KIND, CAPTURED_KIND, TAKEN_KIND):      # WOUNDS: a ruler taken in a fight or a field is a captive
             t = next((rd.tenures[c.subject] for c in e.changes if c.subject in rd.tenures and rd.tenures[c.subject].kind == DETAIN_KIND
                       and holder is not None and rd.tenures[c.subject].subject == holder), None)
             if t is None or not held:
                 continue
-            captive = e.kind == ARREST_KIND
+            captive = e.kind != DETENTION_ENDED_KIND
         else:
             continue
         after = standing()
@@ -12244,6 +12248,10 @@ def _own_restraints(w: World, t: Trouble, strands: tuple, openers: dict, at: dic
     for tenure, e in openers.values():
         if e.id in events and at[e.id] <= at[t.closed]:                # a later act of the same strand does not reopen an old trouble
             out.append(tenure)
+        elif e.kind == TAKEN_KIND and at[t.opened] <= at[e.id] <= at[t.closed]:
+            captor, captive = seat_faction(w, tenure.object), faction_of(w, tenure.subject)
+            if captive in t.sides and captor != captive and captor in t.sides:
+                out.append(tenure)
         elif e.kind == CAPTURED_KIND and at[t.opened] <= at[e.id] <= at[t.closed]:
             a = causing_act(w, e)
             if a is None:

@@ -801,7 +801,7 @@ DEFAULT_FIXTURES = Fixtures(
     # `age_step` is the chance a spell strikes added per season of age past `age_onset`, `illness_rate` the age-free chance a season (B37.02's `body_hazard`); a strike is a
     # GRADED roll (`bodies.spell`), not a death. R04.c2d B37.10 (A-15: natural death is on) SHIPPED ON: `illness_rate` 0.04, `age_step` 0.001, `mortal_wound_ob["spell"]` 1,
     # `spell_want_factor` {starving 2.5 (and hungry 1.5, a band since retired, ED-SE-0097)}, `age_onset` 180, `spell_age_every` 60, `spell_step` 200, picked from a barrier-only calibration (twelve MATTER barriers on
-    # `build_realm` seeds 0 to 7, 46 individuals, `recovery_step` and `tend` as shipped, no chooser): about one struck person in twenty-five a season at 30 to 40, one in
+    # `build_realm` seeds 0 to 7, 46 individuals, the mend and `tend` as then shipped, no chooser): about one struck person in twenty-five a season at 30 to 40, one in
     # nine at 60, falls 249 and natural deaths 16 over 96 seed-seasons (2 a twelve-season campaign; the source says one to three), none from a body at the top floor.
     # [ASSUMPTION; medium; Jordan to correct; revert: `illness_rate: 0.0`, `age_step: 0.0`]
     # R04.c2d B37.08: the 46 cast rows author `age_years` (`npcs.yaml`; B37.09), held as `Person.born` in seasons through `boot/realm.py::age_years_to_born`;

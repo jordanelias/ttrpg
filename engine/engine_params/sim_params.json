@@ -4124,17 +4124,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.recovery_step",
-      "name": "recovery_step",
-      "value": 50,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-1246`, swept 25 / 50 / 100",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.lattice_coupling",
       "name": "lattice_coupling",
       "value": 0,
@@ -4356,6 +4345,20 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-567`, swept 1.2 / 2.4 (seed value, read only under `drawn`) / 4.8",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.escape_ob",
+      "name": "escape_ob",
+      "value": {
+        "field": 2.4,
+        "stormed": 3.4
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },
@@ -6997,11 +7000,11 @@
     {
       "key": "engine.season.settings.enmity_floor",
       "name": "enmity_floor",
-      "value": -0.08,
+      "value": -0.16,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1321`, swept -2 (control: unreachable) / -0.12 (forms none: the band's lower bound fails) / -0.08 (SHIPPED) / 0 (every hostile stance)",
+      "note": "`H-1321`, swept -2 (control: unreachable) / -0.16 (SHIPPED) / -0.12 and -0.08 (20 in two seasons: over the band) / 0 (every hostile stance)",
       "citation": null,
       "citation_grade": null
     },

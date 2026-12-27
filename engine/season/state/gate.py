@@ -1622,6 +1622,8 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
                   `WARRANT_ACT`, whose purview reaches where the prisoner is. v9 SC-03a, K-52;
                   AUTHORITY-BOUND on `via`, reading Tenures and `state/` readers only. Its producer
                   is `arrest` (v9 IN-12 step 5).
+      `field_capture` an OPENING of a `detain` on any seat, owned by a person in `taken` -- the march's own field took them (`loop/effects_combat.py::
+                  _eff_march`, handed down on its `Change`). WOUNDS.
       `detention` an OPENING of a `detain` whose OBJECT is `via` (a seat), owned by a person in `stopped`,
                   by an actor sworn to `via` (`is_sworn_to`). B37.12 (A-96/A-97); asked AFTER `warrant`,
                   so a write `warrant` admits keeps its name. Its producer is `capture` on the formed
@@ -2002,7 +2004,7 @@ def not_yours(refused: list, actor: Optional[str], via: Optional[str], record_ki
               f"`detain` opened on a seat, for a person the exercised seat's purview reaches, by "
               f"a holder granted `{WARRANT_ACT}`), {DETENTION} (a `detain` opened on the "
               f"exercised seat, for a person this encounter's access draw stopped, by a man sworn "
-              f"to that seat), {SEIZURE} (another person's `hold` on a "
+              f"to that seat), {FIELD_CAPTURE} (a `detain` opened on a seat, for a person this march's field took), {SEIZURE} (another person's `hold` on a "
               f"Record or a Rung closed, by a holder granted `{SEIZURE_ACT}` whose exercised "
               f"seat's purview reaches the object's place), {MUSTER} (another person's "
               f"`contain` re-homed, by a holder granted `{MUSTER_ACT}`, for a member of the "

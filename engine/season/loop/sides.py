@@ -31,7 +31,7 @@ from ..data.rosters import SUBTREE_OCCUPATION_KINDS
 from ..data.verbs import VERB_TABLE, VerbRow
 from ..manifest.registry import OPPOSED_BY_HOLDER, OPPOSED_BY_KEEPER
 from ..queries.world_q import (
-    ancestry, DETAIN_KIND, field_defender, governing_hold, hold_force, is_field_kind, march_origin, marching, held_in_place, place_of, seat_people_at, standing_at,
+    ancestry, field_defender, governing_hold, hold_force, is_field_kind, march_origin, marching, held_in_place, place_of, seat_people_at, standing_at,
 )
 from .predicates import office_named_by
 from ..state.carriers import Act, Event

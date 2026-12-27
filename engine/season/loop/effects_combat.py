@@ -32,7 +32,7 @@ from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATION
 from ..gaps import Unspecified
 from ..queries.inputs import ArmyCommand, RALLY_DRAW
 from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, held_against
-from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, hold_force, held_in_place, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, garrison_sites, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, withdrawal_rung
+from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, hold_force, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, garrison_sites, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, withdrawal_rung
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -42,7 +42,7 @@ from ..state.gate import (
 from ..state.ids import draw_factory
 
 from .effects_economy import _fall
-from ..queries.world_q import _may_close_custody, custody_seat, holds_against
+from ..queries.world_q import _may_close_custody, _nearest_custody_seat, custody_seat, holds_against
 from .effects_migration import _relocate, arrived, at_observed
 from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for
 
@@ -53,6 +53,9 @@ from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for
 # writes nothing and needs no effect: `VerbRow.effect_carried`.) `fight` was RENAMED from
 # "kill / wound" (plan `FIGHT-RENAME`); only the `EFFECTS` key and its row moved.
 CAPTURED = "person.captured"        # the one kind `capture`'s opened `detain` earns (`verb_table.yaml`'s `capture` row)
+# WOUNDS: the field's own kind, a prisoner of war: not `person.captured`, whose claims name a captor (`offences.yaml: unlawful_holding`) that a lost march's
+# act would name wrongly (its actor is the beaten marcher).
+TAKEN = "person.taken"
 DUEL_YIELDED = "duel.yielded"       # v10 PC-10b: the kind a duel's yielder earns (`verb_table.yaml`'s `accept` row)
 CEILING = "body_ceiling"          # v11 CP-T03-07: the cell the lasting mark writes (`write_matrix.yaml`)
 
@@ -182,8 +185,6 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # WOUNDS (A-125, decision A2 rule 2): A DUEL ON AGREED TERMS NEVER LEAVES ANYONE NEAR DEATH -- the worst it does is badly hurt -- and only a fight to the
     # death marks for life. `terms` is the scene's own (`seam/wrappers/combat.py::resolve`); a result that names none was fought to the death.
     lethal = res.result.get("terms", "death") == "death"
-    if a.verb == "accept" and any(held_in_place(w, pid) for pid in (a.actor, who)):        # WOUNDS: nobody fights a duel from a sick bed or a cell
-        return NO_CHANGE
     if a.verb == "accept" and not lethal:
         floor = min(w.fixtures.get("band_floors")["body"].values())
         bodies = {pid: body if not body else max(body, min(floor, w.persons[pid].body)) for pid, body in bodies.items()}
@@ -223,6 +224,7 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
     def _wound(pid: str, body: int) -> None:
         w.persons[pid].hurt(body, w.tick)
+        w.persons[pid].hurt_at = w.tick      # a new wound, though an agreed duel's floor may leave the body where it was
         if body > 0:
             return
         # ⚠ `w.tenures`, NOT `p.tenures + w._unowned`: `p.tenures` is the tenures this person is the
@@ -882,12 +884,13 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     moves here (R-6): the defenders' faction still holds the town, and the aggressor's own `seize` or `seize_place` is what passes it. `off` is the field as it was. [ASSUMPTION;
     medium; Jordan to correct; revert: `field_aftermath = off`. The row `loses one` names no order; the newest is read because it is the one the last field wrote.]
 
-    ⚠ B19.60 (`26_MASS_BATTLE_rout_pursuit_and_giving_ground` section 4, "what the season writes"): a loser's body is cut by his part's `share` (its men after the
-    fight and the whole chase), so the men the chase TOOK ALIVE leave his body as the men it felled do: custody is NOT WIRED, and until it is they are lost to the
-    loser and gained by nobody. The loser's Subject carries the part's `field:rallied`, `field:pursuit_loss` and `field:captured` (`field_observed`: the cohort's
-    captured count, all it has until SE has a place for prisoners). At `stand.arm: off` `captured` is 0 in every part and the write is as it was. NOT WIRED: named
-    persons' custody (`capture` under its `war` context): `march`'s write row (`verb_table.yaml`) opens no `detain` edge and names no `person.captured`, so no
-    person arrives in custody here; and `total`, the control arm, still zeroes every loser."""
+    ⚠ B19.60 (`26_MASS_BATTLE_rout_pursuit_and_giving_ground` section 4, "what the season writes"): a crowd that lost is cut by its part's `share` (its men
+    after the fight and the whole chase), so the men the chase TOOK ALIVE leave its body as the men it felled do. The loser's Subject carries the part's
+    `field:rallied`, `field:pursuit_loss` and `field:captured`.
+
+    ⚠ WOUNDS (A2; ED-898): NO PERSON OF NAME IS CUT BY A SHARE, AND NONE DIES. The winners are not harmed; each of the beaten rolls once to get away, and one
+    who fails is held by the winner's side (`_captor_seat`, `person.taken`). A DRAWN field harms nobody of name, so one fought by persons of name alone, with
+    nothing eaten, writes nothing and reads `march.refused` (a limit)."""
     if res is None or not isinstance(res.result, dict):
         raise Unspecified(
             f"`march` on {_operand(a, 'subject')!r} was folded with no result to read a "
@@ -999,8 +1002,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             degree = _survivor_roll(w, pid, person.body, person.body_ceiling, "field.escape", ob)
             if degree in (Degree.SUCCESS, Degree.OVERWHELMING):
                 continue
-            below = [f for f in floors if f <= person.body]
-            worse[pid] = max(1, max(below) - 1) if below else person.body
+            worse[pid] = marked_ceiling(person.body, floors)      # one step down: to just under the floor they stand at
             seat = None if degree is Degree.PARTIAL else _captor_seat(w, a, target, winners, not attacker_lost, pid)
             if seat is not None:
                 taken[pid] = _detain_edge(w, a, pid, seat)
@@ -1095,7 +1097,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # arrival), a loser and a treasury the same beside a moving army and the band's kind alone when
     # nobody moves, and a loser the `total` arm
     # kills earns `person.died` beside them, his seats `tenure.closed` (`death_subjects`).
-    own = tuple(k for k in own_kinds(VERB_TABLE["march"].emits_at(res.degree)) if k != CAPTURED)     # only a `detain` edge earns it
+    own = tuple(k for k in own_kinds(VERB_TABLE["march"].emits_at(res.degree)) if k != TAKEN)     # only a `detain` edge earns it
     loser_earns = own if movers else (_band_kind(res.degree),)
     dies = model == "total"
 
@@ -1174,7 +1176,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # B20.14: and a winner whose row is eased is one Subject too, `stance` beside the `body` he may be written by; one who is only eased carries no `broke` Observation.
     movers_set = set(movers)
     escaped = tuple(Subject.entity("persons", pid, earns=loser_earns, fields=("body",)) for pid in worse if pid not in set(touched))
-    captives = tuple(Subject.edge(edge, earns=CAPTURED) for edge in taken.values())
+    captives = tuple(Subject.edge(edge, earns=TAKEN) for edge in taken.values())
     winners_named = tuple(
         s for pid in dict.fromkeys(list(win_share) + list(eased)) if pid not in movers_set
         for s in (death_subjects(w, pid, loser_earns, fields=("body",)) if dies and pid in win_share
@@ -1193,17 +1195,18 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
 
 def _captor_seat(w: "World", a: "Act", target: str, winners: list, attacker_won: bool, prisoner: str) -> Optional[str]:
-    """WOUNDS (CRT-008): THE SEAT A PERSON TAKEN ON A LOST FIELD IS HELD AT -- one the winner's army commander holds, else the seat the march was made through
-    where the marcher won, else a held seat of the winning faction; among those, one that could close the custody comes first. `None` (he gets away, hurt)
-    where the winning side has no seat at all. [ASSUMPTION; medium; Jordan to correct]"""
+    """WOUNDS (CRT-008): THE SEAT A PERSON TAKEN ON A LOST FIELD IS HELD AT -- of the winning side, a seat that could one day release them
+    (`_may_close_custody`; a custody nothing could release is never opened, `_eff_capture`'s rule): the winner's army commander's seats first, then the
+    seat the march was made through where the marcher won, then the winning faction's, each climbing to the faction's seat above it that can
+    (`_nearest_custody_seat`). `None`: they get away, hurt. [ASSUMPTION; medium; Jordan to correct]"""
     faction = seat_faction(w, a.via) if attacker_won else field_defender(w, a.via, target)
     commander = army_commander(w, faction, winners)[1]
     seats = sorted(t.object for t in (w.persons[commander].tenures if commander is not None else ()) if t.kind == "hold" and t.live and t.object in w.offices)
-    if not seats and attacker_won:
-        seats = [a.via]
-    if not seats and faction is not None:
-        seats = sorted(o for o in w.offices if seat_faction(w, o) == faction and (held := hold_force(w, o)) is not None and held.subject != prisoner)
-    return next((o for o in seats if _may_close_custody(w, o, prisoner)), seats[0] if seats else None)
+    if attacker_won:
+        seats.append(a.via)
+    if faction is not None:
+        seats += sorted(o for o in w.offices if seat_faction(w, o) == faction)
+    return next((got for o in seats if (got := _nearest_custody_seat(w, o, prisoner)) is not None), None)
 
 
 def _siege(w: "World", target: str) -> Change:
