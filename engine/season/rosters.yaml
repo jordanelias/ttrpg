@@ -1304,7 +1304,13 @@ rosters:
       equal by a TEST (`engine/season/tests/test_pc10b_challenge_record.py`), never by an import and never re-declared
       unchecked. `_eff_challenge` refuses a `stakes` outside it; a computed challenge names none, and its duel is fought
       under `duel_terms`' `accept` line, `blood` since v11 CR-87. [ASSUMPTION; medium; Jordan to correct -- the three
-      terms; revert: no terms, a duel is lethal, as before.]
+      terms; revert: no terms, a duel is lethal, as before.] v19 FORMS (decision C9): `when` is the reason a challenger would name each term (`decision/options.py::_form_fan`):
+      `any` always; `grave_wrong` when the wrongs they hold against the challenged reach `betrayal_band`; `hatred` when what they hold against them is at or below
+      `enmity_floor`. [ASSUMPTION; Jordan to correct; revert: drop `when`]
+    when:
+      yield: grave_wrong
+      blood: any
+      death: hatred
     values: [yield, blood, death]
 
   mortal_causes:
@@ -3713,8 +3719,8 @@ rosters:
       transfer: [amount_share]
       # v12 B32.05 (COL_A edit 4; SYN_A §2 `choice_sourced`): `issue` AND `covenant` CARRY `form`, AN `instruments.yaml` FORM, AND ITS RANGE IS FILTERED PER CANDIDATE, NOT A CLOSED SET
       # (`data/verbs.py::FORM_KEY`, no `CHOICE_RANGES` entry): `decision/options.py::_form_fan` offers each form whose `made_by` is the verb and whose `grantor_act` the exercised
-      # seat's grant carries (`data/instruments.py::forms_made_by`), PLUS the bare decree for `issue` (the bag as it was, no `form`), so every writ formed before is formed
-      # still. A covenant always names a form (COL_A: the empty choice is `issue`'s). The chosen form rides the payload and `loop/effects_information.py::_mint_dispensation`
+      # seat's grant carries (`data/instruments.py::forms_made_by`), where the person has a reason for it (`offered_when`, v19 FORMS).
+      # Every decree and every covenant names a form: a blank one is not offered. The chosen form rides the payload and `loop/effects_information.py::_mint_dispensation`
       # writes it into the Record's content (`record_kinds.optional`). [ASSUMPTION; medium; Jordan to correct; revert: delete these two lines, and both mint bare.]
       issue: [form]
       covenant: [form]
