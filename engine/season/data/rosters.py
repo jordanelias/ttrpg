@@ -2472,8 +2472,8 @@ CASUS_GROUNDS = roster("casus_grounds", ordered=True)
 # posture is read under.
 MARCH_POSTURES = roster("march_postures", ordered=True)
 MARCH_POSTURE_KEY = "posture"
-# B12b.19 (`07_SE_arc_needs` (b); A-56): THE SHARE OF THE GIVING RUNG'S STOCK A STORE MOVE TAKES, per-mille, a payload key (`AMOUNT_SHARE_KEY`) `requisition` and `transfer`
-# carry as a choice. Ordered, because `choice_sourced` fans the Candidates in this order; shipped `["1000"]`, one member, so nothing is fanned. Spelt as strings (a closed
+# B12b.19 (`07_SE_arc_needs` (b); A-56): THE SHARE OF THE GIVING RUNG'S STOCK A STORE MOVE TAKES, per-mille, a payload key (`AMOUNT_SHARE_KEY`) `requisition`
+# carries as a choice (v19 LEVY: `transfer` no longer). Ordered, because `choice_sourced` fans the Candidates in this order; shipped a quarter, a half or all (`["250", "500", "1000"]`). Spelt as strings (a closed
 # roster's members are names); `decision/options.py::_amount_of_share` reads each as an integer per-mille. Refused at import for a member that is no whole number of
 # per-mille in 1..1000 (a share of nothing, or of more than the stock, is no choice of a share).
 AMOUNT_SHARES = roster("amount_shares", ordered=True)
