@@ -217,7 +217,7 @@ def test_a_meeting_promised_inside_the_work_is_counted_in_when_it_ends():
     asking = _act("tie", GUEST, subject=SMITH, to=SMITH)
     w.acts.append(asking)
     w.booked.append({"act": asking.id, "asker": GUEST, "asked": SMITH, "season": 0, "day": 19, "days": 1, "at": "S", "acts": [replace(asking, form="met")],
-                     "occasion": None, "decided": "", "forgone": ()})
+                     "occasion": None, "forgone": ()})
     _play(w, {(0, 0, SMITH): [*_waits(5), _act("craft", SMITH, **COIN)], (0, 1, SMITH): [_act("survey", SMITH, subject="late")]})
     assert _made(w) == [(0, 25)] and [a.day for a in w.acts if a.verb == "survey" and (a.payload or {}).get("subject") == "late"] == [26]
 

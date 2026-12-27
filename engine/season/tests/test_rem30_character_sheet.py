@@ -71,6 +71,24 @@ def test_rem30_development_space_taking_the_ranking_is_the_automated_chooser():
         assert seen and max(seen) >= 1, (pid, seen)
 
 
+def test_rem30_the_offer_taken_whole_stamps_what_decided_each_act():
+    """An act carries what spoke for it (`Act.decided`) and the chronicle tells it, so the offer taken whole has to stamp it as the automated chooser does. The same person, asked the same question on the same world, by each."""
+    w = HL.build_world(0)
+    mint, draw = _wiring(w)
+    auto = make_chooser(w.fixtures, mint, verbs=resolvable_verbs(), draw=draw)
+    space = development_space(w.fixtures, mint, take_ranked, verbs=resolvable_verbs(), draw=draw)
+    seen: list = []
+
+    def both(p, v, s, ask_budget):
+        ours, theirs = space(p, v, s, ask_budget), auto(p, v, s, ask_budget)
+        seen.extend((x.decided, y.decided) for a, b in zip(theirs, ours) for x, y in zip(a.acts, b.acts))
+        return theirs
+
+    SeasonDriver(w).season(both, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    assert any(a for a, _ in seen), "no act of the automated chooser's says what decided it"
+    assert all(a == b for a, b in seen), [x for x in seen if x[0] != x[1]][:3]
+
+
 def test_rem30_a_pick_that_differs_from_the_ranking_moves_the_hash():
     off = _run(HL.build_world(0), 2)
     seen: list = []

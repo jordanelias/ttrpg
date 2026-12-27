@@ -98,7 +98,7 @@ def test_the_same_callers_in_another_order_get_the_same_answers(monkeypatch, ask
 def test_a_day_promised_after_he_has_set_out_takes_no_second_caller():
     """He sets out on day 2 and had promised somebody day 5. One who comes on day 4 is not given day 5 beside them."""
     w = _town()
-    w.booked.append({"act": "a_x", "asker": "p_c5", "asked": DUKE, "season": 0, "day": 5, "days": 1, "at": "S", "acts": [], "occasion": None, "decided": "", "forgone": ()})
+    w.booked.append({"act": "a_x", "asker": "p_c5", "asked": DUKE, "season": 0, "day": 5, "days": 1, "at": "S", "acts": [], "occasion": None, "forgone": ()})
     from ..loop.driver import SeasonDriver
     from ..state.carriers import Scene
     d = SeasonDriver(w)
