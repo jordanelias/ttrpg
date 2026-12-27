@@ -4366,9 +4366,7 @@ def under_arms(w: World, reads: Optional[list] = None) -> dict:
 def _marched_through(w: World, holder: str) -> Optional[str]:
     """The treasury of the march that brought `holder`'s army where it stands: the latest `army.arrived` in the log whose causing act is a `march` by `holder`, read at that
     act's `via` seat (`seat_treasury`, what the field adapter debited at field time). `None` when the log holds none or the act exercised no seat. No state is added to the Record."""
-    for e in reversed(w.log):
-        if e.kind != ARMY_ARRIVED_KIND:
-            continue
+    for _i, e in reversed(w.log.of_kinds((ARMY_ARRIVED_KIND,))):      # the log's index by kind, newest first
         a = causing_act(w, e)
         if a is not None and a.verb == "march" and a.actor == holder:
             return seat_treasury(w, a.via)
@@ -11439,9 +11437,11 @@ class _Chain:
         self.openers: set = set()      # the doers of its opening moves (`opened_by`)
         self.subject: set = set()      # B38.62: the referents of its opening moves, and the rungs one step above them
         self.subject_parents: set = set()
+        self._recent: Optional[tuple] = None      # `recent`'s last answer, `(n, referents)`; dropped where `moves` grows (`take`, `absorb`)
 
     def take(self, rd: "_StrifeReading", mv: Move) -> None:
         self.moves.append(mv)
+        self._recent = None
         self.refs |= mv.referents
         self.parents |= _parents(rd, mv.referents)
         if mv.opens:
@@ -11453,8 +11453,10 @@ class _Chain:
                 self.openers.add(mv.doer)
 
     def recent(self, n: int) -> set:
-        """The referents of its last `n` moves by `index` (B38.62)."""
-        return set().union(*(m.referents for m in sorted(self.moves, key=lambda m: m.index)[-n:]))
+        """The referents of its last `n` moves by `index` (B38.62); read and never written."""
+        if self._recent is None or self._recent[0] != n:
+            self._recent = n, set().union(*(m.referents for m in sorted(self.moves, key=lambda m: m.index)[-n:]))
+        return self._recent[1]
 
     def opened_by(self, doer: str) -> bool:
         """True when `doer` did one of the chain's opening moves (A-45: the same-doer link is bounded by it)."""
@@ -11462,6 +11464,7 @@ class _Chain:
 
     def absorb(self, other: "_Chain") -> None:
         self.moves += other.moves
+        self._recent = None
         self.refs |= other.refs
         self.parents |= other.parents
         self.doers |= other.doers
