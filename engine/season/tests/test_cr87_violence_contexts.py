@@ -334,8 +334,9 @@ def _named_cases(forms) -> tuple:
 
 @pytest.mark.stretches(2)
 def test_the_decline_keeps_a_fight_in_ones_own_faction_off_the_realm(monkeypatch):
-    """Seed 2, one season of two stretches: at the shipped roster no man forms a `fight` on one of his own faction whom he does not hate past -3. THE CONTROL IS PLANTED, so
-    it does not hang on what play happens to form (v19 OFFICIALS): two men of one faction form no `fight` on each other, and with the roster emptied one does."""
+    """Seed 2, one season of two stretches: at the shipped roster no man forms a `fight` on one of his own faction whom he does not hate past -3. THE CONTROL IS PLANTED, so it
+    does not hang on what play happens to form (v19 OFFICIALS, when seed 2 stopped forming one with the roster emptied): two men of one faction form no `fight` on each other,
+    and with the roster emptied one does. It shows the decline does the refusing; it does not show that this seed's realm would have formed one without it."""
     in_house = lambda forms: [f for f in forms if f[2] and f[3] >= -3]
     assert in_house(_realm_fights(2)) == []
     w = P.tiny_world()
@@ -346,7 +347,7 @@ def test_the_decline_keeps_a_fight_in_ones_own_faction_off_the_realm(monkeypatch
     assert I.same_faction(w, A, B) and person_q.stance_toward(w.persons[A], B) >= -3
     assert not _fights(w, _q())
     monkeypatch.setattr(O, "VIOLENCE_CONTEXTS", {})
-    assert _fights(w, _q()), "with the decline off a man of his own faction is still not turned on: the realm reading above shows nothing"
+    assert _fights(w, _q()), "with the decline off a man of his own faction is still not turned on: the planted case observes nothing"
 
 
 @pytest.mark.stretches(1)
@@ -416,10 +417,11 @@ def test_guard_weight_is_the_sum_over_guards_at():
     FALSIFIER: a person counted twice, or an order other than `sworn_to`'s, reads red."""
     w = build_realm(0, guards=True)
     court, guard = "b_s_001_court", "cohort_guard_off_king"
-    w.add_tenure(Tenure("t_b3711_sworn", "p_npc_085", "off_king", "oblige", 0))
     w.add_tenure(Tenure("t_b3711_twice", guard, "off_princess", "oblige", 0))
-    w.add_tenure(Tenure("t_b3711_sentenced", "p_npc_032", "off_king", "oblige", 0,
-                        payload={DETERMINED_BY: "a_b3711"}))
+    # THE SENTENCED MAN holds no seat, so only the oath test keeps him out: an imposed `oblige` makes no guard, and his own oath on top of it does.
+    w.add_tenure(Tenure("t_b3711_sentenced", "p_npc_085", "off_princess", "oblige", 0, payload={DETERMINED_BY: "a_b3711"}))
+    assert world_q.guards_at(w, court) == [guard]
+    w.add_tenure(Tenure("t_b3711_sworn", "p_npc_085", "off_king", "oblige", 0))
     assert world_q.guards_at(w, court) == [guard, "p_npc_085"]
     assert world_q.guard_weight(w, court) == w.persons[guard].weight + w.persons["p_npc_085"].weight
     # THE ATTACKER'S OWN SEAT: against the King, a man sworn only to his seat is his retainer, not a guard; his guard stays on
