@@ -10,10 +10,11 @@ lanes:
     base: 3853
     warrants:
       - batch: v19 AGREEMENTS (2026-12-27)
-        added: 5
+        added: 6
         behaviour: >-
           an agreement drawn up with the other side there passes into their hand and both know its terms; either side reads the other's breach; a sworn man's renewed
-          word puts his house's homage in force; homage is offered only by and to a house that can keep it; a paper in hand asks its holder once, and word or tearing up answers it
+          word puts his house's homage in force; homage is offered only by and to a house that can keep it; a paper in hand asks its holder once, and word or tearing up answers it;
+          drawing up terms in a meeting brings the maker's hand-over in the same scene
   engine:
     base: 1017
     warrants: []
