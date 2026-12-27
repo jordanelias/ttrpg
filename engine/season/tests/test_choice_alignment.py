@@ -36,7 +36,7 @@ def test_opposite_temperaments_rank_two_retreat_at_values_in_opposite_order(monk
     a, b = Person(id="p_choice_a", name="a"), Person(id="p_choice_b", name="b")
 
     bare = (_rank(a, plus, monkeypatch), _rank(b, minus, monkeypatch))
-    assert bare[0] == bare[1] == [_EARLY, _LATE], bare          # no cell on this axis for the pair: the two persons rank alike (the shipped cells sit on other axes; a shipped `grandiose_humble` cell on `"0.9"` would redden this control)
+    assert bare[0] == bare[1] and sorted(bare[0]) == sorted([_EARLY, _LATE]), bare          # no cell on this axis for the pair: the two persons rank alike, in an order the list does not decide (v19 FORMS) (the shipped cells sit on other axes; a shipped `grandiose_humble` cell on `"0.9"` would redden this control)
 
     cell = {"retreat_at": {_EARLY: {_AXIS: 0.3}, _LATE: {_AXIS: -0.4}}}
     monkeypatch.setattr(V, "ALIGNMENT", V._load_alignment(choices=cell))

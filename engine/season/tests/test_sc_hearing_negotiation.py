@@ -5,12 +5,15 @@ other side's `concede` under the rite's `concede: accepts`, and nothing is drawn
 """
 from __future__ import annotations
 
+import pytest
+
 import hashlib
 from types import SimpleNamespace
 
 
 from engine.dice_engine import draw
 
+from ._every_reason import every_reason
 from ..data import arrangements as A
 from ..data.rosters import PROCEEDING_MOVES
 from ..loop.effects_information import _docket_item
@@ -167,6 +170,11 @@ from .test_in10_record_operands import _acts, _resolve                          
 from .test_in12_covenant import DUKE, OTHER, _commits_formed, _utter, _world as _covenant_world   # noqa: E402
 
 COVENANT_SEEDS = range(40)
+@pytest.fixture(autouse=True)
+def _reasons(monkeypatch):
+    every_reason(monkeypatch)          # v19 FORMS: the negotiation reads a `tribute`; why one would be drawn up is not this file's question
+
+
 TAKING = ("Overwhelming", "Success")              # "at Success or better" (`IS-B2-SC-05` step 2)
 ACCEPTED = SITTING_PREDICATES["accepted"]
 
