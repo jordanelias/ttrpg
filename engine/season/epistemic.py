@@ -264,9 +264,6 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
             for r in refs or ():
                 if r:
                     _add(r)
-    # NEWS (v19): A COMMITMENT LET GO IS TOLD WITH WHAT WAS LET GO. The edge's own id names nothing a hearer can know; the thing it was to does (`person_q._released_touching`).
-    if e.kind == RELEASE_KIND:
-        out = list(dict.fromkeys(t.object if (t := edge_named(w, s)) is not None and t.kind in GIVEN_UP_KINDS and t.until is not None else s for s in out))
     # ⚠ B42.11: A KIND WHOSE ONE EARNER IS ITS DOER (`rosters.yaml: kinds_whose_subject_is_the_doer`) IS ABOUT THE ONE WHO EARNED IT. `duel.yielded`
     # is on `fight`'s and `accept`'s rows and earned by the yielder alone (`effects_combat.py`), so the `changes[]` name him; the anchor is the act's
     # actor, who is the yielder only when the accepter gives way, and under `both` it made every hearer of a CHALLENGER's yield also hold "the
@@ -300,6 +297,15 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
 # is about* -- and this module imports `world_q`, so `world_q` cannot import it back. Beside its owner,
 # the query composes on it instead of re-deriving it.
 # ---------------------------------------------------------------------------
+
+def released_as_heard(w: "World", p: "Person", e: "Event", subjects: list) -> list:
+    """NEWS (v19): the subjects of a release as `p` hears it. What was let go is named only to one it touches -- it is `p`, or `p` is committed, sworn, seated or tied to it, so it is nothing they did not know
+    (`person_q._released_touching`); to anyone else the edge stays its own opaque id (`H-71`: nobody has ruled an oath witnessable)."""
+    if e.kind != RELEASE_KIND:
+        return subjects
+    mine = {p.id} | {t.object for t in p.tenures if t.live and t.kind in GIVEN_UP_KINDS}
+    return list(dict.fromkeys(t.object if (t := edge_named(w, s)) is not None and t.kind in GIVEN_UP_KINDS and t.object in mine else s for s in subjects))
+
 
 def non_anchor_subjects(subj, anchor) -> list:
     """`subj` (a `claim_subjects` answer) minus the Event's anchor (`anchor_of`), order kept -- the

@@ -766,3 +766,18 @@ def test_a_commitment_given_up_wrongs_only_those_it_touches():
         p.ledger.append(Claim("c_what", A, "their_house", person_q.RELEASE_KIND, True, 0, "told_by", 100, "own", 3))
         p.pursuits = {"honour": 1.0}
         assert bool(person_q.dispute_grounds(p, B)) is disputed, (shares, person_q.dispute_grounds(p, B))
+
+
+def test_what_was_let_go_is_named_only_to_one_it_touches():
+    """NEWS (v19): a release tells what was let go to a hearer committed to it too, and to no one else."""
+    w = P.tiny_world()
+    w.propositions["prop_test"] = Proposition("prop_test", "OUGHT", B, "ambition", True, w.tick)
+    for pid in (B, A):
+        w.add_tenure(Tenure(f"t_{pid}", pid, "prop_test", "commit", since=w.tick))
+    d = SeasonDriver(w)
+    d.matter(mint_token(d.w, WriteClass.MATTER), [])
+    out = d.resolve(mint_token(d.w, WriteClass.ACTS), [Act("rel", B, "release", payload={"subject": "prop_test"})], contest_max_depth=w.fixtures.get("contest_max_depth"))
+    w.log.extend(out)
+    d.witness(mint_token(d.w, WriteClass.INTERIOR), out)
+    named = {pid for pid, p in w.persons.items() if any(c.subject == "prop_test" and c.predicate == person_q.RELEASE_KIND for c in p.ledger)}
+    assert A in named and named <= {A, B}, named
