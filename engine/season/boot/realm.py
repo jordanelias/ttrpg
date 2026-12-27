@@ -26,11 +26,11 @@ from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
 from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, holds_self_key, known_persons
-from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, ancestry, capacity, demanded, enclosing_territory, governing_hold,
+from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for
-from ..data.rosters import (SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
+from ..data.rosters import (GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
@@ -1353,7 +1353,7 @@ def seed_stores(w: World, geo: dict) -> None:
     seasons = w.fixtures.get("granary_seasons")
     for sid in geo["settlements"]:
         srid = settlement_rung_id(sid)
-        made: dict = {}
+        made: dict = {}          # a year's harvest of a grown kind, a season's of any other
         for site in sorted(w.sites.values(), key=lambda s: s.id):
             if site.rung == srid:
                 for k, n in (SITE_YIELD.get(site.kind) or {}).items():
@@ -1364,7 +1364,7 @@ def seed_stores(w: World, geo: dict) -> None:
         if t is None:
             continue
         for k, want in demanded(w, srid, draw).items():
-            owed = seasons * max(0, want - made.get(k, 0))
+            owed = seasons * max(0, want - made.get(k, 0) // (len(SEASONS_OF_YEAR) if k in GROWN_KINDS else 1))
             if owed:
                 w.rungs[t].stores = {**(w.rungs[t].stores or {}), k: (w.rungs[t].stores or {}).get(k, 0) + owed}
 
@@ -2711,6 +2711,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         span = w.fixtures.get("generated_attribute_range")
         for p in w.persons.values():
             p.attributes = {**generated_attributes(w.world_seed, p.id, span), **(p.attributes or {})}
+    # v19 FIELDS: THE HEADS EACH RUNG WAS MADE WITH, what it is short of hands against (`world_q.labour_ratios`). Before the armies, so men under arms count as lost.
+    w.fixtures = w.fixtures.sweep("hands_at_founding", tuple((rid, n) for rid in _site_rungs(w) if (n := labour(w, rid, {}))))
     # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `Fixtures armies_at_build`): THE ARMIES THE WORLD IS MADE WITH, the last step, through the fold: `off` (the control) none, `empty` each faction's first waging leader's empty army,
     # `mustered` the preset army raised and organised. A realm capped to a reduced cast seats whoever it seats, and the arm reads that.
     if w.fixtures.get("armies_at_build") != "off":

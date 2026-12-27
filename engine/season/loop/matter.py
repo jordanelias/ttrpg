@@ -24,7 +24,7 @@ from ..data import tensions as tensions_data
 from ..data.geography import adjacent_territories
 from ..data.matrix import Step
 from ..data.requires import SHORTFALL_PREDICATE, Observation
-from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, HUNGER_BEGAN, HUNGER_ENDED, SEASONS_OF_YEAR, STANDING_CROSSED, require_member, roster,
+from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, GROWN_KINDS, HUNGER_BEGAN, HUNGER_ENDED, SEASONS_OF_YEAR, STANDING_CROSSED, require_member, roster,
                             roster_map)
 from ..decision import agreement, standing_of
 from ..decision.budget import bands_below
@@ -272,38 +272,6 @@ def _lattice_strain(w: "World", scale: int) -> dict:
     return out
 
 
-#: B12a.10 (`09_WR_B_draws_not_thresholds` edit 1) `[ASSUMPTION; medium; Jordan to correct; revert: `wear_draw: False`]`: what the drawn band
-#: makes of the Site's wear this season, as `(numerator, denominator)` of its rate -- Overwhelming 0, Success half, Partial the rate,
-#: Failure twice. Keyed on the one ladder's own bands (`degree_from_net`), so a band the ladder gains is refused here, never defaulted.
-_WEAR_BAND_SHARE = {Degree.OVERWHELMING: (0, 1), Degree.SUCCESS: (1, 2), Degree.PARTIAL: (1, 1), Degree.FAILURE: (2, 1)}
-
-
-def _wear_draw_rows(w: "World") -> Optional[tuple]:
-    """`(pool, ob_step)` when the fixture `wear_draw` is on, `None` when it is off (the control: today's exact rate, no draw taken). The two
-    `[CALIBRATE]` rows ship `None` (E-14), and an arm on an unset row REFUSES naming the row rather than drawing on a default (`H-523`)."""
-    if not w.fixtures.get("wear_draw"):
-        return None
-    rows = tuple(w.fixtures.get(name) for name in ("wear_draw_pool", "wear_draw_ob_step"))
-    for name, value in zip(("wear_draw_pool", "wear_draw_ob_step"), rows):
-        if value is None:
-            raise Unspecified(
-                f"`wear_draw` is on and the fixture `{name}` is unset", "B12a.10 / H-523",
-                needs=f"a value for `{name}` (a [CALIBRATE] row, set by B98); the control is `wear_draw: False`")
-    return rows
-
-
-def _drawn_wear(w: "World", site_id: str, rate: int, rows: tuple, keyed) -> int:
-    """The wear a Site takes this season under `wear_draw`: ONE keyed draw `(world_seed, tick, site id, "wear")`, the pool rolled by the one
-    roller (`roll_net_continuous`) against an obstacle of `wear_draw_ob_step` per point of `rate` (the kind's rate plus the lattice pull, so
-    strain makes a bad season likelier, not certain), graded on the one ladder, the band choosing the wear from `rate`
-    (`_WEAR_BAND_SHARE`). `rate` is nonzero here: a Site that wears nothing draws nothing (the eligibility is the caller's)."""
-    pool, ob_step = rows
-    ob = ob_step * rate
-    degree = degree_from_net(roll_net_continuous(pool, rng=keyed(site_id, "wear")), ob)
-    num, den = _WEAR_BAND_SHARE[degree]
-    return rate * num // den
-
-
 def _edges(w: "World", kind: str, floors_all: dict) -> tuple:
     """`(lowest, top)`: the lowest and the highest floor of the kind's `band_floors` cell. A kind whose cell is `{}` has no floor, so its one edge is
     the fixture `rupture_band` (B12a.64: a Site of such a kind is strained below it, and sound at or above it)."""
@@ -549,6 +517,27 @@ def dock_petitions(w: "World", token: Token) -> None:
                 emits="matter.docketed", subject=rid, causes=[first.id if first is not None else ROOT])
 
 
+def _short_of_a_years_food(w: "World") -> set:
+    """THE SETTLEMENTS WHOSE PEOPLE DO NOT HAVE A YEAR'S FOOD IN STORE (v19 FIELDS, decision B5): the grown food held where a town draws (its own stock, the towns
+    and lords' stores `world_q._beyond_towns` reaches for it) is less than a year of what all who eat at those towns ask. A town cut off has only its own."""
+    draw, reach, ask = world_q.subsistence_draw(w), world_q._beyond_towns(w), {}
+    towns = set(_rungs_of(w, world_q.HUNGER_KIND))
+
+    def year(rid: str) -> int:
+        if rid not in ask:
+            ask[rid] = len(SEASONS_OF_YEAR) * sum(n for k, n in world_q.demanded(w, rid, draw).items() if k in GROWN_KINDS)
+        return ask[rid]
+
+    out = set()
+    for town in towns:
+        pool = {town, *(reach[town] or ())} if town in reach else {town, *ancestry(w, town)}
+        under = {x for r in pool if r in towns for x in (r, *descendants(w, r))} | pool
+        held = sum((w.rungs[r].stores or {}).get(k, 0) for r in under if r in w.rungs for k in GROWN_KINDS)
+        if held < sum(year(r) for r in pool & towns):
+            out.add(town)
+    return out
+
+
 def _standing_ration(w: "World", larder_after: dict, short_seen: dict) -> bool:
     """B22.16 (`07_SE_campaign_supply_and_muster` (e); `standing_ration`): AN ARMY ABROAD EATS FROM ITS HOLDER'S TREASURY. Group `world_q.away` (the only reading of the army
     Records and the march MATTER makes) by the treasury of the march; for each, `settlements.provision` -- the field's own entry, on the same stock -- feeds the group's
@@ -701,16 +690,16 @@ def _card_store_share(w: "World", token: Token, place: str, args: dict, cause: s
     return []
 
 
-def _card_site_band(w: "World", token: Token, place: str, args: dict, cause: str) -> list:
-    """The first standing Site of that kind at or beneath the place falls one band: to just under the highest floor it stands at, or to nothing."""
+def _card_site_share(w: "World", token: Token, place: str, args: dict, cause: str) -> list:
+    """The first standing Site of that kind at or beneath the place loses that share of its condition, rounded up (v19 FIELDS, decision B1: a fifth)."""
     floors = w.fixtures.get("band_floors")[args["site"]]
     for s in _sites_of(w, place, args["site"]):
         if s.condition <= 0:
             continue
         before = s.condition
-        after = max((f for f in floors.values() if f <= before), default=1) - 1
+        after = before - -(-before * args["per_mille"] // PER_MILLE)
         mark = len(w._emitted_by_write)
-        w.write("condition", token, lambda s=s, after=after: setattr(s, "condition", max(0, after)), record_kind="Site", fieldname="condition",
+        w.write("condition", token, lambda s=s, after=after: setattr(s, "condition", after), record_kind="Site", fieldname="condition",
                 driver="Event", emits="condition.worn", subject=s.id, causes=[cause])
         worn = w._emitted_by_write[mark] if len(w._emitted_by_write) > mark else None
         return _crossings(w, s.id, floors, before, s.condition, worn.id if worn else None)
@@ -799,7 +788,7 @@ def _card_garrison_loss(w: "World", token: Token, place: str, args: dict, cause:
 
 
 #: `data/tensions.py::PLACE_EFFECTS` (`set_spell` writes nothing: `world_q.season_spell` reads the `card.spell` Event back), each through the gate.
-CARD_EFFECTS = {"store_share": _card_store_share, "site_band": _card_site_band, "body_step": _card_body_step, "garrison_loss": _card_garrison_loss}
+CARD_EFFECTS = {"store_share": _card_store_share, "site_share": _card_site_share, "body_step": _card_body_step, "garrison_loss": _card_garrison_loss}
 if set(CARD_EFFECTS) != set(tensions_data.PLACE_EFFECTS) - {"set_spell"}:
     raise Unspecified("the draw's effects are not the card loader's", "loop/matter.py", needs="one list of effects")
 
@@ -1285,24 +1274,28 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     emitted.extend(_arrival_harm(w, token))
 
     # -- CROWDS GROW, HEAD BY HEAD (B12b.38 as card FEED/1 re-forms it; closes CR-08's rising half) ----------
-    # `growth_rate` 0 is THE CONTROL: no draw, no write. Otherwise a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in
-    # `short_by_person`, not among `sub.falls`), in whose town nobody went short (`short_towns`), draws each of its heads at
-    # `growth_rate` a year, one keyed stream per cohort (`(world_seed, tick, pid, "growth")`), and gains what the draw gives up to the room in its home (`population` under
+    # `growth_rate` 0 is THE CONTROL: no draw, no write. Otherwise, in the harvest season, a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in
+    # `short_by_person`, not among `sub.falls`), in whose town nobody went short (`short_towns`) and whose town draws on a year's food (`_short_of_a_years_food`), draws each of its heads at
+    # `growth_rate`, one keyed stream per cohort (`(world_seed, tick, pid, "growth")`), and gains what the draw gives up to the room in its home (`population` under
     # `capacity`, the bound `migrate`'s `has_room` reads). `Person.weight` is the one field written; the count of persons is not touched. The write is MATTER's, beside the
     # falling thinning above (`write_matrix.yaml`'s `(Person, weight)` is `[MAT, CEN]`); CENSUS writes no clock (`holonic` §29). The population is read afresh per cohort,
     # so two cohorts of one town cannot both take its last place.
-    if growth:
+    if growth and world_q.season_term(w, "yield") > 0:      # once a year, in the harvest season, before the harvest is in: a store is judged when it is lowest
         homes = world_q.residence_of(w)      # a cohort that starved at this barrier is gone
         short_towns = {world_q.settlement_at(w, home_of_row[pid]) for pid in short_by_person} - {None}
+        lean_towns = _short_of_a_years_food(w)
         fell_pids = {f.pid for f in sub.falls}
         keyed = draw_factory(w.world_seed, lambda: w.tick)
-        chance = min(1.0, growth / len(SEASONS_OF_YEAR))
+        chance = min(1.0, growth)
         for pid in sorted(w.persons):
             person = w.persons[pid]
             home = homes.get(pid)
             if not person.is_cohort or home is None or person.body < scale_:
                 continue
-            if pid in short_by_person or pid in fell_pids or world_q.settlement_at(w, home) in short_towns:
+            if pid in short_by_person or pid in fell_pids:
+                continue
+            town = world_q.settlement_at(w, home)
+            if town in short_towns or town in lean_towns:
                 continue
             if person.under_way is not None and person.under_way.place is None:       # v17 M.D1: one on a road drew on no larder, and was not fed
                 continue
@@ -1442,9 +1435,6 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # v9 IN-35: the lattice coupling, read off every Site's opening condition BEFORE the parallel map
     # writes one (`_lattice_strain`). `{}` at the shipped weight 0, so `wear` below is today's.
     pull = _lattice_strain(w, scale)
-    # B12a.10: `None` at the shipped `wear_draw: False` (the control takes no draw and reads no row); else `(pool, ob_step)`, refused if unset.
-    draw_rows = _wear_draw_rows(w)
-    keyed_wear = draw_factory(w.world_seed, lambda: w.tick) if draw_rows else None
     w._in_parallel_map = True
     floors_all = w.fixtures.get("band_floors")
     # B12a.64: `{}` at the shipped weight 0 (no Site read, no row read, no draw taken); else the strained Sites and what bears on each, read BEFORE any wear is written.
@@ -1454,11 +1444,6 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
         # NO SILENT DEFAULT -- unregistered kind raises. Plus the coupling's pull: ONE wear write, so
         # one `condition.worn` and one crossing check per Site whatever moved it.
         wear = w.fixtures.wear(s.kind) + pull.get(s.id, 0)
-        # B12a.10: `wear` above stays the ELIGIBILITY (the check below) and the control's value; under `wear_draw` it is the RATE the band picks
-        # from, so a drawn 0 (Overwhelming, or half of 1) is the same unwritten Site as a wear of 0 (`H-135`), and the crossing below stays a
-        # comparison on the drawn condition.
-        if draw_rows and wear and s.condition:
-            wear = _drawn_wear(w, s.id, wear, draw_rows, keyed_wear)
         # `H-135`. A SITE WHOSE WEAR THIS SEASON IS 0 IS NOT WRITTEN: the closure branch of `World.write`
         # judges nothing, so a write that moved nothing would still trace as written and emit
         # `condition.worn` -- a fabricated success (`ID-9`). `before == s.condition` here, so no crossing

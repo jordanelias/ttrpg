@@ -46,7 +46,7 @@ from ..data.requires import (SPELL_STEM,
 from ..data.rosters import (
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
-    DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS,
+    DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
     RECIPES, RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
@@ -168,7 +168,7 @@ from ..trace_log import TRACE
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (ArmyCommand, ArmyOptionsQuery, Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
                      ProduceInput, Sitting, SpellInput, SubsistInput, Under, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
-from ..data.fixtures import ENTRY_DRAW_ON, LABOUR_OFF, PARLIAMENT_READINGS, SITE_YIELD, check_season_weather
+from ..data.fixtures import ENTRY_DRAW_ON, PARLIAMENT_READINGS, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition, troops as _troops
 
 
@@ -2087,12 +2087,19 @@ def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] 
     return draw_factory(w.world_seed, lambda: year)(region, "season_spell").pick(spells)
 
 
+def harvest_tick(w: World, tick: Optional[int] = None) -> int:
+    """THE LAST SEASON THAT BROUGHT A HARVEST IN, at or before `tick` (default `w.tick`): the newest one whose `season_terms` `yield` is above 0, which is autumn
+    (ED-SE-0106). `tick` itself where the year holds none, or none has come yet."""
+    at = w.tick if tick is None else tick
+    return next((t for t in range(at, max(-1, at - len(SEASONS_OF_YEAR)), -1) if season_term(w, "yield", t) > 0), at)
+
+
 def season_band_of(w: World, territory: Optional[str] = None, tick: Optional[int] = None) -> Optional[str]:
-    """B12b.09 (`16_PESSIMIST_WR_A` edit 4): THE BAND THIS TICK'S SEASON DRAW LANDED IN OVER `territory` -- `"Overwhelming"`, `"Success"`, `"Partial"` or
-    `"Failure"`, the key of `season_band_factors` -- or `None` with `season_factor_draw` at `()` (the control: nothing is drawn). THE ONE OWNER of the
-    draw `season_factor_of` reads its band factor by. The draw is keyed
-    `(world_seed, tick, territory, "season_factor")`, so asking twice agrees and no ordinal moves. Refuses a swept arm that is no year, as `season_factor_of` did. `tick` (default `w.tick`) recomputes a
-    PAST season's draw from its key (B21s.01): nothing is recorded during the run, so a reading after it asks again."""
+    """THE WEATHER OF THIS TICK'S SEASON OVER `territory` -- `"good"`, `"ordinary"` or `"bad"` (ED-SE-0106), the key of `season_band_factors` -- or `None` with
+    `season_factor_draw` at `()` (the control: nothing is drawn). THE ONE OWNER of the draw `season_factor_of` reads its factor by. The draw is keyed
+    `(world_seed, tick, territory, "season_factor")`, so asking twice agrees and no ordinal moves, and it is one draw on the one ladder read as three kinds
+    (`data/rosters.py::WEATHER_OF_BAND`). Refuses a swept arm that is no year. `tick` (default `w.tick`) recomputes a
+    PAST season's draw from its key: nothing is recorded during the run."""
     at = w.tick if tick is None else tick
     table = w.fixtures.get("season_factor_draw")
     check_season_weather(table, w.fixtures.get("season_spell_draw"))      # a swept arm is refused where it is read (the load reads the shipped one)
@@ -2100,7 +2107,7 @@ def season_band_of(w: World, territory: Optional[str] = None, tick: Optional[int
         return None
     pool = _sigma_leverage.pool_of(w.fixtures.get("season_endurance"), 0, w.fixtures.get("pool_add"), w.fixtures.get("pool_floor"))
     draw = draw_factory(w.world_seed, lambda: at)("world" if territory is None else territory, "season_factor")
-    return DEGREE_LABEL[degree_from_net(_sigma_leverage.roll_net_continuous(pool, rng=draw), season_term(w, "hardship", at) + season_spell(w, territory, at))]
+    return WEATHER_OF_BAND[degree_from_net(_sigma_leverage.roll_net_continuous(pool, rng=draw), season_term(w, "hardship", at) + season_spell(w, territory, at))]
 
 
 def territory_yield_scale_of(w: World, territory: Optional[str] = None) -> float:
@@ -2137,9 +2144,7 @@ def season_factor_of(w: World, territory: Optional[str] = None, tick: Optional[i
     base = w.fixtures.get("season_factor")
     band = season_band_of(w, territory, tick)       # `None` at the control: nothing drawn, the bare constant
     scale = territory_yield_scale_of(w, territory)       # B12b.45: a Tensions card's scale, 1.0 where none names the territory
-    if band is None:
-        return base * scale
-    return base * SEASON_BAND_FACTORS[band] * season_term(w, "yield", tick) * scale
+    return base * (1 if band is None else SEASON_BAND_FACTORS[band]) * season_term(w, "yield", tick) * scale
 
 
 def _site_rungs(w: World) -> list:
@@ -2151,40 +2156,27 @@ def _site_rungs(w: World) -> list:
 
 
 def labour(w: World, rung_id: str, under: Optional[dict] = None) -> float:
-    """B12c.02 (CP-T08-01, AM-E-12) -- THE HANDS AT A RUNG: the sum, over the persons `presence` lists at `rung_id` (the exact rung, as `share`
-    reads it), of `weight x body / body scale`, the body scale being `condition_scale` (a person at full body counts his whole weight, one at half
-    body half of it; B22.15: less the share of him that stands under arms, `under_arms_exact`). *"Every person present counts ... nobody is assigned and nobody is refused. Stored nowhere"*: it is read off the live `contain`
-    edges and the bodies every call. It WEIGHTS where `share` counts: a cohort of twenty is twenty hands, not one.
+    """THE HANDS AT A RUNG (v19 FIELDS): the free crowd heads `presence` lists at `rung_id` (the exact rung), a cohort's weight less the share of him under arms
+    (`under_arms_exact`: a soldier is not a farmer while he is a soldier). Heads, not health: a hungry town brings in as much as a fed one of its size, and only
+    losing people (a levy, a plague, death, flight) leaves it short.
 
-    ⚠ THE READ/WRITE ASYMMETRY (CLAUDE.md §0.1 pt 1): while `labour_mode` is `on`, the yield reads presence and bodies, so every writer of a `contain`
-    edge (`move`, `migrate`, `march`'s `_relocate`, `raze`'s cascade, the world's own placing) and of `Person.body` (`fight`, `tend`, MATTER's body
-    fall) now moves output. `labour_ratios` below is the one reader that turns it into a yield factor."""
-    scale = w.fixtures.get("condition_scale")
-    under = under_arms_exact(w) if under is None else under       # B22.15: A SOLDIER IS NOT A FARMER WHILE HE IS A SOLDIER -- the share of a weight unit a cohort has under arms is not its hands (`under` is the one read `labour_ratios` shares)
-    return ltr_sum(max(0, w.persons[pid].weight - under.get(pid, 0)) * w.persons[pid].body / scale for pid in presence(w, rung_id))
+    ⚠ THE READ/WRITE ASYMMETRY (CLAUDE.md §0.1 pt 1): the yield reads presence and weight, so every writer of a `contain` edge and of `Person.weight` moves output."""
+    under = under_arms_exact(w) if under is None else under
+    return ltr_sum(max(0, p.weight - under.get(pid, 0)) for pid in presence(w, rung_id) for p in (w.persons[pid],) if p.is_cohort)
 
 
 def labour_ratios(w: World) -> tuple:
-    """B12c.02: THE YIELD'S HANDS FACTOR, ONE PER RUNG -- `((rung, ratio), ...)` for every rung a Site stands on (`_site_rungs`), `ratio` being
-    `min(1, labour(w, rung) / sum(site_crew[kind] for the rung's producing Sites))`, so a person's hands are spent once however many Sites the rung
-    holds. A producing Site is one whose kind has a `site_yield` cell; its crew is `rosters.yaml: site_crew.hands[kind]`, and a producing kind with no
-    crew row is REFUSED rather than read as no crew. A rung whose producing Sites ask for no hands (the sum is 0) reads 1. `labour_mode` `off`
-    returns `()`, which `settlements.produce` reads as 1 at every rung, and reads nothing, so the control is today's season to the byte.
-    `MATTER` calls it once a season and hands it to `produce_input`."""
-    if w.fixtures.get("labour_mode") == LABOUR_OFF:
-        return ()
-    crews = roster_map("site_crew", "hands")
+    """SHORT OF HANDS (v19 FIELDS, ED-SE-0106): `((rung, ratio), ...)` for every rung a Site stands on (`_site_rungs`), the ONE state that makes a town bring in
+    less. `ratio` is `min(1, hands now / heads at its founding)` (`Fixtures hands_at_founding`); under 1 the town is short of hands. A rung the founding names
+    nobody for reads 1 with anyone there and 0 with no one. `MATTER` calls it once a season and hands it to `produce_input`."""
+    founded = dict(w.fixtures.get("hands_at_founding"))
     under = under_arms_exact(w)
-    crew_at: dict = {}
-    for s in sorted(w.sites.values(), key=lambda x: x.id):
-        if not SITE_YIELD.get(s.kind):
-            continue
-        if s.kind not in crews:
-            raise Unspecified(f"Site {s.id!r} is a {s.kind!r}, which `site_yield` produces from and `rosters.yaml: site_crew` gives no hands", "rosters.yaml: site_crew",
-                              needs="a `hands:` row for the kind, or no `site_yield` cell for it",
-                              law="B12c.02 -- a producing kind with no crew would read as no crew needed, and its yield would ignore the hands silently")
-        crew_at[s.rung] = crew_at.get(s.rung, 0) + crews[s.kind]
-    return tuple((rid, min(1, labour(w, rid, under) / crew_at[rid]) if crew_at.get(rid) else 1) for rid in _site_rungs(w))
+    out = []
+    for rid in _site_rungs(w):
+        hands = labour(w, rid, under)
+        need = founded.get(rid)
+        out.append((rid, min(1, hands / need) if need else (1 if hands else 0)))
+    return tuple(out)
 
 
 def season_factors_by_rung(w: World) -> tuple:
@@ -2547,15 +2539,16 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
                 kept[k] += max(0, (w.rungs[r].stores or {}).get(k, 0) - need.get(k, 0))
         if any(kept[k] >= missing[k] for k in short):
             return CUT_OFF
-    failed, hands, scale = DEGREE_LABEL[Degree.FAILURE], dict(labour_ratios(w)), w.fixtures.get("condition_scale")
+    at = harvest_tick(w)
+    hands, scale = dict(labour_ratios(w)), w.fixtures.get("condition_scale")
     lost: dict = {}
     for s in w.sites.values():
         ground = enclosing_territory(w, s.rung) if s.rung in fed_by else None
-        if ground is None or season_band_of(w, ground) != failed:
+        if ground is None or season_band_of(w, ground, at) != "bad":
             continue
         for k, base in (SITE_YIELD.get(s.kind) or {}).items():
             if k in GROWN_KINDS:
-                lost[k] = lost.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, ground))
+                lost[k] = lost.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, ground, at))
     return HARVEST_FAILED if any(lost.get(k, 0) >= missing[k] for k in short) else TOO_MANY_MOUTHS
 
 
@@ -3250,7 +3243,7 @@ def failed_harvest_at(w: World, rung_id: str) -> bool:
     rung = w.rungs.get(rung_id)
     if rung is None or rung.kind != HUNGER_KIND:
         raise InstrumentDefect(f"`failed_harvest_at` asked of {rung_id!r}, which is not a {HUNGER_KIND!r} rung")
-    if season_band_of(w, enclosing_territory(w, rung_id)) != DEGREE_LABEL[Degree.FAILURE]:
+    if season_band_of(w, enclosing_territory(w, rung_id), harvest_tick(w)) != "bad":
         return False
     stores = [w.rungs[rid].stores or {} for rid in _subtree(w, rung_id) if rid in w.rungs]
     seasons = w.fixtures.get("dearth_store_seasons")
@@ -8573,6 +8566,24 @@ def wounded_with(w: World, p: Person) -> tuple:
     return tuple(out)
 
 
+def _fabric_news_of(w: World, p: Person) -> dict:
+    """`{site: kind}`: the newest claim of a `fabric_news` kind `p` holds about each Site, by `(when, lap, ledger position)`, `wounded_with`'s rule."""
+    news = FABRIC_NEWS["lowers"] | FABRIC_NEWS["raises"] | FABRIC_NEWS["begun"]
+    newest: dict = {}
+    for i, c in enumerate(p.ledger):
+        if c.predicate not in news or c.subject not in w.sites:
+            continue
+        key = (c.when, c.lap, i)
+        if c.subject not in newest or key > newest[c.subject][0]:
+            newest[c.subject] = (key, c.predicate)
+    return {sid: kind for sid, (_key, kind) in newest.items()}
+
+
+def worn_known(w: World, p: Person) -> frozenset:
+    """v19 FIELDS: THE RUNGS WHERE `p` KNOWS A BUILT THING THAT PRODUCES (a kind with a `site_yield` cell) WAS LEFT WORSE, by his own newest news of it. It reads no condition."""
+    return frozenset(w.sites[sid].rung for sid, kind in _fabric_news_of(w, p).items() if kind in FABRIC_NEWS["lowers"] and SITE_YIELD.get(w.sites[sid].kind))
+
+
 def fabric_known(w: World, p: Person) -> tuple:
     """((site, class), ...) FOR THE SITES STANDING AT THE RUNG `p` STANDS IN (B12c.07, `14_VERBS_MATERIAL_A` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
     `questions_for` and `restore`'s `referent_class`]) about which the NEWEST claim of a `fabric_news` kind (`rosters.yaml: fabric_news`) in his OWN ledger is a `lowers` kind
@@ -8583,20 +8594,13 @@ def fabric_known(w: World, p: Person) -> tuple:
     A fabric that fell with nobody to see it is stamped for nobody (FI-01 R-03), and one he heard of at another rung is stamped when he stands there. The claim must be
     about a Site (`(site, kind, True)`, the deposit WITNESS makes of the Event's subject); a claim about anything else is no news of a fabric. Resolver-side and read-only.
     `()` for a person who has heard of no fabric, and with `fabric_news.lowers` and `begun` empty (the control arm)."""
-    lowers, raises, begun = FABRIC_NEWS["lowers"], FABRIC_NEWS["raises"], FABRIC_NEWS["begun"]
-    news = lowers | raises | begun
-    newest: dict = {}
-    for i, c in enumerate(p.ledger):
-        if c.predicate not in news or c.subject not in w.sites:
-            continue
-        key = (c.when, c.lap, i)
-        if c.subject not in newest or key > newest[c.subject][0]:
-            newest[c.subject] = (key, c.predicate)
+    lowers, raises = FABRIC_NEWS["lowers"], FABRIC_NEWS["raises"]
+    newest = _fabric_news_of(w, p)
     here = place_of(w, p.id) if newest else None       # `place_of` alone rebuilds `home_map` per call: asked only of a man who holds news
     if here is None:
         return ()
     return tuple((sid, WORN_CLASS if kind in lowers else UNFINISHED_CLASS)
-                 for sid, (_key, kind) in sorted(newest.items())
+                 for sid, kind in sorted(newest.items())
                  if kind not in raises and w.sites[sid].rung == here)
 
 
@@ -9334,7 +9338,7 @@ OCCASION_TERMS = (
     "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
     "occupation", "withdrawal", "held",            # B23.04, S-R04.c4.05, B23.17 (below)
     "party", "restrained", "accused",              # S-R04.c3.02, B32.24, B32.25 (below)
-    "breach", "due", "errand_at")                   # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
+    "breach", "due", "errand_at", "mend_at")                   # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
@@ -10275,7 +10279,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
         sitters = tuple((i, "vacancy") for i in (*known_persons(p.ledger, p.id), p.id, *_commission_addressees(p)) if i not in gone and (w.class_of(i) is None or may_sit(w, i))) if any(n == "vacancy" and ids for n, ids in terms) else ()
         stamped = _stamped(head, added, w, held,
                            tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs) + sitters
-                           + tuple((ERRAND_SEP.join(row), "errand_at") for row in errand_rows), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
+                           + tuple((ERRAND_SEP.join(row), "errand_at") for row in errand_rows)
+                           + (tuple((rid, "mend_at") for rid in sorted(worn_known(w, p))) if errand_rows else ()), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
         out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
     # ARE ABOUT (`leads_named`), as the occasion `lead`, NAMED ONLY: no classed referent is added, so formation is untouched and only the occasion's worth reads it. Rides the question
@@ -12688,7 +12693,7 @@ def _errand_rows(w: World, p: Person) -> tuple:
     seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts]
     if not seats:
         return ()
-    needy = places_in_need(w, p)
+    needy = tuple(sorted({*places_in_need(w, p), *worn_known(w, p)}))
     if not needy:
         return ()
     out: set = set()
