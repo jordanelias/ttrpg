@@ -110,7 +110,7 @@ def test_a_requisition_of_a_listed_rung_is_unlicensed_until_the_count_is_held(mo
     from engine.season.loop import resolve as _resolve_mod      # B12c.13: `requisition` is a drawn row, a Partial takes half: plant the Success so the whole ask is what is read
     monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
     assert _kinds(_fold(w, d, _requisition("rq_ok"))) == ["requisition.taken"] and w.rungs["S"].stores["grain"] == held - 5
-    # v19 LEVY: no count on land the seat's lord holds, or a man sworn to his seat holds; land another holds still needs one. An OFFICER (a seat on ground its holder does not hold) levies only what
+    # v19 LEVY: no count on land the seat's lord holds; land another holds, a sworn vassal's too, still needs one. An OFFICER (a seat on ground its holder does not hold) levies only what
     # the ground's holder holds himself, and no count licenses him for another's.
     def levy(holder_of_s, sworn=False, officer=False, count=False):
         w, d = _world()
@@ -133,7 +133,8 @@ def test_a_requisition_of_a_listed_rung_is_unlicensed_until_the_count_is_held(mo
         return kinds
 
     assert levy(DUKE) == ["requisition.taken"]
-    assert levy("p_mid", sworn=True) == ["requisition.taken"]
+    assert levy("p_mid", sworn=True) == ["requisition.unlicensed"]      # a vassal's land is his own: the oath is no leave
+    assert levy("p_mid", sworn=True, count=True) == ["requisition.taken"]
     assert levy("p_mid") == ["requisition.unlicensed"]
     assert levy("p_mid", count=True) == ["requisition.taken"]
     assert levy(DUKE, officer=True) == ["requisition.taken"]

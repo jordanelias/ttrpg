@@ -157,7 +157,7 @@ from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, sea
 from ..state.gate import sworn_to
 # B21.58 (A-20): `at_war`'s last line asks the gate's `may_wage` of each live commit's subject.
 from ..state.gate import commands_a_seated, may_admit, may_declare, may_levy, may_wage
-from ..state.gate import is_sworn_to, seat_hold          # v19 LEVY (a vassal is sworn); M.B3: `under` asks that the giver sits in the seat
+from ..state.gate import seat_hold          # M.B3: `under` asks that the giver sits in the seat
 # B21b.18 (CP-T09-09): a plot's shape and its one reader live in the gate (`may_recruit` asks it too); `plot_id`, `plot_held`, `plot_targets` below compose on them.
 from ..state.gate import PLOT_PREDICATE, is_plot
 from ..state.ids import H, ROOT, draw_factory
@@ -6913,9 +6913,9 @@ def refusals(events, w: World) -> dict:
 
 def _levy_standing(w: World, actor: Optional[str], obj, via: str) -> tuple:
     """v19 LEVY: `(own, officer)` for a levy on `obj` through the seat `via`. THE SEAT'S LORD is the holder of the ground the seat sits on where someone else holds it (the actor is then an
-    OFFICER, and serves him only if the seat is of the lord's faction), else the actor himself. `own`: the land is held (`governing_hold`) by the actor, by that lord, or by a person sworn to a seat he holds
-    (a vassal or deputy; until ORDERS lets such a one refuse, their land is levied as his own). An OFFICER takes only what the lord holds himself, never a vassal's
-    [ASSUMPTION; Jordan to correct: who an officer serves, and that a vassal's land is the lord's own]."""
+    OFFICER, and serves him only if the seat is of the lord's faction), else the actor himself. `own`: the land is held (`governing_hold`) by the actor or by that lord. A SWORN VASSAL'S LAND IS THE
+    VASSAL'S, not the lord's: a rung with a holder of its own is that holder's, and taking from it needs the council's leave (an order the vassal may defy is ORDERS')
+    [ASSUMPTION; Jordan to correct: who an officer serves]."""
     seat = w.offices.get(via)
     ground = governing_hold(w, seat.rung) if seat is not None and seat.rung is not None else None
     officer = ground is not None and ground.subject != actor
@@ -6923,8 +6923,7 @@ def _levy_standing(w: World, actor: Optional[str], obj, via: str) -> tuple:
     if officer and seat_faction(w, via) != faction_holding(w, lord):
         lord = None
     held = governing_hold(w, obj)
-    own = held is not None and (held.subject == actor or lord in w.persons and (held.subject == lord or not officer and any(is_sworn_to(w, held.subject, t.object) for t in w.seat_holds(lord))))
-    return own, officer
+    return held is not None and held.subject in (actor, lord), officer
 
 
 def consented(w: World, actor: Optional[str], obj, via: Optional[str] = None, verb: Optional[str] = None) -> bool:
