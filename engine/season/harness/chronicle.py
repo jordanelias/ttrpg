@@ -1,4 +1,5 @@
-"""`harness.chronicle` -- a render of ONE seed's deepest cross-person chain, read OUTSIDE the simulation.
+"""`harness.chronicle` -- one seed's history, read OUTSIDE the simulation: by default each season told in sentences (`story`, v19 WORDS); under `--trace` (and the flags that imply it) the
+chain below.
 
 Plan position IN-37 (`STORY-READ`). `harness/storybar.py::read` already classifies every act's
 antecedents and computes its cross-person chain depth; this module composes on it and does one more
@@ -66,7 +67,7 @@ its move codes over the whole log and owns that tabulation; this block maps noth
 
 THE REASON FOR EACH ACT (B09.16, `--chains`). Before the chain-end block, one line per act of the printed chain, `<act id> | for: <occasion.source>
 <occasion.about>` (`occasion_line`): the question the act answered, read from the Scene the act store keeps beside the act
-(`World.acts.scene_of`), never from the driver. It is the store's first reader. The deciding term (`Scene.decided`, B10.05) is
+(`World.acts.scene_of`), never from the driver. It is the store's first reader. The deciding term (`Act.decided`, B10.05) is
 printed on the chain's per-act line (`lines`, `render`), where the caller hands in the act store.
 [ASSUMPTION; medium; Jordan to correct; revert: delete the reader]
 
@@ -126,24 +127,28 @@ from typing import NamedTuple, Optional
 
 from ..data.files import TELLING_YAML
 from ..data.matrix import MATRIX
+from ..data.rosters import OCCASION_ANSWERS
 from ..data.rosters import ERA_CONDITIONS, ERA_RULE_STANDINGS, ERA_UNKNOWN, HEAD_SEATS, SEASONS_OF_YEAR, STRIFE_KINDS, load_yaml
 from ..data.rosters import PERSON_DIED
-from ..data.verbs import VERB_TABLE
+from ..data.geography import capitals
+from ..data.verbs import EVENT_KINDS, VERB_TABLE
 from ..loop.matter import TERM_CLOSE_KINDS, TERM_LAPSED
 from ..queries.cache import deposit_index
 from ..queries.inputs import (DISMISSED_STAGE, EXCHANGE_CELLS, FAILED_STAGE, VOIDED_KIND, is_adjourned, is_answered, is_dismissed, is_excluded, is_failed,
                               is_filed, is_first, is_voided)
+from ..decision import choose as CHOOSE
 from ..decision import sheet as SHEET
 from ..gaps import Unspecified
 from ..queries import world_q
-from ..queries.person_q import SOURCE_TAG, account, regard_parts
+from ..queries.person_q import SOURCE_TAG, _seen_index, account, deed_doer, regard_parts
 from ..queries.world_q import LAPSED_KIND
 from ..state.attribution import causing_act, event_by_id
 from ..state.carriers import View, interior_of, is_clock_stage, subject_of
+from ..data import tensions as tensions_data
 from . import arc as ARC
 from . import storybar as SB
 from .corpus_run import act_first_tick, closed_by, death_key, emits_and_writes_nothing
-from .act_render import _kinds, _name, _shapes, deepest_chain, lines, render, rolled_text   # noqa: F401  (moved; re-bound for their readers)
+from .act_render import Words, _kinds, _name, _shapes, deepest_chain, lines, render, rolled_text   # noqa: F401  (moved; re-bound for their readers)
 from ..boot.realm import build_realm
 
 
@@ -226,6 +231,7 @@ def focus_tags(log, act_of: dict, account_rows) -> dict:
 
 #: The fields a template of each table may name: what `tell` has to put in.
 ERA_FIELDS = ("holder", "year")
+SENTENCE_FIELDS = ("who", "whom", "to")
 STORY_FIELDS = ("subject", "place")
 #: A key member that stands for any, and the two members that stand for none (an era under no condition; a subject the world holds no class of).
 ANY, NO_CONDITION, NO_CLASS = "*", "none", "none"
@@ -237,6 +243,20 @@ class Telling(NamedTuple):
     era: dict
     story: dict
     named: dict
+    sentences: dict            # v19 WORDS: the sentence tables `act_render.Words` reads, each as the file holds it
+    unattributed: dict
+    stems: dict
+    forms: dict
+    stakes: dict
+    reasons: dict
+    occasions: dict
+    weights: dict
+    with_the: dict
+    per_season: int
+
+
+#: The sections of `telling.yaml` beyond `meta`, `era_names` and `story_names`, each a mapping, and the keys each must hold.
+SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "stakes", "reasons", "occasions", "weights", "with_the")
 
 
 def era_template(t: Telling, standing: str, condition: str, regard: str) -> Optional[str]:
@@ -289,13 +309,36 @@ def _table(rows, section: str, keys: tuple, members: dict, fields: tuple) -> dic
 
 
 def load_telling(text: Optional[str] = None) -> Telling:
-    """`telling.yaml`, loaded and refused by name (`text` is the file's contents for a caller that plants rows; `None` reads `TELLING_YAML`). Refused: a section other than `meta`, `era_names`
-    and `story_names`; a `meta` with no `authority`; a key outside its roster (`rosters.yaml: era_rule_standings`, `era_conditions`, `decision/sheet.py::REGARD_BANDS`, the `strife_kinds`
+    """`telling.yaml`, loaded and refused by name (`text` is the file's contents for a caller that plants rows; `None` reads `TELLING_YAML`). Refused: a section other than `meta`, `era_names`,
+    `story_names`, `per_season` and `SENTENCE_SECTIONS`; an Event kind with no sentence of its own; a `meta` with no `authority`; a key outside its roster (`rosters.yaml: era_rule_standings`, `era_conditions`, `decision/sheet.py::REGARD_BANDS`, the `strife_kinds`
     `opens` and `joins` kinds, the `write_matrix.yaml` record kinds); a template naming a field its table lacks; a row with a key it does not hold; a key twice; and a table in which some
     combination of roster members finds no template (a line would be nameless). The one loader: nothing else reads the file."""
     doc = load_yaml(TELLING_YAML.read_text(encoding="utf-8") if text is None else text) or {}
-    if set(doc) != {"meta", "era_names", "story_names"}:
-        _refuse_telling(f"`telling.yaml` holds the sections {sorted(doc)}", "top level", "exactly meta, era_names and story_names")
+    sections = {"meta", "era_names", "story_names", "per_season", *SENTENCE_SECTIONS}
+    if set(doc) != sections:
+        _refuse_telling(f"`telling.yaml` holds the sections {sorted(doc)}", "top level", f"exactly {sorted(sections)}")
+    for name in SENTENCE_SECTIONS:
+        if not isinstance(doc[name], dict) or not doc[name]:
+            _refuse_telling(f"`{name}` is not a non-empty mapping", name, "a mapping")
+    if not isinstance(doc["per_season"], int) or isinstance(doc["per_season"], bool) or doc["per_season"] < 1:
+        _refuse_telling(f"`per_season` is {doc['per_season']!r}", "per_season", "a whole number above 0")
+    told = doc["sentences"]
+    if set(told) != set(EVENT_KINDS):
+        _refuse_telling(f"`sentences` lacks {sorted(set(EVENT_KINDS) - set(told))} and holds unknown {sorted(set(told) - set(EVENT_KINDS))}",
+                        "sentences", "one sentence for each Event kind (`data/verbs.py::EVENT_KINDS`)")
+    if len(set(told.values())) != len(told):
+        _refuse_telling("two Event kinds share a sentence", "sentences", "a sentence of its own for each kind")
+    for name, fields in (("sentences", SENTENCE_FIELDS), ("unattributed", SENTENCE_FIELDS), ("stems", ("whom", "value")), ("forms", ("to", "about"))):
+        for key, text in doc[name].items():
+            if not isinstance(text, str) or not text or set(_field_names(text)) - set(fields):
+                _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")
+    strays = sorted({*(k.partition("@")[0] for k in doc["unattributed"]), *(k for k in doc["weights"] if k != "capital")} - set(EVENT_KINDS))
+    strays += sorted(set(doc["reasons"]) ^ {n for n in CHOOSE.TERM_NAMES if n != "occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS))
+    if strays:
+        _refuse_telling(f"`unattributed`, `weights`, `reasons` or `occasions` miss or hold {strays}", "tables", "an Event kind, a term of the score, or an occasion")
+    for name in ("stems", "forms", "stakes"):
+        if "*" not in doc[name]:
+            _refuse_telling(f"`{name}` has no `*` row", name, "a row for what no other row names")
     if not isinstance(doc["meta"], dict) or not isinstance(doc["meta"].get("authority"), str) or not doc["meta"]["authority"]:
         _refuse_telling("`meta.authority` is absent", "meta", "an `authority` string saying what the file is")
     standings, conditions = (*ERA_RULE_STANDINGS, ERA_UNKNOWN), (*ERA_CONDITIONS, NO_CONDITION)
@@ -312,7 +355,8 @@ def load_telling(text: Optional[str] = None) -> Telling:
     kinds = sorted(STRIFE_KINDS["opens"] | STRIFE_KINDS["joins"])
     t = Telling(_table(keyed, "era_names", ("standing", "condition", "regard"),
                        {"standing": standings, "condition": conditions, "regard": SHEET.REGARD_BANDS}, ERA_FIELDS),
-                _table(doc["story_names"], "story_names", ("opened_on", "class"), {"opened_on": kinds, "class": classes}, STORY_FIELDS), named)
+                _table(doc["story_names"], "story_names", ("opened_on", "class"), {"opened_on": kinds, "class": classes}, STORY_FIELDS), named,
+                **{name: doc[name] for name in SENTENCE_SECTIONS}, per_season=doc["per_season"])
     for s in standings:
         for c in conditions:
             for r in SHEET.REGARD_BANDS:
@@ -657,7 +701,7 @@ def occasion_line(w, act_id: str) -> str:
     driver, prints the same line. `for: (no scene)` for an act the store does not hold, or one released in no Scene
     (a hand-built act); `for: (no occasion)` for a Scene that carried no question. Reads only.
 
-    NOT PRINTED HERE: the deciding term. It is `Scene.decided` (B10.05), stamped by `decision/` where the Scene is
+    NOT PRINTED HERE: the deciding term. It is `Act.decided` (B10.05), stamped by `decision/` where the Scene is
     packed and printed on the chain's per-act line (`lines`); this line stays the question alone."""
     sc = w.acts.scene_of(act_id)
     if sc is None:
@@ -873,6 +917,177 @@ def render_propagation(seed, seasons: int, cap, res: dict) -> str:
 
 
 # ---------------------------------------------------------------------------------------------
+# THE SEASON TELLING (v19 WORDS; WLD-007, WLD-013, WLD-034, SEAT-004, SEAT-009). Every season in turn, its largest events first, each in a sentence with what led to it
+# and why its doer chose it. Reads the finished world and writes nothing.
+# ---------------------------------------------------------------------------------------------
+
+#: The kinds whose weight `telling.yaml`'s `capital` adds to where they fall on the seat of a land.
+PROMPT_STEMS = ("ought", "stores", "held_by")
+FALLS = ("rung.seized", "rung.razed", "place.surrendered", "field.won", "field.unopposed", "siege.pressed")
+#: Of those, the ones by which the seat of a land changes hands or is destroyed: only these are said to be its fall.
+TAKES = ("rung.seized", "rung.razed", "place.surrendered")
+
+
+def _about_of(e) -> Optional[str]:
+    """What an act-less Event concerns: the first thing it wrote, else the first it read."""
+    if e.changes:
+        return e.changes[0].subject
+    return e.observed[0].subject if e.observed else None
+
+
+def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = None, cards: Optional[dict] = None, unspoken: Optional[list] = None) -> list:
+    """THE CHRONICLE: the lines of every season `w` has run. An ITEM is one act with its Events, or one Event no act caused. A season's items with a weight are told largest
+    first (a fall at the seat of a land first of all), `per_season` of them; an item many others answered weighs more. Under each, what led to it (its prompt, two steps back,
+    else what its doer had just learned or was after) and the term that decided the choice. `names` is `{person id: name}` of the dead; `unspoken` (a one-item list) counts the acts told that nothing spoke for."""
+    t = telling() if t is None else t
+    words = Words(w, t, names or {})
+    cards = {c.id: c.text for c in tensions_data.deck()} if cards is None else cards
+    seats = capitals()
+    log = [e for e in w.log if e.kind != "claim.deposited"]
+    order = {e.id: i for i, e in enumerate(log)}
+    items, key_of = {}, {}
+    for e in log:
+        a = act_of.get(e.id)
+        key = a.id if a is not None else e.id
+        items.setdefault(key, (a, []))[1].append(e)
+        key_of[e.id] = key
+
+    def fall_at(e) -> Optional[str]:
+        a = act_of.get(e.id)                        # an act's own subject: a seizure writes the holding, not the town
+        where = subject_of(a) if a is not None else _about_of(e)
+        return where if e.kind in FALLS and where in seats else None
+
+    def weight(e) -> int:
+        return t.weights.get(e.kind, 0) + (t.weights["capital"] if fall_at(e) else 0)
+
+    head = {k: max(evs, key=weight) for k, (_a, evs) in items.items()}
+
+    by_id = {e.id: e for e in log}
+
+    def prompt_of(k) -> tuple:
+        """`(item key, the prompting Event or None)`: an act's prompt is an Event's id or an act's; an Event no act caused cites its first cause, but a card none (the draw chains
+        one card to the last at its place, which did not cause it)."""
+        a, evs = items[k]
+        p = a.prompt if a is not None else None if evs[0].kind == "card.drawn" else next((c for c in evs[0].causes if c in key_of), None)
+        return key_of.get(p, p), by_id.get(p)
+
+    def prompt_of_item(k) -> Optional[str]:
+        p = prompt_of(k)[0]
+        return p if p in items and p != k else None
+
+    answered = Counter(p for p in map(prompt_of_item, items) if p is not None)
+    seen_index: dict = {}
+
+    def sentence(k, e=None) -> str:
+        a, _evs = items[k]
+        e = e or head[k]                    # a cause is told by the Event that prompted, not by the largest thing its act did
+        if a is not None:
+            where = words.where(a.actor, e.emitted_at)
+        else:
+            about = _about_of(e)
+            where = words.place(about) if about in w.rungs else words.where(about, e.emitted_at) if about else ""
+        if e.kind == "card.drawn" and e.observed:
+            card = str(e.observed[0].predicate).partition(":")[2]
+            return f"At {words.name(e.observed[0].subject)}, {cards.get(card) or 'something befell the place'}"
+        if a is not None:
+            text = words.act(a, e.kind, e.changes[0].subject if e.changes else None)
+        else:
+            text = words.fact(e.kind, "", words.name(_about_of(e)) if _about_of(e) else "", "")
+            store = next((o for o in e.observed if str(o.predicate).startswith("stores:")), None)
+            if e.kind == "stores.changed" and store is not None:
+                text = f"{words.name(store.subject)} had {store.value} measures of {str(store.predicate)[7:].replace('_', ' ')} in store"
+        there = a is not None and subject_of(a) in w.rungs and e.kind not in ("march.declared", "travel.set_out")      # what was done was done to a place
+        if where and where not in text and not there:
+            text += f", {'from' if e.kind in ('march.declared', 'travel.set_out') else 'at'} {where}"
+        fallen = fall_at(e)
+        if fallen and e.kind in TAKES:
+            text += f" ({seats[fallen]}: a capital has fallen)"
+        return text[:1].upper() + text[1:]
+
+    def cause(k, p, e) -> str:
+        """The Event that prompted `k`, as its cause. A change in a store is told only as the want it answered; the figure in store says nothing of why."""
+        a = items[k][0]
+        if (e or head[p]).kind != "stores.changed":
+            return sentence(p, e)
+        place = words.name(_about_of(e or head[p]))
+        if a is None:
+            return ""
+        if a.verb == "riot":
+            return f"the people of {place} were hungry"
+        return f"{place} was in want" if a.verb in ("petition", "dispatch") else ""
+
+    def led_by(k) -> list:
+        out, seen, at = [], {k}, k
+        while len(out) < 2:
+            p, e = prompt_of(at)
+            if p is None or p not in items or p in seen:
+                break
+            said = cause(at, p, e)
+            if not said:
+                break
+            out.append(said)
+            seen.add(p)
+            at = p
+        if out:
+            return [("what led to it: " if i == 0 else "and before that: ") + s for i, s in enumerate(dict.fromkeys(out))]
+        a = items[k][0]
+        sc = None if a is None else w.acts.scene_of(a.id)
+        q = getattr(sc, "occasion", None)
+        if q is None or subject_of(a) not in q.asked_about():     # formed on a standing matter stamped on the question, which the question did not cause
+            return []
+        if q.source == "claim_landed":
+            ledger = getattr(w.persons.get(a.actor), "ledger", ())
+            c = next((c for c in ledger if c.id == q.about), None)
+            if c is None or (str(c.predicate) not in t.sentences and str(c.predicate).partition(":")[0] not in PROMPT_STEMS):
+                return []       # a claim that only says a thing exists, or was seen, prompts nothing a reader can follow
+            seen = seen_index.get(a.actor)
+            if seen is None:
+                seen = seen_index[a.actor] = _seen_index(ledger)
+            return [f"after hearing that {words.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or '')}"]
+        if q.source == "need" and q.about in w.propositions:
+            return [f"in pursuit of {words.proposition(q.about)}"]
+        return []
+
+    def why(k, led: list) -> str:
+        a = items[k][0]
+        said = []
+        for label in (a.decided.split("+") if a is not None and a.decided else []):
+            term, _, name = label.partition(":")
+            if name and not led:                    # an occasion, where no line above has said what led to it
+                said.append(t.occasions[name])
+            elif term in t.reasons:
+                said.append(t.reasons[term])
+        return ("because " + ", and because ".join(said)) if said else ""
+
+    n = len(SEASONS_OF_YEAR)
+    out: list = []
+    unspoken = [0] if unspoken is None else unspoken
+    for season in sorted({e.emitted_at for e in head.values()}):
+        here = [k for k in items if head[k].emitted_at == season and weight(head[k]) > 0]
+        rank = {k: (not fall_at(head[k]), -(weight(head[k]) + 5 * min(answered[k], 5)), order[items[k][1][0].id]) for k in here}
+        chosen = sorted(here, key=rank.get)[:t.per_season]
+        chosen.sort(key=lambda k: (not fall_at(head[k]), order[items[k][1][0].id]))
+        out.append(f"{str(SEASONS_OF_YEAR[season % n]).title()} of year {season // n}")
+        told: dict = {}
+        for k in chosen:
+            text = sentence(k)
+            if text in told:
+                told[text][1] += 1
+                continue
+            led = led_by(k)
+            reason = why(k, led)
+            if items[k][0] is not None and not items[k][0].decided:
+                unspoken[0] += 1
+            told[text] = [[*led, *([reason] if reason else [])], 1]
+        for text, (under, times) in told.items():
+            out.append(f"  {text}{'' if times == 1 else f' ({times} times)'}.")
+            out += [f"      {line}." for line in under]
+        if not told:
+            out.append("  Nothing of note happened.")
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
 # CLI.
 # ---------------------------------------------------------------------------------------------
 
@@ -899,12 +1114,14 @@ def main(argv=None) -> int:
                     help="print the propagation reading INSTEAD of the chain: how far the played world's state "
                          "differs from the same built world where nobody acts (three columns: entries moved by "
                          "persons, executed answers outside writing, terminal Events answered); a reading, no bar")
-    ap.add_argument("--pick", choices=("close", "depth"), default="close",
+    ap.add_argument("--pick", choices=("close", "depth"), default=None,
                     help="the chain's END: `close` (default) an act whose own Event writes a closing cell, the rarest kind first (the depth rule "
                          "where none did, and the header says so); `depth` the act of greatest cross-person depth, as before B36.06")
     ap.add_argument("--focus", metavar="PID", default=None,
                     help="no default: tell only the acts PID's own ledger holds a claim of (queries/person_q.py::account), each line tagged "
                          "saw / inferred / told by how the claim came to be held")
+    ap.add_argument("--trace", action="store_true",
+                    help="print one chain of acts as a trace (kinds, rolls, ids) instead of the telling; --pick, --all-acts, --chains and --focus each imply it")
     args = ap.parse_args(argv)
     if args.chains and args.min_depth is None:
         ap.error("--chains requires --min-depth (no default)")
@@ -915,9 +1132,23 @@ def main(argv=None) -> int:
         print(render_propagation(args.seed, args.seasons, args.cap, propagation(base, args.seasons)))
         return 0
 
+    trace = args.trace or args.pick is not None or args.all_acts or args.chains or args.focus is not None
+    args.pick = args.pick or "close"
     season_lines: list = []                      # `--focus`: one reading per season, taken as each ends in the one run (`focus_season_lines`)
-    w, d, bounds = SB.drive(args.seed, args.seasons, args.arm, args.cap,
-                            on_season=None if args.focus is None else lambda w_, _summary, _n: season_lines.extend(focus_season_lines(w_, args.focus, w_.tick)))
+    names: dict = {}                             # everyone the run saw, the dead with them: the cast as built, then each season's
+    if not trace:
+        names.update({pid: p.name for pid, p in build_realm(args.seed, args.cap).persons.items() if p.name})
+
+    def season_end(w_, _summary, _n) -> None:
+        names.update({pid: p.name for pid, p in w_.persons.items() if p.name})
+        if args.focus is not None:
+            season_lines.extend(focus_season_lines(w_, args.focus, w_.tick))
+
+    w, d, bounds = SB.drive(args.seed, args.seasons, args.arm, args.cap, on_season=season_end)
+    if not trace:
+        print(f"chronicle seed={args.seed} seasons={args.seasons} arm={args.arm} cap={args.cap} PYTHONHASHSEED={os.environ.get('PYTHONHASHSEED')}")
+        print("\n".join(story(w, d.act_of, names)))
+        return 0
     consequence = ARC.consequence_acts(w, d.act_of)
     cut = None
     if not args.all_acts:

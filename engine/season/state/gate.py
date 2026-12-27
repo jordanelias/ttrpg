@@ -911,6 +911,13 @@ def _gave_up(w: "World", actor: str, seat: str) -> bool:
     return p is not None and any(t.kind == "hold" and t.object == seat and not t.live and not t.ran_out for t in p.tenures)
 
 
+def ban_reaches(w: "World", person: str, at: Optional[str]) -> bool:
+    """IS `person` UNDER A LIVE `ban` whose seat reaches the rung `at` (B21.02; `at` `None`: any live ban). The one body: `queries/world_q.py::restrained` reads it, and the claim does."""
+    p = w.persons.get(person)
+    return p is not None and any(t.kind == BAN_KIND and t.live and (at is None or (t.object in w.offices and purview_reaches(w, w.offices[t.object], at)))
+                                 for t in p.tenures)
+
+
 def may_claim(w: "World", actor: Optional[str], off: Office, titles,
               besides: Optional[Tenure] = None) -> bool:
     """THE CLAIM, AS ONE PREDICATE (v10 IN-61, RS-27): may `actor` take `off`?
@@ -925,7 +932,7 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
         return False
     dead = last_dead_holder(w, off.id, besides) if w.estates and off.id not in SUCCESSIONS else None     # the King's list is a race (A-19)
     kin = heir_of(w, dead, off.id) if dead is not None else None
-    if kin is not None and not (under_regency(w, kin) or _gave_up(w, kin, off.id)):
+    if kin is not None and not (under_regency(w, kin) or _gave_up(w, kin, off.id) or ban_reaches(w, kin, off.rung)):     # a kin heir who cannot claim shuts nobody out
         if actor != kin:
             return False
     elif not any(t in titles for t in claim_titles(w, off.id)):
