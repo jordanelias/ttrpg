@@ -6,7 +6,7 @@ from ..harness import spans as SPANS
 from ..harness import storybar as SB
 from ..queries import world_q
 
-SEED, SEASONS, CAP = 0, 2, 20   # ED-SE-0098: a trouble must stand for the report to name one, and a fed realm has no hunger to be it. In the ninety-day season no capped world of 10 read had both a strand and a trouble; this one has three and a war
+SEED, SEASONS, CAP = 4, 2, 20   # ED-SE-0098: a trouble must stand for the report to name one, and a fed realm has no hunger to be it. AIMS (v19): seed 4; at seed 0 the trouble was made by acts nobody wanted, and seeds 1 to 3 have none
 HUNGRY = 3, 3, 10               # and here towns starve: a trouble between no one, named by its place
 
 
