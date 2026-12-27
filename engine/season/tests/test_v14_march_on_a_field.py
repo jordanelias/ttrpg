@@ -16,7 +16,7 @@ from engine.season.state.carriers import Claim, Tenure
 from ._dispatch_realm import realm_seating_dispatch
 from .test_cp_t09_declare import FOE, OWN, _war
 from .test_in53_vacancy_need import _formed
-from .test_march import _fold_one, _march_act, _weigh
+from .test_march import _fold_one, _manned, _march_act, _weigh
 import pytest
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
@@ -90,7 +90,7 @@ def test_a_march_onto_land_another_holds_is_opposed_whether_or_not_a_war_exists(
     out = [e.kind for e in _fold_one(w, _march_act("p_npc_033", TOWN, "off_spymaster"))]
     assert out[0] == "march.declared" and any(k in ("field.won", "field.lost") for k in out) and "field.unopposed" not in out, out
     own = next(r.id for r in sorted(w.rungs.values(), key=lambda r: r.id) if r.kind == "settlement" and Q.holder_faction_of(w, r.id) == OWN and r.id != "set_s_014")
-    out = [e.kind for e in _fold_one(realm_seating_dispatch(0), _march_act("p_npc_033", own, "off_spymaster"))]
+    out = [e.kind for e in _fold_one(_manned(realm_seating_dispatch(0)), _march_act("p_npc_033", own, "off_spymaster"))]
     assert "field.unopposed" in out, out
 
 
