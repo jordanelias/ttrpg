@@ -128,6 +128,8 @@ def test_a_requisition_of_a_listed_rung_is_unlicensed_until_the_count_is_held(mo
         if count:
             _count(w, holder=actor)
         kinds = _kinds(_fold(w, d, Act(id="rq", actor=actor, verb="requisition", via=via, payload={"subject": "S", "kind": "grain", "amount": 5})))
+        if officer and holder_of_s == "p_mid":        # a household's store needs no count, and is still not an officer's to take from another's town
+            assert not world_q.consented(w, actor, "Hh", via, "requisition")
         return kinds
 
     assert levy(DUKE) == ["requisition.taken"]
@@ -138,6 +140,7 @@ def test_a_requisition_of_a_listed_rung_is_unlicensed_until_the_count_is_held(mo
     assert levy("p_mid", officer=True) == ["requisition.unlicensed"]
     assert levy("p_mid", officer=True, count=True) == ["requisition.unlicensed"]
     assert levy("p_mid", sworn=True, officer=True) == ["requisition.unlicensed"]      # a vassal's land is the lord's to levy, not his officer's
+    assert levy(RECEIVER, officer=True) == ["requisition.taken"]                      # an officer who holds the land himself
 
 
 def test_an_unlicensed_refusal_stamps_the_councils_tier_as_a_convene_referent():

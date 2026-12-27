@@ -2204,7 +2204,7 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
     if ordered is not None and bags:
         commanded = commanded_read(p, seat)
         bags = [b for b in bags if b.get(ordered, subject if ordered == "subject" else None) in commanded]
-    return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat), fx, tick)
+    return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat), fx)
 
 
 def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None) -> list:
@@ -2250,7 +2250,7 @@ def takes_from_subject(row: "VerbRow") -> bool:
     return _stores_giver(row) == "subject"
 
 
-def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", tick: int = 0) -> list:
+def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures") -> list:
     """B12b.19 (`07_SE_arc_needs` (b); A-56): A CHOSEN SHARE BECOMES THE BAG'S `amount`. A bag the choice fan gave an `amount_share` (`rosters.yaml: amount_shares`,
     ranged by `choice_sourced` on `requisition`, v19 LEVY: a quarter, a half or all; a one-member range is never fanned) takes
     `amount = max(1, stock_known x share // 1000)`, where `stock_known` is the LESSER of the newest `stores:<kind>` claim in HIS OWN ledger about the giving rung and the one the belief test

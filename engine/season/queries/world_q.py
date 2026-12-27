@@ -6913,7 +6913,7 @@ def refusals(events, w: World) -> dict:
 
 def _levy_standing(w: World, actor: Optional[str], obj, via: str) -> tuple:
     """v19 LEVY: `(own, officer)` for a levy on `obj` through the seat `via`. THE SEAT'S LORD is the holder of the ground the seat sits on where someone else holds it (the actor is then an
-    OFFICER, and serves him only if the seat is of the lord's faction), else the actor himself. `own`: the land is held (`governing_hold`) by that lord, or by a person sworn to a seat he holds
+    OFFICER, and serves him only if the seat is of the lord's faction), else the actor himself. `own`: the land is held (`governing_hold`) by the actor, by that lord, or by a person sworn to a seat he holds
     (a vassal or deputy; until ORDERS lets such a one refuse, their land is levied as his own). An OFFICER takes only what the lord holds himself, never a vassal's
     [ASSUMPTION; Jordan to correct: who an officer serves, and that a vassal's land is the lord's own]."""
     seat = w.offices.get(via)
@@ -6923,7 +6923,7 @@ def _levy_standing(w: World, actor: Optional[str], obj, via: str) -> tuple:
     if officer and seat_faction(w, via) != faction_holding(w, lord):
         lord = None
     held = governing_hold(w, obj)
-    own = held is not None and lord in w.persons and (held.subject == lord or not officer and any(is_sworn_to(w, held.subject, t.object) for t in w.seat_holds(lord)))
+    own = held is not None and (held.subject == actor or lord in w.persons and (held.subject == lord or not officer and any(is_sworn_to(w, held.subject, t.object) for t in w.seat_holds(lord))))
     return own, officer
 
 
@@ -6938,16 +6938,16 @@ def consented(w: World, actor: Optional[str], obj, via: Optional[str] = None, ve
     AND A LEAVE IS FOR ONE ACT (`leave_stands`): `verb` is the act that asks, and `None` asks no purpose.
     v19 LEVY: A LEVY (`requisition`) ON THE SEAT'S LORD'S OWN LAND NEEDS NO LEAVE, AND AN OFFICER HAS NONE TO GET FOR ANY OTHER (`_levy_standing`); only a lord levying land that is not his asks a
     count. With no `via` (what he may petition or convene about) every seat of his that may `issue` is read: nothing is lacking if one levies the land freely, or if all are an officer's."""
-    if not needs_count(w, obj):
-        return True
     p = w.persons.get(actor)
-    if verb == "requisition" and p is not None:
-        seats = [via] if via is not None else [t.object for t in w.seat_holds(actor) if not LARDER_REMIT_ACTS.isdisjoint(t.granted_acts)]
+    if verb == "requisition" and p is not None and obj in w.rungs:      # before `needs_count`: an officer's limit holds on a household's store too, which needs no count
+        seats = [via] if via is not None else [t.object for t in w.seat_holds(actor) if not LARDER_REMIT_ACTS.isdisjoint(t.granted_acts) and purview_reaches(w, w.offices[t.object], obj)]
         standing = [_levy_standing(w, actor, obj, s) for s in seats]
         if any(own for own, _ in standing):
             return True
         if standing and all(officer for _, officer in standing):
             return via is None
+    if not needs_count(w, obj):
+        return True
     known = dict.fromkeys((*held_resolutions(w, actor), *(addressed_records(w, p, RESOLUTION_KIND) if p is not None else ())))
     return any(_confirms(w, rid, obj, via) and issuer_of(w, rid) != actor and leave_stands(w, rid, verb) for rid in known)
 
@@ -7609,7 +7609,7 @@ def requisitionable(w: World, rung_id: str, stores: Optional[dict] = None) -> bo
     correct]): it holds a positive amount of the matter a computed requisition carries, and at least
     that amount -- `held > 0 and held >= amount`, the kind and amount the fixtures' (`default_store_kind`,
     `default_transfer_amount`, H-121 / H-94), which is what `decision/options.py::_derive_operand` puts on
-    a classed `requisition` whose asker holds no shortfall claim about the taking rung (v17 OFFER/1; with one, it asks the shortfall, capped at the stock he believes). THE ONE OWNER OF THE STOCKED TEST: `larders_in_purview` asks it of every named
+    a classed `requisition` carries before a share is chosen (v19 LEVY: it then asks a share of the stock he believes). THE ONE OWNER OF THE STOCKED TEST: `larders_in_purview` asks it of every named
     rung, and `loop/matter.py`'s stock report asks it before and after MATTER's writes to a rung, so the
     larder a seat is offered and the crossing that tells the seat of it are one predicate.
     `stores` is the rung's stores to read, by default its own (`Rung.stores`); MATTER passes the level its
