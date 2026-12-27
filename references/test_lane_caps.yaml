@@ -31,6 +31,11 @@ lanes:
         behaviour: >-
           One row of data removed or shuffled changes the built world and is put back; one lesson played to a success and to
           a failure moves the learner's next chance, where the same success twice moves none.
+      - batch: workplan v19 OCCUPATION
+        added: 6
+        behaviour: >-
+          A lone traveller's draw leaves an army's occupation as it was. Marching home occupies nothing. A soldier who settles stops occupying. Nobody occupies or may seize a town by living in it; an army that marched in occupies it until it has gone;
+          the town's own people stand against an army.
   engine:
     base: 1017
     warrants: []
