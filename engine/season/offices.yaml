@@ -216,7 +216,7 @@ seats:
     conferral:  inheritance   # v10 IN-61 (RS-27): claimed by the holder of `rosters.yaml: successions`' title (`off_heir`), never conferred [ASSUMPTION; medium; Jordan to correct; revert: null]
     revocation: joint_concurrence   # v11 CR-37 (B21c.05): no rung above the realm, so the throne is stripped by the Holy See's concurrence with a carried motion (`rosters.yaml: revocation_bases`); no ban opens (`inheritance`), the throne falls vacant to IN-61's claim or CR-35's contested route, and the deposed King keeps `off_duke_valorsmark` [ASSUMPTION; medium; Jordan to correct; revert: null, depose PARKED]
     holder:     "NPC-020"
-    obligees:   ["NPC-070", "NPC-050", "NPC-052"]   # FA-04 (ED-IN-0293 (7)): the Grand Master's oath makes the Löwenritter a subfaction of the Crown; her `release` of it is the Split. CR-86 (ED-IN-0342): the Duchess of Hafenmark (NPC-050) and the Duke of Varfell (NPC-052) are the King's vassals, sworn by the same path
+    obligees:   ["NPC-070", "NPC-050", "NPC-052", "NPC-009", "NPC-036", "NPC-037", "NPC-033", "NPC-008"]   # FA-04 (ED-IN-0293 (7)): the Grand Master's oath makes the Löwenritter a subfaction of the Crown; her `release` of it is the Split. CR-86 (ED-IN-0342): the Duchess of Hafenmark (NPC-050) and the Duke of Varfell (NPC-052) are the King's vassals, sworn by the same path. v19 OFFICIALS: the household (steward, marshal, treasurer, spymaster, clerk) is sworn to the crown
     source:     "systems/world/reference/worldbuilding_v30.md:24"
     note:       "[LIVE]. draft `titles:` row 1 (r2 03 §A.15 row 1)."
 
@@ -298,6 +298,166 @@ seats:
     obligees:   []
     source:     "harness/populated.py -- no draft row; kept as one of the two Royal Family succession seats"
     note:       "[LIVE]. No `offices_draft.yaml` row; r2 03 §A.13.2 argues the Royal Family seats stay against the draft's silence. A title of the royal house, conferred through `off_king` (`off_heir`'s shape, IN-61); HAPPENINGS-B."
+
+# v19 OFFICIALS (ED-FA-0106/0107/0108, ED-SE-0101): THE LORD'S OFFICE OF A TERRITORY, one per held territory with no bench of its own, so a plea is judged there
+# before it climbs (`queries/world_q.py::petition_venue` takes the first bench up from the place). Held by a person the cast already built (`titles:`, a Lord may
+# govern several territories), so nobody new is made. Listed ahead of the T1 ministers: `seats_over` breaks a tie of rung by this order. T9 and T12 have benches
+# already. [ASSUMPTION; Jordan to correct: who sits each; `remit_acts`; revert: delete these rows. CONTROL: delete `determine` from them.]
+  - id:         off_lord_t1
+    post:       "Lord"
+    rung:       {territory: "T1"}
+    body:       null
+    faction:    "Valorsmark"
+    remit_acts: [determine, convene, issue]
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-009"
+    obligees:   []
+    source:     "proposals/2026-12-26-detail-and-playability.md §5"
+
+  - id:         off_lord_t2
+    post:       "Lord"
+    rung:       {territory: "T2"}
+    body:       null
+    faction:    "Valorsmark"
+    remit_acts: [determine, convene, issue]
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-083"
+    obligees:   []
+    source:     "proposals/2026-12-26-detail-and-playability.md §5"
+
+  - id:         off_lord_t3
+    post:       "Lord"
+    rung:       {territory: "T3"}
+    body:       null
+    faction:    "Valorsmark"
+    remit_acts: [determine, convene, issue]
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-083"
+    obligees:   []
+    source:     "proposals/2026-12-26-detail-and-playability.md §5"
+
+  - id:         off_lord_t5
+    post:       "Lord"
+    rung:       {territory: "T5"}
+    body:       null
+    faction:    "Valorsmark"
+    remit_acts: [determine, convene, issue]
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-083"
+    obligees:   []
+    source:     "proposals/2026-12-26-detail-and-playability.md §5"
+
+  - id:         off_lord_t6
+    post:       "Lord"
+    rung:       {territory: "T6"}
+    body:       null
+    faction:    "Valorsmark"
+    remit_acts: [determine, convene, issue]
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-083"
+    obligees:   []
+    source:     "proposals/2026-12-26-detail-and-playability.md §5"
+
+  - id:         off_lord_t14
+    post:       "Lord"
+    rung:       {territory: "T14"}
+    body:       null
+    faction:    "Valorsmark"
+    remit_acts: [determine, convene, issue]
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-083"
+    obligees:   []
+    source:     "proposals/2026-12-26-detail-and-playability.md §5"
+
+  - id:         off_lord_t4
+    post:       "Lord"
+    rung:       {territory: "T4"}
+    body:       null
+    faction:    "Varfell"
+    remit_acts: [determine, convene, issue]
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-073"
+    obligees:   []
+    source:     "proposals/2026-12-26-detail-and-playability.md §5"
+
+  - id:         off_lord_t11
+    post:       "Lord"
+    rung:       {territory: "T11"}
+    body:       null
+    faction:    "Varfell"
+    remit_acts: [determine, convene, issue]
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-073"
+    obligees:   []
+    source:     "proposals/2026-12-26-detail-and-playability.md §5"
+
+  - id:         off_lord_t13
+    post:       "Lord"
+    rung:       {territory: "T13"}
+    body:       null
+    faction:    "Varfell"
+    remit_acts: [determine, convene, issue]
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-073"
+    obligees:   []
+    source:     "proposals/2026-12-26-detail-and-playability.md §5"
+
+  - id:         off_lord_t7
+    post:       "Lord"
+    rung:       {territory: "T7"}
+    body:       null
+    faction:    "Hafenmark"
+    remit_acts: [determine, convene, issue]
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-071"
+    obligees:   []
+    source:     "proposals/2026-12-26-detail-and-playability.md §5"
+
+  - id:         off_lord_t8
+    post:       "Lord"
+    rung:       {territory: "T8"}
+    body:       null
+    faction:    "Hafenmark"
+    remit_acts: [determine, convene, issue]
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-071"
+    obligees:   []
+    source:     "proposals/2026-12-26-detail-and-playability.md §5"
+
+  - id:         off_lord_t10
+    post:       "Lord"
+    rung:       {territory: "T10"}
+    body:       null
+    faction:    "Hafenmark"
+    remit_acts: [determine, convene, issue]
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-071"
+    obligees:   []
+    source:     "proposals/2026-12-26-detail-and-playability.md §5"
+
+  - id:         off_lord_t17
+    post:       "Lord"
+    rung:       {territory: "T17"}
+    body:       null
+    faction:    "Hafenmark"
+    remit_acts: [determine, convene, issue]
+    conferral:  appointed
+    revocation: rung_above_same_faction
+    holder:     "NPC-071"
+    obligees:   []
+    source:     "proposals/2026-12-26-detail-and-playability.md §5"
 
   - id:         off_royal_marshal
     post:       "Royal Marshal"
@@ -404,7 +564,7 @@ seats:
     conferral:  elected
     revocation: null
     holder:     "NPC-021"
-    obligees:   []
+    obligees:   ["NPC-038", "NPC-013", "NPC-040", "NPC-039"]   # v19 OFFICIALS: the cardinals who hold offices are sworn to the Confessor
     source:     "systems/world/reference/worldbuilding_v30.md:27"
     note:       "[NEW]. draft `titles:` row 4. `governs: \"ecclesiastical institution\"` is not a rung kind, so the rung is authored (T9 Himmelenger, the Church's one territory) rather than transferred; `Confessor` is not on `titles.domains`, so a body is lawful. `conferral: elected` -- the Cardinals elect. `revocation: null`, matching the old `none` basis rather than re-deriving one the ruling never named for this seat."
 
