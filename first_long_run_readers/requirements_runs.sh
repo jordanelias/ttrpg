@@ -52,5 +52,9 @@ run t_task_draw   -m pytest $T/test_task_draw.py -q
 run aperture_2_0  -m engine.season.harness.aperture 2 0
 run t_draw        -m pytest engine/tests/test_draw.py -q
 run aperture4     -m engine.season.harness.aperture 4 --seeds 0 1 2
+run t_valley      -m pytest $T/test_valley.py $T/test_in37_chronicle.py -q
+run t_sheet       -m pytest $T -q -k test_creation_sheet
+run t_field_grid  -m pytest $T/test_field_scene.py $T/test_squad_field.py -q
+run t_none_dec    -m pytest $T -q -k test_none_decider_equals_no_decider
 wait
 echo DONE >> "$OUT/index.txt"
