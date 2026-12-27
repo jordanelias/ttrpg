@@ -1397,13 +1397,16 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
             watch(p, q, list(ranked), [_terms[id(c)] for c in ranked], list(sampled))
         # `Act.decided`: what spoke for the candidate (`spoke`, on the terms summed above), the occasion by its name (`occasion_of`, the one matcher). Asked lazily by
         # `pack_scenes`, once per act it builds.
+        order = tuple(sampled)
+
         def decide(c: Candidate) -> str:
-            t = _terms.get(id(c))
-            if t is None:
+            # the candidate as the order holds it: the one itself, else (a copy stripped of its effort) the one of its verb and subject. Never looked up by `id` alone, which a new copy can share with a dead object
+            held = next((x for x in order if x is c), None) or next((x for x in order if (x.verb, x.subject) == (c.verb, c.subject)), None)
+            if held is None:
                 return ""
-            said = spoke(t)
+            said = spoke(_terms[id(held)])
             if "occasion" in said:
-                said[said.index("occasion")] = "occasion:" + occasion_of(p, c, q, fx, memo)[1]
+                said[said.index("occasion")] = "occasion:" + occasion_of(p, held, q, fx, memo)[1]
             return "+".join(said)
 
         def forgone_of(lead: Candidate, chunk: list) -> tuple:
