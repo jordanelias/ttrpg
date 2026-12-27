@@ -8837,13 +8837,20 @@ def complaints_held(w: World, p: Person) -> tuple:
 
 
 def short_here(w: World, p: Person) -> Optional[str]:
-    """WHERE `p` STANDS, IF HIS OWN RECENT LEDGER HOLDS A SHORTFALL CLAIM ABOUT IT, else `None` (v16 B38.84; B38.51 §2: `complaints_held`'s first half, factored so
-    the `restive` stamp reads it without `unfiled_matters`' tail, which would withhold the stamp exactly while his petition goes unanswered). The place is
-    `person_q.containing_rung_of`; the window is `Fixtures.estimate_window_seasons` over `person_q.recent_claims` (`occasion_of`'s); a claim counts whose predicate's
-    stem is `data/requires.py::SHORTFALL_PREDICATE`. Resolver-side and read-only."""
+    """WHERE `p` STANDS, IF HE IS SHORT THERE, else `None` (v16 B38.84; B38.51 §2: `complaints_held`'s first half, factored so the `restive` stamp reads it without
+    `unfiled_matters`' tail, which would withhold the stamp exactly while his petition goes unanswered). The place is `person_q.containing_rung_of`.
+    v19 OWN HUNGER: A CROWD IS SHORT WHEN IT WENT SHORT ITSELF, at the last MATTER (`World._subsistence_shortfall`, his own empty belly, which he knows with no claim)
+    and has not settled elsewhere since. A claim about some store is not it: MATTER reports a dearth once, about the larder that ran dry, often the duchy's, and a
+    remembered one outlasts the hunger. A named person still reads his recent ledger (`person_q.recent_claims` over `Fixtures.estimate_window_seasons`,
+    `occasion_of`'s): a claim whose predicate's stem is `data/requires.py::SHORTFALL_PREDICATE` about where he stands. Resolver-side and read-only."""
     here = containing_rung_of(p)
-    short = here is not None and any(c.subject == here and str(c.predicate).partition(":")[0] == SHORTFALL_PREDICATE
-                                     for c in recent_claims(p.ledger, w.fixtures.get("estimate_window_seasons")))
+    if here is None:
+        return None
+    if p.is_cohort:
+        went_short = p.id in w._subsistence_shortfall and not any(t.kind == RESIDE_KIND and t.until == w.tick for t in p.tenures)
+        return here if went_short else None
+    short = any(c.subject == here and str(c.predicate).partition(":")[0] == SHORTFALL_PREDICATE
+                for c in recent_claims(p.ledger, w.fixtures.get("estimate_window_seasons")))
     return here if short else None
 
 
@@ -8861,20 +8868,18 @@ def place_destroyed(w: World, pid: str) -> bool:
 
 def uprooted(w: World, p: Person) -> bool:
     """IS `p` HUNGRY, HOMELESS OR IN DANGER (Jordan, 2026-12-24, ruled: the common people move only then) -- three facts that already stand, read off `p`'s own ledger and edges:
-      * HUNGRY: he went short at the last MATTER (`World._subsistence_shortfall`: his own empty belly, which he knows with no claim) and has not settled elsewhere since, or `short_here`, the complaint's and the riot's test (a recent
-        shortfall claim about where he stands). The claim alone misses most of the hungry: MATTER reports a dearth once, about the larder that ran dry, and that is often his duchy's and not his town's;
+      * HUNGRY: `short_here`, the complaint's and the riot's test (for a crowd, his own shortfall at the last MATTER);
       * HOMELESS: no live `contain` (where he is) or no live `reside` (`lives_in`, where he lives) -- a razing closes both; or lodged off the ground he lives on (a Partial `migrate`
         moves `contain` and leaves `reside`, and he may settle from where he stands);
       * IN DANGER: his recent ledger (`short_here`'s window) holds a `march.declared` claim about the ground he stands or lives on, that rung or one above it -- an army has
         marched there. `fronts_known`'s fact, read without its muster seat.
-    `questions_for` is its one caller. A claim counts for `Fixtures.estimate_window_seasons` (20 shipped), so one short season or one march frees him for that long.
+    `questions_for` is its one caller. A march claim counts for `Fixtures.estimate_window_seasons` (20 shipped), so one march frees him for that long; hunger is this season's only.
     [ASSUMPTION; medium; Jordan to correct: "in danger" is a march heard of on his ground, whoever's army it is; a
     wound, a plague or a ravaged site is not counted. Revert: drop the term, `OCCASION_TERMS`' `uprooted` and the `occasion_answers` row.]"""
     here, home = containing_rung_of(p), lives_in(p)
     if p.under_way is not None and p.under_way.place is None:
         return False                    # v17 M.D1: a man on a road stands in no place because he is going to one
-    hungry = p.id in w._subsistence_shortfall and not any(t.kind == RESIDE_KIND and t.until == w.tick for t in p.tenures)
-    if here is None or home is None or hungry or short_here(w, p) is not None:
+    if here is None or home is None or short_here(w, p) is not None:
         return True
     if home not in ancestry(w, here) and here not in ancestry(w, home):
         return True

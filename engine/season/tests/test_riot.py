@@ -1,7 +1,7 @@
 """v16 B38.84 (the design B38.51, `U5d_SE` edit 3; A-56, A-81): THE `riot` ROW, on a hand-built town. Lane: the season loop.
 
-The town is `harness/scarce.py::governed`'s hungry settlement (its populace ONE COHORT) with a seat at the settlement itself and five Sites there. The populace's own
-ledger holds a shortfall claim about the settlement, so `queries/world_q.py::riot_place` names the settlement and the `restive` term stamps it `Restive`, the class
+The town is `harness/scarce.py::governed`'s hungry settlement (its populace ONE COHORT) with a seat at the settlement itself and five Sites there. The populace went short
+at the last MATTER, so `queries/world_q.py::riot_place` names the settlement and the `restive` term stamps it `Restive`, the class
 `riot` forms on. The band is planted (`loop/resolve.py::degree_of`), so each test asks the real fold what each band writes and emits.
 """
 from __future__ import annotations
@@ -10,7 +10,6 @@ import pytest
 
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
-from ..data.requires import SHORTFALL_PREDICATE
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..harness import scarce as S
@@ -18,7 +17,7 @@ from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..seam.wrappers.sigma import contest_input
-from ..state.carriers import Act, Claim, Office, Site, Tenure
+from ..state.carriers import Act, Office, Site, Tenure
 
 TOWN_SEAT = "off_town_bailiff"
 # Five Sites at the town [JUSTIFIED: test-fixture conditions, not game values -- distinct, so the Site the fold chooses (the highest) is one of them by its condition]
@@ -26,8 +25,8 @@ SITES = (("s_wall", "garrison", 900), ("s_hall", "dwelling", 700), ("s_row", "dw
 
 
 def _town(short: bool = True, walled: bool = True, fixtures=DEFAULT_FIXTURES):
-    """The hungry town, a seat at the settlement held by the steward, five Sites there (the garrison only if `walled`), and, if `short`, the populace's own
-    claim of a grain shortfall at the settlement (the claim MATTER's drained-larder write deposits)."""
+    """The hungry town, a seat at the settlement held by the steward, five Sites there (the garrison only if `walled`), and, if `short`, the populace gone
+    short of grain at the last MATTER."""
     w = S.governed(0, fixtures)
     w.offices[TOWN_SEAT] = Office(TOWN_SEAT, "Bailiff of the Hungry Town", S.HUNGRY, ["issue"], faction=S.GOVERNING_FACTION)
     w.add_tenure(Tenure("t_town_seat", S.STEWARD, TOWN_SEAT, "hold", 0))
@@ -35,8 +34,7 @@ def _town(short: bool = True, walled: bool = True, fixtures=DEFAULT_FIXTURES):
         if walled or kind != "garrison":
             w.sites[sid] = Site(sid, S.HUNGRY, kind, condition=cond)
     if short:
-        w.persons[S.POPULACE].ledger.append(Claim("c_short", S.POPULACE, S.HUNGRY, f"{SHORTFALL_PREDICATE}:grain", 15, 0, "firsthand",
-                                                  w.fixtures.get("confidence_default"), "own"))
+        w._subsistence_shortfall[S.POPULACE] = {"grain": 15}      # what MATTER writes of a crowd that went short (v19 OWN HUNGER)
     return w
 
 
@@ -56,7 +54,7 @@ def _fold(w, band, monkeypatch):
 
 
 def test_a_short_cohort_riots_at_its_town_and_each_band_writes_its_cell(monkeypatch):
-    """Formation: the short populace forms `riot` on ONE place, the settlement its nearest seat sits at; with no shortfall claim it forms none, and the steward (not short)
+    """Formation: the short populace forms `riot` on ONE place, the settlement its nearest seat sits at; fed, it forms none, and the steward (not short)
     forms none. The fold, band by band: Overwhelming and Success lower exactly one Site (the highest) and emit `riot.made`; Partial writes nothing and emits `riot.made`;
     Failure lowers the cohort's body to the next body floor beneath it and emits `riot.put_down`. Each band also moves the world's turmoil by exactly one."""
     w = _town()

@@ -93,7 +93,7 @@ def test_each_of_the_three_needs_offers_migrate(need):
     w, p = _placed()
     here = person_q.containing_rung_of(p)
     if need == "hungry":
-        _hears(w, p, here, "shortfall:grain", 3)
+        w._subsistence_shortfall[p.id] = {"grain": 3}
     elif need == "homeless":
         for t in p.tenures:
             if t.kind == "reside":
@@ -102,6 +102,22 @@ def test_each_of_the_three_needs_offers_migrate(need):
         _hears(w, p, here, "march.declared", True)
     assert world_q.uprooted(w, p)
     assert "migrate" in _formed(w, p.id)
+
+
+def test_a_crowd_is_hungry_on_its_own_shortfall_and_not_on_an_old_report():
+    """v19 OWN HUNGER: a crowd that went short may complain, may rise and may leave; a fed crowd that still remembers a shortage of its town may not. CONTROL: the same crowd with neither."""
+    w, p = _placed()
+    here = person_q.containing_rung_of(p)
+
+    def may():
+        return world_q.complaints_held(w, p), world_q.riot_place(w, p), world_q.uprooted(w, p)
+
+    assert may() == ((), None, False)
+    _hears(w, p, here, "shortfall:grain", 3)                                          # remembered, and it has eaten
+    assert may() == ((), None, False)
+    p.ledger.pop()
+    w._subsistence_shortfall[p.id] = {"grain": 3}                                     # went short, and no report about its own town
+    assert may() == ((here,), here, True)
 
 
 def test_a_cohort_lodged_off_its_own_ground_may_still_settle():
@@ -145,7 +161,7 @@ def test_a_cohort_the_larder_above_its_town_failed_may_move_for_as_long_as_it_go
     assert not season(10) and p.id not in w._subsistence_shortfall, "control failed -- a fed cohort was offered the road"
     for n in range(2):
         assert season(0), n
-        assert world_q.short_here(w, p) is None and p.id in w._subsistence_shortfall, "fixture: the dearth was reported about the town itself"
+        assert not any(c.subject == here for c in p.ledger if str(c.predicate).startswith("shortfall:")) and world_q.short_here(w, p) == here, "fixture: the dearth was reported about the town itself"
     edges = [t for t in p.tenures if t.live and t.kind in ("contain", "reside")]
     for t in edges:                                                                  # it settles elsewhere: its need is answered, and it is not offered the road again that season
         t.until = w.tick
