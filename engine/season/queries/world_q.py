@@ -43,7 +43,7 @@ from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's 
 from ..data.requires import (SPELL_STEM, 
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
-from ..data.rosters import (PASSED_KEY, 
+from ..data.rosters import (
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
@@ -67,7 +67,7 @@ from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the 
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.verbs import KIND_VERB, PLEDGE_SOURCED
-from .person_q import paper_read, peace_letters, posted_claims      # v17 PROMPTS/8: the offers of peace he holds
+from .person_q import doubted, paper_read, peace_letters, posted_claims      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
 from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
@@ -5247,8 +5247,6 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         return towns[x]
 
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
-        if isinstance(payload, dict) and payload.get(PASSED_KEY):       # FORGERY: a paper slipped to someone standing here is a small thing, whoever they are
-            return reach_of(verb, other=other_party(w, verb, payload))._replace(form=SMALL)
         r = by_row(verb, payload, via)
         # v17 M.D9 (X8): who holds an office is reached only as a caller. `utter` addresses nobody: whom it is of is not spoken to.
         if r.form != SMALL or not (VERB_TABLE[verb].counterparty or VERB_TABLE[verb].how == "person"):
@@ -7161,12 +7159,7 @@ def papers_held(w: World, p: Person, kinds) -> tuple:
     the `Paper` class and `forge`'s `referent_class`]). Stamped by `questions_for` over `rosters.yaml: forgeable_kinds` as `Paper` (`data/verbs.py::PAPER_CLASS`, no collection, `Market`'s shape): `forge`
     alone declares it, so a held writ, sheet, account or case file is a thing he may copy and no other row forms on it (the Record is NOT also stamped `Record`: a held writ is `comply`'s only by
     `writs_held`'s addressee test). A STANDING OCCASION: resolver-side and read-only, his own edges and the store for the kinds; the fold's `existence` and `held_by` stay the checks. `()` for nearly everyone."""
-    held = [rid for rid in held_record_ids(w, p) if w.records[rid].kind in kinds]
-    if not held:
-        return ()
-    # FORGERY: nobody copies a paper they know to be forged -- one of their own making, or one they have since heard was (`record.forged`, one walk of their ledger)
-    known = {c.subject for c in p.ledger if c.predicate == FORGED_KIND}
-    return tuple(sorted(rid for rid in held if rid not in known and not (w.records[rid].forgery_quality and maker_of(w, rid) == p.id)))
+    return tuple(sorted(rid for rid in held_record_ids(w, p) if w.records[rid].kind in kinds))
 
 
 def papers_damning(w: World, p: Person) -> tuple:
@@ -10475,7 +10468,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
         held_terms.append(("enemy", tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))))
         # v12 B26.09 (`14_VERBS_MATERIAL_D` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `forge`'s `referent_class` to `Record`]): AND THE PAPERS OF A FORGEABLE KIND HE HOLDS (`papers_held`), as `Paper`, which `forge`
         # alone declares. Rides a question he already has, as `Enemy` does, and never raises one (a held paper is a thing to copy, not an occasion to ask). The Record is not also stamped `Record`.
-        held_terms.append(("paper", tuple((r, PAPER_CLASS) for r in papers_held(w, p, FORGEABLE_KINDS))))
+        # FORGERY: and nobody copies a paper they know to be forged (`person_q.doubted`, their own ledger); they may still carry one
+        false = doubted(p.ledger)
+        held_terms.append(("paper", tuple((r, PAPER_CLASS) for r in papers_held(w, p, FORGEABLE_KINDS) if r not in false)))
         # v12 B26.10 (`14_VERBS_MATERIAL_D` §5; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and withhold `destroy_record` again]): AND THE PAPERS HE HOLDS THAT NAME
         # HIM (`papers_damning`), as `Damning`, which `destroy_record` alone declares. `Paper`'s shape: rides a question he already has and never raises one.
         held_terms.append(("damning", tuple((r, DAMNING_CLASS) for r in papers_damning(w, p))))
@@ -11809,7 +11804,6 @@ TENURE_OPENED = "tenure.opened"
 SEAT_OPENING_KINDS = (TENURE_OPENED, "succession.claimed")
 ARREST_KIND, DETENTION_ENDED_KIND = "arrest.made", "detention.ended"
 CAPTURED_KIND = "person.captured"
-FORGED_KIND = "record.forged"
 TAKEN_KIND = "person.taken"        # WOUNDS: a prisoner of a lost field (`loop/effects_combat.py::TAKEN`)
 ERA_BUILT = "era@built"            # the id of the first era while it holds no move (every other id is an Event's)
 

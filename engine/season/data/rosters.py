@@ -2552,8 +2552,6 @@ JOURNEY_VERBS = roster("journey_verbs")
 BED_VERBS = roster("bed_verbs")
 #: FORGERY: the operand a forged paper carries of the person it is to be handed to (`decision/options.py` forms it, `decision/choose.py::pack_scenes` hands it over).
 SHOWN_KEY = "show"
-#: FORGERY: a hand-over made in passing -- the drafted paper slipped to `SHOWN_KEY`'s person as a small thing, on a day about the place, spending no meeting (`queries/world_q.py::reach_query`).
-PASSED_KEY = "passed"
 #: WOUNDS: what takes a body, which a person near death does not do (`bed_verbs`' note; a prisoner is not bound by it).
 SICKBED_VERBS = roster("sickbed_verbs")
 #: B03.68 (`09_WR_threadwork_module` edit 3): THE THREAD OPERATIONS -- the closed set of the names of the workings a

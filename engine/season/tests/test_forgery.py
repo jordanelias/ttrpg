@@ -23,6 +23,7 @@ def test_a_forgery_spends_a_written_piece_and_is_slipped_to_the_person_it_is_for
     acts, scenes = _packed(1)
     assert [(a.verb, a.form) for a in acts] == [("forge", DRAFT), ("give", SMALL)], acts
     assert acts[1].payload["subject"] == f"rec:{acts[0].id}" and acts[1].payload["to"] == "p_high"
+    assert [s.days for s in scenes] == [0]
     assert sum(s.wrote for s in scenes) == 1 and not any(a.form == "met" for a in acts)
 
 

@@ -46,7 +46,7 @@ from ..data.verbs import (
     counterparty_of, prize_step, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import PASSED_KEY, SHOWN_KEY
+from ..data.rosters import SHOWN_KEY
 from ..data.rosters import FORM_KEY
 from ..gaps import Unspecified
 from ..data.matrix import Step
@@ -1514,14 +1514,18 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         person), THE HAND-OVER IS HIS NEXT ACT IN IT -- his own `give` of that paper (`rosters.yaml: delivery_sourced`), packed in the same scene, so it costs no second meeting (`ED-IN-0600`).
         The paper is the one the drawing mints (`rec:<act id>`, `_mint_document`); a lost drawing leaves the `give` nothing and it is refused. `None` for every other act, and for a peace
         by letter, which travels. It is added after everything he chose and fills no slot of the meeting (`Scene.slots`), so it never pushes a chosen act out of it.
-        [ASSUMPTION; medium; Jordan to correct; revert: return `None`.]"""
+        [ASSUMPTION; medium; Jordan to correct; revert: return `None`.]
+        FORGERY: and a paper forged to be handed to someone standing here (`SHOWN_KEY`) is slipped to them the same way, as a small thing (`loop/deliberate.py` stamps it so)."""
         d = a.payload or {}
-        to = d.get("to")
-        if a.verb not in TERMS_DRAFTED or form != MET or not to or to == p.id or d.get(FORM_KEY) == PEACE_LETTER:
+        drafting = form == DRAFT
+        to = d.get(SHOWN_KEY) if drafting else d.get("to")
+        if not drafting and (a.verb not in TERMS_DRAFTED or form != MET or d.get(FORM_KEY) == PEACE_LETTER):
+            return None
+        if not to or to == p.id:
             return None
         verb, = DELIVERY_SOURCED
         paper = f"rec:{a.id}"
-        return act(Candidate(verb, paper, {"subject": paper, "to": to}), form, None)
+        return act(Candidate(verb, paper, {"subject": paper, "to": to}), SMALL if drafting else form, None)
 
     if rule == "by_subject":
         groups: dict = {}                # first appearance in the ranked list, never the subject's ID: a name is not a rank
@@ -1595,16 +1599,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if r.form == WORK and need > 1:      # H-2355 [ASSUMPTION; Jordan to correct; revert: drop this branch]
             carried = Candidate(c.verb, c.subject, {k: v for k, v in (c.operands or {}).items() if k != EFFORT})
         a = act(carried, r.form, None)
-        with_it, reaches = [], [r]
-        shown = (c.operands or {}).get(SHOWN_KEY)
-        if shown is not None:           # FORGERY: forged to be handed to `shown`, who stands here (`give` is face to face), in his next act
-            paper = f"rec:{a.id}"
-            hand = Candidate("give", paper, {"subject": paper, "to": shown, PASSED_KEY: True})
-            rh = allow.reach(hand.verb, _payload_of(hand), None)
-            if rh.form in left and left[rh.form] <= 0:
-                continue
-            with_it, reaches = [(hand, rh)], [r, rh]
-        days = days_taken([a, *(act(h, x.form, None) for h, x in with_it)], reaches)
+        days = days_taken([a], [r])
         at, free, holds = take_days(day, held, days, r.form, r.beside)
         if days and r.form != WORK and not r.leaves and at + days - 1 > allow.end:
             # An act at effort that no longer fits is done without it, as one the budget could not carry was; anything else waits.
@@ -1621,11 +1616,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if days and at > allow.last:
             wait(c)                      # his days in this stretch are gone, or his work has them: it waits
             continue
-        handing = [act(h, x.form, None) for h, x in with_it]
-        for _h, x in with_it:
-            if x.form in left:
-                left[x.form] -= 1
-        sc = _Packed([a, *handing], [carried, *(h for h, _x in with_it)], days, c, at, bool(days) and held >= at)
+        sc = _Packed([a], [carried], days, c, at, bool(days) and held >= at)
         day, held = free, holds
         scenes.append(sc)
         packed.add(chance)

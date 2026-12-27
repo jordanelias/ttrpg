@@ -818,18 +818,19 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     continue
                 # FORGERY: A FORGERY IS MADE FOR A USE -- a paper naming someone he thinks ill of (`to`), to be handed to a person who can act on it: an office
                 # holder he believes stands where he is (`show`; `give` is face to face). No such target or no such person, no forgery. Read off the row's
-                # `how`, never its name; his own ledger alone (AX-2). [ASSUMPTION; medium; Jordan to correct: an office holder, the first by id]
+                # `how`, never its name; his own ledger alone (AX-2). [ASSUMPTION; medium; Jordan to correct: the holder of a seat or a rung, the one best regarded]
                 if row.how == "drafting":
                     against = ops.get(row.counterparty)
-                    if against == p.id or regard(p, against, fx) >= 0:
+                    if against == p.id:
                         continue
                     if shown_to is None:
                         if hearers is None:
                             hearers = telling_hearers(p.ledger, p.id, fx)
                         officers = {believed_holder(p, c.subject) for c in p.ledger if c.predicate == HELD_BY_PREDICATE}
-                        shown_to = tuple(sorted(h for h in officers.intersection(hearers) if h not in (None, p.id) and h not in gone))
+                        # the one they think best of first: a name is not a rank
+                        shown_to = tuple(sorted((h for h in officers.intersection(hearers) if h not in (None, p.id) and h not in gone), key=lambda h: (-regard(p, h, fx), h)))
                     other = next((h for h in shown_to if h != against), None)
-                    if other is None:
+                    if other is None or regard(p, against, fx) >= 0:
                         continue
                     ops = {**ops, SHOWN_KEY: other}
                 # B21b.30: AND AN ACT DONE AGAINST ITS SUBJECT IS NOT ASKED OF THE SUBJECT AS ITS SECOND SIDE. A row whose `regard_sign` is `-1` and whose

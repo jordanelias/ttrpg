@@ -71,7 +71,7 @@
 # `reach:` (v17 M.B2) -- HOW EACH VERB REACHES, ITS DAYS, AND WHETHER IT IS A SMALL THING. One block keyed by verb, not three columns on the rows,
 # so that edits to the rows do not collide with it. `data/verbs.py::_apply_reach` refuses a verb with no line, a line for no verb, or a value outside the closed sets.
 # `how`: `person` (done with someone there), `either` (in person when both stand in the same settlement, in writing otherwise [ASSUMPTION; Jordan to correct]),
-# `writing`, `force`, `journey`, `sitting`, `place`, `alone`, `rule` (it changes a standing rule: no days and no written piece). `days`: the days the act takes; for `either`, of the in-person use (the written use takes 0); `road`,
+# `writing`, `drafting` (a written piece kept in hand, sent to nobody: no days), `force`, `journey`, `sitting`, `place`, `alone`, `rule` (it changes a standing rule: no days and no written piece). `days`: the days the act takes; for `either`, of the in-person use (the written use takes 0); `road`,
 # a journey takes its road; `ordered`, the days of what was ordered. `small`: a small thing; every other `person` or `either` act done in person is a meeting.
 # THE AT-A-PLACE DAYS ARE [ASSUMPTION; Jordan to correct]: found, build, restore, craft, surveil and research are inside the ruled model's ten to thirty;
 # destroy_record, sabotage, examine, thread_read and work are 1, outside it. Read first by the season in days (M.C).
@@ -914,7 +914,7 @@ verbs:
     counterparty: to
     counterparty_note: "v12 B26.09: `to` is whom the false paper names; the fan reads it off the persons the forger knows and himself (`counterparty_may_be_self`), and the fold's counterparty clause refuses a hand-built act with none. The person named is a party, not a bystander: `epistemic.py`'s notice draw skips the person an act is aimed at (`counterparty_of(...) == pid`), as it skips the doer, so he holds the deed as the forger does and the act stays private to everyone else."
     counterparty_may_be_self: true
-    counterparty_may_be_self_note: "v12 B26.09 [ASSUMPTION; medium; Jordan to correct; revert: drop the column, and a forger forges no paper naming himself]: the forger may be the person the false paper names -- the false head of a sheet, the party of a forged writ -- `confer`'s precedent (IN-53 D2)."
+    counterparty_may_be_self_note: "v12 B26.09 [ASSUMPTION; medium; Jordan to correct; revert: drop the column, and a forger forges no paper naming himself; since FORGERY the fan forms none (a forgery is made against someone the forger thinks ill of), so this admits a hand-built act only]: the forger may be the person the false paper names -- the false head of a sheet, the party of a forged writ -- `confer`'s precedent (IN-53 D2)."
     emits_on_refusal:
       counterparty: ["forge.refused"]
       write:       ["forge.refused"]

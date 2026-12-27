@@ -30,7 +30,7 @@ from ..data.days import DRAFT, MET, WROTE
 from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX
-from ..data.rosters import (
+from ..data.rosters import (SHOWN_KEY, 
     BINDS_BASES, CONFERRAL_BASES, DETAIN_KIND, QUESTION_OWN_CLASSES, QUESTION_SOURCES, RECORD_KIND_KEYS, RECORD_KIND_OPTIONAL, RECORD_KINDS,
     REFERENT_CLASSES, REMIT_ACTS, REVOCATION_BASES, RUNG_KINDS, office_faction, require_member,
     title_domain,
@@ -751,7 +751,7 @@ class Scene:
         ONE ACT FILLS NO SLOT (v19 AGREEMENTS; Jordan's `ED-IN-0600`, paperwork must not use up what a scene has): the maker's hand-over of a paper drawn earlier in this same
         scene, to a party of that paper (`choose.py::pack_scenes` packs it only in a meeting with them) -- a `delivery_sourced` act, at no effort, whose paper is `rec:<id>` of a
         `terms_drafted` act here, once a paper. It is the end of drawing it, not a further thing done; every other `give` fills its slot."""
-        drawn = {f"rec:{a.id}": (a.payload or {}).get("to") for a in self.acts if a.verb in TERMS_DRAFTED}
+        drawn = {f"rec:{a.id}": (a.payload or {}).get(SHOWN_KEY if a.form == DRAFT else "to") for a in self.acts if a.verb in TERMS_DRAFTED or a.form == DRAFT}
         filled = 0
         for a in self.acts:
             d = a.payload if isinstance(a.payload, dict) else {}
