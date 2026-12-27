@@ -57,7 +57,7 @@ from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of,
 from ..seam.ladder import is_margin_result
 from ..state.carriers import Act, Event, StateChange, Underway, effort_of, in_custody, operand_of, put_off, subject_of
 from ..state.gate import Change, NoOpReceipt, NotYours, Subject, Token, _seat_grants, in_holdings
-from ..state.containment import edges_of
+from ..state.containment import edges_of, edges_to
 from ..state.ids import SeatId, draw_factory, H
 from ..state.world import World
 from ..trace_log import TRACE
@@ -445,9 +445,9 @@ def _opening_of(w: "World", a: Act, occ, thing: str) -> list:
 def _last_written_about(w: "World", kinds, thing: str) -> Optional[str]:
     """THE LATEST EVENT OF ANY OF `kinds` THAT WROTE `thing`, OR THE HOLDING OF IT, OR ITS CUSTODY: a dismissal closes the `hold` on a seat and an arrest opens a restraint on a man, and each names
     the edge's own id. A seat's prisoners are no part of its vacancy, so a restraint counts for the man under it alone. `None` where the log holds none."""
-    edges = [t.id for t in w.tenures if (t.object == thing and t.kind == "hold") or (t.subject == thing and t.kind in RESTRAINT_KINDS)]
+    edges = [t.id for t in (*edges_to(w, "hold", thing), *(t for kind in RESTRAINT_KINDS for t in edges_of(w, kind, thing)))]
     ids = {w.last_emission_of(kind, s, written=True) for kind in kinds for s in (thing, *edges)} - {None}
-    return next(iter(ids)) if len(ids) == 1 else next((e.id for e in reversed(w.log) if e.id in ids), None)
+    return max(ids, key=w.log.positions.get, default=None)
 
 
 def _clause_read(a: Act, clause: str) -> Observation:

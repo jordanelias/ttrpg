@@ -49,7 +49,7 @@ from .data.rosters import (
 from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
-from .state.containment import ancestry
+from .state.containment import ancestry, edge_named
 from .state.gate import purview_reaches
 from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
@@ -74,18 +74,6 @@ def act_refs(a) -> list:
     return [subj] if subj else []
 
 
-def _tenure_by_id(w: "World", tid: str):
-    """The Tenure with this id, or `None`. Linear, and deliberately not indexed -- the same
-    precedent `state/attribution.py::event_by_id` states for the log: a lookup that is not hot
-    does not earn a second structure to keep in step with `w.tenures`. `notice.py::notice` asks it once per change for each pair that reaches its last test
-    (`ED-IN-0267`); `loop/witness.py`'s deposit trigger also reads every change of every Event
-    through `_public_edge_ends`, and `hold_holder_news` makes the same lookup once more per change; two scans of a few hundred tenures per hold change, which is not enough to earn an index either."""
-    for t in w.tenures:
-        if t.id == tid:
-            return t
-    return None
-
-
 def _public_edge_ends(w: "World", subject: str) -> tuple:
     """`H-71`'s office-shaped rule, factored so `claim_subjects` and `seen_subject` answer *what is
     this deposit really about* once rather than twice. If `subject` is the id of an EDGE whose two ends are
@@ -104,7 +92,7 @@ def _public_edge_ends(w: "World", subject: str) -> tuple:
     opaque id -- unwitnessable, because no live Tenure has a Tenure's own id as its `object`
     (`questions_for`'s `mine`), so Q2 could never fire for exactly the office-conferral/revocation
     events `R8.4`'s last row names."""
-    t = _tenure_by_id(w, subject)
+    t = edge_named(w, subject)
     if t is not None and (t.kind == "hold" or t.kind in RESTRAINT_KINDS or t.imposed):
         return (subject,) if t.subject == t.object else (t.subject, t.object)
     if t is not None and t.obeyed:      # B28.03: an obedience is done ON A WRIT -- the man who obeyed and the order he obeyed, the two a `comply` named before it wrote an edge
@@ -131,7 +119,7 @@ def hold_holder_news(w: "World", e: "Event", late: bool = False) -> tuple:
     and not the edge (`Subject.seat`), so no belief is corrected on it (A-33). A STATED LIMIT: `w.tenures` is read at the end of the Event's day (`loop/witness.py::keep_holders`), so two Events of one day that change one seat both deposit the holder as the day leaves it, as `witness.py` says of a Record's custody. `()` for an Event that opens or closes no `hold` on a seat or a rung (a Record's custody is no holder of a place)."""
     news: dict = {}
     for c in e.changes:
-        t = _tenure_by_id(w, c.subject) if c.subject else None
+        t = edge_named(w, c.subject) if c.subject else None
         if t is None or t.kind != "hold":
             continue
         if late:                    # v17 M.D2: read out of a letter, which says what was so when it was written: the man the Event seated, or, of a hold it ended and gave to nobody, nobody
@@ -682,7 +670,7 @@ def _holds_sworn_seat(w: "World", e, pid) -> bool:
     if e.kind not in DUTY_OATHS or w.fixtures.get("upkeep_lead") is None:
         return False
     for c in e.changes:
-        t = _tenure_by_id(w, c.subject)
+        t = edge_named(w, c.subject)
         if t is not None and t.kind == "oblige":
             return any(h.kind == "hold" and h.live and h.subject == pid and h.object == t.object for h in w.persons[pid].tenures) if pid in w.persons else False
     return False

@@ -8,6 +8,10 @@ RISING, because they are the middle of two chains. Its item 2 (the draw) and the
 today are in wave 2 as well: nothing holds them back, and Jordan ruled the deck into this plan (ED-WR-0106). What
 remains is here.
 
+**Part 8 adds six cards to this wave** (TROUBLES, STRIFE DECK, DENSITY, CLOSINGS, RETELLING, CHRONICLE) **and part 9
+six more** (MATTERS, LAWS, PARISH, LEVERAGE, PENALTIES, PACTS). Where this part differs from part 8 or 9, the later part
+governs.
+
 **The line every card in the deck respects** (Jordan, 31 August; ED-IN-0517): change in the peninsula's society comes
 from its people's choices. Weather, sickness, torn ground and foreign powers are events that act on the world. So no
 card starts a quarrel in play, says what anyone does, or names a date or an outcome. Old quarrels are planted at the
@@ -22,7 +26,9 @@ someone an occasion.
 record that carry nothing into play (ED-IN-0225 refused a carrier for arcs). Three cards read them: WORDS, so that
 the chronicle can say whose reign and which trouble a season fell in; ENDING, for what the realm has become; and LONG
 PLAY, for troubles that begin and end. No card makes an era or an arc cause anything, and the sample arcs are a
-test the long run forces again, not a script.
+test the long run forces again, not a script. *Part 8 changes that sentence for three scales and no
+more: a trouble, a person's own want, and a fresh deed may each add worth to a named reason to act (part 8, section
+2). No arc is stored, and era and regime are held (part 8, section 4).*
 
 **How every card here is judged.** A loud event with nothing to do about it brought no acts, and a prompt decides most
 choices where it applies. So each item is compared with the same world and seed with only its row removed (MEASURE).
@@ -54,6 +60,9 @@ Counting acts in one arm shows nothing.
   soldiers' complaint; `queries/world_q.py::questions_for` (those four stamps, and the stamp for "within your strife" narrowed to the
   person's own lord and town), `::fabric_resented` (it reads the holder a person believes in), `::breaches` (a grant whose paper is
   destroyed or revoked, or ended early by its maker, reads as broken).
+- **Added by part 9.** One more row: a friend of someone arrested, wronged or spoken against is prompted to
+  speak for them, visit, petition or stay out of it (`BND-031`; a friend is someone they think well of and are
+  tied to, read from their own memory).
 - **Its parts, in order.** Spoken of; broken grant; last straw; soldiers' term. A lord's death does one thing more:
   pleas the dead lord left unanswered are put to whoever takes the seat, who has refused nothing yet.
 - **Waits for.** RISING.
@@ -96,7 +105,7 @@ Counting acts in one arm shows nothing.
   ends), war, occupation, and a disputed seat, all from `troubles`; and, read from their own readers and not added to
   that table, pleas left unanswered (`petition_ignored_by`) and cases unheard (the court's list). **Left out, by
   name:** a quarrel over creed (the reader says "against" for 4,652 of 4,950 pairs as shipped, so it would call a
-  gathering everywhere); a quarrel over caste (no data at all); orders or dues refused (ORDERS builds that chain in
+  gathering everywhere); a quarrel over caste (it is in canon and in the data as descent, and nothing reads it as a trouble); orders or dues refused (ORDERS builds that chain in
   this wave, and its reading comes first); soldiering and Altonia (no column in the design).
 - **How it does not pay twice.** PLEA prompts a lord about a paper put to them; COURT's `matter` row prompts a judge
   about one waiting case; STRAWS prompts the aggrieved about a fresh outrage. This card prompts the holder who may
@@ -120,6 +129,8 @@ Counting acts in one arm shows nothing.
 - **Not built here.** Density and saturation, Jordan's other two words: how many of a place's parts have a trouble
   standing, and how many kinds stand in one place at once. This card reads only the first, a line crossed in one
   place. The Church's occasion to seize as a called card (W06) also waits. LAST WORD carries both by name.
+  *Part 8 builds all three: DENSITY, and the Church's cards in STRIFE DECK, where at the 60 band
+  the Church's head may claim and take ground (part 8).*
 - **Rows.** None of the collected issues names this; the coordinator's narrative session found the gap. **Moves:**
   yes.
 - **For Jordan to correct.** Two seasons as the line.
@@ -373,6 +384,11 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
 - **Owns.** `rosters.yaml: endings` (one row, the empty realm; the unused chance-drawn form deleted);
   `queries/world_q.py::endings_reached`, `::_ending_selected`, `::_settled`, `::open_referents`;
   `harness/scenarios.py::realm_ending`, `::run`.
+- **Added by part 9.** Two things. One row of `rosters.yaml: occasion_answers` and its stamp: a holder may
+  lay a seat down, for a reason (a motion against them they expect to lose, a body that will not mend, a called
+  card they cannot answer, an heir they trust). And one reading for the ending's "caste politics resolved
+  enough": how many towns still hold their southern Einhir lower, read from the crowds written by descent
+  (`WLD-023`; caste is in canon and in the data, and only this reading was missing).
 - **Waits for.** WAR AND PEACE (its peace paper carries the prisoners' line this card reads).
 - **Wrong if.** Any run empties the realm while its people were fed and at peace; or a player shown decline cannot say
   what they could have done.
@@ -426,6 +442,9 @@ accusation goes to a court.**
   `examine`; `epistemic.py::trail_of`; `queries/world_q.py::leads_named`; the stamps for a reported crime and a lapsed lead in
   `queries/world_q.py::questions_for`; `WORLD_ONLY_STEMS` in `data/requires.py`; the `surveil` row of
   `rosters.yaml: observation_terms`.
+- **Added by part 9.** The clue rows: things lying at the scene of a deed, written into the starting
+  histories. Under v17 this stopped because "nobody is ever offered research on a paper nobody holds"; HELD PAPERS
+  (part 9) removes that, so the rows are written after it lands.
 - **Waits for.** COURT.
 - **Wrong if.** Every inquiry names the first person questioned; or the list fills with questioning that is bound to
   fail (refused interviews rise).
@@ -553,6 +572,7 @@ accusation goes to a court.**
 | `wear_draw` | off | deleted by FIELDS, which ends field wear |
 | `season_endurance` | 0 | settled by FIELDS, which turns the year on |
 | `combat_wounded_above` | none | settled by WOUNDS |
+| `held_reading` (*added by part 9*) | `any` | **measured first**: at `any` the game reads 4,652 of 4,950 pairs of people as opposed in creed, at `stands` 1,148; an earlier change of it was reverted, so it is turned only if PLEA's, ARGUMENT's and the court's readings hold |
 | `scar_excludes_actor` | off | a choice between two rules, not a switch: stays, and the row says so |
 
 - **Not on this table.** `telling_privacy` is among the rows the ledger lists as Jordan's (ED-IN-0515) and stays as

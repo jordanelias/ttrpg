@@ -31,7 +31,7 @@ from ..decision.budget import bands_below
 from ..gaps import Unspecified
 from ..queries import world_q
 from ..queries.person_q import LedgerReader
-from ..state.containment import ancestry, descendants
+from ..state.containment import ancestry, descendants, edges_to
 from ..seam.wrappers.combat import party_end
 from .effects_combat import body_observed
 from ..seam.wrappers.mass_battle import provision_input
@@ -430,10 +430,10 @@ def _hardship_crossings(w: "World") -> None:
     be witnessed. A town's start also carries why (`(rung, "hunger_cause", world_q.hunger_cause)`). `observed` names the place (`(rung, "hunger", band)` / `(realm, "dearth", towns hungry)`);
     a start cites the place's last `stores.changed` (a dearth, the hunger starts standing), an end cites its start."""
     standing: dict = {}
-    for e in w.log:
+    for _, e in w.log.of_kinds((HUNGER_BEGAN, DEARTH_BEGAN, HUNGER_ENDED, DEARTH_ENDED)):
         if e.kind in (HUNGER_BEGAN, DEARTH_BEGAN):
             standing[e.observed[0].subject] = e.id
-        elif e.kind in (HUNGER_ENDED, DEARTH_ENDED):
+        else:
             standing.pop(e.observed[0].subject, None)
 
     def record(kind: str, place: str, predicate: str, value, causes: list, *also: Observation) -> str:
@@ -921,12 +921,10 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 continue
             if matured_by is None:
                 last_id = w.last_emission_of("term.matured", rid, written=True)
-                last_ev = next((e for e in reversed(w.log) if e.id == last_id), None) if last_id else None
-                matured_by = last_ev.emitted_at if last_ev is not None else -1
+                matured_by = w.log[w.log.positions[last_id]].emitted_at if last_id else -1
             if due <= matured_by:
                 continue
-            holder = next((t.subject for t in w.tenures
-                           if t.object == rid and t.kind == "hold" and t.live), None)
+            holder = next((t.subject for t in edges_to(w, "hold", rid) if t.live), None)
             if holder is None or holder not in w.persons:
                 TRACE.note(f"{rid} stage {label!r} did not mature: its winder is gone "
                            "(#353 :496 -- a half-made copy STOPS rather than finishing itself)")
@@ -935,8 +933,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             # chain WALKS; #353 says "the act that wound the clock" and the act's own
             # emission already names that act, so pointing at the emission preserves the
             # provenance and adds a link rather than restating one.
-            prior = next((e.id for e in reversed(w.log)
-                          if any(c.subject == rid for c in e.changes)), wound_by)
+            prior = next((e.id for _, e in reversed(w.log.naming((rid,)))), wound_by)
             # ⚠⚠ **THROUGH THE GATE, RULED BY JORDAN 2026-09-10.** A hand-built `term.matured`
             # Event would report a change that did not happen (`ID-9`): nothing mutates
             # `rec.stages`, and `(Record, stages)` is `steps: [RES]`, `class: ACTS`, *"terms are

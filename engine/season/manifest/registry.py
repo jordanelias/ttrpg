@@ -54,9 +54,9 @@ _CONTRACTS_CACHE: list = []
 def _contracts() -> list:
     """`references/module_contracts.yaml`'s `modules:` list, parsed once."""
     if not _CONTRACTS_CACHE:
-        text = files.MODULE_CONTRACTS_YAML.read_text()
-        _CONTRACTS_CACHE.append((load_yaml(text) or {}).get("modules") or [])
-    return _CONTRACTS_CACHE[0]
+        path = files.MODULE_CONTRACTS_YAML
+        _CONTRACTS_CACHE.extend((path, (load_yaml(path.read_text()) or {}).get("modules") or []))
+    return _CONTRACTS_CACHE[1]
 
 
 # ---------------------------------------------------------------------------
@@ -176,7 +176,7 @@ def resolve(role: str, key: Any) -> Optional[dict]:
     cell = row.get if isinstance(row, dict) else (lambda k: None)
     cells = {c: cell(c) for c in RESOLVE_CELLS}
     contracts = files.MODULE_CONTRACTS_YAML
-    if not contracts.exists():
+    if contracts not in _CONTRACTS_CACHE[:1] and not contracts.exists():       # the file already read is not looked for on the disk again; another path is
         # GO-12 F8: no contracts file is no contract for the role -- refused, where it was answered `resolver="unknown"`.
         raise Unspecified(
             f"`{roster}` maps {key!r} to {name!r}, and {contracts.name} is not there to hold its contract", "S39",
