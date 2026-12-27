@@ -114,3 +114,13 @@ def test_what_was_chosen_before_the_hurt_is_not_done_after_it():
     w.step = Step.RESOLVE
     out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="f1", actor="p_low", verb="fight", payload={"subject": "p_mid"})], 1)
     assert [e.kind for e in out] == ["act.ineligible"], [e.kind for e in out]
+
+
+def test_from_a_sick_bed_one_speaks_and_orders_and_does_nothing_that_takes_a_body():
+    w = _near_death_world()
+    d = SeasonDriver(w)
+    w.step = Step.RESOLVE
+    acts = [Act(id=f"s_{v}", actor="p_low", verb=v, payload={"subject": "p_mid"}) for v in ("surveil", "train", "tell")]
+    out = d.resolve(mint_token(w, WriteClass.ACTS), acts, 1)
+    refused = {d.act_of[e.id].verb for e in out if e.kind == "act.ineligible"}
+    assert refused == {"surveil", "train"}, (refused, [e.kind for e in out])

@@ -934,10 +934,15 @@ def near_death(body: int, floors) -> bool:
     return body < min(floors.values())
 
 
+def bedridden(p, floors) -> bool:
+    """WOUNDS: a named person near death keeps to their bed; a crowd is never kept to one. Takes a `Person` or a `PersonInterior`."""
+    return not p.is_cohort and near_death(p.body, floors)
+
+
 def confined(p, floors) -> bool:
     """WOUNDS: CAN THIS PERSON LEAVE WHERE THEY ARE -- no, in custody (`in_custody`) or, a named person, near death (they keep to their bed: callers,
     letters and orders, but no travel, march, muster, fight or duel). A crowd is never kept to bed. Takes a `Person` or a `PersonInterior`."""
-    return in_custody(p.tenures) or (not p.is_cohort and near_death(p.body, floors))
+    return in_custody(p.tenures) or bedridden(p, floors)
 
 
 @dataclass(frozen=True)

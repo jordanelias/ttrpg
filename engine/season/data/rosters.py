@@ -2546,6 +2546,8 @@ ARRIVAL_ONLY_KINDS = roster("arrival_only_kinds")
 JOURNEY_VERBS = roster("journey_verbs")
 #: WOUNDS: what a person near death does not do, beside a journey (`decision/options.py::opening_set`).
 BED_VERBS = roster("bed_verbs")
+#: WOUNDS: what takes a body, which a person near death does not do (`bed_verbs`' note; a prisoner is not bound by it).
+SICKBED_VERBS = roster("sickbed_verbs")
 #: B03.68 (`09_WR_threadwork_module` edit 3): THE THREAD OPERATIONS -- the closed set of the names of the workings a
 #: practitioner attempts on the thread (leap, weave, pull, past_pull, lock, dissolve, mend). A thread operation is
 #: one named working, as an operation is one task performed. `data/verbs.py`'s verb loader refuses a row whose

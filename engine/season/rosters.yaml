@@ -4525,6 +4525,14 @@ rosters:
       (`decision/options.py`), nor does either one that was chosen before (`loop/resolve.py::_survives`).
     values: [march, fight, capture, accept, challenge]
 
+  sickbed_verbs:
+    source: "WOUNDS (workplan v19; decision A2, 'near death you keep to your bed'): what takes a body."
+    note: >-
+      BESIDE `bed_verbs` AND `journey_verbs`, WHAT A NAMED PERSON NEAR DEATH DOES NOT DO (a prisoner is not bound by this list): going and looking, taking by hand, work
+      of the body and nursing. Everything a sick person does from a bed is left: speaking to who comes, writing, deciding, giving orders, making peace, pleading,
+      naming an heir. [ASSUMPTION; Jordan to correct]
+    values: [surveil, train, examine, survey, research, thread_read, seize, seize_place, arrest, interrogate, sabotage, raze, riot, work, craft, build, restore, tend, destroy_record, carry]
+
   said_slants:
     source: >-
       v9 IN-18 `G3` (telling workplan §5, `ED-IN-0282`): *"slant -- the strongly valenced older
