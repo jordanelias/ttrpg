@@ -350,24 +350,23 @@ def _entity_digest(obj: Any) -> bytes:
     return canonical(obj)
 
 
-_FIELD_NAMES: dict = {}     # class -> its declared field names, read once (a class's fields do not move)
+_FIELD_NAMES: dict = {}     # class -> (its declared field names, the reader of them all), made once (a class's fields do not move)
 
 
-def _entity_values(item: Any) -> dict:
-    """H-137: ONE entity's field values, SHALLOW: `name -> the value the entity holds now`, no value
+def _entity_values(item: Any) -> Any:
+    """H-137: ONE entity's field values, SHALLOW: the value the entity holds now of each name, in the names' order, no value
     copied. The names are what `_entity_digest` encodes: a `Rung`'s `_DECLARED`, a dataclass's
     `fields`; a plain dict (`World.dates`' items) is its own mapping."""
     if type(item) is dict:
         return dict(item)
     cls = type(item)
-    names = _FIELD_NAMES.get(cls)
-    if names is None:
-        names = _FIELD_NAMES[cls] = (tuple(sorted(item._DECLARED)) if isinstance(item, Rung)
-                                     else tuple(n for n, _ in _object_head(cls)[1]))
-    return {n: getattr(item, n) for n in names}
+    if cls not in _FIELD_NAMES:
+        names = tuple(sorted(item._DECLARED)) if isinstance(item, Rung) else tuple(n for n, _ in _object_head(cls)[1])
+        _FIELD_NAMES[cls] = names, _attrgetter(*names)
+    return _FIELD_NAMES[cls][1](item)
 
 
-def _entity_moved(item: Any, was: dict) -> bool:
+def _entity_moved(item: Any, was: Any) -> bool:
     """Does `item` hold something other than `was` (`_entity_values`' copy of it)? A value that
     cannot be hashed (a list, a dict, a set, a plain object: MUTABLE) is compared by `is`; any other
     by `==`. A mutable value mutated in place is the same object the copy holds, so it reads as unmoved:
@@ -375,14 +374,10 @@ def _entity_moved(item: Any, was: dict) -> bool:
     if type(item) is dict:
         if item.keys() != was.keys():
             return True
-        read = item.__getitem__
+        now, was = [item[k] for k in was], was.values()
     else:
-        read = lambda k: getattr(item, k)   # noqa: E731 -- one name for the two readers
-    for k, v in was.items():
-        n = read(k)
-        if n is not v and (type(v).__hash__ is None or n != v):
-            return True
-    return False
+        now = _entity_values(item)
+    return not all(map(_is, now, was)) and any(n is not v and (type(v).__hash__ is None or n != v) for n, v in zip(now, was))
 
 
 # -- B06.06: A SAVE IS A STATE SNAPSHOT ---------------------------------------------------------------
@@ -821,8 +816,8 @@ class World:
         (`state/containment.py::edges_of`) compares to know it is stale. Counts of the lists (people,
         unhomed, owned) could not say it: one Tenure removed and another added left every count as it was.
 
-        ⚠ THE BOUND. A Tenure whose `subject` or `kind` is REWRITTEN IN PLACE stays in its list and bumps
-        nothing, so the view keeps filing it under the old `(kind, subject)`; likewise a list or the
+        ⚠ THE BOUND. A Tenure whose `subject`, `object`, `kind` or `id` is REWRITTEN IN PLACE stays in its list and bumps
+        nothing, so the view keeps filing it under the old ones; likewise a list or the
         `persons` dict edited by hand rather than through the four (the person count still sees a person
         added or removed). `_restore_tenures` rewrites those two fields back, which is the same bound."""
         return (len(self.persons), self._tenure_version)
@@ -1103,7 +1098,7 @@ class World:
                     item.clear()
                     item.update(was)
                 else:
-                    for f, v in was.items():
+                    for f, v in zip(_FIELD_NAMES[type(item)][0], was):
                         object.__setattr__(item, f, v)
 
     def effect_body_observed(self, build, actor: Optional[str], via: Optional[str],
