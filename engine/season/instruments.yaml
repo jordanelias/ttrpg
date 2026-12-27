@@ -14,8 +14,9 @@
 # ROW KEYS, every one required:
 #   id           the form's name
 #   made_by      issue | covenant: the verb whose act mints an instrument of this form
-#   in_person    true | false: whether an agreement of this form is made with its paper passing only by hand, so the post never carries it (`loop/witness.py::_sent_terms`): homage, which is swearing
-#                oneself to somebody, and the envoy's `peace` (`ED-FA-0058`). Read of covenant-made forms; a writ (`issue`) is delivered by its own routes.
+#   in_person    true | false: whether an agreement of this form is made with its paper passing only by hand, so the post never carries it (`loop/witness.py::_sent_terms`): the envoy's
+#                `peace` (`ED-FA-0058`). Homage was marked and is not: offered by post and sworn face to face, 10 of 220 offers were sworn within four seasons (v19 DELIVERED), so it goes as
+#                the rest do. Read of covenant-made forms; a writ (`issue`) is delivered by its own routes.
 #   grantor_act  a `remit_acts` member the exercised seat's grant must carry for the form to be offered (`decision/options.py`'s form fan)
 #   offered_when the reason a person would draw it up, a closed name `decision/options.py::_form_fan` reads off what that person knows (FORMS, v19; decision C9):
 #                war_other_side: on a war they heard declared, to someone not of their side. head_accepting: they hold the highest head seat, `to` another head, on no war and
@@ -45,7 +46,7 @@ forms:
   # ---- THE TEN OF `audits/15_INSTITUTIONS_COLONIAL.md` §4.3 (COL_A edit 1), as SYN_A §1 changes them, less the cells the header names. ----
   - id:          homage
     made_by:     covenant
-    in_person:   true
+    in_person:   false
     grantor_act: issue
     offered_when: to_lower_unsworn
     term:        null            # SYN_A: no term -- it runs for the two holders' lives

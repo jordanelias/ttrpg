@@ -335,13 +335,13 @@ def test_drawn_up_apart_it_goes_by_post_and_his_word_on_what_he_read_binds():
     assert covenant_in_force(w, "rec:cv_c") > 0, "it lapsed when he forgot the letter"
 
 
-def test_homage_is_never_sent_and_a_word_on_a_posted_paper_travels_back_to_its_maker():
-    """game-state (v19 DELIVERED). Homage is made with both there, so the post carries nothing of it. A farm lease's answer reaches the maker. CONTROL: before the answer's road is run the maker has not heard it."""
+def test_homage_travels_and_a_word_on_a_posted_paper_travels_back():
+    """game-state (v19 DELIVERED). Homage goes by post like the rest. A farm lease's answer reaches the maker. CONTROL: before the answer's road is run the maker has not heard it."""
     w, d = _world()
     _move(w, OTHER, "R")
     pid = _utter(w, d)
     assert _draw(w, d, pid, form="homage") == ["covenant.offered"]
-    assert _said(w, OTHER) == [] and w.under_way == [], "homage does not travel"
+    assert _said(w, OTHER), "the offer of homage travels"
 
     w, d = _world()
     _move(w, OTHER, "R")

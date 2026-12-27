@@ -2724,7 +2724,7 @@
         {
           "id": "homage",
           "made_by": "covenant",
-          "in_person": true,
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "to_lower_unsworn",
           "term": null,
