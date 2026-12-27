@@ -58,6 +58,10 @@ lanes:
           When the holder of a great seat dies, kin or else the house's own officers claim it and everything it held goes with it;
           a child waits on the widow regent; a king who abdicated does not claim again; a refused appointment is not news of a
           filled seat; and the news of an emptied seat reaches the realm (`tests/test_v19_succession.py`).
+      - batch: v19 PAGE (2026-12-27)
+        added: 1
+        behaviour: >-
+          The questions asked of everyone inside the step's one reading are the ones each is asked alone.
   engine:
     base: 1017
     warrants: []

@@ -28,6 +28,7 @@ from __future__ import annotations
 import copy as _copymod
 import hashlib
 import struct
+from contextlib import contextmanager
 from dataclasses import dataclass as _dataclass, fields as _dc_fields
 from enum import Enum
 from itertools import compress as _compress, count as _count, repeat as _repeat
@@ -1917,6 +1918,18 @@ class World:
             # opened.
             self.gate.close()
         return before
+
+    kept: Optional[dict] = None          # v19 PAGE: `containment.kept_while_reading`'s answers, held only inside `reading()`
+
+    @contextmanager
+    def reading(self):
+        """v19 PAGE: a stretch in which the caller only reads. Repeated readings are answered once (`containment.kept_while_reading`) and ties are read from the
+        barrier's view; both end with it, so nothing kept here can outlive a write."""
+        self.kept = {}
+        try:
+            yield
+        finally:
+            self.kept = None
 
     # -- S4: a Query MAY be cached. Built AT a barrier, read-only until the next, DISCARDED there.
     def cache_at_barrier(self, key: str, build: Callable[[], Any]) -> Any:
