@@ -29,6 +29,10 @@ from ..trace_log import TRACE
 # and the import-cycle instrument counts a guarded import as an edge. The type is named as a string.
 
 
+#: The kinds `edges_of` and `edges_to` read off the view outside a parallel map: those asked inside loops (oaths and commitments beside seats and places).
+VIEWED = ("hold", "contain", "oblige", "commit")
+
+
 class _LiveEdges:
     """The barrier's view of the Tenures a hot reader asks by kind and one end: Tenure OBJECTS, in
     `w.tenures` order. Objects, not ids, because `seat_hold` returns the
@@ -37,7 +41,7 @@ class _LiveEdges:
     `stamp` (`World.tenure_extent`) catches: `_view` rebuilds on a changed stamp.
 
     THE BOUND. The edges are filed by `(kind, subject)` (`by`), by `(kind, object)` (`to`), by `kind` (`all`) and by id (`ids`). Outside a
-    parallel map only `edges_of` and `edges_to` a `hold` or a `contain`, and `descendants`, read it; every other question scans the store there (`_frozen`). Any of the four rewritten in place, or a list edited by hand, moves no stamp and is not seen until the next `discard_caches`.
+    parallel map only `edges_of` and `edges_to` a `VIEWED` kind, and `descendants`, read it; every other question scans the store there (`_frozen`). Any of the four rewritten in place, or a list edited by hand, moves no stamp and is not seen until the next `discard_caches`.
     The game does neither outside the store's own writers, which all move it; a harness that rewrites an edge by hand must discard."""
     __slots__ = ("stamp", "by", "to", "all", "ids")
 
@@ -86,7 +90,7 @@ def edges_of(w: "World", kind: str, subject: Optional[str]) -> list:
 
     This lives in `state/` and not in `queries/cache.py` because `state/` may not import `queries/`
     (`gate.py` is a reader); the key and the shape have this one owner."""
-    view = _view(w) if kind in ("hold", "contain") else _frozen(w)
+    view = _view(w) if kind in VIEWED else _frozen(w)
     if view is not None:
         return view.by.get((kind, subject), [])
     return [t for t in w.tenures if t.kind == kind and t.subject == subject]
@@ -94,7 +98,7 @@ def edges_of(w: "World", kind: str, subject: Optional[str]) -> list:
 
 def edges_to(w: "World", kind: str, obj: Optional[str]) -> list:
     """`edges_of`, asked from the other end: every `kind` Tenure whose object is `obj`; the same view answers it for the same kinds."""
-    view = _view(w) if kind in ("hold", "contain") else _frozen(w)
+    view = _view(w) if kind in VIEWED else _frozen(w)
     if view is not None:
         return view.to.get((kind, obj), [])
     return [t for t in w.tenures if t.kind == kind and t.object == obj]
