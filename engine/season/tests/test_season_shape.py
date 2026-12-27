@@ -9186,7 +9186,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # [JUSTIFIED: the verb count is READ from verb_table.yaml, never chosen]
     # 64 -> 65, `lie` (v11 CR-27, re-recorded at the B10-13 pin commit, P15), contested (`a standing`, `tell`'s prize; the contested
     # set above moves with it), a re-record.
-    assert len(VERB_TABLE) == 75, len(VERB_TABLE)    # S-R04.c3.02: `warrant`, B23.04: `seize_place`, B38.84: `riot`, 72 -> 75. B25.19: 71 -> 72 (the `tie / knot` row splits into `tie`, contested, and `knot`, declined; the contested set above gains `tie`). B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): `craft` is deleted, 75 -> 74.
+    assert len(VERB_TABLE) == 74, len(VERB_TABLE)    # S-R04.c3.02: `warrant`, B23.04: `seize_place`, B38.84: `riot`, 72 -> 75. B25.19: 71 -> 72 (the `tie / knot` row splits into `tie`, contested, and `knot`, declined; the contested set above gains `tie`). B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
     # AND THE SIX ARE SIX, not a row that says six. This is the half of the pin that the old
     # count could not express: a table carrying the placeholder passed `== 32` while no act in it
     # could be formed, and `runs/CASELOG_NPC.md:64` reported the same case as a blocked one.
@@ -9375,8 +9376,9 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     from ..data.rosters import BOOKKEEPING_VERBS, graded_route
     from .test_task_draw import _load
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): `craft` is deleted, so it is no armed route.
     assert armed == {
-        "carry", "commit", "conceal", "covenant", "craft", "create_record", "forge", "forgive", "marshal", "reconstruct",     # v17 REFUSE/4: `exchange` left, contested by the other holder
+        "carry", "commit", "conceal", "covenant", "create_record", "forge", "forgive", "marshal", "reconstruct",     # v17 REFUSE/4: `exchange` left, contested by the other holder
         "recruit", "requisition", "restore", "survey", "tend", "thread_read", "transfer", "work",
         "assign_troops", "disband_unit", "discharge_troops", "form_unit", "order_unit",     # R04.c4/2 (PR #750): the levy's and the unit's acts are drawn
         "comply", "evade / defy",                                                           # R04.c3 (PR #752): B28.03, obeying and defying a writ are drawn

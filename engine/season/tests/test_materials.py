@@ -1,0 +1,40 @@
+"""v19 MATERIALS (ED-SE-0105): nothing is counted; a works asks for wood or iron at home or by an open road (`world_q.without_material`).
+
+The real `build` act through the real fold on the built realm. A smithy needs wood and iron. `set_s_001` lies in a territory with no iron, `set_s_007` in one that has its own;
+war is planted through the one reading of where it is fought (`world_q._war_territories`)."""
+from __future__ import annotations
+
+import pytest
+
+from ..boot import realm as boot_realm
+from ..boot.realm import VENUES, build_realm
+from ..loop.driver import SeasonDriver, mint_token
+from ..data.matrix import WriteClass
+from ..queries import world_q
+from ..state.carriers import Act
+from .test_works_founding import plant_band
+
+pytestmark = pytest.mark.flat_fold
+
+MASTER = "p_npc_020"          # holds off_duke_valorsmark
+
+
+def _build_smithy(monkeypatch, code: str, fought: tuple):
+    """`(event kinds, whether the smithy stands)` of the master's `build` of a smithy at settlement `code`, with war in the territories of `fought`."""
+    real = boot_realm._load
+    row = {"id": "works_smithy", "kind": "works", "plan": "smithy", "at": {"settlement": code}, "rung": {"settlement": code},
+           "master": "off_duke_valorsmark", "terms": 1}
+    with monkeypatch.context() as patched:
+        patched.setattr(boot_realm, "_load", lambda rel: {**real(rel), "planned_works": [row]} if rel == VENUES else real(rel))
+        w = build_realm(0)
+    monkeypatch.setattr(world_q, "_war_territories", lambda _w, _kinds: set(fought))
+    out = SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [Act("b1", MASTER, "build", payload={"subject": "works_smithy"})],
+                                  contest_max_depth=w.fixtures.get("contest_max_depth"))
+    return [e.kind for e in out], "smithy:works_smithy" in w.sites
+
+
+def test_a_territory_without_iron_builds_by_an_open_road_and_not_when_it_is_cut(monkeypatch):
+    plant_band(monkeypatch)
+    assert _build_smithy(monkeypatch, "S-001", ()) == (["site.built"], True)
+    assert _build_smithy(monkeypatch, "S-001", ("terr_T17",)) == (["build.refused"], False)          # the iron's own territory is fought over
+    assert _build_smithy(monkeypatch, "S-007", ("terr_T17",)) == (["site.built"], True)              # CONTROL: iron at home asks no road
