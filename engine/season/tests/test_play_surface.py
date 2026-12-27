@@ -806,9 +806,9 @@ class _Seat:
 
 @pytest.fixture(scope="module")
 def seat_run():
-    """The King on the pipe for one season at seed 0."""
+    """The King on the pipe for one season at seed 1. AIMS (v19): seed 1; at seed 0 nothing long is under way any more when the third pick is made, so nothing waits."""
     client = _Seat()
-    assert serve(0, 1, [KING], rin=client, wout=client) is not None
+    assert serve(1, 1, [KING], rin=client, wout=client) is not None
     return client
 
 
