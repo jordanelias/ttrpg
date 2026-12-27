@@ -177,6 +177,7 @@ def test_an_accord_binds_land_and_no_seat():
 
 def test_an_army_on_bound_ground_is_there_by_leave():
     from .test_strife_flows import P
+    from ..data.requires import Observation
     from ..state.carriers import Event
     for form, occupied in (("accord", False), ("tribute", True)):
         w = _accord(form=form)
@@ -186,6 +187,24 @@ def test_an_army_on_bound_ground_is_there_by_leave():
         w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, land, "set", "Event", "exists")], ["a_arr"], w.tick))
         standing = any(t.kind == "occupation" and t.closed is None for t in Q.troubles(w))
         assert standing is occupied, (form, standing)
+        for t in w.tenures:                          # he stands there: the licence reads the same way the trouble does
+            if t.kind == "contain" and t.subject == captain and t.live:
+                t.until = w.tick
+        w.add_tenure(Tenure("t_stands", captain, land, "contain", since=w.tick))
+        w.log.append(Event("e_at", "army.arrived", [], ["a_arr"], w.tick, observed=(Observation(captain, "at", land),)))
+        assert Q.occupies(w, land, CROWN) is occupied, form
+        if not occupied:                        # the word runs both ways, and ends in war
+            theirs, mine = _lands(w, CROWN)[0], Q.hold_force(w, HEAD_SEAT["Hafenmark"]).subject
+            for t in w.tenures:
+                if t.kind == "contain" and t.subject == mine and t.live:
+                    t.until = w.tick
+            w.add_tenure(Tenure("t_guest", mine, theirs, "contain", since=w.tick))
+            w.acts.append(Act(id="a_back", actor=mine, verb="march", payload={"subject": theirs}))
+            w.log.append(Event("e_back", "army.arrived", [], ["a_back"], w.tick, observed=(Observation(mine, "at", theirs),)))
+            assert not Q.occupies(w, theirs, HAF), "the acceptor is a guest on the maker's land too"
+            _fold(w, SeasonDriver(w), Act("a_war", mine, "declare", payload={"subject": CROWN}, via=HEAD_SEAT["Hafenmark"]))
+            assert Q.at_war(w, HAF, CROWN), "fixture: the war did not stand"
+            assert Q.occupies(w, theirs, HAF), "two at war are no guests"
         if not occupied:                        # a town he came to there and that is later razed has no territory over it to look up
             town = next(r for r, g in w.rungs.items() if g.kind == "settlement" and land in Q.ancestry(w, r))
             w.acts.append(Act(id="a_town", actor=captain, verb="march", payload={"subject": town}))
