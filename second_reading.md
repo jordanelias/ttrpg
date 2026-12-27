@@ -6,7 +6,7 @@ Figures given as 4 / 3 / 2 are for worlds 0, 1 and 2.
 
 ## The page
 
-**Seven of the wave's nine faults were read here. Five are met; two are met only in part, agreements and the ways of doing things. The other two are battle faults (even sides, unit size): no repair for them is in this version, so they are not read.** The small extra repair (a person's own failure) is met.
+**Eight of the wave's ten repairs are in this version. Five are met. Three are met only in part: agreements, the ways of doing things, and the Church's courts. The two battle repairs (even sides, unit size) are not in it, so they are not read.** A small extra repair, that a person's own failure is no wrong done to them, is met.
 
 **The largest surprise: two repairs work against each other.** The agreements repair was read before the repair of the ways of doing things (FORMS) joined it. Together, far fewer agreements reach the other person than either pull request says.
 
@@ -16,10 +16,10 @@ Figures given as 4 / 3 / 2 are for worlds 0, 1 and 2.
 | Every agreement, challenge and order is of one kind (FORMS) | all 98 agreements homage, all 46 challenges "until one yields", all 71 decrees blank | agreements: 30 farms and 21 homages; no decree blank; 47 of 48 challenges to first blood, 1 to the death | **Met in part** | Decrees now say something: charters, land, staples, commissions. But duels are nearly all of one kind, and nobody at war offered peace in two seasons |
 | Towns taken or burned in peacetime (OCCUPATION) | 3 / 4 / 3 towns taken or burned in a season by people no army had brought, the first on day 1 | 0 / 0 / 0 in two seasons; every town taken had been marched into | **Met** | Nobody loses a town because a stranger lives in it |
 | Papers never reach the other side (AGREEMENTS) | 0 of 98 handed over; none in force | 11 of 51 handed over in the first season, 2 in force; 27 of 143 and 4 after two | **Met in part** | When two people meet, the paper does change hands (11 of 11 in the first season, 27 of 29 over two). But most papers are now written to someone who is elsewhere, and those are almost never delivered |
-| A case names no court (COURT NAMED) | the King's case against Baralta: no court, refused 20 times of 20 | court named; Baralta condemned 15 / 11 times of 20 in worlds 0 and 1 | **Met for the King; not met for the Church against Baralta** | The King can bring a duchess to judgement. The Church cannot reach her; it can reach Vaynard, and rarely wins (2 in 20) |
+| A case names no court (COURT NAMED) | the King's case against Baralta: no court, refused 20 times of 20 | court named; Baralta condemned 15 / 11 / 10 times of 20 | **Met in part**: yes for the King, no for the Church against Baralta | The King can bring a duchess to judgement. The Church cannot reach her; it can reach Vaynard, and rarely wins (2 / 2 / 1 in 20) |
 | Soldiers empty the fields (HEADCOUNT) | 25 / 9 / 18 heads of 110 off the land for 9,925 / 3,750 / 7,249 soldiers; 15 / 5 / 15 towns short of hands | 1 / 0.4 / 0.7 heads; 4 towns short, the same 4 as with no soldiers at all | **Met** | A town that sends 225 men loses 225 men's work. Hunger comes later |
 | Hungry towns cannot ask or rise (OWN HUNGER) | of 43 hungry crowds, 1 may petition | all 43 may petition; no crowd that has eaten counts as hungry | **Met** | Hungry towns write to their lord. They may riot only after a season without an answer |
-| A war outlives everyone who can fight it (WAR'S HEIRS) | with no one left to wage them, 4 / 3 wars still listed as open while the game also said "no war" | the list and the question agree: closed with no heir, carried on by an heir | **Met** | A war ends when nobody is left to wage it, or passes to whoever takes the seat |
+| A war outlives everyone who can fight it (WAR'S HEIRS) | with no one left to wage them, 4 / 3 / 2 wars still listed as open while the game also said "no war" | the list and the question agree: closed with no heir, carried on by an heir | **Met** | A war ends when nobody is left to wage it, or passes to whoever takes the seat |
 | Your own failure counts as a wrong done to you | on the same worlds, 6 / 9 / 11 quarrels came from the person's own failed acts | none | **Met** | Failing to question someone no longer makes you their enemy |
 | Even sides; unit size | | | **Not in this version** | |
 
@@ -57,7 +57,7 @@ Figures given as 4 / 3 / 2 are for worlds 0, 1 and 2.
 **Controls.** For each card I made a copy of the frozen tree with only that card's change reversed (for AGREEMENTS, only the hand-over). Each fault comes back in its copy:
 aims kept 58 / 49 / 52; 16 occupied pairs and towns taken without a march; papers handed over 1 / 0 / 0; the case names no court; 25 / 9 / 18 heads off the land; 1 hungry crowd in 43 may petition. For WAR'S HEIRS and the ways of doing things the control is the tree before the wave.
 
-**Not read:** the FORMS card's eight-season limit; the Church court in any land but the two tried; the two battle cards.
+**Not read:** the FORMS card's eight-season limit; the second-season effect of single cards beyond the two named in the third part; the Church court in any land but the two tried; the two battle cards.
 
 ---
 
@@ -76,12 +76,12 @@ aims kept 58 / 49 / 52; 16 occupied pairs and towns taken without a march; paper
 | `oracle_pins.json: slice2` and `surface`, 3 worlds | out of date | yes | as `SHIPPED` |
 | three battle fingerprints (`ci_golden_modes_check.py`) | two differ on this machine, `unit_field_mor0` and `cell_field_mor0` | no: the same readings on the tree before the wave | none; the wave's one battle change, in `armyrecord.py`, is not reached. This check is known to differ between machines, so GitHub's reading is the one to use |
 | `sim_params.json` | **current** | yes, one value and its note: `enmity_floor` -0.08 to -0.16 | AIMS (`data/fixtures.py`) |
-| `test_cp_t03_08_tend_on_the_wounded.py` `(54, 30)` | out of date | see the tests below | |
+| `test_cp_t03_08_tend_on_the_wounded.py`: four names and `(54, 30)` | the count was out of date (54, 53); the names were right | yes, the names: nine now | AIMS, FORMS, OCCUPATION, OWN HUNGER and 961 each change the reading; HEADCOUNT does not |
 | `runs/results.json` | current | no; its test passes | none |
 | `canonical_sha__*` (7) | current | no; `freshness_gate.py` passes | HEADCOUNT re-pinned `module_contracts.yaml` in its own change |
 | the other eleven exported files | current | no; every `--check` passes | none |
 
-So one stored file that was right before the wave is wrong now (`sim_params.json`). The rest that are wrong were wrong already, and the wave moved most of them again.
+**In all, 33 stored values would change if re-recorded:** 20 in `_realm_goldens.py`, 11 blocks in `oracle_pins.json`, one in `sim_params.json`, one test's list. The wave moved 32 of them (all but `BUILD[0]`). Only `sim_params.json` and that list's names were right before the wave; the rest were out of date already.
 
 **Which cards move a played season.** The fingerprint after one season, with each card alone taken out:
 
@@ -95,9 +95,21 @@ So one stored file that was right before the wave is wrong now (`sim_params.json
 | HEADCOUNT | `76228561` | `f035a8b2` | `32f352a7` | `world_q.py::labour`; `armyrecord.py::under_arms` |
 | own failure (961) | `5fc9c481` | `15826dd2` | `9aca0dc8` | `person_q.py::_Filed.deeds` |
 | COURT NAMED | `269cd743` | same | `448b0696` | `effects_information.py::_eff_open_case` (no case was opened in world 1) |
-| OWN HUNGER | same | same | same | nobody is hungry in the first season |
-| WAR'S HEIRS | same | same | same | no declarer lost a seat |
+| OWN HUNGER | same | same | same | nobody is hungry in the first season; **after two seasons it moves worlds 0 and 1** (`339d190b`, `1d012b6e` against `4f0eb55f`, `4dac9593`): `world_q.py::short_here`, `::riot_place` |
+| WAR'S HEIRS | same | same | same | no declarer lost a seat; the same after two seasons in worlds 0 and 1 |
 | speed (964) | same | same | same | |
+
+**The known failing tests.** The season and battle lanes, with the stored-value tests, on the frozen tree: 17 failed, 4,280 passed; with the two pin tests run apart, 19 failures. They are the 19 already known, and no other test fails.
+
+| tests | what they are |
+|---|---|
+| `test_go07_canonical_digest` (2), `test_scene_sequence`, `test_task_draw`, `test_oracle_pins` (2), `test_cp_t03_08…rem52s_fall` | **7: an out-of-date stored value** |
+| `test_mass_battle_partition` (5) | **real fault**: the same men in more bodies win 0 to 4 in 100 or nearly always. UNIT SIZE |
+| `test_mass_battle_contact_draw…shifted_by_a_fraction` | **real, tiny**: rounding in the twelfth decimal. No card |
+| `test_staged_goals…arc47` | **real fault, or a case the game has outgrown**: nobody may judge the King. MOTION is nearest |
+| `test_cr17_odds_weighting` (3) | **open question**, H-1482: a choice temperature of 0.25 also passes the rule; the game uses 0.1 |
+| `test_in62…pursuit_share` | **a target the game misses**: 119 of 276 against 146 with the control, as before the wave |
+| `test_regard_unit…strong_loyalty` | **asks about a setting the game does not use**: 112 of 200, as before the wave |
 
 **The file that cannot be rebuilt.** `python tools/export_oracle_pins.py --build` refuses on the frozen tree: "surface.seeds.0.content_hash, surface.seeds.1.content_hash is not its slice 2 hash". Before the wave it wrote. In world 1 the two plays make the same 3,867 acts; the only difference in the whole world is the `decided` note on two booked meetings of `p_npc_002`, `draw` in the plain play and blank in the recorded one. The recorded play goes through `decision/sheet.py::development_space`, which drops `decide` on purpose; `World.booked` keeps the note over the season's end (`state/world.py:742`), so it reaches the fingerprint. The merge before FORMS (`628e536ab`) agrees in world 1 both ways; FORMS only changed who had a meeting waiting. World 0 was not traced. No card owns it; TOOLS is nearest.
 
