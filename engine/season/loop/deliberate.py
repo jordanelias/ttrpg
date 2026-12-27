@@ -64,7 +64,7 @@ from .resolve import _canonical_order
 def deliberation_order(w: World) -> list[Person]:
     """The order DELIBERATE's per-person map visits persons: the store's own. NOTHING MAY DEPEND ON IT
     (`04` PART D row 41a; S51, the map is a WorkerThreadPool in the port), so the order is named once, here,
-    for the permutation falsifier to vary (v10 REM-31) -- never for a caller to choose an order by."""
+    for the permutation falsifier to vary (v10 REM-31). No result may hang on it, so `deliberate` asks a host's seated persons ahead of it (v19 MEANWHILE)."""
     return list(w.persons.values())
 
 
