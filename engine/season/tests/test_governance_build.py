@@ -1824,7 +1824,7 @@ def test_8a_a_repeated_row_id_refuses_at_load_instead_of_being_collapsed(tmp_pat
     monkeypatch.setattr(rosters, "OFFICES_YAML", path)
 
     path.write_text(yaml.safe_dump(real), encoding="utf-8")
-    assert len(rosters._load_offices()["seats"]) == 35   # SEA-3: the three empty Order seats
+    assert len(rosters._load_offices()["seats"]) == 49   # SEA-3: the three empty Order seats; v19 OFFICIALS: the 14 lord seats
 
     first = real["seats"][0]
     for twin in (dict(first), dict(first, holder="NPC-999", post="Somebody Else")):
@@ -1865,7 +1865,7 @@ def test_8a_every_authored_seat_carries_its_authored_basis_after_the_overlay():
         checked += 1
         checked_a_real_conferral = checked_a_real_conferral or off.conferral is not None
         checked_a_real_revocation = checked_a_real_revocation or off.revocation is not None
-    assert checked == len(doc["seats"]) == 32, checked
+    assert checked == len(doc["seats"]) == 46, checked
     assert checked_a_real_conferral and checked_a_real_revocation, (
         "every seat checked had a None basis -- this test cannot tell the overlay ran")
 
@@ -1940,7 +1940,7 @@ def test_13d_iii_every_authored_anchor_resolves_to_one_live_rung_of_its_own_kind
             f"stands at {off.rung!r}")
         by_kind[kind] += 1
         new_resolved += row["note"].startswith("[NEW]")
-    assert sum(by_kind.values()) == len(_seat_rows()) == 35, by_kind
+    assert sum(by_kind.values()) == len(_seat_rows()) == 49, by_kind
     assert set(by_kind) == {"realm", "duchy", "territory"}, (
         f"{by_kind}: a form no row uses is not observed here -- the settlement form has its own test")
     assert new_resolved == 10, f"{new_resolved} `[NEW]`-marked rows resolved; r2 `03` marks ten"
@@ -2042,7 +2042,7 @@ def test_13d_iii_a_seat_may_not_list_its_own_holder_among_its_obligees(monkeypat
 
     real = OFFICES_SEATS
     withs = [r for r in real if r.get("obligees")]
-    assert [r["id"] for r in withs] == ["off_king", "off_restoration_leader"], [r["id"] for r in withs]
+    assert [r["id"] for r in withs] == ["off_king", "off_confessor", "off_restoration_leader"], [r["id"] for r in withs]
     row = next(r for r in withs if r["id"] == "off_restoration_leader")
     assert row["holder"] not in row["obligees"], "the real row already lists its holder"
     rows = [dict(r, obligees=list(r["obligees"]) + [r["holder"]]) if r is row else r for r in real]
@@ -2080,13 +2080,13 @@ def test_13d_iii_a_titled_loop_built_holder_with_no_row_refuses_instead_of_stand
     w = _realm13
     stands_for, minted = w._office_census["authored"], set(w._office_census["minted"])
     titled = [r for r in OFFICES_SEATS
-              if r["id"] not in minted and len(OFFICES_BY_HOLDER[r["holder"]]) == 1
+              if r["id"] not in minted and r["holder"] is not None
               and title_domain(w.offices[stands_for[r["id"]]].post) is not None]
-    assert titled, "no titled, loop-built, single-row holder: this probe has nothing to remove"
+    assert titled, "no titled, loop-built holder: this probe has nothing to remove"
     row = titled[0]
     assert w.offices[stands_for[row["id"]]].rung is not None, "the control seat is rungless"
     _populated_rows(monkeypatch,
-                    [r for r in OFFICES_SEATS if r is not row],
+                    [r for r in OFFICES_SEATS if r["holder"] != row["holder"]],   # every row of his: each titled holder has a second since v19 OFFICIALS
                     {h: v for h, v in OFFICES_BY_HOLDER.items() if h != row["holder"]})
     with pytest.raises(Unspecified) as red:
         build_realm(seed=0)
@@ -2140,7 +2140,7 @@ def test_13d_iii_a_cap_keeps_exactly_the_seats_whose_holders_it_kept():
     assert ids.index(obligee) >= cap, "the obligee is inside the cap: this probe cannot drop it"
     w = build_realm(seed=0, cap=cap)
     kept = {r["id"] for r in OFFICES_SEATS if r["holder"] is None or f"p_{r['holder'].lower().replace('-', '_')}" in w.persons}   # SEA-3: an empty seat is built whatever the cap
-    assert 0 < len(kept) < len(OFFICES_SEATS) == 35, len(kept)
+    assert 0 < len(kept) < len(OFFICES_SEATS) == 49, len(kept)
     assert set(w._office_census["authored"]) == kept, sorted(set(w._office_census["authored"]) ^ kept)
     assert row["id"] in w._office_census["authored"]
     assert f"p_{obligee.lower().replace('-', '_')}" not in w.persons
@@ -2244,7 +2244,7 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
     assert set(minted) - foreign_ids == {"off_duke_valorsmark", "off_lord_steward", "off_cardinal_fortitude",
                                           "off_cardinal_temperance", "off_senior_inquisitor",
                                           "off_restoration_leader",
-                                          "off_knight_of_the_peace", "off_investigator", "off_riskbreaker_commander"}, minted   # SEA-3: built empty
+                                          "off_knight_of_the_peace", "off_investigator", "off_riskbreaker_commander"} | {f"off_lord_terr_T{n}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 17)}, minted   # SEA-3: built empty
     assert set(minted) & foreign_ids == {"off_katepano", "off_kommerkiarios"}, minted
     checked = 0
     for rid in minted:
@@ -2257,7 +2257,7 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
         assert [t.subject for t in holds] == ([] if row["holder"] is None else [f"p_{row['holder'].lower().replace('-', '_')}"]), rid   # SEA-3: an empty seat has no hold
         assert all(h.granted_acts == tuple(off.remit_acts) for h in holds), rid
         checked += 1
-    assert checked == 11     # 6 -> 8 at ED-IN-0310 (the two Altonian rows); 8 -> 11 at SEA-3 (the three empty Order seats)
+    assert checked == 25     # v19 OFFICIALS: + the 14 lord seats; 6 -> 8 at ED-IN-0310 (the two Altonian rows); 8 -> 11 at SEA-3 (the three empty Order seats)
 
 
 def test_13d_iii_an_authored_obligee_serves_the_seat_with_no_term(_realm13):
@@ -2267,10 +2267,10 @@ def test_13d_iii_an_authored_obligee_serves_the_seat_with_no_term(_realm13):
     act to declare one (`04 §B.8`'s `term?`, lawful null)."""
     w = _realm13
     withs = [r for r in _seat_rows() if r.get("obligees")]
-    assert [r["id"] for r in withs] == ["off_king", "off_restoration_leader"], withs
+    assert [r["id"] for r in withs] == ["off_king", "off_confessor", "off_restoration_leader"], withs
     # CR-86 (ED-IN-0342): the King's three are the Grand Master and the two vassals (the Duchess, the Duke), in row order
     # B21b.02 (the guards ship on): the King's guard cohort holds a live `oblige` to his seat as well (`seat_guards`; ED-IN-0317)
-    for row_id, sworn in (("off_king", ["p_npc_070", "p_npc_050", "p_npc_052", "cohort_guard_off_king"]), ("off_restoration_leader", ["p_npc_041"])):
+    for row_id, sworn in (("off_king", ["p_npc_070", "p_npc_050", "p_npc_052", "p_npc_009", "p_npc_036", "p_npc_037", "p_npc_033", "p_npc_008", "cohort_guard_off_king"]), ("off_confessor", ["p_npc_038", "p_npc_013", "p_npc_040", "p_npc_039"]), ("off_restoration_leader", ["p_npc_041"])):
         seat = w._office_census["authored"][row_id]   # a seat a row overlays keeps the row's id (CP-T02-02), so this is the identity
         assert sorted(world_q.establishment_of(w, seat)) == sorted(sworn)
         for t in (t for t in w.tenures if t.kind == "oblige" and t.object == seat):
@@ -2293,7 +2293,7 @@ def test_13d_iii_a_seat_holds_a_remit_act_if_and_only_if_its_row_names_it(_realm
         empty_rows += not row["remit_acts"]
         dispatchers += "dispatch" in off.remit_acts
         checked += 1
-    assert checked == 35 and dispatchers >= 1, (checked, dispatchers)
+    assert checked == 49 and dispatchers >= 1, (checked, dispatchers)
     assert cen["unauthored"] == [], "a seat no row authors would be filled from the testing default"
     assert sorted(w.offices["off_guild_leader"].remit_acts) == ["convene"]
 

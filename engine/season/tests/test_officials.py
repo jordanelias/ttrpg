@@ -26,6 +26,15 @@ def test_every_held_territory_has_a_bench_of_its_own():
     assert not [r for r in held if r not in _benches(w)]
 
 
+def test_a_duke_hears_his_own_ground_and_takes_no_lord_there():
+    w = build_realm(0)
+    holders = {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live}
+    for duke_seat, territory in (("off_duke_valorsmark", "terr_T1"), ("off_duchess_hafenmark", "terr_T8"), ("off_duke_varfell", "terr_T12")):
+        duke = holders[duke_seat]
+        assert holders[f"off_lord_{territory}"] == duke
+        assert territory in world_q.ancestry(w, world_q.home_of(w)[duke])
+
+
 def _plea(w):
     """The first village (cohort) of a lord's-office territory files about a neighbour to the lord `governors_named` gives, and the venue it would be carried to."""
     for pid in sorted(w.persons):
@@ -65,7 +74,9 @@ def test_the_kings_household_and_the_cardinals_are_sworn():
         assert {holders[o] for o in offices} <= set(world_q.establishment_of(w, seat)), seat
 
 
-def test_a_lord_of_two_territories_hears_a_plea_at_the_one_it_rose_from():
+def test_a_lord_of_two_territories_hears_a_plea_at_the_one_it_rose_from(monkeypatch):
+    # nobody holds two as shipped, so the Legal Advisor is given T17 as well
+    monkeypatch.setattr(realm, "OFFICES_SEATS", tuple(dict(r, holder="NPC-071") if r["id"] == "off_lord_terr_T17" else r for r in realm.OFFICES_SEATS))
     w = build_realm(0)
     holds = {}
     for t in w.tenures:

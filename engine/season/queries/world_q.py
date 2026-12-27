@@ -2798,7 +2798,7 @@ def guard_weight(w: World, rung_id: str, *, besides: Optional[str] = None) -> in
 def guards_at(w: World, rung_id: str, *, besides: Optional[str] = None) -> list[str]:
     """B37.11 (`HAP_C` edit 7) -- THE ROSTER OF WHO GUARDS A PLACE, the one owner of the person set `guard_weight`
     sums: the persons `presence` lists at `rung_id` who owe a live, sworn, not imposed `oblige` (`sworn_to`) to a
-    seat held by a person also present there. Each person once. ORDER: the present seats in `w.tenures` order of
+    seat held by a person also present there, AND WHO HOLDS NO SEAT OF HIS OWN (v19 OFFICIALS: a sworn officer of a household is no guard). Each person once. ORDER: the present seats in `w.tenures` order of
     their `hold` edges, each seat's oaths in `sworn_to`'s order (`w.tenures` order), a person at his first edge
     [ASSUMPTION; medium; Jordan to correct; revert: one `w.tenures`-order pass over every edge to any present
     seat]; the two readings agree wherever one present seat is sworn to. The first member is the guard who acts
@@ -2826,7 +2826,7 @@ def _guard_posts(w: World, rung_id: str, besides: Optional[str] = None) -> dict:
     out: dict = {}
     for s in seats:
         for t in sworn_to(w, s):
-            if t.sworn and t.subject in here:          # `Tenure.sworn`: a guard is a sworn man; a sentence is none, nor (B28.03) an obedience to the seat's writ
+            if t.sworn and t.subject in here and not w.seat_holds(t.subject):   # `Tenure.sworn`: a guard is a sworn man; a sentence is none, nor (B28.03) an obedience to the seat's writ; nor (v19 OFFICIALS) an officer sworn with a household
                 out.setdefault(t.subject, s)
     return out
 
