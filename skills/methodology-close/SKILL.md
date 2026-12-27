@@ -19,8 +19,8 @@ description: >
   checking against its plan before `/close`, "agonist antagonist pass", "final adversarial
   critique", pre-commit deep review of a code change **that already exists**. If the diff does not
   exist yet and needs building first, use `methodology-execute` instead — it runs this pipeline,
-  verbatim, as its BATCH-CLOSE, once per batch of items it built rather than once per item (workplan v17: once per
-  item, which is one pull request). Not for: design-quality grading
+  verbatim, as its BATCH-CLOSE, once per batch of items it built rather than once per item (workplan v19: once per
+  card, which is one pull request). Not for: design-quality grading
   (`ners`), a target that resolves by a draw (`resolution-diagnostic`), Layer placement checked on
   its own with no code change to verify (`layer-conformance` directly), or a change with no stated
   plan — write the plan first (CLAUDE.md §0's first bullet).
@@ -70,9 +70,9 @@ diff that is otherwise ready to commit — whether that diff already existed, or
 is not a duplicate of that step, it is why that step should find nothing new by the time it runs.
 `methodology-execute`'s BATCH-CLOSE **is** this file's Phases 1–4, invoked by reference, not
 copied, run once against a whole batch's cumulative diff rather than once per item; a change to
-the sequence, the tiers or the checklists below is made once, here. **Under workplan v17** there is one close
-per item, run by the session that built it (its head §2.4): the diff under review is the item's diff, the plan is
-its card, and the CI steps below are skipped (no v17 session reads CI).
+the sequence, the tiers or the checklists below is made once, here. **Under workplan v19** there is one close
+per card, run by the session that built it (its part 2 §1): the diff under review is the card's diff, the plan is
+the card, and the CI steps below are skipped (no v19 build session reads CI).
 
 **Where CI runs relative to the phases — RULED 2026-10-13 (the session's user: *"We run CI at the
 end of a batch, correct whatever is required then, implement all fixes and changes and everything as
@@ -87,7 +87,7 @@ not evidence about any of them. Which commits start no run, which commit is the 
 what happens to a result not yet reported are `methodology-execute`'s CHECKPOINTS AND BASELINES.
 **Which tests the close runs is `python tools/tests_for_diff.py`'s answer for the diff under review** (a subsystem-confined
 diff runs that subsystem's `-m` suite; anything else, the full gates of `CLAUDE.md` §0.4), not a fixed command; for a
-v17 item, `python tools/tests_for_diff.py --suite <the card's suites> --run`, never the whole season lane.
+v19 card, the lane it names for the card's diff, never the whole season lane.
 
 ---
 
@@ -137,7 +137,7 @@ from them, never from the diff's docstrings or notes** (its STEP 0), and the cha
 end to end, links the diff did not touch included. A **SLICE** runs only where the invocation names
 one and its boundary; a PR-scope run is never widened to a slice on this phase's say-so (its own
 rule). For a batch (`methodology-execute`), the diff is the batch's range and the plan is the batch's
-own instructions together (that skill's step 6); for a v17 item, its diff stands for the PR and its card for the plan. The precondition is 2.1's and binds this phase too:
+own instructions together (that skill's step 6); for a v19 card, its diff stands for the PR and the card for the plan. The precondition is 2.1's and binds this phase too:
 with no plan there are no premise sentences to run.
 
 ### 1.2 Trigger — read from the diff, as 3.4 reads Lens B's
