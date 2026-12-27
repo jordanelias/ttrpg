@@ -19,6 +19,7 @@ import pytest
 from engine.season.boot.realm import build_realm
 from engine.season.tests._dispatch_realm import armyless_fixtures
 from engine.season.data import fixtures as FX
+from engine.season.data import rosters
 from engine.season.data.fixtures import REALM_FIXTURES
 from engine.season.gaps import Forbidden
 from engine.season.queries.inputs import ArmyOptionsQuery
@@ -125,12 +126,14 @@ def test_away_names_the_treasury_of_the_march():
     assert world_q.away(_world(raised=False)) == {}
 
 
-def test_the_home_rung_labour_falls_by_the_hands_under_arms():
+def test_the_home_rung_labour_falls_by_the_hands_under_arms(monkeypatch):
     """B22.15, v19 HEADCOUNT: a town loses to its fields the men it sent and no more. 300 of a weight-6 cohort's 60,000 are 0.03 of a hand, not a whole one;
     the control is the same rung with the Record gone. Whole units stay what `under_arms` answers."""
     w, per = _world(), _recruitment().TROOPS_PER_WEIGHT
     assert w.persons[COHORT].body == w.fixtures.get("condition_scale"), "fixture: the cohort stands at full body"
+    monkeypatch.setitem(rosters._ROSTERS["site_crew"]["hands"], "field", 100)      # FIXTURE EDIT, NAMED: the town's field asks more hands than it has, so the ratio MATTER reads is below 1
     raised_labour = world_q.labour(w, HOME)
+    assert dict(world_q.labour_ratios(w))[HOME] == raised_labour / 100
     assert world_q.under_arms(w) == {COHORT: 1}
     del w.records[ARMY]
     assert raised_labour == world_q.labour(w, HOME) - w.persons[COHORT].weight + (w.persons[COHORT].weight - 300 / per)
