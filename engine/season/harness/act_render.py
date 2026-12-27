@@ -198,6 +198,7 @@ class Words:
         self.w, self.t = w, table
         self.names = {pid: p.name for pid, p in w.persons.items() if p.name}
         self.names.update(names)
+        self.persons_named = frozenset(self.names.values())
         self.places = place_names()
         self.tenures = {t.id: t for t in w.tenures}
         self.factions = {p.value for pid, p in w.propositions.items() if str(pid).startswith("fac_") and isinstance(p.value, str)}
@@ -309,7 +310,9 @@ class Words:
 
     def fact(self, kind: str, who: str, whom: str, to: str) -> str:
         """The sentence of an Event kind over three names. An unknown doer reads `unattributed`'s row where the kind has one."""
-        template = self.t.unattributed.get(kind) if not who else None
+        template = None
+        if not who:                                                   # a post lost is not a post emptied
+            template = (self.t.unattributed.get(f"{kind}@person") if whom in self.persons_named else None) or self.t.unattributed.get(kind)
         template = template or self.t.sentences.get(kind)
         if template is None:
             return f"something happened to {whom or 'someone'}"
@@ -321,11 +324,12 @@ class Words:
         whom = self.name(subject)
         who = self.name(doer) if doer else ""
         if str(predicate) in self.t.sentences:
-            own = None if who else self.t.unattributed.get(f"{predicate}@person") if subject in self.names else None      # a post lost is not a post emptied
-            return own.format(who=SOMEONE, whom=whom, to="another") if own else self.fact(str(predicate), who, whom, "")
+            return self.fact(str(predicate), who, whom, "")
         if stem == "ought" and rest:
             return "it ought to be that " + self.claim(subject, rest, value, doer)
         v = self.name(value) if isinstance(value, str) else str(value)
+        if stem == "stores":
+            v = f"{value} {rest.replace('_', ' ')}".strip()
         if stem == "seen":
             v = self.name(getattr(value, "who", None)) if getattr(value, "who", None) else SOMEONE
         return (self.t.stems.get(stem) or self.t.stems["*"]).format(whom=whom, value=v)
