@@ -119,15 +119,16 @@ def test_an_authored_works_with_no_claim_gets_the_need_form():
     for pid in ("p_npc_020", "p_npc_009"):
         p = w.persons[pid]
         works = world_q.works_unmade(w, p)
-        assert len(works) == 1, (pid, works)
-        rid = works[0][0]
-        assert not [c for c in p.ledger if c.subject == rid and c.predicate.startswith("content:")]      # the premise: no claim of it
+        # FIXTURE EDIT, NAMED (v19 MATERIALS): the Duke (`p_npc_020`) holds a second planned works, the smithy at Ehrenfeld; every works each master holds is asked about.
+        assert len(works) == {"p_npc_020": 2, "p_npc_009": 1}[pid], (pid, works)
         qs = {q.id: q for q in world_q.questions_for(w, p)}
         assert not [i for i in qs if i.startswith("q:works:")], sorted(qs)
-        q = qs[f"q:need:{rid}"]
-        got[pid] = (q.source, q.referents, q.about)
-        assert got[pid] == ("need", (rid,), rid), got
-    assert len(got) == 2
+        for rid, _plan in works:
+            assert not [c for c in p.ledger if c.subject == rid and c.predicate.startswith("content:")]      # the premise: no claim of it
+            q = qs[f"q:need:{rid}"]
+            got[rid] = (q.source, q.referents, q.about)
+            assert got[rid] == ("need", (rid,), rid), got
+    assert len(got) == 3
 
 
 # ======================================================================================
