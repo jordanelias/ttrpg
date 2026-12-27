@@ -40,6 +40,11 @@ lanes:
         behaviour: >-
           A lone traveller's draw leaves an army's occupation as it was. Marching home occupies nothing. A soldier who settles stops occupying. Nobody occupies or may seize a town by living in it; an army that marched in occupies it until it has gone;
           the town's own people stand against an army.
+      - batch: v19 NEWS (2026-12-27)
+        added: 3
+        behaviour: >-
+          news of the realm reaches another town the day a rider could bring it and nobody draws to hear it; what a contested letter came to reaches its writer
+          after the road there and back; a seat filled and heard of late is believed filled, not empty
   engine:
     base: 1017
     warrants: []
