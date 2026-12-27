@@ -142,12 +142,13 @@ from ..state.containment import descendants, edges_all, edges_of, edges_to, pare
 # ⚠ AND `ancestry`/`home_of` BY THE SAME ROUTE: the write gate's `determination` basis asks the
 # bench's containment test of the party's home. Same function objects.
 from ..state.containment import ancestry, ground_of, home_map, home_of, home_of_one  # noqa: F401 -- re-exported
+from ..state.containment import kept_while_reading
 # B21.59: the residence kind and the one-person read live in `state/containment.py` (the gate reads a residence); `RESIDE_KIND` is read as
 # `world_q.RESIDE_KIND` by boot, the loop and the harness, so it is the one name here that is re-exported as well as used.
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claim_titles, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, purview_of, provide_land_holder, purview_reaches, scope_reaches, seat_hold, sits_over
+from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, ban_reaches, claim_titles, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, purview_of, provide_land_holder, purview_reaches, scope_reaches, seat_hold, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -3045,8 +3046,9 @@ def restrained(w: World, person: Optional[str], kind: str, at: Optional[str] = N
         raise InstrumentDefect(f"`restrained` scoped `at` {at!r} for {kind!r}: only a ban is scoped to a purview")
     if person is None:
         return False
-    return any(t.live and (at is None or (t.object in w.offices and purview_reaches(w, w.offices[t.object], at)))
-               for t in edges_of(w, kind, person))
+    if kind == BAN_KIND:
+        return ban_reaches(w, person, at)
+    return any(t.live for t in edges_of(w, kind, person))
 
 
 def population(w: World, rung_id: str, residence: Optional[dict] = None) -> int:
@@ -3562,6 +3564,7 @@ def density(w: World, rung_id: str, faction: str) -> tuple[int, int]:
     return sum(1 for p in present if p in inside), len(present)
 
 
+@kept_while_reading
 def mustered(w: World, rung_id: str, faction: str) -> list[str]:
     """M4 (`ED-IN-0279` clause (a)). This faction's members present in `rung_id`'s subtree --
     settlement plus everything under it, Jordan's ruling on what "present at the target" means
@@ -3583,6 +3586,7 @@ def mustered(w: World, rung_id: str, faction: str) -> list[str]:
     return sorted(p for p in _present_in(w, here) if p in inside and not restrained(w, p, DETAIN_KIND))
 
 
+@kept_while_reading
 def seat_people_at(w: World, via: str, rid: str) -> list[str]:
     """B21.79 (CP-T09-07 (b), AM-F-13). A SEAT'S PEOPLE PRESENT AT `rid`: `mustered(rid, seat_faction(via))` -- its faction's
     members present in `rid`'s subtree -- UNION the seat's OBLIGEES present there and not in custody (`establishment_of(via)`,
@@ -3651,6 +3655,7 @@ def _under_accord(w: World, rung_id: str, faction: str, holder: str) -> bool:
     return bound and not at_war(w, faction, holder) and holder_faction_of(w, enclosing_territory(w, rung_id)) == holder
 
 
+@kept_while_reading
 def occupies(w: World, rung_id: str, faction: str) -> bool:
     """ED-IN-0306 phase 4. Does `faction` OCCUPY `rung_id`? Occupation is what `seize` and `raze` license on, and
     it is SOLDIERS WHO MARCHED IN (decision A1; `_marched_in`), never a member who lives there or passes through,
@@ -4041,6 +4046,7 @@ def _march_acts_lately(w: World, band: str) -> tuple:
     return got
 
 
+@kept_while_reading
 def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Optional[str]:
     """THE LICENCE OF OCCUPATION (#453 §10.4 steps 8 and 11), the one reading `seize` (a Rung) and `raze` share:
     the faction of the exercised seat `via`, when it OCCUPIES the place `rid` (`world_q.occupies`, the one
@@ -4620,6 +4626,7 @@ def provinces_of(w: World, rung_id: str) -> dict:
     return out
 
 
+@kept_while_reading
 def faction_props(w: World) -> frozenset:
     """THE ONE OWNER OF "IS THIS A FACTION" (B21b.05, IN-30): the faction Proposition ids -- the roster's
     (`data/rosters.py::FACTION_BY_PROP`) and every `w.propositions` id whose mood and predicate are
@@ -9268,6 +9275,7 @@ def governors_named(w: World, p: Person) -> tuple:
     return tuple(dict.fromkeys(h for s in seats_over(w, here) for h in holders_named(p.ledger, s) if h in w.persons and h != p.id))
 
 
+@kept_while_reading
 def seats_over(w: World, here: str) -> list:
     """THE SEATS WHOSE PURVIEW REACHES `here` (`state/gate.py::purview_reaches`, the one owner), NEAREST FIRST: by how soon the walk up from `here` (`ancestry`) reaches their rung,
     then by the roster's seat order (`SEAT_ROW_BY_ID`; an unrostered seat after), then by id -- `governors_named`'s order, now shared with `aggrieved_at` (B51.04)."""
