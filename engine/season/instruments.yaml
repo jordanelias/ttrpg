@@ -14,6 +14,9 @@
 # ROW KEYS, every one required:
 #   id           the form's name
 #   made_by      issue | covenant: the verb whose act mints an instrument of this form
+#   in_person    true | false: whether an agreement of this form is made with its paper passing only by hand, so the post never carries it (`loop/witness.py::_sent_terms`): the envoy's
+#                `peace` (`ED-FA-0058`). Homage was marked and is not: offered by post and sworn face to face, 10 of 220 offers were sworn within four seasons (v19 DELIVERED), so it goes as
+#                the rest do. Read of covenant-made forms; a writ (`issue`) is delivered by its own routes.
 #   grantor_act  a `remit_acts` member the exercised seat's grant must carry for the form to be offered (`decision/options.py`'s form fan)
 #   offered_when the reason a person would draw it up, a closed name `decision/options.py::_form_fan` reads off what that person knows (FORMS, v19; decision C9):
 #                war_other_side: on a war they heard declared, to someone not of their side. head_accepting: they hold the highest head seat, `to` another head, on no war and
@@ -43,6 +46,7 @@ forms:
   # ---- THE TEN OF `audits/15_INSTITUTIONS_COLONIAL.md` §4.3 (COL_A edit 1), as SYN_A §1 changes them, less the cells the header names. ----
   - id:          homage
     made_by:     covenant
+    in_person:   false
     grantor_act: issue
     offered_when: to_lower_unsworn
     term:        null            # SYN_A: no term -- it runs for the two holders' lives
@@ -58,6 +62,7 @@ forms:
 
   - id:          land_grant
     made_by:     issue
+    in_person:   false
     grantor_act: issue
     offered_when: holds_land
     term:        null
@@ -71,6 +76,7 @@ forms:
 
   - id:          march
     made_by:     issue
+    in_person:   false
     grantor_act: issue
     offered_when: commands_men
     term:        null
@@ -86,6 +92,7 @@ forms:
   # gives up his own part in that war). ⚠ AFTER ACCEPTANCE IT HOLDS NOBODY: no live `commit` remains, so `covenant_in_force` reads 0. It binds only in the odd case where its addressee joins the war after the drafting and both wage it. The one clause is here because a form must name one.
   - id:          peace
     made_by:     covenant
+    in_person:   true
     grantor_act: issue
     offered_when: war_other_side
     term:        null
@@ -97,9 +104,10 @@ forms:
     source:      "ED-FA-0058; v17 part 3 card BONDS/4"
 
   # BONDS/4: THE SAME PEACE SENT BY LETTER. The maker chooses it as the other form (`choice_sourced`: `covenant: [form]`); WITNESS delivers its text to its addressee wherever they stand,
-  # unless it is taken on the road (`loop/witness.py::letter_taker`), while `peace` above goes by envoy, handed over with `give`. No other covenant travels (C29).
+  # unless it is taken on the road (`loop/witness.py::letter_taker`), while `peace` above goes by envoy, handed over with `give`. Every other covenant travels too unless its row is `in_person` (v19 DELIVERED).
   - id:          peace_letter
     made_by:     covenant
+    in_person:   false
     grantor_act: issue
     offered_when: war_other_side
     term:        null
@@ -114,6 +122,7 @@ forms:
   # clause is the term itself seen from the accepted side: they do not march on the acceptor. `release` ends it, as it ends any covenant.
   - id:          accord
     made_by:     covenant
+    in_person:   false
     grantor_act: issue
     offered_when: head_accepting
     term:        null
@@ -126,6 +135,7 @@ forms:
 
   - id:          farm
     made_by:     covenant
+    in_person:   false
     grantor_act: issue
     offered_when: holds_land
     term:        4
@@ -140,6 +150,7 @@ forms:
 
   - id:          charter
     made_by:     issue
+    in_person:   false
     grantor_act: issue
     offered_when: rules_a_place
     term:        null
@@ -154,6 +165,7 @@ forms:
 
   - id:          staple
     made_by:     issue
+    in_person:   false
     grantor_act: issue
     offered_when: rules_a_place
     term:        null
@@ -167,6 +179,7 @@ forms:
 
   - id:          immunity
     made_by:     issue
+    in_person:   false
     grantor_act: issue
     offered_when: rules_a_place
     term:        null
@@ -181,6 +194,7 @@ forms:
 
   - id:          tribute
     made_by:     covenant
+    in_person:   false
     grantor_act: issue
     offered_when: never
     term:        null
@@ -194,6 +208,7 @@ forms:
 
   - id:          wardship
     made_by:     covenant
+    in_person:   false
     grantor_act: issue
     offered_when: never
     term:        null
@@ -207,6 +222,7 @@ forms:
 
   - id:          capitulation
     made_by:     covenant
+    in_person:   false
     grantor_act: issue
     offered_when: never
     term:        null
@@ -222,6 +238,7 @@ forms:
   # ---- SYN_A §1 "Six rows added": the one whose every clause this tree can read. ----
   - id:          commission
     made_by:     issue
+    in_person:   false
     grantor_act: confer
     offered_when: to_officer
     term:        null            # the conferred hold's own term (FA-P3)
