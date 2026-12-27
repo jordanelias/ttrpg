@@ -41,11 +41,11 @@ lanes:
           A lone traveller's draw leaves an army's occupation as it was. Marching home occupies nothing. A soldier who settles stops occupying. Nobody occupies or may seize a town by living in it; an army that marched in occupies it until it has gone;
           the town's own people stand against an army.
       - batch: v19 WOUNDS (2026-12-27)
-        added: 6
+        added: 7
         behaviour: >-
           a named person mends one step each whole season without a new hurt; near death a person is kept (a crowd is not) and an act chosen before is not done; a duel on
           agreed terms leaves nobody near death or marked; a fight to the death marks once; a lost field cuts no person of name and holds those who fail to get away where the
-          winner's seat can release them
+          winner's seat can release them; from a sick bed one speaks and does nothing that takes a body
       - batch: v19 MEANWHILE (2026-12-27)
         added: 1
         behaviour: >-
