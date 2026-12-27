@@ -941,7 +941,7 @@ def test_r3_the_l5_crossing_emits_a_witnessable_event():
     # here identical, because a band crossing does not depend on who witnesses it. Without it this
     # single test took **213 seconds**, more than the rest of the suite combined, once `W4` made
     # MATTER emit per write and the default arm kept the fan-out total.
-    w = P.tiny_world(DEFAULT_FIXTURES.sweep("fan_out_mode", "presence_only"))
+    w = P.tiny_world(_wearing().sweep("fan_out_mode", "presence_only"))
     d = SeasonDriver(w)
     site = w.sites["site_harbour"]
     # ⚠ NO `w.crossings` SINCE POSITION `11a` (deleted; `AX-4`, one owner) -- the crossing Event
@@ -3486,9 +3486,14 @@ def test_w9_check5_every_declared_exercises_verb_runs_or_is_recorded_not_assesse
 # W4 — MATTER EMITS PER WRITE, WITH CAUSES. `H-12` is RULED that way; these are its proof.
 # ===========================================================================
 
+#: v19 FIELDS: NOTHING BUILT WEARS ON THE CLOCK ANY MORE (ED-SE-0106), so a test of the clock's chain PLANTS a rate for the kinds its world builds; the chain it reads is unchanged.
+def _wearing():
+    return P.DEFAULT_FIXTURES.sweep("wear_per_season", {**P.DEFAULT_FIXTURES.get("wear_per_season"), "harbour": 10, "seam": 10, "body": 10})
+
+
 def _w4_run(seasons: int, seed: int = 0, condition: int | None = None):
     from ..harness import headless as HL
-    w = HL.build_world(seed)
+    w = HL.build_world(seed, fixtures=_wearing())
     if condition is not None:
         list(w.sites.values())[0].condition = condition
     d = SeasonDriver(w)
@@ -4863,8 +4868,6 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     observes the operand channel at all."""
     from engine.season.data import rosters      # the test follows ONE hearth's larder for ten seasons: grain does not spoil here (`store_spoil`'s control; B12c premise check shipped grain at 5)
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
-    from engine.season.data.fixtures import DEFAULT_FIXTURES      # and the hands do not gate the yield: with `labour_mode` on, who stands at `S` moves its yield, so the arms that differ in `move` no longer agree (B12c.02, by design)
-    monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
     w = P.tiny_world()
     y_full: list = []
     hist, minted, d = _ten_seasons(w, yields=y_full)
@@ -5790,7 +5793,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     depths, matured = {}, {}
 
     def play(seed, n, arm):
-        w = HL.build_world(seed, DEFAULT_FIXTURES.sweep("record_stages_default", n).sweep("observation_deposit_mode", arm))
+        w = HL.build_world(seed, _wearing().sweep("record_stages_default", n).sweep("observation_deposit_mode", arm))
         d = SeasonDriver(w)
         mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
         for _ in range(7):
@@ -5833,7 +5836,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
         # The maturation COUNT is not ceiling-bounded and still discriminates in every arm --
         # 15/21 at `none` and `actor`, 27/36 at `total` -- and that claim is now EXECUTED in every
         # arm below rather than asserted in this comment (§0.1 point 3).
-        w = HL.build_world(SEED, DEFAULT_FIXTURES
+        w = HL.build_world(SEED, _wearing()
                            .sweep("record_stages_default", n)
                            .sweep("observation_deposit_mode", "none"))
         d = SeasonDriver(w)
@@ -5866,7 +5869,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     for arm in ("actor", "total"):
         seen = {}
         for n in (3, 6):
-            w = HL.build_world(SEED, DEFAULT_FIXTURES
+            w = HL.build_world(SEED, _wearing()
                                .sweep("record_stages_default", n)
                                .sweep("observation_deposit_mode", arm))
             d = SeasonDriver(w)
@@ -5938,7 +5941,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     # more pass of one arm and shows the ceiling MOVING, which is the whole of what the control is
     # for; running all three would triple this test for a claim two points already establish.
     # [GROUNDED: measured 2026-09-11 under `U2`, `build_world(0)`, `observation_deposit_mode: none` -- longest maturation chain 9/12/15 at 5/7/9 seasons in the 3-stage arm and 9/12/14 in the 6-stage; maturations 20/34/47 and 21/43/68]
-    w5 = HL.build_world(SEED, DEFAULT_FIXTURES
+    w5 = HL.build_world(SEED, _wearing()
                         .sweep("record_stages_default", 3)
                         .sweep("observation_deposit_mode", "none"))
     d5 = SeasonDriver(w5)
@@ -8632,10 +8635,8 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
             occ = sum(len(p.ledger) for p in w.persons.values())
             seen[rate] = (ev["claim.decayed"], min(confs), ev["claim.deposited"] - occ)
             fullest[mode, rate] = (max(len(p.ledger) for p in w.persons.values()), w.fixtures.get("ledger_cap"), sum(buried))
-            # THE INERTNESS CONTROL: the ledger's MEMBERSHIP and the acts taken, which are what a
-            # rate would have to move to be moving a decision rather than a number.
-            ids[rate] = (tuple(sorted(c.id for p in w.persons.values() for c in p.ledger)),
-                         tuple(sorted(a.verb for a in d.resolved)))
+            # THE INERTNESS CONTROL: the acts taken, which are what a rate would have to move to be moving a choice of act.
+            ids[rate] = tuple(sorted((a.actor, a.verb) for a in d.resolved))
         out[mode] = seen
         inert[mode] = ids[5] == ids[20]
     print(f"\n  W-B / H-40 — (decay events, min confidence, evictions) by rate, per arm:")
@@ -8726,8 +8727,11 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
     # the same acts; the only thing that moves is the confidence NUMBER, and it moves by
     # arithmetic. Without this, the ordering above reads as "the sweep measures the rate", which
     # is what the first writing of this test claimed and is false.
+    # v19 FIELDS on FORMS: LEDGER MEMBERSHIP IS NO LONGER ASSERTED, FOR IT NOW DIFFERS, AS IT SHOULD. A claim's present confidence is the
+    # quality of the item it makes at a sitting (`seam/wrappers/sigma.py`), so at rate 20 a paper is not shown that at rate 5 is, and other
+    # propositions are uttered (`sitting:shown`, `proposition.uttered`). The acts, by person and verb, are the same in every arm.
     assert all(inert.values()), (
-        f"rate 5 and rate 20 now differ in ledger membership or in acts taken, by arm: {inert}. "
+        f"rate 5 and rate 20 now differ in acts taken, by arm: {inert}. "
         "`claim_decay_per_season` has become behaviourally live — which is GOOD and means "
         "`H-40`'s sweep measures something at last, but it also means the minimum-confidence "
         "ordering above is no longer the only content of this test and the row must be re-argued")

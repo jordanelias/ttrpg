@@ -46,8 +46,6 @@ def _no_spoilage(monkeypatch):
     """This file isolates a mechanic that expects the stock it set: grain does not spoil here (`rosters.yaml: store_spoil`'s control, rate 0; B12c premise check shipped grain at 5)."""
     from engine.season.data import rosters
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
-    from engine.season.data.fixtures import DEFAULT_FIXTURES        # and the hands do not gate the yield here (`Fixtures labour_mode`'s control `off`; shipped `on`)
-    monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
     from .test_works_founding import plant_band                     # and `found`/`build`, drawn since B12c.21, fold at `Success` on `works_outlay`'s control (the whole price, as pinned here)
     plant_band(monkeypatch)
 
@@ -66,7 +64,9 @@ def _build(monkeypatch, rows):
 
 
 def _tick0(w):
-    """The realm's tick-0 MATTER barrier -- the first yield, which stocks the settlements the works pay from."""
+    """The realm's tick-0 MATTER barrier. FIXTURE EDIT, NAMED: the paying settlements' grain is planted, the year's harvest coming in at autumn (v19 FIELDS)."""
+    w.rungs["set_s_002"].stores["grain"] = 10 ** 4
+    w.fixtures = w.fixtures.sweep("hands_at_founding", ())      # and no town is short of hands for its men under arms: the works' price is what is read, not the yield
     d = SeasonDriver(w)
     d.matter(mint_token(w, WriteClass.MATTER), [])
     return d
