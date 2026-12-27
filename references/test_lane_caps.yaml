@@ -42,10 +42,20 @@ lanes:
           the town's own people stand against an army.
   engine:
     base: 1017
-    warrants: []
+    warrants:
+      - batch: v19 WORDS
+        added: 3
+        behaviour: >-
+          The chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing;
+          a claim and a fight name the right doer.
   combat:
     base: 490
-    warrants: []
+    warrants:
+      - batch: v19 WORDS
+        added: 3
+        behaviour: >-
+          The chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing;
+          a claim and a fight name the right doer.
   mass_battle:
     base: 421
     warrants:
