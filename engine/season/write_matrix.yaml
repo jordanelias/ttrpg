@@ -163,6 +163,13 @@ rows:
     social:  "false"
     by:      "B24.01 (`IS-B2-SC-02`): the case file `Record` `open_case` minted for a docketed matter (`world_q.DOCKET_CASE`; read through `world_q.case_file_of`, which falls back to `DOCKET_PETITION` for a carried petition). Written by `open_case`, in the effect that writes `(DocketItem, matter)` (`_docket_item`, the one shape owner). A ROW for the reason `(DocketItem, arrangement)` gives: `open_case` writes the key into a slot CALENDAR created."
     emits:   "—"
+  - kind:    "DocketItem"
+    field:   "venue"
+    steps:   [RES]
+    class:   "ACTS"
+    social:  "false"
+    by:      "v19 COURT NAMED (`ED-SC-0100`): the court a case opened in play waits at, its opener's seat rung (`world_q.DOCKET_VENUE`; read through `world_q.stored_court`). Written by `open_case`, in the effect that writes `(DocketItem, matter)` (`_docket_item`, the one shape owner). A ROW for the reason `(DocketItem, arrangement)` gives."
+    emits:   "—"
   - kind:    "Office"
     field:   "exists"
     steps:   [RES]

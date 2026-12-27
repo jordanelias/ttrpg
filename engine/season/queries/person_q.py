@@ -545,7 +545,7 @@ _UNMARKED = object()
 def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
     """THE DEED CLAIMS IN `ledger` THAT RECORD AN ACT OF `referent`'s, in ledger order -- the one owner
     of *which of a holder's claims are about what this person did* (v9 SC-02 `22a`). An unpaired kind's claim is `referent`'s when its subject is
-    ([ASSUMPTION, H-192]), told or not; a `PAIRED_KINDS` claim is `referent`'s when its
+    ([ASSUMPTION, H-192]), told or not, except the holder's own act on a person he knows (v19: that is his deed, not the other's); a `PAIRED_KINDS` claim is `referent`'s when its
     `seen.who` pairing names him (`deed_doer`, IN-58) -- the paired kinds are the ones whose subject
     may be the PATIENT, so the doer is read off the sighting's `who`, never the subject. A told paired claim
     is paired with the sighting told on its own chain at its own deposit (B11.22), so a deed heard second-hand
@@ -722,9 +722,20 @@ class _Filed:
     def deeds(self) -> dict:
         """`{doer: the deed claims that record an act of his}`, by `attributed_deeds`' rule; a paired deed whose hand nothing names is under `None`."""
         out: dict = {}
+        persons = None
         for c in self.claims:
-            if is_deed(c):
-                out.setdefault(deed_doer(c, self.seen) if c.predicate in PAIRED_KINDS else c.subject, []).append(c)
+            if not is_deed(c):
+                continue
+            if c.predicate in PAIRED_KINDS:
+                out.setdefault(deed_doer(c, self.seen), []).append(c)
+                continue
+            # v19 (H-192 narrowed): the holder's OWN act on a person he knows is not that person's deed -- his failed survey of a man is no wrong the man did him. Nobody is filed for it (nobody judges himself
+            # by this); a thing's own row stays, since what a man thinks of a paper or a creed is read off his own acts on it. A claim with no doer (what a third party saw) is as H-192 has it.
+            if c.doer is not None and c.doer != c.subject:
+                persons = frozenset(known_persons(self.claims, None)) if persons is None else persons
+                if c.subject in persons:
+                    continue
+            out.setdefault(c.subject, []).append(c)
         return out
 
     @functools.cached_property

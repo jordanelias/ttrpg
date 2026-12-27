@@ -34,7 +34,7 @@ from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an accou
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE, WISH_STEM)
-from ..data.verbs import EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
+from ..data.verbs import EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
 from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
@@ -943,6 +943,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # minting_verb`, a log scan), read once per Record here, before the parallel map, and handed to `addressee_reads`.
     made_by = {rid: world_q.minting_verb(w, rid) for held_by in newly_held.values() for rid, (_h, rec) in held_by.items()
                if rec.kind in READ_TO_ADDRESSEE or rec.kind in PROCLAIMED}
+    # v19 AGREEMENTS: THE MAKING OF A PAPER OF TERMS, `(Event id, Record id)` -- where it passed into another's hand that same day (a covenant drawn up with the other side in the
+    # room), its maker, the Event's actor, reads it below first hand as if he held it, so he knows what he wrote and can notice it broken. No later hand-over, no bystander.
+    drafted = {(eid, rid) for eid, held_by in newly_held.items() for rid, (_h, rec) in held_by.items()
+               if made_by.get(rid) in TERMS_DRAFTED and w.first_event_naming(rid).id == eid}
     # v9 IN-22 (#457 `CARRY-SHORTFALL`, `H-160` limit 2): AN ACTORLESS EVENT'S READS REACH THE SEATS
     # WHOSE PURVIEW CONTAINS WHAT WAS READ. MATTER's larder pass is the one actorless writer of
     # `observed` (`loop/matter.py`, `19d`): a drained larder's `(rung, "shortfall:<kind>", units)`.
@@ -1464,7 +1468,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # whoever learns it was made, by whatever channel admitted him (the chronicle's `told_by` witness learns them with
         # the news, at that source); a covenant's do not (its verb is not listed).
         for holder, rec in ((newly_held.get(e.id) or {}) if only is None else {}).values():
-            if holder != pid and not addressee_reads(rec, pid, made_by.get(rec.id)) and taken.get((pid, e.id)) != rec.id:
+            if holder != pid and not addressee_reads(rec, pid, made_by.get(rec.id)) and taken.get((pid, e.id)) != rec.id and not (actor == pid and (e.id, rec.id) in drafted):
                 continue
             pred = f"{content_stem}:{rec.kind}"
             said = content_value(rec.subject_matter)
