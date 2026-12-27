@@ -325,7 +325,8 @@ def test_the_remove_cli_prints_a_replay_of_zero_and_refuses_an_unknown_person(ca
 #: changed no other person's act (`{'n': 0, 'm': 0, 'replay': 0}`, read `PYTHONHASHSEED=0`), so the test it carried observed nothing;
 #: seeds 1, 2 and 3 name p_npc_010 and read n = m = 59, 68, 83. The assertions are unchanged.
 #: v17 M.D3 on ED-SE-0098: the quiet control wants someone who chose nothing in a stretch and acted in a later one. Of seeds 0 to 7 only 6 and 7 have one; both pass, and the test reads seed 6.
-REMOVAL_SEED = 6
+#: v19: play moved and seed 6 no longer observes the removal. Seed 10 does, with a person idle at a lap who acts later (seeds 0 to 11 read: only 6 and 10 have one); a scan inside the test is too slow.
+REMOVAL_SEED = 10
 
 
 def test_removal_changes_another_persons_later_act():
