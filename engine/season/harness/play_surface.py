@@ -80,7 +80,7 @@ from ..data import goals as goals_data
 from ..data.days import LATER, LETTERS, NO, NO_END, REPLY, YES, stretch_days
 from ..data.geography import geography
 from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY, UNKNOWN
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, PERSON_DIED, SEEN_PREDICATE
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, PERSON_DIED, SEEN_PREDICATE
 from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, act_key
 from ..decision.budget import Allowance
 from ..decision.choose import TERM_NAMES, _payload_of
@@ -467,10 +467,11 @@ def _outcome(a: Any, e: Any) -> Optional[dict]:
     if not turns_away and e.kind not in (*(row.emits or ()), *row.draw_kinds, *row.access_kinds, TURNED_BACK):      # a lost draw is on neither list (`data/verbs.py`)
         return None
     o = {"act": a.id, "event": e.id, "kind": e.kind, "degree": e.degree, "refused": turns_away and e.degree is None}   # a refusal kind AT a band is a contest he made and lost (`loop/driver.py`)
-    if o["refused"] and e.observed:     # v19 REFUSALS (D9): what was short: the last read, which decided (`loop/resolve.py::_names_clause`). A person's own no reads nothing: its kind says it
-        r = e.observed[-1]
-        # a last read that held is not what was short: the effect found nothing it could change and gave no reason of its own
-        o["short"] = (r.subject, "clause:nothing it could change", False) if r.value is True else (r.subject, r.predicate, None if r.value is UNKNOWN else r.value)
+    if o["refused"] and e.kind not in APPROACH_KINDS:      # v19 REFUSALS (D9): what was short: the last read, which decided (`loop/resolve.py::_names_clause`). A person's own no is its kind
+        r = e.observed[-1] if e.observed else None
+        # no read, or a last read that held: the effect found nothing it could change and gave no reason of its own
+        o["short"] = ((None if r is None else r.subject, "clause:nothing it could change", False) if r is None or r.value is True
+                      else (r.subject, r.predicate, None if r.value is UNKNOWN else r.value))
     if put_off(a.payload):
         o.update(refused=False, put_off=True)
     elif not o["refused"] and a.form in LETTERS:

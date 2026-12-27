@@ -877,7 +877,8 @@ def test_the_endings_a_run_seldom_shows_are_each_told_as_what_they_were(monkeypa
     kept = PS.noted(w, p, None, PS.Kept(picks=picks, watch=(*picks, begun)), (0, 1, 1))
     got = {r["verb"]: (r["fate"], r["why"]) for r in PS.fates(kept)}
     assert got["survey"][0] == "ran" and got["survey"][1]["outcomes"] == ({"kind": "survey.failed", "degree": "Failure"},)
-    assert got["march"][0] == "refused" and got["march"][1]["outcomes"] == ({"kind": "march.refused", "heard": (("shut", "march.refused", True),)},)
+    assert got["march"][0] == "refused" and got["march"][1]["outcomes"] == ({"kind": "march.refused", "heard": (("shut", "march.refused", True),),
+                                                                          "short": (None, "clause:nothing it could change", False)},)
     assert got["comply"] == ("waited", {"reason": "put_off"}) and "comply" not in {k[0] for k in kept.watch}
     assert got["found"] == ("gone", {"reason": "broken_off"})
 
