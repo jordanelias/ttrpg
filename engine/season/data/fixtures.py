@@ -360,7 +360,8 @@ DEFAULT_FIXTURES = Fixtures(
     # ED-IN-0332). ⚠ THE VALUE BUYS TIME, NOT RETENTION: the ledger grows with the horizon and does
     # not plateau, so on the growth the cap binds near season ten (extrapolated, not measured), and then the comparator forgets
     # the oldest first again. The next lever is a selective eviction rule (a change to the S20/S34
-    # comparator), not a larger number; it is not built.
+    # comparator), not a larger number: `queries/person_q.py::held_longer` (MEMORY, v19), which keeps the opinion a
+    # forgotten deed made in `Person.remembered`.
     # [ASSUMPTION; medium; Jordan to correct; revert: ledger_cap back to 200]
     # [JUSTIFIED: engine/season/hole_register.yaml H-09 -- `site: Fixtures ledger_cap (L) · view_k (K) · confidence_default`; S20 names L, no in-chain value exists, 3200 is injected and swept (CR-82)]
     ledger_cap=3200,
@@ -633,6 +634,7 @@ DEFAULT_FIXTURES = Fixtures(
     # steward's levels read 0; read only under `season_factor_draw` non-empty.
     # [ASSUMPTION; medium; Jordan to correct; revert: `season_factor_draw: ()`, which reads no row]
     # [JUSTIFIED: engine/season/hole_register.yaml H-26 -- `site: Fixtures season_endurance`, graded `assumption`; the source's pool is the place's endurance and no document gives a place one, so it is injected at 0 (the pool is `pool_add`) and swept 0 (SHIPPED) / 2 / 4]
+    # v19 FIELDS settles it at 0: the three kinds of weather were sized to average one at this pool.
     season_endurance=0,               # `H-26`, swept 0 (SHIPPED) / 2 / 4
     # B12b.45 (CL-EVENTS commit (3)): THE TENSION'S SCALE ON A TERRITORY'S SEASON FACTOR, `((territory rung id, scale), ...)`, read by `world_q.season_factor_of`, which
     # multiplies its factor by the territory's scale on every return path (a territory not listed, and no territory, read 1.0). `()` is the control and SHIPS: no card
@@ -790,7 +792,7 @@ DEFAULT_FIXTURES = Fixtures(
     famine_loss=250,                   # `H-49`, swept 0 (control) / 250 (SHIPPED, ED-SE-0098) / 500
     # B12b.38 as card FEED/1 re-forms it (closes CR-08's rising half): CROWDS GROW BY A DRAW PER HEAD, NOT ON A SHARED CLOCK. `growth_rate` is births net of ordinary deaths
     # per head per YEAR; `loop/matter.py`'s bodies clock draws each head of a housed cohort at full body, fed in full this season, in a town that is not starving,
-    # with room (`world_q.population` under `world_q.capacity`), at `growth_rate` over the seasons of a year, and writes `weight.changed`. 0 is THE CONTROL: no draw, no write.
+    # with room (`world_q.population` under `world_q.capacity`), at `growth_rate`, once a year in the harvest season, and writes `weight.changed`. 0 is THE CONTROL: no draw, no write.
     # 0.02 is DRAFTED: no document derives it (2 % a year is brisk, chosen so growth shows within a few years of play); Jordan to correct.
     # [ASSUMPTION; medium; Jordan to correct; revert: `growth_rate: 0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures growth_rate`; the source gives the form of the write and no rate, so it is injected and swept 0 / 0.005 / 0.02 / 0.05]
@@ -838,16 +840,6 @@ DEFAULT_FIXTURES = Fixtures(
     # raises (`_lattice_strain`), since a share above the whole gap would overshoot the broken neighbour.
     # [JUSTIFIED: engine/season/hole_register.yaml H-235 -- `site: Fixtures lattice_coupling`, graded `assumption`; #457 gives the coupling and no magnitude (its only rate is the retired scalar's -1 a year), so it is injected and swept 0 / 250 / 500]
     lattice_coupling=0,                # `H-235`, swept 0 (control, SHIPPED) / 250 / 500
-    # B12a.10 (`09_WR_B_draws_not_thresholds` edit 1): WEAR IS DRAWN. `False` is THE CONTROL, SHIPPED: today's exact rate, no draw taken. `True`
-    # is the arm: per Site per season one keyed draw (`loop/matter.py`, `draw_factory(...)(site.id, "wear")`), the pool `wear_draw_pool`, the
-    # obstacle `wear_draw_ob_step` per point of the Site's wear (the kind's rate plus the lattice pull), the band choosing the wear (Overwhelming
-    # 0, Success half the rate, Partial the rate, Failure twice). The two `[CALIBRATE]` rows ship `None` (the design-dependent values are absent,
-    # E-14; B98 sets them): the arm REFUSES with `Unspecified` naming the row while either is unset.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `wear_draw: False`] for the band multipliers.
-    # [JUSTIFIED: engine/season/hole_register.yaml H-523 -- `site: Fixtures wear_draw`, graded `assumption`; the source draws wear and sizes neither the pool nor the obstacle's per-point size, so the arm and both rows are injected and swept False / True with two planted calibrations]
-    wear_draw=False,                   # `H-523`, swept False (control, SHIPPED) / True (pool 4, step 0.12) / True (pool 6, step 0.08)
-    wear_draw_pool=None,               # `H-523`, [CALIBRATE: the wear pool], read only under `wear_draw` True; `None` refuses
-    wear_draw_ob_step=None,            # `H-523`, [CALIBRATE: the obstacle's per-point size], read only under `wear_draw` True; `None` refuses
     # B12b.05 (`09_WR_B_weather_with_memory_and_the_year` edit 4): THE POOL SCALE OF AN ENDING OVER THE CONDITION OF SITES (`rosters.yaml: endings`' `site_band`
     # selector). The row's pool is the count of its selected Sites still above the band times this, through the one pool rule (`pool_of`, the shared `pool_add`
     # and `pool_floor`), so a realm with every Site fallen still rolls. Read only by a `site_band` row, and none ships. 1.0 is the unscaled count.
@@ -905,11 +897,11 @@ DEFAULT_FIXTURES = Fixtures(
     # exact step (`body_step` times the units short), no draw taken, none of the three rows below read. `True` is the arm: per eater short this season one keyed
     # draw (`draw_factory(...)(pid, "hunger_severity")`), graded on the one ladder, the band choosing the multiple of that step (`hunger_band_steps`), read by
     # `world_q._hunger_severity` (B12a.61). B12a.62 FLIPPED IT to `True` (a declared HASH MOVER): a hard year is a draw per hungry eater, not one fall for
-    # every cohort. `False` reproduces B12a.61's realm byte for byte. Revert: `False`. The shape matches `wear_draw`.
+    # every cohort. `False` reproduces B12a.61's realm byte for byte. Revert: `False`.
     # [ASSUMPTION; medium; Jordan to correct; revert: `hunger_severity_draw: False`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-529 -- `site: Fixtures hunger_severity_draw`, graded `assumption`; the source draws the hunger step and names no setting that ships it, so the arm is injected and swept False (control) / True (SHIPPED, pool 4, obstacle 4.5) / True (pool 0, obstacle 4.5)]
     hunger_severity_draw=True,         # `H-529`, swept False (control) / True (SHIPPED, B12a.62's flip; pool 4, obstacle 4.5) / True (pool 0, obstacle 4.5)
-    # The multiples of `body_step x units short` each band charges (`09_WR_B_draws_not_thresholds` edit 2; the wear draw's shape, `_WEAR_BAND_SHARE`'s):
+    # The multiples of `body_step x units short` each band charges (`09_WR_B_draws_not_thresholds` edit 2; the wear draw's shape, the deleted wear draw's band shares's):
     # Overwhelming spares, Success half, Partial today's step, Failure twice. Keyed by the ladder's band names; read only under `hunger_severity_draw` True.
     # [ASSUMPTION; medium; Jordan to correct; revert: `hunger_severity_draw: False`, which reads no row]
     # [JUSTIFIED: engine/season/hole_register.yaml H-530 -- `site: Fixtures hunger_band_steps`, graded `assumption`; the source gives the four multiples and no document derives them, so they are injected and swept the shipped four / every band the control's one step / a harsher tail]
@@ -2275,13 +2267,13 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `world`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-563 -- site: Fixtures larder_stock_read, graded `assumption`; the source gives the two readings and ships neither as a default, so it is injected at the control and swept world / believed]
     larder_stock_read="believed",     # `H-563`, swept world (the control) / believed (SHIPPED, B12c.34)
-    # B12c.02 (CP-T08-01 as AM-E-12 repairs it). WHETHER A RUNG'S PRODUCING SITES YIELD BY THE HANDS AT WORK: `on` (SHIPPED) multiplies each Site's yield by the rung's one ratio, `min(1, labour / the summed crew of the rung's producing Sites)`, with
-    # `labour` the weight times body over the scale of the persons standing at the rung (`world_q.labour`) and the crew `rosters.yaml: site_crew`; `off` (the control) yields as before the hands counted, the ratio is 1 at every rung and nothing is read or traced.
-    # Shipped `on` by the B12c premise check (Jordan's direction): at `off` a producing rung with nobody standing at it yielded in full.
-    # A value but `off` and `on` is refused where shipped and where swept (`CLOSED_ARMS`).
-    # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-551 -- `site: Fixtures labour_mode`, graded `assumption`; the card shipped the arm `off`; Jordan's direction (the B12c premise check: `off` let a harbour with nobody at it yield in full) ships it `on`, the control `off` stays swept]
-    labour_mode="on",                 # `H-551`, swept on (SHIPPED) / off (the control: yield as before the hands counted) / on with every `site_crew` 0
+    # v19 FIELDS (ED-SE-0106): SHORT OF HANDS. `((rung id, heads), ...)`, the crowd heads standing at each rung at the world's making, which `boot/realm.py::build_realm`
+    # hands in as a NEW Fixtures value (`territory_yield_scale`'s shape). A rung with fewer free heads than that is short of hands and its harvest falls in
+    # proportion (`world_q.labour_ratios`); nobody has to be at a field in a given number. `()` (a hand-built world) names no founding and every rung works in full. Whether a town that loses people should grow less at all is open with Jordan: deleting
+    # `labour_ratios`' body and this row removes it.
+    # [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-551 -- `site: Fixtures hands_at_founding`, a world-gen term read off the built world, injected empty]
+    hands_at_founding=(),              # `H-551`
     # v12 B21d.02 (CR-89 commit (1)): THE CLOCKS' BANDS, one threshold each, named by `rosters.yaml: tables.clocks` (a band's `at`) and checked against
     # its clock's range by `rosters.check_clock_bands` from `load()` below. A clock at or above a band is IN it; nothing reads a band at B21d.02 (the
     # triggers are B21d.06's, each shipped off), so these move no run. The archived values, `[ASSUMPTION; medium; Jordan to correct]`.
@@ -2400,9 +2392,6 @@ HUNGER_LOSS_ARMS = ("per_cohort", "per_head")
 #: B25.06: `utter_content`'s two arms, the control first (`off` mints the defaults; `on` mints the act's `said` in its `mood`, `loop/effects_information.py::_eff_utter`).
 UTTER_CONTENT_ARMS = ("off", "on")
 UTTER_CONTENT_OFF, UTTER_CONTENT_ON = UTTER_CONTENT_ARMS
-#: B12c.02: `labour_mode`'s two arms, the control first (`off` yields as before; `on` is the hands' ratio, `world_q.labour_ratios`).
-LABOUR_ARMS = ("off", "on")
-LABOUR_OFF, _ = LABOUR_ARMS
 #: B51.01: `default_constitution`'s arms are the keys of `arrangements.yaml: context.constitutions`, read from the loaded table (one owner), the control (`crown`) first.
 CONSTITUTION_ARMS = tuple(CONTEXT["constitutions"])
 #: B23.05: `entry_draw`'s two arms, the control first (`off` reads every unopposed entry as aggression; `on` draws, `world_q.entry_ending`).
@@ -2414,7 +2403,7 @@ PARLIAMENT_READINGS = ("bench", "body")
 TRAINING_ARMS = ("uniform", "ground")
 #: B22.23: `armies_at_build`'s three arms, the control first (`off` holds no army; `empty` mints each faction's army empty; `mustered`, shipped from B22.33, is `army_presets.install`'s whole preset army).
 ARMIES_AT_BUILD_ARMS = ("off", "empty", "mustered")
-CLOSED_ARMS = {"default_constitution": CONSTITUTION_ARMS, "evidence_from": EVIDENCE_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS,
+CLOSED_ARMS = {"default_constitution": CONSTITUTION_ARMS, "evidence_from": EVIDENCE_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "utter_content": UTTER_CONTENT_ARMS,
                "entry_draw": ENTRY_DRAW_ARMS, "parliament_reading": PARLIAMENT_READINGS, "training_mode": TRAINING_ARMS, "armies_at_build": ARMIES_AT_BUILD_ARMS}
 #: B12b.44 (CR-22, `H-11`): `subsistence_weight`'s x1 arm, THE CONTROL, as `DIFFICULTY_OB_CONTROL` is `H-424`'s. The shipped x5 is `rosters.yaml`'s row;
 #: a test whose scenario is sized at grain 2, salt 1 plants this through `DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)`.

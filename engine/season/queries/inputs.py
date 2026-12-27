@@ -1529,7 +1529,7 @@ class ProduceInput:
       * `grown`        -- `frozenset` of the matter kinds the season's factor multiplies
                           (`rosters.yaml: grown_kinds`); a kind outside it yields at factor 1 (B12b.22);
       * `labour`       -- `((rung, ratio), ...)`, B12c.02: the rung's ONE hands ratio, `world_q.labour_ratios`, multiplying every Site's yield there; a rung
-                          it does not list reads 1, and `()` (`labour_mode: off`) is 1 at every rung."""
+                          it does not list reads 1, and `()` is 1 at every rung."""
     table: tuple
     scale: object
     factor: tuple

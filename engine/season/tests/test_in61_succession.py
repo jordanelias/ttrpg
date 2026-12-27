@@ -20,6 +20,7 @@ import copy
 
 import pytest
 
+from ._every_reason import every_reason
 from ..data.matrix import Step, WriteClass
 from ..data.instruments import forms_made_by
 from ..data.rosters import CONFERRAL_BASES, SUCCESSIONS
@@ -461,10 +462,11 @@ def _confirming_issues(w, pid):
 
 
 @pytest.mark.usefixtures("writ_at_success")
-def test_an_heir_is_asked_about_the_writs_of_the_seat_he_took():
+def test_an_heir_is_asked_about_the_writs_of_the_seat_he_took(monkeypatch):
     """B21.66 G (1)-(3): the predecessor's writ is listed for the man who now holds its issuing seat and heard it; `questions_for` stamps the
     Proposition it orders and the existing `issue` row forms on it, to the man his ledger reads as sworn. CONTROLS: the predecessor, who holds
     the seat no longer, is listed nothing, nor is a man who holds no seat; and an heir who gives the seat up is asked no more."""
+    every_reason(monkeypatch)
     w, d, rid = _writ_then_succession()
     heir = w.persons[HEIR_OF_DUCHY]
     assert world_q.issuing_seat(w, rid) == SEAT
@@ -474,9 +476,9 @@ def test_an_heir_is_asked_about_the_writs_of_the_seat_he_took():
     formed, classes = _confirming_issues(w, HEIR_OF_DUCHY)
     assert (TERMS, "Proposition") in classes
     # v12 B32.05: `issue` fans one Candidate per form the seat's grant lets it name (`_form_fan`, read through `data/instruments.py::forms_made_by`, the
-    # one reading), the bare decree first; every one is the same confirmation, on the same terms, to the same man.
+    # one reading), a blank one not among them (v19 FORMS); every one is the same confirmation, on the same terms, to the same man.
     offered = forms_made_by("issue", [a for t in heir.tenures if t.kind == "hold" and t.live and t.object == SEAT for a in t.granted_acts])
-    assert offered[0] is None and len(offered) > 1, offered
+    assert None not in offered and len(offered) > 1, offered
     assert formed == [(TERMS, PARTY)] * len(offered), (formed, offered)
     for t in heir.tenures:
         if t.kind == "hold" and t.object == SEAT:
