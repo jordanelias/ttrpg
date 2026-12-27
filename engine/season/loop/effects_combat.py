@@ -1163,7 +1163,7 @@ def _siege(w: "World", a: "Act", res: "Resolution") -> Change:
     their march's treasury (`world_q.away`, `loop/matter.py`), the holder may surrender (`world_q.towns_to_yield`) or march to relieve it (`world_q.relief_of`).
 
     MEN ARE COUNTED THE SAME ON BOTH SIDES (`world_q.host_men`), and no ratio is asked: more than the men on the walls, not three to one. A target that shuts no town in (land with none held
-    through it) is no siege. `NO_CHANGE` otherwise, and the act is `march.refused`. [ASSUMPTION; Jordan to correct: strictly more men invests; the walls are a town's, so a march on land shuts in the towns held
+    through it) is no siege. `NO_CHANGE` otherwise, and the act is `march.refused`. [ASSUMPTION; Jordan to correct: strictly more men invests; a siege wears no wall; the walls are a town's, so a march on land shuts in the towns held
     through it]"""
     target = _operand(a, "subject")
     parties = res.result.get("parties") or {}

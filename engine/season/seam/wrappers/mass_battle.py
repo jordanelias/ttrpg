@@ -698,7 +698,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     # `claimants` instead (above). With claimants and a rung given, an absent opposing faction has
     # nobody to muster, which is this function's empty-defence shape, read as such.
     act = _causing_act(w, causes)
-    # A RELIEF: the march is on a town of its own that `subject` holds shut; who it meets is the besiegers, outside the walls, and it is a storm whatever it declared
+    # A RELIEF: the march is on a town of its own that `subject` holds shut; who it meets is the besiegers, outside the walls, and it is a storm whatever it declared [ASSUMPTION; Jordan to correct]
     siege = world_q.relief_of(w, seat_faction(w, act.via), rung) if act is not None else None
     if siege is not None and seat_faction(w, siege.via) != subject:
         siege = None
