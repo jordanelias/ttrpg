@@ -9,12 +9,13 @@ import pytest
 
 from ..boot.realm import build_realm
 from ..data.matrix import Step, WriteClass
+from ..decision.options import opening_set
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.matter import _die
 from ..queries import world_q
 from ..queries.person_q import vacant_named
 from ..state import gate as G
-from ..state.carriers import Claim, Tenure, Term
+from ..state.carriers import Claim, Tenure, Term, View
 from ._seat_at_success import seat_at_success  # noqa: F401
 from .test_in61_succession import DUCHY, THRONE, TITLE, _act, _holder, _vacate_by_release
 
@@ -119,3 +120,35 @@ def test_the_lands_follow_the_seat_past_a_claim_that_lapsed():
     w.discard_caches()
     assert _act(w, d, second, "succeed", "second", subject=HAFENMARK)[0] == "succession.claimed"
     assert all(world_q.hold_force(w, r).subject == second for r in lands), lands
+
+
+def test_a_kin_heir_is_offered_the_land_a_dead_person_left():
+    """CRT-002: the act forms in play, not only when built by hand. CONTROL: somebody who is no heir forms none."""
+    w = build_realm(0)
+    dead = _holder(w, VARFELL)
+    land = sorted(t.object for t in w.tenures if t.kind == "hold" and t.live and t.subject == dead and t.object in w.rungs)[0]
+    heir, stranger = [p for p in sorted(w.persons) if not w.persons[p].is_cohort and not w.seat_holds(p)][:2]
+    w.persons[heir].tenures.append(Tenure("kin_land", heir, dead, "kin", w.tick, payload="child"))
+    w.discard_caches()
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), dead)
+    for p in (heir, stranger):
+        w.persons[p].ledger.append(Claim(f"c_{p}", p, dead, "person.died", True, w.tick, "told_by", 100, "own"))
+    forms = lambda p: {c.subject for q in world_q.questions_for(w, w.persons[p])
+                       for c in opening_set(w.persons[p], View(p, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "succeed"}
+    assert land in forms(heir) and land not in forms(stranger)
+
+
+def test_news_of_a_term_that_ran_out_is_not_drawn():
+    from ..notice import notice
+    w, d, dead, lands = _emptied(VARFELL)
+    officer = _sitters(w, G.claim_titles(w, VARFELL))[0]
+    _act(w, d, officer, "succeed", "first", subject=VARFELL)
+    held = next(t for t in w.seat_holds(officer) if t.object == VARFELL)
+    held.term = Term(w.tick + 1, "in61_first")
+    w.tick += 1
+    w.step, w.frozen, w._emitted_by_write = Step.MATTER, False, []
+    w.write("until", mint_token(w, WriteClass.MATTER), lambda: setattr(held, "until", w.tick), record_kind="Tenure", fieldname="until", driver="Event",
+            emits="tenure.closed", subject=held.id, causes=[held.term.declared_by], matured_term=held.id)
+    e = w._emitted_by_write[-1]
+    assert all(notice(w, p, e, "reach") is None for p in w.persons if p != officer)

@@ -25,7 +25,7 @@ from ..queries.inputs import VOIDED_STAGE
 from ..queries.world_q import BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals
 from ..queries.world_q import hold_force, inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
 from ..state.carriers import Tenure, Term, subject_of
-from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claim_titles, claimable_seats, last_dead_holder, regency_ends,
+from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claim_titles, claimable_seats, last_dead_holder, regency_ends, under_regency,
                           has_revocation_disposal, may_appeal, passes_a_seat, revocation_disposal)
 from ..state.ids import H
 
@@ -219,7 +219,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # taken outright lays it down. At the control the term is none, and a Partial is a Success.
     term = _provisional_term(w, a) if _provisional(res) else None
     ends = regency_ends(w, a.actor)         # v19: a regent's claim runs to the child's majority and no further
-    if ends is not None and term is None:
+    if ends is not None and (term is None or ends < term.matures_at):
         term = Term(ends, a.id)
     titles = {t for s in seats for t in claim_titles(w, s)}
     held = [t for t in mine if t.object in titles and passes_a_seat(w.offices[t.object])] if term is None else []
@@ -229,12 +229,13 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # seat this claim opens gets one stance row `(winner, -1.0, field_grudge_weight)`, the lost field's grudge (`loop/effects_combat.py`'s fold, H-148):
     # one grudge weight for a contest lost. Written only here, where the claim lands (a Failure band writes nothing). Enmity passing with the seat
     # (c_succ BS-6 (b), H-195) is not built. [ASSUMPTION; medium; Jordan to correct; revert: drop `rivals`.]
-    # v19 SUCCESSION (CRT-002): THE DEAD HOLDER'S LANDS GO WITH THE SEAT, in the same write and for the same term (a kin heir is then the only claimant).
+    # v19 SUCCESSION (CRT-002): THE DEAD HOLDER'S LANDS GO WITH THE SEAT, in the same write and for the same term.
     dead = {d for d in (last_dead_holder(w, s) for s in seats) if d is not None}
     opened += [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{o}"), a.actor, o, "hold", w.tick, term=term)
-               for o in sorted({o for d in dead for o in w.estates[d]["objects"]}) if o not in w.offices and hold_force(w, o) is None]
+               for o in sorted({o for d in dead for o in w.estates[d]["objects"]}) if o in w.rungs and hold_force(w, o) is None]
     rivals = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in titles
-                     and t.subject != a.actor and t.subject in w.persons})
+                     and t.subject != a.actor and t.subject in w.persons
+                     and not (ends is not None and under_regency(w, t.subject))})          # v19: the child a regent holds for bears them no grudge
     grudge = (a.actor, -1.0, w.fixtures.get("field_grudge_weight"))
 
     def perform() -> None:

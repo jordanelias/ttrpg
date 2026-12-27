@@ -30,7 +30,7 @@ from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import (
     AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
-    ESTATE_HEIR_ORDER, HEAD_SEAT, SEASONS_OF_YEAR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
+    ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 from .carriers import Office, Receipt, Tenure, in_custody
@@ -896,7 +896,7 @@ def _majority(w: "World") -> int:
     return w.fixtures.get("majority_years") * len(SEASONS_OF_YEAR)
 
 
-def _under_regency(w: "World", actor: str) -> bool:
+def under_regency(w: "World", actor: str) -> bool:
     """A CHILD WITH A LIVING REGENT CLAIMS NOTHING: `actor` is under age and somebody sits who is named regent for a title of `actor`'s."""
     p = w.persons.get(actor)
     if p is None or w.tick - p.born >= _majority(w):
@@ -927,12 +927,12 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
         return False
     dead = last_dead_holder(w, off.id, besides) if w.estates and off.id not in SUCCESSIONS else None     # the King's list is a race (A-19)
     kin = heir_of(w, dead, off.id) if dead is not None else None
-    if kin is not None:
+    if kin is not None and not (under_regency(w, kin) or _gave_up(w, kin, off.id)):
         if actor != kin:
             return False
     elif not any(t in titles for t in claim_titles(w, off.id)):
         return False
-    if _under_regency(w, actor) or _gave_up(w, actor, off.id):
+    if under_regency(w, actor) or _gave_up(w, actor, off.id):
         return False
     return not any(t is not besides and t.kind == "hold" and t.object == off.id and t.live
                    for t in w.tenures)

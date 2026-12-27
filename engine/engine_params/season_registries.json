@@ -3457,7 +3457,7 @@
           "faction": "Valorsmark",
           "remit_acts": [],
           "modifier": "minor",
-          "conferral": null,
+          "conferral": "appointed",
           "regent_for": "off_heir",
           "revocation": null,
           "holder": "NPC-032",
@@ -7047,7 +7047,7 @@
           ]
         },
         "estate_object_kinds": {
-          "source": "B37p.03 (CP-T10-07, AM-F-02): what a dead man held that his heir may claim -- a Record or a Rung (a landholding). Offices stay on IN-61's `successions` route; Propositions are excluded.",
+          "source": "B37p.03 (CP-T10-07, AM-F-02): what a dead man held that his heir may claim -- a Record or a Rung (a landholding). An Office is recorded too (v19 SUCCESSION) but is claimed as a seat, never as an estate object; Propositions are excluded.",
           "note": "THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his own edges leave. An empty list writes no estate and forms no estate claim (the control). `Office` (v19 SUCCESSION) records the seats he died in, so his lands go with them and kin come first (`state/gate.py::may_claim`). [ASSUMPTION; medium; Jordan to correct.]",
           "values": [
             "Record",

@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 627,
-    "uncited": 505,
+    "total": 628,
+    "uncited": 506,
     "of_which_assumption_grade": 7
   },
-  "count": 627,
+  "count": 628,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 64,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 331,
+    "engine.season.settings": 332,
     "engine.season.realm": 11
   },
   "params": [
@@ -4067,6 +4067,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.majority_years",
+      "name": "majority_years",
+      "value": 16,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: workplans/valoria_workplan_v19_part9.md, the age of majority drafted at 16 for Jordan to correct]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.age_onset",
       "name": "age_onset",
       "value": 180,
@@ -6997,11 +7008,11 @@
     {
       "key": "engine.season.settings.enmity_floor",
       "name": "enmity_floor",
-      "value": -0.08,
+      "value": -0.16,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1321`, swept -2 (control: unreachable) / -0.12 (forms none: the band's lower bound fails) / -0.08 (SHIPPED) / 0 (every hostile stance)",
+      "note": "`H-1321`, swept -2 (control: unreachable) / -0.16 (SHIPPED) / -0.12 and -0.08 (20 in two seasons: over the band) / 0 (every hostile stance)",
       "citation": null,
       "citation_grade": null
     },
