@@ -3,7 +3,7 @@
 The draw is `world_q.season_factor_of`, read at the yield step in `loop/matter.py`; B12b.03 made it ONE keyed draw on the four-band ladder (pool
 the place's endurance, obstacle the season's `hardship` plus the year's spell, the band choosing a factor of `rosters.yaml: season_band_factors`),
 and a non-empty `season_factor_draw` (one entry per season of the year, `()` = off) is its switch. Each test asks the real MATTER barrier, never a
-re-derivation of the arithmetic; the band factors and hardship are PLANTED here (the shipped factors are (1.25, 1.0, 0.8, 0.4) since B12b.43;
+re-derivation of the arithmetic; the band factors and hardship are PLANTED here (the shipped factors are (1.1, 1.0, 0.7) since B12b.43;
 the degenerate control plants every band at 1.0).
 
 THE FALSIFIERS, each with the failure it would show:
@@ -51,20 +51,22 @@ def _digest(w) -> tuple:
 # H-26's switch, as tables: a year of four seasons each time. The entries are read by nothing; the draw's size is `season_band_factors`.
 YEAR = 4
 UNIT = ((1.0,),) * YEAR                        # the draw on: degenerate only with `ONE_BANDS` planted (its entries are read by nothing)
-#: Planted band factors (the shipped ones are (1.25, 1.0, 0.8, 0.4) since B12b.43): every band at 1.0 is the degenerate control; a drought is every
-#: band at 0.5; the spread reads three values over the four bands.
-ONE_BANDS = {"Overwhelming": 1.0, "Success": 1.0, "Partial": 1.0, "Failure": 1.0}
-DROUGHT_BANDS = {"Overwhelming": 0.5, "Success": 0.5, "Partial": 0.5, "Failure": 0.5}
-SPREAD_BANDS = {"Overwhelming": 2.0, "Success": 1.0, "Partial": 0.5, "Failure": 0.5}
+#: Planted weather factors: every kind of weather at 1.0 is the degenerate control; a drought is every kind at 0.5; the spread reads three values.
+ONE_BANDS = {"good": 1.0, "ordinary": 1.0, "bad": 1.0}
+DROUGHT_BANDS = {"good": 0.5, "ordinary": 0.5, "bad": 0.5}
+SPREAD_BANDS = {"good": 2.0, "ordinary": 1.0, "bad": 0.5}
 #: Planted hardship by season, so every band has support (pool 6 at the shipped `pool_add`, hardship 0 clears the obstacle in most draws).
 HARDSHIP = (0, 2, 4, 6)
 
 
 def _plant(monkeypatch, bands, hardship=None):
-    """Plant the band factors (shipped (1.25, 1.0, 0.8, 0.4) since B12b.43) and, where given, the season's hardship (shipped 0)."""
+    """Plant the weather factors, a harvest in every season (these read the weather, not the year: v19 FIELDS brings the grain in at autumn) and,
+    where given, the season's hardship (shipped 0)."""
     monkeypatch.setattr(world_q, "SEASON_BAND_FACTORS", bands)
+    terms = {s: {**t, "yield": 1.0} for s, t in world_q.SEASON_TERMS.items()}
     if hardship is not None:
-        monkeypatch.setattr(world_q, "SEASON_TERMS", {s: {**t, "hardship": h} for (s, t), h in zip(world_q.SEASON_TERMS.items(), hardship)})
+        terms = {s: {**t, "hardship": h} for (s, t), h in zip(terms.items(), hardship)}
+    monkeypatch.setattr(world_q, "SEASON_TERMS", terms)
 
 
 def _matter(w):

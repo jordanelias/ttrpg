@@ -29,6 +29,9 @@ def _town(table, seed: int = 0):
     after a draw, and the per-head loss leaves a weight-15 cohort nearly whole, so no non-lowest draw logs a tick-1 shortfall at all (measured: 0 of 40 seeds, 17 of 40 at the control)."""
     w = _weather_town(table, seed)
     w.fixtures = w.fixtures.sweep("hunger_loss", "per_cohort")
+    for p in w.persons.values():          # FIXTURE EDIT, NAMED: mouths enough that even a good year's one harvest is eaten before the next (v19 FIELDS)
+        if p.is_cohort:
+            p.weight *= 8
     return w
 
 
@@ -38,12 +41,13 @@ def _lowest_bands() -> set:
 
 
 def _two_barriers(seed: int, stores=None):
-    """Two MATTER barriers (ticks 0 and 1) over the town, its larder `stores` where given; returns (world, the ticks a shortfall was logged at)."""
+    """Four MATTER barriers from the harvest season (tick 2) on over the town, its larder `stores` where given; returns (world, the ticks a shortfall was logged at)."""
     w = _town(UNIT, seed)
     if stores is not None:
         w.rungs[TOWN].stores = dict(stores)
+    w.tick = 2
     ticks = []
-    for _ in range(2):
+    for _ in range(4):
         evs = _matter(w)
         if any(str(o.predicate).partition(":")[0] == SHORTFALL_PREDICATE for e in evs for o in e.observed):
             ticks.append(w.tick)
@@ -51,19 +55,23 @@ def _two_barriers(seed: int, stores=None):
     return w, ticks
 
 
+def _after(ticks) -> list:
+    return [t for t in ticks if t > 2]          # a shortfall at tick 2 is the year before's, not this harvest's
+
+
 def _seed_where(low: bool, stores=None) -> int:
-    """A seed whose tick-0 draw is (or is not) in the lowest band and whose town logs a shortfall at tick 1."""
+    """A seed whose harvest (tick 2) is (or is not) in the lowest band and whose town logs a shortfall before the next harvest."""
     for seed in range(200):
         w = _town(UNIT, seed)
-        if (world_q.season_band_of(w, TERRITORY, 0) in _lowest_bands()) == low and 1 in _two_barriers(seed, stores)[1]:
+        if (world_q.season_band_of(w, TERRITORY, 2) in _lowest_bands()) == low and _after(_two_barriers(seed, stores)[1]):
             return seed
-    raise AssertionError("no seed in 200 draws the wanted band with a tick-1 shortfall")
+    raise AssertionError("no seed in 200 draws the wanted band with a shortfall after it")
 
 
 def _case_a_lowest_member_draw_then_a_shortfall_reads_one_sh_a_season_later():
     w, ticks = _two_barriers(_seed_where(low=True))
-    assert 1 in ticks, "the town must log a shortfall at tick 1, or this reads nothing"
-    assert H.natural_shocks(w) == {(TERRITORY, 1)}
+    assert _after(ticks), "the town must log a shortfall after the harvest, or this reads nothing"
+    assert H.natural_shocks(w) == {(TERRITORY, t) for t in _after(ticks)}
 
 
 def _case_the_same_draw_with_a_full_larder_reads_none():
@@ -75,8 +83,8 @@ def _case_the_same_draw_with_a_full_larder_reads_none():
 def _case_a_shortfall_at_a_middle_or_high_draw_reads_none():
     seed = _seed_where(low=False, stores={})
     w, ticks = _two_barriers(seed, {})
-    assert 1 in ticks
-    assert world_q.season_band_of(w, TERRITORY, 0) not in _lowest_bands()
+    assert _after(ticks)
+    assert world_q.season_band_of(w, TERRITORY, 2) not in _lowest_bands()
     assert H.natural_shocks(w) == frozenset()
 
 
