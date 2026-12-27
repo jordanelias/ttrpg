@@ -229,3 +229,24 @@ history field traced they break first, in the control field traced the order fir
   only as their text; no usable Total War unit roster with sizes was found for more than the retinue template.
 - The break shares in 6.5 item 1 are from the eight tenth-scale cases, which have small units; its two
   large-army figures are one field each.
+
+### 6.8 A third arm: the per-cell standing build (added after the runs above)
+
+`ED-MB-0167` rules that each cell rolls its own standing; 6.5 item 1 should have said so. The build of it
+(`ED-MB-0168`) is not on `main`. The eight one-tenth cases were run again on `claude/mb-standing` at `2ae70355`,
+20 seeds an arm, with 6.4's count fix applied to a local copy and not committed. Without the fix that branch's
+army totals go wrong in many frames. It also lacks later `main` work (`ED-MB-0170`, among others), so not all of
+the difference is the standing rule.
+
+| history arms, eight cases | this branch | per-cell standing |
+|---|---|---|
+| predicates held | 12 of 57 | 15 of 57 |
+| discriminating | 2 | 0 |
+| unit breaks having lost under 1% | 58% of 1,109 | 42% of 1,045 |
+| breaks by the unit's own failed stand roll | 612 | 188 |
+| cases whose fields run longer | | 7 of 8 (Zama 10 to 72 ticks) |
+
+The historical winner does no better. Carthage, Boeotia, Parthia and England still lose as they did at Cannae,
+Leuctra, Carrhae and Agincourt. Hastings turns over (Normandy now routs 16 of 20) and so does Zama (Rome routs 10,
+Carthage 2, 8 undecided). Pharsalus and the Golden Spurs run out of bouts in all 20 fields; at the Golden Spurs the French contingents now
+break and lose over four times as heavily, meeting 6 of 7 predicates, but the Flemish never win the field.
