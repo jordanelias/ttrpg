@@ -48,6 +48,12 @@ lanes:
         added: 1
         behaviour: >-
           A person who forgets a deed keeps the opinion and the grudge it gave them.
+      - batch: v19 SUCCESSION (2026-12-27)
+        added: 11
+        behaviour: >-
+          When the holder of a great seat dies, kin or else the house's own officers claim it and everything it held goes with it;
+          a child waits on the widow regent; a king who abdicated does not claim again; a refused appointment is not news of a
+          filled seat; and the news of an emptied seat reaches the realm (`tests/test_v19_succession.py`).
   engine:
     base: 1017
     warrants: []
