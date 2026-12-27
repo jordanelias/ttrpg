@@ -273,3 +273,35 @@ def test_a_letter_that_lapsed_over_the_turn_of_the_year_is_counted_from_the_day_
     d.act_of["ev"] = w.acts.get("pet")
     w.under_way[:] = [Letter("ev", "p_dead", "document_key", (0, 80), (0, 86))]
     assert deliver(d, mint_token(w, WriteClass.INTERIOR), 18).lapsed == [(DUKE, e, "p_dead", 7)]
+
+
+def _resign(w, day=10):
+    """The Duke, standing at `HOME`, lays down the seat: done in person, and news of the realm."""
+    _drive(w, [(DUKE, day, Act("rel", DUKE, "release", payload={"subject": SEAT}))])
+
+
+def _knows(w, pid, predicate):
+    return sorted({(c.when, c.lap) for c in w.persons[pid].ledger if c.predicate == predicate})
+
+
+@pytest.mark.parametrize("pace, arrives", [(3, (0, 16)), (0, (0, 10))])
+def test_news_of_the_realm_goes_by_rider_to_every_town_and_nobody_draws_to_hear_it(pace, arrives):
+    """NEWS (v19): `notice_arm` on, as shipped, and everyone at `FAR` holds it the day a rider could bring it; at no pace it is known that day."""
+    w = _world(**{STAYS: HOME, "p_mid": FAR})
+    w.fixtures = w.fixtures.sweep("notice_arm", "on").sweep("days_per_leg_rider", pace)
+    _resign(w)
+    assert [(e.kind, e.day) for e in w.log if e.kind == "tenure.closed"] == [("tenure.closed", 10)]
+    assert [_knows(w, pid, "tenure.closed") for pid in (WHO, "p_mid")] == [[arrives], [arrives]]
+    assert _knows(w, STAYS, "tenure.closed") == [(0, 10)], "who stood there has it that day"
+
+
+def test_what_came_of_a_contested_letter_reaches_its_writer_after_the_road_there_and_back():
+    from ..loop.post import send
+    w = _world()
+    d = SeasonDriver(w)
+    act = w.acts.append(Act("ex", DUKE, "exchange", payload={"subject": HOME, "to": WHO}, day=10, form="wrote", sent_to=WHO))
+    e = Event("ev", "exchange.declined", [], ["ex"], 0, degree="Failure", day=10)
+    d.act_of["ev"] = act
+    w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
+    assert send(d, token, [(DUKE, e, "co_located")], {}, "document_key") == []
+    assert sorted((x.to, x.until) for x in w.under_way) == sorted([(DUKE, (0, 22)), (WHO, (0, 16))])
