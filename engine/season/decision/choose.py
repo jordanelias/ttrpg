@@ -1512,6 +1512,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
             continue
         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
+        if r.shut:          # v19 COURT: not to be done this stretch (`world_q.reach_query`)
+            continue
         if away and not (r.form == SITTING and not r.days):
             wait(c)
             continue

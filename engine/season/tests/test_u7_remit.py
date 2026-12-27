@@ -138,6 +138,13 @@ def _requisition(key, subject="S", amount=5, **kw):
     return _act(key, "requisition", subject=subject, kind="grain", amount=amount, **kw)
 
 
+def _waits(w):
+    """v19 COURT: a court is called only where something waits: a matter on the docket that no court has listed."""
+    listed = {m for d in w.dates.values() for m in d.get("list", ())}
+    who = next(p for p in (PARTY, "p_low", "p_other") if p not in listed and not world_q.docketed(w, p))
+    w.docket.append({"date": None, "matter": who, world_q.DOCKET_ARRANGEMENT: None, world_q.DOCKET_PETITION: None})
+
+
 def _open(key, subject=PARTY, **kw):
     # v19 COURT NAMED: an act naming no row now takes its opener's court (custody, heard at his rung). The tests that use this helper are about the case that names none -- the fallback row's service, heard by
     # whichever sitting holds the party -- so it names that row. The computed court is observed in `test_sc_case_file.py`.

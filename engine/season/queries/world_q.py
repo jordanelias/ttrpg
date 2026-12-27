@@ -732,7 +732,7 @@ def open_slots(w: World, venue: Optional[str]) -> list[dict]:
     hears matters one after another, and nothing rules when a sitting ends. `None` venue: none."""
     if venue is None:
         return []
-    return [d for d in w.docket if d.get("matter") is None and slot_venue(w, d) == venue]
+    return [d for d in w.docket if d.get("matter") is None and slot_venue(w, d) == venue and "list" not in w.dates[d["date"]]]      # v19 COURT: a called court's list is closed (`called_to`)
 
 
 def slot_for(w: World, matter: Optional[str]) -> Optional[dict]:
@@ -917,9 +917,13 @@ def sittings_before(w: World, p: Person) -> list[tuple]:
     World-reading by construction, as `vacancies` and Q4 are (`questions_for`'s docstring): what is on
     the room's docket is the room's own business, and its bench is told."""
     by_date: dict[str, list] = {}
+    after = next_opening(w.fixtures, opening(w)) if w.docket else None
     for item in w.docket:
         matter = item.get("matter")
         if _is_person_id(w, matter) and slot_venue(w, item) is not None:
+            d = w.dates[item["date"]]
+            if "list" in d and (court_over(w, item["date"]) or (not d.get("fired") and (d["due_at"], due_day(d)) >= after)):
+                continue                    # v19 COURT: a called court's list is before its bench in the stretch its day falls in, not before and not after
             by_date.setdefault(item["date"], []).append(matter)
     out, coming = [], {did for did, _when in courts_of(w, p)} if by_date else set()
     for did, matters in by_date.items():
@@ -933,6 +937,21 @@ def sittings_before(w: World, p: Person) -> list[tuple]:
             mine = tuple(m for m in dict.fromkeys(matters) if petitioned_seat(w, m) is not None or any(sits_over(w, s, venue, m) for s in bench_seats(w, p)))
             if mine:
                 out.append((did, _reader_at(w, heard).belief_among(), mine))
+    return out
+
+
+def suits_before(w: World, p: Person) -> list[tuple]:
+    """v19 COURT (D2): `[(date id, claim, (matter, ...)), ...]`, THE COURTS OF THIS STRETCH `p` WILL BE AT WHERE A LISTED MATTER IS ONE HE BROUGHT OR IS ABOUT HIM, and the claim by which he knows each was called --
+    `sittings_before`'s shape, for a party. `questions_for` asks him to speak (`occasion_answers: suit`)."""
+    courts = courts_of(w, p)
+    if not courts:
+        return []
+    after, out = next_opening(w.fixtures, opening(w)), []
+    for did, when in courts:
+        mine = tuple(dict.fromkeys(d["matter"] for d in w.docket if d.get("date") == did and d.get("matter") is not None
+                                   and (d["matter"] == p.id or bringer_of(w, d["matter"]) == p.id))) if when < after else ()
+        if mine:
+            out.append((did, _reader_at(w, [c for c in p.ledger if _tells_of_sitting(c, did)]).belief_among(), mine))
     return out
 
 
@@ -5257,9 +5276,14 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             venue = payload.get("subject")                       # a court that can sit in the next season at the soonest is one of that season's five (`courts_called`)
             if venue not in courts_opened:
                 called = called_to(w, venue)
-                courts_opened[venue] = called, earliest_sitting(w, p.id, venue, opening(w), called)[0] == w.tick
+                priced = {*judging_set(w, venue), *waiting_matters(w, venue)}        # v19 COURT: whoever only brought a case is told, and is no part of whether the summons is an order
+                courts_opened[venue] = [x for x in called if x in priced], earliest_sitting(w, p.id, venue, opening(w), called)[0] == w.tick
             called, calls = courts_opened[venue]
             return reach_of(verb, other=other, via=via, here=False, order=all(under(w, p.id, via, pid) for pid in called if pid != p.id))._replace(calls=calls)
+        if row is not None and row.how == "sitting" and isinstance(payload, dict) and _is_person_id(w, matter := payload.get("subject")):
+            items = docketed(w, matter)        # v19 COURT (D2): a docketed matter is spoken to and ruled on at its court on its day, and nowhere else. A date nobody called is left as it was.
+            if items and not any("called" not in w.dates.get(d["date"], {"called": ()}) for d in items if d.get("date") is not None):
+                return reach_of(verb, other=other, via=via)._replace(shut=True)
         if row is None or row.how not in ("either", "writing"):
             sent = order_destination(w, payload.get("subject")) if row is not None and row.days == "ordered" and isinstance(payload, dict) else None
             r = reach_of(verb, other=other, via=via, here=other not in w.persons or town(other) == mine, stays=sent is None or sent == place_of(w, p.id))
@@ -5356,10 +5380,87 @@ def bench_present(w: World, bench: list, matter: Optional[str]) -> list:
     return [pid for pid in bench if in_court(w, pid, court_of(w, matter))]
 
 
+def sits_at(w: World, matter: Optional[str]) -> Optional[str]:
+    """v19 COURT: the court `matter` is before -- the one its docket item stores, else the venue of the sitting it is dated to; `None` for a matter before no court."""
+    return stored_court(w, matter) or next((v for v in (slot_venue(w, d) for d in docketed(w, matter)) if v is not None), None)
+
+
+def public_of(w: World, court: str, matter: str) -> list[str]:
+    """v19 COURT: THE PUBLIC OF A TRIAL, read from the court's room and not the accused's: whoever stands in the town the court sits in; for a court of a wider place, in the towns where its judges stand
+    [ASSUMPTION; Jordan to correct: a wider court has no one room, and its whole land is not in it]."""
+    town = settlement_at(w, court)
+    towns = ({town} if town else {settlement_at(w, place_of(w, j)) for j in judging_set(w, court, matter) if in_court(w, j, court)}) - {None}
+    return [x for x in w.persons if settlement_at(w, place_of(w, x)) in towns]
+
+
+def bringer_of(w: World, matter: Optional[str]) -> Optional[str]:
+    """WHO BROUGHT THE DOCKETED `matter`, a person the world holds, else `None`: the `accuser` its case file names (`case_file_for`; S-R04.c3.04: `open_case` writes the opener), else, for a carried petition
+    (its own case file, which names no accuser), the person who holds it (`hold_force`: the petitioner holds his petition, #453). A matter on no docket, or a file nobody holds, has none."""
+    filed = case_file_for(w, matter)
+    if filed is None:
+        return None
+    said = w.records[filed].subject_matter
+    named = said.get("accuser") if isinstance(said, dict) else None
+    if named is None:
+        held = hold_force(w, filed)
+        named = held.subject if held is not None else None
+    return named if named in w.persons else None
+
+
+def court_over(w: World, did: str, now: Optional[tuple] = None) -> bool:
+    """v19 COURT: HAS THE COURT `did` SAT OUT ITS DAYS, as of `now` (`(season, day)`; else the last day folded). A matter it did not dispose of waits again [ASSUMPTION; Jordan to correct: a matter held over
+    or unheard waits for another court to be called; a later part may give an adjourned court its own new day]."""
+    d = w.dates[did]
+    if not d.get("fired"):
+        return False
+    if now is None:
+        now = (w.tick, max(w._kept_days, default=FIRST_DAY))
+    return day_after(w.fixtures, (d["due_at"], due_day(d)), COURT_DAYS) <= now
+
+
+def undrawn(w: World, item: dict, now: Optional[tuple] = None) -> bool:
+    """Is docket `item` on no court that is still to sit or sitting: it has no date, or its court is over (`court_over`)."""
+    return item.get("date") not in w.dates or court_over(w, item["date"], now)
+
+
+def waiting_matters(w: World, venue: Optional[str]) -> list[str]:
+    """v19 COURT: THE MATTERS THAT WAIT FOR A COURT AT `venue`: each person whose docket item is on no court (`undrawn`), whose matter may be heard there (`courts_over`) and who is on no court's list still to sit."""
+    if venue is None:
+        return []
+    listed = {m for d in w.dates.values() if not d.get("fired") for m in d.get("list", ())}
+    return list(dict.fromkeys(d["matter"] for d in w.docket if _is_person_id(w, d.get("matter")) and d["matter"] not in listed and undrawn(w, d)
+                              and venue in courts_over(w, d["matter"], waits_at(w, d["matter"]))))
+
+
 def called_to(w: World, venue: Optional[str]) -> list[str]:
-    """Whom a court at `venue` calls: its bench, and each person whose matter waits to be heard there."""
-    waiting = [d["matter"] for d in w.docket if _is_person_id(w, d.get("matter")) and (slot_venue(w, d) == venue if d.get("date") is not None else stored_court(w, d["matter"]) == venue if stored_court(w, d["matter"]) else in_court(w, d["matter"], venue, {d["matter"]: waits_at(w, d["matter"])}))]
-    return list(dict.fromkeys([*judging_set(w, venue), *waiting]))
+    """Whom a court at `venue` calls (v19 COURT, D2: the list is the summons): its bench, each person whose matter waits to be heard there (`waiting_matters`), and whoever brought it (`bringer_of`).
+    An elected matter's bench is its electorate (`judging_set`)."""
+    waiting = waiting_matters(w, venue)
+    electors = [x for m in waiting if petitioned_seat(w, m) is not None for x in judging_set(w, venue, m)]
+    return list(dict.fromkeys([*judging_set(w, venue), *electors, *waiting, *(b for m in waiting if (b := bringer_of(w, m)) is not None)]))
+
+
+def _heard_of_court(w: World, pid: str, did: str) -> bool:
+    """Did word of the court `did` reach `pid`: he called it, or his own ledger holds it."""
+    p = w.persons.get(pid)
+    return w.dates[did].get("caller") == pid or (p is not None and any(_tells_of_sitting(c, did) for c in p.ledger))
+
+
+def _room_allows(w: World, judge: str, matter: str) -> bool:
+    """v19 COURT: WHAT THE ROOM ASKS BEFORE `judge` MAY RULE ON `matter`, beside his seat and his presence (the `bench` stem):
+      * where the matter is on a called court's list, word of that court reached the man it is about (`_heard_of_court`); told and staying away, he is ruled on the papers. A date nobody called asks nothing;
+      * a second person stands where the court sits -- another judge of its bench, the man it is about, or whoever brought it (A-139: a judge alone decides nothing);
+      * and a judge who brought the case does not rule it while another judge of it stands there.
+    [ASSUMPTION; Jordan to correct: "in the room" is standing where the court sits (`in_court`), as the bench is already counted; a man in the town who did not come counts.]"""
+    did = next((d["date"] for d in docketed(w, matter) if "called" in w.dates.get(d.get("date"), {})), None)
+    if did is not None and not _heard_of_court(w, matter, did):
+        return False
+    court, bringer = court_of(w, matter), bringer_of(w, matter)
+    row = (docketed_row(w, matter) or {}).get("id")
+    judges = [x for x in dict.fromkeys(judging_set(w, court, matter)) if x not in (judge, matter) and in_court(w, x, court)]
+    if judge == bringer and any(may_determine(w, x, s.id, matter, row) and sits_over(w, s, court) for x in judges for s in bench_seats(w, w.persons[x])):
+        return False
+    return bool(judges) or any(x is not None and x != judge and in_court(w, x, court) for x in (matter, bringer))
 
 
 def road_to_sitting(w: World, at: Optional[str], venue: Optional[str]) -> tuple:
@@ -8503,7 +8604,10 @@ def rungs_lacking(w: World, p: Person) -> list:
 
 
 def matters_awaiting(w: World, p: Person) -> tuple:
-    """THE TIERS WHERE A MATTER WAITS THAT `p` MAY CONVENE (v11 CR-56, reasons-to-convene RL1 [ASSUMPTION;
+    """v19 COURT: a matter waits where its item is on no court (`undrawn`) and on no court's list; a tier is offered only where something waits there (`waiting_matters`), and a judge is offered ground he
+    judges though no seat of his stands there. What follows is the older account, read with those three changes.
+
+    THE TIERS WHERE A MATTER WAITS THAT `p` MAY CONVENE (v11 CR-56, reasons-to-convene RL1 [ASSUMPTION;
     medium; Jordan to correct; revert: drop the term in `questions_for`]): for each undated person-matter on
     the docket (`undated_matters`, oldest first), the LOWEST rung that contains the matter's place (`waits_at`,
     walking `ancestry` up, the start included) among the rungs of `p`'s own seats -- live `hold`s on an Office
@@ -8527,12 +8631,14 @@ def matters_awaiting(w: World, p: Person) -> tuple:
     REM-28's stamp convened at. A MATTER OUTSIDE EVERY SEAT OF HIS IS NOT STAMPED: nothing contains it. A seat
     with no rung (`Office.rung` None, the cluster seat) contains nothing. `()` for a person granted no such
     act, or while no person-matter waits undated."""
-    rungs = {w.offices[t.object].rung for t in p.tenures
+    seats = [(w.offices[t.object], BENCH_BASIS in t.granted_acts) for t in p.tenures
              if t.kind == "hold" and t.live and t.object in w.offices
-             and not CONVENING_REMIT_ACTS.isdisjoint(t.granted_acts)} - {None}
-    if not rungs:
+             and not CONVENING_REMIT_ACTS.isdisjoint(t.granted_acts)]
+    rungs = {o.rung for o, _judges in seats} - {None}
+    if not rungs and not any(judges for _o, judges in seats):
         return ()
-    items = undated_matters(w)
+    listed = {m for d in w.dates.values() if not d.get("fired") for m in d.get("list", ())}      # v19 COURT: on a court's list already
+    items = [i for i in w.docket if _is_person_id(w, i.get("matter")) and i["matter"] not in listed and undrawn(w, i)]
     # v12 B24a.01 (CR-58): A RUNG HIS OWN LEDGER SAYS HE WAS REFUSED FOR WANT OF A COUNCIL'S COUNT (`UNLICENSED_KINDS`, the claim a `<verb>.unlicensed`
     # leaves with the actor, its subject the act's object) AND STILL LACKS (`consented`): the tier of a council that could license the act is stamped
     # as a matter's is, the object's own place the start of the walk up. [ASSUMPTION; medium; Jordan to correct; revert: drop the term.]
@@ -8547,8 +8653,12 @@ def matters_awaiting(w: World, p: Person) -> tuple:
         place = waits_at(w, matter)      # v18 COUNCIL/2: a request for a count is waiting at its council's room
         if place is None:
             continue
-        lowest = next((r for r in courts_over(w, matter, place) if r in rungs), None)
-        if lowest is not None:
+        over = courts_over(w, matter, place)
+        lowest = next((r for r in over if r in rungs), None)
+        if lowest is None:      # v19 COURT (D2): a judge may call a court over the ground he judges, not only where his seat stands -- the lowest town or wider place there [ASSUMPTION; Jordan to correct: his seat's own rung first]
+            lowest = next((r for r in over if RUNG_KINDS.index(w.rungs[r].kind) >= RUNG_KINDS.index(SETTLEMENT_KIND)
+                           and any(judges and sits_over(w, o, r, matter) for o, judges in seats)), None)
+        if lowest is not None and waiting_matters(w, lowest):       # v19 COURT: a court is called only where something waits
             out.setdefault(lowest, None)
     return tuple(out)
 
@@ -9486,6 +9596,7 @@ OCCASION_TERMS = (
     "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
     "occupation", "withdrawal", "held",            # B23.04, S-R04.c4.05, B23.17 (below)
     "party", "restrained", "accused",              # S-R04.c3.02, B32.24, B32.25 (below)
+    "suit",                                        # v19 COURT: a matter he brought, or that is about him, at a court of this stretch (`suits_before`)
     "breach", "due", "errand_at")                   # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
@@ -10091,11 +10202,13 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # matter, and a determination needs a referent coincidence again (H-163 limit 2).
     # THE ID NAMES THE MATTERS: a slot emptied and refilled (even in one RESOLVE) is a new question.
     sittings = sittings_before(w, p)
-    for did, c, matters in sittings:
+    suits = {did: (c, matters) for did, c, matters in suits_before(w, p)}       # v19 COURT: whoever brought a case before a court, or answers it, is asked on its stretch to speak
+    heads = [*sittings, *((did, c, matters) for did, (c, matters) in suits.items() if did not in {d for d, _c, _m in sittings})]
+    for did, c, matters in heads:
         # B25.03 (S2A edits 1, 3): the matters ride as `Matter`, so `referents` is `()`; REVERT: plain referents again.
         out.append(_stamped(Question(f"q:sitting:{did}:{'|'.join(matters)}", "claim_landed", (), c.id,
                                      classes=tuple((m, MATTER_CLASS) for m in matters)), (), w,
-                            named=tuple((i, "citable") for m in matters for i in citable_to(w, p, m))))
+                            named=(*((i, "citable") for m in matters for i in citable_to(w, p, m)), *((m, "suit") for m in suits.get(did, (None, ()))[1]))))
 
     # v10 CP-T05-04 (B10-05, AM-D-05; [ASSUMPTION; medium; Jordan to correct]): THE SITTING QUESTION'S
     # SIBLING -- ONE STANDING QUESTION PER PERSON ABOUT THE DOCKETED MATTERS WHOSE DOCKETING EVENT HIS
@@ -10121,7 +10234,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # v12 B11F2.08 (CR-101): WHAT IS AT STAKE FOR HIM, read once -- his own ledger's flows (`flow_stakes`, while `stamp_flow_stakes` is on) and the flows he lives within (`flow_stakes_within`, when
     # `flows` is passed) -- is the `flow_stake` term below AND the ids `attention_key` orders by (`flow_salience_gain`, shipped 0). `()` leaves both as they stood.
     flow_stake_ids = (flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ()) + (flow_stakes_within(w, p, flows) if flows is not None else ())
-    order = attention_key(w, p, ambs, refs_of, sittings, flow_stake_ids)
+    order = attention_key(w, p, ambs, refs_of, heads, flow_stake_ids)
     out.sort(key=lambda q: (not q.mandatory, order(q)))
     # IN-53 (H-207, DECISION 2026-10-13 D1): A VACANT SEAT THE PERSON MAY FILL IS A STANDING
     # OCCASION, AND IT RIDES ON WHATEVER QUESTION HE ANSWERS. After the sort, so it displaces
@@ -10869,7 +10982,7 @@ class WorldReader:
             # v17 M.D6: and he is where the court is: a judge who did not come is not on that bench.
             court = stored_court(w, subject)        # v19 COURT NAMED: a stored court is ruled by a seat that sits over it -- a duke's does not hear the King's case
             return (may_determine(w, self._actor, arg, subject, row["id"] if row is not None else None) and in_court(w, self._actor, court_of(w, subject))
-                    and (court is None or sits_over(w, w.offices[arg], court)))
+                    and (court is None or sits_over(w, w.offices[arg], court)) and _room_allows(w, self._actor, subject))        # v19 COURT
         if stem == "bench.size":
             # `determine`'s quorum, the LEFT side: how many persons sit on the bench for the
             # subject's place -- `judging_set`, the one owner of the bench (`H-32`). Distinct

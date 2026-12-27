@@ -56,10 +56,10 @@ def _play(w, plan, watch=None):
                        for seat in [next(t.object for t in w.persons[p.id].tenures if t.kind == "hold" and t.live and t.object in w.offices)]]
     resolve = d.resolve
 
-    def resolving(token, acts, depth, scenes=None):
+    def resolving(token, acts, *rest, **named):
         if watch is not None:
             watch(w, d)
-        return resolve(token, acts, depth, scenes=scenes)
+        return resolve(token, acts, *rest, **named)
     d.resolve = resolving
     d.season(choose, None, contest_max_depth=1)
     return seen
@@ -186,12 +186,20 @@ def test_a_judge_at_long_work_judges_a_party_who_is_away_and_works_three_days_lo
     assert bool([j for j in _judged(w) if j == (DUKE, 40)]) is judges
 
 
+def _opened_as_the_stretch_of_day_19_folds(w, done):
+    """A case on `p_low` opened on day 19 before anything chosen that stretch is folded: after the first court was called, and before the second."""
+    def watch(w, d):
+        if d.day == 19 and not done:
+            done.extend(_kinds(_fold(w, SeasonDriver(w), _open("oc2", subject="p_low"))))
+    return watch
+
+
 def test_two_matters_at_two_courts_of_one_stretch_are_each_judged_on_their_own_day(monkeypatch):
-    w = _town(monkeypatch)
+    """v19 COURT (D2): a court takes every case waiting for it, so the second court is called for a case opened after the first was."""
+    w, done = _town(monkeypatch), []
     _knows(w, DUKE, "p_low")
-    assert _kinds(_fold(w, SeasonDriver(w), _open("oc2", subject="p_low"))) == ["case.opened"]
-    _play(w, [(DUKE, 5, _act("c1", "convene", subject=VENUE, when=0, day=40)), (DUKE, 5, _act("c2", "convene", subject=VENUE, when=0, day=45))])
-    assert [day for _who, day in _judged(w)][:2] == [40, 45], _judged(w)
+    _play(w, [(DUKE, 5, _act("c1", "convene", subject=VENUE, when=0, day=40)), (DUKE, 20, _act("c2", "convene", subject=VENUE, when=0, day=45))], watch=_opened_as_the_stretch_of_day_19_folds(w, done))
+    assert [day for _who, day in _judged(w)][:2] == [40, 45], (done, _judged(w))
 
 
 @pytest.mark.parametrize("visited", [False, True])
@@ -246,9 +254,101 @@ def test_a_day_named_past_the_season_is_one_of_the_next_and_a_refused_day_costs_
 def test_two_courts_of_one_seat_and_place_are_two(monkeypatch):
     w = _town(monkeypatch)
     d = SeasonDriver(w)
+    _knows(w, DUKE, "p_low")
     for key, day, kind in (("c1", 40, "date.scheduled"), ("c2", 60, "date.scheduled"), ("c3", 60, "convene.refused")):
         assert _kinds(_fold(w, d, _act(key, "convene", subject=VENUE, when=0, day=day))) == [kind]
+        if key == "c1":          # v19 COURT: a second court is called only for a second thing that waits
+            assert _kinds(_fold(w, d, _open("oc2", subject="p_low"))) == ["case.opened"]
     assert [x["due_day"] for x in w.dates.values()] == [40, 60]
+
+
+def _brought_by(w, pid):
+    """The waiting case is `pid`'s: `test_u7_remit.py`'s opener is the judge himself."""
+    rec = w.records["rec:oc"]
+    rec.subject_matter = {**rec.subject_matter, "accuser": pid}
+
+
+def test_a_court_is_called_only_where_something_waits_and_its_list_is_who_it_calls(monkeypatch):
+    w, d = _world()
+    assert _kinds(_fold(w, d, _act("c0", "convene", subject=VENUE))) == ["convene.refused"] and w.dates == {}
+    w = _town(monkeypatch)
+    d = SeasonDriver(w)
+    assert _kinds(_fold(w, d, _act("c1", "convene", subject=VENUE, when=0, day=40))) == ["date.scheduled"]
+    assert _kinds(_fold(w, d, _act("c2", "convene", subject=VENUE, when=0, day=60))) == ["convene.refused"], "nothing else waits: it is on a list already"
+    w = _town(monkeypatch)
+    _brought_by(w, "p_low")
+    _knows(w, DUKE, "p_low")
+    listed, done = [], []
+    late = _opened_as_the_stretch_of_day_19_folds(w, done)
+
+    def watch(w, d):
+        late(w, d)
+        if d.day == 40:
+            listed.append([(i["matter"], i["date"]) for i in w.docket if i["matter"] is not None])
+    _play(w, [(DUKE, 1, _act("c1", "convene", subject=VENUE, when=0, day=40))], watch=watch)
+    first = _date(w)
+    assert first["list"] == (PARTY,) and {DUKE, PARTY, "p_low"} <= set(first["called"]), first
+    assert listed[0] == [(PARTY, first["id"]), ("p_low", None)], (done, listed)          # the case opened after the call is on no court that was told nothing of it
+    assert [day for _who, day in _judged(w)] == [40], _judged(w)
+
+
+def test_the_one_who_brought_the_case_is_asked_on_the_courts_day_and_speaks_before_the_ruling(monkeypatch):
+    w = _town(monkeypatch)
+    _brought_by(w, "p_low")
+    asked, shut = {}, {}
+    d = SeasonDriver(w)
+
+    def choose(p, v, s, ask):
+        if p.id == DUKE:
+            if d.day == 1:
+                return [_act("cv", "convene", subject=VENUE, when=0, day=40)]
+            return [_act("det", "determine", subject=m) for _did, _c, ms in world_q.sittings_before(w, w.persons[p.id]) for m in ms] if d.day == 37 else []
+        if p.id != "p_low":
+            return []
+        sits = [c for c in world_q.courts_of(w, w.persons["p_low"]) if (0, d.day) <= c[1] <= (0, d.day + 17)]
+        asked[d.day] = [n for q in world_q.questions_for(w, w.persons["p_low"])[:1] for n in q.occasions if n[1] == "suit"]
+        shut[d.day] = world_q.reach_query(w, w.persons["p_low"], {}, sits)("speak", {"subject": PARTY}).shut
+        return [_act("sp", "speak", via=None, actor="p_low", subject=PARTY)] if d.day == 37 else []
+    d.season(choose, None, contest_max_depth=1)
+    assert asked[37] == [(PARTY, "suit")] and not asked[19], asked
+    assert [shut[day] for day in (1, 19, 37)] == [True, True, False], shut        # there is no speaking to a matter but at the court on its day
+    order = [e.kind.split(".")[1] for e in w.log if e.day == 40 and e.kind.startswith("matter.") and e.degree is not None]
+    said = [w.acts.get(c).verb for e in w.log if e.day == 40 and e.kind.startswith("matter.") and e.degree is not None for c in e.causes if w.acts.get(c) is not None]
+    assert said == ["speak", "determine"], (said, order)
+
+
+@pytest.mark.parametrize("word,party_at,brings,ruled", [(False, VENUE, "p_low", False), (True, ELSEWHERE, DUKE, False), (True, ELSEWHERE, "p_low", True)],
+                         ids=["he-had-no-word", "the-judge-is-alone", "on-the-papers"])
+def test_a_court_rules_on_the_papers_of_one_who_was_told_and_not_alone(monkeypatch, word, party_at, brings, ruled):
+    w = _town(monkeypatch)
+    _brought_by(w, brings)
+    w.dates["d1"] = {"id": "d1", "venue": VENUE, "holder": SEAT, "due_at": 0, "due_day": 1, "fired": True, "caller": DUKE, "called": (DUKE, PARTY, brings), "list": (PARTY,)}
+    w.docket[0]["date"] = "d1"
+    _stands(w, PARTY, party_at)
+    if word:
+        w.persons[PARTY].ledger.append(Claim("c_word", PARTY, "d1", "date.scheduled", True, 0, "told_by", 100, "own"))
+    w.discard_caches()
+    assert world_q.WorldReader(w, DUKE, via=SEAT).read(PARTY, f"bench:{SEAT}") is ruled
+
+
+def test_a_judge_who_did_not_bring_the_case_rules_first(monkeypatch):
+    w = _town(monkeypatch)          # the Duke brought it
+    bench = lambda who, seat: world_q.WorldReader(w, who, via=seat).read(PARTY, f"bench:{seat}")
+    assert bench(DUKE, SEAT), "with no other judge there he rules it himself"
+    _seat_a_judge(w, OUTSIDER)
+    _stands(w, OUTSIDER, VENUE)
+    w.discard_caches()
+    assert not bench(DUKE, SEAT) and bench(OUTSIDER, "off_second")
+
+
+def test_a_judge_calls_a_court_over_ground_he_judges_though_his_seat_stands_elsewhere(monkeypatch):
+    w = _town(monkeypatch)
+    w.offices["off_wide"] = Office("off_wide", "Visitor", ELSEWHERE, ["convene", "determine"], faction="Valorsmark")
+    w.offices["off_wide"].scope_rung = "D"
+    w.add_tenure(Tenure("t_wide", OUTSIDER, "off_wide", "hold", since=0))
+    w.discard_caches()
+    monkeypatch.setattr(world_q, "_docketed_in_ledger", lambda w_, p: [(None, (PARTY,))])          # he has heard it docketed
+    assert world_q.matters_awaiting(w, w.persons[OUTSIDER]) == (VENUE,)
 
 
 @pytest.mark.parametrize("seated,land", [(False, False), (True, False), (False, True)])

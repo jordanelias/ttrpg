@@ -669,25 +669,27 @@ def test_an_opened_case_carries_its_arranger_and_rig():
     kinds, items = _opened(w, d, rig=0.3)
     assert kinds == ["case.refused"] and items == [], (kinds, items)                      # a level outside the roster is no rig
 
-    def sitting(w, d, **rig):
+    def sitting(w, d, opener=None, **rig):
+        """v19 COURT: the case is opened first (a court is called only where something waits); the convening lists it, and CALENDAR gives the item the Date."""
+        _opened(w, d, **(opener or {}))
         out = _fold(w, d, _act("cv", "convene", subject="S", **rig))
         assert _kinds(out) == ["date.scheduled"], _kinds(out)
         did, = [k for k, v in w.dates.items() if v.get("venue") == "S"]
         w.tick += 1
-        d.calendar(mint_token(w, WriteClass.CALENDAR))                                       # the sitting fires and forms its empty slot
-        assert [x for x in w.docket if x.get("date") == did and x.get("matter") is None], w.docket
-        return did
+        d.calendar(mint_token(w, WriteClass.CALENDAR))
+        item, = [x for x in w.docket if x.get("matter") is not None]
+        assert item["date"] == did, w.docket
+        return did, item
     w, d = case_world()
-    did = sitting(w, d)
+    did, item = sitting(w, d)
     assert "rig" not in w.dates[did] and "arranger" not in w.dates[did]                    # nothing rigged: the Date is what it was
+    assert item[world_q.DOCKET_RIG] == 0.0
     w, d = case_world()
-    did = sitting(w, d, rig=1)
+    did, item = sitting(w, d, rig=1)
     assert (w.dates[did]["arranger"], w.dates[did]["rig"]) == ("p_high", 1.0)
-    item, = _opened(w, d)[1]
-    assert (item["date"], item[world_q.DOCKET_ARRANGER], item[world_q.DOCKET_RIG]) == (did, "p_high", 1.0)          # the convener's rig stands
+    assert (item[world_q.DOCKET_ARRANGER], item[world_q.DOCKET_RIG]) == ("p_high", 1.0)          # the convener's rig stands
     w, d = case_world()
-    sitting(w, d, rig=1)
-    item, = _opened(w, d, rig=0.5)[1]
+    _did, item = sitting(w, d, opener={"rig": 0.5}, rig=1)
     assert item[world_q.DOCKET_RIG] == 0.5                                                  # the opener's own, where he rigged
 
 

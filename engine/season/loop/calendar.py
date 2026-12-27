@@ -29,6 +29,31 @@ from .effects_migration import arrival, turning_back
 
 
 
+def _draw_up_lists(w, token: Token, first: int) -> None:
+    """v19 COURT (D2): THE LIST OF A CALLED COURT IS ITS DOCKET ITEMS. Each item on no court (`world_q.undrawn`: no date, or a court that is over) whose matter a court still to sit lists
+    (`Date["list"]`, drawn when it was called) takes that court's date; a case opened after the call waits for the next one, whose summons it can be in."""
+    lapsing = None
+    for item in list(w.docket):
+        matter = item.get("matter")
+        if matter is None or not world_q.undrawn(w, item, (w.tick, first)):
+            continue
+        new = next((k for k, d in w.dates.items() if not d.get("fired") and matter in d.get("list", ())), None)
+        if new is None:
+            continue
+        if lapsing is None:       # an item the lapse is about to take (MATTER runs next) is not listed
+            lapsing = {id(i) for i, _ in world_q.lapsing_items(w, w.fixtures.get("docket_lapse"))}
+        if id(item) in lapsing:
+            continue
+        said = w.last_emission_of(world_q.SCHEDULED_KIND, new)
+        d = w.dates[new]
+        keys = {"date": new}
+        if d.get(world_q.DOCKET_RIG) and not item.get(world_q.DOCKET_RIG):      # B24p.24: an opener who rigged nothing leaves the forum to the one who called the court, where he rigged it
+            keys.update({world_q.DOCKET_ARRANGER: d[world_q.DOCKET_ARRANGER], world_q.DOCKET_RIG: float(d[world_q.DOCKET_RIG])})
+        w.write("DocketItem", token, lambda item=item, keys=keys: item.update(keys),
+                record_kind="DocketItem", fieldname="matter", driver="Event",
+                emits="docket.formed", subject=d["venue"], causes=[said] if said else [ROOT])
+
+
 def _reslot(w, item: dict, slot: dict) -> None:
     """v11 CR-56: the waiting `item` TAKES the open `slot`'s place, dated with the slot's `date`, and leaves
     its own -- one docket item per matter, as `open_case`'s fill leaves it. The item moves whole, so no key is
@@ -110,6 +135,7 @@ def calendar(self, token: Token, lap: int = 0) -> list[Event]:
     # so CALENDAR's `date.fired` would reach `w.log` and nothing else. The log tail since this mark is
     # exactly what this barrier's writes emitted -- nothing else writes between here and the return.
     _mark = len(w.log)
+    _draw_up_lists(w, token, first)
     for did, d in list(w.dates.items()):
         due = d.get("due_at")
         if d.get("fired") or due is None or (due, due_day(d)) > (w.tick, last):
@@ -132,7 +158,7 @@ def calendar(self, token: Token, lap: int = 0) -> list[Event]:
                 record_kind="Date", fieldname="fired", driver="Event",
                 emits=FIRED_KIND, subject=d.get("venue"),
                 causes=[prior] if prior else [ROOT])
-        if not vacant:
+        if not vacant and "list" not in d:       # v19 COURT: a called court has its list, drawn above; only a date nobody called opens an empty slot
             # `04 §A.2` and `write_matrix.yaml`'s (DocketItem, matter) row give CALENDAR `docket.formed`.
             # Chained on the `date.fired` just emitted
             # at this venue, under the same subject, so the antecedent is the firing that put the matter on the docket.

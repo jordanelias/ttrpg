@@ -572,7 +572,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if isinstance(rig, bool) or not isinstance(rig, (int, float)) or rig not in RIG_LEVELS:
         return NO_CHANGE
     now, named = (w.tick, a.day or FIRST_DAY), d.get("when")
-    called = world_q.called_to(w, venue)
+    called, listed = world_q.called_to(w, venue), tuple(world_q.waiting_matters(w, venue))      # v19 COURT (D2): the list is drawn when the court is called, and is who it calls
     lawful = world_q.earliest_sitting(w, a.actor, venue, now, called)
     if d.get("day") is not None:
         due = day_after(w.fixtures, (int(named if named is not None else w.tick), FIRST_DAY), int(d["day"]) - FIRST_DAY)      # a day past the season's end is one of the next
@@ -593,7 +593,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         # carrier this line constructs, the class `state/carriers.py::Rung._DECLARED` is exempted for.
         date = w.dates.setdefault(did, {"id": did, "venue": venue, "holder": a.via})
         date["due_at"], date["due_day"] = due
-        date["caller"], date["called"] = a.actor, tuple(dict.fromkeys([a.actor, *called]))
+        date["caller"], date["called"], date["list"] = a.actor, tuple(dict.fromkeys([a.actor, *called])), listed
         date["convening_attached"] = True
         if rig > 0:
             date[DOCKET_ARRANGER], date[RIG_KEY] = a.actor, float(rig)

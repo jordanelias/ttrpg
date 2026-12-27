@@ -87,6 +87,7 @@ class Reach(NamedTuple):
     court: int = 0               # M.D6: the day of the court it is done at, where he has promised that court its days
     calls: bool = False          # it calls a court, which is one of his five meetings (M.D6) though the calling is written
     marches: bool = False       # it is an army's to somewhere else (M.D7): one of his five fights, and a road as well
+    shut: bool = False          # v19 COURT: it cannot be done now at all (a matter spoken to or ruled on away from its court), so it is not packed
 
     @property
     def leaves(self) -> bool:
