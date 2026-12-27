@@ -167,7 +167,7 @@ composition_roles:
   mass_battle.under_arms:
     target: "modules.mass_battle.armyrecord:under_arms"
     entry: query
-    needed_by: "engine/season/queries/world_q.py — `under_arms` and `away` (B22.14, `07_SE_campaign_supply_and_muster` (a), (b)) hand it every army Record's `subject_matter` as `army_read` reads it (in id order; `away` hands one Record at a time) and read back `((cohort id, weight units), ...)`: the troops each cohort has trained or assigned, rounded up to whole weight units by the module's own `TROOPS_PER_WEIGHT`. `labour` (B22.15) and `_larder_parts` (B22.16) read the host's two readers. Declared in `world_q.QUERY_ENTRIES` and held by `manifest/registrar.py::require_entries`, as `mass_battle.army` is."
+    needed_by: "engine/season/queries/world_q.py — `under_arms_exact` (B22.14, `07_SE_campaign_supply_and_muster` (a)) hands it army Records' `subject_matter` as `army_read` reads it (every army, or the ones `away` asks of) and reads back `((cohort id, weight units), ...)`: the troops each cohort has trained or assigned, over the module's own `TROOPS_PER_WEIGHT`, unrounded. `labour` (B22.15) reads it as it is; `under_arms` rounds it up for `away` and `_larder_parts` (B22.16). Declared in `world_q.QUERY_ENTRIES` and held by `manifest/registrar.py::require_entries`, as `mass_battle.army` is."
   mass_battle.army_preset:
     target: "modules.mass_battle.troop_types.presets:plan"
     entry: query
