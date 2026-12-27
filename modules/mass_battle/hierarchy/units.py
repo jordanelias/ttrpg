@@ -2266,7 +2266,7 @@ def _relax_bodies(pos, near, moving, passes, depth=None, apart=None):
     moving if the other is static, half each if both move. Returns True once no pair is closer than its floor (less
     _BODY_TOL), False if `passes` ran out first. Deterministic, no RNG, and independent of the order of `pos`: pairs
     are examined in an order read off where the two cells stand, never off their indices, so no answer depends on which
-    army is listed first. A cell's place is (how far from the middle of all the cells, down and across; then its own
+    army is listed first, except for two cells standing on one point (equal places keep index order). A cell's place is (how far from the middle of all the cells, down and across; then its own
     point). This says nothing about which half of the field wins: a pair and its mirror image are not examined together. Compares squared distances and
     takes a square root only for a pair it pushes.
 

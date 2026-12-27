@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """mirror_probe.py -- is the field side-fair? Two IDENTICAL armies fight, once per seed, each way round; the wins are counted.
 
-WHAT IT RUNS. `n` fields (default 300, seeds 0..n-1) for each of two armies and each way of handing them over: two identical
+WHAT IT RUNS. `n` fields (default 300; seeds 0..n-1 one way, n..2n-1 the other) for each of two armies and each way of handing them over: two identical
 single bodies of 600 heavy infantry, and two copies of the mixed army of `walkthrough_example.json` (`side_a`'s units and
 roles) on the plain `line` plan. Both on open ground, built through the module's own builder (`massbattle._oob_unit`) and
 fought and graded through its own `_run_and_grade` -- the call `resolve_field` makes -- for the troop file's `max_bouts`,
@@ -88,7 +88,7 @@ def run(rows, n=300):
         t = {"first": 0, "second": 0, "drawn": 0}
         first = "B" if b_first else "A"
         for seed in range(n):
-            won = one_field(rows, seed, b_first)
+            won = one_field(rows, seed + n * b_first, b_first)   # its own seeds: the same seed handed the other way replays the fight
             bodies[won] += 1
             t["drawn" if won == "drawn" else "first" if won == first else "second"] += 1
         tallies[way] = t
@@ -99,7 +99,7 @@ def main(argv):
     n = int(argv[1]) if len(argv) > 1 else 300   # [JUSTIFIED: the same sample count as `run`'s default]
     fair = True
     for name, rows in armies().items():
-        print(f"mirror of two {name} armies, {sum(r.troops for r in rows):g} troops each, seeds 0..{n - 1}", flush=True)
+        print(f"mirror of two {name} armies, {sum(r.troops for r in rows):g} troops each, seeds 0..{2 * n - 1}", flush=True)
         tallies, bodies = run(rows, n)
         both = {k: sum(t[k] for t in tallies.values()) for k in ("first", "second", "drawn")}
         for way, t in [*tallies.items(), ("both ways", both)]:
