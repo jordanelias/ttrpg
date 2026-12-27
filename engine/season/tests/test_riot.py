@@ -11,7 +11,7 @@ import pytest
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
 from ..data.requires import Observation
-from ..data.rosters import HUNGER_BEGAN
+from ..data.rosters import HUNGER_BEGAN, HUNGER_ENDED
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..harness import scarce as S
@@ -96,7 +96,7 @@ def test_a_short_cohort_riots_at_its_town_and_each_band_writes_its_cell(monkeypa
 
 def test_a_crowd_asks_before_it_riots_and_rises_once_for_each_hunger(monkeypatch):
     """v19 OWN HUNGER (RISING, part 1). No rising where the town reads no hunger, before the crowd has asked, or in the season it asked; once it has risen, won or put down,
-    none again over the same hunger; a new hunger wants a new petition. CONTROL: the same town, asked a season ago, rises."""
+    none again over the same hunger; a plea still standing into a new hunger counts after a season of it. CONTROL: the same town, asked a season ago, rises."""
     pop = lambda w: world_q.riot_place(w, w.persons[S.POPULACE])
     assert pop(_town()) == S.HUNGRY
     assert pop(_town(hunger=False)) is None and pop(_town(asked=False)) is None and pop(_town(short=False)) is None
@@ -107,9 +107,14 @@ def test_a_crowd_asks_before_it_riots_and_rises_once_for_each_hunger(monkeypatch
         w = _town()
         _fold(w, band, monkeypatch)
         assert pop(w) is None, band
+    w = _town()
+    w.log.append(Event("e_fed", HUNGER_ENDED, [], [ROOT], emitted_at=w.tick, observed=(Observation(S.HUNGRY, "hunger", "fed"),)))
+    assert pop(w) is None, "the hunger is over"
     w.tick += 1
     w.log.append(Event("e_hunger_2", HUNGER_BEGAN, [], [ROOT], emitted_at=w.tick, observed=(Observation(S.HUNGRY, "hunger", "starving"),)))
-    assert pop(w) is None, "a new hunger, and it has not asked over it"
+    assert pop(w) is None, "the old plea has not stood a season of the new hunger"
+    w.tick += 1
+    assert pop(w) == S.HUNGRY, "a plea still standing is a plea"
 
 
 def test_the_walls_of_the_place_weigh_on_the_riot(monkeypatch):

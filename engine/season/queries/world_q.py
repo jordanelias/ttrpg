@@ -8912,23 +8912,23 @@ def hunger_since(w: World, town: Optional[str]) -> Optional[int]:
 
 
 def has_asked_and_not_risen(w: World, p: Person, here: str) -> bool:
-    """v19 OWN HUNGER (RISING, part 1): A CROWD ASKS BEFORE IT RIOTS, AND RISES ONCE FOR EACH HUNGER. Over the hunger now standing in its town (`hunger_since`): its petition
-    about `here`, filed since that hunger began, has stood a season unanswered (`petition_ignored_by`; no lord can refuse one yet), and it has not rioted since, won or
-    put down. `False` where no town is above it or its town reads no hunger. Read from the log, stored nowhere."""
+    """v19 OWN HUNGER (RISING, part 1): A CROWD ASKS BEFORE IT RIOTS, AND RISES ONCE FOR EACH HUNGER. Over the hunger now standing in its town (`hunger_since`): a petition
+    of its own about `here` still unanswered (`petition_ignored_by`; no lord can refuse one yet), filed an earlier season, has stood a full season of that hunger (one
+    filed before the hunger began stands as well: it is what keeps the crowd from filing another), and it has not rioted since the hunger began, won or put down. `False` where no town is above it or its town reads no hunger. Read from the log, stored nowhere."""
     since = hunger_since(w, settlement_at(w, here))
     if since is None:
         return False
-    asked = False
+    stood, asked = w.tick > since, False
     riots = VERB_TABLE["riot"].emits
     for _i, e in w.log.of_kinds((VERB_TABLE["petition"].emits[0], *riots)):
-        if e.emitted_at < since:
+        if e.kind in riots and e.emitted_at < since:
             continue
         a = causing_act(w, e)
         if a is None or a.actor != p.id:
             continue
         if e.kind in riots:
             return False
-        asked = asked or e.emitted_at < w.tick and any(
+        asked = asked or stood and e.emitted_at < w.tick and any(
             c.subject in w.records and petition_ignored_by(w, c.subject) is not None and _petition_terms(w.records[c.subject].subject_matter) == here
             for c in e.changes)
     return asked
