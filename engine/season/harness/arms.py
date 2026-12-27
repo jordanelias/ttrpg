@@ -130,7 +130,8 @@ from typing import Optional
 from ..data import tensions
 from ..data.matrix import WriteClass
 from ..data.days import WORK, stretch_days
-from ..data.rosters import DRAWN, FIELD_CASUALTY_MODELS, LOST, OCCASION_ANSWERS, OCCASION_NARROWS, WON, band_reached
+from ..data.rosters import (DRAWN, FIELD_CASUALTY_MODELS, LOST, OCCASION_ANSWERS, RECORD_CLASS, WON, band_reached,
+                            collection_class)
 from ..data.verbs import VERB_TABLE, opportunity_key
 from ..decision import choose as CH
 from ..loop import deliberate as DELIBERATE
@@ -790,7 +791,8 @@ def _outcome_bands(verb: str) -> Optional[tuple]:
 
 def chances(w, people, toward) -> dict:
     """`{(person, verb, other, mode): odds}` of the next act each of `people` could try on each of `toward`, `other` given
-    as both `subject` and `to`: `true`, the four band probabilities the roll would deal, and `believed`, the person's own
+    as both `subject` and `to` (a row whose subject is a Record is not read; one on a seat or a place is priced
+    with the person in that slot, its odds being his own dice): `true`, the four band probabilities the roll would deal, and `believed`, the person's own
     figure (`sigma.odds_of`; for a verb held as a sitting, the chooser's `sigma.believed_chance` of success alone). A
     verb with neither figure is not read (`acts_reading` prints them)."""
     out = {}
@@ -799,8 +801,8 @@ def chances(w, people, toward) -> dict:
             if other == pid:
                 continue
             for verb, row in VERB_TABLE.items():
-                if verb in _UNREAD_VERBS:
-                    continue
+                if verb in _UNREAD_VERBS or collection_class(row.referent_class) == RECORD_CLASS:
+                    continue                # a row on a paper cannot be tried on a person
                 act = Act(id='measure-next', actor=pid, verb=verb, payload={'subject': other, 'to': other})
                 true, believed = sigma.odds_of(w, act), sigma.odds_of(w, act, believer=w.persons[pid])
                 if believed is None and row.dealt_by_sitting():
