@@ -31,6 +31,7 @@ from ..harness import probes as P
 from ._dispatch_realm import realm_seating_dispatch as build_realm   # B21.03: the march seat holds `dispatch`
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.matter import _die
+from ..state import gate as G
 from ..queries import world_q
 from ..queries.person_q import vacant_named
 from ..state.gate import claimable_seats
@@ -263,6 +264,9 @@ def test_the_heir_is_asked_about_the_seat_he_may_claim():
     w = build_realm(0)
     throne, king = "off_king", "p_npc_020"
     assert throne in {t.object for t in w.seat_holds(king)}, "fixture moved: p_npc_020 does not hold the throne"
+    for t in w.tenures:      # v19: the heir of age, or the regency bars them and the widow regent is the only claimant
+        if t.kind == "hold" and t.live and t.object == "off_heir":
+            w.persons[t.subject].born = w.tick - G._majority(w)
     w.step = Step.MATTER
     w._emitted_by_write = []
     _die(w, mint_token(w, WriteClass.MATTER), king)

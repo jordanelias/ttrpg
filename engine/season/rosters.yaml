@@ -4451,18 +4451,19 @@ rosters:
 
   estate_object_kinds:
     source: >-
-      B37p.03 (CP-T10-07, AM-F-02): what a dead man held that his heir may claim -- a Record or a Rung (a landholding). Offices stay on IN-61's
-      `successions` route; Propositions are excluded.
+      B37p.03 (CP-T10-07, AM-F-02): what a dead man held that his heir may claim -- a Record or a Rung (a landholding). An Office is recorded too
+      (v19 SUCCESSION) but is claimed as a seat, never as an estate object; Propositions are excluded.
     note: >-
       THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his
-      own edges leave. An empty list writes no estate and forms no estate claim (the control). [ASSUMPTION; medium; Jordan to correct.]
-    values: [Record, Rung]
+      own edges leave. An empty list writes no estate and forms no estate claim (the control). `Office` (v19 SUCCESSION) records the seats he died in, so his
+      lands go with them and kin come first (`state/gate.py::may_claim`). [ASSUMPTION; medium; Jordan to correct.]
+    values: [Record, Rung, Office]
 
   estate_heir_order:
     source: >-
       B37p.03 (CP-T10-07): the heir's precedence, spouse, then child, then sibling, then parent.
     note: >-
-      ORDERED. WHO INHERITS, read by `queries/world_q.py::heir_of` off the HEIR'S OWN `kin` edge naming the dead man, so each member is that edge's
+      ORDERED. WHO INHERITS, read by `state/gate.py::heir_of` off the HEIR'S OWN `kin` edge naming the dead man, so each member is that edge's
       `payload` -- WHAT THE DEAD MAN IS TO THE HEIR (`kin_roles`' sense): `spouse` (his widow), `parent` (his child: her edge names him her parent),
       `sibling`, `child` (his parent). The source's order spouse-child-sibling-parent, spelt from the heir's side. Each member is a `kin_roles`
       member. [ASSUMPTION; medium; Jordan to correct -- basis: the heir's edge is the one read (a released edge forfeits his claim, AM-F-01),
@@ -4815,7 +4816,7 @@ rosters:
       empty remit -- `state/gate.py::passes_a_seat`), in one act (a half-won claim keeps them, v17 L6): a duke who takes the throne keeps his duchy. LIMITS:
       the route only awards a vacant seat; the first valid claim wins; one title deep (a title laid down by a
       claim passes to nobody). READ BY `data/rosters.py::SUCCESSIONS`, refused at import when a key or a member is
-      no `offices.yaml` row, a list is empty, a key's row is not `inheritance`, or an `inheritance` row has no key
+      no `offices.yaml` row, a list is empty, a key's row is not `inheritance`, or an `inheritance` row that is no head seat has no key
       (a seat nobody could ever fill). `off_duke_valorsmark`'s row (B21.51, `16_PESSIMIST_FA_A` edit 1) lists
       `off_king`'s own titles: whoever wins the deed race for the throne takes the Crown's duchy in the same write.
       [ASSUMPTION; medium; Jordan to correct; revert: the single title (`off_king: off_heir`), the claim closing
@@ -4823,9 +4824,7 @@ rosters:
     values:
       off_king: [off_heir, off_widow_regent, off_princess, off_duchess_hafenmark, off_duke_varfell]
       off_duke_valorsmark: [off_heir, off_widow_regent, off_princess, off_duchess_hafenmark, off_duke_varfell]
-      # PROVISIONAL-CONTENT H-1659 [ASSUMPTION; medium; Jordan to correct; revert: delete this row and set `offices.yaml: off_duchess_hafenmark` `conferral: null`, then re-run `python tools/export_season_registries.py`]
-      # The heirless Duchess (canon/03_canonical_timeline.md:143): her Inner Council's three titles may claim the duchy, a contested race and no order (this roster's note).
-      off_duchess_hafenmark: [off_legal_advisor_hm, off_military_commander_hm, off_commune_rep_hm]
+      # v19 SUCCESSION: a faction's other head seat needs no row: its claimants are the house's officers (`state/gate.py::claim_titles`).
 
   continuation_ties:
     source: >-
@@ -5776,6 +5775,7 @@ rosters:
   # `works_sites` (R08.in/1 gives `challenges_heard`, `works_sites` and the works records the rows `challenge` and `works`, drafted: the exceptions to this rule; so is `recall`, v17 PROMPTS/6, whose seats are read off the store, and so are `matters_awaiting` and `parties_before`, v18 JUSTICE/1, the rows `matter` and `party`), `war_fields`, `grievance_creeds`, `claim_creeds`, `detainees_held`, and, read by the step-0 critic, `war_targets` (`opinion_of` folds other persons' commit edges)) have no row, and are L1-R1 instances (B48.02's step-0 table).
   # [ASSUMPTION; medium; Jordan to correct; revert: delete a row; the block's absence is `{}`.]
   occasion_answers:
+    estate:      {answered_by: [succeed]}    # v19 SUCCESSION (CRT-002): a dead person's land or paper he may take (`estates_named`)
     vacancy:     {answered_by: [confer], narrows: true}    # v14 B49.02: `confer` FORMS only on a seat his question carries as a `vacancy` (his own ledger holds it empty and his seat's grant may fill it)
     writ:        {answered_by: [comply, "evade / defy", construe]}     # v17 PROMPTS/5: reading the writ answers it too [ASSUMPTION; Jordan to correct]
     holding:     {answered_by: [establish]}

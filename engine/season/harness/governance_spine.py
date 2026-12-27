@@ -507,7 +507,7 @@ def digest(w: World, since: int) -> list:
 
 @contextlib.contextmanager
 def _successions_set(mapping: dict) -> Iterator[None]:
-    """`SUCCESSIONS` changed IN PLACE for one run and put back: the three readers (`state/gate.py`, `decision/options.py`, `loop/effects_governance.py`) hold
+    """`SUCCESSIONS` changed IN PLACE for one run and put back: its readers (`state/gate.py`, `decision/options.py`) hold
     a `from`-import of the one dict, so only an in-place change reaches them (the tests' own `monkeypatch.setitem`). Each key's prior value is restored, or the
     key deleted if the run added it, whether the run ended or raised."""
     absent = object()
