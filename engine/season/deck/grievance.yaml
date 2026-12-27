@@ -34,3 +34,37 @@ cards:
           stance: -1
           pursuits: {justice: 0.6, stewardship: 0.4}
           source: "deck/grievance.yaml card_old_forgery. [ASSUMPTION; Jordan to correct]"
+
+  - id: card_family_taken
+    family: grievance
+    text: five years ago the Church's officers took an Einhir family from a forest hamlet, and nobody was told what became of them
+    source: "content/02_cards.md 1.3, The family from Skogheim (ED-WR-0106). [ASSUMPTION; Jordan to correct]"
+    effects:
+      - {kind: seed_fact, holders: [NPC-073], subject: p_npc_004, predicate: took_the_family_of_skogheim, value: without_a_judge}
+      - {kind: seed_fact, holders: [NPC-004], subject: p_npc_004, predicate: took_the_family_of_skogheim, value: on_a_sworn_charge}
+      - kind: goal
+        goal:
+          id: goal_grievance_family_taken
+          org: {seat: off_senior_jarl_west}
+          text: the Inquisitor should say where the family from Skogheim is
+          object: {kind: person, case: NPC-004}
+          stance: -1
+          pursuits: {family: 0.5, justice: 0.5}
+          source: "deck/grievance.yaml card_family_taken. [ASSUMPTION; Jordan to correct]"
+
+  - id: card_whose_walls
+    family: grievance
+    text: the Order has held the fortress of Ehrenfeld since the Secession, and the Crown's Marshal thinks it was only lent
+    source: "content/02_cards.md 1.6, Whose walls (ED-WR-0106). [ASSUMPTION; Jordan to correct]"
+    effects:
+      - {kind: seed_fact, holders: [NPC-036], subject: p_npc_070, predicate: keeps_ehrenfeld, value: on_loan_from_the_crown}
+      - {kind: seed_fact, holders: [NPC-070], subject: p_npc_070, predicate: keeps_ehrenfeld, value: by_right_of_the_oath}
+      - kind: goal
+        goal:
+          id: goal_grievance_whose_walls
+          org: {seat: off_royal_marshal}
+          text: the Crown should command its own fortress
+          object: {kind: person, case: NPC-070}
+          stance: -1
+          pursuits: {stability: 0.5, honour: 0.5}
+          source: "deck/grievance.yaml card_whose_walls. [ASSUMPTION; Jordan to correct]"

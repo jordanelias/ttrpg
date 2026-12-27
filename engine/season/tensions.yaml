@@ -1,7 +1,7 @@
 # `engine/season/tensions.yaml` -- WORLD-GEN CONTENT: the Tensions deck. B12b.45 (CL-EVENTS commit (3)); the loader is `data/tensions.py`, the ONE
-# reader, which refuses every key outside the schema below. `boot/realm.py::build_realm(tensions=True)` draws ONE card, equally likely, at the
-# world's making; it is read once at build and by no step of the season loop, and it adds no World field. `tensions=False` (the default) draws
-# nothing, so the realm is the realm it was whatever the deck holds. B12b.46 (CL-EVENTS commit (4)) ships the six cards below.
+# reader, which refuses every key outside the schema below. `boot/realm.py::build_realm(tensions=True)`, the default, draws ONE card, equally likely, at the
+# world's making; it is read once at build and by no step of the season loop, and it adds no World field. `tensions=False` draws nothing, so the
+# realm is then the realm it was whatever the deck holds. B12b.46 (CL-EVENTS commit (4)) ships the six cards below.
 #
 # A TENSION is a strain drawn at the world's making that sets some people's aims (`rosters.yaml: tension_effects`' note). It is the world's
 # starting weather, not an event: it names no date and fires on no condition, so nothing in it can be late, missed or answered.

@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3853
     warrants:
+      - batch: v19 FIRST QUARRELS (2026-12-27)
+        added: 2
+        behaviour: >-
+          a world can open with the family from Skogheim or with whose walls, each side holding its own account and the wronged one the aim
       - batch: v19 DRAW (2026-12-27)
         added: 2
         behaviour: >-
