@@ -165,9 +165,9 @@ def test_g3_queens_seat_confer_opens():
     from ..state.carriers import Office
 
     shipped = build_realm(0).offices
-    bands = {"off_widow_regent": Counter(), "off_princess": Counter()}
+    bands = {"off_princess": Counter()}                 # v19: the widow regent's title is handed to nobody (asserted below)
     checked = 0
-    for seed in range(40):
+    for seed in range(80):
         for seat in bands:
             row = shipped[seat]
             w, d = _gov_world()
@@ -191,6 +191,12 @@ def test_g3_queens_seat_confer_opens():
                 assert h is not None and h.subject == "p_low", (seed, seat, band, h)
             checked += 1
     assert checked >= 80, checked
+    w, d = _gov_world()                                 # v19: the widow regent's title is handed to nobody
+    w.offices["off_widow_regent"] = Office("off_widow_regent", shipped["off_widow_regent"].post, "R", [], faction="Crown", conferral="appointed")
+    w.step = Step.RESOLVE
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="g3_widow", actor="p_king", verb="confer", via="off_crown", payload={"subject": "off_widow_regent", "to": "p_low"})],
+                    contest_max_depth=w.fixtures.get("contest_max_depth"))
+    assert [e.kind for e in out] == ["confer.unauthorized"] and _hold(w, "off_widow_regent") is None
     for seat, c in bands.items():
         assert c["Failure"] > 0 and sum(v for k, v in c.items() if k != "Failure") > 0, (seat, dict(c))
 
