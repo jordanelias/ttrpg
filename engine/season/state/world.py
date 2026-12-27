@@ -232,7 +232,8 @@ def rung_kind_ascends(child_kind: str, parent_kind: str) -> bool:
 # name. Dataclass fields are never sorted. A class is encoded by its bare `__name__`, an Enum member
 # by its value alone. `t`/`l` and `u`/`z` follow the stored Python type, which the oracle's writers
 # fix per site (`_grant_remit`'s `remit_acts` is a tuple, an addressee list a list). Nested mapping
-# key order is not state. EVERY declared field folds, `repr=False` and `compare=False` ones included.
+# key order is not state. EVERY declared field folds, `repr=False` and `compare=False` ones included,
+# save a field a class names in `_UNWRITTEN_EMPTY` while it is empty (`Person.remembered`), which is left out of the field count too.
 # A float is its bits as stored: a NaN
 # has no canonical form here and `-0.0` differs from `0.0`, as under `repr`; neither was seen when the
 # encoder was spied over four worlds at GO-07 (a one-off reading, not kept).
@@ -245,12 +246,12 @@ def _str_bytes(s: str) -> bytes:
     return b"s%d:%b" % (len(b), b)
 
 
-def _object_head(cls: type) -> tuple:
-    """A dataclass's encoding prefix and its fields in declaration order, encoded once per class."""
-    head = _OBJECT_HEADS.get(cls)
+def _object_head(cls: type, omit=None) -> tuple:
+    """A dataclass's encoding prefix and its fields in declaration order, encoded once per class and per set of fields left out."""
+    head = _OBJECT_HEADS.get((cls, omit))
     if head is None:
-        names = tuple(f.name for f in _dc_fields(cls) if not f.metadata.get("unhashed"))
-        head = _OBJECT_HEADS[cls] = (
+        names = tuple(f.name for f in _dc_fields(cls) if not f.metadata.get("unhashed") and (not omit or f.name not in omit))
+        head = _OBJECT_HEADS[(cls, omit)] = (
             b"o" + _str_bytes(cls.__name__) + b"%d:" % len(names),
             tuple((n, _str_bytes(n)) for n in names))
     return head
@@ -282,7 +283,8 @@ def _encode_into(v: Any, out: bytearray, ordered: bool = False) -> None:
     elif t is bool:
         out += b"T" if v else b"F"
     elif hasattr(t, "__dataclass_fields__"):
-        prefix, names = _object_head(t)
+        omit = getattr(t, "_UNWRITTEN_EMPTY", None)
+        prefix, names = _object_head(t, omit and tuple(n for n in omit if not getattr(v, n)))
         out += prefix
         for n, nb in names:
             out += nb
@@ -483,7 +485,7 @@ def _decode_object(name: str, fields: dict) -> Any:
         raise _SnapshotError(f"no class {name!r} in the snapshot's type table")
     declared = (set(cls._DECLARED) if getattr(cls, "_DECLARED", None) is not None
                 else set(cls._fields) if hasattr(cls, "_fields") else {n for n, _ in _object_head(cls)[1]})
-    if set(fields) != declared:
+    if set(fields) | set(getattr(cls, "_UNWRITTEN_EMPTY", ())) != declared:
         raise _SnapshotError(f"{name} holds {sorted(declared)}, the snapshot {sorted(fields)}")
     if getattr(cls, "_DECLARED", None) is not None:                  # `Rung`: not a dataclass
         rest = dict(fields)
