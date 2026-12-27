@@ -2153,14 +2153,14 @@ def _site_rungs(w: World) -> list:
 def labour(w: World, rung_id: str, under: Optional[dict] = None) -> float:
     """B12c.02 (CP-T08-01, AM-E-12) -- THE HANDS AT A RUNG: the sum, over the persons `presence` lists at `rung_id` (the exact rung, as `share`
     reads it), of `weight x body / body scale`, the body scale being `condition_scale` (a person at full body counts his whole weight, one at half
-    body half of it; B22.15: less the weight units of him that stand under arms, `under_arms`). *"Every person present counts ... nobody is assigned and nobody is refused. Stored nowhere"*: it is read off the live `contain`
+    body half of it; B22.15: less the share of him that stands under arms, `under_arms_exact`). *"Every person present counts ... nobody is assigned and nobody is refused. Stored nowhere"*: it is read off the live `contain`
     edges and the bodies every call. It WEIGHTS where `share` counts: a cohort of twenty is twenty hands, not one.
 
     ⚠ THE READ/WRITE ASYMMETRY (CLAUDE.md §0.1 pt 1): while `labour_mode` is `on`, the yield reads presence and bodies, so every writer of a `contain`
     edge (`move`, `migrate`, `march`'s `_relocate`, `raze`'s cascade, the world's own placing) and of `Person.body` (`fight`, `tend`, MATTER's body
     fall) now moves output. `labour_ratios` below is the one reader that turns it into a yield factor."""
     scale = w.fixtures.get("condition_scale")
-    under = under_arms(w) if under is None else under       # B22.15: A SOLDIER IS NOT A FARMER WHILE HE IS A SOLDIER -- the weight units a cohort has under arms are not its hands (`under` is the one read `labour_ratios` shares)
+    under = under_arms_exact(w) if under is None else under       # B22.15: A SOLDIER IS NOT A FARMER WHILE HE IS A SOLDIER -- the share of a weight unit a cohort has under arms is not its hands (`under` is the one read `labour_ratios` shares)
     return sum(max(0, w.persons[pid].weight - under.get(pid, 0)) * w.persons[pid].body / scale for pid in presence(w, rung_id))
 
 
@@ -2174,7 +2174,7 @@ def labour_ratios(w: World) -> tuple:
     if w.fixtures.get("labour_mode") == LABOUR_OFF:
         return ()
     crews = roster_map("site_crew", "hands")
-    under = under_arms(w)
+    under = under_arms_exact(w)
     crew_at: dict = {}
     for s in sorted(w.sites.values(), key=lambda x: x.id):
         if not SITE_YIELD.get(s.kind):
@@ -4250,12 +4250,18 @@ def _armies(w: World) -> list:
     return [(r, army_read(w, r)[0]) for _id, r in sorted(w.records.items()) if r.kind == "army" and isinstance(r.subject_matter, dict)]
 
 
+def under_arms_exact(w: World) -> dict:
+    """`{cohort id: weight units}`, the troops each cohort has under arms in any army Record as a share of a unit, unrounded (v19 HEADCOUNT): what the fields lose (`labour`).
+    A whole head is `under_arms`' figure. The strength the Record has NOW (`army_read`), by the army module's own entry (`mass_battle.under_arms`). `{}` when no army holds troops."""
+    TRACE.query("under_arms", "resolver")
+    return dict(_entry(UNDER_ARMS)(tuple(read for _r, read in _armies(w))))
+
+
 def under_arms(w: World) -> dict:
     """B22.14 (`07_SE_campaign_supply_and_muster` (b)): `{cohort id: weight units}` -- the troops each cohort has under arms in any army Record, rounded up to whole weight
     units by the army module's own entry (`mass_battle.under_arms`), the strength the Record has NOW (`army_read`: a field's losses are out and the recoverable share is back,
     to the Record and never to `Person.weight`). `{}` when no army holds troops. Read-only."""
-    TRACE.query("under_arms", "resolver")
-    return dict(_entry(UNDER_ARMS)(tuple(read for _r, read in _armies(w))))
+    return {c: math.ceil(u) for c, u in under_arms_exact(w).items()}
 
 
 def _marched_through(w: World, holder: str) -> Optional[str]:
@@ -4289,11 +4295,11 @@ def away(w: World) -> dict:
         if treasury is None:
             continue
         for cohort, units in _entry(UNDER_ARMS)((read,)):
-            was = out.get(cohort)
+            was = out.get(cohort)      # exact: an army's men are summed before the one rounding below
             out[cohort] = ((was[0] + units) if was else units, was[1] if was else treasury)
     if out:
         cap = under_arms(w)
-        out = {c: (min(u, cap[c]), t) for c, (u, t) in out.items()}
+        out = {c: (min(math.ceil(round(u, 9)), cap[c]), t) for c, (u, t) in out.items()}      # round: a float sum of two records must not tip over a whole head
     return out
 
 
