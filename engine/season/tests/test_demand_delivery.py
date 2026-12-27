@@ -76,8 +76,6 @@ def _no_spoilage(monkeypatch):
     """This file isolates a mechanic that expects the stock it set: grain does not spoil here (`rosters.yaml: store_spoil`'s control, rate 0; B12c premise check shipped grain at 5)."""
     from engine.season.data import rosters
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
-    from engine.season.data.fixtures import DEFAULT_FIXTURES        # and the hands do not gate the yield here (`Fixtures labour_mode`'s control `off`; shipped `on`)
-    monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
     from engine.season.loop import resolve as _resolve_mod      # `transfer` is a drawn row (B12c.12): this file reads what a claim-sourced transfer carries and conserves, not the draw, so a Success is planted
     monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
     # B11F1.09: a `transfer` forms only from a rung his own ledger holds a positive `stores:<kind>` claim of, and MATTER's season report (`stock_report`, shipped `season`) is what deposits it into the seat over
@@ -273,6 +271,7 @@ def test_19d_an_acts_reads_still_reach_only_its_actor(monkeypatch):
     steward's (`H-122`'s `actor` arm). The same clerk DOES receive what MATTER read at his own
     larder, had it run dry; here it does not, so only the act half is asked."""
     w = S.build(seed=13)   # of seeds 0 to 16 he sends grain at seven (1, 7, 9, 12, 13, 15, 16) since a computed person past their first thing does only what they lean to; seed 6, used before, is no longer one
+    w.rungs[S.GRANARY].stores["grain"] += 100      # FIXTURE EDIT, NAMED: the granary's harvest comes at autumn (v19 FIELDS), so what it can send is planted
     w.persons["p_clerk"] = Person("p_clerk", "a clerk")
     w.rungs["p_clerk"] = Rung("p_clerk", "person")
     w.add_tenure(Tenure("t_clerk_in", "p_clerk", S.GRANARY, "contain", 0))
@@ -440,6 +439,8 @@ def test_19d_the_real_chooser_executes_the_claim_sourced_transfer_and_matter_is_
     `make_chooser`'s score and packing, the fold, the gate. WHICH question a person answers is
     `H-54`'s open rule, and `harness/scarce.py::run` states what happens when it is not named."""
     treated, control = S.build(seed=9), S.build(seed=9)   # seed re-picked at the B12c close (was 7, 4, 0): seeds 0..16 scanned, 9 the first where the steward transfers
+    for w in (treated, control):
+        w.rungs[S.GRANARY].stores["grain"] += 100      # FIXTURE EDIT, NAMED: the granary's harvest comes at autumn (v19 FIELDS), so what it can send is planted
     d_t, d_c = _season(treated), _season(control)
     q = S.shortfall_question(treated, S.STEWARD)
     claim = next(c for c in treated.persons[S.STEWARD].ledger if c.id == q.about)
