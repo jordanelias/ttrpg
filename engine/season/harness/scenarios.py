@@ -656,6 +656,9 @@ def board_lines(w: World, pid: str) -> list:
     and the ids of his claims that disagree with it."""
     p = w.persons.get(pid)
     lines: list = []
+    where = None if p is None else world_q.material_map(w, pid)
+    if where:
+        lines.append(where)          # the map is public: v19 MATERIALS
     for x in [] if p is None else board(p, w.fixtures):
         if x["kind"] == "claim":
             row = x["row"]

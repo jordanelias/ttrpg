@@ -43,7 +43,7 @@ from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's 
 from ..data.requires import (SPELL_STEM, 
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
-from ..data.rosters import (
+from ..data.rosters import (MATERIALS, territory_id_of,
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
@@ -2119,6 +2119,25 @@ def without_material(w: World, rung_id: str, material: str, reach: Optional[dict
     if any(levels.get(territory_id_of(enclosing_territory(w, t)), {}).get(material) == "lots" for t in (reach.get(town) or ()) if w.rungs[t].kind == HUNGER_KIND):
         return None
     return f"no {material} here, and no open road to any"
+
+
+def material_map(w: World, pid: str) -> Optional[str]:
+    """v19 MATERIALS: what the map says where `pid` stands -- his territory's wood and iron, `no <material> here` with whether a road brings any, and `a smithy offers
+    arms` where one stands and iron can be had; `None` for a man in no town or no mapped territory."""
+    town = home_settlement(w, pid)
+    here = territory_id_of(enclosing_territory(w, town)) if town is not None else None
+    levels = geo_data.material_levels().get(here)
+    if levels is None:
+        return None
+    words = []
+    for m in MATERIALS:
+        if levels[m] == "none":
+            words.append(without_material(w, town, m) or f"no {m} here; it comes by road")
+        else:
+            words.append(f"{levels[m]} {m}" if levels[m] == "lots" else f"{m} enough")
+    if any(x.kind == "smithy" and x.rung == town for x in w.sites.values()) and without_material(w, town, "iron") is None:
+        words.append("a smithy offers arms")
+    return "map: " + " · ".join(words)
 
 
 def harvest_tick(w: World, tick: Optional[int] = None) -> Optional[int]:

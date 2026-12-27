@@ -23,7 +23,7 @@ from typing import Optional
 from engine.dice_engine.fmath import ltr_sum
 from .files import GEOGRAPHY_YAML
 from ..gaps import Unspecified
-from .rosters import MATERIAL_LEVELS, MATERIALS, load_yaml, settlement_rung_id, territory_id_of, territory_rung_id
+from .rosters import MATERIAL_LEVELS, MATERIALS, load_yaml, settlement_rung_id, territory_rung_id
 
 _CACHE: Optional[dict] = None
 
