@@ -17714,6 +17714,17 @@
         },
         {
           "kind": "Person",
+          "field": "remembered",
+          "steps": [
+            "WIT"
+          ],
+          "class": "INTERIOR",
+          "social": "false",
+          "by": "MEMORY (v19; ED-IN-0320): the opinion kept of a deed the ledger cap forgets, written by the forgetting",
+          "emits": "\u2014"
+        },
+        {
+          "kind": "Person",
           "field": "coherence",
           "steps": [
             "RES"
