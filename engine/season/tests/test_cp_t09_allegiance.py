@@ -104,6 +104,10 @@ def test_a_stranger_favouring_varfell_forms_commit_and_joins():
     _stranger(w, pid)
     w.persons[pid].stance = [(RIVAL_HEAD, 5, 5)]
     assert Q.opinion_of(w, w.persons[pid], RIVAL) > Q.INDIFFERENCE, "fixture"
+    for t in w.persons[pid].tenures:                    # v19 JOINING: a post of another house is laid down before the asking
+        if t.kind == "hold" and t.live and t.object in w.offices:
+            t.until = w.tick
+    w.discard_caches()
     w.persons[pid].ledger.append(Claim(f"c_duke_{pid}", pid, "off_duke_varfell", "held_by", RIVAL_HEAD, 0, "told", 100, "own"))   # v19 JOINING: he knows whom to ask
     (cand,) = _commit_on_rival(w, pid)
     assert pid not in Q.members(w, RIVAL)
