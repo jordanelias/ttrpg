@@ -34,7 +34,7 @@ from ..queries import world_q
 from ..queries.world_q import DESERTED_STEM, DISCHARGED_STEM, faction_holding
 from ..queries.inputs import ArmyCommand
 from ..state.gate import NO_CHANGE, Change, Subject, may_levy
-from .effects_shared import _operand, _scaled, _share, effect_for
+from .effects_shared import _operand, _scaled, _share, effect_for, short_of
 
 #: The ladder's own `Degree` of each token an act's `res.degree` carries (`DEGREE_LABEL` read backwards: one table, not a second one).
 _DEGREE_OF = {label: degree for degree, label in DEGREE_LABEL.items()}
@@ -61,7 +61,7 @@ def _apply(w: "World", a: "Act", op: str, args: dict, kind: str, res: "Resolutio
     """Run `op` on the named army and write the result back, or decline. The one body of the six effects."""
     rec = _army(w, a)
     if rec is None:
-        return NO_CHANGE
+        return short_of(a, "no army of that name")
     # B22.05: EVERY ARMY VERB THAT WRITES THE RECORD FIRST WRITES WHAT THE READ OF IT SAYS (`world_q.army_read`: the men who came back are put back on their units, the men past their window struck,
     # the deserted among them an Observation on this act's Event, how many from which unit; B22.22: an army nobody held has thinned), and its own command is applied to that. Under
     # `aftermath.recuperation: off` and `leaderless_dispersal: None` the read is the Record untouched.
@@ -70,10 +70,10 @@ def _apply(w: "World", a: "Act", op: str, args: dict, kind: str, res: "Resolutio
         args = {**args, "band": _DEGREE_OF[res.degree]}
     try:
         new = composition.require(world_q.ARMY)(ArmyCommand(base, op, args))
-    except ValueError:
-        return NO_CHANGE
+    except ValueError as e:
+        return short_of(a, str(e))
     if new == base:                  # a command that leaves the record as it was is declined, a read's own write beside it or not
-        return NO_CHANGE
+        return short_of(a, f"nothing for {op} to change: the army is already so")
 
     # B22.21, B22.25: WHAT THE COMMANDER MAY READ OF THE ARMY NOW, from the record as this act leaves it, one Observation per stem; and a disbanded unit's men sent home, a count.
     state = world_q.army_state(w, rec.id, a.actor, new)

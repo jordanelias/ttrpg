@@ -79,7 +79,7 @@ from ..boot.realm import build_realm
 from ..data import goals as goals_data
 from ..data.days import LATER, LETTERS, NO, NO_END, REPLY, YES, stretch_days
 from ..data.geography import geography
-from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY
+from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY, UNKNOWN
 from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, PERSON_DIED, SEEN_PREDICATE
 from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, act_key
 from ..decision.budget import Allowance
@@ -467,6 +467,9 @@ def _outcome(a: Any, e: Any) -> Optional[dict]:
     if not turns_away and e.kind not in (*(row.emits or ()), *row.draw_kinds, *row.access_kinds, TURNED_BACK):      # a lost draw is on neither list (`data/verbs.py`)
         return None
     o = {"act": a.id, "event": e.id, "kind": e.kind, "degree": e.degree, "refused": turns_away and e.degree is None}   # a refusal kind AT a band is a contest he made and lost (`loop/driver.py`)
+    if o["refused"] and e.observed:     # v19 REFUSALS (D9): what was short: the last read, which decided (`loop/resolve.py::_names_clause`). A person's own no reads nothing: its kind says it
+        r = e.observed[-1]
+        o["short"] = (r.subject, r.predicate, None if r.value is UNKNOWN else r.value)
     if put_off(a.payload):
         o.update(refused=False, put_off=True)
     elif not o["refused"] and a.form in LETTERS:
@@ -485,7 +488,7 @@ def _ended(key: tuple, got: list) -> Optional[dict]:
         return fate_row(key, RAN, outcomes=tuple({(o["kind"], o["degree"]): {"kind": o["kind"], "degree": o["degree"]} for o in done if o["kind"]}.values()))
     if no:
         return fate_row(key, GONE if all(o["kind"] == APPROACH_LAPSED for o in no) else REFUSED,
-                        outcomes=tuple({o["kind"]: {"kind": o["kind"], "heard": o["heard"]} for o in no}.values()))
+                        outcomes=tuple({o["kind"]: {k: o[k] for k in ("kind", "heard", "short") if k in o} for o in no}.values()))
     if any(o.get("put_off") for o in got):
         return fate_row(key, WAITED, reason=PUT_BY)
     return None
@@ -600,7 +603,7 @@ def fold_page(w: Any, off: Any) -> dict:
 def last_word(p: Any, s: Sent) -> Any:
     """The newest claim in his ledger that is word of what he sent: of the paper it made, of what the one he wrote to has said of the matter since, or that it found its reader dead.
     That its paper ran out is word only where there is no other. `None` where he has heard nothing. Never the truth, only what has reached him."""
-    since = [c for c in p.ledger if (c.when, c.lap) >= s.when and c.doer != p.id and c.predicate != SEEN_PREDICATE and not c.predicate.startswith("content:")]
+    since = [c for c in p.ledger if (c.when, c.lap) >= s.when and (c.doer != p.id or c.teller is not None) and c.predicate != SEEN_PREDICATE and not c.predicate.startswith("content:")]
     of_it = [c for c in since if (s.paper is not None and c.subject == s.paper) or (c.teller is not None and c.teller == s.to and c.subject == s.subject)
              or (c.predicate == LETTER_LAPSED and c.subject == s.to)]
     return max(of_it, key=lambda c: (c.predicate != RAN_OUT, c.when, c.lap), default=None)

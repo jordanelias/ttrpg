@@ -17,13 +17,13 @@ from ..data.requires import Observation
 from ..data.rosters import RUNG_KINDS, SITE_KINDS
 from ..queries.world_q import PRICED_STEM, made_id, may_ruin, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
 from ..state.carriers import Rung, Site, Tenure
-from ..state.gate import NO_CHANGE, Change, Subject, declined
+from ..state.gate import NO_CHANGE, Change, Subject
 from ..state.ids import H
 from ..state.world import rung_kind_ascends
 from ..trace_log import TRACE
 
 from .effects_economy import _fall
-from .effects_shared import _debit, _decline_ascent, _exercised_office, _operand, _shift, effect_for, whole_amount
+from .effects_shared import _debit, _decline_ascent, _exercised_office, _operand, _shift, effect_for, short_of, whole_amount
 
 # B12c.21: the two bands `_cost` names -- the lost draw (nothing made, its share lost) and the one an unmet overrun is priced as.
 _FAILURE, _PARTIAL = DEGREE_LABEL[Degree.FAILURE], DEGREE_LABEL[Degree.PARTIAL]
@@ -86,7 +86,7 @@ def _cost(w: "World", rec, plan: str, res: "Resolution | None", verb: str, *, ca
     price = _price_of(w, plan)
     payer = w.rungs.get(rec.rung)
     band = None if res is None else res.degree
-    why, owed = None, None
+    why, owed, reads = None, None, ()
     if not price:
         why = f"no `works_cost` row prices a {plan!r}, so nobody can pay for one"
     elif payer is None:
@@ -111,14 +111,14 @@ def _cost(w: "World", rec, plan: str, res: "Resolution | None", verb: str, *, ca
         else:
             short = {k: c + r for k, (c, r) in sorted(owed.items()) if held.get(k, 0) < c + r}
             if short:
-                why = (f"{payer.id!r} holds {dict(sorted(held.items()))} and the {plan} at {band or 'no band'} "
-                       f"costs {dict((k, c + r) for k, (c, r) in sorted(owed.items()))}: short of {short}")
+                why = "; ".join(f"needs {n} {k} at {payer.id}; it has {held.get(k, 0)}" for k, n in short.items())
+                reads = tuple(Observation(payer.id, f"stores:{k}", held.get(k, 0)) for k in short)
     if why is not None:
         TRACE.decision(f"{rec.id} cannot pay: {why}", "H-166",
                        chose="change nothing, so the fold emits the refusal",
                        alternatives=["raise the place for free (H-166: paid for by nobody)",
                                      "raise it and leave the store negative (matter from nowhere)"])
-        return None
+        return why, reads
     return payer, owed, band
 
 
@@ -207,18 +207,18 @@ def _eff_found(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     pairs a verb declares), so the edge's pair is checked for class, step and partition."""
     rec, plan, parent = _works_named(w, a)
     if rec is None or plan not in RUNG_KINDS:
-        return NO_CHANGE
+        return short_of(a, "no works that plans a place")
     rid = made_id(rec, plan)
     if rid in w.rungs:
-        return NO_CHANGE
+        return short_of(a, "this works has already founded its place")
     if not rung_kind_ascends(plan, parent.kind):
         return _decline_ascent(
             f"a founding does not ascend the §10 ladder -> a {plan} under the "
             f"{parent.kind} {parent.id!r}")
     paid = _cost(w, rec, plan, res, a.verb, carries=True)
-    if paid is None:
-        # S-R04.c6.01: an UNPRICED plan says so on the refusal's Event (`_cost` gives its reason to the trace alone); a priced plan whose rung cannot pay is the Event's other reads.
-        return NO_CHANGE if _price_of(w, plan) else declined(Observation(rec.id, PRICED_STEM, False))
+    if len(paid) == 2:
+        # S-R04.c6.01: an UNPRICED plan says so on a read of its own; v19 REFUSALS: and every unpaid one says what was short.
+        return short_of(a, paid[0], *paid[1], *(() if _price_of(w, plan) else (Observation(rec.id, PRICED_STEM, False),)))
     payer, owed, band = paid
     if band == _FAILURE:
         # B12c.21: A LOST FOUNDING (or a `Partial` its rung could not meet, `_cost`): nothing is minted, the `Failure` share of the stake
@@ -300,13 +300,13 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     G4 -- WHAT IT NAMES: THE SITE, whole, earning `site.built`; it always moves (absent -> present)."""
     rec, plan, rung = _works_named(w, a)
     if rec is None or plan not in SITE_KINDS:
-        return NO_CHANGE
+        return short_of(a, "no works that plans a building")
     sid = made_id(rec, plan)
     if sid in w.sites:
-        return NO_CHANGE
+        return short_of(a, "this works has already built")
     paid = _cost(w, rec, plan, res, a.verb, carries=False)
-    if paid is None:
-        return NO_CHANGE
+    if len(paid) == 2:
+        return short_of(a, paid[0], *paid[1])
     payer, owed, band = paid
 
     def outlay() -> None:
@@ -346,7 +346,7 @@ def _eff_raze(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # ED-IN-0306 phase 4: a territory is marched on and occupied now, and still not razed (`raze_target_kinds`, `may_ruin`'s own first test). B21b.06 (CP-T09-04 (a)): nobody holds the place -> declined,
     # whatever `occupying_faction`'s `unheld` default is (`may_ruin` reads the holder arm only for a held place).
     if not may_ruin(w, a.via, rid):
-        return NO_CHANGE
+        return short_of(a, "no town there that this seat holds with soldiers to raze it")
     band = _SUCCESS if res is None else res.degree
     share = (w.fixtures.get("raze_sack_share") or {}).get(band)
     src = w.rungs[rid]
@@ -374,6 +374,6 @@ def _eff_raze(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         sides = (Subject.entity("rungs", dst.id, "rung.razed"),) if sacks else ()           # the seat's rung rides the razing's kind when it takes a sack
         return Change((Subject.entity("rungs", rid, "rung.razed"),) + tuple(Subject.entity("sites", s.id, "site.razed") for s in sites) + sides, perform)
     if not (sacks or falls):
-        return NO_CHANGE
+        return short_of(a, "nothing there to sack or ravage")
     sides = (Subject.entity("rungs", rid, "site.ravaged"), Subject.entity("rungs", dst.id, "site.ravaged")) if sacks else ()    # the two sides of a sack, `requisition`'s shape
     return Change(tuple(Subject.entity("sites", s.id, earns="site.ravaged", fields=("condition",)) for s, _ in falls) + sides, perform)
