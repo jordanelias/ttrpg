@@ -459,7 +459,7 @@ was collected. Each item is listed once, by the label the file gives it.
 | COH-1 | not in v19 | Sides for the crowds broke 20 to 45 tests when tried; it needs its own design. |
 | SEA-1 | not in v19 | Nothing acted through the magistrate's seat in two seasons; dropped by its own rule. |
 | DEC-4 | SITES | The card adds paper_to and the envoy's sealed instruction. |
-| CLM-3 | INQUIRY | Found things feed an inquiry. |
+| CLM-3 | INQUIRY; MATTERS (part 9, proposed) | INQUIRY builds the finding and owns no clue; the clues are written by MATTERS. Until it lands there is nothing to find. |
 | SPR-1 | TORN GROUND | Torn ground spreads. |
 | KNW-1 | not in v19 | Known by standing: not built, and no card turns on it. |
 | GRADES | WANTS | Placed on the plan's hint. |

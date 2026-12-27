@@ -108,14 +108,14 @@ be done by anyone, it is in section 6 and not here.
 | soldiers kept too long | a body under arms more than four seasons from home, or abroad on short rations (card STRAWS) | the fifth season | the commander: send them home, relieve them, hold them; their lord: order it | sent home; refusal to march; desertion | discharged, relieved, or fed | no: built by STRAWS |
 | captives held after a war | people taken prisoner and still held once a peace is made | one season after the peace | the holder: release, exchange, put to trial; the kin and the lord: petition, offer an exchange | released; exchanged; sentenced | freed, exchanged, pardoned, or a sentence both sides accepted (R31) | in part: nothing yet ties a prisoner to a war; TROUBLES reads those taken in a fight of that war |
 | sickness standing in a town | the sickness cards' effects | two seasons | the holder: send relief, call a hearing; the households: leave, tend | contained; carried on by travellers | no household sick | in part |
-| torn ground spreading | the tear's reach (card TORN GROUND) | a second place reached | the land's holder and the Church's officer there: call an inquiry, send to examine, go to law | examined; preached on; ignored | the spread stopped; mending is not in v19 | no: built by TORN GROUND |
+| torn ground spreading | the tear's reach (card TORN GROUND) | a second place reached | the land's holder, and the Church's officer there where there is one (today six sit in one town and one at the capital; PARISH, part 9, puts one in each territory with a church): call an inquiry, send to examine, go to law | examined; preached on; ignored | the spread stopped; mending is not in v19 | no: built by TORN GROUND |
 | the Church's reach | **one count for the realm**, worked out from the record (the existing count; never stored; 28 at the start, at most 5 a season) | each of its bands, once: 40, 55, 60, 65, 80 | the Church's head, who names the ground: below 60, ask for the grant of a site, found a house, go to law; **from 60, also claim land and take it**; the holder of the ground named: grant, refuse, treat, resist | granted; refused; taken to Parliament; taken by the Church; a war | each claim granted, withdrawn, judged, or made good by taking | the count reads; nothing in play reads it |
 | a quarrel over creed | an open trouble whose subject is a creed | not set | the Church's head, or a bishop: call a disputation; a lord: issue a law on worship | a law both sides keep; a conversion; a ban | a law both sides keep (R27), or one side's conversion | no: the reader says "against" for 4,652 of 4,950 pairs. **Gap** |
 | a quarrel over caste | nothing | not set | not designed | not designed | not designed | no data at all. **Gap** |
 | an old quarrel | the one planted at the start (`ED-WR-0077`) | never called in play | the wronged: put it on paper, go to law, challenge, forgive | paper; a case; a duel; forgiven | settled on paper, judged, forgiven, or nobody left | yes (FIRST QUARRELS, QUARRELS) |
 | a plot | people sworn together against a holder | **no card, by design** | (INQUIRY and LIES: those who hear of it) | exposed; carried out; abandoned | its motion voted, its people tried, or abandoned | announcing a plot would tell people what they do not know |
 | foreign pressure | a sealed instruction held by an envoy (card SITES) | **no card, by design**: it is a secret, like a plot | the envoy, and whoever they tell (TORN GROUND's row) | told; concealed; answered | answered or withdrawn | built by SITES and TORN GROUND |
-| a child on a seat | a holder under age | not set | not designed | | | no ages in play. **Gap** |
+| a child on a seat | a holder under the age of majority | not set | not designed | | | everybody has an age (the heir to the throne is 13); the age of majority is named and never set, and its one reader is the era's reading of who rules, which is held. **Gap** |
 
 **Never major**, whoever is in it: pleas, cases, orders or dues refused, a broken grant, soldiers kept too long,
 sickness, a disputed seat below the realm's, and every other kind TROUBLES adds. So the ending and the cut between
@@ -564,7 +564,7 @@ about two dozen rows there were corrected, most from taken or adapted to refused
 | ECON-01 to ECON-08 | refused | need coin and credit; ECON-03's vote in Parliament is MOTION's, and a card flips no rule of consent |
 | XSCALE-01 to XSCALE-08 | refused | two or three systems moved by script |
 | GOVFRIC-02 | adapted, on its phrase only | a guild that asks for seats is a plea; unanswered, *Petitioners at the gate*. No trigger survives |
-| GOVFRIC-06, GOVFRIC-07 | refused | forgery and extortion run in play (FORGERY, INQUIRY) |
+| GOVFRIC-06, GOVFRIC-07 | refused | forgery runs in play (FORGERY). Extortion does not: no such act exists, and LEVERAGE (part 9) builds pressing someone with what they dread; neither is a card |
 | GOVFRIC-01, 03, 04, 05, 08, 09 | refused | a code and no text |
 
 ### 5.3 The Goldenfurt town deck (28) and its engine rewrite
@@ -614,7 +614,7 @@ about two dozen rows there were corrected, most from taken or adapted to refused
 |---|---|---|
 | the miraculous event and its three cards (miracle or method, sovereign grace, southern knowledge) | refused | ground mends only when mended, and threadwork is held (`ED-IN-0515`) |
 | `we.crop_failure`, `we.plague`, `we.route_severed`, `we.altonian_pressure` | taken | drought; the fever on the road; the hard winter and the river up; the two envoy cards |
-| the clock cards T-01 to T-05, C-01 to C-05, I-01 to I-05, and the tables at every twenty points | adapted, for the Church's alone | a count crossing a band is exactly a threshold. C-01 (the ultimatum) and C-03 (the seizure) become *The Church asks for ground* and *The Church takes ground*: the card gives the occasion and the Church's head chooses. C-02 (excommunication threatened) is an act, refused. The thread and Altonian clocks are refused: threadwork is held, and Altonia sends envoys |
+| the clock cards T-01 to T-05, C-01 to C-05, I-01 to I-05, and the tables at every twenty points | adapted, for the Church's alone | opened at source (commit `8a16ce79b`, the board-game compilation, "Clock-Threshold Events"). A count crossing a band is exactly a threshold. C-01 (at 40, the Church demands recognition and Parliament must convene) and C-03 (at 80 there, a seizure of one territory a season; the later conflict design and the live count put it at 60) become *The Church asks for ground* and *The Church takes ground*: the card gives the occasion and the Church's head chooses. C-02 (at 60, excommunication threatened against every duke) is an act, refused. T-01 to T-05 (monsters, thread on battlefields, the rupture) are refused with threadwork, held. I-01 (the tutoring demand) is the envoy card already; I-02 to I-05 (probe units, invasion) are refused: no foreign armies |
 | C-04 (holy state), C-05 (momentum broken) | refused | an outcome written in advance |
 | S-01, C-17, S-09, BE-1, S-10 | taken, as already built | drought, hunger, sickness, the river cards |
 | BE-2 (bumper harvest), S-20 (thread quiet) | refused | the year's draw already; nothing happens |
@@ -655,26 +655,23 @@ about two dozen rows there were corrected, most from taken or adapted to refused
 
 ---
 
-## 6. Content gaps: the place kept for the list
+## 6. Content gaps
 
 Jordan's second instruction of 27 December was to go through the narrative runs for every moment where content had
-to be built by hand because it did not exist. That list is being compiled apart from this plan. When it arrives,
-each gap is placed in one of three ways and written here: onto an existing card's rows; as a new card in this part;
-or carried by LAST WORD with its reason.
+to be built by hand because it did not exist. That account has arrived, and **part 9 places every one of its 35
+gaps**: on a card, on an existing card, or left out with the reason and what it costs a player.
 
-Gaps this part has itself found, each stopping something in section 1:
+The gaps this part found itself, and where part 9 puts each:
 
 | gap | what it stops | where it goes |
 |---|---|---|
-| the reader for a quarrel over creed says "against" for nearly every pair | *The disputation*; public rites; the ending's "religious conflicts resolved enough" | to be placed with the list |
-| nothing records caste | any quarrel over caste; the ending's "caste politics resolved enough" | to be placed with the list |
-| nobody has an age | a child on a seat; regency | to be placed with the list |
-| soldiers' pay | the unpaid half of *The long muster* | LAST WORD already carries it, behind TRADE |
-| nobody can remit a due, shut a town's gates, or offer to mediate another's quarrel | the most natural answers to hunger, sickness, war and a rising | to be placed with the list; each is one kind of order or one act |
-| nothing ties a prisoner to the war they were taken in | *The prisoners of the war* reads only those taken in a fight | to be placed with the list |
-| proof held over an officer as a starting claim (Goldenfurt's G505) | one more way a world can open | to be placed with the list |
-| coin, credit and merchants with standing | the fiscal cards refused in 5.1 and 5.2 | behind TRADE |
-| bodies that can be called together (assemblies and councils with no sitting) | a called card reaching a body and not one holder | to be placed with the list |
-| the southernmost places | torn-ground cards beyond the first three | to be placed with the list |
-
-*(The coordinator's list is added below this line.)*
+| the reader for a quarrel over creed says "against" for nearly every pair | *The disputation*; public rites; the ending's "religious conflicts resolved enough" | MATTERS gives people particular questions to differ on, and LAWS gives a creed quarrel its ending (a law both sides keep); loyalty that moves is left out |
+| nothing records caste | any quarrel over caste; the ending's "caste politics resolved enough" | to Jordan as content |
+| the age of majority is never set (everybody has an age) | a child on a seat; regency | left out: its one reader is held with ERA |
+| soldiers' pay | the unpaid half of *The long muster* | LAST WORD, behind TRADE |
+| coin, credit and merchants with standing | the fiscal cards refused in 5.1 and 5.2 | left out, behind TRADE |
+| bodies that can be called together (assemblies and councils with no sitting) | a called card reaching a body and not one holder | left out; LAST WORD |
+| the southernmost places | torn-ground cards beyond the first three | left out, with threadwork |
+| nobody can remit a due, shut a town's gates, or mediate another's quarrel | the most natural answers to hunger, sickness, war and a rising | left out: each is one kind of order or one act nobody has designed. A truce, which the war cards ask for, is made by PACTS |
+| nothing ties a prisoner to the war they were taken in | *The prisoners of the war* reads only those taken in a fight | TROUBLES, as its card says |
+| proof held over an officer as a starting claim (Goldenfurt's G505) | one more way a world can open | MATTERS (a secret) |
