@@ -102,17 +102,17 @@ def lines(log, act_of: dict, rows: dict, persons, acts=None, propositions=None, 
     `why` (B36.03) the question the act answered, said as `_why` does (`""` for an act the store holds no Scene of, and for a question of
     any source but `need` and `claim_landed`; `propositions` is `World.propositions`, which names a `need`'s predicate where handed in),
     `shape` a fight's `(n rounds, first blood X, k lead changes)` (`""` for every act whose Events carry no `fight_rounds`, B14.15),
-    `decided` what decided the act's Scene (`Scene.decided`, read through `acts.scene_of`, the act store; `""` for an act the store
-    does not hold, one with no stamp, or with no `acts` handed in), `answers` the earlier line's `n` (None on the first). Root first.
-    The deciding term is the Scene's FIRST act's: the line prints it for that act and for the others in the Scene as the Scene's."""
+    `decided` what decided the act (`Act.decided`; `""` for one with no stamp), `answers` the earlier line's `n` (None on the first). Root first.
+    """
     chain = deepest_chain(rows) if chain is None else chain
     tags = tags or {}
     told = told or {}
     kinds = _kinds(log, act_of)
     rolled = _rolled(log, act_of)
     shapes = _shapes(log, act_of, persons)
-    verb, subject = {}, {}
+    verb, subject, decided = {}, {}, {}
     for a in act_of.values():
+        decided.setdefault(a.id, getattr(a, "decided", ""))           # a planted act (a test's namespace) may carry none
         verb.setdefault(a.id, a.verb)
         subject.setdefault(a.id, subject_of(a))
     out = []
@@ -122,18 +122,12 @@ def lines(log, act_of: dict, rows: dict, persons, acts=None, propositions=None, 
                     "actor": _name(persons, r["actor"]), "verb": verb.get(aid, "?"),
                     "about": _name(persons, subject[aid]) if subject.get(aid) else "",
                     "kinds": kinds.get(aid, []), "rolled": rolled.get(aid, ()),
-                    "shape": shapes.get(aid, ""), "decided": _decided(acts, aid),
+                    "shape": shapes.get(aid, ""), "decided": decided.get(aid, ""),
                     "why": _why(acts, aid, r["actor"], persons, propositions),
                     "seen": tags.get(aid, ""),
                     "era": td.get("era", ""), "story": td.get("story", ""), "left": list(td.get("left", ())),
                     "answers": i if i else None})
     return out
-
-
-def _decided(acts, act_id: str) -> str:
-    """`Scene.decided` of the Scene the act store keeps `act_id` in; `""` without a store, or without a Scene or a stamp. Reads only."""
-    sc = None if acts is None else acts.scene_of(act_id)
-    return getattr(sc, "decided", "")
 
 
 def _why(acts, act_id: str, actor: str, persons, propositions) -> str:
@@ -248,6 +242,7 @@ class Words:
             return f"the war between {self.name(p.subject)} and {self.name(p.value)}"
         for written in (p.predicate, p.value):                      # an aim is written out, in the predicate or the value
             if isinstance(written, str) and " " in written:
+                written = written.replace(" -- ", ": ")
                 return f"the cause of {written}" if written in self.factions else f'the aim "{written}"'
         if str(p.predicate).startswith("plot:"):
             return f"a plot against {self.office(str(p.predicate)[5:])}"
@@ -284,7 +279,7 @@ class Words:
         if not isinstance(x, str) or not x:
             return "something"
         if x in self.names:
-            return self.names[x]
+            return self.names[x].replace("the guard of ", "the guard of the ")
         if x in self.w.offices:
             return self.office(x)
         if x in self.w.records:
@@ -329,7 +324,7 @@ class Words:
             return "it ought to be that " + self.claim(subject, rest, value, doer)
         v = self.name(value) if isinstance(value, str) else str(value)
         if stem == "stores":
-            v = f"{value} {rest.replace('_', ' ')}".strip()
+            v = f"{value} measures of {rest.replace('_', ' ') or 'goods'}"
         if stem == "seen":
             v = self.name(getattr(value, "who", None)) if getattr(value, "who", None) else SOMEONE
         return (self.t.stems.get(stem) or self.t.stems["*"]).format(whom=whom, value=v)
@@ -350,7 +345,9 @@ class Words:
         to = self.name(d["to"]) if d.get("to") and d.get("to") != about else (whom if d.get("to") else "")
         said = d.get("said")
         if kind in ("dispensation.issued", "covenant.offered") and d.get("to"):
-            form = self.t.forms.get(d.get("form") or "*") or self.t.forms["*"]
+            p = self.w.propositions.get(about)
+            said_only = p is not None and not str(about).startswith("fac_")           # nothing is granted out of a thing merely said
+            form = self.t.forms["claim"] if said_only else self.t.forms.get(d.get("form") or "*") or self.t.forms["*"]
             return f"{who} " + form.format(to=self.name(d["to"]), about=whom)          # what it grants or orders, and to whom; its maker's grounds are not in the paper
         if kind in ("news.told", "news.untold") and said is not None:
             head = f"{who} told {self.name(d.get('to'))}{', falsely,' if act.verb == 'lie' else ''} that {self.said(said)}"
@@ -365,4 +362,7 @@ class Words:
             return f"{who} killed {whom}" if kind == "person.died" else self.fact(kind, who, whom, "")
         if kind in ("tenure.opened", "tenure.closed") and d.get("to"):
             to = self.name(d["to"])
+        if kind == "tenure.closed":                  # who lost it: the holder of the edge the act closed
+            held = self.tenures.get(hurt)
+            to = self.name(held.subject) if held is not None else "its holder"
         return self.fact(kind, who, whom, to)

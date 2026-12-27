@@ -1207,7 +1207,7 @@ def deciding_term(cands: list, terms: list, actual: Optional[Candidate], tau: fl
 class Ranked(list):
     """A deliberation's SAMPLED ORDER (`make_ranker`'s return), a plain list that also carries `decide(c)`: the deciding term
     (`deciding_term`'s label) of candidate `c` among the candidates still unspent when `c` was taken (`c` and those after
-    it in the order), `""` for a candidate not in the order. `pack_scenes` reads it by `getattr` to stamp `Scene.decided`, so
+    it in the order), `""` for a candidate not in the order. `pack_scenes` reads it by `getattr` to stamp `Act.decided`, so
     a list that is not a `Ranked` (a hand-built list) packs Scenes stamped `""`; the player's pick is a `Ranked` that carries `forgone_of` only (`decision/sheet.py`). It scores nothing: `decide`
     is a closure over the terms the ranker itself summed (the ones `watch` is handed).
 
@@ -1384,7 +1384,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
             # B09.13: an OBSERVER. Copies, so a watcher that mutates what it is handed changes nothing packed; the return is ignored.
             # `_terms[id(c)]` is the entry `score(c)` last wrote for a LIVE `c` (a kept effort variant stays alive, so its id is not reused).
             watch(p, q, list(ranked), [_terms[id(c)] for c in ranked], list(sampled))
-        # `Scene.decided`: the rule is `deciding_term`'s, over the unspent tail the candidate heads, on the terms summed above (lazy:
+        # `Act.decided`: the rule is `deciding_term`'s, over the unspent tail the candidate heads, on the terms summed above (lazy:
         # `pack_scenes` asks once per Scene it builds, so a deliberation's candidates are not all attributed). The first
         # Scene's first act heads the whole order, which is the reading `harness/decision_spread.py` takes of it.
         order = tuple(sampled)
@@ -1483,7 +1483,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     width = 1 if rule == "one_per_scene" else (len(ranked) if per is None else per)
     allow = Allowance.of(allow, fx)
 
-    decide = getattr(ranked, "decide", None)        # a `Ranked`'s: what decided a candidate (`Scene.decided`); `None` of any other list
+    decide = getattr(ranked, "decide", None)        # a `Ranked`'s: what decided a candidate (`Act.decided`); `None` of any other list
     forgone_of = getattr(ranked, "forgone_of", None)    # a `Ranked`'s: what his scruple struck (`Scene.forgone`, B10.24); `None` of any other list
     leans = getattr(ranked, "leans", None)          # the computed order's: whether he leans to it; `None` of a player's pick
 
@@ -1614,12 +1614,13 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if r.leaves and not away:
             away, gone = True, sc
     for sc in scenes:
+        for a, c in zip(sc.acts, (sc.first, *sc.lead[1:])):
+            a.decided = "" if decide is None else decide(c)
         for a in tuple(sc.acts):
             if (give := handed(a, a.form)) is not None:
                 sc.acts.append(give)
     # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
     return [Scene(mint(p.id, "scene", str(n)), p.id, sc.acts, occasion=occasion, days=sc.days,
-                  decided="" if decide is None else decide(sc.first),
                   forgone=() if forgone_of is None else forgone_of(sc.first, sc.lead)) for n, sc in enumerate(scenes)]
 
 

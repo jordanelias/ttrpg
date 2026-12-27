@@ -249,7 +249,7 @@ def _object_head(cls: type) -> tuple:
     """A dataclass's encoding prefix and its fields in declaration order, encoded once per class."""
     head = _OBJECT_HEADS.get(cls)
     if head is None:
-        names = tuple(f.name for f in _dc_fields(cls))
+        names = tuple(f.name for f in _dc_fields(cls) if not f.metadata.get("unhashed"))
         head = _OBJECT_HEADS[cls] = (
             b"o" + _str_bytes(cls.__name__) + b"%d:" % len(names),
             tuple((n, _str_bytes(n)) for n in names))
@@ -482,7 +482,7 @@ def _decode_object(name: str, fields: dict) -> Any:
     if cls is None:
         raise _SnapshotError(f"no class {name!r} in the snapshot's type table")
     declared = (set(cls._DECLARED) if getattr(cls, "_DECLARED", None) is not None
-                else set(cls._fields) if hasattr(cls, "_fields") else {f.name for f in _dc_fields(cls)})
+                else set(cls._fields) if hasattr(cls, "_fields") else {n for n, _ in _object_head(cls)[1]})
     if set(fields) != declared:
         raise _SnapshotError(f"{name} holds {sorted(declared)}, the snapshot {sorted(fields)}")
     if getattr(cls, "_DECLARED", None) is not None:                  # `Rung`: not a dataclass
@@ -737,7 +737,7 @@ class World:
         self.estates: dict[str, dict] = {}
         self.docket: list[dict] = []
         # v17 M.D3: THE MEETINGS TWO PEOPLE HAVE AGREED TO AND NOT YET HELD, in the order they were agreed: `{"act": the asking's id, "asker", "asked", "season", "day", "days", "at": the settlement, "acts"}`, and why he set out
-        # (`"occasion"`, `"decided"`, `"forgone"`, the asking Scene's own: the Scene store is not saved, and the meeting's acts are folded against them).
+        # (`"occasion"`, `"forgone"`, the asking Scene's own: the Scene store is not saved, and the meeting's acts are folded against them).
         # Written by RESOLVE, which carries out what was answered, and emptied by `loop/calendar.py::fall_due` on the day.
         self.booked: list[dict] = []
         # v17 M.D2: WHAT IS WRITTEN AND NOT YET ARRIVED (`state/carriers.py::Letter`), in the order it was sent. `loop/post.py` alone fills and empties it, at WITNESS.

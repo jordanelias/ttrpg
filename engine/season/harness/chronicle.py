@@ -66,7 +66,7 @@ its move codes over the whole log and owns that tabulation; this block maps noth
 
 THE REASON FOR EACH ACT (B09.16, `--chains`). Before the chain-end block, one line per act of the printed chain, `<act id> | for: <occasion.source>
 <occasion.about>` (`occasion_line`): the question the act answered, read from the Scene the act store keeps beside the act
-(`World.acts.scene_of`), never from the driver. It is the store's first reader. The deciding term (`Scene.decided`, B10.05) is
+(`World.acts.scene_of`), never from the driver. It is the store's first reader. The deciding term (`Act.decided`, B10.05) is
 printed on the chain's per-act line (`lines`, `render`), where the caller hands in the act store.
 [ASSUMPTION; medium; Jordan to correct; revert: delete the reader]
 
@@ -692,7 +692,7 @@ def occasion_line(w, act_id: str) -> str:
     driver, prints the same line. `for: (no scene)` for an act the store does not hold, or one released in no Scene
     (a hand-built act); `for: (no occasion)` for a Scene that carried no question. Reads only.
 
-    NOT PRINTED HERE: the deciding term. It is `Scene.decided` (B10.05), stamped by `decision/` where the Scene is
+    NOT PRINTED HERE: the deciding term. It is `Act.decided` (B10.05), stamped by `decision/` where the Scene is
     packed and printed on the chain's per-act line (`lines`); this line stays the question alone."""
     sc = w.acts.scene_of(act_id)
     if sc is None:
@@ -914,6 +914,8 @@ def render_propagation(seed, seasons: int, cap, res: dict) -> str:
 
 #: The kinds whose weight `telling.yaml`'s `capital` adds to where they fall on the seat of a land.
 PROMPT_STEMS = ("ought", "stores", "held_by")
+#: The decider labels whose words are a sentence of their own; every other is a term, named after "because of".
+WHOLE_REASONS = ("draw", "tiebreak", "sole", "overdetermined")
 FALLS = ("rung.seized", "rung.razed", "place.surrendered", "field.won", "field.unopposed", "siege.pressed")
 
 
@@ -927,7 +929,7 @@ def _about_of(e) -> Optional[str]:
 def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = None, cards: Optional[dict] = None) -> list:
     """THE CHRONICLE: the lines of every season `w` has run. An ITEM is one act with its Events, or one Event no act caused. A season's items with a weight are told largest
     first (a fall at the seat of a land first of all), `per_season` of them; an item many others answered weighs more. Under each, what led to it (its prompt, two steps back,
-    else what its doer had just learned or was after) and, for the first act of a meeting, the term that decided the choice. `names` is `{person id: name}` of the dead."""
+    else what its doer had just learned or was after) and the term that decided the choice. `names` is `{person id: name}` of the dead."""
     t = telling() if t is None else t
     words = Words(w, t, names or {})
     cards = {c.id: c.text for c in tensions_data.deck()} if cards is None else cards
@@ -977,7 +979,7 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             text = words.fact(e.kind, "", words.name(_about_of(e)) if _about_of(e) else "", "")
             store = next((o for o in e.observed if str(o.predicate).startswith("stores:")), None)
             if e.kind == "stores.changed" and store is not None:
-                text = f"{words.name(store.subject)} had {store.value} {str(store.predicate)[7:].replace('_', ' ')} in store"
+                text = f"{words.name(store.subject)} had {store.value} measures of {str(store.predicate)[7:].replace('_', ' ')} in store"
         there = a is not None and subject_of(a) in w.rungs and e.kind not in ("march.declared", "travel.set_out")      # what was done was done to a place
         if where and where not in text and not there:
             text += f", {'from' if e.kind in ('march.declared', 'travel.set_out') else 'at'} {where}"
@@ -994,7 +996,7 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             seen.add(p)
             p = prompt_of_item(p)
         if out:
-            return [("after this: " if i == 0 else "and before that: ") + s for i, s in enumerate(dict.fromkeys(out))]
+            return [("what led to it: " if i == 0 else "and before that: ") + s for i, s in enumerate(dict.fromkeys(out))]
         a = items[k][0]
         sc = None if a is None else w.acts.scene_of(a.id)
         q = getattr(sc, "occasion", None)
@@ -1015,11 +1017,11 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
 
     def why(k) -> str:
         a = items[k][0]
-        sc = None if a is None else w.acts.scene_of(a.id)
-        if sc is None or not sc.decided or not sc.acts or sc.acts[0].id != a.id:     # the term is stamped for a meeting's first act alone
-            return ""
-        said = [t.reasons[x] for x in sc.decided.split("+") if x in t.reasons]
-        return ("because " + " and ".join(said)) if said else ""
+        terms = [] if a is None else [x for x in a.decided.split("+") if x in t.reasons]
+        if not terms or terms[0] in WHOLE_REASONS:
+            return t.reasons[terms[0]] if terms else ""
+        said = [t.reasons[x] for x in terms]
+        return "because of " + (", ".join(said[:-1]) + " and " if len(said) > 1 else "") + said[-1]
 
     n = len(SEASONS_OF_YEAR)
     out: list = []

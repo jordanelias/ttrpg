@@ -181,7 +181,7 @@ def test_scene_decided_counts_equal_decision_spread():
                     p = w.persons[pid]
                     view = assemble(p, q, fx.get("view_k"), odds=believed_odds_query(w, p))
                     scenes = chooser(p, view, None, lambda: 99)
-                    stamped[scenes[0].decided if scenes else "none"] += 1
+                    stamped[scenes[0].acts[0].decided if scenes else "none"] += 1
     finally:
         CH.opening_set = real_opening_set
     assert sum(spread.values()) >= 200, f"only {sum(spread.values())} readings: the claim is vacuous"

@@ -22,7 +22,7 @@ def test_a_played_season_is_told_in_sentences_that_name_no_id_and_leave_no_blank
     lines = CH.story(w, d.act_of)
     said = [x for x in lines if x.startswith("  ") and not x.startswith("      ")]
     assert len(said) >= 5, lines                                                      # the season has something to tell, so the checks below see it
-    assert any(x.startswith("      because ") for x in lines), lines                  # and why someone chose
+    assert any(x.startswith("      because ") or x.startswith("      It could") for x in lines), lines                  # and why someone chose
     for x in lines:
         assert not ID.search(x), x
         assert "  " not in x.strip() and " ," not in x and "{" not in x, x            # no blank where a name should be

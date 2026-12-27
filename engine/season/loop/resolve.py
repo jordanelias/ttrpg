@@ -2157,7 +2157,7 @@ def _put_off(self, w: "World", token: Token, a: Act, sc) -> list:
         season, day = sc.asked.when
         w.write("booked", token, lambda: w.booked.append({"act": a.id, "asker": a.actor, "asked": sc.asked.who, "season": season, "day": day,
                                                           "days": sc.asked.days, "at": sc.asked.at, "acts": [replace(x) for x in sc.asked.acts],
-                                                          "occasion": sc.occasion, "decided": sc.decided, "forgone": sc.forgone}),
+                                                          "occasion": sc.occasion, "forgone": sc.forgone}),
                 record_kind="Booking", fieldname="day", driver="Act")
     kind = APPROACH_LAPSED if missing else APPROACH_DEFERRED if sc.asked.said == LATER else APPROACH_REFUSED
     events = _act_events(self, w, a, (kind,), observed=lapse_reads(missing))

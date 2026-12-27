@@ -199,7 +199,7 @@ def test_a_line_for_a_need_act_says_what_it_pursued():
     props = {"pr1": NS(id="pr1", predicate="holds_seat")}
     asked = {"a2": Question("q:need:pr1", "need", ("p9",), "pr1"),
              "a3": Question("q:claim:c1", "claim_landed", ("p4",), "c1")}
-    store = lambda qs: NS(scene_of=lambda aid: NS(occasion=qs[aid], decided="") if aid in qs else None)
+    store = lambda qs: NS(scene_of=lambda aid: NS(occasion=qs[aid]) if aid in qs else None)
     ls = CH.lines(log, act_of, rows, persons, store(asked), props)
     assert [l["why"] for l in ls] == ["", "pursuing pr1 (holds_seat)", "on learning is_dead about Dee"]
     out = CH.render(log, act_of, rows, persons, store(asked), props).splitlines()

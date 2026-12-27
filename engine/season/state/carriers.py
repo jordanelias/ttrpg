@@ -710,15 +710,7 @@ class Scene:
     v17 M.C: A SCENE TAKES DAYS (`day`, `days`), and spends one of the five meetings its actor may start (`met`) or his written pieces (`wrote`), or neither. Up to
     `interactions_per_scene` things done in one meeting spend one (R11, X1).
 
-    ⚠ LAYER 1 DEPARTURE, NAMED HERE (B4's third disposition; C3-C16): `04` §B.9's `Scene` record is `(id, person, occasion, place,
-    interactions)` and has no `decided`. `decided` is not in it and `04` is not edited. Its one reader is `harness/chronicle.py`
-    (ID-13: `lines`' per-act line). THE DECIDING TERM: the term of the score, or the draw, that put the Scene's FIRST act on top
-    of the candidates still unspent when it was taken -- `choose.deciding_term`'s label for it (`pursuit`, `stance`, `fit`, a `+`
-    of them, `draw`, `tiebreak`, `sole` or `overdetermined`). `decision/` stamps it (`choose.pack_scenes`); the Scene is its own
-    return value, so this is no write, and nothing is hashed from it. `""` is a Scene packed from a list no chooser ranked (a
-    hand-built one, or a player's pick), where no deliberation said what decided it.
-
-    A SECOND DEPARTURE, NAMED THE SAME WAY (B10.24; B4's third disposition; `04` not edited): `forgone`, `((verb, subject, margin), ...)`,
+    A LAYER 1 DEPARTURE, NAMED HERE (B10.24; B4's third disposition; `04` not edited): `forgone`, `((verb, subject, margin), ...)`,
     the candidates his scruple (`decision/options.py::scruple`) struck that he ranked above what he did -- the struck candidates whose
     score exceeded the one that leads this Scene -- and, once a strike can be a draw, the candidates it left standing at a positive
     margin that this Scene carries. It is the chooser's record of what was given up, NOT a belief the person holds about himself.
@@ -741,7 +733,6 @@ class Scene:
     day: int = 0           # v17 M.C: the first day it takes (`data/days.py`), given at DELIBERATE's release; 0 before it
     days: int = 0          # v17 M.C: how many days it takes, 0 for what is written
     asked: Optional[Asked] = None      # v17 M.D3: whose day it asked for and what they said; `None` where nobody was asked. Kept here for the fold, which carries the answer out
-    decided: str = ""      # the deciding term of the Scene's first act; the docstring names it (a Layer 1 departure)
     forgone: tuple = ()    # `((verb, subject, margin), ...)`: what his scruple struck that he ranked above his lead act; the docstring names it
 
     @property
@@ -855,6 +846,11 @@ class Act:
     # (`loop/resolve.py::_act_events`); readers use `state/attribution.py::prompt_of`. Out of equality, as `after` is. `04` §B.9's `Act` tuple names no
     # `prompt` (CONVENTION departure, as `after` is).
     prompt: Optional[str] = field(default=None, compare=False)
+    # v19 WORDS (B10.05; CHO-027, SEAT-009): THE TERM THAT DECIDED THE CHOICE, or the draw -- `choose.deciding_term`'s label (`pursuit`, `stance`, a `+` of them, `draw`,
+    # `tiebreak`, `sole`, `overdetermined`), over the candidates still unspent when this act's was taken. No score and no list of what lost. Stamped by `choose.pack_scenes`;
+    # `""` for an act no chooser ranked. Read by the chronicle alone, so it is UNHASHED and not saved (`state/world.py::_object_head`): no world's fingerprint holds it.
+    # A CONVENTION departure from `04` §B.9's `Act`, as `after` and `prompt` are.
+    decided: str = field(default="", compare=False, metadata={"unhashed": True})
 
     def __post_init__(self) -> None:
         # `04` §B.9 `via : SeatId?`, §B.1: the seat exercised is a TYPED seat id -- the same string,
