@@ -946,6 +946,7 @@ def test_pin_rolls_returns_the_band_for_every_graded_draw(monkeypatch):
     own = DE.degree_from_net
     from ..data.rosters import COMBAT_BANDS, roster
     from ..seam.wrappers import sigma
+    from ..loop import resolve
     # an Event's band need not be a graded draw's: a field's bands are read off its end (`Declared`, the fold's deferral token, `Won`, `Lost`, ...: `field_degree_bands`) and `Felled` / `Wounded` /
     # `Untouched` off the fight's own wounds (`combat_degree_bands`, H-98). v17 M.C: a season of ninety days marches, so the field's others are met, and a sitting ends in a yield, whose band
     # is a rule and no draw (`sigma._YIELDS`): it is set to the pinned band below.
@@ -962,6 +963,7 @@ def test_pin_rolls_returns_the_band_for_every_graded_draw(monkeypatch):
     for label in DE.DEGREE_LABEL.values():
         want = next(k for k, v in DE.DEGREE_LABEL.items() if v == label)
         monkeypatch.setattr(sigma, "_YIELDS", {who: want for who in sigma._YIELDS})
+        monkeypatch.setattr(resolve, "_HANDED_BAND", label)      # v19 AGREEMENTS: a maker's own terms pass by rule and no draw, as a yield does
         with SB.pin_rolls(label):
             held = [(m.__name__, n) for m in list(sys.modules.values()) if m is not None and hasattr(m, "__dict__")
                     for n, v in list(vars(m).items()) if v is own or (isinstance(v, tuple) and any(x is own for x in v))]
