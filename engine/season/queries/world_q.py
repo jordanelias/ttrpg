@@ -7148,8 +7148,12 @@ def papers_held(w: World, p: Person, kinds) -> tuple:
     the `Paper` class and `forge`'s `referent_class`]). Stamped by `questions_for` over `rosters.yaml: forgeable_kinds` as `Paper` (`data/verbs.py::PAPER_CLASS`, no collection, `Market`'s shape): `forge`
     alone declares it, so a held writ, sheet, account or case file is a thing he may copy and no other row forms on it (the Record is NOT also stamped `Record`: a held writ is `comply`'s only by
     `writs_held`'s addressee test). A STANDING OCCASION: resolver-side and read-only, his own edges and the store for the kinds; the fold's `existence` and `held_by` stay the checks. `()` for nearly everyone."""
-    return tuple(sorted(rid for rid in held_record_ids(w, p) if w.records[rid].kind in kinds
-                        and not (w.records[rid].forgery_quality and maker_of(w, rid) == p.id)))     # FORGERY: nobody copies their own forgery again
+    held = [rid for rid in held_record_ids(w, p) if w.records[rid].kind in kinds]
+    if not held:
+        return ()
+    # FORGERY: nobody copies a paper they know to be forged -- one of their own making, or one they have since heard was (`record.forged`, one walk of their ledger)
+    known = {c.subject for c in p.ledger if c.predicate == FORGED_KIND}
+    return tuple(sorted(rid for rid in held if rid not in known and not (w.records[rid].forgery_quality and maker_of(w, rid) == p.id)))
 
 
 def papers_damning(w: World, p: Person) -> tuple:
@@ -11774,6 +11778,7 @@ TENURE_OPENED = "tenure.opened"
 SEAT_OPENING_KINDS = (TENURE_OPENED, "succession.claimed")
 ARREST_KIND, DETENTION_ENDED_KIND = "arrest.made", "detention.ended"
 CAPTURED_KIND = "person.captured"
+FORGED_KIND = "record.forged"
 TAKEN_KIND = "person.taken"        # WOUNDS: a prisoner of a lost field (`loop/effects_combat.py::TAKEN`)
 ERA_BUILT = "era@built"            # the id of the first era while it holds no move (every other id is an Event's)
 
