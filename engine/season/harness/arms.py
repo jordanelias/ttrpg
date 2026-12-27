@@ -669,8 +669,9 @@ def row_edit(spec: str, mode: str):
         row = next((c for c in deck if c.id == cid), None)
         if row is None:
             raise ValueError(f'no card {cid!r} in the deck')
-        if mode == 'removed':        # its place in the draw is kept and it says nothing: a shorter deck would deal other cards
-            swap = dataclasses.replace(row, goals=(), scales=(), lists=(), seeds=(), spells=(), effects=())
+        if mode == 'removed':        # its place in the draw is kept (a shorter deck would deal other cards); it does nothing
+            swap = dataclasses.replace(row, goals=(), scales=(), lists=(), seeds=(), spells=(), effects=(),      # and no
+                                       learns=row.learns and 'addressee')                                        # ledger takes it
         else:
             same = [c for c in deck if c.family == row.family and c.id != cid
                     and dataclasses.replace(c, id=row.id, text=row.text, source=row.source) != row]
@@ -777,16 +778,11 @@ _UNREAD_VERBS = ('capture', 'accept')
 #: The verb whose odds are a SAMPLE (`Fixtures estimate_samples` scenes) and not a closed figure.
 _SAMPLED_VERB = 'fight'
 _ROLES = ('actor', 'target', 'bystander')
-#: The bands an act is pinned to, `(did it, did not)`, in the order tried against the row's own `writes:`.
-_OUTCOMES = (('Success', 'Failure'), ('Felled', 'Untouched'), ('Won', 'Lost'))
-
-
 def _outcome_bands(verb: str) -> Optional[tuple]:
-    """`(the band it succeeds at, the band it fails at)` as `verb`'s own row keys them, or `None` for a row that has no
-    such pair (it is not rolled)."""
-    writes = VERB_TABLE[verb].writes
-    bands = writes if isinstance(writes, dict) else dict.fromkeys(_OUTCOMES[0])
-    return next((pair for pair in _OUTCOMES if set(pair) <= set(bands)), None)
+    """`('Success', 'Failure')`, the bands an act is pinned to, or `None` for a row the ladder's bands do not grade: a fight
+    or a field grades its own scene, and pinning the act's band would not change who fell or who won."""
+    bands = VERB_TABLE[verb].writes_by_degree
+    return ('Success', 'Failure') if not bands or {'Success', 'Failure'} <= set(bands) else None
 
 
 def chances(w, people, toward) -> dict:
@@ -846,7 +842,7 @@ def offered(w, people) -> dict:
 def _replayed(saved, act, day: int, band: str, people, toward) -> Optional[tuple]:
     """`act` folded on a copy of `saved` by the game's own RESOLVE and ENCOUNTER with the ladder reading `band` wherever
     it is read (a sitting's verdicts and a crowd's hearers with it), its news then witnessed. `(chances, offers, minds,
-    hash)`, `minds` each person's pursuits and stances, or `None` where the act was not rolled."""
+    hash)`, `minds` each person's pursuits, stances and regard for the others, or `None` where the act was not rolled."""
     w = SB.fork(saved)
     d = SeasonDriver(w)
     d.lap, d.day = 0, day
@@ -861,44 +857,47 @@ def _replayed(saved, act, day: int, band: str, people, toward) -> Optional[tuple
     d.keep_day(day)
     d.keep_holders(events)
     d.witness(mint_token(w, WriteClass.INTERIOR), happened)
-    minds = {p: repr((w.persons[p].pursuits, w.persons[p].stance)) for p in people if p in w.persons}
+    minds = {p: repr((w.persons[p].pursuits, w.persons[p].stance,
+                      [person_q.regard(w.persons[p], q, w.fixtures) for q in people if q != p]))
+             for p in people if p in w.persons}
     return chances(w, people, toward), offered(w, people), minds, w.content_hash()
 
 
 def act_effect(saved, act, day: int, roles: tuple) -> dict:
-    """(b) for ONE act: it is played to its row's success band, to it again (the control) and to its failure band, on three
+    """(b) for ONE act: it is played to Success, to Success again (the control) and to Failure, on three
     copies of `saved`. `roles` is `(actor, target or None, bystander)`; each is read toward every other. `points` is each
     role's largest move in any band of any next roll that clears its floor (`_floor`), in points of probability, with
     `largest` naming that roll (a roll only one of the two can price counts as 100); `offers` the number of
-    opportunities offered to it that differ; `minds` whether its pursuits or stances differ. `control_points` and
-    `control_offers` are the same between the two successes and must be 0."""
+    opportunities offered to it that differ; `minds` whether its pursuits, stances or regard for the others differ. `control_points` and
+    `control_offers` are the same between the two successes, every gap counted (no floor), and must be 0. `ungraded`:
+    a fight or a field, which is not read (`_outcome_bands`)."""
     pair = _outcome_bands(act.verb)
     people = tuple(p for p in roles if p is not None)
     if pair is None:
-        return {'landed': False}
+        return {'landed': False, 'ungraded': True}
     runs = [_replayed(saved, act, day, band, people, people) for band in (pair[0], pair[0], pair[1])]
     if any(r is None for r in runs):
         return {'landed': False}
     (odds, offers, minds, h), (odds2, offers2, minds2, h2), (lost, lost_offers, lost_minds, _h) = runs
 
-    def moved(x, y) -> dict:
+    def moved(x, y, floored: bool = True) -> dict:
         """`{person: (points, (verb, mode, toward))}`, the largest in the keys' sorted order."""
         out = {p: (0.0, None) for p in people}
         for k in sorted(set(x) | set(y)):
             gap = 100 * max(abs(a - b) for a, b in zip(x[k], y[k])) if k in x and k in y else 100.0
-            if gap >= _floor(saved, k[1]) and gap > out[k[0]][0]:
+            if gap >= (_floor(saved, k[1]) if floored else 0) and gap > out[k[0]][0]:
                 out[k[0]] = gap, (k[1], k[3], k[2])
         return out
 
     role = {pid: name for name, pid in zip(_ROLES, roles) if pid is not None}
     changed = lambda x, y: {role[p]: len(x[p] ^ y[p]) for p in people}      # noqa: E731
     gaps = moved(odds, lost)
-    return {'landed': True,
+    return {'landed': True, 'priced': {k[1] for k in set(odds) | set(lost)},
             'points': {role[p]: round(g, 2) for p, (g, _roll) in gaps.items()},
             'largest': {role[p]: roll for p, (_g, roll) in gaps.items() if roll},
             'offers': changed(offers, lost_offers),
             'minds': {role[p]: minds[p] != lost_minds[p] for p in minds},
-            'control_points': round(max(g for g, _roll in moved(odds, odds2).values()), 4),
+            'control_points': round(max(g for g, _roll in moved(odds, odds2, floored=False).values()), 4),
             'control_offers': sum(changed(offers, offers2).values()) + sum(minds[p] != minds2[p] for p in minds),
             'control_hash_equal': h == h2}
 
@@ -909,7 +908,7 @@ class _Enough(Exception):
 
 def saved_acts(seed: int) -> list:
     """WHAT PEOPLE REALLY DID: the first stretch of season 1 on `build_realm(seed)`, the game's own chooser. Returns
-    `[(world as it stood before that day, day, act), ...]` for every act rolled there, in the order folded. Long work, an
+    `[(world as it stood before that day, day, act), ...]` for every act rolled there, day by day in release order. Long work, an
     order put off and an act hung on another's band are left out: none can be folded alone."""
     w = build_realm(seed)
     d = SeasonDriver(w)
@@ -966,7 +965,7 @@ def acts_reading(seed: int = 0, n: int = 20, out=print) -> dict:
     by a point or more, by how much for actor, target and bystander, what is offered next and whose mind differs.
     Returns the figures with `acts`, one `act_effect` row per act read."""
     start = time.monotonic()
-    rows, unlanded = [], collections.Counter()
+    rows, unlanded, ungraded, priced = [], collections.Counter(), collections.Counter(), set()
     done = saved_acts(seed)
     for saved, day, act in sample_order_of_acts(done):
         if len(rows) == n:
@@ -974,9 +973,10 @@ def acts_reading(seed: int = 0, n: int = 20, out=print) -> dict:
         roles = roles_of(saved, act)
         got = act_effect(saved, act, day, roles)
         if not got['landed']:
-            unlanded[act.verb] += 1
+            (ungraded if got.get('ungraded') else unlanded)[act.verb] += 1
             continue
         rows.append(dict(got, verb=act.verb, roles=roles))
+        priced |= got.pop('priced')
         out(f'{len(rows):>3} {act.verb:<16} {roles[0]} -> {roles[1] or "-"} (by {roles[2]}): points {got["points"]}, '
             f'offers changed {got["offers"]}; control {got["control_points"]}')
         for name, (verb, mode, other) in got['largest'].items():
@@ -997,9 +997,9 @@ def acts_reading(seed: int = 0, n: int = 20, out=print) -> dict:
     out(f'largest move in points, by role: {fig["by_role"]}')
     out(f'control (success twice): {fig["control_points"]} points, {fig["control_offers"]} offers or minds, hashes equal '
         f'{fig["control_hash_equal"]}; planted yes (train): {fig["planted_points"]} points')
-    unread = sorted(set(VERB_TABLE) - {k[1] for k in chances(done[0][0], sorted(done[0][0].persons)[:2], sorted(done[0][0].persons)[:2])}) if done else []
+    unread = sorted(set(VERB_TABLE) - priced)
     out(f'acts taken from the first stretch of season 1 alone, long work, orders put off and hung steps left out '
-        f'({len(done)} rolled); not rolled on replay: {dict(unlanded) or "none"}; no next chance read for: {unread}; {fig["seconds"]}s')
+        f'({len(done)} rolled); not rolled on replay: {dict(unlanded) or "none"}; a fight or a field, not read: {dict(ungraded) or "none"}; no next chance read for: {unread}; {fig["seconds"]}s')
     if fig['control_points'] or fig['control_offers'] or not fig['control_hash_equal'] or not fig['planted_points']:
         out('NOT FINISHED: the control must read 0 and the planted yes above 0')
     return fig

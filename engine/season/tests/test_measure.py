@@ -40,3 +40,5 @@ def test_a_lesson_learned_moves_the_next_chance_and_the_same_success_twice_moves
     assert got["landed"], got
     assert got["control_points"] == 0 and got["control_offers"] == 0 and got["control_hash_equal"]
     assert got["points"]["actor"] >= 1, got
+    duel = Act(id="measure-duel", actor=actor, verb="fight", payload={"subject": bystander})
+    assert arms.act_effect(w, duel, 1, (actor, bystander, None)) == {"landed": False, "ungraded": True}
