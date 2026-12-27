@@ -871,10 +871,11 @@ def heir_of(w: "World", dead: str, obj: str) -> Optional[str]:
     return kin[0][1] if kin else None
 
 
-def last_dead_holder(w: "World", seat: str) -> Optional[str]:
-    """WHO DIED HOLDING `seat` AND HAS HAD NO SUCCESSOR, off `World.estates` (a death records the seats it emptied); `None` where nobody did, or the seat has been held since."""
+def last_dead_holder(w: "World", seat: str, besides: Optional[Tenure] = None) -> Optional[str]:
+    """WHO DIED HOLDING `seat` WITH THE SUCCESSION STILL OPEN, off `World.estates` (a death records the seats it emptied); `None` where nobody did, or somebody has
+    since taken the seat outright. A half-won or regent's claim (`term`) settles nothing: the next claimant inherits as the first did. `besides` is the edge being judged."""
     last = max(((e["tick"], d) for d, e in w.estates.items() if seat in e["objects"]), default=None)
-    if last is None or any(t.kind == "hold" and t.object == seat and t.since >= last[0] for t in w.tenures):
+    if last is None or any(t is not besides and t.kind == "hold" and t.object == seat and t.since >= last[0] and t.term is None for t in w.tenures):
         return None
     return last[1]
 
@@ -916,15 +917,15 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
               besides: Optional[Tenure] = None) -> bool:
     """THE CLAIM, AS ONE PREDICATE (v10 IN-61, RS-27): may `actor` take `off`?
 
-    `off` is opened by the claim (`FILLED_BY`) or is a faction's head seat. FAMILY FIRST: where its last holder died and left a living kin heir
-    (`heir_of`), that heir alone, with or without a title. Otherwise one of `claim_titles(off)` is among `titles` -- the seats the CALLER says the actor
+    `off` is opened by the claim (`FILLED_BY`) or is a faction's head seat. FAMILY FIRST, where `successions` authors no list (the King's is a race, A-19): where
+    its last holder died and left a living kin heir (`heir_of`), that heir alone, with or without a title. Otherwise one of `claim_titles(off)` is among `titles` -- the seats the CALLER says the actor
     holds the title by. Never a child with a living regent, never somebody who has held it and lost or laid it down, and `off` has no live `hold` but
     `besides`. Two readers, `may_fill`'s shape: `_req_succeed` asks it BEFORE the write with the actor's live seat-holds and `besides=None`; the gate asks
     it AFTER the write -- which closed the title in the same act -- with `released` and `besides` the opened edge itself. ⚠ "First valid claim wins" is
     the vacancy conjunct: the first claim opens the seat, and every later one meets a live `hold`."""
     if actor is None or not (off.id in HEAD_SEAT_IDS or CLAIM in filled_by(off)):
         return False
-    dead = last_dead_holder(w, off.id) if w.estates else None
+    dead = last_dead_holder(w, off.id, besides) if w.estates and off.id not in SUCCESSIONS else None     # the King's list is a race (A-19)
     kin = heir_of(w, dead, off.id) if dead is not None else None
     if kin is not None:
         if actor != kin:
@@ -1060,8 +1061,12 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) 
         return False
     if not has_conferral_basis(off) or CONFERRAL not in filled_by(off):
         return False
-    # v19 SUCCESSION (C1): NOBODY IS HANDED A VACANT HEAD SEAT WHILE AN OFFICER OF THE HOUSE LIVES; it is theirs to claim.
-    if off.id in HEAD_SEAT_IDS and not any(t.kind == "hold" and t.live and t.object == off.id for t in w.tenures):
+    # v19 SUCCESSION: A REGENT'S TITLE IS ITS OWN HOLDER'S, handed to nobody.
+    if (SEAT_ROW_BY_ID.get(off.id) or {}).get("regent_for"):
+        return False
+    # (C1) NO OUTSIDER HANDS OUT A VACANT HEAD SEAT WHILE AN OFFICER OF THE HOUSE LIVES, and an elected one is not conferred at all then: it is theirs to claim.
+    if (off.id in HEAD_SEAT_IDS and (off.conferral == "elected" or w.offices[via].faction != off.faction)
+            and not any(t.kind == "hold" and t.live and t.object == off.id for t in w.tenures)):
         officers = set(claim_titles(w, off.id))
         if any(t.kind == "hold" and t.live and t.object in officers for t in w.tenures):
             return False

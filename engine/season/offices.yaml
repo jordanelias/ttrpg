@@ -266,8 +266,8 @@ seats:
     faction:    "Valorsmark"
     remit_acts: []   # B21.16 (REMIT edit 1, R-16; HAPPENINGS-B A-19): the consort's powers arrive with a regency (a termed `confer`, or the heir's claim), never a standing grant; her own claim in the race closes this seat only because its remit is empty (`_eff_succeed`) [ASSUMPTION; medium; Jordan to correct; revert: restore `[issue, determine, confer, revoke, convene]`, one re-pin]
     modifier:   minor   # B05.23, T13 edit 5: a bench seat (`off_king`'s note)
-    conferral:  null        # v19 SUCCESSION (CRT-034, ED-IN-0357): the title is the King's widow's; nobody is appointed to it
-    regent_for: off_heir    # v19: while the heir is under age the widow's claim is a regency, ending at their majority
+    conferral:  appointed   # B21.15 (HAPPENINGS-B edit 1, A-19): a title of the royal house, conferred through `off_king` [ASSUMPTION; medium; Jordan to correct; revert: null]
+    regent_for: off_heir    # v19 SUCCESSION (CRT-034, ED-IN-0357): the widow regent's title, which nobody else is handed (`state/gate.py::may_fill`); their claim while the heir is under age is a regency
     revocation: null
     holder:     "NPC-032"
     obligees:   []

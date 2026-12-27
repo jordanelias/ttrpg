@@ -14,7 +14,7 @@ from ..loop.matter import _die
 from ..queries import world_q
 from ..queries.person_q import vacant_named
 from ..state import gate as G
-from ..state.carriers import Claim, Tenure
+from ..state.carriers import Claim, Tenure, Term
 from ._seat_at_success import seat_at_success  # noqa: F401
 from .test_in61_succession import DUCHY, THRONE, TITLE, _act, _holder, _vacate_by_release
 
@@ -106,3 +106,16 @@ def test_the_emptying_of_a_seat_reaches_the_realm():
     heard = [p for p in w.persons if _ch_reach(w, e, p)]
     assert len(heard) > len(w.persons) // 2
     assert all(notice(w, p, e, "reach") is None for p in heard), "news of a seat is drawn as a deed seen"
+
+
+@pytest.mark.usefixtures("seat_at_success")
+def test_the_lands_follow_the_seat_past_a_claim_that_lapsed():
+    w, d, dead, lands = _emptied(HAFENMARK)
+    first, second = _sitters(w, G.claim_titles(w, HAFENMARK))[:2]
+    _act(w, d, first, "succeed", "first", subject=HAFENMARK)
+    for t in w.persons[first].tenures:      # their claim ran out its term (a half-won claim's lapse, by hand)
+        if t.kind == "hold" and t.since == w.tick and (t.object == HAFENMARK or t.object in lands):
+            t.term, t.until = Term(w.tick, "lapsed"), w.tick
+    w.discard_caches()
+    assert _act(w, d, second, "succeed", "second", subject=HAFENMARK)[0] == "succession.claimed"
+    assert all(world_q.hold_force(w, r).subject == second for r in lands), lands

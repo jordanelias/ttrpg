@@ -58,10 +58,10 @@ def _holder(w, obj):
 @pytest.mark.usefixtures("seat_at_success")
 def test_an_estate_passes_to_the_spouse_by_her_claim_and_to_nobody_else():
     w = _world()
-    assert w.estates == {DEAD: {"tick": w.tick, "objects": (LAND, DEED)}}               # both held objects recorded (sorted), the Office not
+    assert w.estates == {DEAD: {"tick": w.tick, "objects": (LAND, "off_duke", DEED)}}      # everything held is recorded (sorted), the seat too (v19: lands go with it)
     assert _holder(w, DEED) is None and _holder(w, LAND) is None                          # unclaimed is read: nobody holds them
     assert world_q.heir_of(w, DEAD, DEED) == SPOUSE == world_q.heir_of(w, DEAD, LAND)     # the spouse before the child
-    assert world_q.heir_of(w, DEAD, "off_duke") is None                                   # an Office is no estate object
+    assert world_q.heir_of(w, DEAD, "off_duke") == SPOUSE                                  # v19: family comes first for the seat too
     died = [e for e in w.log if e.kind == "person.died"]
     assert died and not any(c.subject in (DEED, LAND) for e in died for c in e.changes)   # the death's Event names no estate object
     assert world_q.estates_named(w, w.persons[SPOUSE]) == ()                              # far away: not offered before she hears

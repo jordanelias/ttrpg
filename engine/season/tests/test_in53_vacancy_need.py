@@ -547,6 +547,7 @@ def _the_king_dies(route):
         w.step = Step.MATTER
         _die(w, mint_token(w, WriteClass.MATTER), king)          # `World.write` appends its own emission to the log
     assert king not in w.persons and heir in w.persons and _holder_of(w, _THRONE) is None
+    w.persons[heir].born = w.tick - 16 * 4      # v19: these arms test the claim's causes, so the heir is of age (a child waits on the widow regent)
     return w, heir
 
 
