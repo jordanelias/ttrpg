@@ -22,7 +22,7 @@ from typing import Optional
 
 from engine.dice_engine.fmath import ltr_sum
 from .files import GEOGRAPHY_YAML
-from .rosters import load_yaml, settlement_rung_id, territory_rung_id
+from .rosters import FOREIGN_CAST, load_yaml, settlement_rung_id, territory_rung_id
 
 _CACHE: Optional[dict] = None
 
@@ -39,6 +39,24 @@ def geography() -> dict:
 def load() -> dict:
     """`data.load_all`'s handle on this loader: read the file now. The same cache `geography()` fills."""
     return geography()
+
+
+def place_names() -> dict:
+    """v19 WORDS: `{rung id: the place's name}` for every settlement and province the file names, and the foreign places `rosters.yaml: foreign_cast` seats (the file
+    names none of them, so they read as their faction's). Display only: nothing resolves on a name."""
+    geo = geography()
+    out = {settlement_rung_id(s): row["name"] for s, row in (geo.get("settlements") or {}).items() if row.get("name")}
+    out.update({territory_rung_id(t): row["name"] for t, row in (geo.get("provinces") or {}).items() if row.get("name")})
+    for faction, place in FOREIGN_CAST.items():
+        out[settlement_rung_id(place["settlement"]["code"])] = f"the chief town of {faction}"
+        out[territory_rung_id(place["territory"]["code"])] = f"the lands of {faction}"
+    return out
+
+
+def capitals() -> dict:
+    """v19 WORDS: `{rung id: the first sentence of its description}` for each settlement the file types `Seat`, the seat of a land, whose fall reads larger than other events."""
+    return {settlement_rung_id(s): str(row.get("description") or "").split(". ")[0].rstrip(".")
+            for s, row in (geography().get("settlements") or {}).items() if row.get("type") == "Seat"}
 
 
 def ruins() -> frozenset:

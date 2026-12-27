@@ -224,7 +224,7 @@ def _case_the_walk_back_takes_the_antecedent_one_level_shallower_not_the_first_s
 
 
 def test_the_cli_runs_and_prints_its_header(capsys):
-    assert CH.main(["--seed", "0", "--seasons", "1", "--cap", "5"]) == 0
+    assert CH.main(["--seed", "0", "--seasons", "1", "--cap", "5", "--trace"]) == 0
     head = capsys.readouterr().out.splitlines()[0]
     assert head.startswith("chronicle seed=0 seasons=1 arm=off cap=5 ") and "PYTHONHASHSEED=" in head, head
     assert " acts=" in head and head.rsplit(" ", 1)[1].startswith("consequence_acts="), head
@@ -284,7 +284,7 @@ def _run_main_over(monkeypatch, capsys, plant, *flags):
     world = _world(log)
     world.acts = _acts(act_of)
     _plant_drive(monkeypatch, world, act_of)
-    assert CH.main(["--seed", "0", "--seasons", "1", *flags]) == 0
+    assert CH.main(["--seed", "0", "--seasons", "1", "--trace", *flags]) == 0
     return capsys.readouterr().out.splitlines()
 
 
@@ -632,7 +632,7 @@ def _case_main_focus_renders_only_what_the_focalizer_holds(monkeypatch, capsys):
     body = out[1:]
     assert [l.split("|")[1].strip() for l in body] == ["p1 speak", "p2 answer"] and "[saw]" in body[0] and "[inferred]" in body[1], body
     assert not any("accept" in l for l in body), "the render holds an act the focalizer holds no deposit for"
-    assert CH.main(["--seed", "0", "--seasons", "1"]) == 0
+    assert CH.main(["--seed", "0", "--seasons", "1", "--trace"]) == 0
     whole = capsys.readouterr().out.splitlines()
     assert len(whole) == 4 and "focus=" not in whole[0] and not any("[saw]" in l for l in whole), whole       # the omniscient render is unchanged
 
