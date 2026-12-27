@@ -68,7 +68,7 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
         act, docs = self.act_of.get(e.id), papers.get(e.id, ())
         realm = realm_news(e.kind)
         answers = act is not None and act.verb in WRIT_ANSWERS and (e.degree is not None or e.kind == COMPLIANCE_DEFERRED)
-        if act is None or not (act.form in LETTERS or answers):
+        if act is None or not (act.form in LETTERS or answers or any(p for _rec, p in docs)):     # a proclaimed paper goes to whom it names, news or no news
             about[e.id] = (act, set(), True, set(), None) if realm else None
             continue
         to = {aid for rec, _p in docs for aid in addressees_of(rec.subject_matter)} | {world_q.maker_of(w, subject_of(act)) if answers else act.sent_to}
@@ -197,7 +197,7 @@ def deliver(self, token, last: int) -> Post:
 def _papers(w, e) -> tuple:
     """`(made, moved)`: the documents `e` made and the older ones it only names, read once per Event: naming the ends of an edge reads the whole tenure store."""
     named = {n for c in e.changes if c.subject for n in _public_edge_ends(w, c.subject) if n in w.records}
-    made = {r for r in named if w.first_event_naming(r).id == e.id}
+    made = {r for r in named if (first := w.first_event_naming(r)) is not None and first.id == e.id}     # a paper the world was built with has no making
     return made, named - made
 
 

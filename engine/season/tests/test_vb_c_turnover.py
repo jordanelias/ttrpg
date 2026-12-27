@@ -206,6 +206,7 @@ def test_c3_scenario_vacancy_and_succession_bands_and_the_provisional_term():
     for name, verb in (("vacancy", "confer"), ("succession", "succeed")):
         for seed in range(40):
             w = governance_spine.build(seed)
+            w.fixtures = w.fixtures.sweep("days_per_leg_rider", 0)      # NEWS (v19): what is read here is the seat and the term, not the road word of them takes
             player = governance_spine.default_player(w)
             with governance_spine._successions_set(governance_spine.successions_for(w, name, player)):
                 opening = governance_spine.situation(w, name, player)
