@@ -353,6 +353,16 @@ def test_one_who_rode_into_another_land_after_the_call_is_still_under_that_court
     assert world_q.WorldReader(w, DUKE, via=SEAT).read(PARTY, f"sitting:{DUKE}") is True
 
 
+def test_calling_a_court_is_not_spent_for_the_season(monkeypatch):
+    """v19 COURT: a court takes only its list and ends, so whoever called one may call there again when something waits again."""
+    w = _town(monkeypatch)
+    seen = _play(w, [(DUKE, 5, _act("cv", "convene", subject=VENUE))])
+    assert [a for (who, day), a in seen.items() if who == DUKE and day > 18], "control: a later stretch was played"
+    later = max(day for who, day in seen if who == DUKE)
+    assert [k for k, d in w.dates.items() if d.get("caller") == DUKE], "control: the court was called"
+    assert not seen[DUKE, later].done("convene", {"subject": VENUE}, SEAT)
+
+
 def test_a_judge_who_did_not_bring_the_case_rules_first(monkeypatch):
     w = _town(monkeypatch)          # the Duke brought it
     bench = lambda who, seat: world_q.WorldReader(w, who, via=seat).read(PARTY, f"sitting:{who}")

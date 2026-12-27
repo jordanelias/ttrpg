@@ -1144,7 +1144,7 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
         return False
     if sits_over(w, w.offices[via], at or home_of_one(w, party), party):
         return True
-    # v19 COURT (CRT-064): a court of this season that listed them may rule them wherever they have gone; that word of it reached them is the ruling's own precondition (`world_q._room_allows`)
+    # v19 COURT (CRT-064): a court of this season that listed them may rule them though they have left its ground (a Church seat's reach still asks whose land they stand on); that word of it reached them is the ruling's own precondition (`world_q._room_allows`)
     return at is None and any(d.get("due_at") == w.tick and party in d.get("list", ()) and sits_over(w, w.offices[via], d.get("venue"), party) for d in w.dates.values())
 
 

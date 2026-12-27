@@ -801,10 +801,8 @@ def carried_slot(w: World, matter: Optional[str], venue: str, later: int = 0) ->
 def undated_matters(w: World) -> list[dict]:
     """THE DOCKET ITEMS A MATTER WAITS IN WITH NO SITTING, in docket order (oldest first): a dateless item
     (`open_case` and `carry` append one where no slot is open) whose matter is a person -- the one kind
-    `slot_for` places and `determine` clears. v11 CR-56: the one owner of *which matters await a
-    sitting*, read by `matters_awaiting` (the tier a convener is offered) and by CALENDAR's re-slot step
-    (`loop/calendar.py`), so the matter a lord is offered a venue for and the matter the slot then takes
-    are one set. A non-person matter waits too, but no slot will take it and MATTER's lapse clears it."""
+    `slot_for` places and `determine` clears. v11 CR-56: read by CALENDAR's re-slot step
+    (`loop/calendar.py`); a convener's offer reads `_unlisted_items`. A non-person matter waits too, but no slot will take it and MATTER's lapse clears it."""
     return [d for d in w.docket if d.get("date") is None and _is_person_id(w, d.get("matter"))]
 
 
@@ -953,7 +951,7 @@ def sittings_before(w: World, p: Person) -> list[tuple]:
         matter = item.get("matter")
         if _is_person_id(w, matter) and slot_venue(w, item) is not None:
             d = w.dates[item["date"]]
-            if "list" in d and (court_over(w, item["date"]) or (not d.get("fired") and (d["due_at"], due_day(d)) >= after)):
+            if "list" in d and not opening(w) <= (d["due_at"], due_day(d)) < after:
                 continue                    # v19 COURT: a called court's list is before its bench in the stretch its day falls in, not before and not after
             by_date.setdefault(item["date"], []).append(matter)
     out, coming = [], {did for did, _when in courts_of(w, p)} if by_date else set()

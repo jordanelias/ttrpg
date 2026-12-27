@@ -118,7 +118,7 @@ def _journey(w: "World", a: "Act", who: str, dest: str, res: "Resolution | None"
     return Change((Subject.entity("persons", who, earns=SET_OUT, observed=told),), lambda: _set_out(w, a, who, dest, days, settles))
 
 
-#: v19 COURT: the stem of what a late traveller is told, and the two reasons. [ASSUMPTION; Jordan to correct: "badly hurt" is a wound's worth of body below his own mark.]
+# D7: a lost throw delays only a rider under the health line that limits meetings (`body_band_penalty`), or on a road a letter of theirs could be taken on. They are told which.
 LATE_STEM, WOUNDED_REASON, ENEMY_REASON = "journey.late", "wounded", "enemy land"
 
 
