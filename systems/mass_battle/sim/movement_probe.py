@@ -285,8 +285,8 @@ def line(seed, fields):
         # patches the engine: `orchestration.stand_draw` is wrapped to record each stand draw, and put back afterwards
         real = orch.stand_draw
 
-        def spy(unit, atom, shock):
-            r = real(unit, atom, shock)
+        def spy(unit, atom, shock, cell):   # one roll a struck cell
+            r = real(unit, atom, shock, cell)
             log.append((shock.tick, unit.faction, atom.name, shock.kind, shock.arc, r))
             return r
         orch.stand_draw = spy

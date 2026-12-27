@@ -33,7 +33,7 @@ variant.install(variant.cfg_from_environ(os.environ, base=dataclasses.replace(va
 from modules.mass_battle.config import BLOCK_SIZE, TROOPS_PER_TIER   # [ED-MB-0050 / A6a] the annihilation threshold
 from systems.mass_battle.sim.engine import (Unit, Army, run_battle,
                                 SIDE_A_START_ROW, SIDE_B_START_ROW, LANCHESTER_ENABLED)
-import modules.mass_battle.core.state as _state   # [ED-MB-0050 / A6a] patched by _rout_disabled below
+import modules.mass_battle.hierarchy.units as _units   # [ED-MB-0050 / A6a] patched by _rout_disabled below
 import modules.mass_battle.orchestration as _orch  # [B19.09] observed (not altered) by _melee_pair_counter below
 from engine.dice_engine import draw  # noqa: E402
 from modules.mass_battle import rngsource  # noqa: E402
@@ -205,7 +205,7 @@ BIG_CV = 9.0   # [JUSTIFIED: sentinel for "no conservation at any p"; a magnitud
 # ── [ED-MB-0050 / plan-v2 A6a] The two repairs that make this harness measure what it claims ──
 #
 # REPAIR 1 — the no-rout pin did not disable rout. `NO_ROUT_MORALE = 1e9` is a MORALE pin, but
-# `core.state._stochastic_break` keys on the CASUALTY FRACTION and never reads morale at all
+# a casualty break-point keys on the CASUALTY FRACTION and never reads morale at all
 # (`return loss_frac >= bp`, where bp is drawn in the [ROUT_ONSET_FRAC, ROUT_CAP_FRAC] band). That
 # mechanism landed 2026-07-23 (ED-MB-0031) and defaulted ON 2026-07-25 — one day before the audits —
 # and silently invalidated every exponent this file produces. Measured before the repair: 40/40 melee
@@ -246,18 +246,14 @@ VOLLEY_INSTRUCTIONS = ('kite',)
 
 @contextlib.contextmanager
 def _rout_disabled():
-    """Turn the casualty-fraction break-point OFF for the enclosed block, then restore.
-
-    Patches the name where it is READ (`core.state`), because that module star-imports the constant
-    from config and consults its own module global at call time. Restores unconditionally, so a
-    raising body cannot leak a disabled rout into the checks that need it on.
-    """
-    prev = _state.MB_STOCHASTIC_ROUT
-    _state.MB_STOCHASTIC_ROUT = False
+    """Turn the cells' casualty break-points OFF for the enclosed block, then restore, so no body breaks on its losses in the trajectory window.
+    Restores unconditionally, so a raising body cannot leak a disabled rout into the checks that need it on."""
+    prev = _units.Unit.check_cell_breaks
+    _units.Unit.check_cell_breaks = lambda self: 0
     try:
         yield
     finally:
-        _state.MB_STOCHASTIC_ROUT = prev
+        _units.Unit.check_cell_breaks = prev
 
 
 @contextlib.contextmanager

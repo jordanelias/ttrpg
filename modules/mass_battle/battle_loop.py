@@ -126,7 +126,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     from modules.mass_battle.orchestration import (
         CASCADING_ENABLED, FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
         MB_ENVELOP_SHOCK, MB_FRONTAGE_BLEND, MB_FRONTAGE_REF, MB_NODE_COHESION, PER_CELL,
-        STAND, UNIT_ROUT_FLOOR, TICKS_PER_PHASE, rout_exits, captured_exits, stand_fall,
+        STAND, UNIT_ROUT_FLOOR, CELL_BREAK_ROUT_FRAC, TICKS_PER_PHASE, rout_exits, captured_exits, stand_fall, stand_spread, stand_strain,
         _engaged_cols, _engaged_cells, _is_moving_atom, _unit_snapshot, apply_to_subunit, assign_targets, file_keys,
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
@@ -457,7 +457,9 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # (agg_discipline x command), via cascade_morale_hit). The sibling CHARGE-shock branches in
         # resolve_engagements are a different mechanism. MB_ENVELOP_SHOCK-gated defensively (shocked_a/b can
         # only be True when it is already on) — byte-exact OFF, same convention as every other MB_ flag here.
-        if MB_ENVELOP_SHOCK:
+        # [ED-MB-0168] With cells standing for themselves the cells struck on a flank or rear roll on their own Discipline (`orchestration.stand_sites`)
+        # and panic carries it, so the army-wide hit would count the same fright twice: it runs only at the stand draw's `off` arm.
+        if MB_ENVELOP_SHOCK and STAND['arm'] != 'on':
             for u, _shocked, _dmg in ((unit_a, result.get("shocked_a", False), result["dmg_a"]),
                                        (unit_b, result.get("shocked_b", False), result["dmg_b"])):
                 if not _shocked or u.routed or u.disordered:
@@ -465,6 +467,12 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                 _sdisc = u.agg_discipline()
                 if _sdisc > 0 and u.command > 0 and not discipline_check_cascade(u, tick=t):
                     u.cascade_morale_hit(_dmg / (_sdisc * u.span()))   # the commander's span: the hit is army-wide (27A-5)
+
+        if STAND['arm'] == 'on':   # [ED-MB-0168] the pulled-apart support first, then panic cell to cell, one ring a tick, before the rout check
+            stand_strain(unit_a, unit_b, pairs, t)
+            for u in [unit_a, unit_b]:
+                if not u.routed:
+                    stand_spread(u, t)
 
         # Rout check AFTER both erosions applied — per-subunit, then derive the unit rout
         # [ED-MB-0041 Tier-2] The two rout triggers share one clock: morale collapse and the annihilation
@@ -475,7 +483,10 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
             if u.routed:
                 continue
             for atom in u.units:
+                # [ED-MB-0167] a body whose broken cells hold a decisive share of its men has come apart, the same
+                # tick: cells break one by one (each rolls, or crosses its own break-point), never the body on one roll.
                 if not atom.routed and (atom.eff_morale <= 0
+                                        or atom.broken_cell_share() >= CELL_BREAK_ROUT_FRAC
                                         or atom.troop_total() < UNIT_ROUT_FLOOR):
                     atom.routed = True
             _note_breaks('A' if u is unit_a else 'B', u)       # B17.03: named BEFORE `derive_rout` sweeps the rest

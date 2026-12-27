@@ -131,6 +131,9 @@ def _apply_with_spill(targets, dmg):
             cur = atom.cell_troops.get(orig, 0.0)
             take = min(cur, remaining * (w / wtot))
             atom.cell_troops[orig] = cur - take
+            felled = getattr(atom, 'cell_felled', None)
+            if felled is not None:
+                felled[orig] = felled.get(orig, 0.0) + take
             applied += take
             # [ED-MB-0041 phase 1] Local morale erosion rides on the SINGLE owner of casualty
             # application, so every path that kills men (melee, volley, pursuit, freed-attacker,
