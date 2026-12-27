@@ -1219,6 +1219,12 @@ _check_scale_of_rung(SCALE_OF_RUNG, RUNG_KINDS)
 SITE_KINDS = roster("site_kinds")
 
 
+#: v19 MATERIALS (ED-SE-0105): THE MATERIALS A WORKS MAY NEED AND THE LEVELS A TERRITORY MAY HOLD, and what each plan needs.
+MATERIALS = roster("materials")
+MATERIAL_LEVELS = roster("material_levels")
+WORKS_NEEDS = {plan: tuple(wants) for plan, wants in roster_map("works_needs", "needs").items()}
+
+
 def _load_works_verbs(values: dict) -> dict:
     """`rosters.yaml: works_verbs`' `values`, `{verb: the members of the roster it names}` (B12c.19, `14_VERBS_MATERIAL_C` §3 (b)): the plan kinds a row's works may plan, READ off the
     named roster (`roster`, which refuses a name this file does not carry) and never spelt here. Refused where the value is no roster name; `data/verbs.py` refuses a verb its table lacks."""
@@ -1290,37 +1296,6 @@ def _check_arms_at_build(mapping: dict, rung_kinds, arms_kinds) -> dict:
             needs="a rostered rung kind, an arms kind that `arms_kinds` declares, and an amount of at least 1",
             law="CP-T03-03 -- a seed names only arms that have a kind, on rungs that exist")
     return out
-
-
-def _check_recipes(mapping: dict, matter_kinds, site_kinds, priced) -> dict:
-    """`rosters.yaml: recipes.recipes`, VALIDATED AT LOAD (B12c.25, CP-T08-04): `{product: {inputs: {kind: n}, site_kind, floor}}`. A product and every input a `matter_kinds` member, `inputs`
-    a non-empty mapping to positive whole numbers, the product none of its own inputs, `site_kind` a `site_kinds` member `priced` (a `works_cost` row: a workshop `build` can raise), `floor` a
-    whole number of at least 0, and nothing else on a row. Refused whole naming the products. A function, so a test can plant a drifted mapping and watch it refuse.
-    Returns `{product: (inputs, site_kind, floor)}`, `inputs` a tuple of `(kind, n)` in the sorted order of the kinds (never a dict's or a set's: the debit walks it)."""
-    out, bad = {}, []
-
-    def whole(n, least):
-        return isinstance(n, int) and not isinstance(n, bool) and n >= least
-    for product, row in mapping.items():
-        row = row if isinstance(row, dict) else {}
-        inputs, site_kind, floor = row.get("inputs"), row.get("site_kind"), row.get("floor")
-        if (product not in matter_kinds or set(row) != {"inputs", "site_kind", "floor"}
-                or not isinstance(inputs, dict) or not inputs or product in inputs
-                or any(k not in matter_kinds or not whole(n, 1) for k, n in inputs.items())
-                or site_kind not in site_kinds or site_kind not in priced or not whole(floor, 0)):
-            bad.append(product)
-        else:
-            out[product] = (tuple(sorted(inputs.items())), site_kind, floor)
-    if bad:
-        raise Unspecified(
-            f"`rosters.yaml: recipes` is malformed at {sorted(bad, key=str)} (each a `matter_kinds` product with exactly `inputs` (a non-empty mapping of `matter_kinds` members, not the product, to "
-            f"positive whole numbers), `site_kind` (a `site_kinds` member with a `works_cost` row) and `floor` (a whole number, at least 0))", "rosters.yaml -- recipes",
-            needs="register every kind in `matter_kinds`, name a workshop `build` can raise, and give each product one row of exactly those three keys",
-            law="CP-T08-04 -- a recipe naming a kind or a workshop nobody registered would be a making no Site could perform, and would read as one")
-    return out
-
-
-RECIPES = _check_recipes(roster_map("recipes", "recipes"), roster("matter_kinds"), SITE_KINDS, roster_map("works_cost", "costs"))   # product -> (inputs, site kind, floor): what `craft` makes
 
 
 from engine.substrate import combat_kit as _combat_kit  # noqa: E402

@@ -1797,7 +1797,6 @@ rosters:
       tend:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       recruit:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       work:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      craft:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       restore:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       requisition: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       transfer:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
@@ -2516,16 +2515,14 @@ rosters:
     # troop class the place can train (`modules/mass_battle/troop_types/recruitment.py`, the one reader and the owner of
     # which troop type trains where). They take `garrison`'s treatment in every table below and for its reason: nothing
     # wears them down (`wear_per_season` 0), they have no floor and no band (`capacity_floor` 0, `band_floors` {}), and
-    # `works_cost` prices them like any fabric so `found`/`build` can raise one. [ASSUMPTION; medium; Jordan to correct.]
-    # B12c.25 (CP-T08-04, AM-E-15): TWO WORKSHOP KINDS, `smithy` and `mint`. A workshop yields nothing by itself (no `site_yield` cell, so the table's `default_cell` 0), is raised by the
-    # shipped `build` (`works_verbs` maps `build` to this roster, `works_cost` prices each) and is where `craft` makes goods from goods (`recipes`, below). They wear (`wear_per_season`
-    # 10, `harbour`'s) and carry no band floor (`band_floors` `{}`, `dwelling`'s empty cell on purpose: the floor a craft needs is the recipe's own). [ASSUMPTION; medium; Jordan to correct;
-    # revert: drop both members and their rows in `wear_per_season`, `capacity_floor`, `works_cost`, `band_floors`, then `recipes` and `craft`.]
+    # `works_needs` asks what any fabric asks so `build` can raise one. [ASSUMPTION; medium; Jordan to correct.]
+    # B12c.25 (CP-T08-04, AM-E-15): TWO WORKSHOP KINDS, `smithy` and `mint`. A workshop yields nothing by itself (no `site_yield` cell), is raised by the shipped `build`
+    # (`works_needs`, below) and carries no band floor. v19 MATERIALS (ED-SE-0105): the mines and the making of goods from counted goods are gone; a smithy offers arms where its territory has iron or can get it.
     # B11F1.01 (CR-106 (a)): THREE KINDS FOR THE CHURCH'S BUILDINGS, `worship`, `templar_quarters`, `school` ("schools/monasteries" is one function). SCALE is the Site's `condition`
     # against ONE three-floor `band_floors` ladder per kind (chapel, church, cathedral are bands of `worship`), so an upgrade needs no new verb. They share `garrison`'s `wear_per_season` 0 (the control arm:
-    # nothing wears them), `capacity_floor` 0 and absent `site_yield` row, and differ from it in two cells: `works_cost` `{timber: 10}` (no `ore`) and a three-floor `band_floors` ladder (a garrison's is `{}`). WHO OWNS THEM is `site_owner`'s cell, not a kind literal in code.
+    # nothing wears them), `capacity_floor` 0 and absent `site_yield` row, and differ from it in two cells: `works_needs` `[wood]` (no `iron`) and a three-floor `band_floors` ladder (a garrison's is `{}`). WHO OWNS THEM is `site_owner`'s cell, not a kind literal in code.
     # [ASSUMPTION; medium; Jordan to correct; revert: rename the three rows (`H-1342`).]
-    values: [harbour, seam, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, mint, worship, templar_quarters, school, locked_ground, snapped_ground, oscillating_ground]
+    values: [harbour, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, mint, worship, templar_quarters, school, locked_ground, snapped_ground, oscillating_ground]
 
   matter_kinds:
     source: "#353 §10.4 VERBATIM: *It is a type parameter, not an enumeration. Grain, salt, timber, ore and coin are rows in a registry, not members of a closed set in a source file.*"
@@ -2542,7 +2539,7 @@ rosters:
       B12c.25 (CP-T08-04) adds `arms`, the smithy's product (third line): a separate member from B18.04's `arms_*` kinds, which `arms_kinds` maps to a Combatant's weapon or armour -- `arms` maps to
       none, so a person's kit (`kit_of`) does not read it. [ASSUMPTION; medium; Jordan to correct; revert: drop the member and its recipe. Whether a smithy's `arms` should be one of the
       `arms_*` kinds, or turn into them, is the card's Join with MB's `equip`, which no source states.]
-    values: [grain, salt, timber, ore, coin,
+    values: [grain, salt, coin,
              arms_dagger, arms_spear, arms_sword, arms_longsword, harness_light, harness_mail, harness_plate,
              arms]
 
@@ -2643,7 +2640,6 @@ rosters:
       kind a town builds or works is 0. The threadwork grounds keep their rate (held, ED-IN-0515).
     rates:
       harbour:  0
-      seam:     0
       body:     0
       dwelling: 0
       garrison: 0
@@ -2675,8 +2671,6 @@ rosters:
     rates:
       grain:  50    # [ASSUMPTION; Jordan to correct; 50 per-mille of a granary a season, the first of {50, 100, 200} at which realm grain at season 2 sits below the zero arm at seeds 0-2 and at most 80 % of the grain-holding rungs are empty (B98.33)]
       salt:   0     # [ASSUMPTION; JQ-6]
-      timber: 0     # [ASSUMPTION; JQ-6]
-      ore:    0     # [ASSUMPTION; JQ-6]
       coin:   0     # [ASSUMPTION; JQ-6]
 
   price_base:
@@ -2692,8 +2686,6 @@ rosters:
     bases:
       grain:  1000   # [ASSUMPTION; JQ-6; every base equal: the control]
       salt:   1000   # [ASSUMPTION; JQ-6]
-      timber: 1000   # [ASSUMPTION; JQ-6]
-      ore:    1000   # [ASSUMPTION; JQ-6]
       coin:   1000   # [ASSUMPTION; JQ-6]
       arms_dagger:   1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
       arms_spear:    1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
@@ -2728,7 +2720,6 @@ rosters:
       count widened with it.
     floors:
       harbour:  0
-      seam:     0
       body:     0
       dwelling: 1
       garrison: 0
@@ -2751,74 +2742,49 @@ rosters:
     row: H-166
     sweep: [declared, halved, doubled]
     note: >-
-      WHAT A WORKS' PLAN COSTS: `{plan kind: {matter kind: amount}}`, paid out of the WORKS' RUNG
-      (`Record.rung`, where the works is kept and where `transfer` delivers to it) when the place
-      rises. `loop/effects_founding.py` is the one reader. `found` moves its stake TWO-SIDED into the
-      Rung it founds, so the grain stays in the world and provisions the new hearth (`_shift`, the one
-      body of a conserved store move). `build` CONSUMES its cost into the fabric, one-sided, a lawful
-      sink. 04_EVALUATION §6 S passes the pair in exactly that shape: *"`build` debits one side as a
-      lawful consumption sink; `found` is two-sided"*.
-      ⚠ A PLAN KIND WITH NO ROW HAS NO PRICE, SO NOBODY CAN PAY FOR IT, AND `found`/`build` REFUSE IT.
-      That is a refusal that emits, never a free place: a missing row is not a cost of zero. The
-      loader checks one way only -- every key a `rung_kinds` or `site_kinds` member, every cell
-      non-empty, every matter kind a `matter_kinds` member, every amount a positive int
-      (`data/fixtures.py::_load_works_cost`). It is NOT keyed on `site_kinds` in both directions as
-      `wear_per_season` is, because three groups of members get no row by design:
-        * `body` IS NOT A SITE (`site_kinds`' own note). A works planning one is refused here, by the
-          roster, rather than by a kind literal in `_eff_build` (`H-166` limit 4, narrowed: `body`
-          stays in `site_kinds` for `band_floors`).
-        * `person` is CENSUS's to mint (F.30), never a works'.
-        * `settlement` and above are unpriced: founding a settlement collides with SE-9(a)'s held
-          question (*"never adding nodes"* to the fixed settlement registry), and 02_PROPOSALS P4
-          restricts founding to `hearth` and `community` for that reason.
-      [ASSUMPTION; medium; Jordan to correct; revert: delete this roster and its reader, and
-      `found`/`build` cost nothing again (`H-166` limit 1 reopens)]. THE KINDS are 04_EVALUATION's
-      (grain for the stake, timber for a fabric). THE AMOUNT IS INVENTED and it is ONE number, 10,
-      for every row: `site_yield.seam.timber` is 10, so a fabric costs one season of a full seam's
-      timber, and the stake reuses the same magnitude so the two verbs share one scale rather than
-      two. `H-166` sweeps it; `halved` and `doubled` scale every cell.
-      B12b.33: the five military works (`garrison`, `barracks`, `archery_range`, `stable`, `siege_workshop`) also
-      cost `ore: 10`, so `ore` (a `matter_kinds` member nothing priced) has a reader. [ASSUMPTION; medium; Jordan to correct.]
+      WHAT `found` PAYS: `{plan kind: {matter kind: amount}}`, paid out of the WORKS' RUNG (`Record.rung`) when the place rises and MOVED TWO-SIDED into the
+      Rung it founds, so the grain stays in the world and provisions the new hearth (`_shift`, the one body of a conserved store move).
+      `loop/effects_founding.py::_cost` is the one reader. v19 MATERIALS (ED-SE-0105): `build` no longer pays counted matter; what it needs is `works_needs`.
+      ⚠ A `found` PLAN KIND WITH NO ROW HAS NO PRICE, SO NOBODY CAN PAY FOR IT, AND `found` REFUSES IT: a missing row is not a cost of zero. The loader checks one way
+      only -- every key a `rung_kinds` or `site_kinds` member, every cell non-empty, every matter kind a `matter_kinds` member, every amount a positive int
+      (`data/fixtures.py::_load_works_cost`).
+      THE AMOUNT IS INVENTED (10); `H-166` sweeps it, `halved` and `doubled` scale every cell.
     costs:
       hearth:    {grain: 10}
       community: {grain: 10}
-      harbour:   {timber: 10}
-      seam:      {timber: 10}
-      dwelling:  {timber: 10}
-      garrison:  {timber: 10, ore: 10}  # [ASSUMPTION; medium; Jordan to correct] B12b.33: `ore` has a reader
-      barracks:       {timber: 10, ore: 10}
-      archery_range:  {timber: 10, ore: 10}
-      stable:         {timber: 10, ore: 10}
-      siege_workshop: {timber: 10, ore: 10}
-      field:     {timber: 10}      # [ASSUMPTION; JQ-6] B12a.51: the one number every fabric row holds
-      smithy:    {timber: 10, ore: 10}   # [ASSUMPTION; medium; Jordan to correct] B12c.25 (H-561): a workshop costs the military works' price
-      mint:      {timber: 10, ore: 10}
-      worship:          {timber: 10}   # [ASSUMPTION; medium; Jordan to correct] B11F1.01: priced like every fabric, `H-166`'s one magnitude
-      templar_quarters: {timber: 10}
-      school:           {timber: 10}
 
-  recipes:
-    source: "CP-T08-04 (AM-E-15; `proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_ground_and_granaries.md`'s `craft` card), as B12c.25 builds it: goods made from goods."
-    row: H-561
+  material_levels:
+    source: "ED-SE-0105 (Jordan): a territory has lots of wood or iron, enough, or none. Nothing is mined or counted."
+    open: false
     note: >-
-      WHAT A WORKSHOP MAKES, `{product: {inputs: {matter kind: n}, site_kind: <a site_kinds member>, floor: <a condition>}}` -- one row per product (a matter kind), `inputs` what ONE unit of it
-      consumes out of the Site's rung, `site_kind` the workshop that makes it, `floor` the condition the Site must be at or above. `craft` is the one verb that reads it
-      (`loop/effects_economy.py::_eff_craft`, the debit and the product; `queries/world_q.py::makeable`, the one reading of what a Site can make, which the row's typed cell asks).
-      REFUSED AT LOAD (`data/rosters.py::_check_recipes`): a product or an input that is no `matter_kinds` member, a site kind that is no `site_kinds` member or has no `works_cost` row (a
-      workshop nobody can build), a row that names anything beside `inputs`/`site_kind`/`floor`, an empty `inputs`, an amount that is no positive whole number, a floor that is no whole
-      number of at least 0, and a product among its own inputs (goods made from themselves). A product with no row cannot be made; a missing row is not a free recipe.
-      ⚠ EVERY CELL IS INVENTED, and the quantities are JQ-6's family: the card names `coin <- ore` at a mint and `arms <- ore + timber` at a smithy and no quantity or floor. One ore a coin and
-      one ore plus one timber an arms, at half the condition scale. [ASSUMPTION; medium; Jordan to correct; revert: withhold the verb (`Fixtures withheld_verbs`), then delete the row, this
-      roster and the kinds].
-    recipes:
-      coin:
-        inputs: {ore: 1}
-        site_kind: mint
-        floor: 500
-      arms:
-        inputs: {ore: 1, timber: 1}
-        site_kind: smithy
-        floor: 500
+      THE TWO MATERIALS AND THE THREE LEVELS each `provinces:` row of the geography file gives (`data/geography.py::material_levels`, refused at load where a row
+      lacks one or names another). `lots` is a surplus others reach by an open road; `some` is enough for the territory itself (`queries/world_q.py::without_material`).
+    values: [none, some, lots]
+
+  materials:
+    source: "ED-SE-0105. The reading that stone, clay and the like are the same is marked there as an assumption; only the two a works needs are rowed."
+    open: false
+    values: [wood, iron]
+
+  works_needs:
+    source: "v19 MATERIALS (ED-SE-0105): a works asks for the material at home or by road, never for counted units. [ASSUMPTION; Jordan to correct]"
+    open: false
+    note: >-
+      WHICH MATERIALS A PLAN MUST BE ABLE TO GET WHERE IT STANDS (`loop/effects_founding.py::_eff_build`). A plan is one a works can make if it has a row here or a price in `works_cost`.
+    needs:
+      harbour:          [wood]
+      dwelling:         [wood]
+      garrison:         [wood, iron]
+      barracks:         [wood, iron]
+      archery_range:    [wood, iron]
+      stable:           [wood, iron]
+      siege_workshop:   [wood, iron]
+      field:            [wood]
+      smithy:           [wood, iron]
+      mint:             [wood, iron]
+      worship:          [wood]
+      templar_quarters: [wood]
+      school:           [wood]
 
   site_endowment:
     source: "CP-T08-02 as amended (proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_ground_and_granaries.md)"
@@ -2831,28 +2797,28 @@ rosters:
       Site per entry; a kind named twice is two Sites. The loader (`data/fixtures.py::_check_site_endowment`) refuses a territory holding a
       settlement with no row, a kind outside `site_kinds`, an empty list, and a key no geography row carries. Every row is
       [ASSUMPTION; medium; Jordan to correct; revert: `endowment_mode` `uniform`]. T15 holds only MAP-1's unpeopled ruins, which take override rows below, so it has no `ground` row.
-    uniform: [harbour, seam]            # the control: today's placement, every settlement
+    uniform: [harbour]            # the control: today's placement, every settlement
     ground:                             # [ASSUMPTION; medium; Jordan to correct; revert: endowment_mode uniform]
       T1:  [harbour]                    # capital, river-sea nexus
       T2:  [field]                      # heartland farmland
-      T3:  [seam]                       # border fortress, mountain pass
-      T4:  [seam]                       # highland timber
+      T3:  []                                  # border fortress, mountain pass
+      T4:  []                                  # highland timber
       T5:  [field, field]               # breadbasket
       T6:  [field]                      # southern farmland
-      T7:  [seam]                       # timber valley
+      T7:  []                                  # timber valley
       T8:  [harbour]                    # west sea trade
-      T9:  [seam]                       # mountain ridge
-      T10: [seam]                       # border castle
+      T9:  []                                  # mountain ridge
+      T10: []                                  # border castle
       T11: [harbour]                    # central fjords
       T12: [harbour]                    # western fjords
       T13: [harbour]                    # southern fjords
       T14: [field]                      # central plains
       T16: [harbour]                    # island republic
-      T17: [seam, seam]                 # northern mines
+      T17: []                            # northern mines
     settlement:                         # an override REPLACES the territory's list where the settlement's geography `description` disagrees with it (SIT-1). [ASSUMPTION; Jordan to correct: every row]
       S-030: [field]                    # Yrnastead, "hillside stead", not a fjord harbour
       S-032: [harbour, field]           # Brynjard, "market town" beside the ducal capital
-      S-036: [seam, field]              # Himmelenger, a sovereign city-state on the ridge (the card's row)
+      S-036: [field]              # Himmelenger, a sovereign city-state on the ridge (the card's row)
       S-101: [locked_ground]            # Askeheim City
       S-102: [snapped_ground]           # the Broken Ground
       S-103: [oscillating_ground]       # the Trembling Ground
@@ -2884,7 +2850,7 @@ rosters:
       drawing nothing, for `wear`'s reason: a silent zero is a person who eats nothing and never
       starves, which is a plausible wrong answer that no test would ever surface.
       ⚠ ONLY `grain` AND `salt` CARRY A WEIGHT, and that is deliberate rather than an omission:
-      timber, ore and coin are stored and not eaten. They are registered in `matter_kinds` and
+      coin and arms are stored and not eaten. They are registered in `matter_kinds` and
       absent here, so a draw against them raises — which is the refusal above doing its job on
       the very first kind somebody adds to a larder by mistake.
       ⚠ B12b.44 (CR-22): THE x5 ARM SHIPS, chosen by the reading rule on `H-11` (the arms, the rule
@@ -5960,9 +5926,6 @@ tables:
       harbour:
         grain: 201   # [ASSUMPTION; Jordan to correct; v19 FIELDS: a whole year, brought in at autumn]
         salt:  45    # [ASSUMPTION; Jordan to correct; v18 FOOD/1, A2: a quiet season makes the salt it eats (at 30 the built realm made about 400 a season and ate 550)]
-      seam:
-        ore:    50
-        timber: 10
       body: {}
       field:
         grain: 201   # [ASSUMPTION; Jordan to correct; v19 FIELDS: a whole year, brought in at autumn]
@@ -5998,9 +5961,6 @@ tables:
       harbour:
         bulk_shipping:   800
         fishing:         100
-      seam:
-        deep_mining:     700
-        surface_gleaning: 50
       body:
         full_operations: 800
         limited:         500
@@ -6012,7 +5972,7 @@ tables:
       stable:         {}
       siege_workshop: {}
       field: {}          # [ASSUMPTION; JQ-6] B12a.51: `dwelling`'s empty control cell -- no floor, no band edge, no crossing Event
-      smithy: {}         # B12c.25: a workshop's floor is its recipe's own (`recipes`), not a band edge, so no crossing Event fires at its wear
+      smithy: {}         # B12c.25: a workshop has no band edge, so no crossing Event fires at its wear
       locked_ground: {}      # SIT-1 (b): no band edge; what reads the ground (DRW-3, SPR-1) reads the kind
       snapped_ground: {}
       oscillating_ground: {}
@@ -6636,10 +6596,6 @@ tables:
         (IN-08's method), and a standing order is a document written before the field, whose moral weight
         is the field's. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by an order
         marshalled and `order.marshaled` judges as no deed. Revert: the seven cells, IN-08's method.
-      craft: >-
-        B12c.25 (CP-T08-04, AM-E-15): NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content (IN-08's method), and goods made from goods are a trade's
-        moral weight, which no source states. No person forms it (`Fixtures withheld_verbs`). It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a making and
-        `goods.made` judges as no deed. Revert: the seven cells, IN-08's method.
       surrender: >-
         v11 CP-T04-07: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content
         (IN-08's method), and a place yielded on terms is a moral weight the field would have carried (the

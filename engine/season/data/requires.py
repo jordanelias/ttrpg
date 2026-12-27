@@ -914,7 +914,7 @@ REQUIRES_STEMS = frozenset({
     "exists", "stores", "condition", "contain.path", "held_by", "present_at",
     "claim.held", "rank", "purview", "purview_or_occupation", "scope", "command", "bench", "bench.size", "quorum", "with", "audience", "room",
     "individual", "names", "dispute", "stage_open", "admitted",
-    "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM,
+    "march.nth", "march.cap", "ration.asked", "ration.taken", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM,
     "at_liberty", "answerable", "forgivable", "holdable", "keeps",
 }) | OWN_STATE_STEMS | frozenset(ARMY_STATE_STEMS)
 
@@ -967,7 +967,7 @@ SPELL_STEM = "spell"      # R04.c2d B37.04: the stem of `spell:season/want/age`,
 # `SPELL_STEM` is in the set below: `spell:season/want/age` is what a spell read of a person, a record on his `body.changed`, never a claim about him.
 WORLD_ONLY_STEMS = frozenset({WITH_STEM, "audience", "individual", "names", "dispute", SPELL_STEM,
                               "stage_open", "command", "admitted", "purview_or_occupation",
-                              "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM, PRECEDENCE_STEM,
+                              "march.nth", "march.cap", "ration.asked", "ration.taken", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM, PRECEDENCE_STEM,
                               "at_liberty", "answerable", "forgivable", "holdable", "keeps",
                               CLAUSE_STEM}) | SENSITIVITY_STEMS
 

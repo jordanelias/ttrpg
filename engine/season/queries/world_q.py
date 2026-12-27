@@ -49,7 +49,7 @@ from ..data.rosters import (
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
-    RECIPES, RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
+    RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
@@ -2106,6 +2106,21 @@ def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] 
     return draw_factory(w.world_seed, lambda: year)(region, "season_spell").pick(spells)
 
 
+def without_material(w: World, rung_id: str, material: str, reach: Optional[dict] = None) -> Optional[str]:
+    """v19 MATERIALS (ED-SE-0105): WHY A WORKS AT `rung_id` CANNOT HAVE `material`, or `None` where it can. A territory with `some` or `lots` has its own; one with
+    `none` gets it from a territory with `lots` that an open road reaches (`_beyond_towns`: war cuts it). A rung in no territory of the geography file (a hand-built
+    world) is not asked. One line a player can read."""
+    levels = geo_data.material_levels()
+    here = territory_id_of(enclosing_territory(w, rung_id))
+    if here not in levels or levels[here][material] != "none":
+        return None
+    town = settlement_at(w, rung_id)
+    reach = _beyond_towns(w) if reach is None else reach
+    if any(levels.get(territory_id_of(enclosing_territory(w, t)), {}).get(material) == "lots" for t in (reach.get(town) or ()) if w.rungs[t].kind == HUNGER_KIND):
+        return None
+    return f"no {material} here, and no open road to any"
+
+
 def harvest_tick(w: World, tick: Optional[int] = None) -> Optional[int]:
     """THE LAST SEASON THAT BROUGHT A HARVEST IN, at or before `tick` (default `w.tick`): the newest one whose `season_terms` `yield` is above 0, which is autumn
     (ED-SE-0106). `None` where no harvest has come yet."""
@@ -3271,25 +3286,6 @@ def failed_harvest_at(w: World, rung_id: str) -> bool:
     stores = [w.rungs[rid].stores or {} for rid in _subtree(w, rung_id) if rid in w.rungs]
     seasons = w.fixtures.get("dearth_store_seasons")
     return any(sum(held.get(kind, 0) for held in stores) < seasons * need for kind, need in demanded(w, rung_id).items() if kind in GROWN_KINDS)
-
-
-def makeable(w: World, site_id, kind) -> int:
-    """HOW MANY UNITS OF `kind` THE SITE `site_id` CAN MAKE NOW (B12c.25, CP-T08-04), the ONE reading of `rosters.yaml: recipes` that `craft`'s typed cell asks (`scalar_threshold`, `makeable:<kind>` against
-    `amount`) and `_eff_craft` makes by: `0` where the subject is no Site, the kind has no recipe, the Site's kind is not the recipe's workshop, or its condition is under the recipe's floor; otherwise the
-    least, over the recipe's inputs, of what its RUNG holds divided by what one unit consumes. So `makeable >= amount` is the card's *'the Site's kind admits the recipe; its condition is at or above
-    the floor; its rung holds inputs x amount'*, in one stem. UNKNOWN for a subject that is no Site (`ID-5`). The person side never answers it (`WORLD_ONLY_STEMS`): what a rung holds NOW is the world's."""
-    site = w.sites.get(site_id)
-    if site is None:
-        return UNKNOWN
-    recipe = RECIPES.get(kind)
-    if recipe is None:
-        return 0
-    inputs, site_kind, floor = recipe
-    rung = w.rungs.get(site.rung)
-    if site.kind != site_kind or site.condition < floor or rung is None:
-        return 0
-    held = rung.stores or {}
-    return min(held.get(k, 0) // n for k, n in inputs)
 
 
 def price_of(w: World, rung_id: str, kind: str, draw: Optional[dict] = None) -> int:
@@ -10781,10 +10777,6 @@ class WorldReader:
             if subject not in w.rungs:
                 return UNKNOWN
             return marches_into(w, subject, self._actor)[0] if stem == "march.nth" else (w.fixtures.get("march_cap_per_territory") or 0)
-        if stem == "makeable":
-            # B12c.25 (CP-T08-04): WHAT THE SITE `subject` CAN MAKE OF `arg` -- `makeable`, the one owner (the recipe's workshop, floor and inputs in one read). UNKNOWN for a subject that is no Site.
-            # The person side never answers it (`WORLD_ONLY_STEMS`): what a rung holds NOW is the world's to decide, not a belief.
-            return makeable(w, subject, arg)
         if stem in ("ration.asked", "ration.taken"):
             # v12 B12b.42 (`16_PESSIMIST_SE_A` edit 4): THE COHORT `subject`'S UNFED GAP, as `march.nth`/`march.cap`'s pair -- `cohort_ration`, the one owner, `(asked, taken)`
             # from `subsistence_draw`; `tend`'s `fed` conjunct holds `taken >= asked`. UNKNOWN for a subject that is no person (`ID-5`). The person side never answers either

@@ -5004,13 +5004,12 @@
       "key": "engine.season.settings.withheld_verbs",
       "name": "withheld_verbs",
       "value": [
-        "craft",
         "thread_read"
       ],
       "kind": "vector",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-156`, swept (\"craft\", \"thread_read\") (SHIPPED, B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2) / (\"craft\",) / (\"destroy_record\", \"craft\", \"reconstruct\", \"thread_read\") (control: the burning held out, B26.09's state); `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ships withheld so the season is EQUAL at shipped, each flip a separate declared mover",
+      "note": "`H-156`, swept (\"thread_read\",) (SHIPPED, v19 MATERIALS; `craft` is deleted); was B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2) / (\"craft\",) / (\"destroy_record\", \"craft\", \"reconstruct\", \"thread_read\") (control: the burning held out, B26.09's state); `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ships withheld so the season is EQUAL at shipped, each flip a separate declared mover",
       "citation": null,
       "citation_grade": null
     },
@@ -6755,18 +6754,12 @@
           "Success": 350,
           "Partial": 700,
           "Failure": 350
-        },
-        "build": {
-          "Overwhelming": 700,
-          "Success": 1000,
-          "Partial": 1350,
-          "Failure": 500
         }
       },
       "kind": "table",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "",
+      "note": "`H-560`: `found` alone pays stores (v19 MATERIALS)",
       "citation": null,
       "citation_grade": null
     },
@@ -6986,11 +6979,11 @@
     {
       "key": "engine.season.settings.enmity_floor",
       "name": "enmity_floor",
-      "value": -0.08,
+      "value": -0.16,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1321`, swept -2 (control: unreachable) / -0.12 (forms none: the band's lower bound fails) / -0.08 (SHIPPED) / 0 (every hostile stance)",
+      "note": "`H-1321`, swept -2 (control: unreachable) / -0.16 (SHIPPED) / -0.12 and -0.08 (20 in two seasons: over the band) / 0 (every hostile stance)",
       "citation": null,
       "citation_grade": null
     },

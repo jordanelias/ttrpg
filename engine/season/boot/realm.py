@@ -30,7 +30,7 @@ from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, pre
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for
-from ..data.rosters import (GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
+from ..data.rosters import (GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, WORKS_NEEDS,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
@@ -1402,15 +1402,14 @@ def mint_planned_works(w: World, rows: list, anchors: dict, authored: dict, part
     (`test_in45_planned_works.py`), and why no shipped row is `kind: text`.
 
     REFUSES (`Unspecified`), each one change from a row that mints: a row that is not a mapping of exactly
-    `PLANNED_WORKS_FIELDS`; an `id` already a Record's; a `plan` that `works_cost` does not price (every
-    priced key is a `rung_kinds` or `site_kinds` member, `fixtures.py::_check_works_cost`; a place nobody can pay for is dead data, `_cost`'s own
-    decline arriving a season late); `terms` that is not a positive integer; an `at` or `rung` that resolves
+    `PLANNED_WORKS_FIELDS`; an `id` already a Record's; a `plan` that neither `works_cost` nor `works_needs` names (every
+    key of both is a `rung_kinds` or `site_kinds` member, checked at import; a works nothing can make is dead data); `terms` that is not a positive integer; an `at` or `rung` that resolves
     to no rung (`resolve_anchor`'s refusal, never a guess); a `master` seat this realm did not seat or nobody
     holds; and a second live works on one `(plan, at)` target (`create_record`'s decline). `partial` (a `cap`
     dropped the cast) skips, without a sound, a row whose master's seat was not seated, as the per-case loops
     skip their absent. No operand is coined: the act carries only what `create_record` already reads."""
     term = w.fixtures.get("record_stage_term")
-    priced = w.fixtures.get("works_cost") or {}
+    priced = {*(w.fixtures.get("works_cost") or {}), *WORKS_NEEDS}
     made: list = []
     for row in rows:
         if not isinstance(row, dict) or set(row) != PLANNED_WORKS_FIELDS:
@@ -1425,11 +1424,11 @@ def mint_planned_works(w: World, rows: list, anchors: dict, authored: dict, part
                 f"{whose} names an id that is not text, or that a Record already carries",
                 "engine/season/venues.yaml -- planned_works",
                 needs="a unique text id", law="v10 IN-45 -- one Record per id; a mint would replace it")
-        if plan not in priced:           # every priced key is a rung or site kind (`fixtures.py::_check_works_cost`, at import, default fixtures)
+        if plan not in priced:
             raise Unspecified(
                 f"{whose} plans {plan!r}, which is no priced `rung_kinds` or `site_kinds` member",
                 "engine/season/venues.yaml -- planned_works",
-                needs="a plan `found` or `build` can make and `rosters.yaml: works_cost` prices",
+                needs="a plan `found` or `build` can make: a `works_cost` or `works_needs` row",
                 law="v9 IN-28 (H-166 limit 1) -- a plan with no price has nobody to pay for it")
         if isinstance(terms, bool) or not isinstance(terms, int) or terms < 1:
             raise Unspecified(

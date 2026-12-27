@@ -8,7 +8,7 @@ from typing import Optional
 from ..boot.realm import PLANNED_WORKS_FIELDS, place_person, seat_cohorts
 from ..data import files
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.rosters import SITE_KINDS, load_yaml
+from ..data.rosters import SITE_KINDS, WORKS_NEEDS, load_yaml
 from ..gaps import Unspecified
 from ..loop.effects import EFFECTS
 from ..queries import world_q
@@ -171,9 +171,9 @@ def _seat(w: World, row: dict, term_n, holders_of: dict) -> None:
 
 def _works(w: World, planned: list, persons: list) -> None:
     """Mint each planned works as ONE `create_record` effect run at tick 0 and applied (`boot/realm.py::mint_planned_works`' two steps; its master is
-    a person here, not a seat's holder, so it is not called). Refused: a plan `works_cost` does not price, an id a Record already carries, terms that are
+    a person here, not a seat's holder, so it is not called). Refused: a plan neither `works_cost` nor `works_needs` names, an id a Record already carries, terms that are
     not a positive integer, a place or master the file does not build, a second live works on one target."""
-    priced = w.fixtures.get("works_cost") or {}
+    priced = {*(w.fixtures.get("works_cost") or {}), *WORKS_NEEDS}
     term = w.fixtures.get("record_stage_term")
     for row in planned:
         rid, plan, terms = row["id"], row["plan"], row["terms"]

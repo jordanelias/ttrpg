@@ -14,8 +14,8 @@ from __future__ import annotations
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
 from ..data.requires import Observation
-from ..data.rosters import RUNG_KINDS, SITE_KINDS
-from ..queries.world_q import PRICED_STEM, made_id, may_ruin, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
+from ..data.rosters import RUNG_KINDS, SITE_KINDS, WORKS_NEEDS
+from ..queries.world_q import PRICED_STEM, made_id, may_ruin, without_material, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
 from ..state.carriers import Rung, Site, Tenure
 from ..state.gate import NO_CHANGE, Change, Subject, declined
 from ..state.ids import H
@@ -291,8 +291,8 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
     DECLINES (`NO_CHANGE` -> `build.refused`): the subject is no works or its `at` is no rung
     (`_works_named`, `found`'s one reading); the plan is not a `site_kinds` member (a works to found
-    a Rung is `found`'s); the works has already built (`made_id`'s id is taken); the plan has no
-    price or its rung cannot pay it (`_cost`). ⚠ `site_kinds` CARRIES `body`, WHICH ITS OWN NOTE SAYS
+    a Rung is `found`'s); the works has already built (`made_id`'s id is taken); the plan needs wood or iron
+    the place cannot get (`rosters.yaml: works_needs`, `world_q.without_material`). ⚠ `site_kinds` CARRIES `body`, WHICH ITS OWN NOTE SAYS
     *"IS NOT A SITE"*: since v9 IN-28 a works planning a `body` is refused because `works_cost`
     prices none -- the ROSTER refusing it, not a kind literal here (`H-166` limit 4, narrowed; the
     `body` row stays in `site_kinds` for `band_floors`).
@@ -304,27 +304,21 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     sid = made_id(rec, plan)
     if sid in w.sites:
         return NO_CHANGE
-    paid = _cost(w, rec, plan, res, a.verb, carries=False)
-    if paid is None:
+    wants = WORKS_NEEDS.get(plan)
+    if wants is None:
         return NO_CHANGE
-    payer, owed, band = paid
-
-    def outlay() -> None:
-        # CONSUMED, ONE-SIDED: the band's outlay goes into the fabric (or, lost, into nothing) and is not credited anywhere
-        # ([ASSUMPTION; medium; Jordan to correct], rosters.yaml `works_cost`, `Fixtures works_outlay`).
-        for kind, (consumed, _carried) in sorted(owed.items()):
-            if consumed:
-                _debit(payer, kind, consumed)
-    if band == _FAILURE:
-        # B12c.21: A LOST BUILDING (or a `Partial` its rung could not meet, `_cost`): no Site, the `Failure` share consumed, the payer named.
-        return Change((Subject.entity("rungs", payer.id, "build.failed"),), outlay)
+    lacks = [why for m in wants if (why := without_material(w, rec.rung, m)) is not None]
+    if lacks:
+        TRACE.decision(f"{rec.id} cannot build a {plan} at {rec.rung!r}: {'; '.join(lacks)}", "v19 MATERIALS / ED-SE-0105",
+                       chose="change nothing, so the fold emits the refusal", alternatives=["build it from nothing"])
+        return NO_CHANGE
+    if res is not None and res.degree == _FAILURE:
+        return NO_CHANGE
     site = Site(sid, rung.id, plan, condition=0)
 
     def perform() -> None:
         w.sites[sid] = site
-        outlay()
-    return Change((Subject.entity("sites", sid, "site.built"),
-                   Subject.entity("rungs", payer.id, "site.built")), perform)
+    return Change((Subject.entity("sites", sid, "site.built"),), perform)
 
 
 @effect_for("raze")
