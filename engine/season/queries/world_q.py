@@ -6334,6 +6334,30 @@ def peace_offered(w: World, p: Person) -> tuple:
     return tuple(sorted(wars & offered))
 
 
+def terms_in_hand(w: World, p: Person) -> tuple:
+    """A PAPER PUT IN HIS HAND ASKS FOR AN ANSWER (v19 AGREEMENTS; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and the `terms_held` row]):
+    for each paper of terms on his own live `hold`, addressed to him, that he has read and has not answered, its TERMS (which `commit` answers: he gives his word) and the PAPER
+    (which `give` answers: he hands it back or on); holding it to think is doing neither. A peace is `peace_offered`'s and asks only once. Answered: a live `commit` of his on the
+    terms no older than his reading. Refused: his own lost or refused `commit` on them since. Void: the paper is gone from his hand. His own edges and ledger; never the World's
+    reading of who made it or whether it binds."""
+    held = held_record_ids(w, p)
+    if not held:
+        return ()
+    out = set()
+    lost = frozenset((*VERB_TABLE["commit"].emits_on_refusal, *VERB_TABLE["commit"].draw_kinds))
+    for c in p.ledger:
+        said = content_said(c) if c.subject in held else None
+        form = INSTRUMENTS.get((said or {}).get(FORM_KEY))
+        if form is None or form.made_by not in TERMS_DRAFTED or said.get(FORM_KEY) in PEACE_FORMS or not addressed_to(said, p.id):
+            continue
+        terms = said.get("terms")
+        if (w.class_of(terms) is None or any(t.kind == "commit" and t.live and t.object == terms and t.since >= c.when for t in p.tenures)
+                or any(d.doer == p.id and d.subject == terms and d.predicate in lost and d.when >= c.when for d in p.ledger)):
+            continue
+        out.update((terms, c.subject))
+    return tuple(sorted(out))
+
+
 def recalls(w: World, p: Person) -> tuple:
     """THE RECALL OCCASION (B21.23, `06_FA_decree_binds` edit 4; rulings A-24, A-47), `vacancies`' shape: for each person `other`
     whose `person_q.suspicions` in `p`'s own ledger has reached `Fixtures recall_suspicion`, `other` (stamped `Person`) and each seat
@@ -9181,7 +9205,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
-    "complaint", "governor", "petition_held", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
+    "complaint", "governor", "petition_held", "terms_held", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
     "estate", "uprooted",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
@@ -9969,6 +9993,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              # ADDRESSED TO HIM THAT HE HOLDS AND HAS NOT ANSWERED (`petitions_held`), each as its terms, as the class `World.class_of` gives it -- the occasion
              # `petition_held`, which `transfer` (on a short rung) and `open_case` (on an accused man) answer. `()` for a man who holds no petition.
              ("petition_held", petitions_held(w, p)),
+             ("terms_held", terms_in_hand(w, p)),     # v19 AGREEMENTS: a paper of terms in his hand, unanswered
              # B37p.03 (CP-T10-07, AM-F-02; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]), APPENDED LAST: THE ESTATE OBJECTS OF A DEAD
              # KINSMAN HE IS HEIR TO AND HAS HEARD DEAD (`estates_named`), as the class `World.class_of` gives each. `()` while nobody's estate names him.
              ("estate", estates_named(w, p)),

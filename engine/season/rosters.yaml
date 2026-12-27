@@ -5809,6 +5809,9 @@ rosters:
     # `uncounted` (v18 COUNCIL/1): a rung he was refused for want of a council's count and still lacks (`world_q.rungs_lacking`); `petition` answers it. Its own row because `complaint` asks a shortfall
     # claim, which a lord refused a levy does not hold. [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `uncounted` term]
     uncounted:   {answered_by: [petition]}
+    # v19 AGREEMENTS (D5, `ED-SC-0102`): A PAPER OF TERMS PUT IN HIS HAND (`world_q.terms_in_hand`, the term `terms_held`): `commit` answers its terms (his word), `give` the paper
+    # itself (handed back or on), and keeping it is neither -- a choice, never a forced yes. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    terms_held:  {answered_by: [commit, give]}
     # (Jordan, 2026-12-24): the common people move only when hungry, homeless or in danger. `uprooted` is named on the question of a cohort `world_q.uprooted` finds so placed.
     # `cohorts_only` (this row's key, boolean, default false): a cohort FORMS the answering verbs only on a question naming this occasion, a named person as before. It adds no worth: its id is
     # the person's own, which no `migrate` subject matches, so it restricts and does not pull.

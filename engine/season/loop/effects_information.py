@@ -404,10 +404,6 @@ def _eff_warrant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     return _mint_dispensation(w, a, None if res is None else res.degree, marks={WARRANT_MARK["dispensation"]: True})
 
 
-#: the `instruments.yaml` form whose offer to a man already sworn to the house it names is not drawn up (v19 AGREEMENTS).
-_HOMAGE_FORM = "homage"
-
-
 @effect_for("covenant")
 def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v9 IN-12 step 7 (#453 §9.2, the `covenant` row; K-54): A COVENANT'S INSTRUMENT IS A `Record` OF
@@ -419,7 +415,7 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     WHO HOLDS IT (v19 AGREEMENTS; D5, `ED-SC-0102`): the counterparty where he stands in the maker's town -- the paper passes into his hand in that meeting and he may
     take it, refuse it or keep it to think about -- and the maker otherwise (a written offer he carries with `give`, or, for a peace by letter, sends). Holding it binds
     nobody: only his own word does. The counterparty learns the terms when he holds the Record (#453 K-54) or, for a peace sent by letter, when its text reaches him (BONDS/4).
-    HOMAGE IS NOT DRAWN UP to a man already sworn to the house it names (`covenant.refused`). His
+    His
     acceptance is his own `commit` to the Proposition, formed from the held dispensation
     (`rosters.yaml: terms_sourced`, `decision/options.py::opening_set`). The instrument is in force
     when both holders are committed: `queries/world_q.py::covenant_in_force` reads it (its `force` times
@@ -437,8 +433,6 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     if (form in PEACE_FORMS and not on_a_war) or (form == ACCORD_FORM and (on_a_war or creed)):
         return NO_CHANGE
     to = _operand(a, "to")
-    if form == _HOMAGE_FORM and creed and _holds_commit(w, to, terms):
-        return NO_CHANGE
     in_hand = to if to != a.actor and to in w.persons and form != PEACE_LETTER and in_the_same_town(w, a.actor, to) else None
     made = _mint_dispensation(w, a, None if res is None else res.degree, holder=in_hand)
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a

@@ -41,16 +41,17 @@ import pytest
 
 from ..data import verbs as VERBS
 from ..data.matrix import Step, WriteClass
-from ..data.rosters import FACTION_CREED, PURSUIT_AXES, SEEN_PREDICATE, table, table_meta
+from ..data.rosters import FACTION_BY_PROP, FACTION_CREED, PURSUIT_AXES, SEEN_PREDICATE, table, table_meta
 from ..data.verbs import _OPENERS_FROM_EFFECTS, VERB_TABLE
 from ..decision import assemble
-from ..decision.options import opening_set
+from ..decision.options import _form_fan, opening_set
 from ..gaps import Forbidden
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..epistemic import Seen
 from ..data.days import MET, WROTE
-from ..queries.world_q import breaches, covenant_in_force, hold_force, questions_for, reach_of
+from ..queries.person_q import _COMMIT_OPEN_KINDS
+from ..queries.world_q import breaches, covenant_in_force, hold_force, questions_for, reach_of, terms_in_hand
 from ..seam.contest import Resolution
 from ..state.carriers import Act, Claim, Record, Tenure
 from ..state.gate import tenure_write_basis
@@ -316,15 +317,45 @@ def test_a_missed_due_and_a_forbidden_deed_are_each_seen_by_the_other_side():
     assert breaches(w2, w2.persons[DUKE]) == (OTHER,), "the maker reads the rent unpaid, which he can only do knowing the terms"
 
 
-def test_homage_is_not_drawn_up_to_a_man_already_sworn_to_that_house():
-    """game-state. CONTROL: one who is not sworn is offered it."""
-    for sworn in (True, False):
-        w, d = _world()
-        pid = _utter(w, d)
-        w.propositions[pid] = dataclasses.replace(w.propositions[pid], mood=FACTION_CREED["mood"], predicate=FACTION_CREED["predicate"])
-        if sworn:
-            w.add_tenure(Tenure("sworn", OTHER, pid, "commit", since=0))
-        assert _draw(w, d, pid, form="homage") == (["covenant.refused"] if sworn else ["covenant.offered"])
+def test_a_sworn_mans_renewed_word_on_his_houses_homage_binds():
+    """game-state. He swore to the house a season ago: handed homage on it, he is offered `commit` again, and the renewed word puts it in force. CONTROL: with no paper in his hand a second word is refused."""
+    w, d = _world()
+    pid = _utter(w, d)
+    w.propositions[pid] = dataclasses.replace(w.propositions[pid], mood=FACTION_CREED["mood"], predicate=FACTION_CREED["predicate"])
+    w.add_tenure(Tenure("sworn", OTHER, pid, "commit", since=0))
+    w.add_tenure(Tenure("sworn_maker", DUKE, pid, "commit", since=0))      # a creed's homage is drawn by one of its own: his membership is his word
+    w.tick += 1
+    assert _accepts(w, d, pid) == ["commitment.refused"]
+    assert _draw(w, d, pid, form="homage") == ["covenant.offered"]
+    assert covenant_in_force(w, "rec:cv_c") == 0.0, "the older word is no answer to the paper"
+    assert _commits_formed(w, pid), "the renewed word is not offered him"
+    assert _accepts(w, d, pid) == ["commitment.made"]
+    assert covenant_in_force(w, "rec:cv_c") > 0 and _live(w, OTHER, pid).count("commit") == 1
+
+
+def test_homage_is_not_offered_to_a_man_the_maker_knows_as_another_factions():
+    """game-state. Joining a house needs an admission, which homage is not. CONTROL: a man of the house, or one of no known house, is offered it."""
+    mine, other = sorted(FACTION_BY_PROP)[:2]
+    row = VERB_TABLE["covenant"]
+    joined = sorted(_COMMIT_OPEN_KINDS)[0]
+    for their, offered in ((other, False), (mine, True), (None, True)):
+        w, _d = _world()
+        duke = w.persons[DUKE]
+        if their is not None:          # what he witnessed: OTHER giving his word, to that house
+            duke.ledger += [Claim("k", DUKE, OTHER, joined, True, 0, "firsthand", 100, "own"), Claim("k2", DUKE, their, joined, True, 0, "firsthand", 100, "own")]
+        forms = [b.get("form") for b in _form_fan(duke, row, [{"subject": mine, "to": OTHER}], SEAT)]
+        assert ("homage" in forms) is offered, (their, forms)
+
+
+def test_a_paper_in_his_hand_asks_him_once_and_stops_when_answered():
+    """game-state. `terms_in_hand` names the terms and the paper while unanswered; a word given ends it. CONTROL: a paper with the maker asks the other nothing."""
+    w, d = _world()
+    pid = _utter(w, d)
+    assert _draw(w, d, pid) == ["covenant.offered"]
+    assert terms_in_hand(w, w.persons[OTHER]) == tuple(sorted((pid, "rec:cv_c")))
+    assert terms_in_hand(w, w.persons[DUKE]) == ()
+    events = _accepts(w, d, pid)
+    assert events == ["commitment.made"] and terms_in_hand(w, w.persons[OTHER]) == ()
 
 
 def test_drawing_up_alone_is_a_written_piece_and_not_a_meeting():
