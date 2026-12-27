@@ -298,6 +298,7 @@ suites:
     - voices
     - wants_end
   in:
+    - measure
     - boot_module
     - check_requirements
     - cl_thrust_b01_arc_reader

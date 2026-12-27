@@ -8417,6 +8417,11 @@
               "give"
             ]
           },
+          "own_hunger": {
+            "answered_by": [
+              "petition"
+            ]
+          },
           "uprooted": {
             "answered_by": [
               "migrate"

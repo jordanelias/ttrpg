@@ -21,6 +21,8 @@ def test_each_card_falls_on_someone_and_lowers_them():
     fell = set()
     for seed in range(3):
         w = build_realm(seed, tensions=False)
+        for r in w.rungs.values():                 # PLANTED HUNGER: a realm on a quarter of its stock, so some towns are short inside the window (`test_drw1_draw`'s fixture)
+            r.stores = {k: n // 4 for k, n in (r.stores or {}).items()}
         d = SeasonDriver(w)
         with tensions.deck_replaced(_sickness()):
             for _ in range(SEASONS):

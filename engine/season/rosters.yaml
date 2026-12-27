@@ -5815,6 +5815,9 @@ rosters:
     # v19 AGREEMENTS: A PAPER HE DREW, STILL IN HIS HAND, ITS ADDRESSEE NOW IN HIS TOWN (`world_q.terms_to_hand`): `give` answers it, the ordinary `give` at the common worth; silent once handed
     # over. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     terms_to_hand: {answered_by: [give]}
+    # `own_hunger` (v19 OWN HUNGER): the town a crowd is short in this season (`world_q.short_here`); `petition` answers it. Its own row because a crowd knows its own empty belly without the claim
+    # about a store that `complaint` asks, as `uprooted` is grounded. Silent while its plea stands. [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `own_hunger` term]
+    own_hunger:  {answered_by: [petition]}
     # (Jordan, 2026-12-24): the common people move only when hungry, homeless or in danger. `uprooted` is named on the question of a cohort `world_q.uprooted` finds so placed.
     # `cohorts_only` (this row's key, boolean, default false): a cohort FORMS the answering verbs only on a question naming this occasion, a named person as before. It adds no worth: its id is
     # the person's own, which no `migrate` subject matches, so it restricts and does not pull.
