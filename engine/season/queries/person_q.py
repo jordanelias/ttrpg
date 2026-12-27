@@ -141,7 +141,7 @@ def held_longer(p: Person, cited, tick: int) -> "Callable":
     """`evict_over_cap`'s rank over `p`'s ledger: 0 for an earlier season's claim that touches nobody he is tied to; 1 for one that does, and
     for this season's (news is not dropped the day it arrives, or nobody could pass it on); 2 for what a paper or a case rests on (`cited`:
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
-    sighting of each person, which `heritage_regard` reads."""
+    sighting of each person, which `heritage_regard` reads. [ASSUMPTION; Jordan to correct: these three ranks.]"""
     tied = tied_to(p)
 
     def is_cited(c) -> bool:
@@ -181,7 +181,8 @@ def opinions_resting_on(p: Person, going) -> list:
 
 def fade_kept(p: Person, tick: int, fade: float) -> None:
     """Every kept number fades by `fade` for each season since its row was stamped (the rate a held claim's confidence fades at, so an old
-    grudge wears down and is never fixed at full strength). A row left at nothing is dropped."""
+    grudge wears down and is never fixed at full strength). A row left at nothing is dropped. [ASSUMPTION; Jordan to correct: the rate, by
+    season and in proportion, and 0.001 as nothing.]"""
     out = {}
     for referent, row in p.remembered.items():
         worn = (1.0 - fade) ** max(0, tick - row[1])
