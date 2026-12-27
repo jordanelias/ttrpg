@@ -125,9 +125,10 @@ def test_the_lands_follow_the_seat_past_a_claim_that_lapsed():
 def test_a_kin_heir_is_offered_the_land_a_dead_person_left():
     """CRT-002: the act forms in play, not only when built by hand. CONTROL: somebody who is no heir forms none."""
     w = build_realm(0)
-    dead = _holder(w, VARFELL)
-    land = sorted(t.object for t in w.tenures if t.kind == "hold" and t.live and t.subject == dead and t.object in w.rungs)[0]
-    heir, stranger = [p for p in sorted(w.persons) if not w.persons[p].is_cohort and not w.seat_holds(p)][:2]
+    dead, heir, stranger = [p for p in sorted(w.persons) if not w.persons[p].is_cohort and not w.seat_holds(p)][:3]
+    held = next(t for t in w.tenures if t.kind == "hold" and t.live and t.subject == _holder(w, VARFELL) and t.object in w.rungs)
+    land, held.until = held.object, w.tick        # a person with no seat holds the province, for this world
+    w.persons[dead].tenures.append(Tenure("hold_land", dead, land, "hold", w.tick))
     w.persons[heir].tenures.append(Tenure("kin_land", heir, dead, "kin", w.tick, payload="child"))
     w.discard_caches()
     w.step, w._emitted_by_write = Step.MATTER, []
@@ -137,6 +138,12 @@ def test_a_kin_heir_is_offered_the_land_a_dead_person_left():
     forms = lambda p: {c.subject for q in world_q.questions_for(w, w.persons[p])
                        for c in opening_set(w.persons[p], View(p, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "succeed"}
     assert land in forms(heir) and land not in forms(stranger)
+
+
+def test_the_land_of_a_great_seat_waits_for_the_seat():
+    """A kin heir of a duke is not handed the provinces one by one while the duchy waits: they come with the seat."""
+    w, d, dead, lands = _emptied(VARFELL)
+    assert not any(world_q.inherited_from(w, p, lands[0]) for p in w.persons)
 
 
 def test_news_of_a_term_that_ran_out_is_not_drawn():

@@ -527,13 +527,13 @@ OFFICES_SEATS = tuple(_OFFICES_DOC.get("seats") or ())
 FOREIGN_SEATS = tuple(_OFFICES_DOC.get("foreign_seats") or ())
 #: seat id -> its row over BOTH keys. The ids share one namespace (`_load_offices` refuses a repeat), so nothing is lost.
 SEAT_ROW_BY_ID = {s["id"]: s for s in (*OFFICES_SEATS, *FOREIGN_SEATS) if isinstance(s, dict) and "id" in s}
-#: seat id -> `larder_reach` (`report | residence`), for the rows that author the key (B12c.30, A-116; none ships one). Read through
-#: `queries/world_q.py::larder_reach_of`, which answers `report` for every seat absent here.
 #: seat id -> the title whose holder it is regent for (`offices.yaml: regent_for`, v19 SUCCESSION): while that holder is a child, a claim through this seat is a regency.
 REGENT_FOR = {sid: row["regent_for"] for sid, row in SEAT_ROW_BY_ID.items() if "regent_for" in row}
 for _rs, _rw in REGENT_FOR.items():
     require_member(_rw, SEAT_ROW_BY_ID, f"seat {_rs!r} is `regent_for` {_rw!r}, which no row of offices.yaml authors", "offices.yaml -- regent_for",
                    law="v19 SUCCESSION -- a regent is regent for a title that exists", needs="a seat id from `offices.yaml: seats`")
+#: seat id -> `larder_reach` (`report | residence`), for the rows that author the key (B12c.30, A-116; none ships one). Read through
+#: `queries/world_q.py::larder_reach_of`, which answers `report` for every seat absent here.
 SEAT_LARDER_REACH = {sid: row["larder_reach"] for sid, row in SEAT_ROW_BY_ID.items() if "larder_reach" in row}
 # case id -> every seat row that names it as `holder`, so a caller matches on POST rather than
 # guessing which of a multi-seat holder's rows applies (NPC-020 holds two). A list, not a single
