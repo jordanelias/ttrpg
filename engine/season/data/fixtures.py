@@ -178,13 +178,12 @@ def _load_capacity_floor() -> dict:
 
 def _load_works_cost() -> dict:
     """v9 IN-28 (`H-166` limit 1): `rosters.yaml: works_cost.costs`, `{plan kind: {matter kind:
-    amount}}` -- what `found`/`build` charge the works' rung (the row says why, and why it is keyed
+    amount}}` -- what `found` charges the works' rung (the row says why, and why it is keyed
     ONE way, not on `site_kinds` in both directions: a plan kind with no row has no price and is
     refused). The checks are the ones a cost table can fail silently: a key no ladder or site roster
     carries (a price for nothing), an empty cell or a non-positive amount (a place that rises for
     free, which is the defect this table exists to close), a matter kind no registry row carries."""
-    plans = set(roster("rung_kinds")) | set(roster("site_kinds"))
-    return _check_works_cost(roster_map("works_cost", "costs"), plans, set(roster("matter_kinds")))
+    return _check_works_cost(roster_map("works_cost", "costs"), set(roster("rung_kinds")), set(roster("matter_kinds")))      # `found` alone pays, and it founds rungs
 
 
 def _check_works_cost(costs, plans: set, mk: set) -> dict:
@@ -195,7 +194,7 @@ def _check_works_cost(costs, plans: set, mk: set) -> dict:
     if set(costs) - plans:
         raise Forbidden(
             f"works_cost prices plan kind(s) no roster carries: {sorted(set(costs) - plans)}",
-            "rosters.yaml", needs="a `rung_kinds` or `site_kinds` member, or drop the row",
+            "rosters.yaml", needs="a `rung_kinds` member, or drop the row",
             law="S42.2.1 -- a table keyed past its own roster answers for a kind nobody declared")
     for plan, cell in costs.items():
         if not isinstance(cell, dict) or not cell or set(cell) - mk or any(

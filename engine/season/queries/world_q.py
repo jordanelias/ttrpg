@@ -2123,21 +2123,16 @@ def without_material(w: World, rung_id: str, material: str) -> Optional[str]:
 
 
 def material_map(w: World, pid: str) -> Optional[str]:
-    """v19 MATERIALS: what the map says where `pid` stands -- his territory's wood and iron, `no <material> here` with whether a road brings any, and `a smithy offers
-    arms` where one stands (its condition above 0) and iron can be had; `None` for a man in no town or no mapped territory."""
+    """v19 MATERIALS: what the map says where `pid` stands -- his territory's fixed wood and iron levels, and `a smithy offers arms` where a sound one stands in a territory
+    with iron of its own; `None` for a man in no town or no mapped territory. ONLY WHAT THE MAP HOLDS (`04` §C.11, `AX-2`): whether a road is open now is not on it; a man
+    learns that from the refusal of his own `build` (`lacks:<material>`)."""
     town = home_settlement(w, pid)
     here = territory_id_of(enclosing_territory(w, town)) if town is not None else None
     levels = geo_data.material_levels().get(here)
     if levels is None:
         return None
-    lacking = {m: without_material(w, town, m) for m in MATERIALS}
-    words = []
-    for m in MATERIALS:
-        if levels[m] == "none":
-            words.append(lacking[m] or f"no {m} here; it comes by road")
-        else:
-            words.append(f"lots of {m}" if levels[m] == "lots" else f"{m} enough")
-    if any(x.kind == "smithy" and x.condition > 0 and settlement_at(w, x.rung) == town for x in w.sites.values()) and lacking["iron"] is None:
+    words = [{"lots": f"lots of {m}", "some": f"{m} enough", "none": f"no {m} here"}[levels[m]] for m in MATERIALS]
+    if levels["iron"] != "none" and any(x.kind == "smithy" and x.condition > 0 and settlement_at(w, x.rung) == town for x in w.sites.values()):
         words.append("a smithy offers arms")
     return "map: " + " · ".join(words)
 

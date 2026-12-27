@@ -1226,11 +1226,11 @@ def _check_works_needs(needs: dict, plans: set, materials: set) -> dict:
     """A plan no roster carries, an empty list or a material no `materials` row holds is refused at load."""
     if set(needs) - plans or any(not wants or set(wants) - materials for wants in needs.values()):
         raise Forbidden(f"`works_needs` names a plan no roster carries or a material no `materials` row holds: {needs!r}", "rosters.yaml -- works_needs",
-                        needs="a `rung_kinds` or `site_kinds` member, and a non-empty list of `materials`", law="S42.2.1 -- a table keyed past its own roster answers for a kind nobody declared")
+                        needs="a `site_kinds` member, and a non-empty list of `materials`", law="S42.2.1 -- a table keyed past its own roster answers for a kind nobody declared")
     return {plan: tuple(wants) for plan, wants in needs.items()}
 
 
-WORKS_NEEDS = _check_works_needs(roster_map("works_needs", "needs"), set(RUNG_KINDS) | set(SITE_KINDS), set(MATERIALS))
+WORKS_NEEDS = _check_works_needs(roster_map("works_needs", "needs"), set(SITE_KINDS), set(MATERIALS))      # `build` alone reads it, and it builds sites
 
 
 def _load_works_verbs(values: dict) -> dict:
