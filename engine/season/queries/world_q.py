@@ -11805,7 +11805,9 @@ def _reader_marks(w: World, rd: _StrifeReading):
     """Each `ERA_CONDITION_READERS` row over the log, in order, a closing then an opening per Event: `(position, Event, condition, matter, Opening)`,
     one per matter opened or closed; `Opening` is `None` for a closing."""
     kinds = frozenset(k for c in ERA_CONDITION_READERS for k in _ERA_EMITS.get(c, ()))
-    for i, e in w.log.of_kinds(kinds):
+    for i, e in enumerate(w.log):
+        if e.kind not in kinds:
+            continue
         a = causing_act(w, e)
         rd.memo["at"] = i
         for cond, (opens, closes) in ERA_CONDITION_READERS.items():
@@ -11880,6 +11882,8 @@ def _own_restraints(w: World, t: Trouble, strands: tuple, openers: dict, at: dic
 def _trouble_over(w: World, rows: list, strands: Optional[tuple] = None) -> list:
     """WHEN IT IS OVER (S3d). A row its reader closed stands on while a restraint its own acts made is in force, and is closed by the Event that
     ended the last of them; a contest one of whose claimants is wiped out (`_wiped_out`) is over at that death. Silence closes nothing."""
+    if not rows:
+        return []
     openers = restraint_openers(w)
     if openers and strands is None:
         strands = _world_strands(w, _StrifeReading(w))
@@ -11952,7 +11956,7 @@ def _eras(w: World, rd: _StrifeReading, strands: tuple) -> tuple:
     """THE ERAS (B38.57; v17 S4): the strand moves within the realm in log order, cut by `_peace_cuts`. A war's opening starts the next era with
     it; the Event a peace is dated to stays in the era it ends. The first era opens at the built realm and there is always one."""
     owner = {m.event: s.id for s in strands for m in s.moves}
-    at = w.log.positions
+    at = {e.id: i for i, e in enumerate(w.log)}
     rows = [t for t in troubles(w, strands) if t.kind != ERA_HUNGER]  # a settlement's hunger is one place's: it cuts no era and names none
     peace, cuts = _peace_cuts(w, [t for t in rows if t.major], at)
     rule0, ruled = _rule_replay(w, rd)
