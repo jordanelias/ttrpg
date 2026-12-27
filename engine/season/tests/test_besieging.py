@@ -42,12 +42,19 @@ def _besiege(w, d, actor, seat, town):
     return _season(w, d, {actor: _march(actor, seat, town, posture="besiege")})
 
 
+def _field_factor(w, town):
+    """What the harvest's projection passes on for `town`'s own rung of a factor of 1."""
+    return dict(world_q.produce_input(w, w.fixtures.get("condition_scale"), ((town, 1.0),), ()).factor)[town]
+
+
 def test_a_town_shut_in_goes_hungry_and_its_holder_may_yield_after_a_season():
-    """game-state. The army outnumbers the walls: the town is cut off and the walls are not worn. Nothing is asked of its holder until a season has passed; then, hungry, she
+    """game-state. The army outnumbers the walls: the town is cut off, reaps nothing from the fields outside and the walls are not worn. Nothing is asked of its holder until a season has passed; then, hungry, she
     may give it up, and the siege is over."""
     w, d = _world()
     walls = [s.condition for s in world_q.garrison_sites(w, HAF_TOWN)]
+    assert _field_factor(w, HAF_TOWN) == 1.0
     assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    assert _field_factor(w, HAF_TOWN) == 0
     assert world_q._beyond_towns(w)[HAF_TOWN] is None and [s.condition for s in world_q.garrison_sites(w, HAF_TOWN)] == walls
     assert world_q.hunger(w, HAF_TOWN)[0] == world_q.HUNGER_STARVING
     w.tick -= 1                                                    # still the season it was pressed in

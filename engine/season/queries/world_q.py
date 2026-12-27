@@ -2651,8 +2651,12 @@ def produce_input(w: World, scale, factor, larder_after: tuple, labour: tuple = 
     `w.rungs` was never iterated) -- read by MATTER BEFORE its per-rung loop writes this season's
     debit, so the module overlays `larder_after` (`SubsistOutcome.larder_after`, E2) itself. `scale`
     and `factor` are MATTER's own reads (`condition_scale`; `season_factors_by_rung`, the per-territory
-    draw of the season, v10 CL-EVENTS (1)), handed through unchanged, and so is `labour` (`labour_ratios`).
+    draw of the season, v10 CL-EVENTS (1)), handed through, and so is `labour` (`labour_ratios`).
+    A TOWN SHUT IN BY A SIEGE REAPS NOTHING GROWN: its fields lie outside the walls, so every rung under it reads a factor of 0 while the siege stands. Without it a town
+    with a harvest of its own never goes hungry and no siege takes it. [ASSUMPTION; Jordan to correct; revert: hand `factor` through]
     Read-only; it writes and traces nothing."""
+    shut = {r for b in besiegers(w) for town in towns_shut_by(w, subject_of(b.under_way.act)) for r in _subtree(w, town)}
+    factor = tuple((rid, 0 if rid in shut else f) for rid, f in factor)
     return ProduceInput(
         tuple((site_kind, tuple((bases or {}).items())) for site_kind, bases in SITE_YIELD.items()),
         scale, factor,
