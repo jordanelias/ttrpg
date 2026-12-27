@@ -959,10 +959,11 @@ DEFAULT_FIXTURES = Fixtures(
     # time, one whole obstacle step less lethal a term down the terms' intent (`yield`, then `blood`), on the one sampler and pool the mark roll takes.
     # v18 DAYS/1 (RS-25, Jordan: *"a duel doesn't have to be lethal"*; `rosters.yaml: context_terms`: a fight that ends at a yield is no licence to kill): `yield` AND `blood` ARE SET WHERE NO
     # ROLL FALLS SHORT, so a man felled in a fight fought to a yield or to first blood lives, with the wounds of it. War, enmity and a challenge to the death still kill at 3.0.
-    # WOUNDS (decision C7): `force` -- a warrant served or a blow answered, terms nobody agreed to -- kills at 2.0, about three in ten of those beaten down. [ASSUMPTION; medium; Jordan to correct]
+    # WOUNDS (decision C7): `force` -- a warrant served or a blow answered, terms nobody agreed to -- kills at 0.0: between the realm's own people about one felled
+    # body in seven, the person sought in under one try in twenty, someone in under one in ten (2.0, C7's starting value, killed the person sought in one try in eight). [ASSUMPTION; medium; Jordan to correct]
     # [ASSUMPTION; medium; Jordan to correct (D-19, in the PR body); revert: 99.0 a cause, the control]
     # [JUSTIFIED: engine/season/hole_register.yaml H-574 -- `site: Fixtures mortal_wound_ob`, graded `assumption`; no document gives how hard a felled body is to kill, so it is injected and swept]
-    mortal_wound_ob={_c: _v for _c, _v in (("death", 3.0), ("yield", -99.0), ("blood", -99.0), ("force", 2.0), ("spell", 1.0)) if _c in MORTAL_CAUSES},   # `H-574`, swept 99.0 (control) / 0..4 a cause; death 3 SHIPPED (B15.07), yield and blood -99 (nobody fails it: such a fight kills nobody) SHIPPED (v18 DAYS/1)
+    mortal_wound_ob={_c: _v for _c, _v in (("death", 3.0), ("yield", -99.0), ("blood", -99.0), ("force", 0.0), ("spell", 1.0)) if _c in MORTAL_CAUSES},   # `H-574`, swept 99.0 (control) / 0..4 a cause; death 3 SHIPPED (B15.07), yield and blood -99 (nobody fails it: such a fight kills nobody) SHIPPED (v18 DAYS/1)
     # WOUNDS (decision A2 rule 3): how hard it is for a person of name on the beaten side to get away from a lost field, rolled once by the sampler the mark
     # roll takes; `field` is the even line (as `mark_ob`), `stormed` -- a town taken, no way out -- one obstacle step harder. [ASSUMPTION; Jordan to correct]
     # [JUSTIFIED: workplans/valoria_workplan_v19_part3.md, WOUNDS]
