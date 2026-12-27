@@ -51,7 +51,7 @@ from engine.season.state.ids import H, draw_factory
 from .test_in27_endings import _all_but_one_under_the_crown, _settled_territories
 from .test_cp_t09_declare import _war
 from .test_march import _fold_one
-from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+from ._before_walls import before_the_walls, give_army  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
 pytestmark = pytest.mark.usefixtures("before_the_walls")
 
@@ -78,6 +78,12 @@ def _told_of_the_capital(w):
         Claim("c_in36_capital", KATEPANO, CAPITAL, "exists:Rung", 1, 0, "firsthand", 100, "own"))
     # B22.29: `march` declares `Field` and forms only against a faction he knows he is at war with, so the empire's head declares on the Crown, through the real fold (`test_cp_t09_declare._war`).
     _war(w, SeasonDriver(w), "fac_altonia", "fac_valorsmark")
+    return w
+
+
+def _under_arms(w):
+    """WAR/4: the Katepano commands an army with men in it, so his march may be formed and set out; the three Altonians are still the host."""
+    give_army(w, KATEPANO, "off_katepano")
     return w
 
 
@@ -204,7 +210,7 @@ def _march_candidate(w, target: str):
     return p, v, [c for c in opening_set(p, v, q, w.fixtures) if c.verb == "march"]
 
 
-def test_the_natural_goal_question_forms_a_march_candidate_on_the_capital_for_the_head_alone(foreign):
+def test_the_natural_goal_question_forms_a_march_candidate_on_the_capital_for_the_head_alone():
     """The goal row's own Question (`q:need:<goal id>`, Q4) names `set_s_001` (Valorsplatz, the Crown's
     capital), and clause 3 forms a march Candidate on it for the Katepano - and for nobody else of the empire
     (no `dispatch`). Since v10 REM-27 the capital rides that Question as a `Rung` pair, stamped by `places_named`
@@ -216,13 +222,14 @@ def test_the_natural_goal_question_forms_a_march_candidate_on_the_capital_for_th
     pair among them -- ride `out[0]`, the question he answers (`questions_for`). So the goal Question is still delivered
     and still names the capital, but the march forms on the question he answers. With `acquaintances=False` the goal
     Question is `out[0]` and carries the pair, as before (asserted below, the control)."""
+    foreign = _under_arms(_told_of_the_capital(build_realm(0, foreign=True)))      # its own world: an army is added
     p = foreign.persons["p_npc_089"]
     out = world_q.questions_for(foreign, p)
     qs = {q.id: q for q in out}
     assert qs["q:need:goal_katepano_press_the_capital"].referents == ("set_s_001",)
     q = out[0]
     assert ("set_s_001", "Field") in q.classes, q
-    off = _told_of_the_capital(build_realm(0, foreign=True, acquaintances=False))
+    off = _under_arms(_told_of_the_capital(build_realm(0, foreign=True, acquaintances=False)))
     off_first = world_q.questions_for(off, off.persons["p_npc_089"])[0]
     assert off_first.id == "q:need:goal_katepano_press_the_capital" and ("set_s_001", "Field") in off_first.classes
     cands = opening_set(p, View(p.id, [], foreign.fixtures.get("view_k"), q), q, foreign.fixtures)
@@ -235,15 +242,19 @@ def test_the_natural_goal_question_forms_a_march_candidate_on_the_capital_for_th
 
 
 def test_a_march_formed_by_a_chooser_restricted_to_march_folds_to_the_mass_battle_entry():
-    w = build_realm(0, foreign=True)       # its own world: the driver below relocates the three Altonians
+    w = _under_arms(build_realm(0, foreign=True))       # its own world: the driver below relocates the three Altonians
+    _war(w, SeasonDriver(w), "fac_altonia", "fac_valorsmark")      # v19 TOWN WALLS: in peace the entry is judged first and may be let in unfought; this test reads a fought field
     target = "set_s_001"                  # Valorsplatz: Crown-held and peopled by Crown members (a fought field)
     assert world_q.holder_faction_of(w, target) == "fac_valorsmark" and world_q.mustered(w, target, "fac_valorsmark")
     p, v, cands = _march_candidate(w, target)
     assert [c.subject for c in cands] == [target], "the head forms no march on a realm settlement"
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
-    chooser = make_chooser(w.fixtures, mint, verbs=frozenset({"march"}),
-                           draw=draw_factory(w.world_seed, lambda: w.tick))
-    scenes = chooser(p, v, Sensation(), lambda: 1)
+    for seed in range(20):                 # v19 TOWN WALLS: the two postures are drawn between; a siege fights no field, so the first seed that draws a storm is taken
+        chooser = make_chooser(w.fixtures, mint, verbs=frozenset({"march"}),
+                               draw=draw_factory(seed, lambda: w.tick))
+        scenes = chooser(p, v, Sensation(), lambda: 1)
+        if scenes[0].acts[0].payload.get("posture") == "storm":
+            break
     assert len(scenes) == 1 and len(scenes[0].acts) == 1, scenes
     act = scenes[0].acts[0]
     assert act.verb == "march" and act.payload["subject"] == target and act.actor == "p_npc_089"
@@ -270,7 +281,7 @@ def test_the_same_march_with_no_defender_arrives_unopposed_at_the_chokepoint():
     at the empire's own settlement), so a march on the pass is walked into, not fought for - which is why the
     Katepano's goal is aimed at the capital behind it and not at the pass. Recorded as a FINDING, not a design
     (H-233): the realm's defence of its chokepoint is garrison Site and nobody."""
-    w = build_realm(0, foreign=True)
+    w = _under_arms(build_realm(0, foreign=True))
     assert world_q.mustered(w, "set_s_007", "fac_valorsmark") == []
     p, v, _ = _march_candidate(w, "set_s_007")
     act = make_chooser(w.fixtures, lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}"),
@@ -305,7 +316,7 @@ def _first_scene_of_the_goal_question(seed: int):
     `questions_for` -> the shipped aggregation -> `assemble` -> the real unrestricted `make_chooser`
     (`aperture.instrumented_season`'s own construction). Returns `(world, person, act or None)`; the act is READ
     off the scene, never set. The Katepano is told of the capital first (`_told_of_the_capital`, REM-27)."""
-    w = _told_of_the_capital(build_realm(seed, foreign=True))
+    w = _under_arms(_told_of_the_capital(build_realm(seed, foreign=True)))
     w._rehome()
     p, fx = w.persons["p_npc_089"], w.fixtures
     qs = world_q.questions_for(w, p, None)
@@ -320,7 +331,8 @@ def _first_scene_of_the_goal_question(seed: int):
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     chooser = make_chooser(fx, mint, verbs=resolvable_verbs(), draw=draw_factory(w.world_seed, lambda: w.tick))
     scenes = chooser(p, v, Sensation(), lambda: max(0, budget(p, v, fx.get("scene_budget"), fx)))
-    acts = [a for a in (scenes[0].acts if scenes else ()) if a.verb == "march" and a.payload.get("subject") == "set_s_001"]
+    # v19 TOWN WALLS: a march may now sit before the walls (`besiege`), and a siege fights no field, so a witness is a STORM (`test_march.py`'s own chooser test takes its seed the same way)
+    acts = [a for a in (scenes[0].acts if scenes else ()) if a.verb == "march" and a.payload.get("subject") == "set_s_001" and a.payload.get("posture") == "storm"]
     return w, p, (acts[0] if acts else None)
 
 
@@ -379,7 +391,7 @@ def test_the_witness_seed_reaches_the_seam_in_a_full_one_season_run_too():
 
 def _the_witness_seed_reaches_the_seam_in_a_full_season(seed):
     from engine.season.harness import aperture
-    w = _told_of_the_capital(build_realm(seed, foreign=True))
+    w = _under_arms(_told_of_the_capital(build_realm(seed, foreign=True)))
     records = []
     real = wrapper.field_input
     wrapper.field_input = lambda *a, **k: records.append(real(*a, **k)) or records[-1]
