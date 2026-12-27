@@ -229,10 +229,10 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # seat this claim opens gets one stance row `(winner, -1.0, field_grudge_weight)`, the lost field's grudge (`loop/effects_combat.py`'s fold, H-148):
     # one grudge weight for a contest lost. Written only here, where the claim lands (a Failure band writes nothing). Enmity passing with the seat
     # (c_succ BS-6 (b), H-195) is not built. [ASSUMPTION; medium; Jordan to correct; revert: drop `rivals`.]
-    # v19 SUCCESSION (CRT-002): THE DEAD HOLDER'S LANDS GO WITH THE SEAT, in the same write and for the same term.
+    # v19 SUCCESSION (CRT-002): WHAT THE DEAD HOLDER HELD GOES WITH THE SEAT (lands, the title deed, the house's army), in the same write and for the same term.
     dead = {d for d in (last_dead_holder(w, s) for s in seats) if d is not None}
     opened += [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{o}"), a.actor, o, "hold", w.tick, term=term)
-               for o in sorted({o for d in dead for o in w.estates[d]["objects"]}) if o in w.rungs and hold_force(w, o) is None]
+               for o in sorted({o for d in dead for o in w.estates[d]["objects"]}) if (o in w.rungs or o in w.records) and hold_force(w, o) is None]     # a burned paper is in neither
     rivals = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in titles
                      and t.subject != a.actor and t.subject in w.persons
                      and any(may_claim(w, t.subject, w.offices[s], {t.object}) for s in seats)})     # v19: only a person who could have claimed is beaten (not a warded child, not officers a kin heir shut out)

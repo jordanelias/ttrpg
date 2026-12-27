@@ -25,7 +25,7 @@ VARFELL, HAFENMARK = "off_duke_varfell", "off_duchess_hafenmark"
 def _emptied(seat):
     w = build_realm(0)
     d, dead = SeasonDriver(w), _holder(w, seat)
-    lands = sorted(t.object for t in w.tenures if t.kind == "hold" and t.live and t.subject == dead and t.object in w.rungs)
+    lands = sorted(t.object for t in w.tenures if t.kind == "hold" and t.live and t.subject == dead and t.object not in w.offices)      # lands, title deed, army
     w.step, w._emitted_by_write = Step.MATTER, []
     _die(w, mint_token(w, WriteClass.MATTER), dead)
     assert lands and _holder(w, seat) is None, (dead, lands)
@@ -140,10 +140,10 @@ def test_a_kin_heir_is_offered_the_land_a_dead_person_left():
     assert land in forms(heir) and land not in forms(stranger)
 
 
-def test_the_land_of_a_great_seat_waits_for_the_seat():
-    """A kin heir of a duke is not handed the provinces one by one while the duchy waits: they come with the seat."""
+def test_what_a_great_seat_holds_waits_for_the_seat():
+    """A kin heir of a duke is not handed the provinces, deed or army one by one while the duchy waits: they come with the seat."""
     w, d, dead, lands = _emptied(VARFELL)
-    assert not any(world_q.inherited_from(w, p, lands[0]) for p in w.persons)
+    assert not any(world_q.inherited_from(w, p, o) for p in w.persons for o in lands)
 
 
 def test_news_of_a_term_that_ran_out_is_not_drawn():

@@ -9448,8 +9448,8 @@ def inherited_from(w: World, actor: Optional[str], obj: str) -> Optional[str]:
         return None
     for dead in sorted(w.estates):
         objects = w.estates[dead]["objects"]
-        # v19: LAND GOES WITH THE SEAT: while a great seat they died in still waits, its claim is the one way to their land (papers are the heir's at once).
-        if obj not in objects or (obj in w.rungs and any(o in w.offices and hold_force(w, o) is None and claim_titles(w, o) for o in objects)):
+        # v19: IT ALL GOES WITH THE SEAT: while a great seat they died in still waits, its claim is the one way to what they held.
+        if obj not in objects or any(o in w.offices and hold_force(w, o) is None and claim_titles(w, o) for o in objects):
             continue
         heir = heir_of(w, dead, obj)
         if heir == actor or (heir is None and any(seat_hold(w, actor, HEAD_SEAT.get(w.offices[o].faction)) is not None
