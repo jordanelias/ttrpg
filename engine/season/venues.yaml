@@ -209,16 +209,12 @@ planned_works:
   - {id: works_dwelling_court, kind: works, plan: dwelling, at: {hearth: "S-001:court"},
      rung: {settlement: "S-008"}, master: off_lord_steward, terms: 3}
   # ---- PROVISIONAL-CONTENT (lane L3, economy/places/roads; hole rows H-1671 .. H-1673). Three works the shipped `ground`
-  # world CAN PAY: each `rung:` is a settlement whose own Sites (`site_endowment.ground`) yield the plan's `works_cost`
-  # kinds, so `build`/`found` reach their effect instead of `build.refused` (`clause:write`).
+  # world can carry out, so `build`/`found` reach their effect instead of `build.refused` (`clause:write`).
   #
   # PROVISIONAL-CONTENT [ASSUMPTION; medium; Jordan to correct; revert: delete this row (H-1671)] A SMITHY AT SCHMIEDHOF,
   # the Guild's. Canon: geography S-025 Schmiedhof *"Smithing village"* in T17 *"Northern mines. Iron and copper. Guild
-  # operations."* (`systems/settlements/valoria_geography_v30.yaml`); `smithy` and its price `{timber: 10, ore: 10}` are
-  # B12c.25's (`rosters.yaml: site_kinds`, `works_cost`), and S-025's two seams yield ore 100 and timber 20 a season
-  # (`site_yield.seam` x 2). The Guild Leader is the master (a seat as master: the rows above). The built
-  # Site is the realm's first workshop, where `craft` makes `arms` (`rosters.yaml: recipes`) once `craft` leaves
-  # `withheld_verbs` (R04.c6's B98.35, not this row).
+  # operations."* (`systems/settlements/valoria_geography_v30.yaml`), which has lots of iron; its wood comes by road
+  # (v19 MATERIALS, `works_needs.smithy`). The Guild Leader is the master (a seat as master: the rows above).
   - {id: works_smithy_schmiedhof, kind: works, plan: smithy, at: {settlement: "S-025"},
      rung: {settlement: "S-025"}, master: off_guild_leader, terms: 3}
   # PROVISIONAL-CONTENT [ASSUMPTION; medium; Jordan to correct; revert: delete this row (H-1672)] A GRANARY HEARTH AT

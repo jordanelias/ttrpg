@@ -875,8 +875,6 @@ ARMY_STATE_STEMS = ("muster_room", "surplus", "unformed", "unassigned", "underst
 # ⚠ v12 B12b.42 (`16_PESSIMIST_SE_A` edit 4): `ration.taken` and `ration.asked`, `march.nth`/`march.cap`'s shape: `scalar_threshold` (form 2) of the units the larder ladder gives the subject cohort
 # (`taken`) `>=` the units it wants (`asked`), so the cell admits `tend` on a cohort whose unfed gap (`asked - taken`) is 0. `WorldReader.read` answers both through `world_q.cohort_ration`, the one owner;
 # WORLD-ONLY (below), `march.nth`'s reason: what the larder gives changes with every transfer and every season, so a witness's ledger must not hold it as a belief. No form, no operand.
-# ⚠ v12 B12c.25 (CP-T08-04): `makeable:<kind>`, `scalar_threshold` (form 2) of how many units of `<kind>` the Site `of` can make now (`world_q.makeable`, the one owner: the recipe's workshop kind, its condition floor
-# and the rung's inputs), `>=` the `amount` asked -- `craft`'s whole cell beside `existence` and `present_at`. WORLD-ONLY (below), `ration.taken`'s reason. No form, no operand.
 # ⚠ v12 B24a.01 (CR-58): `consent`: `relation` (form 5) asked of the act's SUBJECT and the actor -- *does the actor hold the council's count this
 # object's cession or requisition needs* (`queries/world_q.py::consented`, the one owner): true for a subject that is no rung of a kind
 # `rosters.yaml: consent_acts` lists, else a live `resolution` naming it is the actor's, held or heard of (v18, `world_q.consented`) (`confirming_resolutions`, CR-36's reader). A cell
