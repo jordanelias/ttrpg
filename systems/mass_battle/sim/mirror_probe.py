@@ -70,7 +70,7 @@ def one_field(rows, seed, b_first=False):
     if b_first:
         bodies.reverse()
     (first, x), (second, y) = bodies
-    got = massbattle._run_and_grade(x, y, OPEN_FLAT, draw.seeded(draw.H2("mirror_probe", seed)), DEFAULT_FIXTURES.condition_scale,
+    got = massbattle._run_and_grade(x, y, OPEN_FLAT, draw.seeded(draw.H2("mirror_probe", seed)), DEFAULT_FIXTURES.get("condition_scale"),
                                     max_bouts=table.deployment()["max_bouts"])
     return {WON: first, LOST: second}.get(field_degree(got), "drawn")      # the band rule has one owner, `seam/ladder.py::field_degree`
 
