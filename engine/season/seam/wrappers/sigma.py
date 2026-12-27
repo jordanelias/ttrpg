@@ -104,7 +104,7 @@ from ...data.rosters import SUCCESSIONS, roster_map                             
 from ...state.gate import seat_on_parent_of                                        # B32.14: the rungs directly beneath a claimed seat's (the gate's one owner of the test)
 from ...state.gate import sworn_to                                                 # B32.14: the persons sworn to a claimed seat
 from ...queries.person_q import _lean, projected_axes                        # B28.02: the one scoring of a deed kind by a person's pursuits (`unwelcome`)
-from ...queries.person_q import _deed_grievance, grievance_fade, held_against                   # B28.05: the one size of the wrongs a person holds (`grievance`, `scar`); BONDS/2: and the grudge he keeps
+from ...queries.person_q import _deed_grievance, grievance_fade, held_against, kept_grudge                   # B28.05: the one size of the wrongs a person holds (`grievance`, `scar`); BONDS/2: and the grudge he keeps
 # ⚠ THE LEAF, NOT THE PACKAGE'S RE-EXPORT. `manifest/providers.py` imports nothing, so no import
 # here closes a loop back into this package (`_entry.py` says the same of the entry lookup);
 # `manifest/registry.py` imports only `data/` and `gaps` and `queries/` is below `seam/`, so the
@@ -1683,7 +1683,7 @@ def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tupl
     fx = w.fixtures
     rest = (*(fx.get(k) for k in ("sworn_bond", "deed_counterparty", "scar_hold", "scar_primary_mass", "confidence_default", "kin_bond")), *grievance_fade(fx, w.tick))
     felt = -sum(float(row[1]) * float(row[2]) for row in held_against(p, referent))
-    size = lambda shift: max(felt, _deed_grievance(p, referent, shift, *rest))
+    size = lambda shift: max(felt, _deed_grievance(p, referent, shift, *rest) + kept_grudge(p, referent))
     plain, shift = size(0.0), fx.get("scar_weight_shift")
     return plain, max(0.0, size(shift) - plain) if shift else 0.0
 
@@ -3090,6 +3090,7 @@ class _Believed:
                     held[name] = mid + self.acc * (float(said) - mid)
             shell = copy.copy(self.w.persons[pid])
             shell.attributes, shell.pursuits, shell.conviction, shell.stance, shell.ledger, shell.traits = held, {}, {}, [], [], frozenset()      # B24.35: traits too -- what moves him is no more known than his pursuits (WGM edit 5, the arguer's own knowledge of it, is not built)
+            shell.remembered = {}
             self.shells[pid] = shell
         return self.shells[pid]
 
