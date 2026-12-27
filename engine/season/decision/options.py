@@ -2222,7 +2222,7 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
     if ordered is not None and bags:
         commanded = commanded_read(p, seat)
         bags = [b for b in bags if b.get(ordered, subject if ordered == "subject" else None) in commanded]
-    return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat, fx=fx, tick=tick), fx, tick)
+    return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat, fx=fx, tick=tick), fx)
 
 
 class _Offer:
@@ -2308,24 +2308,27 @@ def takes_from_subject(row: "VerbRow") -> bool:
     return _stores_giver(row) == "subject"
 
 
-def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", tick: int = 0) -> list:
+def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures") -> list:
     """B12b.19 (`07_SE_arc_needs` (b); A-56): A CHOSEN SHARE BECOMES THE BAG'S `amount`. A bag the choice fan gave an `amount_share` (`rosters.yaml: amount_shares`,
-    ranged by `choice_sourced` on `requisition` and `transfer`; a one-member range is never fanned, so a shipped bag carries none and is returned as it was) takes
-    `amount = max(1, stock_known x share // 1000)`, where `stock_known` is the newest `stores:<kind>` claim in HIS OWN ledger about the giving rung (CR-23's stock report,
-    read through `LedgerReader`, the one comparator) -- the rung the row's `stores >= amount` conjunct reads (`of:`: `requisition`'s `subject`, `transfer`'s `from`), never
+    ranged by `choice_sourced` on `requisition`, v19 LEVY: a quarter, a half or all; a one-member range is never fanned) takes
+    `amount = max(1, stock_known x share // 1000)`, where `stock_known` is the LESSER of the newest `stores:<kind>` claim in HIS OWN ledger about the giving rung and the one the belief test
+    reads (weighed and faded, `LedgerReader`): a share of the newest alone can exceed what he believes and form no levy. This replaces whatever `_derive_operand` put in the bag, so a
+    shortfall of the taking store no longer sizes a levy where a share is carried. The giving rung is the one the row's `stores >= amount` conjunct reads (`of:`: `requisition`'s `subject`, `transfer`'s `from`), never
     named by verb. Where he holds no such claim, or the bag names no kind or rung, the amount stays the one the bag already carries (`_derive_operand`: the claim the
     question is about, else the fixtures'). The share is applied after the fan because the fan is where it is chosen; `_operands` has no share until then.
     PERSON-SIDE AND WORLD-FREE: a claim he holds is the only stock he can know, and a refusal at `stores` is what a stale or absent one costs him."""
     if not any(AMOUNT_SHARE_KEY in b for b in bags):
         return bags
     giver = _stores_giver(row)
-    reader = LedgerReader(p.ledger, tick=tick, decay=fx.claim_decay())
+    seen, decay = fade_of(p)
+    reader = LedgerReader(p.ledger, ledger_weigh(p, fx, seen), tick=seen, decay=decay, fades=fx.get("grievance_fades"))
     out = []
     for b in bags:
-        share = b.get(AMOUNT_SHARE_KEY)
-        stock = reader.read(b.get(giver), f"stores:{b.get('kind')}") if share is not None and giver and b.get("kind") else None
-        if isinstance(stock, int) and not isinstance(stock, bool):
-            b = {**b, "amount": max(1, stock * int(share) // 1000)}
+        share, rung, kind = b.get(AMOUNT_SHARE_KEY), b.get(giver) if giver else None, b.get("kind")
+        if share is not None and rung and kind:
+            known = [n for n in (_newest_stores(p, rung).get(kind), reader.read(rung, f"{STOCK_PREDICATE}:{kind}")) if isinstance(n, int) and not isinstance(n, bool) and n > 0]
+            if known:
+                b = {**b, "amount": max(1, min(known) * int(share) // 1000)}        # [GROUNDED: a share is written in thousandths, `rosters.yaml: amount_shares`]
         out.append(b)
     return out
 
