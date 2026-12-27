@@ -60,6 +60,14 @@ lanes:
         behaviour: >-
           A lone traveller's draw leaves an army's occupation as it was. Marching home occupies nothing. A soldier who settles stops occupying. Nobody occupies or may seize a town by living in it; an army that marched in occupies it until it has gone;
           the town's own people stand against an army.
+      - batch: v19 MEANWHILE (2026-12-27)
+        added: 1
+        behaviour: >-
+          While a seated person has their page and has not answered, everyone else at that stretch has already chosen, each once.
+      - batch: v19 MEMORY (2026-12-27)
+        added: 1
+        behaviour: >-
+          A person who forgets a deed keeps the opinion and the grudge it gave them.
   engine:
     base: 1017
     warrants: []
