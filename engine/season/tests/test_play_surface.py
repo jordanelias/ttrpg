@@ -46,14 +46,16 @@ from ..state.carriers import Act, Claim, Person, View
 SEATED = "p_npc_001"
 
 
-_CHOOSER = {}       # the fixtures and the draw `_deliberations`' chooser was built with: what `offer` is handed (it cannot reach them through `(p, v)`)
+_CHOOSER = {}       # the fixtures and the draw `_deliberations`' chooser was built with: what the sheet is built from (`(p, v)` cannot reach them)
 
 
-def _offer(p, v):
-    """The one call of `decision/sheet.py::offer` this file makes: `offer(p, v)` plus the `fx`, `verbs` and `draw` `make_ranker` needs, which are the
-    chooser's own (`offer`'s docstring says why the source's two-argument form cannot carry them)."""
-    from ..decision.sheet import offer
-    return offer(p, v, _CHOOSER["fx"], _CHOOSER["verbs"], _CHOOSER["draw"])
+def _offer(p, v, asked_index=0):
+    """The one call of `decision/sheet.py::offer` this file makes: the sheet `development_space` builds for `(p, v)` with the chooser's own `fx`, `verbs` and `draw`, ranked on question `asked_index`, and its offer."""
+    from ..decision.sheet import development_space, offer
+    got: list = []
+    ask = (lambda s: asked_index) if asked_index else None
+    development_space(_CHOOSER["fx"], lambda who, verb, subj: f"{who}:{verb}:{subj}", lambda sheet: (got.append(sheet), [])[1], _CHOOSER["verbs"], _CHOOSER["draw"], ask=ask)(p, v, None, lambda: 5)
+    return offer(p, got[0])
 
 
 def _deliberations(seed: int, per_person=None, limit: int = 10 ** 9, overlay=None):
@@ -277,7 +279,7 @@ def test_development_space_ranks_for_the_picked_question():
             assert all(c.subject not in head or c.subject in mine for c in second.candidates), (p.id, rule, want.id)
             formed[0] += any(c.subject in mine for c in second.candidates)
             assert [a.question.id for a in situation(p, v, lambda: 5).asked] == [q.id for q in v.questions]
-            assert [r.candidate.subject for r in _offer_at(p, v, 1).rows] == [c.subject for c in second.candidates]
+            assert [r.candidate.subject for r in _offer(p, v, 1).rows] == [c.subject for c in second.candidates]
             for ask, q in ((None, v.question), (lambda s: 0, v.question), (lambda s: 1, want)):
                 scenes = under(ask, take_ranked)[1]
                 assert all(sc.occasion is q for sc in scenes), (p.id, rule, [sc.occasion.id for sc in scenes], q.id)
@@ -288,11 +290,6 @@ def test_development_space_ranks_for_the_picked_question():
     arm("first")
     assert seen["first"][0] == 40, f"only {seen['first'][0]} deliberations asked two questions at the shipped rule: the arm did not run"
     assert seen["first"][1] >= 1 and seen["first"][2] >= 1, "a pick of the second question formed no candidate on it at the shipped rule: the arm observed nothing"
-
-
-def _offer_at(p, v, asked_index):
-    from ..decision.sheet import offer
-    return offer(p, v, _CHOOSER["fx"], _CHOOSER["verbs"], _CHOOSER["draw"], asked_index)
 
 
 # -- gate 3 of `11_GO_fidelity_and_campaign_modes` (B34.08) ------------------------------------------------------
