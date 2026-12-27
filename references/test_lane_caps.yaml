@@ -29,11 +29,23 @@ lanes:
         behaviour: >-
           An army that outnumbers the walls shuts a town in, hungry, and its holder may yield after a season; one that does not is refused; the holder's won relief breaks the siege;
           a besieger its treasury cannot feed goes home; a colleague's march does not carry him off.
+      - batch: v19 WORDS (2026-12-27)
+        added: 3
+        behaviour: >-
+          the chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing; a claim and a fight name the right doer
       - batch: v19 COURT NAMED (2026-12-27)
         added: 4
         behaviour: >-
           a case with a court waits for that court's sitting and no lesser seat rules it; a case opened by the act alone names its court by the opening seat and is ruled on there (a lay case and a Church one); a court with too few judges to
           sit is not named and the case file says why
+      - batch: v19 PINS repair (2026-12-27)
+        added: 1
+        behaviour: >-
+          the offer taken whole on the development sheet stamps what decided each scene, as the automated chooser does; a meeting put off past the season keeps that note
+      - batch: v19 DELIVERED (2026-12-27)
+        added: 3
+        behaviour: >-
+          a covenant drawn up apart reaches its addressee by the post, he asks himself about it, and his word on it binds; his answer reaches the maker only when its road is run; an accord read by post binds land
       - batch: v19 AGREEMENTS (2026-12-27)
         added: 7
         behaviour: >-
@@ -60,6 +72,12 @@ lanes:
         behaviour: >-
           A lone traveller's draw leaves an army's occupation as it was. Marching home occupies nothing. A soldier who settles stops occupying. Nobody occupies or may seize a town by living in it; an army that marched in occupies it until it has gone;
           the town's own people stand against an army.
+      - batch: v19 WOUNDS (2026-12-27)
+        added: 7
+        behaviour: >-
+          a named person mends one step each whole season without a new hurt; near death a person is kept (a crowd is not) and an act chosen before is not done; a duel on
+          agreed terms leaves nobody near death or marked; a fight to the death marks once; a lost field cuts no person of name and holds those who fail to get away where the
+          winner's seat can release them; from a sick bed one speaks and does nothing that takes a body
       - batch: v19 MEANWHILE (2026-12-27)
         added: 1
         behaviour: >-

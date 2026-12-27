@@ -369,6 +369,7 @@ def test_a_second_levy_into_the_same_treasury_raises_the_next_fields_troops(monk
     w = _world(True, treasury_a={"salt": 10}, treasury_b={"grain": 100, "salt": 100})   # B12b.24: the driver refuses the arm where no treasury holds one ration, and each march debits the defender's too, so the defender's holds enough for both marches, and the attacker's grain is what the levies fill
     give_men(w, ACTOR, SEAT, weight=4)    # v19 TOWN WALLS: a cohort bled by the first field still has the two men the second levy provisions
     _manned(w)
+    w.fixtures = w.fixtures.sweep("escape_ob", {"field": -99.0, "stormed": -99.0})     # WOUNDS: nobody of the marchers is taken, so both levies field everyone
     w.fixtures = w.fixtures.sweep("march_cap_per_territory", 0)   # B21b.01: two marches into one territory in one tick; the cap off (control), this test is not about it
     w.rungs[LARDER].stores = {"grain": 20}
     assert [e.kind for e in _fold(w, _requisition("rq1", 2))] == ["requisition.taken"]

@@ -30,7 +30,7 @@ from .. import manifest
 from ..data.verbs import VERB_TABLE, VerbRow
 from ..manifest.registry import OPPOSED_BY_HOLDER, OPPOSED_BY_KEEPER
 from ..queries.world_q import (
-    ancestry, DETAIN_KIND, field_defender, governing_hold, may_march, hold_force, is_field_kind, marching, marching_host, place_of, restrained,
+    ancestry, field_defender, governing_hold, hold_force, is_field_kind, march_origin, marching, marching_host, may_march, held_in_place, place_of,
 )
 from .predicates import office_named_by
 from ..state.carriers import Act, Event
@@ -157,7 +157,7 @@ def sides_of(w: World, a: Act, target: Optional[str],
         host = [p.id for p in w.persons.values() if (on := marching(p)) is not None and on.id == a.id]
         if host:
             # WAR/4 asked again the day the army comes up: its commander may have died on the road, and names alone take nothing
-            up = sorted(p for p in host if not restrained(w, p, DETAIN_KIND))
+            up = sorted(p for p in host if not held_in_place(w, p))
             return (up if may_march(w, faction, up) else [], field_defender(w, a.via, target), target)
         # ED-IN-0306 phase 5: the origin is the nearest place a march can reach in the actor's home chain -- a
         # settlement for anyone housed in one, the territory itself for an army that has arrived at it and so lives
@@ -171,6 +171,7 @@ def sides_of(w: World, a: Act, target: Optional[str],
         claimants = marching_host(w, a.actor, a.via)
         # v9 SC-03a (#453 §10.4 step 3, K-53): A PRISONER IS NOT IN THE ARMY: every claimant holding a live `detain` is excluded (`world_q.restrained`, the custody's one read), order
         # kept, as the readings above and the defenders' `mustered` (B22.35) leave him out.
+        claimants = [p for p in claimants if not held_in_place(w, p)]
         # WAR/4: A MARCH NEEDS MEN. A host of people of name alone is nobody: the row's empty-army refusal answers it
         if not may_march(w, faction, claimants):
             claimants = []

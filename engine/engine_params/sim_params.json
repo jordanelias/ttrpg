@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 630,
-    "uncited": 508,
+    "total": 631,
+    "uncited": 509,
     "of_which_assumption_grade": 7
   },
-  "count": 630,
+  "count": 631,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 67,
+    "engine.season": 68,
     "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
@@ -336,6 +336,17 @@
       "module": "engine.season",
       "file": "engine/season/decision/choose.py",
       "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.SPOKE_CLOSE",
+      "name": "SPOKE_CLOSE",
+      "value": 0.75,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/decision/choose.py",
+      "note": "[JUSTIFIED: a telling threshold, read by the chronicle's record alone; nothing is chosen by it]",
       "citation": null,
       "citation_grade": null
     },
@@ -4194,17 +4205,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.recovery_step",
-      "name": "recovery_step",
-      "value": 50,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-1246`, swept 25 / 50 / 100",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.lattice_coupling",
       "name": "lattice_coupling",
       "value": 0,
@@ -4415,6 +4415,20 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-567`, swept 1.2 / 2.4 (seed value, read only under `drawn`) / 4.8",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.escape_ob",
+      "name": "escape_ob",
+      "value": {
+        "field": 2.4,
+        "stormed": 3.4
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },

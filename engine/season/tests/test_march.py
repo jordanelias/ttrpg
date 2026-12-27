@@ -616,6 +616,7 @@ def test_in13_exit_i_won_through_the_gate_leaves_the_claimants_mustered_at_the_t
     attackers = world_q.mustered(w, "set_s_014", CROWN)
     defenders = world_q.mustered(w, "set_s_036", CHURCH)
     assert world_q.mustered(w, "set_s_036", CROWN) == [], "fixture: the Crown already stands there"
+    _weigh(w, defenders, 2)                  # WOUNDS: a crowd beaten here stays; a person of name may be taken (`test_wounds.py`)
     act = _march_act("p_npc_033", "set_s_036", "off_spymaster")
     res = Resolution("Won", {"parties": {"claimants": attackers, "subject_members": defenders},
                              "result": field_outcome(1.0, 0.5, defender_out=True)})
@@ -729,6 +730,7 @@ def _drawn_fold(w, model=None):
     attackers = world_q.mustered(w, "set_s_014", CROWN)
     defenders = world_q.mustered(w, "set_s_036", CHURCH)
     assert len(attackers) == 2 and len(defenders) == 6, f"fixture moved ({attackers}, {defenders}): re-read it"
+    _weigh(w, attackers + defenders, 2)      # WOUNDS: a field cuts crowds by their share; a person of name it never does (`test_wounds.py`)
     snap = {pid: (w.persons[pid].body, list(w.persons[pid].stance or []), [t.id for t in w.tenures if t.subject == pid and t.kind == "contain"],
                   world_q.home_of(w).get(pid)) for pid in attackers + defenders}
     res = Resolution("Drawn", {"parties": {"claimants": attackers, "subject_members": defenders},
@@ -787,6 +789,7 @@ def test_a_drawn_field_returns_each_army_to_its_station():
 def _fold_planted(w, degree, outcome, claimants, defenders, fielded=None):
     """A constructed `degree` carrying `outcome` (a planted `FieldOutcome`) folded through the real driver at ENCOUNTER, the
     effect, the fold and the gate real. `fielded` names the cohorts each side drew from, as the provider's `parties` does."""
+    _weigh(w, claimants + defenders, 2)      # WOUNDS: crowds, not people of name
     parties = {"claimants": claimants, "subject_members": defenders}
     if fielded is not None:
         parties["fielded"] = fielded
@@ -1262,6 +1265,7 @@ def test_in13_exit_vii_an_opposed_won_removes_no_defender_and_the_seizure_is_adm
     _patch_won(monkeypatch)
     w = _manned(_no_resident_crown(build_realm(0)))
     defenders = world_q.mustered(w, "set_s_036", CHURCH)
+    _weigh(w, defenders, 2)                  # WOUNDS: a crowd beaten here stays; a person of name may be taken (`test_wounds.py`)
     events = _fold_one(w, _march_act("p_npc_033", "set_s_036", "off_spymaster"))
     kinds = [(e.kind, e.degree) for e in events]
     assert ("field.won", "Won") in kinds and ("army.arrived", "Won") in kinds, kinds

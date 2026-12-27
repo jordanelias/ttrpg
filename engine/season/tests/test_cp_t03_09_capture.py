@@ -116,11 +116,11 @@ def test_the_opener_is_credited_to_capture_and_not_to_the_fights_it_shares_wound
 
 
 def test_duel_terms_names_capture_and_accept_and_is_checked_against_the_engines_tuple_not_redeclared():
-    assert DUEL_TERMS_BY_VERB == {"capture": "yield", "accept": "blood"}     # v11 CR-87 added `accept: blood`
+    assert DUEL_TERMS_BY_VERB == {"capture": "force", "accept": "blood"}     # v11 CR-87 added `accept: blood`; WOUNDS: `force` stops as `yield`
     assert combat.engine() is not None, "the combat engine did not load"
     # by name, inside the function: `test_importing_every_engine_module_pulls_in_no_subsystem` fails on a module-scope import and the ratchet counts a written one
     wrapper = importlib.import_module("modules.combat.wrapper")
-    assert all(t in wrapper.DUEL_TERMS for t in DUEL_TERMS_BY_VERB.values())
+    assert all(combat.STOPS_AS.get(t, t) in wrapper.DUEL_TERMS for t in DUEL_TERMS_BY_VERB.values())
     w, _ = _world()
     with mock.patch.dict(DUEL_TERMS_BY_VERB, {"capture": "mercy"}):          # a term the engine does not name
         with pytest.raises(Forbidden) as e:
@@ -142,7 +142,7 @@ def test_combat_input_fills_terms_from_the_roster_by_verb_and_nothing_else_does(
     w, _ = _world()
     got = {v: combat.combat_input(w, [ACTOR, CAPTIVE], v).terms for v in ("fight", "accept", "capture")}
     assert got == {"fight": "death", "accept": "blood", "capture": "yield"}, got    # `accept`: v11 CR-87
-    assert combat.duel_terms_of("fight") is None and combat.duel_terms_of("capture") == "yield"
+    assert combat.duel_terms_of("fight") is None and combat.duel_terms_of("capture") == "force"
 
 
 def test_the_sampler_is_called_with_the_same_terms():
