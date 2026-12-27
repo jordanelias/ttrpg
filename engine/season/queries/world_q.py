@@ -111,7 +111,7 @@ from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds
 from .person_q import forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
-from .person_q import stands_for, held_against, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
+from .person_q import stands_for, held_against, holds_kept, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
 from .person_q import ABOUT_KEYS, aggrieved_toward, believed_holder   # B51.04: the one predicate of a person's own grievance, and the held_by reader
 # v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
 # v11 CR-35 (B21c.02): the seat a docketed election names is its petition's about-key (`petitioned_seat`).
@@ -5844,7 +5844,8 @@ def opinion_of(w: World, p: Person, faction: str) -> float:
 
 def faction_regarded(w: World, p: Person, faction: str) -> tuple:
     """WHOM `p` REGARDS ON A FACTION'S BEHALF -- `opinion_of`'s regard term's input, and the persons whose mention turns `p` toward it (B21b.08's leave
-    body asks the same set): the faction's PRESENT head (`head`, a succession moves it) or, where it has none, the subject of its creed Proposition (a
+    body asks the same set; a member known only through forgotten deeds is one of `p.remembered`, so one whose forgotten deed weighed nothing leaves
+    the set, a stated limit): the faction's PRESENT head (`head`, a succession moves it) or, where it has none, the subject of its creed Proposition (a
     living person), then every doer `p`'s OWN ledger names (`person_q.deed_doers` over every deed kind) who is a live member of it. `p` himself never."""
     inside = set(members(w, faction))
     creed = w.propositions.get(faction)
@@ -5855,7 +5856,8 @@ def faction_regarded(w: World, p: Person, faction: str) -> tuple:
               else creed.subject if (creed is not None and HEAD_SEAT.get(name) is None and creed.subject in w.persons) else None)
     return tuple(x for x in dict.fromkeys(
         ((leader,) if leader is not None else ())
-        + tuple(d for d in deed_doers(p.ledger, {"kinds": DEED_KINDS}, p.id) if d in inside))
+        + tuple(d for d in deed_doers(p.ledger, {"kinds": DEED_KINDS}, p.id) if d in inside)
+        + tuple(d for d in p.remembered if d in inside))
         if x != p.id)
 
 
@@ -7071,7 +7073,7 @@ def holds_against(w: World, p: Person, who: str) -> bool:
     """REFUSE/2: DOES `p` HOLD ANYTHING AGAINST `who` TO FORGIVE -- a stance row of his own (`held_against`) or a wrong (`holds_dispute`, at the World's fixtures). One owner,
     asked by `forgive`'s cell (`forgivable`) and by `_eff_forgive`."""
     fx = w.fixtures
-    return bool(held_against(p, who)) or holds_dispute(p, who, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
+    return bool(held_against(p, who)) or holds_kept(p, who) or holds_dispute(p, who, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
                                                        fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick))     # B51.08: faded
 
 
@@ -12173,7 +12175,23 @@ class Trouble(NamedTuple):
 
 
 def troubles(w: World, strands: Optional[tuple] = None) -> list:
-    """THE ONE READING OF THE TROUBLES (S3c): one `Trouble` per matter, in the log order of its opening, computed when read, stored nowhere.
+    """`_read_troubles`, with its LAST answer kept while the world has not moved: no write, no Event, no tie added, removed or edited, the same season.
+    Held as `state/containment.py::_view` holds the tie view: in the barrier's cache (so `discard_caches` drops it, and a world edited by hand
+    must be discarded), checked against a stamp, read and never built inside a parallel map. A caller that hands its own `strands` is read afresh."""
+    if strands is not None:
+        return _read_troubles(w, strands)
+    stamp = (w.tick, len(w.log), len(w.writes), w.tenure_extent(), sum(t._v for t in w.tenures))     # `_v`: a tie edited in place counts
+    kept = (w.barrier_cache_get("troubles") or []) if w.in_parallel_map else w.cache_at_barrier("troubles", list)
+    if kept and kept[0] == stamp:
+        return list(kept[1])
+    out = _read_troubles(w)
+    if not w.in_parallel_map:
+        kept[:] = (stamp, out)
+    return list(out)
+
+
+def _read_troubles(w: World, strands: Optional[tuple] = None) -> list:
+    """THE ONE READING OF THE TROUBLES (S3c): one `Trouble` per matter, in the log order of its opening, computed when read, stored nowhere but `troubles`' last answer.
     STATED LIMITS, each of the live world read over the old log. The Tenures an Event names are read from the live store, and a dead person's
     are dropped (`state/world.py`): the commit of a dead joiner is not read, nor a captive who died held (the trouble then dates from its closing act). A WAR's row is
     open while `at_war`'s predicate holds it live (`_war_row`), its heir included; a closed one may be held open for a captive (S3d).

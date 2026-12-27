@@ -9,15 +9,17 @@ A real child process, driven through its pipes by a scripted client. Two tests, 
 Sized to one short season (`STRETCHES`) at seed 0 and three seats: a seat's offer is what the pipe carries, and the seed-1 and
 seed-2 realms are the same code on other data, so a longer or wider run observes nothing the first does not.
 """
+import io
 import json
 import subprocess
 import sys
 
 import pytest
 
+from engine.season import decision
 from engine.season.boot.realm import build_realm
 from engine.season.data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES
-from engine.season.harness.play_surface import surface_trace
+from engine.season.harness.play_surface import serve, surface_trace
 
 SEED, SEASONS, SEAT_COUNT = 0, 1, 3
 STRETCHES = 2                  # of the shipped 5 (`Fixtures season_laps`): the second round of choosing answers what the first did, and every line of the pipe is crossed in both
@@ -82,3 +84,24 @@ def test_a_client_taking_another_row_reaches_another_hash(reference):
     last = lambda m: [len(m["offer"]["rows"]) - 1] if m["offer"]["rows"] else []
     _, end = _drive(reference["seats"][:1], last)
     assert end["content_hash"] != reference["hash"]
+
+
+def test_the_others_have_chosen_before_the_seats_reply_is_read(monkeypatch):
+    """v19 MEANWHILE (D11 step 1): the seat's line goes out, everyone else chooses, and only then is the reply read. The reply here is none, so the run ends at the first
+    deliberation; the order's moving nothing is the gate test's hash above."""
+    chosen: list = []
+    real = decision.assemble
+    monkeypatch.setattr(decision, "assemble", lambda me, *a, **k: chosen.append(me.id) or real(me, *a, **k))
+    w = build_realm(SEED)
+    persons = [p.id for p in w.persons.values()]
+    seat = persons[len(persons) // 2]           # not first in the store's order, or the old order would pass too
+    at_read: list = []
+
+    class Silent:
+        def readline(self):
+            at_read.extend(chosen)
+            return ""
+
+    assert serve(SEED, SEASONS, (seat,), Silent(), io.StringIO()) is None
+    assert at_read and at_read[0] == seat, "the seat was not asked first"
+    assert sorted(at_read) == sorted(persons), "somebody had not chosen when the reply was read"

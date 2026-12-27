@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 626,
-    "uncited": 504,
+    "total": 627,
+    "uncited": 505,
     "of_which_assumption_grade": 7
   },
-  "count": 626,
+  "count": 627,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 64,
+    "engine.season": 65,
     "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
@@ -786,6 +786,17 @@
       "note": "[JUSTIFIED: V2 p2 §A.2 -- `(want, hold, bond)`: the three sums a stake, a conflict and a lean are the mean of]",
       "citation": "JUSTIFIED: V2 p2 §A.2 -- `(want, hold, bond)`: the three sums a stake, a conflict and a lean are the mean of",
       "citation_grade": "source"
+    },
+    {
+      "key": "engine.season.NOTHING_LEFT",
+      "name": "NOTHING_LEFT",
+      "value": 1e-09,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/person_q.py",
+      "note": "[GROUNDED: float residue of the products in `_kept` and `fade_kept`, not a tuned value; opinions are of order 0.01 to 5]",
+      "citation": null,
+      "citation_grade": null
     },
     {
       "key": "engine.season.OBLIGE_TIE",
