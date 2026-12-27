@@ -30,9 +30,12 @@ INSTRUMENTS_YAML = files.INSTRUMENTS_YAML
 # (`data/arrangements.py::_CLOSE_VALUES`' reason): a designer adds a form by adding a row, never a value here.
 # ---------------------------------------------------------------------------
 _TOP_KEYS = frozenset({"bare", "forms"})
-_FORM_KEYS = frozenset({"id", "made_by", "grantor_act", "term", "lapse", "due", "forbears", "grade", "source"})
+_FORM_KEYS = frozenset({"id", "made_by", "grantor_act", "offered_when", "term", "lapse", "due", "forbears", "grade", "source"})
 _DUE_KEYS = frozenset({"by", "kind", "every", "to"})
 _FORBEAR_KEYS = frozenset({"by", "kind", "over"})
+#: the reasons a form is offered; `decision/options.py::FORM_REASONS` reads each, and is held to this set where it is built
+OFFERED_WHEN = frozenset({"war_other_side", "head_accepting", "to_lower_unsworn", "holds_land", "rules_a_place", "commands_men", "to_officer", "beaten_them",
+                          "beaten_by_them", "never"})
 MADE_BY = frozenset({"issue", "covenant"})           # the verbs whose mint may name a form (`rosters.yaml: choice_sourced` fans `form` on exactly these)
 SIDES = frozenset({"grantor", "grantee"})            # the instrument's maker; each person its `to` names
 DUE_PLACES = frozenset({"grantor_rung", "grant_ground"})
@@ -59,6 +62,7 @@ class Form:
     id: str
     made_by: str
     grantor_act: str
+    offered_when: str
     term: Optional[int]
     lapse: str
     due: tuple
@@ -120,6 +124,7 @@ def load_form(row, deed_kinds: frozenset) -> Form:
     _need(row, _FORM_KEYS, name, "form")
     _refuse_not_in(name, "made_by", row["made_by"], MADE_BY, "a verb that mints a form")
     _refuse_not_in(name, "grantor_act", row["grantor_act"], REMIT_ACTS, "a `rosters.yaml: remit_acts` member")
+    _refuse_not_in(name, "offered_when", row["offered_when"], OFFERED_WHEN, "a reason a form is offered")
     term = row["term"]
     if term is not None and not _positive_int(term):
         raise SystemExit(f"instruments.yaml: {name!r} has `term: {term!r}`, neither a positive whole number of seasons nor null.")
@@ -134,7 +139,7 @@ def load_form(row, deed_kinds: frozenset) -> Form:
     forbears = tuple(_clause(name, c, _FORBEAR_KEYS, deed_kinds) for c in row["forbears"])
     if not due and not forbears:
         raise SystemExit(f"instruments.yaml: {name!r} carries no clause; a form with none is the bare decree, which is no form.")
-    return Form(name, row["made_by"], row["grantor_act"], term, row["lapse"], due, forbears, row["grade"], row["source"])
+    return Form(name, row["made_by"], row["grantor_act"], row["offered_when"], term, row["lapse"], due, forbears, row["grade"], row["source"])
 
 
 def load_bare(doc) -> frozenset:

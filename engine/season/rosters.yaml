@@ -1304,7 +1304,13 @@ rosters:
       equal by a TEST (`engine/season/tests/test_pc10b_challenge_record.py`), never by an import and never re-declared
       unchecked. `_eff_challenge` refuses a `stakes` outside it; a computed challenge names none, and its duel is fought
       under `duel_terms`' `accept` line, `blood` since v11 CR-87. [ASSUMPTION; medium; Jordan to correct -- the three
-      terms; revert: no terms, a duel is lethal, as before.]
+      terms; revert: no terms, a duel is lethal, as before.] v19 FORMS (decision C9): `when` is the reason a challenger would name each term (`decision/options.py::_form_fan`):
+      `any` always; `grave_wrong` when the wrongs they hold against the challenged reach `betrayal_band`; `hatred` when what they hold against them is at or below
+      `enmity_floor`. [ASSUMPTION; Jordan to correct; revert: drop `when`]
+    when:
+      yield: grave_wrong
+      blood: any
+      death: hatred
     values: [yield, blood, death]
 
   mortal_causes:

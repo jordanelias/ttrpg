@@ -15,6 +15,12 @@
 #   id           the form's name
 #   made_by      issue | covenant: the verb whose act mints an instrument of this form
 #   grantor_act  a `remit_acts` member the exercised seat's grant must carry for the form to be offered (`decision/options.py`'s form fan)
+#   offered_when the reason a person would draw it up, a closed name `decision/options.py::_form_fan` reads off what that person knows (FORMS, v19; decision C9):
+#                war_other_side: on a war they heard declared, to someone not of their side. head_accepting: they hold the highest head seat, `to` another head, on no war and
+#                no creed. to_lower_unsworn: `to` stands lower and holds no seat of their faction. holds_land: they hold a territory. rules_a_place: they hold a seat.
+#                commands_men: the seat's grant carries `dispatch`. to_officer: `to` holds a seat of their faction. beaten_them: they have won a field or a place and `to` is
+#                not of their side. beaten_by_them: war_other_side, and `to` has won a field or a place. never: not offered (a ward needs an age the game does not hold).
+#                [ASSUMPTION; Jordan to correct; revert: drop the column]
 #   term         seasons the instrument runs from its making, or null (it runs while its making stands: a covenant while both keep their word, a writ while
 #                its stages are unmatured) -- read by `world_q.in_force`
 #   lapse        reverts | stands: whether it still binds once its term has run -- read by `world_q.in_force`
@@ -33,15 +39,16 @@
 # them (`warrant`, `avoidance`, `interdict`, `tithe`, `debt`) are not landed either.
 # [ASSUMPTION; medium; Jordan to correct; revert: delete this file, `data/instruments.py` and the `form` content key, and `issue` and `covenant` mint bare.]
 
-# THE VERBS WHOSE ACT MAY NAME NO FORM (v12 B32.05; COL_A edit 4, "plus the empty choice for `issue` (a bare decree)"): `decision/options.py::_form_fan` keeps the bare bag for
+# THE VERBS WHOSE ACT MAY NAME NO FORM (v12 B32.05; none since v19 FORMS: a decree that says nothing is not offered): `decision/options.py::_form_fan` keeps the bare bag for
 # these beside one bag per form. A verb not listed always names a form (a covenant is the drawing-up of one). A subset of the `made_by` verbs, refused otherwise.
-bare: [issue]
+bare: []
 
 forms:
   # ---- THE TEN OF `audits/15_INSTITUTIONS_COLONIAL.md` §4.3 (COL_A edit 1), as SYN_A §1 changes them, less the cells the header names. ----
   - id:          homage
     made_by:     covenant
     grantor_act: issue
+    offered_when: to_lower_unsworn
     term:        null            # SYN_A: no term -- it runs for the two holders' lives
     lapse:       reverts
     due:
@@ -56,6 +63,7 @@ forms:
   - id:          land_grant
     made_by:     issue
     grantor_act: issue
+    offered_when: holds_land
     term:        null
     lapse:       reverts
     due:
@@ -68,6 +76,7 @@ forms:
   - id:          march
     made_by:     issue
     grantor_act: issue
+    offered_when: commands_men
     term:        null
     lapse:       reverts
     due:
@@ -82,6 +91,7 @@ forms:
   - id:          peace
     made_by:     covenant
     grantor_act: issue
+    offered_when: war_other_side
     term:        null
     lapse:       reverts
     due:         []
@@ -95,6 +105,7 @@ forms:
   - id:          peace_letter
     made_by:     covenant
     grantor_act: issue
+    offered_when: war_other_side
     term:        null
     lapse:       reverts
     due:         []
@@ -108,6 +119,7 @@ forms:
   - id:          accord
     made_by:     covenant
     grantor_act: issue
+    offered_when: head_accepting
     term:        null
     lapse:       reverts
     due:         []
@@ -119,6 +131,7 @@ forms:
   - id:          farm
     made_by:     covenant
     grantor_act: issue
+    offered_when: holds_land
     term:        4
     lapse:       reverts
     due:
@@ -132,6 +145,7 @@ forms:
   - id:          charter
     made_by:     issue
     grantor_act: issue
+    offered_when: rules_a_place
     term:        null
     lapse:       reverts
     due:
@@ -145,6 +159,7 @@ forms:
   - id:          staple
     made_by:     issue
     grantor_act: issue
+    offered_when: rules_a_place
     term:        null
     lapse:       reverts
     due:
@@ -157,6 +172,7 @@ forms:
   - id:          immunity
     made_by:     issue
     grantor_act: issue
+    offered_when: rules_a_place
     term:        null
     lapse:       reverts
     due:         []
@@ -170,6 +186,7 @@ forms:
   - id:          tribute
     made_by:     covenant
     grantor_act: issue
+    offered_when: beaten_them
     term:        null
     lapse:       reverts
     due:
@@ -182,6 +199,7 @@ forms:
   - id:          wardship
     made_by:     covenant
     grantor_act: issue
+    offered_when: never
     term:        null
     lapse:       reverts
     due:
@@ -194,6 +212,7 @@ forms:
   - id:          capitulation
     made_by:     covenant
     grantor_act: issue
+    offered_when: beaten_by_them
     term:        null
     lapse:       reverts
     due:
@@ -208,6 +227,7 @@ forms:
   - id:          commission
     made_by:     issue
     grantor_act: confer
+    offered_when: to_officer
     term:        null            # the conferred hold's own term (FA-P3)
     lapse:       reverts
     due:

@@ -38,11 +38,11 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
 from ..data.days import LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.requires import ISSUER_SEAT_KEY
-from ..data.rosters import CHALLENGE_KIND, RUNG_KINDS, STANCE_MAX, collection_class
+from ..data.rosters import CHALLENGE_KIND, FORM_KEY, ORDER_RETREAT_KEY, STAKES_KEY, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
-    CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, VERB_TABLE, act_key, align, align_choice, choice_values, opportunity_key,
+    AMOUNT_SHARE_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, MARCH_POSTURE_KEY, QUESTIONING_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
     counterparty_of, prize_step,
 )
 from ..gaps import Unspecified
@@ -676,25 +676,67 @@ def _npc_effort_arm(fx: "Fixtures") -> str:
     return arm
 
 
-def settle_confidences(cands: list, scores: dict) -> tuple:
+def _content(c: "Candidate") -> str:
+    """THE WHOLE CONTENT OF A CHOICE, as one key: what its noise is drawn on and what orders an exact tie, so no list's order ever does (FORMS, v19). The two
+    rank keys are a candidate's place in a list and are left out."""
+    return repr((c.verb, c.subject, sorted((k, repr(v)) for k, v in (c.operands or {}).items() if k not in (SAID_RANK_KEY, CONCLUDED_RANK_KEY))))
+
+
+def _way_of(c: "Candidate") -> tuple:
+    """WHAT THE WAYS OF ONE THING SHARE: the verb, and `act_key` with every key that says only HOW left out -- the same person, about the same matter, through the same seat."""
+    how = (*WAY_KEYS, VOCATION_SOURCED.get(c.verb))
+    return (c.verb, act_key(c.verb, c.subject, {k: v for k, v in (c.operands or {}).items() if k not in how}))
+
+
+def _drawn(ways: list, appeal: Callable, p: Person, fx: "Fixtures", draw) -> "Candidate":
+    """ONE WAY OF DOING A THING, DRAWN BY HOW MUCH EACH APPEALS (FORMS, v19; decision D15 as the critic corrected it): never simply the best. Gumbel-max on
+    `appeal / temperature`, each way's noise keyed on its whole content, so the order the ways were listed in changes nothing. At temperature 0, or with no draw, there is
+    none: the most appealing, a tie by content."""
+    if len(ways) == 1:
+        return ways[0]
+    tau = own_temperature(p, fx)
+    if tau == 0 or draw is None:
+        return max(ways, key=lambda c: (appeal(c), _content(c)))
+    return max(ways, key=lambda c: (appeal(c) / tau + _gumbel(draw, p.id, f"way:{_content(c)}"), _content(c)))
+
+
+def lead_with_drawn_ways(ranked: list, appeal: Callable, p: Person, fx: "Fixtures", draw) -> list:
+    """IN A SAMPLED ORDER, THE DRAWN WAY OF EACH THING TAKES THE FIRST PLACE ANY OF ITS WAYS HELD; the others follow in the places left, so the sheet still offers them
+    all and `settle_answers` packs the one at the head."""
+    families: dict = {}
+    for i, c in enumerate(ranked):
+        families.setdefault(_way_of(c), []).append(i)
+    out = list(ranked)
+    for places in families.values():
+        if len(places) > 1:
+            ways = [ranked[i] for i in places]
+            lead = _drawn(ways, appeal, p, fx, draw)
+            for i, c in zip(places, [lead, *(c for c in ways if c is not lead)]):
+                out[i] = c
+    return out
+
+
+def settle_confidences(cands: list, scores: dict, p: Optional[Person] = None, fx: Optional["Fixtures"] = None, draw=None) -> tuple:
     """ONE ACT PER OPPORTUNITY, FOR A TELLING'S `in_confidence` (v12 B11.10, `08_FI_02` edit 8): of the Candidates that differ only in whether the telling is made in
     confidence (same verb, subject, hearer, claim and seat -- the same `act_key` once `in_confidence` is left out), only the best-scoring survives, a tie keeping the
     first formed (`False`, `CHOICE_RANGES` order). `settle_efforts` is the precedent: a base and its variants are one opportunity, so one of them stays, and a teller does
     not tell one hearer one thing twice in a scene, once in confidence and once not. A Candidate with no `in_confidence` is its own group, so every other row passes through.
     Returns `(cands, scores)` for the kept set, `scores` keyed on `id(c)` as `score_order` wants."""
-    best: dict = {}
+    families: dict = {}
     for c in cands:
         ops = c.operands or {}
         if ops.get(IN_CONFIDENCE_KEY) is None:
             continue
-        key = (c.verb, act_key(c.verb, c.subject, {**ops, IN_CONFIDENCE_KEY: None}))
-        if key not in best or scores[id(c)] > scores[id(best[key])]:
-            best[key] = c
-    if not best:
+        families.setdefault((c.verb, act_key(c.verb, c.subject, {**ops, IN_CONFIDENCE_KEY: None})), []).append(c)
+    if not families:
         return cands, scores
-    kept = [c for c in cands if (c.operands or {}).get(IN_CONFIDENCE_KEY) is None
-            or best[(c.verb, act_key(c.verb, c.subject, {**c.operands, IN_CONFIDENCE_KEY: None}))] is c]
+    one = {id(_drawn(f, lambda c: scores[id(c)], p, fx, draw) if p is not None else max(f, key=lambda c: scores[id(c)])) for f in families.values()}
+    kept = [c for c in cands if (c.operands or {}).get(IN_CONFIDENCE_KEY) is None or id(c) in one]
     return kept, {id(c): scores[id(c)] for c in kept}
+
+
+#: FORMS (v19): THE PAYLOAD KEYS THAT SAY HOW A THING IS DONE AND NOT WHAT; a row's `capability:` vocation key joins them (`_way_of`)
+WAY_KEYS = (FORM_KEY, STAKES_KEY, IN_CONFIDENCE_KEY, QUESTIONING_KEY, AMOUNT_SHARE_KEY, ORDER_RETREAT_KEY, MARCH_POSTURE_KEY, EFFORT)
 
 
 #: B43.11 (ED-FA-0059): THE VERBS THAT ANSWER A WRIT, derived off the rows (the verbs whose `emits` holds a kind of `WRIT_ANSWERED_KINDS`: `comply` and `evade / defy`), never spelt.
@@ -707,14 +749,20 @@ def settle_answers(ranked: list) -> list:
     answers form in one deliberation, before either is witnessed, so without this he complied and defied the one writ in one scene (8 of 8 spine worlds at two seasons). It is applied
     by `release`, the one step both choosers share (`make_chooser`'s and the player's `development_space`), NOT inside `make_ranker`: the sheet still OFFERS both answers, and a player who takes both
     gets the one he named first, so `take_ranked` stays the automated chooser's control.
-    A Candidate that is no answer, or names no writ, passes; a `Ranked` keeps its `decide` and `forgone_of`."""
+    A Candidate that is no answer, or names no writ, passes; a `Ranked` keeps its `decide` and `forgone_of`.
+
+    AND ONE WAY OF ANY OTHER THING (FORMS, v19): of the Candidates that differ only in HOW (`_way_of`: the form of a paper, the stakes of a challenge, how a man is
+    questioned, what is taught) the first stands, which the computed chooser has drawn there by appeal (`lead_with_drawn_ways`)."""
     seen: set = set()
     kept = []
     for c in ranked:
         if c.verb in ANSWER_VERBS and c.subject:
-            if c.subject in seen:
-                continue
-            seen.add(c.subject)
+            key = (ANSWER_VERBS, c.subject)
+        else:
+            key = _way_of(c)
+        if key in seen:
+            continue
+        seen.add(key)
         kept.append(c)
     if len(kept) == len(ranked):
         return ranked
@@ -855,19 +903,19 @@ def settle_conclusions(cands: list, scores: dict, p: Person, fx: "Fixtures", dra
     return kept, {id(c): scores[id(c)] for c in kept}
 
 
-def settle_efforts(cands: list, scores: dict, score: Callable, fx: "Fixtures", most: Optional[Callable] = None) -> tuple:
+def settle_efforts(cands: list, scores: dict, score: Callable, fx: "Fixtures", most: Optional[Callable] = None, p: Optional[Person] = None, draw=None) -> tuple:
     """THE CHOOSER FORMS `effort` (CP-T01-05, NPC half; `H-249`): for each CONTESTED candidate whose believed
     chance can price it (`_writing_bands`), the variants at effort `1 .. interactions_per_scene - 1` are
     ordinary Candidates (`effort` an operand, `carriers.EFFORT`, which `_payload_of` carries to the act and
     to the odds query), scored by the SAME `score` as their base -- so a variant scores higher exactly where
     the believed chance of the bands the term prices rises with the effort (CR-17's factor; this function
-    never asks a chance itself). One act per opportunity: of a base and its variants only the best survives,
-    since they would share one act id.
+    never asks a chance itself). One act per opportunity: of a base and its variants one survives, since they
+    would share one act id, drawn by how much each appeals (`_drawn`, FORMS; with no person or draw given, the best).
 
     THE PRICE. Effort `e` fills `1 + e` slots (`Scene.slots`), so it costs the `e` acts the person does not take
     beside it: a variant scoring `r` is NET of the `e` best-scoring OTHER candidates ranked beneath `r` (the ones
-    its extra slots push out of the scene; a negative score is no loss, so each counts at least 0). It survives only
-    if that net strictly beats the base's own score; a tie keeps the base. With nothing ranked beneath it, effort
+    its extra slots push out of the scene; a negative score is no loss, so each counts at least 0). It is in the draw only
+    if that net strictly beats the base's own score. With nothing ranked beneath it, effort
     displaces nothing and a believed gain is free in slots. No flat bonus: the only thing that lifts a variant is
     the believed chance in the pursuit term. What an effort scene takes (a slot of its meeting, or a day more) is
     `pack_scenes`'s `take()`, through `days_taken`.
@@ -893,7 +941,8 @@ def settle_efforts(cands: list, scores: dict, score: Callable, fx: "Fixtures", m
     kept, kept_scores = [], {}
     for c in cands:
         base = scores[id(c)]
-        best, best_net, best_score = c, base, base
+        worth = {id(c): (base, base)}            # way -> (its appeal, net of what its slots displace; its score)
+        ways = [c]
         if _writing_bands(c) is not None:
             for e in range(1, per):
                 v = Candidate(c.verb, c.subject, {**(c.operands or {}), EFFORT: e})
@@ -903,10 +952,12 @@ def settle_efforts(cands: list, scores: dict, score: Callable, fx: "Fixtures", m
                 if raw <= base:
                     continue                # the price is never negative, so a variant that does not out-score its base cannot win
                 priced = raw - price(raw, base, e)
-                if priced > best_net:
-                    best, best_net, best_score = v, priced, raw
+                if priced > base:
+                    ways.append(v)
+                    worth[id(v)] = (priced, raw)
+        best = (_drawn(ways, lambda v: worth[id(v)][0], p, fx, draw) if p is not None else max(ways, key=lambda v: worth[id(v)][0]))
         kept.append(best)
-        kept_scores[id(best)] = best_score
+        kept_scores[id(best)] = worth[id(best)][1]
     return kept, kept_scores
 
 
@@ -1101,8 +1152,8 @@ def _sample_order(ranked: list, score, p: Person, fx: "Fixtures", draw) -> list:
         # left them in FORMATION order, the sorted person id. A second keyed draw on the counterparty (the operand the row's `counterparty:` names, `counterparty_of`'s one
         # read) orders them; `g` stays the primary key, so a fan's size biases nothing. With no counterparty the second key is the constant `0.0` (not drawn) -- one value for the whole
         # group of candidates that all lack one, so it orders nothing there and formation order stands.
-        cp = counterparty_of(c.verb, c.operands)
-        g2 = _gumbel(draw, p.id, f"choice:{c.verb}:{c.subject or '-'}:{cp}") if cp is not None else 0.0
+        # FORMS (v19): AND ONE KEY MADE FROM THE WHOLE CONTENT, so candidates that differ in anything else (a form, a term) are ordered by the draw and never by the list.
+        g2 = _gumbel(draw, p.id, f"choice:{_content(c)}")
         keyed.append((-(score(c) / tau + g), c.verb, c.subject or "", -g2, c))
     keyed.sort(key=lambda t: t[:4])
     return [t[4] for t in keyed]
@@ -1336,16 +1387,16 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         # the strike leaves standing is kept too, for the fold's `scruple.overridden` (`loop/resolve.py::_scruple_overridden`).
         cands, marked = strike_scruples(p, cands, fx, draw, lambda c: _scores[id(c)])   # (Candidate, margin, score, struck): every candidate with a positive margin
         # CP-T01-05 NPC half: the person may put effort behind a contested act (`npc_effort`); `off` is a no-op.
-        cands, _scores = settle_confidences(cands, _scores)       # B11.10: a telling in confidence and one not are one opportunity
+        cands, _scores = settle_confidences(cands, _scores, p, fx, draw)       # B11.10: a telling in confidence and one not are one opportunity
         cands, _scores = settle_conclusions(cands, _scores, p, fx, draw)    # B11.75: where his ledger names several doers, one suspect, drawn by support
         # At certain odds (`odds` None) no believed chance holds a term down, and one that is a loss is left out: every effort's score is at or under it.
-        cands, _scores = settle_efforts(cands, _scores, score, fx, lambda v: ltr_sum(max(0.0, t) for t in score_terms(p, v, fx, memo, None, q)))
+        cands, _scores = settle_efforts(cands, _scores, score, fx, lambda v: ltr_sum(max(0.0, t) for t in score_terms(p, v, fx, memo, None, q)), p, draw)
         ranked = score_order(cands, _scores)
         # ⚠ KEYED ON `id(c)` AND THAT IS SAFE HERE, NARROWLY: `cands` holds every Candidate alive
         # for the whole of this call, so no id can be recycled underneath the dict. A Candidate is
         # not guaranteed hashable and `(verb, subject)` is not guaranteed unique, so neither is a
         # key this can use.
-        sampled = _sample_order(ranked, lambda c: _scores[id(c)], p, fx, draw)
+        sampled = lead_with_drawn_ways(_sample_order(ranked, lambda c: _scores[id(c)], p, fx, draw), lambda c: _scores[id(c)], p, fx, draw)
         if watch is not None:
             # B09.13: an OBSERVER. Copies, so a watcher that mutates what it is handed changes nothing packed; the return is ignored.
             # `_terms[id(c)]` is the entry `score(c)` last wrote for a LIVE `c` (a kept effort variant stays alive, so its id is not reused).

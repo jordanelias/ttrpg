@@ -24,9 +24,10 @@ from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, 
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
+from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY, territory_rung_id
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
-from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
-from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
+from ..data.instruments import INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
+from ..data.fixtures import DEFAULT_FIXTURES, UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
@@ -59,7 +60,7 @@ from ..queries.person_q import (
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news,
     _judgement_factor, _judgement_rows,
-    BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, seat_rank,      # B21d.05: the duty decline's readers
+    BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
 )
 from ..data.goals import org_faction         # B21d.05: a seat's faction (`_duty_exempt`), the one rule
@@ -1129,6 +1130,12 @@ def _defence_context(p: Person, q: Question, r: str, records: list, memo: dict) 
     return r in memo["attackers"]
 
 
+def _hates(p: Person, r: str, fx: "Fixtures") -> bool:
+    """HOSTILITY: `p`'s own rows against `r`, summed as `stance_toward` sums and read as a share of `STANCE_MAX` clamped at -1, at or below `Fixtures enmity_floor`."""
+    against = held_against(p, r)
+    return bool(against) and max(-1.0, sum(float(row[1]) * float(row[2]) for row in against) / STANCE_MAX) <= fx.get("enmity_floor")
+
+
 @_context("enmity")
 def _enmity_context(p: Person, q: Question, r: str, records: list, memo: dict) -> bool:
     """ENMITY (v12 B37.13, A-16; the doer's side of ED-IN-0337's criminal context) [ASSUMPTION; medium; Jordan to correct; revert: drop
@@ -1139,11 +1146,8 @@ def _enmity_context(p: Person, q: Question, r: str, records: list, memo: dict) -
     sums (valence x weight) and read as a share of `STANCE_MAX` clamped at -1, at or below `Fixtures enmity_floor`. No new relation is
     stored. The clamp makes any floor below -1 unreachable: that is the control (-2.0, H-1321's revert), where the context never holds;
     B98.50 ships -0.08."""
-    against = held_against(p, r)
-    if not against:
-        return False
     fx = memo["fx"]                   # the caller's params registry (the World's), never the shipped default: `enmity` reads one owner
-    if max(-1.0, sum(float(row[1]) * float(row[2]) for row in against) / STANCE_MAX) > fx.get("enmity_floor"):
+    if not _hates(p, r, fx):
         return False
     if "rivals" not in memo:           # depends on the actor alone, never on `r`: one pass over the successions per call
         held = _held_objects(p)
@@ -2204,38 +2208,80 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
     if ordered is not None and bags:
         commanded = commanded_read(p, seat)
         bags = [b for b in bags if b.get(ordered, subject if ordered == "subject" else None) in commanded]
-    return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat), fx, tick)
+    return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat, fx=fx, tick=tick), fx, tick)
 
 
-def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None) -> list:
+#: the deed kinds that say a side won something from another (`rosters.yaml: standing_routes` dominance, the takings by arms)
+WON_KINDS = frozenset({"field.won", "rung.seized", "place.surrendered"})
+
+
+def _won(p: Person, who: str) -> bool:
+    return any(c.predicate in WON_KINDS for c in attributed_deeds(p.ledger, who))
+
+
+class _Offer:
+    """What one person reads to decide whether there is a reason to draw up a form for `to` on `subject`, through the seat whose grant is `granted`."""
+
+    def __init__(self, p: Person, bags: list, granted: frozenset):
+        self.p, self.granted = p, granted
+        self.wars = {c.subject for c in p.ledger if c.predicate == "war.declared"}
+        self.ours = officers_named(p, office_factions(p))
+        self.seats = frozenset(t.object for t in p.tenures if t.kind == "hold" and t.live)
+        self.heads = (frozenset(h for s in HEAD_SEATS[1:] for h in holders_named(p.ledger, s)) - {p.id}
+                      if HEAD_SEATS and HEAD_SEATS[0] in self.seats else frozenset())      # ACCORD (v17): only the highest head has lands to bind
+
+
+def _war_other_side(o: _Offer, subject, to) -> bool:
+    return subject in o.wars and to not in o.ours
+
+
+#: FORMS (v19, decision C9): ONE READER PER `instruments.yaml: offered_when`, each off what the person knows. A form none of them admits is not on the list.
+FORM_REASONS = {
+    "war_other_side": _war_other_side,
+    "head_accepting": lambda o, s, to: to in o.heads and s not in o.wars and s not in FACTION_BY_PROP,       # on no war and no creed (`_eff_covenant`)
+    "to_lower_unsworn": lambda o, s, to: to is not None and to not in o.ours and named_station(o.p.ledger, to) < own_station(o.p),
+    "holds_land": lambda o, s, to: any(x.startswith(territory_rung_id("")) for x in o.seats),
+    "rules_a_place": lambda o, s, to: bool(o.seats),
+    "commands_men": lambda o, s, to: "dispatch" in o.granted,
+    "to_officer": lambda o, s, to: to in o.ours,
+    "beaten_them": lambda o, s, to: to not in o.ours and _won(o.p, o.p.id),
+    "beaten_by_them": lambda o, s, to: _war_other_side(o, s, to) and _won(o.p, to),
+    "never": lambda o, s, to: False,
+}
+if set(FORM_REASONS) != OFFERED_WHEN:
+    raise ValueError(f"FORM_REASONS reads {sorted(FORM_REASONS)}, `data/instruments.py::OFFERED_WHEN` names {sorted(OFFERED_WHEN)}")
+
+
+def _term_reason(p: Person, when: str, against: str, fx: "Fixtures", tick: int) -> bool:
+    """WHETHER A CHALLENGER HAS THE REASON TO NAME A TERM (`rosters.yaml: challenge_terms: when`)."""
+    if when == "any":
+        return True
+    if when == "grave_wrong":
+        return grievance_against(p, against, fx, tick).total >= fx.get("betrayal_band")
+    if when == "hatred":
+        return _hates(p, against, fx)
+    raise ValueError(f"`rosters.yaml: challenge_terms` names the reason {when!r}, which nothing reads")
+
+
+def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None, *, fx: Optional["Fixtures"] = None, tick: int = 0) -> list:
     """v12 B32.05 (COL_A edit 4): FOR A ROW WHOSE `choice_sourced` LINE NAMES `form` (`issue`, `covenant`), EACH BAG BECOMES ONE PER FORM IT MAY NAME -- the
-    `instruments.yaml` forms the verb makes whose `grantor_act` the exercised seat's grant carries, and the bag as it was for a verb that may make a bare one
-    (`data/instruments.py::forms_made_by`, the one reading). SITE (step 0, recorded): `_fanned_choices` cannot filter a range per candidate -- it fans one
-    closed set (`CHOICE_RANGES`) over every bag alike -- so the filter is here, after it, in its shape: each value rides the bag under its own key, and a bag
-    with no form is the bare decree, keyed as before (`choice_values` reads no `None`).
+    `instruments.yaml` forms the verb makes whose `grantor_act` the exercised seat's grant carries (`data/instruments.py::forms_made_by`, the one reading) AND FOR WHICH
+    THE PERSON HAS A REASON (`offered_when`, `FORM_REASONS`; FORMS, v19). A bag with no such form is not offered: a decree that says nothing is no decree.
+    AND A CHALLENGE'S BAGS (`stakes`) ARE KEPT ONLY FOR A TERM THE CHALLENGER HAS A REASON TO NAME (`challenge_terms: when`).
+    SITE (step 0, recorded): `_fanned_choices` cannot filter a range per candidate -- it fans one closed set (`CHOICE_RANGES`) over every bag alike -- so the filter is here.
     PERSON-SIDE AND WORLD-FREE: the grant is the snapshot on his own `hold` of the seat (`Tenure.granted_acts`), the seat the bag is formed for or, for a
-    Candidate formed without one, the seat the act is exercised through (`exercised_seat`). A row the roster does not fan by `form` returns its bags untouched."""
+    Candidate formed without one, the seat the act is exercised through (`exercised_seat`). A row the roster fans by neither returns its bags untouched."""
+    if STAKES_KEY in CHOICE_SOURCED.get(row.verb, ()):
+        fx = DEFAULT_FIXTURES if fx is None else fx
+        return [b for b in bags if b.get(STAKES_KEY) is None or _term_reason(p, CHALLENGE_TERM_WHEN[b[STAKES_KEY]], b.get("subject"), fx, tick)]
     if FORM_KEY not in CHOICE_SOURCED.get(row.verb, ()) or not bags:
         return bags
     seat = seat if seat is not None else exercised_seat(p, row)
     granted = frozenset(a for t in p.tenures if t.kind == "hold" and t.live and t.object == seat for a in t.granted_acts) if seat else frozenset()
     forms = forms_made_by(row.verb, granted)
-    # BONDS/4 (v17): A PEACE IS OFFERED ONLY ON A WAR HE HAS HEARD DECLARED -- his own ledger's `war.declared` claim on the bag's subject. No World.
-    wars = {c.subject for c in p.ledger if c.predicate == "war.declared"} if not set(PEACE_FORMS).isdisjoint(forms) else frozenset()
-    # ACCORD (v17): THE ACCORD IS OFFERED ONLY TO THE HOLDER OF THE HIGHEST HEAD SEAT, the roster's (`HEAD_SEATS[0]`), read off his own `hold`, and only toward a man his own ledger names on
-    # another faction's head seat (`world_q.bound_to` reads whether he truly heads it): anybody else has no lands to bind.
-    heads: frozenset = frozenset()
-    if ACCORD_FORM in forms and any(t.kind == "hold" and t.live and t.object == HEAD_SEATS[0] for t in p.tenures):
-        heads = frozenset(h for s in HEAD_SEATS[1:] for h in holders_named(p.ledger, s)) - {p.id}
-    # AND NOT TO HIS OWN SIDE: a man his own ledger names on a seat of a faction he holds a seat of.
-    ours = officers_named(p, office_factions(p)) if any(b.get("subject") in wars for b in bags) else {}
-
-    def may(b: dict, f: Optional[str]) -> bool:
-        subject, to = b.get("subject"), b.get("to")
-        if f in PEACE_FORMS:
-            return subject in wars and to not in ours
-        return f != ACCORD_FORM or (to in heads and subject not in wars and subject not in FACTION_BY_PROP)      # on no war and no creed (`_eff_covenant`)
-    return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms if may(b, f)]
+    offer = _Offer(p, bags, granted)
+    return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms
+            if f is None or FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))]
 
 
 def _stores_giver(row: "VerbRow") -> Optional[str]:
