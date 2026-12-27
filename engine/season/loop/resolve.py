@@ -38,7 +38,7 @@ from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
 from ..loop.sides import _contests_of, seat_named_by, sides_of    # `_contests_of` lives in sides.py (B10-08 close)
 from .. import manifest
-from ..data.days import WORK, day_after
+from ..data.days import NO_END, WORK, day_after
 from ..epistemic import WATCH_CHANNEL, observers_for
 from .effects_shared import set_under_way
 from ..data import affiliations as _aff     # read at call time (`_aff.ENGAGEMENT`, `_aff.INCOMPATIBLE`): a rebound table is what is read
@@ -51,7 +51,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (COMPLIANCE_DEFERRED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new
+from ..queries.world_q import CITES_CLAUSE, WorldReader, at_work, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -1907,6 +1907,12 @@ def _set_to_work(self, w: "World", token: Token, a: Act) -> "list | None":
         if not in_custody(p.tenures):
             return None
     row = VERB_TABLE[a.verb]
+    if p.under_way is not None and p.under_way.until == NO_END and at_work(w, p) is not None:      # a man before the walls begins no long work: he would lift his siege by it
+        w.acts.append(a)
+        refused = _act_events(self, w, a, row.refusal_for(WRITE_CLAUSE) or (FOLD_REFUSED,))
+        for e in refused:
+            self.act_of[e.id] = a
+        return refused
     if not in_custody(p.tenures) and not self._admits(w, a, row)[0]:
         return None
     kind, _, fld = row.writes[0].partition(".") if row.writes else ("", "", "")

@@ -255,6 +255,8 @@ def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional
             record = {**record, "units": [*manned[:-1], {**manned[-1], "assigned": [*manned[-1]["assigned"], *home]}]}
         record = {**record, "units": list(record["units"]) + [dict(name=f"{_HOME_UNIT}-{i + 1}", troop_type="light_infantry", role=None, posture=None, target=None,
                   assigned=[(c, share) for c, n in home if (share := n // units + (i < n % units)) > 0]) for i in range(units)]}
+    if record.get("commander_post") is not None and record["commander_post"] not in {sf["name"] for sf in record["units"]}:
+        record = {**record, "commander_post": None}          # the unit he rode with has nobody left: he rides with the rear
     oob = composition.require(world_q.ARMY_ORDER)(ArmyMuster(record, fit))
     if oob is None:
         return None
@@ -467,11 +469,19 @@ def _defence(w: Any, claimants: list, via: Optional[str], rung: str, subject: Op
     no guard and no townsfolk is not defended."""
     # nobody holds the walls against his own side: the army's people, and the marching faction's members and the seat's sworn there, are not counted against it
     attacker = seat_faction(w, via) if via is not None else None
-    theirs = set(claimants) | (set(world_q.members(w, attacker)) | set(world_q.seat_people_at(w, via, rung)) if attacker is not None else set())
+    theirs = {p.id for p in world_q.besiegers(w)} | set(claimants) | (set(world_q.members(w, attacker)) | set(world_q.seat_people_at(w, via, rung)) if attacker is not None else set())
     other = [p for p in world_q.defenders(w, rung, subject) if p not in theirs] if subject is not None else []
     if other and world_q.has_soldiers(w, attacker, claimants) and not world_q.has_soldiers(w, subject, other):
         return []
     return other
+
+
+def _opposed(w: Any, claimants: list, via: Optional[str], rung: str, subject: Optional[str]) -> tuple:
+    """`(siege, who stands against the march)`: for a relief (`world_q.relief_of`) the besiegers outside the walls, else `_defence`. The fold and the estimate both ask it."""
+    siege = world_q.relief_of(w, seat_faction(w, via), rung) if via is not None else None
+    if siege is not None and seat_faction(w, siege.via) == subject:
+        return siege, world_q.siege_host(w, siege)
+    return None, _defence(w, claimants, via, rung, subject)
 
 
 def _tolerated(w: Any, act: Any, rung: str, subject: Optional[str]) -> bool:
@@ -702,10 +712,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     # nobody to muster, which is this function's empty-defence shape, read as such.
     act = _causing_act(w, causes)
     # A RELIEF: the march is on a town of its own that `subject` holds shut; who it meets is the besiegers, outside the walls, and it is a storm whatever it declared [ASSUMPTION; Jordan to correct]
-    siege = world_q.relief_of(w, seat_faction(w, act.via), rung) if act is not None else None
-    if siege is not None and seat_faction(w, siege.via) != subject:
-        siege = None
-    other = world_q.siege_host(w, siege) if siege is not None else _defence(w, claimants, act.via if act is not None else None, rung, subject)
+    siege, other = _opposed(w, claimants, act.via if act is not None else None, rung, subject)
     parties = {"claimants": claimants, "subject_members": other}
     # CP-T04-06: THE POSTURE THE MARCH DECLARED (`rosters.yaml: march_postures`), a payload key read off the marching act, `storm`
     # for an act that declares none. Checked against the roster BEFORE anything is answered, so an unrostered posture (a
@@ -838,7 +845,7 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     if not claimants:
         return dict(status="PARTY-GAP", why="a field battle needs at least one claimant", module=_PROVIDER)
     if believed is None:
-        other = _defence(w, claimants, via, rung, subject)
+        other = _opposed(w, claimants, via, rung, subject)[1]
         empty = not other
     else:
         strength = believed.get("strength")

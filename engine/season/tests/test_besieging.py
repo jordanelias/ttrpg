@@ -73,6 +73,15 @@ def test_an_army_that_does_not_outnumber_the_walls_shuts_nothing_in():
     assert "march.refused" in got and "siege.pressed" not in got and world_q.besiegers(w) == []
 
 
+def test_a_colleagues_march_leaves_the_besieger_before_the_walls():
+    """game-state. A man sitting before the walls is not in the host another seat at his home musters, and is offered neither the town he already presses nor long work that would lift it."""
+    w, d = _world()
+    _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    assert [p.id for p in world_q.besiegers(w)] == [KING]
+    assert KING not in world_q.marching_host(w, "p_npc_036", "off_royal_marshal")
+    assert HAF_TOWN not in world_q.fields_in_reach(w, w.persons[KING])
+
+
 def test_the_holders_relief_breaks_a_siege():
     """game-state. The holder is offered the march on his own town though no war is declared, meets the besiegers, and winning lifts the siege."""
     w, d = _world(seed=2)

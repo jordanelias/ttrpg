@@ -1180,7 +1180,12 @@ def _siege(w: "World", a: "Act", res: "Resolution") -> Change:
             or host_men(w, parties.get("claimants") or (), seat_faction(w, a.via)) <= host_men(w, parties.get("subject_members") or (), field_defender(w, a.via, target))):
         return NO_CHANGE
     u = p.under_way
-    sat = Underway(a, here, here, u.until if u is not None else (w.tick, FIRST_DAY), NO_END)
+    again = u is not None and u.until == NO_END
+    if again and subject_of(u.act) == target:
+        begun = u.begun                 # pressing again keeps the days already sat
+    else:
+        begun = u.until if u is not None and not again else (w.tick, FIRST_DAY)
+    sat = Underway(a, here, here, begun, NO_END)
 
     def perform() -> None:
         p.under_way = sat
