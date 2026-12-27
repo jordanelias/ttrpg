@@ -106,12 +106,12 @@ def test_the_written_body_is_held_under_the_ceiling_and_the_observation_reports_
     assert _held_under_ceiling() == (799, 799, [799])
 
 
-def test_a_felled_party_is_not_marked_and_the_marks_stop_at_the_last_floor():
+def test_a_felled_party_is_not_marked_and_a_person_is_marked_once():
     w = P.tiny_world(GATE)
     _fight(w, party_state(felled=True, wounds=4, max_wounds=3, full=10, left=0))
     assert SUBJECT not in w.persons
     w = P.tiny_world(GATE)
-    for n, want in enumerate((799, 499, 99, 99)):
+    for n, want in enumerate((799, 799)):      # WOUNDS: one lasting mark, once
         _fight(w, party_state(**DEEPEST), aid=f"cp307-{n}")
         assert w.persons[SUBJECT].body_ceiling == want
 
@@ -183,26 +183,28 @@ _SEASON = pathlib.Path(EC.__file__).resolve().parents[1]
 #: `body_ceiling` (checked below, one level up; the caller's `condition_scale` is not checked, since the relay's caller may
 #: read it for another term). Anything else fails.
 _BODY_WRITES = {
-    # `_eff_kill`'s `_wound`: the body `_harm` left, already held under the mark's ceiling (`_marks`).
-    "w.persons[pid].body = body": "lowers",
+    # `Person.hurt`, the one setter every lowering write below goes through; a caller of it is registered by its own line.
+    "self.body = body": "lowers",
+    # `_eff_kill`'s `_wound` (the body `_harm` left, already held under the mark's ceiling, `_marks`) and `_eff_march`'s beaten person of name, one step down.
+    "w.persons[pid].hurt(body, w.tick)": "lowers",
     # `_eff_march`: the losing side's casualties, `total` and `scaled_by_degree` arms.
-    "p.body = 0": "lowers",
+    "p.hurt(0, w.tick)": "lowers",
     # (B17.03: the loser's own part's share, an integer on `condition_scale` clamped to `0..scale` at the write, so it can only hold
     # or lower a body.)
-    "p.body = max(1, int(p.body) * min(scale, max(0, body_share(loser_side, pid))) // scale)": "lowers",
+    "p.hurt(max(1, int(p.body) * min(scale, max(0, body_share(loser_side, pid))) // scale), w.tick)": "lowers",
     # `_eff_march` (CR-24, `field_winner_casualties: engine`): the winners' own casualties, `body` only; `win_share` is clamped
     # to `0..scale` at its one write (`min(scale, max(0, mine))`), so the write can only hold or lower a body.
-    'p.body = 0 if model == "total" else max(1, int(p.body) * win_share[pid] // scale)': "lowers",
+    'p.hurt(0 if model == "total" else max(1, int(p.body) * win_share[pid] // scale), w.tick)': "lowers",
     # `_eff_tend`: a raiser; `whole` is `max(p.body, p.body_ceiling)`.
     "p.body = whole": "raises",
     # `loop/matter.py::_write_body`, the hunger pass's one body write (B12b.14), in the `setattr` form a `.body =` grep misses: it
     # sets the `after` `matter` handed it -- the subsistence fall (`fall.body_after`, a loss) and the fed body's mend (`body_mend`,
     # `min(max(body, body_ceiling), ...)`, a raise to the ceiling), so `matter` must read `body_ceiling`. `_lower_body` (v17 DRW-2, DRW-3: a sickness
     # card, broken ground) relays through it too, `min(was, after, body_ceiling)`.
-    'lambda: setattr(person, "body", after),': "relays",
+    "lambda: person.hurt(after, w.tick),": "relays",
     # `loop/effects_economy.py::_eff_riot` (B38.84), a Failure: the rioter's own body lowered to the next `band_floors.body` floor BENEATH it
     # (`after = max(f for f in floors if f < p.body)`, no write where none lies beneath), so it can only lower a body.
-    "p.body = after": "lowers",
+    "p.hurt(after, w.tick)": "lowers",
 }
 
 _ASSIGN = re.compile(r'^\s*(?:if [^:]+:\s*)?(?:[^;#]*;\s*)*([A-Za-z_][\w.\[\]]*\.body\s*(?:=|-=|\+=)[^=].*?)\s*(?:#.*)?$')
@@ -217,7 +219,7 @@ def _scan(text: str) -> list:
         m = _ASSIGN.match(line)
         if m:
             out.append((n, m.group(1).strip()))
-        elif _SETATTR.search(line):
+        elif _SETATTR.search(line) or ".hurt(" in line and "def hurt" not in line:
             out.append((n, line.strip()))
     return out
 

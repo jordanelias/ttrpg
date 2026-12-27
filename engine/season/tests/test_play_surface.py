@@ -662,7 +662,7 @@ def test_what_is_booked_begins_and_one_that_lapsed_stops_the_days():
     w = _world()
     p = w.persons[DUKE]
     tie = Act("t", WHO, "tie", payload={"subject": DUKE, "to": DUKE})
-    w.booked.append({"act": "t", "asker": WHO, "asked": DUKE, "season": 0, "day": 40, "days": 2, "at": None, "acts": [tie], "occasion": None, "decided": None, "forgone": ()})
+    w.booked.append({"act": "t", "asker": WHO, "asked": DUKE, "season": 0, "day": 40, "days": 2, "at": None, "acts": [tie], "occasion": None, "forgone": ()})
     blank = type("Off", (), {"rows": ()})()
     early = PS.noted(w, p, blank, PS.Kept(), (0, 19, 36))
     assert PS.stop_reasons(p, early, early) == ()
