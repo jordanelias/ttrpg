@@ -187,12 +187,15 @@ def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of(monkeypatch
         q = questions_for(w, p, since=(w.tick, 0))[0]
         return {c.operands["amount"] for c in _options.opening_set(p, _assemble(p, q, 12), q, w.fixtures) if c.verb == "requisition"}
 
-    def news(rung, predicate, value):
-        ledger.append(Claim(f"c_{len(ledger)}", S.REEVE, rung, predicate, value, w.tick, "firsthand", 100, "own"))
+    def news(rung, predicate, value, when=None):
+        ledger.append(Claim(f"c_{len(ledger)}", S.REEVE, rung, predicate, value, w.tick if when is None else when, "firsthand", 100, "own"))
 
     assert amounts() == set(), "no store of his is known to lack anything: no levy"
     news(S.GRANARY, "need:grain", 900)
     assert amounts() == set(), "the giver's own want is no reason to take from it"
+    news(seat, "need:grain", 40, when=w.tick - 3)
+    news(seat, "stores:grain", 10, when=w.tick - 3)
+    assert amounts() == set(), "three seasons old: a report of want is no reason once nothing has been heard since"
     news(seat, "need:grain", 40)
     news(seat, "stores:grain", 10)
     news(S.GRANARY, "need:grain", 0)
@@ -200,7 +203,9 @@ def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of(monkeypatch
     news(S.GRANARY, "need:grain", 40)
     assert amounts() == {15}, "a half would leave the giver under what it needs"
     news(S.GRANARY, "need:grain", 60)
-    assert amounts() == {15}, "no share spares it: the least is still offered"
+    assert amounts() == set(), "no share spares it: a town is not levied into want"
+    news(S.GRANARY, "need:grain", 0)
+    assert amounts() == {15, 30}
 
 
 def test_offer1_a_requisition_never_asks_more_than_he_believes_the_store_holds(monkeypatch):

@@ -99,9 +99,11 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
     # one by hash order; so a report on a write BEFORE the spoilage reads the level AFTER it (`spoiled` False projects it, the spoilage write's own report is already net and passes True), and
     # either report that is kept is the level the rung ends the season with.
     rate = 0 if spoiled else _spoilage().get(kind, 0)
+    last = not (rate and units)      # v19 SUPPLY: a store that spoils reports again, last; the need rides that report alone, after the towns under it are written
     if rate and units:
         units -= -(-units * rate // PER_MILLE)
-    return (Observation(rid, f"stores:{kind}", units), Observation(rid, f"{NEED_PREDICATE}:{kind}", _need(w, rid, kind)))
+    need = (Observation(rid, f"{NEED_PREDICATE}:{kind}", _need(w, rid, kind)),) if last else ()
+    return (Observation(rid, f"stores:{kind}", units),) + need
 
 
 def _need(w: "World", rid: str, kind: str) -> int:
