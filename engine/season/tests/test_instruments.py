@@ -27,6 +27,7 @@ from ..loop.witness import letter_taker
 from ..queries import person_q, world_q
 from ..seam.contest import Resolution
 from ..state.carriers import Act, Claim, Event, Question, Tenure
+from ._every_reason import every_reason
 from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .test_in10_record_operands import _acts, _content_claim, _formed, _hold_document, _knows, _reads_sworn, _resolve
 from .test_peace import ENEMY, _declared_and_heard
@@ -82,19 +83,22 @@ def _issue_forms(w, q):
 
 
 @pytest.mark.usefixtures("writ_at_success")   # the fan, the mint and the write refusal, not the draw
-def test_issue_offers_the_bare_decree_and_each_granted_form():
+def test_issue_offers_each_granted_form_and_no_blank_decree(monkeypatch):
+    every_reason(monkeypatch)
     w, d, q = _issue_world()
     issue_made = {f.id for f in INSTRUMENTS.values() if f.made_by == "issue"}
     assert "commission" in issue_made and {f.id for f in INSTRUMENTS.values() if f.made_by == "covenant"}, INSTRUMENTS
-    assert _issue_forms(w, q) == sorted({""} | issue_made), _issue_forms(w, q)          # "" is the bare decree
+    assert _issue_forms(w, q) == sorted(issue_made), _issue_forms(w, q)          # no blank decree (v19 FORMS)
     # FALSIFIER: a seat whose grant lacks `confer` is not offered `commission` (its `grantor_act`), and is still offered the rest.
     w2, _, q2 = _issue_world()
     hold = next(t for t in w2.persons[DUKE].tenures if t.kind == "hold" and t.object == SEAT)
     hold.payload["remit_acts"] = tuple(a for a in hold.granted_acts if a != "confer")      # the grant's snapshot on his own hold (`Tenure.granted_acts`)
-    assert _issue_forms(w2, q2) == sorted({""} | issue_made - {"commission"}), _issue_forms(w2, q2)
+    assert _issue_forms(w2, q2) == sorted(issue_made - {"commission"}), _issue_forms(w2, q2)
     # THE MINT: the chosen form rides into the content; the bare decree's content is the four keys it always was (the control).
     acts = {(a.payload or {}).get("form"): a for a in _acts(w, DUKE, [c for c in _formed(w, DUKE, q) if c.verb == "issue"])}
-    assert set(acts) == {None} | issue_made, sorted(map(str, acts))
+    assert set(acts) == issue_made, sorted(map(str, acts))
+    first = acts["staple"]
+    acts[None] = Act(id="is_bare", actor=DUKE, verb="issue", via=SEAT, payload={k: v for k, v in first.payload.items() if k != "form"})     # hand-built: the fold still mints a formless writ
     for form in (None, "staple"):
         assert [e.kind for e in _resolve(w, d, acts[form])] == ["dispensation.issued"]
     by_form = {r.subject_matter.get("form"): r.subject_matter for r in w.records.values() if r.kind == "dispensation"}
@@ -107,7 +111,7 @@ def test_issue_offers_the_bare_decree_and_each_granted_form():
 
 # A form planted for the reading of a period: issue-made, so it binds while its term runs (the shipped `tribute` is covenant-made and yearly, so its in-force
 # reading is the parties' word, B28.09's `covenant_in_force`, and its period four seasons).
-RENT = load_form({"id": "rent", "made_by": "issue", "grantor_act": "issue", "term": 4, "lapse": "reverts",
+RENT = load_form({"id": "rent", "made_by": "issue", "grantor_act": "issue", "offered_when": "rules_a_place", "term": 4, "lapse": "reverts",
                   "due": [{"by": "grantee", "kind": "transfer.made", "every": 1, "to": "grantor_rung"}],
                   "forbears": [{"by": "grantor", "kind": "requisition.taken", "over": "grantee"}],
                   "grade": "assumption", "source": "test"}, DEED_KINDS)
