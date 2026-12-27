@@ -1734,11 +1734,12 @@ def legitimacy(p: Person, holder: str, window, scar_shift: float = 0.0, hold: st
     """HOW `p` READS `holder`'s STANDING -- the legitimacy of a seat-holder as one person estimates it
     (R7: a Query over stance; v9 IN-23). Computed when read and never written:
 
-        legitimacy = stance_toward(p, holder) + Σ deed_term(p, axis_w, c)
+        legitimacy = stance_toward(p, holder) + kept_opinion(p, holder) + Σ deed_term(p, axis_w, c)
                      over c in attributed_deeds(recent_claims(p.ledger, window), holder)
 
     `p`'s own stance rows toward the holder (a stance row has no `when`, so the window does not cut
-    it) plus what `p`'s own pursuits make of the holder's deeds `p` holds claims of from the window
+    it), what he keeps of the holder from deeds he has forgotten (`kept_opinion`, the reader a grudge uses: a man does not go on
+    hating a ruler he has forgotten to disapprove of; in regard's units, and it fades but is not windowed), plus what `p`'s own pursuits make of the holder's deeds `p` holds claims of from the window
     -- firsthand and told alike, because R7's channel is the news: legitimacy falls where the news of a deed has
     reached. A paired kind (`person.died`, `body.changed`) told with its hand counts as the claim that names its doer does
     (`deed_doer`; B11.22). Each deed is scored by its one owner (`deed_term`; `attributed_deeds` decides
@@ -1747,7 +1748,7 @@ def legitimacy(p: Person, holder: str, window, scar_shift: float = 0.0, hold: st
     holds is the CALLER's: `p` holds no claim of who sits where (`H-195`: no `held_by` claim), so
     `holder` is passed. Person-side, no World (AX-2)."""
     TRACE.query("legitimacy", "person")
-    total = stance_toward(p, holder)
+    total = stance_toward(p, holder) + kept_opinion(p, holder)
     deeds = attributed_deeds(recent_claims(p.ledger, window), holder)
     if not deeds:
         return total

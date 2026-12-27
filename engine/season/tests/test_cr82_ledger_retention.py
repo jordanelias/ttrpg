@@ -124,3 +124,16 @@ def assert_the_doer_of_a_deed_done_to_another_keeps_his_standing(w, token):
     while any(c.id == "cl_done" for c in p.ledger):
         witness.forget(w, token, p, len(p.ledger) - 1, frozenset())
     assert person_q.regard(p, doer, fx) == pytest.approx(before, abs=1e-9)
+
+
+def test_a_ruler_is_judged_by_what_is_kept_of_forgotten_deeds():
+    """`legitimacy` reads `Person.remembered` through `kept_opinion`, as `regard` does, and forgiveness clears it there too.
+    CONTROL: the same person with nothing kept."""
+    w = build_realm(SEED)
+    p, holder = [p for _, p in sorted(w.persons.items()) if not p.is_cohort][1:3]
+    window = w.fixtures.get("estimate_window_seasons")
+    control = person_q.legitimacy(p, holder.id, window)
+    p.remembered = {holder.id: (-5.0, 0, 0, 0.0)}
+    assert person_q.legitimacy(p, holder.id, window) == pytest.approx(control - 5.0)
+    p.stance.append(person_q.forgiveness_mark(p, holder.id, 0.0, w.tick))
+    assert person_q.legitimacy(p, holder.id, window) == pytest.approx(control)
