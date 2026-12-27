@@ -1344,10 +1344,10 @@ def seat_guards(w: World, rows: list, authored: dict, partial: bool = False,
 def seed_stores(w: World, geo: dict) -> None:
     """B12a.52 (`07_SE_treasury_granary_B` R-SE-28, §4 (b)): THE STOCK A `ground` WORLD STARTS WITH, two world-gen writes before any season (the
     precedent is `harness/scarce.py`'s planted treasury). The starting value is the centre of A-50's bounded draw at zero width (B39).
-      * each settlement's `stores`: one season of its Sites' base yield (`SITE_YIELD`, at full condition and factor 1);
+      * each settlement's `stores`: its Sites' base yield (`SITE_YIELD`, at full condition and factor 1), a year's of a grown kind and a season's of any other;
       * the treasury above each settlement (`world_q.treasury_above`, the nearest rung above it where an Office sits; None where no seat
         stands on its ladder, as Schoenland's, which then seeds nothing): `granary_seasons` x `max(0, want_k - yield_k)` per eaten kind, where `want_k` is what the cohorts
-        under the settlement ask of the larder (`world_q.demanded`) and `yield_k` its Sites' base yield. `granary_seasons` 0 (the control) writes
+        under the settlement ask of the larder (`world_q.demanded`) and `yield_k` its Sites' base yield for one season (a quarter of a grown kind's). `granary_seasons` 0 (the control) writes
         no key."""
     draw = subsistence_draw(w)
     seasons = w.fixtures.get("granary_seasons")

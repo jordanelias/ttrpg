@@ -2917,7 +2917,7 @@ rosters:
     note: >-
       WHAT EACH SEASON OF THE YEAR DOES, one entry per member of `seasons_of_year` (`data/rosters.py::SEASON_TERMS`;
       the load refuses a row whose keys are not exactly those members, or an entry lacking a number for `yield`,
-      `want`, `illness` or `hardship`). `yield` multiplies `world_q.season_factor_of`'s drawn return (its one owner);
+      `want`, `illness` or `hardship`). `yield` multiplies `world_q.season_factor_of`'s return (its one owner);
       `want` scales each `subsistence_weight` entry in `world_q._larder_parts`, rounded to a whole number half up, so
       REM-50's `hunger`, `demanded` and MATTER's draw read one projection; `illness` is read by CP-T10-05; `hardship`
       is the weather's obstacle term (read by the spell's draw, B12b.03). SHIPPED (v19 FIELDS, ED-SE-0106): `yield` 1.0 in autumn and 0.0 in every other season, so the year's grain comes in at once; the other three at 1.0 and 0.

@@ -101,6 +101,7 @@ def test_the_built_realm_makes_the_salt_it_eats():
     w.tick += 1
     with tensions.deck_replaced(()):
         SeasonDriver(w).matter(mint_token(w, WriteClass.MATTER), [])
+    assert not any("salt" in kinds for kinds in w._subsistence_shortfall.values()), "a short draw would leave the stock up by hunger"
     assert before and held() >= before, (before, held())
 
 
