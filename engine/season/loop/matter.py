@@ -23,7 +23,7 @@ from .. import manifest
 from ..data import tensions as tensions_data
 from ..data.geography import adjacent_territories
 from ..data.matrix import Step
-from ..data.requires import SHORTFALL_PREDICATE, Observation
+from ..data.requires import NEED_PREDICATE, SHORTFALL_PREDICATE, Observation
 from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, GROWN_KINDS, HUNGER_BEGAN, HUNGER_ENDED, SEASONS_OF_YEAR, STANDING_CROSSED, require_member, roster,
                             roster_map)
 from ..decision import agreement, standing_of
@@ -101,7 +101,17 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
     rate = 0 if spoiled else _spoilage().get(kind, 0)
     if rate and units:
         units -= -(-units * rate // PER_MILLE)
-    return (Observation(rid, f"stores:{kind}", units),)
+    return (Observation(rid, f"stores:{kind}", units), Observation(rid, f"{NEED_PREDICATE}:{kind}", _need(w, rid, kind)))
+
+
+def _need(w: "World", rid: str, kind: str) -> int:
+    """v19 SUPPLY: what one season asks of `rid`'s store of `kind`: a town's residents' subsistence (`demanded`), and the ration of the armies abroad that eat from it (`away`)."""
+    town = w.rungs[rid].kind == "settlement"
+    need = world_q.demanded(w, rid).get(kind, 0) if town else 0
+    units = 0 if town else sum(u for u, treasury in world_q.away(w).values() if treasury == rid)
+    if units:
+        need += units * dict(provision_input(w, units, rid, (), standing=True).ration).get(kind, 0)
+    return need
 
 
 # [JUSTIFIED: engine/season/hole_register.yaml H-553 -- a unit, not a game value: the denominator of "per-mille", in which `rosters.yaml: store_spoil` states its rates]

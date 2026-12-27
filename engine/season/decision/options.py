@@ -30,7 +30,7 @@ from ..data.instruments import INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_mad
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
-    SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
+    NEED_PREDICATE, SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
     CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
@@ -2313,15 +2313,43 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures") -> l
     giver = _stores_giver(row)
     seen, decay = fade_of(p)
     reader = LedgerReader(p.ledger, ledger_weigh(p, fx, seen), tick=seen, decay=decay, fades=fx.get("grievance_fades"))
-    out = []
+    mine = {x for t in p.tenures if t.kind == "hold" and t.live for x in (t.object, t.seat_rung) if x is not None}
+    out, offered = [], {}
     for b in bags:
         share, rung, kind = b.get(AMOUNT_SHARE_KEY), b.get(giver) if giver else None, b.get("kind")
-        if share is not None and rung and kind:
-            known = [n for n in (_newest_stores(p, rung).get(kind), reader.read(rung, f"{STOCK_PREDICATE}:{kind}")) if isinstance(n, int) and not isinstance(n, bool) and n > 0]
-            if known:
-                b = {**b, "amount": max(1, min(known) * int(share) // 1000)}        # [GROUNDED: a share is written in thousandths, `rosters.yaml: amount_shares`]
-        out.append(b)
+        if share is None or not rung or not kind:
+            out.append(b)
+            continue
+        stock = _newest_stores(p, rung).get(kind)
+        known = [n for n in (stock, reader.read(rung, f"{STOCK_PREDICATE}:{kind}")) if isinstance(n, int) and not isinstance(n, bool) and n > 0]
+        if known:
+            b = {**b, "amount": max(1, min(known) * int(share) // 1000)}        # [GROUNDED: a share is written in thousandths, `rosters.yaml: amount_shares`]
+        offered.setdefault((rung, kind), []).append(b)
+    for (rung, kind), shares in offered.items():
+        # v19 SUPPLY: A LEVY IS FOR SOMETHING [ASSUMPTION; Jordan to correct]: what the other stores that are his are known to lack. None known, no levy.
+        want = sum(_known_want(p, place, kind) for place in mine if place != rung)
+        if not want:
+            continue
+        # THE SIZE FOLLOWS THE WANT, AND IS WEIGHED AGAINST THE GIVER'S NEED: no share past the first that covers it; of those, the ones that leave the giver what it is known to need, else the least.
+        shares.sort(key=lambda b: b["amount"])
+        cover = next((b["amount"] for b in shares if b["amount"] >= want), shares[-1]["amount"])
+        sized = [b for b in shares if b["amount"] <= cover]
+        need, stock = _newest_of(p, rung, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, rung).get(kind)
+        spared = [b for b in sized if not (isinstance(need, int) and isinstance(stock, int)) or stock - b["amount"] >= need]
+        out.extend(spared or sized[:1])
     return out
+
+
+def _newest_of(p: Person, rung, predicate: str):
+    """The value of the newest claim `(rung, predicate)` in `p`'s own ledger, `None` where he holds none."""
+    held = [((c.when, c.lap, i), c.value) for i, c in enumerate(p.ledger) if c.subject == rung and c.predicate == predicate]
+    return max(held, key=lambda h: h[0])[1] if held else None
+
+
+def _known_want(p: Person, place, kind: str) -> int:
+    """How short `p` knows `place` to be of `kind`: what it is said to need past what it is said to hold. 0 where he has not heard both."""
+    need, stock = _newest_of(p, place, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, place).get(kind)
+    return max(0, need - stock) if isinstance(need, int) and isinstance(stock, int) else 0
 
 
 def _fanned_choices(row: "VerbRow", bags: list) -> list:
