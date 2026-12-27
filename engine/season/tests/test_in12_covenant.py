@@ -52,7 +52,8 @@ from ..epistemic import Seen
 from ..data.days import MET, WROTE
 from ..queries.world_q import breaches, covenant_in_force, hold_force, questions_for, reach_of
 from ..seam.contest import Resolution
-from ..state.carriers import Act, Claim, Tenure
+from ..state.carriers import Act, Claim, Record, Tenure
+from ..state.gate import tenure_write_basis
 from .test_in10_record_operands import _acts, _resolve
 from ._seat_at_success import covenant_at_success, give_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
 
@@ -328,3 +329,23 @@ def test_homage_is_not_drawn_up_to_a_man_already_sworn_to_that_house():
 
 def test_drawing_up_alone_is_a_written_piece_and_not_a_meeting():
     assert reach_of("covenant", here=False).form == WROTE and reach_of("covenant", here=True).form == MET
+
+
+def test_the_gate_opens_a_record_born_in_the_write_into_anothers_hand_and_nothing_else():
+    """game-state. `founding`, widened: the one `hold` on a Record the write brought into being may be opened in another's name. Refused for a Record that already stood, for a second
+    live hold, and with no actor."""
+    w, d = _world()
+    held = lambda pid, rid: Tenure(f"h:{pid}:{rid}", pid, rid, "hold", since=0)
+    born = frozenset({"rec:new"})
+    w.records["rec:new"] = Record("rec:new", "S", "text")
+    one = held(OTHER, "rec:new")
+    w.add_tenure(one)
+    assert tenure_write_basis(w, one, None, DUKE, None, frozenset(), born=born) == "founding"
+    assert tenure_write_basis(w, one, None, DUKE, None, frozenset()) is None, "a record that already stood"
+    assert tenure_write_basis(w, one, None, None, None, frozenset(), born=born) is None, "no actor"
+    two = held("p_low", "rec:new")
+    w.add_tenure(two)
+    assert tenure_write_basis(w, two, None, DUKE, None, frozenset(), born=born) is None, "a second live hold"
+    seat = held("p_low", "off_dicastery")
+    w.add_tenure(seat)
+    assert tenure_write_basis(w, seat, None, DUKE, None, frozenset(), born=frozenset({"off_dicastery"})) is None, "never a seat"
