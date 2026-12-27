@@ -700,9 +700,9 @@ def test_failure_forms_the_guards_capture_on_the_attacker(monkeypatch):
     assert edges and set(edges) == {None}, edges
 
 
-# THE SHIPPED `enmity_floor` (B98.50, H-1321; `HAP_C` "Gate", A-16), read on `build_realm(seed)` at `REALM_FIXTURES`: a flip of either is what these two tests observe. The band reads the
-# whole first season at the shipped rounds of choosing, on four seeds that hold an attempt; the deaths are read over a whole shipped season.
-BAND_SEEDS = (4, 5, 6, 7)
+# THE SHIPPED `enmity_floor` (B98.50, H-1321; `HAP_C` "Gate", A-16), read on `build_realm(seed)` at `REALM_FIXTURES`: a flip of either is what these two tests observe. The band reads two
+# whole seasons on the first four seeds, as the floor was set; the deaths are read over one.
+BAND_SEEDS, BAND_SEASONS = (0, 1, 2, 3), 2
 
 
 def _seated(w) -> set:
@@ -710,18 +710,17 @@ def _seated(w) -> set:
 
 
 def test_realm_band_between_zero_and_one_attempt_per_seed_season():
-    """`HAP_C` "Gate", the realm arm, at the shipped floor: fights attempted under `enmity` in the first season, more than zero across these seeds and fewer than one per seed-season.
-    The two-season reading the floor was set by is in `H-1321` (floor -0.16, seeds 0 to 7: `[0, 0, 0, 0, 0, 0, 1, 0]` then `[1, 1, 1, 0, 1, 1, 0, 1]`, 7 against a ceiling of 16);
-    this test reads the first season only, at seeds 4 to 7 (seeds 0 to 3 hold none in it). Zero means the context is dead at this floor; one a season means the old regicide has
-    returned."""
+    """`HAP_C` "Gate", the realm arm (two seasons, A-114), at the shipped floor: fights attempted under `enmity` over two whole seasons, more than zero across these seeds and fewer
+    than one per seed-season on average. The reading the floor was set by is in `H-1321` (floor -0.16, seeds 0 to 7: none in the first season, `[1, 0, 0, 1, 4, 1, 0, 0]` in the
+    second). Both seasons are read because the first holds none. Zero means the context is dead at this floor; one a season means the old regicide has returned."""
     from ..harness import populated
     counts = []
     for seed in BAND_SEEDS:
         w = build_realm(seed)
-        populated.run(1, seed, w=w)
+        populated.run(BAND_SEASONS, seed, w=w)
         counts.append(sum(1 for a in w.acts if a.verb == "fight" and combat.context_of(a) == "enmity"))
     assert len(counts) == len(BAND_SEEDS)
-    assert 0 < sum(counts) < len(BAND_SEEDS), counts
+    assert 0 < sum(counts) < len(BAND_SEEDS) * BAND_SEASONS, counts
 
 
 def test_no_seat_holder_dies_in_season_zero():

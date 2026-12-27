@@ -2352,7 +2352,7 @@ DEFAULT_FIXTURES = Fixtures(
     # (`decision/options.py::_enmity_context`) holds only where his rows against the subject (`person_q.held_against`), read as a share of `STANCE_MAX` clamped at -1,
     # are at or below this. `-2.0` is THE CONTROL (the revert): below the clamp, so no stance reaches it and the context never holds; `0` admits every hostile stance.
     # SHIPPED -0.16 (B98.50's rule, read again at v19 AIMS, which changed what people do): the most hostile of the realm's own shares (seeds 0-7: -0.2, -0.16, -0.12, -0.08, -0.04, 0)
-    # at which two seasons, seeds 0-7, form `fight` under `enmity` more than zero and fewer than one time per seed-season, neither season above one (1 then 6; -0.08 and -0.12: 5 then 15).
+    # at which two seasons, seeds 0-7, form `fight` under `enmity` more than zero and fewer than one time per seed-season, neither season above one (0 then 7; -0.08: 5 then 20).
     # [ASSUMPTION; medium; Jordan to correct; revert: -2.0]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1321 -- site: Fixtures enmity_floor, graded `assumption`; no document gives the threshold, so it is read off the realm's own shares inside the band (B98.50)]
     enmity_floor=-0.16,               # `H-1321`, swept -2 (control: unreachable) / -0.16 (SHIPPED) / -0.12 and -0.08 (20 in two seasons: over the band) / 0 (every hostile stance)
