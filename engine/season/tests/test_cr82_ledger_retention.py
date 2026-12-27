@@ -30,6 +30,7 @@ from ..harness import storybar
 from ..loop import witness
 from ..queries import person_q
 from ..queries.person_q import PAIRED_KINDS
+from ..epistemic import SEEN_PREDICATE, Seen
 from ..state.carriers import Claim
 from ..loop.driver import mint_token
 
@@ -87,15 +88,37 @@ def test_a_forgotten_deed_leaves_the_opinion_it_made():
         witness.forget(w, token, p, len(p.ledger) - 1, frozenset())
     assert person_q.regard(p, other, fx) == pytest.approx(before, abs=1e-9)
     kept = person_q.kept_opinion(p, other)
-    assert person_q.held_against(p, other), "a forgotten wrong can still be forgiven"
+    assert person_q.holds_kept(p, other), "a forgotten wrong can still be forgiven"
     mine, p.remembered = p.remembered, {}
     assert person_q.regard(p, other, fx) > before + 0.001, "the control: without the kept opinion the grudge is gone"
     p.remembered = mine
     p.stance.append(person_q.forgiveness_mark(p, other, 0.5, w.tick))
     assert person_q.kept_opinion(p, other) == pytest.approx(kept * 0.5)
     del p.stance[-1]
-    w.tick = 9                                                      # eight seasons on, at the next forgetting
-    token = mint_token(w, WriteClass.INTERIOR)
-    p.ledger.append(Claim("cl_late", p.id, "nobody", "filler", 0, 9, "firsthand", 100, "own"))
-    witness.forget(w, token, p, len(p.ledger) - 1, frozenset())
+    person_q.fade_kept(p, 9, 0.05)                                  # eight seasons on
     assert 0 > person_q.kept_opinion(p, other) > kept, "the kept opinion fades"
+    assert_the_doer_of_a_deed_done_to_another_keeps_his_standing(w, token)
+
+
+def assert_the_doer_of_a_deed_done_to_another_keeps_his_standing(w, token):
+    """The claim's subject is the one it was done TO (a paired kind); its doer is read off the sighting, and his standing is what must be kept."""
+    fx = w.fixtures
+    people = [p for _, p in sorted(w.persons.items()) if p.pursuits and not p.is_cohort]
+    p, patient, doer = people[1], people[2].id, people[3].id
+    for kind in sorted(PAIRED_KINDS):
+        base = list(p.ledger)
+        seen = Seen(stratum=min(person_q._KIND_STRATA[kind]), who=doer)
+        p.ledger += [Claim("cl_done", p.id, patient, kind, True, 0, "firsthand", 100, "own", lap=3),
+                     Claim("cl_seen", p.id, patient, SEEN_PREDICATE, seen, 0, "firsthand", 100, "own", lap=3)]
+        before = person_q.regard(p, doer, fx)
+        if abs(before - person_q.stance_toward(p, doer)) > 0.01:
+            break
+        p.ledger[:] = base
+    else:
+        raise AssertionError("no paired kind moved his standing: the fixture observes nothing")
+    for cid in ("cl_done", "cl_seen"):
+        c = next(c for c in p.ledger if c.id == cid)
+        p.ledger.remove(c); p.ledger.insert(0, c)
+    while any(c.id == "cl_done" for c in p.ledger):
+        witness.forget(w, token, p, len(p.ledger) - 1, frozenset())
+    assert person_q.regard(p, doer, fx) == pytest.approx(before, abs=1e-9)

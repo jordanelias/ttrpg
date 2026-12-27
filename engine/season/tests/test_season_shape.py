@@ -330,8 +330,10 @@ def test_d9b_eviction_ranks_on_the_product_not_lexicographically():
         "rank ['e', 'c', 'd'] — the recent mid-confidence claim first. That is the comparator this "
         "test exists to exclude, and it is now excluded by BEHAVIOUR")
     # AND THE LIVE COMPARATOR IS THE ONE MEASURED ABOVE, not a copy of it in this file: WITNESS's
-    # eviction write calls its owner rather than a local key.
-    assert "ledgers.evict_over_cap(" in "".join(_code_only(inspect.getsource(SeasonDriver.witness)).split())
+    # eviction write (`witness.forget`) calls its owner rather than a local key.
+    forget = sys.modules[SeasonDriver.witness.__module__].forget
+    assert "forget(" in "".join(_code_only(inspect.getsource(SeasonDriver.witness)).split())
+    assert "ledgers.evict_over_cap(" in "".join(_code_only(inspect.getsource(forget)).split())
 
 
 def test_d9c_max_depth_has_no_default_anywhere():

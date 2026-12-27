@@ -24,7 +24,7 @@ from ..state.gate import Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import CHALLENGE_KIND, FORM_KEY, GROUNDS_KEY
+from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     PERSON_DIED, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
@@ -57,7 +57,7 @@ from ..epistemic import (CHANNEL_PREDICATES, RUNG_EXISTS, SEEN_PREDICATE, found_
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
-from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, WRIT_ANSWERED_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, WRIT_ANSWERED_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said
@@ -687,17 +687,26 @@ def keep_holders(self, events: list) -> None:
 
 def forget(w, token, p, cap: int, cited) -> None:
     """`p`'s ledger cut to `cap`, and the opinion that rested on what left it KEPT (`ED-IN-0320`: a person's opinion of nobody moves on the day
-    a deed is forgotten). Which leaves first is `held_longer`'s rank, then S20/S34's key; `regard` of each referent the leaving claims bear on is
-    read before and after, and the difference is folded into `Person.remembered` (`keep_opinions`)."""
+    a deed is forgotten). Which leaves first is `held_longer`'s rank, then S20/S34's key; `regard` of each person and faction the leaving claims
+    bear on, and the wrong held against them, are read before and after, and the difference is folded into `Person.remembered`."""
     fx, decay = w.fixtures, w.fixtures.claim_decay()
-    rank = held_longer(p, cited)
-    referents = opinions_resting_on(p, ledgers.evict_over_cap(list(p.ledger), cap, w.tick, decay, rank))
-    before = {r: regard(p, r, fx) for r in referents}
+    rank = held_longer(p, cited, w.tick)
+    going = ledgers.evict_over_cap(list(p.ledger), cap, w.tick, decay, rank)
+    referents = [r for r in opinions_resting_on(p, going) if r in w.persons or r in FACTION_BY_PROP]
+    rest = tuple(fx.get(k) for k in ("scar_weight_shift", "sworn_bond", "deed_counterparty", "scar_hold", "scar_primary_mass",
+                                     "confidence_default", "kin_bond"))
+
+    def read(r):
+        parts = regard_parts(p, r, fx)      # the caste estimate is left out: it reads a sighting `held_longer` keeps, never a deed
+        return (parts.stored + parts.judged + parts.told + parts.sentenced + parts.dues,
+                _deed_grievance(p, r, *rest, *grievance_fade(fx, w.tick)))
+    before = {r: read(r) for r in referents}
     # ⚠ `while`, NOT `if`: one deposit can mint SEVERAL claims -- `claim_subjects` returns one
     # per `StateChange` under the `per_change` rule -- and a single `if` pops exactly one, so the
     # ledger would settle above `cap`, which is not the bound `H-09` declares.
     while len(p.ledger) > cap:
-        # S20/S34: EVICTION RANKS ON `confidence_live x recency` ONLY, NEVER SALIENCE.
+        # S20/S34 rank `confidence_live x recency`. MEMORY (v19; D11 step 3) ranks `held_longer` ahead of it, which `04` F-table
+        # row 39 (no salience in the comparator) does not yet say: named in the pull request for Jordan.
         # ⚠ THROUGH THE GATE: #353 `:1061-1064` -- *"either the gate applies the write, or direct
         # assignment is made impossible"*. The gate requires an emission only at MATTER, so an
         # INTERIOR eviction passes without one -- which is also a finding worth naming: **a claim
@@ -715,10 +724,14 @@ def forget(w, token, p, cap: int, cited) -> None:
             ledgers.evict_over_cap(p.ledger, len(p.ledger) - 1, w.tick, decay, rank)
         w.write("claim_ledger", token, _evict,
                 record_kind="Person", fieldname="claim_ledger", driver="Event")
-    lost = {r: d for r in referents if (d := before[r] - regard(p, r, fx))}
-    if lost or p.remembered:
-        fade = decay / fx.get("confidence_default") if fx.get("grievance_fades") else 0.0
-        w.write("remembered", token, lambda: keep_opinions(p, lost, w.tick, fade),
+    lost = {}
+    for r in referents:
+        after = read(r)
+        value, grudge = before[r][0] - after[0], max(0.0, before[r][1] - after[1])
+        if value or grudge:
+            lost[r] = (value, grudge)
+    if lost:
+        w.write("remembered", token, lambda: keep_opinions(p, lost, w.tick),
                 record_kind="Person", fieldname="remembered", driver="Event")
 
 
@@ -1068,8 +1081,19 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 fan.append((pid, e, ch))
     # THE CAP, ONE BODY FOR EVERY DEPOSIT THAT CAN FILL A LEDGER: the fan's, and since v9 FI-03 the found
     # deposit after it (one rule, two callers -- the loop below called it inline until then).
-    cited = frozenset(i for r in w.records.values() if r.kind == CHALLENGE_KIND and isinstance(r.subject_matter, dict)
-                      for i in r.subject_matter.get(GROUNDS_KEY, ()))
+    cited = set()
+    for r in w.records.values():
+        content = r.subject_matter if isinstance(r.subject_matter, dict) else {}
+        if r.kind == CHALLENGE_KIND:
+            cited.update(content.get(GROUNDS_KEY, ()))
+        elif r.kind == CASE_KIND:
+            said = [content.get("charge")] + [st[4]._asdict() for st in r.stages if world_q.is_filed(st) and isinstance(st[4], Said)]
+            cited.update((c["subject"], c["predicate"], str(c["value"])) for c in said if c)
+    fade = w.fixtures.claim_decay() / w.fixtures.get("confidence_default") if w.fixtures.get("grievance_fades") else 0.0
+    for _pid, p in sorted(w.persons.items()):     # kept opinions wear with the season, once, for everyone, whether or not he forgets today
+        if any(row[1] < w.tick for row in p.remembered.values()):
+            w.write("remembered", token, lambda p=p: fade_kept(p, w.tick, fade),
+                    record_kind="Person", fieldname="remembered", driver="Event")
 
     def _cap(p) -> None:
         if len(p.ledger) > cap:
