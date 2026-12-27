@@ -14,6 +14,10 @@ lanes:
         behaviour: >-
           a case with a court waits for that court's sitting and no lesser seat rules it; a case opened by the act alone names its court by the opening seat and is ruled on there (a lay case and a Church one); a court with too few judges to
           sit is not named and the case file says why
+      - batch: v19 PINS repair (2026-12-27)
+        added: 1
+        behaviour: >-
+          the offer taken whole on the development sheet stamps what decided each scene, as the automated chooser does; a meeting put off past the season keeps that note
       - batch: v19 AGREEMENTS (2026-12-27)
         added: 7
         behaviour: >-
