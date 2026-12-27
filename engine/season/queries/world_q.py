@@ -2153,15 +2153,15 @@ def _site_rungs(w: World) -> list:
 def labour(w: World, rung_id: str, under: Optional[dict] = None) -> float:
     """B12c.02 (CP-T08-01, AM-E-12) -- THE HANDS AT A RUNG: the sum, over the persons `presence` lists at `rung_id` (the exact rung, as `share`
     reads it), of `weight x body / body scale`, the body scale being `condition_scale` (a person at full body counts his whole weight, one at half
-    body half of it; B22.15: less the weight units of him that stand under arms, `under_arms`). *"Every person present counts ... nobody is assigned and nobody is refused. Stored nowhere"*: it is read off the live `contain`
+    body half of it; B22.15: less the share of him that stands under arms, `under_arms_exact`). *"Every person present counts ... nobody is assigned and nobody is refused. Stored nowhere"*: it is read off the live `contain`
     edges and the bodies every call. It WEIGHTS where `share` counts: a cohort of twenty is twenty hands, not one.
 
     ⚠ THE READ/WRITE ASYMMETRY (CLAUDE.md §0.1 pt 1): while `labour_mode` is `on`, the yield reads presence and bodies, so every writer of a `contain`
     edge (`move`, `migrate`, `march`'s `_relocate`, `raze`'s cascade, the world's own placing) and of `Person.body` (`fight`, `tend`, MATTER's body
     fall) now moves output. `labour_ratios` below is the one reader that turns it into a yield factor."""
     scale = w.fixtures.get("condition_scale")
-    under = under_arms(w) if under is None else under       # B22.15: A SOLDIER IS NOT A FARMER WHILE HE IS A SOLDIER -- the weight units a cohort has under arms are not its hands (`under` is the one read `labour_ratios` shares)
-    return sum(max(0, w.persons[pid].weight - under.get(pid, 0)) * w.persons[pid].body / scale for pid in presence(w, rung_id))
+    under = under_arms_exact(w) if under is None else under       # B22.15: A SOLDIER IS NOT A FARMER WHILE HE IS A SOLDIER -- the share of a weight unit a cohort has under arms is not its hands (`under` is the one read `labour_ratios` shares)
+    return ltr_sum(max(0, w.persons[pid].weight - under.get(pid, 0)) * w.persons[pid].body / scale for pid in presence(w, rung_id))
 
 
 def labour_ratios(w: World) -> tuple:
@@ -2174,7 +2174,7 @@ def labour_ratios(w: World) -> tuple:
     if w.fixtures.get("labour_mode") == LABOUR_OFF:
         return ()
     crews = roster_map("site_crew", "hands")
-    under = under_arms(w)
+    under = under_arms_exact(w)
     crew_at: dict = {}
     for s in sorted(w.sites.values(), key=lambda x: x.id):
         if not SITE_YIELD.get(s.kind):
@@ -2399,7 +2399,7 @@ ARMY_ORDER = "mass_battle.army_order"
 ARMY_OPTIONS = "mass_battle.army_options"
 #: ED-IN-0306 phase 5c: the commands that raise and organise an army for a faction nobody plays.
 ARMY_PRESET = "mass_battle.army_preset"
-#: B22.14: how many weight units of each cohort stand under arms, the army module's own count of its Records, called by `under_arms` and `away`.
+#: B22.14: how many weight units of each cohort stand under arms, the army module's own count of its Records, called by `under_arms_exact`.
 UNDER_ARMS = "mass_battle.under_arms"
 #: B12b.02 (CP-T10-01): terrain at a point, the one owner (`modules/mass_battle/terrain.py::terrain_type_at`), called by `route`.
 TERRAIN_TYPE_AT = geo_data.TERRAIN_TYPE_AT       # B12b.04: defined with its reader, `data/geography.py::route_over`
@@ -4240,16 +4240,22 @@ def seat_treasury(w: World, via: Optional[str]) -> Optional[str]:
 
 def _armies(w: World) -> list:
     """`(Record, its subject_matter as `army_read` reads it at this season)` for every `army` Record, in id order -- the one place the host reads the army Records for the
-    cohorts under arms (`under_arms`, `away`)."""
+    cohorts under arms (`under_arms_exact`, `away`)."""
     return [(r, army_read(w, r)[0]) for _id, r in sorted(w.records.items()) if r.kind == "army" and isinstance(r.subject_matter, dict)]
 
 
-def under_arms(w: World) -> dict:
-    """B22.14 (`07_SE_campaign_supply_and_muster` (b)): `{cohort id: weight units}` -- the troops each cohort has under arms in any army Record, rounded up to whole weight
-    units by the army module's own entry (`mass_battle.under_arms`), the strength the Record has NOW (`army_read`: a field's losses are out and the recoverable share is back,
-    to the Record and never to `Person.weight`). `{}` when no army holds troops. Read-only."""
+def under_arms_exact(w: World, reads: Optional[list] = None) -> dict:
+    """`{cohort id: weight units}`, the troops each cohort has under arms as a share of a unit, unrounded (v19 HEADCOUNT): what the fields lose (`labour`). `reads` is the
+    army Records to count, as `army_read` reads them; `None` is every army. All of a cohort's men in them are summed by the army module's own entry (`mass_battle.under_arms`)
+    before the division. `{}` when they hold no troops."""
     TRACE.query("under_arms", "resolver")
-    return dict(_entry(UNDER_ARMS)(tuple(read for _r, read in _armies(w))))
+    return dict(_entry(UNDER_ARMS)(tuple(read for _r, read in _armies(w)) if reads is None else tuple(reads)))
+
+
+def under_arms(w: World, reads: Optional[list] = None) -> dict:
+    """B22.14 (`07_SE_campaign_supply_and_muster` (b)): `{cohort id: weight units}` -- `under_arms_exact` rounded up to whole weight units, the whole heads a ration is counted in,
+    the strength the Record has NOW (`army_read`: a field's losses are out and the recoverable share is back, to the Record and never to `Person.weight`). Read-only."""
+    return {c: math.ceil(u) for c, u in under_arms_exact(w, reads).items()}
 
 
 def _marched_through(w: World, holder: str) -> Optional[str]:
@@ -4268,9 +4274,9 @@ def away(w: World) -> dict:
     """B22.14 (`07_SE_campaign_supply_and_muster` (b)): `{cohort id: (weight units, treasury rung)}` -- the part of `under_arms` that stands in an army whose commander (the Record's
     holder) marches from a place `holder_faction_of` gives to ANOTHER faction than the army's own (`march_origin`: where he stands now), with the treasury of the march that
     brought it there (`_marched_through`). An army whose march names no treasury is not read as away (its men keep eating at their cohort's larder: a head eats once). A cohort
-    in two armies abroad is summed under the first's treasury, and never more than `under_arms` says it has. `{}` when no army is abroad. Read-only."""
+    in two armies abroad has its men summed, then rounded once, under the first's treasury. `{}` when no army is abroad. Read-only."""
     TRACE.query("away", "resolver")
-    out: dict = {}
+    abroad, treasuries = [], {}
     for rec, read in _armies(w):
         held = hold_force(w, rec.id)
         on = marching(w.persons[held.subject]) if held is not None and held.subject in w.persons else None
@@ -4282,13 +4288,10 @@ def away(w: World) -> dict:
         treasury = _marched_through(w, held.subject) if on is None else seat_treasury(w, on.via)        # v17 M.D7: an army on its road is abroad, and eats of the march it is on
         if treasury is None:
             continue
-        for cohort, units in _entry(UNDER_ARMS)((read,)):
-            was = out.get(cohort)
-            out[cohort] = ((was[0] + units) if was else units, was[1] if was else treasury)
-    if out:
-        cap = under_arms(w)
-        out = {c: (min(u, cap[c]), t) for c, (u, t) in out.items()}
-    return out
+        abroad.append(read)
+        for cohort in under_arms_exact(w, [read]):
+            treasuries.setdefault(cohort, treasury)
+    return {c: (n, treasuries[c]) for c, n in under_arms(w, abroad).items()} if abroad else {}
 
 
 def standing_order(w: World, faction: Optional[str], place: Optional[str]):
