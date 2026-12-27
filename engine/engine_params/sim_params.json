@@ -6997,11 +6997,11 @@
     {
       "key": "engine.season.settings.enmity_floor",
       "name": "enmity_floor",
-      "value": -0.08,
+      "value": -0.16,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1321`, swept -2 (control: unreachable) / -0.12 (forms none: the band's lower bound fails) / -0.08 (SHIPPED) / 0 (every hostile stance)",
+      "note": "`H-1321`, swept -2 (control: unreachable) / -0.16 (SHIPPED) / -0.12 and -0.08 (20 in two seasons: over the band) / 0 (every hostile stance)",
       "citation": null,
       "citation_grade": null
     },
