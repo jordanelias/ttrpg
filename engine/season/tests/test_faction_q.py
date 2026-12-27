@@ -152,6 +152,7 @@ def test_head_last_write_wins_over_two_graded_live_commits():
     t1 = Tenure(id="hand_second_commit_20ii", subject=other, object="fac_valorsmark", kind="commit",
                 since=0, degree="LOST")
     w.persons[other].tenures.append(t1)
+    w.discard_caches()     # a tie added by hand moves no stamp
     assert faction_q.head(w, "fac_valorsmark") == t1.subject
 
 
@@ -167,6 +168,7 @@ def test_head_a_closed_graded_edge_does_not_count():
     t1 = Tenure(id="hand_second_commit_closed_20ii", subject=other, object="fac_valorsmark",
                 kind="commit", since=0, degree="LOST")
     w.persons[other].tenures.append(t1)
+    w.discard_caches()     # a tie added by hand moves no stamp
     assert faction_q.head(w, "fac_valorsmark") == t1.subject   # control: still last-write-wins
     t1.until = 5
     assert not t1.live

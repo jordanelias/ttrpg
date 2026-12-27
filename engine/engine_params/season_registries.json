@@ -2724,6 +2724,7 @@
         {
           "id": "homage",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "to_lower_unsworn",
           "term": null,
@@ -2759,6 +2760,7 @@
         {
           "id": "land_grant",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "holds_land",
           "term": null,
@@ -2784,6 +2786,7 @@
         {
           "id": "march",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "commands_men",
           "term": null,
@@ -2809,6 +2812,7 @@
         {
           "id": "peace",
           "made_by": "covenant",
+          "in_person": true,
           "grantor_act": "issue",
           "offered_when": "war_other_side",
           "term": null,
@@ -2827,6 +2831,7 @@
         {
           "id": "peace_letter",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "war_other_side",
           "term": null,
@@ -2845,6 +2850,7 @@
         {
           "id": "accord",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "head_accepting",
           "term": null,
@@ -2863,6 +2869,7 @@
         {
           "id": "farm",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "holds_land",
           "term": 4,
@@ -2894,6 +2901,7 @@
         {
           "id": "charter",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "rules_a_place",
           "term": null,
@@ -2924,6 +2932,7 @@
         {
           "id": "staple",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "rules_a_place",
           "term": null,
@@ -2949,6 +2958,7 @@
         {
           "id": "immunity",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "rules_a_place",
           "term": null,
@@ -2977,6 +2987,7 @@
         {
           "id": "tribute",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "never",
           "term": null,
@@ -3002,6 +3013,7 @@
         {
           "id": "wardship",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "never",
           "term": null,
@@ -3027,6 +3039,7 @@
         {
           "id": "capitulation",
           "made_by": "covenant",
+          "in_person": false,
           "grantor_act": "issue",
           "offered_when": "never",
           "term": null,
@@ -3057,6 +3070,7 @@
         {
           "id": "commission",
           "made_by": "issue",
+          "in_person": false,
           "grantor_act": "confer",
           "offered_when": "to_officer",
           "term": null,
@@ -3465,6 +3479,7 @@
           "remit_acts": [],
           "modifier": "minor",
           "conferral": "appointed",
+          "regent_for": "off_heir",
           "revocation": null,
           "holder": "NPC-032",
           "obligees": [],
@@ -4666,14 +4681,12 @@
             "matter.docketed"
           ]
         },
-        "seat_news_kinds": {
-          "source": "v11 CR-29, A-32 (one reach row for seat changes)",
-          "note": "The kinds tenure edges open or close. `witness_channels.event_reach` carries them (shipped at `realm`, by `from_stratum`); `Fixtures.seat_news: local` lifts exactly these from the `reach` channel, so the news travels by presence, jurisdiction and telling. \u26a0 A HAND LIST, AND WIDER THAN ITS NAME: no owner of \"the kinds a seat opens or closes\" exists (`data/verbs.py`'s derived openers are per tenure KIND and `hold` covers Records and Rungs), and `tenure.closed` is emitted by `release` over six tenure kinds (`hold`, `commit`, `oblige`, `succeed`, `tie`, `knot`), so `local` lifts ALL tenure-kind news, not only seats'. Every member must be an Event kind with a reach in `event_reach` (`epistemic.py` refuses at import).",
+        "unannounced_kinds": {
+          "source": "v19 NEWS (decision D4)",
+          "note": "KINDS AN ACT'S ROW EMITS THAT ARE NOT NEWS OF THE REALM, though their stratum's reach would carry them: a change of heart (`pursuit.moved`) is private, and a writer's failed decree (`dispensation.ignored`) is not announced before anyone has read it. Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`. [ASSUMPTION; medium; Jordan to correct; revert: an empty list.]",
           "values": [
-            "tenure.opened",
-            "tenure.closed",
-            "duty.lapsed",
-            "succession.claimed"
+            "pursuit.moved",
+            "dispensation.ignored"
           ]
         },
         "seat_founding_kinds": {
@@ -4681,14 +4694,6 @@
           "note": "THE KINDS A SEAT'S FOUNDING EMITS. `queries/person_q.py::vacant_named` reads a seat as vacant from the claims a person holds of it, and a seat NO ONE HAS HELD has none that say somebody came to hold it or ceased to, so a founder was never offered `confer` on the office he had just founded (the world-sourced vacancy read it as empty at once; B11.08 moved the read to the ledger). A claim of one of these kinds about a seat says it exists and nobody holds it: it reads as a ceasing, the newest news until a `tenure.opened` follows. `epistemic.py::claim_subjects` already deposits it about the new office to the founder and to those who witness it. Every member must be an Event kind a verb writing `Office.exists` emits (`person_q.py` refuses at import). [ASSUMPTION; medium; Jordan to correct; revert: an empty list, and a founded seat is offered only after someone has held and left it.]",
           "values": [
             "office.established"
-          ]
-        },
-        "seat_news_arms": {
-          "source": "v11 CR-29 (A-32: one reach row for seat changes at `realm`, B -- the seat-change kinds left out of the map -- the tested alternative), commit (2).",
-          "note": "THE ARMS OF `Fixtures.seat_news` (`H-214`), read by `epistemic._ch_reach`. `realm` (SHIPPED) leaves the seat-change kinds (`seat_news_kinds`) at the reach `event_reach` gives them; `local` is the tested alternative: the `reach` channel admits nobody for those kinds, so a seat change reaches a person only by presence, the seat's jurisdiction (`post_remit`, `document_key`) and telling. `local` is a measurement arm, not a design.",
-          "values": [
-            "realm",
-            "local"
           ]
         },
         "claim_sources": {
@@ -5078,20 +5083,20 @@
         "duel_terms": {
           "source": "CP-T03-09 (`-08` AM-C-03; home `proposals/2026-10-23-subsystem-completion/` T03 \u00a72): the terms a verb's fight is fought under.",
           "cite": "AM-C-03",
-          "note": "WHICH TERMS A VERB'S SCENE IS FOUGHT UNDER -- `verb: term`. TWO ENTRIES: `capture: yield`, the fight ends when a party has yielded and the loser is taken into a seat's custody rather than killed (`loop/effects_combat.py`), and, since v11 CR-87, `accept: blood` (below). A verb NOT named here fights under the engine's lethal terms (`PersonalCombatInput.terms`' default, the string `'death'`), so `fight` is unchanged. READ BY `seam/wrappers/combat.py::combat_input`, which fills `PersonalCombatInput.terms` from it -- the ONE path a term reaches the fight by (PC-10b extends this roster and adds no second path). \u26a0 THE CLOSED SET OF TERMS IS THE ENGINE'S (`modules/combat/wrapper.py::DUEL_TERMS`), NOT THIS FILE'S: `engine/season/data` may not import the module, so the loader (`data/verbs.py::DUEL_TERMS_BY_VERB`) refuses a verb the table lacks or a non-string, and `combat_input` refuses a value outside the engine's tuple, NAMING this roster, before the call -- a term is checked against that tuple and never re-declared here. [ASSUMPTION; medium; Jordan to correct; revert: drop this roster and `capture` fights to the death, which is `fight`.] \u26a0 AN ACT WHOSE `subject` IS A `challenge` Record (`accept`) is fought under that Record's `stakes` (`challenge_terms`), read by the same `combat_input` into the same `PersonalCombatInput.terms`; a challenge naming no stakes falls through to this roster's `accept` line. `accept: blood` (ED-IN-0336, RS-25: *\"a duel doesn't have to be lethal\"*): a duel whose challenge names no stakes (every computed `challenge`: it carries no payload) is fought to the first wound, not to the death -- through `duel_terms_of`'s fall-through, the same one path; a challenge that names its stakes is still fought under them. [ASSUMPTION; medium; Jordan to correct; revert: drop the `accept` line, and the duel is fought at `PersonalCombatInput.terms`' own `'death'` default.]",
+          "note": "WHICH TERMS A VERB'S SCENE IS FOUGHT UNDER -- `verb: term`. TWO ENTRIES: `capture: force` (stops as a yield, WOUNDS), the fight ends when a party has yielded and the loser is taken into a seat's custody rather than killed (`loop/effects_combat.py`), and, since v11 CR-87, `accept: blood` (below). A verb NOT named here fights under the engine's lethal terms (`PersonalCombatInput.terms`' default, the string `'death'`), so `fight` is unchanged. READ BY `seam/wrappers/combat.py::combat_input`, which fills `PersonalCombatInput.terms` from it -- the ONE path a term reaches the fight by (PC-10b extends this roster and adds no second path). \u26a0 THE CLOSED SET OF TERMS IS THE ENGINE'S (`modules/combat/wrapper.py::DUEL_TERMS`), NOT THIS FILE'S: `engine/season/data` may not import the module, so the loader (`data/verbs.py::DUEL_TERMS_BY_VERB`) refuses a verb the table lacks or a non-string, and `combat_input` refuses a value outside the engine's tuple, NAMING this roster, before the call -- a term is checked against that tuple and never re-declared here. [ASSUMPTION; medium; Jordan to correct; revert: drop this roster and `capture` fights to the death, which is `fight`.] \u26a0 AN ACT WHOSE `subject` IS A `challenge` Record (`accept`) is fought under that Record's `stakes` (`challenge_terms`), read by the same `combat_input` into the same `PersonalCombatInput.terms`; a challenge naming no stakes falls through to this roster's `accept` line. `accept: blood` (ED-IN-0336, RS-25: *\"a duel doesn't have to be lethal\"*): a duel whose challenge names no stakes (every computed `challenge`: it carries no payload) is fought to the first wound, not to the death -- through `duel_terms_of`'s fall-through, the same one path; a challenge that names its stakes is still fought under them. [ASSUMPTION; medium; Jordan to correct; revert: drop the `accept` line, and the duel is fought at `PersonalCombatInput.terms`' own `'death'` default.]",
           "values": {
-            "capture": "yield",
+            "capture": "force",
             "accept": "blood"
           }
         },
         "context_terms": {
           "source": "B15.08 (PHY_A A3, ED-IN-0337): the terms a `fight` is fought under, by the context of violence that formed it.",
           "cite": "ED-IN-0337",
-          "note": "WHICH TERMS A `fight` IS FOUGHT UNDER BY ITS CONTEXT -- `context: term`, `duel_terms`' shape. A CONTEXT IS A NAME OF ONE READER IN `decision/options.py::VIOLENCE_CONTEXT_READERS` (`violence_contexts`' closed set): `opening_set` records the context that admitted the subject on the Candidate's payload (`data/rosters.py::CONTEXT_KEY`), and `seam/wrappers/combat.py::combat_input` fills `PersonalCombatInput.terms` by ONE path: a challenge's `stakes`, else `duel_terms[verb]`, else THIS roster's line for the act's `context`, else the engine's lethal default (`death`). `war` is lethal; a `crime` or a `defence` fight ends when a party yields (a warrant is served, a blow is answered; neither is a licence to kill). `duel` has no line: it is no context of `fight`, a duel is `accept`'s. `enmity`, the own-motive context (A-16, B37.13), is lethal: a man who hates enough to attack of his own motive means to kill. REFUSED AT IMPORT: a key that is no context reader (`options.py`), a term that is not a non-empty string (`data/verbs.py`). REFUSED AT CALL TIME, AND ONLY WHERE THE ENGINE IS PRESENT: a term outside the engine's closed set (`seam/wrappers/combat.py::duel_terms_of`). [ASSUMPTION; medium; Jordan to correct; revert: drop this roster and every `fight` is lethal, as before B15.08.]",
+          "note": "WHICH TERMS A `fight` IS FOUGHT UNDER BY ITS CONTEXT -- `context: term`, `duel_terms`' shape. A CONTEXT IS A NAME OF ONE READER IN `decision/options.py::VIOLENCE_CONTEXT_READERS` (`violence_contexts`' closed set): `opening_set` records the context that admitted the subject on the Candidate's payload (`data/rosters.py::CONTEXT_KEY`), and `seam/wrappers/combat.py::combat_input` fills `PersonalCombatInput.terms` by ONE path: a challenge's `stakes`, else `duel_terms[verb]`, else THIS roster's line for the act's `context`, else the engine's lethal default (`death`). `war` is lethal; a `crime` or a `defence` fight is fought by `force`: it ends when a party yields, but nobody agreed to terms, so a person beaten to the ground in one may die, seldom (WOUNDS, decision C7; `seam/wrappers/combat.py::STOPS_AS`, obstacle `mortal_wound_ob[force]`). `capture`'s `duel_terms` line is the same. `duel` has no line: it is no context of `fight`, a duel is `accept`'s. `enmity`, the own-motive context (A-16, B37.13), is lethal: a man who hates enough to attack of his own motive means to kill. REFUSED AT IMPORT: a key that is no context reader (`options.py`), a term that is not a non-empty string (`data/verbs.py`). REFUSED AT CALL TIME, AND ONLY WHERE THE ENGINE IS PRESENT: a term outside the engine's closed set (`seam/wrappers/combat.py::duel_terms_of`). [ASSUMPTION; medium; Jordan to correct; revert: drop this roster and every `fight` is lethal, as before B15.08.]",
           "values": {
             "war": "death",
-            "crime": "yield",
-            "defence": "yield",
+            "crime": "force",
+            "defence": "force",
             "enmity": "death"
           }
         },
@@ -5118,6 +5123,7 @@
             "death",
             "yield",
             "blood",
+            "force",
             "spell"
           ]
         },
@@ -5150,7 +5156,7 @@
         "body_mark_models": {
           "source": "v11 CP-T03-07 (P32, a permanent injury mark). A fight can wound and every recovery heals to the scale, so no fight leaves a lasting mark; `Person.body_ceiling` is the bound a recovery heals toward.",
           "cite": "H-258",
-          "note": "WHETHER A FIGHT LEAVES A LASTING MARK. `deepest_gate` is the SHIPPED arm: a party who survives a fight at the engine's deepest gate short of felling (`wounds >= max_wounds` on his lifted tracker, both `wound_quantities` members) has his `body_ceiling` fall to one below the next `band_floors[\"body\"]` floor beneath it, so the marks are as many as the body has floors (`loop/effects_combat.py::marked_ceiling`). `none` is the CONTROL: no ceiling moves and every outcome is the pre-item tree's (the field itself is still a schema mover). `drawn` (B14.23, `U5b_PC_residue` section 7) is NOT shipped: the same survivor at his limit rolls once, on the one sampler, against the fixture `mark_ob` -- Failure lowers the ceiling twice, Partial once (as `deepest_gate` does), Success and better not at all -- and the mark is told as the Observation `marked`.",
+          "note": "WHETHER A FIGHT LEAVES A LASTING MARK. `deepest_gate` is the SHIPPED arm: a party who survives a fight at the engine's deepest gate short of felling (`wounds >= max_wounds` on his lifted tracker, both `wound_quantities` members) has his `body_ceiling` fall to one below the next `band_floors[\"body\"]` floor beneath it, so the marks are as many as the body has floors (`loop/effects_combat.py::marked_ceiling`). `none` is the CONTROL: no ceiling moves and every outcome is the pre-item tree's (the field itself is still a schema mover). `drawn` (B14.23, `U5b_PC_residue` section 7) is NOT shipped: the same survivor at his limit rolls once, on the one sampler, against the fixture `mark_ob` -- Failure and Partial lower the ceiling once (as `deepest_gate` does), Success and better not at all -- and the mark is told as the Observation `marked`.",
           "values": [
             "deepest_gate",
             "none",
@@ -5369,12 +5375,6 @@
               "armed_by": "task_draw_arm"
             },
             "work": {
-              "provider": "social_contest",
-              "module_entry": "social_contest.roll",
-              "form": "task",
-              "armed_by": "task_draw_arm"
-            },
-            "craft": {
               "provider": "social_contest",
               "module_entry": "social_contest.roll",
               "form": "task",
@@ -6036,10 +6036,9 @@
         "site_kinds": {
           "source": "#353 \u00a712 \u2014 `Site.kind`. `W8`.",
           "row": "H-07",
-          "note": "\u26a0 THE SET IS EXTENSIBLE AND THE LOOKUP STILL REFUSES, and those are different properties. Adding a kind means adding a row here; asking about a kind that has no row RAISES, because \u00a742.2.1's worked example is exactly this table: *\"a wear table that returns 20 for an unregistered site kind does not fail \u2014 it answers, plausibly and wrongly, forever.\"* \u26a0 `harbour`, `seam` AND `body` ARE THE INSTRUMENT'S, NOT #353's, so `H-07` is `assumption`, not transcription. \u26a0\u26a0 `body` IS NOT A SITE. It is `(Person, body)`'s band row, here because `band_floors` keys on THIS roster and `H-38` ruled *\"`Site.condition` is the model\"* \u2014 no second scheme. See `p32`. \u26a0 `dwelling` IS JORDAN'S, 2026-09-25 (`ED-SE-0055`): `ED-SE-0051`'s `capacity(w, rung)` counts *\"the rung's dwelling Sites\"*, and he chose to make that phrase literal rather than re-read it as the hearth rungs. `harness/populated.build_realm` mints one per `hearth` rung. A site kind needs a `wear_per_season` and a `band_floors` row (`data/fixtures.py`'s `_load_matter_tables` refuses one without); `dwelling` has no `site_yield` row, because a dwelling produces nothing and that table's `default_cell` is 0. \u26a0 `garrison` IS JORDAN'S, 2026-09-28 (`ED-IN-0279` clause (a), M4): asked how a settlement's fortification should be modelled, given he wants it build-able and upgradeable, he chose *\"a Site's condition\"* over a cohort-Person alternative -- `H-38`'s *\"`Site.condition` is the model\"* ruling applied to fortification rather than a second scheme invented for it. It needs the same two rows `dwelling` does, and has no `site_yield` row for `dwelling`'s reason: a wall produces nothing. The `restore` verb (`writes: Site.condition`) raises any fabric its actor stands at toward the ceiling a works allows (the full scale where none names it).",
+          "note": "\u26a0 THE SET IS EXTENSIBLE AND THE LOOKUP STILL REFUSES, and those are different properties. Adding a kind means adding a row here; asking about a kind that has no row RAISES, because \u00a742.2.1's worked example is exactly this table: *\"a wear table that returns 20 for an unregistered site kind does not fail \u2014 it answers, plausibly and wrongly, forever.\"* \u26a0 `harbour` AND `body` ARE THE INSTRUMENT'S, NOT #353's, so `H-07` is `assumption`, not transcription. \u26a0\u26a0 `body` IS NOT A SITE. It is `(Person, body)`'s band row, here because `band_floors` keys on THIS roster and `H-38` ruled *\"`Site.condition` is the model\"* \u2014 no second scheme. See `p32`. \u26a0 `dwelling` IS JORDAN'S, 2026-09-25 (`ED-SE-0055`): `ED-SE-0051`'s `capacity(w, rung)` counts *\"the rung's dwelling Sites\"*, and he chose to make that phrase literal rather than re-read it as the hearth rungs. `harness/populated.build_realm` mints one per `hearth` rung. A site kind needs a `wear_per_season` and a `band_floors` row (`data/fixtures.py`'s `_load_matter_tables` refuses one without); `dwelling` has no `site_yield` row, because a dwelling produces nothing and that table's `default_cell` is 0. \u26a0 `garrison` IS JORDAN'S, 2026-09-28 (`ED-IN-0279` clause (a), M4): asked how a settlement's fortification should be modelled, given he wants it build-able and upgradeable, he chose *\"a Site's condition\"* over a cohort-Person alternative -- `H-38`'s *\"`Site.condition` is the model\"* ruling applied to fortification rather than a second scheme invented for it. It needs the same two rows `dwelling` does, and has no `site_yield` row for `dwelling`'s reason: a wall produces nothing. The `restore` verb (`writes: Site.condition`) raises any fabric its actor stands at toward the ceiling a works allows (the full scale where none names it).",
           "values": [
             "harbour",
-            "seam",
             "body",
             "dwelling",
             "garrison",
@@ -6049,7 +6048,6 @@
             "siege_workshop",
             "field",
             "smithy",
-            "mint",
             "worship",
             "templar_quarters",
             "school",
@@ -6061,12 +6059,10 @@
         "matter_kinds": {
           "source": "#353 \u00a710.4 VERBATIM: *It is a type parameter, not an enumeration. Grain, salt, timber, ore and coin are rows in a registry, not members of a closed set in a source file.*",
           "row": "H-11",
-          "note": "\u26a0 OPEN MEANS ADDABLE, NOT UNCHECKED \u2014 and this file is the registry \u00a710.4 asks for. #353 forbids *a closed set in a source file*; it does not license a lookup that answers for a kind nobody registered. Both halves hold here: add a kind by adding a row, and a draw against an unregistered kind raises. \u26a0 THE FIVE ARE #353's OWN EXAMPLES and nothing more. It names them as illustrations of what a row looks like, so starting the registry with exactly them is the least-invented content available \u2014 but it is still a choice, which is what `H-11` grades. B18.04 adds the seven ARMS KINDS (second line of `values`, their own members; `arms_kinds` maps each). [ASSUMPTION; low; Jordan to correct.] B12c.25 (CP-T08-04) adds `arms`, the smithy's product (third line): a separate member from B18.04's `arms_*` kinds, which `arms_kinds` maps to a Combatant's weapon or armour -- `arms` maps to none, so a person's kit (`kit_of`) does not read it. [ASSUMPTION; medium; Jordan to correct; revert: drop the member and its recipe. Whether a smithy's `arms` should be one of the `arms_*` kinds, or turn into them, is the card's Join with MB's `equip`, which no source states.]",
+          "note": "\u26a0 OPEN MEANS ADDABLE, NOT UNCHECKED \u2014 and this file is the registry \u00a710.4 asks for. #353 forbids *a closed set in a source file*; it does not license a lookup that answers for a kind nobody registered. Both halves hold here: add a kind by adding a row, and a draw against an unregistered kind raises. \u26a0 THE FIVE ARE #353's OWN EXAMPLES and nothing more. It names them as illustrations of what a row looks like, so starting the registry with exactly them is the least-invented content available \u2014 but it is still a choice, which is what `H-11` grades. B18.04 adds the seven ARMS KINDS (second line of `values`, their own members; `arms_kinds` maps each). [ASSUMPTION; low; Jordan to correct.]",
           "values": [
             "grain",
             "salt",
-            "timber",
-            "ore",
             "coin",
             "arms_dagger",
             "arms_spear",
@@ -6074,8 +6070,7 @@
             "arms_longsword",
             "harness_light",
             "harness_mail",
-            "harness_plate",
-            "arms"
+            "harness_plate"
           ]
         },
         "grown_kinds": {
@@ -6157,7 +6152,6 @@
           "note": "\u26a0 `W8`: per-kind wear and floors are registry rows rather than `DEFAULT_FIXTURES` literals. `DEFAULT_FIXTURES` READS this mapping, so the declaration lives once. \u26a0 `dwelling: 0` IS THE CONTROL ARM, SHIPPED DELIBERATELY, and it is `H-07`'s own *\"no wear at all\"* sweep point applied to one kind. \u26a0 **NOT THE SAME SHAPE AS `body_step = 0`**: that arm `continue`s past the write itself (`loop/matter.py`), so nothing is emitted at its control arm. `wear_per_season` skips the same way since `H-135` (B09.21): MATTER does not write a Site whose wear is 0, so `dwelling: 0` emits nothing (see below). A dwelling sits AT a hearth and persons live in hearths. A non-zero rate together with any floor in `band_floors.dwelling` would let a dwelling's condition cross it; the crossing Event is witnessed `co_located`, and the claim it deposits (subject = the dwelling) would then reach every co-located resident as a live `claim_landed` question, once `reach`/`place_of` (`queries/world_q.py`) admit a claim about a place through a person's own ledger. That would put a dwelling-condition Question in front of every resident every season, which is exactly what `test_24d_i_the_control_arm_crosses_no_band_and_moves_no_question_in_one_season`'s control-arm identity pins against. Either half at its control arm blocks the crossing; both ship there. At 0 no dwelling's condition moves. \u26a0 ZERO IS SILENT SINCE `H-135` (B09.21). `loop/matter.py`'s wear loop writes a Site only where its wear this season is non-zero, and `World.write` emits one `condition.worn` per write (`H-12`), so a dwelling emits no wear Event and its residents witness no claim of it. A non-zero rate is chosen with a consumer in front of it, at `24e`/`24f`, never here. \u26a0 `garrison: 0` IS `dwelling`'s CONTROL ARM FOR THE SAME REASON (M4, `ED-IN-0279` clause (a)): a non-zero rate would erode every garrison's condition every season, silently drifting every field battle's fortification term toward zero over a long campaign. The rate is a pacing decision (where every fabric sits at rest), registered rather than taken -- `H-165` and `H-07` (the rate). `restore` is formed nowhere since REM-22 (its `verb_table.yaml` row: no question the realm delivers carries a Site among its referents) until `16_PESSIMIST_WR_B` edit 4 (B12a.66), and since then only where a person witnesses a crossing at the rung he stands on; at a broken Site it is declined under the coupling (B12a.65). The settlement fabrics (harbour, seam) wore at rate 10 until v19 FIELDS set them to 0, so `H-165`'s limit is the DWELLING/GARRISON rate specifically, both `0`. v19 FIELDS (ED-SE-0106; decision B1 as ED-SE-0105 and 0106 amend it): A FIELD DOES NOT WEAR, and a built thing is harmed only by events and mended by hand, so every kind a town builds or works is 0. The threadwork grounds keep their rate (held, ED-IN-0515).",
           "rates": {
             "harbour": 0,
-            "seam": 0,
             "body": 0,
             "dwelling": 0,
             "garrison": 0,
@@ -6172,8 +6166,7 @@
             "templar_quarters": 0,
             "school": 0,
             "field": 0,
-            "smithy": 0,
-            "mint": 0
+            "smithy": 0
           }
         },
         "store_spoil": {
@@ -6183,8 +6176,6 @@
           "rates": {
             "grain": 50,
             "salt": 0,
-            "timber": 0,
-            "ore": 0,
             "coin": 0
           }
         },
@@ -6195,8 +6186,6 @@
           "bases": {
             "grain": 1000,
             "salt": 1000,
-            "timber": 1000,
-            "ore": 1000,
             "coin": 1000,
             "arms_dagger": 1000,
             "arms_spear": 1000,
@@ -6204,8 +6193,7 @@
             "arms_longsword": 1000,
             "harness_light": 1000,
             "harness_mail": 1000,
-            "harness_plate": 1000,
-            "arms": 1000
+            "harness_plate": 1000
           }
         },
         "capacity_floor": {
@@ -6219,7 +6207,6 @@
           "note": "\u26a0 ITS CELLS HOLD THE FLOOR AND NOTHING ELSE (plan `24d-ii`). A cell is a LOWER BOUND on `queries/world_q.py::capacity`'s derived quantity -- `max(floor, the dwelling Sites at the rung and below)` -- never what one dwelling houses: a per-kind *houses N* cell is capacity AUTHORED per kind, the `hearth_capacity` fixture RR-2 refused, a second home for a fact the Sites carry. What is derived is the count of Sites itself. \u26a0 WHY 1 FOR `dwelling`: RR-2's own reasoning -- the floor keeps a population from being throttled to zero by a rung with no dwelling at all, *\"the same shape as `W5`'s own floor-of-1 choice for budget\"*. The number is that precedent's, not a ruling's, so `H-167` grades it and sweeps it: `zero` is RR-2's refused reading and the CONTROL (a rung with no dwelling houses nobody), `doubled` the other side. \u26a0 THE OTHER FOUR CELLS ARE 0 AND `capacity` READS NONE OF THEM TODAY: it counts `dwelling` Sites (`world_q.DWELLING_KIND`, Jordan's `ED-SE-0055`: *\"capacity queries descendant Sites of that kind\"*). They are here because the table is keyed on the whole `site_kinds` roster and `data/fixtures.py` checks it in both directions, as it checks `wear_per_season` and `band_floors` -- so a missing `dwelling` row REFUSES at load instead of silently flooring every rung at nothing. A second housing kind is a roster row, a cell here, and `capacity`'s count widened with it.",
           "floors": {
             "harbour": 0,
-            "seam": 0,
             "body": 0,
             "dwelling": 1,
             "garrison": 0,
@@ -6234,8 +6221,7 @@
             "templar_quarters": 0,
             "school": 0,
             "field": 0,
-            "smithy": 0,
-            "mint": 0
+            "smithy": 0
           }
         },
         "works_cost": {
@@ -6246,85 +6232,81 @@
             "halved",
             "doubled"
           ],
-          "note": "WHAT A WORKS' PLAN COSTS: `{plan kind: {matter kind: amount}}`, paid out of the WORKS' RUNG (`Record.rung`, where the works is kept and where `transfer` delivers to it) when the place rises. `loop/effects_founding.py` is the one reader. `found` moves its stake TWO-SIDED into the Rung it founds, so the grain stays in the world and provisions the new hearth (`_shift`, the one body of a conserved store move). `build` CONSUMES its cost into the fabric, one-sided, a lawful sink. 04_EVALUATION \u00a76 S passes the pair in exactly that shape: *\"`build` debits one side as a lawful consumption sink; `found` is two-sided\"*. \u26a0 A PLAN KIND WITH NO ROW HAS NO PRICE, SO NOBODY CAN PAY FOR IT, AND `found`/`build` REFUSE IT. That is a refusal that emits, never a free place: a missing row is not a cost of zero. The loader checks one way only -- every key a `rung_kinds` or `site_kinds` member, every cell non-empty, every matter kind a `matter_kinds` member, every amount a positive int (`data/fixtures.py::_load_works_cost`). It is NOT keyed on `site_kinds` in both directions as `wear_per_season` is, because three groups of members get no row by design:\n  * `body` IS NOT A SITE (`site_kinds`' own note). A works planning one is refused here, by the\n    roster, rather than by a kind literal in `_eff_build` (`H-166` limit 4, narrowed: `body`\n    stays in `site_kinds` for `band_floors`).\n  * `person` is CENSUS's to mint (F.30), never a works'.\n  * `settlement` and above are unpriced: founding a settlement collides with SE-9(a)'s held\n    question (*\"never adding nodes\"* to the fixed settlement registry), and 02_PROPOSALS P4\n    restricts founding to `hearth` and `community` for that reason.\n[ASSUMPTION; medium; Jordan to correct; revert: delete this roster and its reader, and `found`/`build` cost nothing again (`H-166` limit 1 reopens)]. THE KINDS are 04_EVALUATION's (grain for the stake, timber for a fabric). THE AMOUNT IS INVENTED and it is ONE number, 10, for every row: `site_yield.seam.timber` is 10, so a fabric costs one season of a full seam's timber, and the stake reuses the same magnitude so the two verbs share one scale rather than two. `H-166` sweeps it; `halved` and `doubled` scale every cell. B12b.33: the five military works (`garrison`, `barracks`, `archery_range`, `stable`, `siege_workshop`) also cost `ore: 10`, so `ore` (a `matter_kinds` member nothing priced) has a reader. [ASSUMPTION; medium; Jordan to correct.]",
+          "note": "WHAT `found` PAYS: `{plan kind: {matter kind: amount}}`, paid out of the WORKS' RUNG (`Record.rung`) when the place rises and MOVED TWO-SIDED into the Rung it founds, so the grain stays in the world and provisions the new hearth (`_shift`, the one body of a conserved store move). `loop/effects_founding.py::_cost` is the one reader. v19 MATERIALS (ED-SE-0105): `build` no longer pays counted matter; what it needs is `works_needs`. \u26a0 A `found` PLAN KIND WITH NO ROW HAS NO PRICE, SO NOBODY CAN PAY FOR IT, AND `found` REFUSES IT: a missing row is not a cost of zero. The loader checks one way only -- every key a `rung_kinds` member (`found` alone pays), every cell non-empty, every matter kind a `matter_kinds` member, every amount a positive int (`data/fixtures.py::_load_works_cost`). THE AMOUNT IS INVENTED (10); `H-166` sweeps it, `halved` and `doubled` scale every cell.",
           "costs": {
             "hearth": {
               "grain": 10
             },
             "community": {
               "grain": 10
-            },
-            "harbour": {
-              "timber": 10
-            },
-            "seam": {
-              "timber": 10
-            },
-            "dwelling": {
-              "timber": 10
-            },
-            "garrison": {
-              "timber": 10,
-              "ore": 10
-            },
-            "barracks": {
-              "timber": 10,
-              "ore": 10
-            },
-            "archery_range": {
-              "timber": 10,
-              "ore": 10
-            },
-            "stable": {
-              "timber": 10,
-              "ore": 10
-            },
-            "siege_workshop": {
-              "timber": 10,
-              "ore": 10
-            },
-            "field": {
-              "timber": 10
-            },
-            "smithy": {
-              "timber": 10,
-              "ore": 10
-            },
-            "mint": {
-              "timber": 10,
-              "ore": 10
-            },
-            "worship": {
-              "timber": 10
-            },
-            "templar_quarters": {
-              "timber": 10
-            },
-            "school": {
-              "timber": 10
             }
           }
         },
-        "recipes": {
-          "source": "CP-T08-04 (AM-E-15; `proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_ground_and_granaries.md`'s `craft` card), as B12c.25 builds it: goods made from goods.",
-          "row": "H-561",
-          "note": "WHAT A WORKSHOP MAKES, `{product: {inputs: {matter kind: n}, site_kind: <a site_kinds member>, floor: <a condition>}}` -- one row per product (a matter kind), `inputs` what ONE unit of it consumes out of the Site's rung, `site_kind` the workshop that makes it, `floor` the condition the Site must be at or above. `craft` is the one verb that reads it (`loop/effects_economy.py::_eff_craft`, the debit and the product; `queries/world_q.py::makeable`, the one reading of what a Site can make, which the row's typed cell asks). REFUSED AT LOAD (`data/rosters.py::_check_recipes`): a product or an input that is no `matter_kinds` member, a site kind that is no `site_kinds` member or has no `works_cost` row (a workshop nobody can build), a row that names anything beside `inputs`/`site_kind`/`floor`, an empty `inputs`, an amount that is no positive whole number, a floor that is no whole number of at least 0, and a product among its own inputs (goods made from themselves). A product with no row cannot be made; a missing row is not a free recipe. \u26a0 EVERY CELL IS INVENTED, and the quantities are JQ-6's family: the card names `coin <- ore` at a mint and `arms <- ore + timber` at a smithy and no quantity or floor. One ore a coin and one ore plus one timber an arms, at half the condition scale. [ASSUMPTION; medium; Jordan to correct; revert: withhold the verb (`Fixtures withheld_verbs`), then delete the row, this roster and the kinds].",
-          "recipes": {
-            "coin": {
-              "inputs": {
-                "ore": 1
-              },
-              "site_kind": "mint",
-              "floor": 500
-            },
-            "arms": {
-              "inputs": {
-                "ore": 1,
-                "timber": 1
-              },
-              "site_kind": "smithy",
-              "floor": 500
-            }
+        "material_levels": {
+          "source": "ED-SE-0105 (Jordan): a territory has lots of wood or iron, enough, or none. Nothing is mined or counted.",
+          "open": false,
+          "note": "THE TWO MATERIALS AND THE THREE LEVELS each `provinces:` row of the geography file gives (`data/geography.py::material_levels`, refused at load where a row lacks one or names another). `lots` is a surplus others reach by an open road; `some` is enough for the territory itself (`queries/world_q.py::without_material`).",
+          "values": [
+            "none",
+            "some",
+            "lots"
+          ]
+        },
+        "materials": {
+          "source": "ED-SE-0105. The reading that stone, clay and the like are the same is marked there as an assumption; only the two a works needs are rowed.",
+          "open": false,
+          "values": [
+            "wood",
+            "iron"
+          ]
+        },
+        "works_needs": {
+          "source": "v19 MATERIALS (ED-SE-0105): a works asks for the material at home or by road, never for counted units. [ASSUMPTION; Jordan to correct]",
+          "open": false,
+          "note": "WHICH MATERIALS A PLAN MUST BE ABLE TO GET WHERE IT STANDS (`loop/effects_founding.py::_eff_build`). A plan is one a works can make if it has a row here or a price in `works_cost`.",
+          "needs": {
+            "harbour": [
+              "wood"
+            ],
+            "dwelling": [
+              "wood"
+            ],
+            "garrison": [
+              "wood",
+              "iron"
+            ],
+            "barracks": [
+              "wood",
+              "iron"
+            ],
+            "archery_range": [
+              "wood",
+              "iron"
+            ],
+            "stable": [
+              "wood",
+              "iron"
+            ],
+            "siege_workshop": [
+              "wood",
+              "iron"
+            ],
+            "field": [
+              "wood"
+            ],
+            "smithy": [
+              "wood",
+              "iron"
+            ],
+            "worship": [
+              "wood"
+            ],
+            "templar_quarters": [
+              "wood"
+            ],
+            "school": [
+              "wood"
+            ]
           }
         },
         "site_endowment": {
@@ -6334,10 +6316,9 @@
             "territories",
             "site_kinds"
           ],
-          "note": "WHAT PRODUCING SITES A SETTLEMENT IS GIVEN AT THE WORLD'S MAKING, keyed on the geography's territory code and, past it, on a settlement code (`data/fixtures.py::endowment_for` is the one reader; `boot/realm.py::build_realm`'s site loop the one minter). `uniform` is the control, today's placement at every settlement; `ground` is the arm, read when `Fixtures.endowment_mode` is `ground`. A list names one Site per entry; a kind named twice is two Sites. The loader (`data/fixtures.py::_check_site_endowment`) refuses a territory holding a settlement with no row, a kind outside `site_kinds`, an empty list, and a key no geography row carries. Every row is [ASSUMPTION; medium; Jordan to correct; revert: `endowment_mode` `uniform`]. T15 holds only MAP-1's unpeopled ruins, which take override rows below, so it has no `ground` row.",
+          "note": "WHAT PRODUCING SITES A SETTLEMENT IS GIVEN AT THE WORLD'S MAKING, keyed on the geography's territory code and, past it, on a settlement code (`data/fixtures.py::endowment_for` is the one reader; `boot/realm.py::build_realm`'s site loop the one minter). `uniform` is the control, today's placement at every settlement; `ground` is the arm, read when `Fixtures.endowment_mode` is `ground`. A list names one Site per entry; a kind named twice is two Sites. The loader (`data/fixtures.py::_check_site_endowment`) refuses a territory holding a settlement with no row, a kind outside `site_kinds`, a row that is not a list (`[]` is a place with no producing site), and a key no geography row carries. Every row is [ASSUMPTION; medium; Jordan to correct; revert: `endowment_mode` `uniform`]. T15 holds only MAP-1's unpeopled ruins, which take override rows below, so it has no `ground` row.",
           "uniform": [
-            "harbour",
-            "seam"
+            "harbour"
           ],
           "ground": {
             "T1": [
@@ -6346,12 +6327,8 @@
             "T2": [
               "field"
             ],
-            "T3": [
-              "seam"
-            ],
-            "T4": [
-              "seam"
-            ],
+            "T3": [],
+            "T4": [],
             "T5": [
               "field",
               "field"
@@ -6359,18 +6336,12 @@
             "T6": [
               "field"
             ],
-            "T7": [
-              "seam"
-            ],
+            "T7": [],
             "T8": [
               "harbour"
             ],
-            "T9": [
-              "seam"
-            ],
-            "T10": [
-              "seam"
-            ],
+            "T9": [],
+            "T10": [],
             "T11": [
               "harbour"
             ],
@@ -6386,10 +6357,7 @@
             "T16": [
               "harbour"
             ],
-            "T17": [
-              "seam",
-              "seam"
-            ]
+            "T17": []
           },
           "settlement": {
             "S-030": [
@@ -6400,7 +6368,6 @@
               "field"
             ],
             "S-036": [
-              "seam",
               "field"
             ],
             "S-101": [
@@ -6435,7 +6402,7 @@
         "subsistence_weight": {
           "source": "`H-11` \u2014 *the subsistence formula over an OPEN MatterKind registry*. ARCHITECTURE_V2.md's default: *draw from the containing rung's stores, scaled by weight*.",
           "row": "H-11",
-          "note": "\u26a0 THE WEIGHTS ARE INVENTED AND THE ROW IS WHAT MAKES THAT LAWFUL. #353 states the SHAPE \u2014 a draw from the containing rung's stores, scaled per kind \u2014 and supplies no numbers, so this is an injected default with a `site:` and a sweep, exactly as `wear_per_season` beside it. \u26a0 A KIND WITH NO WEIGHT IS NOT A KIND WITH WEIGHT ZERO. A missing row RAISES rather than drawing nothing, for `wear`'s reason: a silent zero is a person who eats nothing and never starves, which is a plausible wrong answer that no test would ever surface. \u26a0 ONLY `grain` AND `salt` CARRY A WEIGHT, and that is deliberate rather than an omission: timber, ore and coin are stored and not eaten. They are registered in `matter_kinds` and absent here, so a draw against them raises \u2014 which is the refusal above doing its job on the very first kind somebody adds to a larder by mistake. \u26a0 B12b.44 (CR-22): THE x5 ARM SHIPS, chosen by the reading rule on `H-11` (the arms, the rule and its reading (a) are that row's `cite:`). x1 (grain 2, salt 1) is the control; tests whose scenarios are sized at it plant it (`data/fixtures.py::SUBSISTENCE_X1`). [ASSUMPTION; medium; Jordan to correct; revert: x1, grain 2, salt 1]",
+          "note": "\u26a0 THE WEIGHTS ARE INVENTED AND THE ROW IS WHAT MAKES THAT LAWFUL. #353 states the SHAPE \u2014 a draw from the containing rung's stores, scaled per kind \u2014 and supplies no numbers, so this is an injected default with a `site:` and a sweep, exactly as `wear_per_season` beside it. \u26a0 A KIND WITH NO WEIGHT IS NOT A KIND WITH WEIGHT ZERO. A missing row RAISES rather than drawing nothing, for `wear`'s reason: a silent zero is a person who eats nothing and never starves, which is a plausible wrong answer that no test would ever surface. \u26a0 ONLY `grain` AND `salt` CARRY A WEIGHT, and that is deliberate rather than an omission: coin and arms are stored and not eaten. They are registered in `matter_kinds` and absent here, so a draw against them raises \u2014 which is the refusal above doing its job on the very first kind somebody adds to a larder by mistake. \u26a0 B12b.44 (CR-22): THE x5 ARM SHIPS, chosen by the reading rule on `H-11` (the arms, the rule and its reading (a) are that row's `cite:`). x1 (grain 2, salt 1) is the control; tests whose scenarios are sized at it plant it (`data/fixtures.py::SUBSISTENCE_X1`). [ASSUMPTION; medium; Jordan to correct; revert: x1, grain 2, salt 1]",
           "weights": {
             "grain": 10,
             "salt": 5
@@ -6743,7 +6710,7 @@
         },
         "read_to_addressee": {
           "source": "B11 lane A (the duel chain's third link; `14_VERBS_PHYSICAL_A_custody_and_force.md` A4's *heard of*).",
-          "note": "THE RECORD KINDS WHOSE MAKING IS PUT TO THE ADDRESSEE'S FACE -- a map from a `record_kinds` member to the verbs whose mint of that kind is put to its addressee. WITNESS deposits a document's content (`content:<kind>`) to its new holder; for a kind listed here it deposits it too to a witness the document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him in person; without this deposit `accept` could not tell it from any other document. A `covenant`'s dispensation is not listed: who learns what it says is whoever holds it (`give`'s) (`test_give.py`). `petition` (v12 B25.05, S2B \u00a73 with v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked. Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the terms; a row whose cell asks the addressee present (`challenge`) is never so admitted, since he stands there. Refused at import (`data/rosters.py:: check_record_verb_rosters`, `data/verbs.py::_check_record_verb_minting`) for a key that is no record kind, a key whose content keys hold no addressee key, a verb that is no `verb_table.yaml` row or whose effect does not mint that kind, and a (kind, verb) pair also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.] `dispensation: [warrant, open_case]` (ED-FA-0059; `proposals/2026-12-23-verb-design` change 3): a warrant reaches the officer it is addressed to and a case's citation reaches the accused, wherever they stand, unless an enemy's land on the road takes it first (`loop/witness.py::letter_taker`, v17 NOTICE/4). A warrant's act is public, so those present notice one was issued; its text goes to the officer alone, and it is not an order one can obey or defy (those are the `proclaimed` verbs): its text alone offers him no answer. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]",
+          "note": "THE RECORD KINDS WHOSE MAKING IS PUT TO THE ADDRESSEE'S FACE -- a map from a `record_kinds` member to the verbs whose mint of that kind is put to its addressee. WITNESS deposits a document's content (`content:<kind>`) to its new holder; for a kind listed here it deposits it too to a witness the document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him in person; without this deposit `accept` could not tell it from any other document. A `covenant`'s dispensation is not listed: who learns what it says is whoever holds it (`give`'s) (`test_give.py`), and, for a form not `in_person`, the addressee the post brings its text (`witness.py::_sent_terms`). `petition` (v12 B25.05, S2B \u00a73 with v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked. Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the terms; a row whose cell asks the addressee present (`challenge`) is never so admitted, since he stands there. Refused at import (`data/rosters.py:: check_record_verb_rosters`, `data/verbs.py::_check_record_verb_minting`) for a key that is no record kind, a key whose content keys hold no addressee key, a verb that is no `verb_table.yaml` row or whose effect does not mint that kind, and a (kind, verb) pair also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.] `dispensation: [warrant, open_case]` (ED-FA-0059; `proposals/2026-12-23-verb-design` change 3): a warrant reaches the officer it is addressed to and a case's citation reaches the accused, wherever they stand, unless an enemy's land on the road takes it first (`loop/witness.py::letter_taker`, v17 NOTICE/4). A warrant's act is public, so those present notice one was issued; its text goes to the officer alone, and it is not an order one can obey or defy (those are the `proclaimed` verbs): its text alone offers him no answer. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]",
           "values": {
             "challenge": [
               "challenge"
@@ -6759,7 +6726,7 @@
         },
         "proclaimed": {
           "source": "B21.17 (`06_FA_decree_binds` edit 1; ruling A-21; D-U1-05's sibling-list precedent, `covert_kinds`, `forgeable_kinds`).",
-          "note": "THE RECORD KINDS WHOSE MINT IS MADE PUBLIC -- `read_to_addressee`'s shape (a `record_kinds` member to the verbs whose mint of it is covered), the other property. A-21 rules a decree proclaimed: its content reaches EVERYONE who learns of the mint, addressee or not, where `read_to_addressee` reaches only the addressee. The verb qualifier is the point: `covenant` also mints a `dispensation`, and its counterparty learns the terms only by holding the Record (A-21 keeps covenants in person), so `dispensation` is carried for `issue` and, from B21.57, `dispatch` (an order is a decree to the man it sends, `_eff_dispatch`), and for `covenant` not at all but for a peace sent by letter, which `loop/witness.py` asks by its form. No (kind, verb) pair is in both rosters (refused at import), and no `record_kinds.dispensation.public_terms` cell exists (it would give one member a second shape). Read by `loop/witness.py::proclaimed` (through `addressee_reads`, since B21.18). Refused at import as `read_to_addressee` is. [ASSUMPTION; medium; Jordan to correct; revert: `{}`, which restores the holder-and-addressee deposits alone.]",
+          "note": "THE RECORD KINDS WHOSE MINT IS MADE PUBLIC -- `read_to_addressee`'s shape (a `record_kinds` member to the verbs whose mint of it is covered), the other property. A-21 rules a decree proclaimed: its content reaches EVERYONE who learns of the mint, addressee or not, where `read_to_addressee` reaches only the addressee. The verb qualifier is the point: `covenant` also mints a `dispensation`, and its counterparty learns the terms by holding the Record, or by the post where the form is not `in_person` (v19 DELIVERED narrows A-21), so `dispensation` is carried for `issue` and, from B21.57, `dispatch` (an order is a decree to the man it sends, `_eff_dispatch`), and for `covenant` not at all here: the forms the post carries are asked of `instruments.yaml`'s `in_person` column by `loop/witness.py`. No (kind, verb) pair is in both rosters (refused at import), and no `record_kinds.dispensation.public_terms` cell exists (it would give one member a second shape). Read by `loop/witness.py::proclaimed` (through `addressee_reads`, since B21.18). Refused at import as `read_to_addressee` is. [ASSUMPTION; medium; Jordan to correct; revert: `{}`, which restores the holder-and-addressee deposits alone.]",
           "values": {
             "dispensation": [
               "issue",
@@ -6936,7 +6903,7 @@
         },
         "delivery_sourced": {
           "source": "B28.02 (S1-B \u00a71, \"Exact edits, by owner\" 1; U5c C-07; rulings A-21, A-63): a document reaches its addressee. Before this line a held writ was handed over only where a question happened to carry it, so a paper made for one man stayed in its maker's hand.",
-          "note": "THE DELIVERY OCCASION -- a verb named here forms, for each Record on the holder's OWN live `hold` whose content names an addressee other than the holder (`queries/person_q.py::addressees_of`, the one owner of the addressee key, read off his own content claim, as `decision/options.py::held_record_claims` does), ONE Candidate with `subject` the Record and `to` that addressee, on every question he answers (`held_edge_sourced`'s shape: it adds what he holds and nothing else). R-WITH applies to `to` as to any `with` conjunct (`decision/options.py::opening_set`): an addressee his own ledger places elsewhere is not offered, so an absent addressee costs no scene. Person-side and World-free (AX-2). A writ (a `dispensation` minted by `issue`) is proclaimed and its answers form from the claim of its issue (A-21), not from this road; the paper is still evidence a bench can be shown, so it is tendered too, and a covenant and a challenge, which stay in person (a covenant drawn up in a meeting is given in the same scene), reach their addressee by it. ONE LOADER, `data/verbs.py::DELIVERY_SOURCED`, refused at import for a verb the table lacks or a row whose cell binds no `to`. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and a held paper is tendered only on a question that carries it.]",
+          "note": "THE DELIVERY OCCASION -- a verb named here forms, for each Record on the holder's OWN live `hold` whose content names an addressee other than the holder (`queries/person_q.py::addressees_of`, the one owner of the addressee key, read off his own content claim, as `decision/options.py::held_record_claims` does), ONE Candidate with `subject` the Record and `to` that addressee, on every question he answers (`held_edge_sourced`'s shape: it adds what he holds and nothing else). R-WITH applies to `to` as to any `with` conjunct (`decision/options.py::opening_set`): an addressee his own ledger places elsewhere is not offered, so an absent addressee costs no scene. Person-side and World-free (AX-2). A writ (a `dispensation` minted by `issue`) is proclaimed and its answers form from the claim of its issue (A-21), not from this road; the paper is still evidence a bench can be shown, so it is tendered too, and a challenge, and a covenant of an `in_person` form, which stay in person (a covenant drawn up in a meeting is given in the same scene), reach their addressee by it. ONE LOADER, `data/verbs.py::DELIVERY_SOURCED`, refused at import for a verb the table lacks or a row whose cell binds no `to`. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and a held paper is tendered only on a question that carries it.]",
           "values": [
             "give"
           ]
@@ -7338,16 +7305,17 @@
           ]
         },
         "estate_object_kinds": {
-          "source": "B37p.03 (CP-T10-07, AM-F-02): what a dead man held that his heir may claim -- a Record or a Rung (a landholding). Offices stay on IN-61's `successions` route; Propositions are excluded.",
-          "note": "THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his own edges leave. An empty list writes no estate and forms no estate claim (the control). [ASSUMPTION; medium; Jordan to correct.]",
+          "source": "B37p.03 (CP-T10-07, AM-F-02): what a dead man held that his heir may claim -- a Record or a Rung (a landholding). An Office is recorded too (v19 SUCCESSION) but is claimed as a seat, never as an estate object; Propositions are excluded.",
+          "note": "THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his own edges leave. An empty list writes no estate and forms no estate claim (the control). `Office` (v19 SUCCESSION) records the seats he died in, so his lands go with them and kin come first (`state/gate.py::may_claim`). [ASSUMPTION; medium; Jordan to correct.]",
           "values": [
             "Record",
-            "Rung"
+            "Rung",
+            "Office"
           ]
         },
         "estate_heir_order": {
           "source": "B37p.03 (CP-T10-07): the heir's precedence, spouse, then child, then sibling, then parent.",
-          "note": "ORDERED. WHO INHERITS, read by `queries/world_q.py::heir_of` off the HEIR'S OWN `kin` edge naming the dead man, so each member is that edge's `payload` -- WHAT THE DEAD MAN IS TO THE HEIR (`kin_roles`' sense): `spouse` (his widow), `parent` (his child: her edge names him her parent), `sibling`, `child` (his parent). The source's order spouse-child-sibling-parent, spelt from the heir's side. Each member is a `kin_roles` member. [ASSUMPTION; medium; Jordan to correct -- basis: the heir's edge is the one read (a released edge forfeits his claim, AM-F-01), and it names the dead man's role, not his own.]",
+          "note": "ORDERED. WHO INHERITS, read by `state/gate.py::heir_of` off the HEIR'S OWN `kin` edge naming the dead man, so each member is that edge's `payload` -- WHAT THE DEAD MAN IS TO THE HEIR (`kin_roles`' sense): `spouse` (his widow), `parent` (his child: her edge names him her parent), `sibling`, `child` (his parent). The source's order spouse-child-sibling-parent, spelt from the heir's side. Each member is a `kin_roles` member. [ASSUMPTION; medium; Jordan to correct -- basis: the heir's edge is the one read (a released edge forfeits his claim, AM-F-01), and it names the dead man's role, not his own.]",
           "values": [
             "spouse",
             "parent",
@@ -7389,6 +7357,43 @@
           "values": [
             "move",
             "migrate"
+          ]
+        },
+        "bed_verbs": {
+          "source": "WOUNDS (workplan v19; decision A2): near death you keep to your bed -- no travel, march, fight or duel; callers, letters and orders go on.",
+          "note": "THE VERBS, BESIDE `journey_verbs`, A NAMED PERSON UNDER THE LOWEST BODY BAND IS NOT OFFERED; neither they nor a prisoner is offered these (`decision/options.py`), nor does either one that was chosen before (`loop/resolve.py::_survives`).",
+          "values": [
+            "march",
+            "fight",
+            "capture",
+            "accept",
+            "challenge"
+          ]
+        },
+        "sickbed_verbs": {
+          "source": "WOUNDS (workplan v19; decision A2, 'near death you keep to your bed'): what takes a body.",
+          "note": "BESIDE `bed_verbs` AND `journey_verbs`, WHAT A NAMED PERSON NEAR DEATH DOES NOT DO (a prisoner is not bound by this list): going and looking, taking by hand, work of the body and nursing. Everything a sick person does from a bed is left: speaking to who comes, writing, deciding, giving orders, making peace, pleading, naming an heir. [ASSUMPTION; Jordan to correct]",
+          "values": [
+            "surveil",
+            "train",
+            "examine",
+            "survey",
+            "research",
+            "thread_read",
+            "seize",
+            "seize_place",
+            "arrest",
+            "interrogate",
+            "sabotage",
+            "raze",
+            "riot",
+            "work",
+            "craft",
+            "build",
+            "restore",
+            "tend",
+            "destroy_record",
+            "carry"
           ]
         },
         "said_slants": {
@@ -7605,7 +7610,7 @@
         },
         "successions": {
           "source": "v10 IN-61 (RS-27, B10-09; `workplans/valoria_master_workplan_v10_part4.md` IN-61, part (1)): Jordan 2026-10-14, *\"designated heir is not a verb but a status or title. the heir still has to claim their throne\"*. RS-29 ratified the title carrier (2026-10-14).",
-          "note": "WHICH TITLES A SEAT OF CONFERRAL BASIS `inheritance` PASSES TO -- a mapping, `{seat: [title, ...]}`, every member an `offices.yaml` row id (realm seat ids equal their row ids since CP-T02-02); a bare string reads as a one-title list. THE TITLES WHOSE HOLDERS MAY CLAIM THE SEAT; A LIST IS ELIGIBILITY, NEVER AN ORDER (HAPPENINGS-B, A-19): who takes the seat is `succeed`'s draw, and the founding order is a head start, never a right. A title is an ordinary seat, filled by `confer` (`off_heir`, `appointed`) or, for the two houses' heads, by their own basis: designation is no verb. The seat is claimed by a title's holder through `succeed` (`loop/predicates.py::_req_succeed`, `loop/effects_governance.py::_eff_succeed`, the write gate's claim basis), admitted only while the seat has no live `hold`; the claim opens EVERY vacant seat that lists a title he holds and, where the seats are taken outright, lays down each such title that exists only to pass a seat (`conferral: appointed`, an empty remit -- `state/gate.py::passes_a_seat`), in one act (a half-won claim keeps them, v17 L6): a duke who takes the throne keeps his duchy. LIMITS: the route only awards a vacant seat; the first valid claim wins; one title deep (a title laid down by a claim passes to nobody). READ BY `data/rosters.py::SUCCESSIONS`, refused at import when a key or a member is no `offices.yaml` row, a list is empty, a key's row is not `inheritance`, or an `inheritance` row has no key (a seat nobody could ever fill). `off_duke_valorsmark`'s row (B21.51, `16_PESSIMIST_FA_A` edit 1) lists `off_king`'s own titles: whoever wins the deed race for the throne takes the Crown's duchy in the same write. [ASSUMPTION; medium; Jordan to correct; revert: the single title (`off_king: off_heir`), the claim closing the heir's title alone; for the duchy, drop its row and its `conferral: inheritance`.]",
+          "note": "WHICH TITLES A SEAT OF CONFERRAL BASIS `inheritance` PASSES TO -- a mapping, `{seat: [title, ...]}`, every member an `offices.yaml` row id (realm seat ids equal their row ids since CP-T02-02); a bare string reads as a one-title list. THE TITLES WHOSE HOLDERS MAY CLAIM THE SEAT; A LIST IS ELIGIBILITY, NEVER AN ORDER (HAPPENINGS-B, A-19): who takes the seat is `succeed`'s draw, and the founding order is a head start, never a right. A title is an ordinary seat, filled by `confer` (`off_heir`, `appointed`) or, for the two houses' heads, by their own basis: designation is no verb. The seat is claimed by a title's holder through `succeed` (`loop/predicates.py::_req_succeed`, `loop/effects_governance.py::_eff_succeed`, the write gate's claim basis), admitted only while the seat has no live `hold`; the claim opens EVERY vacant seat that lists a title he holds and, where the seats are taken outright, lays down each such title that exists only to pass a seat (`conferral: appointed`, an empty remit -- `state/gate.py::passes_a_seat`), in one act (a half-won claim keeps them, v17 L6): a duke who takes the throne keeps his duchy. LIMITS: the route only awards a vacant seat; the first valid claim wins; one title deep (a title laid down by a claim passes to nobody). READ BY `data/rosters.py::SUCCESSIONS`, refused at import when a key or a member is no `offices.yaml` row, a list is empty, a key's row is not `inheritance`, or an `inheritance` row that is no head seat has no key (a seat nobody could ever fill). `off_duke_valorsmark`'s row (B21.51, `16_PESSIMIST_FA_A` edit 1) lists `off_king`'s own titles: whoever wins the deed race for the throne takes the Crown's duchy in the same write. [ASSUMPTION; medium; Jordan to correct; revert: the single title (`off_king: off_heir`), the claim closing the heir's title alone; for the duchy, drop its row and its `conferral: inheritance`.]",
           "values": {
             "off_king": [
               "off_heir",
@@ -7620,11 +7625,6 @@
               "off_princess",
               "off_duchess_hafenmark",
               "off_duke_varfell"
-            ],
-            "off_duchess_hafenmark": [
-              "off_legal_advisor_hm",
-              "off_military_commander_hm",
-              "off_commune_rep_hm"
             ]
           }
         },
@@ -8375,6 +8375,7 @@
               "travel.ordered",
               "war.declared",
               "person.captured",
+              "person.taken",
               "place.surrendered",
               "order.marshaled",
               "siege.pressed",
@@ -8555,6 +8556,7 @@
             ],
             "Detainee": [
               "person.captured",
+              "person.taken",
               "arrest.made",
               "matter.determined"
             ],
@@ -8594,6 +8596,7 @@
             ],
             "Restrained": [
               "person.captured",
+              "person.taken",
               "arrest.made",
               "matter.determined"
             ],
@@ -8630,6 +8633,11 @@
           }
         },
         "occasion_answers": {
+          "estate": {
+            "answered_by": [
+              "succeed"
+            ]
+          },
           "vacancy": {
             "answered_by": [
               "confer"
@@ -8960,10 +8968,6 @@
               "grain": 201,
               "salt": 45
             },
-            "seam": {
-              "ore": 50,
-              "timber": 10
-            },
             "body": {},
             "field": {
               "grain": 201
@@ -8988,10 +8992,6 @@
               "bulk_shipping": 800,
               "fishing": 100
             },
-            "seam": {
-              "deep_mining": 700,
-              "surface_gleaning": 50
-            },
             "body": {
               "full_operations": 800,
               "limited": 500,
@@ -9008,7 +9008,6 @@
             "locked_ground": {},
             "snapped_ground": {},
             "oscillating_ground": {},
-            "mint": {},
             "worship": {
               "chapel": 100,
               "church": 500,
@@ -9761,7 +9760,6 @@
             "pardon": "v9 IN-12 step 5: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.1 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Revert: the seven cells, IN-08's method.",
             "raze": "v9 IN-12 step 11: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.2 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a razing and `rung.razed` judges as no deed. Revert: the seven cells, IN-08's method.",
             "marshal": "v11 CP-T04-02: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content (IN-08's method), and a standing order is a document written before the field, whose moral weight is the field's. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by an order marshalled and `order.marshaled` judges as no deed. Revert: the seven cells, IN-08's method.",
-            "craft": "B12c.25 (CP-T08-04, AM-E-15): NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content (IN-08's method), and goods made from goods are a trade's moral weight, which no source states. No person forms it (`Fixtures withheld_verbs`). It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a making and `goods.made` judges as no deed. Revert: the seven cells, IN-08's method.",
             "surrender": "v11 CP-T04-07: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content (IN-08's method), and a place yielded on terms is a moral weight the field would have carried (the stormed town's `fight`/`march` cells). It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a surrender and `place.surrendered` judges as no deed. Revert: the seven cells, IN-08's method.",
             "tell": "No cell on any axis BY DESIGN: testimony's moral weight is in WHAT is told (a claim), which no verb x axis cell can carry, and telling is driven by regard (the telling workplan's G1), not by pursuit (the retired pursuit-cells draft's \u00a73.6, \u00a77.4; G-1, [medium; Jordan to correct]). `corpus_run`'s RANKING counts only candidates whose verb has a celled axis, so a `tell` is neither a tie nor a discrimination there.",
             "riot": "B38.84 (B38.51 \u00a73): J-6: no lean. NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); the design gives the row no lean on any axis, so the chooser ranks `riot` against `petition`, `migrate` and `evade / defy` on their other scores alone. Revert: the seven cells, IN-08's method."
@@ -9821,6 +9819,7 @@
               "convene": -0.4,
               "found": -0.3,
               "march": -0.5,
+              "deed:person.taken": 0.0,
               "declare": -0.5,
               "conspire": 0.4,
               "deed:plot.declined": 0.0,
@@ -9944,6 +9943,7 @@
               "open_case": 0.3,
               "requisition": -0.3,
               "march": -0.4,
+              "deed:person.taken": 0.0,
               "declare": -0.5,
               "conspire": -0.5,
               "deed:plot.declined": 0.0,
@@ -10137,6 +10137,7 @@
               "build": -0.2,
               "found": -0.3,
               "march": -0.4,
+              "deed:person.taken": 0.0,
               "declare": -0.4,
               "conspire": null,
               "retain": null,
@@ -10222,6 +10223,7 @@
               "forgive": -0.3,
               "deed:forgive.failed": 0.0,
               "march": 0.4,
+              "deed:person.taken": 0.0,
               "declare": 0.3,
               "conspire": 0.5,
               "deed:plot.declined": 0.0,
@@ -11649,11 +11651,6 @@
           "days": 20,
           "small": false
         },
-        "craft": {
-          "how": "place",
-          "days": 20,
-          "small": false
-        },
         "sabotage": {
           "how": "place",
           "days": 1,
@@ -12390,11 +12387,11 @@
             "Record.stages",
             "Tenure.since"
           ],
-          "writes_note": "B28.09 (S1-B \u00a73): THE INSTRUMENT'S `force` IS THE DRAFTING DRAW'S BAND (`loop/effects_information.py::_eff_covenant`, `issue`'s key, `rosters.yaml: record_kinds.dispensation`, which B21.56 added), read by `queries/world_q.py::covenant_in_force`; the row's flat `writes:` and `emits:` stand (a task row's, VRES \u00a71 item 4) and a lost draw writes nothing. BEFORE B28.09: v9 IN-12 step 7: `loop/effects_information.py::_eff_covenant` MINTS A `dispensation` through `_mint_document`, the one mint `issue` shares -- `terms` the act's `subject` (the Proposition), `to` the counterparty (`rosters.yaml: record_kinds`' `read_from`), drawn up at the exercised seat's rung (`_seat_rung`), with the maker's `hold`. NO NEW RECORD KIND (#453 K-11, K-54): a covenant is a dispensation distinguished by what its `terms` names. `Record.stages` is the TERM (#453: *'`Record.stages` as the term (matures at MAT)'*), wound by the mint (`_declared_stages`, `H-80`'s default for a computed act); the pair is check-only, as on `open_case`, whose case file is minted the same way. THE COUNTERPARTY LEARNS THE TERMS ONLY BY HOLDING THE RECORD (#453 K-54): the mint holds only the maker, no channel carries a `social` mint, so the instrument is handed on by `give` (the maker's next act in the meeting where the other side stands there: `choose.py::pack_scenes`, v19 AGREEMENTS); and the addressee's acceptance is his own `commit`, formed from the held dispensation (`rosters.yaml: terms_sourced`). ITS READER IS `queries/world_q.py::covenant_in_force` (B28.09); `loop/effects_economy.py::_renewals` reads `oblige` edges only and `queries/world_q.py::mustered` faction members only, so neither tribute nor allied sides read a covenant yet (named, not edited here). No `war` kind (war is a Proposition, K-29); no `truce` (K-32); `proclaim` deferred (K-50); no `debt` kind (deferred with its `seize` reader, K-14). BONDS/2 (v17): `Tenure.since` is the maker's own `commit` to the terms, opened in the same write (none where he holds a live one, or the terms are a war or a faction's creed).",
+          "writes_note": "B28.09 (S1-B \u00a73): THE INSTRUMENT'S `force` IS THE DRAFTING DRAW'S BAND (`loop/effects_information.py::_eff_covenant`, `issue`'s key, `rosters.yaml: record_kinds.dispensation`, which B21.56 added), read by `queries/world_q.py::covenant_in_force`; the row's flat `writes:` and `emits:` stand (a task row's, VRES \u00a71 item 4) and a lost draw writes nothing. BEFORE B28.09: v9 IN-12 step 7: `loop/effects_information.py::_eff_covenant` MINTS A `dispensation` through `_mint_document`, the one mint `issue` shares -- `terms` the act's `subject` (the Proposition), `to` the counterparty (`rosters.yaml: record_kinds`' `read_from`), drawn up at the exercised seat's rung (`_seat_rung`), with the maker's `hold`. NO NEW RECORD KIND (#453 K-11, K-54): a covenant is a dispensation distinguished by what its `terms` names. `Record.stages` is the TERM (#453: *'`Record.stages` as the term (matures at MAT)'*), wound by the mint (`_declared_stages`, `H-80`'s default for a computed act); the pair is check-only, as on `open_case`, whose case file is minted the same way. THE COUNTERPARTY LEARNS THE TERMS BY HOLDING THE RECORD (#453 K-54) OR, FOR A FORM NOT `in_person` (`instruments.yaml`), BY ITS TEXT IN THE POST (v19 DELIVERED): the mint holds only the maker, no channel carries a `social` mint, so the instrument is handed on by `give` (the maker's next act in the meeting where the other side stands there: `choose.py::pack_scenes`, v19 AGREEMENTS); and the addressee's acceptance is his own `commit`, formed from the held dispensation (`rosters.yaml: terms_sourced`). ITS READER IS `queries/world_q.py::covenant_in_force` (B28.09); `loop/effects_economy.py::_renewals` reads `oblige` edges only and `queries/world_q.py::mustered` faction members only, so neither tribute nor allied sides read a covenant yet (named, not edited here). No `war` kind (war is a Proposition, K-29); no `truce` (K-32); `proclaim` deferred (K-50); no `debt` kind (deferred with its `seize` reader, K-14). BONDS/2 (v17): `Tenure.since` is the maker's own `commit` to the terms, opened in the same write (none where he holds a live one, or the terms are a war or a faction's creed).",
           "emits": [
             "covenant.offered"
           ],
-          "emits_note": "\u26a0 A NEW KIND, NOT `dispensation.issued`: `issue`'s kind is a `binding_decision` row's, which `epistemic.py::_ch_reach` carries by kind (`rosters.yaml: witness_channels.event_reach`), and a covenant must not be read as a public writ -- #453 K-54: no channel carries a `social` mint, so the counterparty learns the terms only by holding the Record. Emitted by this row alone; `_ch_post_remit` hands it to the obligees standing at the exercised seat (the seat read off the causing act, `seize`'s note), and the content of the instrument reaches nobody but its holder and, where it is handed over in the drawing, its maker.",
+          "emits_note": "\u26a0 A NEW KIND, NOT `dispensation.issued`: `issue`'s kind is a `binding_decision` row's, which `epistemic.py::_ch_reach` carries by kind (`rosters.yaml: witness_channels.event_reach`), and a covenant must not be read as a public writ -- #453 K-54: no channel carries a `social` mint, so the counterparty learns the terms by holding the Record or by the text the post brings him (v19 DELIVERED). Emitted by this row alone; `_ch_post_remit` hands it to the obligees standing at the exercised seat (the seat read off the causing act, `seize`'s note), and the content of the instrument reaches nobody but its holder and, where it is handed over in the drawing, its maker.",
           "emits_on_refusal": {
             "eligibility": [
               "covenant.refused"
@@ -13409,7 +13406,7 @@
           "capability_note": "B12c.21 (`14_VERBS_MATERIAL_C` \u00a73 (c): `capability: none # `craft` when authored`) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers craft, so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a `craft` skill is authored.",
           "stratum": "uncontested_material",
           "contests": "a task",
-          "contests_note": "B12c.21 (`14_VERBS_MATERIAL_C` \u00a73 (c); `found`'s shape and reasons): the winning bands stand the Site and consume the band's outlay, Failure only consumes the `Failure` share (`Fixtures works_outlay`). Left `graded_tasks` (a route beside `contests:` is refused at load); not a member. [ASSUMPTION; medium; Jordan to correct; revert: `found`'s]",
+          "contests_note": "B12c.21 (`14_VERBS_MATERIAL_C` \u00a73 (c); `found`'s shape and reasons): the winning bands stand the Site and Failure builds nothing (v19 MATERIALS: no counted store is taken). Left `graded_tasks` (a route beside `contests:` is refused at load); not a member. [ASSUMPTION; medium; Jordan to correct; revert: `found`'s]",
           "eligibility": [
             "own"
           ],
@@ -13443,22 +13440,17 @@
           "requires_typed_note": "`found`'s cell, conjunct for conjunct and for `found`'s reasons: a works (the well-formed operand), held by the actor (the maker's standing). No ascent clause -- a Site hangs off its rung by a field, not a ladder edge -- and no capacity refusal (the plan's correction of 2026-09-25: building at a full rung is how its capacity grows). Whether the works plans a `site_kinds` member, names a rung, or has already built is `loop/effects.py::_eff_build`'s decline, the `write` clause.",
           "writes": {
             "Overwhelming": [
-              "Site.exists",
-              "Rung.stores"
+              "Site.exists"
             ],
             "Success": [
-              "Site.exists",
-              "Rung.stores"
+              "Site.exists"
             ],
             "Partial": [
-              "Site.exists",
-              "Rung.stores"
+              "Site.exists"
             ],
-            "Failure": [
-              "Rung.stores"
-            ]
+            "Failure": []
           },
-          "writes_note": "B12c.21 (`14_VERBS_MATERIAL_C` \u00a73 (c)): BAND-KEYED -- each winning band stands the Site and debits the band's outlay (`Fixtures works_outlay`: under the price at Overwhelming, over it at Partial); Failure writes `Rung.stores` alone, the `Failure` share consumed, no Site. \u26a0 v9 IN-28 (`H-166` limit 1): `Rung.stores` ADDED, check-only -- the plan's `rosters.yaml: works_cost` is CONSUMED out of the works' rung (`Record.rung`), one-sided, the payer named as a subject so the gate reads its store either side. No `hold` is opened: a `hold` never reaches a Site (`rosters.yaml: hold_object_kinds`), so a built fabric is held through its rung. `(Site, exists)`'s first producer (`W2/H-41`, *'building a site'*): the Site the works plans, at the rung it names, at condition 0 (r2 \u00a7A.7.1: *'a fabric begins at NOTHING'*). `Site.rung`, `Site.kind` and the initial `condition` are the Site's own construction inside this one write -- no `(Site, condition)` pair is declared, as `create_record` declares none for a Record's content; the condition then RISES only through `restore`/`work` on the accumulator. `(Site, exists)`'s `unproduced:` is deleted in the same commit (loader invariant 2).",
+          "writes_note": "v19 MATERIALS (ED-SE-0105): building takes no counted store. A winning band stands the Site; a lost draw builds nothing. What a plan needs is `rosters.yaml: works_needs`.",
           "emits": {
             "Overwhelming": [
               "site.built"
@@ -13467,14 +13459,13 @@
               "site.built"
             ],
             "Partial": [
-              "site.built",
-              "build.failed"
+              "site.built"
             ],
             "Failure": [
               "build.failed"
             ]
           },
-          "emits_note": "B12c.21: `found`'s, kind for kind -- `build.failed` is the lost draw naming the payer, and `Partial` declares both kinds because an overrun the works' rung cannot meet is priced as `Failure` and the effect earns `build.failed` there. [ASSUMPTION; medium; Jordan to correct; revert: `found`'s]",
+          "emits_note": "B12c.21: `found`'s, kind for kind -- `build.failed` is the lost draw. [ASSUMPTION; medium; Jordan to correct; revert: `found`'s]",
           "emits_on_refusal": {
             "exists": [
               "build.refused"
@@ -13491,7 +13482,7 @@
           },
           "grade": "assumption",
           "grade_note": "`found`'s grade and reason: the matrix row is the tree's, the verb is plan position `24e`'s.",
-          "refusal_note": "FLAT, as `found`'s (B12c.21: a contested row keys one refusal kind; G-05). The lost draw is the Failure band, `build.failed`, no refusal. Refusal conditions: the subject is no works, or the actor does not hold it (the cell); the works plans no `site_kinds` member, names no rung, or has already built; and since v9 IN-28, the plan has no `works_cost` row (`body` among them) or the works' rung cannot pay it (the effect's decline).",
+          "refusal_note": "FLAT, as `found`'s (B12c.21: a contested row keys one refusal kind; G-05). The lost draw is the Failure band, `build.failed`, no refusal. Refusal conditions: the subject is no works, or the actor does not hold it (the cell); the works plans no `site_kinds` member, names no rung, or has already built; the plan has no `works_needs` row (`body` among them) or the place cannot get wood or iron it needs (the effect's decline, which names the material).",
           "source": "plan `workplans/2026-09-18-governance-settlement-behaviour-plan_part2.md` 24e (*'Then a `build` row and `_eff_build` minting a Site of a `site_kinds` member'*); r2 `04_MATTER_AND_WORKS.md` \u00a7A.7.1 (the Site half of its one-verb `found`); `write_matrix.yaml` `(Site, exists)` (W2/H-41)"
         },
         {
@@ -14346,6 +14337,8 @@
             "Lost": [
               "Person.body",
               "Person.stance",
+              "Tenure.until",
+              "Tenure.since",
               "Rung.stores",
               "Rung.stores",
               "Record.subject_matter"
@@ -14375,12 +14368,14 @@
               "field.won",
               "army.arrived",
               "person.died",
-              "tenure.closed"
+              "tenure.closed",
+              "person.taken"
             ],
             "Lost": [
               "field.lost",
               "person.died",
-              "tenure.closed"
+              "tenure.closed",
+              "person.taken"
             ],
             "Unopposed": [
               "field.unopposed",
@@ -15214,86 +15209,6 @@
           "effect_formula_note": "\u0394 = +(1 \u2212 condition) \u00d7 f(degree) \u00d7 share (\u00a754 it. 7's mirror). \u26a0 BUILT AT PLAN POSITION `24e` as `loop/effects.py::_rise`, the one owner `work` also reads when it advances a works: `(1 \u2212 condition)` is the headroom to the works' ceiling (`queries/world_q.py::ceiling`, the full scale where no works names the site), `share` is `queries/world_q.py::share` (one over those standing at the fabric), and `f(degree)` is `task_fraction`'s share of the band (B07.02, `_rise`; the whole headroom with no band: the arm `off`, or Success) -- it was the identity while `_fold` handed it no degree (`H-164`). Staged on `(Site, condition)` and clamped once under the ceiling, `work`'s G4 shape. B12c.07 LADDER: the act is drawn (`task_draw_arm` `on`) against `routine` + `ruin`, and the band scales the headroom through `task_fraction` (`_rise` -> `_scaled`): Overwhelming and Success the whole, Partial half floored, Failure none and `restore.failed`.",
           "effect_note": "An effect formula is not a precondition: a precondition is a question the fold asks of the world, an effect is what the write does, and conflating them is how a resolver grows a second body.",
           "source": "ARCHITECTURE_V2.md \u00a7E3, transcribed"
-        },
-        {
-          "verb": "craft",
-          "public": false,
-          "difficulty": "routine",
-          "difficulty_note": "B12c.25 (`CP-T08-04`, AM-E-15) [ASSUMPTION; medium; Jordan to correct; revert: `plain`]: `routine`, as `restore`'s and `work`'s -- a workshop's making is a task the trade is practised at; no obstacle term lists for it. Read by the draw only (`task_draw_arm` `on`).",
-          "capability": "none",
-          "capability_note": "B12c.25 (CP-T08-04) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers a making (`arms` is MB's, a combat skill, not a smith's trade), so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a skill is defined for it.",
-          "stratum": "uncontested_material",
-          "eligibility": [
-            "own",
-            "presence:<site>"
-          ],
-          "beneficiary": "none",
-          "governing": [
-            "attr.body.agility",
-            "attr.body.strength"
-          ],
-          "governing_note": "B12c.25 [ASSUMPTION; medium; Jordan to correct at BA1.13]: `restore`'s pair (the handwork of a fabric); the card states none.",
-          "beneficiary_note": "the goods made land in the workshop's rung, which is a world read and no carrier the Candidate holds (`restore`'s and `work`'s reason).",
-          "requires": "the site exists, the actor is present at it, its kind admits the recipe, its condition is at or above the recipe's floor and its rung holds the inputs for the amount",
-          "requires_typed": {
-            "all": [
-              {
-                "form": "existence",
-                "of": "site",
-                "kind": "Site",
-                "conjunct": "exists"
-              },
-              {
-                "form": "relation",
-                "of": "site",
-                "relation": "present_at",
-                "conjunct": "present"
-              },
-              {
-                "form": "scalar_threshold",
-                "of": "site",
-                "scalar": "makeable",
-                "key": "kind",
-                "threshold": "amount",
-                "conjunct": "inputs"
-              }
-            ]
-          },
-          "requires_typed_note": "B12c.25 (CP-T08-04: *\"present at `site`; the Site's kind admits the recipe; its condition is at or above the recipe's floor; the Site's rung holds `inputs x amount`\"*): THREE CONJUNCTS. The first two are `restore`'s cell. The third is ONE STEM FOR THE LAST THREE CLAUSES -- `scalar_threshold` of `site`, `makeable:<kind>` (`queries/world_q.py::makeable`, `data/requires.py: REQUIRES_STEMS`, WORLD-ONLY like `ration.taken`: what a rung holds now is the world's, never a belief) against `amount`: how many units of the product the Site can make is zero unless its kind is the recipe's workshop and its condition clears the recipe's floor, and otherwise the least of its rung's stores over the recipe's inputs; `>= amount` is *the rung holds inputs x amount*. It also BINDS `kind` and `amount` onto the Candidate (the cell's operands are what a computed act carries), which no other grammar clause can do truthfully. The person reads it UNKNOWN, so a person forms `craft` on every referent the row is not classed away from (`Fixtures withheld_verbs` holds the row out, H-156's measured shape); the fold refuses what the world refuses. `kind` is `_derive_operand`'s store kind and `amount` the fixture's, so a computed act asks for what no recipe makes until a source of the product kind lands. [ASSUMPTION; medium; Jordan to correct; revert: drop the third conjunct and the stem; the effect asks `makeable` itself, but no computed act then carries `kind` or `amount`.]",
-          "writes": [
-            "Rung.stores"
-          ],
-          "writes_note": "B12c.25 (CP-T08-04: *\"Writes `Rung.stores` at that one rung (inputs down, product up, one write)\"*): `loop/effects_economy.py::_eff_craft` debits the recipe's inputs for what is made and credits the product at the Site's own rung, one write naming that rung, earning `goods.made`. A rung or Site that is not the recipe's, a short rung or a product with no recipe is declined (`craft.refused`), nothing made. THE BAND SCALES THE PRODUCT (`_scaled`, floored) and the inputs follow what is made. `(Rung, stores)` is the matrix's own row (`[MAT, RES, ENC]`).",
-          "emits": [
-            "goods.made"
-          ],
-          "emits_on_refusal": {
-            "eligibility": [
-              "craft.refused"
-            ],
-            "exists": [
-              "craft.refused"
-            ],
-            "present": [
-              "craft.refused"
-            ],
-            "inputs": [
-              "craft.refused"
-            ],
-            "write": [
-              "craft.refused"
-            ],
-            "draw": [
-              "craft.failed"
-            ],
-            "sequence": [
-              "craft.refused"
-            ]
-          },
-          "draw_note": "B12c.25 (B07.01, 18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 \u00a7C.4: a refusal is a precondition failed, a loss an outcome that went against you) -- `craft.failed`, emitted at the Failure band once `task_draw_arm` is `on`, with no typed write; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`).",
-          "grade": "assumption",
-          "grade_note": "CP-T08-04's row; every recipe cell is `[ASSUMPTION; medium; Jordan to correct]` (`rosters.yaml: recipes`, `H-561`); the difficulty, the governing pair and the typed stem are this commit's.",
-          "source": "CP-T08-04 (AM-E-15), `proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_ground_and_granaries.md`; `07_SE_capability_rate_B` \u00a74 (b): `craft` becomes a task row under 18-A. B12c.25."
         },
         {
           "verb": "retain",
@@ -23441,6 +23356,8 @@
       "provinces": {
         "T1": {
           "name": "Valorsplatz",
+          "wood": "some",
+          "iron": "none",
           "faction": "Crown",
           "region": "Eastern Lowlands",
           "sub": "Capital",
@@ -23478,6 +23395,8 @@
         },
         "T2": {
           "name": "Kronmark",
+          "wood": "some",
+          "iron": "none",
           "faction": "Crown",
           "region": "Eastern Lowlands",
           "sub": "Heartland",
@@ -23515,6 +23434,8 @@
         },
         "T3": {
           "name": "Lowenskyst",
+          "wood": "some",
+          "iron": "some",
           "faction": "Crown",
           "region": "Northern Mountains",
           "sub": "Border Fortress",
@@ -23551,6 +23472,8 @@
         },
         "T4": {
           "name": "Grauwald",
+          "wood": "lots",
+          "iron": "none",
           "faction": "Varfell",
           "region": "Central Highlands",
           "sub": "Highland Timber",
@@ -23587,6 +23510,8 @@
         },
         "T5": {
           "name": "Feldmark",
+          "wood": "none",
+          "iron": "none",
           "faction": "Crown",
           "region": "Eastern Lowlands",
           "sub": "Breadbasket",
@@ -23624,6 +23549,8 @@
         },
         "T6": {
           "name": "Stillhelm",
+          "wood": "some",
+          "iron": "none",
           "faction": "Crown",
           "region": "Southern Approaches",
           "sub": "S. Farmland",
@@ -23660,6 +23587,8 @@
         },
         "T7": {
           "name": "Rendstad",
+          "wood": "lots",
+          "iron": "none",
           "faction": "Hafenmark",
           "region": "Hafenmark Highlands",
           "sub": "Timber Valley",
@@ -23696,6 +23625,8 @@
         },
         "T8": {
           "name": "Gransol",
+          "wood": "some",
+          "iron": "none",
           "faction": "Hafenmark",
           "region": "Hafenmark Highlands",
           "sub": "Hafenmark Capital",
@@ -23733,6 +23664,8 @@
         },
         "T9": {
           "name": "Himmelenger",
+          "wood": "some",
+          "iron": "none",
           "faction": "Church",
           "region": "Mountain Ridge",
           "sub": "Cathedral City",
@@ -23768,6 +23701,8 @@
         },
         "T10": {
           "name": "Spartfell",
+          "wood": "none",
+          "iron": "some",
           "faction": "Hafenmark",
           "region": "Northern Mountains",
           "sub": "Border Castle",
@@ -23804,6 +23739,8 @@
         },
         "T11": {
           "name": "Halvardshelm",
+          "wood": "some",
+          "iron": "none",
           "faction": "Varfell",
           "region": "Central Fjords",
           "sub": "Central Fjords",
@@ -23841,6 +23778,8 @@
         },
         "T12": {
           "name": "Sigurdshelm",
+          "wood": "some",
+          "iron": "none",
           "faction": "Varfell",
           "region": "Western Fjords",
           "sub": "Varfell Seat",
@@ -23878,6 +23817,8 @@
         },
         "T13": {
           "name": "Oastad",
+          "wood": "some",
+          "iron": "none",
           "faction": "Varfell",
           "region": "Southern Fjords",
           "sub": "Southern Fjords",
@@ -23914,6 +23855,8 @@
         },
         "T14": {
           "name": "Ehrenfeld",
+          "wood": "some",
+          "iron": "none",
           "faction": "Crown",
           "region": "Central Plains",
           "sub": "Military Hinge",
@@ -23950,6 +23893,8 @@
         },
         "T15": {
           "name": "Askeheim",
+          "wood": "none",
+          "iron": "none",
           "faction": "Uncontrolled",
           "region": "Southernmost",
           "sub": "Southernmost",
@@ -23991,6 +23936,8 @@
         },
         "T16": {
           "name": "Schoenland",
+          "wood": "none",
+          "iron": "none",
           "faction": "Schoenland",
           "region": "Eastern Sea",
           "sub": "Island Republic",
@@ -24026,6 +23973,8 @@
         },
         "T17": {
           "name": "Halvarshelm",
+          "wood": "none",
+          "iron": "lots",
           "faction": "Hafenmark",
           "region": "Northern Mountains",
           "sub": "Northern Mines",

@@ -528,6 +528,11 @@ DUCHY_RESERVE_SHARE = float(_OFFICES_DOC.get("duchy_reserve_share", 0.0))   # v1
 FOREIGN_SEATS = tuple(_OFFICES_DOC.get("foreign_seats") or ())
 #: seat id -> its row over BOTH keys. The ids share one namespace (`_load_offices` refuses a repeat), so nothing is lost.
 SEAT_ROW_BY_ID = {s["id"]: s for s in (*OFFICES_SEATS, *FOREIGN_SEATS) if isinstance(s, dict) and "id" in s}
+#: seat id -> the title whose holder it is regent for (`offices.yaml: regent_for`, v19 SUCCESSION): while that holder is a child, a claim through this seat is a regency.
+REGENT_FOR = {sid: row["regent_for"] for sid, row in SEAT_ROW_BY_ID.items() if "regent_for" in row}
+for _rs, _rw in REGENT_FOR.items():
+    require_member(_rw, SEAT_ROW_BY_ID, f"seat {_rs!r} is `regent_for` {_rw!r}, which no row of offices.yaml authors", "offices.yaml -- regent_for",
+                   law="v19 SUCCESSION -- a regent is regent for a title that exists", needs="a seat id from `offices.yaml: seats`")
 #: seat id -> `larder_reach` (`report | residence`), for the rows that author the key (B12c.30, A-116; none ships one). Read through
 #: `queries/world_q.py::larder_reach_of`, which answers `report` for every seat absent here.
 SEAT_LARDER_REACH = {sid: row["larder_reach"] for sid, row in SEAT_ROW_BY_ID.items() if "larder_reach" in row}
@@ -1220,6 +1225,20 @@ _check_scale_of_rung(SCALE_OF_RUNG, RUNG_KINDS)
 SITE_KINDS = roster("site_kinds")
 
 
+#: v19 MATERIALS (ED-SE-0105): THE MATERIALS A WORKS MAY NEED AND THE LEVELS A TERRITORY MAY HOLD, and what each plan needs.
+MATERIALS = roster("materials")
+MATERIAL_LEVELS = roster("material_levels")
+def _check_works_needs(needs: dict, plans: set, materials: set) -> dict:
+    """A plan no roster carries, an empty list or a material no `materials` row holds is refused at load."""
+    if set(needs) - plans or any(not wants or set(wants) - materials for wants in needs.values()):
+        raise Forbidden(f"`works_needs` names a plan no roster carries or a material no `materials` row holds: {needs!r}", "rosters.yaml -- works_needs",
+                        needs="a `site_kinds` member, and a non-empty list of `materials`", law="S42.2.1 -- a table keyed past its own roster answers for a kind nobody declared")
+    return {plan: tuple(wants) for plan, wants in needs.items()}
+
+
+WORKS_NEEDS = _check_works_needs(roster_map("works_needs", "needs"), set(SITE_KINDS), set(MATERIALS))      # `build` alone reads it, and it builds sites
+
+
 def _load_works_verbs(values: dict) -> dict:
     """`rosters.yaml: works_verbs`' `values`, `{verb: the members of the roster it names}` (B12c.19, `14_VERBS_MATERIAL_C` §3 (b)): the plan kinds a row's works may plan, READ off the
     named roster (`roster`, which refuses a name this file does not carry) and never spelt here. Refused where the value is no roster name; `data/verbs.py` refuses a verb its table lacks."""
@@ -1291,37 +1310,6 @@ def _check_arms_at_build(mapping: dict, rung_kinds, arms_kinds) -> dict:
             needs="a rostered rung kind, an arms kind that `arms_kinds` declares, and an amount of at least 1",
             law="CP-T03-03 -- a seed names only arms that have a kind, on rungs that exist")
     return out
-
-
-def _check_recipes(mapping: dict, matter_kinds, site_kinds, priced) -> dict:
-    """`rosters.yaml: recipes.recipes`, VALIDATED AT LOAD (B12c.25, CP-T08-04): `{product: {inputs: {kind: n}, site_kind, floor}}`. A product and every input a `matter_kinds` member, `inputs`
-    a non-empty mapping to positive whole numbers, the product none of its own inputs, `site_kind` a `site_kinds` member `priced` (a `works_cost` row: a workshop `build` can raise), `floor` a
-    whole number of at least 0, and nothing else on a row. Refused whole naming the products. A function, so a test can plant a drifted mapping and watch it refuse.
-    Returns `{product: (inputs, site_kind, floor)}`, `inputs` a tuple of `(kind, n)` in the sorted order of the kinds (never a dict's or a set's: the debit walks it)."""
-    out, bad = {}, []
-
-    def whole(n, least):
-        return isinstance(n, int) and not isinstance(n, bool) and n >= least
-    for product, row in mapping.items():
-        row = row if isinstance(row, dict) else {}
-        inputs, site_kind, floor = row.get("inputs"), row.get("site_kind"), row.get("floor")
-        if (product not in matter_kinds or set(row) != {"inputs", "site_kind", "floor"}
-                or not isinstance(inputs, dict) or not inputs or product in inputs
-                or any(k not in matter_kinds or not whole(n, 1) for k, n in inputs.items())
-                or site_kind not in site_kinds or site_kind not in priced or not whole(floor, 0)):
-            bad.append(product)
-        else:
-            out[product] = (tuple(sorted(inputs.items())), site_kind, floor)
-    if bad:
-        raise Unspecified(
-            f"`rosters.yaml: recipes` is malformed at {sorted(bad, key=str)} (each a `matter_kinds` product with exactly `inputs` (a non-empty mapping of `matter_kinds` members, not the product, to "
-            f"positive whole numbers), `site_kind` (a `site_kinds` member with a `works_cost` row) and `floor` (a whole number, at least 0))", "rosters.yaml -- recipes",
-            needs="register every kind in `matter_kinds`, name a workshop `build` can raise, and give each product one row of exactly those three keys",
-            law="CP-T08-04 -- a recipe naming a kind or a workshop nobody registered would be a making no Site could perform, and would read as one")
-    return out
-
-
-RECIPES = _check_recipes(roster_map("recipes", "recipes"), roster("matter_kinds"), SITE_KINDS, roster_map("works_cost", "costs"))   # product -> (inputs, site kind, floor): what `craft` makes
 
 
 from engine.substrate import combat_kit as _combat_kit  # noqa: E402
@@ -1647,9 +1635,8 @@ FOUNDED_CONFERRAL = _OFFICES_DOC["founding"]["conferral"]
 FOUNDED_REVOCATION = _OFFICES_DOC["founding"]["revocation"]
 # v10 IN-61 (RS-27), B21.16 (HAPPENINGS-B edit 3): `{seat: (title, ...)}` -- the titles whose holders may claim a seat of
 # conferral basis `inheritance` (`rosters.yaml: successions`); the tuple is eligibility, never an order, and a bare string
-# in the file reads as a one-title tuple. Read IN PLACE (never copied) by `state/gate.py`'s claim basis,
-# `loop/predicates.py::_req_succeed`, `loop/effects_governance.py::_eff_succeed`, `queries/world_q.py::_heir_title_holders` and
-# `decision/options.py::opening_set`, so one dict answers all five. Its cross-check against `offices.yaml`
+# in the file reads as a one-title tuple. Read IN PLACE (never copied) by `state/gate.py::claim_titles` (which adds a house's officers for
+# a head seat with no row) and `decision/options.py`. Its cross-check against `offices.yaml`
 # and `state/gate.py::FILLED_BY` is the gate's (`check_successions`), since the claim basis lives there
 # and `data/` may not import `state/`.
 SUCCESSIONS = {str(k): ((str(v),) if isinstance(v, str) else tuple(str(t) for t in v))
@@ -1797,8 +1784,7 @@ def check_event_reach(mapping: dict, rung_kinds, strata) -> dict:
 
 
 EVENT_REACH_ROWS = check_event_reach(roster_map("witness_channels", "event_reach"), RUNG_KINDS, STRATA)
-SEAT_NEWS_KINDS = roster("seat_news_kinds")
-SEAT_NEWS_ARMS = roster("seat_news_arms")
+UNANNOUNCED_KINDS = frozenset(roster("unannounced_kinds"))
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:
 # pursuit_roster`, exported behind a blocking `--check`). `roster("pursuits")` resolves to the same
 # set through `from_descriptor:` -- two routes, one owner; a third route carrying its own literal is
@@ -2016,7 +2002,7 @@ RELATION_GROUNDS = roster("relation_grounds")
 # B37p.01. THE ROLES A `kin` TENURE MAY HOLD AND A CAST ROW'S `kin:` ENTRY MAY NAME (`data/cast.py::kin_of`), bound at import.
 KIN_ROLES = roster("kin_roles")
 # B37p.03. THE CLASSES OF A DEAD MAN'S HELD OBJECTS THAT PASS AS HIS ESTATE (`World.remove_person`), and THE HEIR'S PRECEDENCE by the payload of
-# his own `kin` edge naming the dead man (`queries/world_q.py::heir_of`), ordered; each a `kin_roles` member, refused at import otherwise.
+# his own `kin` edge naming the dead man (`state/gate.py::heir_of`), ordered; each a `kin_roles` member, refused at import otherwise.
 ESTATE_OBJECT_KINDS = roster("estate_object_kinds")
 ESTATE_HEIR_ORDER = roster("estate_heir_order", ordered=True)
 if not set(ESTATE_HEIR_ORDER) <= KIN_ROLES:
@@ -2545,6 +2531,10 @@ RAZE_TARGET_KINDS = roster("raze_target_kinds")
 ARRIVAL_ONLY_KINDS = roster("arrival_only_kinds")
 #: B12b.04: the verbs whose act is a person's journey over the road to the place it names (`queries/world_q.py::_bound_for`). `march` is not in it (`march_postures` own an army's march).
 JOURNEY_VERBS = roster("journey_verbs")
+#: WOUNDS: what a person near death does not do, beside a journey (`decision/options.py::opening_set`).
+BED_VERBS = roster("bed_verbs")
+#: WOUNDS: what takes a body, which a person near death does not do (`bed_verbs`' note; a prisoner is not bound by it).
+SICKBED_VERBS = roster("sickbed_verbs")
 #: B03.68 (`09_WR_threadwork_module` edit 3): THE THREAD OPERATIONS -- the closed set of the names of the workings a
 #: practitioner attempts on the thread (leap, weave, pull, past_pull, lock, dissolve, mend). A thread operation is
 #: one named working, as an operation is one task performed. `data/verbs.py`'s verb loader refuses a row whose

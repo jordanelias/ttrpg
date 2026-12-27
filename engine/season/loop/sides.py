@@ -31,7 +31,7 @@ from ..data.rosters import SUBTREE_OCCUPATION_KINDS
 from ..data.verbs import VERB_TABLE, VerbRow
 from ..manifest.registry import OPPOSED_BY_HOLDER, OPPOSED_BY_KEEPER
 from ..queries.world_q import (
-    ancestry, DETAIN_KIND, field_defender, governing_hold, hold_force, is_field_kind, march_origin, marching, place_of, restrained, seat_people_at, standing_at,
+    ancestry, field_defender, governing_hold, hold_force, is_field_kind, march_origin, marching, held_in_place, place_of, seat_people_at, standing_at,
 )
 from .predicates import office_named_by
 from ..state.carriers import Act, Event
@@ -157,7 +157,7 @@ def sides_of(w: World, a: Act, target: Optional[str],
         # v17 M.D7: AN ARMY THAT HAS COME UP IS WHO SET OUT WITH IT, and nobody who came to its old station since.
         host = [p.id for p in w.persons.values() if (on := marching(p)) is not None and on.id == a.id]
         if host:
-            return (sorted(p for p in host if not restrained(w, p, DETAIN_KIND)), field_defender(w, a.via, target), target)
+            return (sorted(p for p in host if not held_in_place(w, p)), field_defender(w, a.via, target), target)
         # ED-IN-0306 phase 5: the origin is the nearest place a march can reach in the actor's home chain -- a
         # settlement for anyone housed in one, the territory itself for an army that has arrived at it and so lives
         # there (`world_q.march_origin`, the one owner since CP-T04-02). A
@@ -176,7 +176,7 @@ def sides_of(w: World, a: Act, target: Optional[str],
             claimants = standing_at(w, origin, faction)
         # v9 SC-03a (#453 §10.4 step 3, K-53): A PRISONER IS NOT IN THE ARMY: every claimant holding a live `detain` is excluded (`world_q.restrained`, the custody's one read), order
         # kept, as the readings above and the defenders' `mustered` (B22.35) leave him out.
-        claimants = [p for p in claimants if not restrained(w, p, DETAIN_KIND)]
+        claimants = [p for p in claimants if not held_in_place(w, p)]
         # THE STAKE IS DERIVED AT THE DESTINATION, NEVER DECLARED (#453 §9.6 code edit (i), H-151's
         # reverted fix restored): `holder == mine` -- a relocation (or, if an enemy march follows, a
         # defence) -- and `holder is None` -- arrival at unheld land, no title write (H-166) -- both
