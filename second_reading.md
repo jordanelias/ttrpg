@@ -74,6 +74,7 @@ aims kept 58 / 49 / 52; 16 occupied pairs and towns taken without a march; paper
 | `oracle_pins.json: slice1` build and starting sizes, 3 worlds | out of date | no | none |
 | `oracle_pins.json: slice1` two idle seasons, 3 worlds | out of date | yes | **HEADCOUNT alone**: with it removed all three read exactly as before the wave |
 | `oracle_pins.json: slice2` and `surface`, 3 worlds | out of date | yes | as `SHIPPED` |
+| three battle fingerprints (`ci_golden_modes_check.py`) | two differ on this machine, `unit_field_mor0` and `cell_field_mor0` | no: the same readings on the tree before the wave | none; the wave's one battle change, in `armyrecord.py`, is not reached. This check is known to differ between machines, so GitHub's reading is the one to use |
 | `sim_params.json` | **current** | yes, one value and its note: `enmity_floor` -0.08 to -0.16 | AIMS (`data/fixtures.py`) |
 | `test_cp_t03_08_tend_on_the_wounded.py` `(54, 30)` | out of date | see the tests below | |
 | `runs/results.json` | current | no; its test passes | none |
