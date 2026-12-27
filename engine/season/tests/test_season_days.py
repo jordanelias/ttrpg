@@ -168,7 +168,6 @@ def test_the_computed_chooser_does_after_his_first_thing_only_what_he_leans_to_a
     ranked.leans = lambda c: c.verb == "issue"
     got = pack_scenes(Person("p_a"), ranked, _allow(reach=lambda v, q, via: reach_of(v, other=q.get("to"), via=via, order=True)), DEFAULT_FIXTURES, _mint)
     assert [(sc.acts[0].verb, sc.acts[0].payload.get("to")) for sc in got] == [("issue", "p_0")], "a meeting he does not lean to is not held to use one of his five"
-    # AIMS: nor is a letter written for its own sake; only his first pick is asked nothing, so the other aim is not given up by letter
     ranked = Ranked([Candidate("release", "prop_first"), Candidate("release", "prop_aim"), Candidate("tell", "t_m", {"to": "p_c"})])
     ranked.leans = lambda c: c.verb == "tell"
     got = pack_scenes(Person("p_a"), ranked, _allow(reach=lambda v, q, via: reach_of(v, other=q.get("to"), here=False)), DEFAULT_FIXTURES, _mint)
