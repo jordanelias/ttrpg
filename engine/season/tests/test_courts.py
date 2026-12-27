@@ -332,12 +332,30 @@ def test_a_court_rules_on_the_papers_of_one_who_was_told_and_not_alone(monkeypat
     if word:
         w.persons[PARTY].ledger.append(Claim("c_word", PARTY, "d1", "date.scheduled", True, 0, "told_by", 100, "own"))
     w.discard_caches()
-    assert world_q.WorldReader(w, DUKE, via=SEAT).read(PARTY, f"bench:{SEAT}") is ruled
+    assert world_q.WorldReader(w, DUKE, via=SEAT).read(PARTY, f"sitting:{DUKE}") is ruled
+
+
+def test_one_who_rode_into_another_land_after_the_call_is_still_under_that_court_and_may_be_warranted_without_word_of_it(monkeypatch):
+    """v19 COURT: riding away does not take a listed man from the court that listed him; and the room's rules on a ruling ask nothing of a warrant, which is how an absent man is fetched."""
+    w = _town(monkeypatch)
+    _brought_by(w, "p_low")
+    w.dates["d1"] = {"id": "d1", "venue": VENUE, "holder": SEAT, "due_at": 0, "due_day": 1, "fired": True, "caller": DUKE, "called": (DUKE, PARTY, "p_low"), "list": (PARTY,)}
+    w.docket[0]["date"] = "d1"
+    w.rungs["afar"] = Rung("afar", "settlement")      # under no ground of the Duke's
+    w.add_tenure(Tenure("t_afar", "afar", "K", "contain", since=0))
+    _stands(w, PARTY, "afar")
+    w.discard_caches()
+    rd = world_q.WorldReader(w, DUKE, via=SEAT)
+    assert rd.read(PARTY, f"bench:{SEAT}") is True, "the court that listed him still has him"
+    assert rd.read(PARTY, f"sitting:{DUKE}") is False, "no word reached him: no ruling"
+    w.persons[PARTY].ledger.append(Claim("c_word", PARTY, "d1", "date.scheduled", True, 0, "told_by", 100, "own"))
+    w.discard_caches()
+    assert world_q.WorldReader(w, DUKE, via=SEAT).read(PARTY, f"sitting:{DUKE}") is True
 
 
 def test_a_judge_who_did_not_bring_the_case_rules_first(monkeypatch):
     w = _town(monkeypatch)          # the Duke brought it
-    bench = lambda who, seat: world_q.WorldReader(w, who, via=seat).read(PARTY, f"bench:{seat}")
+    bench = lambda who, seat: world_q.WorldReader(w, who, via=seat).read(PARTY, f"sitting:{who}")
     assert bench(DUKE, SEAT), "with no other judge there he rules it himself"
     _seat_a_judge(w, OUTSIDER)
     _stands(w, OUTSIDER, VENUE)
@@ -433,7 +451,7 @@ def test_a_bench_that_adjourns_holds_the_matter_over_to_a_new_day_of_that_court(
     new = w.dates[item["date"]]
     assert item["date"] != "d1" and not new.get("fired") and (new["venue"], new["holder"]) == (VENUE, SEAT), (item, new)
     assert (new["due_at"], new["due_day"]) > (0, 3), "not on the days of the court that adjourned"
-    assert not world_q.WorldReader(w, OUTSIDER, via="off_second").read(PARTY, "bench:off_second"), "nobody rules on it before its new day"
+    assert not world_q.WorldReader(w, OUTSIDER, via="off_second").read(PARTY, f"sitting:{OUTSIDER}"), "nobody rules on it before its new day"
     _play(w, [])
     w.discard_caches()
     sat = [e.day for e in w.log if e.kind == "date.fired"]

@@ -175,8 +175,8 @@ def test_failure_still_deposits_the_told_copy():
     assert deposited["Failure"] > 0 and all(deposited[b] > 0 for b in BANDS), deposited
 
 
-@pytest.mark.parametrize("paper,brought,happened,turns", [("rec", True, False, False), ("c_deed", True, True, False), ("c_deed", True, False, True), ("rec", False, False, True)],
-                         ids=["his-own-true-record", "his-own-true-claim", "his-own-untrue-claim", "not-his-matter"])
+@pytest.mark.parametrize("paper,brought,happened,turns", [("rec", True, False, False), ("c_deed", True, True, False), ("c_deed", True, False, True), ("rec", False, False, True), ("c_deed+file", True, False, True)],
+                         ids=["his-own-true-record", "his-own-true-claim", "his-own-untrue-claim", "not-his-matter", "his-own-case-file-is-no-proof"])
 def test_a_party_citing_a_true_paper_is_not_turned_by_the_speaking(paper, brought, happened, turns):
     """v19 COURT: whoever brought the matter, citing a paper that is true (a record nothing made false; a claim of a deed the world did), is never turned by speaking. CONTROLS: the same man citing a claim of a deed
     nobody did, and the same record cited by a man the matter is not his own, are still turned."""
@@ -189,12 +189,17 @@ def test_a_party_citing_a_true_paper_is_not_turned_by_the_speaking(paper, brough
             deed = Act(id="did", actor=G.ACCUSED, verb="speak", payload={})
             w.acts.append(deed)
             w.log.append(Event("ev_did", DEED, [], [deed.id], 0))
-        out = fold_and_witness(w, d, cite(w, (records_of(w, G.ACCUSER)[0] if paper == "rec" else paper,)))
+        if paper == "c_deed+file":      # the accuser holds the file they opened, as an opener in play does
+            for x in [t for p in w.persons.values() for t in p.tenures if t.kind == "hold" and t.live and t.object == case]:
+                x.until = w.tick
+            w.add_tenure(Tenure("t_file", G.ACCUSER, case, "hold", since=w.tick))
+            w.discard_caches()
+        out = fold_and_witness(w, d, cite(w, (records_of(w, G.ACCUSER)[0],) if paper == "rec" else ("c_deed", case) if paper == "c_deed+file" else (paper,)))
         bands.add(out[0].degree)
         filed.add((out[0].degree, sum(1 for st in w.records[case].stages if is_filed(st))))
         checked += 1
     assert checked == 60 and ("Failure" in bands) is turns, bands
-    assert all(n == (0 if band == "Failure" else 1) for band, n in filed), filed
+    assert all(n == (0 if band == "Failure" else 2 if paper == "c_deed+file" else 1) for band, n in filed), filed
 
 
 def test_a_speak_citing_nothing_files_nothing():

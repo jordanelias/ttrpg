@@ -2698,7 +2698,7 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     if not _world_q.lawful(w, row, in_force):      # B51.02: the one owner of what a constitution forbids (a rite, a row); the refusal's text is unchanged
         _refuse("unlawful", f"{row['id']} is not lawful under {in_force}")
     strife = CONTEXT["strife"][(_world_q.strife_in_force(w) if fx.get("court_reads_strife") else None) or STRIFE]      # B51.06: the era's conditions, read once, after the refusals that need no era (`flows_in` replays the log); off, the constant
-    heard = _world_q.sits_at(w, topic)                     # v19 COURT: a matter on a court's list is heard at that court, and its public is whoever stands there, not the accused's own room
+    heard = _world_q.sits_at(w, topic) if _heard_on_docket(verb) else None                     # v19 COURT: a matter on a court's list is heard at that court, and its public is whoever stands there, not the accused's own room
     venue = heard or place_of(w, topic) or place_of(w, fid)         # [ASSUMPTION; Jordan to correct: the matter's place, not the actor's (the seam's own rule is the act's venue: loop/sides.py); basis: B24p.13's builder reads the matter's venue]
     floor = row["floor"] if regime["floor"] is None else regime["floor"]
     # B24.10, the engagement read (HEAR_B edit 6): until Batch B28 (`28_CORE_scene_access_A`) lands it, every attendee at the venue is present and free to

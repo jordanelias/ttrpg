@@ -31,13 +31,14 @@ from .effects_migration import arrival, turning_back
 
 def _draw_up_lists(w, token: Token, first: int) -> None:
     """v19 COURT (D2): THE LIST OF A CALLED COURT IS ITS DOCKET ITEMS. Each item on no court (`world_q.undrawn`: no date, or a court that is over) whose matter a court still to sit lists
-    (`Date["list"]`, drawn when it was called) takes that court's date; a case opened after the call waits for the next one, whose summons it can be in."""
+    (`Date["list"]`, drawn when it was called) takes that court's date; a case opened after the call waits for the next one [ASSUMPTION; D2 would add it to a court already called that both sides can still reach, which needs a second summons and is not built], whose summons it can be in."""
     lapsing = None
     for item in list(w.docket):
         matter = item.get("matter")
         if matter is None or not world_q.undrawn(w, item, (w.tick, first)):
             continue
-        new = next((k for k, d in w.dates.items() if not d.get("fired") and matter in d.get("list", ())), None)
+        new = next((k for k, d in w.dates.items() if not d.get("fired") and matter in d.get("list", ())
+                    and world_q.stored_court(w, matter) in (None, d["venue"]) and world_q.bringer_of(w, matter) in (None, *d["called"])), None)      # the list names a person: this case, not a later one of theirs
         if new is None:
             continue
         if lapsing is None:       # an item the lapse is about to take (MATTER runs next) is not listed

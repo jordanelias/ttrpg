@@ -962,7 +962,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         # ON HIS OWN PLEA (`subject == p.id`, v19 COURT) HE CITES PAPERS, NOT CLAIMS: his own deeds are no defence, and what he holds that `citable` admits (a paper about him, or the one
                         # his matter rests on) is filed on his own side.
                         if cites_of and subject == p.id:
-                            papers = tuple(sorted(t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in citable))
+                            if records is None:
+                                records = held_record_claims(p, tick, decay)
+                            others = {i for i, name in q.occasions if name == "suit" and i != p.id}       # another case of his: its papers are no defence in this one
+                            elsewhere = {c.subject for c in records if _content_answer(c, "subject") in others}
+                            papers = tuple(sorted(t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in citable and t.object not in elsewhere))
                             if papers:
                                 out.append(Candidate(verb, subject, operands={**c_ops, CITES_KEY: papers, CITED_KEY: {}}))
                         elif cites_of:

@@ -869,8 +869,6 @@ def _req_convene(w: "World", a: "Act") -> bool:
     when = int(d.get("when", w.tick + 1))
     if when < w.tick:
         return _refuse("a convene for a past date", f"{a.actor} for {when} at {w.tick}")
-    if d.get("subject") is None:
-        return True                        # §6.2's carve-out: tested on the RAW key, before the read below
     subject = subject_of(a)                # a non-string `subject` (a list is unhashable) reads as "": refused, never raised
     r = w.rungs.get(subject)
     if r is None:

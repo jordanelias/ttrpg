@@ -1087,7 +1087,7 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
     """THE DETERMINATION BASIS, AS ONE PREDICATE: may `actor`, exercising
     `via`, open (or, for a restraint, close) a disposal edge on that seat that `party` owns -- bind
     `party` to the bench? (An `oblige` when no arrangement is declared; see `DISPOSABLE_KINDS`.)
-    `at`: where to take `party` to stand, for one who only asks which court his matter waits at while he is on a road (`petition_venue`), or who chooses now what to hear on the day he arrives (`hearings_before`); a judgment never gives it: a man on a road is judged only by a court that listed him, over the ground he set out from (v19 COURT).
+    `at`: where to take `party` to stand, for one who only asks which court his matter waits at while he is on a road (`petition_venue`), or who chooses now what to hear on the day he arrives (`hearings_before`); a judgment never gives it: away from a bench's ground, a man is judged only by a court of this season that listed him (v19 COURT).
 
     Four conjuncts, each the ONE owner of its rule (the fourth, v12 B24a.04, only where `row` -- the arrangement row the matter is docketed under, or the one
     the edge names (`Tenure.arranged_under`) -- is given; `None` is a computed matter, which docketed none):
@@ -1140,10 +1140,9 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
         return False
     if party is None or party == actor or party not in w.persons:
         return False
-    stands = at or home_of(w).get(party)
-    if stands is None and any(party in d.get("list", ()) for d in w.dates.values()):
-        stands = ground_of(w, party)      # v19 COURT (CRT-064): the road is no refuge from a court that listed him; that word of it reached him is the bench precondition's (`world_q._room_allows`)
-    return seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) and sits_over(w, w.offices[via], stands, party)
+    listed = at is None and any(d.get("due_at") == w.tick and party in d.get("list", ()) and sits_over(w, w.offices[via], d.get("venue"), party) for d in w.dates.values())
+    # v19 COURT (CRT-064): a court of this season that listed him may rule him wherever he has gone; that word of it reached him is the ruling's own precondition (`world_q._room_allows`)
+    return seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) and (listed or sits_over(w, w.offices[via], at or home_of(w).get(party), party))
 
 
 def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenure) -> bool:

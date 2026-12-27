@@ -116,10 +116,10 @@ rows:
     unproduced: "H-2340: no verb writes it. The act of writing is the Event; what is on its way is when each reader's claim of it falls due."
   - kind:    "Date"
     field:   "due_at"
-    steps:   [RES]
+    steps:   [RES, ENC]
     class:   "ACTS"
     social:  "true"
-    by:      "W2 -- CAL struck. `due_at` is written ONLY by `convene`, which is an act (Part E), and V2 marked the row `true at RES` on a column L4 calls a STATIC SCHEMA COLUMN. A per-step `social:` is not a static column"
+    by:      "W2 -- CAL struck. `due_at` is written by `convene`, and by `determine` adjourning at ENCOUNTER (v19 COURT, `_held_over`); else ONLY by `convene`, which is an act (Part E), and V2 marked the row `true at RES` on a column L4 calls a STATIC SCHEMA COLUMN. A per-step `social:` is not a static column"
     emits:   "`date.scheduled`"
   - kind:    "Date"
     field:   "fired"

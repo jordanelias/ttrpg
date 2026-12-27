@@ -699,7 +699,7 @@ def speech_band(w: World, a, band: str) -> str:
     if matter is None or (a.actor != matter and a.actor != bringer_of(w, matter)):
         return band
     f = filings(w, a)
-    return DEGREE_LABEL[Degree.PARTIAL] if f.refused is None and any(true_paper(w, i.ref) for i in f.items) else band
+    return DEGREE_LABEL[Degree.PARTIAL] if f.refused is None and any(true_paper(w, i.ref) for i in f.items if i.ref != f.case or a.actor == matter) else band
 
 
 def hearing_terms(w: World, a) -> tuple:
@@ -1665,7 +1665,7 @@ def declared_votes_by_member(w: World, matter: str, row: dict) -> dict:
     DISPOSING `hold` the predicate names THE VACANT SEAT -- an elector's commit counts only if it is to an OUGHT whose subject is the candidate
     and whose predicate is the seat the docketed petition's terms name (`petitioned_seat`) [ASSUMPTION; medium; Jordan to correct; revert: any
     Proposition about the party]; a row whose petition names no seat reads `{}`."""
-    venue = place_of(w, matter)
+    venue = court_of(w, matter)
     if venue is None:
         return {}
     named = petitioned_seat(w, matter) if row["disposes"] == SEAT_DISPOSAL else row["disposes"]    # the predicate a counted commit names
@@ -5456,7 +5456,8 @@ def undrawn(w: World, item: dict, now: Optional[tuple] = None) -> bool:
 
 def list_waits(w: World, did: str) -> bool:
     """v19 COURT: is any matter still on the court `did` -- a docket item dated to it that names a person."""
-    return any(d.get("date") == did and _is_person_id(w, d.get("matter")) for d in w.docket)
+    going = {id(i) for i, _ in lapsing_items(w, w.fixtures.get("docket_lapse"))}      # MATTER runs after CALENDAR and takes these
+    return any(d.get("date") == did and _is_person_id(w, d.get("matter")) and id(d) not in going for d in w.docket)
 
 
 def waiting_matters(w: World, venue: Optional[str]) -> list[str]:
@@ -5483,10 +5484,11 @@ def _heard_of_court(w: World, pid: str, did: str) -> bool:
 
 
 def _room_allows(w: World, judge: str, matter: str) -> bool:
-    """v19 COURT: WHAT THE ROOM ASKS BEFORE `judge` MAY RULE ON `matter`, beside his seat and his presence (the `bench` stem):
+    """v19 COURT: WHAT THE ROOM ASKS BEFORE `judge` MAY RULE ON `matter`, beside his seat and his presence -- asked by `determine`'s `sitting` conjunct and by no warrant or pardon:
       * where the matter is on a called court's list, word of that court reached the man it is about (`_heard_of_court`); told and staying away, he is ruled on the papers. A date nobody called asks nothing;
+      * and of whoever brought it: standing there, or holding word of it;
       * a second person stands where the court sits -- another judge of its bench, the man it is about, or whoever brought it (A-139: a judge alone decides nothing);
-      * and a judge who brought the case does not rule it while another judge of it stands there.
+      * and a judge who brought the case does not rule it while another judge of it who can sit at that court stands there.
     [ASSUMPTION; Jordan to correct: "in the room" is standing where the court sits (`in_court`), as the bench is already counted; a man in the town who did not come counts.]"""
     did = next((d["date"] for d in docketed(w, matter) if "called" in w.dates.get(d.get("date"), {})), None)
     if did is not None and not _heard_of_court(w, matter, did):
@@ -5494,10 +5496,14 @@ def _room_allows(w: World, judge: str, matter: str) -> bool:
     if did is not None and w.dates[did].get("adjourned_from") and not w.dates[did].get("fired"):
         return False      # v19 COURT: an adjourned matter is not ruled on before its new day comes
     court, bringer = court_of(w, matter), bringer_of(w, matter)
+    if did is not None and bringer not in (None, judge) and not (in_court(w, bringer, court) or _heard_of_court(w, bringer, did)):
+        return False
     row = (docketed_row(w, matter) or {}).get("id")
     judges = [x for x in dict.fromkeys(judging_set(w, court, matter)) if x not in (judge, matter) and in_court(w, x, court)]
-    if judge == bringer and any(may_determine(w, x, s.id, matter, row) and sits_over(w, s, court) for x in judges for s in bench_seats(w, w.persons[x])):
-        return False
+    if judge == bringer:
+        others = judges if did is None else [x for x in judges if any(k == did for k, _ in courts_of(w, w.persons[x], (w.dates[did]["due_at"], due_day(w.dates[did]))))]
+        if any(may_determine(w, x, s.id, matter, row) and sits_over(w, s, court) for x in others for s in bench_seats(w, w.persons[x])):
+            return False
     return bool(judges) or any(x is not None and x != judge and in_court(w, x, court) for x in (matter, bringer))
 
 
@@ -5600,7 +5606,7 @@ def days_called(w: World, pid: str) -> set:
 def courts_called(w: World, pid: str) -> int:
     """How many of `pid`'s five meetings of this season are courts he called: those still to sit, and those he came to."""
     now = opening(w)
-    return sum(1 for d in w.dates.values() if d.get("caller") == pid and d["due_at"] == w.tick
+    return sum(1 for d in w.dates.values() if d.get("caller") == pid and d["due_at"] == w.tick and not d.get("closed")
                and ((w.tick, due_day(d)) >= now or in_court(w, pid, d["venue"], w.places_at(due_day(d)))))
 
 
@@ -8702,7 +8708,7 @@ def matters_awaiting(w: World, p: Person) -> tuple:
         over = courts_over(w, matter, place)
         lowest = next((r for r in over if r in rungs), None)
         if lowest is None:      # v19 COURT (D2): a judge may call a court over the ground he judges, not only where his seat stands -- the lowest town or wider place there [ASSUMPTION; Jordan to correct: his seat's own rung first]
-            lowest = next((r for r in over if RUNG_KINDS.index(w.rungs[r].kind) >= RUNG_KINDS.index(SETTLEMENT_KIND)
+            lowest = next((r for r in over if r in w.rungs and RUNG_KINDS.index(w.rungs[r].kind) >= RUNG_KINDS.index(SETTLEMENT_KIND)
                            and any(judges and sits_over(w, o, r, matter) for o, judges in seats)), None)
         if lowest is not None and waiting_matters(w, lowest):       # v19 COURT: a court is called only where something waits
             out.setdefault(lowest, None)
@@ -10916,7 +10922,8 @@ class WorldReader:
         if stem == "sitting":
             # v12 B27.01 (PRES §4.4): HAS THE BENCH NOT YET FAILED THE MATTER AT THIS SITTING -- `sitting_asked`, the one owner, negated. The actor `arg` is not asked. UNKNOWN for a subject that is no id
             # (`ID-5`). WORLD-ONLY: which sitting a failure fell in is the world's to decide, no witness's belief.
-            return UNKNOWN if not isinstance(subject, str) else not sitting_asked(w, subject)
+            # v19 COURT: and what the room asks of this judge (`_room_allows`), an elected matter aside. `determine` alone reads this stem.
+            return UNKNOWN if not isinstance(subject, str) else (not sitting_asked(w, subject) and (petitioned_seat(w, subject) is not None or _room_allows(w, self._actor, subject)))
         if stem == "fresh":
             # v12 B27.01 (PRES §4.5): IS THE MATTER FREE TO BE PUT BEFORE A ROOM AGAIN -- no dismissal or lapse bars it (`reopening_barred`, the one owner), or the act brings something new (`waived`). The actor `arg` is
             # not asked. UNKNOWN for a subject that is no id (`ID-5`). WORLD-ONLY, as `sitting`.
@@ -11048,7 +11055,7 @@ class WorldReader:
             # v17 M.D6: and he is where the court is: a judge who did not come is not on that bench.
             court = stored_court(w, subject)        # v19 COURT NAMED: a stored court is ruled by a seat that sits over it -- a duke's does not hear the King's case
             return (may_determine(w, self._actor, arg, subject, row["id"] if row is not None else None) and in_court(w, self._actor, court_of(w, subject))
-                    and (court is None or sits_over(w, w.offices[arg], court)) and _room_allows(w, self._actor, subject))        # v19 COURT
+                    and (court is None or sits_over(w, w.offices[arg], court)))
         if stem == "bench.size":
             # `determine`'s quorum, the LEFT side: how many persons sit on the bench for the
             # subject's place -- `judging_set`, the one owner of the bench (`H-32`). Distinct

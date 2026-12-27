@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3853
     warrants:
+      - batch: v19 COURT close (2026-12-27)
+        added: 2
+        behaviour: >-
+          one listed by a court who has reached another land is still under it and may be warranted without word of it, and is ruled on only with that word; an accuser's own case file does not shield an untrue charge from being turned
       - batch: v19 COURT part 4, the road is no refuge (2026-12-27)
         added: 1
         behaviour: >-

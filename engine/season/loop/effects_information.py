@@ -56,7 +56,7 @@ from ..queries.world_q import (
     challenge_stands,                                      # WAR/1: a second call-out of a man while the first is open
     is_citation,                                           # v16 R04.c3 B28.33: a citation's answer window, wound as a challenge's
     _word_answers, made_at, minting_verb,  # v19 AGREEMENTS
-    DOCKET_VENUE, ground_of, judging_set, lawful,  # v19 COURT NAMED
+    DOCKET_VENUE, bringer_of, ground_of, judging_set, lawful,  # v19 COURT NAMED
     HELD_OVER_KIND, earliest_sitting, first_court_day,      # v19 COURT: a matter held over, and the court's new day
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
@@ -975,8 +975,8 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     item: its list is on the Event alone), or at `Failure` (`_failed` writes the file's own `failed`/`dismissed` stages and returns before this body).
 
     v19 COURT (v17 M.B4, B24.38) -- AN ADJOURNED MATTER IS HELD OVER (`_held_over`): where the sitting's last move was the bench's `adjourn` (`world_q.adjourned_by`), or the room held a motion over (a
-    `Record` row at a band that mints nothing), NOTHING IS DISPOSED, the matter stays docketed and moves to the court's new day, and the act emits `matter.undetermined`, not a refusal. A Failure band is
-    counted as before (`_failed`). No computed sitting reaches the bench's `adjourn` today (`proceed` gives a seat that decides without a side no turn).
+    `Record` row at a band that mints nothing), NOTHING IS DISPOSED, the matter stays docketed and moves to the court's new day, and the act emits `matter.undetermined`, not a refusal. That holds at every band: a bench that adjourned
+    decided nothing, so nothing is counted against the matter. No computed sitting reaches the bench's `adjourn` today (`proceed` gives a seat that decides without a side no turn).
 
     ⚠ v9 SC-02 `22b` STEP 24 -- AND THE DETERMINER'S OWN PURSUITS, BY CONSEQUENCE (`19_PLAN.md` step 24,
     *"Conviction moves by consequence"*; the plan's `convictions` is `(Person, pursuits)` since
@@ -1000,10 +1000,10 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         return _voided(w, a, party)                   # B27.12 (VERD edit 3): a sitting whose bearing side has nothing left standing could not lawfully decide, at WHATEVER band the draw fell: no disposal, no failure counted
     if seat is not None and not hears_count(w, seat, party):
         return NO_CHANGE                              # v18 COUNCIL/2: a seat over no council of the land neither grants the count nor dismisses it
-    if res is not None and res.degree not in DISPOSING_BANDS:
-        return _failed(w, a, party, rows, res)       # B27.01 (ACQ edit 2, H-162 (c)): the band whose `writes:` opens no edge is branched on FIRST, before any disposal is built
     if isinstance(sat, Outcome) and (bench := adjourned_by(sat.beats)) is not None:
         return _held_over(w, a, party, sat, bench)    # v19 COURT: the bench adjourned (v17 M.B4) -- no disposal
+    if res is not None and res.degree not in DISPOSING_BANDS:
+        return _failed(w, a, party, rows, res)       # B27.01 (ACQ edit 2, H-162 (c)): the band whose `writes:` opens no edge is branched on FIRST, before any disposal is built
     if seat is None or len(rows) > 1:
         return NO_CHANGE
     row = next(iter(rows), None)
@@ -1111,7 +1111,7 @@ def _held_over(w: "World", a: "Act", party: str, sat: "Optional[Outcome]", by: s
     new = None
     if was is not None:
         old = w.dates[was]
-        called = tuple(dict.fromkeys((*old.get("called", ()), a.actor, party)))
+        called = tuple(dict.fromkeys(y for y in (*judging_set(w, old["venue"], party), a.actor, party, bringer_of(w, party)) if y is not None))      # this matter's own people, no other's
         due = first_court_day(w, a.actor, earliest_sitting(w, a.actor, old["venue"], (w.tick, a.day or FIRST_DAY), called))
         did = H(w.world_seed, w.tick, a.actor, f"adjourn:{was}:{a.id}")
         # roster-exempt: MECHANISM -- a Date's own field names, the shape `_eff_convene` writes.
