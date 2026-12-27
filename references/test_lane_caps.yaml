@@ -10,9 +10,9 @@ lanes:
     base: 3853
     warrants:
       - batch: workplan v19 OCCUPATION
-        added: 4
+        added: 6
         behaviour: >-
-          A soldier who settles stops occupying. Nobody occupies or may seize a town by living in it; an army that marched in occupies it until it has gone;
+          A lone traveller's draw leaves an army's occupation as it was. Marching home occupies nothing. A soldier who settles stops occupying. Nobody occupies or may seize a town by living in it; an army that marched in occupies it until it has gone;
           the town's own people stand against an army.
   engine:
     base: 1017

@@ -297,7 +297,7 @@ def test_a_move_of_an_armed_man_into_held_land_takes_the_entry_draw():
 
 def test_a_move_to_a_place_under_held_land_is_an_entry_onto_it():
     """game-state (F2, the terminal critique's reading): the draw is keyed on the place the man is sent to, and `occupies(TOWN)` reads `entry_reading(TOWN)`: a journey to a rung UNDER the
-    held town (a hearth, a building) must be read as an entry onto the town, so a trespass there keeps him out of occupation exactly as one at the town's own id does."""
+    held town (a hearth, a building) must be read as an entry onto the town, exactly as one at the town's own id is. Neither reading occupies: he walked (decision A1)."""
     base = build_realm(0)
     under = sorted(r for r in base.rungs if r != TOWN and TOWN in world_q.ancestry(base, r) and base.rungs[r].kind not in world_q.ARRIVAL_ONLY_KINDS)
     assert under, "the premise: the Hafenmark town holds a rung under it"

@@ -3592,18 +3592,14 @@ def seat_people_at(w: World, via: str, rid: str) -> list[str]:
     return people
 
 
-#: HOW MANY OF A PLACE'S RESIDENTS STAND ON ITS WALLS AGAINST AN OCCUPIER: one in this many (decision A1: "a town puts one in ten of its people on the walls, the share the game already
-#: uses for a levy"). [ASSUMPTION; Jordan to correct.] The one owner; `occupying_faction` counts it, and the walls themselves (TOWN WALLS) should read it here.
-TOWN_ON_WALLS = 10
-
-
 def _marched_in(w: World) -> dict:
     """`{person: rung}`: WHERE A MARCH BROUGHT EACH SOLDIER, for those still to be found there (decision A1: "only soldiers who marched in occupy it"; living in a town, or visiting it, is
     not occupying it). Read off the log in order: an `army.arrived` of a `march` puts those it shows at the march's target there; any later arrival of theirs that leaves them outside that
-    rung takes them off the list, however they came to go, and so does their settling anywhere. Setting out is not yet going: a man on a road stands in no place (`_leave`), and where he comes to decides.
+    rung takes them off the list, however they came to go, and so does their settling anywhere. A march onto ground their own side held then (`held_by`, the arrival's own report) is coming
+    home and lists nobody. Setting out is not yet going: a man on a road stands in no place (`_leave`), and where he comes to decides.
     STATED LIMITS: the log takes a day's Events at the day's end, so an army occupies from the day after it arrives; an army that was already standing at the target and won its
-    field made no journey, and keeps only what an earlier march gave it. Setting out on a march is logged by no Event, so a man whose march was beaten back elsewhere and who later walks home to the town
-    keeps what that march gave him."""
+    field made no journey, and keeps only what an earlier march gave it. A march's declaration is logged, but not who set out on it, nor a beaten army's return to where it set out from, so a man
+    who marched in, marched off, was beaten and later walks back keeps what the first march gave him."""
     log = w.log
     key = f"marched_in:{len(log)}"
     got = w.barrier_cache_get(key)
@@ -3622,7 +3618,11 @@ def _marched_in(w: World) -> dict:
                 if to is None:
                     continue
                 if march and to == a.payload.get("subject"):
-                    got[who] = to
+                    held_by = next((o.value for o in e.observed if o.subject == to and o.predicate == "held_by"), None)
+                    if held_by is None or faction_of(w, held_by) != seat_faction(w, a.via):
+                        got[who] = to
+                    else:
+                        got.pop(who, None)
                 elif who in got and got[who] not in ancestry(w, to):
                     del got[who]
         if not w._in_parallel_map:
@@ -3639,8 +3639,10 @@ def _soldiers_at(w: World, rung_id: str, people) -> list[str]:
 
 
 def _under_accord(w: World, rung_id: str, faction: str, holder: str) -> bool:
-    """Is `faction` on land `holder` has bound to it by an accord (`accords_in_force`), and so there by leave? `_occupation_opens`' own condition, over the holder of today."""
-    return holder in accords_in_force(w, faction) and any(holder_faction_of(w, r) == holder for r in ancestry(w, rung_id) if r in w.rungs and w.rungs[r].kind == "territory")
+    """Is `faction` on `holder`'s land by an accord between them (`accords_in_force`, asked from whichever of the two heads the realm), and so there by leave? BOTH WAYS, and never between two at war.
+    The land is `holder`'s by a territory above the rung, `_occupation_opens`' own condition, over the holder of today."""
+    bound = holder in accords_in_force(w, faction) or faction in accords_in_force(w, holder)
+    return bound and not at_war(w, faction, holder) and any(holder_faction_of(w, r) == holder for r in ancestry(w, rung_id) if r in w.rungs and w.rungs[r].kind == "territory")
 
 
 def occupies(w: World, rung_id: str, faction: str) -> bool:
@@ -3650,8 +3652,8 @@ def occupies(w: World, rung_id: str, faction: str) -> bool:
       * a rung of a `subtree_occupation_kinds` kind (a settlement): soldiers of the faction who marched in are
         `mustered` anywhere beneath it -- OR it occupies the place the settlement is held through (the next bullet), because an army that has taken
         a territory has taken the settlements in it ("occupy that territory alongside its settlements");
-      * any other `march_target_kinds` kind (a territory): soldiers of the faction stand AT the rung itself, where a
-        `march` that arrived there put them. Standing in one of its towns is not occupying it.
+      * any other `march_target_kinds` kind (a territory): soldiers of the faction whom a `march` onto the territory
+        itself brought are still somewhere on it. Soldiers who marched onto one of its towns do not occupy it.
     A rung of no march-target kind is never occupied (occupation is defined where a march can arrive).
     B23.05 (U5d-LAND edit 3; A-68, A-70): on land ANOTHER faction holds, presence is not occupation when the faction stands there by the
     holder's leave (`passage_granted`, or an accord) or when its latest arrival there was read as a trespass (`entry_reading`, the entry draw's). Unheld
@@ -3667,17 +3669,20 @@ def occupies(w: World, rung_id: str, faction: str) -> bool:
         # its own (a seizure, a founding) stands on its own and is occupied only by standing in it.
         held = governing_hold(w, rung_id)
         return held is not None and held.object != rung_id and occupies(w, held.object, faction)
-    return bool(_soldiers_at(w, rung_id, standing_at(w, rung_id, faction))) and _not_by_leave_or_trespass(w, rung_id, faction)
+    # whoever a march put on the land occupies it while anywhere on it, a town of it included
+    present = mustered(w, rung_id, faction)
+    brought = _marched_in(w) if present else {}
+    return any(brought.get(p) == rung_id for p in present) and _not_by_leave_or_trespass(w, rung_id, faction)
 
 
 def _not_by_leave_or_trespass(w: World, rung_id: str, faction: str) -> bool:
-    """`occupies`' two B23.05 conjuncts, asked only of a faction PRESENT at `rung_id`: True unless another faction holds it and `faction` is there by
-    its leave (`passage_granted`) or its latest march there (an arrival, or a field it won standing there) carries a trespass reading against the
+    """`occupies`' conjuncts of leave and of trespass, asked only of a faction PRESENT at `rung_id`: True unless another faction holds it and `faction` is there by
+    its leave (`passage_granted`, or an accord: `_under_accord`) or its latest march there (an arrival, or a field it won standing there) carries a trespass reading against the
     place's present holder (`entry_reading`)."""
     holder = holder_faction_of(w, rung_id)
     if holder is None or holder == faction:
         return True
-    return not passage_granted(w, faction, holder, rung_id) and not _under_accord(w, rung_id, faction, holder) and entry_reading(w, rung_id, faction) != ENTRY_TRESPASS
+    return not passage_granted(w, faction, holder, rung_id) and not _under_accord(w, rung_id, faction, holder) and entry_reading(w, rung_id, faction, _MARCH_ENTRY_KINDS) != ENTRY_TRESPASS
 
 
 def _enemies_in(w: World, a: str, b: str, terms: Proposition) -> bool:
@@ -3733,10 +3738,11 @@ _MOVE_ARRIVAL = VERB_TABLE["move"].emits_at(DEGREE_LABEL[Degree.SUCCESS])[-1]
 _ENTRY_EVENT_KINDS = _MARCH_ENTRY_KINDS | {_MOVE_ARRIVAL}
 
 
-def entry_reading(w: World, rung_id: str, faction: str) -> Optional[str]:
+def entry_reading(w: World, rung_id: str, faction: str, kinds: frozenset = _ENTRY_EVENT_KINDS) -> Optional[str]:
     """B23.05 (U5d-LAND edit 3): the reading `ENTRY_TAG` on `faction`'s LATEST `march` at `rung_id` that arrived there or won a field there (the
     arrival kind is the last of `march`'s `Unopposed` kinds, the won field's the first of its `Won` kinds; the act's `subject` is the place and its
     seat's faction the marcher's), or `None` where it has none or that Event carries no reading (a `Won` field's, or an entry at `entry_draw: off`).
+    `kinds` are the Events looked at: every arrival by default; an occupation asks of marches alone (`_not_by_leave_or_trespass`; decision A1), so a lone traveller's draw neither grants nor cancels an army's.
     A won field counts because an army that already stood under the place wins it with no journey, publishing `field.won` and no arrival (`_band_kind`):
     the field, not an older entry, is then the latest word on how it stands there. A reading drawn against a holder who no longer holds the place
     (its `ENTRY_HOLDER`, the holder the draw was taken against) reads `None`: it was a trespass on another's land. The LATEST counts, so a later
@@ -3745,7 +3751,7 @@ def entry_reading(w: World, rung_id: str, faction: str) -> Optional[str]:
     an arrival too, but only one that CARRIES a reading counts (a move that drew nothing -- an unarmed man, his own land, leave -- is no word on how
     his faction stands there, so it never shadows an army's reading). Read off `w.log`, latest first."""
     for e in reversed(w.log):
-        if e.kind not in _ENTRY_EVENT_KINDS or (e.kind == _MOVE_ARRIVAL and not _tagged(e, ENTRY_TAG)):
+        if e.kind not in kinds or (e.kind == _MOVE_ARRIVAL and not _tagged(e, ENTRY_TAG)):
             continue                                       # a `travel.moved` that drew nothing is no reading: skip it before the act lookup
         a = causing_act(w, e)
         if a is None or not isinstance(a.payload, dict):
@@ -4032,18 +4038,19 @@ def _march_acts_lately(w: World, band: str) -> tuple:
 def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Optional[str]:
     """THE LICENCE OF OCCUPATION (#453 §10.4 steps 8 and 11), the one reading `seize` (a Rung) and `raze` share:
     the faction of the exercised seat `via`, when it OCCUPIES the place `rid` (`world_q.occupies`, the one
-    reading of that: mustered under a settlement, arrived at a territory, and a taken territory's settlements
+    reading of that: soldiers who marched in, and a taken territory's settlements
     with it) and the place is held by ANOTHER faction (`holder_faction_of`).
     `unheld=True` (`seize`'s Rung half; `09_WR_world_motion` edit 2) also passes a place NOBODY holds, on the same
     occupation: the rule for held land is the rule for unheld land. `raze` leaves it `False` and keeps its decline.
     `None` -- the licence fails -- for a subject that is no Rung or no `march_target_kinds` kind, a seat with
     no faction, a place nobody holds (H-166: who holds an unheld place is unruled; passed when `unheld`) or the seat's own
     faction holds, or a faction that does not occupy it. A defended territory therefore stays its holder's AGAINST A
-    MARCH: one that lost never arrived, so nothing occupies and nothing is seized. Occupation is PRESENCE (R-6, ruled
-    for settlements at #453), but not presence by the holder's leave nor presence an entry draw read as a trespass (`occupies`, B23.05; A-68,
-    A-70); people placed on a territory by a `move` occupy it as presence does. A held TOWN taken
+    MARCH: one that lost never arrived, so nothing occupies and nothing is seized. Occupation is SOLDIERS WHO
+    MARCHED IN (decision A1; `_marched_in`), never a member who lives there, passes through or walks in, and not presence by the holder's leave nor an entry the draw read as a trespass
+    (`occupies`, B23.05; A-68, A-70). A held TOWN taken
     without a won field of its own this lap goes to the faction with strictly more heads (`Person.weight`) mustered there (CP-T09-04 (b), Pax Pamir's rule);
-    after a won field the licence is unchanged; a territory's is `occupies` alone. The town's own people, one in `TOWN_ON_WALLS` of those living there, count with whoever stands against the army (A1). An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
+    after a won field the licence is unchanged; a territory's is `occupies` alone. BOTH SIDES ARE COUNTED IN MEN (A1): a person's weight as the troops the field reads it as (`under_arms_cap`), and a commander's army with him (`army_men`, which counts its absent men too: a stated limit).
+    The town's own people -- the cohorts that live in it and stand there -- count with whoever stands against the army. An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
     people there must be strictly more than EVERY other faction's `mustered` there (B21b.06, CP-T09-04 (a); HR-4's first residue: every mustered faction counts;
     its second, two armies arriving at one empty target, is a stated limit -- the licence goes to the one faction that outnumbers). B21b.04, the limit: "a won field" is a `field.won` in `w.log` within the last season's length of days whose causing
     `march` named the place (`_march_acts_lately`; an Event carries no payload, the act's `subject` is the field's rung), and the log takes a day's
@@ -4070,34 +4077,37 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     # the territory is the subtree's (the holder's people in the territory's other towns count against the army), a harder test than seizing the territory
     # itself, which `occupies` alone licenses [ASSUMPTION; medium; Jordan to correct; revert: the plurality at every held place, or at the town alone].
     if town:
-        def heads(ids) -> int:                  # WAR/2 (W6): PEOPLE ARE COUNTED BY `Person.weight`, the heads each stands for, never by entries in a list
-            return sum(w.persons[p].weight for p in ids)
+        per_weight = _module_of_role(ARMY_ORDER).under_arms_cap(1)
+
+        def men(ids, faction: Optional[str]) -> int:    # WAR/2 (W6): PEOPLE ARE COUNTED BY `Person.weight`, the troops each stands for, never by entries in a list; with their commander's army
+            army, _ = army_commander(w, faction, ids)
+            return sum(w.persons[p].weight for p in ids) * per_weight + (army_men(army_read(w, w.records[army])[0]) if army else 0)
 
         held = governing_hold(w, rid)
         places = [rid] + ([held.object] if held is not None and held.object != rid and occupies(w, held.object, mine) else [])
         # B21b.06 (CP-T09-04 (a), HR-4's first residue; [ASSUMPTION; medium; Jordan to correct; revert: an unheld town's rival count 0, one seat person licenses it]): an
         # UNHELD town (`unheld`, B12a) has no holder's people to outnumber, so the seat's people there must outnumber EVERY other faction mustered there --
         # the rival is the most of them (`faction_props`, the one owner of what a faction is); a held town's rival is still the holder's alone.
-        # THE TOWN'S OWN PEOPLE are on the town's side (decision A1): one in `TOWN_ON_WALLS` of those living there, over and above the holder's members present; the seat's own faction's and sworn
-        # are not. Counted in `TOWN_ON_WALLS`ths of a head, so no share is rounded away.
-        residence = residence_of(w)
+        # THE TOWN'S OWN PEOPLE are on the town's side (decision A1): the cohorts that live in it and stand there, over and above the holder's members present; the seat's own faction's and sworn are not.
+        here, residence = _subtree(w, rid), residence_of(w)
+        crowd = [p for p in dict.fromkeys(_present_in(w, here)) if p in w.persons and w.persons[p].is_cohort and residence.get(p) in here]
 
         def rivals(at: str) -> int:
-            here = _subtree(w, at)
-            ours = set(members(w, mine)) | set(seat_people_at(w, via, at))
-            def side(ids) -> int:
-                on_walls = {p for p, home in residence.items() if home in here and p in w.persons} - ours - set(ids)
-                return heads(ids) * TOWN_ON_WALLS + heads(on_walls)
+            sworn = set(seat_people_at(w, via, at))
+            ours = set(members(w, mine)) | sworn
+            def side(faction: Optional[str]) -> int:
+                ids = [p for p in (mustered(w, at, faction) if faction else []) if p not in sworn]     # a man sworn to the seat is counted for it, and not against it too
+                return men(ids, faction) + men([p for p in crowd if p not in ours and p not in ids], None)
             if holder:
-                return side(mustered(w, at, holder))
-            return max((side(mustered(w, at, f)) for f in faction_props(w) if f != mine), default=side([]))
+                return side(holder)
+            return max((side(f) for f in faction_props(w) if f != mine), default=side(None))
         def won(at: str) -> bool:               # a field this side won there within the last season's length of days (`_march_acts_lately`), and has not since lost to the holder (at an unheld town, to anyone)
             for march, place in _march_acts_lately(w, WON):
                 by = seat_faction(w, march.via) if place == at else None
                 if by is not None and (by == mine or holder is None or by == holder):
                     return by == mine
             return False
-        if not any(won(at) or heads(people if at == rid else _soldiers_at(w, at, seat_people_at(w, via, at))) * TOWN_ON_WALLS > rivals(at)
+        if not any(won(at) or men(people if at == rid else _soldiers_at(w, at, seat_people_at(w, via, at)), mine) > rivals(at)
                    for at in places):
             return None
     return mine
@@ -11803,7 +11813,7 @@ def _occupation_matter(faction: str, rung: str) -> str:
 
 
 def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
-    """`occupation` closes when the last of the people who arrived has left the rung (`_whereabouts`: marched to another, or gone anywhere not beneath it) or died; when the rung itself
+    """`occupation` closes when the last of the people who arrived has left the rung (`_whereabouts`: marched to another, or gone anywhere not beneath it), settled or died; when the rung itself
     is seized or razed; or when a seizure, cession, surrender or release leaves the occupying faction its holder, of the rung or of the land it is held through -- the land's going to
     anyone else leaves the army standing in the town. It is ONE matter per faction and rung, however many of that faction's people stand there."""
     occ = rd.memo.setdefault("occupying", {})
@@ -11812,7 +11822,8 @@ def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
     if e.kind == PERSON_DIED:
         gone = {c.subject for c in e.changes if c.subject in occ}
     elif e.kind in MOVING_KINDS:
-        gone = {who for who, to in _whereabouts(e, a, rd).items() if who in occ and occ[who][1] not in ((to,) if e.kind == ARMY_ARRIVED_KIND else _land_above(rd, to))}
+        gone = {who for who, to in _whereabouts(e, a, rd).items()
+                if who in occ and (e.kind == RESIDENCE_CHANGED_KIND or occ[who][1] not in ((to,) if e.kind == ARMY_ARRIVED_KIND else _land_above(rd, to)))}
     else:
         at, itself = rd.memo["at"], subject_of(a) if e.kind in (SEIZED_KIND, RAZED_KIND) else None
         taker = seat_faction(rd.w, a.via) if e.kind == SEIZED_KIND and a is not None else None      # off the act: a taker since dead has left no edge to read
