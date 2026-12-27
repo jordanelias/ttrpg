@@ -8,7 +8,12 @@
 lanes:
   season_loop:
     base: 3853
-    warrants: []
+    warrants:
+      - batch: v19 AGREEMENTS (2026-12-27)
+        added: 5
+        behaviour: >-
+          an agreement drawn up with the other side there passes into their hand and both know its terms; either side reads the other's breach; a sworn man's renewed
+          word puts his house's homage in force; homage is offered only by and to a house that can keep it; a paper in hand asks its holder once, and word or tearing up answers it
   engine:
     base: 1017
     warrants: []

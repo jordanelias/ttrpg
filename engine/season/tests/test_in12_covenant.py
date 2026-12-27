@@ -285,9 +285,7 @@ def test_drawn_up_with_the_other_side_there_it_is_in_his_hand_and_both_know_the_
     assert _draw(w, d, pid) == ["covenant.offered"]
     assert hold_force(w, "rec:cv_c").subject == DUKE and _said(w, OTHER) == []
 
-
-def test_a_word_from_a_man_who_never_held_the_paper_binds_nothing():
-    """game-state. The other side is away and commits without it. CONTROL: the paper carried to him, and his word, put it in force."""
+    # NEVER HELD: away, he gives his word without the paper and nothing binds; carried to him, it does
     w, d = _world()
     _move(w, OTHER, "R")
     pid = _utter(w, d)
@@ -297,6 +295,15 @@ def test_a_word_from_a_man_who_never_held_the_paper_binds_nothing():
     _move(w, OTHER, "S")
     assert _kinds(_resolve(w, d, Act(id="g", actor=DUKE, verb="give", payload={"subject": "rec:cv_c", "to": OTHER}))) == ["record.given"]
     assert covenant_in_force(w, "rec:cv_c") > 0
+
+    # A CROWD can neither give its word nor tear a paper up: it stays with its maker
+    w, d = _world()
+    w.persons[OTHER].weight = 3
+    pid = _utter(w, d)
+    assert _draw(w, d, pid) == ["covenant.offered"] and hold_force(w, "rec:cv_c").subject == DUKE
+
+    # DRAWN UP ALONE it is a written piece, and with the other side there a meeting
+    assert reach_of("covenant", here=False).form == WROTE and reach_of("covenant", here=True).form == MET
 
 
 def test_a_missed_due_and_a_forbidden_deed_are_each_seen_by_the_other_side():
@@ -352,14 +359,6 @@ def test_homage_is_not_offered_to_a_man_the_maker_knows_as_another_factions():
         assert ("homage" in forms) is offered, (their, forms)
 
 
-def test_a_crowd_is_not_handed_a_paper():
-    """game-state. A crowd can neither give its word nor tear a paper up, so it stays with its maker."""
-    w, d = _world()
-    w.persons[OTHER].weight = 3
-    pid = _utter(w, d)
-    assert _draw(w, d, pid) == ["covenant.offered"] and hold_force(w, "rec:cv_c").subject == DUKE
-
-
 def test_a_paper_in_his_hand_asks_him_once_and_stops_when_answered():
     """game-state. `terms_in_hand` names the terms and the paper while unanswered; a word given ends it. CONTROL: a paper with the maker asks the other nothing."""
     w, d = _world()
@@ -372,7 +371,3 @@ def test_a_paper_in_his_hand_asks_him_once_and_stops_when_answered():
     assert {("commit", pid), ("destroy_record", "rec:cv_c")} <= offered, "giving his word or tearing it up: both are offered, so it is a choice"
     events = _accepts(w, d, pid)
     assert events == ["commitment.made"] and terms_in_hand(w, w.persons[OTHER]) == ()
-
-
-def test_drawing_up_alone_is_a_written_piece_and_not_a_meeting():
-    assert reach_of("covenant", here=False).form == WROTE and reach_of("covenant", here=True).form == MET
