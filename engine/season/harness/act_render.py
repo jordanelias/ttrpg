@@ -206,7 +206,10 @@ class Words:
         self.tenures = {t.id: t for t in w.tenures}
         self.factions = {p.value for pid, p in w.propositions.items() if str(pid).startswith("fac_") and isinstance(p.value, str)}
         self.stood: dict = {}                       # person id -> every `contain` edge of his, ended or live
+        self.stood_for: dict = {}                   # person id -> his `commit` edges to a faction
         for t in w.tenures:
+            if t.kind == "commit" and str(t.object).startswith("fac_"):
+                self.stood_for.setdefault(t.subject, []).append(t)
             if t.kind == "contain":
                 self.stood.setdefault(t.subject, []).append(t)
 
@@ -359,6 +362,17 @@ class Words:
         """A `Said` (what a telling carried), with whom the teller saw do it where he paired one."""
         seen = getattr(said, "pairing", None)
         return self.claim(said.subject, said.predicate, said.value, getattr(seen, "who", None) or "")
+
+    def foe(self, actor: str, event) -> str:
+        """Who was fought, off what the battle wrote: an army of another faction, else a person of another faction who was hurt; `""` where neither shows."""
+        sides = lambda pid: {t.object for t in self.stood_for.get(pid, ())}
+        mine = sides(actor)
+        hit = [c.subject for c in event.changes if c.subject != actor]
+        for x in hit:
+            rec = self.w.records.get(x)
+            if rec is not None and rec.kind == "army" and (rec.subject_matter or {}).get("faction") not in mine:
+                return self.name(x)
+        return next((self.name(x) for x in hit if x in self.names and sides(x) and not sides(x) & mine), "")
 
     def act(self, act, kind: str, hurt: str | None = None) -> str:
         """One act by the Event kind it is told as: who did what to whom. An order, an offer, a telling and a proclamation say what they hold."""

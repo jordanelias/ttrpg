@@ -1167,6 +1167,15 @@ def spoke(terms: tuple) -> list:
     return [name for v, name in said[:2] if v >= SPOKE_CLOSE * said[0][0]] if said else []
 
 
+def cared_for(p: Person, c: "Candidate") -> str:
+    """v19 WORDS: WHICH OF HIS PURSUITS SPOKE LOUDEST FOR `c`: the one whose own weight, projected to the axes, leans furthest toward the act (`score_terms`' `pursuit` term,
+    a pursuit at a time, without the odds that scale every pursuit alike); `""` where none leans toward it."""
+    leans = {name: ltr_sum(v * (align(c.verb, ax) + ltr_sum(choice_lean(k, x, ax) for k, x in chosen_values(c))) for ax, v in to_axes({name: w}).items())
+             for name, w in p.pursuits.items() if w > 0}
+    best = max(sorted(leans), key=leans.get, default="")
+    return best if best and leans[best] > 0 else ""
+
+
 def deciding_term(cands: list, terms: list, actual: Optional[Candidate], tau: float) -> dict:
     """WHICH TERM DECIDED A TOP: THE ONE OWNER OF THE ATTRIBUTION RULE (B09.13; it was `harness/decision_spread.py::attribute_top`'s,
     moved here beside `score_order` so a reader of what the chooser saw -- the `watch` hook -- and the one that re-scores a
@@ -1404,6 +1413,8 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
             if held is None:
                 return ""
             said = spoke(_terms[id(held)])
+            if "pursuit" in said and (name := cared_for(p, held)):
+                said[said.index("pursuit")] = f"pursuit:{name}"
             if "occasion" in said:
                 said[said.index("occasion")] = "occasion:" + occasion_of(p, held, q, fx, memo)[1]
             return "+".join(said)
