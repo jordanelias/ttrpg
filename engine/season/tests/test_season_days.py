@@ -182,7 +182,7 @@ def test_what_he_does_not_lean_to_is_no_second_meeting_with_the_man_he_is_meetin
     ranked = Ranked([Candidate("tie", "p_b", {"to": "p_b"}), Candidate("argue", "t_x", {"to": "p_b"}), Candidate("covenant", "t_y", {"to": "p_c"})])
     ranked.leans = lambda c: c.verb == "tie"
     got = pack_scenes(Person("p_a"), ranked, _allow(), DEFAULT_FIXTURES, _mint)
-    assert [[a.verb for a in sc.acts] for sc in got] == [["tie"], ["covenant"]]
+    assert [[a.verb for a in sc.acts] for sc in got] == [["tie"], ["covenant", "give"]]      # v19 AGREEMENTS: a drawing in a meeting brings the maker's hand-over where there is room
     full = Ranked([Candidate(v, s, {"to": "p_b"}) for v, s in (("tie", "p_b"), ("covenant", "t_x"), ("argue", "t_y"), ("argue", "t_z"))])
     full.leans = lambda c: c.subject != "t_z"
     assert len(pack_scenes(Person("p_a"), full, _allow(), DEFAULT_FIXTURES, _mint)) == 1, "nor when that meeting is full"

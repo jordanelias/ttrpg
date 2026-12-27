@@ -547,7 +547,7 @@ def _qualify_by_day(sc: Scene, n: int, w: World) -> None:
     renamed = {}
     for a in sc.acts:
         if isinstance(a.payload, dict) and (now := renamed.get(a.payload.get("subject"))) is not None:      # a paper drawn earlier in this scene goes by its maker's new id
-            a.payload = {**a.payload, "subject": now}
+            a.payload["subject"] = now      # in place: the payload is the handle the instruments trace an act by
         was, a.id = a.id, id_on_day(a, sc.day, w)
         renamed[f"rec:{was}"] = f"rec:{a.id}"
     sc.id = H(w.world_seed, w.tick, sc.actor, f"scene:{n}:d{sc.day}")

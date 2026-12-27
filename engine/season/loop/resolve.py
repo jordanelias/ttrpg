@@ -1610,6 +1610,10 @@ def _sequence_refusal(self, w: "World", a: Act, *in_hand: list) -> list:
     return skipped
 
 
+#: v19 AGREEMENTS: the band a maker's own terms pass at (`world_q.hands_own_terms`): a rule and no draw, as a yield's is (`sigma._YIELDS`).
+_HANDED_BAND = DEGREE_LABEL[Degree.SUCCESS]
+
+
 def _contest(self, w: "World", token: Token, a: Act, contests: list,
              contest_max_depth: Optional[int], host: Optional[Any] = None) -> list:
     """S39.2, and M4's deferral fork (`ED-IN-0279` clause (a)). Extracted from `resolve()`'s own
@@ -1642,7 +1646,7 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
     if prize is not None:
         return self._fold(w, token, a, Resolution(prize["declares"], {}))
     if hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
-        return self._fold(w, token, a, Resolution(DEGREE_LABEL[Degree.SUCCESS], {}))
+        return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     if contest_max_depth is None:
         raise Forbidden(
             "a contest was reached with no caller-supplied max_depth", "S39.3",

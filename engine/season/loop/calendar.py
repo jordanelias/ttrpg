@@ -217,7 +217,9 @@ def fall_due(self, token: Token, day: int) -> tuple:
         acts = [replace(a, id=id_on_day(a, day, w), scene=sid, day=day, prompt=None)
                 for a in b["acts"]]
         papers = {f"rec:{was.id}": f"rec:{now.id}" for was, now in zip(b["acts"], acts)}      # a paper drawn in this meeting goes by its maker's new id (`deliberate.py::_qualify_by_day`)
-        acts = [replace(a, payload={**a.payload, "subject": papers[a.payload["subject"]]}) if isinstance(a.payload, dict) and a.payload.get("subject") in papers else a for a in acts]
+        for a in acts:
+            if isinstance(a.payload, dict) and a.payload.get("subject") in papers:      # in place: the payload is the handle the instruments trace an act by
+                a.payload["subject"] = papers[a.payload["subject"]]
         scenes.append(Scene(sid, asker, acts, occasion=b["occasion"], decided=b["decided"], forgone=b["forgone"], day=day, days=b["days"],
                             asked=Asked(asked, YES, (w.tick, day), b["days"])))
     return events, scenes

@@ -1463,18 +1463,19 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         return Act(mint(p.id, c.verb, act_key(c.verb, c.subject, c.operands)), p.id, c.verb, payload=_payload_of(c), via=seat_of(p, c), form=form,
                    after=None if prev is None else hangs_on(prev, c))
 
-    def handed(a: "Act", c: "Candidate", form: str) -> "Optional[tuple]":
+    def handed(a: "Act", form: str) -> "Optional[Act]":
         """v19 AGREEMENTS (D5, `ED-SC-0102`: the paper passes into the other's hands in that meeting): WHERE HE DRAWS UP TERMS WITH THE OTHER SIDE IN THE ROOM (a meeting with that
         person), THE HAND-OVER IS HIS NEXT ACT IN IT -- his own `give` of that paper (`rosters.yaml: delivery_sourced`), packed in the same scene, so it costs no second meeting (`ED-IN-0600`).
         The paper is the one the drawing mints (`rec:<act id>`, `_mint_document`); a lost drawing leaves the `give` nothing and it is refused. `None` for every other act, and for a peace
-        by letter, which travels. [ASSUMPTION; medium; Jordan to correct; revert: return `None`.]"""
-        to = (c.operands or {}).get("to")
-        if c.verb not in TERMS_DRAFTED or form != MET or not to or to == p.id or (c.operands or {}).get(FORM_KEY) == PEACE_LETTER:
+        by letter, which travels. It is added after everything he chose, and only where the meeting still has room, so it never pushes a chosen act out of it.
+        [ASSUMPTION; medium; Jordan to correct; revert: return `None`.]"""
+        d = a.payload or {}
+        to = d.get("to")
+        if a.verb not in TERMS_DRAFTED or form != MET or not to or to == p.id or d.get(FORM_KEY) == PEACE_LETTER:
             return None
         verb, = DELIVERY_SOURCED
         paper = f"rec:{a.id}"
-        g = Candidate(verb, paper, {"subject": paper, "to": to})
-        return act(g, form, None), g
+        return act(Candidate(verb, paper, {"subject": paper, "to": to}), form, None)
 
     if rule == "by_subject":
         groups: dict = {}                # first appearance in the ranked list, never the subject's ID: a name is not a rank
@@ -1536,9 +1537,6 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 x.at += longer
             sc.acts.append(act(c, r.form, None if sc.acts[0].form == SMALL else sc.lead[-1]))      # among people met in passing one thing hangs on no other
             sc.lead.append(c)
-            if sc.slots + 1 <= width and (more := handed(sc.acts[-1], c, r.form)) is not None:
-                sc.acts.append(more[0])
-                sc.lead.append(more[1])
             sc.days += longer
             day += longer
             held += longer if held >= sc.at else 0
@@ -1572,9 +1570,6 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             wait(c)                      # his days in this stretch are gone, or his work has them: it waits
             continue
         sc = _Packed([a], [carried], days, c, at, bool(days) and held >= at)
-        if need + 1 <= width and (more := handed(a, carried, r.form)) is not None:
-            sc.acts.append(more[0])
-            sc.lead.append(more[1])
         day, held = free, holds
         scenes.append(sc)
         packed.add(chance)
@@ -1590,6 +1585,10 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             joins[SMALL if r.form == SMALL else together] = sc
         if r.leaves and not away:
             away, gone = True, sc
+    for sc in scenes:
+        for a in tuple(sc.acts):
+            if sc.slots < width and (give := handed(a, a.form)) is not None:
+                sc.acts.append(give)
     # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
     return [Scene(mint(p.id, "scene", str(n)), p.id, sc.acts, occasion=occasion, days=sc.days,
                   decided="" if decide is None else decide(sc.first),
