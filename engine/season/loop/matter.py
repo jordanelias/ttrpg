@@ -566,6 +566,9 @@ def _standing_ration(w: "World", larder_after: dict, short_seen: dict) -> bool:
         if fed.troops < units:
             gaps = tuple(Observation(treasury, f"{SHORTFALL_PREDICATE}:{k}", r * (units - fed.troops)) for k, r in inp.ration if r > 0)
             short_seen[treasury] = short_seen.get(treasury, ()) + gaps
+            for k, _r in inp.ration:            # v19 SUPPLY: an unfed army is news even where the store is already empty, so the store is written (and reports) with nothing taken
+                post.setdefault(k, now.get(k, 0))
+            larder_after[treasury] = post
         if fed.consumed:
             for k, n in fed.consumed:
                 post[k] = post.get(k, 0) - n
