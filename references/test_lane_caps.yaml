@@ -44,6 +44,10 @@ lanes:
         added: 1
         behaviour: >-
           While a seated person has their page and has not answered, everyone else at that stretch has already chosen, each once.
+      - batch: v19 MEMORY (2026-12-27)
+        added: 1
+        behaviour: >-
+          A person who forgets a deed keeps the opinion and the grudge it gave them.
   engine:
     base: 1017
     warrants: []

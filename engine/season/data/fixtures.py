@@ -360,7 +360,8 @@ DEFAULT_FIXTURES = Fixtures(
     # ED-IN-0332). ⚠ THE VALUE BUYS TIME, NOT RETENTION: the ledger grows with the horizon and does
     # not plateau, so on the growth the cap binds near season ten (extrapolated, not measured), and then the comparator forgets
     # the oldest first again. The next lever is a selective eviction rule (a change to the S20/S34
-    # comparator), not a larger number; it is not built.
+    # comparator), not a larger number: `queries/person_q.py::held_longer` (MEMORY, v19), which keeps the opinion a
+    # forgotten deed made in `Person.remembered`.
     # [ASSUMPTION; medium; Jordan to correct; revert: ledger_cap back to 200]
     # [JUSTIFIED: engine/season/hole_register.yaml H-09 -- `site: Fixtures ledger_cap (L) · view_k (K) · confidence_default`; S20 names L, no in-chain value exists, 3200 is injected and swept (CR-82)]
     ledger_cap=3200,
