@@ -631,7 +631,8 @@ def _dict_row(registry: dict, key, value):
 
 
 def _placebo(spec: str, rows: list):
-    """The row that stands in for `spec`'s in the SHUFFLED arm: another row of the same registry, the same one on every
+    """[ASSUMPTION; Jordan to correct: a "shuffled" row is this -- one other row's content under the row's own id.]
+    The row that stands in for `spec`'s in the SHUFFLED arm: another row of the same registry, the same one on every
     call for one `spec`. `rows` holds the candidates, already without the row itself or anything equal to it."""
     if not rows:
         raise ValueError(f'{spec}: no other row differs from it, so there is nothing to shuffle in')
@@ -947,7 +948,9 @@ def roles_of(w, act) -> tuple:
 
 
 def sample_order_of_acts(acts: list) -> list:
-    """The order acts are tried in: `train` first (the planted yes), then one of each verb in turn, those with another
+    """[ASSUMPTION; Jordan to correct: the twenty are one of each kind of act in turn, from the season's first stretch, not
+    twenty drawn as often as people do them.]
+    The order acts are tried in: `train` first (the planted yes), then one of each verb in turn, those with another
     person in them before those without."""
     by_verb: dict = collections.defaultdict(list)
     for item in acts:
