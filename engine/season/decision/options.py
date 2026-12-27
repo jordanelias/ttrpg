@@ -23,6 +23,7 @@ from ..data.content import order_kinds
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
+from ..data.rosters import BED_VERBS, JOURNEY_VERBS
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
@@ -63,7 +64,7 @@ from ..queries.person_q import (
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
 )
 from ..data.goals import org_faction         # B21d.05: a seat's faction (`_duty_exempt`), the one rule
-from ..state.carriers import Act, Candidate, Claim, Person, Question, Record, View, fade_of, in_custody
+from ..state.carriers import Act, Candidate, Claim, Person, Question, Record, View, fade_of, in_custody, near_death
 from ..trace_log import TRACE
 
 # v9 IN-12 step 7: THE CLASS A HELD WRIT RIDES THE QUESTION AS -- the carrier's own type name, which is
@@ -296,6 +297,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     # `body < floor` for the famine's thinning, `bands_below` counts floors strictly below, and `budget.py` puts a body AT the floor in the band; and a rioter put down lands exactly on
     # the floor (`_eff_riot`), so `<=` would bar a put-down rising from rising again.
     wounded_out = False
+    bedridden = not p.is_cohort and near_death(p.body, fx.get("band_floors")["body"])       # WOUNDS: a named person near death keeps to their bed
     if fx.get("body_band_offers"):
         floor = ((fx.get("band_floors") or {}).get("body") or {}).get("withdrawal_only")
         wounded_out = floor is not None and p.body < floor
@@ -318,7 +320,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             continue
         # v16 B51.10 (R-12, R-27; `Fixtures body_band_offers`): AT OR UNDER THE LOWEST BODY BAND A PERSON IS NOT OFFERED A CONTEST HE WOULD START -- a row contested against its subject. His own `p.body`
         # against `band_floors.body.withdrawal_only` (`loop/matter.py`'s label); no World read. Off (the control) the whole table is offered.
-        if wounded_out and row.contested_against_subject():
+        if (wounded_out and row.contested_against_subject()) or (bedridden and (verb in JOURNEY_VERBS or verb in BED_VERBS)):
             continue
         # v9 PC-06 K-3 (`H-85`): A ROW WHOSE CELL ASKS THE ACTOR'S OWN STATE FORMS ONLY WHERE HIS OWN
         # STATE ADMITS IT -- `thread_read`'s Thread Sensitivity gate, read off the cell's stems

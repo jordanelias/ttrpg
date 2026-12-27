@@ -185,7 +185,7 @@ def _write_body(w: "World", token, pid: str, person, after: int, observed: tuple
                or w.last_emission_of("body.changed", pid, written=True))
     _m = len(w._emitted_by_write)
     w.write("body", token,
-            lambda: setattr(person, "body", after),
+            lambda: person.hurt(after, w.tick),
             record_kind="Person", fieldname="body", driver="Event",
             emits="body.changed", subject=pid,
             causes=[prior_b] if prior_b else [ROOT],
@@ -773,7 +773,7 @@ def _arrival_harm(w: "World", token: Token) -> list:
 
 def _card_body_step(w: "World", token: Token, place: str, args: dict, cause: str) -> list:
     """Those who live at the household and are at home, or the garrison's men, are lowered one spell step (`Fixtures spell_step`). A card does not kill: a body stops at 1.
-    A named person mends `recovery_step` in the same barrier, so he is down less than a cohort is. [ASSUMPTION; Jordan to correct]"""
+    A named person hurt by one keeps the hurt through the season that follows. [ASSUMPTION; Jordan to correct]"""
     if w.rungs[place].kind == "hearth":
         sick = sorted(p for p, home in _at_home(w).items() if home == place)
     else:
@@ -1267,17 +1267,17 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             mended = _write_body(w, token, row.pid, person, after)
             emitted.extend(_crossings(w, row.pid, floors_body, was, person.body,
                                       mended.id if mended else None, rising=True))
-        # R04.c2d B37p.05 (CP-T10-04 items 0-2; `U5d_WR_owed_edits` §3's recovery half): A NAMED PERSON BELOW HIS CEILING MENDS. He eats no larder (ED-IN-0255), so the ration step
-        # above never reaches him; he gains `recovery_step` a season, to his own `body_ceiling` and no further (so a fight's lasting mark is never healed away), under the
-        # same `body_mend` switch, and the same upward predicate reads the write. The write carries the `(pid, "body", v)` Observation `_eff_kill` and `tend` write, so a witness's
-        # claim of the wound is superseded by a claim of the mended body.
-        recovery = int(w.fixtures.get("recovery_step"))
+        # WOUNDS: A NAMED PERSON MENDS ONE STEP EACH WHOLE SEASON WITHOUT A NEW HURT (near death, badly hurt, hurt, sound: the floors of `band_floors["body"]`,
+        # then his own `body_ceiling`, which a fight to the death may have lowered for life). He eats no larder (ED-IN-0255), so the ration step above never
+        # reaches him. "Without a new hurt": nothing lowered him last season or in this barrier so far (`Person.hurt_at`, written by `Person.hurt`). The same
+        # `body_mend` switch and upward predicate; the write carries the `(pid, "body", v)` Observation `_eff_kill` and `tend` write, so a witness's claim
+        # of the wound is superseded by a claim of the mended body.
         for pid in sorted(w.persons):
             person = w.persons[pid]
-            if person.is_cohort or person.body >= person.body_ceiling:
+            if person.is_cohort or person.body >= person.body_ceiling or (person.hurt_at is not None and person.hurt_at >= w.tick - 1):
                 continue
             was = person.body
-            after = min(person.body_ceiling, was + recovery)
+            after = min([person.body_ceiling, *(f for f in floors_body.values() if f > was)])
             mended = _write_body(w, token, pid, person, after, body_observed(pid, after))
             emitted.extend(_crossings(w, pid, floors_body, was, person.body, mended.id if mended else None, rising=True))
 

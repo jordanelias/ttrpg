@@ -826,10 +826,6 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `tend_share: 1.0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1245 -- `site: Fixtures tend_share`, graded `assumption`; the source gives 0.5 and no rule]
     tend_share=0.5,                    # `H-1245`, swept 0.25 / 0.5 / 1.0 (control)
-    # R04.c2d B37p.05 (CP-T10-04 item 1): HOW MUCH A NAMED PERSON MENDS A SEASON, toward his own `body_ceiling` (`loop/matter.py`'s body pass, under `body_mend`). A cohort mends by its ration instead.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `body_mend: False`]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-1246 -- `site: Fixtures recovery_step`, graded `assumption`; the source gives 50 a season and no rule]
-    recovery_step=50,                  # `H-1246`, swept 25 / 50 / 100
     # v9 IN-35 FORCE-HAZARD (#457 `:123-143`): THE LATTICE COUPLING WEIGHT -- the share, on
     # `condition_scale`, of a Site's gap down to a BROKEN Site (condition 0) in its own or a bordering territory (B12a.63: it pulls toward a broken neighbour only) that
     # it loses PER SEASON (SEAM-CLOCK, #457 `:174`: one unit, the season), added to its kind's wear in
@@ -971,9 +967,14 @@ DEFAULT_FIXTURES = Fixtures(
     # time, one whole obstacle step less lethal a term down the terms' intent (`yield`, then `blood`), on the one sampler and pool the mark roll takes.
     # v18 DAYS/1 (RS-25, Jordan: *"a duel doesn't have to be lethal"*; `rosters.yaml: context_terms`: a fight that ends at a yield is no licence to kill): `yield` AND `blood` ARE SET WHERE NO
     # ROLL FALLS SHORT, so a man felled in a fight fought to a yield or to first blood lives, with the wounds of it. War, enmity and a challenge to the death still kill at 3.0.
+    # WOUNDS (decision C7): `force` -- a warrant served or a blow answered, terms nobody agreed to -- kills at 2.0, about three in ten of those beaten down. [ASSUMPTION; medium; Jordan to correct]
     # [ASSUMPTION; medium; Jordan to correct (D-19, in the PR body); revert: 99.0 a cause, the control]
     # [JUSTIFIED: engine/season/hole_register.yaml H-574 -- `site: Fixtures mortal_wound_ob`, graded `assumption`; no document gives how hard a felled body is to kill, so it is injected and swept]
-    mortal_wound_ob={_c: _v for _c, _v in (("death", 3.0), ("yield", -99.0), ("blood", -99.0), ("spell", 1.0)) if _c in MORTAL_CAUSES},   # `H-574`, swept 99.0 (control) / 0..4 a cause; death 3 SHIPPED (B15.07), yield and blood -99 (nobody fails it: such a fight kills nobody) SHIPPED (v18 DAYS/1)
+    mortal_wound_ob={_c: _v for _c, _v in (("death", 3.0), ("yield", -99.0), ("blood", -99.0), ("force", 2.0), ("spell", 1.0)) if _c in MORTAL_CAUSES},   # `H-574`, swept 99.0 (control) / 0..4 a cause; death 3 SHIPPED (B15.07), yield and blood -99 (nobody fails it: such a fight kills nobody) SHIPPED (v18 DAYS/1)
+    # WOUNDS (decision A2 rule 3): how hard it is for a person of name on the beaten side to get away from a lost field, rolled once by the sampler the mark
+    # roll takes; `field` is the even line (as `mark_ob`), `stormed` -- a town taken, no way out -- one obstacle step harder. [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: workplans/valoria_workplan_v19_part3.md, WOUNDS]
+    escape_ob={"field": 2.4, "stormed": 3.4},
     # `H-184` (split out of `H-98`). WHERE THE `Wounded` BAND STARTS: the threshold `wounds` must be
     # strictly above for a standing subject to read `Wounded` rather than `Untouched`. The edge is
     # `rosters.yaml: combat_band_edges` and `None` MEANS ITS VALUE (`0`, any wound), so the number is

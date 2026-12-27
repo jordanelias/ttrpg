@@ -1271,7 +1271,7 @@ rosters:
       stakes is still fought under them. [ASSUMPTION; medium; Jordan to correct; revert: drop the `accept` line,
       and the duel is fought at `PersonalCombatInput.terms`' own `'death'` default.]
     values:
-      capture: yield
+      capture: force
       accept: blood
 
   context_terms:
@@ -1283,16 +1283,17 @@ rosters:
       context that admitted the subject on the Candidate's payload (`data/rosters.py::CONTEXT_KEY`), and
       `seam/wrappers/combat.py::combat_input` fills `PersonalCombatInput.terms` by ONE path: a challenge's `stakes`, else
       `duel_terms[verb]`, else THIS roster's line for the act's `context`, else the engine's lethal default (`death`).
-      `war` is lethal; a `crime` or a `defence` fight ends when a party yields (a warrant is served, a blow is answered; neither
-      is a licence to kill). `duel` has no line: it is no context of `fight`, a duel is `accept`'s. `enmity`, the own-motive
+      `war` is lethal; a `crime` or a `defence` fight is fought by `force`: it ends when a party yields, but nobody agreed to terms, so a person beaten to the
+      ground in one may die, seldom (WOUNDS, decision C7; `seam/wrappers/combat.py::STOPS_AS`, obstacle `mortal_wound_ob[force]`). `capture`'s `duel_terms` line
+      is the same. `duel` has no line: it is no context of `fight`, a duel is `accept`'s. `enmity`, the own-motive
       context (A-16, B37.13), is lethal: a man who hates enough to attack of his own motive means to kill. REFUSED AT IMPORT: a key that is no context reader (`options.py`), a term that is
       not a non-empty string (`data/verbs.py`). REFUSED AT CALL TIME, AND ONLY WHERE THE ENGINE IS PRESENT: a term outside the
       engine's closed set (`seam/wrappers/combat.py::duel_terms_of`).
       [ASSUMPTION; medium; Jordan to correct; revert: drop this roster and every `fight` is lethal, as before B15.08.]
     values:
       war: death
-      crime: yield
-      defence: yield
+      crime: force
+      defence: force
       enmity: death
 
   challenge_terms:
@@ -1317,7 +1318,7 @@ rosters:
       spell lays, a member now and with NO obstacle until B37 (HAP_A edits 4 and 5) writes its branch, so `mortal_terms` refuses
       it by name rather than answering. A cause outside this set is refused at `data/rosters.py::require_mortal_cause`.
       [ASSUMPTION; medium; Jordan to correct; revert: drop the roster and `mortal_terms`]
-    values: [death, yield, blood, spell]
+    values: [death, yield, blood, force, spell]
 
   combat_band_edges:
     source: "`H-98`, plan position `8` (closed; `workplans/valoria_master_workplan_v8_part4.md`, retired, at `FORK:7b619328`) -- the edge between the bands was two literals in `seam/ladder.py::combat_degree` (`if st[\"felled\"]` / `st[\"wounds\"] > 0`). Jordan 2026-09-02: *\"I do not want definitions etc to be hardcoded\"*. The bands themselves are `combat_degree_bands`, ruled 2026-09-03/04 as a READ of the scene."
@@ -4533,6 +4534,13 @@ rosters:
       THE VERBS THAT NAME A PLACE AND GO TO IT, read by `queries/world_q.py::_bound_for`: such an act takes the days of its road (v17 M.D1). `march` is not here: an
       army's road is `loop/encounter.py`'s (v17 M.D7).
     values: [move, migrate]
+
+  bed_verbs:
+    source: "WOUNDS (workplan v19; decision A2): near death you keep to your bed -- no travel, march, fight or duel; callers, letters and orders go on."
+    note: >-
+      THE VERBS, BESIDE `journey_verbs`, THAT A NAMED PERSON UNDER THE LOWEST BODY BAND IS NOT OFFERED (`decision/options.py`), custody's own list being
+      the seats it suspends and the `move`, `migrate` and `march` it refuses.
+    values: [march, fight, capture, accept, challenge]
 
   said_slants:
     source: >-

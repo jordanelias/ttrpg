@@ -1854,7 +1854,8 @@ def _apply_write(self, w: "World", token: Token, a: Act, kind: str, fld: str, ef
     _stop = _stopped(resolution)
     got = w.write(fld, token, None, record_kind=kind, fieldname=fld, driver="Act",
                   actor=a.actor, via=a.via, change=change,
-                  stopped=frozenset() if _stop is None else frozenset({_stop}))
+                  stopped=frozenset() if _stop is None else frozenset({_stop}),
+                  taken=change.taken if isinstance(change, Change) else frozenset())
     # ⚠ AN EFFECT MAY EARN SOME OF ITS DECLARED KINDS AND NOT OTHERS. A subject that earns `None`
     # earns *all* of them (the original plain-list contract); a named kind earns only that one.
     # Otherwise the fold would emit EVERY kind in `emits:` the moment anything changed -- `confer`

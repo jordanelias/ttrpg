@@ -915,6 +915,17 @@ def in_custody(tenures) -> bool:
     return any(t.kind == DETAIN_KIND and t.live for t in tenures)
 
 
+def near_death(body: int, floors) -> bool:
+    """WOUNDS: under the lowest body band's floor (`band_floors["body"]`), the last of the four steps (near death, badly hurt, hurt, sound)."""
+    return body < min(floors.values())
+
+
+def confined(p, floors) -> bool:
+    """WOUNDS: CAN THIS PERSON LEAVE WHERE THEY ARE -- no, in custody (`in_custody`) or, a named person, near death (they keep to their bed: callers,
+    letters and orders, but no travel, march, muster, fight or duel). A crowd is never kept to bed. Takes a `Person` or a `PersonInterior`."""
+    return in_custody(p.tenures) or (not p.is_cohort and near_death(p.body, floors))
+
+
 @dataclass(frozen=True)
 class Letter:
     """v17 M.D2: SOMETHING WRITTEN THAT IS STILL ON ITS WAY (`World.under_way`; `loop/post.py` puts it there and takes it out): the news of `event`, to a person, or, for a proclaimed
@@ -959,6 +970,9 @@ class Person:
     # and never to `condition_scale` -- `engine/season/tests/test_cp_t03_07_body_ceiling.py` fails on a
     # new bare `body` write that does not say how it stands to this field (CLAUDE.md §0.1 pt 1).
     body_ceiling: int = field(default_factory=lambda: DEFAULT_FIXTURES.get("condition_scale"))
+    # WOUNDS: the season of this person's last new hurt, `None` for none. READ by MATTER's mend (`loop/matter.py`): a whole season without a new hurt
+    # brings a named person up one step. WRITTEN by `hurt` alone, which every write that lowers a body calls.
+    hurt_at: Optional[int] = None
     # v9 IN-34 FORCE-BODIES: THE BIRTH TICK, the one field the bodies clock adds, and its ONLY READER
     # is `queries/world_q.py::age_of` -> `body_hazard` (ID-13: no field without a reader). Age is NOT
     # stored; it is `w.tick - born`, a Query over the clock (IN-21's `season_of_year` precedent), so
@@ -1042,6 +1056,12 @@ class Person:
     def __post_init__(self) -> None:
         if self.weight < 1:
             raise Forbidden("Person.weight < 1", "S9", law="S9 -- weight >= 1, default 1")
+
+    def hurt(self, body: int, tick: int) -> None:
+        """WOUNDS: the one write of a body that may LOWER it; a fall is remembered (`hurt_at`)."""
+        if body < self.body:
+            self.hurt_at = tick
+        self.body = body
 
     @property
     def is_cohort(self) -> bool:
