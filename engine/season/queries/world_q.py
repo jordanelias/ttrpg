@@ -8821,8 +8821,7 @@ def plot_targets(w: World, p: Person) -> tuple:
 def complaints_held(w: World, p: Person) -> tuple:
     """THE MATTERS `p` MAY PETITION ABOUT (v12 B25.05, v14 D-21 (a); c_famine BS-6 (a), c_justice BS-3), as `Complaint`: from his OWN ledger, the store asked only to
     class an id (B48.02's D-6). Two kinds, in this order:
-      * WHERE HE STANDS, if his recent ledger (`person_q.recent_claims` over `Fixtures.estimate_window_seasons`, `occasion_of`'s window) holds a shortfall claim
-        about it (`data/requires.py::SHORTFALL_PREDICATE`): a short cohort complains of its town;
+      * WHERE HE STANDS, if he is short there (`short_here`: a crowd on its own shortfall, a named person on a claim he holds): a short cohort complains of its town;
       * EVERY PERSON HIS LEDGER NAMES AS THE DOER OF A COVERT DEED (`person_q.deed_doers` over `rosters.yaml: covert_kinds`, the investigator's suspects' reading,
         `harness/scenarios.py::inquiry_goal`): a witness accuses the forger; and every doer a conclusion he has committed to names (`conclusions_held`, B11.78's
         accusation, which formed `petition` on a `Person` stamp before this class). Persons only, never himself, each once.
@@ -8840,14 +8839,14 @@ def short_here(w: World, p: Person) -> Optional[str]:
     """WHERE `p` STANDS, IF HE IS SHORT THERE, else `None` (v16 B38.84; B38.51 §2: `complaints_held`'s first half, factored so the `restive` stamp reads it without
     `unfiled_matters`' tail, which would withhold the stamp exactly while his petition goes unanswered). The place is `person_q.containing_rung_of`.
     v19 OWN HUNGER: A CROWD IS SHORT WHEN IT WENT SHORT ITSELF, at the last MATTER (`World._subsistence_shortfall`, his own empty belly, which he knows with no claim)
-    and has not settled elsewhere since. A claim about some store is not it: MATTER reports a dearth once, about the larder that ran dry, often the duchy's, and a
+    and has not since settled or lodged elsewhere. A claim about some store is not it: MATTER reports a dearth once, about the larder that ran dry, often the duchy's, and a
     remembered one outlasts the hunger. A named person still reads his recent ledger (`person_q.recent_claims` over `Fixtures.estimate_window_seasons`,
     `occasion_of`'s): a claim whose predicate's stem is `data/requires.py::SHORTFALL_PREDICATE` about where he stands. Resolver-side and read-only."""
     here = containing_rung_of(p)
     if here is None:
         return None
     if p.is_cohort:
-        went_short = p.id in w._subsistence_shortfall and not any(t.kind == RESIDE_KIND and t.until == w.tick for t in p.tenures)
+        went_short = p.id in w._subsistence_shortfall and not any(t.kind in (RESIDE_KIND, "contain") and t.until == w.tick for t in p.tenures)
         return here if went_short else None
     short = any(c.subject == here and str(c.predicate).partition(":")[0] == SHORTFALL_PREDICATE
                 for c in recent_claims(p.ledger, w.fixtures.get("estimate_window_seasons")))
@@ -8903,7 +8902,7 @@ def riot_place(w: World, p: Person) -> Optional[str]:
 
 def hunger_since(w: World, town: Optional[str]) -> Optional[int]:
     """THE SEASON `town`'S STANDING HUNGER BEGAN, read off the log, or `None` where none stands: the last `hunger.began` MATTER wrote about it with no `hunger.ended` after
-    it (`loop/matter.py::_hardship_crossings`, one of each per hunger). Stored nowhere."""
+    it (`loop/matter.py::_hardship_crossings`, one of each per hunger). `troubles` folds the same Events over the whole log; this reads only the two kinds. Stored nowhere."""
     since = None
     for _i, e in w.log.of_kinds((HUNGER_BEGAN, HUNGER_ENDED)):
         if e.observed[0].subject == town:
@@ -8913,12 +8912,13 @@ def hunger_since(w: World, town: Optional[str]) -> Optional[int]:
 
 def has_asked_and_not_risen(w: World, p: Person, here: str) -> bool:
     """v19 OWN HUNGER (RISING, part 1): A CROWD ASKS BEFORE IT RIOTS, AND RISES ONCE FOR EACH HUNGER. Over the hunger now standing in its town (`hunger_since`): a petition
-    of its own about `here` still unanswered (`petition_ignored_by`; no lord can refuse one yet), filed an earlier season, has stood a full season of that hunger (one
-    filed before the hunger began stands as well: it is what keeps the crowd from filing another), and it has not rioted since the hunger began, won or put down. `False` where no town is above it or its town reads no hunger. Read from the log, stored nowhere."""
+    of its own about `here` still unanswered (`petition_ignored_by`; no lord can refuse one yet) has stood a season, and it has not rioted since the hunger began, won or put
+    down. A plea filed since the hunger began has stood a season the season after (`petition.ignored`'s boundary). One filed before it stands as well (it is what keeps the
+    crowd from filing another) and must stand through a full season of this hunger: MATTER writes `hunger.began` about the NEXT draw, so the first short season is the one after. `False` where no town is above it or its town reads no hunger. Read from the log, stored nowhere."""
     since = hunger_since(w, settlement_at(w, here))
     if since is None:
         return False
-    stood, asked = w.tick > since, False
+    asked = False
     riots = VERB_TABLE["riot"].emits
     for _i, e in w.log.of_kinds((VERB_TABLE["petition"].emits[0], *riots)):
         if e.kind in riots and e.emitted_at < since:
@@ -8928,7 +8928,7 @@ def has_asked_and_not_risen(w: World, p: Person, here: str) -> bool:
             continue
         if e.kind in riots:
             return False
-        asked = asked or stood and e.emitted_at < w.tick and any(
+        asked = asked or w.tick > (e.emitted_at if e.emitted_at >= since else since + 1) and any(
             c.subject in w.records and petition_ignored_by(w, c.subject) is not None and _petition_terms(w.records[c.subject].subject_matter) == here
             for c in e.changes)
     return asked
@@ -9220,6 +9220,7 @@ OCCASION_TERMS = (
     "estate", "uprooted",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
+    "own_hunger",     # v19 OWN HUNGER: the town a crowd is short in, as the matter of a petition; its own belly, no claim about a store
     "uncounted",      # v18 COUNCIL/1: the rungs he was refused for want of a council's count and still lacks (`rungs_lacking`), as the matter of a petition
     "aggrieved",      # v14 B51.04: the holders his own ledger says wronged him past the bar, as the matter of a petition (`aggrieved_at`)
     "restive",        # v16 B38.84: the one place a man short where he stands may rise at (`riot_place`), as `Restive`
@@ -10103,6 +10104,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     complaints = complaints_held(w, p)
     held_terms.append(("complaint", tuple((x, COMPLAINT_CLASS) for x in complaints)))
     held_terms.append(("uncounted", tuple((x, COMPLAINT_CLASS) for x in (rungs_lacking(w, p) if complaints else ()) if x in complaints)))      # v18 COUNCIL/1: of those, the levies refused for want of a count, by the reason that answers them
+    mine = short_here(w, p) if p.is_cohort else None
+    held_terms.append(("own_hunger", ((mine, COMPLAINT_CLASS),) if mine in complaints else ()))      # v19 OWN HUNGER: silent while its plea on the town already stands (`unfiled_matters`)
     # v14 B51.04 (J-4, J-5; R-1, R-3; [ASSUMPTION; medium; Jordan to correct; revert: `aggrieved_threshold` `None`, which empties `aggrieved_at`; delete the `aggrieved` term, its
     # `OCCASION_TERMS` name and its `occasion_answers` row]): A PERSON'S OWN GRIEVANCE IS AN OCCASION -- the holders his own ledger says wronged him past the bar (`aggrieved_at`), less a
     # matter he has filed that his lord holds unanswered (`unfiled_matters`, `complaints_held`'s own rule), as `Complaint`, the class `petition` forms on (the row's `referent_class`; a

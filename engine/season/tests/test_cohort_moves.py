@@ -30,10 +30,14 @@ def _town(fx):
     return w
 
 
-def _formed(w, pid) -> set:
-    """Every verb `pid` forms a Candidate of, over every question `questions_for` hands him."""
+def _cands(w, pid) -> list:
+    """Every Candidate `pid` forms, over every question `questions_for` hands him."""
     p = w.persons[pid]
-    return {c.verb for q in world_q.questions_for(w, p) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures)}
+    return [c for q in world_q.questions_for(w, p) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures)]
+
+
+def _formed(w, pid) -> set:
+    return {c.verb for c in _cands(w, pid)}
 
 
 def test_a_cohort_forms_only_the_roster():
@@ -117,7 +121,33 @@ def test_a_crowd_is_hungry_on_its_own_shortfall_and_not_on_an_old_report():
     assert may() == ((), None, False)
     p.ledger.pop()
     w._subsistence_shortfall[p.id] = {"grain": 3}                                     # went short, and no report about its own town
-    assert may() == ((here,), None, True)                                              # it can ask and leave; `test_riot.py` owns when it may rise
+    assert may() == ((here,), None, True)                                              # (the riot waits on the plea)
+    q = world_q.questions_for(w, p)[0]
+    named = [n for i, n in q.occasions if i == here]
+    assert "own_hunger" in named, "the plea is weighed: the crowd needs no claim about a store"
+    petition = next(c for c in _cands(w, p.id) if c.verb == "petition" and c.subject == here)
+    from ..decision.choose import occasion_of
+    assert occasion_of(p, petition, q, w.fixtures, {})[1] == "own_hunger"
+    _hears(w, p, here, "shortfall:grain", 3)                                          # with a claim too, one occasion answers, not two
+    assert occasion_of(p, petition, world_q.questions_for(w, p)[0], w.fixtures, {})[1] in ("complaint", "own_hunger")
+    p.ledger.pop()
+    named_person = w.persons[p.id]
+    named_person.weight, weight = 1, named_person.weight                              # a named person still reads the claim, not the crowd's map
+    assert world_q.complaints_held(w, named_person) == ()
+    _hears(w, p, here, "shortfall:grain", 3)
+    assert world_q.complaints_held(w, named_person) == (here,)
+    named_person.weight = weight
+    p.ledger.pop()                                              # it can ask and leave; `test_riot.py` owns when it may rise
+
+
+def test_a_crowd_that_lodged_elsewhere_this_season_does_not_complain_of_where_it_reached():
+    w, p = _placed()
+    w._subsistence_shortfall[p.id] = {"grain": 3}
+    for t in p.tenures:
+        if t.kind == "contain":
+            t.until = w.tick
+    w.add_tenure(Tenure("t_lodged", p.id, "set_s_001", "contain", w.tick))
+    assert world_q.short_here(w, p) is None and world_q.uprooted(w, p)
 
 
 def test_a_cohort_lodged_off_its_own_ground_may_still_settle():

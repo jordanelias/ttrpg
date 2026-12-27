@@ -103,6 +103,13 @@ def test_a_crowd_asks_before_it_riots_and_rises_once_for_each_hunger(monkeypatch
     w = _town()
     w.tick -= 1
     assert pop(w) is None, "it rose in the season it asked"
+    w = _town()                                                   # the hunger is a season old, the plea is this season's
+    w.log.append(Event("e_old", HUNGER_BEGAN, [], [ROOT], emitted_at=-1, observed=(Observation(S.HUNGRY, "hunger", "starving"),)))
+    w.tick = 0
+    assert pop(w) is None, "asked this season"
+    w = _town()
+    del w.records["rec_ask"]                                      # no plea stands: answered, or the paper gone
+    assert pop(w) is None, "nothing unanswered"
     for band in ("Success", "Failure"):
         w = _town()
         _fold(w, band, monkeypatch)
@@ -112,9 +119,17 @@ def test_a_crowd_asks_before_it_riots_and_rises_once_for_each_hunger(monkeypatch
     assert pop(w) is None, "the hunger is over"
     w.tick += 1
     w.log.append(Event("e_hunger_2", HUNGER_BEGAN, [], [ROOT], emitted_at=w.tick, observed=(Observation(S.HUNGRY, "hunger", "starving"),)))
-    assert pop(w) is None, "the old plea has not stood a season of the new hunger"
+    w.tick += 1
+    assert pop(w) is None, "the old plea has not stood a whole season of the new hunger"
     w.tick += 1
     assert pop(w) == S.HUNGRY, "a plea still standing is a plea"
+    _fold(w, "Success", monkeypatch)                              # once a hunger, not once ever
+    assert pop(w) is None
+    w.log.append(Event("e_fed_2", HUNGER_ENDED, [], [ROOT], emitted_at=w.tick, observed=(Observation(S.HUNGRY, "hunger", "fed"),)))
+    w.tick += 1
+    w.log.append(Event("e_hunger_3", HUNGER_BEGAN, [], [ROOT], emitted_at=w.tick, observed=(Observation(S.HUNGRY, "hunger", "starving"),)))
+    w.tick += 2
+    assert pop(w) == S.HUNGRY, "it rose over the last hunger and may over this one"
 
 
 def test_the_walls_of_the_place_weigh_on_the_riot(monkeypatch):
