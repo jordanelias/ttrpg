@@ -93,3 +93,50 @@ def test_the_check_sees_overlap_when_the_mechanisms_are_off(params, loaded, monk
         worst = max(worst, max(_fight(params, loaded, sid, 1)['max_depth'].values()))
     assert worst > 10 * _tolerance(params), worst
 
+
+
+def _crowd():
+    """Two armies of two units each, laid on top of one another so that many bodies press on many."""
+    from modules.mass_battle.hierarchy.units import Army, Unit
+
+    def army(faction, way, rows):
+        units = [Unit.of_type('heavy_infantry', 'Line', 2, (r, c), troops=400, width=8, depth=2, advance_dir=way, discipline=5)
+                 for r, c in rows]
+        return Army(name=faction, faction=faction, power=4, command=4, discipline=5, discipline_start=5, morale=6,
+                    morale_start=6, units=units)
+
+    return army('A', 1, ((50.0, 50.0), (50.6, 52.3))), army('B', -1, ((50.4, 50.7), (51.1, 53.1)))
+
+
+def test_no_body_is_pushed_elsewhere_because_its_army_is_listed_second():
+    from modules.mass_battle.hierarchy.units import separate_all_bodies
+
+    stood = []
+    for listed_second_first in (False, True):
+        a, b = _crowd()
+        moved = separate_all_bodies(*((b, a) if listed_second_first else (a, b)))
+        assert moved > 20, 'the armies must press on one another for the order to matter'
+        stood.append([sorted(atom.cell_positions().items()) for army in (a, b) for atom in army.units])
+    assert stood[0] == stood[1]
+
+
+def test_a_broken_unit_shakes_nobody(monkeypatch):
+    import modules.mass_battle.orchestration as orch
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.core.contact import find_contacts
+
+    a, b = _crowd()
+    pairs = find_contacts(a, b)
+    assert pairs
+    monkeypatch.setattr(orch, 'resolve_melee_pair', lambda *args, **kwargs: (0, 0, True, True))
+
+    def shocked():
+        with rngsource.using(draw.seeded(draw.H2('test_body_no_interpenetration', 0))):
+            got = orch.resolve_engagements(a, b, [dict(p) for p in pairs])
+        return got['shocked_a'], got['shocked_b']
+
+    assert shocked() == (True, True)
+    for atom in b.units:
+        atom.routed = True
+    assert shocked() == (False, True)

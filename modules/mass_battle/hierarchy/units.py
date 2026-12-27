@@ -2264,18 +2264,26 @@ def _relax_bodies(pos, near, moving, passes, depth=None, apart=None):
     """Push interpenetrating body pairs apart along the line of their centres, in place, Gauss-Seidel. `near` is a
     list of (i, j, floor): the smallest centre distance allowed for that pair. The whole push goes to the cell that is
     moving if the other is static, half each if both move. Returns True once no pair is closer than its floor (less
-    _BODY_TOL), False if `passes` ran out first. Deterministic: pairs are examined in a fixed order, no RNG. Compares
-    squared distances and takes a square root only for a pair it pushes.
+    _BODY_TOL), False if `passes` ran out first. Deterministic, no RNG, and independent of the order of `pos`: pairs
+    are examined in an order read off where the two cells stand, never off their indices, so no answer depends on which
+    army is listed first. A cell's place is (how far from the middle of all the cells, down and across; then its own
+    point), so two mirrored pairs sort together and the raw point only splits the tie. Compares squared distances and
+    takes a square root only for a pair it pushes.
 
     `depth`, if given, is each cell's number of contacts away from a fixed body. Pairs are then examined nearest the
     fixed bodies first, and in a pair of two moving cells the one nearer the fixed bodies holds while the one behind it
     gives way, so a compression wave crosses a block in one pass instead of being passed back and forth. Without it
-    the order is the order of `near` and a pair of two moving cells shares the push equally.
+    the order is by place alone and a pair of two moving cells shares the push equally.
 
     `apart`, if given, is each cell's position before the move (`_apart`): two cells on one point are pushed back to the sides
     they came from."""
-    if depth is not None:
-        near = sorted(near, key=lambda t: (min(depth[t[0]], depth[t[1]]), max(depth[t[0]], depth[t[1]]), t[0], t[1]))
+    mid_r = math.fsum(p[0] for p in pos) / (len(pos) or 1)
+    mid_c = math.fsum(p[1] for p in pos) / (len(pos) or 1)
+    place = [(abs(p[0] - mid_r), abs(p[1] - mid_c), p[0], p[1]) for p in pos]
+    near = [(j, i, floor) if place[j] < place[i] else (i, j, floor) for i, j, floor in near]
+    near.sort(key=lambda t: (place[t[0]], place[t[1]]))
+    if depth is not None:   # stable: pairs of one depth keep the order by place
+        near.sort(key=lambda t: (min(depth[t[0]], depth[t[1]]), max(depth[t[0]], depth[t[1]])))
 
     def share(i, j):
         if moving[i] and not moving[j]:

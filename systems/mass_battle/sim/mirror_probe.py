@@ -1,24 +1,31 @@
 #!/usr/bin/env python3
-"""mirror_probe.py -- is the field side-fair? Two IDENTICAL bodies fight, once per seed; the side wins are counted.
+"""mirror_probe.py -- is the field side-fair? Two IDENTICAL armies fight, once per seed, each way round; the wins are counted.
 
-WHAT IT RUNS. `n` fields (default 300, seeds 0..n-1), each two identical single bodies of 600 heavy infantry on open
-ground, built through the module's own builder (`massbattle._oob_unit`) and fought and graded through its own
-`_run_and_grade` -- the call `resolve_field` makes -- with the seed's keyed `Draw` scoped by `rngsource`. Nothing
-here holds a number of the game: the body, the size and the count are the probe's own, and the ruling is the grade.
+WHAT IT RUNS. `n` fields (default 300, seeds 0..n-1) for each of two armies and each way of handing them over: two identical
+single bodies of 600 heavy infantry, and two copies of the mixed army of `walkthrough_example.json` (`side_a`'s units and
+roles) on the plain `line` plan. Both on open ground, built through the module's own builder (`massbattle._oob_unit`) and
+fought and graded through its own `_run_and_grade` -- the call `resolve_field` makes -- for the troop file's `max_bouts`,
+with the seed's keyed `Draw` scoped by `rngsource`. "Way round" is which of the two deployed bodies is handed to the battle
+first: A first, then B first, each standing where it stood.
 
-WHAT IT PRINTS. Per side the win count, the drawn count, and the difference of the two win counts in standard
-deviations of a fair coin over the decided fields: `(A - B) / sqrt(A + B)`. A side-fair field reads under 1.5.
-A win is the grade's own (B17.01): a side that stands while its opponent routed or conceded; a field in which both sides
-are out, or neither, is drawn. The exit code is 1 when the difference is 1.5 or over.
+WHAT IT PRINTS. Per army and way round: the wins of the body handed first and of the other, the drawn count, and the
+difference of the two win counts in standard deviations of a fair coin over the decided fields, `(x - y) / sqrt(x + y)`;
+then the same over both ways round together. A win is the grade's own (B17.01): a side that stands while its opponent routed
+or conceded; a field in which both sides are out, or neither, is drawn. The exit code is 1 when either army's difference
+over both ways round is 1.5 standard deviations or more. A field of the mixed army takes a few seconds, so give a small `n`
+for a quick look.
 
 THE CONTROL IT IS. A mirror cannot show a balance, only a bias: every asymmetry it finds (deployment row, the order
-the two sides are walked, an unmirrored draw) is the engine's, since the two bodies are the same. It is the
-side-fairness reading U5b §1's gate (3) asks of the one sampler (B05.03); it gives no balance claim.
+the two sides are walked, an unmirrored draw) is the engine's, since the two armies are the same. One army alone is not
+enough: a single body cannot show a fault in how several units are walked (the order of pressing bodies apart, which the
+heavy-foot body read clean through). It is the side-fairness reading U5b §1's gate (3) asks of the one sampler (B05.03);
+it gives no balance claim.
 
     python systems/mass_battle/sim/mirror_probe.py [n]
 """
 from __future__ import annotations
 
+import json
 import math
 import os
 import sys
@@ -31,48 +38,73 @@ from engine.season.seam.ladder import field_degree  # noqa: E402
 from modules.mass_battle import massbattle  # noqa: E402
 from modules.mass_battle.orderofbattle import OrderOfBattle, UnitRow  # noqa: E402
 from modules.mass_battle.terrain import OPEN_FLAT  # noqa: E402
+from modules.mass_battle.troop_types import table  # noqa: E402
 
 _SCALE = 1000   # the body scale a share is quantised onto; the probe reads the two sides' flags and no share
 
-def _body_spec():
-    """The probe's own sizes: troop type, troops a side, the standard-deviation limit. A function, not module
-    scalars: `tools/export_sim_params.py` reads every module-level literal under `systems/mass_battle/sim/` as a game
-    constant, and none of these is one."""
-    # [JUSTIFIED: the probe's own sizes, read by nothing else -- a heavy-infantry body of 600 a side and a 1.5 standard-deviation limit make a symmetric mirror whose two sides differ only by the draw]
-    return "heavy_infantry", 600.0, 1.5
+def _limit():
+    """The standard-deviation limit. A function, not a module scalar: `tools/export_sim_params.py` reads every module-level
+    literal under `systems/mass_battle/sim/` as a game constant, and this is not one."""
+    # [JUSTIFIED: the probe's own pass limit, read by nothing else]
+    return 1.5
 
 
-def _body(side):
-    troop_type, troops, _limit = _body_spec()
-    oob = OrderOfBattle((UnitRow("line", troop_type, troops),))
-    return massbattle._oob_unit(oob, troops, side, massbattle._MORALE_START_BASE)
+def armies():
+    """`{name: unit rows}`: the one-kind body, and the walkthrough page's mixed army (the file is that army's one home)."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "walkthrough_example.json"), encoding="utf-8") as f:
+        mixed = json.load(f)["side_a"]["units"]
+    # [JUSTIFIED: the probe's own body size, a trial number and not a game magnitude]
+    return {"heavy foot": (UnitRow("line", "heavy_infantry", 600.0),),
+            "mixed": tuple(UnitRow(u["name"], u["troop_type"], float(u["troops"]), role=u.get("role")) for u in mixed)}
 
 
-def one_field(seed):
-    """`'A'`, `'B'` or `'drawn'` for the mirror fought on `draw.seeded(draw.H2("mirror_probe", seed))`."""
-    a, b = _body("A"), _body("B")
-    got = massbattle._run_and_grade(a, b, OPEN_FLAT, draw.seeded(draw.H2("mirror_probe", seed)), _SCALE)
-    return {WON: "A", LOST: "B"}.get(field_degree(got), "drawn")      # the band rule has one owner, `seam/ladder.py::field_degree`
+def _body(rows, side):
+    oob = OrderOfBattle(rows, strategy="line")
+    return massbattle._oob_unit(oob, sum(r.troops for r in rows), side, massbattle._MORALE_START_BASE)
+
+
+def one_field(rows, seed, b_first=False):
+    """`'A'`, `'B'` or `'drawn'` for the mirror of `rows` on `draw.seeded(draw.H2("mirror_probe", seed))`, handed over A
+    first, or B first when `b_first`: the answer names the body that won, wherever it was in the list."""
+    bodies = [("A", _body(rows, "A")), ("B", _body(rows, "B"))]
+    if b_first:
+        bodies.reverse()
+    (first, x), (second, y) = bodies
+    got = massbattle._run_and_grade(x, y, OPEN_FLAT, draw.seeded(draw.H2("mirror_probe", seed)), _SCALE,
+                                    max_bouts=table.deployment()["max_bouts"])
+    return {WON: first, LOST: second}.get(field_degree(got), "drawn")      # the band rule has one owner, `seam/ladder.py::field_degree`
+
+
+def _sd(x, y):
+    return abs(x - y) / math.sqrt(x + y) if x + y else float("inf")
 
 
 # [JUSTIFIED: the probe's own sample count, a trial number and not a game magnitude]
-def run(n=300):
-    tally = {"A": 0, "B": 0, "drawn": 0}
-    for seed in range(n):
-        tally[one_field(seed)] += 1
-    decided = tally["A"] + tally["B"]
-    sd = abs(tally["A"] - tally["B"]) / math.sqrt(decided) if decided else float("inf")
-    return tally, sd
+def run(rows, n=300):
+    """`{way round: {'first', 'second', 'drawn'}}` for the armies `rows`, counted by place in the list."""
+    tallies = {}
+    for way, b_first in (("A first", False), ("B first", True)):
+        t = {"first": 0, "second": 0, "drawn": 0}
+        first = "B" if b_first else "A"
+        for seed in range(n):
+            won = one_field(rows, seed, b_first)
+            t["drawn" if won == "drawn" else "first" if won == first else "second"] += 1
+        tallies[way] = t
+    return tallies
 
 
 def main(argv):
     n = int(argv[1]) if len(argv) > 1 else 300   # [JUSTIFIED: the same sample count as `run`'s default]
-    tally, sd = run(n)
-    troop_type, troops, limit = _body_spec()
-    print(f"mirror of two {troops:g}-troop {troop_type} bodies, seeds 0..{n - 1}")
-    print(f"side A wins {tally['A']}, side B wins {tally['B']}, drawn {tally['drawn']}")
-    print(f"difference {abs(tally['A'] - tally['B'])} = {sd:.2f} standard deviations (limit {limit})")
-    return 0 if sd < limit else 1
+    fair = True
+    for name, rows in armies().items():
+        print(f"mirror of two {name} armies, {sum(r.troops for r in rows):g} troops each, seeds 0..{n - 1}", flush=True)
+        tallies = run(rows, n)
+        both = {k: sum(t[k] for t in tallies.values()) for k in ("first", "second", "drawn")}
+        for way, t in [*tallies.items(), ("both ways", both)]:
+            print(f"  {way:<9}: handed first wins {t['first']}, second {t['second']}, drawn {t['drawn']}"
+                  f" = {_sd(t['first'], t['second']):.2f} standard deviations")
+        fair = fair and _sd(both["first"], both["second"]) < _limit()
+    return 0 if fair else 1
 
 
 if __name__ == "__main__":
