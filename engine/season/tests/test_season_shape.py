@@ -7652,6 +7652,8 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # v9 IN-26: THE HELD WALK, at the sink arm (`withheld_verbs` empty) with a document in `p_low`'s hand,
     # so every row asking `held_by` forms on it and its two bindings are compared, not vacuously.
     _hold_document(w, p, "petition", {"terms": "p_mid", "to": "p_mid", "from": "Hh"}, rec_id="rec_wc_held")
+    from ._forgery_use import give_a_use
+    give_a_use(w, p.id, "p_mid", "p_high")          # FORGERY: `forge` forms only for a use, on the held paper
     sink = w.fixtures.sweep("withheld_verbs", ())
     # B11 lane A: `carry`, `found` and `build` ask `held_by` of their subject and form only on a `Record`-classed referent, so the
     # held document rides as that class too (the sub-kind rule is emptied for this walk, above).

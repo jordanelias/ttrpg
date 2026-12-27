@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from engine.season.data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED
+from engine.season.data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED, VERB_TABLE
 
 from ..harness import interactions as I
 from ..queries import person_q, world_q
@@ -141,8 +141,9 @@ def test_the_re_read_table_is_the_choosers(season_one):
     assert acts and all(r["deliberation"] is not None for r in acts)
     # each is traced to a deliberation of the person who did it and to a candidate of that verb which he chose, an act of a meeting put off to a later day among them
     chose = {r["i"]: r["actor"] for r in delib}
-    # v19 AGREEMENTS: the hand-over packed behind a drawing is traced to the drawing's own candidate
-    assert all(chose[r["deliberation"]] == r["actor"] and r["candidate"]["chosen"] and (r["candidate"]["verb"] == r["verb"] or (r["candidate"]["verb"] in TERMS_DRAFTED and r["verb"] in DELIVERY_SOURCED)) for r in acts)
+    # v19 AGREEMENTS: the hand-over packed behind a drawing is traced to the drawing's own candidate; FORGERY: and behind a forgery, which is handed over the same way
+    handing = TERMS_DRAFTED | {v for v, row in VERB_TABLE.items() if row.how == "drafting"}
+    assert all(chose[r["deliberation"]] == r["actor"] and r["candidate"]["chosen"] and (r["candidate"]["verb"] == r["verb"] or (r["candidate"]["verb"] in handing and r["verb"] in DELIVERY_SOURCED)) for r in acts)
 
 
 @pytest.mark.stretches(2)
