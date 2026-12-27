@@ -23,6 +23,11 @@ lanes:
         behaviour: >-
           Two tests fight ticks in which more men are drawn from a unit than it has (two archer units on one unit of 100; a
           melee on a front of one man), and read that each army's strength still equals the men in its cells.
+      - batch: EVEN SIDES (workplan v19, 2026-12-27)
+        added: 2
+        behaviour: >-
+          Men pressing on one another end up where they do whichever army is listed first, and a unit that has broken
+          raises no envelopment shock on the unit facing it.
   social_contest:
     base: 0
     warrants: []

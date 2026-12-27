@@ -34,14 +34,13 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
 from engine.dice_engine import draw
 
+from engine.season.data.fixtures import DEFAULT_FIXTURES  # noqa: E402
 from engine.season.data.rosters import LOST, WON  # noqa: E402
 from engine.season.seam.ladder import field_degree  # noqa: E402
 from modules.mass_battle import massbattle  # noqa: E402
 from modules.mass_battle.orderofbattle import OrderOfBattle, UnitRow  # noqa: E402
 from modules.mass_battle.terrain import OPEN_FLAT  # noqa: E402
 from modules.mass_battle.troop_types import table  # noqa: E402
-
-_SCALE = 1000   # the body scale a share is quantised onto; the probe reads the two sides' flags and no share
 
 def _limit():
     """The standard-deviation limit. A function, not a module scalar: `tools/export_sim_params.py` reads every module-level
@@ -71,7 +70,7 @@ def one_field(rows, seed, b_first=False):
     if b_first:
         bodies.reverse()
     (first, x), (second, y) = bodies
-    got = massbattle._run_and_grade(x, y, OPEN_FLAT, draw.seeded(draw.H2("mirror_probe", seed)), _SCALE,
+    got = massbattle._run_and_grade(x, y, OPEN_FLAT, draw.seeded(draw.H2("mirror_probe", seed)), DEFAULT_FIXTURES.condition_scale,
                                     max_bouts=table.deployment()["max_bouts"])
     return {WON: first, LOST: second}.get(field_degree(got), "drawn")      # the band rule has one owner, `seam/ladder.py::field_degree`
 

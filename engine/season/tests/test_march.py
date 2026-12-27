@@ -1532,7 +1532,9 @@ def test_an_unchosen_estimate_leaves_the_hash():
     assert abs(first * n - round(first * n)) < 1e-9, (first, n)                      # a share of `n` fields, not of the display's 400
     shipped = build_realm(0).fixtures
     assert shipped.get("believed_field_samples") == 40 != shipped.get("estimate_samples")
-    assert _chance(_told(_small_field(0, n), strength=1)) != _chance(called)
+    # over seeds 0 to 4 and not seed 0 alone, whose attackers win 400 fields of 400 at either strength
+    assert sum(_chance(_told(_small_field(s, n), strength=1)) for s in range(5)) != sum(
+        _chance(_told(_small_field(s, n), strength=_truth(_small_field(s)))) for s in range(5))
 
 
 def test_a_commander_told_a_false_strength_marches_where_a_truthful_one_does_not():
