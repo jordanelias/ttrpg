@@ -115,6 +115,9 @@ def test_a_crowd_asks_before_it_riots_and_rises_once_for_each_hunger(monkeypatch
         _fold(w, band, monkeypatch)
         assert pop(w) is None, band
     w = _town()
+    w.sites.clear()                                               # nothing to wear: the fold refuses it, and that was its try
+    assert _fold(w, "Success", monkeypatch) == ["riot.refused"] and pop(w) is None
+    w = _town()
     w.log.append(Event("e_fed", HUNGER_ENDED, [], [ROOT], emitted_at=w.tick, observed=(Observation(S.HUNGRY, "hunger", "fed"),)))
     assert pop(w) is None, "the hunger is over"
     w.tick += 1

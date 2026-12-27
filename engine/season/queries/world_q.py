@@ -8912,14 +8912,14 @@ def hunger_since(w: World, town: Optional[str]) -> Optional[int]:
 
 def has_asked_and_not_risen(w: World, p: Person, here: str) -> bool:
     """v19 OWN HUNGER (RISING, part 1): A CROWD ASKS BEFORE IT RIOTS, AND RISES ONCE FOR EACH HUNGER. Over the hunger now standing in its town (`hunger_since`): a petition
-    of its own about `here` still unanswered (`petition_ignored_by`; no lord can refuse one yet) has stood a season, and it has not rioted since the hunger began, won or put
-    down. A plea filed since the hunger began has stood a season the season after (`petition.ignored`'s boundary). One filed before it stands as well (it is what keeps the
+    of its own about `here` still unanswered (`petition_ignored_by`; no lord can refuse one yet) has stood a season, and it has not risen since the hunger began, won, put down or
+    refused. A plea filed since the hunger began has stood a season the season after (`petition.ignored`'s boundary). One filed before it stands as well (it is what keeps the
     crowd from filing another) and must stand through a full season of this hunger: MATTER writes `hunger.began` about the NEXT draw, so the first short season is the one after. `False` where no town is above it or its town reads no hunger. Read from the log, stored nowhere."""
     since = hunger_since(w, settlement_at(w, here))
     if since is None:
         return False
     asked = False
-    riots = VERB_TABLE["riot"].emits
+    riots = (*VERB_TABLE["riot"].emits, *VERB_TABLE["riot"].emits_on_refusal)      # a rising the fold refused (nothing left to lose or wear) was still its one try
     for _i, e in w.log.of_kinds((VERB_TABLE["petition"].emits[0], *riots)):
         if e.kind in riots and e.emitted_at < since:
             continue
