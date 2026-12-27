@@ -23,8 +23,8 @@ from ..state.carriers import Claim, Person, Question
 
 
 #: The seed the finding is read on, one season of two stretches (`Fixtures season_laps`, shipped 5). It has been re-picked at some batches as the season moved; READ in the ninety-day season: seed 0 audits
-#: 10 rows and calls nobody to a court, seed 1 audits 5 (each one's candidate chosen) and calls 5 people to one, and the tests below need both.
-#: v19 DELIVERED: papers now reach the other side by post and the season moved; seed 1 calls nobody to a court, seed 2 meets both (seed 3 too, seed 0 does not).
+#: 10 rows and calls nobody to a court, seed 2 audits rows and calls people to one (seed 3 too), and the tests below need both.
+#: v19 DELIVERED: papers now reach the other side by post and the season moved, so seed 1, the last pick, calls nobody to a court.
 FINDING_SEED = 2
 FINDING_SEASONS = 1
 

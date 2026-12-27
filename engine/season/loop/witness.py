@@ -23,7 +23,7 @@ from ..data.matrix import MATRIX, Step
 from ..state.gate import Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
-from ..data.instruments import INSTRUMENTS, PEACE_LETTER
+from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
@@ -152,12 +152,12 @@ def _sent_terms(rec, verb) -> bool:
     """IS `rec` A PAPER OF TERMS THE POST CARRIES: a covenant's `dispensation` of a form not made `in_person` (`instruments.yaml`, the column)? A peace by letter went already (BONDS/4,
     v17); v19 DELIVERED sends the others the same way, with no act of the maker's own. The addressee reads the text and the paper stays with its maker (`ED-IN-0292` (1)); he answers it by
     `commit`, written, which travels back (`world_q.offers_answered`). It narrows decision D5 (`ED-SC-0102`), on the coordinator's ruling of 2026-12-27: agreements may travel by letter as
-    peace does, homage not. [ASSUMPTION; medium; Jordan to correct; revert: `said.get(FORM_KEY) == PEACE_LETTER` alone.]"""
+    peace does, homage not. [ASSUMPTION; medium; Jordan to correct; revert: `said.get(FORM_KEY) == "peace_letter"` alone.]"""
     said = rec.subject_matter
     if verb != "covenant" or rec.kind != "dispensation" or not isinstance(said, dict):
         return False
     form = INSTRUMENTS.get(said.get(FORM_KEY))
-    return form is None or not form.in_person
+    return form is not None and not form.in_person
 
 
 def proclaimed(rec, verb) -> bool:
@@ -1062,6 +1062,12 @@ def witness(self, token: Token, events: list[Event]) -> int:
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         for e in events:
             for maker in sorted(world_q.offers_answered(w, self.act_of.get(e.id), e)):
+                writer = self.act_of[e.id].actor
+                reader = letter_taker(w, writer, maker, e.id, road_of(w, e, writer, maker)[:2])     # NOTICE/4: the answer runs the same risk on the road as the paper did
+                if reader is not None:
+                    taken[(reader, e.id)] = e.id
+                    forestalled.add((maker, e.id))
+                    maker = reader
                 if (maker, e.id) not in admitted:
                     admitted.add((maker, e.id))
                     fan.append((maker, e, DELIVERY_CHANNEL))
@@ -1102,6 +1108,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 seen_by.pop((pid, e.id), None)
                 fan.append((pid, e, ch))
     cited = set()      # what a paper or a case rests on, read for the cap at the end of this step
+    terms_stem = RECORD_CONTENT.get("predicate")
     for r in w.records.values():
         content = r.subject_matter if isinstance(r.subject_matter, dict) else {}
         if r.kind == CHALLENGE_KIND:
@@ -1115,6 +1122,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 c = c._asdict() if isinstance(c, Said) else c
                 if isinstance(c, dict) and {"subject", "predicate", "value"} <= set(c):
                     cited.add((c["subject"], c["predicate"], str(c["value"])))
+        if r.kind == "dispensation" and content.get(FORM_KEY) in INSTRUMENTS:     # v19 DELIVERED: a paper read by post binds only while its reader has its text (`person_q.paper_read`)
+            cited.add((r.id, f"{terms_stem}:{r.kind}", str(content_value(content))))
     fade = w.fixtures.claim_decay() / w.fixtures.get("confidence_default") if w.fixtures.get("grievance_fades") else 0.0
     for _pid, p in sorted(w.persons.items()):     # kept opinions wear with the season, once, for everyone, whether or not he forgets today
         if any(row[1] < w.tick for row in p.remembered.values()):

@@ -153,7 +153,7 @@ def _covenant_paper(said) -> bool:
 
 def _asked_again(p: Person, records: list) -> frozenset:
     """THE TERMS HE MAY GIVE HIS WORD ON AGAIN: each named by a covenant he holds or has read by post (`records`: `held_record_claims`, `person_q.posted_claims`), addressed to him, that he read after his live word on them. An older word
-    does not answer it (`world_q.covenant_asks`, or `effects_information._paper_unanswered` for a paper in his hand, a house's creed among them: v19 AGREEMENTS, a sworn man's renewed word counts). A word and a paper of one season are told apart by his own `commitment.made` claim on
+    does not answer it (`world_q.covenant_asks`, or `effects_information._paper_unanswered` for a paper in his hand or read by post, a house's creed among them: v19 AGREEMENTS, a sworn man's renewed word counts). A word and a paper of one season are told apart by his own `commitment.made` claim on
     that edge. Not a peace (answered by giving the word up) and not a war he heard declared, whatever the form (the fold takes no second word on
     one). Nor once he has been refused a word on them since he read the paper: he may have given his before he read it and after it was drawn, which its text does not tell him, and the
     refusal does. His own Tenures and ledger, no World."""

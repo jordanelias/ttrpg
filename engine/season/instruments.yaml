@@ -14,7 +14,7 @@
 # ROW KEYS, every one required:
 #   id           the form's name
 #   made_by      issue | covenant: the verb whose act mints an instrument of this form
-#   in_person    true | false: whether an agreement of this form is made only with both there, so the post never carries its paper (`loop/witness.py::_sent_terms`): homage, which is swearing
+#   in_person    true | false: whether an agreement of this form is made with its paper passing only by hand, so the post never carries it (`loop/witness.py::_sent_terms`): homage, which is swearing
 #                oneself to somebody, and the envoy's `peace` (`ED-FA-0058`). Read of covenant-made forms; a writ (`issue`) is delivered by its own routes.
 #   grantor_act  a `remit_acts` member the exercised seat's grant must carry for the form to be offered (`decision/options.py`'s form fan)
 #   offered_when the reason a person would draw it up, a closed name `decision/options.py::_form_fan` reads off what that person knows (FORMS, v19; decision C9):
@@ -103,7 +103,7 @@ forms:
     source:      "ED-FA-0058; v17 part 3 card BONDS/4"
 
   # BONDS/4: THE SAME PEACE SENT BY LETTER. The maker chooses it as the other form (`choice_sourced`: `covenant: [form]`); WITNESS delivers its text to its addressee wherever they stand,
-  # unless it is taken on the road (`loop/witness.py::letter_taker`), while `peace` above goes by envoy, handed over with `give`. No other covenant travels (C29).
+  # unless it is taken on the road (`loop/witness.py::letter_taker`), while `peace` above goes by envoy, handed over with `give`. Every other covenant travels too unless its row is `in_person` (v19 DELIVERED).
   - id:          peace_letter
     made_by:     covenant
     in_person:   false

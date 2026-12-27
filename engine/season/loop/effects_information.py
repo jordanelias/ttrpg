@@ -420,7 +420,7 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
 
     THE MINT HOLDS ONLY THE MAKER (`_mint_document`). WHERE HE DREW IT IN A MEETING WITH THE COUNTERPARTY, his own `give` of the paper is the next act he packs
     (`decision/choose.py::pack_scenes`; v19 AGREEMENTS, D5, `ED-SC-0102`), a hand-over of a maker's own terms being undrawn; holding it binds nobody, only his own word does. He learns the terms
-    only when he holds the Record (#453 K-54) or, for a peace sent by letter, when its text reaches him (BONDS/4).
+    when he holds the Record (#453 K-54) or, for a form not `in_person`, when its text reaches him (BONDS/4; v19 DELIVERED).
     His
     acceptance is his own `commit` to the Proposition, formed from the held dispensation
     (`rosters.yaml: terms_sourced`, `decision/options.py::opening_set`). The instrument is in force
@@ -2067,7 +2067,7 @@ def _paper_unanswered(w: "World", actor: str, terms: str, words: list) -> bool:
         rec = w.records.get(rid)
         said = rec.subject_matter if rec is not None and rec.kind == "dispensation" else None
         if (isinstance(said, dict) and said.get("terms") == terms and addressed_to(said, actor) and minting_verb(w, rec.id) in TERMS_DRAFTED
-                and not any(_word_answers(w, word, made_at(w, rec.id)) for word in words)):
+                and not any(_word_answers(w, word, rec.id) for word in words)):
             return True
     return False
 

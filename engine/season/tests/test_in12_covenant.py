@@ -330,6 +330,9 @@ def test_drawn_up_apart_it_goes_by_post_and_his_word_on_what_he_read_binds():
     assert _commits_formed(w, pid)
     assert _accepts(w, d, pid) == ["commitment.made"]
     assert covenant_in_force(w, "rec:cv_c") > 0 and terms_in_hand(w, w.persons[OTHER]) == ()
+    w.fixtures = w.fixtures.sweep("ledger_cap", 1)      # a full ledger forgets; the text of a paper that stands is not what goes
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert covenant_in_force(w, "rec:cv_c") > 0, "it lapsed when he forgot the letter"
 
 
 def test_homage_is_never_sent_and_a_word_on_a_posted_paper_travels_back_to_its_maker():
