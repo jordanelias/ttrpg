@@ -492,8 +492,8 @@ def test_shipped_arm_reads_below_fed_after_season_one():
                    if pid not in w.persons or any(b >= f > w.persons[pid].body for f in floors)]
         assert crossed == [], f"seed {seed}: a cohort's body crossed a floor (or it died) in season 1 at the shipped arm: {crossed}"
         POP.run(1, seed, w=w)
-        for r in w.rungs.values():             # ED-SE-0098: a town is short only where the realm is, so the realm is left a quarter of its stock
-            r.stores = {k: n // 4 for k, n in (r.stores or {}).items()}
+        for r in w.rungs.values():             # ED-SE-0098: a town is short only where the realm is, so the realm is left a twentieth of its stock (it opens holding a year, v19 FIELDS)
+            r.stores = {k: n // 20 for k, n in (r.stores or {}).items()}
         assert _below_fed_by_the_per_head_term(w), f"seed {seed}: no settlement reads below `fed` by the per-head term after season 2"
         checked += 1
     assert checked == 3
