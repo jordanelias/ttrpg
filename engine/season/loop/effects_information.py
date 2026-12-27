@@ -2067,7 +2067,7 @@ def _paper_unanswered(w: "World", actor: str, terms: str, words: list) -> bool:
         rec = w.records.get(rid)
         said = rec.subject_matter if rec is not None and rec.kind == "dispensation" else None
         if (isinstance(said, dict) and said.get("terms") == terms and addressed_to(said, actor) and minting_verb(w, rec.id) in TERMS_DRAFTED
-                and not any(_word_answers(w, word, rec.id) for word in words)):
+                and not any(_word_answers(w, word, made_at(w, rec.id)) for word in words)):
             return True
     return False
 

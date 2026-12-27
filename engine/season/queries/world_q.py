@@ -4905,7 +4905,7 @@ def _stood_on_an_accord(w: World, t: Tenure) -> bool:
     asks? Any other word on those terms bound no land."""
     had = {h.object for h in w.persons[t.subject].tenures if h.kind == "hold" and (t.until is None or h.since <= t.until)}
     return any(w.records[rid].subject_matter.get(FORM_KEY) == ACCORD_FORM
-               and (issuer_of(w, rid) == t.subject or (t.subject in addressees_of(w.records[rid].subject_matter) and (rid in had or paper_read(w.persons[t.subject], rid)) and _word_answers(w, t, rid)))
+               and (issuer_of(w, rid) == t.subject or (t.subject in addressees_of(w.records[rid].subject_matter) and (rid in had or paper_read(w.persons[t.subject], rid)) and _word_answers(w, t, made_at(w, rid), _made_day(w, rid))))
                for rid in _covenants_on(w, t.object) if t.until is None or made_at(w, rid) <= t.until)
 
 
@@ -6452,7 +6452,7 @@ def terms_in_hand(w: World, p: Person) -> tuple:
         # answered as the fold reads it (`_word_answers`: a word held since the world was built answers no paper); refused or lost, by his own claims from the moment he read it on
         since = [d for d in p.ledger if d.doer == p.id and (d.when, d.lap) >= (c.when, c.lap)]
         failed = {(d.when, d.lap) for d in since if d.predicate in lost}      # it names him and no terms: the terms are what else that act taught him, at the same moment
-        if any(_word_answers(w, t, c.subject) for t in words) or any(d.subject == terms and (d.when, d.lap) in failed for d in since):
+        if any(_word_answers(w, t, c.when) for t in words) or any(d.subject == terms and (d.when, d.lap) in failed for d in since):
             continue
         out.update((terms, c.subject) if c.subject in held else (terms,))
     return tuple(sorted(out))
@@ -8217,17 +8217,20 @@ _FORCE_BY_BAND = {DEGREE_LABEL[d]: n for d, n in DEGREE_ORDINAL.items()}
 _UNDRAWN_FORCE = _FORCE_BY_BAND[DEGREE_LABEL[Degree.SUCCESS]]
 
 
-def _word_answers(w: World, t: Tenure, rid: str) -> bool:
-    """IS THE `commit` `t` NO OLDER THAN THE PAPER `rid`? By season and, within one, by the day of the two Events (v19 DELIVERED: a paper now travels, so a word given before it was drawn must not
-    answer it); not by the lap (no edge carries it). One held since the world was built, which no act opened (one may have closed it, a `commit` that took its place among them), does not -- the first season's papers are drawn at the build's own tick."""
-    paper = w.first_event_naming(rid)
-    drawn = paper.emitted_at
+def _word_answers(w: World, t: Tenure, drawn: int, day: int = 0) -> bool:
+    """IS THE `commit` `t` NO OLDER THAN A PAPER DRAWN AT TICK `drawn`? By season and, within one, by `day` where the caller gives the paper's (`_made_day`; v19 DELIVERED: a paper now travels, so a
+    word given before it was drawn must not bind him to it); not by the lap (no edge carries it). One held since the world was built, which no act opened (one may have closed it, a `commit` that took its place among them), does not -- the first season's papers are drawn at the build's own tick."""
     if t.since != drawn or getattr(_creating_act(w, t.id), "verb", None) not in _OPENERS_FROM_EFFECTS["commit"]:
         return t.since > drawn
     first = w.first_event_naming(t.id)      # his word's opening, or the write that closed one held since the build
-    if (first.day or 0) < (paper.day or 0):
+    if (first.day or 0) < day:
         return False
     return not any(t in _words_replaced(w, u) for u in (w.persons[t.subject].tenures if t.subject in w.persons else ()) if w.first_event_naming(u.id) is first)
+
+
+def _made_day(w: World, rid) -> int:
+    """The day of its season the paper `rid` was made, `0` where no Event made it."""
+    return getattr(w.first_event_naming(rid), "day", 0) or 0
 
 
 def _covenants_on(w: World, terms) -> list:
@@ -8255,7 +8258,7 @@ def covenant_asks(w: World, pid: str, terms: str) -> bool:
     if prop is None or prop.mood == WAR_MOOD or is_faction_proposition(terms, prop):
         return False
     words = [t for t in edges_to(w, "commit", terms) if t.subject == pid and t.live]
-    return any(pid in addressees_of(w.records[rid].subject_matter) and not any(_word_answers(w, t, rid) for t in words) for rid in _covenants_on(w, terms))
+    return any(pid in addressees_of(w.records[rid].subject_matter) and not any(_word_answers(w, t, made_at(w, rid), _made_day(w, rid)) for t in words) for rid in _covenants_on(w, terms))
 
 
 def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
@@ -8277,7 +8280,7 @@ def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
     past = {u.id for t in words for u in _words_replaced(w, t)}
     held = {}
     for t in words:
-        if t.id not in past and (t.subject == act.actor or _word_answers(w, t, rid)):
+        if t.id not in past and (t.subject == act.actor or _word_answers(w, t, made_at(w, rid), _made_day(w, rid))):
             held[t.subject] = max(held.get(t.subject, 0.0), commit_weight(w, t))
     if set(held) != parties:
         return 0.0
