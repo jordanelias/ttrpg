@@ -9683,9 +9683,9 @@ rows:
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `loop/matter.py::draw_cards`, the one reader"
     grade:     "assumption"
-    default:   "1 a territory, 3 in the realm, 8 seasons before a card returns to a place, 5 before it falls anywhere again (v19 DRAW) -- SHIPPED [ASSUMPTION; Jordan to correct]; within those, each family with a card that may fall does so once a season"
+    default:   "1 a territory, 3 in the realm, 8 seasons before a card returns to a place, 4 before it falls anywhere again (v19 DRAW; five comes back when the deck has a dozen drawn cards: at 5, over twenty seeds of forty seasons, 282 of 800 seasons had no card) -- SHIPPED [ASSUMPTION; Jordan to correct]; within those, each family with a card that may fall does so once a season"
     site:      "Fixtures cards_per_territory, cards_per_realm, card_recurrence_seasons, card_rest_seasons"
-    sweep:     [["1", "3", "8", "5"], ["1", "1", "8", "5"], ["1", "3", "4", "5"], ["1", "3", "8", "0"]]
+    sweep:     [["1", "3", "8", "4"], ["1", "1", "8", "4"], ["1", "3", "4", "4"], ["1", "3", "8", "5"], ["1", "3", "8", "0"]]
     unblocks:  "the rate of weather, sickness, tear and outside events"
     cite:      "`engine/season/tests/test_drw1_draw.py`"
     source:    "v17 part 4 §8 DRW-1; COORD/13_content.md E01"
