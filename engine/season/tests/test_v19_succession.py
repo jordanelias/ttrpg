@@ -1,0 +1,108 @@
+"""v19 SUCCESSION: an emptied head seat goes to the dead holder's kin, else to the house's own officers; their lands go with it; nobody outside may be handed it.
+
+Each arm goes through MATTER's `_die`, the real fold and the real write gate over the built realm. Falsifiers: no officer is admitted; an outsider may fill the seat;
+the lands stay with nobody; a child takes a throne his regent sits for; a king who abdicated claims again.
+"""
+from __future__ import annotations
+
+import pytest
+
+from ..boot.realm import build_realm
+from ..data.matrix import Step, WriteClass
+from ..loop.driver import SeasonDriver, mint_token
+from ..loop.matter import _die
+from ..queries import world_q
+from ..queries.person_q import vacant_named
+from ..state import gate as G
+from ..state.carriers import Claim, Tenure
+from ._seat_at_success import seat_at_success  # noqa: F401
+from .test_in61_succession import DUCHY, THRONE, TITLE, _act, _holder, _vacate_by_release
+
+VARFELL, HAFENMARK = "off_duke_varfell", "off_duchess_hafenmark"
+
+
+def _emptied(seat):
+    w = build_realm(0)
+    d, dead = SeasonDriver(w), _holder(w, seat)
+    lands = sorted(t.object for t in w.tenures if t.kind == "hold" and t.live and t.subject == dead and t.object in w.rungs)
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), dead)
+    assert lands and _holder(w, seat) is None, (dead, lands)
+    return w, d, dead, lands
+
+
+def _sitters(w, seats):
+    return sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in seats and not w.persons[t.subject].is_cohort})
+
+
+@pytest.mark.usefixtures("seat_at_success")
+@pytest.mark.parametrize("seat", [VARFELL, HAFENMARK])
+def test_an_heirless_house_is_contended_by_its_officers_and_the_lands_go_with_the_seat(seat):
+    w, d, dead, lands = _emptied(seat)
+    off = w.offices[seat]
+    officers = _sitters(w, G.claim_titles(w, seat))
+    assert len(officers) >= 2, officers
+    assert all(G.may_claim(w, p, off, {t.object for t in w.seat_holds(p)}) for p in officers)
+    king = _holder(w, THRONE)
+    assert not G.may_claim(w, king, off, {t.object for t in w.seat_holds(king)})
+    assert not any(G.may_fill(w, king, t.object, off) for t in w.seat_holds(king)), "an outsider is handed the seat"
+    assert _act(w, d, officers[0], "succeed", "first", subject=seat)[0] == "succession.claimed"
+    assert _holder(w, seat) == officers[0]
+    assert all(world_q.hold_force(w, r).subject == officers[0] for r in lands), lands
+    assert _act(w, d, officers[1], "succeed", "second", subject=seat) == ["succession.refused"]
+
+
+def test_family_comes_before_the_officers():
+    w = build_realm(0)
+    dead = _holder(w, VARFELL)
+    outsider = next(p for p in sorted(w.persons) if not w.persons[p].is_cohort and not w.seat_holds(p))
+    w.persons[outsider].tenures.append(Tenure("kin_test", outsider, dead, "kin", w.tick, payload="child"))
+    w.discard_caches()
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), dead)
+    off = w.offices[VARFELL]
+    assert G.may_claim(w, outsider, off, set()), "the kin heir is not admitted"
+    assert not any(G.may_claim(w, p, off, {t.object for t in w.seat_holds(p)}) for p in _sitters(w, G.claim_titles(w, VARFELL)))
+
+
+@pytest.mark.usefixtures("seat_at_success")
+def test_a_child_heir_waits_and_the_widow_holds_the_throne_until_they_are_of_age():
+    w = build_realm(0)
+    d, king, heir, widow = SeasonDriver(w), _holder(w, THRONE), _holder(w, TITLE), _holder(w, "off_widow_regent")
+    of_age = w.persons[heir].born + G._majority(w)
+    assert of_age > w.tick, "fixture: the heir is of age"
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), king)
+    assert _act(w, d, heir, "succeed", "child", subject=THRONE) == ["succession.refused"]
+    assert _act(w, d, widow, "succeed", "widow", subject=THRONE)[0] == "succession.claimed"
+    terms = {t.object: t.term and t.term.matures_at for t in w.seat_holds(widow) if t.object in (THRONE, DUCHY)}
+    assert terms == {THRONE: of_age, DUCHY: of_age}, terms
+    w.tick = of_age
+    for t in w.seat_holds(widow):
+        if t.term is not None:
+            t.until = of_age
+    w.discard_caches()
+    assert G.may_claim(w, heir, w.offices[THRONE], {TITLE}), "of age, and still barred"
+
+
+def test_a_king_who_abdicates_does_not_claim_again():
+    w = build_realm(0)
+    d, king = SeasonDriver(w), _holder(w, THRONE)
+    _vacate_by_release(w, d, king)
+    assert not G.may_claim(w, king, w.offices[THRONE], {TITLE})
+
+
+def test_a_resisted_appointment_is_not_news_that_the_seat_was_filled():
+    ledger = [Claim("c1", "x", "off_a", "tenure.closed", True, 1, "told_by", 100, "own"),
+              Claim("c2", "x", "off_a", "appointment.resisted", True, 2, "told_by", 100, "own")]
+    assert vacant_named(ledger, "off_a")
+
+
+def test_the_emptying_of_a_seat_reaches_the_realm():
+    from ..epistemic import _ch_reach
+    from ..notice import notice
+    w, d, dead, lands = _emptied(VARFELL)
+    e = next(x for x in w._emitted_by_write if x.kind == "tenure.closed")
+    heard = [p for p in w.persons if _ch_reach(w, e, p)]
+    assert len(heard) > len(w.persons) // 2
+    assert all(notice(w, p, e, "reach") is None for p in heard), "news of a seat is drawn as a deed seen"

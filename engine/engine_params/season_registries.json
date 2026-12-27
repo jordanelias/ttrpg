@@ -3457,7 +3457,8 @@
           "faction": "Valorsmark",
           "remit_acts": [],
           "modifier": "minor",
-          "conferral": "appointed",
+          "conferral": null,
+          "regent_for": "off_heir",
           "revocation": null,
           "holder": "NPC-032",
           "obligees": [],
@@ -7047,10 +7048,11 @@
         },
         "estate_object_kinds": {
           "source": "B37p.03 (CP-T10-07, AM-F-02): what a dead man held that his heir may claim -- a Record or a Rung (a landholding). Offices stay on IN-61's `successions` route; Propositions are excluded.",
-          "note": "THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his own edges leave. An empty list writes no estate and forms no estate claim (the control). [ASSUMPTION; medium; Jordan to correct.]",
+          "note": "THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his own edges leave. An empty list writes no estate and forms no estate claim (the control). `Office` (v19 SUCCESSION) records the seats he died in, so his lands go with them and kin come first (`state/gate.py::may_claim`). [ASSUMPTION; medium; Jordan to correct.]",
           "values": [
             "Record",
-            "Rung"
+            "Rung",
+            "Office"
           ]
         },
         "estate_heir_order": {
@@ -7328,11 +7330,6 @@
               "off_princess",
               "off_duchess_hafenmark",
               "off_duke_varfell"
-            ],
-            "off_duchess_hafenmark": [
-              "off_legal_advisor_hm",
-              "off_military_commander_hm",
-              "off_commune_rep_hm"
             ]
           }
         },

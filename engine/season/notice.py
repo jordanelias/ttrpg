@@ -69,6 +69,9 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     if e.kind not in DEED_KINDS:
         return None
     act = causing_act(w, e)
+    # v19 SUCCESSION (A-32): A SEAT NOBODY'S ACT EMPTIED (a death, a term run out) IS NEWS, NOT A DEED SEEN: where the reach channel carries it, all of it arrives.
+    if act is None and ch == "reach" and e.kind in EP.SEAT_NEWS_KINDS:
+        return None
     row = VERB_TABLE.get(act.verb) if act is not None else None
     # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does.
     # REFUSE/4: and where that operand names a place, the man who keeps it and answered the offer (`bargained_with`).
