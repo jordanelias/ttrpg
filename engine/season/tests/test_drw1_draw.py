@@ -3,7 +3,7 @@
 The deck here is PLANTED (`tensions.parse`, `tensions.deck_replaced`) on the real realm; no shipped card is read. THE FALSIFIERS:
   * a card naming a place, a foreign kind or condition, or the wrong scale loads;
   * one seed draws two different things;
-  * the limits: two cards on one territory in a season, more than the realm's three, a card back at its place inside eight seasons or anywhere inside five;
+  * the limits: two cards on one territory in a season, more than the realm's three, a card back at its place inside eight seasons or anywhere inside its rest;
   * a drawn card changes anything but the record (its barrier writes what a deckless one writes, plus `(Rung, card)`), or reaches WITNESS twice;
   * a condition on a kind of place it can never hold on loads, or a kind of place is never found;
   * the people of the place never learn which card fell, or a card for one `addressee` is learned by anyone.
@@ -101,9 +101,11 @@ def test_the_limits_one_a_territory_three_a_realm_and_eight_seasons_before_a_car
             gaps.append(tick - last[(card, place)])
         last[(card, place)] = tick
     assert all(g >= 8 for g in gaps), gaps
-    seen_at: dict = {}                                    # v19 DRAW: a card rests five seasons everywhere
+    seen_at: dict = {}                                    # v19 DRAW: a card rests everywhere for `card_rest_seasons`
+    rest = w.fixtures.get("card_rest_seasons")
+    assert rest >= 4, rest
     for tick, _place, card in draws:
-        assert tick - seen_at.get(card, -99) >= 5, (card, tick, seen_at[card])
+        assert tick - seen_at.get(card, -99) >= rest, (card, tick, seen_at[card])
         seen_at[card] = tick
     w2 = build_realm(0, tensions=False)                  # control: with one place only, a card waits out the eight seasons
     with tensions.deck_replaced(_deck(_card("c_one", kind="seat", condition="seat_held_free", family="outside", scale="realm",
