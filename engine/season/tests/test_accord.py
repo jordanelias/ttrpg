@@ -76,6 +76,9 @@ def test_no_accord_is_drawn_on_a_war_or_a_creed():
     draft = lambda form, on: _fold(w, d, Act(f"a_{form}_{on}", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": on, "to": other, "form": form}))
     for on in ("prop_war", CROWN):
         assert draft("accord", on) == ["covenant.refused"] and draft("tribute", on) == ["covenant.offered"], on
+    # FORMS (v19): and what is offered at all -- only for a reason, one way drawn by appeal, whatever order the ways were listed in
+    _a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where_the_challenger_hates()
+    _the_way_of_a_thing_is_drawn_by_appeal_and_the_order_of_a_list_decides_nothing()
 
 
 def test_land_an_accord_binds_counts_toward_the_ending():
@@ -258,7 +261,7 @@ def test_the_leave_covers_the_acceptors_territories_and_only_what_they_hold_ther
     assert any(t.kind == "occupation" and t.closed is None for t in Q.troubles(w)), "an army there read as there by leave"
 
 
-def test_a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where_the_challenger_hates():
+def _a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where_the_challenger_hates():
     """FORMS (v19): a tribute and a ward are never offered, no decree is blank, and a wrong that is neither grave nor hated is fought to first blood."""
     w = build_realm(0)
     SeasonDriver(w)
@@ -274,7 +277,7 @@ def test_a_paper_is_offered_only_for_a_reason_and_a_duel_to_the_death_only_where
     assert [b["stakes"] for b in options._form_fan(me, VERB_TABLE["challenge"], bags, fx=w.fixtures)] == ["blood"]
 
 
-def test_the_way_of_a_thing_is_drawn_by_appeal_and_the_order_of_a_list_decides_nothing():
+def _the_way_of_a_thing_is_drawn_by_appeal_and_the_order_of_a_list_decides_nothing():
     me, fx = Person("p_a"), DEFAULT_FIXTURES
     ways = [Candidate("covenant", "prop_x", {"to": "p_b", "form": f}) for f in ("homage", "farm")]
     appeal = {"homage": 0.10, "farm": 0.08}

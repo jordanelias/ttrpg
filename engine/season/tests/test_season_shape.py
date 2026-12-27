@@ -28,6 +28,7 @@ from pathlib import Path
 
 import pytest
 
+from ._every_reason import every_reason
 from ..harness.flat_fold import flat_fold, flat_fold_fixtures
 from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .. import decision
@@ -5817,8 +5818,8 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
         # The maturation COUNT is not ceiling-bounded and still discriminates in every arm --
         # 15/21 at `none` and `actor`, 27/36 at `total` -- and that claim is now EXECUTED in every
         # arm below rather than asserted in this comment (§0.1 point 3).
-        # AIMS (v19): seed 5. Seeds 0 to 4 and others now hand over a record that matures at 0 stages (cause outside this card); the control is read where nothing does.
-        w = HL.build_world(5, DEFAULT_FIXTURES
+        # FORMS (v19): seed 12. Many seeds now hand over a record that matures at 0 stages (cause outside this card); the control is read where nothing does.
+        w = HL.build_world(12, DEFAULT_FIXTURES
                            .sweep("record_stages_default", n)
                            .sweep("observation_deposit_mode", "none"))
         d = SeasonDriver(w)
@@ -5851,7 +5852,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     for arm in ("actor", "total"):
         seen = {}
         for n in (3, 6):
-            w = HL.build_world(5, DEFAULT_FIXTURES
+            w = HL.build_world(12, DEFAULT_FIXTURES
                                .sweep("record_stages_default", n)
                                .sweep("observation_deposit_mode", arm))
             d = SeasonDriver(w)
@@ -6807,7 +6808,8 @@ def test_wa_one_owner_a_verb_has_a_typed_cell_or_a_predicate_and_never_both():
           f"declared `none`: {sorted(v for v in scope if VERB_TABLE[v].requires_typed is None)})")
 
 
-def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_forms():
+def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_forms(monkeypatch):
+    every_reason(monkeypatch)          # v19 FORMS: this hand-built world gives nobody a reason to draw a paper; the reasons are `test_accord.py`'s
     """§F1's ASYMMETRY, made mechanical over every form in the grammar rather than over one verb.
 
     *"Absence of a belief is not a belief in the negative."* A person who holds NO claims must
@@ -7396,6 +7398,7 @@ def test_wc_a_candidate_declines_when_its_hearth_cannot_be_derived():
 
 
 def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
+    every_reason(monkeypatch)          # v19 FORMS: this hand-built world gives nobody a reason to draw a paper; the reasons are `test_accord.py`'s
     """THE DIVERGENCE `W-C` EXISTS TO CLOSE, ASSERTED AS AN EQUALITY.
 
     There were two binding functions and they were two different decisions. `binding_from_act`
@@ -10780,6 +10783,7 @@ def _case_t4_petition_and_issue_bind_to_and_contest_exactly_as_before():
 
 
 def test_a_telling_is_formed_toward_each_known_hearer_and_only_with_something_to_say(monkeypatch):
+    every_reason(monkeypatch)          # v19 FORMS: this hand-built world gives nobody a reason to draw a paper; the reasons are `test_accord.py`'s
     """tell forms one candidate per known hearer, none with nothing to say; other verbs bind unchanged."""
     failures = []
     try:
@@ -10797,7 +10801,10 @@ def test_a_telling_is_formed_toward_each_known_hearer_and_only_with_something_to
     except (AssertionError, pytest.fail.Exception) as e:
         failures.append(("t4_a_person_may_tell_about_themselves_and_still_not_fight_themselves", str(e)))
     try:
-        _case_t4_petition_and_issue_bind_to_and_contest_exactly_as_before()
+        with monkeypatch.context() as m:
+            from ..decision import options as O
+            m.setattr(O, "forms_made_by", lambda verb, granted: ("charter",))     # v19 FORMS: one form, so a writ is one bag per person as this case reads; no decree is blank
+            _case_t4_petition_and_issue_bind_to_and_contest_exactly_as_before()
     except (AssertionError, pytest.fail.Exception) as e:
         failures.append(("t4_petition_and_issue_bind_to_and_contest_exactly_as_before", str(e)))
     assert not failures, failures

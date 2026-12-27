@@ -677,9 +677,10 @@ def _npc_effort_arm(fx: "Fixtures") -> str:
 
 
 def _content(c: "Candidate") -> str:
-    """THE WHOLE CONTENT OF A CHOICE, as one key: what its noise is drawn on and what orders an exact tie, so no list's order ever does (FORMS, v19). The two
-    rank keys are a candidate's place in a list and are left out."""
-    return repr((c.verb, c.subject, sorted((k, repr(v)) for k, v in (c.operands or {}).items() if k not in (SAID_RANK_KEY, CONCLUDED_RANK_KEY))))
+    """THE WHOLE CONTENT OF A CHOICE, as one key: what its noise is drawn on and what orders an exact tie, so no list's order ever does (FORMS, v19). It is `act_key`, the one
+    owner of what an act IS (subject, hearer, seat, every closed choice): never the operands' text, which carries how sure a person still is of a claim, so the noise would
+    move as their memory faded."""
+    return f"{c.verb}:{act_key(c.verb, c.subject, c.operands)}"
 
 
 def _way_of(c: "Candidate") -> tuple:
