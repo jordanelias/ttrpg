@@ -8635,10 +8635,8 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
             occ = sum(len(p.ledger) for p in w.persons.values())
             seen[rate] = (ev["claim.decayed"], min(confs), ev["claim.deposited"] - occ)
             fullest[mode, rate] = (max(len(p.ledger) for p in w.persons.values()), w.fixtures.get("ledger_cap"), sum(buried))
-            # THE INERTNESS CONTROL: the ledger's MEMBERSHIP and the acts taken, which are what a
-            # rate would have to move to be moving a decision rather than a number.
-            ids[rate] = (tuple(sorted(c.id for p in w.persons.values() for c in p.ledger)),
-                         tuple(sorted(a.verb for a in d.resolved)))
+            # THE INERTNESS CONTROL: the acts taken, which are what a rate would have to move to be moving a choice of act.
+            ids[rate] = tuple(sorted((a.actor, a.verb) for a in d.resolved))
         out[mode] = seen
         inert[mode] = ids[5] == ids[20]
     print(f"\n  W-B / H-40 — (decay events, min confidence, evictions) by rate, per arm:")
@@ -8729,8 +8727,11 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
     # the same acts; the only thing that moves is the confidence NUMBER, and it moves by
     # arithmetic. Without this, the ordering above reads as "the sweep measures the rate", which
     # is what the first writing of this test claimed and is false.
+    # v19 FIELDS on FORMS: LEDGER MEMBERSHIP IS NO LONGER ASSERTED, FOR IT NOW DIFFERS, AS IT SHOULD. A claim's present confidence is the
+    # quality of the item it makes at a sitting (`seam/wrappers/sigma.py`), so at rate 20 a paper is not shown that at rate 5 is, and other
+    # propositions are uttered (`sitting:shown`, `proposition.uttered`). The acts, by person and verb, are the same in every arm.
     assert all(inert.values()), (
-        f"rate 5 and rate 20 now differ in ledger membership or in acts taken, by arm: {inert}. "
+        f"rate 5 and rate 20 now differ in acts taken, by arm: {inert}. "
         "`claim_decay_per_season` has become behaviourally live — which is GOOD and means "
         "`H-40`'s sweep measures something at last, but it also means the minimum-confidence "
         "ordering above is no longer the only content of this test and the row must be re-argued")
