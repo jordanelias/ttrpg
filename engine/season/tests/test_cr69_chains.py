@@ -64,7 +64,7 @@ def _read(min_depth, plant=_plant, log=None):
 KNOWN = 4        # the depth-3 chains planted above
 
 
-def test_a_planted_world_reads_its_known_number_of_chains():
+def _case_a_planted_world_reads_its_known_number_of_chains():
     res = _read(3)
     assert res["chain_ends"] == KNOWN, res
     assert res["consequence_acts"] == 3 * 4 + 2, res        # the non-writing chain is not one
@@ -75,7 +75,7 @@ def test_a_planted_world_reads_its_known_number_of_chains():
     assert _read(1)["chain_ends"] == KNOWN + 1
 
 
-def test_the_kinds_are_read_off_the_log_and_only_over_the_chain_ends():
+def _case_the_kinds_are_read_off_the_log_and_only_over_the_chain_ends():
     res = _read(3)
     assert res["kinds"] == {"heir.named": 2, "war.ended": 2}, res    # not x.a1 (a middle act), not the depth-2 end
     # a kind nobody listed appears once planted: the reader holds no roster
@@ -96,7 +96,7 @@ def test_the_kinds_are_read_off_the_log_and_only_over_the_chain_ends():
     assert res3["chain_ends"] == KNOWN and res3["kinds"] == {"heir.named": 2, "late.write": 1, "war.ended": 1}, res3
 
 
-def test_the_edge_null_reads_below_the_linked_log_on_average():
+def _case_the_edge_null_reads_below_the_linked_log_on_average():
     """The plant is 14 acts, so one re-draw reads 4 or more about two seeds in five (measured over 200 seeds: mean 3.3,
     4 or more at 86); the claim that survives is the mean over many seeds. An `edge_null` that returned its rows
     unchanged reads 4 at every seed and fails here."""
@@ -107,13 +107,35 @@ def test_the_edge_null_reads_below_the_linked_log_on_average():
     assert len(nulls) == 50 and sum(nulls) / 50 < KNOWN - 0.3, nulls
 
 
-def test_the_same_world_read_twice_reads_identically():
+def _case_the_same_world_read_twice_reads_identically():
     assert _read(3) == _read(3)
     events, act_of = _plant()
     w = _world(events)
     a = CH.consequence_chains(w, act_of, [0], 3, null_seeds=(3,))
     b = CH.consequence_chains(w, act_of, [0], 3, null_seeds=(3,))
     assert a == b
+
+
+def test_the_chain_reader_over_a_planted_world():
+    """The chain reader counts a planted world's chains and kinds, reads lower on the edge null and repeats itself."""
+    failures = []
+    try:
+        _case_a_planted_world_reads_its_known_number_of_chains()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_planted_world_reads_its_known_number_of_chains", str(e)))
+    try:
+        _case_the_kinds_are_read_off_the_log_and_only_over_the_chain_ends()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_kinds_are_read_off_the_log_and_only_over_the_chain_ends", str(e)))
+    try:
+        _case_the_edge_null_reads_below_the_linked_log_on_average()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_edge_null_reads_below_the_linked_log_on_average", str(e)))
+    try:
+        _case_the_same_world_read_twice_reads_identically()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_same_world_read_twice_reads_identically", str(e)))
+    assert not failures, failures
 
 
 # ---- PLANTED FAILURES: the checks above can fail ---------------------------------------------------------
@@ -128,7 +150,7 @@ def _run_main(monkeypatch, capsys, *flags):
     return capsys.readouterr().out.splitlines()
 
 
-def test_chains_prints_its_own_block_and_without_the_flag_nothing_is_added(monkeypatch, capsys):
+def _case_chains_prints_its_own_block_and_without_the_flag_nothing_is_added(monkeypatch, capsys):
     plain = _run_main(monkeypatch, capsys)
     out = _run_main(monkeypatch, capsys, "--chains", "--min-depth", "3")
     assert out[:len(plain)] == plain                                 # the render is untouched
@@ -143,12 +165,28 @@ def test_chains_prints_its_own_block_and_without_the_flag_nothing_is_added(monke
         "kinds on the ends' consequence Events: heir.named=2, war.ended=2"], block
 
 
-def test_chains_without_min_depth_is_refused(monkeypatch, capsys):
+def _case_chains_without_min_depth_is_refused(monkeypatch, capsys):
     events, act_of = _plant()
     monkeypatch.setattr(SB, "drive", lambda *a, **k: (_world(events), NS(act_of=act_of), [0]))
     with pytest.raises(SystemExit) as e:
         CH.main(["--seed", "0", "--seasons", "1", "--chains"])
     assert e.value.code == 2 and "--min-depth" in capsys.readouterr().err
+
+
+def test_the_chains_flag_prints_a_block_and_needs_a_depth(monkeypatch, capsys):
+    """--chains adds its own block and is refused without --min-depth."""
+    failures = []
+    try:
+        with monkeypatch.context() as m:
+            _case_chains_prints_its_own_block_and_without_the_flag_nothing_is_added(m, capsys)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("chains_prints_its_own_block_and_without_the_flag_nothing_is_added", str(e)))
+    try:
+        with monkeypatch.context() as m:
+            _case_chains_without_min_depth_is_refused(m, capsys)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("chains_without_min_depth_is_refused", str(e)))
+    assert not failures, failures
 
 
 # ---- a real seeded run: reads identically twice, writes nothing ------------------------------------------

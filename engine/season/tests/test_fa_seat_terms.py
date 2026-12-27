@@ -78,16 +78,26 @@ def test_a_confer_with_no_term_onto_a_row_termed_seat_opens_a_termed_hold(monkey
 
 
 
-@pytest.mark.parametrize("bad", [0, -1, "2", True, 1.5])
-def test_malformed_terms_0_minus1_str_true_float_each_refuse(bad):
-    w, d = _gov_world()
-    out = _resolve(w, d, _confer_act("cf_bad", term=bad))
-    assert [e.kind for e in out] == ["confer.bad_term"], (bad, [e.kind for e in out])      # B21.80: the `term` clause's kind
-    assert _hold(w, SEAT) is None, "a refused conferral left a hold"
-    # control: a lawful declared term is admitted by the same precondition
-    w, d = _gov_world()
-    out = _resolve(w, d, _confer_act("cf_ok", term=2))
-    assert "tenure.opened" in [e.kind for e in out] and _hold(w, SEAT).subject == CONFEREE
+def test_malformed_terms_0_minus1_str_true_float_each_refuse():
+    cases = [0, -1, "2", True, 1.5]
+
+    def check(bad):
+        w, d = _gov_world()
+        out = _resolve(w, d, _confer_act("cf_bad", term=bad))
+        assert [e.kind for e in out] == ["confer.bad_term"], (bad, [e.kind for e in out])      # B21.80: the `term` clause's kind
+        assert _hold(w, SEAT) is None, "a refused conferral left a hold"
+        # control: a lawful declared term is admitted by the same precondition
+        w, d = _gov_world()
+        out = _resolve(w, d, _confer_act("cf_ok", term=2))
+        assert "tenure.opened" in [e.kind for e in out] and _hold(w, SEAT).subject == CONFEREE
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 

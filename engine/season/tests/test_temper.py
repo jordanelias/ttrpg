@@ -15,6 +15,8 @@ agreement of the sampled top over a stated number of draw ticks. THE FALSIFIER: 
 negative gain (the hook is not on the draw), or the realm's self-agreement at or below its between-person agreement at a swept gain."""
 from __future__ import annotations
 
+import pytest
+
 import math
 
 from ..boot.realm import build_realm
@@ -61,6 +63,7 @@ def test_decisiveness_is_the_projected_vector_length():
     assert got[4] != got[2]                         # one scar at the threshold does move the length
 
 
+@pytest.mark.stretches(1)
 def test_the_development_sheet_shows_the_readers_decisiveness():
     w = build_realm(0)
     pid = sorted(p for p, x in w.persons.items() if not x.is_cohort)[0]     # B21b.02: a guard cohort (`cohort_guard_*`) now sorts first and holds no pursuit

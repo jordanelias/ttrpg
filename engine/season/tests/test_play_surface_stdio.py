@@ -6,7 +6,7 @@ A real child process, driven through its pipes by a scripted client. Two tests, 
     reaches, having been asked once per deliberation `surface_trace` recorded, over the same persons, budgets and offer lengths.
   * the control -- a client that answers one seat's deliberations with the last row of the offer instead reaches another hash.
 
-Sized to one season at seed 0 and three seats (the horizon `test_surface_trace.py` reads the same way): a seat's offer is what the pipe carries, and the seed-1 and
+Sized to one short season (`STRETCHES`) at seed 0 and three seats: a seat's offer is what the pipe carries, and the seed-1 and
 seed-2 realms are the same code on other data, so a longer or wider run observes nothing the first does not.
 """
 import json
@@ -16,14 +16,28 @@ import sys
 import pytest
 
 from engine.season.boot.realm import build_realm
+from engine.season.data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES
 from engine.season.harness.play_surface import surface_trace
 
 SEED, SEASONS, SEAT_COUNT = 0, 1, 3
+STRETCHES = 2                  # of the shipped 5 (`Fixtures season_laps`): the second round of choosing answers what the first did, and every line of the pipe is crossed in both
+
+#: What the child runs: the module as `python -m` runs it, in a process whose season has `STRETCHES` rounds.
+_CHILD = ("import runpy, sys; from engine.season.data import fixtures as F; "
+          f"[f._v.__setitem__('season_laps', {STRETCHES}) for f in (F.DEFAULT_FIXTURES, F.REALM_FIXTURES)]; "
+          "sys.argv[0] = 'play_surface'; runpy.run_module('engine.season.harness.play_surface', run_name='__main__')")
 
 
 @pytest.fixture(scope="module")
 def reference():
     """The in-process `take_ranked` run: the seats, the realm hash and one `SurfaceRow` per deliberation."""
+    with pytest.MonkeyPatch.context() as mp:
+        for fixtures in (DEFAULT_FIXTURES, REALM_FIXTURES):
+            mp.setitem(fixtures._v, "season_laps", STRETCHES)
+        return _taken_whole()
+
+
+def _taken_whole():
     w = build_realm(SEED)
     seats = tuple(sorted(p.id for p in w.persons.values() if not p.is_cohort))[:SEAT_COUNT]
     built: list = []
@@ -33,7 +47,7 @@ def reference():
 
 def _drive(seats, answer):
     """Run the child at `seats` and answer each deliberation line with `answer(message) -> list[int]`; returns `(deliberations, the closing message)`."""
-    cmd = [sys.executable, "-m", "engine.season.harness.play_surface", "--stdio", "--seed", str(SEED), "--seasons", str(SEASONS)]
+    cmd = [sys.executable, "-c", _CHILD, "--stdio", "--seed", str(SEED), "--seasons", str(SEASONS)]
     for s in seats:
         cmd += ["--seat", s]
     asked: list = []

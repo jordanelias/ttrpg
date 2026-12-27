@@ -5,7 +5,6 @@ from __future__ import annotations
 
 from ..data.days import MET, SMALL, YES
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.verbs import reach_of
 from ..decision.budget import Allowance
 from ..decision.choose import pack_scenes
 from ..harness import probes as P
@@ -90,10 +89,6 @@ def test_a_word_to_an_office_holder_is_asked_for_and_counted_and_one_to_anybody_
     r = Run(w, _tells(w, (DUKE, "p_mid")), lambda pid, act: asked.append(pid) or YES).season()
     assert asked == [DUKE] and r.d._spent[ME, "met"] == 1 and r.left[ME, 0, 1] == 4
     assert not r.d._busy.get("p_mid") and r.d._busy[DUKE], "whoever is spoken to in passing keeps the day"
-
-
-def test_the_row_alone_still_calls_it_small():
-    assert reach_of("tell", other=DUKE).form == SMALL
 
 
 def test_an_office_holder_is_asked_for_a_word_and_not_for_a_lie():

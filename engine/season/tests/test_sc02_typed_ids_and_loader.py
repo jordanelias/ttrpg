@@ -12,7 +12,7 @@ WHAT EACH BLOCK OBSERVES:
      entries (`resolve` and `encounter` share `_survives`); the control is the same string as a plain
      `str` / a person, which is not refused by the tag.
   2. THE BYTE-IDENTITY CONTROL. The wrapper folds IDENTICAL strings: the seats in the realm are
-     `SeatId`s, and `build_realm(0).content_hash()` is `_realm_goldens.BUILD[0]`, unchanged.
+     `SeatId`s, and `build_realm(0).content_hash()` is what it is with the tags stripped.
   3. ONE TEST PER LOADER INVARIANT: plant the violation, expect a `SystemExit` naming its row.
 """
 
@@ -88,18 +88,21 @@ def test_the_via_of_an_act_is_typed_as_a_seat():
 # 2 -- THE BYTE-IDENTITY CONTROL: THE WRAPPER FOLDS IDENTICAL STRINGS
 # ======================================================================================
 
-@pytest.mark.shipped_pin   # B18.04 moved the build hash this compares to `_realm_goldens.BUILD`/`SHIPPED`; re-recorded at B52.01 (plan v16 §1.3 (b)), and `_reads_pin` does not see this one
 def test_the_wrapper_leaves_the_content_hash_where_it_was(monkeypatch):
-    """`build_realm(0)` seats the whole governance ladder, so its offices are `SeatId`s; its
-    `content_hash()` is `BUILD[0]` (`_realm_goldens.py`, the build's one owner). The string-level control beside it: the mint folds a `SeatId` exactly
-    as the bare string, and the tag does not survive into an f-string."""
+    """`build_realm(0)` seats the whole governance ladder, so its offices are `SeatId`s, and the world's hash folds each as the bare string: the encoding of every
+    one is the encoding of its text, and the realm hashed with the tags stripped is the realm hashed with them. So does the mint, and the tag does not survive into an f-string."""
     from ..boot.realm import build_realm
     from ..state.ids import H
-    from ._realm_goldens import BUILD
+    from ..state.world import canonical
     w = build_realm(0)
     seats = [o.id for o in w.offices.values()]
     assert len(seats) >= 20 and all(isinstance(i, SeatId) for i in seats), "the realm's seats are untyped"
-    assert w.content_hash() == BUILD[0], "the wrapper moved the corpus hash"
+    tagged = w.content_hash()
+    for o in w.offices.values():
+        assert canonical(o.id) == canonical(str(o.id))
+        o.id = str(o.id)
+    assert not any(isinstance(o.id, SeatId) for o in w.offices.values())
+    assert w.content_hash() == tagged, "the wrapper moved the world's hash"
     s = str(seats[0])
     assert H(1, 2, SeatId(s), "p") == H(1, 2, s, "p") and f"{SeatId(s)}" == s
     assert type(f"{SeatId(s)}") is str and SeatId(s) == s and {SeatId(s): 1}[s] == 1

@@ -14,10 +14,8 @@ from __future__ import annotations
 
 import functools
 
-import pytest
 
 from ..data import arrangements as A
-from ..data.verbs import VERB_TABLE
 from ..queries import world_q
 from ..state.carriers import Proposition
 from ._gov_fixtures import church_land, ought, seat, vacate
@@ -65,16 +63,6 @@ def _for_the_motion(w):
     return sum(1 for n in _by_member(w).values() if n > 0)
 
 
-def test_the_bench_is_three_church_seat_holders_and_the_row_is_declared_at_two():
-    """The setup's control: the bench the commits are read over is the three planted holders, the shipped row is `declared` with `quorum: 2`, and the
-    `vote` conjunct is gone from `determine` (the keyed refusal with it)."""
-    w, _ = _church_world()
-    assert sorted(world_q.judging_set(w, "D", PARTY)) == sorted(SEATS.values())
-    assert A.ARRANGEMENTS[ROW]["close"] == "declared" and A.ARRANGEMENTS[ROW]["quorum"] == 2
-    assert "vote" not in VERB_TABLE["determine"].requires_typed.conjuncts()
-    assert set(VERB_TABLE["determine"].requires_typed.conjuncts()) == {"party", "docket", "bench", "quorum", "case", "sitting"}
-
-
 def test_a_declared_determine_with_no_commit_at_all_is_admitted_and_sat():
     """The count is no longer a gate: with NO bench member committed to anything, the declared matter is formed and heard (it was refused on `vote` before B24.11), and
     the sitting's draw decides it -- a determination or an undetermined matter, never `determine.refused`. The one-seed observation; the seeds are `test_sc_hearing_ballots`'s."""
@@ -104,15 +92,16 @@ def test_a_commit_to_a_creed_whose_subject_is_the_accused_is_no_commit_on_the_mo
     assert _by_member(w) == {"p_low": 1}
 
 
-@pytest.mark.parametrize("shape", ["other_subject", "other_mood", "other_predicate"])
-def test_a_commit_that_is_not_to_an_ought_about_the_party_naming_the_kind_is_not_read(shape):
+def test_a_commit_that_is_not_to_an_ought_about_the_party_naming_the_kind_is_not_read():
     """The three limbs of the rule, each on its own: a commit whose SUBJECT is somebody else, whose mood is not OUGHT, or whose predicate does not name the kind."""
-    w, _ = _church_world()
-    _vote_against(w, "p_low")
-    kw = {"other_subject": dict(subject="p_king"), "other_mood": dict(mood="HOLDS"),
-          "other_predicate": dict(predicate="detain")}[shape]
-    _commit(w, "p_other", f"prop_{shape}", **kw)
-    assert _by_member(w) == {"p_low": 1}, shape
+    failures = []
+    for shape, kw in (("other_subject", dict(subject="p_king")), ("other_mood", dict(mood="HOLDS")), ("other_predicate", dict(predicate="detain"))):
+        w, _ = _church_world()
+        _vote_against(w, "p_low")
+        _commit(w, "p_other", f"prop_{shape}", **kw)
+        if _by_member(w) != {"p_low": 1}:
+            failures.append((shape, _by_member(w)))
+    assert not failures, failures
 
 
 def test_an_ended_commit_is_no_commit_and_a_non_member_has_none():

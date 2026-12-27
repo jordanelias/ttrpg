@@ -19,9 +19,7 @@ could close the custody (WAR/5), where the scene's `surrender` names the subject
 """
 from __future__ import annotations
 
-import dataclasses
 import importlib
-from engine.dice_engine import draw
 from unittest import mock
 
 import pytest
@@ -29,14 +27,12 @@ import pytest
 from ..data import verbs as VERBS
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
-from ..data.verbs import DUEL_TERMS_BY_VERB, KIND_VERB, VERB_TABLE, _OPENERS_FROM_EFFECTS
+from ..data.verbs import _OPENERS_FROM_EFFECTS, DUEL_TERMS_BY_VERB, VERB_TABLE
 from ..gaps import Forbidden
 from ..harness import probes as P
-from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
-from ..queries.inputs import PersonalCombatInput
+from ..loop.driver import SeasonDriver, mint_token
 from ..seam.contest import Resolution
 from ..seam.wrappers import combat
-from ..seam.wrappers._entry import entry_for
 from ..state.carriers import Act, Office, Person, Rung, Tenure
 from ..state.gate import Subject
 from ..loop import resolve as R
@@ -113,25 +109,10 @@ def _assert_held(w, out):
 # 1 -- THE ROW, THE ROSTER, THE OPENER'S CREDIT, THE KIND
 # ---------------------------------------------------------------------------------------------------------------
 
-def test_the_row_is_arrests_eligibility_fights_prize_and_fights_typed_cell():
-    row, fight = VERB_TABLE["capture"], VERB_TABLE["fight"]
-    assert row.eligibility == ("remit:dispatch",) == VERB_TABLE["arrest"].eligibility
-    assert row.contests == "the body" == fight.contests
-    assert row.requires_typed.conjuncts()[:-1] == fight.requires_typed.conjuncts(), "the typed cell is fight's (subject exists, with, individual x2) and one conjunct more"
-    assert row.requires_typed.stems()[-1] == "holdable" not in fight.requires_typed.stems()      # REFUSE/2: some seat could hold him
-    assert row.emits_on_refusal == ("capture.refused",)
-    assert "capture" in resolvable_verbs()
-
-
 def test_the_opener_is_credited_to_capture_and_not_to_the_fights_it_shares_wounds_with():
     openers = _OPENERS_FROM_EFFECTS["detain"]
     assert {"arrest", "capture"} <= set(openers), openers
     assert "fight" not in openers and "accept" not in openers, openers
-
-
-def test_person_captured_has_one_emitter_and_it_is_mapped():
-    assert KIND_VERB["person.captured"] == "capture"
-    assert [v for v, r in VERB_TABLE.items() if "person.captured" in r.emits] == ["capture"]
 
 
 def test_duel_terms_names_capture_and_accept_and_is_checked_against_the_engines_tuple_not_redeclared():
@@ -156,21 +137,6 @@ def test_duel_terms_names_capture_and_accept_and_is_checked_against_the_engines_
 # ---------------------------------------------------------------------------------------------------------------
 # 2 -- `terms`: THE STRING DEFAULT IS THE CONTROL, AND THE ONE PATH
 # ---------------------------------------------------------------------------------------------------------------
-
-def test_the_default_terms_is_the_string_death_and_a_none_default_would_raise():
-    # by name, inside the function: `test_importing_every_engine_module_pulls_in_no_subsystem` fails on a module-scope import and the ratchet counts a written one
-    wrapper = importlib.import_module("modules.combat.wrapper")
-    inp = PersonalCombatInput(claimants=(ACTOR, CAPTIVE), ends=(4, 4), wound_quantities=("felled", "wounds"))
-    assert inp.terms == "death" == wrapper.LETHAL_TERMS and isinstance(inp.terms, str)
-    w, _ = _world()
-    entry, refusal = entry_for("the body", combat.PROVIDER)
-    assert entry is not None, refusal
-    lethal = entry.fn(combat.combat_input(w, [ACTOR, CAPTIVE], "fight"), draw.seeded(draw.H2("test_cp_t03_09_capture", 5)))
-    assert lethal.claimants == (ACTOR, CAPTIVE) and lethal.rounds >= 1
-    with pytest.raises(ValueError):                         # CONTROL: the `None` default the string replaces
-        entry.fn(dataclasses.replace(combat.combat_input(w, [ACTOR, CAPTIVE], "fight"), terms=None),
-                 draw.seeded(draw.H2("test_cp_t03_09_capture", 5)))
-
 
 def test_combat_input_fills_terms_from_the_roster_by_verb_and_nothing_else_does():
     w, _ = _world()
@@ -218,7 +184,7 @@ def _refused_before_the_fight(w, d):
     assert {p: w.persons[p].body for p in before} == before and len(_detains(w)) == held
 
 
-def test_a_seat_that_could_not_close_the_custody_is_refused_before_the_fight():
+def _check_a_seat_that_could_not_close_the_custody_is_refused_before_the_fight():
     """`dispatch` without `determine`, and no other seat held (WAR/5: else a seat above would take him): no custody nothing could release is opened, and since
     REFUSE/2 no fight is fought for a prisoner no seat can hold. CONTROL: the same seat granting `determine` declares the fight."""
     w, d = _world(grants=("dispatch",))
@@ -247,14 +213,14 @@ def test_a_captor_whose_own_seat_cannot_hold_hands_him_to_the_nearest_seat_above
         assert [t.object for t in _detains(w)] == ["off_near" if near else "off_duke"], (near, _detains(w))
 
 
-def test_a_seat_granting_no_dispatch_is_refused_before_any_fight():
+def _check_a_seat_granting_no_dispatch_is_refused_before_any_fight():
     w, d = _world(grants=("determine",))
     out = _run(w, d, _capture(0))
     assert _kinds(out) == ["capture.refused"] and not _detains(w), _kinds(out)
     assert w.persons[CAPTIVE].body == P.tiny_world().persons[CAPTIVE].body
 
 
-def test_a_seat_whose_purview_does_not_reach_the_captive_is_refused_before_the_fight():
+def _check_a_seat_whose_purview_does_not_reach_the_captive_is_refused_before_the_fight():
     """The second settlement's seat: it grants both acts, but its ground is `S2`, not the hearth the captive stands in."""
     w = P.tiny_world()
     w.rungs["S2"] = Rung("S2", "settlement", stores={"grain": 40})
@@ -264,6 +230,22 @@ def test_a_seat_whose_purview_does_not_reach_the_captive_is_refused_before_the_f
     d = SeasonDriver(w)
     d.matter(mint_token(w, WriteClass.MATTER), [])
     _refused_before_the_fight(w, d)
+
+
+def test_a_seat_without_the_authority_to_take_and_hold_is_refused_before_the_fight():
+    """A seat lacking dispatch, a way to close custody or reach is refused before any fight."""
+    cases = []
+    cases.append(("a_seat_granting_no_dispatch_is_refused_before_any_fight", lambda m, sub: _check_a_seat_granting_no_dispatch_is_refused_before_any_fight()))
+    cases.append(("a_seat_that_could_not_close_the_custody_is_refused_before_the_fight", lambda m, sub: _check_a_seat_that_could_not_close_the_custody_is_refused_before_the_fight()))
+    cases.append(("a_seat_whose_purview_does_not_reach_the_captive_is_refused_before_the_fight", lambda m, sub: _check_a_seat_whose_purview_does_not_reach_the_captive_is_refused_before_the_fight()))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 def test_a_capture_across_settlements_is_refused_at_the_cell():

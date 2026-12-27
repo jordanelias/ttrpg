@@ -33,7 +33,7 @@ def _bare_false_returns(fn) -> list:
             if isinstance(n, ast.Return) and isinstance(n.value, ast.Constant) and n.value.value is False]
 
 
-def test_every_refusing_branch_names_a_clause():
+def _case_every_refusing_branch_names_a_clause():
     checked = 0
     bare = {}
     for verb, fn in PR.REQUIRES_PREDICATES.items():
@@ -45,7 +45,7 @@ def test_every_refusing_branch_names_a_clause():
     assert not bare, f"a refusing branch returns a bare False (use `_refuse(clause, ids)`): {bare}"
 
 
-def test_a_planted_bare_branch_is_caught():
+def _case_a_planted_bare_branch_is_caught():
     """The walk can observe the failure it excludes: a predicate with one bare `return False` is reported."""
     def _planted(w, a):
         if a is None:
@@ -87,7 +87,7 @@ def _refused_names(fn) -> list:
             and (getattr(n.func, "id", None) == "_refuse_at" or getattr(n.func, "attr", None) == "_refuse_at")]
 
 
-def test_every_branch_names_a_declared_clause_and_every_declared_clause_has_a_branch():
+def _case_every_branch_names_a_declared_clause_and_every_declared_clause_has_a_branch():
     """B09.19: the names a branch carries and the names the decorator declares are one set (the decorator owns it). A branch
     naming a clause nobody declared, or a declared clause no branch refuses at, is the drift this walk reads. It asserts that
     it walked, and a planted undeclared branch is shown to be caught."""
@@ -108,6 +108,24 @@ def test_every_branch_names_a_declared_clause_and_every_declared_clause_has_a_br
         return PR._refuse_at("undeclared", "x")
     assert _refused_names(_planted) == ["undeclared"]
     assert "undeclared" not in PR.REQUIRES_PREDICATES["confer"].clauses
+
+
+def test_every_refusing_branch_names_a_declared_clause():
+    """Every refusing branch names a clause, and the names branches carry are the names the decorator declares."""
+    failures = []
+    try:
+        _case_every_refusing_branch_names_a_clause()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("every_refusing_branch_names_a_clause", str(e)))
+    try:
+        _case_a_planted_bare_branch_is_caught()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_planted_bare_branch_is_caught", str(e)))
+    try:
+        _case_every_branch_names_a_declared_clause_and_every_declared_clause_has_a_branch()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("every_branch_names_a_declared_clause_and_every_declared_clause_has_a_branch", str(e)))
+    assert not failures, failures
 
 
 def test_a_predicate_refusing_at_a_name_it_did_not_declare_is_an_instrument_defect(monkeypatch):
@@ -171,7 +189,7 @@ def _flat_confer():
     return dataclasses.replace(VERB_TABLE["confer"], emits_on_refusal=_FLAT, refusals_by_clause={})
 
 
-def test_a_keyed_predicate_row_emits_its_clauses_kind(monkeypatch):
+def _case_a_keyed_predicate_row_emits_its_clauses_kind(monkeypatch):
     """B21.80: THE SHIPPED `confer` ROW. A refusal at the purview clause, the held clause and the displacement clause emits
     three kinds, where the flat row (the control) emitted `confer.refused` for all three."""
     from .test_g3_not_yours import _gov_world
@@ -226,7 +244,7 @@ def _flat_row(verb: str, kind: str):
     return dataclasses.replace(VERB_TABLE[verb], emits_on_refusal=(kind,), refusals_by_clause={})
 
 
-def test_a_refused_establish_says_which_clause_refused_in_its_kind(monkeypatch):
+def _case_a_refused_establish_says_which_clause_refused_in_its_kind(monkeypatch):
     """B21.81: THE SHIPPED `establish` ROW. Hand-built acts refused at `conferral basis`, `re-founding` and `reduction is
     revocation` emit three kinds where the flat row (the control) emitted `establish.refused` for all three, and the actor's
     ledger holds a claim keyed by each. (`rung held` is not reachable by a hand-built act: clause 1's `founds_over` refuses a
@@ -268,7 +286,7 @@ def test_a_refused_establish_says_which_clause_refused_in_its_kind(monkeypatch):
             clause, [(c.predicate, c.subject) for c in w.persons["p_high"].ledger])
 
 
-def test_a_refused_revoke_says_which_clause_refused_in_its_kind(monkeypatch):
+def _case_a_refused_revoke_says_which_clause_refused_in_its_kind(monkeypatch):
     """B21.82: THE SHIPPED `revoke` ROW. Hand-built acts refused at `authority` (the mayor's seat has none over the duke) and at
     `held` (a seat nobody holds) emit two kinds where the flat row (the control) emitted `revoke.refused` for both, and the
     actor's ledger holds a claim keyed by each."""
@@ -310,7 +328,7 @@ def test_a_refused_revoke_says_which_clause_refused_in_its_kind(monkeypatch):
             clause, [(c.predicate, c.subject) for c in w.persons[actors[clause]].ledger])
 
 
-def test_a_refused_oblige_says_which_clause_refused_in_its_kind(monkeypatch):
+def _case_a_refused_oblige_says_which_clause_refused_in_its_kind(monkeypatch):
     """B21.83: THE SHIPPED `oblige` ROW. Hand-built acts refused at `own_seat` (the duke obliging himself to his own seat) and at
     `banned` (a person holding a live `ban` at the seat) emit two kinds where the flat row (the control) emitted `duty.refused` for
     both, and the actor's ledger holds a claim keyed by each."""
@@ -344,6 +362,32 @@ def test_a_refused_oblige_says_which_clause_refused_in_its_kind(monkeypatch):
         d.witness(mint_token(w, WriteClass.INTERIOR), events)
         assert any(c.predicate == names[clause][0] for c in w.persons[actors[clause]].ledger), (
             clause, [(c.predicate, c.subject) for c in w.persons[actors[clause]].ledger])
+
+
+def test_a_shipped_keyed_row_emits_the_refused_clauses_kind(monkeypatch):
+    """The shipped confer, establish, revoke and oblige rows emit a different kind per refused clause."""
+    failures = []
+    try:
+        with monkeypatch.context() as m:
+            _case_a_keyed_predicate_row_emits_its_clauses_kind(m)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_keyed_predicate_row_emits_its_clauses_kind", str(e)))
+    try:
+        with monkeypatch.context() as m:
+            _case_a_refused_establish_says_which_clause_refused_in_its_kind(m)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_refused_establish_says_which_clause_refused_in_its_kind", str(e)))
+    try:
+        with monkeypatch.context() as m:
+            _case_a_refused_revoke_says_which_clause_refused_in_its_kind(m)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_refused_revoke_says_which_clause_refused_in_its_kind", str(e)))
+    try:
+        with monkeypatch.context() as m:
+            _case_a_refused_oblige_says_which_clause_refused_in_its_kind(m)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_refused_oblige_says_which_clause_refused_in_its_kind", str(e)))
+    assert not failures, failures
 
 
 def test_a_keyed_predicate_row_with_unknown_keys_is_refused(monkeypatch):

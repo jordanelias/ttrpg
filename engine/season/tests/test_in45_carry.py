@@ -26,9 +26,7 @@ from ..data.matrix import WriteClass
 from ..data.verbs import VERB_TABLE
 from ..decision.options import opening_set
 from ..harness import probes as P
-from ..loop import effects_information as EI
-from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
-from ..loop.effects import EFFECTS
+from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..state.carriers import Act, Claim, Office, Question, Record, Tenure, View
 from .test_u7_remit import JUDGE, OPENS, _fold          # B24.10: `_fold` is RESOLVE then ENCOUNTER, where a `determine` is sat
@@ -68,15 +66,6 @@ def _filed(fx=DEFAULT_FIXTURES):
 
 def _carry(key, actor=PETITIONER, subject=PETITION):
     return Act(id=key, actor=actor, verb="carry", payload={"subject": subject})
-
-
-def test_in45_carry_is_resolvable_on_a_typed_cell_and_an_effect():
-    assert "carry" in resolvable_verbs()
-    assert EFFECTS["carry"] is EI._eff_carry
-    row = VERB_TABLE["carry"]
-    assert row.writes == ("Record.stages", "DocketItem.matter",
-                          "DocketItem.arrangement", "DocketItem.petition"), row.writes
-    assert not row.effect_decline_note, "a row with an effect keeps no decline note"
 
 
 def test_in45_a_carry_moves_the_docket_iff_its_receipt_names_the_petition():

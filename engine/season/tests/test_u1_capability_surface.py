@@ -50,13 +50,13 @@ def test_the_shipped_block_loads_the_seven_skills():
         descriptors.capability("no_such_skill")
 
 
-def test_deleting_the_block_refuses_the_load(monkeypatch):
+def _check_deleting_the_block_refuses_the_load(monkeypatch):
     _plant(monkeypatch, lambda reg: reg.pop("capabilities"))
     with pytest.raises(SystemExit, match="capabilities"):
         ed.build()
 
 
-def test_a_definition_row_with_no_gloss_is_refused_naming_it(monkeypatch):
+def _check_a_definition_row_with_no_gloss_is_refused_naming_it(monkeypatch):
     def empty_gloss(reg):
         reg["capabilities"]["rows"]["inquiry"]["gloss"] = ""
     _plant(monkeypatch, empty_gloss)
@@ -64,7 +64,7 @@ def test_a_definition_row_with_no_gloss_is_refused_naming_it(monkeypatch):
         ed.build()
 
 
-def test_an_attribute_with_no_gloss_is_refused_naming_it(monkeypatch):
+def _check_an_attribute_with_no_gloss_is_refused_naming_it(monkeypatch):
     def empty_gloss(reg):
         reg["attributes"]["mind"][0]["gloss"] = ""
     _plant(monkeypatch, empty_gloss)
@@ -72,7 +72,7 @@ def test_an_attribute_with_no_gloss_is_refused_naming_it(monkeypatch):
         ed.build()
 
 
-def test_a_capability_row_of_a_kind_other_than_skill_is_refused(monkeypatch):
+def _check_a_capability_row_of_a_kind_other_than_skill_is_refused(monkeypatch):
     """`IS-B2-CHAR-05`: a leftover `aptitude` (or `trait`) row is refused; A-98 governs and the roster is `[skill]`."""
     def aptitude(reg):
         reg["capabilities"]["rows"]["arms"]["kind"] = "aptitude"
@@ -81,7 +81,7 @@ def test_a_capability_row_of_a_kind_other_than_skill_is_refused(monkeypatch):
         ed.build()
 
 
-def test_a_base_outside_the_ten_attributes_is_refused(monkeypatch):
+def _check_a_base_outside_the_ten_attributes_is_refused(monkeypatch):
     """CORE's falsifier: change `argue`'s `base` to a name outside the ten and the exporter refuses."""
     def off_roster(reg):
         reg["capabilities"]["rows"]["argue"]["base"] = "attr.social.bonds"
@@ -90,7 +90,7 @@ def test_a_base_outside_the_ten_attributes_is_refused(monkeypatch):
         ed.build()
 
 
-def test_an_opposed_by_outside_the_ten_attributes_is_refused(monkeypatch):
+def _check_an_opposed_by_outside_the_ten_attributes_is_refused(monkeypatch):
     def off_roster(reg):
         reg["capabilities"]["rows"]["argue"]["opposed_by"] = "attr.mind.nothing"
     _plant(monkeypatch, off_roster)
@@ -98,8 +98,10 @@ def test_an_opposed_by_outside_the_ten_attributes_is_refused(monkeypatch):
         ed.build()
 
 
-@pytest.mark.parametrize("field,value", [("untrained", "invented"), ("grows_by", ["train", "fixed"])])
-def test_a_value_outside_its_closed_set_is_refused(monkeypatch, field, value):
+_CASES_A_VALUE_OUTSIDE_ITS_CLOSED_SET_IS_REFUSED = [("untrained", "invented"), ("grows_by", ["train", "fixed"])]
+
+
+def _check_a_value_outside_its_closed_set_is_refused(monkeypatch, field, value):
     def outside(reg):
         reg["capabilities"]["rows"]["copying"][field] = value
     _plant(monkeypatch, outside)
@@ -107,8 +109,10 @@ def test_a_value_outside_its_closed_set_is_refused(monkeypatch, field, value):
         ed.build()
 
 
-@pytest.mark.parametrize("scale", [[3, 1], [0], "0-7", [0, 7.5]])
-def test_a_scale_that_is_not_an_integer_pair_with_floor_at_most_ceiling_is_refused(monkeypatch, scale):
+_CASES_A_SCALE_THAT_IS_NOT_AN_INTEGER_PAIR_WITH_FLOOR_AT_MOST_CEILING_IS_REFUSED = [[3, 1], [0], "0-7", [0, 7.5]]
+
+
+def _check_a_scale_that_is_not_an_integer_pair_with_floor_at_most_ceiling_is_refused(monkeypatch, scale):
     def bad_scale(reg):
         reg["capabilities"]["rows"]["copying"]["scale"] = scale
     _plant(monkeypatch, bad_scale)
@@ -173,23 +177,23 @@ def test_the_shipped_table_declares_the_column_on_every_contested_or_graded_row(
     assert all(r.capability == "" for v, r in VERB_TABLE.items() if v not in owed)
 
 
-def test_a_contested_row_with_no_capability_is_refused_naming_it():
+def _check_a_contested_row_with_no_capability_is_refused_naming_it():
     """CORE's falsifier: delete `capability:` from `argue`'s row and the load refuses, naming the row."""
     msg = _planted_verb_load(lambda doc: _row(doc, "argue").pop("capability", None))
     assert msg is not None and "argue" in msg and "capability" in msg, msg
 
 
-def test_a_graded_row_with_no_capability_is_refused_naming_it():
+def _check_a_graded_row_with_no_capability_is_refused_naming_it():
     msg = _planted_verb_load(lambda doc: _row(doc, "research").pop("capability", None))
     assert msg is not None and "research" in msg and "capability" in msg, msg
 
 
-def test_a_capability_naming_no_definition_is_refused():
+def _check_a_capability_naming_no_definition_is_refused():
     msg = _planted_verb_load(lambda doc: _row(doc, "argue").update(capability="no_such_skill"))
     assert msg is not None and "argue" in msg and "no_such_skill" in msg, msg
 
 
-def test_none_without_a_capability_note_is_refused():
+def _check_none_without_a_capability_note_is_refused():
     def drop_note(doc):
         r = _row(doc, "lie")
         assert r["capability"] == "none"
@@ -198,9 +202,27 @@ def test_none_without_a_capability_note_is_refused():
     assert msg is not None and "lie" in msg and "capability_note" in msg, msg
 
 
-def test_a_capability_on_a_row_that_neither_contests_nor_is_graded_is_refused():
+def _check_a_capability_on_a_row_that_neither_contests_nor_is_graded_is_refused():
     msg = _planted_verb_load(lambda doc: _row(doc, "release").update(capability="argue"))   # B28.05: `forgive` is drawn now (B28.02: `give`)
     assert msg is not None and "release" in msg and "neither contests nor is graded" in msg, msg
+
+
+def test_the_verb_loader_refuses_every_planted_capability_column_defect():
+    """The verb table loader refuses every bad capability column."""
+    cases = []
+    cases.append(("a_contested_row_with_no_capability_is_refused_naming_it", lambda m, sub: _check_a_contested_row_with_no_capability_is_refused_naming_it()))
+    cases.append(("a_graded_row_with_no_capability_is_refused_naming_it", lambda m, sub: _check_a_graded_row_with_no_capability_is_refused_naming_it()))
+    cases.append(("a_capability_naming_no_definition_is_refused", lambda m, sub: _check_a_capability_naming_no_definition_is_refused()))
+    cases.append(("none_without_a_capability_note_is_refused", lambda m, sub: _check_none_without_a_capability_note_is_refused()))
+    cases.append(("a_capability_on_a_row_that_neither_contests_nor_is_graded_is_refused", lambda m, sub: _check_a_capability_on_a_row_that_neither_contests_nor_is_graded_is_refused()))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 # ======================================================================================
@@ -262,7 +284,7 @@ def test_the_shipped_uses_table_loads_and_every_site_is_registered():
     assert len({r.role for r in loaded}) >= 5
 
 
-def test_a_gate_row_on_another_capability_is_refused():
+def _check_a_gate_row_on_another_capability_is_refused():
     """CAP Part A's falsifier: a `gate` row keyed on anything but Thread Sensitivity is refused at load."""
     base = _shipped_row("gate")
     msg = _refused([dict(base, key="inquiry")])
@@ -273,7 +295,7 @@ def test_a_gate_row_on_another_capability_is_refused():
     assert _refused([base]) is None
 
 
-def test_a_gate_row_at_a_site_that_is_not_a_gate_site_is_refused():
+def _check_a_gate_row_at_a_site_that_is_not_a_gate_site_is_refused():
     """The other half of the falsifier: a `gate` row at any site but `own_state_gate` and `told_retain`."""
     from engine.season.data import rosters
     base = _shipped_row("gate")
@@ -282,7 +304,7 @@ def test_a_gate_row_at_a_site_that_is_not_a_gate_site_is_refused():
     assert msg is not None and "gate" in msg and other in msg, msg
 
 
-def test_a_judgement_row_its_reader_cannot_read_is_refused():
+def _check_a_judgement_row_its_reader_cannot_read_is_refused():
     """Phase 2 (`/code-review`): `_judgement_factor` reads the actor's own `attributes` at the row's key, so a `judgement` row
     keyed on a skill, or on `side: subject`, would load and read nothing. Each is refused naming the row."""
     base = _shipped_row("judgement")
@@ -294,7 +316,7 @@ def test_a_judgement_row_its_reader_cannot_read_is_refused():
     assert msg is not None and "judgement" in msg, msg
 
 
-def test_a_row_its_sites_reader_does_not_read_is_refused():
+def _check_a_row_its_sites_reader_does_not_read_is_refused():
     """B04 Phase 3: the `social_roll` reader reads a `dice` row at `key: verb, side: actor` and an `opposes` row at `key: verb,
     side: subject`, one of each, and the gate's reader reads the actor's own value (`rosters.yaml: capability_site_reads`). A row
     that differs would load, change nothing the roll does, and be reported by `fed_by` as if it had. Each is refused, naming the
@@ -338,7 +360,7 @@ def test_the_believed_roll_reads_the_same_terms_as_the_dealt_one(monkeypatch):
     assert sigma._read_social_roll(P.tiny_world(), ["p_low", "p_mid"], verb="arrest", subject="p_mid")[0].pool == 0
 
 
-def test_negative_circumstance_gain_is_refused():
+def _check_negative_circumstance_gain_is_refused():
     """A-25: `circumstance` carries hostile terms only; a negative gain would be a favourable one (an `edge` row's work)."""
     base = dict(_shipped_row("gate"), role="circumstance")
     gain = base["gain"]
@@ -350,7 +372,7 @@ def test_negative_circumstance_gain_is_refused():
     assert msg is not None and "circumstance" in msg and gain in msg and "negative" in msg, msg
 
 
-def test_a_use_site_with_a_blank_site_string_is_refused(monkeypatch):
+def _check_a_use_site_with_a_blank_site_string_is_refused(monkeypatch):
     """USES: a site the map carries with a blank site string (it names no reader and says none reads it) is refused, naming the
     site. The loader checks the string is non-blank, not that the reader it names exists."""
     from engine.season.data import rosters
@@ -364,7 +386,7 @@ def test_a_use_site_with_a_blank_site_string_is_refused(monkeypatch):
     assert _refused(_shipped_rows()) is None
 
 
-def test_an_unregistered_fixture_is_refused_by_the_load_all_hook_before_play(monkeypatch):
+def _check_an_unregistered_fixture_is_refused_by_the_load_all_hook_before_play(monkeypatch):
     """F21: `rosters.py` cannot name the Fixture registry (an import cycle), so `data/fixtures.py::load`, which `data.load_all()`
     calls on every driver construction, runs the Fixture checks: a `gain` that is no registered Fixture refuses there, naming
     the row. The control is the shipped table, which passes the same hook."""
@@ -379,7 +401,7 @@ def test_an_unregistered_fixture_is_refused_by_the_load_all_hook_before_play(mon
         fixtures.load()
 
 
-def test_a_reader_spelling_an_unregistered_site_is_refused_at_import():
+def _check_a_reader_spelling_an_unregistered_site_is_refused_at_import():
     """F17: each Python literal that names a site binds it through `rosters.require_use_site`, so a renamed site refuses
     rather than reading no capability. The control is the shipped literals (each is a registered site)."""
     from engine.season.data import rosters
@@ -392,13 +414,13 @@ def test_a_reader_spelling_an_unregistered_site_is_refused_at_import():
         rosters.require_use_site("renamed_site")
 
 
-def test_capability_use_with_an_unregistered_site_is_refused():
+def _check_capability_use_with_an_unregistered_site_is_refused():
     base = _shipped_row("dice")
     msg = _refused([dict(base, use="no_such_site")])
     assert msg is not None and "no_such_site" in msg and "capability_use_sites" in msg, msg
 
 
-def test_a_row_missing_its_roles_required_field_is_refused():
+def _check_a_row_missing_its_roles_required_field_is_refused():
     """F11: a `judgement` or `gate` row with no `gain`, and an `edge` row with no `level`, is refused at load, naming the row
     and the field. The control is the shipped row of each role, which loads."""
     from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
@@ -412,7 +434,7 @@ def test_a_row_missing_its_roles_required_field_is_refused():
         assert msg is not None and need in msg and role in msg and row["use"] in msg, (role, msg)
 
 
-def test_a_level_outside_level_sigma_is_refused():
+def _check_a_level_outside_level_sigma_is_refused():
     """MAP: an `edge` row's `level` is a `sigma_leverage.LEVEL_SIGMA` name."""
     from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
     base = dict({k: v for k, v in _shipped_row("dice").items() if k not in ("add", "floor")}, role="edge", level="moderate", per="held")
@@ -422,7 +444,7 @@ def test_a_level_outside_level_sigma_is_refused():
     assert msg is not None and "level" in msg and "enormous" in msg, msg
 
 
-def test_an_unknown_role_or_key_is_refused():
+def _check_an_unknown_role_or_key_is_refused():
     base = next(r for r in _shipped_rows() if r["role"] == "dice" and r["use"] == "fight")     # a site no reader pins to one key
     msg = _refused([dict(base, role="no_such_role")])
     assert msg is not None and "no_such_role" in msg and "capability_roles" in msg, msg
@@ -434,7 +456,7 @@ def test_an_unknown_role_or_key_is_refused():
         assert _refused([dict(base, key=key)]) is None, key
 
 
-def test_a_field_the_role_does_not_take_is_refused():
+def _check_a_field_the_role_does_not_take_is_refused():
     """MAP §C's role-field table: `level` is an `edge` field; a `dice` row naming one is refused."""
     base = _shipped_row("dice")
     msg = _refused([dict(base, level="moderate")])
@@ -443,7 +465,7 @@ def test_a_field_the_role_does_not_take_is_refused():
     assert msg is not None and "no_such_field" in msg, msg
 
 
-def test_a_per_outside_held_rank_mid_is_refused():
+def _check_a_per_outside_held_rank_mid_is_refused():
     base = dict({k: v for k, v in _shipped_row("dice").items() if k not in ("add", "floor")}, role="edge", level="minor", per="held")
     from engine.season.data import rosters
     pers = sorted(rosters.roster("capability_per"))
@@ -454,7 +476,7 @@ def test_a_per_outside_held_rank_mid_is_refused():
     assert msg is not None and "per" in msg and "twice" in msg, msg
 
 
-def test_a_gain_add_or_floor_that_is_not_a_registered_fixture_is_refused():
+def _check_a_gain_add_or_floor_that_is_not_a_registered_fixture_is_refused():
     gain_row = _shipped_row("judgement")
     msg = _refused([dict(gain_row, gain="no_such_fixture")])
     assert msg is not None and "no_such_fixture" in msg and "Fixture" in msg, msg
@@ -558,7 +580,7 @@ def test_the_shipped_trait_roster_exports_and_the_leaf_reads_it():
         descriptors.trait("no_such_trait")
 
 
-def test_a_trait_id_that_is_also_a_skill_is_refused(monkeypatch):
+def _check_a_trait_id_that_is_also_a_skill_is_refused(monkeypatch):
     """One id, one roster: a trait row named for a skill is refused at the exporter, naming both."""
     def collide(reg):
         reg["traits"]["rows"]["arms"] = dict(reg["traits"]["rows"]["moved_by_evidence"])
@@ -569,7 +591,7 @@ def test_a_trait_id_that_is_also_a_skill_is_refused(monkeypatch):
     assert "capabilities" in str(e.value)
 
 
-def test_a_trait_row_that_breaks_the_schema_is_refused_naming_it(monkeypatch):
+def _check_a_trait_row_that_breaks_the_schema_is_refused_naming_it(monkeypatch):
     """The other refusals of §2a step 2: an empty gloss, a `scale` other than [0, 1], a `seated_by` used twice."""
     def empty(reg):
         reg["traits"]["rows"]["moved_by_authority"]["gloss"] = " "
@@ -590,7 +612,7 @@ def test_a_trait_row_that_breaks_the_schema_is_refused_naming_it(monkeypatch):
         ed.build()
 
 
-def test_a_row_key_outside_the_row_grammar_is_refused_naming_the_row(monkeypatch):
+def _check_a_row_key_outside_the_row_grammar_is_refused_naming_the_row(monkeypatch):
     """F18: a stray key on a skill row (a `lapses_by:` that A-106 removed, a typo of `grows_by`) and on a trait row is refused by
     the exporter, naming the row and the key; the shipped registry is the control (it builds)."""
     assert ed.build()["capabilities"]["rows"]
@@ -605,6 +627,31 @@ def test_a_row_key_outside_the_row_grammar_is_refused_naming_the_row(monkeypatch
             ed.build()
 
 
+def test_the_exporter_refuses_every_planted_capability_or_trait_defect(monkeypatch):
+    """The descriptor exporter refuses every planted capability, attribute and trait defect."""
+    cases = []
+    cases.append(("deleting_the_block_refuses_the_load", lambda m, sub: _check_deleting_the_block_refuses_the_load(monkeypatch=m)))
+    cases.append(("a_definition_row_with_no_gloss_is_refused_naming_it", lambda m, sub: _check_a_definition_row_with_no_gloss_is_refused_naming_it(monkeypatch=m)))
+    cases.append(("an_attribute_with_no_gloss_is_refused_naming_it", lambda m, sub: _check_an_attribute_with_no_gloss_is_refused_naming_it(monkeypatch=m)))
+    cases.append(("a_capability_row_of_a_kind_other_than_skill_is_refused", lambda m, sub: _check_a_capability_row_of_a_kind_other_than_skill_is_refused(monkeypatch=m)))
+    cases.append(("a_base_outside_the_ten_attributes_is_refused", lambda m, sub: _check_a_base_outside_the_ten_attributes_is_refused(monkeypatch=m)))
+    cases.append(("an_opposed_by_outside_the_ten_attributes_is_refused", lambda m, sub: _check_an_opposed_by_outside_the_ten_attributes_is_refused(monkeypatch=m)))
+    cases += [(f"a_value_outside_its_closed_set_is_refused {c!r}", lambda m, sub, c=c: _check_a_value_outside_its_closed_set_is_refused(monkeypatch=m, field=c[0], value=c[1])) for c in _CASES_A_VALUE_OUTSIDE_ITS_CLOSED_SET_IS_REFUSED]
+    cases += [(f"a_scale_that_is_not_an_integer_pair_with_floor_at_most_ceiling_is_refused {c!r}", lambda m, sub, c=c: _check_a_scale_that_is_not_an_integer_pair_with_floor_at_most_ceiling_is_refused(monkeypatch=m, scale=c)) for c in _CASES_A_SCALE_THAT_IS_NOT_AN_INTEGER_PAIR_WITH_FLOOR_AT_MOST_CEILING_IS_REFUSED]
+    cases.append(("a_trait_id_that_is_also_a_skill_is_refused", lambda m, sub: _check_a_trait_id_that_is_also_a_skill_is_refused(monkeypatch=m)))
+    cases.append(("a_trait_row_that_breaks_the_schema_is_refused_naming_it", lambda m, sub: _check_a_trait_row_that_breaks_the_schema_is_refused_naming_it(monkeypatch=m)))
+    cases.append(("a_row_key_outside_the_row_grammar_is_refused_naming_the_row", lambda m, sub: _check_a_row_key_outside_the_row_grammar_is_refused_naming_the_row(monkeypatch=m)))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            with monkeypatch.context() as m:
+                case(m, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
+
+
 def _trait_use(role="edge", key="moved_by_evidence", **cols):
     """A planted uses row at the `judgement` row's site, re-roled and re-keyed, then `cols` over it."""
     from engine.season.data import rosters
@@ -617,13 +664,13 @@ def _trait_use(role="edge", key="moved_by_evidence", **cols):
     return row
 
 
-def test_a_trait_key_at_role_edge_with_per_held_loads():
+def _check_a_trait_key_at_role_edge_with_per_held_loads():
     """The one place a trait key is accepted (U1 §2a step 5): the control for the refusals below."""
     from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
     assert _refused([_trait_use("edge", per="held", level=sorted(LEVEL_SIGMA)[0])]) is None
 
 
-def test_a_trait_key_outside_role_edge_is_refused():
+def _check_a_trait_key_outside_role_edge_is_refused():
     """A trait key at any role but `edge` is refused naming the row and the key; the roles are the whole closed set."""
     from engine.season.data import rosters
     refused = 0
@@ -636,13 +683,13 @@ def test_a_trait_key_outside_role_edge_is_refused():
     assert refused == 9
 
 
-def test_a_dice_use_of_a_trait_is_refused():
+def _check_a_dice_use_of_a_trait_is_refused():
     """MAP §G "Tests"; the falsifier of U1 §2a: a `dice` row keyed on a trait must not load."""
     msg = _refused([_trait_use("dice")])
     assert msg is not None and "moved_by_evidence" in msg and "dice" in msg and "`edge`" in msg, msg
 
 
-def test_a_trait_key_with_per_other_than_held_is_refused():
+def _check_a_trait_key_with_per_other_than_held_is_refused():
     for per in ("rank", "mid"):
         msg = _refused([_trait_use("edge", per=per)])
         assert msg is not None and "moved_by_evidence" in msg and "held" in msg, (per, msg)
@@ -650,12 +697,12 @@ def test_a_trait_key_with_per_other_than_held_is_refused():
     assert msg is not None and "held" in msg, msg
 
 
-def test_a_key_in_neither_roster_is_still_refused():
+def _check_a_key_in_neither_roster_is_still_refused():
     msg = _refused([_trait_use("edge", key="moved_by_nobody", per="held")])
     assert msg is not None and "moved_by_nobody" in msg, msg
 
 
-def test_an_unknown_resonant_style_is_refused():
+def _check_an_unknown_resonant_style_is_refused():
     """`traits_of` refuses a `resonant_style` value no trait row seats, naming the row; absent or null holds none."""
     from engine.season.data import cast
     from engine.season.gaps import ShapeGap
@@ -808,7 +855,7 @@ def test_a_rank_at_its_ceiling_is_not_raised():
 # the builder merges it over the lifepath expansion; the case overlay's `cast: capability:` is checked through it.
 # The shipped registry authors `capabilities:` on rows since BA1.01, so each test plants the row it reads (and picks rows that author none).
 
-def test_a_cast_capability_naming_no_definition_is_refused():
+def _check_a_cast_capability_naming_no_definition_is_refused():
     """FALSIFIER: a row naming an undefined skill that builds. `capabilities_of` refuses it naming the row and the roster;
     the overlay check refuses it through the same function (a defined skill no verb draws on is no longer refused there)."""
     from engine.season.data import cast
@@ -831,7 +878,7 @@ def test_a_cast_capability_naming_no_definition_is_refused():
     corpus_run._check_capability("case", "Who", {"who": "Who", "capability": {"arms": 2}})
 
 
-def test_a_cast_capability_above_its_scale_is_refused():
+def _check_a_cast_capability_above_its_scale_is_refused():
     """FALSIFIER: a rank above the row's ceiling that builds. The scale is the definition row's own `floor`..`ceiling`, read
     from `descriptors.CAPABILITIES`, never a number typed here; a bool, a fraction and a numeric string refuse as `attributes_of`'s do."""
     from engine.season.data import cast
@@ -899,7 +946,7 @@ def test_rank_at_least_selects_a_second_use_row():
     assert levels(_holder(inquiry=2)) != levels(_holder(inquiry=3))
 
 
-def test_a_rank_at_least_the_loader_cannot_read_is_refused():
+def _check_a_rank_at_least_the_loader_cannot_read_is_refused():
     """`rank_at_least` is a closed `when` key that names a skill rank on the row's scale: an unknown `when` key, a key that is no
     skill (an attribute, a trait), a bool, a fraction or a numeric string, a rank outside the scale, and a `gate` row (which takes
     no `when`: A-11) each refuse naming the row; the control rows load."""
@@ -927,6 +974,41 @@ def test_a_rank_at_least_the_loader_cannot_read_is_refused():
     assert msg is not None and "when" in msg, msg
 
 
+def test_the_uses_loader_refuses_every_planted_row_and_accepts_the_controls(monkeypatch):
+    """The capability_uses loader refuses every planted row and accepts each control."""
+    cases = []
+    cases.append(("a_gate_row_on_another_capability_is_refused", lambda m, sub: _check_a_gate_row_on_another_capability_is_refused()))
+    cases.append(("a_gate_row_at_a_site_that_is_not_a_gate_site_is_refused", lambda m, sub: _check_a_gate_row_at_a_site_that_is_not_a_gate_site_is_refused()))
+    cases.append(("a_judgement_row_its_reader_cannot_read_is_refused", lambda m, sub: _check_a_judgement_row_its_reader_cannot_read_is_refused()))
+    cases.append(("a_row_its_sites_reader_does_not_read_is_refused", lambda m, sub: _check_a_row_its_sites_reader_does_not_read_is_refused()))
+    cases.append(("negative_circumstance_gain_is_refused", lambda m, sub: _check_negative_circumstance_gain_is_refused()))
+    cases.append(("a_use_site_with_a_blank_site_string_is_refused", lambda m, sub: _check_a_use_site_with_a_blank_site_string_is_refused(monkeypatch=m)))
+    cases.append(("an_unregistered_fixture_is_refused_by_the_load_all_hook_before_play", lambda m, sub: _check_an_unregistered_fixture_is_refused_by_the_load_all_hook_before_play(monkeypatch=m)))
+    cases.append(("a_reader_spelling_an_unregistered_site_is_refused_at_import", lambda m, sub: _check_a_reader_spelling_an_unregistered_site_is_refused_at_import()))
+    cases.append(("capability_use_with_an_unregistered_site_is_refused", lambda m, sub: _check_capability_use_with_an_unregistered_site_is_refused()))
+    cases.append(("a_row_missing_its_roles_required_field_is_refused", lambda m, sub: _check_a_row_missing_its_roles_required_field_is_refused()))
+    cases.append(("a_level_outside_level_sigma_is_refused", lambda m, sub: _check_a_level_outside_level_sigma_is_refused()))
+    cases.append(("an_unknown_role_or_key_is_refused", lambda m, sub: _check_an_unknown_role_or_key_is_refused()))
+    cases.append(("a_field_the_role_does_not_take_is_refused", lambda m, sub: _check_a_field_the_role_does_not_take_is_refused()))
+    cases.append(("a_per_outside_held_rank_mid_is_refused", lambda m, sub: _check_a_per_outside_held_rank_mid_is_refused()))
+    cases.append(("a_gain_add_or_floor_that_is_not_a_registered_fixture_is_refused", lambda m, sub: _check_a_gain_add_or_floor_that_is_not_a_registered_fixture_is_refused()))
+    cases.append(("a_trait_key_at_role_edge_with_per_held_loads", lambda m, sub: _check_a_trait_key_at_role_edge_with_per_held_loads()))
+    cases.append(("a_trait_key_outside_role_edge_is_refused", lambda m, sub: _check_a_trait_key_outside_role_edge_is_refused()))
+    cases.append(("a_dice_use_of_a_trait_is_refused", lambda m, sub: _check_a_dice_use_of_a_trait_is_refused()))
+    cases.append(("a_trait_key_with_per_other_than_held_is_refused", lambda m, sub: _check_a_trait_key_with_per_other_than_held_is_refused()))
+    cases.append(("a_key_in_neither_roster_is_still_refused", lambda m, sub: _check_a_key_in_neither_roster_is_still_refused()))
+    cases.append(("a_rank_at_least_the_loader_cannot_read_is_refused", lambda m, sub: _check_a_rank_at_least_the_loader_cannot_read_is_refused()))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            with monkeypatch.context() as m:
+                case(m, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # B04.11 -- A BUNDLE MAY GRANT A SKILL AT A RANK (CAP A7; DEF Edit 3). An entry of `lifepath_templates: holds:` is a bare id
 # (held at `pool_default`, as ever) or `{<id>: <rank>}`, the rank checked against that skill's own `floor`..`ceiling`
@@ -948,7 +1030,7 @@ def _load_bundles(cells):
     return rosters._load_lifepaths(cells, rosters.LIFEPATHS, frozenset(descriptors.CAPABILITIES))
 
 
-def test_a_bundle_rank_above_its_scale_is_refused():
+def _check_a_bundle_rank_above_its_scale_is_refused():
     """FALSIFIER: a `{id: 8}` entry that loads. The scale is the skill row's own `floor`..`ceiling`, never a number typed
     here; a bool, a fraction, a numeric string, a two-key mapping and an undefined id refuse too, naming the lifepath."""
     from engine.season.gaps import ShapeGap
@@ -1001,7 +1083,7 @@ def _registry_with(tmp_path, monkeypatch, **extra_keys):
     return cast
 
 
-def test_a_cast_row_key_neither_read_nor_unread_listed_is_refused(tmp_path, monkeypatch):
+def _check_a_cast_row_key_neither_read_nor_unread_listed_is_refused(tmp_path, monkeypatch):
     """FALSIFIER: a row carrying a key nothing reads and nothing declares unread that builds. The three keys DEF Edit 4 deletes
     refuse (a deleted key that comes back is a key that invites a reader), a typo refuses, and each refusal names the row and the
     key; the controls are a read key (`resonant_style`), the two listed-unread keys, and the shipped registry (every key it
@@ -1031,7 +1113,7 @@ def test_a_cast_row_key_neither_read_nor_unread_listed_is_refused(tmp_path, monk
     assert not {k for r in rows.values() for k in (r.get("convictions") or {})} & {"cultural_label", "self_other_initial"}
 
 
-def test_a_convictions_group_that_holds_no_list_is_refused():
+def _check_a_convictions_group_that_holds_no_list_is_refused():
     """B04 Phase 3: the two keys B04.12 deleted sat inside `convictions:` as scalars, and `pursuits_of` used to skip a group that
     held no list, so either would have loaded again. A scalar group is refused, naming the person and the group; a shipped row
     (the control) still reads."""
@@ -1043,6 +1125,27 @@ def test_a_convictions_group_that_holds_no_list_is_refused():
         row = dict(shipped, convictions=dict(shipped["convictions"], **{bad: "x"}))
         with pytest.raises(Unspecified, match=bad):
             cast.pursuits_of(row)
+
+
+def test_the_cast_and_lifepath_readers_refuse_every_planted_row(tmp_path, monkeypatch):
+    """The cast and lifepath readers refuse every planted row."""
+    cases = []
+    cases.append(("an_unknown_resonant_style_is_refused", lambda m, sub: _check_an_unknown_resonant_style_is_refused()))
+    cases.append(("a_cast_capability_naming_no_definition_is_refused", lambda m, sub: _check_a_cast_capability_naming_no_definition_is_refused()))
+    cases.append(("a_cast_capability_above_its_scale_is_refused", lambda m, sub: _check_a_cast_capability_above_its_scale_is_refused()))
+    cases.append(("a_bundle_rank_above_its_scale_is_refused", lambda m, sub: _check_a_bundle_rank_above_its_scale_is_refused()))
+    cases.append(("a_cast_row_key_neither_read_nor_unread_listed_is_refused", lambda m, sub: _check_a_cast_row_key_neither_read_nor_unread_listed_is_refused(tmp_path=sub, monkeypatch=m)))
+    cases.append(("a_convictions_group_that_holds_no_list_is_refused", lambda m, sub: _check_a_convictions_group_that_holds_no_list_is_refused()))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = tmp_path / str(n)
+            sub.mkdir()
+            with monkeypatch.context() as m:
+                case(m, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 # B04.13 -- THE DEVELOPMENT SHEET SHOWS THE PERSON (CAP A8; CORE Edit 6, DEF Edit 5). `decision/sheet.py::DevelopmentSheet` gains

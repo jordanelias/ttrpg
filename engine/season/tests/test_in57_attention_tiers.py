@@ -38,6 +38,7 @@ import dataclasses
 
 import pytest
 
+from ..data.fixtures import REALM_FIXTURES
 from ..data import verbs as V
 from ..data.pursuits import to_axes
 from ..data.rosters import QUESTION_SOURCES, SITTING_PREDICATES
@@ -440,7 +441,7 @@ def test_witness_stamps_doer_exactly_on_the_holders_own_acts(season_1):
     READ IN TWO WORLDS, seeds 0 and 2, since WAR/1 (v18): a season whose lesser lords declare no war holds fewer deeds (seed 0: 1,015 stamped before, 831
     after), so one world no longer fills the floor. Every claim of both is asked. ⚠ NOT SEED 1, where the property has one exception, on `main` before
     WAR/1 as after it: a `seen` claim INFERRED from two Events, the holder's own `finding.made` and another's `cover.assumed`, is left unstamped."""
-    second = build_realm(2)
+    second = build_realm(2, fixtures=REALM_FIXTURES.sweep("season_laps", 2))          # two stretches: the second world only has to hold both kinds of claim
     POP.run(1, 2, w=second)
     counts = [_doer_stamps(w) for w in (season_1[1], second)]
     stamped, unstamped, sitting = map(sum, zip(*counts))

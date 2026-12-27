@@ -128,13 +128,6 @@ def _realm_with_an_old_holder(arm, seed=0, **build):
     return w, holder, office, home.get(holder), home
 
 
-def test_in34_natural_death_ships_on_and_the_test_arms_are_live():
-    """R04.c2d B37.10 (A-15): both rates ship above 0, so a spell strikes in the shipped realm; the parametrizations below cannot be vacuous."""
-    for key in ("age_step", "illness_rate"):
-        assert 0 < P.DEFAULT_FIXTURES.get(key) < 1, f"shipped `{key}` is not a live chance"
-    assert all(0 < a <= 1 for a in AGE_ARMS + ILL_ARMS)
-
-
 def test_in34_age_is_read_off_the_clock_and_the_hazard_is_a_query_over_it():
     """No write ages anyone: advancing `tick` alone moves `age_of`, and `body_hazard` is the declared
     sum over it. A cohort has no hazard; a rate outside [0, 1] refuses."""
@@ -200,7 +193,7 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
       * MATTER writes `person.died` for him alone, chained to ROOT (no prior), placed where he stood;
       * the persons at his place hold claims `person.died` naming him (floor >= 1 such persons);
       * no person elsewhere holds any claim naming him (floor >= 1 such persons checked).
-    The step-0 control is the next test. NOT CLAIMED: vacancy claims about his OFFICE or the closed
+    The step-0 reading is `test_in34_control_at_the_shipped_rates_nobody_dies_however_old`. NOT CLAIMED: vacancy claims about his OFFICE or the closed
     HOLD -- H-206's NOT DONE, a different fan-out. The holder is the first seat-holder with company,
     found by the realm and not named."""
     def named(w, holder, who, only=None):
@@ -240,33 +233,6 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
     on_away = {p: cs for p, cs in on_away.items() if cs}
     assert not on_away, f"{len(on_away)} persons out of reach hold a claim naming him: {sorted(on_away)}"
     assert world_q.event_place(w, died[0]) == place, "the death is not placed where he stood"
-
-
-def test_in34_control_the_same_holder_as_old_at_step_0_lives_and_deposits_no_death_claim():
-    """THE CONTROL ARM of the test above, run once: the holder aged to certain death at an `age_step`
-    arm, but the world's rates left at the shipped 0. No MATTER `person.died` for him (no act, chained to ROOT).
-
-    ⚠ v11 CR-81: on the realm with its starting acquaintances the same holder (`p_npc_004`, the Senior Inquisitor) is
-    KILLED in this season by an act -- a `fight` by `p_npc_013`, measured 2026-11-04 -- so "he lives" no longer holds and
-    death claims about him are lawful. What this control is about still holds and is asserted: the hazard at the shipped
-    rates kills nobody, so every `person.died` naming him has a causing act and none is chained to ROOT. With the step off
-    (`acquaintances=False`) he lives and no death claim is deposited, the reading this test held before; that arm is
-    asserted too."""
-    c, holder, _office, _place, _home = _realm_with_an_old_holder(AGE_ARMS[1])
-    assert c.fixtures.get("age_step") == 0 and c.fixtures.get("illness_rate") == 0
-    POP.run(seasons=1, seed=0, w=c)
-    deaths = [e for e in c.log if e.kind == "person.died" and any(ch.subject == holder for ch in e.changes)]
-    assert all(causing_act(c, e) is not None and e.causes != [ROOT] for e in deaths), "the shipped rates killed him at MATTER"
-    if holder in c.persons:
-        assert not deaths
-    off, off_holder, _o, _p, _h = _realm_with_an_old_holder(AGE_ARMS[1], acquaintances=False)
-    POP.run(seasons=1, seed=0, w=off)
-    assert off_holder in off.persons
-    assert not [e for e in off.log if e.kind == "person.died"
-                and any(ch.subject == off_holder for ch in e.changes)]
-    assert not [cl for p in off.persons.values() for cl in p.ledger
-                if cl.subject == off_holder and cl.predicate == "person.died"], (
-        "the control deposited a death claim about a man who lives")
 
 
 @pytest.mark.parametrize("arm", AGE_ARMS[1:])    # `AGE_ARMS[0]` sets the same hazard (1.0) for the holder

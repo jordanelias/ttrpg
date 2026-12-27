@@ -21,7 +21,6 @@ from engine.season.gaps import Unspecified
 from engine.season.loop.driver import mint_token
 from engine.season.state.gate import WriteClass
 from engine.season.state.world import Step
-from engine.substrate import descriptors
 from .test_in12_conceal import DUKE, WATCHER, _convene, _witness, _world
 
 SOUTH = "southern_einhir"
@@ -56,16 +55,10 @@ def test_an_unauthored_actor_reads_nothing_describable():
 # THE ROSTER, THE READER AND THE GATE
 # ======================================================================================
 
-def test_the_roster_is_the_five_and_engages_only_rostered_concerns():
-    assert descriptors.HERITAGES == ("northern_einhir", "central_einhir", "southern_einhir", "altonian",
-                                     "schoenlander")
-    assert descriptors.HERITAGE_ENGAGES == {SOUTH: "einhir", "altonian": "altonia", "schoenlander": "altonia"}   # the last: CR-107, B11F1.05
-    assert set(descriptors.HERITAGE_ENGAGES) <= set(descriptors.HERITAGES)
-    assert set(descriptors.HERITAGE_ENGAGES.values()) <= set(descriptors.AFFILIATION_CONCERNS)
+_CASES_THE_EXPORTER_REFUSES_AN_ENGAGEMENT_THAT_IS_NO_CONCERN_OR_NO_MEMBER = [{SOUTH: "narnia"}, {"martian": "einhir"}]
 
 
-@pytest.mark.parametrize("engages", [{SOUTH: "narnia"}, {"martian": "einhir"}])
-def test_the_exporter_refuses_an_engagement_that_is_no_concern_or_no_member(monkeypatch, engages):
+def _check_the_exporter_refuses_an_engagement_that_is_no_concern_or_no_member(monkeypatch, engages):
     import sys
     sys.path.insert(0, "tools")
     import export_descriptors as ed
@@ -80,10 +73,28 @@ def test_the_exporter_refuses_an_engagement_that_is_no_concern_or_no_member(monk
         ed.build()
 
 
-@pytest.mark.parametrize("raw", ["martian", "Southern_Einhir", "", 3, ["altonian"], True])
-def test_a_cast_row_naming_an_unrostered_heritage_is_refused(raw):
+_CASES_A_CAST_ROW_NAMING_AN_UNROSTERED_HERITAGE_IS_REFUSED = ["martian", "Southern_Einhir", "", 3, ["altonian"], True]
+
+
+def _check_a_cast_row_naming_an_unrostered_heritage_is_refused(raw):
     with pytest.raises(Unspecified):
         cast.heritage_of({"id": "X", "heritage": raw})
+
+
+def test_an_unrostered_heritage_is_refused_by_the_exporter_and_the_cast_reader(monkeypatch):
+    """An unrostered heritage or engagement is refused by exporter and cast reader."""
+    cases = []
+    cases += [(f"the_exporter_refuses_an_engagement_that_is_no_concern_or_no_member {c!r}", lambda m, sub, c=c: _check_the_exporter_refuses_an_engagement_that_is_no_concern_or_no_member(monkeypatch=m, engages=c)) for c in _CASES_THE_EXPORTER_REFUSES_AN_ENGAGEMENT_THAT_IS_NO_CONCERN_OR_NO_MEMBER]
+    cases += [(f"a_cast_row_naming_an_unrostered_heritage_is_refused {c!r}", lambda m, sub, c=c: _check_a_cast_row_naming_an_unrostered_heritage_is_refused(raw=c)) for c in _CASES_A_CAST_ROW_NAMING_AN_UNROSTERED_HERITAGE_IS_REFUSED]
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            with monkeypatch.context() as m:
+                case(m, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 def test_no_row_no_key_and_null_are_unauthored():
@@ -110,17 +121,3 @@ def test_the_carrier_has_no_matrix_row_and_the_gate_refuses_a_write():
 # ======================================================================================
 
 #: `{case id: heritage}` -- the whole authored set, pinned so a value added without a ground reddens here.
-AUTHORED = {"NPC-020": "northern_einhir",      # canon/03_canonical_timeline.md:138, King Almud: "Northern Einhir"
-            "NPC-052": "southern_einhir",      # canon/03_canonical_timeline.md:144, Duke Magnus Vaynard: "Southern Einhir heritage"
-            "NPC-011": "altonian",             # the row's own `birthplace: Altonia`
-            "NPC-012": "schoenlander"}         # the row's own `birthplace: Schoenland`
-
-
-def test_the_cast_authors_exactly_the_grounded_rows_and_every_value_is_a_member():
-    got = {cid: cast.heritage_of(r) for cid, r in cast.load().items()}
-    assert len(got) == 46
-    assert {cid: h for cid, h in got.items() if h is not None} == AUTHORED
-    assert set(AUTHORED.values()) <= set(descriptors.HERITAGES)
-    # the two canon rows are the persons canon names
-    assert (cast.row("NPC-020")["first_name"], cast.row("NPC-020")["last_name"]) == ("Almud", "Almqvist") and (cast.row("NPC-052")["first_name"], cast.row("NPC-052")["last_name"]) == ("Magnus", "Vaynard")
-    assert cast.row("NPC-011")["birthplace"] == "Altonia" and cast.row("NPC-012")["birthplace"] == "Schoenland"

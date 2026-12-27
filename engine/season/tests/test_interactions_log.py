@@ -1,8 +1,8 @@
 """ED-IN-0335 -- the interaction audit log (`harness/interactions.py`) observes, and observing changes nothing.
 
 Three controls (the module docstring says what each row holds):
-  1. HASH-EQUAL: `World.content_hash()`, the log length, the draw ordinal and the act-id sequence after two
-     seasons with the chooser watched equal the same run unwatched (seed 0 here; seeds 1-2 under `slow`).
+  1. HASH-EQUAL: `World.content_hash()`, the log length, the draw ordinal and the act-id sequence after a
+     season of two stretches with the chooser watched equal the same run unwatched (seeds 1 and 2).
   2. PLANTED FAILURE: `interactions.same_faction` inverted makes `_assert_finding` fail, so the finding below
      is one the log can be seen to get wrong.
   3. THE FINDING: on the shipped season (`build_realm(FINDING_SEED)`, season 1), the first audited row whose candidate was chosen
@@ -20,18 +20,10 @@ from ..queries import person_q, world_q
 from ..state.carriers import Claim, Person, Question
 
 
-#: The seed the finding is read on. Seed 0 was the reading until B21.54 moved the shipped season: at B21.99's closing tree, seeds 0 to 15, one season,
-#: audit one row at seed 1 (no chosen contested verb), two at seed 5 and two at seed 12, nothing at the other thirteen. Read at the act (B21 close),
-#: seed 5 holds too (it failed against the end-of-season world, its `capture` having taken the target's faction).
-# B11 merge with main: re-read again on the merged tree (seeds 0 to 15, one season, `PYTHONHASHSEED=0`): seeds 0 and 5 audit a row whose chosen verb declares `contests:`
-# (two rows and three), seed 1 and seed 12 one row each with none chosen, nothing at the other twelve. Seed 0, the original reading, holds the finding again.
-# B42 follow-up, merged with main's B43: the `READ_K` recalibration (0.5 -> 0.025) and B43's budget change together left NO audited row at seeds 0 to 15, one season
-# (`PYTHONHASHSEED=0`; `main` alone and this branch before the merge each hold seed 0's row, the pair together does not), so the finding is read on two seasons:
-# seeds 0, 1 and 2 audit nothing at two seasons, seed 3 audits one row whose chosen verb is `challenge`.
-# B25 RE-PICK (merged with main's B42 and B43, 2026-12-12): with B25's changes the pair above reads seeds 0, 1 and 3 at two seasons with NO audited row and seed 2 with four
-# (`I.run(s, 2)` then `I.audit`, seeds 0-3, `PYTHONHASHSEED=0`, run once and not kept): the first with a row is taken. [ASSUMPTION; medium; Jordan to correct; revert: seed 3.]
-FINDING_SEED = 2
-FINDING_SEASONS = 2
+#: The seed the finding is read on, one season of two stretches (`Fixtures season_laps`, shipped 5). It has been re-picked at some batches as the season moved; READ in the ninety-day season: seed 0 audits
+#: 10 rows and calls nobody to a court, seed 1 audits 5 (each one's candidate chosen) and calls 5 people to one, and the tests below need both.
+FINDING_SEED = 1
+FINDING_SEASONS = 1
 
 
 @pytest.fixture(scope="module")
@@ -53,7 +45,9 @@ def season_one():
         return out
     mp = pytest.MonkeyPatch()
     mp.setattr(I, "relation", spy)
-    from engine.season.data.fixtures import DEFAULT_FIXTURES as _DF
+    from engine.season.data.fixtures import DEFAULT_FIXTURES as _DF, REALM_FIXTURES as _RF
+    for fixtures in (_DF, _RF):
+        mp.setitem(fixtures._v, "season_laps", 2)
     mp.setitem(_DF._v, "stock_report", "crossing")   # the control: B12c.34's shipped `season` deposits a `stores:grain` claim that moves which rows are audited
     try:
         w, d, rows = I.run(FINDING_SEED, FINDING_SEASONS)
@@ -120,7 +114,7 @@ def test_the_re_read_table_is_the_choosers(season_one):
     delib = [r for r in rows if r["kind"] == "deliberation" and r["table_check"]]
     assert sum(r["table_check"]["returned_acts"] for r in delib) > 0
     assert sum(r["table_check"]["unmatched"] for r in delib) == 0
-    # v17 M.D6: the one act the chooser returns that it did not rank: the road to a court the person is called to. Some are, in these two seasons, and nobody's deliberation holds two.
+    # v17 M.D6: the one act the chooser returns that it did not rank: the road to a court the person is called to. Some are, in this season, and nobody's deliberation holds two.
     roads = [r["table_check"]["to_court"] for r in delib]
     assert sum(roads) >= 1 and max(roads) == 1
     acts = [r for r in rows if r["kind"] == "act"]
@@ -130,6 +124,7 @@ def test_the_re_read_table_is_the_choosers(season_one):
     assert all(chose[r["deliberation"]] == r["actor"] and r["candidate"]["chosen"] and r["candidate"]["verb"] == r["verb"] for r in acts)
 
 
+@pytest.mark.stretches(2)
 def test_the_logged_scores_are_the_choosers_own_and_carry_the_believed_odds_factor(monkeypatch):
     """B09.13: the log scores nothing; its candidate table is what `make_chooser(watch=...)` handed it. The membership
     check cannot see a score, so this reads them: a transparent spy on the game's own `score_terms` records every tuple the
@@ -162,8 +157,8 @@ def test_the_logged_scores_are_the_choosers_own_and_carry_the_believed_odds_fact
 
 
 def _hash_arm(seed: int) -> None:
-    off, _, _ = I.run(seed, 2, observe=False)
-    on, _, rows = I.run(seed, 2)
+    off, _, _ = I.run(seed, 1, observe=False)
+    on, _, rows = I.run(seed, 1)
     assert rows
     assert on.content_hash() == off.content_hash()
     assert len(on.log) == len(off.log)
@@ -173,7 +168,7 @@ def _hash_arm(seed: int) -> None:
 
 
 
-@pytest.mark.slow
+@pytest.mark.stretches(2)
 @pytest.mark.parametrize("seed", [1, 2])
 def test_observing_changes_nothing_other_seeds(seed):
     _hash_arm(seed)

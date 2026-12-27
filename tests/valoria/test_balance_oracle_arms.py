@@ -31,11 +31,13 @@ survivor ratio and floored at 1). Both are read by exactly one call site,
 """
 from __future__ import annotations
 
+import pytest
+
 from engine.season.data.rosters import FIELD_CASUALTY_MODELS
 from engine.season.harness import arms as oracle
 
 
-def test_the_live_arms_are_two_distinct_registered_fixture_values():
+def _case_the_live_arms_are_two_distinct_registered_fixture_values():
     """The construction-only check: exactly two arms, both real `field_casualty_models` members,
     and they differ. Two arms with the same value would be a fake control, not a null result —
     the same property `tools/balance_oracle.py`'s own test asserted of its arm count."""
@@ -47,7 +49,7 @@ def test_the_live_arms_are_two_distinct_registered_fixture_values():
         f"({sorted(FIELD_CASUALTY_MODELS)})")
 
 
-def test_two_proportion_z_generalises_the_equal_n_case():
+def _case_two_proportion_z_generalises_the_equal_n_case():
     """`tools/balance_oracle.py`'s original assumed one shared `n`. This one takes two, and the
     equal-`n` call must reduce to exactly the old formula (checked against a hand-computed value)
     rather than silently changing what a shared-`n` caller gets."""
@@ -58,7 +60,7 @@ def test_two_proportion_z_generalises_the_equal_n_case():
     assert abs(z_new - z_expected) < 1e-9
 
 
-def test_two_proportion_z_is_degenerate_safe():
+def _case_two_proportion_z_is_degenerate_safe():
     """An empty arm (zero acts) must not raise a `ZeroDivisionError` — the same defensive shape
     the original's pooled-rate guard had, extended to the new per-arm denominators."""
     assert oracle.two_proportion_z(0, 0, 5, 10) == 0.0
@@ -66,7 +68,21 @@ def test_two_proportion_z_is_degenerate_safe():
     assert oracle.two_proportion_z(0, 10, 0, 10) == 0.0   # pooled rate 0 -- degenerate
 
 
-def test_an_arm_resolves_to_a_fixtures_and_a_build_half_against_literal_pairs():
+def test_two_proportion_z_value_and_degenerate_arms():
+    """two_proportion_z gives the hand-computed value and 0.0 on an empty arm."""
+    failures = []
+    try:
+        _case_two_proportion_z_generalises_the_equal_n_case()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("two_proportion_z_generalises_the_equal_n_case", str(e)))
+    try:
+        _case_two_proportion_z_is_degenerate_safe()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("two_proportion_z_is_degenerate_safe", str(e)))
+    assert not failures, failures
+
+
+def _case_an_arm_resolves_to_a_fixtures_and_a_build_half_against_literal_pairs():
     """CR-14 (iv): `run_arm` takes the shipped `field_casualty_model` string or a mapping with a
     `fixtures` half (swept onto the built world) and a `build` half (kwargs of `build_realm`). The
     one resolver is asked against LITERAL pairs, with no world built; swapping the halves in the
@@ -81,7 +97,7 @@ def test_an_arm_resolves_to_a_fixtures_and_a_build_half_against_literal_pairs():
     assert resolve({}) == ({}, {})
 
 
-def test_an_arm_names_only_a_build_kwarg_or_a_fixture_half():
+def _case_an_arm_names_only_a_build_kwarg_or_a_fixture_half():
     """A build key `build_realm` does not take, or a third half, is refused by name before any world
     is built (a `TypeError` out of `build_realm` mid-run would name nothing)."""
     import pytest
@@ -94,7 +110,7 @@ def test_an_arm_names_only_a_build_kwarg_or_a_fixture_half():
     assert "seed" not in oracle.BUILD_KWARGS and "guards" in oracle.BUILD_KWARGS
 
 
-def test_an_arm_naming_an_unregistered_fixture_is_refused_not_run_as_a_null_arm():
+def _case_an_arm_naming_an_unregistered_fixture_is_refused_not_run_as_a_null_arm():
     """`Fixtures.sweep` writes any name; `run_arm` reads the name first (`Fixtures.get`), so a typo
     raises `Ungraded` instead of running an arm identical to its control."""
     import pytest
@@ -103,9 +119,41 @@ def test_an_arm_naming_an_unregistered_fixture_is_refused_not_run_as_a_null_arm(
         oracle.run_arm({"fixtures": {"field_casualty_modle": "total"}}, 1, 0, 1)
 
 
-def test_the_shipped_arms_still_resolve_through_the_string_form():
+def test_an_arm_resolves_to_its_halves_or_is_refused():
+    """An arm resolves to fixture and build halves, and an unknown key is refused."""
+    failures = []
+    try:
+        _case_an_arm_resolves_to_a_fixtures_and_a_build_half_against_literal_pairs()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("an_arm_resolves_to_a_fixtures_and_a_build_half_against_literal_pairs", str(e)))
+    try:
+        _case_an_arm_names_only_a_build_kwarg_or_a_fixture_half()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("an_arm_names_only_a_build_kwarg_or_a_fixture_half", str(e)))
+    try:
+        _case_an_arm_naming_an_unregistered_fixture_is_refused_not_run_as_a_null_arm()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("an_arm_naming_an_unregistered_fixture_is_refused_not_run_as_a_null_arm", str(e)))
+    assert not failures, failures
+
+
+def _case_the_shipped_arms_still_resolve_through_the_string_form():
     """`ARMS`, `main` and `two_proportion_z` are untouched: every shipped arm value is a `str` and
     resolves to the one fixture it always swept."""
     for model in oracle.ARMS.values():
         assert isinstance(model, str)
         assert oracle._resolve_arm(model) == ({"field_casualty_model": model}, {})
+
+
+def test_the_live_arms_are_two_distinct_values_in_the_string_form():
+    """The two shipped arms are distinct registered values that resolve to their one fixture."""
+    failures = []
+    try:
+        _case_the_live_arms_are_two_distinct_registered_fixture_values()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_live_arms_are_two_distinct_registered_fixture_values", str(e)))
+    try:
+        _case_the_shipped_arms_still_resolve_through_the_string_form()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_shipped_arms_still_resolve_through_the_string_form", str(e)))
+    assert not failures, failures

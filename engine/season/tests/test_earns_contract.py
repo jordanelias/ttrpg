@@ -32,9 +32,7 @@ def test_a_change_mixing_none_and_named_earns_is_refused():
     # a tuple of kinds is a named earns too
     with pytest.raises(InstrumentDefect):
         Change((plain, Subject.entity("rungs", "R-many", earns=("x", "y"))), _noop)
-
-
-def test_the_refusal_is_the_mix_alone():
+    # the control: the refusal is the mix alone.
     a, b = Subject.entity("rungs", "A"), Subject.entity("rungs", "B")
     na, nb = Subject.entity("rungs", "A", earns="x"), Subject.entity("rungs", "B", earns="y")
     checked = 0

@@ -21,32 +21,27 @@ import ci_common  # noqa: E402
 import export_composition as ec  # noqa: E402
 
 
-def test_a_provider_module_not_on_the_list_reds_driver_construction(monkeypatch):
+def test_a_provider_table_that_disagrees_with_the_list_reds_driver_construction(monkeypatch):
     SeasonDriver(P.tiny_world())                                   # control: the shipped providers construct
-    monkeypatch.setitem(PROVIDERS, ("contest", "rogue_module"), lambda *a, **k: None)
-    with pytest.raises(ShapeGap, match=r"\('contest', 'rogue_module'\).*on no `providers:` cell"):
-        SeasonDriver(P.tiny_world())
+    with monkeypatch.context() as m:                               # a provider on no list
+        m.setitem(PROVIDERS, ("contest", "rogue_module"), lambda *a, **k: None)
+        with pytest.raises(ShapeGap, match=r"\('contest', 'rogue_module'\).*on no `providers:` cell"):
+            SeasonDriver(P.tiny_world())
+    with monkeypatch.context() as m:                               # a listed pair nobody registered
+        # the one pair no other refusal reads: nothing but the list says `believed_estimate` for the field must exist
+        m.delitem(PROVIDERS, ("believed_estimate", "mass_battle"))
+        with pytest.raises(ShapeGap, match=r"\('believed_estimate', 'mass_battle'\).*no registered provider"):
+            SeasonDriver(P.tiny_world())
 
 
-def test_a_listed_pair_with_no_provider_reds_driver_construction(monkeypatch):
-    # the one pair no other refusal reads: nothing but the list says `believed_estimate` for the field must exist
-    monkeypatch.delitem(PROVIDERS, ("believed_estimate", "mass_battle"))
-    with pytest.raises(ShapeGap, match=r"\('believed_estimate', 'mass_battle'\).*no registered provider"):
-        SeasonDriver(P.tiny_world())
-
-
-def test_a_status_outside_the_roster_is_refused_by_the_exporter():
+def test_the_exporter_refuses_a_bad_status_and_a_pair_two_rows_claim():
     contracts = ci_common.load_yaml(ec.SRC, default=None)
     assert ec.validate_status(contracts) == []                      # control: the shipped rows are inside the roster
     planted = copy.deepcopy(contracts)
     planted["modules"][0]["status"] = "mostly_extracted"
     fails = ec.validate_status(planted)
     assert fails and "mostly_extracted" in fails[0] and planted["modules"][0]["module"] in fails[0], fails
-
-
-def test_the_exporter_refuses_a_provider_pair_two_rows_claim():
-    contracts = ci_common.load_yaml(ec.SRC, default=None)
-    roles = contracts["composition_roles"]
+    roles = copy.deepcopy(contracts)["composition_roles"]
     claimed = next((r, row["providers"][0]) for r, row in roles.items() if row.get("providers"))
     other = next(r for r in roles if r != claimed[0])
     roles[other] = dict(roles[other], providers=list(roles[other].get("providers") or []) + [claimed[1]])

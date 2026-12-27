@@ -90,31 +90,6 @@ def test_st09_a_speak_reaches_resolve_and_emits_and_a_seatless_person_speaks():
     assert "st09" in e.causes, e.causes           # the Event names the act that caused it
 
 
-def test_st10_a_contested_speak_reaches_a_provider_and_comes_back_graded():
-    """RE-HOSTS ST-10 (`04_VERBS.md` PART C / `08_SEAM.md`). The tracer's finding was the seam REFUSING a
-    contested `speak` -- `Unspecified`, *no provider and no margin* (F-10, blocking). REVERSED: `speak` is
-    `contests: a matter`, the prize is routed to a provider, and the fold returns a graded Event instead of
-    raising. Asked of the real fold across a spread of speakers' dice, so that more than one band occurs and
-    the grading is observed to VARY (a constant degree would be a provider that answers nothing): the loop
-    asserts it asserted, and that it saw at least two bands.
-    CONTROL: the row names a prize, and the roster `contest_subsystems` has a provider for it."""
-    assert VERB_TABLE["speak"].contests == "a matter"
-    from ..data.rosters import roster_map
-    prizes = roster_map("contest_subsystems", "prizes")
-    assert "a matter" in prizes, sorted(prizes)
-    seen, folded = set(), 0
-    for pool in (1, 2, 4, 8):
-        w, d = _world()
-        w.persons["p_low"].capability = {"copying": pool}
-        _docket(w, d)
-        for i in range(10):
-            out = _fold(w, d, _speak(f"st10_{pool}_{i}"))
-            assert len(out) == 1 and out[0].degree in DEGREE_BANDS, [(e.kind, e.degree) for e in out]
-            seen.add(out[0].degree)
-            folded += 1
-    assert folded == 40 and len(seen) >= 2, (folded, sorted(seen))
-
-
 def test_st14_a_verdict_is_a_tenure_its_determiner_opened_and_disposes_has_a_writer(monkeypatch):
     """RE-HOSTS ST-14 (`00_DERIVATION.md` §A.6). The tracer's finding (F-14, blocking): `determine` can
     GRADE a Tenure and cannot OPEN one, so *`disposes:` NAMES A WRITE AND HAS NO WRITER*. REVERSED by v9

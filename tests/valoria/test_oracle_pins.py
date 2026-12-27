@@ -29,6 +29,12 @@ def _pins():
     return json.loads(Path(eop.OUT).read_text(encoding='utf-8'))
 
 
+def _current():
+    """The committed pins with the cheap half (the registries' digests, the primitives) read off the tree as it stands. `check` stops at the first half that differs, so a tree whose pins are owed a
+    rebuild would answer every question about the seeded half with the registries; whether the committed cheap half is current is `test_the_committed_pins_check_current`'s alone."""
+    return {**_pins(), **eop.static_blocks(ROOT, eop.registry_paths(ROOT))}
+
+
 def _echo(pins):
     """A seed runner that hands back the artifact's own block for (block name, seed): only the comparison is under test."""
     return lambda name, seed: copy.deepcopy(pins[name]['seeds'][str(seed)])
@@ -44,7 +50,7 @@ def test_the_committed_pins_check_current():
 
 
 def test_check_reds_on_a_hand_edited_pin():
-    pins = _pins()
+    pins = _current()
     edited = copy.deepcopy(pins)
     row = edited['primitives']['h'][0]
     row[-1] = ('0' if row[-1][0] != '0' else '1') + row[-1][1:]
@@ -53,7 +59,7 @@ def test_check_reds_on_a_hand_edited_pin():
 
 
 def test_check_reds_on_an_edited_draw_vector():
-    pins = _pins()
+    pins = _current()
     edited = copy.deepcopy(pins)
     u = edited['primitives']['draw']['u'][0]
     u[2] = '3ff0000000000000'
@@ -65,7 +71,7 @@ def test_check_reds_on_an_edited_draw_vector():
 
 
 def test_check_reds_on_an_edited_slice_pin():
-    pins = _pins()
+    pins = _current()
     edited = copy.deepcopy(pins)
     edited['slice2']['seeds']['0']['hash'] = '0' * 32
     problems = _check(edited, _echo(pins))
@@ -77,7 +83,7 @@ def test_check_reds_on_an_edited_slice_pin():
 
 def test_check_reds_when_the_game_moves_and_the_pins_do_not():
     """The runner stands for the game: one seed's no-act hash moved, the stored pin did not."""
-    pins = _pins()
+    pins = _current()
     moved = _echo(pins)
 
     def runner(name, seed):
@@ -91,7 +97,7 @@ def test_check_reds_when_the_game_moves_and_the_pins_do_not():
 
 
 def test_check_reds_on_a_registry_row_changed_without_a_rebuild(tmp_path):
-    pins = _pins()
+    pins = _current()
     paths = eop.registry_paths(ROOT)
     name = next(n for n in paths if n.endswith('composition.json'))
     doc = json.loads(Path(paths[name]).read_text(encoding='utf-8'))
@@ -109,7 +115,7 @@ def test_check_reds_on_a_registry_row_changed_without_a_rebuild(tmp_path):
 
 
 def test_the_surface_block_content_hash_equals_slice_two():
-    pins = _pins()
+    pins = _current()
     checked = 0
     for seed in ('0', '1', '2'):
         assert pins['surface']['seeds'][seed]['content_hash'] == pins['slice2']['seeds'][seed]['hash']

@@ -60,24 +60,42 @@ def _seed_where(low: bool, stores=None) -> int:
     raise AssertionError("no seed in 200 draws the wanted band with a tick-1 shortfall")
 
 
-def test_a_lowest_member_draw_then_a_shortfall_reads_one_sh_a_season_later():
+def _case_a_lowest_member_draw_then_a_shortfall_reads_one_sh_a_season_later():
     w, ticks = _two_barriers(_seed_where(low=True))
     assert 1 in ticks, "the town must log a shortfall at tick 1, or this reads nothing"
     assert H.natural_shocks(w) == {(TERRITORY, 1)}
 
 
-def test_the_same_draw_with_a_full_larder_reads_none():
+def _case_the_same_draw_with_a_full_larder_reads_none():
     w, ticks = _two_barriers(_seed_where(low=True), FULL)    # FULL never runs short, so this seed is read for its draw alone
     assert not ticks
     assert H.natural_shocks(w) == frozenset()
 
 
-def test_a_shortfall_at_a_middle_or_high_draw_reads_none():
+def _case_a_shortfall_at_a_middle_or_high_draw_reads_none():
     seed = _seed_where(low=False, stores={})
     w, ticks = _two_barriers(seed, {})
     assert 1 in ticks
     assert world_q.season_band_of(w, TERRITORY, 0) not in _lowest_bands()
     assert H.natural_shocks(w) == frozenset()
+
+
+def test_a_natural_shock_needs_a_lowest_draw_and_a_shortfall():
+    """A natural shock is read only when a lowest-band draw is followed by a shortfall."""
+    failures = []
+    try:
+        _case_a_lowest_member_draw_then_a_shortfall_reads_one_sh_a_season_later()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_lowest_member_draw_then_a_shortfall_reads_one_sh_a_season_later", str(e)))
+    try:
+        _case_the_same_draw_with_a_full_larder_reads_none()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_same_draw_with_a_full_larder_reads_none", str(e)))
+    try:
+        _case_a_shortfall_at_a_middle_or_high_draw_reads_none()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_shortfall_at_a_middle_or_high_draw_reads_none", str(e)))
+    assert not failures, failures
 
 
 def test_season_factor_of_with_no_tick_is_todays_value():
@@ -123,7 +141,7 @@ def _counted(w, e):
     return act, residue
 
 
-def test_a_restraint_through_a_church_seat_reads_ch():
+def _case_a_restraint_through_a_church_seat_reads_ch():
     w, e = _arrest_through(CHURCH)
     before = w.content_hash()
     act, residue = _counted(w, e)
@@ -131,7 +149,7 @@ def test_a_restraint_through_a_church_seat_reads_ch():
     assert w.content_hash() == before                                   # the reading writes nothing
 
 
-def test_the_same_restraint_through_a_secular_seat_lands_in_the_labelled_residue():
+def _case_the_same_restraint_through_a_secular_seat_lands_in_the_labelled_residue():
     w, e = _arrest_through(SECULAR)
     act, residue = _counted(w, e)
     assert not act and residue == {("arrest.made", "arrest", None): 1}
@@ -139,17 +157,40 @@ def test_the_same_restraint_through_a_secular_seat_lands_in_the_labelled_residue
     assert "arrest, not through a church seat (BR, CA, PU kind-only)" in H.report(m)
 
 
-def test_a_second_ecclesiastical_faction_reads_ch_with_no_edit(monkeypatch):
+def _case_a_second_ecclesiastical_faction_reads_ch_with_no_edit(monkeypatch):
     w, e = _arrest_through(SCHISM)
     assert _counted(w, e)[0] == Counter()                               # not yet a church: Altonia has no template
     monkeypatch.setitem(ROLE_TEMPLATE_OF, SCHISM, "ecclesiastical")     # a roster row, not a code edit
     assert _counted(w, e)[0] == {("CH", None): 1}
 
 
-def test_the_strand_reading_keeps_the_kind_only_codes_of_an_arrest_and_adds_ch_only_through_a_church_seat():
+def _case_the_strand_reading_keeps_the_kind_only_codes_of_an_arrest_and_adds_ch_only_through_a_church_seat():
     church, secular = (_arrest_through(f) for f in (CHURCH, SECULAR))
     assert H.move_codes(secular[1], H.readers_for(secular[0])) == ["BR", "CA", "PU"]
     assert H.move_codes(church[1], H.readers_for(church[0])) == ["BR", "CA", "CH", "PU"]
+
+
+def test_a_restraint_reads_ch_only_through_a_church_seat(monkeypatch):
+    """An arrest reads CH only through a seat of an ecclesiastical faction, and keeps its kind-only codes."""
+    failures = []
+    try:
+        _case_a_restraint_through_a_church_seat_reads_ch()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_restraint_through_a_church_seat_reads_ch", str(e)))
+    try:
+        _case_the_same_restraint_through_a_secular_seat_lands_in_the_labelled_residue()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_same_restraint_through_a_secular_seat_lands_in_the_labelled_residue", str(e)))
+    try:
+        with monkeypatch.context() as m:
+            _case_a_second_ecclesiastical_faction_reads_ch_with_no_edit(m)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_second_ecclesiastical_faction_reads_ch_with_no_edit", str(e)))
+    try:
+        _case_the_strand_reading_keeps_the_kind_only_codes_of_an_arrest_and_adds_ch_only_through_a_church_seat()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_strand_reading_keeps_the_kind_only_codes_of_an_arrest_and_adds_ch_only_through_a_church_seat", str(e)))
+    assert not failures, failures
 
 
 # ---- B21s.04: the kinds the game emits, a leader dying, and a closing read by the verb that closed it ----------------------------------------

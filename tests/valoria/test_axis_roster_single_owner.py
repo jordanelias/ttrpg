@@ -1,3 +1,4 @@
+import pytest
 """The ethical-axis set has ONE owner, and this fails if a second one appears.
 
 WHY THIS GUARD EARNS ITS EXISTENCE (CLAUDE.md §0.1 pt 5, the load-bearing predicate). The artifact
@@ -62,7 +63,7 @@ def _py_files():
                     yield os.path.join(dirpath, fn)
 
 
-def test_both_readers_resolve_to_the_same_object():
+def _case_both_readers_resolve_to_the_same_object():
     """`is`, not `==`. Equal-but-separate is exactly the state this guard exists to end.
 
     ⚠ ONE OF THE TWO READERS RETIRED (2026-09-16, ED-IN-0232). `keys.py::AXES` was the other arm,
@@ -89,7 +90,7 @@ def test_both_readers_resolve_to_the_same_object():
         'changes the count, update this line WITH its citation rather than loosening it')
 
 
-def test_the_roster_row_points_at_the_owner_and_carries_no_literal():
+def _case_the_roster_row_points_at_the_owner_and_carries_no_literal():
     """The `values:` list must not come back — that IS the second roster, in YAML."""
     from engine.season.data.rosters import _ROSTERS
     row = _ROSTERS.get('pursuit_axes') or {}
@@ -106,7 +107,7 @@ def test_the_roster_row_points_at_the_owner_and_carries_no_literal():
         'importing AXES directly is what keeps that data-side bar alive')
 
 
-def test_no_second_axis_roster_in_code():
+def _case_no_second_axis_roster_in_code():
     """A literal holding 2+ canonical axis names is a re-hardcoded roster.
 
     Dict literals are inspected on BOTH halves, for the reason the Conviction guard records: a
@@ -148,3 +149,21 @@ def test_no_second_axis_roster_in_code():
         'engine.substrate.descriptors.AXES — read it, do not retype it:\n  '
         + '\n  '.join(offenders)
     )
+
+
+def test_the_axis_roster_has_one_owner():
+    """The axis roster is one object, pointed at by its row, with no second literal in code."""
+    failures = []
+    try:
+        _case_both_readers_resolve_to_the_same_object()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("both_readers_resolve_to_the_same_object", str(e)))
+    try:
+        _case_the_roster_row_points_at_the_owner_and_carries_no_literal()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_roster_row_points_at_the_owner_and_carries_no_literal", str(e)))
+    try:
+        _case_no_second_axis_roster_in_code()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("no_second_axis_roster_in_code", str(e)))
+    assert not failures, failures

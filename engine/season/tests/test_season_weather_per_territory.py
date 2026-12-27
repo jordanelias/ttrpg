@@ -233,7 +233,7 @@ def test_spell_is_a_function_of_seed_year_region():
     assert world_q.season_spell(_spell_world(5), "terr_a") in SPELLS
 
 
-def test_spell_table_without_season_table_refused():
+def _check_spell_table_without_season_table_refused():
     with pytest.raises(Unspecified) as e:
         check_season_weather((), SPELLS)
     assert "season_spell_draw" in str(e.value)
@@ -243,10 +243,20 @@ def test_spell_table_without_season_table_refused():
     check_season_weather(SPREAD, SPELLS)           # non-vacuity: the table beside it is not refused
 
 
-def test_season_table_length_must_equal_the_year():
+def _check_season_table_length_must_equal_the_year():
     with pytest.raises(Unspecified) as e:
         check_season_weather(SPREAD[:-1], ())
     assert "season_factor_draw" in str(e.value)
+
+
+def test_a_season_weather_table_of_the_wrong_shape_is_refused():
+    failures = []
+    for check in (_check_spell_table_without_season_table_refused, _check_season_table_length_must_equal_the_year):
+        try:
+            check()
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{check.__name__}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_ore_and_timber_ignore_the_weather():

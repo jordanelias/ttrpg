@@ -85,11 +85,11 @@ def _check(w, mutate, expect_n):
         undo()
 
 
-def test_a_nothing_moved(realm):
+def _case_a_nothing_moved(realm):
     _check(realm, lambda w: (lambda: None), 0)
 
 
-def test_b_one_field_assigned(realm):
+def _case_b_one_field_assigned(realm):
     def m(w):
         t = _holder(w).tenures[0]
         old = t.until
@@ -98,7 +98,7 @@ def test_b_one_field_assigned(realm):
     _check(realm, m, 1)
 
 
-def test_c_the_payload_mutated_in_place(realm):
+def _case_c_the_payload_mutated_in_place(realm):
     # the in-place mutation happens AFTER the snapshot, on a payload the snapshot copied
     p = _holder(realm)
     t = p.tenures[0]
@@ -114,7 +114,7 @@ def test_c_the_payload_mutated_in_place(realm):
         t.payload = old
 
 
-def test_d_a_tenure_opened(realm):
+def _case_d_a_tenure_opened(realm):
     def m(w):
         p = _holder(w)
         n = Tenure("t_diff_open", p.id, "x", "hold", since=0)
@@ -123,7 +123,7 @@ def test_d_a_tenure_opened(realm):
     _check(realm, m, 1)
 
 
-def test_e_a_tenure_removed_with_its_holder(realm):
+def _case_e_a_tenure_removed_with_its_holder(realm):
     def m(w):
         p = _holder(w)
         gone = p.tenures.pop()
@@ -131,7 +131,7 @@ def test_e_a_tenure_removed_with_its_holder(realm):
     _check(realm, m, 0)
 
 
-def test_f_one_removed_one_opened_at_equal_length(realm):
+def _case_f_one_removed_one_opened_at_equal_length(realm):
     def m(w):
         p = _holder(w)
         gone = p.tenures.pop()
@@ -141,7 +141,7 @@ def test_f_one_removed_one_opened_at_equal_length(realm):
     _check(realm, m, 1)
 
 
-def test_g_the_store_reordered(realm):
+def _case_g_the_store_reordered(realm):
     def m(w):
         p = _holder(w)
         p.tenures[0], p.tenures[1] = p.tenures[1], p.tenures[0]
@@ -149,7 +149,7 @@ def test_g_the_store_reordered(realm):
     _check(realm, m, 0)
 
 
-def test_h_term_and_payload_together(realm):
+def _case_h_term_and_payload_together(realm):
     def m(w):
         t = _holder(w).tenures[0]
         old = (t.payload, t.since)
@@ -159,7 +159,7 @@ def test_h_term_and_payload_together(realm):
     _check(realm, m, 1)
 
 
-def test_i_a_tenure_opened_at_the_very_end_of_the_store(realm):
+def _case_i_a_tenure_opened_at_the_very_end_of_the_store(realm):
     """The identity walk sees only the snapshot's length of the store: an opened Tenure last in the
     walk leaves every earlier one aligned, so only the length check catches it."""
     def m(w):
@@ -169,7 +169,7 @@ def test_i_a_tenure_opened_at_the_very_end_of_the_store(realm):
     _check(realm, m, 1)
 
 
-def test_j_a_tenure_removed_from_the_very_end_of_the_store(realm):
+def _case_j_a_tenure_removed_from_the_very_end_of_the_store(realm):
     w = realm
     n = Tenure("t_diff_tail_gone", "nobody", "x", "hold", since=0)
     w._unowned.append(n)
@@ -181,6 +181,20 @@ def test_j_a_tenure_removed_from_the_very_end_of_the_store(realm):
     finally:
         if n in w._unowned:
             w._unowned.remove(n)
+
+
+SHAPES = (_case_a_nothing_moved, _case_b_one_field_assigned, _case_c_the_payload_mutated_in_place, _case_d_a_tenure_opened, _case_e_a_tenure_removed_with_its_holder, _case_f_one_removed_one_opened_at_equal_length, _case_g_the_store_reordered, _case_h_term_and_payload_together, _case_i_a_tenure_opened_at_the_very_end_of_the_store, _case_j_a_tenure_removed_from_the_very_end_of_the_store)
+
+
+def test_the_diff_equals_the_reference_on_every_shape_a_write_leaves(realm):
+    """Clauses (a)-(j), each undoing its own edit on the shared realm."""
+    failures = []
+    for case in SHAPES:
+        try:
+            case(realm)
+        except AssertionError as e:
+            failures.append(f"{case.__name__}: {e}")
+    assert not failures, failures
 
 
 # --- THE SHADOW AND THE VERSION -------------------------------------------------------------------
@@ -272,6 +286,7 @@ def test_l_a_field_moved_behind_setattr_is_invisible_to_the_diff_and_loud_at_the
         t.__dict__["until"] = old
 
 
+@pytest.mark.stretches(2)
 def test_m_a_clean_realm_passes_the_barrier_check_before_and_after_a_season(monkeypatch):
     """The barrier check runs, against a live shadow, at least once while the season plays (the store's last write may reshape it and drop the shadow, so the season's end is not the place to read it)."""
     from ..state.world import World

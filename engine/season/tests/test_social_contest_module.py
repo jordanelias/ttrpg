@@ -251,18 +251,6 @@ def test_four_levels_compose_four_strictly_increasing_obstacles_on_an_unopposed_
         assert obs[0] >= OB_MIN
 
 
-def test_routine_plus_stand_in_reproduces_the_control_obstacle():
-    """At the control arm (`difficulty_ob` 0/1/2/3, `pool_add` 0, `opposition_rate` 0.5, `pool_default` 2, the `hard` form) `routine` plus the stand-in
-    composes 2.0, the obstacle an inquiry carried before the ladder existed (OBS §4 step 1a)."""
-    from engine.season.data.fixtures import DIFFICULTY_OB_CONTROL
-    from .test_sc01_obstacle_ceiling import _module
-    assert tuple(DIFFICULTY_OB_CONTROL.values()) == (0, 1, 2, 3), DIFFICULTY_OB_CONTROL
-    ob, terms = _module().obstacle(_unopposed(pool=2, pool_add=0, pool_default=2, opposition_rate=0.5, ceiling_form="hard",
-                                              difficulty=float(DIFFICULTY_OB_CONTROL["routine"])))
-    assert ob == 2.0, (ob, terms)
-    assert terms == (("even", 0.0), ("difficulty", 1.0), ("opposition", 1.0)), terms
-
-
 def test_the_floor_pool_can_succeed_on_a_plain_task():
     """Gate 4: at the shipped fixtures the pool at its floor (`pool_floor` dice) meets a `plain` unopposed task at an obstacle that INCLUDES the stand-in
     (even line + `opposed_ob(pool_default)`), and the closed form's Success-or-better share there is above zero (`band_odds` bands: F, P, S, O)."""

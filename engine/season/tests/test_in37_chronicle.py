@@ -59,7 +59,7 @@ def driven():
 
 # ---- (1) the render writes nothing to the World --------------------------------------------------
 
-def test_the_render_changes_nothing_in_the_world(driven):
+def _case_the_render_changes_nothing_in_the_world(driven):
     """The render AND its selection (CR-68: `arc.consequence_acts`, the cut handed to `storybar.read`, the
     pick over the cut rows) change nothing: content hash, log length and write list are equal after."""
     w, d, bounds = driven
@@ -99,11 +99,25 @@ def _writes_found(source: str) -> list:
     return found
 
 
-def test_the_module_imports_no_write_constructor_and_calls_no_write():
+def _case_the_module_imports_no_write_constructor_and_calls_no_write():
     planted = "from ..state.gate import Token\nw.write('x', Token(), None)\nw.add_tenure(t)\n"
     assert len(_writes_found(planted)) >= 3, "the checker cannot see a planted write; it is absent"
     src = Path(CH.__file__).read_text(encoding="utf-8")
     assert _writes_found(src) == []
+
+
+def test_the_chronicle_reads_and_writes_nothing(driven):
+    """The render and its selection change nothing, and the module holds no write call or token."""
+    failures = []
+    try:
+        _case_the_render_changes_nothing_in_the_world(driven)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_render_changes_nothing_in_the_world", str(e)))
+    try:
+        _case_the_module_imports_no_write_constructor_and_calls_no_write()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_module_imports_no_write_constructor_and_calls_no_write", str(e)))
+    assert not failures, failures
 
 
 # ---- (3) a real seeded render is followable ------------------------------------------------------
@@ -196,7 +210,7 @@ def test_a_line_for_a_need_act_says_what_it_pursued():
     assert [l["why"] for l in CH.lines(log, act_of, rows, persons, None, props)] == ["", "", ""]    # and no act store, nothing
 
 
-def test_the_walk_back_takes_the_antecedent_one_level_shallower_not_the_first_sorted():
+def _case_the_walk_back_takes_the_antecedent_one_level_shallower_not_the_first_sorted():
     """An end act with TWO cross antecedents: `b0` (depth 1) sorts before `c2` (depth 2). The walk back
     must take `c2`, the one at depth d - 1, so the chain is three acts long and not two."""
     acts = {i: NS(id=i, actor=p, verb="speak") for i, p in
@@ -278,7 +292,7 @@ def _actors(lines):
     return [l.split("|")[1].strip().split()[0] for l in lines]
 
 
-def test_a_depth_3_consequence_chain_outranks_a_depth_5_chain_of_refusals(monkeypatch, capsys):
+def _case_a_depth_3_consequence_chain_outranks_a_depth_5_chain_of_refusals(monkeypatch, capsys):
     out = _run_main_over(monkeypatch, capsys, _depth5_refusals_then_depth3_writes)
     assert " acts=8 depth=3 " in out[0] and out[0].endswith("consequence_acts=3"), out[0]
     assert _actors(out[1:]) == ["p6", "p7", "p8"]                  # the writers, not the deeper refusals
@@ -286,7 +300,7 @@ def test_a_depth_3_consequence_chain_outranks_a_depth_5_chain_of_refusals(monkey
     assert " depth=5 " in allacts[0] and _actors(allacts[1:]) == ["p1", "p2", "p3", "p4", "p5"]
 
 
-def test_the_mutation_that_counts_every_act_a_consequence_act_puts_the_deeper_refusals_back(monkeypatch, capsys):
+def _case_the_mutation_that_counts_every_act_a_consequence_act_puts_the_deeper_refusals_back(monkeypatch, capsys):
     """PLANTED FAILURE for the test above: with `consequence_acts` returning every act (the mutation), the
     depth-5 chain of refusals is picked again, so the assertion of the test above can fail."""
     monkeypatch.setattr(ARC, "consequence_acts",
@@ -296,7 +310,23 @@ def test_the_mutation_that_counts_every_act_a_consequence_act_puts_the_deeper_re
     assert not (" acts=8 depth=3 " in out[0] and _actors(out[1:]) == ["p6", "p7", "p8"])
 
 
-def test_consequence_is_classified_by_ownership_as_read_arcs_does():
+def test_a_shorter_chain_of_consequences_outranks_a_longer_chain_of_refusals(monkeypatch, capsys):
+    """The default pick takes the chain that wrote something over a deeper chain of refusals."""
+    failures = []
+    try:
+        with monkeypatch.context() as m:
+            _case_a_depth_3_consequence_chain_outranks_a_depth_5_chain_of_refusals(m, capsys)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_depth_3_consequence_chain_outranks_a_depth_5_chain_of_refusals", str(e)))
+    try:
+        with monkeypatch.context() as m:
+            _case_the_mutation_that_counts_every_act_a_consequence_act_puts_the_deeper_refusals_back(m, capsys)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_mutation_that_counts_every_act_a_consequence_act_puts_the_deeper_refusals_back", str(e)))
+    assert not failures, failures
+
+
+def _case_consequence_is_classified_by_ownership_as_read_arcs_does():
     """The Phase 1 close (CR-68's plan: ownership decides self from world). `ARC_SELF` counts only on the actor's OWN
     record and `ARC_WORLD` only on someone else's: a self-tend (the actor's own `body`) and a pupil's `capability`
     (another's, and `capability` is no world pair) are not consequences; another's `body` and the actor's own
@@ -313,7 +343,7 @@ def test_consequence_is_classified_by_ownership_as_read_arcs_does():
     assert ARC.consequence_acts(_world(log), act_of) == frozenset({"other_body", "own_capability"})
 
 
-def test_a_graded_loss_that_writes_counts_and_a_refusal_that_writes_nothing_does_not():
+def _case_a_graded_loss_that_writes_counts_and_a_refusal_that_writes_nothing_does_not():
     loss = NS(id="el", kind="field.lost", causes=["loss"], changes=[_rc("p2", "body")])   # ARC_WORLD
     refusal = NS(id="er", kind="act.refused", causes=["refusal"], changes=[])
     noise = NS(id="en", kind="claim.deposited", causes=["noise"],
@@ -327,7 +357,7 @@ def test_a_graded_loss_that_writes_counts_and_a_refusal_that_writes_nothing_does
     assert ARC.consequence_acts(_world(log), act_of) == frozenset({"loss", "refusal"})
 
 
-def test_the_seat_receipt_a_death_mints_is_no_write_of_a_record():
+def _case_the_seat_receipt_a_death_mints_is_no_write_of_a_record():
     seat = NS(id="et", kind=ARC.TENURE_CLOSED, causes=["slay"], changes=[_rc("office1")])
     world = _world([seat])
     world.offices = {"office1": object()}
@@ -336,6 +366,24 @@ def test_the_seat_receipt_a_death_mints_is_no_write_of_a_record():
     world.offices = {}                                       # the control: not an Office, the same Receipt is read as a
     act_of["et"] = NS(id="slay", actor="office1", verb="fight")   # record write, and the owner's own (a self pair) counts
     assert ARC.consequence_acts(world, act_of) == frozenset({"slay"})
+
+
+def test_only_an_act_that_wrote_a_world_record_is_a_consequence():
+    """Ownership and the written record decide which acts the chronicle counts as consequences."""
+    failures = []
+    try:
+        _case_consequence_is_classified_by_ownership_as_read_arcs_does()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("consequence_is_classified_by_ownership_as_read_arcs_does", str(e)))
+    try:
+        _case_a_graded_loss_that_writes_counts_and_a_refusal_that_writes_nothing_does_not()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_graded_loss_that_writes_counts_and_a_refusal_that_writes_nothing_does_not", str(e)))
+    try:
+        _case_the_seat_receipt_a_death_mints_is_no_write_of_a_record()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_seat_receipt_a_death_mints_is_no_write_of_a_record", str(e)))
+    assert not failures, failures
 
 
 def test_an_act_that_wrote_nothing_is_cut_with_its_edges_and_depth_is_recomputed(monkeypatch, capsys):
@@ -353,7 +401,7 @@ def test_an_act_that_wrote_nothing_is_cut_with_its_edges_and_depth_is_recomputed
     assert old[0].endswith("consequence_acts=6"), "the header lost its added field under --all-acts"
 
 
-def test_with_every_act_writing_the_consequence_pick_is_the_all_acts_pick(monkeypatch, capsys):
+def _case_with_every_act_writing_the_consequence_pick_is_the_all_acts_pick(monkeypatch, capsys):
     """The cut's control: nothing cut, and the default renders exactly what `--all-acts` does."""
     plant = lambda: _joined(_chain(["c1", "c2", "c3", "c4"], [True] * 4, 1))
     default = _run_main_over(monkeypatch, capsys, plant)
@@ -361,14 +409,14 @@ def test_with_every_act_writing_the_consequence_pick_is_the_all_acts_pick(monkey
     assert default == allacts and len(default) == 5 and default[0].endswith("consequence_acts=4")
 
 
-def test_a_log_with_no_consequence_act_says_so_and_does_not_fall_back(monkeypatch, capsys):
+def _case_a_log_with_no_consequence_act_says_so_and_does_not_fall_back(monkeypatch, capsys):
     plant = lambda: _joined(_chain(["f1", "f2"], [False, False], 1))
     out = _run_main_over(monkeypatch, capsys, plant)
     assert out[0].endswith("consequence_acts=0") and " depth=0 " in out[0]
     assert out[1:] == ["no consequence act in the log; --all-acts renders over every act"]
 
 
-def test_with_no_cross_person_answer_the_first_logged_act_is_rendered_alone():
+def _case_with_no_cross_person_answer_the_first_logged_act_is_rendered_alone():
     a = NS(id="a1", actor="p1", verb="speak")
     log = [NS(id="e1", kind="k", causes=["a1"])]
     rows = SB.read(log, {"e1": a}, [0])["acts"]
@@ -376,6 +424,26 @@ def test_with_no_cross_person_answer_the_first_logged_act_is_rendered_alone():
     assert text.splitlines()[0].startswith("no act answered another person's act")
     assert "1. season 0 | p1 speak | emitted k | opens the chain" in text
     assert CH.render([], {}, {}, {}) == "no acts in the log; nothing to chronicle"
+
+
+def test_the_consequence_cut_at_its_edges(monkeypatch, capsys):
+    """With nothing to cut, nothing to pick or nothing answered, the chronicle renders what it says it does."""
+    failures = []
+    try:
+        with monkeypatch.context() as m:
+            _case_with_every_act_writing_the_consequence_pick_is_the_all_acts_pick(m, capsys)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("with_every_act_writing_the_consequence_pick_is_the_all_acts_pick", str(e)))
+    try:
+        with monkeypatch.context() as m:
+            _case_a_log_with_no_consequence_act_says_so_and_does_not_fall_back(m, capsys)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_log_with_no_consequence_act_says_so_and_does_not_fall_back", str(e)))
+    try:
+        _case_with_no_cross_person_answer_the_first_logged_act_is_rendered_alone()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("with_no_cross_person_answer_the_first_logged_act_is_rendered_alone", str(e)))
+    assert not failures, failures
 
 
 def test_a_matured_term_is_read_term_and_a_same_tick_close_is_not():
@@ -495,7 +563,7 @@ def test_the_end_is_the_rarest_closing_kind_then_the_latest_season_then_log_orde
     assert pick(["k.same", "k.same", "k.same"], [0]) == ["x"]                     # all equal: log order
 
 
-def test_equal_depth_walk_back_takes_the_rare_verb():
+def _case_equal_depth_walk_back_takes_the_rare_verb():
     """Gate (4): the end `x` answers two depth-1 acts, `b` (verb `utter`, seen fifty times in the seed) and `c` (verb `tend`, seen once).
     `b` is logged first and sorts first; the walk back goes through `c`. The control swaps the counts and the walk goes through `b`."""
     def chain_for(b_verb, c_verb):
@@ -513,6 +581,20 @@ def test_equal_depth_walk_back_takes_the_rare_verb():
     assert chain_for("tend", "tend") == ["b", "x"]                                        # equal rarity: log order
 
 
+def test_the_walk_back_takes_the_shallower_antecedent_then_the_rarer_verb():
+    """The walk back takes the antecedent one level shallower, and among equals the rarer verb."""
+    failures = []
+    try:
+        _case_the_walk_back_takes_the_antecedent_one_level_shallower_not_the_first_sorted()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_walk_back_takes_the_antecedent_one_level_shallower_not_the_first_sorted", str(e)))
+    try:
+        _case_equal_depth_walk_back_takes_the_rare_verb()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("equal_depth_walk_back_takes_the_rare_verb", str(e)))
+    assert not failures, failures
+
+
 def _witnessed():
     """`a1 -> a2 -> a3`, three persons. `w1` holds a firsthand claim deposited from a1's Event and an `inferred` one deposited beside a
     finding (two causes: the finding's Event, then the trail Event of a2); nothing of a3."""
@@ -527,7 +609,7 @@ def _witnessed():
     return log, act_of, NS(id="w1", ledger=claims)
 
 
-def test_focus_tags_saw_and_inferred():
+def _case_focus_tags_saw_and_inferred():
     """Gate (5): through `account(w.persons[pid], since=(0, 0))`, a claim deposited by a witnessing channel is `saw`, one deposited beside
     a finding is `inferred`; an act none of whose Events the person holds a claim of is not in the telling. `main --focus` renders only those."""
     log, act_of, w1 = _witnessed()
@@ -537,7 +619,7 @@ def test_focus_tags_saw_and_inferred():
     assert CH.focus_tags(log, act_of, account(w1, since=(1, 0))) == {}                          # `since` is `(tick, lap)`: both claims landed at tick 0
 
 
-def test_main_focus_renders_only_what_the_focalizer_holds(monkeypatch, capsys):
+def _case_main_focus_renders_only_what_the_focalizer_holds(monkeypatch, capsys):
     log, act_of, w1 = _witnessed()
     world = _world(log)
     world.persons = {"w1": w1}
@@ -553,6 +635,21 @@ def test_main_focus_renders_only_what_the_focalizer_holds(monkeypatch, capsys):
     assert CH.main(["--seed", "0", "--seasons", "1"]) == 0
     whole = capsys.readouterr().out.splitlines()
     assert len(whole) == 4 and "focus=" not in whole[0] and not any("[saw]" in l for l in whole), whole       # the omniscient render is unchanged
+
+
+def test_a_focalizer_is_told_only_what_they_hold(monkeypatch, capsys):
+    """A focused render holds only the acts the person holds a claim of, tagged saw or inferred."""
+    failures = []
+    try:
+        _case_focus_tags_saw_and_inferred()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("focus_tags_saw_and_inferred", str(e)))
+    try:
+        with monkeypatch.context() as m:
+            _case_main_focus_renders_only_what_the_focalizer_holds(m, capsys)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("main_focus_renders_only_what_the_focalizer_holds", str(e)))
+    assert not failures, failures
 
 
 # ---- B36.07: the case thread ---------------------------------------------------------------------

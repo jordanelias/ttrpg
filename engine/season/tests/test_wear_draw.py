@@ -129,9 +129,7 @@ def test_a_wear_of_zero_is_not_a_write_on_either_arm(draw):
     assert (drawn_zero >= 1) == draw, f"a drawn zero must be reached on the drawn arm only: {drawn_zero}"
 
 
-@pytest.mark.parametrize("pool, ob_step, row", [(None, OB_STEP, "wear_draw_pool"), (POOL, None, "wear_draw_ob_step"),
-                                                (None, None, "wear_draw_pool")])
-def test_the_arm_refuses_an_unset_calibrate_row(pool, ob_step, row):
+def _check_the_arm_refuses_an_unset_calibrate_row(pool, ob_step, row):
     scale = DEFAULT_FIXTURES.get("condition_scale")
     w = _world(0, _fixtures(True, pool, ob_step), {"h": ("harbour", scale)})
     with expect_refusal(), pytest.raises(Unspecified, match=row):
@@ -142,3 +140,17 @@ def test_the_arm_refuses_an_unset_calibrate_row(pool, ob_step, row):
     c = _world(0, f, {"h": ("harbour", scale)})
     _matter(c, 1)
     assert c.sites["h"].condition == scale - RATE
+
+
+_THE_ARM_REFUSES_AN_UNSET_CALIBRATE_ROW_CASES = [(None, OB_STEP, "wear_draw_pool"), (POOL, None, "wear_draw_ob_step"),
+                                                (None, None, "wear_draw_pool")]
+
+
+def test_the_arm_refuses_an_unset_calibrate_row():
+    failures = []
+    for pool, ob_step, row in _THE_ARM_REFUSES_AN_UNSET_CALIBRATE_ROW_CASES:
+        try:
+            _check_the_arm_refuses_an_unset_calibrate_row(pool=pool, ob_step=ob_step, row=row)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(pool, ob_step, row,)!r}: {e}")
+    assert not failures, "\n".join(failures)

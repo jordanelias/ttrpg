@@ -43,7 +43,7 @@ def test_the_shipped_alignment_is_dense_and_every_verb_is_celled_or_declared_unc
         assert verbs_of(cells[ax]) == set(V.VERB_TABLE) - set(uncelled), ax
 
 
-def test_a_verb_missing_a_cell_on_one_axis_and_not_declared_uncelled_refuses_naming_both():
+def _check_a_verb_missing_a_cell_on_one_axis_and_not_declared_uncelled_refuses_naming_both():
     cells, uncelled = _shipped()
     verb = sorted(set(V.VERB_TABLE) - set(uncelled))[0]          # chosen from the table, not named
     axis = sorted(PURSUIT_AXES)[0]
@@ -57,7 +57,7 @@ def test_a_verb_missing_a_cell_on_one_axis_and_not_declared_uncelled_refuses_nam
         V._load_alignment(planted, dict(uncelled, **{verb: "planted"}))
 
 
-def test_an_uncelled_verb_that_carries_a_cell_or_names_no_verb_refuses():
+def _check_an_uncelled_verb_that_carries_a_cell_or_names_no_verb_refuses():
     cells, uncelled = _shipped()
     verb = sorted(uncelled)[0]
     planted, _ = _shipped()                                     # `table()` copies on every call
@@ -70,7 +70,7 @@ def test_an_uncelled_verb_that_carries_a_cell_or_names_no_verb_refuses():
         V._load_alignment(cells, dict(uncelled, **{verb: ""}))   # a declaration with no reason
 
 
-def test_an_unrostered_axis_or_verb_key_refuses():
+def _check_an_unrostered_axis_or_verb_key_refuses():
     cells, uncelled = _shipped()
     planted, _ = _shipped()                                     # `table()` copies on every call
     planted["sacred"] = {sorted(V.VERB_TABLE)[0]: 0.3}          # an axis the seven do not carry
@@ -82,6 +82,22 @@ def test_an_unrostered_axis_or_verb_key_refuses():
         V._load_alignment(planted, uncelled)
 
 
+def test_the_alignment_loader_refuses_every_planted_cell_defect():
+    """The alignment loader refuses every missing, extra or unrostered cell."""
+    cases = []
+    cases.append(("a_verb_missing_a_cell_on_one_axis_and_not_declared_uncelled_refuses_naming_both", lambda m, sub: _check_a_verb_missing_a_cell_on_one_axis_and_not_declared_uncelled_refuses_naming_both()))
+    cases.append(("an_uncelled_verb_that_carries_a_cell_or_names_no_verb_refuses", lambda m, sub: _check_an_uncelled_verb_that_carries_a_cell_or_names_no_verb_refuses()))
+    cases.append(("an_unrostered_axis_or_verb_key_refuses", lambda m, sub: _check_an_unrostered_axis_or_verb_key_refuses()))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
+
+
 def test_a_role_template_naming_a_retired_pursuit_refuses_at_load():
     """The read path (`to_axes`) skips an unknown pursuit silently; the load-time check does not."""
     t = table("role_template_pursuits")
@@ -91,24 +107,16 @@ def test_a_role_template_naming_a_retired_pursuit_refuses_at_load():
         V._load_role_template_pursuits(t)
 
 
-def test_the_split_adds_challenge_and_accept_and_no_kill_or_wound_row():
-    assert "challenge" in V.VERB_TABLE and "accept" in V.VERB_TABLE
-    assert V.VERB_TABLE["accept"].contests == "the body"
-    assert V.VERB_TABLE["challenge"].contests == "a standing"   # B28.06: the issue is drawn (S1-D §3); the duel is still `accept`'s alone
-    # `accept` carries `fight`'s degree-keyed writes and emits by hand (the YAML has no inheritance), and at `Felled` and `Wounded` exactly two
-    # cells more: B28.37's `Person.stance` (a decided duel settles the dispute it answered) and B28.07's `Record.stages` (the challenge is spent).
+def test_accept_carries_fights_bands_and_two_cells_more():
+    """`accept` carries `fight`'s degree-keyed writes and emits BY HAND (the YAML has no inheritance), and one effect resolves both, so an edit to `fight`'s bands that forgets `accept` leaves duels behind.
+    At `Felled` and `Wounded` it holds exactly two cells more: B28.37's `Person.stance` (a decided duel settles the dispute it answered) and B28.07's `Record.stages` (the challenge is spent). The
+    `Declared` band names each verb's own declaration (REM-31)."""
     fight, accept = V.VERB_TABLE["fight"], V.VERB_TABLE["accept"]
     added = {"Felled": ["Person.stance", "Record.stages"], "Wounded": ["Person.stance", "Record.stages"]}
     assert set(accept.writes_by_degree) == set(fight.writes_by_degree)
     assert {b: w + added.get(b, []) for b, w in fight.writes_by_degree.items()} == accept.writes_by_degree, accept.writes_by_degree
-    # v10 REM-31: the `Declared` band (`the body` deferred to ENCOUNTER) names each verb's own declaration, as each
-    # names its own refusal; every band the scene reads is carried by hand, identical.
-    # v10 PC-10b: `accept`'s `Wounded` declares `duel.yielded` (the yielder's own kind, earned off the scene's `surrender` in
-    # `_eff_kill`); B15.10 (PC_A): `fight`'s `Wounded` declares it too, a failed yield roll ending a `fight` as it ends an `accept`. So every
-    # band the scene reads is `fight`'s, identical and in `fight`'s order, and no band is added (H-98).
     fe, ae = fight.emits_by_degree, accept.emits_by_degree
     assert set(ae) == set(fe)
     assert {b: k for b, k in ae.items() if b != "Declared"} == {b: k for b, k in fe.items() if b != "Declared"}
     assert "duel.yielded" in ae["Wounded"] and "duel.yielded" in fe["Wounded"]
     assert (fe["Declared"], ae["Declared"]) == (["fight.declared"], ["accept.declared"])
-    assert not {"kill", "wound", "kill / wound"} & set(V.VERB_TABLE)

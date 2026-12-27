@@ -88,7 +88,7 @@ def test_an_order_of_battle_side_and_a_headcount_side_both_deploy():
 
 
 # ---------------------------------------------------------------------------------------- refusals
-@pytest.mark.parametrize("bad, why", [
+MALFORMED = (
     (OrderOfBattle((), 'line'), "at least one"),
     (OrderOfBattle((UnitRow('a', 'heavy_infantry', 10),), 'nope'), "unknown strategy"),
     (OrderOfBattle((UnitRow('a', 'heavy_infantry', 10), UnitRow('a', 'archers', 10))), "duplicate"),
@@ -99,12 +99,23 @@ def test_an_order_of_battle_side_and_a_headcount_side_both_deploy():
     (OrderOfBattle((UnitRow('a', 'heavy_infantry', 10, target='strongest'),)), "target"),
     (OrderOfBattle((UnitRow('a', 'heavy_infantry', 10, standing_orders=(('own_strength:1.0', {'stance': 'retreat'}),)),)), "own_strength"),
     (OrderOfBattle(tuple(UnitRow(f's{i}', 'levy', 10) for i in range(12))), "cap"),
-])
-def test_boundary_refusals(bad, why):
-    with pytest.raises(ValueError, match=why):
-        validate(bad)
-    with pytest.raises(ValueError):
-        build_unit(bad, 'x', 'A', morale_start=5)
+)
+
+
+def test_boundary_refusals():
+    """Each malformed order of battle is refused by the validator naming what is wrong, and by the builder."""
+    import re
+    failures = []
+    for bad, why in MALFORMED:
+        for who, call in (("validate", lambda: validate(bad)), ("build_unit", lambda: build_unit(bad, 'x', 'A', morale_start=5))):
+            try:
+                call()
+            except ValueError as e:
+                if who == "validate" and not re.search(why, str(e)):
+                    failures.append((why, who, f"refused for another reason: {e}"))
+            else:
+                failures.append((why, who, "not refused"))
+    assert not failures, failures
 
 
 # --------------------------------------------------------------------------------------- deployment

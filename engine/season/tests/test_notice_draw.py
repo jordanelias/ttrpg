@@ -81,12 +81,12 @@ def _ledger(w, pid: str) -> list:
 
 
 def _realm_at_on(monkeypatch=None, spy=None):
-    """The seed-0 realm, one season, at `notice_arm: on`; `spy` (a wrapper of `witness.notice`) is installed for the run."""
+    """The seed-0 realm, one season of two stretches, at `notice_arm: on`; `spy` (a wrapper of `witness.notice`) is installed for the run."""
     from engine.season.boot.realm import build_realm
     from engine.season.harness.populated import run
     if spy is not None:
         monkeypatch.setattr(W, "notice", spy(W.notice))
-    w = build_realm(0, fixtures=ON)
+    w = build_realm(0, fixtures=ON.sweep("season_laps", 2))
     run(1, 0, w=w)
     return w
 

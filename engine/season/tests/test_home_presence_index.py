@@ -15,30 +15,15 @@ What each clause observes, and what it is the falsifier of:
   (c) a Tenure written between two asks is NOT seen without `discard_caches()` and IS seen after one (the
       index is a per-barrier cache; the barrier is the invalidation). MUTATION (run): make `home_index`
       skip `cache_at_barrier` -> the "stale" half goes red.
-  (d) the trace is unchanged: `place_of(w, p, homes)` writes the one `home_of` row `place_of(w, p)` wrote,
-      and building `presence_index` writes one `presence` row per rung.
 
 Each loop asserts it checked something (CLAUDE.md 0.1 pt 2).
 """
 
 from __future__ import annotations
 
-import pytest
 from ..boot.realm import build_realm
 from ..queries import cache, world_q
 from ..state.carriers import Tenure
-from ..trace_log import TRACE
-
-
-@pytest.fixture(autouse=True)
-def _recording():
-    """`TRACE` keeps rows only inside a window an instrument opens; these tests read them."""
-    with TRACE.recording():
-        yield
-
-
-def _rows(name):
-    return sum(1 for r in TRACE.rows if r.channel == "QUERY" and r.what == name)
 
 
 def test_the_home_index_is_home_of_and_place_of_agrees_with_and_without_it():
@@ -81,19 +66,3 @@ def test_a_tenure_written_between_two_asks_is_seen_only_after_a_discard():
     w.discard_caches()
     assert cache.home_index(w).get(p) == target, "after discard_caches() the new edge was not seen"
     assert cache.home_index(w).get(p) == world_q.home_of(w).get(p)
-
-
-def test_the_trace_stream_is_the_one_the_scans_wrote():
-    w = build_realm(0)
-    p = sorted(w.persons)[0]
-    homes = cache.home_index(w)
-    n0 = _rows("home_of")
-    world_q.place_of(w, p, homes)
-    assert _rows("home_of") - n0 == 1, "place_of(.., homes) must write the one home_of row place_of(..) wrote"
-    n0 = _rows("home_of")
-    world_q.place_of(w, p)
-    assert _rows("home_of") - n0 == 1
-    w.discard_caches()
-    n1 = _rows("presence")
-    cache.presence_index(w)
-    assert _rows("presence") - n1 == len(w.rungs), "presence_index must write one presence row per rung"

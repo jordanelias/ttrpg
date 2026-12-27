@@ -48,7 +48,7 @@ def _clause(row) -> str:
     return row.what.split(" -> ")[0]
 
 
-def test_release_of_a_tenure_the_actor_does_not_own():
+def _case_release_of_a_tenure_the_actor_does_not_own():
     w = P.tiny_world()
     tie = next(t for t in w.tenures if t.kind == "tie" and t.subject == "p_low" and t.live)
     # the tie is p_low's own: admitted, and nothing is written to the trace (the control)
@@ -70,7 +70,7 @@ def test_release_of_a_tenure_the_actor_does_not_own():
     assert out is False and [_clause(r) for r in rows] == ["a release names no subject"], rows
 
 
-def test_revoke_names_the_clause_it_refused_on():
+def _case_revoke_names_the_clause_it_refused_on():
     """All four of `_req_revoke`'s refusals, on `test_g3_not_yours.py`'s governance world. The
     conferral-basis clause is reached only by a hand-mutated office (`Office.__post_init__` refuses
     one), planted as `test_in31_revocation_cost.py` plants it: a conferral set past the constructor."""
@@ -106,7 +106,7 @@ def test_revoke_names_the_clause_it_refused_on():
         "a revoke of a seat whose conferral basis has no revocation disposal"], rows
 
 
-def test_dispatch_names_no_person_the_world_holds():
+def _case_dispatch_names_no_person_the_world_holds():
     w = P.tiny_world()
     ok, rows = _rows_of(lambda: _preds._req_dispatch(
         w, Act(id="d_ok", actor="p_high", verb="dispatch", via="off_duke", payload={"subject": "p_low"})))   # B21.21: `via` is the seat that commands him
@@ -118,7 +118,7 @@ def test_dispatch_names_no_person_the_world_holds():
     assert rows[0].what.endswith("p_high to 'p_nobody'") and rows[0].detail["chose"] == "refuse"
 
 
-def test_convene_traces_both_of_its_refusals():
+def _case_convene_traces_both_of_its_refusals():
     w = World(world_seed=1)
     w.rungs["r_person"] = Rung("r_person", "person")
     w.rungs["r_settle"] = Rung("r_settle", "settlement")
@@ -133,7 +133,7 @@ def test_convene_traces_both_of_its_refusals():
         "a convene at a venue that is no rung the world holds"], rows
 
 
-def test_march_at_a_non_marchable_target_traces_its_clause():
+def _case_march_at_a_non_marchable_target_traces_its_clause():
     """`sides_of`'s empty-claimants branch (answered later as `march.refused`). Control: a
     marchable settlement reaches the same function and traces nothing."""
     w = build_realm(0)
@@ -147,3 +147,29 @@ def test_march_at_a_non_marchable_target_traces_its_clause():
              via="off_spymaster")
     (sides, rows) = _rows_of(lambda: sides_of(w, ok, "set_s_002", "a field"))
     assert sides[0] and rows == [], rows
+
+
+def test_a_refusing_predicate_traces_the_clause_it_refused_on():
+    """Each refusing predicate writes a DECISION trace row naming its clause, and an admitted act writes none."""
+    failures = []
+    try:
+        _case_release_of_a_tenure_the_actor_does_not_own()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("release_of_a_tenure_the_actor_does_not_own", str(e)))
+    try:
+        _case_revoke_names_the_clause_it_refused_on()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("revoke_names_the_clause_it_refused_on", str(e)))
+    try:
+        _case_dispatch_names_no_person_the_world_holds()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("dispatch_names_no_person_the_world_holds", str(e)))
+    try:
+        _case_convene_traces_both_of_its_refusals()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("convene_traces_both_of_its_refusals", str(e)))
+    try:
+        _case_march_at_a_non_marchable_target_traces_its_clause()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("march_at_a_non_marchable_target_traces_its_clause", str(e)))
+    assert not failures, failures

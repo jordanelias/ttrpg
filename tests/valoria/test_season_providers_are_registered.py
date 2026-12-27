@@ -279,37 +279,25 @@ def _refused(case: str, *names: str) -> None:
         assert n in text, f"plant {case!r}'s refusal does not name {n}: {refusal}"
 
 
-def test_fi02_an_inquiry_row_with_no_module_entry_refuses_naming_it():
-    """B1: the role's row with its `module_entry:` popped -> construction refuses naming the roster, the
-    row and the missing field (it passed `_check_module_entry` unchecked, and failed at the first find)."""
+def test_fi02_every_malformed_inquiry_plant_refuses_construction_naming_it():
+    """B1: the role's row with its `module_entry:` popped -> construction refuses naming the roster, the row and the missing field (it passed
+    `_check_module_entry` unchecked, and failed at the first find). B2 (c), step 1: ONLY the inquiry row's provider popped from the table (every
+    contest provider stays, so `check_contest_prizes` passes) -> refused naming the roster, the row and the provider. B2 (d), step 3: the
+    provider replaced by one taking no `module_entry` keyword -> refused naming the row and the keyword, at construction rather than as a
+    `TypeError` at the first find. B2 (e), `_graded_verb_emits_it`: a second row, keyed on a covert deed kind -> refused naming that key: no
+    graded inquiry emits it. Phase 3: WITNESS drops an `undeposited_kinds` Event before the found deposit pops its find, so a row keyed on one
+    would lose every find -> refused naming the key."""
     plants = _plants()
-    _refused("no_entry", plants.roster, repr(plants.key), "module_entry")
-
-
-def test_fi02_an_unregistered_inquiry_provider_refuses_naming_it():
-    """B2 (c), step 1: ONLY the inquiry row's provider popped from the table (every contest provider
-    stays, so `check_contest_prizes` passes) -> refused naming the roster, the row and the provider."""
-    plants = _plants()
-    _refused("unregistered", plants.roster, repr(plants.key), repr(plants.name), "nobody registered")
-
-
-def test_fi02_an_inquiry_provider_without_the_module_entry_keyword_refuses_naming_it():
-    """B2 (d), step 3: the provider replaced by one taking no `module_entry` keyword -> refused naming
-    the row and the keyword, at construction rather than as a `TypeError` at the first find."""
-    plants = _plants()
-    _refused("no_keyword", plants.roster, repr(plants.key), repr(plants.name),
-             "no `module_entry` keyword")
-
-
-def test_fi02_an_inquiry_row_keyed_on_a_kind_no_graded_verb_emits_refuses_naming_it():
-    """B2 (e), `_graded_verb_emits_it`: a second row, keyed on a covert deed kind, same entry -> refused
-    naming that key: no graded inquiry emits it, so it would reach the entry carrying no degree."""
-    _refused("ungraded_kind", repr(_plants().kind), "no graded inquiry emits")
-
-
-def test_fi02_an_inquiry_row_keyed_on_an_undeposited_kind_refuses_naming_it():
-    """Phase 3: WITNESS drops an `undeposited_kinds` Event before the found deposit pops its find, so a
-    row keyed on one would lose every find and grow `SeasonDriver.findings` each round -> refused naming
-    the key at construction. RED WHEN PLANTED (2026-10-17): the refusal's condition set to `False`."""
-    plants = _plants()
-    _refused("undeposited_key", plants.roster, repr(plants.dropped), "undeposited_kinds")
+    row, name = repr(plants.key), repr(plants.name)
+    cases = [("no_entry", (plants.roster, row, "module_entry")),
+             ("unregistered", (plants.roster, row, name, "nobody registered")),
+             ("no_keyword", (plants.roster, row, name, "no `module_entry` keyword")),
+             ("ungraded_kind", (repr(plants.kind), "no graded inquiry emits")),
+             ("undeposited_key", (plants.roster, repr(plants.dropped), "undeposited_kinds"))]
+    failures = []
+    for case, names in cases:
+        try:
+            _refused(case, *names)
+        except AssertionError as e:
+            failures.append(f"{case}: {e}")
+    assert not failures, failures
