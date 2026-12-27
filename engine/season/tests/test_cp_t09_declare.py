@@ -710,3 +710,20 @@ def test_an_arrest_event_taking_the_declarer_reads_as_no_war_in_both():
     w.add_tenure(Tenure("t_taken", king, HEAD_SEAT["Valorsmark"], gate.DETAIN_KIND, w.tick))
     w.log.append(Event("e_taken", "arrest.made", [P.apparatus_receipt(w, "t_taken", "set", "Tenure", "since")], [ROOT], w.tick))
     _both(w, False)
+
+
+def test_a_declarer_who_resigned_the_seat_does_not_end_the_war_a_second_time_by_dying():
+    """The Duchess declares, resigns her only muster seat in season 2 and dies in season 6: the war closed in season 2 and stays dated there."""
+    from .test_cp_t02_06_continuations import _kill
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    seat = HEAD_SEAT["Hafenmark"]
+    duchess = _sitting(w, seat)
+    assert _fold(w, d, Act("a_decl", duchess, "declare", payload={"subject": OWN}, via=seat))[0].kind == "war.declared"
+    w.tick = 2
+    assert "tenure.closed" in [e.kind for e in _fold(w, d, Act("a_resign", duchess, "release", payload={"subject": seat}))]
+    _both(w, False)
+    w.tick = 6
+    _kill(w, duchess)
+    (row,) = [t for t in Q.troubles(w) if t.kind == "civil_war"]
+    assert row.closed_season == 2, row

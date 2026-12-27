@@ -7851,7 +7851,9 @@ def _war_replaced_by(w: World, p: Proposition) -> Optional[str]:
             continue
         rd = rd or _StrifeReading(w)
         act = _creating_act(w, q.id)
-        if not _call_only(rd, act, act.actor, q.subject) or _war_waged(w, q):
+        if not _call_only(rd, act, act.actor, q.subject) or _war_waged(w, q) or any(      # answered, and since made peace: still answered
+                e.kind in (CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND) and (a := causing_act(w, e)) is not None and a.actor != act.actor
+                and isinstance(a.payload, dict) and a.payload.get("subject") == q.id for e in w.log):
             return q.id
     return None
 
@@ -7892,6 +7894,7 @@ def _replay_war_seat(w: World, rd: "_StrifeReading", p: Proposition) -> tuple:
     log = w.log
     start = next(i for i, e in enumerate(log) if e.id == made.id)
     holder, captive, given = act.actor, False, None
+    sat_by = None           # the id of the hold an Event opened on the seat: a term's lapse names it after its holder has died
     turns = [(start, musters)]
     for i in range(start + 1, len(log)):
         e = log[i]
@@ -7914,13 +7917,14 @@ def _replay_war_seat(w: World, rd: "_StrifeReading", p: Proposition) -> tuple:
                 if t is not None:
                     if t.subject != holder or t.until != e.emitted_at:
                         continue
-                elif not named and not (about and a.verb in ("release", "revoke")):
+                elif not (named or (about and a is not None and a.verb in ("release", "revoke")) or sat_by in {c.subject for c in e.changes}):
                     continue
                 holder, captive = None, False
             elif t is not None:
-                holder, captive = t.subject, False
+                holder, captive, sat_by = t.subject, False, t.id
             elif a is not None and (about or H(w.world_seed, e.emitted_at, d.get("to") or a.actor, f"hold:{via}") in {c.subject for c in e.changes}):
                 holder, captive = d.get("to") or a.actor, False             # the second test: one `succeed` opens several seats and names one
+                sat_by = H(w.world_seed, e.emitted_at, holder, f"hold:{via}")
             else:
                 continue
         elif e.kind == PERSON_DIED:
@@ -11959,7 +11963,7 @@ def troubles(w: World, strands: Optional[tuple] = None) -> list:
     out: list = []
     standing: dict = {}                       # (kind, matter) -> its row's position in `out`
     wars: dict = {}                           # war Proposition -> its latest row's position in `out`
-    rd, replays = _StrifeReading(w), {}
+    replays: dict = {}
     for i, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w)):
         if opening is None:
             at = standing.pop((cond, matter))
@@ -11983,7 +11987,8 @@ def troubles(w: World, strands: Optional[tuple] = None) -> list:
 def _war_row(w: World, t: Trouble, p: Proposition) -> Trouble:
     """A WAR'S ROW IS OPEN WHILE THE WAR IS LIVE (`_war_waged`); `_trouble_over`'s held-captive rule (S3d) may still hold a closed one open. The log's closings are of
     the committers, and a war passes on past them: it is over at the latest of that closing, the declaring seat ceasing to wage it, and a sitter giving it up. A
-    declaration naming no seat is left as the log reads it. A state edited by hand, with no Event, is dated by the hold closed or the custody opened."""
+    declaration naming no seat is left as the log reads it. A state edited by hand, with no Event, is dated by the hold closed or the custody opened.
+    STATED LIMIT: a war that lay dormant and is waged again reads as one that never stopped, so a peace era read in the gap is withdrawn."""
     if _war_waged(w, p):
         return t._replace(closed=None, closed_season=None)
     via = getattr(_creating_act(w, p.id), "via", None)
@@ -11993,11 +11998,13 @@ def _war_row(w: World, t: Trouble, p: Proposition) -> Trouble:
     at = {e.id: i for i, e in enumerate(log)}
     turns, given = _war_seat_replay(w, p)
     newer = _war_replaced_by(w, p)
-    ends = [i for i in (at.get(t.closed), given, at[w.first_event_naming(newer).id] if newer and t.closed is None else None) if i is not None]
-    if len(turns) > 1 and not turns[-1][1]:
-        ends.append(turns[-1][0])
+    logged = at.get(t.closed)
+    off = turns[-1][0] if len(turns) > 1 and not turns[-1][1] else None
+    if logged is not None and off is not None and off < logged and _declarer_had_left(w, p, log[logged], log[off].emitted_at):
+        logged = None
+    ends = [i for i in (logged, off, given, at[w.first_event_naming(newer).id] if newer and t.closed is None else None) if i is not None]
     if ends:
-        e = log[max(ends)]
+        e = log[max(*ends, at[t.opened])]
     else:
         words = {c.subject for c in w.tenures if c.kind == "commit" and c.object == p.id and c.live}
         ticks = [h.until for h in w.tenures if h.kind == "hold" and h.object == via and h.until is not None]
@@ -12005,6 +12012,17 @@ def _war_row(w: World, t: Trouble, p: Proposition) -> Trouble:
         last = max(ticks, default=t.opened_season)
         e = next(e for e in reversed(log) if e.emitted_at <= last or e.id == t.opened)
     return t._replace(closed=e.id, closed_season=e.emitted_at)
+
+
+def _declarer_had_left(w: World, p: Proposition, closing, season: int) -> bool:
+    """IS `closing`, THE LOG'S END OF THE WAR `p`, ONLY ITS DECLARER DYING OR LETTING GO OF A WORD THAT NO LONGER WAGED IT: they had lost the declaring seat in `season`
+    and held no other muster seat of their faction after it. A war is left once."""
+    who = _creating_act(w, p.id).actor
+    a = causing_act(w, closing)
+    mine = (closing.kind == PERSON_DIED and who in {c.subject for c in closing.changes}) or (a is not None and a.actor == who)
+    via = _creating_act(w, p.id).via
+    return mine and not any(h.kind == "hold" and h.subject == who and h.object != via and h.object in w.offices and MUSTER_ACT in h.granted_acts
+                            and seat_faction(w, h.object) == p.subject and (h.until is None or h.until > season) for h in w.tenures)
 
 
 def _own_restraints(w: World, t: Trouble, strands: tuple, openers: dict, at: dict) -> list:
