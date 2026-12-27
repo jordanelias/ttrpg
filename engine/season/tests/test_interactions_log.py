@@ -25,7 +25,7 @@ from ..state.carriers import Claim, Person, Question
 #: The seed the finding is read on, one season of two stretches (`Fixtures season_laps`, shipped 5). It has been re-picked at some batches as the season moved; READ in the ninety-day season: seed 0 audits
 #: 10 rows and calls nobody to a court, seed 1 audits 5 (each one's candidate chosen) and calls 5 people to one, and the tests below need both.
 FINDING_SEED = 1
-FINDING_SEASONS = 1
+FINDING_SEASONS = 2   # FIXTURE EDIT, NAMED (v19 MATERIALS): with the mines and their stores gone, nobody is called to a court in the first season; the second season has such roads
 
 
 @pytest.fixture(scope="module")

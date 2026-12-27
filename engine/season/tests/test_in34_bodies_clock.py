@@ -180,7 +180,8 @@ def test_in34_control_at_the_shipped_rates_nobody_dies_however_old():
     assert old.fixtures.get("age_step") == 0 and old.fixtures.get("illness_rate") == 0
     want = [(e.kind, e.id) for e in _matter(base)]
     got = [(e.kind, e.id) for e in _matter(old)]
-    assert len(want) >= 100, f"MATTER emitted {len(want)} events on the realm; the comparison is thin"
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): the mining towns lost their producing Sites, so MATTER writes fewer things (93 at the change, 100+ before). The floor only keeps the comparison from being vacuous.
+    assert len(want) >= 80, f"MATTER emitted {len(want)} events on the realm; the comparison is thin"
     assert got == want, "the shipped rates moved MATTER's output"
     assert set(old.persons) == set(base.persons)
     assert not [e for e in got if e[0] == "person.died"]
