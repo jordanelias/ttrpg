@@ -715,8 +715,8 @@ class Scene:
     (ID-13: `lines`' per-act line). THE DECIDING TERM: the term of the score, or the draw, that put the Scene's FIRST act on top
     of the candidates still unspent when it was taken -- `choose.deciding_term`'s label for it (`pursuit`, `stance`, `fit`, a `+`
     of them, `draw`, `tiebreak`, `sole` or `overdetermined`). `decision/` stamps it (`choose.pack_scenes`); the Scene is its own
-    return value, so this is no write, and nothing is hashed from it. `""` is a Scene packed from a list no chooser ranked (a
-    hand-built one, or a player's pick), where no deliberation said what decided it.
+    return value, so this is no write; it is hashed only where `World.booked` keeps a meeting's. `""` is a Scene packed from a list no chooser ranked (a
+    hand-built one, or a player's own pick; the offer taken whole keeps the term), where no deliberation said what decided it.
 
     A SECOND DEPARTURE, NAMED THE SAME WAY (B10.24; B4's third disposition; `04` not edited): `forgone`, `((verb, subject, margin), ...)`,
     the candidates his scruple (`decision/options.py::scruple`) struck that he ranked above what he did -- the struck candidates whose

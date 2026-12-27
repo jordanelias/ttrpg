@@ -219,14 +219,14 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
         if len(set(chosen)) != len(chosen) or any(not 0 <= i < len(cands) for i in chosen):
             raise Forbidden(f"{p.id}'s pick {chosen} is not a selection from the {len(cands)} candidates "
                             f"his opening set formed", "IN-47 rule 1", law=_LAW)
-        # The pick carries what the ranker's strike kept (`Ranked.forgone_of`, B10.24), so a Scene the player's pick packs names what his scruple struck as the
-        # automated chooser's does.
-        picked = Ranked(cands[i] for i in chosen)
-        picked.forgone_of = getattr(cands, "forgone_of", None)
-        # v17 M.C: to take the offer whole, in its order, is to let the shipped policy decide, so it is packed as the automated chooser packs it (`Ranked.leans`, and `decide`, which `World.booked` carries over a season's end). Anything he picks
-        # out himself is what he means to do and is asked nothing.
+        # v17 M.C: to take the offer whole, in its order, is to let the shipped policy decide, so it IS the ranker's order, with all it carries (`Ranked`: `leans`, and `decide`, which
+        # `World.booked` carries over a season's end). Anything he picks out himself is what he means to do and is asked nothing; it keeps only what the ranker's strike kept
+        # (`Ranked.forgone_of`, B10.24), so a Scene it packs names what his scruple struck as the automated chooser's does, and `decide` stays off (a pick is no sampled order).
         if chosen == list(range(len(cands))):
-            picked.leans, picked.decide = getattr(cands, "leans", None), getattr(cands, "decide", None)
+            picked = cands
+        else:
+            picked = Ranked(cands[i] for i in chosen)
+            picked.forgone_of = getattr(cands, "forgone_of", None)
         return release(p, picked, n, fx, mint, q)
     return space
 
