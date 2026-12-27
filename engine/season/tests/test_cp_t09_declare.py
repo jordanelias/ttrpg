@@ -533,3 +533,112 @@ def test_a_faction_with_no_head_seat_goes_to_war_by_any_member_who_wages():
     assert gate.may_declare(w, pid, faction) and not gate.may_declare(w, unseated, faction)
     assert _fold(w, d, Act("a_decl", pid, "declare", payload={"subject": OWN}, via=seat))[0].kind == "war.declared"
     assert Q.at_war(w, faction, OWN)
+
+
+# --- v19 WAR'S HEIRS (WAR-009, WAR-114): a war passes to whoever takes the declaring seat, or closes with nobody left to wage it -------------
+
+def _troubled(w):
+    """The wars the trouble list holds open."""
+    return [t for t in Q.troubles(w) if t.kind in ("civil_war", "foreign_war") and t.closed is None]
+
+
+def _vacate(w, pid, seat):
+    """Close `pid`'s `hold` on `seat` by hand; returns the edge (its `payload` is the seat's grant)."""
+    edge = next(t for t in w.persons[pid].tenures if t.kind == "hold" and t.live and t.object == seat)
+    edge.until = w.tick
+    return edge
+
+
+def _depose(w, pid, seat):
+    """`pid` loses `seat` and every other muster seat of the Crown they hold (one kept would keep them waging); returns the edge on `seat`."""
+    for t in w.persons[pid].tenures:
+        if t.kind == "hold" and t.live and t.object in w.offices and t.object != seat and gate.MUSTER_ACT in t.granted_acts and gate.seat_faction(w, t.object) == OWN:
+            t.until = w.tick
+    return _vacate(w, pid, seat)
+
+
+def _seat_an_heir(w, seat, edge, exclude):
+    seated = {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices}
+    heir = next(p for p in sorted(w.persons) if p not in seated | set(exclude) and not w.persons[p].is_cohort)
+    w.add_tenure(Tenure(f"t_heir_{seat}", heir, seat, "hold", w.tick, payload=edge.payload))
+    return heir
+
+
+def _both(w, value):
+    """`at_war` and the trouble list, which must agree."""
+    assert Q.at_war(w, OWN, FOE) is value and len(_troubled(w)) == int(value), (Q.at_war(w, OWN, FOE), _troubled(w))
+
+
+def test_a_war_passes_to_whoever_takes_the_declaring_seat():
+    """The declarer loses the seat: with nobody in it the war is closed in both readings; an heir seated on it is at war, one trouble and the same one. CONTROL:
+    closing a seat that is not the declaring seat changes nothing."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    pid, war = _crown_war(w, d)
+    seat = w.first_event_naming(war) and Q._creating_act(w, war).via
+    _both(w, True)
+    other = next(t for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and t.subject != pid and t.object != seat)
+    other.until = w.tick
+    _both(w, True)
+    other.until = None
+    opened = _troubled(w)[0].opened
+    edge = _depose(w, pid, seat)
+    _both(w, False)
+    _seat_an_heir(w, seat, edge, (pid,))
+    _both(w, True)
+    assert _troubled(w)[0].opened == opened and len([t for t in Q.troubles(w) if t.kind == "civil_war"]) == 1
+
+
+def test_a_dead_declarers_war_waits_for_the_heir():
+    """The declarer dies: closed in both until the seat is taken, then the heir is at war."""
+    from .test_cp_t02_06_continuations import _kill
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    pid, war = _crown_war(w, d)
+    seat = Q._creating_act(w, war).via
+    edge = next(t for t in w.persons[pid].tenures if t.kind == "hold" and t.live and t.object == seat)
+    _kill(w, pid)
+    _both(w, False)
+    _seat_an_heir(w, seat, edge, ())
+    _both(w, True)
+
+
+def test_a_peace_the_declarer_made_does_not_come_back_with_the_heir():
+    """The declarer releases his word while seated, then loses the seat: the heir inherits no war."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    pid, war = _crown_war(w, d)
+    seat = Q._creating_act(w, war).via
+    _fold(w, d, Act("a_peace", pid, "release", payload={"subject": war}))
+    _both(w, False)
+    edge = _depose(w, pid, seat)
+    _seat_an_heir(w, seat, edge, (pid,))
+    _both(w, False)
+
+
+def test_the_heir_can_give_the_war_up():
+    """The heir joins the war he inherited and releases his word: it ends for the seat, so it does not stand again while they sit."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    pid, war = _crown_war(w, d)
+    seat = Q._creating_act(w, war).via
+    heir = _seat_an_heir(w, seat, _depose(w, pid, seat), (pid,))
+    _both(w, True)
+    assert _fold(w, d, Act("a_join", heir, "commit", payload={"subject": war}))[0].kind == "commitment.made"
+    assert "commitment.ended" in [e.kind for e in _fold(w, d, Act("a_quit", heir, "release", payload={"subject": war}))]
+    _both(w, False)
+
+
+def test_a_newer_declaration_is_not_joined_by_an_older_one_reviving():
+    """The head declared through a second seat and lost both; their successor declares again and makes peace. The heir of the second seat brings back no war."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    throne, other = HEAD_SEAT["Valorsmark"], "off_duke_valorsmark"
+    king = _sitting(w, throne)
+    assert _fold(w, d, Act("a_first", king, "declare", payload={"subject": FOE}, via=other))[0].kind == "war.declared"
+    edge, crown = _vacate(w, king, other), _vacate(w, king, throne)
+    successor = _seat_an_heir(w, throne, crown, (king,))
+    assert _fold(w, d, Act("a_second", successor, "declare", payload={"subject": FOE}, via=throne))[0].kind == "war.declared"
+    _fold(w, d, Act("a_done", successor, "release", payload={"subject": "prop:a_second"}))
+    _seat_an_heir(w, other, edge, (king, successor))
+    _both(w, False)

@@ -7806,6 +7806,7 @@ def at_war(w: World, a: str, b: str) -> bool:
     keeps the war alive after the first's release. B21b.11 (CP-T09-02 (a)): and the Proposition was minted by a `declare` -- the creating Event's causing act
     (`_creating_act`, `causing_act` of the first Event naming it) is a `declare`, the second conjunct beside `may_wage`. WAR/1 (v18), A-20: a head who musters nobody (the Confessor) declares and no war stands
     until a holder of a muster seat of either party, a member of it, commits to it (the membership conjunct is B21.62's, narrower than A-20's words).
+    A WAR PASSES WITH THE SEAT (v19; `_war_inherited`): whoever takes the mustering seat it was declared through wages it, with no commit of their own.
     A-20 is Jordan's ruling and overrides the provisional `10_decisions.md` V6 where V6 would have the Confessor's word alone make a war. The commit the declaration itself opened counts where its owner `may_wage` for his own party,
     member or not (a Duchess who inherits the throne declares for the Crown and is no member of it).
 
@@ -7820,21 +7821,49 @@ def at_war(w: World, a: str, b: str) -> bool:
 def war_between(w: World, a: str, b: str) -> Optional[Proposition]:
     """THE LIVE `WAR` PROPOSITION BETWEEN TWO FACTIONS, or `None` (`at_war` says what makes one live): its `subject` is the faction that declared it, its `value` the one it was declared on."""
     pair = {a, b}
-    for p in w.propositions.values():
-        if p.mood != WAR_MOOD or {p.subject, p.value} != pair:
-            continue
-        # B21b.11 (CP-T09-02 (a), AM-F-10; A-20): ONLY A DECLARATION OPENS A WAR -- the Proposition's creating act is a `declare`, so a WAR `utter` plus a
-        # `commit` (a hand-built chain, or an oath sworn to a rumour) is no war however seated its committer.
-        if getattr(_creating_act(w, p.id), "verb", None) != "declare":
-            continue
-        opened = {c.subject for c in w.first_event_naming(p.id).changes}     # WAR/1 (v18): what the declaration wrote, the declarer's commit among it
-        if any(t.kind == "commit" and t.object == p.id and t.live
-               and ((t.id in opened and may_wage(w, t.subject, p.subject))     # WAR/1: the declarer's own seat, membership or not
-                    or (t.subject in members(w, p.subject) and may_wage(w, t.subject, p.subject))     # B21.62: the declarer's own party's seat
-                    or (t.subject in members(w, p.value) and may_wage(w, t.subject, p.value)))
-               for t in w.tenures):
-            return p
-    return None
+    return next((p for p in w.propositions.values() if p.mood == WAR_MOOD and {p.subject, p.value} == pair and _war_waged(w, p)), None)
+
+
+def _war_waged(w: World, p: Proposition) -> bool:
+    """IS THE WAR PROPOSITION `p` LIVE: a declaration, and someone to wage it (`at_war` says who). The one predicate `war_between` and `troubles` ask, so the two agree."""
+    # B21b.11 (CP-T09-02 (a), AM-F-10; A-20): ONLY A DECLARATION OPENS A WAR -- the Proposition's creating act is a `declare`, so a WAR `utter` plus a
+    # `commit` (a hand-built chain, or an oath sworn to a rumour) is no war however seated its committer.
+    if getattr(_creating_act(w, p.id), "verb", None) != "declare":
+        return False
+    opened = {c.subject for c in w.first_event_naming(p.id).changes}     # WAR/1 (v18): what the declaration wrote, the declarer's commit among it
+    return (any(t.kind == "commit" and t.object == p.id and t.live
+                and ((t.id in opened and may_wage(w, t.subject, p.subject))     # WAR/1: the declarer's own seat, membership or not
+                     or (t.subject in members(w, p.subject) and may_wage(w, t.subject, p.subject))     # B21.62: the declarer's own party's seat
+                     or (t.subject in members(w, p.value) and may_wage(w, t.subject, p.value)))
+                for t in w.tenures)
+            or _war_inherited(w, p, opened - {p.id}))
+
+
+def _war_inherited(w: World, p: Proposition, edges: set) -> bool:
+    """A WAR PASSES TO WHOEVER TAKES THE SEAT IT WAS DECLARED THROUGH (v19 WAR'S HEIRS; A-20, ED-FA-0101, ED-FA-0115). That seat musters, and someone who is not the
+    declarer now holds it and may wage: they wage this war with no `commit` of their own. An empty seat waits for nobody (the war is off until it is taken), a newer
+    declaration between the same two replaces this one, and a war given up is not inherited (`_war_given_up`). `edges` are what the declaration opened beside `p`."""
+    act = _creating_act(w, p.id)
+    seat = hold_force(w, act.via) if act.via in w.offices else None
+    if seat is None or seat.subject == act.actor or MUSTER_ACT not in seat.granted_acts or not may_wage(w, seat.subject, p.subject):
+        return False
+    later = list(w.propositions)
+    later = [w.propositions[q] for q in later[later.index(p.id) + 1:]]
+    if any(q.mood == WAR_MOOD and {q.subject, q.value} == {p.subject, p.value} and minting_verb(w, q.id) == "declare" for q in later):
+        return False
+    return not _war_given_up(w, p, act, edges)
+
+
+def _war_given_up(w: World, p: Proposition, act, edges: set) -> bool:
+    """DID SOMEONE WHO SAT IN THE DECLARING SEAT GIVE THIS WAR UP while sitting there -- their `commit` closed (`release`, or an accepted peace) and none of theirs
+    standing? A dead declarer's edges leave the store with them, so for them the log is asked. STATED LIMIT: an heir who gave it up and has since died is not
+    remembered, and the next heir takes it up again."""
+    words = [c for c in w.tenures if c.kind == "commit" and c.object == p.id]
+    sat = [h for h in w.tenures if h.kind == "hold" and h.object == act.via]
+    if any(not c.live and not any(o.subject == c.subject and o.live for o in words)
+           and any(h.subject == c.subject and h.since <= c.until and (h.live or c.until <= h.until) for h in sat) for c in words):
+        return True
+    return act.actor not in w.persons and any(e.kind in (CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND) and any(c.subject in edges for c in e.changes) for e in w.log)
 
 
 def war_called(w: World, person: str, own: str, target: str) -> bool:
@@ -11849,12 +11878,14 @@ class Trouble(NamedTuple):
 def troubles(w: World, strands: Optional[tuple] = None) -> list:
     """THE ONE READING OF THE TROUBLES (S3c): one `Trouble` per matter, in the log order of its opening, computed when read, stored nowhere.
     STATED LIMITS, each of the live world read over the old log. The Tenures an Event names are read from the live store, and a dead person's
-    are dropped (`state/world.py`): a war its declarer waged is closed at that death (`_war_commit`), but the commit of a dead joiner is not read, nor a captive who died held (the trouble then dates from its closing act).
+    are dropped (`state/world.py`): the commit of a dead joiner is not read, nor a captive who died held (the trouble then dates from its closing act). A WAR's row is
+    open exactly while `at_war`'s predicate holds it live (`_war_row`), its heir included.
     An occupation is its commander's seat's (`_occupation_opens`); its holder is
     read back across every later taking, hand-over and release of the town or of the land above it (`_governor_at`), by today's faction of the man who held it, but not across a conferral,
     nor past the holder's own death (his edges go with him). A joiner's commit counts only while he `may_wage`."""
     out: list = []
     standing: dict = {}                       # (kind, matter) -> its row's position in `out`
+    wars: dict = {}                           # war Proposition -> its latest row's position in `out`
     for _, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w)):
         if opening is None:
             at = standing.pop((cond, matter))
@@ -11862,7 +11893,27 @@ def troubles(w: World, strands: Optional[tuple] = None) -> list:
         else:
             standing[(cond, matter)] = len(out)
             out.append(Trouble(cond, opening.place, opening.sides, e.id, e.emitted_at, None, None, cond in MAJOR_TROUBLES))
+            if cond in _WAR_KINDS:
+                wars[matter] = standing[(cond, matter)]
+    for matter, at in wars.items():
+        out[at] = _war_row(w, out[at], w.propositions[matter])
     return _trouble_over(w, out, strands)
+
+
+def _war_row(w: World, t: Trouble, p: Proposition) -> Trouble:
+    """A WAR'S ROW STANDS EXACTLY WHILE THE WAR IS LIVE (`_war_waged`): the log's closings are of the committers, and a war passes on past them. One that ends with
+    no Event naming it (its seat emptied, its wagers detained) is closed by the last Event of the season that emptied or detained, else by the last there is."""
+    if _war_waged(w, p):
+        return t._replace(closed=None, closed_season=None)
+    if t.closed is not None:
+        return t
+    via = _creating_act(w, p.id).via
+    words = {c.subject for c in w.tenures if c.kind == "commit" and c.object == p.id and c.live}
+    ticks = [h.until for h in w.tenures if h.kind == "hold" and h.object == via and h.until is not None]
+    ticks += [d.since for d in w.tenures if d.kind == DETAIN_KIND and d.subject in words and d.live]
+    last = max(ticks, default=w.tick)
+    e = next(e for e in reversed(list(w.log)) if e.emitted_at <= last or e.id == t.opened)
+    return t._replace(closed=e.id, closed_season=e.emitted_at)
 
 
 def _own_restraints(w: World, t: Trouble, strands: tuple, openers: dict, at: dict) -> list:
