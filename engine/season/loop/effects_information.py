@@ -682,6 +682,9 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         arrangement, venue, unheard = _court_for(w, a, matter)
     if venue is not None or unheard is not None:
         content.update({"arrangement": arrangement, **({"unheard": unheard} if unheard else {})})
+    if unheard is not None and any(r.kind == CASE_KIND and isinstance(r.subject_matter, dict) and (r.subject_matter.get("accuser"), r.subject_matter.get("terms"), r.subject_matter.get("unheard")) == (a.actor, matter, unheard)
+                                   for r in w.records.values()):
+        return NO_CHANGE      # he has been told this already, and nothing about the court has changed
     filed, cited = _opener_cites(w, a, matter)
     made = _mint_document(w, a, CASE_KIND, content, _seat_rung(w, a),
                           stages=[*_declared_stages(w, a, RITES[ARRANGEMENTS[arrangement or _FALLBACK_ROW]["rite"]]["issues"]), *filed], earns=_CASE_OPENED)

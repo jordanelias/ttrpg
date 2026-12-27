@@ -227,6 +227,7 @@ def test_a_court_with_too_few_judges_is_not_named_and_the_case_says_so():
             w.persons[p].tenures[:] = [t for t in w.persons[p].tenures if not (t.kind == "hold" and t.object in w.offices)]
     _fold(w, d, Act(id="oc", actor=CONFESSOR, verb="open_case", via="off_confessor", payload={"subject": VAYNARD}))
     assert not world_q.docketed(w, VAYNARD)
+    assert _kinds(_fold(w, d, Act(id="oc2", actor=CONFESSOR, verb="open_case", via="off_confessor", payload={"subject": VAYNARD}))) == ["case.refused"]      # told once
     assert [r.subject_matter["unheard"] for r in w.records.values() if r.kind == "case"] == ["The church court has too few judges to sit on this."]
 
 
