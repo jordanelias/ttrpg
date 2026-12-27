@@ -1812,16 +1812,18 @@ def test_recuperation_off_is_the_body_loop_unchanged(monkeypatch):
 
 
 def test_a_loss_is_never_counted_in_both_the_body_and_the_row(monkeypatch):
-    """B22.04 gate 2: a unit that lost half its men (fight_loss 0.5, 0.4 of it injured, so 36 dead and 24 injured of 120) holds 120 - 60 = 60 assigned and 24 absent; the cohort's body is cut by the DEAD
-    share alone (0.3), and the army fields exactly `assigned` again at once. Falsifier: a field that scaled the body by the whole share AND lowered `assigned` would field 60 x 0.5 = 30 (here, planted,
+    """B22.04 gate 2: a unit that lost half its men (fight_loss 0.5, 0.4 of it injured, so 36 dead and 24 injured of 120) holds 120 - 60 = 60 assigned and 24 absent; the cohort's body is cut, for those
+    120, by the DEAD share alone (0.3) (and by the whole share for its men who stood beside the army with no row, v19), and the army fields exactly `assigned` again at once. Falsifier: a field that scaled the body by the whole share AND lowered `assigned` would field 60 x 0.5 = 30 (here, planted,
     the old fitness reading: 60 x the body's 0.7 = 42); neither is 60."""
     _arms(monkeypatch, aftermath=_aftermath_block())
     w = _army_world()
     before = w.persons[_CA].body
+    free = world_q.free_men(w, _CA, world_q.enrolled_men(w))      # the rest of the cohort, who stood beside the army with no row
     _army_fold(w, "Lost", _army_outcome((0.5, 1.0, "stood"), (1.0, 1.0, "stood")))
     row = _unit(w, "army_a")
     assert dict(row["assigned"]) == {_CA: 60} and row["absent"] == ((_CA, "injured", 24, w.tick),), row
-    assert w.persons[_CA].body == max(1, before * (SCALE - round(SCALE * 0.3)) // SCALE), "the body is cut by the dead share only"
+    share = round((120 * (SCALE - round(SCALE * 0.3)) + free * round(SCALE * 0.5)) / (120 + free))
+    assert free > 0 and w.persons[_CA].body == max(1, before * share // SCALE), "the body is cut by the dead share of the army's men and the whole share of those beside it"
     troops, _inp = _next_field_troops(w)
     assert troops == 60, f"the army fielded {troops}: the loss was counted in the body as well"
     assert troops != 60 * w.persons[_CA].body / before, "vacuous: the body-scaled reading equals the row's"

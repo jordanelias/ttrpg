@@ -15,6 +15,11 @@ lanes:
           Every held town is defended by its own people; nobody without men marches; a person of name adds no troops
           among soldiers; the townspeople's dead are written; a refused march uses up nothing; a march on the land meets its
           towns; a tolerated entry is not fought.
+      - batch: workplan v19 ARMIES (2026-12-27)
+        added: 4
+        behaviour: >-
+          Each written power starts with its army in units, the same at every seed; an organised army fields no fewer than the muster it replaces; one order raises a unit and one roll says how many come;
+          a commander at war is prompted to raise.
       - batch: workplan v19 TOWN WALLS, the hurt beside an army (2026-12-27)
         added: 1
         behaviour: >-

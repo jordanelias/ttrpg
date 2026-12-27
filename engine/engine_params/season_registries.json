@@ -6788,7 +6788,8 @@
             "strategy",
             "commander_post",
             "footing",
-            "doctrine"
+            "doctrine",
+            "from"
           ]
         },
         "army_asks": {
@@ -8503,6 +8504,12 @@
             "answered_by": [
               "release"
             ]
+          },
+          "muster": {
+            "answered_by": [
+              "recruit"
+            ],
+            "steps": 6
           }
         },
         "forgeable_kinds": {
@@ -16871,7 +16878,7 @@
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "14-VM-C Edit 4: `loop/effects_army.py::_eff_recruit` RAISES troops on the army's `subject_matter` through `armyrecord.apply`, `share` the band's `task_fraction` (1, 1, 0.5; a failed draw writes nothing and emits `levy.shirked`). A payload naming `cohort`, `troop_type` and `count` is one spoken levy, bounded by the cohort's cap and Sites (`troop_types/recruitment.py::recruit_limit`); none is the doctrine's step (`armyrecord.step`: the army's target less what it holds, from the cohorts the seat may levy, `world_q.army_state`). [ASSUMPTION; medium; Jordan to correct; revert: the flat write without the draw.]",
+          "writes_note": "14-VM-C Edit 4: `loop/effects_army.py::_eff_recruit` RAISES troops on the army's `subject_matter` through `armyrecord.apply`, `share` the band's `task_fraction` (1, 1, 0.5; a failed draw writes nothing and emits `levy.shirked`). A payload naming `cohort`, `troop_type` and `count` is one spoken levy into the trained pool, bounded by the cohort's cap and Sites (`troop_types/recruitment.py::recruit_limit`). v19 ARMIES: ONE ORDER RAISES A UNIT -- a payload naming `troop_type`, `count` and `from` (a territory or town; `name` optional) raises the band's share of the count, no more than its people can give, into a new unit; none named is the doctrine's step (`armyrecord.step`: the army's target less what it holds, from the cohorts the seat may levy, `world_q.army_state`), its men formed and assigned in the same act, so none waits on paper. [ASSUMPTION; medium; Jordan to correct; revert: the flat write without the draw.]",
           "emits": [
             "army.recruited"
           ],

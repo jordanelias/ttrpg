@@ -68,6 +68,9 @@ def test_a_drawn_task_with_nothing_to_do_is_refused_on_a_lost_draw(verb, kind):
     """A commander with no unit to form is refused at Failure, admission having passed; CONTROL: the same man, army and lost draw, with waiting men to assign, fails."""
     w = build_realm(0)
     army = next(t for t in w.tenures if t.kind == "hold" and t.live and t.object in w.records and w.records[t.object].kind == "army")
+    rec = w.records[army.object]                      # plant men waiting on paper: ten more of the first unit's kind, from one of its cohorts
+    unit = rec.subject_matter["units"][0]
+    rec.subject_matter = {**rec.subject_matter, "trained": ((unit["assigned"][0][0], unit["troop_type"], 10),)}
     assert _fold(w, Act(id="f", actor=army.subject, verb=verb, payload={"subject": army.object}), "Failure") == [kind]
 
 

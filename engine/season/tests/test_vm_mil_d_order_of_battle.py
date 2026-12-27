@@ -69,7 +69,8 @@ def test_the_four_stems_read_army_state():
     w, rid = _army()
     reader = world_q.WorldReader(w, DUKE)
     assert [_state(w, rid)[s] for s in STEMS] == [False] * 4, "an empty army has nothing for the four verbs to do"
-    assert [e.kind for e in _step(w, rid, "recruit")] == ["army.recruited"]
+    # men put in the trained pool by a spoken command (the doctrine's step forms and assigns its own, v19 ARMIES)
+    assert [e.kind for e in _step(w, rid, "recruit", cohort="cohort_set_s_026", troop_type="levy", count=100)] == ["army.recruited"]
     assert [_state(w, rid)[s] for s in STEMS] == [True, False, False, False]
     assert [e.kind for e in _step(w, rid, "form_unit")] == ["army.formed"]
     assert [_state(w, rid)[s] for s in STEMS] == [False, True, False, False], "the unit is formed with its doctrine role, empty, and the men wait for it (not understrength: the assign step fills it)"
@@ -166,11 +167,11 @@ def test_a_better_commander_makes_more_steady_bodies():
 
 @pytest.mark.flat_fold
 def test_an_npc_raised_army_has_an_order_of_battle():
-    """An army raised by the doctrine's steps alone (recruit, form, assign: the order step has nothing to do), none of them spoken, is an order of battle the field reads (`_order_of_battle`): units with the men the steps put in them,
+    """An army raised by the doctrine's one step (recruit, which forms and assigns: the order step has nothing to do), none of them spoken, is an order of battle the field reads (`_order_of_battle`): units with the men the steps put in them,
     steady (no raw), and with the Duke riding with the army."""
     w, rid = _army()
-    for verb in ("recruit", "form_unit", "assign_troops"):
-        assert _step(w, rid, verb)[0].kind.startswith("army."), verb
+    assert _step(w, rid, "recruit")[0].kind == "army.recruited"          # one act raises, forms and assigns (v19 ARMIES)
+    assert not _rec(w, rid)["trained"]
     oob = MB._order_of_battle(w, VARFELL, [DUKE])
     assert oob is not None and oob.units and sum(u.troops for u in oob.units) == sum(n for sf in _rec(w, rid)["units"] for _c, n in sf["assigned"]) > 0
     assert not any(u.raw for u in oob.units), "a unit formed at Success is drilled"

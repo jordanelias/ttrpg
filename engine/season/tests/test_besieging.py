@@ -68,7 +68,7 @@ def test_an_army_that_does_not_outnumber_the_walls_shuts_nothing_in():
     """game-state. The same march against more men on the walls than the army has is refused and no siege stands."""
     w, d = _world()
     for p in world_q.townsfolk(w, HAF_TOWN):
-        w.persons[p].weight = 10
+        w.persons[p].weight = 30
     got = _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
     assert "march.refused" in got and "siege.pressed" not in got and world_q.besiegers(w) == []
 

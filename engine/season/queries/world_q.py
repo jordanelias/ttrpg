@@ -3925,7 +3925,10 @@ def raisable_by(w: World, cohort_id: str, faction: str) -> bool:
     if cohort_id in members(w, faction):
         return True
     home = residence_of(w).get(cohort_id)
-    return home is not None and holder_faction_of(w, home) == faction
+    if home is not None and holder_faction_of(w, home) == faction:
+        return True
+    rid = army_of(w, faction)       # v19 ARMIES: the people its army already holds are its to raise and send home (the Löwenritter hold no land) [ASSUMPTION; Jordan to correct]
+    return rid is not None and bool(_module_of_role(ARMY_ORDER).by_type(w.records[rid].subject_matter, cohort_id))
 
 
 def levy_cohorts(w: World, person: str) -> tuple:
@@ -3958,6 +3961,13 @@ def army_state(w: World, rid: str, actor: str, record: Optional[dict] = None) ->
     read = army_read(w, rec)[0] if record is None else record
     return _entry(ARMY_OPTIONS)(ArmyOptionsQuery(read, levy_cohorts(w, actor), w.fixtures.get("condition_scale"), other_army_records(w, rid),
                                                  "war" if at_war_anywhere(w, rec.subject_matter["faction"]) else "peace"))
+
+
+def armies_to_muster(w: World, p: Person) -> tuple:
+    """v19 ARMIES, the `muster` occasion: THE ARMY HE HOLDS WHILE ITS FACTION IS AT WAR AND IT HAS MEN STILL TO RAISE (`army_state`), so `recruit` is worth choosing. `()` in peace.
+    [ASSUMPTION; Jordan to correct]"""
+    return tuple(rid for rid in papers_held(w, p, {"army"})
+                 if at_war_anywhere(w, w.records[rid].subject_matter["faction"]) and army_state(w, rid, p.id)["muster_room"])
 
 
 def other_army_records(w: World, rid: str) -> tuple:
@@ -9646,6 +9656,7 @@ OCCASION_TERMS = (
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
     "estate", "uprooted",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
+    "muster",      # v19 ARMIES: the army a commander at war holds under strength (`armies_to_muster`)
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
     "own_hunger",     # v19 OWN HUNGER: the town a crowd is short in, as the matter of a petition; its own belly, no claim about a store
     "uncounted",      # v18 COUNCIL/1: the rungs he was refused for want of a council's count and still lacks (`rungs_lacking`), as the matter of a petition
@@ -10396,6 +10407,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
+             ("muster", armies_to_muster(w, p)),
              ("place", places_named(w, p, told)),
              # B22.06 (14-VM-A Edit 2; [ASSUMPTION; medium; Jordan to correct; revert: drop these two terms and their names in `OCCASION_TERMS`]): BESIDE THE PLACES, THE RUNG HE LIVES IN WHILE HE IS AWAY FROM IT
              # (`home_when_away`) AND THE RUNGS HIS OWN LEDGER'S NEWEST `at` CLAIM GIVES FOR THE PERSONS THE QUESTION NAMES (`whereabouts_named`), as `Rung` -- `move` forms on them. They are `Rung`, never

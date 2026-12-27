@@ -26,6 +26,7 @@ suites:
     - season_opener_edge
     - vm_phy_a_custody
   mb:
+    - armies_start
     - town_walls
     - besieging
     - v14_march_on_a_field

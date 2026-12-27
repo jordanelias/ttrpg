@@ -2715,8 +2715,9 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     here = presence_map(w)
     w.fixtures = w.fixtures.sweep("hands_at_founding", tuple((rid, labour(w, rid, {}, here)) for rid in _site_rungs(w)))
     # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `Fixtures armies_at_build`): THE ARMIES THE WORLD IS MADE WITH, the last step, through the fold: `off` (the control) none, `empty` each faction's first waging leader's empty army,
-    # `mustered` the preset army raised and organised. A realm capped to a reduced cast seats whoever it seats, and the arm reads that.
-    if w.fixtures.get("armies_at_build") != "off":
+    # `mustered` the army written for each power (`army_presets.STARTING_ARMIES`), every man in a unit. A realm capped to a reduced cast seats whoever it seats, and the arm reads that.
+    arm = w.fixtures.get("armies_at_build")
+    if arm != "off":
         from . import army_presets              # inside: it folds acts through the loop, which reads this module
-        army_presets.install(w, organise=w.fixtures.get("armies_at_build") == "mustered")
+        army_presets.written_armies(w) if arm == "mustered" else army_presets.install(w, organise=False)
     return w
