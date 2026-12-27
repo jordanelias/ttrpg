@@ -153,7 +153,7 @@ def test_lb2b_a_duke_is_not_reached_by_a_crossing_in_his_purview_that_nobody_wit
     present to witness must reach nobody's ledger, and therefore raise no question for him, no
     matter how wide his purview is. `01` §A.4.4: `reach` is applied to `p.ledger` and nothing else,
     and `observers_for` is untouched -- unaware `reach` exists at all."""
-    w = P.tiny_world()
+    w = P.tiny_world(P.DEFAULT_FIXTURES.sweep("wear_per_season", {**P.DEFAULT_FIXTURES.get("wear_per_season"), "seam": 10}))      # v19 FIELDS: nothing built wears, so the clock is planted
     duke = w.persons["p_high"]
     assert w.offices["off_duke"].rung == "D"
     assert "D" in world_q.reach(w, duke), (
