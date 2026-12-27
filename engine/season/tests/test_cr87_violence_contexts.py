@@ -710,11 +710,10 @@ def _seated(w) -> set:
 
 
 def test_realm_band_between_zero_and_one_attempt_per_seed_season():
-    """`HAP_C` "Gate", the realm arm (A-114), at the shipped floor: the count of `fight` attempted under `enmity` in the first season is read per seed, and the band holds -- more
-    than zero across them, and fewer than one attempt per seed-season on average. AIMS (v19): the whole season is read. One round of choosing times five, the read until then, saw
-    none once nobody did what they did not want, while the whole season holds some. READ (floor -0.08), seeds 0 to 7: `[0, 0, 1, 1, 0, 0, 3, 0]`; these four are the first four.
-    ⚠ THE SECOND SEASON IS OVER THE CEILING: seeds 0 to 7 read 15 attempts in it, and this test does not see it. Zero means the context is dead at this floor; one a season means
-    the old regicide has returned."""
+    """A FIRST-SEASON READING of `HAP_C` "Gate"'s realm arm, at the shipped floor: fights attempted under `enmity`, more than zero across these seeds and fewer than one per seed-season.
+    ⚠ IT IS NOT EVIDENCE THAT THE GATE'S BAND HOLDS. Over two seasons, seeds 0 to 7, the realm reads 20 attempts against a ceiling of 16 (`main` before AIMS: 7), and the second
+    season alone 15 against 8; this test does not see it. AIMS (v19) moved the read from one round of choosing times five, which saw none, to the whole first season at the shipped
+    rounds (floor -0.08, seeds 0 to 7: `[0, 0, 1, 1, 0, 0, 3, 0]`; these four are the first four). Zero means the context is dead at this floor."""
     from ..harness import populated
     counts = []
     for seed in BAND_SEEDS:
