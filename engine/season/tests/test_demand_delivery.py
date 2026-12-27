@@ -273,6 +273,7 @@ def test_19d_an_acts_reads_still_reach_only_its_actor(monkeypatch):
     steward's (`H-122`'s `actor` arm). The same clerk DOES receive what MATTER read at his own
     larder, had it run dry; here it does not, so only the act half is asked."""
     w = S.build(seed=6)   # of seeds 0 to 16 he sends grain at nine, and at 6, 13 and 16 the clerk also notices it (with `notice_arm` off he does at all nine)
+    w.rungs[S.GRANARY].stores["grain"] += 100      # FIXTURE EDIT, NAMED: the granary's harvest comes at autumn (v19 FIELDS), so what it can send is planted
     w.persons["p_clerk"] = Person("p_clerk", "a clerk")
     w.rungs["p_clerk"] = Rung("p_clerk", "person")
     w.add_tenure(Tenure("t_clerk_in", "p_clerk", S.GRANARY, "contain", 0))
@@ -440,6 +441,8 @@ def test_19d_the_real_chooser_executes_the_claim_sourced_transfer_and_matter_is_
     `make_chooser`'s score and packing, the fold, the gate. WHICH question a person answers is
     `H-54`'s open rule, and `harness/scarce.py::run` states what happens when it is not named."""
     treated, control = S.build(seed=9), S.build(seed=9)   # seed re-picked at the B12c close (was 7, 4, 0): seeds 0..16 scanned, 9 the first where the steward transfers
+    for w in (treated, control):
+        w.rungs[S.GRANARY].stores["grain"] += 100      # FIXTURE EDIT, NAMED: the granary's harvest comes at autumn (v19 FIELDS), so what it can send is planted
     d_t, d_c = _season(treated), _season(control)
     q = S.shortfall_question(treated, S.STEWARD)
     claim = next(c for c in treated.persons[S.STEWARD].ledger if c.id == q.about)

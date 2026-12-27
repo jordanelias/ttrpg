@@ -2267,8 +2267,7 @@ DEFAULT_FIXTURES = Fixtures(
     larder_stock_read="believed",     # `H-563`, swept world (the control) / believed (SHIPPED, B12c.34)
     # v19 FIELDS (ED-SE-0106): SHORT OF HANDS. `((rung id, heads), ...)`, the crowd heads standing at each rung at the world's making, which `boot/realm.py::build_realm`
     # hands in as a NEW Fixtures value (`territory_yield_scale`'s shape). A rung with fewer free heads than that is short of hands and its harvest falls in
-    # proportion (`world_q.labour_ratios`); nobody has to be at a field in a given number. `()` (a hand-built world) names no founding, so a rung with anyone
-    # standing at it works in full and one with nobody yields nothing. Whether a town that loses people should grow less at all is open with Jordan: deleting
+    # proportion (`world_q.labour_ratios`); nobody has to be at a field in a given number. `()` (a hand-built world) names no founding and every rung works in full. Whether a town that loses people should grow less at all is open with Jordan: deleting
     # `labour_ratios`' body and this row removes it.
     # [ASSUMPTION; Jordan to correct]
     # [JUSTIFIED: engine/season/hole_register.yaml H-551 -- `site: Fixtures hands_at_founding`, a world-gen term read off the built world, injected empty]

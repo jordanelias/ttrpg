@@ -54,12 +54,13 @@ def test_with_nobody_acting_a_town_starves_only_when_the_realm_holds_too_little(
     assert plenty >= 4, "the realm was short from the start: the loop observed no plenty"
 
 
-@pytest.mark.parametrize("fifths, why", ((3, world_q.HARVEST_FAILED), (1, world_q.TOO_MANY_MOUTHS)))
+@pytest.mark.parametrize("fifths, why", ((6, world_q.HARVEST_FAILED), (1, world_q.TOO_MANY_MOUTHS)))
 def test_a_realm_that_grows_too_little_goes_hungry_and_says_why(fifths, why):
-    """Every harvest fails. With three fifths of the stock put by, what the harvest lost would have fed everyone; with one fifth, not even a good harvest would."""
+    """Every harvest fails. With six twentieths of the opening stock put by, what the harvest lost would have fed everyone; with one twentieth, not even a good harvest would."""
     w = build_realm(0, fixtures=FAILED)
+    w.tick = 3          # the season after a harvest, which failed (v19 FIELDS: the year's grain comes in at autumn)
     for r in w.rungs.values():
-        r.stores = {k: n * fifths // 5 for k, n in (r.stores or {}).items()}
+        r.stores = {k: n * fifths // 20 for k, n in (r.stores or {}).items()}       # the realm opens holding a year's, so a fifth of a season's share of it
     _barrier(w, SeasonDriver(w))
     assert len(_starving(w)) >= 5 and set(_starving(w).values()) == {why}
     began = [e for e in w.log if e.kind == "hunger.began"]
@@ -156,9 +157,12 @@ def test_a_fed_crowd_that_grows_can_outgrow_its_food():
     crowd = w.persons[S.POPULACE]
     for r in w.rungs.values():
         r.stores = {}
-    w.rungs[S.HUNGRY].stores = {k: 3 * n for k, n in world_q.demanded(w, S.HUNGRY).items()}
+    w.tick = 2          # a town grows only in the harvest season, and only on a year's food (v19 FIELDS)
+    w.rungs[S.HUNGRY].stores = {k: 5 * n for k, n in world_q.demanded(w, S.HUNGRY).items()}
     assert world_q.hunger(w, S.HUNGRY)[0] == world_q.HUNGER_FED
-    _barrier(w, SeasonDriver(w))
+    d = SeasonDriver(w)
+    _barrier(w, d)
     assert crowd.weight == 20
-    _barrier(w, SeasonDriver(w))
+    for _ in range(3):
+        _barrier(w, d)
     assert world_q.hunger(w, S.HUNGRY)[0] == world_q.HUNGER_STARVING

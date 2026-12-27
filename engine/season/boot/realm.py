@@ -2712,7 +2712,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         for p in w.persons.values():
             p.attributes = {**generated_attributes(w.world_seed, p.id, span), **(p.attributes or {})}
     # v19 FIELDS: THE HEADS EACH RUNG WAS MADE WITH, what it is short of hands against (`world_q.labour_ratios`). Before the armies, so men under arms count as lost.
-    w.fixtures = w.fixtures.sweep("hands_at_founding", tuple((rid, n) for rid in _site_rungs(w) if (n := labour(w, rid, {}))))
+    w.fixtures = w.fixtures.sweep("hands_at_founding", tuple((rid, labour(w, rid, {})) for rid in _site_rungs(w)))
     # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `Fixtures armies_at_build`): THE ARMIES THE WORLD IS MADE WITH, the last step, through the fold: `off` (the control) none, `empty` each faction's first waging leader's empty army,
     # `mustered` the preset army raised and organised. A realm capped to a reduced cast seats whoever it seats, and the arm reads that.
     if w.fixtures.get("armies_at_build") != "off":

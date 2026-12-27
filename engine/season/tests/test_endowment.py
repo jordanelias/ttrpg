@@ -145,13 +145,14 @@ def test_ground_reaches_produce_the_settlements_do_not_share_one_band():
     """THE SOURCE'S FALSIFIER: under `ground`, after the first yield, some settlements hold grain and some none (a territory of fields yields grain and a
     territory of seams yields none); under `uniform` every one holds it. Read on the stock, not the hunger band: a town of seams is fed by the fields (ED-SE-0098)."""
     x1 = ("subsistence_weight", SUBSISTENCE_X1)                         # B12b.44: the one-band uniform realm is sized at the x1 arm
-    # the hands are not what separates the bands here (`labour_mode`'s control), nor is a year's weather (`season_spell_draw`'s control, B98.29: a regional spell lowers one
+    # nor is a year's weather (`season_spell_draw`'s control, B98.29: a regional spell lowers one
     # settlement's yield under either arm, which is a band the ground did not make)
-    ground, uniform = (build_realm(0, fixtures=GROUND.sweep(*x1).sweep("season_laps", 1).sweep("labour_mode", "off").sweep("season_spell_draw", ())),
-                        build_realm(0, fixtures=UNIFORM.sweep(*x1).sweep("season_laps", 1).sweep("labour_mode", "off").sweep("season_spell_draw", ())))
+    ground, uniform = (build_realm(0, fixtures=GROUND.sweep(*x1).sweep("season_laps", 1).sweep("season_spell_draw", ())),
+                        build_realm(0, fixtures=UNIFORM.sweep(*x1).sweep("season_laps", 1).sweep("season_spell_draw", ())))
     # v17 M.C: nobody goes to another town here. In ninety days the hungry have time to go to a neighbour (at `set_s_028`, days 44 and 69), whose larder then feeds twice the mouths: a band the people
     # made and not the ground.
     for w in (ground, uniform):
+        w.tick = 2          # the harvest season (v19 FIELDS)
         SeasonDriver(w).season(chooser(w, verbs=resolvable_verbs() - JOURNEY_VERBS), None, contest_max_depth=w.fixtures.get("contest_max_depth"))
     g, u = _bands(ground), _bands(uniform)
     # B11F1.04: cohorts now migrate within the season, and a hungry arm empties a different number of settlements than a fed one, so the arms no longer hold the SAME number of

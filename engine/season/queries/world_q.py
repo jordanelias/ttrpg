@@ -2087,11 +2087,11 @@ def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] 
     return draw_factory(w.world_seed, lambda: year)(region, "season_spell").pick(spells)
 
 
-def harvest_tick(w: World, tick: Optional[int] = None) -> int:
+def harvest_tick(w: World, tick: Optional[int] = None) -> Optional[int]:
     """THE LAST SEASON THAT BROUGHT A HARVEST IN, at or before `tick` (default `w.tick`): the newest one whose `season_terms` `yield` is above 0, which is autumn
-    (ED-SE-0106). `tick` itself where the year holds none, or none has come yet."""
+    (ED-SE-0106). `None` where no harvest has come yet."""
     at = w.tick if tick is None else tick
-    return next((t for t in range(at, max(-1, at - len(SEASONS_OF_YEAR)), -1) if season_term(w, "yield", t) > 0), at)
+    return next((t for t in range(at, max(-1, at - len(SEASONS_OF_YEAR)), -1) if season_term(w, "yield", t) > 0), None)
 
 
 def season_band_of(w: World, territory: Optional[str] = None, tick: Optional[int] = None) -> Optional[str]:
@@ -2144,7 +2144,9 @@ def season_factor_of(w: World, territory: Optional[str] = None, tick: Optional[i
     base = w.fixtures.get("season_factor")
     band = season_band_of(w, territory, tick)       # `None` at the control: nothing drawn, the bare constant
     scale = territory_yield_scale_of(w, territory)       # B12b.45: a Tensions card's scale, 1.0 where none names the territory
-    return base * (1 if band is None else SEASON_BAND_FACTORS[band]) * season_term(w, "yield", tick) * scale
+    if band is None:
+        return base * scale
+    return base * SEASON_BAND_FACTORS[band] * season_term(w, "yield", tick) * scale
 
 
 def _site_rungs(w: World) -> list:
@@ -2156,26 +2158,26 @@ def _site_rungs(w: World) -> list:
 
 
 def labour(w: World, rung_id: str, under: Optional[dict] = None) -> float:
-    """THE HANDS AT A RUNG (v19 FIELDS): the free crowd heads `presence` lists at `rung_id` (the exact rung), a cohort's weight less the share of him under arms
+    """THE HANDS AT A RUNG (v19 FIELDS): the free heads `presence` lists at `rung_id` (the exact rung), a cohort's weight less the share of him under arms
     (`under_arms_exact`: a soldier is not a farmer while he is a soldier). Heads, not health: a hungry town brings in as much as a fed one of its size, and only
     losing people (a levy, a plague, death, flight) leaves it short.
 
     ⚠ THE READ/WRITE ASYMMETRY (CLAUDE.md §0.1 pt 1): the yield reads presence and weight, so every writer of a `contain` edge and of `Person.weight` moves output."""
     under = under_arms_exact(w) if under is None else under
-    return ltr_sum(max(0, p.weight - under.get(pid, 0)) for pid in presence(w, rung_id) for p in (w.persons[pid],) if p.is_cohort)
+    return ltr_sum(max(0, w.persons[pid].weight - under.get(pid, 0)) for pid in presence(w, rung_id))
 
 
 def labour_ratios(w: World) -> tuple:
     """SHORT OF HANDS (v19 FIELDS, ED-SE-0106): `((rung, ratio), ...)` for every rung a Site stands on (`_site_rungs`), the ONE state that makes a town bring in
-    less. `ratio` is `min(1, hands now / heads at its founding)` (`Fixtures hands_at_founding`); under 1 the town is short of hands. A rung the founding names
-    nobody for reads 1 with anyone there and 0 with no one. `MATTER` calls it once a season and hands it to `produce_input`."""
+    less. `ratio` is `min(1, hands now / heads at its founding)` (`Fixtures hands_at_founding`); under 1 the town is short of hands. A rung founded with nobody
+    reads 1 with anyone there and 0 with no one; a rung the founding does not name (a hand-built world) reads 1. `MATTER` calls it once a season and hands it to `produce_input`."""
     founded = dict(w.fixtures.get("hands_at_founding"))
     under = under_arms_exact(w)
     out = []
     for rid in _site_rungs(w):
         hands = labour(w, rid, under)
         need = founded.get(rid)
-        out.append((rid, min(1, hands / need) if need else (1 if hands else 0)))
+        out.append((rid, 1 if need is None else min(1, hands / need) if need else (1 if hands else 0)))
     return tuple(out)
 
 
@@ -2522,7 +2524,7 @@ CUT_OFF, HARVEST_FAILED, TOO_MANY_MOUTHS = "cut off by war", "the harvest failed
 def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = None) -> Optional[str]:
     """WHY THE TOWN `rung_id` IS HUNGRY under `draw`, or `None` where it is not (ED-SE-0098: the player can see which). Each answer must cover what is missing in the land that feeds it, of a kind
     it is short of: `CUT_OFF` where the lords' stores and other towns' surplus over their own people's want that war keeps from it would (a town the map does not hold is never cut off); else
-    `HARVEST_FAILED` where what this season's failed harvests lost there would; else `TOO_MANY_MOUTHS`. `reach` is a caller's own `_beyond_towns`. [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
+    `HARVEST_FAILED` where a season's share of what the last failed harvests lost there would; else `TOO_MANY_MOUTHS`. `reach` is a caller's own `_beyond_towns`. [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
     want, got = demanded(w, rung_id, draw), delivered(w, rung_id, draw)
     short = {k for k in want if want[k] > got.get(k, 0)}
     if not short:
@@ -2543,12 +2545,12 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
     hands, scale = dict(labour_ratios(w)), w.fixtures.get("condition_scale")
     lost: dict = {}
     for s in w.sites.values():
-        ground = enclosing_territory(w, s.rung) if s.rung in fed_by else None
+        ground = enclosing_territory(w, s.rung) if s.rung in fed_by and at is not None else None
         if ground is None or season_band_of(w, ground, at) != "bad":
             continue
         for k, base in (SITE_YIELD.get(s.kind) or {}).items():
             if k in GROWN_KINDS:
-                lost[k] = lost.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, ground, at))
+                lost[k] = lost.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, ground, at)) / len(SEASONS_OF_YEAR)
     return HARVEST_FAILED if any(lost.get(k, 0) >= missing[k] for k in short) else TOO_MANY_MOUTHS
 
 
@@ -3243,7 +3245,8 @@ def failed_harvest_at(w: World, rung_id: str) -> bool:
     rung = w.rungs.get(rung_id)
     if rung is None or rung.kind != HUNGER_KIND:
         raise InstrumentDefect(f"`failed_harvest_at` asked of {rung_id!r}, which is not a {HUNGER_KIND!r} rung")
-    if season_band_of(w, enclosing_territory(w, rung_id), harvest_tick(w)) != "bad":
+    at = harvest_tick(w)
+    if at is None or season_band_of(w, enclosing_territory(w, rung_id), at) != "bad":
         return False
     stores = [w.rungs[rid].stores or {} for rid in _subtree(w, rung_id) if rid in w.rungs]
     seasons = w.fixtures.get("dearth_store_seasons")

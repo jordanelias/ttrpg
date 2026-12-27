@@ -1760,11 +1760,11 @@ def w1x():
        tests="the world must be able to change while no character is doing anything")
 def w2():
     w = tiny_world()
-    before = w.sites["site_seam"].condition
+    before = w.rungs["S"].stores["grain"]
     r = _run(w)
-    assert r["acts"] == 0 and w.sites["site_seam"].condition < before
-    return (f"PASS: ZERO acts, and matter still moved ({before} -> "
-            f"{w.sites['site_seam'].condition}). T8 holds; the player is not necessary")
+    assert r["acts"] == 0 and w.rungs["S"].stores["grain"] < before
+    return (f"PASS: ZERO acts, and matter still moved (grain {before} -> "
+            f"{w.rungs['S'].stores['grain']}, spoilage). T8 holds; the player is not necessary")
 
 
 @probe("W3", "the world sours a mood", "S3-L4", by="construction",
@@ -1781,10 +1781,10 @@ def w3():
        tests="an environmental or material condition must be able to worsen on its own")
 def w4():
     w = tiny_world()
-    before = w.sites["site_harbour"].condition
+    before = w.rungs["S"].stores["grain"]
     _run(w)
-    assert w.sites["site_harbour"].condition < before
-    return ("PASS: MATTER is a licensed clock and the substrate is a Site kind. AN AMBIENT "
+    assert w.rungs["S"].stores["grain"] < before
+    return ("PASS: MATTER is a licensed clock and the substrate is a rung's stores. AN AMBIENT "
             "MATERIAL QUANTITY IS LAWFUL; only an ambient SOCIAL one is not (W3). The in-chain "
             "arc test's most expensive correction was conflating these two -- 8 arcs became 3")
 
@@ -2764,6 +2764,8 @@ def a31c():
             # deposits -> claims -> §F1 questions -> acts -> `work`/`restore` on the site -> condition
             # -> crossings. Copying this line into a chooser-driven test would give a confounded arm.
             f = f.sweep("fan_out_mode", "presence_only")
+            # v19 FIELDS: nothing built wears any more, so the sweep's clock is PLANTED (a harbour at 10 a season) and only the floor varies.
+            f = f.sweep("wear_per_season", {**f.get("wear_per_season"), "harbour": 10})
             w = tiny_world(f)
             site = w.sites["site_harbour"]
             n = 0

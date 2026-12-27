@@ -107,8 +107,10 @@ def test_yield_term_scales_the_drawn_factor_only_when_the_draw_is_on(monkeypatch
     assert world_q.season_factor_of(_town(tick=WINTER, fixtures=off)) == DEFAULT_FIXTURES.get("season_factor")
 
 
-def test_shipped_terms_are_the_identity():
-    """At the shipped row every multiplier is 1.0 and `hardship` 0, so the projection is the bare `subsistence_weight` at every tick of the year."""
-    assert all(t["yield"] == t["want"] == t["illness"] == 1.0 and t["hardship"] == 0 for t in SEASON_TERMS.values())
+def test_shipped_terms_bring_the_years_harvest_in_at_autumn_and_move_nothing_else():
+    """At the shipped row the grain comes in at autumn and at no other season (v19 FIELDS); every other multiplier is 1.0 and `hardship` 0, so the projection is the
+    bare `subsistence_weight` at every tick of the year."""
+    assert {s: t["yield"] for s, t in SEASON_TERMS.items()} == {"spring": 0.0, "summer": 0.0, "autumn": 1.0, "winter": 0.0}
+    assert all(t["want"] == t["illness"] == 1.0 and t["hardship"] == 0 for t in SEASON_TERMS.values())
     for tick in range(len(SEASONS_OF_YEAR)):
         assert _weights(_town(tick=tick)) == dict(WEIGHTS), tick

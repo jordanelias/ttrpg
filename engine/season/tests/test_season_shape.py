@@ -940,7 +940,7 @@ def test_r3_the_l5_crossing_emits_a_witnessable_event():
     # here identical, because a band crossing does not depend on who witnesses it. Without it this
     # single test took **213 seconds**, more than the rest of the suite combined, once `W4` made
     # MATTER emit per write and the default arm kept the fan-out total.
-    w = P.tiny_world(DEFAULT_FIXTURES.sweep("fan_out_mode", "presence_only"))
+    w = P.tiny_world(_wearing().sweep("fan_out_mode", "presence_only"))
     d = SeasonDriver(w)
     site = w.sites["site_harbour"]
     # ⚠ NO `w.crossings` SINCE POSITION `11a` (deleted; `AX-4`, one owner) -- the crossing Event
@@ -3483,9 +3483,14 @@ def test_w9_check5_every_declared_exercises_verb_runs_or_is_recorded_not_assesse
 # W4 — MATTER EMITS PER WRITE, WITH CAUSES. `H-12` is RULED that way; these are its proof.
 # ===========================================================================
 
+#: v19 FIELDS: NOTHING BUILT WEARS ON THE CLOCK ANY MORE (ED-SE-0106), so a test of the clock's chain PLANTS a rate for the kinds its world builds; the chain it reads is unchanged.
+def _wearing():
+    return P.DEFAULT_FIXTURES.sweep("wear_per_season", {**P.DEFAULT_FIXTURES.get("wear_per_season"), "harbour": 10, "seam": 10, "body": 10})
+
+
 def _w4_run(seasons: int, seed: int = 0, condition: int | None = None):
     from ..harness import headless as HL
-    w = HL.build_world(seed)
+    w = HL.build_world(seed, fixtures=_wearing())
     if condition is not None:
         list(w.sites.values())[0].condition = condition
     d = SeasonDriver(w)
@@ -5817,7 +5822,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
         # The maturation COUNT is not ceiling-bounded and still discriminates in every arm --
         # 15/21 at `none` and `actor`, 27/36 at `total` -- and that claim is now EXECUTED in every
         # arm below rather than asserted in this comment (§0.1 point 3).
-        w = HL.build_world(0, DEFAULT_FIXTURES
+        w = HL.build_world(0, _wearing()
                            .sweep("record_stages_default", n)
                            .sweep("observation_deposit_mode", "none"))
         d = SeasonDriver(w)
