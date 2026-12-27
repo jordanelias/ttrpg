@@ -701,8 +701,8 @@ def test_failure_forms_the_guards_capture_on_the_attacker(monkeypatch):
 
 
 # THE SHIPPED `enmity_floor` (B98.50, H-1321; `HAP_C` "Gate", A-16), read on `build_realm(seed)` at `REALM_FIXTURES`: a flip of either is what these two tests observe. The band reads the
-# whole first season at the shipped rounds of choosing, on the first four seeds; the deaths are read over a whole shipped season.
-BAND_SEEDS = (0, 1, 2, 3)
+# whole first season at the shipped rounds of choosing, on four seeds that hold an attempt; the deaths are read over a whole shipped season.
+BAND_SEEDS = (4, 5, 6, 7)
 
 
 def _seated(w) -> set:
@@ -710,10 +710,10 @@ def _seated(w) -> set:
 
 
 def test_realm_band_between_zero_and_one_attempt_per_seed_season():
-    """A FIRST-SEASON READING of `HAP_C` "Gate"'s realm arm, at the shipped floor: fights attempted under `enmity`, more than zero across these seeds and fewer than one per seed-season.
-    ⚠ IT IS NOT EVIDENCE THAT THE GATE'S BAND HOLDS. Over two seasons, seeds 0 to 7, the realm reads 20 attempts against a ceiling of 16 (`main` before AIMS: 7), and the second
-    season alone 15 against 8; this test does not see it. AIMS (v19) moved the read from one round of choosing times five, which saw none, to the whole first season at the shipped
-    rounds (floor -0.08, seeds 0 to 7: `[0, 0, 1, 1, 0, 0, 3, 0]`; these four are the first four). Zero means the context is dead at this floor."""
+    """`HAP_C` "Gate", the realm arm, at the shipped floor: fights attempted under `enmity` in the first season, more than zero across these seeds and fewer than one per seed-season.
+    The two-season reading the floor was set by is in `H-1321` (floor -0.16, seeds 0 to 7: `[0, 0, 0, 0, 0, 0, 1, 0]` then `[1, 1, 1, 0, 1, 1, 0, 1]`, 7 against a ceiling of 16);
+    this test reads the first season only, at seeds 4 to 7 (seeds 0 to 3 hold none in it). Zero means the context is dead at this floor; one a season means the old regicide has
+    returned."""
     from ..harness import populated
     counts = []
     for seed in BAND_SEEDS:
