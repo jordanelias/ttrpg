@@ -6491,6 +6491,7 @@ def test_h99_the_office_carries_its_three_canon_axes_and_a_misseating_refuses():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.stretches(2)
 def test_n3_an_act_cites_what_occasioned_it_and_a_telling_is_about_what_was_told():
     from ..harness import corpus_run as C
     from ..harness import run_cases as R
