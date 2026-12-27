@@ -2057,12 +2057,13 @@ def season_term(w: World, term: str, tick: Optional[int] = None):
 
 
 def drought_on(w: World, territory: str, tick: int) -> Optional[str]:
-    """THE `card.spell` EVENT THAT MAKES `territory`'s year poor at `tick`: the newest fallen on it in `tick`'s year, at or before `tick`, or `None`. Read back
-    from the log, newest first and no further than that year's first season; nothing is stored, and a territory no such card ever fell on is answered by the
+    """THE `card.spell` EVENT THAT MAKES `territory`'s next harvest poor at `tick`: the newest fallen on it since the last harvest, at or before `tick`, or `None`. Read back
+    from the log, newest first and no further than the season after that harvest; nothing is stored, and a territory no such card ever fell on is answered by the
     log's own index. `season_spell` reads it for the term and MATTER for the cause of the smaller harvest."""
     if w.last_emission_of(CARD_SPELL, territory) is None:
         return None
-    first = tick - tick % len(SEASONS_OF_YEAR)
+    last = harvest_tick(w, tick - 1)
+    first = 0 if last is None else last + 1
     for e in reversed(w.log):
         if e.emitted_at < first:
             break
@@ -2144,9 +2145,7 @@ def season_factor_of(w: World, territory: Optional[str] = None, tick: Optional[i
     base = w.fixtures.get("season_factor")
     band = season_band_of(w, territory, tick)       # `None` at the control: nothing drawn, the bare constant
     scale = territory_yield_scale_of(w, territory)       # B12b.45: a Tensions card's scale, 1.0 where none names the territory
-    if band is None:
-        return base * scale
-    return base * SEASON_BAND_FACTORS[band] * season_term(w, "yield", tick) * scale
+    return base * (1 if band is None else SEASON_BAND_FACTORS[band]) * season_term(w, "yield", tick) * scale
 
 
 def _site_rungs(w: World) -> list:
@@ -2158,26 +2157,26 @@ def _site_rungs(w: World) -> list:
 
 
 def labour(w: World, rung_id: str, under: Optional[dict] = None) -> float:
-    """THE HANDS AT A RUNG (v19 FIELDS): the free heads `presence` lists at `rung_id` (the exact rung), a cohort's weight less the share of him under arms
+    """THE HANDS AT A RUNG (v19 FIELDS): the free crowd heads `presence` lists at `rung_id` (the exact rung), a cohort's weight less the share of him under arms
     (`under_arms_exact`: a soldier is not a farmer while he is a soldier). Heads, not health: a hungry town brings in as much as a fed one of its size, and only
     losing people (a levy, a plague, death, flight) leaves it short.
 
     ⚠ THE READ/WRITE ASYMMETRY (CLAUDE.md §0.1 pt 1): the yield reads presence and weight, so every writer of a `contain` edge and of `Person.weight` moves output."""
     under = under_arms_exact(w) if under is None else under
-    return ltr_sum(max(0, w.persons[pid].weight - under.get(pid, 0)) for pid in presence(w, rung_id))
+    return ltr_sum(max(0, w.persons[pid].weight - under.get(pid, 0)) for pid in presence(w, rung_id) if w.persons[pid].is_cohort)
 
 
 def labour_ratios(w: World) -> tuple:
     """SHORT OF HANDS (v19 FIELDS, ED-SE-0106): `((rung, ratio), ...)` for every rung a Site stands on (`_site_rungs`), the ONE state that makes a town bring in
-    less. `ratio` is `min(1, hands now / heads at its founding)` (`Fixtures hands_at_founding`); under 1 the town is short of hands. A rung founded with nobody
-    reads 1 with anyone there and 0 with no one; a rung the founding does not name (a hand-built world) reads 1. `MATTER` calls it once a season and hands it to `produce_input`."""
+    less. `ratio` is `min(1, hands now / heads at its founding)` (`Fixtures hands_at_founding`); under 1 the town is short of hands. A rung founded with no crowd
+    (or first built on in play) reads 1 with anyone there and 0 with no one; a hand-built world names no founding and reads 1. `MATTER` calls it once a season and hands it to `produce_input`."""
     founded = dict(w.fixtures.get("hands_at_founding"))
     under = under_arms_exact(w)
     out = []
     for rid in _site_rungs(w):
         hands = labour(w, rid, under)
-        need = founded.get(rid)
-        out.append((rid, 1 if need is None else min(1, hands / need) if need else (1 if hands else 0)))
+        need = founded.get(rid, 0 if founded else None)
+        out.append((rid, 1 if need is None else min(1, hands / need) if need else (1 if presence(w, rid) else 0)))
     return tuple(out)
 
 
@@ -2524,7 +2523,7 @@ CUT_OFF, HARVEST_FAILED, TOO_MANY_MOUTHS = "cut off by war", "the harvest failed
 def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = None) -> Optional[str]:
     """WHY THE TOWN `rung_id` IS HUNGRY under `draw`, or `None` where it is not (ED-SE-0098: the player can see which). Each answer must cover what is missing in the land that feeds it, of a kind
     it is short of: `CUT_OFF` where the lords' stores and other towns' surplus over their own people's want that war keeps from it would (a town the map does not hold is never cut off); else
-    `HARVEST_FAILED` where a season's share of what the last failed harvests lost there would; else `TOO_MANY_MOUTHS`. `reach` is a caller's own `_beyond_towns`. [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
+    `HARVEST_FAILED` where what the last failed harvests lost there would; else `TOO_MANY_MOUTHS`. `reach` is a caller's own `_beyond_towns`. [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
     want, got = demanded(w, rung_id, draw), delivered(w, rung_id, draw)
     short = {k for k in want if want[k] > got.get(k, 0)}
     if not short:
@@ -2550,7 +2549,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
             continue
         for k, base in (SITE_YIELD.get(s.kind) or {}).items():
             if k in GROWN_KINDS:
-                lost[k] = lost.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, ground, at)) / len(SEASONS_OF_YEAR)
+                lost[k] = lost.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, ground, at))
     return HARVEST_FAILED if any(lost.get(k, 0) >= missing[k] for k in short) else TOO_MANY_MOUTHS
 
 
@@ -2630,7 +2629,7 @@ def produce_input(w: World, scale, factor, larder_after: tuple, labour: tuple = 
     `w.rungs` was never iterated) -- read by MATTER BEFORE its per-rung loop writes this season's
     debit, so the module overlays `larder_after` (`SubsistOutcome.larder_after`, E2) itself. `scale`
     and `factor` are MATTER's own reads (`condition_scale`; `season_factors_by_rung`, the per-territory
-    draw of the season, v10 CL-EVENTS (1)), handed through unchanged, and so is `labour` (`labour_ratios`, B12c.02: `()` at `labour_mode: off`).
+    draw of the season, v10 CL-EVENTS (1)), handed through unchanged, and so is `labour` (`labour_ratios`).
     Read-only; it writes and traces nothing."""
     return ProduceInput(
         tuple((site_kind, tuple((bases or {}).items())) for site_kind, bases in SITE_YIELD.items()),
@@ -12768,13 +12767,15 @@ def _errand_rows(w: World, p: Person) -> tuple:
     seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts]
     if not seats:
         return ()
-    needy = tuple(sorted({*places_in_need(w, p), *worn_known(w, p)}))
+    hungry, worn = places_in_need(w, p), worn_known(w, p)
+    needy = tuple(sorted({*hungry, *worn}))
     if not needy:
         return ()
     out: set = set()
     for s in seats:
         # a place only an arriving army is placed at is none a complying man could be found in (`arrival_only`)
-        places = [r for r in needy if not arrival_only(w, r) and purview_reaches(w, w.offices[s], r)]
+        reached = [r for r in needy if not arrival_only(w, r) and purview_reaches(w, w.offices[s], r)]
+        places = [r for r in reached if r in hungry] or reached      # a town going without comes before a damaged harbour
         if places:
             men = [x for x in commanded_read(p, s) if x in w.persons and commands(w, p.id, s, x)]
             out.update((x, r, s) for x in men for r in places if place_of(w, x) != r)      # a man already there has nowhere to be sent

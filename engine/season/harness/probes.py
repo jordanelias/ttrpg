@@ -759,7 +759,7 @@ def p17():
 @probe("P18", "a crossing compels a person to act", "S3-L5", by="construction",
        tests="a counter reaching an edge must be able to force a named person to answer")
 def p18():
-    w = tiny_world()
+    w = tiny_world(_wearing())
     site = w.sites["site_harbour"]
     floors = w.fixtures.get("band_floors")[site.kind]
     _seed_near_floor(w, site)      # a harness fixture; see the helper for why. The loop stays.
@@ -1693,6 +1693,11 @@ def f19():
 # W-SERIES -- THE WORLD. T8's churn, the three licensed clocks.
 # ===========================================================================
 
+def _wearing() -> Fixtures:
+    """v19 FIELDS: nothing built wears on the clock, so a probe of the clock PLANTS a harbour that does."""
+    return DEFAULT_FIXTURES.sweep("wear_per_season", {**DEFAULT_FIXTURES.get("wear_per_season"), "harbour": 10})
+
+
 def _seed_near_floor(w, site) -> None:
     """Put a site one season's wear above its highest band floor.
 
@@ -1728,7 +1733,7 @@ def _seed_near_floor(w, site) -> None:
 @probe("W1", "a site decays until a verb leaves its set", "S12.1", by="construction",
        tests="a place must be able to fall into disrepair until things can no longer be done there")
 def w1():
-    w = tiny_world()
+    w = tiny_world(_wearing())
     site = w.sites["site_harbour"]
     floors = w.fixtures.get("band_floors")[site.kind]
     assert "bulk_shipping" in world_q.verbs(w, site, floors)

@@ -633,6 +633,7 @@ DEFAULT_FIXTURES = Fixtures(
     # steward's levels read 0; read only under `season_factor_draw` non-empty.
     # [ASSUMPTION; medium; Jordan to correct; revert: `season_factor_draw: ()`, which reads no row]
     # [JUSTIFIED: engine/season/hole_register.yaml H-26 -- `site: Fixtures season_endurance`, graded `assumption`; the source's pool is the place's endurance and no document gives a place one, so it is injected at 0 (the pool is `pool_add`) and swept 0 (SHIPPED) / 2 / 4]
+    # v19 FIELDS settles it at 0: the three kinds of weather were sized to average one at this pool.
     season_endurance=0,               # `H-26`, swept 0 (SHIPPED) / 2 / 4
     # B12b.45 (CL-EVENTS commit (3)): THE TENSION'S SCALE ON A TERRITORY'S SEASON FACTOR, `((territory rung id, scale), ...)`, read by `world_q.season_factor_of`, which
     # multiplies its factor by the territory's scale on every return path (a territory not listed, and no territory, read 1.0). `()` is the control and SHIPS: no card
@@ -790,7 +791,7 @@ DEFAULT_FIXTURES = Fixtures(
     famine_loss=250,                   # `H-49`, swept 0 (control) / 250 (SHIPPED, ED-SE-0098) / 500
     # B12b.38 as card FEED/1 re-forms it (closes CR-08's rising half): CROWDS GROW BY A DRAW PER HEAD, NOT ON A SHARED CLOCK. `growth_rate` is births net of ordinary deaths
     # per head per YEAR; `loop/matter.py`'s bodies clock draws each head of a housed cohort at full body, fed in full this season, in a town that is not starving,
-    # with room (`world_q.population` under `world_q.capacity`), at `growth_rate` over the seasons of a year, and writes `weight.changed`. 0 is THE CONTROL: no draw, no write.
+    # with room (`world_q.population` under `world_q.capacity`), at `growth_rate`, once a year in the harvest season, and writes `weight.changed`. 0 is THE CONTROL: no draw, no write.
     # 0.02 is DRAFTED: no document derives it (2 % a year is brisk, chosen so growth shows within a few years of play); Jordan to correct.
     # [ASSUMPTION; medium; Jordan to correct; revert: `growth_rate: 0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures growth_rate`; the source gives the form of the write and no rate, so it is injected and swept 0 / 0.005 / 0.02 / 0.05]

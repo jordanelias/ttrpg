@@ -4865,8 +4865,6 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     observes the operand channel at all."""
     from engine.season.data import rosters      # the test follows ONE hearth's larder for ten seasons: grain does not spoil here (`store_spoil`'s control; B12c premise check shipped grain at 5)
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
-    from engine.season.data.fixtures import DEFAULT_FIXTURES      # and the hands do not gate the yield: with `labour_mode` on, who stands at `S` moves its yield, so the arms that differ in `move` no longer agree (B12c.02, by design)
-    monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
     w = P.tiny_world()
     y_full: list = []
     hist, minted, d = _ten_seasons(w, yields=y_full)

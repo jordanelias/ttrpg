@@ -4,7 +4,7 @@
 cards:
   - id: card_drought
     family: weather
-    text: no rain comes, and the fields here will give little for the rest of the year
+    text: no rain comes, and the fields here will give little at the next harvest
     source: "CN 04 section 1, Drought [ASSUMPTION; Jordan to correct]"
     scale: territory
     where: {kind: farming_territory, condition: not_poor_year}

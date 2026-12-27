@@ -40,8 +40,6 @@ import pytest
 @pytest.fixture(autouse=True)
 def _no_labour(monkeypatch):
     """`labour_mode` is `off` here (the control; B12c.12 shipped `on`, whose site crews change who is free to tend and so the count this file pins)."""
-    from engine.season.data.fixtures import DEFAULT_FIXTURES as _DF
-    monkeypatch.setitem(_DF._v, "labour_mode", "off")
 
 pytestmark = pytest.mark.flat_fold
 

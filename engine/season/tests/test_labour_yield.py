@@ -13,7 +13,7 @@ from ..data.matrix import Step, WriteClass
 from ..loop import matter as M
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
-from ..state.carriers import Claim
+from ..state.carriers import Claim, Tenure
 from ..state.ids import ROOT
 
 AUTUMN = rosters.SEASONS_OF_YEAR.index("autumn")
@@ -64,8 +64,11 @@ def test_the_years_grain_comes_in_at_autumn_and_at_no_other_season():
 def test_a_town_that_lost_half_its_people_is_short_of_hands_and_brings_in_half():
     whole, halved = _fresh(), _fresh()
     rung, crowd = _town_with_a_field(halved)
-    halved.persons[crowd].weight //= 2
+    halved.fixtures = halved.fixtures.sweep("hands_at_founding", tuple((r, 4 if r == rung else n) for r, n in halved.fixtures.get("hands_at_founding")))
+    halved.persons[crowd].weight = 2          # a crowd made four and left two
     ratios = dict(world_q.labour_ratios(halved))
+    whole.persons[crowd].weight = 4
+    whole.fixtures = halved.fixtures
     assert dict(world_q.labour_ratios(whole))[rung] == 1 and ratios[rung] == pytest.approx(0.5)
     _barrier(whole, AUTUMN), _barrier(halved, AUTUMN)
     assert 0 < _harvest(halved, rung) <= _harvest(whole, rung) // 2 + 1
@@ -73,8 +76,32 @@ def test_a_town_that_lost_half_its_people_is_short_of_hands_and_brings_in_half()
     assert said[rung][-1] == "short of hands", said[rung]
     unfounded = _fresh()          # control: with no founding named, the same halved town works in full
     unfounded.fixtures = unfounded.fixtures.sweep("hands_at_founding", ())
-    unfounded.persons[crowd].weight //= 2
+    unfounded.persons[crowd].weight = 2
     assert dict(world_q.labour_ratios(unfounded))[rung] == 1
+
+
+def test_hands_are_counted_in_heads_and_not_in_health_and_a_visitor_is_no_hand():
+    """A hungry town brings in as much as a fed one of its size (the spiral broken); a named person standing there does not make up a lost head."""
+    w = _fresh()
+    rung, crowd = _town_with_a_field(w)
+    w.persons[crowd].body //= 2
+    assert dict(world_q.labour_ratios(w))[rung] == 1
+    lord = next(p for p in sorted(w.persons.values(), key=lambda p: p.id) if not p.is_cohort)
+    before = world_q.labour(w, rung)
+    w.add_tenure(Tenure(f"t_visit_{lord.id}", lord.id, rung, "contain", w.tick))
+    w.discard_caches()
+    assert world_q.labour(w, rung) == before
+
+
+def test_the_built_realm_makes_the_salt_it_eats():
+    """The built realm at seed 1, one barrier with no card: the salt stock is no lower after it (v18 FOOD/1, A2; kept from the table of hands' file)."""
+    w = build_realm(1)
+    held = lambda: sum((r.stores or {}).get("salt", 0) for r in w.rungs.values())
+    before = held()
+    w.tick += 1
+    with tensions.deck_replaced(()):
+        SeasonDriver(w).matter(mint_token(w, WriteClass.MATTER), [])
+    assert before and held() >= before, (before, held())
 
 
 def test_a_storm_takes_a_fifth_of_a_harbour_and_a_second_takes_a_fifth_of_what_is_left():

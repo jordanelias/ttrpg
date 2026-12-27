@@ -131,7 +131,7 @@ def test_fever_lowers_the_household_and_flux_thins_the_garrison():
     assert w.persons[men[0]].weight == 2, "never below a cohort of two"
 
 
-def test_a_drought_is_the_territorys_poorest_year_from_its_day_to_the_years_end():
+def test_a_drought_is_the_territorys_poorest_year_from_its_day_to_the_next_harvest():
     card = _with("c_drought", [{"kind": "set_spell", "spell": 1}], kind="farming_territory", condition="not_poor_year")
     for seed in range(8):                                   # a seed whose first year has a farming territory not already poor
         w = build_realm(seed, tensions=False)
@@ -139,14 +139,14 @@ def test_a_drought_is_the_territorys_poorest_year_from_its_day_to_the_years_end(
             if matter._places_for(w, tensions.deck()[0], {}):
                 break
     territories = matter.PLACE_FINDERS["territory"](w)
-    w.tick = 2                                              # the card falls in the year's third season
-    was = {(t, tick): world_q.season_spell(w, t, tick) for t in territories for tick in range(0, 8)}
+    w.tick = 3                                              # the card falls in winter, after the harvest (v19 FIELDS)
+    was = {(t, tick): world_q.season_spell(w, t, tick) for t in territories for tick in range(0, 12)}
     place = _falls(w, card)
     top = max(w.fixtures.get("season_spell_draw"))
-    assert all(world_q.season_spell(w, place, tick) == top for tick in range(2, 4)), "from its day to the year's end"
-    assert all(world_q.season_spell(w, place, tick) == was[(place, tick)] for tick in range(0, 2)), "not before its day"
-    assert all(world_q.season_spell(w, place, tick) == was[(place, tick)] for tick in range(4, 8)), "the next year is its own"
-    assert all(world_q.season_spell(w, t, tick) == was[(t, tick)] for t in territories if t != place for tick in range(0, 8))
+    assert all(world_q.season_spell(w, place, tick) == top for tick in range(3, 7)), "from its day to the next harvest"
+    assert all(world_q.season_spell(w, place, tick) == was[(place, tick)] for tick in range(0, 3)), "not before its day"
+    assert all(world_q.season_spell(w, place, tick) == was[(place, tick)] for tick in range(7, 12)), "the year after that harvest is its own"
+    assert all(world_q.season_spell(w, t, tick) == was[(t, tick)] for t in territories if t != place for tick in range(0, 12))
 
 
 def test_a_territory_cards_news_reaches_the_people_in_its_settlements():

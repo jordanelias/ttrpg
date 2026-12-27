@@ -2631,7 +2631,7 @@ rosters:
       question the realm delivers carries a Site among its referents) until `16_PESSIMIST_WR_B`
       edit 4 (B12a.66), and since then only where a person witnesses a crossing at the rung he
       stands on; at a broken Site it is declined under the coupling (B12a.65). The settlement
-      fabrics (harbour, seam) wear at rate 10, so `H-165`'s limit is the DWELLING/GARRISON
+      fabrics (harbour, seam) wore at rate 10 until v19 FIELDS set them to 0, so `H-165`'s limit is the DWELLING/GARRISON
       rate specifically, both `0`.
       v19 FIELDS (ED-SE-0106; decision B1 as ED-SE-0105 and 0106 amend it): A FIELD DOES NOT WEAR, and a built thing is harmed only by events and mended by hand, so every
       kind a town builds or works is 0. The threadwork grounds keep their rate (held, ED-IN-0515).
@@ -2920,10 +2920,8 @@ rosters:
       `want`, `illness` or `hardship`). `yield` multiplies `world_q.season_factor_of`'s drawn return (its one owner);
       `want` scales each `subsistence_weight` entry in `world_q._larder_parts`, rounded to a whole number half up, so
       REM-50's `hunger`, `demanded` and MATTER's draw read one projection; `illness` is read by CP-T10-05; `hardship`
-      is the weather's obstacle term (read by the spell's draw, B12b.03). SHIPPED AT THE CONTROL: every multiplier 1.0
-      and `hardship` 0, so the calendar runs and moves nothing.
-      THE SWEPT ARM, not shipped, `[ASSUMPTION; medium; Jordan to correct]` (CP-T10-03): winter `yield` 0.25, `want`
-      1.5, `illness` 2.0, every other season 1.0; the `hardship` values are unstated and set by B98 if at all.
+      is the weather's obstacle term (read by the spell's draw, B12b.03). SHIPPED (v19 FIELDS, ED-SE-0106): `yield` 1.0 in autumn and 0.0 in every other season, so the year's grain comes in at once; the other three at 1.0 and 0.
+      The swept arm, not shipped, `[ASSUMPTION; medium; Jordan to correct]` (CP-T10-03): winter `want` 1.5 and `illness` 2.0.
     values:
       spring: {yield: 0.0, want: 1.0, illness: 1.0, hardship: 0}
       summer: {yield: 0.0, want: 1.0, illness: 1.0, hardship: 0}
@@ -2934,7 +2932,7 @@ rosters:
     open: false
     note: >-
       THE FACTOR EACH KIND OF WEATHER MULTIPLIES THE HARVEST BY. The draw read is the harvest season's (`season_terms`, autumn). On the ladder at the shipped pool
-      good comes about 38 times in 100, ordinary about 51, bad about 11, so these average one.
+      with no spell, good comes about 38 times in 100, ordinary about 51, bad about 11, so these average one.
       `[ASSUMPTION; Jordan to correct]` for the two sizes.
     values: {good: 1.1, ordinary: 1.0, bad: 0.7}
   factions:

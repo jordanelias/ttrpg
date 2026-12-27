@@ -76,8 +76,6 @@ def _no_spoilage(monkeypatch):
     """This file isolates a mechanic that expects the stock it set: grain does not spoil here (`rosters.yaml: store_spoil`'s control, rate 0; B12c premise check shipped grain at 5)."""
     from engine.season.data import rosters
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
-    from engine.season.data.fixtures import DEFAULT_FIXTURES        # and the hands do not gate the yield here (`Fixtures labour_mode`'s control `off`; shipped `on`)
-    monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
     from engine.season.loop import resolve as _resolve_mod      # `transfer` is a drawn row (B12c.12): this file reads what a claim-sourced transfer carries and conserves, not the draw, so a Success is planted
     monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
     # B11F1.09: a `transfer` forms only from a rung his own ledger holds a positive `stores:<kind>` claim of, and MATTER's season report (`stock_report`, shipped `season`) is what deposits it into the seat over

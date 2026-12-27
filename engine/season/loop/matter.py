@@ -1280,7 +1280,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # `capacity`, the bound `migrate`'s `has_room` reads). `Person.weight` is the one field written; the count of persons is not touched. The write is MATTER's, beside the
     # falling thinning above (`write_matrix.yaml`'s `(Person, weight)` is `[MAT, CEN]`); CENSUS writes no clock (`holonic` §29). The population is read afresh per cohort,
     # so two cohorts of one town cannot both take its last place.
-    if growth and world_q.season_term(w, "yield") > 0:      # once a year, in the harvest season, before the harvest is in: a store is judged when it is lowest
+    if growth and world_q.season_term(w, "yield") > 0:      # once a year, in the harvest season, before the harvest is in and before this season's meal is taken
         homes = world_q.residence_of(w)      # a cohort that starved at this barrier is gone
         short_towns = {world_q.settlement_at(w, home_of_row[pid]) for pid in short_by_person} - {None}
         lean_towns = _short_of_a_years_food(w)
@@ -1368,9 +1368,8 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # (`world_q.produce_input`, the stores read BEFORE this loop's debit writes, with E2's
     # `larder_after` handed in so the module credits the debited larder, as this loop's order did).
     # Its rows are ordered tuples; the writes stay here.
-    # B12c.02: the hands ratio, ONE per rung (`world_q.labour_ratios`), read here and handed down unchanged; `()` at `labour_mode: off`, which
-    # `settlements.produce` reads as 1. It is read AFTER this season's body pass above, so a cohort that starved to its death this MATTER does not
-    # work this MATTER's yield, and a body it lost counts at what it was left.
+    # The hands ratio, ONE per rung (`world_q.labour_ratios`: under 1 where a town is short of hands), read here and handed down unchanged. It is read AFTER
+    # this season's body pass above, so a crowd that lost heads or died this MATTER does not work this MATTER's yield.
     hands = world_q.labour_ratios(w)
     short_of_hands = {rid for rid, ratio in hands if ratio < 1}
     prod = _step_call(PRODUCE)(world_q.produce_input(w, scale_, factor, produced_on, hands))

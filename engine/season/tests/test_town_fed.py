@@ -54,13 +54,13 @@ def test_with_nobody_acting_a_town_starves_only_when_the_realm_holds_too_little(
     assert plenty >= 4, "the realm was short from the start: the loop observed no plenty"
 
 
-@pytest.mark.parametrize("fifths, why", ((6, world_q.HARVEST_FAILED), (1, world_q.TOO_MANY_MOUTHS)))
-def test_a_realm_that_grows_too_little_goes_hungry_and_says_why(fifths, why):
-    """Every harvest fails. With six twentieths of the opening stock put by, what the harvest lost would have fed everyone; with one twentieth, not even a good harvest would."""
-    w = build_realm(0, fixtures=FAILED)
-    w.tick = 3          # the season after a harvest, which failed (v19 FIELDS: the year's grain comes in at autumn)
+@pytest.mark.parametrize("twentieths, why, fixtures", ((6, world_q.HARVEST_FAILED, FAILED), (1, world_q.TOO_MANY_MOUTHS, DEFAULT_FIXTURES.sweep("season_spell_draw", (-100,)))))
+def test_a_realm_that_grows_too_little_goes_hungry_and_says_why(twentieths, why, fixtures):
+    """The last harvest failed and six twentieths of the opening stock is put by: what it lost would have fed everyone. It did not fail and one twentieth is put by: the mouths are too many."""
+    w = build_realm(0, fixtures=fixtures)
+    w.tick = 3          # the season after a harvest (v19 FIELDS: the year's grain comes in at autumn)
     for r in w.rungs.values():
-        r.stores = {k: n * fifths // 20 for k, n in (r.stores or {}).items()}       # the realm opens holding a year's, so a fifth of a season's share of it
+        r.stores = {k: n * twentieths // 20 for k, n in (r.stores or {}).items()}       # the realm opens holding a year's, so a fifth of a season's share of it
     _barrier(w, SeasonDriver(w))
     assert len(_starving(w)) >= 5 and set(_starving(w).values()) == {why}
     began = [e for e in w.log if e.kind == "hunger.began"]
