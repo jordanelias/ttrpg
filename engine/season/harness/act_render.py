@@ -200,6 +200,11 @@ class Words:
         self.names.update(names)
         self.places = place_names()
         self.tenures = {t.id: t for t in w.tenures}
+        self.factions = {p.value for pid, p in w.propositions.items() if str(pid).startswith("fac_") and isinstance(p.value, str)}
+        self.stood: dict = {}                       # person id -> every `contain` edge of his, ended or live
+        for t in w.tenures:
+            if t.kind == "contain":
+                self.stood.setdefault(t.subject, []).append(t)
 
     # -- names ---------------------------------------------------------------------------------
 
@@ -220,6 +225,11 @@ class Words:
             return rest.replace("_", " ").title()
         return ""
 
+    def where(self, pid: str, season: int) -> str:
+        """Where a person stood in `season`, by name: the one place their `contain` edges put them in then, `""` where they moved that season, so no line names the wrong place."""
+        at = {t.object for t in self.stood.get(pid, ()) if t.since <= season and (t.until is None or t.until >= season)}
+        return self.place(at.pop()) if len(at) == 1 else ""
+
     def office(self, oid: str) -> str:
         o = self.w.offices.get(oid)
         if o is None:
@@ -235,11 +245,12 @@ class Words:
             return p.value if isinstance(p.value, str) else str(p.subject)
         if p.mood == "WAR":
             return f"the war between {self.name(p.subject)} and {self.name(p.value)}"
-        if isinstance(p.value, str) and p.value not in self.names and " " in p.value:       # an aim is written out; a bare id is who it is about
-            return f'the aim "{p.value}"'
+        for written in (p.predicate, p.value):                      # an aim is written out, in the predicate or the value
+            if isinstance(written, str) and " " in written:
+                return f"the cause of {written}" if written in self.factions else f'the aim "{written}"'
         if str(p.predicate).startswith("plot:"):
             return f"a plot against {self.office(str(p.predicate)[5:])}"
-        return "the word that " + self.claim(p.subject, p.predicate, p.value)
+        return "the claim that " + self.claim(p.subject, p.predicate, p.value)
 
     def record(self, rid: str) -> str:
         rec = self.w.records.get(rid)
@@ -310,7 +321,8 @@ class Words:
         whom = self.name(subject)
         who = self.name(doer) if doer else ""
         if str(predicate) in self.t.sentences:
-            return self.fact(str(predicate), who, whom, "")
+            own = None if who else self.t.unattributed.get(f"{predicate}@person") if subject in self.names else None      # a post lost is not a post emptied
+            return own.format(who=SOMEONE, whom=whom, to="another") if own else self.fact(str(predicate), who, whom, "")
         if stem == "ought" and rest:
             return "it ought to be that " + self.claim(subject, rest, value, doer)
         v = self.name(value) if isinstance(value, str) else str(value)
@@ -330,12 +342,12 @@ class Words:
         rec = self.w.records.get(about)
         if rec is not None and rec.kind == "challenge" and d.get("to"):          # a duel is between persons, not with the paper that called it
             about = d["to"]
-        whom = self.name(about) if about else who
+        whom = who if not about else "themselves" if about == act.actor else self.name(about)
         to = self.name(d["to"]) if d.get("to") and d.get("to") != about else (whom if d.get("to") else "")
         said = d.get("said")
         if kind in ("dispensation.issued", "covenant.offered") and d.get("to"):
             form = self.t.forms.get(d.get("form") or "*") or self.t.forms["*"]
-            return f"{who} " + form.format(to=self.name(d["to"]), about=whom) + (f", saying that {self.said(said)}" if said is not None else "")
+            return f"{who} " + form.format(to=self.name(d["to"]), about=whom)          # what it grants or orders, and to whom; its maker's grounds are not in the paper
         if kind in ("news.told", "news.untold") and said is not None:
             head = f"{who} told {self.name(d.get('to'))}{', falsely,' if act.verb == 'lie' else ''} that {self.said(said)}"
             return head if kind == "news.told" else head + ", and was not believed"

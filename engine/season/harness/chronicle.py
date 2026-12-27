@@ -942,7 +942,7 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
         key_of[e.id] = key
 
     def fall_at(e) -> Optional[str]:
-        where = world_q.event_place(w, e)
+        where = _about_of(e)
         return where if e.kind in FALLS and where in seats else None
 
     def weight(e) -> int:
@@ -962,7 +962,11 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
     def sentence(k) -> str:
         a, _evs = items[k]
         e = head[k]
-        where = words.place(world_q.event_place(w, e) or "")
+        if a is not None:
+            where = words.where(a.actor, e.emitted_at)
+        else:
+            about = _about_of(e)
+            where = words.place(about) if about in w.rungs else words.where(about, e.emitted_at) if about else ""
         if e.kind == "card.drawn" and e.observed:
             card = str(e.observed[0].predicate).partition(":")[2]
             return f"At {words.name(e.observed[0].subject)}, {cards.get(card) or 'something befell the place'}"
@@ -973,7 +977,7 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             store = next((o for o in e.observed if str(o.predicate).startswith("stores:")), None)
             if e.kind == "stores.changed" and store is not None:
                 text = f"{words.name(store.subject)} had {store.value} {str(store.predicate)[7:].replace('_', ' ')} in store"
-        if where and where not in text:
+        if where and where not in text and not e.kind.startswith("field."):
             text += f", {'from' if e.kind in ('march.declared', 'travel.set_out') else 'at'} {where}"
         fallen = fall_at(e)
         if fallen:
