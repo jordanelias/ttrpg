@@ -5740,7 +5740,6 @@
             "siege_workshop",
             "field",
             "smithy",
-            "mint",
             "worship",
             "templar_quarters",
             "school",
@@ -5752,7 +5751,7 @@
         "matter_kinds": {
           "source": "#353 \u00a710.4 VERBATIM: *It is a type parameter, not an enumeration. Grain, salt, timber, ore and coin are rows in a registry, not members of a closed set in a source file.*",
           "row": "H-11",
-          "note": "\u26a0 OPEN MEANS ADDABLE, NOT UNCHECKED \u2014 and this file is the registry \u00a710.4 asks for. #353 forbids *a closed set in a source file*; it does not license a lookup that answers for a kind nobody registered. Both halves hold here: add a kind by adding a row, and a draw against an unregistered kind raises. \u26a0 THE FIVE ARE #353's OWN EXAMPLES and nothing more. It names them as illustrations of what a row looks like, so starting the registry with exactly them is the least-invented content available \u2014 but it is still a choice, which is what `H-11` grades. B18.04 adds the seven ARMS KINDS (second line of `values`, their own members; `arms_kinds` maps each). [ASSUMPTION; low; Jordan to correct.] B12c.25 (CP-T08-04) adds `arms`, the smithy's product (third line): a separate member from B18.04's `arms_*` kinds, which `arms_kinds` maps to a Combatant's weapon or armour -- `arms` maps to none, so a person's kit (`kit_of`) does not read it, and since v19 MATERIALS deleted `craft` nothing makes it. [ASSUMPTION; medium; Jordan to correct; revert: drop the member. Whether a smithy's `arms` should be one of the `arms_*` kinds, or turn into them, is the card's Join with MB's `equip`, which no source states.]",
+          "note": "\u26a0 OPEN MEANS ADDABLE, NOT UNCHECKED \u2014 and this file is the registry \u00a710.4 asks for. #353 forbids *a closed set in a source file*; it does not license a lookup that answers for a kind nobody registered. Both halves hold here: add a kind by adding a row, and a draw against an unregistered kind raises. \u26a0 THE FIVE ARE #353's OWN EXAMPLES and nothing more. It names them as illustrations of what a row looks like, so starting the registry with exactly them is the least-invented content available \u2014 but it is still a choice, which is what `H-11` grades. B18.04 adds the seven ARMS KINDS (second line of `values`, their own members; `arms_kinds` maps each). [ASSUMPTION; low; Jordan to correct.]",
           "values": [
             "grain",
             "salt",
@@ -5763,8 +5762,7 @@
             "arms_longsword",
             "harness_light",
             "harness_mail",
-            "harness_plate",
-            "arms"
+            "harness_plate"
           ]
         },
         "grown_kinds": {
@@ -5860,8 +5858,7 @@
             "templar_quarters": 0,
             "school": 0,
             "field": 0,
-            "smithy": 0,
-            "mint": 0
+            "smithy": 0
           }
         },
         "store_spoil": {
@@ -5888,8 +5885,7 @@
             "arms_longsword": 1000,
             "harness_light": 1000,
             "harness_mail": 1000,
-            "harness_plate": 1000,
-            "arms": 1000
+            "harness_plate": 1000
           }
         },
         "capacity_floor": {
@@ -5917,8 +5913,7 @@
             "templar_quarters": 0,
             "school": 0,
             "field": 0,
-            "smithy": 0,
-            "mint": 0
+            "smithy": 0
           }
         },
         "works_cost": {
@@ -5992,10 +5987,6 @@
               "wood"
             ],
             "smithy": [
-              "wood",
-              "iron"
-            ],
-            "mint": [
               "wood",
               "iron"
             ],
@@ -8668,7 +8659,6 @@
             "locked_ground": {},
             "snapped_ground": {},
             "oscillating_ground": {},
-            "mint": {},
             "worship": {
               "chapel": 100,
               "church": 500,

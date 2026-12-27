@@ -33,7 +33,7 @@ JOB, WORN = {"subject": "site_mint", "site": "site_mint"}, 500
 
 def _world(fixtures=DEFAULT_FIXTURES):
     w = flat_fold(P.tiny_world(fixtures))
-    w.sites["site_mint"] = Site("site_mint", "S", "mint", condition=WORN)
+    w.sites["site_mint"] = Site("site_mint", "S", "smithy", condition=WORN)
     del w.sites["site_seam"]            # FIXTURE EDIT, NAMED (v19 MATERIALS): it was the seam, which dug; it is a second harbour now and nothing here asks after it
     next(t for t in w.persons[GUEST].tenures if t.kind == "contain").until = w.tick
     w.add_tenure(Tenure("t_guest", GUEST, "S", "contain", since=0))

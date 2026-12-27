@@ -10,10 +10,8 @@ from ..boot import realm as boot_realm
 from ..boot.realm import VENUES, build_realm
 from ..loop.driver import SeasonDriver, mint_token
 from ..data.matrix import WriteClass
-from ..data import geography
-from ..data.rosters import territory_id_of
 from ..queries import world_q
-from ..state.carriers import Act
+from ..state.carriers import Act, Tenure
 from .test_works_founding import plant_band
 
 pytestmark = pytest.mark.flat_fold
@@ -35,14 +33,15 @@ def _build_smithy(monkeypatch, code: str, fought: tuple, kept: str = ""):
     return [e.kind for e in out], "smithy:works_smithy" in w.sites, [(o.subject, o.predicate) for e in out for o in e.observed]
 
 
-def test_the_map_names_a_smithy_in_a_building_of_a_town_with_iron_of_its_own():
+def test_the_holder_of_the_land_is_told_whether_its_smithy_can_get_iron_and_a_resident_is_not(monkeypatch):
     w = build_realm(0)
-    levels = geography.material_levels()
-    smithy = next(x for x in w.sites.values() if x.kind == "smithy" and x.condition > 0 and x.rung != world_q.settlement_at(w, x.rung)
-                  and levels.get(territory_id_of(world_q.enclosing_territory(w, x.rung)), {}).get("iron") != "none")
-    town = world_q.settlement_at(w, smithy.rung)
-    pid = next(p for p in w.persons if world_q.home_settlement(w, p) == town)
-    assert world_q.material_map(w, pid).endswith("a smithy offers arms")
+    town = "set_s_006"                                     # a venue smithy in a building, in T2, which has no iron
+    holder, other = [p for p in w.persons if world_q.home_settlement(w, p) == town][:2]
+    w.add_tenure(Tenure("t_holds_s006", holder, town, "hold", 0))
+    offers = lambda pid: world_q.material_map(w, pid).endswith("a smithy offers arms")
+    assert (offers(holder), offers(other)) == (True, False)
+    monkeypatch.setattr(world_q, "_war_territories", lambda _w, _kinds: {"terr_T17"})
+    assert (offers(holder), offers(other)) == (False, False)
 
 
 def test_a_territory_without_iron_builds_by_an_open_road_and_not_when_it_is_cut(monkeypatch):

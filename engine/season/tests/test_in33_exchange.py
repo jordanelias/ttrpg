@@ -170,7 +170,7 @@ def test_in33_c_the_two_new_operands_follow_their_fixtures_not_a_literal():
     `default_transfer_amount` (H-94, 0 / 1 / 3). The test above compares to the SHIPPED fixtures, which a
     literal in `_derive_operand` equal to the shipped value would also satisfy; swept fixtures do not."""
     checked = 0
-    for kind in ("arms", "coin"):
+    for kind in ("arms_dagger", "coin"):
         w = P.tiny_world(DEFAULT_FIXTURES.sweep("default_return_kind", kind)
                          .sweep("default_transfer_amount", 3))
         got = [c for c in _formed(w, "p_low", ("S",)) if c.verb == VERB]

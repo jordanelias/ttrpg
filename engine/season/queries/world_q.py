@@ -2123,17 +2123,19 @@ def without_material(w: World, rung_id: str, material: str) -> Optional[str]:
 
 
 def material_map(w: World, pid: str) -> Optional[str]:
-    """v19 MATERIALS: what the map says where `pid` stands -- his territory's fixed wood and iron levels, and `a smithy offers arms` where a sound one stands in a territory
-    with iron of its own; `None` for a man in no town or no mapped territory. ONLY WHAT THE MAP HOLDS (`04` §C.11, `AX-2`): whether a road is open now is not on it; a man
-    learns that from the refusal of his own `build` (`lacks:<material>`)."""
+    """v19 MATERIALS: what the map says where `pid` stands -- his territory's fixed wood and iron levels, and `a smithy offers arms` where a sound one stands and iron can be
+    had; `None` for a man in no town or no mapped territory. WHO READS WHAT (`04` §C.11, `AX-2`): the holder of the town or of its territory is told off the reading `build`
+    asks (`without_material`, open roads and war, now); anyone else only off what the map itself holds, a territory's own iron."""
     town = home_settlement(w, pid)
-    here = territory_id_of(enclosing_territory(w, town)) if town is not None else None
-    levels = geo_data.material_levels().get(here)
+    land = None if town is None else enclosing_territory(w, town)
+    levels = geo_data.material_levels().get(territory_id_of(land))
     if levels is None:
         return None
     words = [{"lots": f"lots of {m}", "some": f"{m} enough", "none": f"no {m} here"}[levels[m]] for m in MATERIALS]
-    if levels["iron"] != "none" and any(x.kind == "smithy" and x.condition > 0 and settlement_at(w, x.rung) == town for x in w.sites.values()):
-        words.append("a smithy offers arms")
+    if any(x.kind == "smithy" and x.condition > 0 and settlement_at(w, x.rung) == town for x in w.sites.values()):
+        holds = any(h is not None and h.subject == pid for h in (hold_force(w, town), hold_force(w, land)))
+        if (without_material(w, town, "iron") is None) if holds else levels["iron"] != "none":
+            words.append("a smithy offers arms")
     return "map: " + " · ".join(words)
 
 

@@ -214,6 +214,10 @@ planned_works:
   # the Guild's. Canon: geography S-025 Schmiedhof *"Smithing village"* in T17 *"Northern mines. Iron and copper. Guild
   # operations."* (`systems/settlements/valoria_geography_v30.yaml`), which has lots of iron; its wood comes by road
   # (v19 MATERIALS, `works_needs.smithy`). The Guild Leader is the master (a seat as master: the rows above).
+  # [ASSUMPTION; medium; Jordan to correct; revert: delete this row] v19 MATERIALS: A SMITHY AT EHRENFELD, the military headquarters and road hub (geography S-014, T14, no iron of its own), so one
+  # works in play asks for iron by road. The Duke of Valorsmark, who holds T14, is the master.
+  - {id: works_smithy_ehrenfeld, kind: works, plan: smithy, at: {settlement: "S-014"},
+     rung: {settlement: "S-014"}, master: off_duke_valorsmark, terms: 3}
   - {id: works_smithy_schmiedhof, kind: works, plan: smithy, at: {settlement: "S-025"},
      rung: {settlement: "S-025"}, master: off_guild_leader, terms: 3}
   # PROVISIONAL-CONTENT [ASSUMPTION; medium; Jordan to correct; revert: delete this row (H-1672)] A GRANARY HEARTH AT
