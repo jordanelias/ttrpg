@@ -2,7 +2,8 @@
 
 ## Status: ADOPTED 2026-12-27 (see part 1). Resolves nothing at runtime.
 
-Eight cards. Tidiness, tools and records are gathered into four of them, and most of their rows will already have
+Eight cards, and three proposed in part 8 (SIDES, ANSWERS, GRADES), which are built before LONG PLAY so that the
+long run reads them. Tidiness, tools and records are gathered into four of them, and most of their rows will already have
 gone by the time this wave opens: a build session takes along the small rows that sit in lines it is changing (part 2,
 rule 12), and parts 6 and 7 name the card each row rides with. What these four cards hold is what is left.
 
@@ -34,7 +35,9 @@ answered by deleting the thing that can be wrong without cost, or is dropped in 
 - **Does.** The long run again on the tree after wave 3: twelve seasons, three worlds, everyone acting; and the
   peaceful control of 48 seasons with crowds only. Reports decision B7's eight readings, each with its bound, and the
   six things strife should show at least once over the years (a plea granted; a plea refused and dropped; a refusal
-  bought off; a rising put down; a rising that holds; a grant broken later). A failing reading names a fault, never a
+  bought off; a rising put down; a rising that holds; a grant broken later). *Proposed with part 8:* each season,
+  how many wars, plots and troubles began and how many ended, by kind and by how; how many called cards were open;
+  and RETELLING's three counts. A failing reading names a fault, never a
   number to tune. Each fault it finds is written as one line for the next plan.
 - **Run.** Itself, beside FIRST LONG RUN and the runs at points 1 to 3.
 - **Owns.** `harness/soak.py` gains the readings it lacks; `harness/spans.py`, which already reports eras, regimes, strife and
@@ -120,6 +123,8 @@ answered by deleting the thing that can be wrong without cost, or is dropped in 
   - Battle orders that take time to reach a unit; a battle a player can read back; fleeing a fight.
   - Sides for the crowds; people and land for the Guilds and Schoenland.
   - Density and saturation as callers of a gathering (how many of a place's parts have a trouble standing; how
-    many kinds stand in one place at once), and the Church's occasion to seize as a called card.
+    many kinds stand in one place at once), and the Church's occasion to seize as a called card. *If the amendment
+    of part 8 is adopted these three leave this list, and its section 6 (content gaps) joins it.*
+  - Era and regime as scales that condition play (part 8, section 4: held for Jordan's wording).
   - Every row marked "not in v19" in part 6, each with its reason.
 - **Rows.** Parts 6 and 7, "not in v19": each row there is left out of v19 with its reason and carried by this card.

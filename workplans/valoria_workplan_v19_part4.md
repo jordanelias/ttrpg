@@ -8,6 +8,10 @@ RISING, because they are the middle of two chains. Its item 2 (the draw) and the
 today are in wave 2 as well: nothing holds them back, and Jordan ruled the deck into this plan (ED-WR-0106). What
 remains is here.
 
+**A proposed amendment (part 8, `ED-WR-0115`) adds seven cards to this wave**: TROUBLES, STRIFE DECK, DENSITY,
+CLOSINGS, RETELLING, SIZE and CHRONICLE. Where this part and part 8 differ, this part is what was adopted and part 8
+is what is proposed.
+
 **The line every card in the deck respects** (Jordan, 31 August; ED-IN-0517): change in the peninsula's society comes
 from its people's choices. Weather, sickness, torn ground and foreign powers are events that act on the world. So no
 card starts a quarrel in play, says what anyone does, or names a date or an outcome. Old quarrels are planted at the
@@ -22,7 +26,9 @@ someone an occasion.
 record that carry nothing into play (ED-IN-0225 refused a carrier for arcs). Three cards read them: WORDS, so that
 the chronicle can say whose reign and which trouble a season fell in; ENDING, for what the realm has become; and LONG
 PLAY, for troubles that begin and end. No card makes an era or an arc cause anything, and the sample arcs are a
-test the long run forces again, not a script.
+test the long run forces again, not a script. *The proposed amendment changes that sentence for three scales and no
+more: a trouble, a person's own want, and a fresh deed may each add worth to a named reason to act (part 8, section
+2). No arc is stored, and era and regime are held (part 8, section 4).*
 
 **How every card here is judged.** A loud event with nothing to do about it brought no acts, and a prompt decides most
 choices where it applies. So each item is compared with the same world and seed with only its row removed (MEASURE).
@@ -120,6 +126,7 @@ Counting acts in one arm shows nothing.
 - **Not built here.** Density and saturation, Jordan's other two words: how many of a place's parts have a trouble
   standing, and how many kinds stand in one place at once. This card reads only the first, a line crossed in one
   place. The Church's occasion to seize as a called card (W06) also waits. LAST WORD carries both by name.
+  *The proposed amendment builds all three: DENSITY, and the Church's cards in STRIFE DECK (part 8).*
 - **Rows.** None of the collected issues names this; the coordinator's narrative session found the gap. **Moves:**
   yes.
 - **For Jordan to correct.** Two seasons as the line.
