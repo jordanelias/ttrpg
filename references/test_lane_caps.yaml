@@ -10,9 +10,9 @@ lanes:
     base: 3853
     warrants:
       - batch: v19 OFFICIALS (2026-12-27)
-        added: 6
+        added: 7
         behaviour: >-
-          every held territory has a bench of its own and each duke hears his own ground; a village's plea is heard in its territory and climbs when the office cannot
+          half of a territory's starting reserve stays with its duchy, the realm's total unchanged; every held territory has a bench of its own and each duke hears his own ground; a village's plea is heard in its territory and climbs when the office cannot
           judge; a lord of two territories hears it where it rose, whoever carries it; the household and cardinals are sworn; a petition about a man forms no commit on him
       - batch: v19 COURT NAMED (2026-12-27)
         added: 4

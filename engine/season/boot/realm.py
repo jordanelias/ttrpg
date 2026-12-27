@@ -30,7 +30,7 @@ from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, pre
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for
-from ..data.rosters import (GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
+from ..data.rosters import (DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
@@ -1365,8 +1365,11 @@ def seed_stores(w: World, geo: dict) -> None:
             continue
         for k, want in demanded(w, srid, draw).items():
             owed = seasons * max(0, want - made.get(k, 0) // (len(SEASONS_OF_YEAR) if k in GROWN_KINDS else 1))
-            if owed:
-                w.rungs[t].stores = {**(w.rungs[t].stores or {}), k: (w.rungs[t].stores or {}).get(k, 0) + owed}
+            duchy = next((r for r in ancestry(w, t)[1:] if w.rungs[r].kind == "duchy"), None) if w.rungs[t].kind == "territory" else None
+            share = int(owed * DUCHY_RESERVE_SHARE) if duchy is not None else 0       # v19 OFFICIALS: `offices.yaml: duchy_reserve_share`
+            for rung, n in ((duchy, share), (t, owed - share)):
+                if n:
+                    w.rungs[rung].stores = {**(w.rungs[rung].stores or {}), k: (w.rungs[rung].stores or {}).get(k, 0) + n}
 
 
 # THE KEYS OF ONE `venues.yaml: planned_works` ROW -- a closed set, so a misspelt key REFUSES rather than

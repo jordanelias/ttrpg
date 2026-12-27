@@ -124,6 +124,10 @@
 #     adds that year; until then the value is read in seasons). A life or heritable seat (Confessor, a Duke, a Jarl, the Skald-Chief,
 #     the Restoration leader) carries no `term:` key. [ASSUMPTION; medium; Jordan to correct; revert: no `term:` keys; swept {4, 8}.]
 
+# v19 OFFICIALS: THE SHARE OF EACH TERRITORY'S STARTING RESERVE THAT STAYS WITH ITS DUCHY (`boot/realm.py::seed_stores`), so a duke can feed an army from his own seat's
+# rung; the rest is the territory's lord's. The realm's total is unchanged. 0 leaves it all with the territory. [ASSUMPTION; Jordan to correct: the half]
+duchy_reserve_share: 0.5
+
 meta:
   source: "engine/season/offices.yaml -- the governance ladder's titles, and 46 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS)."
   derivation: "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md §A.13-§A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)"

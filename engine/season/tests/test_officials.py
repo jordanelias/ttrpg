@@ -113,3 +113,16 @@ def test_a_petition_about_a_man_forms_no_commit_on_him():
         formed[terms] = {c.subject for c in opening_set(p, View(holder, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "commit"}
     assert accused not in formed[accused], formed
     assert prop in formed[prop], formed
+
+
+def test_half_of_each_territorys_starting_reserve_stays_with_its_duchy(monkeypatch):
+    """A duke's army eats from his seat's rung, which is the duchy. CONTROL: at share 0 the territories hold it all; the realm's grain and salt are the same either way."""
+    def held(w):
+        return [{k: sum((r.stores or {}).get(k, 0) for r in w.rungs.values() if r.kind in kinds) for k in ("grain", "salt")}
+                for kinds in ({"duchy"}, {"duchy", "territory", "settlement"})]
+
+    duchies, realm_total = held(build_realm(0))
+    monkeypatch.setattr(realm, "DUCHY_RESERVE_SHARE", 0.0)
+    duchies0, realm_total0 = held(build_realm(0))
+    assert duchies0 == {"grain": 0, "salt": 0} and min(duchies.values()) > 0, (duchies0, duchies)
+    assert realm_total == realm_total0, (realm_total, realm_total0)
