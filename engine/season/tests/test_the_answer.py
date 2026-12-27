@@ -339,11 +339,11 @@ def test_a_meeting_put_off_keeps_why_he_set_out_through_a_save(load):
     w = _town()
 
     def plan(pid, lap):
-        return [Scene("sc_x", A, [_tie(A, B)], occasion=why, decided="stance", forgone=(("tie", B, 1.0),))] if (pid, lap) == (A, 4) else _busy(B, 18) if (pid, lap) == (B, 4) else []
+        return [Scene("sc_x", A, [_tie(A, B)], occasion=why, forgone=(("tie", B, 1.0),))] if (pid, lap) == (A, 4) else _busy(B, 18) if (pid, lap) == (B, 4) else []
     Run(w, plan).season()
     if load:
         w = decode(encode(w), w.fixtures).world
     Run(w, lambda pid, lap: []).season()
     held, = [a for a in w.acts if a.verb == "tie" and w.acts.scene_of(a.id) is not None and w.acts.scene_of(a.id).asked.said == YES]
     sc = w.acts.scene_of(held.id)
-    assert (sc.occasion, sc.decided, sc.forgone) == (why, "stance", (("tie", B, 1.0),))
+    assert (sc.occasion, sc.forgone) == (why, (("tie", B, 1.0),))

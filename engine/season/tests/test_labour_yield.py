@@ -121,7 +121,7 @@ def test_a_storm_takes_a_fifth_of_a_harbour_and_a_second_takes_a_fifth_of_what_i
 
 
 def test_nothing_built_wears_on_the_clock(built):
-    assert {built.fixtures.wear(s.kind) for s in built.sites.values() if s.kind in ("field", "harbour", "seam")} == {0}
+    assert {built.fixtures.wear(s.kind) for s in built.sites.values() if s.kind in ("field", "harbour")} == {0}
 
 
 @pytest.mark.parametrize("held, grows", [(10 ** 6, True), (None, False)])

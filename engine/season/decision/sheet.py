@@ -67,9 +67,9 @@ from ..queries.person_q import (
 from ..queries.person_q import account as _account
 from ..state.carriers import Candidate, Claim, Person, PersonInterior, Question, View, fade_of, frozen
 from ..state.ledgers import present_confidence
-from .choose import TERM_NAMES, Ranked, _believed_chance, _payload_of, make_ranker, release, road_to_court
+from .choose import TERM_NAMES, Ranked, chance_well, _payload_of, make_ranker, release, road_to_court
 from .budget import row_reach
-from .options import ledger_weigh, own_state_declines, seat_of
+from .options import ledger_weigh, seat_of
 
 def describe(key: str) -> str:
     """The gloss of a skill or an attribute: the leaf's text, no `World` (B04.02, DEF Edit 1). A skill is read by
@@ -222,19 +222,20 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
                                  frozen(p.scar), p.body, frozen(p.attributes), p.thread_sensitivity, p.heritage,
                                  holdings_pairs(p.tenures),
                                  decisiveness(p, fx.get("scar_weight_shift"), hold=fx.get("scar_hold"), mass=fx.get("scar_primary_mass")), at,
-                                 tuple(tuple(terms_of.get(id(c)) or (0.0,) * len(TERM_NAMES)) for c in cands), tuple(declined))
+                                 tuple(tuple(terms_of.get(id(c)) or (0.0,) * len(TERM_NAMES)) for c in cands),
+                                 tuple(d for d in declined if verbs is None or d[0] in verbs))
         chosen = [int(i) for i in pick(sheet)]
         if len(set(chosen)) != len(chosen) or any(not 0 <= i < len(cands) for i in chosen):
             raise Forbidden(f"{p.id}'s pick {chosen} is not a selection from the {len(cands)} candidates "
                             f"his opening set formed", "IN-47 rule 1", law=_LAW)
-        # The pick carries what the ranker's strike kept (`Ranked.forgone_of`, B10.24), so a Scene the player's pick packs names what his scruple struck as the
-        # automated chooser's does; `decide` stays off (a pick is no sampled order, `Ranked`'s note).
-        picked = Ranked(cands[i] for i in chosen)
-        picked.forgone_of = getattr(cands, "forgone_of", None)
-        # v17 M.C: to take the offer whole, in its order, is to let the shipped policy decide, so it is packed as the automated chooser packs it (`Ranked.leans`). Anything he picks
-        # out himself is what he means to do and is asked nothing.
+        # v17 M.C: to take the offer whole, in its order, is to let the shipped policy decide, so it IS the ranker's order, with all it carries (`Ranked`: `leans`, and `decide`, which
+        # `World.booked` carries over a season's end). Anything he picks out himself is what he means to do and is asked nothing; it keeps only what the ranker's strike kept
+        # (`Ranked.forgone_of`, B10.24), so a Scene it packs names what his scruple struck as the automated chooser's does, and `decide` stays off (a pick is no sampled order).
         if chosen == list(range(len(cands))):
-            picked.leans = getattr(cands, "leans", None)
+            picked = cands
+        else:
+            picked = Ranked(cands[i] for i in chosen)
+            picked.forgone_of = getattr(cands, "forgone_of", None)
         return release(p, picked, n, fx, mint, q)
     return space
 
@@ -306,7 +307,7 @@ def situation(p: PersonInterior, v: View, ask_budget: Callable[[], int]) -> Situ
 class OfferRow:
     """One candidate he may take, in `make_ranker`'s order. `candidate` is a deep copy; `occasion` the id of the first `asked` question that names
     `candidate.subject` among its referents (plain or classed), `None` for a standing candidate; `terms` the `score_terms` tuple the chooser summed
-    (`make_ranker`'s `watch` hook is its one source); `odds` what he BELIEVES of the bands the verb writes in (`choose._believed_chance`, the one ask:
+    (`make_ranker`'s `watch` hook is its one source); `odds` what he BELIEVES of doing it well (`choose.chance_well`:
     a chance, or `None` where nothing prices the candidate), which may be wrong; `reach` how it would reach and the days it takes
     (`data/days.py::Reach`: a meeting and a written piece each spend one of a five)."""
     candidate: Candidate
@@ -334,36 +335,17 @@ class Offer:
     withheld: tuple      # own-state declines only
 
 
-def offer(p: PersonInterior, v: View, fx: Any, verbs: Optional[frozenset] = None,
-          draw: Optional[Callable[[str, str], Any]] = None, asked_index: int = 0, reach: Callable[..., Reach] = row_reach, court: Optional[str] = None, sheet: Optional[DevelopmentSheet] = None) -> Offer:
-    """WHAT HE MAY DO: the rows `make_ranker(fx, verbs, draw)` orders for him, each with the terms its `watch` hook reported, his believed odds and how
-    it reaches (its form and days), and the verbs his own state withheld. `fx`, `verbs` and `draw` are the ones the chooser was built with (`rank` needs `fx`; a different `verbs`
-    or `draw` is a different offer, as `development_space` says); the source's `offer(p, v)` has no way to reach them. Forms nothing, ranks nothing of its
-    own, and writes nothing. A View with no question offers nothing. `asked_index` is `DevelopmentSheet.asked_index`: the rows in the order `development_space`
-    gave that pick (ranked on `v.questions[asked_index]`), so `[i]` is the index a pick names. `reach` is his allowance's own (`Allowance.reach`), else what the row alone says; `court` his allowance's too: the road to a sitting
-    he is called to is the first row, with terms of 0, since nothing weighed it. Given the `sheet` of this deliberation, its rows are the sheet's
-    candidates with the terms it carries (v19 PAGE): nothing is ranked again, and `[i]` is the same candidate in both."""
-    q = getattr(v, "question", None)
-    if q is None:
-        return Offer((), ())
-    if asked_index > 0:
-        q = v.questions[asked_index]
-        v = _asked_on(v, q)
-    if sheet is None:
-        watched: list = []
-        order = make_ranker(fx, verbs, draw, lambda _p, _q, ranked, terms, sampled: watched.append((ranked, terms)))(p, v)
-        order = road_to_court(order, court)
-        terms_of = {id(c): t for c, t in zip(*watched[-1])} if watched else {}
-        terms = [terms_of.get(id(c)) or (0.0,) * len(TERM_NAMES) for c in order]
-    else:
-        order, terms = sheet.candidates, sheet.terms
+def offer(p: PersonInterior, sheet: DevelopmentSheet, reach: Callable[..., Reach] = row_reach) -> Offer:
+    """WHAT HE MAY DO, read off the `sheet` of this deliberation: its candidates in its order (so `[i]` is the index a pick names), each with the terms that ranking summed, his
+    believed chance of doing it well, and how it reaches (its form and days: `reach` is his allowance's own, `Allowance.reach`, else what the row alone says); and the verbs his
+    own state withheld from that walk. Forms nothing, ranks nothing and writes nothing."""
+    v = sheet.view
     odds = getattr(v, "odds", None)
     asked = tuple(v.questions)
-
     rows = tuple(OfferRow(copy.deepcopy(c), _occasion_of(asked, c.subject), tuple(t),
-                          None if odds is None else _believed_chance(p, c, odds), reach(c.verb, _payload_of(c), seat_of(p, c))) for c, t in zip(order, terms, strict=True))
-    withheld = tuple(WithheldRow(*d) for d in dict.fromkeys(own_state_declines(p, v, q, fx) if sheet is None else sheet.withheld) if verbs is None or d[0] in verbs)
-    return Offer(rows, withheld)
+                          None if odds is None else chance_well(p, c, odds), reach(c.verb, _payload_of(c), seat_of(p, c)))
+                 for c, t in zip(sheet.candidates, sheet.terms, strict=True))
+    return Offer(rows, tuple(WithheldRow(*d) for d in dict.fromkeys(sheet.withheld)))
 
 
 # ACCOUNT (B34.03) -- what he has learned since a point, from his own ledger and nothing else. `AccountRow` and `account` live in `queries/person_q.py`

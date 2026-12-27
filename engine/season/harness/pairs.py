@@ -479,7 +479,7 @@ def main(argv: Optional[list] = None) -> int:
         known = tuple(composition.require("combat.duel_terms"))
         terms = tuple(args.terms) if args.terms else known
         for t in terms:
-            if t not in known:
+            if combat.STOPS_AS.get(t, t) not in known:
                 raise SystemExit(f"--terms {t!r}: the combat module deals {known}")
         jobs = [lambda s=s, t=t: duel_report(s, n, t, diff, args.min_bin) for s in args.seed for t in terms]
     elif args.contest == "social":

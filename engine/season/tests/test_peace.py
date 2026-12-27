@@ -156,8 +156,8 @@ def test_a_peace_is_offered_only_on_a_war_the_maker_has_heard_declared(monkeypat
     assert "accord" not in forms(war, "foe") and "accord" in forms("prop_x", "foe"), "an accord was offered on a war"
 
 
-@pytest.mark.parametrize("form, reaches", [("peace_letter", True), ("peace", False), ("homage", False)])
-def test_only_a_peace_sent_by_letter_reaches_a_distant_enemy(monkeypatch, form, reaches):
+@pytest.mark.parametrize("form, reaches", [("peace_letter", True), ("peace", False), ("homage", True)])
+def test_every_paper_but_the_envoys_reaches_a_distant_enemy(monkeypatch, form, reaches):
     w, d, head, seat, war = _declared_and_heard(monkeypatch)
     w.fixtures = w.fixtures.sweep("intercept_chance", 0.0)   # NOTICE/4: the road, not the form, is what a draw decides
     here = Q.place_of(w, head)

@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 628,
-    "uncited": 506,
+    "total": 629,
+    "uncited": 507,
     "of_which_assumption_grade": 7
   },
-  "count": 628,
+  "count": 629,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 65,
+    "engine.season": 66,
     "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
@@ -288,6 +288,17 @@
       "module": "engine.season",
       "file": "engine/season/decision/choose.py",
       "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.SPOKE_CLOSE",
+      "name": "SPOKE_CLOSE",
+      "value": 0.75,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/decision/choose.py",
+      "note": "[JUSTIFIED: a telling threshold, read by the chronicle's record alone; nothing is chosen by it]",
       "citation": null,
       "citation_grade": null
     },
@@ -3974,7 +3985,7 @@
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-58`, swept salt / timber / coin",
+      "note": "`H-58`, swept salt / coin",
       "citation": null,
       "citation_grade": null
     },
@@ -4142,17 +4153,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1245`, swept 0.25 / 0.5 / 1.0 (control)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.recovery_step",
-      "name": "recovery_step",
-      "value": 50,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-1246`, swept 25 / 50 / 100",
       "citation": null,
       "citation_grade": null
     },
@@ -4367,6 +4367,20 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-567`, swept 1.2 / 2.4 (seed value, read only under `drawn`) / 4.8",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.escape_ob",
+      "name": "escape_ob",
+      "value": {
+        "field": 2.4,
+        "stormed": 3.4
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },
@@ -5026,13 +5040,12 @@
       "key": "engine.season.settings.withheld_verbs",
       "name": "withheld_verbs",
       "value": [
-        "craft",
         "thread_read"
       ],
       "kind": "vector",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-156`, swept (\"craft\", \"thread_read\") (SHIPPED, B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2) / (\"craft\",) / (\"destroy_record\", \"craft\", \"reconstruct\", \"thread_read\") (control: the burning held out, B26.09's state); `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ships withheld so the season is EQUAL at shipped, each flip a separate declared mover",
+      "note": "`H-156`, swept (\"thread_read\",) (SHIPPED; v19 MATERIALS deleted `craft`) / (\"destroy_record\", \"reconstruct\", \"thread_read\") (control: the burning held out, B26.09's state); was B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2",
       "citation": null,
       "citation_grade": null
     },
@@ -6777,18 +6790,12 @@
           "Success": 350,
           "Partial": 700,
           "Failure": 350
-        },
-        "build": {
-          "Overwhelming": 700,
-          "Success": 1000,
-          "Partial": 1350,
-          "Failure": 500
         }
       },
       "kind": "table",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "",
+      "note": "`H-560`: `found` alone pays stores (v19 MATERIALS)",
       "citation": null,
       "citation_grade": null
     },

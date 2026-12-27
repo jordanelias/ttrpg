@@ -2893,7 +2893,8 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
         "compliance.deferred", "compliance.failed", "defiance.failed", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
-        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined"}, (
+        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined",
+            "person.taken"}, (       # WOUNDS: its three cells are 0.0: being taken is no deed of the one taken
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -3490,7 +3491,7 @@ def test_w9_check5_every_declared_exercises_verb_runs_or_is_recorded_not_assesse
 
 #: v19 FIELDS: NOTHING BUILT WEARS ON THE CLOCK ANY MORE (ED-SE-0106), so a test of the clock's chain PLANTS a rate for the kinds its world builds; the chain it reads is unchanged.
 def _wearing():
-    return P.DEFAULT_FIXTURES.sweep("wear_per_season", {**P.DEFAULT_FIXTURES.get("wear_per_season"), "harbour": 10, "seam": 10, "body": 10})
+    return P.DEFAULT_FIXTURES.sweep("wear_per_season", {**P.DEFAULT_FIXTURES.get("wear_per_season"), "harbour": 10, "body": 10})
 
 
 def _w4_run(seasons: int, seed: int = 0, condition: int | None = None):
@@ -6074,13 +6075,13 @@ def test_w9_the_sweeps_the_register_declares_are_executed():
         fx = fx.sweep("wear_per_season", {k: max(1, v * scale // 1000)
                                           for k, v in fx.get("wear_per_season").items()})
         # R04.c7 close: THE BODY-UNIT STEPS SCALE TOO, the confound below in another key. `wound_step` is frozen at import so a swept
-        # `condition_scale` does not move it (`data/fixtures.py`, H-432), and `recovery_step`, `spell_step` and `body_step` are body units
+        # `condition_scale` does not move it (`data/fixtures.py`, H-432), and `spell_step` and `body_step` are body units
         # as literals. Latent until a season-0 wound: 75598e558 (B26.15's own-rung fix) moved seed 0's act mix and the bailiff is now wounded in a
         # duel at tick 0, so at 10000 a fixed `wound_step` of 333 read his 2546 lost as the capped level count (the first differing Event a
         # `research` of his, Success at 1000, Partial at 10000). MEASURED (seed 0, 2 seasons, `notice_off`, run once, not kept): unscaled
         # {100: 317, 1000: 317, 10000: 267}; `wound_step` alone scaled, 317 at all three; all four scaled, 317 at all three; at 8feaa4a03
         # (before the fix, no tick-0 wound) 166 at 1000 and at 10000 unscaled.
-        for key in ("wound_step", "recovery_step", "spell_step", "body_step"):
+        for key in ("wound_step", "spell_step", "body_step"):
             fx = fx.sweep(key, max(1, int(fx.get(key)) * scale // 1000))
         # BUILT FROM THE SWEPT FIXTURES, so the site's starting condition is on the same scale as
         # the floors it is compared against. Passing them to `build_world` is the fix; the first
@@ -9188,7 +9189,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # [JUSTIFIED: the verb count is READ from verb_table.yaml, never chosen]
     # 64 -> 65, `lie` (v11 CR-27, re-recorded at the B10-13 pin commit, P15), contested (`a standing`, `tell`'s prize; the contested
     # set above moves with it), a re-record.
-    assert len(VERB_TABLE) == 75, len(VERB_TABLE)    # S-R04.c3.02: `warrant`, B23.04: `seize_place`, B38.84: `riot`, 72 -> 75. B25.19: 71 -> 72 (the `tie / knot` row splits into `tie`, contested, and `knot`, declined; the contested set above gains `tie`). B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): `craft` is deleted, 75 -> 74.
+    assert len(VERB_TABLE) == 74, len(VERB_TABLE)    # S-R04.c3.02: `warrant`, B23.04: `seize_place`, B38.84: `riot`, 72 -> 75. B25.19: 71 -> 72 (the `tie / knot` row splits into `tie`, contested, and `knot`, declined; the contested set above gains `tie`). B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
     # AND THE SIX ARE SIX, not a row that says six. This is the half of the pin that the old
     # count could not express: a table carrying the placeholder passed `== 32` while no act in it
     # could be formed, and `runs/CASELOG_NPC.md:64` reported the same case as a blocked one.
@@ -9377,8 +9379,9 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     from ..data.rosters import BOOKKEEPING_VERBS, graded_route
     from .test_task_draw import _load
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): `craft` is deleted, so it is no armed route.
     assert armed == {
-        "carry", "commit", "conceal", "covenant", "craft", "create_record", "forge", "forgive", "marshal", "reconstruct",     # v17 REFUSE/4: `exchange` left, contested by the other holder
+        "carry", "commit", "conceal", "covenant", "create_record", "forge", "forgive", "marshal", "reconstruct",     # v17 REFUSE/4: `exchange` left, contested by the other holder
         "recruit", "requisition", "restore", "survey", "tend", "thread_read", "transfer", "work",
         "assign_troops", "disband_unit", "discharge_troops", "form_unit", "order_unit",     # R04.c4/2 (PR #750): the levy's and the unit's acts are drawn
         "comply", "evade / defy",                                                           # R04.c3 (PR #752): B28.03, obeying and defying a writ are drawn
