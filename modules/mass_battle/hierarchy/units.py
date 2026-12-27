@@ -2277,6 +2277,14 @@ def _relax_bodies(pos, near, moving, passes, depth=None, apart=None):
 
     `apart`, if given, is each cell's position before the move (`_apart`): two cells on one point are pushed back to the sides
     they came from."""
+    mid_r = math.fsum(p[0] for p in pos) / (len(pos) or 1)
+    mid_c = math.fsum(p[1] for p in pos) / (len(pos) or 1)
+    place = [(abs(p[0] - mid_r), abs(p[1] - mid_c), p[0], p[1]) for p in pos]
+    near = [(j, i, floor) if place[j] < place[i] else (i, j, floor) for i, j, floor in near]
+    near.sort(key=lambda t: (place[t[0]], place[t[1]]))
+    if depth is not None:   # stable: pairs of one depth keep the order by place
+        near.sort(key=lambda t: (min(depth[t[0]], depth[t[1]]), max(depth[t[0]], depth[t[1]])))
+
     def share(i, j):
         if moving[i] and not moving[j]:
             return 1.0
@@ -2286,33 +2294,22 @@ def _relax_bodies(pos, near, moving, passes, depth=None, apart=None):
             return 0.5
         return 1.0 if depth[i] > depth[j] else 0.0   # the cell behind gives way
 
-    levels = {}
-    for i, j, floor in near:
-        key = (0, 0) if depth is None else (min(depth[i], depth[j]), max(depth[i], depth[j]))
-        levels.setdefault(key, []).append((i, j, floor, (floor - _BODY_TOL) ** 2, share(i, j)))
+    pairs = [(i, j, floor, (floor - _BODY_TOL) ** 2, share(i, j)) for i, j, floor in near]
     for _ in range(passes):
         pushed = False
-        for key in sorted(levels):
-            moves = {}
-            for i, j, floor, lo2, share_i in levels[key]:
-                pi, pj = pos[i], pos[j]
-                dr, dc = pi[0] - pj[0], pi[1] - pj[1]
-                d2 = dr * dr + dc * dc
-                if d2 >= lo2:
-                    continue
-                dist = math.sqrt(d2)
-                ur, uc = (dr / dist, dc / dist) if dist > _BODY_TOL else _apart(apart, i, j)
-                gap = floor - dist
-                if share_i:
-                    moves.setdefault(i, []).append((ur * gap * share_i, uc * gap * share_i))
-                if 1.0 - share_i:
-                    moves.setdefault(j, []).append((-ur * gap * (1.0 - share_i), -uc * gap * (1.0 - share_i)))
-                pushed = True
-            for k, m in moves.items():
-                dr, dc = math.fsum(a for a, _b in m), math.fsum(b for _a, b in m)
-                if math.hypot(dr, dc) > max(math.hypot(a, b) for a, b in m):   # the sum overshoots: the mean over its contacts
-                    dr, dc = dr / len(m), dc / len(m)
-                pos[k][0] += dr; pos[k][1] += dc
+        for i, j, floor, lo2, share_i in pairs:
+            pi, pj = pos[i], pos[j]
+            dr, dc = pi[0] - pj[0], pi[1] - pj[1]
+            d2 = dr * dr + dc * dc
+            if d2 >= lo2:
+                continue
+            dist = math.sqrt(d2)
+            ur, uc = (dr / dist, dc / dist) if dist > _BODY_TOL else _apart(apart, i, j)
+            gap = floor - dist
+            share_j = 1.0 - share_i
+            pi[0] += ur * gap * share_i; pi[1] += uc * gap * share_i
+            pj[0] -= ur * gap * share_j; pj[1] -= uc * gap * share_j
+            pushed = True
         if not pushed:
             return True
     return False
