@@ -5785,6 +5785,19 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     about the milestone, not a reason to hide the sweep."""
     from ..harness import headless as HL
     depths, matured = {}, {}
+
+    def play(seed, n, arm):
+        w = HL.build_world(seed, DEFAULT_FIXTURES.sweep("record_stages_default", n).sweep("observation_deposit_mode", arm))
+        d = SeasonDriver(w)
+        mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
+        for _ in range(7):
+            d.season(make_chooser(w.fixtures, mint, verbs=resolvable_verbs(), draw=draw_factory(w.world_seed, lambda: w.tick)), None,
+                     contest_max_depth=w.fixtures.get("contest_max_depth"))
+        return w
+
+    # A lapsing challenge window matures whatever `record_stages_default` says, and which worlds hold one moves with play. The control is read at the first seed of `range(12)` where nothing matures at 0.
+    SEED = next((s for s in range(12) if not any(e.kind == "term.matured" for e in play(s, 0, "none").log)), None)
+    assert SEED is not None, "no seed of range(12) holds a world where nothing matures at 0 stages: the control observed nothing"
     for n in (0, 3, 6):
         # ⚠ `observation_deposit_mode` IS PINNED TO ITS CONTROL ARM, AND THAT IS CONFOUND REMOVAL
         # RATHER THAN A CONVENIENCE (`CLAUDE.md` §0.1 point 1 -- *are the two arms the same
@@ -5817,8 +5830,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
         # The maturation COUNT is not ceiling-bounded and still discriminates in every arm --
         # 15/21 at `none` and `actor`, 27/36 at `total` -- and that claim is now EXECUTED in every
         # arm below rather than asserted in this comment (§0.1 point 3).
-        # AIMS (v19): seed 5. Seeds 0 to 4 and others now hand over a record that matures at 0 stages (cause outside this card); the control is read where nothing does.
-        w = HL.build_world(5, DEFAULT_FIXTURES
+        w = HL.build_world(SEED, DEFAULT_FIXTURES
                            .sweep("record_stages_default", n)
                            .sweep("observation_deposit_mode", "none"))
         d = SeasonDriver(w)
@@ -5851,7 +5863,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     for arm in ("actor", "total"):
         seen = {}
         for n in (3, 6):
-            w = HL.build_world(5, DEFAULT_FIXTURES
+            w = HL.build_world(SEED, DEFAULT_FIXTURES
                                .sweep("record_stages_default", n)
                                .sweep("observation_deposit_mode", arm))
             d = SeasonDriver(w)
@@ -5923,7 +5935,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     # more pass of one arm and shows the ceiling MOVING, which is the whole of what the control is
     # for; running all three would triple this test for a claim two points already establish.
     # [GROUNDED: measured 2026-09-11 under `U2`, `build_world(0)`, `observation_deposit_mode: none` -- longest maturation chain 9/12/15 at 5/7/9 seasons in the 3-stage arm and 9/12/14 in the 6-stage; maturations 20/34/47 and 21/43/68]
-    w5 = HL.build_world(0, DEFAULT_FIXTURES
+    w5 = HL.build_world(SEED, DEFAULT_FIXTURES
                         .sweep("record_stages_default", 3)
                         .sweep("observation_deposit_mode", "none"))
     d5 = SeasonDriver(w5)
