@@ -110,7 +110,7 @@ def test_the_others_have_chosen_before_the_seats_reply_is_read(monkeypatch):
 def test_a_row_done_or_turned_away_this_season_is_marked_spent():
     """v19 REFUSALS: after a first stretch in which the seat takes every row, the next page marks rows it has already done or been turned away from; the first marks none."""
     w = build_realm(SEED)
-    seat = sorted(p.id for p in w.persons.values() if not p.is_cohort)[0]
+    seat = next(t.subject for t in w.tenures if t.object == "off_king" and t.kind == "hold")      # the one with most to be refused
     pages: list = []
 
     class Takes:
@@ -128,3 +128,4 @@ def test_a_row_done_or_turned_away_this_season_is_marked_spent():
     serve(SEED, SEASONS, (seat,), Takes(out), out)
     assert pages[0]["spent"] == [] and pages[1]["spent"], "nothing was done or turned away in the first stretch"
     assert set(pages[1]["spent"]) <= set(range(len(pages[1]["offer"]["rows"])))
+    assert pages[1]["refused"] and {i for i, _ in pages[1]["refused"]} <= set(pages[1]["spent"]), "no row he was refused says what was short"
