@@ -2332,7 +2332,7 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", seat
         offered.setdefault((rung, kind), []).append(b)
     for (rung, kind), shares in offered.items():
         # v19 SUPPLY: A LEVY IS FOR SOMETHING [ASSUMPTION; Jordan to correct]: what the store it pays into is known to lack (its hungry towns, its army). None known, no levy.
-        want = _known_want(p, treasury, kind, seen) if treasury is not None and treasury != rung else 0
+        want = _known_want(p, treasury, kind, seen) if treasury != rung else 0
         if not want:
             continue
         # THE SIZE FOLLOWS THE WANT, AND IS WEIGHED AGAINST THE GIVER'S NEED: no share past the first that covers it, and none that leaves the giver short of what it is known to need.
