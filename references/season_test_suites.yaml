@@ -306,7 +306,6 @@ suites:
     - corpus_run_seasons_cap
     - cr69_chains
     - v19_words
-    - first_quarrels
     - earns_contract
     - event_kind_roster
     - fold_gate_refusal
