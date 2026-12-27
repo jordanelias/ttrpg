@@ -2,7 +2,7 @@
 
 ## Status: PROPOSED
 
-Work of one session, 26 and 27 December 2026. **Merging this ratifies nothing** (held back from the merge-ratifies default). The only rulings here are the director's own words and three answers, all quoted in `collated_ideas.md`. Ledger rows and plan changes are the coordinating session's work, not this folder's.
+Work of one session, 26 and 27 December 2026. **Merging this ratifies nothing** (held back from the merge-ratifies default). The only rulings here are the director's own words and three answers, all quoted in `collated_ideas.md`. Ledger rows and plan changes are the coordinating session's work, not this folder's. Part 10 of the plan was later adopted (`ED-WR-0120`); this folder stays reference.
 
 ## Read in this order
 

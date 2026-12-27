@@ -1,6 +1,6 @@
 # Valoria workplan v19, part 10: era, regime of truth and the called cards
 
-## Status: PROPOSED 2026-12-27. Adopts nothing and edits no other part. Two critics read the plan behind it. Resolves nothing at runtime.
+## Status: ADOPTED 2026-12-27 (`ED-WR-0120`, Jordan: "yes adopt"), less the two cards marked HELD, and with CARD COUNT waiting (see that card). Two critics read the plan behind it; none read the cards. Resolves nothing at runtime.
 
 Thirteen cards for what part 8, section 4 holds open. The wording is `ED-WR-0117`; the specification is
 `proposals/2026-12-27-era-and-regime-of-truth/fable_unified.md`. **Eleven can be built; two are HELD for the
@@ -69,6 +69,9 @@ stored as one figure. A town is **divided** when it holds a crowd for each of tw
 ## 2. The called cards
 
 ### CARD COUNT · written into STRIFE DECK and DENSITY · S
+- **WAITS.** Jordan, 27 December: "strife cards need to be from those primitives tho" (the 40 moves of the strife
+  study, `engine/season/harness/strife_moves.yaml`), then "assess strife cards from primitives versus plans trouble
+  kinds". Do not build this card, or the cards of part 8 section 1.3, until that is settled (`ED-WR-0120`).
 - **Notice.** "Auerheim is hungry and Baralta's men sit in it" is one card, not two with one waiting. A duke is no
   longer summoned over a fresh plea, a fresh case and a fresh refused due. An empty seat no longer means nobody is
   asked.
