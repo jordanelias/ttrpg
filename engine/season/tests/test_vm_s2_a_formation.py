@@ -25,6 +25,8 @@ The realm hash is a commit-body reading, never an assertion here.
 """
 from __future__ import annotations
 
+import pytest
+
 from dataclasses import replace
 
 import copy
@@ -189,6 +191,7 @@ def _interviews_at_fold(monkeypatch, seed):
     return Counter(seen.values()), Counter(docket.values()), Counter(docs.values())
 
 
+@pytest.mark.stretches(2)
 def test_s2a_refusals_and_executions(monkeypatch):
     # B25.03: the base (6ef9d90) attempted `speak` on an undocketed subject 10, 5, 5 times at seeds 0-2 (`aperture 1 s`: `exists:DocketItem=0`), so the
     # first docket assert is red there; `open_case` on a docketed subject read 0, 0, 0 at the base (the audit's 3 of 11 no longer occurs at one season).
