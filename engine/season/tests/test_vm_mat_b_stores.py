@@ -290,7 +290,7 @@ def test_transfer_distance_is_the_ladder_path_in_contain_edges_priced_by_distanc
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 # B12c.13 -- `requisition` ON A LARDER THE SEAT MAY TAKE FROM, DRAWN (`14_VERBS_MATERIAL_B` §4, §6 "requisition", "Conservation")
 # ---------------------------------------------------------------------------------------------------------------------------------------------
-# The row is offered to `Larder` (`world_q.larders_to_requisition`: a seat of his granting the row's own act reaches it), is `routine` plus `stakes` (per third of the known stock asked) and `regard`
+# The row is offered to `Larder` (`world_q.larders_to_requisition`: a seat of his granting the row's own act reaches it), is `plain` plus `stakes` (per third of the known stock asked) and `regard`
 # (of the one cohort that lives at the larder), and its lost draw is `requisition.resisted`, a dominance deed. The effect (`_eff_requisition`, `_scaled`) was already the band's share.
 
 from ..data.rosters import DOMINANCE_KINDS

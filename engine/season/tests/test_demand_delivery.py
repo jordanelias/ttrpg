@@ -583,12 +583,12 @@ def _requisitions_of(w, claim_stock=None):
     return out
 
 
-def test_amount_shares_one_member_is_not_fanned():
-    """THE CONTROL: the shipped roster has one member, so no `requisition` candidate carries an `amount_share`, the amount is the fixtures' and the act's id is
+def test_amount_shares_one_member_is_not_fanned(monkeypatch):
+    """THE CONTROL: with a one-member range (the roster before v19 LEVY) no `requisition` candidate carries an `amount_share`, the amount is the fixtures' and the act's id is
     what it was -- even with the giving rung's stock claim held (the share is read only where it was chosen)."""
     from ..data.verbs import CHOICE_RANGES
     from .test_u7_remit import _larder_world
-    assert len(CHOICE_RANGES["amount_share"]) == 1
+    monkeypatch.setitem(CHOICE_RANGES, "amount_share", ("1000",))
     w, _d = _larder_world()
     cands = _requisitions_of(w, claim_stock=40)
     assert cands and all("amount_share" not in c.operands for c in cands), [c.operands for c in cands]
