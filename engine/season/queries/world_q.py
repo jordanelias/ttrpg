@@ -11715,7 +11715,7 @@ def _world_strands(w: World, rd: _StrifeReading, terminal: Optional[Callable] = 
     live: list = []
     held: set = set()
     earlier: dict = {}
-    for i, e in enumerate(w.log):
+    for i, e in w.log.of_kinds((*MOVE_KINDS, CREED_RELEASE_KIND)):     # the log's index by kind: no pass over the Events no strand reads
         if e.kind not in MOVE_KINDS and not _creed_released(rd, e):
             continue
         a = causing_act(w, e)
