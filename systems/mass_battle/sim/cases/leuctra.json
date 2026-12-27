@@ -1,0 +1,336 @@
+{
+ "id": "leuctra",
+ "title": "Leuctra",
+ "date": "371 BC",
+ "scale": 0.1,
+ "terrain": "open_flat",
+ "max_bouts": 6,
+ "sources": [
+  {
+   "key": "xenophon_hellenica",
+   "cite": "Xenophon, Hellenica 6.4.8-15, tr. C. L. Brownson (Loeb), Perseus digital text",
+   "url": "https://raw.githubusercontent.com/PerseusDL/canonical-greekLit/master/data/tlg0032/tlg001/tlg0032.tlg001.perseus-eng2.xml",
+   "read": "excerpt"
+  },
+  {
+   "key": "diodorus",
+   "cite": "Diodorus Siculus 15.52-56, Loeb, LacusCurtius (read through a page-extraction tool)",
+   "url": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Diodorus_Siculus/15C*.html",
+   "read": "summary"
+  },
+  {
+   "key": "plutarch_pelopidas",
+   "cite": "Plutarch, Pelopidas 20, 23, tr. B. Perrin (Loeb), Perseus digital text",
+   "url": "https://raw.githubusercontent.com/PerseusDL/canonical-greekLit/master/data/tlg0007/tlg021/tlg0007.tlg021.perseus-eng2.xml",
+   "read": "excerpt"
+  },
+  {
+   "key": "wikipedia_leuctra",
+   "cite": "\"Battle of Leuctra\", Wikipedia (relays the modern consensus, Polyaenus, Frontinus, Pausanias)",
+   "url": "https://en.wikipedia.org/wiki/Battle_of_Leuctra",
+   "read": "summary"
+  },
+  {
+   "key": "repo_casualties",
+   "cite": "research/historical/mass_battle_casualties_and_results_grounding.md (relays Krentz 1985)",
+   "url": null,
+   "read": "full"
+  }
+ ],
+ "composition_sources": [
+  {
+   "key": "dia_leuctra",
+   "cite": "\"The Battle of Leuktra: decisive action\", redrawn West Point style map, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Battle_of_Leuctra,_371_BC_-_Decisive_action.svg",
+   "read": "full (the diagram image itself was seen)",
+   "used_for": "The massed column on the Boeotian left facing the Lacedaemonians on the Spartan right; three smaller allied blocks each stepped farther back; three squadrons of horse in front of each army; the Sacred Band as a small body at the outer edge."
+  },
+  {
+   "key": "dia_leuctra2",
+   "cite": "\"Leuctra\", schematic of the ordinary and the oblique hoplite order, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Leuctra.svg",
+   "read": "full (the diagram image itself was seen)",
+   "used_for": "The column at least twice the depth of the line, its front no wider than one block; the rest in echelon."
+  },
+  {
+   "key": "cc_leuctra",
+   "cite": "Commands & Colors: Ancients, scenario 104 Leuctra, set-up map",
+   "url": "https://www.commandsandcolors.net/ancients/maps/the-spartan-hegemony-404-362-bc/104-leuctra-371-bc.html",
+   "read": "full (the diagram image itself was seen)",
+   "used_for": "Four strong units and one in support on the Theban left, two medium units in the refused centre, two auxiliaries farther back; Spartan strength with the king on the right, allies in centre and left; horse in front of both centres."
+  }
+ ],
+ "figures_note": "Modern consensus: about 10,000 foot and 1,000 horse with Cleombrotus (Plutarch, Pelopidas 20, gives 1,000 horse; the text's foot figure is garbled) against 6,000-7,000 Boeotian foot and 700 horse (Diodorus 15.52: not more than 6,000). Polyaenus' 40,000 and Frontinus' 24,000 for the Spartan side are not followed. The division is this file's: 4,000 Thebans in the column, the Sacred Band's 300 among them, and 2,500 other Boeotians; 2,300 Lacedaemonians (700 of them Spartiates, Xenophon 6.4.15) and 7,700 allies. Xenophon gives the depths: Thebans not less than fifty deep, Lacedaemonians not more than twelve. A tenth of the men cannot keep both the depth and a real front, so the ratio is kept: four cells against one. The Thebans are 'spearmen' and the Lacedaemonians 'heavy_infantry' because Plutarch calls the Spartans past masters of drill. 'left' and 'right' are the map's, as the Boeotians see them: the column on their left faces the king on his right. The king's wing is posted 'centre' and the allies 'right' only so that it stands opposite the column (the engine centres each army on what it posts in the centre). Composition, games against history: the map and Commands & Colors divide the refused wing into two or three blocks in echelon; at a tenth it is five cells and one post, so it is one unit here. Commands & Colors also steps back the Spartan left and centre, for which no source was read, so the Spartan army is one straight line. Both show the horse in front of the foot, as Xenophon does, where the engine has no post. No Total War version of this battle was found.",
+ "cannot_express": [
+  "The two bodies of horse fighting in front of the phalanxes, and the beaten Spartan horse riding back into its own hoplites: horse has no post ahead of the centre, so it stands at the end of the line.",
+  "The Sacred Band's sudden charge as a separate act: at a tenth it is 30 men, too few for a unit, and is counted in the column.",
+  "The Spartans caught while extending their line to surround the column, and out of formation when struck.",
+  "The death of Cleombrotus: no commander is entered.",
+  "The Spartan allies' unwillingness to fight.",
+  "The slant itself: the refused wing stands back by a fixed six rows as one body, not in a gradual echelon.",
+  "At this scale each side has only about 13 to 22 cells of men, so a single cell weighs a great deal."
+ ],
+ "control_differs_in": "The Theban column is drawn up as shallow as everybody else (one cell deep instead of four), the refused wing and the horse unchanged. P1, P3 and P4 should not hold in the control.",
+ "arms": {
+  "history": {
+   "attacker": {
+    "label": "Boeotia (Epaminondas)",
+    "strategy": "refused_flank",
+    "formation": "refused_flank",
+    "units": [
+     {
+      "name": "theban_horse",
+      "troop_type": "cavalry",
+      "troops": 70,
+      "post": "centre",
+      "posture": "aggressive",
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "pursue": false
+        }
+       ]
+      ]
+     },
+     {
+      "name": "theban_column",
+      "troop_type": "spearmen",
+      "troops": 400,
+      "post": "centre",
+      "posture": "aggressive",
+      "depth": 4
+     },
+     {
+      "name": "boeotian_allies",
+      "troop_type": "spearmen",
+      "troops": 250,
+      "post": "right",
+      "posture": "hold",
+      "depth": 1,
+      "standing_orders": [
+       [
+        "enemy_range:3",
+        {
+         "yielding": true
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "defender": {
+    "label": "Sparta (Cleombrotus)",
+    "strategy": "line",
+    "formation": "line",
+    "units": [
+     {
+      "name": "lacedaemonians",
+      "troop_type": "heavy_infantry",
+      "troops": 230,
+      "post": "centre",
+      "depth": 1
+     },
+     {
+      "name": "allies_centre",
+      "troop_type": "spearmen",
+      "troops": 390,
+      "post": "right",
+      "depth": 1
+     },
+     {
+      "name": "allies_left",
+      "troop_type": "spearmen",
+      "troops": 380,
+      "post": "right",
+      "depth": 1
+     },
+     {
+      "name": "spartan_horse",
+      "troop_type": "cavalry",
+      "troops": 100,
+      "post": "left"
+     }
+    ]
+   }
+  },
+  "control": {
+   "attacker": {
+    "label": "Boeotia (Epaminondas)",
+    "strategy": "refused_flank",
+    "formation": "refused_flank",
+    "units": [
+     {
+      "name": "theban_horse",
+      "troop_type": "cavalry",
+      "troops": 70,
+      "post": "centre",
+      "posture": "aggressive",
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "pursue": false
+        }
+       ]
+      ]
+     },
+     {
+      "name": "theban_column",
+      "troop_type": "spearmen",
+      "troops": 400,
+      "post": "centre",
+      "posture": "aggressive",
+      "depth": 1
+     },
+     {
+      "name": "boeotian_allies",
+      "troop_type": "spearmen",
+      "troops": 250,
+      "post": "right",
+      "posture": "hold",
+      "depth": 1,
+      "standing_orders": [
+       [
+        "enemy_range:3",
+        {
+         "yielding": true
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "defender": {
+    "label": "Sparta (Cleombrotus)",
+    "strategy": "line",
+    "formation": "line",
+    "units": [
+     {
+      "name": "lacedaemonians",
+      "troop_type": "heavy_infantry",
+      "troops": 230,
+      "post": "centre",
+      "depth": 1
+     },
+     {
+      "name": "allies_centre",
+      "troop_type": "spearmen",
+      "troops": 390,
+      "post": "right",
+      "depth": 1
+     },
+     {
+      "name": "allies_left",
+      "troop_type": "spearmen",
+      "troops": 380,
+      "post": "right",
+      "depth": 1
+     },
+     {
+      "name": "spartan_horse",
+      "troop_type": "cavalry",
+      "troops": 100,
+      "post": "left"
+     }
+    ]
+   }
+  }
+ },
+ "predicates": [
+  {
+   "id": "P1",
+   "kind": "wins",
+   "args": {
+    "side": "attacker"
+   },
+   "expect": "usually",
+   "why": "The smaller Boeotian army won. The control should not show it.",
+   "source": "xenophon_hellenica 6.4.14-15"
+  },
+  {
+   "id": "P2",
+   "kind": "breaks_before",
+   "args": {
+    "side": "defender",
+    "unit": "spartan_horse",
+    "other_side": "defender",
+    "other_unit": "lacedaemonians"
+   },
+   "expect": "usually",
+   "why": "The Spartan horse was speedily worsted before the hoplites met.",
+   "source": "xenophon_hellenica 6.4.13"
+  },
+  {
+   "id": "P3",
+   "kind": "gives_ground",
+   "args": {
+    "side": "defender",
+    "unit": "lacedaemonians",
+    "cells": 2
+   },
+   "expect": "usually",
+   "why": "The royal bodyguard and the rest fell back under the pressure of the Theban mass. The control should not show it.",
+   "source": "xenophon_hellenica 6.4.14"
+  },
+  {
+   "id": "P4",
+   "kind": "unit_breaks",
+   "args": {
+    "side": "defender",
+    "unit": "lacedaemonians"
+   },
+   "expect": "usually",
+   "why": "The king's wing was beaten outright and driven to its camp. The control should not show it.",
+   "source": "xenophon_hellenica 6.4.14"
+  },
+  {
+   "id": "P5",
+   "kind": "breaks_before",
+   "args": {
+    "side": "defender",
+    "unit": "lacedaemonians",
+    "other_side": "defender",
+    "other_unit": "allies_left"
+   },
+   "expect": "usually",
+   "why": "The left of the Spartan army gave way only when it saw the right being pushed back.",
+   "source": "xenophon_hellenica 6.4.14"
+  },
+  {
+   "id": "P6",
+   "kind": "unit_stands",
+   "args": {
+    "side": "attacker",
+    "unit": "boeotian_allies"
+   },
+   "expect": "usually",
+   "why": "The refused wing had only to avoid being beaten, and was not.",
+   "source": "diodorus 15.55"
+  },
+  {
+   "id": "P7",
+   "kind": "loss_between",
+   "args": {
+    "side": "attacker",
+    "min": 0.0,
+    "max": 0.1
+   },
+   "expect": "usually",
+   "why": "47 (Pausanias) to 300 (Diodorus) Boeotian dead of some 6,500 to 7,000, under 5%.",
+   "source": "wikipedia_leuctra casualties; diodorus 15.56"
+  },
+  {
+   "id": "P8",
+   "kind": "loss_between",
+   "args": {
+    "side": "defender",
+    "min": 0.05,
+    "max": 0.4
+   },
+   "expect": "usually",
+   "why": "Almost 1,000 dead (Xenophon, about 9%; Krentz gives 10%) to over 4,000 (Diodorus, about 36%): a defeat, not a destruction.",
+   "source": "xenophon_hellenica 6.4.15; diodorus 15.56"
+  }
+ ]
+}

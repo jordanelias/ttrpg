@@ -1,0 +1,407 @@
+{
+ "id": "agincourt",
+ "title": "Agincourt",
+ "date": "1415",
+ "scale": 0.1,
+ "terrain": "forest_broken",
+ "max_bouts": 6,
+ "sources": [
+  {
+   "key": "monstrelet",
+   "cite": "The Chronicles of Enguerrand de Monstrelet, vol. 4, tr. T. Johnes (1810), pp. 172-193 as marked in the digital text, Project Gutenberg",
+   "url": "https://gutenberg.org/files/52889/old/52889-h/52889-h.htm",
+   "read": "excerpt"
+  },
+  {
+   "key": "wikipedia_agincourt",
+   "cite": "\"Battle of Agincourt\", Wikipedia (relays Curry, Barker, Sumption, Rogers, Mortimer), first two thirds of the page",
+   "url": "https://en.wikipedia.org/wiki/Battle_of_Agincourt",
+   "read": "summary"
+  },
+  {
+   "key": "repo_casualties",
+   "cite": "research/historical/mass_battle_casualties_and_results_grounding.md (relays Curry, Sumption)",
+   "url": null,
+   "read": "full"
+  }
+ ],
+ "composition_sources": [
+  {
+   "key": "dia_agincourt",
+   "cite": "Map of Agincourt, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Map_Agincort.svg",
+   "read": "full (the diagram image itself was seen)",
+   "used_for": "Three English bodies of men-at-arms with archers between them and long lines of archers forward on both wings; French first line in three bodies with a small body of horse at each end; a second line behind; horse in the rear."
+  },
+  {
+   "key": "moi_agincourt",
+   "cite": "R. H. Berg, Men of Iron battle book (GMT Games), Agincourt module, French deployment and special rules",
+   "url": "https://www.rulespal.com/men-of-iron-battles-tri-pack/men-of-iron-battle-book",
+   "read": "excerpt (text; the French hex list is given, the English list and the placement map are not on the page)",
+   "used_for": "French order line by line: six units of dismounted men-at-arms with one mounted unit at each end; three of archers and three of crossbows behind them; five more of men-at-arms; a rear battle half mounted."
+  },
+  {
+   "key": "moi_agincourt_blog",
+   "cite": "S. Ellis-Gorman, \"Men of Iron: Agincourt 1415\"",
+   "url": "https://www.stuartellisgorman.com/blog/men-of-iron-agincourt-1415",
+   "read": "summary (text; photographs not seen)",
+   "used_for": "Shooters behind the first battle and mud as the ground of the fight; stakes treated as debated."
+  },
+  {
+   "key": "spi_agincourt_blog",
+   "cite": "S. Ellis-Gorman, \"Agincourt by Jim Dunnigan\" (on the SPI game)",
+   "url": "https://www.stuartellisgorman.com/blog/agincourt-by-jim-dunnigan",
+   "read": "summary (text; the game map was not seen)",
+   "used_for": "Checked for composition: the page discusses rules, not the order of battle; it warns that the game makes archery too deadly."
+  }
+ ],
+ "figures_note": "Every number is disputed. English: 6,000 (Barker, Sumption) to 9,000 (Curry); 8,500 is taken, 1,500 men-at-arms and 7,000 archers (Monstrelet: 2,000 and at least 13,000). French: 12,000 (Curry) to 15,000 (Mortimer, Sumption 14,000), or 24,000 with armed servants (Rogers); 15,000 is taken: a van of 4,800 with two wings of 600 joined to it, a main body of 3,000, 1,000 picked horse, 4,000 archers and crossbows and a rearguard put at 1,000. French dead: about 6,000 by modern counts, upward of 10,000 in Monstrelet; English 112 by name, 600 or 1,600 in the chronicles. 'left' and 'right' are the map's, as the French see them. Composition, games against history: the map and the game divide Henry's men-at-arms into three; at a tenth each would be a single cell, so they are one unit with the archers on both wings, and the archers some place between the bodies are counted in the wings. Monstrelet puts the archers in front and on the wings. No Total War roster was found: the forum wiki page on the battle refused access and the search results gave no unit list.",
+ "cannot_express": [
+  "The mud. 'forest_broken' is the nearest name, but the engine applies nothing for it, so the French cross firm open ground. This was the great cause of the French disaster, and a failed P1, P4 or P6 may show its absence.",
+  "The stakes in front of the archers.",
+  "The narrowing field between the woods, which crowded the French until they could not lift their arms: the field here has no sides near enough to matter.",
+  "Wounded horses bolting back through the van and breaking its order.",
+  "The English advance to bowshot that provoked the attack: the French simply attack.",
+  "The killing of the prisoners, the raid on the baggage, and the rear battle riding off without a fight (here it stands)."
+ ],
+ "control_differs_in": "The English archers have no bows: the same men, light foot with hand weapons, stand in the same places and close on the same order. P1, P2 and P6 should not hold in the control.",
+ "arms": {
+  "history": {
+   "attacker": {
+    "label": "France (Albret and Boucicaut)",
+    "strategy": "advance",
+    "formation": "line",
+    "units": [
+     {
+      "name": "van_l",
+      "troop_type": "armoured_foot",
+      "troops": 200,
+      "post": "centre",
+      "depth": 2
+     },
+     {
+      "name": "van_c",
+      "troop_type": "armoured_foot",
+      "troops": 200,
+      "post": "centre",
+      "depth": 2
+     },
+     {
+      "name": "van_r",
+      "troop_type": "armoured_foot",
+      "troops": 200,
+      "post": "centre",
+      "depth": 2
+     },
+     {
+      "name": "crossbows",
+      "troop_type": "crossbow",
+      "troops": 400,
+      "post": "rear"
+     },
+     {
+      "name": "main_l",
+      "troop_type": "armoured_foot",
+      "troops": 150,
+      "post": "reserve",
+      "depth": 2
+     },
+     {
+      "name": "main_r",
+      "troop_type": "armoured_foot",
+      "troops": 150,
+      "post": "reserve",
+      "depth": 2
+     },
+     {
+      "name": "rearguard",
+      "troop_type": "cavalry",
+      "troops": 100,
+      "post": "reserve",
+      "posture": "hold"
+     },
+     {
+      "name": "horse_l",
+      "troop_type": "cavalry",
+      "troops": 50,
+      "post": "left",
+      "posture": "aggressive"
+     },
+     {
+      "name": "horse_r",
+      "troop_type": "cavalry",
+      "troops": 50,
+      "post": "right",
+      "posture": "aggressive"
+     }
+    ]
+   },
+   "defender": {
+    "label": "England (Henry V)",
+    "strategy": "defend",
+    "formation": "line",
+    "units": [
+     {
+      "name": "men_at_arms",
+      "troop_type": "armoured_foot",
+      "troops": 150,
+      "post": "centre",
+      "posture": "hold",
+      "depth": 1
+     },
+     {
+      "name": "archers_l",
+      "troop_type": "archers_with_swords",
+      "troops": 350,
+      "post": "left",
+      "posture": "hold",
+      "depth": 1,
+      "standing_orders": [
+       [
+        "enemy_range:3",
+        {
+         "stance": "aggressive",
+         "in_hand": "secondary"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "archers_r",
+      "troop_type": "archers_with_swords",
+      "troops": 350,
+      "post": "right",
+      "posture": "hold",
+      "depth": 1,
+      "standing_orders": [
+       [
+        "enemy_range:3",
+        {
+         "stance": "aggressive",
+         "in_hand": "secondary"
+        }
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "control": {
+   "attacker": {
+    "label": "France (Albret and Boucicaut)",
+    "strategy": "advance",
+    "formation": "line",
+    "units": [
+     {
+      "name": "van_l",
+      "troop_type": "armoured_foot",
+      "troops": 200,
+      "post": "centre",
+      "depth": 2
+     },
+     {
+      "name": "van_c",
+      "troop_type": "armoured_foot",
+      "troops": 200,
+      "post": "centre",
+      "depth": 2
+     },
+     {
+      "name": "van_r",
+      "troop_type": "armoured_foot",
+      "troops": 200,
+      "post": "centre",
+      "depth": 2
+     },
+     {
+      "name": "crossbows",
+      "troop_type": "crossbow",
+      "troops": 400,
+      "post": "rear"
+     },
+     {
+      "name": "main_l",
+      "troop_type": "armoured_foot",
+      "troops": 150,
+      "post": "reserve",
+      "depth": 2
+     },
+     {
+      "name": "main_r",
+      "troop_type": "armoured_foot",
+      "troops": 150,
+      "post": "reserve",
+      "depth": 2
+     },
+     {
+      "name": "rearguard",
+      "troop_type": "cavalry",
+      "troops": 100,
+      "post": "reserve",
+      "posture": "hold"
+     },
+     {
+      "name": "horse_l",
+      "troop_type": "cavalry",
+      "troops": 50,
+      "post": "left",
+      "posture": "aggressive"
+     },
+     {
+      "name": "horse_r",
+      "troop_type": "cavalry",
+      "troops": 50,
+      "post": "right",
+      "posture": "aggressive"
+     }
+    ]
+   },
+   "defender": {
+    "label": "England (Henry V)",
+    "strategy": "defend",
+    "formation": "line",
+    "units": [
+     {
+      "name": "men_at_arms",
+      "troop_type": "armoured_foot",
+      "troops": 150,
+      "post": "centre",
+      "posture": "hold",
+      "depth": 1
+     },
+     {
+      "name": "archers_l",
+      "troop_type": "light_infantry",
+      "troops": 350,
+      "post": "left",
+      "posture": "hold",
+      "depth": 1,
+      "standing_orders": [
+       [
+        "enemy_range:3",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "archers_r",
+      "troop_type": "light_infantry",
+      "troops": 350,
+      "post": "right",
+      "posture": "hold",
+      "depth": 1,
+      "standing_orders": [
+       [
+        "enemy_range:3",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "predicates": [
+  {
+   "id": "P1",
+   "kind": "wins",
+   "args": {
+    "side": "defender"
+   },
+   "expect": "usually",
+   "why": "Henry won a complete victory. The control should not show it.",
+   "source": "monstrelet pp. 178-182"
+  },
+  {
+   "id": "P2",
+   "kind": "breaks_before",
+   "args": {
+    "side": "attacker",
+    "unit": "horse_l",
+    "other_side": "attacker",
+    "other_unit": "van_l"
+   },
+   "expect": "usually",
+   "why": "The horse sent against the archers failed first; the foot of the van was beaten after it. The control should show it less often.",
+   "source": "monstrelet pp. 178-179"
+  },
+  {
+   "id": "P3",
+   "kind": "struck_on",
+   "args": {
+    "side": "attacker",
+    "unit": "van_l",
+    "arc": "flank",
+    "by_units": [
+     "archers_l"
+    ]
+   },
+   "expect": "usually",
+   "why": "The archers threw down their bows and fell on the disordered van with swords, hatchets and mallets, from its sides.",
+   "source": "monstrelet p. 179; wikipedia_agincourt course of the battle"
+  },
+  {
+   "id": "P4",
+   "kind": "unit_breaks",
+   "args": {
+    "side": "attacker",
+    "unit": "van_c"
+   },
+   "expect": "usually",
+   "why": "The van was destroyed.",
+   "source": "monstrelet p. 179"
+  },
+  {
+   "id": "P5",
+   "kind": "breaks_before",
+   "args": {
+    "side": "attacker",
+    "unit": "van_c",
+    "other_side": "attacker",
+    "other_unit": "main_l"
+   },
+   "expect": "usually",
+   "why": "The English came to the second body only after the wreck of the first.",
+   "source": "monstrelet pp. 179-180"
+  },
+  {
+   "id": "P6",
+   "kind": "loss_ratio_at_least",
+   "args": {
+    "loser": "attacker",
+    "ratio": 3
+   },
+   "expect": "usually",
+   "why": "The least favourable pairing, 6,000 French to 1,600 English, is nearly four to one in men and two in shares; the usual one is ten to one or more. Three asks for a clear disparity. The control should not show it.",
+   "source": "wikipedia_agincourt casualties; monstrelet p. 182"
+  },
+  {
+   "id": "P7",
+   "kind": "loss_between",
+   "args": {
+    "side": "defender",
+    "min": 0.0,
+    "max": 0.2
+   },
+   "expect": "usually",
+   "why": "At most 1,600 of 8,500, and by the records far fewer.",
+   "source": "monstrelet p. 182; wikipedia_agincourt casualties"
+  },
+  {
+   "id": "P8",
+   "kind": "loss_between",
+   "args": {
+    "side": "attacker",
+    "min": 0.3,
+    "max": 0.8
+   },
+   "expect": "usually",
+   "why": "From 6,000 dead with 700 to 2,200 taken to more than 10,000 dead, of about 15,000.",
+   "source": "wikipedia_agincourt casualties; monstrelet p. 192"
+  }
+ ]
+}

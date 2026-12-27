@@ -17,7 +17,12 @@ lanes:
     warrants: []
   mass_battle:
     base: 421
-    warrants: []
+    warrants:
+      - batch: MB stress test (overkill, 2026-12-26)
+        added: 2
+        behaviour: >-
+          Two tests fight ticks in which more men are drawn from a unit than it has (two archer units on one unit of 100; a
+          melee on a front of one man), and read that each army's strength still equals the men in its cells.
   social_contest:
     base: 0
     warrants: []

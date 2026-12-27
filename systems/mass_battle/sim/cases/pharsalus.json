@@ -1,0 +1,430 @@
+{
+ "id": "pharsalus",
+ "title": "Pharsalus",
+ "date": "48 BC",
+ "scale": 0.1,
+ "terrain": "open_flat",
+ "max_bouts": 8,
+ "sources": [
+  {
+   "key": "caesar_bc",
+   "cite": "Caesar, Civil Wars 3.4, 3.84, 3.88-99, tr. A. G. Peskett (Loeb), Perseus digital text",
+   "url": "https://raw.githubusercontent.com/PerseusDL/canonical-latinLit/master/data/phi0448/phi002/phi0448.phi002.perseus-eng2.xml",
+   "read": "excerpt"
+  },
+  {
+   "key": "plutarch_pompey",
+   "cite": "Plutarch, Pompey 69-70, tr. B. Perrin (Loeb), Perseus digital text",
+   "url": "https://raw.githubusercontent.com/PerseusDL/canonical-greekLit/master/data/tlg0007/tlg045/tlg0007.tlg045.perseus-eng2.xml",
+   "read": "excerpt"
+  },
+  {
+   "key": "wikipedia_pharsalus",
+   "cite": "\"Battle of Pharsalus\", Wikipedia (relays Appian, Brunt, Wylie, Greenhalgh)",
+   "url": "https://en.wikipedia.org/wiki/Battle_of_Pharsalus",
+   "read": "summary"
+  },
+  {
+   "key": "repo_casualties",
+   "cite": "research/historical/mass_battle_casualties_and_results_grounding.md (relays du Picq: some four hours)",
+   "url": null,
+   "read": "full"
+  }
+ ],
+ "composition_sources": [
+  {
+   "key": "dia_pharsalus",
+   "cite": "\"The Battle of Pharsalus: the decisive action on the right\", West Point style map, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Battle_of_Pharsalus,_48_BC.png",
+   "read": "full (the diagram image itself was seen)",
+   "used_for": "Three parallel lines on each side of about equal front; all Pompey's horse on his left, outside the foot; Caesar's few horse facing it; the fourth line drawn up apart behind the angle of the right."
+  },
+  {
+   "key": "cc_pharsalus",
+   "cite": "Commands & Colors: Ancients, scenario 315 Pharsalus, set-up map",
+   "url": "https://www.commandsandcolors.net/ancients/maps/caesars-civil-war-49-45-bc/315-pharsalus-48-bc.html",
+   "read": "full (the diagram image itself was seen)",
+   "used_for": "One continuous front of foot on each side with the best troops at the ends; four horse units under Labienus on Pompey's left; Caesar's fourth line as two units behind his right, his light horse and light foot outside."
+  },
+  {
+   "key": "cc_pharsalus_epic",
+   "cite": "Commands & Colors: Ancients, MK03 epic Pharsalus, set-up map",
+   "url": "https://www.commandsandcolors.net/ancients/scenario-list/caesars-civil-war-49-45-bc/mk03-epic-pharsalus-48-bc.html",
+   "read": "full (the diagram image itself was seen)",
+   "used_for": "The same at twice the size: six horse units massed on one wing against four light and two medium; fourth line of four units behind Caesar's right."
+  }
+ ],
+ "figures_note": "Caesar's own figures: 22,000 foot in 80 cohorts and 1,000 horse against 45,000 foot plus 2,000 recalled veterans, 7,000 horse, 3,000 archers and 600 slingers (3.4, 3.84, 3.88-89). They come from the victor. Modern estimates put Pompey's foot at 36,000 (Greenhalgh) to 38,000 (Brunt, Wylie) and his horse at 5,000-7,000. The six cohorts of the fourth line are taken as 1,650 men (80 cohorts average 275; Plutarch's six cohorts agree), the third line as 24 cohorts, the first two lines as the remaining 50, joined into one body two cells deep in three blocks. Pompey's three lines are likewise one body, four cells deep, so the two fronts are about equal, as Caesar thinned his line to make them. The 600 slingers are counted with the archers because 60 men is under the 80 below which the game raises no unit. Eight bouts, because du Picq gives the battle some four hours. 'left' and 'right' are the map's, as Caesar sees them: Pompey's left, with all his horse, is at 'right'. The archers stand between his legions and his horse, so the horse is the outermost body, as on the map. Composition, games against history: Commands & Colors spreads Pompey's archers along the front; Caesar (3.88) puts all the horse, archers and slingers on the left, which is followed. Both the map and the games put the fourth line behind the right, where the engine has no post. No Total War version of this battle was found.",
+ "cannot_express": [
+  "The fourth line hidden behind the Tenth Legion: no post stands behind one wing, so it stands beside the legion with Caesar's horse outside it, in plain view.",
+  "The narrow gap between the armies: Pompey's archers push the opening distance out to bow range, so Caesar's foot crosses far more ground under arrows than it did.",
+  "The Caesarian halt to recover breath in mid-charge, and Pompey's reason for standing (to tire the attackers).",
+  "The order to strike at the horsemen's faces, and the light foot mixed in with Caesar's horse.",
+  "The fourth line being told to turn from the beaten horse to the rear of the legions: after it breaks the horse it goes to whatever the engine finds nearest.",
+  "The stream that guarded Pompey's right, and the storming of the camp and the surrender of 24,000 the next day, which no loss figure here should be read as including."
+ ],
+ "control_differs_in": "The six cohorts are not drawn out as a fourth line: the same men stand in the third line and come forward with it on the same signal. P1, P3 and P6 should not hold in the control.",
+ "arms": {
+  "history": {
+   "attacker": {
+    "label": "Caesar",
+    "strategy": "advance",
+    "formation": "line",
+    "units": [
+     {
+      "name": "caesar_left",
+      "troop_type": "heavy_infantry",
+      "troops": 460,
+      "post": "centre"
+     },
+     {
+      "name": "caesar_centre",
+      "troop_type": "heavy_infantry",
+      "troops": 460,
+      "post": "centre",
+      "standing_orders": [
+       [
+        "own_strength:0.9",
+        {
+         "fire_signal": "third_line"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "caesar_right",
+      "troop_type": "heavy_infantry",
+      "troops": 460,
+      "post": "centre"
+     },
+     {
+      "name": "third_line_l",
+      "troop_type": "heavy_infantry",
+      "troops": 328,
+      "post": "reserve",
+      "posture": "hold",
+      "standing_orders": [
+       [
+        "signal:third_line",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "third_line_r",
+      "troop_type": "heavy_infantry",
+      "troops": 327,
+      "post": "reserve",
+      "posture": "hold",
+      "standing_orders": [
+       [
+        "signal:third_line",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "fourth_line",
+      "troop_type": "heavy_infantry",
+      "troops": 165,
+      "post": "right",
+      "posture": "hold",
+      "standing_orders": [
+       [
+        "enemy_range:6",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "caesar_horse",
+      "troop_type": "cavalry",
+      "troops": 100,
+      "post": "right",
+      "posture": "balanced",
+      "standing_orders": [
+       [
+        "enemy_range:4",
+        {
+         "yielding": true
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "defender": {
+    "label": "Pompey",
+    "strategy": "defend",
+    "formation": "line",
+    "units": [
+     {
+      "name": "pompey_right",
+      "troop_type": "heavy_infantry",
+      "troops": 1500,
+      "post": "centre",
+      "depth": 4
+     },
+     {
+      "name": "pompey_centre",
+      "troop_type": "heavy_infantry",
+      "troops": 1600,
+      "post": "centre",
+      "depth": 4
+     },
+     {
+      "name": "pompey_left",
+      "troop_type": "heavy_infantry",
+      "troops": 1600,
+      "post": "centre",
+      "depth": 4
+     },
+     {
+      "name": "pompey_archers",
+      "troop_type": "archers",
+      "troops": 360,
+      "post": "right"
+     },
+     {
+      "name": "pompey_horse",
+      "troop_type": "cavalry",
+      "troops": 700,
+      "post": "right",
+      "posture": "aggressive"
+     }
+    ]
+   }
+  },
+  "control": {
+   "attacker": {
+    "label": "Caesar",
+    "strategy": "advance",
+    "formation": "line",
+    "units": [
+     {
+      "name": "caesar_left",
+      "troop_type": "heavy_infantry",
+      "troops": 460,
+      "post": "centre"
+     },
+     {
+      "name": "caesar_centre",
+      "troop_type": "heavy_infantry",
+      "troops": 460,
+      "post": "centre",
+      "standing_orders": [
+       [
+        "own_strength:0.9",
+        {
+         "fire_signal": "third_line"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "caesar_right",
+      "troop_type": "heavy_infantry",
+      "troops": 460,
+      "post": "centre"
+     },
+     {
+      "name": "third_line_l",
+      "troop_type": "heavy_infantry",
+      "troops": 328,
+      "post": "reserve",
+      "posture": "hold",
+      "standing_orders": [
+       [
+        "signal:third_line",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "third_line_r",
+      "troop_type": "heavy_infantry",
+      "troops": 327,
+      "post": "reserve",
+      "posture": "hold",
+      "standing_orders": [
+       [
+        "signal:third_line",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "fourth_line",
+      "troop_type": "heavy_infantry",
+      "troops": 165,
+      "post": "reserve",
+      "posture": "hold",
+      "standing_orders": [
+       [
+        "signal:third_line",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "caesar_horse",
+      "troop_type": "cavalry",
+      "troops": 100,
+      "post": "right",
+      "posture": "balanced",
+      "standing_orders": [
+       [
+        "enemy_range:4",
+        {
+         "yielding": true
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "defender": {
+    "label": "Pompey",
+    "strategy": "defend",
+    "formation": "line",
+    "units": [
+     {
+      "name": "pompey_right",
+      "troop_type": "heavy_infantry",
+      "troops": 1500,
+      "post": "centre",
+      "depth": 4
+     },
+     {
+      "name": "pompey_centre",
+      "troop_type": "heavy_infantry",
+      "troops": 1600,
+      "post": "centre",
+      "depth": 4
+     },
+     {
+      "name": "pompey_left",
+      "troop_type": "heavy_infantry",
+      "troops": 1600,
+      "post": "centre",
+      "depth": 4
+     },
+     {
+      "name": "pompey_archers",
+      "troop_type": "archers",
+      "troops": 360,
+      "post": "right"
+     },
+     {
+      "name": "pompey_horse",
+      "troop_type": "cavalry",
+      "troops": 700,
+      "post": "right",
+      "posture": "aggressive"
+     }
+    ]
+   }
+  }
+ },
+ "predicates": [
+  {
+   "id": "P1",
+   "kind": "wins",
+   "args": {
+    "side": "attacker"
+   },
+   "expect": "usually",
+   "why": "Caesar won with half the numbers. The control should not show it.",
+   "source": "caesar_bc 3.94-99"
+  },
+  {
+   "id": "P2",
+   "kind": "gives_ground",
+   "args": {
+    "side": "attacker",
+    "unit": "caesar_horse",
+    "cells": 2
+   },
+   "expect": "usually",
+   "order_check": true,
+   "why": "Caesar's outnumbered horse failed to withstand the charge and gradually quitted their position. The unit is ordered to yield, so this holds in the control too.",
+   "source": "caesar_bc 3.93"
+  },
+  {
+   "id": "P3",
+   "kind": "contact",
+   "args": {
+    "side": "attacker",
+    "unit": "fourth_line",
+    "other_unit": "pompey_horse"
+   },
+   "expect": "usually",
+   "why": "The fourth line of six cohorts attacked the pressing cavalry. The control should not show it.",
+   "source": "caesar_bc 3.93"
+  },
+  {
+   "id": "P4",
+   "kind": "breaks_before",
+   "args": {
+    "side": "defender",
+    "unit": "pompey_horse",
+    "other_side": "defender",
+    "other_unit": "pompey_left"
+   },
+   "expect": "usually",
+   "why": "The whole cavalry fled first; the legions of the left were still resisting in their lines.",
+   "source": "caesar_bc 3.93"
+  },
+  {
+   "id": "P5",
+   "kind": "breaks_before",
+   "args": {
+    "side": "defender",
+    "unit": "pompey_horse",
+    "other_side": "defender",
+    "other_unit": "pompey_archers"
+   },
+   "expect": "usually",
+   "why": "The archers and slingers were cut down once the horse had left them without support.",
+   "source": "caesar_bc 3.93"
+  },
+  {
+   "id": "P6",
+   "kind": "struck_on",
+   "args": {
+    "side": "defender",
+    "unit": "pompey_left",
+    "arc": "rear",
+    "by_units": [
+     "fourth_line"
+    ]
+   },
+   "expect": "usually",
+   "why": "With the same onslaught the cohorts went round the left wing and attacked it in the rear. The control should not show it.",
+   "source": "caesar_bc 3.93"
+  },
+  {
+   "id": "P7",
+   "kind": "loss_ratio_at_least",
+   "args": {
+    "loser": "defender",
+    "ratio": 3
+   },
+   "expect": "usually",
+   "why": "Even the ancient figures least kind to Caesar, Appian's 6,000 against 1,200, are five to one in men and about two and a half in shares; Caesar's own are over sixty to one in men. Three asks for a clear disparity.",
+   "source": "wikipedia_pharsalus casualties; caesar_bc 3.99"
+  }
+ ]
+}

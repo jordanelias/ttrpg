@@ -670,7 +670,10 @@ EXPECTED = {
     # above; this mode's own envelop/cannae/oblique rows trip b_fixed_other/a_fixed_other too. OLD
     # digest verified [BYTE-EXACT FAIL] before this re-record, NEW verified [BYTE-EXACT OK] after.
     # was cc6ab475a5ebedec42d551aae42be77ec3d130a1e3ddd4d2924249cfa2e616df
-    'cell_legacy_mor1': 'dfdc219486f5dcd940c0c9c88d25b673198351ba40cecc4c707142527b206e3e',   # Re-pin 2026-12-26, approved by Jordan: each cell in contact rolls its blows (ED-MB-0167) and cells face their unit's way (ED-MB-0169); was 7d47f3ebb88d...; B06.99 re-pin (B06.04); was 2d5673aeeec2...; B05.99 re-pin (B05.03) was 4196b47aaee1...  # T0.mb B52.06: re-recorded once on python3.11 at PR #722; movers: PR #657 (2846ea9dc) and PR #715 (R09.mb PR 1, declared MOVER); was d1d886e4ba54...
+    # Re-pin 2026-12-27, approved by Jordan: an army is charged only for the men its cells gave (PR #941). The old value recorded a
+    # miscount: of this mode's 240 trials one moves (`oblique`, seed 13), where side B's strength was 2.23 men below the men in its
+    # cells; B's end strength reads 835.30, was 833.07, and the winner is unchanged.
+    'cell_legacy_mor1': 'f5300edc177a3f315dccdb866abab422c40fc1dfe5f7a23706d97843956b09d7',   # was dfdc219486f5...; Re-pin 2026-12-26, approved by Jordan: each cell in contact rolls its blows (ED-MB-0167) and cells face their unit's way (ED-MB-0169); was 7d47f3ebb88d...; B06.99 re-pin (B06.04); was 2d5673aeeec2...; B05.99 re-pin (B05.03) was 4196b47aaee1...  # T0.mb B52.06: re-recorded once on python3.11 at PR #722; movers: PR #657 (2846ea9dc) and PR #715 (R09.mb PR 1, declared MOVER); was d1d886e4ba54...
 }
 
 

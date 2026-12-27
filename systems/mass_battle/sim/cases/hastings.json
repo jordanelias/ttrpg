@@ -1,0 +1,426 @@
+{
+ "id": "hastings",
+ "title": "Hastings",
+ "date": "1066",
+ "scale": 0.1,
+ "terrain": "uphill",
+ "max_bouts": 12,
+ "sources": [
+  {
+   "key": "malmesbury",
+   "cite": "William of Malmesbury, Chronicle of the Kings of England, on the battle of Hastings, Internet Medieval Sourcebook, Fordham University",
+   "url": "https://sourcebooks.fordham.edu/source/1066malmesbury.asp",
+   "read": "excerpt"
+  },
+  {
+   "key": "wikipedia_hastings",
+   "cite": "\"Battle of Hastings\", Wikipedia (relays William of Poitiers, Gravett, Lawson, Marren and others), first four fifths of the page",
+   "url": "https://en.wikipedia.org/wiki/Battle_of_Hastings",
+   "read": "summary"
+  },
+  {
+   "key": "repo_casualties",
+   "cite": "research/historical/mass_battle_casualties_and_results_grounding.md",
+   "url": null,
+   "read": "full"
+  }
+ ],
+ "composition_sources": [
+  {
+   "key": "dia_hastings",
+   "cite": "\"The Battle of Hastings, 1066 A.D.\", West Point style map, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Battle_of_Hastings_-_1066.png",
+   "read": "full (the diagram image itself was seen)",
+   "used_for": "Bretons on the Norman left, Normans in the centre, Franco-Flemings on the right, each a line of foot with a line of horse behind; one continuous English line curved round the hill."
+  },
+  {
+   "key": "cb_hastings",
+   "cite": "Casus Belli \"Hastings 1066\", English translation of the rules, order of battle (p. 4) and set-up",
+   "url": "https://grognard.com/info1/hastings1066.pdf",
+   "read": "excerpt (rules and counter list; the map with its set-up dots was not seen)",
+   "used_for": "Wing proportions and types: Normans 14 foot, 8 horse, 6 archer counters; Bretons 7, 4, 3; Franco-Flemings 5, 3, 3; English under Harold in the centre and a brother on each side, of huscarls, thegns and a majority of fyrd (about 800, 1,200 and 6,600 men)."
+  },
+  {
+   "key": "rg_hastings",
+   "cite": "Battlefields and Warriors blog on Invasion 1066: Battle of Hastings (Revolution Games)",
+   "url": "https://battlefieldswarriors.blogspot.com/2014/05/invasion-1066-battle-of-hastings.html",
+   "read": "summary (text describing the set-up; its photographs were not seen)",
+   "used_for": "Order within a Norman wing: archers, then foot, then horse; huscarls and thegns in the English front rank with the fyrd behind."
+  },
+  {
+   "key": "tps_hastings",
+   "cite": "L. Tohver, Hastings (Turning Point Simulations no. 8, 2014), rules",
+   "url": "https://www.turningpointsimulations.com/cw3/Assets/Rules/TPS08_Hastings.pdf",
+   "read": "excerpt (rules text; the set-up is printed on the map, not seen)",
+   "used_for": "The English front line starts in shield wall; the Norman false rout is a rule that draws fyrd out of the wall."
+  }
+ ],
+ "figures_note": "No reliable numbers survive. Modern estimates run from 7,000 to 12,000 Normans, about half foot, a quarter horse and a quarter archers, and from 5,000 to 13,000 English, most historians saying 7,000 to 8,000; 8,000 a side is taken. The division of each army is modelled on the Casus Belli game's order of battle, because no source read gives one. Losses are guesses (about 2,000 Normans and 4,000 English). 'left' and 'right' are the map's, as the Normans see them, so the English right wing, 'wall_right' and 'fyrd_right', is at the left, facing the Bretons. Twelve bouts for a fight from nine in the morning to dusk with a lull. Composition, games against history: one game gives the English two archer units on the flanks; the modern view that they had few or none is followed. The map and the games give each Norman wing its own horse; at a tenth that would be 40 to 50 riders, so the horse is two bodies at the ends of the line (Malmesbury has it divided into wings, at the rear). The front is short: about ten cells. No Total War roster was found; the battle is said to be the tutorial of Medieval II, but no page about it was opened.",
+ "cannot_express": [
+  "The feigned flights in the middle of the fight: the engine's feint is settled only once a battle has ended. The Bretons are told instead to give ground when they have lost 15%, which stands for both the real flight and the later feigned ones.",
+  "The rally: William baring his head to stop the flight, and beaten units forming again to attack; a broken unit does not come back within the battle.",
+  "Archers in front of the foot, the foot passing through them, and the archers' refilled quivers in the afternoon.",
+  "Horse waiting behind the foot of its own wing: it stands beside the line.",
+  "The curved line with woods and marsh covering its flanks: here the English flanks are open, and horse at the ends of the line can ride round them.",
+  "Harold's death, after which the English gave way.",
+  "The Malfosse, the lull at midday and the two-handed axe as a weapon of its own."
+ ],
+ "control_differs_in": "The English wings are not allowed to leave the wall: no part of the line goes after a beaten enemy. P1, P5 and P7 should not hold in the control.",
+ "arms": {
+  "history": {
+   "attacker": {
+    "label": "Normandy (William)",
+    "strategy": "advance",
+    "formation": "line",
+    "units": [
+     {
+      "name": "breton_foot",
+      "troop_type": "heavy_infantry",
+      "troops": 110,
+      "post": "centre",
+      "posture": "aggressive",
+      "standing_orders": [
+       [
+        "own_strength:0.85",
+        {
+         "yielding": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "norman_foot",
+      "troop_type": "heavy_infantry",
+      "troops": 200,
+      "post": "centre",
+      "posture": "aggressive"
+     },
+     {
+      "name": "flemish_foot",
+      "troop_type": "heavy_infantry",
+      "troops": 90,
+      "post": "centre",
+      "posture": "aggressive"
+     },
+     {
+      "name": "archers",
+      "troop_type": "archers",
+      "troops": 200,
+      "post": "rear"
+     },
+     {
+      "name": "horse_l",
+      "troop_type": "cavalry",
+      "troops": 100,
+      "post": "left",
+      "posture": "balanced"
+     },
+     {
+      "name": "horse_r",
+      "troop_type": "cavalry",
+      "troops": 100,
+      "post": "right",
+      "posture": "balanced"
+     }
+    ]
+   },
+   "defender": {
+    "label": "England (Harold)",
+    "strategy": "defend",
+    "formation": "line",
+    "units": [
+     {
+      "name": "wall_right",
+      "troop_type": "spearmen",
+      "troops": 110,
+      "post": "centre",
+      "posture": "hold",
+      "depth": 1,
+      "role": "ShieldWall",
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "stance": "aggressive",
+         "pursue": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "huscarls",
+      "troop_type": "heavy_infantry",
+      "troops": 120,
+      "post": "centre",
+      "posture": "hold",
+      "depth": 1,
+      "role": "ShieldWall"
+     },
+     {
+      "name": "wall_left",
+      "troop_type": "spearmen",
+      "troops": 110,
+      "post": "centre",
+      "posture": "hold",
+      "depth": 1,
+      "role": "ShieldWall",
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "stance": "aggressive",
+         "pursue": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "fyrd_right",
+      "troop_type": "levy",
+      "troops": 150,
+      "post": "rear",
+      "posture": "hold",
+      "depth": 1,
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "stance": "aggressive",
+         "pursue": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "fyrd_centre",
+      "troop_type": "levy",
+      "troops": 160,
+      "post": "rear",
+      "posture": "hold",
+      "depth": 1
+     },
+     {
+      "name": "fyrd_left",
+      "troop_type": "levy",
+      "troops": 150,
+      "post": "rear",
+      "posture": "hold",
+      "depth": 1,
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "stance": "aggressive",
+         "pursue": true
+        }
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "control": {
+   "attacker": {
+    "label": "Normandy (William)",
+    "strategy": "advance",
+    "formation": "line",
+    "units": [
+     {
+      "name": "breton_foot",
+      "troop_type": "heavy_infantry",
+      "troops": 110,
+      "post": "centre",
+      "posture": "aggressive",
+      "standing_orders": [
+       [
+        "own_strength:0.85",
+        {
+         "yielding": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "norman_foot",
+      "troop_type": "heavy_infantry",
+      "troops": 200,
+      "post": "centre",
+      "posture": "aggressive"
+     },
+     {
+      "name": "flemish_foot",
+      "troop_type": "heavy_infantry",
+      "troops": 90,
+      "post": "centre",
+      "posture": "aggressive"
+     },
+     {
+      "name": "archers",
+      "troop_type": "archers",
+      "troops": 200,
+      "post": "rear"
+     },
+     {
+      "name": "horse_l",
+      "troop_type": "cavalry",
+      "troops": 100,
+      "post": "left",
+      "posture": "balanced"
+     },
+     {
+      "name": "horse_r",
+      "troop_type": "cavalry",
+      "troops": 100,
+      "post": "right",
+      "posture": "balanced"
+     }
+    ]
+   },
+   "defender": {
+    "label": "England (Harold)",
+    "strategy": "defend",
+    "formation": "line",
+    "units": [
+     {
+      "name": "wall_right",
+      "troop_type": "spearmen",
+      "troops": 110,
+      "post": "centre",
+      "posture": "hold",
+      "depth": 1,
+      "role": "ShieldWall"
+     },
+     {
+      "name": "huscarls",
+      "troop_type": "heavy_infantry",
+      "troops": 120,
+      "post": "centre",
+      "posture": "hold",
+      "depth": 1,
+      "role": "ShieldWall"
+     },
+     {
+      "name": "wall_left",
+      "troop_type": "spearmen",
+      "troops": 110,
+      "post": "centre",
+      "posture": "hold",
+      "depth": 1,
+      "role": "ShieldWall"
+     },
+     {
+      "name": "fyrd_right",
+      "troop_type": "levy",
+      "troops": 150,
+      "post": "rear",
+      "posture": "hold",
+      "depth": 1
+     },
+     {
+      "name": "fyrd_centre",
+      "troop_type": "levy",
+      "troops": 160,
+      "post": "rear",
+      "posture": "hold",
+      "depth": 1
+     },
+     {
+      "name": "fyrd_left",
+      "troop_type": "levy",
+      "troops": 150,
+      "post": "rear",
+      "posture": "hold",
+      "depth": 1
+     }
+    ]
+   }
+  }
+ },
+ "predicates": [
+  {
+   "id": "P1",
+   "kind": "wins",
+   "args": {
+    "side": "attacker"
+   },
+   "expect": "usually",
+   "why": "William won at the end of the day. The control should not show it.",
+   "source": "malmesbury (battle narrative)"
+  },
+  {
+   "id": "P2",
+   "kind": "gives_ground",
+   "args": {
+    "side": "attacker",
+    "unit": "breton_foot",
+    "cells": 2
+   },
+   "expect": "usually",
+   "order_check": true,
+   "why": "The Breton wing fell back down the hill. The unit is ordered to yield, so this holds in the control too: it checks the premise.",
+   "source": "wikipedia_hastings course of the battle"
+  },
+  {
+   "id": "P3",
+   "kind": "gives_ground",
+   "args": {
+    "side": "defender",
+    "unit": "huscarls",
+    "cells": 2
+   },
+   "expect": "rarely",
+   "why": "Neither side gave ground for the greater part of the day, and the men round the standard fought where they stood.",
+   "source": "malmesbury (battle narrative)"
+  },
+  {
+   "id": "P4",
+   "kind": "breaks_before",
+   "args": {
+    "side": "defender",
+    "unit": "wall_right",
+    "other_side": "defender",
+    "other_unit": "huscarls"
+   },
+   "expect": "usually",
+   "why": "The men who left the line were cut down on the slope well before the last stand round Harold.",
+   "source": "wikipedia_hastings course of the battle"
+  },
+  {
+   "id": "P5",
+   "kind": "struck_on",
+   "args": {
+    "side": "defender",
+    "unit": "wall_right",
+    "arc": "flank",
+    "by_units": []
+   },
+   "expect": "usually",
+   "why": "The solid line opened to cut down a fleeing enemy, who faced about and attacked it in disorder. The control should show it less often.",
+   "source": "malmesbury (battle narrative)"
+  },
+  {
+   "id": "P6",
+   "kind": "loss_between",
+   "args": {
+    "side": "attacker",
+    "min": 0.1,
+    "max": 0.4
+   },
+   "expect": "usually",
+   "why": "About 2,000 of 7,000 to 12,000 Normans fell: a hard fight, not a walkover.",
+   "source": "wikipedia_hastings casualties"
+  },
+  {
+   "id": "P7",
+   "kind": "loss_between",
+   "args": {
+    "side": "defender",
+    "min": 0.35,
+    "max": 0.9
+   },
+   "expect": "usually",
+   "why": "About twice the Norman loss, 4,000 of some 8,000. The control should fall short.",
+   "source": "wikipedia_hastings casualties"
+  }
+ ]
+}
