@@ -21,7 +21,7 @@ from engine.season.state.carriers import Act, Claim, Tenure
 
 from .test_in53_vacancy_need import _formed
 import pytest
-from ._seat_at_success import covenant_at_success, give_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
+from ._seat_at_success import covenant_at_success, give_at_success, seat_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
 
 pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
 
@@ -642,3 +642,57 @@ def test_a_newer_declaration_is_not_joined_by_an_older_one_reviving():
     _fold(w, d, Act("a_done", successor, "release", payload={"subject": "prop:a_second"}))
     _seat_an_heir(w, other, edge, (king, successor))
     _both(w, False)
+
+
+def _claim(w, d, throne, n):
+    """A living holder of a title that claims `throne` takes it by a real `succeed`; returns them."""
+    heir = next(p for p in sorted(w.persons) if throne in gate.claimable_seats(w, p, {t.object for t in w.seat_holds(p)}))
+    kinds = [e.kind for e in _fold(w, d, Act(f"a_claim{n}", heir, "succeed", payload={"subject": throne}))]
+    assert "succession.claimed" in kinds, kinds
+    return heir
+
+
+@pytest.mark.usefixtures("seat_at_success")
+def test_an_inherited_war_is_dated_by_its_last_holder_and_a_heirs_peace_is_remembered():
+    """The king dies in season 0; the heir claims by `succeed` in season 2, gives their word and it is one war; they die in season 7: it closes in season 7, not 0.
+    Then, in a second world, the heir makes peace before dying and the next heir inherits no war."""
+    from .test_cp_t02_06_continuations import _kill
+    throne = HEAD_SEAT["Valorsmark"]
+    for peace in (False, True):
+        w = build_realm(0)
+        d = SeasonDriver(w)
+        king = _sitting(w, throne)
+        assert _fold(w, d, Act("a_decl", king, "declare", payload={"subject": FOE}, via=throne))[0].kind == "war.declared"
+        _kill(w, king)
+        _both(w, False)
+        w.tick = 2
+        heir = _claim(w, d, throne, 1)
+        _both(w, True)
+        w.tick = 3
+        assert "commitment.made" in [e.kind for e in _fold(w, d, Act("a_join", heir, "commit", payload={"subject": "prop:a_decl"}))]
+        assert len([t for t in Q.troubles(w) if t.kind == "civil_war"]) == 1, "a heir's word split one war in two"
+        if peace:
+            w.tick = 4
+            _fold(w, d, Act("a_quit", heir, "release", payload={"subject": "prop:a_decl"}))
+            _both(w, False)
+        w.tick = 7
+        _kill(w, heir)
+        _both(w, False)
+        (row,) = [t for t in Q.troubles(w) if t.kind == "civil_war"]
+        assert row.closed_season == (4 if peace else 7), row
+        _claim(w, d, throne, 2)
+        _both(w, not peace)
+
+
+def test_a_newer_declaration_replaces_a_war_left_dormant_by_custody():
+    """A detained declarer's war is off, the enemy declares, the declarer is freed: one war stands for the pair, not two."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    king, duchess = _sitting(w, HEAD_SEAT["Valorsmark"]), _sitting(w, HEAD_SEAT["Hafenmark"])
+    assert _fold(w, d, Act("a_first", king, "declare", payload={"subject": FOE}, via=HEAD_SEAT["Valorsmark"]))[0].kind == "war.declared"
+    held = Tenure("t_held", king, HEAD_SEAT["Valorsmark"], gate.DETAIN_KIND, w.tick)
+    w.add_tenure(held)
+    assert not Q.at_war(w, OWN, FOE)
+    assert _fold(w, d, Act("a_back", duchess, "declare", payload={"subject": OWN}, via=HEAD_SEAT["Hafenmark"]))[0].kind == "war.declared"
+    held.until = w.tick
+    assert Q.war_between(w, OWN, FOE).id == "prop:a_back" and len(_troubled(w)) == 1, _troubled(w)

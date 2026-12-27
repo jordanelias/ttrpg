@@ -7806,7 +7806,8 @@ def at_war(w: World, a: str, b: str) -> bool:
     keeps the war alive after the first's release. B21b.11 (CP-T09-02 (a)): and the Proposition was minted by a `declare` -- the creating Event's causing act
     (`_creating_act`, `causing_act` of the first Event naming it) is a `declare`, the second conjunct beside `may_wage`. WAR/1 (v18), A-20: a head who musters nobody (the Confessor) declares and no war stands
     until a holder of a muster seat of either party, a member of it, commits to it (the membership conjunct is B21.62's, narrower than A-20's words).
-    A WAR PASSES WITH THE SEAT (v19; `_war_inherited`): whoever takes the mustering seat it was declared through wages it, with no commit of their own.
+    A WAR PASSES WITH THE SEAT (v19; `_war_inherited`): whoever takes the mustering seat it was declared through wages it, with no commit of their own. `04` §B.10's
+    "over live `commit`s" above is narrower than this since A-20's own words ("it passes to his successor"); `04` is not edited.
     A-20 is Jordan's ruling and overrides the provisional `10_decisions.md` V6 where V6 would have the Confessor's word alone make a war. The commit the declaration itself opened counts where its owner `may_wage` for his own party,
     member or not (a Duchess who inherits the throne declares for the Crown and is no member of it).
 
@@ -7825,45 +7826,94 @@ def war_between(w: World, a: str, b: str) -> Optional[Proposition]:
 
 
 def _war_waged(w: World, p: Proposition) -> bool:
-    """IS THE WAR PROPOSITION `p` LIVE: a declaration, and someone to wage it (`at_war` says who). The one predicate `war_between` and `troubles` ask, so the two agree."""
+    """IS THE WAR PROPOSITION `p` LIVE: a declaration, not replaced by a newer one, and someone to wage it (`at_war` says who). The one predicate `war_between` and
+    `troubles` ask. A newer declaration between the same two through a mustering seat (or naming none) replaces an older war; a call by a head who musters nobody does not."""
     # B21b.11 (CP-T09-02 (a), AM-F-10; A-20): ONLY A DECLARATION OPENS A WAR -- the Proposition's creating act is a `declare`, so a WAR `utter` plus a
     # `commit` (a hand-built chain, or an oath sworn to a rumour) is no war however seated its committer.
     if getattr(_creating_act(w, p.id), "verb", None) != "declare":
         return False
+    later = list(w.propositions)
+    for q in map(w.propositions.get, later[later.index(p.id) + 1:]):
+        if q.mood == WAR_MOOD and {q.subject, q.value} == {p.subject, p.value} and minting_verb(w, q.id) == "declare":
+            via = _creating_act(w, q.id).via
+            if via not in w.offices or MUSTER_ACT in w.offices[via].remit_acts:
+                return False
     opened = {c.subject for c in w.first_event_naming(p.id).changes}     # WAR/1 (v18): what the declaration wrote, the declarer's commit among it
     return (any(t.kind == "commit" and t.object == p.id and t.live
                 and ((t.id in opened and may_wage(w, t.subject, p.subject))     # WAR/1: the declarer's own seat, membership or not
                      or (t.subject in members(w, p.subject) and may_wage(w, t.subject, p.subject))     # B21.62: the declarer's own party's seat
                      or (t.subject in members(w, p.value) and may_wage(w, t.subject, p.value)))
                 for t in w.tenures)
-            or _war_inherited(w, p, opened - {p.id}))
+            or _war_inherited(w, p))
 
 
-def _war_inherited(w: World, p: Proposition, edges: set) -> bool:
+def _war_inherited(w: World, p: Proposition) -> bool:
     """A WAR PASSES TO WHOEVER TAKES THE SEAT IT WAS DECLARED THROUGH (v19 WAR'S HEIRS; A-20, ED-FA-0101, ED-FA-0115). That seat musters, and someone who is not the
-    declarer now holds it and may wage: they wage this war with no `commit` of their own. An empty seat waits for nobody (the war is off until it is taken), a newer
-    declaration between the same two replaces this one, and a war given up is not inherited (`_war_given_up`). `edges` are what the declaration opened beside `p`."""
+    declarer now holds it and may wage: they wage this war with no `commit` of their own. An empty seat waits for nobody (the war is off until it is taken), and a war
+    a sitter gave up is not inherited (`_war_seat_replay`)."""
     act = _creating_act(w, p.id)
     seat = hold_force(w, act.via) if act.via in w.offices else None
     if seat is None or seat.subject == act.actor or MUSTER_ACT not in seat.granted_acts or not may_wage(w, seat.subject, p.subject):
         return False
-    later = list(w.propositions)
-    later = [w.propositions[q] for q in later[later.index(p.id) + 1:]]
-    if any(q.mood == WAR_MOOD and {q.subject, q.value} == {p.subject, p.value} and minting_verb(w, q.id) == "declare" for q in later):
-        return False
-    return not _war_given_up(w, p, act, edges)
+    return _war_seat_replay(w, _StrifeReading(w), p)[1] is None
 
 
-def _war_given_up(w: World, p: Proposition, act, edges: set) -> bool:
-    """DID SOMEONE WHO SAT IN THE DECLARING SEAT GIVE THIS WAR UP while sitting there -- their `commit` closed (`release`, or an accepted peace) and none of theirs
-    standing? A dead declarer's edges leave the store with them, so for them the log is asked. STATED LIMIT: an heir who gave it up and has since died is not
-    remembered, and the next heir takes it up again."""
-    words = [c for c in w.tenures if c.kind == "commit" and c.object == p.id]
-    sat = [h for h in w.tenures if h.kind == "hold" and h.object == act.via]
-    if any(not c.live and not any(o.subject == c.subject and o.live for o in words)
-           and any(h.subject == c.subject and h.since <= c.until and (h.live or c.until <= h.until) for h in sat) for c in words):
-        return True
-    return act.actor not in w.persons and any(e.kind in (CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND) and any(c.subject in edges for c in e.changes) for e in w.log)
+def _war_seat_replay(w: World, rd: "_StrifeReading", p: Proposition) -> tuple:
+    """`(((log position, does the declaring seat wage), ...), position a sitter gave the war up or None)`: the seat `p` was declared through, replayed from its
+    declaration (`_rule_replay`'s shape). It wages while it musters, someone sits who is not in custody, and no sitter has given the war up: a `release` or an accepted
+    peace of theirs while sitting, until a sitter's `commit` takes it up again. Who sat is read off the acts too, so a sitter since dead is remembered. `((), None)` for
+    a declaration naming no seat. STATED LIMIT: a declarer who loses this seat and wages on from another is not replayed here (their `commit` still counts)."""
+    made = w.first_event_naming(p.id)
+    act = causing_act(w, made)
+    via = act.via
+    if via not in w.offices:
+        return (), None
+    musters = MUSTER_ACT in w.offices[via].remit_acts
+    log = list(w.log)
+    start = next(i for i, e in enumerate(log) if e.id == made.id)
+    holder, captive, given, moved = act.actor, False, None, False
+    turns = [(start, musters)]
+    for i in range(start + 1, len(log)):
+        e = log[i]
+        if e.kind in (CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND, COMMITMENT_MADE_KIND):
+            a = causing_act(w, e)
+            if a is None or not isinstance(a.payload, dict) or a.payload.get("subject") != p.id:
+                continue
+            # where no Event has moved this seat, the store says who sat (a world built or edited by hand)
+            sat = (a.actor == holder and not captive) or (not moved and any(
+                t.kind == "hold" and t.object == via and t.subject == a.actor and t.since <= e.emitted_at and (t.until is None or e.emitted_at <= t.until)
+                for t in rd.tenures.values()))
+            if not sat:
+                continue
+            given = None if e.kind == COMMITMENT_MADE_KIND else i
+        elif e.kind in (*SEAT_OPENING_KINDS, TENURE_CLOSED):
+            named, t = _seat_named(rd, e, via)
+            a = causing_act(w, e)
+            d = a.payload if a is not None and isinstance(a.payload, dict) else {}
+            if e.kind == TENURE_CLOSED:
+                if not named or (t is not None and (t.subject != holder or t.until is None)):
+                    continue
+                holder, captive, moved = None, False, True
+            elif t is not None:
+                holder, captive, moved = t.subject, False, True
+            elif a is not None and (d.get("office") or d.get("subject")) == via:      # the taker's edge left the store with them
+                holder, captive, moved = d.get("to") or a.actor, False, True
+            else:
+                continue
+        elif e.kind == PERSON_DIED:
+            if holder not in {c.subject for c in e.changes}:
+                continue
+            holder, captive, moved = None, False, True
+        elif e.kind in (ARREST_KIND, DETENTION_ENDED_KIND):
+            if not any(c.subject in rd.tenures and rd.tenures[c.subject].kind == DETAIN_KIND and rd.tenures[c.subject].subject == holder for c in e.changes):
+                continue
+            captive = e.kind == ARREST_KIND
+        else:
+            continue
+        waged = musters and holder is not None and not captive and given is None
+        if waged != turns[-1][1]:
+            turns.append((i, waged))
+    return tuple(turns), given
 
 
 def war_called(w: World, person: str, own: str, target: str) -> bool:
@@ -11879,18 +11929,25 @@ def troubles(w: World, strands: Optional[tuple] = None) -> list:
     """THE ONE READING OF THE TROUBLES (S3c): one `Trouble` per matter, in the log order of its opening, computed when read, stored nowhere.
     STATED LIMITS, each of the live world read over the old log. The Tenures an Event names are read from the live store, and a dead person's
     are dropped (`state/world.py`): the commit of a dead joiner is not read, nor a captive who died held (the trouble then dates from its closing act). A WAR's row is
-    open exactly while `at_war`'s predicate holds it live (`_war_row`), its heir included.
+    open while `at_war`'s predicate holds it live (`_war_row`), its heir included; a closed one may be held open for a captive (S3d).
     An occupation is its commander's seat's (`_occupation_opens`); its holder is
     read back across every later taking, hand-over and release of the town or of the land above it (`_governor_at`), by today's faction of the man who held it, but not across a conferral,
     nor past the holder's own death (his edges go with him). A joiner's commit counts only while he `may_wage`."""
     out: list = []
     standing: dict = {}                       # (kind, matter) -> its row's position in `out`
     wars: dict = {}                           # war Proposition -> its latest row's position in `out`
-    for _, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w)):
+    rd, replays = _StrifeReading(w), {}
+    for i, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w)):
         if opening is None:
             at = standing.pop((cond, matter))
             out[at] = out[at]._replace(closed=e.id, closed_season=e.emitted_at)
         else:
+            if cond in _WAR_KINDS and matter in wars:       # a word given while the seat already waged it is the same war, not a second row
+                if matter not in replays:
+                    replays[matter] = _war_seat_replay(w, rd, w.propositions[matter])[0]
+                if next((waged for at, waged in reversed(replays[matter]) if at < i), False):
+                    standing[(cond, matter)] = wars[matter]
+                    continue
             standing[(cond, matter)] = len(out)
             out.append(Trouble(cond, opening.place, opening.sides, e.id, e.emitted_at, None, None, cond in MAJOR_TROUBLES))
             if cond in _WAR_KINDS:
@@ -11901,18 +11958,28 @@ def troubles(w: World, strands: Optional[tuple] = None) -> list:
 
 
 def _war_row(w: World, t: Trouble, p: Proposition) -> Trouble:
-    """A WAR'S ROW STANDS EXACTLY WHILE THE WAR IS LIVE (`_war_waged`): the log's closings are of the committers, and a war passes on past them. One that ends with
-    no Event naming it (its seat emptied, its wagers detained) is closed by the last Event of the season that emptied or detained, else by the last there is."""
+    """A WAR'S ROW IS OPEN WHILE THE WAR IS LIVE (`_war_waged`); `_trouble_over`'s held-captive rule (S3d) may still hold a closed one open. The log's closings are of
+    the committers, and a war passes on past them: it is over at the latest of that closing, the declaring seat ceasing to wage it, and a sitter giving it up. A
+    declaration naming no seat is left as the log reads it. A state edited by hand, with no Event, is dated by the hold closed or the custody opened."""
     if _war_waged(w, p):
         return t._replace(closed=None, closed_season=None)
-    if t.closed is not None:
-        return t
     via = _creating_act(w, p.id).via
-    words = {c.subject for c in w.tenures if c.kind == "commit" and c.object == p.id and c.live}
-    ticks = [h.until for h in w.tenures if h.kind == "hold" and h.object == via and h.until is not None]
-    ticks += [d.since for d in w.tenures if d.kind == DETAIN_KIND and d.subject in words and d.live]
-    last = max(ticks, default=w.tick)
-    e = next(e for e in reversed(list(w.log)) if e.emitted_at <= last or e.id == t.opened)
+    if via not in w.offices:
+        return t
+    log = list(w.log)
+    at = {e.id: i for i, e in enumerate(log)}
+    turns, given = _war_seat_replay(w, _StrifeReading(w), p)
+    ends = [i for i in (at.get(t.closed), given) if i is not None]
+    if len(turns) > 1 and not turns[-1][1]:
+        ends.append(turns[-1][0])
+    if ends:
+        e = log[max(ends)]
+    else:
+        words = {c.subject for c in w.tenures if c.kind == "commit" and c.object == p.id and c.live}
+        ticks = [h.until for h in w.tenures if h.kind == "hold" and h.object == via and h.until is not None]
+        ticks += [d.since for d in w.tenures if d.kind == DETAIN_KIND and d.subject in words and d.live]
+        last = max(ticks, default=w.tick)
+        e = next(e for e in reversed(log) if e.emitted_at <= last or e.id == t.opened)
     return t._replace(closed=e.id, closed_season=e.emitted_at)
 
 
