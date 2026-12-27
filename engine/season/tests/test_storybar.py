@@ -324,15 +324,14 @@ def test_the_remove_cli_prints_a_replay_of_zero_and_refuses_an_unknown_person(ca
 #: BA1.99 re-pin (BA1.01's authored cast): at seed 0 the most-cited person (p_npc_087, cited 3 times) removed at the first lap
 #: changed no other person's act (`{'n': 0, 'm': 0, 'replay': 0}`, read `PYTHONHASHSEED=0`), so the test it carried observed nothing;
 #: seeds 1, 2 and 3 name p_npc_010 and read n = m = 59, 68, 83. The assertions are unchanged.
-#: v17 M.D3 on ED-SE-0098: the quiet control wants someone who chose nothing in a stretch and acted in a later one. Of seeds 0 to 7 only 6 and 7 have one; both pass, and the test reads seed 6.
-REMOVAL_SEED = 19   # FORMS (v19): seed 19; few seeds hold a person who is asked at a lap, does nothing, and acts later (of 1 to 28: 19 and 21)
+REMOVAL_SEED = 1
 
 
 def test_removal_changes_another_persons_later_act():
     """Seed `REMOVAL_SEED`, two seasons, the most-cited person removed at the first lap: others' acts differ (`n`),
     some of them at a later (season, lap) (`m`), the replay arm reads 0 (the control: were it above 0
     every figure would be void), and the removed person's own acts are not in `n`. The second control is
-    a person removed at a lap in which the unperturbed copy shows him forming no scene: `n` reads 0."""
+    a person removed at a lap at which he is made to form no scene: `n` reads 0."""
     base = _small_world(REMOVAL_SEED)
     who, cited = SB.most_cited(base)        # the instrument's own default, which names an individual (a cohort's removal reads n = 0 since B10.60)
     assert who is not None and cited >= 1, "no individual is cited by another person; the removal observed nothing"
@@ -346,33 +345,29 @@ def test_removal_changes_another_persons_later_act():
 
     # `n` recomputed by hand over the two multisets, the removed person's keys left out; the same
     # difference with his keys left IN is larger (his own lap-0 acts are gone), so the exclusion is read
-    idle = set()                  # `(person, (tick, lap))` of each call of the chooser that chose nothing: a traveller, or whoever is at long work, is not asked at every lap (v17 M.D1, M.D8), and one whose only meeting
-    #                               was put off has no act to count and has taken another's time (M.D3)
-
-    def noting(chooser):
-        d = chooser.driver
-
-        def choose(p, v, s, ask_budget):
-            chose = chooser(p, v, s, ask_budget)
-            if not chose:
-                idle.add((p.id, (d.w.tick, d.lap)))
-            return chose
-        return choose
-    everyone, _f, _h = SB._removal_run(base, SEASONS, None, WHEN, inner=noting)
+    everyone, _f, _h = SB._removal_run(base, SEASONS, None, WHEN)
     got, _f, _h = SB._removal_run(base, SEASONS, who, WHEN)
     diff = {k: abs(everyone.get(k, 0) - got.get(k, 0)) for k in set(everyone) | set(got)}
     assert v["n"] == sum(n for k, n in diff.items() if k[0] != who)
     assert sum(diff.values()) > v["n"], "the removed person's own acts did not differ; nothing was excluded"
 
-    # control 2: a person who forms no scene at a lap, removed there, changes nothing
-    laps = sorted({k[1:3] for k in everyone})
-    quiet = next(((p, at) for at in laps for p in sorted({k[0] for k in everyone})
-                  if (p, at) in idle and not any(k[0] == p and k[1:3] == at for k in everyone)
-                  and any(k[0] == p and k[1:3] > at for k in everyone)), None)
-    assert quiet is not None, "everyone asked at a lap acts at it; the quiet control observed nothing"
-    p, at = quiet
-    reference = SB._others(everyone, p)
-    q, fired, _ = SB._removal_run(base, SEASONS, p, at)
+    # control 2: a person who forms no scene at a lap, removed there, changes nothing. HE IS MADE QUIET, in both runs: whoever first acts at a lap
+    # and again at a later one is asked and his answer is dropped. (Until v19 the test looked for a world where somebody did so of himself; each
+    # card that moved play lost it and picked another seed, 0, 1, 6, 19.)
+    keys = {(k[0], k[1:3]) for k in everyone if k[1] >= 0}
+    p, at = min(((p, at) for p, at in keys if p != who and any(q == p and later > at for q, later in keys)), key=lambda x: (x[1], x[0]))
+
+    def hushed(chooser):
+        d = chooser.driver
+
+        def choose(person, v, s, ask_budget):
+            chose = chooser(person, v, s, ask_budget)
+            return [] if (person.id, (d.w.tick, d.lap)) == (p, at) else chose
+        return choose
+    quiet, _f, _h = SB._removal_run(base, SEASONS, None, WHEN, inner=hushed)
+    assert not any(k[0] == p and k[1:3] == at for k in quiet) and quiet != everyone, "nobody was made quiet"
+    reference = SB._others(quiet, p)
+    q, fired, _ = SB._removal_run(base, SEASONS, p, at, inner=hushed)
     assert fired == 1, "the quiet person's removal did not fire: the zero below would be a replay's"
     assert SB.chain_difference(reference, SB._others(q, p)) == 0
 
