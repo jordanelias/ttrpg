@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3853
     warrants:
+      - batch: v19 own-failure repair (2026-12-27)
+        added: 1
+        behaviour: >-
+          a man's own failed attempt on another is not held as a wrong that other did him; a wrong seen with no doer named still is
       - batch: v19 WAR'S HEIRS (WAR-009, 2026-12-27)
         added: 3
         behaviour: >-
