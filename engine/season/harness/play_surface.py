@@ -336,14 +336,15 @@ class SurfaceRow:
 
 def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[[Any], Sequence[int]] = take_ranked,
                   on_build: Optional[Callable[[Any], None]] = None, on_drive: Optional[Callable[[SeasonDriver], None]] = None,
-                  answer: Optional[Callable[[Any, Any, Any], Optional[str]]] = None) -> tuple:
+                  answer: Optional[Callable[[Any, Any, Any], Optional[str]]] = None, record: bool = True) -> tuple:
     """Seat each of `seats` on `development_space(..., pick)` (default `take_ranked`, the control: the run is then the automated run, its hash the plain run's) over
     `build_realm(seed)` for `seasons` seasons, and record one `SurfaceRow` per deliberation of a seated person, in the order they happened. It forms nothing and ranks
     nothing: the rows are the `Offer` and `Situation` `seen_at` reads (`decision/sheet.py`'s readers) and the encoder is `state/world.py::canonical`, the one the world hash uses.
     `pick` is what a seated person takes; it sees the sheet only, and the digest is of the rows it keeps, so a pick that keeps fewer rows than `take_ranked` moves the
     digest; it is also what the seat means to do, packed as such, so the run may move with it. `on_build(w)` is handed the built world before any season, as `scenarios.run`'s is, for the caller that reads
     `w.content_hash()` afterwards, and `on_drive(d)` its driver, for the one that reads the day. `answer(p, v, act)` is what a seated person says to whoever comes to them to do `act`
-    (v17 M.D3), `None` where it is left to what they would say of themselves. A seat the world does not hold is refused (`Forbidden`)."""
+    (v17 M.D3), `None` where it is left to what they would say of themselves. A seat the world does not hold is refused (`Forbidden`). `record=False` makes no rows: they are a second
+    reading of the offer, after the pick, which a player would wait on (v19 MEANWHILE; `serve` returns none of them)."""
     w = build_realm(seed)
     if on_build is not None:
         on_build(w)
@@ -358,6 +359,8 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
 
     def seated(sheet: Any) -> Sequence[int]:
         taken = pick(sheet)
+        if not record:
+            return taken
         p, s, off = seen_at(w, sheet, verbs)
         asked = tuple((a.question.id, a.question.source, a.question.about, None if a.claim is None else a.claim.id) for a in s.asked)
         kept = tuple((r.candidate.verb, r.candidate.subject, tuple(sorted(r.candidate.operands.items())), r.occasion, tuple(r.terms), r.odds)
@@ -786,7 +789,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         return said
 
     try:
-        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append, on_drive=drivers.append, answer=answer)
+        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append, on_drive=drivers.append, answer=answer, record=False)
     except Forbidden as e:
         if not isinstance(e, PickRefused) and e.where != "harness/play_surface.py::surface_trace":
             raise                  # an engine refusal no `refusal_of` caught is a defect (gaps.py): it propagates, it is not the client's pick
