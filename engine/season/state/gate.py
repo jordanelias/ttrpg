@@ -38,7 +38,7 @@ from .carriers import Office, Receipt, Tenure, in_custody
 # import-cycle instrument (`tests/valoria/test_import_cycle_game_state_npe.py`) reads a guarded
 # import as an edge like any other. The functions below take the `World` they are handed and name
 # its type as a string only.
-from .containment import ancestry, descendants, edges_all, edges_of, edges_to, ground_of, home_of, lives_in, parent_of
+from .containment import ancestry, descendants, edges_all, edges_of, edges_to, ground_of, home_of, home_of_one, lives_in, parent_of
 
 
 @dataclass(frozen=True)
@@ -1140,9 +1140,12 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
         return False
     if party is None or party == actor or party not in w.persons:
         return False
-    listed = at is None and any(d.get("due_at") == w.tick and party in d.get("list", ()) and sits_over(w, w.offices[via], d.get("venue"), party) for d in w.dates.values())
-    # v19 COURT (CRT-064): a court of this season that listed him may rule him wherever he has gone; that word of it reached him is the ruling's own precondition (`world_q._room_allows`)
-    return seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) and (listed or sits_over(w, w.offices[via], at or home_of(w).get(party), party))
+    if not seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")):
+        return False
+    if sits_over(w, w.offices[via], at or home_of_one(w, party), party):
+        return True
+    # v19 COURT (CRT-064): a court of this season that listed them may rule them wherever they have gone; that word of it reached them is the ruling's own precondition (`world_q._room_allows`)
+    return at is None and any(d.get("due_at") == w.tick and party in d.get("list", ()) and sits_over(w, w.offices[via], d.get("venue"), party) for d in w.dates.values())
 
 
 def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenure) -> bool:

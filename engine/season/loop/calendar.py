@@ -29,21 +29,19 @@ from .effects_migration import arrival, turning_back
 
 
 
-def _draw_up_lists(w, token: Token, first: int) -> None:
+def _draw_up_lists(w, token: Token, first: int, lapsing: set) -> None:
     """v19 COURT (D2): THE LIST OF A CALLED COURT IS ITS DOCKET ITEMS. Each item on no court (`world_q.undrawn`: no date, or a court that is over) whose matter a court still to sit lists
     (`Date["list"]`, drawn when it was called) takes that court's date; a case opened after the call waits for the next one [ASSUMPTION; D2 would add it to a court already called that both sides can still reach, which needs a second summons and is not built], whose summons it can be in."""
-    lapsing = None
-    for item in list(w.docket):
+    pending = [(k, d) for k, d in w.dates.items() if not d.get("fired") and d.get("list")]
+    for item in list(w.docket) if pending else ():
         matter = item.get("matter")
         if matter is None or not world_q.undrawn(w, item, (w.tick, first)):
             continue
-        new = next((k for k, d in w.dates.items() if not d.get("fired") and matter in d.get("list", ())
+        new = next((k for k, d in pending if matter in d["list"]
                     and world_q.stored_court(w, matter) in (None, d["venue"]) and world_q.bringer_of(w, matter) in (None, *d["called"])), None)      # the list names a person: this case, not a later one of theirs
         if new is None:
             continue
-        if lapsing is None:       # an item the lapse is about to take (MATTER runs next) is not listed
-            lapsing = {id(i) for i, _ in world_q.lapsing_items(w, w.fixtures.get("docket_lapse"))}
-        if id(item) in lapsing:
+        if id(item) in lapsing:       # an item the lapse is about to take (MATTER runs next) is not listed
             continue
         said = w.last_emission_of(world_q.SCHEDULED_KIND, new)
         d = w.dates[new]
@@ -138,12 +136,13 @@ def calendar(self, token: Token, lap: int = 0) -> list[Event]:
     # so CALENDAR's `date.fired` would reach `w.log` and nothing else. The log tail since this mark is
     # exactly what this barrier's writes emitted -- nothing else writes between here and the return.
     _mark = len(w.log)
-    _draw_up_lists(w, token, first)
+    lapsing = {id(i) for i, _ in world_q.lapsing_items(w, w.fixtures.get("docket_lapse"))}
+    _draw_up_lists(w, token, first, lapsing)
     for did, d in list(w.dates.items()):
         due = d.get("due_at")
         if d.get("fired") or due is None or (due, due_day(d)) > (w.tick, last):
             continue
-        if "list" in d and not world_q.list_waits(w, did):       # v19 COURT: nothing on its list is left -- it closes and does not sit
+        if "list" in d and not world_q.list_waits(w, did, lapsing):       # v19 COURT: nothing on its list is left -- it closes and does not sit
             w.write("Date", token, lambda d=d: d.update(fired=True, closed=True), record_kind="Date", fieldname="fired", driver="Event")
             continue
         day, _at = (max(first, due_day(d)) if due == w.tick else first), len(w.log)
@@ -195,7 +194,6 @@ def calendar(self, token: Token, lap: int = 0) -> list[Event]:
     # write per matter, `docket.formed` at the venue, chained on that venue's firing as the slot's own is.
     # An item the lapse is about to take (MATTER runs next, this tick) is not re-slotted: it would fill a sitting's
     # slot only to leave with it, and the sitting forms no other (B10-13 Phase 3).
-    lapsing = {id(i) for i, _ in world_q.lapsing_items(w, w.fixtures.get("docket_lapse"))}
     for item in world_q.undated_matters(w):
         if id(item) in lapsing:
             continue

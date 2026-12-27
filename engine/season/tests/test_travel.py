@@ -157,11 +157,9 @@ def test_only_the_badly_hurt_or_one_crossing_enemy_land_arrives_late_and_he_is_t
     _band(monkeypatch, band)
     w = _world()
     if hurt:
-        w.persons[WHO].body = w.persons[WHO].body_ceiling - 2 * w.fixtures.get("wound_step")      # MATTER mends a little before he sets out
+        w.persons[WHO].body = w.persons[WHO].body_ceiling // 2      # under the health line that limits meetings, after MATTER mends a little
     if enemy:                   # the road is another faction's, and at war with his
-        monkeypatch.setattr(EM, "faction_holding", lambda w, who: "mine")
-        monkeypatch.setattr(EM, "holder_faction_of", lambda w, rid: "theirs" if rid == NEAR else None)
-        monkeypatch.setattr(EM, "at_war", lambda w, a, b: True)
+        monkeypatch.setattr(EM, "enemy_on_road", lambda w, who, road, but: "p_foe")
     _drive(w, [(WHO, 1, _move(NEAR))])
     assert _events(w, *TRAVEL) == [("travel.set_out", 0, 1), ("travel.moved", 0, day)]
     assert [c.value for c in w.persons[WHO].ledger if c.predicate == EM.LATE_STEM] == ([] if why is None else [why])

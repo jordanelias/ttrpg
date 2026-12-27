@@ -1068,8 +1068,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         # B24.14 -- THE SITTING IS WRITTEN ON THE CASE FILE: the exchange list (`queries/inputs.py::exchanges`, the value the Event's `ending` carries too) is
         # appended to the file the docket item names (`case_file_for`) as its own receipt, so the stages and the Event are one list. Nothing is appended -- and no
         # receipt is named -- where no beat entered or struck an item (every sitting at `sitting_exchanges` 0), or where the item has no case file.
-        out = res.result.get("proceeding") if isinstance(res.result, dict) else None
-        listed = tuple(exchanges(out.beats)) if isinstance(out, Outcome) else ()
+        listed = tuple(exchanges(sat.beats)) if isinstance(sat, Outcome) else ()
         case = case_file_for(w, party) if listed else None
         if case is not None:
             subjects += (Subject.entity("records", case, earns=band_kind, fields=("stages",)),)

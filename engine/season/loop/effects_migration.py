@@ -16,7 +16,7 @@ from typing import Optional
 from ..data.days import FIRST_DAY, day_after
 from ..data.requires import Observation
 from ..data.rosters import require_member, roster
-from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, ordered_to, place_of, residence_of, restrained, road_days, route, at_war
+from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, ordered_to, place_of, residence_of, restrained, road_days, route, enemy_on_road
 from ..queries.world_q import governing_hold, hold_force, issuing_seat                     # B28.03: the seat he may sit in and the seat the writ was issued through
 from ..queries.person_q import COMPLIANCE_DEFERRED
 from ..state.carriers import OBEYED_WRIT, Tenure, Term, Underway, effort_of, is_clock_stage, put_off, subject_of
@@ -26,6 +26,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..trace_log import TRACE
 
 from ..data.verbs import VERB_TABLE, WRITE_OPTIONAL
+from ..decision.budget import body_band_penalty
 from .effects_shared import _decline_ascent, _new_oblige_term, _operand, _share, effect_for
 
 
@@ -122,16 +123,12 @@ LATE_STEM, WOUNDED_REASON, ENEMY_REASON = "journey.late", "wounded", "enemy land
 
 
 def _delay_reason(w: "World", who: str, dest: str) -> Optional[str]:
-    """Why a lost throw would delay `who` on the road to `dest`: he is badly hurt, or the road crosses or ends on land a faction at war with his holds; `None` on an open road in good health."""
-    p = w.persons[who]
-    if p.body <= p.body_ceiling - w.fixtures.get("wound_step"):
+    """Why a lost throw would delay `who` on the road to `dest` (D7): they are under the line of health that already limits their meetings (`body_band_penalty`), or the road is one a letter of theirs could be
+    taken on (`enemy_on_road`); `None` on an open road in good health."""
+    if body_band_penalty(w.persons[who], w.fixtures) > 0:
         return WOUNDED_REASON
-    mine = faction_holding(w, who)
-    if mine is None:
-        return None
-    road = route(w, place_of(w, who), dest)[0][1:]
-    held = {holder_faction_of(w, r) for r in road if r in w.rungs} - {None, mine}
-    return ENEMY_REASON if any(at_war(w, mine, f) for f in sorted(held)) else None
+    found = route(w, place_of(w, who), dest)
+    return ENEMY_REASON if found and enemy_on_road(w, who, found[0], (who,)) is not None else None
 
 
 def _entry_of(w: "World", a: "Act", origin: Optional[str], dest: str) -> tuple:
