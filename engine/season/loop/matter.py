@@ -520,20 +520,14 @@ def dock_petitions(w: "World", token: Token) -> None:
 def _short_of_a_years_food(w: "World") -> set:
     """THE SETTLEMENTS WHOSE PEOPLE DO NOT HAVE A YEAR'S FOOD IN STORE (v19 FIELDS, decision B5): the grown food held where a town draws (its own stock, the towns
     and lords' stores `world_q._beyond_towns` reaches for it) is less than a year of what all who eat at those towns ask. A town cut off has only its own."""
-    draw, reach, ask = world_q.subsistence_draw(w), world_q._beyond_towns(w), {}
-    towns = set(_rungs_of(w, world_q.HUNGER_KIND))
-
-    def year(rid: str) -> int:
-        if rid not in ask:
-            ask[rid] = len(SEASONS_OF_YEAR) * sum(n for k, n in world_q.demanded(w, rid, draw).items() if k in GROWN_KINDS)
-        return ask[rid]
-
+    draw, reach = world_q.subsistence_draw(w), world_q._beyond_towns(w)
+    year = {t: len(SEASONS_OF_YEAR) * sum(n for k, n in world_q.demanded(w, t, draw).items() if k in GROWN_KINDS) for t in _rungs_of(w, world_q.HUNGER_KIND)}
     out = set()
-    for town in towns:
-        pool = {town, *(reach[town] or ())} if town in reach else {town, *ancestry(w, town)}
-        under = {x for r in pool if r in towns for x in (r, *descendants(w, r))} | pool
+    for town in year:
+        pool = {town, *(reach.get(town, ancestry(w, town)) or ())}
+        under = pool.union(*(descendants(w, r) for r in pool & year.keys()))
         held = sum((w.rungs[r].stores or {}).get(k, 0) for r in under if r in w.rungs for k in GROWN_KINDS)
-        if held < sum(year(r) for r in pool & towns):
+        if held < sum(year[r] for r in pool & year.keys()):
             out.add(town)
     return out
 
@@ -697,7 +691,7 @@ def _card_site_share(w: "World", token: Token, place: str, args: dict, cause: st
         if s.condition <= 0:
             continue
         before = s.condition
-        after = before - -(-before * args["per_mille"] // PER_MILLE)
+        after = before * (PER_MILLE - args["per_mille"]) // PER_MILLE
         mark = len(w._emitted_by_write)
         w.write("condition", token, lambda s=s, after=after: setattr(s, "condition", after), record_kind="Site", fieldname="condition",
                 driver="Event", emits="condition.worn", subject=s.id, causes=[cause])
@@ -1280,10 +1274,10 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # `capacity`, the bound `migrate`'s `has_room` reads). `Person.weight` is the one field written; the count of persons is not touched. The write is MATTER's, beside the
     # falling thinning above (`write_matrix.yaml`'s `(Person, weight)` is `[MAT, CEN]`); CENSUS writes no clock (`holonic` §29). The population is read afresh per cohort,
     # so two cohorts of one town cannot both take its last place.
-    if growth and world_q.season_term(w, "yield") > 0:      # once a year, in the harvest season, before the harvest is in and before this season's meal is taken
+    if growth and world_q.harvest_tick(w) == w.tick:      # once a year, in the harvest season, before the harvest is in and before this season's meal is taken
         homes = world_q.residence_of(w)      # a cohort that starved at this barrier is gone
         short_towns = {world_q.settlement_at(w, home_of_row[pid]) for pid in short_by_person} - {None}
-        lean_towns = _short_of_a_years_food(w)
+        short_towns |= _short_of_a_years_food(w)
         fell_pids = {f.pid for f in sub.falls}
         keyed = draw_factory(w.world_seed, lambda: w.tick)
         chance = min(1.0, growth)
@@ -1294,8 +1288,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 continue
             if pid in short_by_person or pid in fell_pids:
                 continue
-            town = world_q.settlement_at(w, home)
-            if town in short_towns or town in lean_towns:
+            if world_q.settlement_at(w, home) in short_towns:
                 continue
             if person.under_way is not None and person.under_way.place is None:       # v17 M.D1: one on a road drew on no larder, and was not fed
                 continue

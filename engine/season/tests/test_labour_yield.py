@@ -77,7 +77,7 @@ def test_a_town_that_lost_half_its_people_is_short_of_hands_and_brings_in_half()
     unfounded = _fresh()          # control: with no founding named, the same halved town works in full
     unfounded.fixtures = unfounded.fixtures.sweep("hands_at_founding", ())
     unfounded.persons[crowd].weight = 2
-    assert dict(world_q.labour_ratios(unfounded))[rung] == 1
+    assert dict(world_q.labour_ratios(unfounded)).get(rung, 1) == 1      # a world that names no founding is short nowhere
 
 
 def test_hands_are_counted_in_heads_and_not_in_health_and_a_visitor_is_no_hand():

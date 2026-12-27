@@ -2064,10 +2064,10 @@ def drought_on(w: World, territory: str, tick: int) -> Optional[str]:
         return None
     last = harvest_tick(w, tick - 1)
     first = 0 if last is None else last + 1
-    for e in reversed(w.log):
+    for _, e in reversed(w.log.of_kinds((CARD_SPELL,))):
         if e.emitted_at < first:
             break
-        if e.kind == CARD_SPELL and e.emitted_at <= tick and any(o.subject == territory for o in e.observed):
+        if e.emitted_at <= tick and any(o.subject == territory for o in e.observed):
             return e.id
     return None
 
@@ -2156,27 +2156,30 @@ def _site_rungs(w: World) -> list:
     return sorted({s.rung for s in w.sites.values()} & w.rungs.keys())
 
 
-def labour(w: World, rung_id: str, under: Optional[dict] = None) -> float:
+def labour(w: World, rung_id: str, under: Optional[dict] = None, here: Optional[dict] = None) -> float:
     """THE HANDS AT A RUNG (v19 FIELDS): the free crowd heads `presence` lists at `rung_id` (the exact rung), a cohort's weight less the share of him under arms
     (`under_arms_exact`: a soldier is not a farmer while he is a soldier). Heads, not health: a hungry town brings in as much as a fed one of its size, and only
-    losing people (a levy, a plague, death, flight) leaves it short.
+    losing people (a levy, a plague, death, flight) leaves it short. `under` and `here` (`presence_map`) are a caller's own reads, taken once over many rungs.
 
     ⚠ THE READ/WRITE ASYMMETRY (CLAUDE.md §0.1 pt 1): the yield reads presence and weight, so every writer of a `contain` edge and of `Person.weight` moves output."""
     under = under_arms_exact(w) if under is None else under
-    return ltr_sum(max(0, w.persons[pid].weight - under.get(pid, 0)) for pid in presence(w, rung_id) if w.persons[pid].is_cohort)
+    there = presence(w, rung_id) if here is None else here[rung_id]
+    return ltr_sum(max(0, w.persons[pid].weight - under.get(pid, 0)) for pid in there if w.persons[pid].is_cohort)
 
 
 def labour_ratios(w: World) -> tuple:
     """SHORT OF HANDS (v19 FIELDS, ED-SE-0106): `((rung, ratio), ...)` for every rung a Site stands on (`_site_rungs`), the ONE state that makes a town bring in
     less. `ratio` is `min(1, hands now / heads at its founding)` (`Fixtures hands_at_founding`); under 1 the town is short of hands. A rung founded with no crowd
-    (or first built on in play) reads 1 with anyone there and 0 with no one; a hand-built world names no founding and reads 1. `MATTER` calls it once a season and hands it to `produce_input`."""
+    (or first built on in play) reads 1 with anyone there and 0 with no one. A hand-built world names no founding and gets `()`, which reads 1 at every rung.
+    `MATTER` calls it once a season and hands it to `produce_input`."""
     founded = dict(w.fixtures.get("hands_at_founding"))
-    under = under_arms_exact(w)
+    if not founded:
+        return ()
+    under, here = under_arms_exact(w), presence_map(w)
     out = []
     for rid in _site_rungs(w):
-        hands = labour(w, rid, under)
-        need = founded.get(rid, 0 if founded else None)
-        out.append((rid, 1 if need is None else min(1, hands / need) if need else (1 if presence(w, rid) else 0)))
+        need = founded.get(rid, 0)
+        out.append((rid, min(1, labour(w, rid, under, here) / need) if need else int(bool(here[rid]))))
     return tuple(out)
 
 

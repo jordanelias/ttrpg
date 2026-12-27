@@ -1693,9 +1693,9 @@ def f19():
 # W-SERIES -- THE WORLD. T8's churn, the three licensed clocks.
 # ===========================================================================
 
-def _wearing() -> Fixtures:
+def _wearing(fixtures: Fixtures = DEFAULT_FIXTURES) -> Fixtures:
     """v19 FIELDS: nothing built wears on the clock, so a probe of the clock PLANTS a harbour that does."""
-    return DEFAULT_FIXTURES.sweep("wear_per_season", {**DEFAULT_FIXTURES.get("wear_per_season"), "harbour": 10})
+    return fixtures.sweep("wear_per_season", {**fixtures.get("wear_per_season"), "harbour": 10})
 
 
 def _seed_near_floor(w, site) -> None:
@@ -2770,8 +2770,7 @@ def a31c():
             # -> crossings. Copying this line into a chooser-driven test would give a confounded arm.
             f = f.sweep("fan_out_mode", "presence_only")
             # v19 FIELDS: nothing built wears any more, so the sweep's clock is PLANTED (a harbour at 10 a season) and only the floor varies.
-            f = f.sweep("wear_per_season", {**f.get("wear_per_season"), "harbour": 10})
-            w = tiny_world(f)
+            w = tiny_world(_wearing(f))
             site = w.sites["site_harbour"]
             n = 0
             # ⚠ REV 4: filter on the SWEPT VERB. Rev 3 filtered on the site, so at floor 950 --

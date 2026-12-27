@@ -303,12 +303,14 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         wounded_out = floor is not None and p.body < floor
     hearings = {(man, seat): paper for man, seat, paper in q.hearings} if q is not None else {}      # HEAR/2
     errand_at: dict = {}                # v17 OFFER/4: (man, seat) -> the place his errand is for (`errand_at` stamps)
+    worn: set = set()                   # v19 FIELDS: the places he knows a harbour was damaged (`mend_at` stamps)
     for stamp, name in sorted(q.occasions):
         if name == "errand_at":
             man, place, seat = stamp.split(ERRAND_SEP)
             errand_at.setdefault((man, seat), place)
+        elif name == "mend_at":
+            worn.add(stamp)
     errand_men = {man for man, _ in errand_at}
-    worn = frozenset(i for i, name in q.occasions if name == "mend_at") if q is not None else frozenset()
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
             continue

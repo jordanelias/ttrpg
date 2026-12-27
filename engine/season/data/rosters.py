@@ -1164,11 +1164,11 @@ def check_season_terms(mapping: dict, seasons) -> dict:
 SEASON_TERMS = check_season_terms(roster_map("season_terms", "values"), SEASONS_OF_YEAR)
 
 
-from engine.dice_engine.dice_engine import Degree  # noqa: E402
+from engine.dice_engine.dice_engine import Degree as _Degree   # noqa: E402
 
 
 #: ED-SE-0106: THE WEATHER A PLAYER CAN NAME, read off the ladder's band the season's draw landed in. [ASSUMPTION; Jordan to correct]
-WEATHER_OF_BAND = {Degree.OVERWHELMING: "good", Degree.SUCCESS: "ordinary", Degree.PARTIAL: "ordinary", Degree.FAILURE: "bad"}
+WEATHER_OF_BAND = {_Degree.OVERWHELMING: "good", _Degree.SUCCESS: "ordinary", _Degree.PARTIAL: "ordinary", _Degree.FAILURE: "bad"}
 
 
 def check_season_band_factors(mapping: dict) -> dict:
@@ -2090,7 +2090,6 @@ def _load_finding_terms(mapping: dict, bands, terms, reads=()) -> dict:
 # four labels is a second owner (`test_jordan_no_definition_is_hardcoded_in_a_body` (retired)).
 from engine.dice_engine.dice_engine import DEGREE_LABEL as _DEGREE_LABEL   # noqa: E402
 from engine.dice_engine.dice_engine import DEGREE_ORDINAL as _DEGREE_ORDINAL   # noqa: E402
-from engine.dice_engine.dice_engine import Degree as _Degree   # noqa: E402
 DEGREE_BANDS = frozenset(_DEGREE_LABEL.values())
 # v9 SC-02 `22b` step 24: THE LADDER'S OWN ORDINAL (`DEGREE_ORDINAL`, 0-3, the social contest kernel's
 # numeric degree), keyed by the band's label, measured FROM THE HELD BAND (`Partial`): a determination's

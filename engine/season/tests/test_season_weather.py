@@ -3,7 +3,7 @@
 The draw is `world_q.season_factor_of`, read at the yield step in `loop/matter.py`; B12b.03 made it ONE keyed draw on the four-band ladder (pool
 the place's endurance, obstacle the season's `hardship` plus the year's spell, the band choosing a factor of `rosters.yaml: season_band_factors`),
 and a non-empty `season_factor_draw` (one entry per season of the year, `()` = off) is its switch. Each test asks the real MATTER barrier, never a
-re-derivation of the arithmetic; the band factors and hardship are PLANTED here (the shipped factors are (1.25, 1.0, 0.8, 0.4) since B12b.43;
+re-derivation of the arithmetic; the band factors and hardship are PLANTED here (the shipped factors are (1.1, 1.0, 0.7) since B12b.43;
 the degenerate control plants every band at 1.0).
 
 THE FALSIFIERS, each with the failure it would show:

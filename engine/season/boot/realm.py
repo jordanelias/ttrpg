@@ -26,7 +26,7 @@ from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
 from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, holds_self_key, known_persons
-from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, ancestry, capacity, demanded, enclosing_territory, governing_hold,
+from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for
@@ -1708,7 +1708,7 @@ def draw_tension(world_seed: int, cards: tuple | None = None):
 def with_tension(fixtures, tension):
     """`fixtures` as the world that drew `tension` carries them: its `goal` rows ride them (`Fixtures tension_goals`, B47.08/H-550: never the process, `goals_data.plant` is a
     scenario's) and its `yield_scale` rides them (`territory_yield_scale`), each by `.sweep` (the shared default is never mutated). `fixtures` itself for `None` or a card
-    with no such effect. The one owner of that step: `build_realm` applies it at the build, `harness/scenarios.py::resume` at the digest its snapshot holds."""
+    with no such effect. The one owner of that step, applied by `build_realm` at the build."""
     if tension is not None and tension.goals:
         fixtures = fixtures.sweep("tension_goals", tension.goals)
     if tension is not None and tension.yield_scale:
@@ -2712,7 +2712,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         for p in w.persons.values():
             p.attributes = {**generated_attributes(w.world_seed, p.id, span), **(p.attributes or {})}
     # v19 FIELDS: THE HEADS EACH RUNG WAS MADE WITH, what it is short of hands against (`world_q.labour_ratios`). Before the armies, so men under arms count as lost.
-    w.fixtures = w.fixtures.sweep("hands_at_founding", tuple((rid, labour(w, rid, {})) for rid in _site_rungs(w)))
+    here = presence_map(w)
+    w.fixtures = w.fixtures.sweep("hands_at_founding", tuple((rid, labour(w, rid, {}, here)) for rid in _site_rungs(w)))
     # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `Fixtures armies_at_build`): THE ARMIES THE WORLD IS MADE WITH, the last step, through the fold: `off` (the control) none, `empty` each faction's first waging leader's empty army,
     # `mustered` the preset army raised and organised. A realm capped to a reduced cast seats whoever it seats, and the arm reads that.
     if w.fixtures.get("armies_at_build") != "off":
