@@ -525,6 +525,7 @@ def _the_king_dies(route):
     season (his hazard 1, everyone else newborn); `plant`: MATTER's own death write, no season."""
     from engine.season.boot.realm import build_realm
     from engine.season.loop.matter import _die
+    from engine.season.state import gate as G
     w = build_realm(0)
     king, heir = _holder_of(w, _THRONE), _holder_of(w, _HEIR_SEAT)
     assert king and heir and king != heir, "fixture: no distinct throne-holder and heir"
@@ -547,7 +548,7 @@ def _the_king_dies(route):
         w.step = Step.MATTER
         _die(w, mint_token(w, WriteClass.MATTER), king)          # `World.write` appends its own emission to the log
     assert king not in w.persons and heir in w.persons and _holder_of(w, _THRONE) is None
-    w.persons[heir].born = w.tick - 16 * 4      # v19: these arms test the claim's causes, so the heir is of age (a child waits on the widow regent)
+    w.persons[heir].born = w.tick - G._majority(w)      # v19: these arms test the claim's causes, so the heir is of age (a child waits on the widow regent)
     return w, heir
 
 

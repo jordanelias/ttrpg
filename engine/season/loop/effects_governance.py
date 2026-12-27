@@ -25,7 +25,7 @@ from ..queries.inputs import VOIDED_STAGE
 from ..queries.world_q import BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals
 from ..queries.world_q import hold_force, inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
 from ..state.carriers import Tenure, Term, subject_of
-from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claim_titles, claimable_seats, last_dead_holder, regency_ends, under_regency,
+from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claim_titles, claimable_seats, last_dead_holder, may_claim, regency_ends,
                           has_revocation_disposal, may_appeal, passes_a_seat, revocation_disposal)
 from ..state.ids import H
 
@@ -202,7 +202,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
             return NO_CHANGE
         nt = Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{seat}"), a.actor, seat, "hold", w.tick)
         return Change((Subject.edge(nt, "succession.claimed"),), lambda: w.add_tenure(nt))
-    if not isinstance(seat, str) or seat not in w.offices:
+    if not isinstance(seat, str):
         return NO_CHANGE
     # B21.16 (HAPPENINGS-B edit 3): ANY LISTED TITLE MAY CLAIM, and the claim is by the ones he holds (a title is a seat,
     # `check_successions`). Taking outright, it lays down each of those that exists only to pass a seat (`passes_a_seat`) and keeps the rest: a duke
@@ -235,7 +235,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
                for o in sorted({o for d in dead for o in w.estates[d]["objects"]}) if o in w.rungs and hold_force(w, o) is None]
     rivals = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in titles
                      and t.subject != a.actor and t.subject in w.persons
-                     and not (ends is not None and under_regency(w, t.subject))})          # v19: the child a regent holds for bears them no grudge
+                     and any(may_claim(w, t.subject, w.offices[s], {t.object}) for s in seats)})     # v19: only a person who could have claimed is beaten (not a warded child, not officers a kin heir shut out)
     grudge = (a.actor, -1.0, w.fixtures.get("field_grudge_weight"))
 
     def perform() -> None:

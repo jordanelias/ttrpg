@@ -7057,7 +7057,7 @@
         },
         "estate_heir_order": {
           "source": "B37p.03 (CP-T10-07): the heir's precedence, spouse, then child, then sibling, then parent.",
-          "note": "ORDERED. WHO INHERITS, read by `queries/world_q.py::heir_of` off the HEIR'S OWN `kin` edge naming the dead man, so each member is that edge's `payload` -- WHAT THE DEAD MAN IS TO THE HEIR (`kin_roles`' sense): `spouse` (his widow), `parent` (his child: her edge names him her parent), `sibling`, `child` (his parent). The source's order spouse-child-sibling-parent, spelt from the heir's side. Each member is a `kin_roles` member. [ASSUMPTION; medium; Jordan to correct -- basis: the heir's edge is the one read (a released edge forfeits his claim, AM-F-01), and it names the dead man's role, not his own.]",
+          "note": "ORDERED. WHO INHERITS, read by `state/gate.py::heir_of` off the HEIR'S OWN `kin` edge naming the dead man, so each member is that edge's `payload` -- WHAT THE DEAD MAN IS TO THE HEIR (`kin_roles`' sense): `spouse` (his widow), `parent` (his child: her edge names him her parent), `sibling`, `child` (his parent). The source's order spouse-child-sibling-parent, spelt from the heir's side. Each member is a `kin_roles` member. [ASSUMPTION; medium; Jordan to correct -- basis: the heir's edge is the one read (a released edge forfeits his claim, AM-F-01), and it names the dead man's role, not his own.]",
           "values": [
             "spouse",
             "parent",

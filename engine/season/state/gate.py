@@ -29,8 +29,8 @@ from ..data.arrangements import ARRANGEMENTS, kinds_of
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import (
-    AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
-    ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
+    AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
+    ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 from .carriers import Office, Receipt, Tenure, in_custody
@@ -768,10 +768,6 @@ CONFIRMED_BASES = frozenset({"nominated"})
 _SEAT_OPENERS = frozenset({CONFERRAL, CLAIM, DETERMINATION})
 
 
-#: THE HEAD SEATS (`rosters.yaml: factions.head_seat`): the great seats, claimable by the house's own people whatever basis fills them otherwise.
-HEAD_SEAT_IDS = frozenset(HEAD_SEAT.values())
-
-
 def check_filled_by() -> None:
     """REFUSED AT IMPORT, `check_revocation_disposal`'s shape: `FILLED_BY` must be TOTAL over
     `CONFERRAL_BASES` plus `None` (a basis with no opener would be a seat nobody can fill, and a key off
@@ -816,7 +812,7 @@ def has_filler(off: Office) -> bool:
     basis only the claim opens and that no title passes is a seat nobody can ever fill, the defect
     `_req_establish` exists to prevent (`check_successions` refuses it at import for the authored rows)."""
     f = filled_by(off)
-    return CONFERRAL in f or (CLAIM in f and (off.id in SUCCESSIONS or off.id in HEAD_SEAT_IDS))
+    return CONFERRAL in f or (CLAIM in f and (off.id in SUCCESSIONS or off.id in HEAD_SEATS))
 
 
 def check_successions() -> None:
@@ -832,7 +828,7 @@ def check_successions() -> None:
                   and CLAIM not in FILLED_BY.get(rows[k].get("conferral"), ()))
     bad += sorted(f"{i} (conferral {r.get('conferral')!r}): no title passes it"
                   for i, r in rows.items() if FILLED_BY.get(r.get("conferral"), frozenset()) & {CONFERRAL, CLAIM} == {CLAIM}
-                  and i not in SUCCESSIONS and i not in HEAD_SEAT_IDS)     # a head seat's claimants are its house's officers (`claim_titles`)
+                  and i not in SUCCESSIONS and i not in HEAD_SEATS)     # a head seat's claimants are its house's officers (`claim_titles`)
     if bad:
         raise Unspecified(
             f"`rosters.yaml: successions` disagrees with `offices.yaml`: {bad}", "rosters.yaml -- successions",
@@ -850,7 +846,7 @@ def claim_titles(w: "World", seat: str) -> tuple:
     listed = SUCCESSIONS.get(seat)
     if listed:
         return listed
-    off = w.offices.get(seat) if seat in HEAD_SEAT_IDS else None
+    off = w.offices.get(seat) if seat in HEAD_SEATS else None
     if off is None or off.faction is None:
         return ()
     return tuple(o for o, x in w.offices.items() if x.faction == off.faction and o != seat)
@@ -884,7 +880,7 @@ def regency_ends(w: "World", actor: str) -> Optional[int]:
     """THE TICK `actor`'s CLAIM RUNS TO WHEN IT IS A REGENCY: `actor` holds a title whose row names it regent for another (`offices.yaml: regent_for`) and a living
     holder of that other title is under the age of majority; the tick that child comes of age. `None` for no regency."""
     for t in w.seat_holds(actor):
-        wards = (SEAT_ROW_BY_ID.get(t.object) or {}).get("regent_for")
+        wards = REGENT_FOR.get(t.object)
         for h in (h for h in w.tenures if wards and h.kind == "hold" and h.live and h.object == wards):
             of_age = w.persons[h.subject].born + _majority(w)
             if of_age > w.tick:
@@ -902,15 +898,14 @@ def under_regency(w: "World", actor: str) -> bool:
     if p is None or w.tick - p.born >= _majority(w):
         return False
     mine = {t.object for t in w.seat_holds(actor)}
-    regents = {i for i, r in SEAT_ROW_BY_ID.items() if r.get("regent_for") in mine}
+    regents = {i for i, ward in REGENT_FOR.items() if ward in mine}
     return any(t.kind == "hold" and t.live and t.object in regents for t in w.tenures)
 
 
 def _gave_up(w: "World", actor: str, seat: str) -> bool:
     """HAS `actor` HELD `seat` AND LOST OR LAID IT DOWN: an ended `hold` that did not simply run out its term (a half-won or regent's claim that lapsed may be made again)."""
     p = w.persons.get(actor)
-    return p is not None and any(t.kind == "hold" and t.object == seat and not t.live and (t.term is None or t.until < t.term.matures_at)
-                                 for t in p.tenures)
+    return p is not None and any(t.kind == "hold" and t.object == seat and not t.live and not t.ran_out for t in p.tenures)
 
 
 def may_claim(w: "World", actor: Optional[str], off: Office, titles,
@@ -923,7 +918,7 @@ def may_claim(w: "World", actor: Optional[str], off: Office, titles,
     `besides`. Two readers, `may_fill`'s shape: `_req_succeed` asks it BEFORE the write with the actor's live seat-holds and `besides=None`; the gate asks
     it AFTER the write -- which closed the title in the same act -- with `released` and `besides` the opened edge itself. ⚠ "First valid claim wins" is
     the vacancy conjunct: the first claim opens the seat, and every later one meets a live `hold`."""
-    if actor is None or not (off.id in HEAD_SEAT_IDS or CLAIM in filled_by(off)):
+    if actor is None or not (off.id in HEAD_SEATS or CLAIM in filled_by(off)):
         return False
     dead = last_dead_holder(w, off.id, besides) if w.estates and off.id not in SUCCESSIONS else None     # the King's list is a race (A-19)
     kin = heir_of(w, dead, off.id) if dead is not None else None
@@ -979,7 +974,7 @@ def claimable_seats(w: "World", actor: Optional[str], titles) -> tuple:
     `successions` titles include the claimant's, then closes that title"*). The seat the act names is in
     the set whenever `_req_succeed` admitted it. The caller says the actor holds `titles`."""
     held = set(titles)
-    return tuple(sorted(s for s in {*SUCCESSIONS, *HEAD_SEAT_IDS} if s in w.offices and may_claim(w, actor, w.offices[s], held)))
+    return tuple(sorted(s for s in {*SUCCESSIONS, *HEAD_SEATS} if s in w.offices and may_claim(w, actor, w.offices[s], held)))
 
 
 def has_revocation_disposal(off: Office) -> bool:
@@ -1062,10 +1057,10 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) 
     if not has_conferral_basis(off) or CONFERRAL not in filled_by(off):
         return False
     # v19 SUCCESSION: A REGENT'S TITLE IS ITS OWN HOLDER'S, handed to nobody.
-    if (SEAT_ROW_BY_ID.get(off.id) or {}).get("regent_for"):
+    if off.id in REGENT_FOR:
         return False
     # (C1) NO OUTSIDER HANDS OUT A VACANT HEAD SEAT WHILE AN OFFICER OF THE HOUSE LIVES, and an elected one is not conferred at all then: it is theirs to claim.
-    if (off.id in HEAD_SEAT_IDS and (off.conferral == "elected" or w.offices[via].faction != off.faction)
+    if (off.id in HEAD_SEATS and (off.conferral == "elected" or w.offices[via].faction != off.faction)
             and not any(t.kind == "hold" and t.live and t.object == off.id for t in w.tenures)):
         officers = set(claim_titles(w, off.id))
         if any(t.kind == "hold" and t.live and t.object in officers for t in w.tenures):

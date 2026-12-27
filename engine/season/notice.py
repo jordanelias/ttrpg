@@ -47,12 +47,6 @@ def gave_verdict(e: "Event", pid: str) -> bool:
     return any(line[0] == ENDING_VERDICT and line[1] == pid for line in e.ending)
 
 
-def _ran_out(w: "World", edge: str) -> bool:
-    """Did `edge` close because its term matured (MATTER's close cites the act that set the term, so the Event does not look causeless)?"""
-    t = EP.edge_named(w, edge)
-    return t is not None and t.term is not None and t.until is not None and t.until >= t.term.matures_at
-
-
 def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = None) -> Optional[str]:
     """THE BAND OF `pid`'s NOTICE OF `e`, admitted by channel `ch` -- a label of the one ladder -- or `None` where the pair is out of scope and deposits as the channel gives it.
 
@@ -76,7 +70,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
         return None
     act = causing_act(w, e)
     # v19 SUCCESSION (A-32): A SEAT NOBODY'S ACT EMPTIED (a death, a term run out) IS NEWS, NOT A DEED SEEN: where the reach channel carries it, all of it arrives.
-    if ch == "reach" and e.kind in EP.SEAT_NEWS_KINDS and (act is None or any(_ran_out(w, c.subject) for c in e.changes)):
+    if ch == "reach" and e.kind in EP.SEAT_NEWS_KINDS and (act is None or any((t := EP.edge_named(w, c.subject)) is not None and t.ran_out for c in e.changes)):
         return None
     row = VERB_TABLE.get(act.verb) if act is not None else None
     # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does.
