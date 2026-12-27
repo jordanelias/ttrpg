@@ -187,7 +187,7 @@ def test_an_offer_written_to_a_town_is_answered_by_the_man_who_kept_it_that_day_
     assert (bargained_with(w, act, e), bargained_with(w, act)) == (WHO, STAYS)
     w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
     assert send(d, token, [(WHO, e, "document_key")], {}, "document_key") == []
-    assert [(x.to, x.until) for x in w.under_way] == [(WHO, (0, 16))]
+    assert sorted((x.to, x.until) for x in w.under_way) == sorted([(WHO, (0, 16)), (DUKE, (0, 22))]), "the keeper has it where it was read, the writer after the road back"
     w.rungs.pop(FAR)
     assert bargained_with(w, act, e) == WHO, "razed since, and it was still his answer"
 
@@ -305,7 +305,8 @@ def test_news_of_a_filled_seat_read_late_names_who_was_seated():
     e = Event("ev", "tenure.opened", [_receipt("t_new")], ["a"], 0, day=10)
     assert hold_holder_news(w, e, late=True) == ((SEAT, WHO),)
     held.until = 0
-    assert hold_holder_news(w, e, late=True) == ((SEAT, None),), "control: a hold ended and given to nobody"
+    closed = Event("ev2", "tenure.closed", [_receipt("t_new")], ["a"], 0, day=10)
+    assert hold_holder_news(w, closed, late=True) == ((SEAT, None),), "control: a hold ended and given to nobody"
 
 
 def _receipt(edge):

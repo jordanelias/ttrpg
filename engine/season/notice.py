@@ -68,7 +68,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     and every term the composer made the obstacle of -- WITNESS records it on the deposit's `observed`."""
     if e.kind not in DEED_KINDS:
         return None
-    if ch == "reach" and EP.EVENT_REACH.get(e.kind) == "realm":
+    if EP.realm_news(e.kind):
         return None                 # NEWS (v19): news of the realm is told in every town, and nobody draws to hear it
     act = causing_act(w, e)
     row = VERB_TABLE.get(act.verb) if act is not None else None

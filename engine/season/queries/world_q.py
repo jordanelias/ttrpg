@@ -72,6 +72,8 @@ from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
 from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
 from .person_q import heard_dead
+from .person_q import own_station
+from ..data.rosters import seat_rank
 from ..data.arrangements import determining_arrangement
 from .person_q import cited_said, held_cites      # v17 OFFER/5: what he could cite
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
@@ -5237,7 +5239,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
 
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
         r = by_row(verb, payload, via)
-        # v17 M.D9 (X8): who holds an office is reached only as a caller. `utter` addresses nobody: whom it is of is not spoken to.
+        # v17 M.D9 (X8), NEWS (v19): who holds an office above the speaker's is reached only as a caller. `utter` addresses nobody: whom it is of is not spoken to.
         if r.form != SMALL or not (VERB_TABLE[verb].counterparty or VERB_TABLE[verb].how == "person"):
             return r
         if r.other in w.persons and town(r.other) != mine:
@@ -5274,14 +5276,12 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
 
 
 def officers_heard_of(w: World, p: Person) -> frozenset:
-    """v17 M.D9, NEWS (v19): WHOM `p` BELIEVES TO STAND ABOVE THEM: the holder, in their newest `held_by` claim (`person_q.believed_holder`), of a seat whose rung is wider than the rung of every seat
-    they hold. Someone with no office stands below every office. It may be wrong, and stays wrong until they hear."""
-    def height(seat: str) -> int:
-        rung = w.rungs.get(w.offices[seat].rung)
-        return 0 if rung is None else RUNG_KINDS.index(rung.kind)
-    own = max((height(t.object) for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices), default=-1)
+    """v17 M.D9, NEWS (v19): WHOM `p` BELIEVES TO STAND ABOVE THEM: the holder, in their newest `held_by` claim (`person_q.believed_holder`), of a seat ranking above every seat they hold
+    (`data/rosters.py::seat_rank`). Someone with no office stands below every office. It may be wrong, and stays wrong until they hear."""
+    holds = any(t.kind == "hold" and t.live and t.object in w.offices for t in p.tenures)
+    own = own_station(p) if holds else -1
     seats = {c.subject for c in p.ledger if c.predicate == HELD_BY_PREDICATE and c.subject in w.offices}
-    return frozenset(h for seat in seats if height(seat) > own and (h := believed_holder(p, seat)) is not None)
+    return frozenset(h for seat in seats if seat_rank(seat) > own and (h := believed_holder(p, seat)) is not None)
 
 
 def approached(w: World, a: Act) -> Optional[str]:

@@ -533,7 +533,7 @@ def noted(w: Any, p: Any, off: Any, kept: Kept, now: tuple) -> Kept:
         a = None if e is None or e.degree is None else causing_act(w, e)
         if a is not None and a.form in LETTERS and VERB_TABLE[a.verb].contests:
             new = tuple(cid for cid, predicate in got_of if predicate == e.kind)
-            sent = [replace(s, answer=(*s.answer, *new)) if s.act == a.id else s for s in sent]
+            sent = [replace(s, answer=(*s.answer, *new)) if s.act == a.id and s.paper is None else s for s in sent]   # a writ's own issue is no answer to it
     held = [p.under_way.act] if p.under_way is not None else []
     mine = [b for b in w.booked if p.id in (b["asker"], b["asked"])]
     held_up = {plan_key(a.verb, subject_of(a), a.payload): fate_row(plan_key(a.verb, subject_of(a), a.payload), WAITED, reason=UNDER_WAY, begins=p.under_way.begun,

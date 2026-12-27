@@ -16,7 +16,7 @@ from typing import Any, NamedTuple
 from ..data.days import FIRST_DAY, LETTERS, day_after
 from ..data.verbs import VERB_TABLE, WRIT_ANSWERS
 from ..data.rosters import RECORD_CONTENT, WITNESS_CHANNELS
-from ..epistemic import EVENT_REACH, _public_edge_ends, _seat_place
+from ..epistemic import _public_edge_ends, _seat_place, realm_news
 from ..queries import world_q
 from ..queries.person_q import COMPLIANCE_DEFERRED, addressees_of
 from ..state.attribution import causing_act
@@ -25,7 +25,6 @@ from .sides import bargained_with
 
 IN_THE_ROOM = ("co_located", "surveil")      # the channels of one who was there, or watched the place himself
 BY_NEWS = "reach"                            # the channel news travels a realm by
-REALM = "realm"                              # the reach of what is announced to it
 if not {*IN_THE_ROOM, BY_NEWS} <= set(WITNESS_CHANNELS):
     raise SystemExit(f"rosters.yaml: witness_channels no longer holds {sorted({*IN_THE_ROOM, BY_NEWS} - set(WITNESS_CHANNELS))}, which `loop/post.py` reads a letter's road by")
 
@@ -67,7 +66,7 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
         if e.id in about:
             continue
         act, docs = self.act_of.get(e.id), papers.get(e.id, ())
-        realm = EVENT_REACH.get(e.kind) == REALM
+        realm = realm_news(e.kind)
         answers = act is not None and act.verb in WRIT_ANSWERS and (e.degree is not None or e.kind == COMPLIANCE_DEFERRED)
         if act is None or not (act.form in LETTERS or answers):
             about[e.id] = (act, set(), True, set(), None) if realm else None
@@ -80,8 +79,11 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
         to = to - {aid for aid, eid in forestalled if eid == e.id} | {who for who, eid in taken if eid == e.id}
         to = {aid for aid in to | summons if aid in w.persons or aid in then or w.departed_from(aid, e.emitted_at) is not None} - {act.actor}
         far = None                                              # NEWS (v19): where and when a letter's contest was had, `(place, (season, day))`
-        if e.degree is not None and act.sent_to in to and VERB_TABLE[act.verb].contests:
+        # a paper the act made (a writ, a warrant) is made where it is written and is known there; a bargain offered to a town is had in that town
+        if not docs and e.degree is not None and (act.sent_to in to or act.sent_to in w.rungs) and VERB_TABLE[act.verb].contests:
             here_, there, riding = road_of(w, e, act.actor, act.sent_to)
+            if act.sent_to in w.rungs:
+                there, riding = act.sent_to, None
             if (days := world_q.road_days(w, here_, there, "rider")):
                 read_on = day_after(w.fixtures, (e.emitted_at, e.day or FIRST_DAY), days)
                 far = there, max(read_on, riding.until) if riding is not None else read_on     # one on a road reads it when they arrive
@@ -97,8 +99,11 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
             here.append((pid, e, ch))
             continue
         act, to, public, _summons, far = about[e.id]
-        unread = far is not None and pid == act.actor         # he wrote it, and was not there when it was answered
-        if (ch in IN_THE_ROOM and not unread) or (pid not in to and not (public and ch == BY_NEWS)):
+        if far is not None and ch in IN_THE_ROOM:           # who saw it written did not see it answered: they hear of it as the writer does, or as their town does
+            if pid not in to and not public:
+                continue
+            ch = channel if pid in to else BY_NEWS
+        elif ch in IN_THE_ROOM or (pid not in to and not (public and ch == BY_NEWS)):
             here.append((pid, e, ch))
             continue
         writer = None if act is None else act.actor
@@ -121,7 +126,7 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
             until = begun if days is None else day_after(w.fixtures, begun, days)
             if pid in to and riding is not None:
                 until = max(until, riding.until)
-            sent[e.id, name] = Letter(e.id, name, channel if unread and pid == writer else ch, written, until, place=pid not in to, lost=days is None, taken=taken.get((pid, e.id)))
+            sent[e.id, name] = Letter(e.id, name, ch, written, until, place=pid not in to, lost=days is None, taken=taken.get((pid, e.id)))
         if sent[e.id, name].until == written and not sent[e.id, name].lost:
             here.append((pid, e, ch))
     if (off := [x for x in sent.values() if x.until != x.begun or x.lost]):

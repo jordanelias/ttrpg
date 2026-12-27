@@ -123,7 +123,8 @@ def hold_holder_news(w: "World", e: "Event", late: bool = False) -> tuple:
         if t is None or t.kind != "hold":
             continue
         if late:                    # v17 M.D2: read out of a letter, which says what was so when it was written: the man the Event seated, or, of a hold it ended and gave to nobody, nobody
-            ended = t.until == e.emitted_at     # the edge's own end: a receipt names `until` for an edge opened too, and read that way a filled seat was told as empty
+            # the edge's own end, since a receipt names `until` for an edge opened too; one opened by this Event is read as it was seated, whenever it ended after
+            ended = t.until == e.emitted_at and (t.since != e.emitted_at or e.kind == "tenure.closed")
             if t.object in w.offices or (t.object in w.rungs and not ended):       # an ended hold of a rung leaves whoever governs above it, whom the letter does not name
                 news[t.object] = news.get(t.object) if ended else t.subject
             continue
@@ -799,6 +800,11 @@ def _reach_of(w: "World", kind: str) -> Optional[str]:
     """The reach `kind` has for the `reach` channel: `EVENT_REACH`'s, else `STRIFE_REACH`'s while `Fixtures.strife_reach` is on (B51.12:
     a strife opener is told in the settlement where it happened). With the switch off a strife opener has no reach here, as before the row."""
     return EVENT_REACH.get(kind) or (STRIFE_REACH.get(kind) if w.fixtures.get("strife_reach") else None)
+
+
+def realm_news(kind: str) -> bool:
+    """NEWS (v19): IS AN EVENT OF `kind` ANNOUNCED TO THE REALM? Such news goes by rider to every town (`loop/post.py`) and nobody draws to notice it (`notice.py`)."""
+    return EVENT_REACH.get(kind) == "realm"
 
 
 def _event_reach(rows: dict) -> dict:

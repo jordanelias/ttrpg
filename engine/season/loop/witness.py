@@ -52,7 +52,7 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QU
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, EVENT_REACH, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
@@ -64,7 +64,7 @@ from ..state.carriers import Claim, Event, Said
 from ..state import ledgers
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
-from .post import BY_NEWS, REALM, Post, deliver, road_of, send
+from .post import Post, deliver, road_of, send
 from .resolve import _milli
 from .sides import bargained_with
 from ..seam.wrappers.sigma import bench_reading, topic_of
@@ -765,10 +765,6 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
                 drawn.append((pid, e, ch))
-            elif EVENT_REACH.get(e.kind) == REALM and CHANNEL_PREDICATES[BY_NEWS](w, e, pid):      # NEWS (v19): who missed the deed still hears it in his town, as news
-                del noticed[(pid, e.id)]
-                notice_trail.pop((pid, e.id), None)
-                drawn.append((pid, e, BY_NEWS))
         fan = drawn
     # (this count is the FAN alone: IN-22's purview extension below appends after it)
     TRACE.decision(f"fan-out over {n_handed} events -> {len(fan)} deposits", "S28/S61",

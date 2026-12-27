@@ -449,9 +449,8 @@ rosters:
     #     `succession.claimed`, `place.surrendered`, `dispensation.issued` ...). Where the event's place lies in no realm
     #     (Altonia, a territory) the outermost rung above it is the reach (`_ch_reach`). ⚠ WHAT THIS DOES NOT CARRY, because
     #     the Event has no place: an act of an unplaced actor exercised through no seat (`release`'s `tenure.closed` and
-    #     `commitment.ended`, whose eligibility is its own) reaches nobody by `reach` (H-214's cite). ⚠ THE LEAK IT
-    #     CARRIES: `pursuit.moved` is a `determine` kind and `argue` emits it too, so an argument's private conviction change
-    #     is realm hearsay -- carried, and open under H-333.
+    #     `commitment.ended`, whose eligibility is its own) reaches nobody by `reach` (H-214's cite). The kinds
+    #     `unannounced_kinds` names are left out of it (NEWS, v19: `pursuit.moved` was H-333's leak).
     #   the unrest kinds -> settlement: the signs of coercion (a wound, a field won, a seizure, a requisition) are deposited
     #     at the settlement they happened in, to the persons who stand in it. ⚠ NO READER YET: `person_q.stability` counts
     #     only claims whose SUBJECT is the rung (`person_q.py::stability`), and these claims' subjects are the persons and
