@@ -3512,8 +3512,7 @@
           "faction": "Valorsmark",
           "remit_acts": [
             "determine",
-            "convene",
-            "issue"
+            "convene"
           ],
           "modifier": "minor",
           "conferral": "appointed",
@@ -3680,8 +3679,7 @@
           "faction": "Varfell",
           "remit_acts": [
             "determine",
-            "convene",
-            "issue"
+            "convene"
           ],
           "modifier": "minor",
           "conferral": "appointed",
@@ -3743,8 +3741,7 @@
           "faction": "Hafenmark",
           "remit_acts": [
             "determine",
-            "convene",
-            "issue"
+            "convene"
           ],
           "modifier": "minor",
           "conferral": "appointed",

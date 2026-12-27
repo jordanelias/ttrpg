@@ -301,7 +301,8 @@ seats:
 
 # v19 OFFICIALS (ED-FA-0106/0107/0108, ED-SE-0101): THE LORD'S OFFICE OF A TERRITORY, one per held territory, so a plea is judged there before it climbs
 # (`person_q.petition_addressee` names the nearest lord; `queries/world_q.py::petition_venue` starts at his seat over the ground the paper rose from).
-# A DUKE KEEPS HIS OWN GROUND: the territory he lives in (T1, T8, T12) is his own to hear, with no separate lord. Every other is held by a person the
+# A DUKE KEEPS HIS OWN GROUND: the territory he lives in (T1, T8, T12) is his own to hear, with no separate lord, and judging is all that office grants
+# (he writes through his ducal seat; a second `issue` offered him writs no seat of that rung commands). Every other is held by a person the
 # cast already built, of the house whose land it is, one territory each, so nobody new is made.
 # `revocation` is a founded Lord's (`founding:`). The id is the one `establish` mints, so play finds the office standing. Listed ahead of the T1
 # ministers: `seats_over` breaks a tie of rung by this order. T9 has benches already. [ASSUMPTION; Jordan to correct: who sits each; `remit_acts`;
@@ -311,7 +312,7 @@ seats:
     rung:       {territory: "T1"}
     body:       null
     faction:    "Valorsmark"
-    remit_acts: [determine, convene, issue]
+    remit_acts: [determine, convene]
     modifier:   minor
     conferral:  appointed
     revocation: rung_above_in_holdings
@@ -423,7 +424,7 @@ seats:
     rung:       {territory: "T12"}
     body:       null
     faction:    "Varfell"
-    remit_acts: [determine, convene, issue]
+    remit_acts: [determine, convene]
     modifier:   minor
     conferral:  appointed
     revocation: rung_above_in_holdings
@@ -465,7 +466,7 @@ seats:
     rung:       {territory: "T8"}
     body:       null
     faction:    "Hafenmark"
-    remit_acts: [determine, convene, issue]
+    remit_acts: [determine, convene]
     modifier:   minor
     conferral:  appointed
     revocation: rung_above_in_holdings
