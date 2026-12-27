@@ -1,0 +1,579 @@
+[
+ {
+  "id": "S01",
+  "arcs": "ARC-29",
+  "step": "Almud gives up the throne",
+  "hits": 10,
+  "n": 10,
+  "fed": [],
+  "tried": [],
+  "events": [
+   [
+    "tenure.closed",
+    null
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S02",
+  "arcs": "ARC-29",
+  "step": "Torben claims the empty throne",
+  "hits": 9,
+  "n": 10,
+  "fed": [
+   "PRIOR ACT: Almud first gives up the throne"
+  ],
+  "tried": [
+   "PRIOR ACT: Almud first gives up the throne"
+  ],
+  "events": [
+   [
+    "succession.claimed",
+    "Overwhelming"
+   ],
+   [
+    "tenure.closed",
+    "Overwhelming"
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S03",
+  "arcs": "ARC-29/NSC-03",
+  "step": "Baralta claims the empty throne",
+  "hits": 0,
+  "n": 10,
+  "fed": [],
+  "tried": [
+   "PRIOR ACT: Almud first gives up the throne"
+  ],
+  "events": [
+   [
+    "succession.contested",
+    "Failure"
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S04",
+  "arcs": "ARC-29",
+  "step": "Almud stays and goes on holding formal sessions",
+  "hits": 10,
+  "n": 10,
+  "fed": [],
+  "tried": [],
+  "events": [
+   [
+    "date.scheduled",
+    null
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S05",
+  "arcs": "NSC-02/ARC-30",
+  "step": "Lenneth's argument changes what the King values",
+  "hits": 4,
+  "n": 10,
+  "fed": [
+   "TEXT + PRIOR ACT: Lenneth Almqvist states a claim I worded (“The Einhir are owed their own rites”); the engine never reads the words"
+  ],
+  "tried": [
+   "TEXT + PRIOR ACT: Lenneth Almqvist states a claim I worded (“The Einhir are owed their own rites”); the engine never reads the words",
+   "PLACE: put Lenneth Almqvist in the same building as Almud Almqvist",
+   "KNOWLEDGE: give Lenneth Almqvist a first-hand memory of PROP"
+  ],
+  "events": [
+   [
+    "argument.won",
+    "Overwhelming"
+   ],
+   [
+    "pursuit.moved",
+    "Overwhelming"
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S06",
+  "arcs": "ARC-01",
+  "step": "The Confessor's argument changes what the King values",
+  "hits": 2,
+  "n": 10,
+  "fed": [
+   "TEXT + PRIOR ACT: Arne Himlensendt states a claim I worded (“The Crown's peace rests on Solmund”); the engine never reads the words",
+   "PLACE: put Arne Himlensendt in the same building as Almud Almqvist"
+  ],
+  "tried": [
+   "TEXT + PRIOR ACT: Arne Himlensendt states a claim I worded (“The Crown's peace rests on Solmund”); the engine never reads the words",
+   "PLACE: put Arne Himlensendt in the same building as Almud Almqvist",
+   "KNOWLEDGE: give Arne Himlensendt a first-hand memory of PROP"
+  ],
+  "events": [
+   [
+    "argument.lost",
+    "Failure"
+   ],
+   [
+    "pursuit.moved",
+    "Failure"
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S07",
+  "arcs": "NSC-03",
+  "step": "Baralta publicly lays claim on Solmund's authority",
+  "hits": 10,
+  "n": 10,
+  "fed": [],
+  "tried": [
+   "KNOWLEDGE: give Inge Baralta a first-hand memory of off_king"
+  ],
+  "events": [
+   [
+    "proposition.uttered",
+    "Failure"
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S08",
+  "arcs": "NSC-03/ARC-21",
+  "step": "The Confessor opens a case against Baralta",
+  "hits": 10,
+  "n": 10,
+  "fed": [
+   "PLACE: put Inge Baralta on Church land (Himmelenger)"
+  ],
+  "tried": [
+   "PLACE: put Inge Baralta on Church land (Himmelenger)",
+   "KNOWLEDGE: give Arne Himlensendt a first-hand memory of Inge Baralta"
+  ],
+  "events": [
+   [
+    "case.opened",
+    null
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S09",
+  "arcs": "ARC-21",
+  "step": "Baralta is excommunicated",
+  "hits": 8,
+  "n": 10,
+  "fed": [
+   "PLACE: put Inge Baralta on Church land (Himmelenger)",
+   "TEXT + PRIOR ACT: the Confessor opens the case AND names the excommunication court (the engine's chooser cannot name a court)",
+   "PLACE: bring Arne Himlensendt to the court where Inge Baralta's case sits"
+  ],
+  "tried": [
+   "PLACE: put Inge Baralta on Church land (Himmelenger)",
+   "PLACE: put Arne Himlensendt on Church land (Himmelenger)",
+   "KNOWLEDGE: give Arne Himlensendt a first-hand memory of Inge Baralta",
+   "TEXT + PRIOR ACT: the Confessor opens the case AND names the excommunication court (the engine's chooser cannot name a court)",
+   "PLACE: bring Arne Himlensendt to the court where Inge Baralta's case sits",
+   "PLACE: bring Inge Baralta to the court where Inge Baralta's case sits"
+  ],
+  "events": [
+   [
+    "determine.declared",
+    "Declared"
+   ],
+   [
+    "matter.determined",
+    "Success"
+   ],
+   [
+    "pursuit.moved",
+    "Success"
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S10",
+  "arcs": "ARC-04/ARC-32",
+  "step": "The Church opens a case against Vaynard's researcher Maret",
+  "hits": 10,
+  "n": 10,
+  "fed": [
+   "PLACE: put Maret Uln on Church land (Himmelenger)",
+   "KNOWLEDGE: give Arne Himlensendt a first-hand memory of Maret Uln"
+  ],
+  "tried": [
+   "PLACE: put Maret Uln on Church land (Himmelenger)",
+   "KNOWLEDGE: give Arne Himlensendt a first-hand memory of Maret Uln"
+  ],
+  "events": [
+   [
+    "case.opened",
+    null
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S11",
+  "arcs": "ARC-31",
+  "step": "The King opens a case against Baralta",
+  "hits": 10,
+  "n": 10,
+  "fed": [],
+  "tried": [
+   "KNOWLEDGE: give Almud Almqvist a first-hand memory of Inge Baralta"
+  ],
+  "events": [
+   [
+    "case.opened",
+    null
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S12",
+  "arcs": "ARC-31",
+  "step": "The King's court finds against Baralta",
+  "hits": 0,
+  "n": 10,
+  "fed": [],
+  "tried": [
+   "KNOWLEDGE: give Almud Almqvist a first-hand memory of Inge Baralta",
+   "PRIOR ACT: the King opens the case",
+   "PLACE: bring Almud Almqvist to the court where Inge Baralta's case sits",
+   "PLACE: bring Inge Baralta to the court where Inge Baralta's case sits"
+  ],
+  "events": [
+   [
+    "determine.declared",
+    "Declared"
+   ],
+   [
+    "matter.dismissed",
+    "Failure"
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S13",
+  "arcs": "ARC-31",
+  "step": "A third party's violence strikes Baralta (not inside a sitting)",
+  "hits": 10,
+  "n": 10,
+  "fed": [
+   "PLACE: put Maret Uln in the same building as Inge Baralta"
+  ],
+  "tried": [
+   "PLACE: put Maret Uln in the same building as Inge Baralta",
+   "KNOWLEDGE: give Maret Uln a first-hand memory of Inge Baralta"
+  ],
+  "events": [
+   [
+    "fight.declared",
+    "Declared"
+   ],
+   [
+    "body.changed",
+    "Wounded"
+   ],
+   [
+    "capability.raised",
+    "Wounded"
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S14",
+  "arcs": "ARC-03",
+  "step": "Baralta commits her held army against the Crown",
+  "hits": 0,
+  "n": 10,
+  "fed": [],
+  "tried": [
+   "TIME: jump the season clock to day 89 so a marching army arrives"
+  ],
+  "events": [
+   [
+    "march.declared",
+    "Declared"
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S15",
+  "arcs": "ARC-31/NSC-02",
+  "step": "Ehrenwall renounces the oath to the King",
+  "hits": 10,
+  "n": 10,
+  "fed": [],
+  "tried": [],
+  "events": [
+   [
+    "tenure.closed",
+    null
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S16",
+  "arcs": "ARC-31",
+  "step": "Ehrenwall's army takes the field on Crown land",
+  "hits": 10,
+  "n": 10,
+  "fed": [],
+  "tried": [
+   "TIME: jump the season clock to day 89 so a marching army arrives"
+  ],
+  "events": [
+   [
+    "march.declared",
+    "Declared"
+   ],
+   [
+    "field.won",
+    "Won"
+   ],
+   [
+    "army.arrived",
+    "Won"
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S17",
+  "arcs": "ARC-04",
+  "step": "Vaynard takes Maret into service (open support)",
+  "hits": 2,
+  "n": 10,
+  "fed": [
+   "PLACE: put Magnus Vaynard in the same building as Maret Uln"
+  ],
+  "tried": [
+   "PLACE: put Magnus Vaynard in the same building as Maret Uln",
+   "KNOWLEDGE: give Magnus Vaynard a first-hand memory of Maret Uln"
+  ],
+  "events": [
+   [
+    "retain.declined",
+    "Failure"
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S18",
+  "arcs": "ARC-04",
+  "step": "Vaynard abandons Maret",
+  "hits": 0,
+  "n": 10,
+  "fed": [],
+  "tried": [
+   "PLACE: put Magnus Vaynard in the same building as Maret Uln",
+   "KNOWLEDGE: give Magnus Vaynard a first-hand memory of Maret Uln"
+  ],
+  "events": [
+   [
+    "release.refused",
+    null
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S19",
+  "arcs": "ARC-04",
+  "step": "Maret builds an ally outside Vaynard's reach (Yrsa)",
+  "hits": 1,
+  "n": 10,
+  "fed": [
+   "PLACE: put Maret Uln in the same building as Yrsa Vossen"
+  ],
+  "tried": [
+   "PLACE: put Maret Uln in the same building as Yrsa Vossen",
+   "KNOWLEDGE: give Maret Uln a first-hand memory of Yrsa Vossen"
+  ],
+  "events": [
+   [
+    "bond.refused",
+    "Failure"
+   ]
+  ],
+  "observed": [
+   "p_npc_002:individual:p_npc_002=True",
+   "p_npc_003:with:p_npc_002=True",
+   "p_npc_003:claim.held=True",
+   "p_npc_003:untied:p_npc_002=True"
+  ],
+  "error": null
+ },
+ {
+  "id": "S20",
+  "arcs": "ARC-32",
+  "step": "The King orders Maret arrested and it is carried out",
+  "hits": 8,
+  "n": 10,
+  "fed": [
+   "KNOWLEDGE: give Almud Almqvist a first-hand memory of Maret Uln",
+   "PLACE: put Almud Almqvist in the same building as Maret Uln",
+   "PLACE: put Lisbeth Ehrenwall in the same building as Maret Uln",
+   "PRIOR ACT: the King issues a warrant naming Maret to Ehrenwall",
+   "KNOWLEDGE: give Ehrenwall a memory of the warrant itself"
+  ],
+  "tried": [
+   "KNOWLEDGE: give Almud Almqvist a first-hand memory of Maret Uln",
+   "PLACE: put Almud Almqvist in the same building as Maret Uln",
+   "PLACE: put Lisbeth Ehrenwall in the same building as Maret Uln",
+   "PRIOR ACT: the King issues a warrant naming Maret to Ehrenwall",
+   "KNOWLEDGE: give Ehrenwall a memory of the warrant itself"
+  ],
+  "events": [
+   [
+    "arrest.made",
+    "Success"
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S21",
+  "arcs": "ARC-04",
+  "step": "Vaynard sits in judgment on Maret",
+  "hits": 6,
+  "n": 10,
+  "fed": [
+   "PLACE: put Maret Uln in the same building as Magnus Vaynard",
+   "PRIOR ACT: Vaynard opens the case"
+  ],
+  "tried": [
+   "PLACE: put Maret Uln in the same building as Magnus Vaynard",
+   "KNOWLEDGE: give Magnus Vaynard a first-hand memory of Maret Uln",
+   "PRIOR ACT: Vaynard opens the case",
+   "PLACE: bring Magnus Vaynard to the court where Maret Uln's case sits",
+   "PLACE: bring Maret Uln to the court where Maret Uln's case sits"
+  ],
+  "events": [
+   [
+    "determine.declared",
+    "Declared"
+   ],
+   [
+    "matter.determined",
+    "Success"
+   ],
+   [
+    "pursuit.moved",
+    "Success"
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S22",
+  "arcs": "ARC-04/32",
+  "step": "Maret reads the Thread (the research)",
+  "hits": 6,
+  "n": 10,
+  "fed": [],
+  "tried": [],
+  "events": [
+   [
+    "thread_read.failed",
+    "Failure"
+   ]
+  ],
+  "observed": [],
+  "error": null
+ },
+ {
+  "id": "S23",
+  "arcs": "NSC-09/ARC-28/32/EMG-C2",
+  "step": "Vaynard's own understanding of the Thread advances",
+  "hits": 0,
+  "n": 10,
+  "fed": [],
+  "tried": [
+   "PLACE: put Magnus Vaynard in the same building as Maret Uln",
+   "KNOWLEDGE: give Magnus Vaynard a first-hand memory of Maret Uln"
+  ],
+  "events": [
+   [
+    "inquiry.refused",
+    null
+   ]
+  ],
+  "observed": [
+   "p_npc_052:thread_sensitivity=UNKNOWN",
+   "p_npc_052:clause:sensitivity=False"
+  ],
+  "error": null
+ },
+ {
+  "id": "S24",
+  "arcs": "(open drama)",
+  "step": "A duke's violence against a duchess",
+  "hits": 10,
+  "n": 10,
+  "fed": [
+   "PLACE: put Magnus Vaynard in the same building as Inge Baralta"
+  ],
+  "tried": [
+   "PLACE: put Magnus Vaynard in the same building as Inge Baralta",
+   "KNOWLEDGE: give Magnus Vaynard a first-hand memory of Inge Baralta"
+  ],
+  "events": [
+   [
+    "fight.declared",
+    "Declared"
+   ],
+   [
+    "body.changed",
+    "Wounded"
+   ],
+   [
+    "duel.yielded",
+    "Wounded"
+   ],
+   [
+    "capability.raised",
+    "Wounded"
+   ]
+  ],
+  "observed": [],
+  "error": null
+ }
+]
