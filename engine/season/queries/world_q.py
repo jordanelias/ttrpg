@@ -157,7 +157,7 @@ from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, sea
 from ..state.gate import sworn_to
 # B21.58 (A-20): `at_war`'s last line asks the gate's `may_wage` of each live commit's subject.
 from ..state.gate import commands_a_seated, may_admit, may_declare, may_levy, may_wage
-from ..state.gate import seat_hold          # M.B3: `under` asks that the giver sits in the seat
+from ..state.gate import is_sworn_to, seat_hold          # v19 LEVY (a vassal is sworn); M.B3: `under` asks that the giver sits in the seat
 # B21b.18 (CP-T09-09): a plot's shape and its one reader live in the gate (`may_recruit` asks it too); `plot_id`, `plot_held`, `plot_targets` below compose on them.
 from ..state.gate import PLOT_PREDICATE, is_plot
 from ..state.ids import H, ROOT, draw_factory
@@ -6841,6 +6841,21 @@ def refusals(events, w: World) -> dict:
     return {(a.actor, subject_of(a)): a.verb for e in events if e.kind in UNLICENSED_KINDS and (a := causing_act(w, e)) is not None}
 
 
+def _levy_standing(w: World, actor: Optional[str], obj, via: str) -> tuple:
+    """v19 LEVY: `(own, officer)` for a levy on `obj` through the seat `via`. THE SEAT'S LORD is the holder of the ground the seat sits on where someone else holds it (the actor is then an
+    OFFICER, and serves him only if the seat is of the lord's faction), else the actor himself. `own`: the land is held (`governing_hold`) by that lord, or by a person sworn to a seat he holds
+    (a vassal or deputy; until ORDERS lets such a one refuse, their land is levied as his own) [ASSUMPTION; Jordan to correct: who an officer serves, and that a vassal's land is the lord's own]."""
+    seat = w.offices.get(via)
+    ground = governing_hold(w, seat.rung) if seat is not None and seat.rung is not None else None
+    officer = ground is not None and ground.subject != actor
+    lord = ground.subject if officer else actor
+    if officer and seat_faction(w, via) != faction_holding(w, lord):
+        lord = None
+    held = governing_hold(w, obj)
+    own = held is not None and lord in w.persons and (held.subject == lord or any(is_sworn_to(w, held.subject, t.object) for t in w.seat_holds(lord)))
+    return own, officer
+
+
 def consented(w: World, actor: Optional[str], obj, via: Optional[str] = None, verb: Optional[str] = None) -> bool:
     """v12 B24a.01 (CR-58): DOES THE ACTOR HOLD THE COUNCIL'S COUNT THE ACT ON `obj` NEEDS -- the `consent` stem's one answer. True for an `obj` that is
     no rung of a kind `rosters.yaml: consent_acts` lists (a handed Record, a seat, a hearth: nothing to count), else true when
@@ -6849,10 +6864,19 @@ def consented(w: World, actor: Optional[str], obj, via: Optional[str] = None, ve
     same seat is no licence for an act through it (one body names, another confirms); `None` (an act through no seat, a cession, the occasion `matters_awaiting` reads) asks no clause.
     v18 COUNCIL/2 [ASSUMPTION; Jordan to correct; revert: the held half alone]: OR A RESOLUTION ADDRESSED TO HIM THAT HE HAS HEARD OF (`addressed_records`; `warrants_for`'s rule for a warrant), the paper
     staying in its maker's hand (the two-seat clause is asked of it too); and NEVER ONE HE DETERMINED HIMSELF, through whichever seat he now acts, so no council licenses the man who sat it.
-    AND A LEAVE IS FOR ONE ACT (`leave_stands`): `verb` is the act that asks, and `None` asks no purpose."""
+    AND A LEAVE IS FOR ONE ACT (`leave_stands`): `verb` is the act that asks, and `None` asks no purpose.
+    v19 LEVY: A LEVY (`requisition`) ON THE SEAT'S LORD'S OWN LAND NEEDS NO LEAVE, AND AN OFFICER HAS NONE TO GET FOR ANY OTHER (`_levy_standing`); only a lord levying land that is not his asks a
+    count. With no `via` (what he may petition or convene about) every seat of his that may `issue` is read: nothing is lacking if one levies the land freely, or if all are an officer's."""
     if not needs_count(w, obj):
         return True
     p = w.persons.get(actor)
+    if verb == "requisition" and p is not None:
+        seats = [via] if via is not None else [t.object for t in w.seat_holds(actor) if not LARDER_REMIT_ACTS.isdisjoint(t.granted_acts)]
+        standing = [_levy_standing(w, actor, obj, s) for s in seats]
+        if any(own for own, _ in standing):
+            return True
+        if standing and all(officer for _, officer in standing):
+            return via is None
     known = dict.fromkeys((*held_resolutions(w, actor), *(addressed_records(w, p, RESOLUTION_KIND) if p is not None else ())))
     return any(_confirms(w, rid, obj, via) and issuer_of(w, rid) != actor and leave_stands(w, rid, verb) for rid in known)
 

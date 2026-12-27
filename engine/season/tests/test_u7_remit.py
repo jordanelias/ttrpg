@@ -1262,7 +1262,7 @@ def test_in49_a_claim_about_the_stamped_rung_itself_does_not_set_the_levys_matte
                   classes=(("S", "Larder"),))
     fx = (w.fixtures.get("default_store_kind"), w.fixtures.get("default_transfer_amount"))
     assert fx != ("salt", 5)                                     # anti-vacuity
-    assert [(o.get("kind"), o.get("amount")) for o in _formed(w, "requisition", q)] == [fx]
+    assert {(o.get("kind"), o.get("amount")) for o in _formed(w, "requisition", q)} == {fx}      # one candidate per share (v19 LEVY), each the fixtures' matter
     _plain_transfer(monkeypatch)
     assert ("salt", 5) in [(o.get("kind"), o.get("amount")) for o in _formed(w, "transfer", q)
                            if o.get("to") == "S"]
@@ -1278,7 +1278,7 @@ def test_in49_a_stores_claim_about_the_stamped_rung_does_not_set_the_levys_kind(
                                         "firsthand", 100, "own"))
     q = _Question("q:claim:c_st_S", "claim_landed", ("S",), "c_st_S", classes=(("S", "Larder"),))
     assert w.fixtures.get("default_store_kind") != "salt"        # anti-vacuity
-    assert [o.get("kind") for o in _formed(w, "requisition", q)] == [w.fixtures.get("default_store_kind")]
+    assert {o.get("kind") for o in _formed(w, "requisition", q)} == {w.fixtures.get("default_store_kind")}
     _plain_transfer(monkeypatch)
     assert "salt" in [o.get("kind") for o in _formed(w, "transfer", q) if o.get("to") == "S"]
 

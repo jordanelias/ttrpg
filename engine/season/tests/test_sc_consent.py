@@ -24,7 +24,7 @@ from ..decision import opening_set
 from .test_cr56_matter_stamped import _witnessed
 from .test_u7_remit import DUKE, JUDGE, OUTSIDER, _determine, _fold, _kinds, _open, _requisition, _world
 from .test_in45_carry import _carry
-from ._gov_fixtures import give_by_hand
+from ._gov_fixtures import commit, give_by_hand, seat
 from ..data.matrix import WriteClass
 from ..loop.driver import SeasonDriver, mint_token
 from ..seam.wrappers import sigma
@@ -75,6 +75,13 @@ def _convenes(w, pid=DUKE):
     return {c.subject for c in opening_set(p, view, q, w.fixtures) if c.verb == "convene"}
 
 
+@pytest.fixture
+def anothers_land(monkeypatch):
+    """v19 LEVY: a lord levies his own land without leave, and `_estate` has the Duke hold `S` (so that he can cede it). A test of the COUNT on a levy asks for this: `S` is read as not his to levy
+    freely. The free levy's own test is below and does not use it."""
+    monkeypatch.setattr(world_q, "_levy_standing", lambda *a: (False, False))
+
+
 def test_a_cession_without_a_held_resolution_is_unlicensed():
     """EXIT: the Duke's `give` of the settlement he holds, with no resolution naming it in his hand, is `give.unlicensed` and nothing moves. ONE CHANGE
     AWAY, the same cession with the council's resolution in his hand is `rung.ceded` and the receiver holds it."""
@@ -103,6 +110,33 @@ def test_a_requisition_of_a_listed_rung_is_unlicensed_until_the_count_is_held(mo
     from engine.season.loop import resolve as _resolve_mod      # B12c.13: `requisition` is a drawn row, a Partial takes half: plant the Success so the whole ask is what is read
     monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
     assert _kinds(_fold(w, d, _requisition("rq_ok"))) == ["requisition.taken"] and w.rungs["S"].stores["grain"] == held - 5
+    # v19 LEVY: no count on land the seat's lord holds, or a man sworn to his seat holds; land another holds still needs one. An OFFICER (a seat on ground its holder does not hold) levies only what
+    # the ground's holder holds, and no count licenses him for another's.
+    def levy(holder_of_s, sworn=False, officer=False, count=False):
+        w, d = _world()
+        actor, via = DUKE, "off_duke"
+        if holder_of_s is not None:
+            w.add_tenure(Tenure(HOLD, holder_of_s, "S", "hold", since=0))
+        if sworn:
+            w.add_tenure(Tenure("t_sworn", holder_of_s, "off_duke", "oblige", since=0))
+        if officer:                                   # the Duke holds the ground `D`; the steward sits on it and does not
+            actor, via = RECEIVER, "off_steward"
+            w.add_tenure(Tenure("t_duke_d", DUKE, "D", "hold", since=0))
+            from ..state.gate import seat_faction
+            commit(w, DUKE, seat_faction(w, "off_duke"))
+            seat(w, via, "Steward", "D", ["issue"], actor, faction=w.offices["off_duke"].faction, body=w.offices["off_duke"].body)
+        if count:
+            _count(w, holder=actor)
+        kinds = _kinds(_fold(w, d, Act(id="rq", actor=actor, verb="requisition", via=via, payload={"subject": "S", "kind": "grain", "amount": 5})))
+        return kinds
+
+    assert levy(DUKE) == ["requisition.taken"]
+    assert levy("p_mid", sworn=True) == ["requisition.taken"]
+    assert levy("p_mid") == ["requisition.unlicensed"]
+    assert levy("p_mid", count=True) == ["requisition.taken"]
+    assert levy(DUKE, officer=True) == ["requisition.taken"]
+    assert levy("p_mid", officer=True) == ["requisition.unlicensed"]
+    assert levy("p_mid", officer=True, count=True) == ["requisition.unlicensed"]
 
 
 def test_an_unlicensed_refusal_stamps_the_councils_tier_as_a_convene_referent():
@@ -167,7 +201,7 @@ def _carried(w, d, key="c1", actor=OWNER, monkeypatch=None):
     return _fold(w, d, _carry(key, actor=actor, subject=PETITION))
 
 
-def test_a_refused_owner_petitions_for_the_count():
+def test_a_refused_owner_petitions_for_the_count(anothers_land):
     """(5.1) (a): the Duke's `requisition.unlicensed` of the settlement, witnessed, makes `opening_set` form a `petition` whose subject is the settlement; before the
     refusal none forms there, and once the count is held none does. CONTROL: a cession of a hearth (an unlisted kind) is no refusal, and no petition forms on it."""
     def lorded(obj="S"):
@@ -331,7 +365,7 @@ def test_a_refused_request_for_a_count_is_no_charge_against_the_man_who_asked():
     assert world_q.reopening_barred(w, PETITION) and not world_q.reopening_barred(w, OWNER)
 
 
-def test_a_councils_leave_covers_one_levy_and_cedes_no_land(monkeypatch):
+def test_a_councils_leave_covers_one_levy_and_cedes_no_land(anothers_land, monkeypatch):
     """v18 COUNCIL/2: leave the Duke was given after a refused levy lets him levy once and is then spent, so he lacks it again and may ask again; a levy the town resists spends nothing; and it never
     lets him give the town away, which a leave asked for a cession does."""
     from engine.season.loop import resolve as _resolve_mod
@@ -356,7 +390,7 @@ def test_a_councils_leave_covers_one_levy_and_cedes_no_land(monkeypatch):
     assert _kinds(_give(w, d, key="g2")) == ["rung.ceded"]
 
 
-def test_a_leave_is_for_the_act_petitioned_for_whatever_else_was_refused_meanwhile(monkeypatch):
+def test_a_leave_is_for_the_act_petitioned_for_whatever_else_was_refused_meanwhile(anothers_land, monkeypatch):
     """v18 COUNCIL/2: the Duke is refused a levy, petitions for it, and before the council answers is refused a cession of the same town: the leave is still for the levy, and cedes nothing."""
     from engine.season.loop import resolve as _resolve_mod
     w, d = _estate()

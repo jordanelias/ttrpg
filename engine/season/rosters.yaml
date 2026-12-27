@@ -1482,17 +1482,15 @@ rosters:
     values: [calm, press]
 
   amount_shares:
-    source: "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_arc_needs.md (B12b.19; A-56)"
+    source: "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_arc_needs.md (B12b.19; A-56); workplan v19 card LEVY"
     open: false
     ordered: true
     note: >-
-      The share of the giving rung's stock a store move takes, per-mille, spelt as a string (a closed roster's members are names). `requisition` and `transfer` carry it
+      The share of the giving rung's stock a levy takes, per-mille, spelt as a string (a closed roster's members are names): a quarter, a half or all of a store (v19 LEVY). `requisition` carries it
       as the choice `amount_share` (`choice_sourced`; `data/verbs.py::CHOICE_RANGES`), and `decision/options.py::_amount_of_share` turns a chosen share into the act's
       `amount`, `max(1, stock_known x share // 1000)`, off the newest `stores:<kind>` claim he holds about the giving rung (falling back to the amount the bag already
-      carries where he holds none). One member is the control: `_fanned_choices` does not fan a one-member range, so no act is renamed and no hash moves. Authoring
-      `["250", "500", "1000"]` is the flip and a declared mover (B98, after B38: `07_SE_arc_needs` §6). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster,
-      the two `choice_sourced` lines and `_amount_of_share`.]
-    values: ["1000"]
+      carries where he holds none). `transfer` carries no share. [ASSUMPTION; Jordan to correct: the three amounts.]
+    values: ["250", "500", "1000"]
 
   march_target_kinds:
     source: "M4, `ED-IN-0279` clause (a). What a `march` may target."
@@ -3549,7 +3547,7 @@ rosters:
       READ BY ONE STEM, `consent` (`data/requires.py`, a `relation` asked of the act's `subject` and the actor; `queries/world_q.py::consented`):
       a row's cell carries the conjunct `licence` where the act is consent-gated (`give`, `requisition`), the conjunct is vacuously held for a
       subject that is no rung of a listed kind (a handed Record, a seat), and a stem is blind to the verb, so the list says which OBJECTS and the
-      cell says which ACTS. A refusal on it is `<verb>.unlicensed` (`verb_table.yaml`), the claim `world_q.matters_awaiting` reads to offer the
+      cell says which ACTS (v19 LEVY: `requisition` asks none on the seat's lord's own land, `queries/world_q.py::consented`). A refusal on it is `<verb>.unlicensed` (`verb_table.yaml`), the claim `world_q.matters_awaiting` reads to offer the
       owner the tier of the council that could license it. THE LIST IS CONTENT (Jordan's, P11): the row is drafted for his correction, and an
       empty list reproduces the pre-item world (every act unlicensed-free). [ASSUMPTION; medium; Jordan to correct; revert: `rung_kinds: []`.]
     rung_kinds: [settlement, territory, province, duchy, realm]
@@ -3710,7 +3708,6 @@ rosters:
       speak: [cites]
       challenge: [stakes]
       requisition: [amount_share]
-      transfer: [amount_share]
       # v12 B32.05 (COL_A edit 4; SYN_A §2 `choice_sourced`): `issue` AND `covenant` CARRY `form`, AN `instruments.yaml` FORM, AND ITS RANGE IS FILTERED PER CANDIDATE, NOT A CLOSED SET
       # (`data/verbs.py::FORM_KEY`, no `CHOICE_RANGES` entry): `decision/options.py::_form_fan` offers each form whose `made_by` is the verb and whose `grantor_act` the exercised
       # seat's grant carries (`data/instruments.py::forms_made_by`), PLUS the bare decree for `issue` (the bag as it was, no `form`), so every writ formed before is formed
