@@ -71,9 +71,8 @@ def test_rem30_development_space_taking_the_ranking_is_the_automated_chooser():
         assert seen and max(seen) >= 1, (pid, seen)
 
 
-def test_rem30_the_offer_taken_whole_stamps_what_decided_each_scene():
-    """`World.booked` keeps a Scene's `decided` over a season's end and the content hash reads it, so the control pick has to stamp it as the automated chooser does
-    (`export_oracle_pins.py --build` refused where it did not). The same person, asked the same question on the same world, by each."""
+def test_rem30_the_offer_taken_whole_stamps_what_decided_each_act():
+    """An act carries what spoke for it (`Act.decided`) and the chronicle tells it, so the offer taken whole has to stamp it as the automated chooser does. The same person, asked the same question on the same world, by each."""
     w = HL.build_world(0)
     mint, draw = _wiring(w)
     auto = make_chooser(w.fixtures, mint, verbs=resolvable_verbs(), draw=draw)
@@ -82,11 +81,11 @@ def test_rem30_the_offer_taken_whole_stamps_what_decided_each_scene():
 
     def both(p, v, s, ask_budget):
         ours, theirs = space(p, v, s, ask_budget), auto(p, v, s, ask_budget)
-        seen.extend((a.decided, b.decided) for a, b in zip(theirs, ours))
+        seen.extend((x.decided, y.decided) for a, b in zip(theirs, ours) for x, y in zip(a.acts, b.acts))
         return theirs
 
     SeasonDriver(w).season(both, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
-    assert any(a for a, _ in seen), "no scene of the automated chooser's says what decided it"
+    assert any(a for a, _ in seen), "no act of the automated chooser's says what decided it"
     assert all(a == b for a, b in seen), [x for x in seen if x[0] != x[1]][:3]
 
 
