@@ -331,3 +331,20 @@ def test_one_who_has_read_a_paper_is_still_told_what_is_since_done_with_it():
     w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
     assert send(d, token, [(WHO, e, "reach")], {}, "document_key") == []
     assert [who for who, _e, _ch in deliver(d, token, 90).news] == [WHO]
+
+
+def test_a_war_declared_from_abroad_is_heard_by_the_power_it_is_declared_on():
+    """NEWS (v19): a declaration is made TO somebody: one made outside the realm reaches the head of the power named and, from their seat, their own country."""
+    from ..boot.realm import build_realm
+    from ..data.rosters import HEAD_SEAT, faction_prop_id
+    from ..epistemic import CHANNEL_PREDICATES
+    w = build_realm(0)
+    abroad = next(p for p in sorted(w.persons) if (at := world_q.place_of(w, p)) and world_q.ancestry(w, at)[-1] != "r_valoria")
+    head = world_q.hold_force(w, HEAD_SEAT["Varfell"]).subject
+    heard = []
+    for enemy in ("Varfell", None):
+        act = w.acts.append(Act(f"decl_{enemy}", abroad, "declare", payload={"subject": faction_prop_id(enemy) if enemy else "nobody"}))
+        e = Event(f"ev_{enemy}", "war.declared", [], [act.id], 0, day=1)
+        w.log.append(e)
+        heard.append(CHANNEL_PREDICATES["reach"](w, e, head))
+    assert heard == [True, False], heard

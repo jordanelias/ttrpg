@@ -42,6 +42,7 @@ from dataclasses import dataclass, fields as _dc_fields
 from typing import Optional
 
 
+from .data.rosters import FACTION_BY_PROP, HEAD_SEAT
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, FINDING_TERMS,
@@ -721,8 +722,34 @@ def _ch_reach(w: "World", e, pid) -> bool:
         return False
     homes = w.places_on(e) or cache.home_index(w)
     at, here = world_q.event_place(w, e, homes=homes) or _seat_place(w, e), world_q.place_of(w, pid, homes=homes)
-    if at is None or here is None:
+    if here is None:
         return False
+    if at is not None and _within(w, reach, at, here):
+        return True
+    enemy = declared_on(w, e)                   # a war is declared TO somebody: their seat hears it wherever the declarer sits, and it is told from there as any news is
+    return enemy is not None and _within(w, reach, enemy[1], here)
+
+
+WAR_DECLARED = "war.declared"           # `declare`'s kind
+
+
+def declared_on(w: "World", e) -> Optional[tuple]:
+    """NEWS (v19): `(head, place)` of the power a `war.declared` Event declares on -- who holds its head seat and where they are, or the seat's rung -- or `None` for any other Event, or a power with no head seat."""
+    if e.kind != WAR_DECLARED:
+        return None
+    act = causing_act(w, e)
+    pay = getattr(act, "payload", None)
+    seat = HEAD_SEAT.get(FACTION_BY_PROP.get(pay.get("subject"))) if isinstance(pay, dict) else None
+    if seat not in w.offices:
+        return None
+    held = world_q.hold_force(w, seat)
+    head = None if held is None else held.subject
+    place = (world_q.place_of(w, head) if head is not None else None) or w.offices[seat].rung
+    return None if place is None else (head, place)
+
+
+def _within(w: "World", reach: str, at: str, here: str) -> bool:
+    """Is `here` within `reach` of `at`: the same place for `room`, else inside the rung of that kind that contains `at` (the outermost where none does and the reach is wider)."""
     if reach == REACH_ROOM:
         return here == at
     chain = ancestry(w, at)

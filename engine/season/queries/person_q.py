@@ -430,11 +430,7 @@ def _released_touching(p: Person) -> dict:
     creed, their lord's seat). A release names both who let go and what was let go (`epistemic.claim_subjects`). [ASSUMPTION; medium; Jordan to correct: `about` them is read only as the thing being them; what
     a sworn matter is about is not on the claim.]"""
     mine = {p.id} | {t.object for t in p.tenures if t.live and t.kind in GIVEN_UP_KINDS}
-    out: dict = {}
-    for x in p.ledger:
-        if x.predicate == RELEASE_KIND and x.subject in mine:
-            out.setdefault((x.when, x.lap, x.chain), set()).add(x.subject)
-    return out
+    return {day: hit for day, what in _filed(p.ledger).releases.items() if (hit := what & mine)}
 
 
 class GrievanceParts(NamedTuple):
@@ -735,6 +731,15 @@ class _Filed:
         self.asks = 0
         self.holders: dict = {}            # `holders_named`'s answers, by the thing held
         self.recent: dict = {}             # `recent_claims`' answers, by the window
+
+    @functools.cached_property
+    def releases(self) -> dict:
+        """`{(when, lap, chain): the subjects of the release claims of that day and telling}`: who let go, and what was let go."""
+        out: dict = {}
+        for c in self.claims:
+            if c.predicate == RELEASE_KIND:
+                out.setdefault((c.when, c.lap, c.chain), set()).add(c.subject)
+        return out
 
     @functools.cached_property
     def seen(self) -> tuple:

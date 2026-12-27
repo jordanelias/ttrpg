@@ -16,11 +16,12 @@ from typing import Any, NamedTuple
 from ..data.days import FIRST_DAY, LETTERS, day_after
 from ..data.verbs import VERB_TABLE, WRIT_ANSWERS
 from ..data.rosters import RECORD_CONTENT, WITNESS_CHANNELS
-from ..epistemic import _public_edge_ends, _seat_place, realm_news
+from ..epistemic import _public_edge_ends, _seat_place, declared_on, realm_news
 from ..queries import world_q
 from ..queries.person_q import COMPLIANCE_DEFERRED, addressees_of
 from ..state.attribution import causing_act
 from ..state.carriers import Letter, subject_of
+from ..state.containment import ancestry
 from .sides import bargained_with
 
 IN_THE_ROOM = ("co_located", "surveil")      # the channels of one who was there, or watched the place himself
@@ -60,7 +61,7 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
     """`fan` with everything that is still on its way taken out of it and put in `World.under_way`. `papers`: `{Event id: [(document, is it proclaimed)]}`; `channel`: what a letter's reader
     learns of it by where no channel had admitted him. `taken`: `{(who took a letter on the road, Event id): the Record it is}`: it goes to him as it would have gone to whom it was for, and
     of him, `forestalled` (`(person, Event id)`), nothing is on its way."""
-    w, sent, about = self.w, {}, {}
+    w, sent, about, relayed = self.w, {}, {}, {}
     admitted = {(pid, e.id) for pid, e, _ch in fan}
     for pid, e, _ch in fan:
         if e.id in about:
@@ -88,6 +89,16 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
                 far = there, max(read_on, riding.until) if riding is not None else read_on     # one on a road reads it when they arrive
                 to |= {act.actor}
         about[e.id] = act, to, realm or any(p for _rec, p in docs), summons, far
+    for eid, e in {e.id: e for _p, e, _c in fan}.items():       # NEWS (v19): a declaration of war goes to the head it is declared on by name, and from their seat to their own country
+        if about.get(eid) is None or (enemy := declared_on(w, e)) is None or about[eid][0] is None:
+            continue
+        head, seat = enemy
+        act, to, public, summons, far = about[eid]
+        here_, _there, _riding = road_of(w, e, act.actor, head if head is not None else act.actor)
+        if head is not None:
+            to.add(head)
+        if here_ is not None and ancestry(w, here_)[-1] != ancestry(w, seat)[-1] and (days := world_q.road_days(w, here_, seat, "rider")) is not None:
+            relayed[eid] = head, seat, day_after(w.fixtures, (e.emitted_at, e.day or FIRST_DAY), days)
     for e in {e.id: e for _p, e, _c in fan}.values():           # whoever a proclaimed document names is served by name, wherever he is; and a letter is sent though its reader dies before it comes
         if about[e.id] is not None:
             _act, to, public, summons, far = about[e.id]
@@ -117,6 +128,8 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
         begun = written
         if far is not None:
             start, begun = far
+        if (by := relayed.get(e.id)) is not None and pid != by[0] and where is not None and ancestry(w, where)[-1] == ancestry(w, by[1])[-1]:
+            start, begun = by[1], by[2]
         name = pid if pid in to else _key(w, where)
         if (e.id, name) not in sent:
             days = world_q.road_days(w, start, where, "rider")
