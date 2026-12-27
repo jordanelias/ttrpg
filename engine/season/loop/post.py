@@ -81,9 +81,10 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
         to = {aid for aid in to | summons if aid in w.persons or aid in then or w.departed_from(aid, e.emitted_at) is not None} - {act.actor}
         far = None                                              # NEWS (v19): where and when a letter's contest was had, `(place, (season, day))`
         if e.degree is not None and act.sent_to in to and VERB_TABLE[act.verb].contests:
-            here_, there, _riding = road_of(w, e, act.actor, act.sent_to)
+            here_, there, riding = road_of(w, e, act.actor, act.sent_to)
             if (days := world_q.road_days(w, here_, there, "rider")):
-                far = there, day_after(w.fixtures, (e.emitted_at, e.day or FIRST_DAY), days)
+                read_on = day_after(w.fixtures, (e.emitted_at, e.day or FIRST_DAY), days)
+                far = there, max(read_on, riding.until) if riding is not None else read_on     # one on a road reads it when they arrive
                 to |= {act.actor}
         about[e.id] = act, to, realm or any(p for _rec, p in docs), summons, far
     for e in {e.id: e for _p, e, _c in fan}.values():           # whoever a proclaimed document names is served by name, wherever he is; and a letter is sent though its reader dies before it comes
