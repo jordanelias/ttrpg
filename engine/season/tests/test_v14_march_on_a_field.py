@@ -86,6 +86,7 @@ def test_a_march_onto_land_another_holds_is_opposed_whether_or_not_a_war_exists(
     march on a Crown-held settlement (no defender) is unopposed."""
     w = realm_seating_dispatch(0)      # `test_march`'s own builder: the spymaster holds a seat granting `dispatch`
     _weigh(w, Q.mustered(w, "set_s_014", OWN), 10)
+    _weigh(w, Q.mustered(w, TOWN, "fac_church_of_solmund")[:1], 100)    # v19 TOWN WALLS: soldiers on the walls, five to one against the march: against men, people of name alone are no defence
     out = [e.kind for e in _fold_one(w, _march_act("p_npc_033", TOWN, "off_spymaster"))]
     assert out[0] == "march.declared" and any(k in ("field.won", "field.lost") for k in out) and "field.unopposed" not in out, out
     own = next(r.id for r in sorted(w.rungs.values(), key=lambda r: r.id) if r.kind == "settlement" and Q.holder_faction_of(w, r.id) == OWN and r.id != "set_s_014")

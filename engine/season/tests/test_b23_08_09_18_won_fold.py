@@ -27,11 +27,12 @@ from engine.season.state.carriers import Act, Proposition
 from ._dispatch_realm import undrawn
 from ._field_outcomes import field_outcome, side
 from .test_b23_04_seize_place import _copy, _formed
+from .test_cp_t09_declare import _war
 from .test_b23_land import DUCHESS, DUCHY_SEAT, HAFENMARK, _fold, _march, _carry
-from .test_in12_raze import ACTOR, CROWN, TOWN
+from .test_in12_raze import ACTOR, CROWN, SEAT, TOWN
 from .test_march import CHURCH, _contested, _fold_one, _lap_end, _march_act, _new_rows, _patch_lost, _patch_won, build_realm
 import pytest
-from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+from ._before_walls import before_the_walls, give_men  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
 pytestmark = pytest.mark.usefixtures("before_the_walls")
 
@@ -82,6 +83,7 @@ def test_seize_place_is_offered_on_an_aggression_and_not_on_a_trespass():
     """game-state. One unopposed entry on the Hafenmark town at world seeds 0-39 (the entry draw is shipped on). The marshal is offered
     `seize_place` on the town exactly when the arrival was read as aggression, and both readings land."""
     base = build_realm(0)
+    give_men(base, ACTOR, SEAT)                          # WAR/4: the marshal sets out with men
     offered = set()
     for seed in range(40):
         w = _copy(base)
@@ -100,6 +102,7 @@ def test_a_holder_by_leave_is_offered_no_seize_place():
     for seed in range(40):                               # the first seed whose entry reads aggression
         w = build_realm(0)
         w.world_seed = seed
+        give_men(w, ACTOR, SEAT)
         _march(w)
         if world_q.entry_reading(w, TOWN, CROWN) == world_q.ENTRY_AGGRESSION:
             break
@@ -191,6 +194,8 @@ def test_a_real_battle_of_several_bouts_folds_one_end_state(monkeypatch):
     multi = 0
     for seed in range(5):
         w = _contested(build_realm(0), attacker_weight=1, defender_weight=3)
+        give_men(w, MARCHER, MARCHER_SEAT)                # WAR/4: the two marchers' own two thousand, as a cohort sworn to his seat
+        _war(w, SeasonDriver(w), CROWN, CHURCH)           # at war: in peace the entry is judged first and at some seeds let in unfought, and this test reads fought fields
         w.world_seed = seed
         seen[:] = []
         events = _fold_one(w, _march_act(MARCHER, FIELD, MARCHER_SEAT))

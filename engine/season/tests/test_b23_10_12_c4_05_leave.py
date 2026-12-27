@@ -27,8 +27,8 @@ from .test_b23_04_seize_place import _formed
 from .test_b23_08_09_18_won_fold import FIELD, MARCHER, MARCHER_SEAT, _patch_field, _seated_field, _seize, _won_outcomes
 from .test_b23_land import DUCHESS, DUCHY_SEAT, HAFENMARK, _fold
 from .test_in12_raze import ACTOR, CROWN, ORIGIN, SEAT, TOWN
-from .test_march import CHURCH, _contested, _fold_one, _lap_end, _march_act, _patch_lost, build_realm
-from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+from .test_march import CHURCH, _contested, _fold_one, _lap_end, _march_act, _patch_lost, _weigh, build_realm
+from ._before_walls import before_the_walls, give_men  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
 pytestmark = pytest.mark.usefixtures("before_the_walls")
 
@@ -55,6 +55,7 @@ def _defended(n=1):
                 t.until = w.tick
         w.add_tenure(Tenure(f"leg:{guard}:plant", guard, TOWN, "contain", since=w.tick))
         assert guard in world_q.mustered(w, TOWN, HAFENMARK)
+    give_men(w, DUCHESS, DUCHY_SEAT, at=TOWN)             # WAR/4, A1: the town has soldiers on it and not people of name alone
     return (w, guards) if n > 1 else w
 
 
@@ -119,7 +120,8 @@ def test_after_seize_place_the_victor_may_raze_the_town_he_took(monkeypatch):
 # ---- B23.12 ----------------------------------------------------------------------------------------------------------------------
 
 def _named(w, pid=MARCHER, rung=FIELD):
-    """`pid` has been told of `rung` (a claim in his own ledger), so `places_named` reads it."""
+    """`pid` has been told of `rung` (a claim in his own ledger), so `places_named` reads it. The marcher's seat has men (WAR/4), so what forms or does not is the occasion's doing."""
+    give_men(w, MARCHER, MARCHER_SEAT)
     w.persons[pid].ledger.append(Claim(f"c_told_{rung}", pid, rung, "seen", True, w.tick, "firsthand", 100, "own"))
     return w
 
@@ -183,6 +185,7 @@ def test_a_march_forms_on_a_grievance_below_the_setting(monkeypatch):
     w.fixtures = w.fixtures.sweep("march_grievance_regard", None)
     assert FIELD not in world_q.field_occasions(w, w.persons[MARCHER])
     _patch_field(monkeypatch, _won_outcomes()["conceded"])
+    _weigh(w, world_q.mustered(w, FIELD, CHURCH), 10)     # soldiers on the walls: against men, people of name alone are no defence
     kinds = [e.kind for e in _fold_one(w, _march_act(MARCHER, FIELD, MARCHER_SEAT))]
     assert "march.refused" not in kinds and "field.won" in kinds, kinds
 

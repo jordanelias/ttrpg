@@ -16,13 +16,21 @@ from engine.season.queries import world_q
 from ._dispatch_realm import realm_seating_dispatch as build_realm
 from .test_march import _fold_one, _lap_end, _march_act
 import pytest
-from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+from ._before_walls import before_the_walls, give_men  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
 pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 CAP = "march_cap_per_territory"
 #: The two seats that may march (`_dispatch_realm.MARCH_SEATS`): the Crown's Spymaster and the Church's Cardinal.
 SPY, CARDINAL = ("p_npc_033", "off_spymaster"), ("p_npc_013", "off_cardinal_prudence")
+
+
+def _realm():
+    """The realm with men behind both marching seats (WAR/4), so a refusal here is the cap's and not the want of soldiers."""
+    w = build_realm(0)
+    for marcher in (SPY, CARDINAL):
+        give_men(w, *marcher)
+    return w
 
 
 def _march(w, marcher, target, act_id):
@@ -38,7 +46,7 @@ def _cap_reads(events):
 
 
 def test_a_second_march_into_one_territory_in_one_season_is_refused():
-    w = build_realm(0)
+    w = _realm()
     assert w.fixtures.get(CAP) == 1
     first, _ = _march(w, SPY, "set_s_001", "m_cap_1")
     assert "march.declared" in first, first
@@ -56,7 +64,7 @@ def test_a_second_march_into_one_territory_in_one_season_is_refused():
     # the fixture's documented semantic, which is also the mutation of this test: 0 (or a registered None) is no cap,
     # so the second march into the territory is admitted and the cap's two reads are the no-cap pair (0, 0)
     for off in (0, None):
-        w_off = build_realm(0)
+        w_off = _realm()
         w_off.fixtures = w_off.fixtures.sweep(CAP, off)
         _march(w_off, SPY, "set_s_001", "m_cap_1")
         both, events_off = _march(w_off, CARDINAL, "set_s_002", "m_cap_2")
@@ -65,7 +73,7 @@ def test_a_second_march_into_one_territory_in_one_season_is_refused():
 
 
 def test_a_march_on_a_settlement_counts_against_its_territory():
-    w = build_realm(0)
+    w = _realm()
     assert world_q.ancestry(w, "set_s_001")[1] == world_q.ancestry(w, "set_s_002")[1] == "terr_T1"
     first, _ = _march(w, SPY, "set_s_001", "m_cap_1")
     assert "march.declared" in first, first
@@ -73,7 +81,7 @@ def test_a_march_on_a_settlement_counts_against_its_territory():
     sibling, events = _march(w, CARDINAL, "set_s_002", "m_cap_2")
     assert sibling == ["march.refused"] and _cap_reads(events)["march.nth"] == 2, (sibling, _cap_reads(events))
     # the territory's own rung is the same count (a march on the territory is a march into it)
-    w2 = build_realm(0)
+    w2 = _realm()
     _march(w2, SPY, "set_s_001", "m_cap_1")
     whole, events2 = _march(w2, CARDINAL, "terr_T1", "m_cap_2")
     assert whole == ["march.refused"] and _cap_reads(events2)["march.nth"] == 2, (whole, _cap_reads(events2))
