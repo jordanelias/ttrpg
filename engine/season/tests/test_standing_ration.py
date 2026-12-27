@@ -105,7 +105,7 @@ def _grain(w) -> int:
 
 
 def test_under_arms_counts_the_raised_troops_in_weight_units():
-    """B22.14: 300 levy of a weight-6 cohort are ONE weight unit (rounded UP by the module's own `TROOPS_PER_WEIGHT`); one man past the unit is two; men the field wrote
+    """B22.14: 300 levy of a weight-6 cohort are ONE weight unit (`under_arms` rounds the module's figure UP); one man past the unit is two; men the field wrote
     off are not counted (the Record's present strength). FALSIFIER: troops no army Record holds -- a world with no Record reports nobody under arms."""
     per = _recruitment().TROOPS_PER_WEIGHT
     assert world_q.under_arms(_world()) == {COHORT: 1}
