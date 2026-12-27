@@ -9622,6 +9622,7 @@ def test_u2_the_one_round_arm_resolves_acts():
     assert d.resolved, "the one-lap arm resolved nothing — the loop has no behaviour in it"
 
 
+@pytest.mark.stretches(2)
 def test_u2_two_acts_by_one_person_on_one_subject_in_two_rounds_have_distinct_ids():
     """**U2's FALSIFIER (c), AND IT WAS RED BEFORE THE REPAIR RATHER THAN HYPOTHETICAL.**
     `mint(pid, verb, subj)` derives `H(seed, tick, pid, f"act:{verb}:{subj}")` and `tick` advances
