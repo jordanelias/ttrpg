@@ -47,6 +47,7 @@ def _realm(seed=0):
     w = build_realm(seed)
     king, heir = _holder(w, THRONE), _holder(w, TITLE)
     assert king and heir and king != heir, "fixture: no distinct throne-holder and heir"
+    w.persons[heir].born = w.tick - G._majority(w)   # v19: these arms test the claim, so the heir is of age (a child waits on the widow regent: `test_v19_succession.py`)
     return w, SeasonDriver(w), king, heir
 
 
@@ -414,7 +415,7 @@ def test_a_succession_on_a_seat_the_claim_does_not_open_is_refused(monkeypatch):
     with pytest.raises(Unspecified, match="the claim does not open it"):
         G.check_successions()
     monkeypatch.delitem(SUCCESSIONS, "off_widow_regent")
-    monkeypatch.delitem(SUCCESSIONS, THRONE)
+    monkeypatch.delitem(SUCCESSIONS, DUCHY)   # not a head seat: a head seat with no row is its house officers' to claim (v19)
     with pytest.raises(Unspecified, match="no title passes it"):
         G.check_successions()
 
