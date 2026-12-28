@@ -10,7 +10,7 @@ from ..data.verbs import align_kind
 from ..epistemic import EVENT_REACH, STRIFE_REACH
 from ..data.matrix import WriteClass
 from ..loop.driver import mint_token
-from ..decision.choose import stance_term
+from ..decision.choose import pack_scenes, stance_term
 from ..queries.world_q import questions_for
 from ..queries.world_q import covenant_in_force, reach_query, terms_in_hand
 from ..seam.contest import Resolution
@@ -83,9 +83,13 @@ def test_the_same_offer_leans_to_yes_from_a_friend_and_to_no_from_someone_wronge
         p = w.persons[OTHER]
         p.stance = [(DUKE, feel, 5)]
         q = next(q for q in questions_for(w, p) if q.issuers)
-        assert dict(q.issuers)[pid] == dict(q.issuers)["rec:cv_c"] == (DUKE,)
+        assert dict(q.issuers)[pid] == dict(q.issuers)["rec:cv_c"] == (DUKE, "rec:cv_c")
         picks = {c.verb: c for c in _formed(w, OTHER, q) if (c.verb, c.subject) in {("commit", pid), ("evade / defy", "rec:cv_c")}}
         scored[feel] = {v: stance_term(p, c, w.fixtures) for v, c in picks.items()}
+        mint = lambda *a: ":".join(a)
+        for order in (("commit", "evade / defy"), ("evade / defy", "commit")):      # both take now that neither is drawn, so one stretch packs one
+            done = [a.verb for sc in pack_scenes(p, [picks[v] for v in order], 5, w.fixtures, mint) for a in sc.acts]
+            assert done == [order[0]], (order, done)
     assert scored[1]["commit"] > 0 > scored[-1]["commit"] and scored[1]["evade / defy"] < 0 < scored[-1]["evade / defy"], scored
     _no_die(monkeypatch)
     out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="yes", actor=OTHER, verb="commit", payload={"subject": pid}, form=WROTE)], contest_max_depth=w.fixtures.get("contest_max_depth"))

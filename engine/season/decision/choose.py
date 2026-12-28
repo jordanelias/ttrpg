@@ -210,8 +210,8 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     # ED-FA-0059: an answer to a writ is regarded toward whoever HIS OWN ledger names as holding the seat that sent it (else the seat id), not toward the paper.
     sent_by = (getattr(c, "operands", None) or {}).get(ISSUER_SEAT_KEY)        # a bare stand-in candidate carries no operands
     if sent_by is not None:
-        # v19 REGARD: an offer of terms names its maker, not a seat (`(maker,)`, `world_q.questions_for`): regarded as they are
-        return sent_by[0] if isinstance(sent_by, tuple) else _sender_of(p, sent_by, memo)
+        # v19 REGARD: an offer of terms names its maker, not a seat (`(maker, paper)`, `world_q.questions_for`): regarded as they are
+        return sent_by[0] if isinstance(sent_by, tuple) else _sender_of(p, sent_by, memo)      # `(maker, paper)`
     # B10.69 (`17_CENSUS_C1A_02` W4, carrying B10.11's omission): at `beneficiary` the regard is read toward the person the act is done FOR
     # (`beneficiary_of`: the row's `beneficiary:` carrier, `to` reading the candidate's `to` operand), not its subject. A row declaring `none`,
     # one whose carrier did not bind, and one whose beneficiary is the actor himself (`actor`) read the subject, so those rows are `declared`'s.
@@ -253,6 +253,8 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
     if subject not in memo:
         memo[subject] = regard(p, subject, fx)
     r = _bounded(memo[subject], clamp)
+    if isinstance((getattr(c, "operands", None) or {}).get(ISSUER_SEAT_KEY), tuple):      # v19 REGARD: what is thought of the maker ADDS to what is thought of the thing offered
+        r = _bounded(memo[subject] + regard(p, c.subject or "", fx), clamp)
     if arm == "regard":
         return r
     # AN ACT ON ONESELF SCORES NO REGARD (workplan v17 CHOOSE/1; verb design change 10): liking oneself is no reason to train or speak out, and it outweighed every other act.
@@ -1576,7 +1578,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if leans is not None and any(not put_off(sc.acts[0].payload) for sc in scenes) and not leans(c):
             continue
         payload, seat = _payload_of(c), seat_of(p, c)
-        chance = opportunity_key(c.verb, c.subject, payload)
+        offer = (c.operands or {}).get(ISSUER_SEAT_KEY)
+        chance = ("offer", offer[1]) if isinstance(offer, tuple) else opportunity_key(c.verb, c.subject, payload)      # v19 REGARD: a yes and a no to one offer are one answer, the first he packs
         if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
             continue
         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)

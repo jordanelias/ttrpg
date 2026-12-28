@@ -6516,17 +6516,15 @@ def terms_in_hand(w: World, p: Person) -> tuple:
 
 
 def accepts_offer(w: World, a: Act) -> bool:
-    """IS `a` A YES TO A PAPER OF TERMS THAT STANDS BEFORE THE ACTOR (v19 REGARD): a `pledge_sourced` verb on terms a covenant addressed to him names, which he has read and not refused.
-    Nobody needs luck to say yes to what is offered him: it takes no draw, as a no takes none. Read by the fold, `_contest` and the chooser's odds."""
+    """IS `a` A YES TO AN OFFER THAT STANDS BEFORE THE ACTOR (v19 REGARD): a `pledge_sourced` verb on terms that ask him (`terms_in_hand`, the one owner of *what asks him*) or a war on which a
+    peace is offered him (`peace_offered`). Nobody needs luck to say yes to what is offered: it takes no draw, as a no takes none. Read by `_grade` and the chooser's odds."""
     terms, who = (a.payload.get("subject") if isinstance(a.payload, dict) else None), w.persons.get(a.actor)
-    if a.verb not in PLEDGE_SOURCED or who is None:
-        return False
-    return any(a.actor in addressees_of(w.records[rid].subject_matter) and paper_read(who, rid) and rid not in answered_writs(who) for rid in _covenants_on(w, terms))
+    return a.verb in PLEDGE_SOURCED and who is not None and (terms in terms_in_hand(w, who) or terms in peace_offered(w, who))
 
 
 def declines_offer(w: World, a: Act) -> bool:
     """IS `a` A NO TO A PAPER OF TERMS (v19 DECLINE): a refusing answer (`person_q.REFUSING_ANSWERS`) on a Record a `terms_drafted` verb minted. It is no defiance of an order: it takes no draw
-    (there is no nerve to find, as for a maker's own hand-over) and reports `terms.declined`, never `compliance.withheld`. Read by the fold, `_contest` and the chooser's odds."""
+    (there is no nerve to find, as for a maker's own hand-over) and reports `terms.declined`, never `compliance.withheld`. Read by `_grade`, the fold and the chooser's odds."""
     rid = a.payload.get("subject") if isinstance(a.payload, dict) else None
     return a.verb in REFUSING_ANSWERS and rid in w.records and minting_verb(w, rid) in TERMS_DRAFTED
 
@@ -10593,8 +10591,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
         out[:1] = [replace(out[0], hearings=hearings)]
     # ED-FA-0059: AND THE SEAT THAT SENT EACH WRIT HE MAY ANSWER rides the question (`Question.issuers`), so the answer's regard is read toward who he believes holds it.
     # v19 REGARD: AND THE MAKER OF EACH OFFER OF TERMS THAT ASKS HIM, beside the paper (which refuses it) and its terms (which accept it): a letter is signed. A maker stands as `(maker,)`, a seat as itself. After the writs, so a held
-    # paper of terms is regarded through its maker and not its seat; of several offers on the same terms the last by id speaks.
-    makers = tuple((i, (maker,)) for rid in terms_asking if rid in w.records and (maker := issuer_of(w, rid)) is not None for i in (rid, w.records[rid].subject_matter.get("terms")))
+    # paper of terms is regarded through its maker and not its seat. The entry is `(maker, paper)`, so that a yes (on the terms) and a no (on the paper) are known for one answer
+    # (`decision/choose.py::pack_scenes`); of several offers on the same terms the newest speaks. A forged paper names nobody.
+    makers = tuple((i, (maker, rid)) for rid in sorted((r for r in terms_asking if r in w.records), key=lambda r: (made_at(w, r) or 0, _made_day(w, r), r))
+                   if minting_verb(w, rid) in TERMS_DRAFTED and (maker := issuer_of(w, rid)) is not None for i in (rid, w.records[rid].subject_matter.get("terms")))
     if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None) + makers):
         out[:1] = [replace(out[0], issuers=issuers)]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
