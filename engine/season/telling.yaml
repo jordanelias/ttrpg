@@ -462,6 +462,24 @@ occasions:
   recall: "someone under them had defied them once too often"
   peace_offered: "peace had been offered"
 
+# The pursuit that spoke loudest for the act (`decision/choose.py::cared_for`; `engine/substrate/descriptors.py::PURSUITS`), each a clause after "because".
+pursuits:
+  virtue: "they hold to what is right"
+  honour: "their honour asked it of them"
+  liberty: "they want to be free of others"
+  justice: "they want justice done"
+  wealth: "they want wealth"
+  reputation: "they mind their good name"
+  scholastics: "they want to know and to teach"
+  stability: "they want order kept"
+  individuality: "they go their own way"
+  community: "their people matter to them"
+  doctrine: "their faith asks it"
+  happiness: "they want to live well"
+  family: "their family matters to them"
+  love: "of someone they love"
+  stewardship: "they look after what is in their charge"
+
 # How large an event reads in a season's telling: the season tells its largest first, a kind with no row is told only as the cause of another. `capital` is added
 # where the place is the seat of a land (the geography file's settlement type `Seat`), so a capital's fall reads larger than a failed lesson.
 weights:
