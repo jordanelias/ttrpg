@@ -51,7 +51,7 @@ from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLA
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named
-from .state.gate import claim_titles, purview_reaches
+from .state.gate import BENCH_BASIS, claim_titles, purview_reaches
 from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
@@ -767,24 +767,32 @@ def taken_place(w: "World", e) -> Optional[str]:
     return place if place in w.rungs or (e.kind == "rung.razed" and place is not None) else None      # a razed town is gone, and still named to its lord
 
 
+def _the_dead(w: "World", e) -> set:
+    """WHO A `person.died` EVENT SAYS DIED: its subjects who are persons no longer, whatever field each death wrote (a fight writes `body`, hunger `exists`)."""
+    return {c.subject for c in e.changes if c.subject and c.subject not in w.persons}
+
+
 def _lords_of(w: "World", place: str, at: int, taker: str) -> set:
-    """WHOSE `place` WAS when it was taken at tick `at`: the holders, `taker` aside, of the nearest rung above it (or itself) that has any -- a town has no hold of its own, and the lord of the land
-    governs it; edges the deed itself closed (a razing closes the town's own `contain`) still count."""
-    rung, seen = place, set()
+    """WHOSE `place` WAS when it was taken at tick `at`, and who judges there, `taker` aside: the holders of the nearest rung above it (or itself) that has any -- a town has no hold of its own,
+    and the lord of the land governs it -- and the Lord of its territory, who holds the seat there that grants `determine` (ED-FA-0106: a plea is judged there before it climbs). Edges the deed
+    itself closed (a razing closes the town's own `contain`) still count."""
+    rung, seen, land, judge = place, set(), set(), set()
     while rung is not None and rung not in seen:
         seen.add(rung)
-        out = {t.subject for t in w.tenures if t.kind == "hold" and t.object == rung and t.until in (None, at) and t.subject != taker}
-        if out:
-            return out
+        held = [t for t in w.tenures if t.kind == "hold" and t.until in (None, at) and t.subject != taker]
+        if not land:
+            land = {t.subject for t in held if t.object == rung}
+        if (r := w.rungs.get(rung)) is not None and r.kind == "territory":
+            judge = {t.subject for t in held if BENCH_BASIS in t.granted_acts and (seat := w.offices.get(t.object)) is not None and seat.rung == rung}
         rung = next((t.object for t in w.tenures if t.kind == "contain" and t.subject == rung and t.until in (None, at)), None)
-    return set()
+    return land | judge
 
 
 def told_of(w: "World", e) -> frozenset:
     """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
     in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a town taken, razed or entered, whoever holds it. Empty for every other Event."""
     if e.kind == PERSON_DIED:
-        dead = {c.subject for c in e.changes if c.field == "exists" and c.subject}
+        dead = _the_dead(w, e)
         gone = {o for d in dead for o in w.estates.get(d, {}).get("objects", ()) if o in w.offices}     # their own edges left with them; the estate keeps what they held
         out = {t.subject for t in w.tenures if t.kind in TIE_KINDS and t.object in dead | gone and t.until in (None, e.emitted_at)}
         # and whoever holds a title that may claim a seat the death emptied
@@ -809,7 +817,7 @@ def quarrel_heir(w: "World", e) -> Optional[tuple]:
     """AFTERMATH (v19; part 11 §2 step 5): `(heir, ((subject, predicate, value), ...))`: who takes up the dead's strongest wrong, as settled at the death (`World.remove_person`), or `None`."""
     if e.kind != PERSON_DIED:
         return None
-    return next((got for c in e.changes if c.field == "exists" and c.subject and (got := (w.estates.get(c.subject) or {}).get("quarrel")) is not None), None)
+    return next((got for dead in sorted(_the_dead(w, e)) if (got := (w.estates.get(dead) or {}).get("quarrel")) is not None), None)
 
 
 def _within(w: "World", reach: str, at: str, here: str) -> bool:

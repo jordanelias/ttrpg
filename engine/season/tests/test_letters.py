@@ -516,3 +516,28 @@ def test_the_heir_of_a_killing_can_name_the_killer():
     p.stance.append((WHO, 2.0, 1.0))
     got = PQ.strongest_wrong(p, SeasonDriver(_world()).w.fixtures, 0, {"p_mid", WHO})
     assert got is not None and got[0] == "p_mid" and (WHO, PQ.HAND_PREDICATE, "p_mid") in got[1], got
+
+
+def test_a_death_in_a_fight_is_owed_like_any_other():
+    """A fight's death is written on `body`, not `exists`: whom it touches are told all the same."""
+    from .. import epistemic as EP
+    from ..data.rosters import FELLED, UNTOUCHED
+    from .test_cp_t03_02_band_ending_and_body import BYSTANDER, SUBJECT, _fight
+    w, out, _ = _fight(UNTOUCHED, FELLED)
+    died = next(e for e in out if e.kind == "person.died")
+    w.add_tenure(Tenure("t_tie", BYSTANDER, SUBJECT, "tie", since=0))
+    assert SUBJECT not in w.persons and BYSTANDER in EP.told_of(w, died)
+
+
+def test_the_judge_over_a_town_is_owed_it_when_it_is_besieged():
+    """The lord of the land and the lord who judges there are told, though only the siege is laid."""
+    from .. import epistemic as EP
+    from ..state.carriers import Office
+    w = _world()
+    w.add_tenure(Tenure("t_land", DUKE, "D", "hold", since=0))
+    w.rungs["D"].kind = "territory"
+    w.offices["off_lord"] = Office("off_lord", "Lord", "D", ["determine"], faction="Valorsmark")
+    w.add_tenure(Tenure("t_bench", "p_low", "off_lord", "hold", since=0))
+    w.acts.append(Act("m", "p_mid", "march", payload={"subject": FAR}))
+    w.log.append(e := Event("ev_s", "siege.pressed", [], ["m"], 0, day=1))
+    assert EP.told_of(w, e) == {DUKE, "p_low"}

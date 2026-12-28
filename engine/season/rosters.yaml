@@ -493,9 +493,9 @@ rosters:
   taken_kinds:
     source: "v19 AFTERMATH (card; decision D4: town-fall news to its lord uses the same riders)"
     note: >-
-      THE KINDS THAT TAKE, RAZE OR ENTER A PLACE (the act's `subject`): owed by name to whoever holds it, who is told which place (`epistemic.told_of`), and it is their occasion `fallen`
+      THE KINDS THAT TAKE, RAZE, ENTER OR BESIEGE A PLACE (the act's `subject`): owed by name to whoever holds it, who is told which place (`epistemic.told_of`), and it is their occasion `fallen`
       (`world_q.towns_lost`). [ASSUMPTION; medium; Jordan to correct: an unopposed entry counts.]
-    values: [rung.seized, rung.razed, field.unopposed, army.arrived, field.won]     # `field.won`: who held the ground is told they lost it
+    values: [rung.seized, rung.razed, field.unopposed, army.arrived, field.won, siege.pressed]     # `field.won`: who held the ground is told they lost it
 
   unannounced_kinds:
     source: "v19 NEWS (decision D4)"
