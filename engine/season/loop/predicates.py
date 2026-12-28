@@ -32,6 +32,7 @@ from ..queries.world_q import CLAIM_MOOD, casus_ground, faction_props
 from ..queries.world_q import confirming_resolutions
 from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate, asked again by `_eff_succeed`
 from ..queries.world_q import WorldReader         # v17 COURTS/2: the one reading of `with`, asked by `_req_interrogate`
+from ..queries.world_q import waiting_matters     # v19 COURT: what `_req_convene` asks
 from ..data.rosters import CASUS_GROUNDS     # the trace's list of the grounds asked; which holds is `casus_ground`'s
 from ..state.carriers import Office, operand_of, subject_of
 from ..trace_log import TRACE
@@ -898,8 +899,6 @@ def _req_convene(w: "World", a: "Act") -> bool:
     when = int(d.get("when", w.tick + 1))
     if when < w.tick:
         return _refuse("a convene for a past date", f"{a.actor} for {when} at {w.tick}")
-    if d.get("subject") is None:
-        return True                        # §6.2's carve-out: tested on the RAW key, before the read below
     subject = subject_of(a)                # a non-string `subject` (a list is unhashable) reads as "": refused, never raised
     r = w.rungs.get(subject)
     if r is None:
@@ -912,6 +911,8 @@ def _req_convene(w: "World", a: "Act") -> bool:
     seat = w.offices.get(a.via)
     if seat is not None and not scope_reaches(w, seat, subject):
         return _refuse("a convene outside the seat's ground", f"{a.actor} through {a.via} at {subject!r}")
+    if not waiting_matters(w, subject):      # v19 COURT (D2): a court is called only where something waits
+        return _refuse("a convene with nothing waiting to be heard", f"{a.actor} at {subject!r}")
     return True
 
 

@@ -27,11 +27,10 @@ from __future__ import annotations
 from typing import Optional
 
 from .. import manifest
-from ..data.rosters import SUBTREE_OCCUPATION_KINDS
 from ..data.verbs import VERB_TABLE, VerbRow
 from ..manifest.registry import OPPOSED_BY_HOLDER, OPPOSED_BY_KEEPER
 from ..queries.world_q import (
-    ancestry, field_defender, governing_hold, hold_force, is_field_kind, march_origin, marching, held_in_place, place_of, seat_people_at, standing_at,
+    ancestry, field_defender, governing_hold, hold_force, is_field_kind, march_origin, marching, marching_host, may_march, held_in_place, place_of,
 )
 from .predicates import office_named_by
 from ..state.carriers import Act, Event
@@ -157,7 +156,9 @@ def sides_of(w: World, a: Act, target: Optional[str],
         # v17 M.D7: AN ARMY THAT HAS COME UP IS WHO SET OUT WITH IT, and nobody who came to its old station since.
         host = [p.id for p in w.persons.values() if (on := marching(p)) is not None and on.id == a.id]
         if host:
-            return (sorted(p for p in host if not held_in_place(w, p)), field_defender(w, a.via, target), target)
+            # WAR/4 asked again the day the army comes up: its commander may have died on the road, and names alone take nothing
+            up = sorted(p for p in host if not held_in_place(w, p))
+            return (up if may_march(w, faction, up) else [], field_defender(w, a.via, target), target)
         # ED-IN-0306 phase 5: the origin is the nearest place a march can reach in the actor's home chain -- a
         # settlement for anyone housed in one, the territory itself for an army that has arrived at it and so lives
         # there (`world_q.march_origin`, the one owner since CP-T04-02). A
@@ -167,16 +168,13 @@ def sides_of(w: World, a: Act, target: Optional[str],
         # (`world_q.seat_people_at`), retainers fighting beside the faction. A TERRITORY ORIGIN IS NOT WIDENED: it keeps
         # `standing_at`'s faction-only reading, so an army that has arrived at one carries its members on and leaves its
         # sworn men behind -- named, not settled (the item's WHERE is the settlement union).
-        origin = march_origin(w, a.actor)
-        if not (origin and faction):
-            claimants = []
-        elif w.rungs[origin].kind in SUBTREE_OCCUPATION_KINDS:
-            claimants = seat_people_at(w, a.via, origin)
-        else:
-            claimants = standing_at(w, origin, faction)
+        claimants = marching_host(w, a.actor, a.via)
         # v9 SC-03a (#453 §10.4 step 3, K-53): A PRISONER IS NOT IN THE ARMY: every claimant holding a live `detain` is excluded (`world_q.restrained`, the custody's one read), order
         # kept, as the readings above and the defenders' `mustered` (B22.35) leave him out.
         claimants = [p for p in claimants if not held_in_place(w, p)]
+        # WAR/4: A MARCH NEEDS MEN. A host of people of name alone is nobody: the row's empty-army refusal answers it
+        if not may_march(w, faction, claimants):
+            claimants = []
         # THE STAKE IS DERIVED AT THE DESTINATION, NEVER DECLARED (#453 §9.6 code edit (i), H-151's
         # reverted fix restored): `holder == mine` -- a relocation (or, if an enemy march follows, a
         # defence) -- and `holder is None` -- arrival at unheld land, no title write (H-166) -- both

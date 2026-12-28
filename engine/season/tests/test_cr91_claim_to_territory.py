@@ -18,6 +18,10 @@ from engine.season.state.carriers import Act
 from ._dispatch_realm import realm_seating_dispatch
 from .test_cp_t09_declare import _declare_candidates, _fold
 from .test_march import _occupy, _seize_kinds
+import pytest
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 HAF, CROWN, VAR = "fac_hafenmark", "fac_valorsmark", "fac_varfell"
 DUCHESS, DUCHY_SEAT = "p_npc_050", "off_duchess_hafenmark"      # Hafenmark's head, seated in a seat granting `dispatch` (CR-86: sworn to `off_king`)

@@ -477,6 +477,23 @@ class GrievanceParts(NamedTuple):
     total: float
 
 
+def strongest_wrong(p: Person, fx, tick: int, among) -> Optional[tuple]:
+    """AFTERMATH (v19): `(referent, ((subject, predicate, value), ...))`: whom, of the persons `among` (a quarrel is with a person), `p` holds the most against (`grievance_against`'s deed half) on claims
+    they still hold, and those claims: the grounds (`dispute_grounds`) with the sighting or blow that names their doer (`deed_doer`'s); or `None`. Read at their death, for whoever takes up their quarrel."""
+    ranked = sorted(((grievance_against(p, r, fx, tick).deeds, r) for r in _filed(p.ledger).deeds if r in among and r != p.id), reverse=True)
+    for worth, r in ranked:
+        if worth <= 0.0:
+            break
+        grounds = set(dispute_grounds(p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
+                                      fx.get("kin_bond"), grievance_fade(fx, tick)))
+        ground = [c for c in p.ledger if c.id in grounds]
+        if ground:
+            at = {(c.subject, c.when, c.lap, c.chain) for c in ground}
+            named = [c for c in p.ledger if c.predicate in (SEEN_PREDICATE, HAND_PREDICATE) and (c.subject, c.when, c.lap, c.chain) in at]
+            return r, tuple(dict.fromkeys((c.subject, c.predicate, c.value) for c in ground + named))
+    return None
+
+
 def grievance_fade(fx, tick: int) -> tuple:
     """B51.08: `(tick, decay)`, what a grievance reader (`_deed_grievance`, `holds_dispute`, `grievance_against`) reads his claims at: `tick` and
     `Fixtures.claim_decay()` while `Fixtures grievance_fades` is on, else `(0, 0)` (a claim reads as deposited, the control and the revert).
@@ -1062,7 +1079,7 @@ def _kind_engages(kind: str, affiliation: str) -> bool:
 
 def _kind_cells(kind: str, affiliation: str) -> list:
     """`affiliation`'s `engagement` cell for each verb row that emits `kind`, in table order (`[]` where no row emits it)."""
-    return [engagement(v, affiliation) for v, r in _verbs.VERB_TABLE.items() if kind in r.emits]
+    return [engagement(v, affiliation) for v, r in _verbs.VERB_TABLE.items() if kind in r.emits and kind != TERMS_DECLINED]      # v19 DECLINE: an offer turned down engages no creed
 
 
 def kind_engagement_sign(kind: str, affiliation: str) -> int:
@@ -1423,6 +1440,24 @@ def _lean(axis_w: dict, kind: str) -> float:
     """`Σ_axis axis_w[axis] · align_kind(kind, axis)`: how pursuits projected to `axis_w` lean on a
     deed of `kind`. One owner for the unpaired (`deed_valence`) and the paired (IN-58) scoring."""
     return ltr_sum(axis_w[ax] * _verbs.align_kind(kind, ax) for ax in _AXES)
+
+
+def terms_worth(p: Person, content, predicate) -> float:
+    """WHAT THE TERMS OF AN OFFER ARE WORTH TO `p` (v19 ASKED): what is given him less what is asked of him, each deed weighed by how they lean on it (`_lean`, the reading the draw made of a
+    sworn Proposition's `predicate`, kept here as it was). `content` is what they read of the paper; its form's clauses say the rest (`instruments.yaml`): ASKED, each `due` of the grantee's,
+    counted once however often it falls (by the year, rent made refusal the commoner answer to a lease); GIVEN, each deed the grantor forbears. A deed they lean toward weighs less to give; one they lean against is worth more to be spared.
+    What an `accord` asks, land bound, is no clause, so it reads here as all gift. `0.0` for a paper of no form. [ASSUMPTION; medium; Jordan to correct -- no amount is written into an instrument, so a clause counts and is priced neither by size nor by how often it falls; revert: return `0.0`.]"""
+    form = INSTRUMENTS.get((content or {}).get(FORM_KEY))
+    if form is None:
+        return 0.0
+    axes = projected_axes(p)
+
+    def weighs(kind: str) -> float:
+        return max(0.0, 1.0 - _lean(axes, kind))
+    asked = ltr_sum(weighs(c.kind) for c in form.due if c.by == "grantee")
+    given = ltr_sum(weighs(c.kind) for c in form.forbears if c.by == "grantor")
+    against = max(0.0, -_lean(axes, predicate)) if isinstance(predicate, str) else 0.0
+    return given - asked - against
 
 
 class RegardParts(NamedTuple):
@@ -1898,11 +1933,11 @@ def opinion_terms(p: Person, expected: dict, engaged: tuple, regarded: tuple, fx
         `scar_weight_shift`) against `to_axes(expected)`, the faction's expected pursuit map
         (`data/goals.py::expected`, IN-69's owner). Already a cosine. `None` -- a side with no
         direction -- reads `0.0`, the salience precedent.
-      * `affiliation` -- the mean, over the `(affiliation, sign)` pairs in `engaged` (the poles the
+      * `affiliation` -- the SUM, held within `[-1, +1]`, over the `(affiliation, sign)` pairs in `engaged` (the poles the
         faction's own goals engage, and the side each takes; the caller reads them), of
         `sign * intensity / AFFILIATION_CEILING`: `p`'s held intensity on that pole (a held 0 and an
         absent pole read alike, 0) over the spine's ceiling. `0.0` for no pole. A
-        MEAN, not a sum, so the term stays on `[-1, +1]` however many poles a faction engages.
+        SUM, not a mean (v19 TWO STANDS): a power that stands for one faith and against its rival gives an opponent two reasons, not half of each; the clamp keeps the term on its range.
       * `regard` -- the mean, over the referents in `regarded` (the faction's head and the doers `p`'s
         own ledger names who are live members of it; the caller reads them, and membership is world truth), of `clamp(regard(p, x, fx) / STANCE_MAX,
         -1, 1)` -- `regard`, the one owner, normalised exactly as `queries/person_q.py::teller_weight`
@@ -1915,8 +1950,7 @@ def opinion_terms(p: Person, expected: dict, engaged: tuple, regarded: tuple, fx
     hold, mass = (fx.get("scar_hold"), fx.get("scar_primary_mass")) if fx is not None else (_CONTROL_SCAR_HOLD, _CONTROL_SCAR_MASS)
     cosine = pursuit_cosine_axes(projected_axes(p, shift, hold=hold, mass=mass), to_axes(expected or {}))
     held = p.conviction or {}
-    aff = (ltr_sum(sign * held.get(name, 0) / AFFILIATION_CEILING for name, sign in engaged) / len(engaged)
-           if engaged else 0.0)
+    aff = max(-1.0, min(1.0, ltr_sum(sign * held.get(name, 0) / AFFILIATION_CEILING for name, sign in engaged)))
     reg = (ltr_sum(max(-1.0, min(1.0, regard(p, x, fx) / STANCE_MAX)) for x in regarded) / len(regarded)
            if regarded else 0.0)
     return (0.0 if cosine is None else cosine), aff, reg
@@ -3115,9 +3149,20 @@ def addressed_to(said, pid) -> bool:
 #: THE ANSWERS TO A WRIT, as the kinds `comply`, `evade / defy` and a won `construe` emit (the claims a witness of the answer holds). The one home:
 #: `WRIT_ANSWERED_KINDS`, just below, is them as a set.
 COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD = "compliance.given", "compliance.withheld"
+#: v19 DECLINE: a no to an offer of terms. Not a refusal of an order: it reaches those there and the maker by post, opens no strife story, is charged as nothing and judged by nobody
+#: (`rosters.yaml: tables.alignment`'s `deed:terms.declined` cells).
+TERMS_DECLINED = "terms.declined"
 #: v17 M.D5: WORD THAT AN ORDER WAITS. No answer to it, so it is not among them: the order stays open, and left until it runs out it reads as silence (`world_q.order_ignored_by`).
 COMPLIANCE_DEFERRED = "compliance.deferred"
-WRIT_ANSWERED_KINDS = frozenset({COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, "terms.construed"})      # ORDERS/3: a won reading answers. The one spelling of them: `world_q` (the net) and `decision/choose.py::ANSWER_VERBS` import it
+WRIT_ANSWERED_KINDS = frozenset({COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, TERMS_DECLINED, "terms.construed"})      # ORDERS/3: a won reading answers. The one spelling of them: `world_q` (the net) and `decision/choose.py::ANSWER_VERBS` import it
+#: v19 DECLINE: the writ answer that says no (`evade / defy`): it is also how a paper of terms read by post is refused.
+REFUSING_ANSWERS = frozenset(v for v in _verbs.WRIT_ANSWERS if COMPLIANCE_WITHHELD in _verbs.VERB_TABLE[v].emits)
+
+
+def answered_writs(p: "Person") -> set:
+    """THE PAPERS `p` HAS ANSWERED BY THIS ROUTE (complied with, defied or refused, or read otherwise and won), by his own ledger (`WRIT_ANSWERED_KINDS`, his own doing): `writs_addressed` nets
+    them, the `awaiting` stem refuses a second answer, and a paper of terms he refused asks him nothing."""
+    return {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
 
 
 def suspicions(p: Person, admit=None) -> dict:
@@ -3699,7 +3744,7 @@ def telling_hearers(claims, actor, fx) -> tuple:
 
 def belief_contradicts(p: Person, row: "VerbRow", subject: str, operands: dict,
                        via: "str | None" = None, weigh=None,
-                       actor: "str | None" = None, tick: int = 0, decay: int = 0, fades: bool = False) -> bool:
+                       actor: "str | None" = None, tick: int = 0, decay: int = 0, fades: bool = False, why: "list | None" = None) -> bool:
     """§F1 clause 4 -- is `requires(verb)` KNOWN-FALSE from `p`'s OWN claims?
 
     ⚠ THE ASYMMETRY IS THE WHOLE POINT AND MUST NOT BE SOFTENED TO "requires holds". This returns
@@ -3762,8 +3807,11 @@ def belief_contradicts(p: Person, row: "VerbRow", subject: str, operands: dict,
     `False` is the reading above, exactly."""
     if (row.requires or "").strip() in NO_PRECONDITION:
         return False
-    return evaluate(row.requires_typed, LedgerReader(p.ledger, weigh, tick=tick, decay=decay, fades=fades),
-                    binding_of(p.id if actor is None else actor, operands, via)).value is False
+    said = evaluate(row.requires_typed, LedgerReader(p.ledger, weigh, tick=tick, decay=decay, fades=fades),
+                    binding_of(p.id if actor is None else actor, operands, via))
+    if said.value is False and why is not None:      # v19 OFFERS: what stops it: the cell's named conjunct, else the read that decided
+        why.append(said.failed or (said.observed[-1].predicate if said.observed else None))
+    return said.value is False
 
 
 def belief_denies(p: Person, subject: str, stem: str, weigh=None, tick: int = 0, decay: int = 0, fades: bool = False) -> bool:

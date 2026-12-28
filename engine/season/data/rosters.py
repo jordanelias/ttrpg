@@ -1785,6 +1785,8 @@ def check_event_reach(mapping: dict, rung_kinds, strata) -> dict:
 
 EVENT_REACH_ROWS = check_event_reach(roster_map("witness_channels", "event_reach"), RUNG_KINDS, STRATA)
 UNANNOUNCED_KINDS = frozenset(roster("unannounced_kinds"))
+TAKEN_KINDS = frozenset(roster("taken_kinds"))
+TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:
 # pursuit_roster`, exported behind a blocking `--check`). `roster("pursuits")` resolves to the same
 # set through `from_descriptor:` -- two routes, one owner; a third route carrying its own literal is
@@ -1795,6 +1797,12 @@ _refusing_poles()      # CR-21 (H-146): refuse a typo'd or malformed refusing po
 # IN-08 H10: the religious affiliations `Person.conviction` is keyed on, through the same pointer
 # (`from_descriptor: affiliation_roster`); its intensity bounds are the leaf's.
 AFFILIATIONS = roster("affiliations")
+#: v19 DIVIDED TOWNS: the faith's two rival creeds, the split `world_q.creed_divide` reads.
+FAITH_CREEDS = roster("faith_creeds")
+if len(FAITH_CREEDS) != 2 or not FAITH_CREEDS <= AFFILIATIONS:
+    raise Unspecified(f"rosters.yaml `faith_creeds` is {sorted(FAITH_CREEDS)}, not two `affiliations` members", "rosters.yaml -- faith_creeds",
+                      needs="exactly two members of the `affiliations` roster",
+                      law="v19 DIVIDED TOWNS -- a split is between two creeds a crowd can hold; a name no one holds would read every town as undivided")
 QUESTION_SOURCES = roster("question_sources", ordered=True)
 
 
@@ -2533,6 +2541,8 @@ ARRIVAL_ONLY_KINDS = roster("arrival_only_kinds")
 JOURNEY_VERBS = roster("journey_verbs")
 #: WOUNDS: what a person near death does not do, beside a journey (`decision/options.py::opening_set`).
 BED_VERBS = roster("bed_verbs")
+#: FORGERY: the operand a forged paper carries of the person it is to be handed to (`decision/options.py` forms it, `decision/choose.py::pack_scenes` hands it over).
+SHOWN_KEY = "show"
 #: WOUNDS: what takes a body, which a person near death does not do (`bed_verbs`' note; a prisoner is not bound by it).
 SICKBED_VERBS = roster("sickbed_verbs")
 #: B03.68 (`09_WR_threadwork_module` edit 3): THE THREAD OPERATIONS -- the closed set of the names of the workings a

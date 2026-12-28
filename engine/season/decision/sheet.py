@@ -169,6 +169,7 @@ class DevelopmentSheet:
     asked_index: int = 0         # B34.16: the place in `View.questions` of the question the sheet is ranked for (`question` is that question; 0 is the shipped ranking)
     terms: tuple = ()            # v19 PAGE: the `score_terms` of each candidate, as that ranking summed them; `offer` reads them here and does not rank again
     withheld: tuple = ()         # v19 PAGE: what that walk declined on his own state, `(verb, subject, unmet)`
+    ruled_out: tuple = ()        # v19 OFFERS: what it ruled out on what he believes, `(verb, subject, the clause that stops it)`
 
 
 def holdings_pairs(tenures: Sequence[Any]) -> tuple:
@@ -199,7 +200,8 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
     chooser is untouched, and a space built with no `ask` is `make_chooser`'s control as before. An index outside `asked` is refused (`Forbidden`)."""
     watched: list = []
     declined: list = []
-    rank = make_ranker(fx, verbs, draw, lambda _p, _q, ranked, terms, _sampled: watched.append((ranked, terms)), declined)
+    ruled: list = []
+    rank = make_ranker(fx, verbs, draw, lambda _p, _q, ranked, terms, _sampled: watched.append((ranked, terms)), declined, ruled)
 
     def space(p: PersonInterior, v: View, s: Any, ask_budget: Callable[[], int], auto: Any = None) -> list:
         q = getattr(v, "question", None)
@@ -215,6 +217,7 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
             q = v.questions[at]
         watched.clear()
         declined.clear()
+        ruled.clear()
         cands = road_to_court(rank(p, _asked_on(v, q) if at > 0 else v), getattr(n, "court", None))
         terms_of = {id(c): t for c, t in zip(*watched[-1])} if watched else {}
         sheet = DevelopmentSheet(p.id, v, q, tuple(copy.deepcopy(c) for c in cands), n, frozen(p.capability),
@@ -223,7 +226,8 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
                                  holdings_pairs(p.tenures),
                                  decisiveness(p, fx.get("scar_weight_shift"), hold=fx.get("scar_hold"), mass=fx.get("scar_primary_mass")), at,
                                  tuple(tuple(terms_of.get(id(c)) or (0.0,) * len(TERM_NAMES)) for c in cands),
-                                 tuple(d for d in declined if verbs is None or d[0] in verbs))
+                                 tuple(d for d in declined if verbs is None or d[0] in verbs),
+                                 tuple(d for d in ruled if verbs is None or d[0] in verbs))
         chosen = [int(i) for i in pick(sheet)]
         if len(set(chosen)) != len(chosen) or any(not 0 <= i < len(cands) for i in chosen):
             raise Forbidden(f"{p.id}'s pick {chosen} is not a selection from the {len(cands)} candidates "
@@ -333,6 +337,7 @@ class WithheldRow:
 class Offer:
     rows: tuple          # make_ranker's order
     withheld: tuple      # own-state declines only
+    ruled_out: tuple = ()      # v19 OFFERS: ruled out by belief (`WithheldRow`, `unmet` the clause that stops it)
 
 
 def offer(p: PersonInterior, sheet: DevelopmentSheet, reach: Callable[..., Reach] = row_reach) -> Offer:
@@ -345,7 +350,7 @@ def offer(p: PersonInterior, sheet: DevelopmentSheet, reach: Callable[..., Reach
     rows = tuple(OfferRow(copy.deepcopy(c), _occasion_of(asked, c.subject), tuple(t),
                           None if odds is None else chance_well(p, c, odds), reach(c.verb, _payload_of(c), seat_of(p, c)))
                  for c, t in zip(sheet.candidates, sheet.terms, strict=True))
-    return Offer(rows, tuple(WithheldRow(*d) for d in dict.fromkeys(sheet.withheld)))
+    return Offer(rows, tuple(WithheldRow(*d) for d in dict.fromkeys(sheet.withheld)), tuple(WithheldRow(*d) for d in dict.fromkeys(sheet.ruled_out)))
 
 
 # ACCOUNT (B34.03) -- what he has learned since a point, from his own ledger and nothing else. `AccountRow` and `account` live in `queries/person_q.py`
