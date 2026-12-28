@@ -179,9 +179,9 @@ def test_a_person_absent_from_the_world_reads_zero():
     assert W.commensurate(w, NEAR, TELLER) == 1, "fixture: the pair is live when both are present"
 
 
-@pytest.mark.stretches(1)
+@pytest.mark.stretches(2)
 def test_the_realm_reaches_commensurate_at_the_value_given_and_never_at_the_control(monkeypatch):
-    """THE CONTROL AND ITS LIVE ARM, on the realm, seed 0, one season of one stretch. At `regime_gain` 0 (set explicitly) `commensurate` is replaced by a raise and the run completes:
+    """THE CONTROL AND ITS LIVE ARM, on the realm, seed 0, one season of two stretches (nobody tells anything in the first). At `regime_gain` 0 (set explicitly) `commensurate` is replaced by a raise and the run completes:
     no told deposit read an affiliation. At 0.5 the same run calls `commensurate` (counted, through the real function) and ends at another hash, so the realm does reach the told
     site and the control was not vacuous. (Which hash the shipped realm ends at is `test_go07_canonical_digest.py`'s.)"""
     def _boom(*a, **k):

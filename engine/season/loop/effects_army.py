@@ -32,7 +32,7 @@ from engine.substrate import composition
 from ..data.requires import ARMY_STATE_STEMS, Observation
 from ..queries import world_q
 from ..queries.world_q import DESERTED_STEM, DISCHARGED_STEM, faction_holding
-from ..queries.inputs import ArmyCommand
+from ..queries.inputs import ArmyCommand, ArmyOptionsQuery
 from ..state.gate import NO_CHANGE, Change, Subject, may_levy
 from .effects_shared import _operand, _scaled, _share, effect_for, short_of
 
@@ -86,21 +86,74 @@ def _apply(w: "World", a: "Act", op: str, args: dict, kind: str, res: "Resolutio
     return Change((Subject.entity("records", rec.id, kind, observed=observed),), perform)
 
 
-def _levied_through_seat(w: "World", a: "Act", faction: str) -> tuple:
+def _levied_through_seat(w: "World", a: "Act", faction: str, raising: bool = False) -> tuple:
     """The cohorts the doctrine's step may raise or send home for this act: those the actor's seat may levy (`world_q.levy_cohorts`) THROUGH THE SEAT THE ACT NAMES (`a.via`, `may_levy`)."""
-    return tuple(c for c in world_q.levy_cohorts(w, a.actor) if may_levy(w, a.actor, a.via, c[0], faction))
+    return tuple(c for c in world_q.levy_cohorts(w, a.actor) if may_levy(w, a.actor, a.via, c[0], faction)
+                 and not (raising and world_q.barred_from_raising(w, faction, c[0])))
 
 
-def _step_facts(w: "World", a: "Act", rec, res: "Resolution | None") -> dict:
+def _step_facts(w: "World", a: "Act", rec, res: "Resolution | None", raising: bool = False) -> dict:
     """What the doctrine's step of `recruit` or `discharge_troops` reads of the world: the cohorts this seat may levy, the condition scale, the other armies, the band's share (`_share`, a Fraction)."""
-    return dict(cohorts=_levied_through_seat(w, a, rec.subject_matter["faction"]), full=w.fixtures.get("condition_scale"),
+    return dict(cohorts=_levied_through_seat(w, a, rec.subject_matter["faction"], raising), full=w.fixtures.get("condition_scale"),
                 others=world_q.other_army_records(w, rec.id), share=_share(res))
+
+
+def _unit_of(w: "World", a: "Act", base: dict, faction: str, args: dict, res: "Resolution | None", rid: str) -> dict:
+    """`base` with one new unit of `args['troop_type']`, filled `from` a place: of the `count` asked, the band's share come (one roll), no more than the people there can give, taken from each cohort
+    by its room. ValueError where nothing can be raised. [ASSUMPTION; Jordan to correct]"""
+    module, kind, count = composition.require(world_q.ARMY), args.get("troop_type"), args.get("count")
+    if not isinstance(count, int) or count < 1:
+        raise ValueError("a unit is asked for a whole number of men")
+    homes, full = world_q.residence_of(w), w.fixtures.get("condition_scale")
+    cohorts = tuple(c for c in _levied_through_seat(w, a, faction, raising=True) if args["from"] in world_q.ancestry(w, homes.get(c[0])))
+    others = world_q.other_army_records(w, rid)
+    rows = composition.require(world_q.ARMY_OPTIONS)(ArmyOptionsQuery(base, cohorts, full, others, "peace"))["raise"]
+    room = {c: n for c, t, n in rows if t == kind}
+    men = left = min(_scaled(count, res), sum(room.values()), world_q.unit_cap())      # a unit holds no more than the module's ceiling
+    if men < 1:
+        raise ValueError("no man there can be raised for that kind")
+    name = args.get("name") or next(f"{kind}-{i}" for i in range(1, len(base["units"]) + 2) if f"{kind}-{i}" not in {u["name"] for u in base["units"]})
+    new = module(ArmyCommand(base, "form", {"name": name, "troop_type": kind}))
+    facts = {c: (wt, sites) for c, wt, sites in cohorts}
+    for c in sorted(room):
+        n = min(left, room[c], -(-men * room[c] // sum(room.values())))
+        if n > 0:
+            new = module(ArmyCommand(new, "recruit", {"cohort": c, "troop_type": kind, "count": n, "weight": facts[c][0], "sites": facts[c][1], "full": full, "others": others}))
+            new = module(ArmyCommand(new, "assign", {"name": name, "cohort": c, "count": n}))
+            left -= n
+    return new
+
+
+def _raise(w: "World", a: "Act", rec, args: dict, res: "Resolution | None") -> Change:
+    """RAISE TROOPS INTO UNITS IN ONE ACT (v19 ARMIES): the unit an order names (`_unit_of`), or, naming nothing, the doctrine's step, its men formed and assigned in the same act so none waits on paper.
+    The one other writer of an army beside `_apply` (several module commands, one Change); it reads and observes as `_apply` does."""
+    module, faction = composition.require(world_q.ARMY), rec.subject_matter["faction"]
+    base, deserted = world_q.army_read(w, rec)
+    try:
+        if args:
+            new = _unit_of(w, a, base, faction, args, res, rec.id)
+        else:
+            new = module(ArmyCommand(base, "recruit", _step_facts(w, a, rec, res, raising=True)))
+            if new != base:
+                new = module(ArmyCommand(module(ArmyCommand(new, "form", {})), "assign", {}))
+    except ValueError as why:
+        return short_of(a, str(why))
+    if new == base:
+        return short_of(a, "nobody there can be raised now")
+    state = world_q.army_state(w, rec.id, a.actor, new)
+    observed = (tuple(Observation(rec.id, f"{DESERTED_STEM}{unit}", n) for unit, _c, n in deserted)
+                + tuple(Observation(rec.id, f"{stem}:{a.actor}", state[stem]) for stem in ARMY_STATE_STEMS))
+
+    def perform() -> None:
+        rec.subject_matter = new
+    return Change((Subject.entity("records", rec.id, "army.recruited", observed=observed),), perform)
 
 
 @effect_for("recruit")
 def _eff_recruit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """RAISE TROOPS: `count` of `troop_type`, drawn from the cohort Person `cohort`, into the army's trained pool; or, naming no command, THE DOCTRINE'S STEP (`armyrecord.step`): the army raised toward its target,
-    from the cohorts the act's seat may levy, each count scaled by the band's share and rounded up.
+    """RAISE TROOPS. ONE ORDER RAISES A UNIT (v19 ARMIES): `troop_type` and `count` `from` a territory (`name` optional), the men who come formed into a new unit; naming no command, THE DOCTRINE'S STEP
+    (`armyrecord.step`): the army raised toward its target from the cohorts the act's seat may levy, each count scaled by the band's share and rounded up, its men formed and assigned in the same act.
+    The narrower command `cohort`, `troop_type`, `count` puts that cohort's men into the trained pool, to be formed and assigned by hand.
 
     The spoken command's limit is the module's (`troop_types/recruitment.py::recruit_limit`): the cohort's weight bounds how many can
     be under arms, and the best Site of the troop type's own kind in the cohort's residence bounds how many of that
@@ -111,16 +164,16 @@ def _eff_recruit(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     rec = _army(w, a)
     if rec is None:
         return NO_CHANGE
-    args = _payload(a, "cohort", "troop_type", "count")
-    if not args:                                         # B22.21: no command named -- the doctrine's step; none to take is the module's decline (`muster_room`, G-04), refused under `write`
-        return _apply(w, a, "recruit", _step_facts(w, a, rec, res), "army.recruited", res)
+    args = _payload(a, "cohort", "troop_type", "count", "from", "name")
+    if not args or "from" in args:                       # no command: the doctrine's step (none to take is the module's decline, refused under `write`); `from`: a unit raised in one order
+        return _raise(w, a, rec, args, res)
     cohort = w.persons.get(args.get("cohort")) if isinstance(args.get("cohort"), str) else None
     # B21.59 (`06_FA_levy_through_the_seat_B` edit 3): men are levied THROUGH A SEAT -- the seat the act names (`a.via`) is a muster seat of the
     # army's faction whose purview reaches where the cohort lives (`may_levy`), beside `raisable_by` (the faction governs that ground, or the
     # cohort is committed to it: a Query, which the gate may not import).
     faction = rec.subject_matter["faction"]
     if (len(args) != 3 or cohort is None or not cohort.weight > 1
-            or not may_levy(w, a.actor, a.via, cohort.id, faction) or not world_q.raisable_by(w, cohort.id, faction)):
+            or not may_levy(w, a.actor, a.via, cohort.id, faction) or not world_q.raisable_by(w, cohort.id, faction) or world_q.barred_from_raising(w, faction, cohort.id)):
         return NO_CHANGE
     # B07.02 (18-A edit 5), B22.21: the turnout is the band's share of the `count` asked for (`_scaled`; no band, or a full one, is all of it): the one `task_fraction` table.
     if isinstance(args["count"], int):
@@ -162,7 +215,11 @@ def _eff_discharge_troops(w: "World", a: "Act", res: "Resolution | None" = None)
     if rec is None:
         return NO_CHANGE
     if not _payload(a, "cohort", "troop_type", "count"):
-        return _apply(w, a, "discharge", _step_facts(w, a, rec, res), "army.discharged", res)
+        facts, base = _step_facts(w, a, rec, res), world_q.army_read(w, rec)[0]
+        left = world_q.army_men(composition.require(world_q.ARMY)(ArmyCommand(base, "discharge", facts)))
+        if 0 < left < world_q.army_floor() <= world_q.army_men(base):       # a peace target under the least an army holds does not cut it below that [ASSUMPTION; Jordan to correct]
+            return short_of(a, "the army would be left too small to be one")
+        return _apply(w, a, "discharge", facts, "army.discharged", res)
     if not isinstance(cohort, str) or not may_levy(w, a.actor, a.via, cohort, rec.subject_matter["faction"]):
         return NO_CHANGE
     args = _payload(a, "cohort", "troop_type", "count")

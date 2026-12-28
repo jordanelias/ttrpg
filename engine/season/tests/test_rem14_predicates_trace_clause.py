@@ -27,6 +27,9 @@ from ..loop.sides import sides_of
 from ..state.carriers import Act, Office, Rung
 from ..trace_log import TRACE
 from ..state.world import World
+from ._before_walls import before_the_walls, give_men  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 
 @pytest.fixture(autouse=True)
@@ -143,6 +146,7 @@ def _case_march_at_a_non_marchable_target_traces_its_clause():
     """`sides_of`'s empty-claimants branch (answered later as `march.refused`). Control: a
     marchable settlement reaches the same function and traces nothing."""
     w = build_realm(0)
+    give_men(w, "p_npc_033", "off_spymaster")      # WAR/4: the control's host has men, or it is empty for want of soldiers and not of a marchable target
     a = Act(id="m1", actor="p_npc_033", verb="march", payload={"subject": "r_valoria"},
             via="off_spymaster")
     (sides, rows) = _rows_of(lambda: sides_of(w, a, "r_valoria", "a field"))

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import pytest
 
+from ._every_reason import every_reason
 from ..decision import assemble as _assemble
 from ..decision import options as _options
 from ..decision import choose as CH
@@ -50,7 +51,8 @@ def test_oblige_forms_only_on_a_seat_of_a_faction_he_is_in():
     assert narrowed >= 40, "the control: most persons were told of seats outside their faction, so the narrowing is what removed them"
 
 
-def test_a_ruler_told_of_a_stocked_larder_carries_the_larder_occasion_on_requisition():
+def test_a_ruler_told_of_a_stocked_larder_carries_the_larder_occasion_on_requisition(monkeypatch):
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w = _reeve_world()
     p = w.persons[S.REEVE]
     _tell(w, S.GRANARY, 60)
@@ -238,6 +240,7 @@ def test_a_peace_offered_is_a_reason_to_leave_the_war():
 
 def test_without_its_row_the_larder_carries_no_occasion_on_requisition(monkeypatch):
     """The control the larder row needs: the term and its producer pre-date the row, so a told larder is named either way; what the ROW adds is that `requisition` answers it."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w = _reeve_world()
     p = w.persons[S.REEVE]
     _tell(w, S.GRANARY, 60)

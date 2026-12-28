@@ -182,9 +182,9 @@ def test_a_court_in_a_realm_at_war_reads_the_war_row(monkeypatch):
             assert world_q.open_era(world_q.flows_in(w)).conditions[-1] == cond, cond
             assert _sitting(w) == (war if on else peace), (cond, on)
             checked += 1
-    monkeypatch.setattr(world_q, "troubles", lambda w: _standing("dearth"))          # the reader is handed the condition, so no hunger need be staged
+    monkeypatch.setattr(world_q, "_trouble_rows", lambda w, only=None: _standing("dearth"))          # the reader is handed the condition, so no hunger need be staged
     assert world_q.strife_in_force(_realm()) == "famine"
-    monkeypatch.setattr(world_q, "troubles", lambda w: _standing("civil_war", "dearth"))
+    monkeypatch.setattr(world_q, "_trouble_rows", lambda w, only=None: _standing("civil_war", "dearth"))
     assert world_q.strife_in_force(_realm()) == "famine"                                               # `famine` has the higher `unrest` of the two rows
     monkeypatch.setitem(A.CONTEXT["strife_of"], "dearth", "peace")
     assert world_q.strife_in_force(_realm()) == "war"                                                  # the highest of what is left

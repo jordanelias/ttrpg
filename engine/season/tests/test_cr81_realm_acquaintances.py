@@ -142,7 +142,8 @@ def test_tell_forms_for_persons_it_formed_for_none():
     # fresh builds, not the shared `worlds` (their hash is pinned elsewhere): the sightings go on these two arms only
     on, off = _seeing_those_they_know(build_realm(0)), _seeing_those_they_know(build_realm(0, acquaintances=False))
     # B21b.02: the guards' oaths give the King, the Duchess and the Duke a `duty.taken` claim each, 2 -> 4 (the test's own derivation)
-    assert _tell_formers(off) == len(_oath_knowers(off)) == 4, (_tell_formers(off), sorted(_oath_knowers(off)))
+    # v19 OFFICIALS: the cardinals are sworn to the Confessor, so he too is told of men sworn to him, 4 -> 5
+    assert _tell_formers(off) == len(_oath_knowers(off)) == 5, (_tell_formers(off), sorted(_oath_knowers(off)))
     assert _tell_formers(on) == 42
 
 
