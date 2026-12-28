@@ -29,6 +29,7 @@ from engine.season.manifest.registrar import MODULE_ENTRIES
 from engine.season.queries import world_q
 from engine.season.seam.wrappers.mass_battle import field_input, resolve
 from engine.season.state.carriers import Act, Record, Tenure
+from engine.season.tests._before_walls import before_the_walls, rest_away  # noqa: F401 -- a march from before the town's people held its walls (v19 TOWN WALLS)
 from engine.season.tests._march_road import comes_up
 
 ACTOR, SEAT, ORIGIN, TARGET = "p_npc_036", "off_royal_marshal", "set_s_001", "set_s_036"
@@ -88,8 +89,10 @@ def test_a_world_with_no_army_record_builds_the_field_it_always_did():
     assert world_q.army_of(w, ATTACKER) is None and world_q.army_of(w, DEFENDER) is None
 
 
+@pytest.mark.usefixtures("before_the_walls")
 def test_each_side_with_an_army_record_fights_as_that_records_order_of_battle():
     w, _ = _world()
+    rest_away(w, CA, CD)          # v19: a cohort's men left at home stand beside its army; these read the army's own unit
     oob_a, oob_d = _input(w).orders_of_battle
     assert [s.name for s in oob_a.units] == ["wall"] and [s.name for s in oob_d.units] == ["wall"]
     assert (_troops(oob_a), _troops(oob_d)) == (120, 120)
@@ -130,8 +133,10 @@ def test_a_cohort_not_on_the_field_fights_with_nobody():
     assert oob_a is None and oob_d is not None, "an army with nobody present must read as absent, not crash"
 
 
+@pytest.mark.usefixtures("before_the_walls")
 def test_troops_on_the_field_are_the_cohorts_body_fraction_of_its_assignment():
     w, scale = _world()
+    rest_away(w, CA, CD)          # v19: only the army's own men are on the field
     full = _troops(_input(w).orders_of_battle[0])
     w.persons[CA].body = scale // 2
     half = _troops(_input(w).orders_of_battle[0])
@@ -156,6 +161,7 @@ def _march_act(act_id="m1"):
     return Act(id=act_id, actor=ACTOR, verb="march", payload={"subject": TARGET}, via=SEAT)
 
 
+@pytest.mark.usefixtures("before_the_walls")
 def test_the_provider_names_each_sides_faction_and_the_entry_receives_both_orders(monkeypatch):
     from engine.season.seam.wrappers import mass_battle as MB
     seen = []
@@ -166,6 +172,7 @@ def test_the_provider_names_each_sides_faction_and_the_entry_receives_both_order
         return real.fn(inp, rng, **kw)
     monkeypatch.setattr(MB, "entry_for", lambda prize, module: (SimpleNamespace(fn=fn), None))
     w, _ = _world()
+    rest_away(w, CA, CD)          # v19: only the army's own men are on the field
     act = _march_act()
     w.acts.append(act)
     attackers = world_q.mustered(w, ORIGIN, ATTACKER)
@@ -187,11 +194,13 @@ def _fold(w, *acts):
     return events
 
 
+@pytest.mark.usefixtures("before_the_walls")
 def test_a_fought_field_costs_the_loser_its_bodies_and_so_its_next_army():
     """THE CASUALTY LOOP, through the real fold: no write of the army Record, yet the side that lost fields fewer
     troops next time, by exactly its cohort's body fraction. The winner's cohort is untouched."""
     # two plain lines: a held shield wall against a balanced line can end with nobody having closed (no casualties)
     w, scale = _world(defender_role=None)
+    rest_away(w, CA, CD)          # v19: only the army's own men are on the field
     beside = {side: set(world_q.mustered(w, *where)) - {CA, CD} for side, where in (("field.lost", (ORIGIN, ATTACKER)), ("field.won", (TARGET, DEFENDER)))}
     others = {p: w.persons[p].body for people in beside.values() for p in people}
     assert len(others) >= 3, "vacuous without bystanders mustered beside the two cohorts"
@@ -518,6 +527,7 @@ def test_no_decider_and_no_orders_is_todays_field():
     assert signals >= 60 and 7 in seen, "no decider was handed the believed pool"
 
 
+@pytest.mark.usefixtures("before_the_walls")
 def test_officer_pool_is_believed_or_unknown():
     """D-42 / 7b-16. The view's `officer_pool` is the value the host handed in beside the officer's `CommandRecord`: a unit whose officer the commander
     holds no claim of shows `None`, a unit with a claim shows the claim's value (a false one included), and the officer's TRUE score (3 here, on the
@@ -545,6 +555,7 @@ def test_officer_pool_is_believed_or_unknown():
         assert set(views["B"].values()) == {None}, "side A's believed pools reached side B's view"
     # the host's half
     w, _ = _world()
+    rest_away(w, CA, CD)          # v19: only the army's own unit is shown
     commander = world_q.hold_force(w, "army_a").subject
     officer = next(p for p in world_q.members(w, ATTACKER) if p != commander and p in w.persons and p != CA)
     bystander = next(p for p in world_q.members(w, DEFENDER) if p in w.persons)
@@ -571,6 +582,7 @@ def test_officer_pool_is_believed_or_unknown():
 
 # ─── B20.19 (`IS-MB-03`): A COMMANDER NOBODY PLAYS, SERVED BY THE CHOOSER WITH NOTHING AUTHORED ───────────────
 
+@pytest.mark.usefixtures("before_the_walls")
 def test_a_chooser_served_commander_with_no_cell_is_the_delegated_battle(monkeypatch):
     """IS-MB-03's control: with `npc_decider_roles` naming the field's role and NOTHING authored (no `window_responses` row, no `commander_action` cell: the shipped state) each
     commander is the chooser's `make_decider` over his own interior, handed every window, and he answers `none` at all of them -- the battle is the delegated battle, field for

@@ -19,8 +19,9 @@ from ._field_outcomes import SCALE
 
 import pytest
 from ._march_road import comes_up
+from ._before_walls import before_the_walls, give_men  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
-pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+pytestmark = [pytest.mark.notice_off, pytest.mark.usefixtures("before_the_walls")]      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 CROWN, CHURCH = "fac_valorsmark", "fac_church_of_solmund"
 
@@ -51,6 +52,7 @@ def _fought_field(monkeypatch, plant=None):
         w.persons[pid].weight = 1
     for pid in world_q.mustered(w, "set_s_036", CHURCH):
         w.persons[pid].weight = 3
+    give_men(w, "p_npc_033", "off_spymaster")      # WAR/4: the marchers' two thousand, as a cohort sworn to his seat
     act = Act(id="m1", actor="p_npc_033", verb="march", payload={"subject": "set_s_036"}, via="off_spymaster")
     d = SeasonDriver(w)
     w.step, w.frozen = Step.RESOLVE, False
@@ -125,7 +127,7 @@ def test_field_event_names_the_orders_that_fired_and_the_actions_taken(monkeypat
 
 
 @pytest.mark.stretches(1)
-def test_two_policies_end_in_different_bands():
+def test_two_policies_end_in_different_bands(monkeypatch):
     """SCN gate 1 (B20.11): `field_scene.play` at one seed under two policies (storm at once; besiege then storm) ends in different bands with different
     persons hurt; the same policy at two seeds differs. The policies are written here (B20.12 lands `POLICIES`): a `Policy` is what the seat's player
     chooses -- the posture to march with this season (or none), and the answer at a window.
@@ -134,7 +136,16 @@ def test_two_policies_end_in_different_bands():
     world drew, in order) and on `hurt` (the persons whose `body` fell); an equal pair at every seed read is the choice being cosmetic.
     Season 0 is read alone as well: it is the policy's, whatever the cap. Game state: the real fold's Events and Persons of the `field` scenario.
     Lane: season_loop; suite: mb."""
+    from dataclasses import replace
     from ..harness import field_scene as FS
+    from ..harness import scenarios
+    row = scenarios.SCENARIOS["field"]
+
+    def manned(seed=0):            # v19 TOWN WALLS: the holder's own men stand at the target after its duke has marched off, or the march meets nobody
+        w = row.build(seed)
+        give_men(w, FS._army_holder(w, FS.FOE), "off_skald_chief", at=FS.TARGET)      # sworn to a seat that does not march with the duke
+        return w
+    monkeypatch.setitem(scenarios.SCENARIOS, "field", replace(row, build=manned))
     storm = FS.Policy("storm", march=lambda sight: "storm" if sight.season == 0 else None)
     besiege_then_storm = FS.Policy("besiege_then_storm", march=lambda sight: "besiege" if sight.season == 0 else "storm")
     # seed 1 for the pair, one stretch a season (the mark above): the storm of season 0 fights a field and the siege of season 0 fights none, and both runs leave persons hurt. At seed 0 the duke who holds

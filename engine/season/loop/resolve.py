@@ -38,7 +38,7 @@ from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
 from ..loop.sides import _contests_of, seat_named_by, sides_of    # `_contests_of` lives in sides.py (B10-08 close)
 from .. import manifest
-from ..data.days import WORK, day_after
+from ..data.days import NO_END, WORK, day_after
 from ..epistemic import WATCH_CHANNEL, observers_for
 from .effects_shared import set_under_way
 from ..data import affiliations as _aff     # read at call time (`_aff.ENGAGEMENT`, `_aff.INCOMPATIBLE`): a rebound table is what is read
@@ -48,10 +48,10 @@ from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
-from ..queries.person_q import (COMPLIANCE_DEFERRED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, conviction_after_crisis,
+from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, warrants_for
+from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, besiegers
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -1022,6 +1022,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     _impeached = IMPEACHMENT_FAILED in _declared and _impeachment_failed(w, a)
     _declared = tuple(k for k in _declared if k != IMPEACHMENT_FAILED)
     kinds = tuple(k for k in _declared if k in earned) if earned else _declared
+    # v19 DECLINE: one row, two answers -- an order withheld, or an offer of terms turned down
+    kinds = tuple(k for k in kinds if k != (COMPLIANCE_WITHHELD if declines_offer(w, a) else TERMS_DECLINED))
     # v9 IN-18 `G6` (`H-197`): `confidence.broken` IS EARNED BY THE ACT, NOT BY THE BAND -- declared on
     # `tell`'s told bands, emitted only when the act breaks a circle (`_confidence_broken`).
     # Outcome-specific earning in the generic fold is the FORCED choice: the data-driven alternative is a
@@ -1733,7 +1735,7 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
         return _refuse_party_gap(self, w, a, r)
     if not isinstance(r, dict):
         return r
-    produced = self._fold(w, token, a, Resolution(degree_of(r, _target, w.fixtures), r))
+    produced = self._fold(w, token, a, Resolution(speech_band(w, a, degree_of(r, _target, w.fixtures)), r))      # v19 COURT: a party citing a true paper is not turned
     TRACE.decision(
         f"contest for {contests[0]!r} resolved", "S39/H-98",
         chose=f"read the degree off the scene and fold at it "
@@ -1760,6 +1762,8 @@ def _grade(self, w: "World", token: Token, a: Act, route: dict) -> list:
     ⚠ THE GENERATOR IS THE ACT'S OWN, `H(seed, tick, actor, "roll:<verb>:<act id>")` -- `_contest`'s
     shape with the verb where a prize would be (there is none), so adding a graded inquiry moves no
     other act's draw (`04 PART D row 35`)."""
+    if declines_offer(w, a) or accepts_offer(w, a):      # v19 DECLINE, REGARD: an offer's yes or no needs no luck, so neither is drawn
+        return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     _subject = a.payload.get("subject") if isinstance(a.payload, dict) else None
     # B07.05 (18-A item 3, A-30): a `form: task` route draws on `H(seed, tick, actor, "task:" + a.id)`; an inquiry keeps
     # `roll:<verb>:<act id>` (the three carried inquiries' draws do not move). [ASSUMPTION: `reconstruct`, armed but
@@ -1905,7 +1909,7 @@ def _apply_write(self, w: "World", token: Token, a: Act, kind: str, fld: str, ef
 def _hold_to(self, w: "World", token: Token, a: Act) -> None:
     """v17 M.D8: `a`, long work, begins today and holds its actor where he stands for the days of its row (`data/days.py::Reach`)."""
     p, now, here = w.persons[a.actor], (w.tick, self.day), place_of(w, a.actor)
-    if here is not None:
+    if here is not None and a.actor not in {b.id for b in besiegers(w)}:      # a watch kept from before the walls holds him no further: `under_way` is the siege
         set_under_way(w, token, p, Underway(a, here, here, now, day_after(w.fixtures, now, VERB_TABLE[a.verb].days - 1 + self._given.get(a.actor, 0)), tuple(self._occasion_ids(w, a))))
 
 
@@ -1920,6 +1924,12 @@ def _set_to_work(self, w: "World", token: Token, a: Act) -> "list | None":
         if not held_in_place(w, a.actor):
             return None
     row = VERB_TABLE[a.verb]
+    if a.actor in {b.id for b in besiegers(w)}:      # a man before the walls begins no long work: he would lift his siege by it
+        w.acts.append(a)
+        refused = _act_events(self, w, a, row.refusal_for(WRITE_CLAUSE) or (FOLD_REFUSED,))
+        for e in refused:
+            self.act_of[e.id] = a
+        return refused
     if not held_in_place(w, a.actor) and not self._admits(w, a, row)[0]:
         return None
     kind, _, fld = row.writes[0].partition(".") if row.writes else ("", "", "")

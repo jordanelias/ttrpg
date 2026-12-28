@@ -9,6 +9,34 @@ lanes:
   season_loop:
     base: 3847
     warrants:
+      - batch: workplan v19 WAR AND PEACE, first part (2026-12-28)
+        added: 1
+        behaviour: >-
+          A war on a power is weighed by who the declarer believes leads it.
+      - batch: workplan v19 TOWN WALLS
+        added: 7
+        behaviour: >-
+          Every held town is defended by its own people; nobody without men marches; a person of name adds no troops
+          among soldiers; the townspeople's dead are written; a refused march uses up nothing; a march on the land meets its
+          towns; a tolerated entry is not fought.
+      - batch: workplan v19 ARMIES (2026-12-27)
+        added: 4
+        behaviour: >-
+          Each written power starts with its army in units, the same at every seed; an organised army fields no fewer than the muster it replaces; one order raises a unit and one roll says how many come;
+          a commander at war is prompted to raise.
+      - batch: workplan v19 TOWN WALLS, the hurt beside an army (2026-12-27)
+        added: 1
+        behaviour: >-
+          The townsfolk beside an army at home are cut by their whole loss, not by their dead alone.
+      - batch: workplan v19 TOWN WALLS besieging (2026-12-27)
+        added: 6
+        behaviour: >-
+          An army that outnumbers the walls shuts a town in, hungry, and its holder may yield after a season; one that does not is refused; the holder's won relief breaks the siege;
+          a besieger its treasury cannot feed goes home; a colleague's march does not carry him off; a peace he has heard of ends it.
+      - batch: v19 HELD PAPERS (2026-12-27)
+        added: 4
+        behaviour: >-
+          the holder of each starting paper knows what it says and nobody else does; a speech the holder forms on what it concerns cites it; a paper on the matter in hand can be given or told of, not to the one it names
       - batch: v19 DRAW (2026-12-27)
         added: 2
         behaviour: >-
@@ -18,6 +46,41 @@ lanes:
         added: 3
         behaviour: >-
           the chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing; a claim and a fight name the right doer
+      - batch: v19 OFFICIALS (2026-12-27)
+        added: 8
+        behaviour: >-
+          a blow on his brother is a wrong he may challenge for and the same blow on a stranger is not; half of a territory's starting reserve stays with its duchy, the realm's total unchanged; every held territory has a bench of its own and each duke hears his own ground; a village's plea is heard in its territory and climbs when the office cannot
+          judge; a lord of two territories hears it where it rose, whoever carries it; the household and cardinals are sworn; a petition about a man forms no commit on him
+      - batch: v19 COURT, a brought case is the office's duty (2026-12-28)
+        added: 1
+        behaviour: >-
+          a judge forms a ruling against a fellow officer only where the matter stands before them as a brought case (ED-SC-0105)
+      - batch: v19 COURT, the court's own docket (2026-12-28)
+        added: 1
+        behaviour: >-
+          a judge who stands at the court a case was filed with may call it without having been told; one away may not
+      - batch: v19 COURT close (2026-12-27)
+        added: 3
+        behaviour: >-
+          one listed by a court who has reached another land is still under it and may be warranted without word of it, and is ruled on only with that word; an accuser's own case file does not shield an untrue charge from being turned
+      - batch: v19 COURT part 4, the road is no refuge (2026-12-27)
+        added: 1
+        behaviour: >-
+          a person still on a road on the court's day is ruled on by the court of the place they left when its word reached them, and not when it did not
+      - batch: v19 COURT part 1, a ride is late only for a reason (2026-12-27)
+        added: 1
+        behaviour: >-
+          only a badly hurt traveller, or one crossing the land of a house at war with his own, arrives a leg late, and his own ledger says why
+      - batch: v19 COURT part 2, the court's day (2026-12-27)
+        added: 7
+        behaviour: >-
+          a court is called only where something waits, its list is who it calls, and a case opened after the call waits for the next; whoever brought a case is asked and speaks on the court's day before the ruling, and nowhere else;
+          a judge rules on the papers of one who was told and stayed away, not of one who had no word, and not alone; a judge who did not bring the case rules first; a judge calls a court over ground he judges
+      - batch: v19 COURT part 3, a court closes (2026-12-27)
+        added: 10
+        behaviour: >-
+          an adjourned matter keeps its case and gets a new day at which it is ruled on, and a council motion held over says so; a court whose list has emptied does not sit; an accused cites a paper about himself,
+          also where a pressing want heads his questions; a party citing a true paper is never turned by speaking, where an untrue claim or another man's matter still is
       - batch: v19 COURT NAMED (2026-12-27)
         added: 4
         behaviour: >-
@@ -27,6 +90,18 @@ lanes:
         added: 1
         behaviour: >-
           the offer taken whole on the development sheet stamps what decided each scene, as the automated chooser does; a meeting put off past the season keeps that note
+      - batch: v19 ASKED (2026-12-28)
+        added: 1
+        behaviour: >-
+          from the same maker, an offer that asks much is refused more often than one that asks little
+      - batch: v19 REGARD ANSWER (2026-12-27)
+        added: 1
+        behaviour: >-
+          the same offer leans to yes from a friend and to no from someone held against; neither answer is drawn
+      - batch: v19 DECLINE (2026-12-27)
+        added: 1
+        behaviour: >-
+          a paper read by post is refused by letter as one written piece; the maker is told; it asks no one again and never binds; a paper in hand is not refused this way
       - batch: v19 DELIVERED (2026-12-27)
         added: 3
         behaviour: >-
@@ -62,6 +137,11 @@ lanes:
         behaviour: >-
           news of the realm reaches another town the day a rider could bring it and nobody draws to hear it; what a contested letter came to reaches its writer
           after the road there and back; a seat filled and heard of late is believed filled, not empty; one who has read a paper is still told what is since done with it
+      - batch: v19 AFTERMATH, told by name (2026-12-27)
+        added: 10
+        behaviour: >-
+          a death reaches by rider those it touches and no stranger; a letter that found its reader dead says so, and word nobody wrote goes back to no one; an heir takes up the dead one's
+          grievance, at once or by rider, and can name a killer; who killed one they held dear is theirs to answer; a lord whose town is entered is told which and the marcher is not; the lord of the land is owed a town seized or razed
       - batch: v19 NEWS, the coordinator's two (2026-12-27)
         added: 3
         behaviour: >-
@@ -90,6 +170,10 @@ lanes:
           When the holder of a great seat dies, kin or else the house's own officers claim it and everything it held goes with it;
           a child waits on the widow regent; a king who abdicated does not claim again; a refused appointment is not news of a
           filled seat; and the news of an emptied seat reaches the realm (`tests/test_v19_succession.py`).
+      - batch: v19 FORGERY (2026-12-27)
+        added: 2
+        behaviour: >-
+          a forgery spends a written piece, not days, and is slipped to the person it is for without a meeting; with no written piece left nobody forges
       - batch: v19 SUCCESSION mends (2026-12-27)
         added: 3
         behaviour: >-
@@ -103,6 +187,10 @@ lanes:
         added: 1
         behaviour: >-
           A plea a person has put to a seated holder waits on them and stops their days once, whether or not any row of their offer answers it.
+      - batch: v19 DIVIDED TOWNS (2026-12-28)
+        added: 1
+        behaviour: >-
+          A town is divided between the faith's two creeds only where its townspeople stand on both sides; a creed a crowd does not hold is no stand against it.
   engine:
     base: 1017
     warrants: []

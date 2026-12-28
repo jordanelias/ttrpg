@@ -10,6 +10,8 @@ the news of it sets out from there, and its writer is one more reader of it, so 
 
 from __future__ import annotations
 
+from ..data.rosters import PERSON_DIED, TAKEN_KINDS
+
 from dataclasses import replace
 from typing import Any, NamedTuple
 
@@ -57,7 +59,7 @@ def road_of(w, e, writer: str, reader: str) -> tuple:
     return places.get(writer) or w.departed_from(writer, e.emitted_at), (places.get(reader) if riding is None else riding.to) or w.departed_from(reader, e.emitted_at), riding
 
 
-def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, forestalled: Any = ()) -> list:
+def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, forestalled: Any = (), owed: dict = {}) -> list:
     """`fan` with everything that is still on its way taken out of it and put in `World.under_way`. `papers`: `{Event id: [(document, is it proclaimed)]}`; `channel`: what a letter's reader
     learns of it by where no channel had admitted him. `taken`: `{(who took a letter on the road, Event id): the Record it is}`: it goes to him as it would have gone to whom it was for, and
     of him, `forestalled` (`(person, Event id)`), nothing is on its way."""
@@ -91,6 +93,10 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
                 far = there, max(read_on, riding.until) if riding is not None else read_on     # one on a road reads it when they arrive
                 to |= {act.actor}
         about[e.id] = act, to, realm or any(p for _rec, p in docs), summons, far
+    for eid, names in owed.items():                             # AFTERMATH (v19): whom it is owed to are written to, as a letter's reader is
+        if eid in about:
+            act, to, public, summons, far = about[eid] or (None, set(), False, set(), None)        # owed news is nobody's letter: it sets out from where it happened
+            about[eid] = act, to | set(names), public, summons, far
     for eid, e in {e.id: e for _p, e, _c in fan}.items():       # NEWS (v19): a declaration of war goes to the head it is declared on by name, and from their seat to their own country
         if about.get(eid) is None or (enemy := declared_on(w, e)) is None or about[eid][0] is None:
             continue
@@ -185,9 +191,10 @@ def deliver(self, token, last: int) -> Post:
             continue
         day = next((d for d in w.days_from(due) if w.places_at(d).get(x.to) is not None), None)
         if day is None and x.to not in w.persons or x.lost:
-            if x.about is None and x.taken is None:        # nobody writes back to say that whoever took it is dead
+            # nobody writes back to say that whoever took it is dead; and nobody WROTE the word of a death or a lost town (AFTERMATH), nor what no act caused
+            if x.about is None and x.taken is None and e.kind != PERSON_DIED and e.kind not in TAKEN_KINDS and (act := causing_act(w, e)) is not None:
                 back = x.until if x.lost else day_after(w.fixtures, max(x.until, (w.tick, FIRST_DAY)), _days(w, x))
-                queue.append(Letter(x.event, causing_act(w, e).actor, x.channel, x.until, back, about=x.to))
+                queue.append(Letter(x.event, act.actor, x.channel, x.until, back, about=x.to))
             continue
         p = w.persons.get(x.to)
         if p is None:

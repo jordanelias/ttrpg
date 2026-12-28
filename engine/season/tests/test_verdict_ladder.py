@@ -57,6 +57,7 @@ def test_a_quorumless_sitting_is_voided_by_the_next_convene_and_the_matter_stays
     refused = _fold(w, d, _determine("dt"))
     assert _kinds(refused) == ["determine.refused"] and world_q.void_cause(refused[0]) == "quorum"
     assert _voided(w, case) == [] and len(world_q.docketed(w, PARTY)) == 1                    # a refused act writes nothing
+    w.tick += 1          # v19 COURT: a court is called for what waits, and a matter waits again once its court's days are over
     out = _fold(w, d, _act("cv", "convene", subject=TREASURY, when=w.tick + 1))
     assert sorted(_kinds(out)) == ["date.scheduled", "matter.voided"], _kinds(out)
     assert _voided(w, case) == [(w.tick, "voided", "quorum", "dt")] and len(world_q.docketed(w, PARTY)) == 1

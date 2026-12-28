@@ -41,6 +41,7 @@ from engine.season.state.world import World
 from engine.season.trace_log import TRACE
 
 from ._scar_helpers import wounded as _wounded
+from .test_u7_remit import _waits
 
 
 def _driver(w):
@@ -246,12 +247,14 @@ def test_g4_a_second_identical_convening_is_refused_and_one_for_another_season_i
     used to publish a second `date.scheduled`. A different `when` is a second court: a success."""
     w = P.tiny_world()
     d = _driver(w)
+    _waits(w)          # v19 COURT: a court is called only where something waits
     fold = lambda aid, when: [e.kind for e in d._fold(
         w, mint_token(w, WriteClass.ACTS),
         Act(id=aid, actor="p_high", via="off_duke", verb="convene",
             payload={"subject": "S", "when": when}))]
     assert fold("g4_c0", 3) == ["date.scheduled"]
     assert fold("g4_c1", 3) == ["convene.refused"]
+    _waits(w)          # a second court needs a second thing waiting
     assert fold("g4_c2", 4) == ["date.scheduled"]
     assert [x["due_at"] for x in w.dates.values()] == [3, 4]
 

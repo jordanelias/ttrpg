@@ -39,6 +39,7 @@ import pytest
 
 from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
 
+from ._every_reason import every_reason
 from ..data import verbs as _verbs
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
@@ -58,7 +59,7 @@ from ..state import gate as G
 from ..state.carriers import Act, Claim, Tenure, Term
 from ..state.gate import DETERMINATION, NotYours
 
-pytestmark = pytest.mark.flat_fold
+pytestmark = [pytest.mark.flat_fold, pytest.mark.usefixtures("before_the_walls")]
 
 from ._seat_at_success import writ_at_success  # noqa: F401,E402  (the fixture; its reason is in its module)
 
@@ -138,6 +139,13 @@ def _requisition(key, subject="S", amount=5, **kw):
     return _act(key, "requisition", subject=subject, kind="grain", amount=amount, **kw)
 
 
+def _waits(w):
+    """v19 COURT: a court is called only where something waits: a matter on the docket that no court has listed."""
+    listed = {m for d in w.dates.values() for m in d.get("list", ())}
+    who = next(p for p in (PARTY, "p_low", "p_other") if p not in listed and not world_q.docketed(w, p))
+    w.docket.append({"date": None, "matter": who, world_q.DOCKET_ARRANGEMENT: None, world_q.DOCKET_PETITION: None})
+
+
 def _open(key, subject=PARTY, **kw):
     # v19 COURT NAMED: an act naming no row now takes its opener's court (custody, heard at his rung). The tests that use this helper are about the case that names none -- the fallback row's service, heard by
     # whichever sitting holds the party -- so it names that row. The computed court is observed in `test_sc_case_file.py`.
@@ -202,7 +210,7 @@ def test_19_none_of_the_four_executes_with_via_none():
         want = [k for k in want if k != CITATION_LAPSED_KIND]          # v16 R04.c3 B28.33: `open_case`'s `citation.lapsed` is WITNESS's reading, never an Event of the fold
         if verb == "determine":
             assert not w.persons[DUKE].pursuits, w.persons[DUKE].pursuits
-            want = [k for k in want if k not in (PURSUIT_MOVED, "matter.voided")]      # B27.12: `matter.voided` is earned only by a sitting that could not decide, none here
+            want = [k for k in want if k not in (PURSUIT_MOVED, "matter.voided", "matter.undetermined")]      # B27.12: `matter.voided` is earned only by a sitting that could not decide; v19 COURT: `matter.undetermined` only by one that put the matter off
         assert _kinds(seated) == want, (verb, _kinds(seated))
         assert not row.contests or seated[0].degree in OPENS, (verb, seated[0].degree)
         w, d = _ready(verb)
@@ -453,17 +461,16 @@ def test_19_a_determination_needs_a_docketed_person_inside_the_benchs_ground():
     assert not [t for t in w.tenures if t.kind == "oblige"]
 
 
-def test_19_the_disposal_declines_a_party_already_bound_to_the_seat():
-    """One `oblige` per person and seat (`_req_oblige`'s clause 4, one step over): a party who already
-    serves the seat is not bound twice. The precondition cannot spell the negation, so the effect
-    declines, keyed to the `write` clause."""
+def test_19_a_ruling_on_a_man_who_already_serves_the_seat_is_given_and_closes_the_case():
+    """v19 COURT (CRT-025): a winning ruling is not refused because the party already serves the judge. The sentence's edge is opened beside his oath, the matter leaves the docket, and he is listed once."""
     w, d = _world(**JUDGE)
     assert _kinds(_fold(w, d, Act(id="ob", actor=PARTY, verb="oblige",
                                   payload={"subject": SEAT}))) == ["duty.taken"]
     _fold(w, d, _open("oc"))
     out = _fold(w, d, _determine("dt"))
-    assert _kinds(out) == list(VERB_TABLE["determine"].refusal_for(WRITE_CLAUSE))
-    assert len(_obliges(w)) == 1 and len(world_q.docketed(w, PARTY)) == 1
+    assert _kinds(out) == ["matter.determined"] and not world_q.docketed(w, PARTY), _kinds(out)
+    assert sorted(t.imposed for t in _obliges(w)) == [False, True]
+    assert world_q.establishment_of(w, SEAT).count(PARTY) == 1
 
 
 def test_19_the_disposal_opener_closes_c1s_report():
@@ -839,21 +846,17 @@ def test_sc03a_move_is_refused_while_a_detain_is_live():
     assert [t for t in w.tenures if t.subject == PARTY and t.kind == "contain" and t.live] == legs
 
 
-def test_sc03a_a_ban_does_not_stop_travel_and_a_second_sentence_of_one_kind_is_declined():
-    """Two claims the `detain` test above cannot make, each with its mutation. (a) A `ban` holder
-    TRAVELS (`travel.moved`): `restrained` is asked of one kind, so the custody refusal is `detain`'s
-    and not any restraint's. Mutation: `world_q.restrained` matches `t.kind in RESTRAINT_KINDS`, any restraint (red here). (b) A second
-    `open_case` + `determine` under the SAME `ban` row on the same seat and party is declined on the
-    `write` clause: the effect's one-live-edge-per-kind test reads the DISPOSED kind, not `oblige`.
-    Mutation: `_eff_determine`'s `t.kind == kind` back to `t.kind == "oblige"` (red: a second ban
-    opens, `matter.determined`)."""
+def test_sc03a_a_ban_does_not_stop_travel_and_a_second_sentence_of_one_kind_is_given():
+    """Two claims the `detain` test above cannot make. (a) A `ban` holder TRAVELS (`travel.moved`): `restrained` is asked of one kind, so the custody refusal is `detain`'s
+    and not any restraint's. Mutation: `world_q.restrained` matches `t.kind in RESTRAINT_KINDS`, any restraint (red here). (b) v19 COURT: a second
+    `open_case` + `determine` under the SAME `ban` row on the same seat and party is a ruling like the first -- it is not refused, and it closes its case."""
     w, d = _sentenced(BAN_KIND)
     assert _kinds(_fold(w, d, Act(id="mv", actor=PARTY, verb="move",
                                   payload={"to": "S"}))) == ["travel.moved"]
     row = _row_disposing(BAN_KIND)
     assert _kinds(_fold(w, d, _open("oc2", arrangement=row, petition=_petition(w)))) == ["case.opened"]
-    assert _kinds(_fold(w, d, _determine("dt2"))) == list(VERB_TABLE["determine"].refusal_for(WRITE_CLAUSE))
-    assert len(_edges(w, BAN_KIND)) == 1 and not _edges(w, "oblige")
+    assert _kinds(_fold(w, d, _determine("dt2"))) == ["matter.determined"]
+    assert len(_edges(w, BAN_KIND)) == 2 and not _edges(w, "oblige") and not world_q.docketed(w, PARTY)
 
 
 def test_sc03a_the_determination_basis_closes_a_restraint_and_nothing_else():
@@ -1073,7 +1076,8 @@ def test_sc03a_a_mustered_army_excludes_a_person_held_in_custody(monkeypatch):
     every person in custody. `seat_people_at` (the seat's people, B21.79) is stubbed to a known list so the read under test is the
     exclusion alone; CONTROL: with nobody detained the list passes through unchanged."""
     w, _ = _world()
-    monkeypatch.setattr(_sides, "seat_people_at", lambda *a, **k: [DUKE, PARTY, "p_low"])
+    w.persons["p_low"].weight = 2                   # WAR/4: one of the host is a cohort, so the host has men
+    monkeypatch.setattr(world_q, "seat_people_at", lambda *a, **k: [DUKE, PARTY, "p_low"])      # v19: `sides_of` reads its host from `world_q.marching_host`
     march = Act(id="mr", actor=DUKE, verb="march", payload={"subject": "S"}, via=SEAT)
     claimants, _, _ = _sides.sides_of(w, march, "S", "a field")
     assert claimants == [DUKE, PARTY, "p_low"], claimants
@@ -1148,11 +1152,12 @@ def _computed_requisitions(w, q=None):
 
 
 @pytest.mark.usefixtures("consent_waived")
-def test_in49_a_computed_requisition_of_a_larder_his_seat_reaches_executes_with_via_set():
+def test_in49_a_computed_requisition_of_a_larder_his_seat_reaches_executes_with_via_set(monkeypatch):
     """THE OBSERVABLE U9 NAMED, *"a `requisition` executes with `Act.via` set"*, FROM A COMPUTED ACT. The
     Duke is told of `S` (his own town, inside `D`): `larders_in_purview` offers exactly `S`, the
     computed `requisition` carries `subject = S` and `via = off_duke`, and the real fold executes it --
     `requisition.taken` in `w.log`, the fixtures' amount out of `S` and into the seat's treasury `D`."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w, d = _larder_world()
     assert world_q.larders_in_purview(w, w.persons[DUKE]) == ("S",)
     (lv,) = _computed_requisitions(w)
@@ -1200,10 +1205,11 @@ def test_in49_an_empty_larder_raises_no_requisition():
     assert world_q.larders_in_purview(w, w.persons[DUKE]) == ()
 
 
-def test_in49_a_requisition_never_forms_on_a_plain_referent():
+def test_in49_a_requisition_never_forms_on_a_plain_referent(monkeypatch):
     """THE PARTITION: a question whose plain referent is the clerk (`p_mid`), with nothing stamped,
     forms no `requisition` -- before the class it formed one on him and the fold refused it. CONTROL: the
     same question with `S` riding it as a `Larder` (B12c.13: the class `requisition` declares; was `Rung`) forms the requisition on `S` and nowhere else."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w, _ = _world()
     plain = _Question("q:claim:c_knows_p_mid", "claim_landed", (PARTY,), f"c_knows_{PARTY}")
     assert _computed_requisitions(w, q=plain) == []
@@ -1212,7 +1218,7 @@ def test_in49_a_requisition_never_forms_on_a_plain_referent():
     assert [a.payload.get("subject") for a in _computed_requisitions(w, q=classed)] == ["S"]
 
 
-def test_in49_a_claim_the_question_is_about_does_not_set_a_classed_levys_matter():
+def test_in49_a_claim_the_question_is_about_does_not_set_a_classed_levys_matter(monkeypatch):
     """THE OPERAND RULE, ONE PARTITION OVER (IN-45's document gate, extended to the shortfall and
     stores readers). The question he answers is about a `shortfall:salt` claim of 5 on `R`, and `S`
     rides it as a `Rung`: the requisition of `S` carries the fixtures' grain and amount -- what
@@ -1220,6 +1226,7 @@ def test_in49_a_claim_the_question_is_about_does_not_set_a_classed_levys_matter(
     COR 4 / LOG 1): a question about `S` itself, `S` riding it as a `Rung` too, still gives the requisition
     the fixtures' values -- the row is classed, so the claim does not re-aim it (this assertion read
     `("salt", 5)` before, pinning the mismatch)."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w, _ = _world()
     p = w.persons[DUKE]
     p.ledger.append(Claim("c_short_R", DUKE, "R", "shortfall:salt", 5, w.tick, "firsthand", 100,
@@ -1258,6 +1265,7 @@ def test_in49_a_claim_about_the_stamped_rung_itself_does_not_set_the_levys_matte
     `_plain_transfer`) on the same question and the same rung still reads the claim (19d's `salt`, 5) -- so the rule is the row's class, not the id's.
     MUTATION (seen red, 2026-10-16): `on_referent = q is None or subject in q.referents` restored in
     `_derive_operand` -> the requisition reads `("salt", 5)`."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w, _ = _world()
     w.persons[DUKE].ledger.append(Claim("c_short_S", DUKE, "S", "shortfall:salt", 5, w.tick,
                                         "firsthand", 100, "own"))
@@ -1276,6 +1284,7 @@ def test_in49_a_stores_claim_about_the_stamped_rung_does_not_set_the_levys_kind(
     `S`, `S` stamped `Rung`. The classed `requisition` carries the fixtures' kind; CONTROL, one change of
     row: `transfer` made plain (B12c.12: `_plain_transfer`; it is classed `Needy` since) on the same question reads `salt`. MUTATION (seen red, 2026-10-16):
     `if on_referent` dropped from `_derive_operand`'s `kind` branch -> the requisition carries `salt`."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w, _ = _world()
     w.persons[DUKE].ledger.append(Claim("c_st_S", DUKE, "S", "stores:salt", 30, w.tick,
                                         "firsthand", 100, "own"))
@@ -1300,6 +1309,7 @@ from ..queries.inputs import is_dismissed, is_failed              # noqa: E402
 from ..state.carriers import is_clock_stage                       # noqa: E402
 from ..data.matrix import matrix_row                              # noqa: E402
 from ..manifest import resolve as _manifest_resolve               # noqa: E402
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
 
 def test_sc03b_determine_is_a_contested_row_keyed_on_the_four_ladder_bands():
@@ -1327,8 +1337,9 @@ def test_sc03b_determine_is_a_contested_row_keyed_on_the_four_ladder_bands():
     assert row.writes_at("Success")[0] == "Tenure.since"        # the opening is the first pair, the effect's
     # B27.12: `matter.voided` is declared last at every band (a sitting that could not decide, at whatever band the draw fell: `_voided`); the band's own kinds are what they were.
     assert row.emits_at("Failure") == ("matter.undetermined", "matter.dismissed", "matter.voided")
-    assert row.emits_at("Partial") == ("matter.determined", "matter.voided")
-    assert all(row.emits_at(b) == ("matter.determined", PURSUIT_MOVED, "matter.voided") for b in ("Overwhelming", "Success"))
+    # v19 COURT: a winning band may also put the matter off (`matter.undetermined`, last): an adjournment, a motion held over.
+    assert row.emits_at("Partial") == ("matter.determined", "matter.voided", "matter.undetermined")
+    assert all(row.emits_at(b) == ("matter.determined", PURSUIT_MOVED, "matter.voided", "matter.undetermined") for b in ("Overwhelming", "Success"))
     # ONE refusal kind, because a contested row may key only one (the party-gap refusal emits the union).
     assert row.emits_on_refusal == ("determine.refused",), row.emits_on_refusal
     assert {k for v in row.refusals_by_clause.values() for k in v} == {"determine.refused"}

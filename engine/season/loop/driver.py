@@ -150,6 +150,13 @@ def _refusals(verb: str) -> tuple:
     return (*(row.emits_on_refusal or () if row is not None else ()), FOLD_INELIGIBLE, FOLD_REFUSED, *APPROACH_KINDS)
 
 
+def _may_recur(w: World, a) -> bool:
+    """v19 COURT: AN ACT THAT IS NOT SPENT FOR THE SEASON BY BEING DONE -- calling a court, which may be called as often as something waits there (`_req_convene`, `_eff_convene`), and a speech or ruling on a
+    matter still on the docket after it (held over, or heard and not ruled), which its next court hears."""
+    row = VERB_TABLE.get(a.verb)
+    return row is not None and (world_q.SITS in row.writes or (row.how == "sitting" and bool(world_q.docketed(w, subject_of(a)))))
+
+
 class SeasonDriver:
     """S23. Six steps, four barriers. DELIBERATE is a MAP, not a barrier; CENSUS SHARES
     WITNESS'S JOIN. S40.3/S44.3: NO RUNG GETS A CLOCK -- there is exactly one `season()`."""
@@ -534,7 +541,7 @@ class SeasonDriver:
                     else:
                         _acted.add(a.id)
                 for a in acts:
-                    if a.id in _acted and a.id not in _refused_acts and not put_off(a.payload):       # v17 M.D5: an order put off is still to be answered
+                    if a.id in _acted and a.id not in _refused_acts and not put_off(a.payload) and not _may_recur(w, a):       # v17 M.D5: an order put off is still to be answered
                         _key = opportunity_key(a.verb, subject_of(a), a.payload)
                         if _key is not None:        # an act that names nothing is never recorded
                             self._realised.setdefault(a.actor, set()).add(_key)
