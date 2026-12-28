@@ -918,3 +918,10 @@ def test_what_is_put_to_him_waits_whether_or_not_a_row_answers_it():
     assert (PS.ASKS, asked[0]) not in PS.stop_reasons(p, early, early)
     row = SimpleNamespace(candidate=SimpleNamespace(verb="transfer", subject="short_town"), reach=SimpleNamespace(form="met"))
     assert PS.answers_him(row, asked) == asked[0]
+    # a reply owed about the same thing is no second entry, and does not hide the plea
+    reply = SimpleNamespace(candidate=SimpleNamespace(verb="tell", subject="short_town", operands={}), reach=SimpleNamespace(form="reply", other="p_low"))
+    assert PS.noted(w, p, SimpleNamespace(rows=()), early, (0, 37, 54), asked).asks == asked
+    # one paper and what it says are one thing
+    paper = {"the_paper": SimpleNamespace(subject_matter={"terms": "the_terms"})}
+    held = SimpleNamespace(occasions=(("the_terms", "terms_held"), ("the_paper", "terms_held")))
+    assert PS.asked_of((held,), paper) == (("terms_held", "the_terms"),)

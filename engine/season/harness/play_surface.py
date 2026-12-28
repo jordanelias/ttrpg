@@ -450,9 +450,12 @@ def fate_row(key: tuple, fate: str, **why: Any) -> dict:
     return {"verb": verb, "key": operand, "about": about, "fate": fate, "why": why}
 
 
-def asked_of(questions: Sequence) -> tuple:
-    """v19 WAITING (D8 a): WHAT PEOPLE HAVE PUT TO HIM, `(occasion, id)` each, once: the occasions on his questions whose `occasion_answers` row is marked `asking`."""
-    return tuple(dict.fromkeys((name, oid) for q in questions for oid, name in q.occasions if OCCASION_ANSWERS.get(name, {}).get("asking")))
+def asked_of(questions: Sequence, records: Mapping = {}) -> tuple:
+    """v19 WAITING (D8 a): WHAT PEOPLE HAVE PUT TO HIM, `(occasion, id)` each, once: the occasions on his questions whose `occasion_answers` row is marked `asking`. A paper in his
+    hand is stamped beside what it says (`world_q.terms_in_hand`), and the two are one thing put to him: the paper (in `records`, his own) is left out where its terms are there."""
+    asked = tuple(dict.fromkeys((name, oid) for q in questions for oid, name in q.occasions if OCCASION_ANSWERS.get(name, {}).get("asking")))
+    ids = {oid for _, oid in asked}
+    return tuple((name, oid) for name, oid in asked if not (oid in records and records[oid].subject_matter.get("terms") in ids))
 
 
 def answers_him(r: Any, asked: Sequence = ()) -> Optional[tuple]:
@@ -552,9 +555,9 @@ def noted(w: Any, p: Any, off: Any, kept: Kept, now: tuple, asked: Sequence = ()
     picks = tuple(k for k in kept.picks if k not in begun)
     rows = () if off is None else off.rows
     open_now = {plan_key(r.candidate.verb, r.candidate.subject, r.candidate.operands) for r in rows}
-    by_row = [x for r in rows if (x := answers_him(r, asked)) is not None]
-    spoken = {y for x in by_row for y in x[1:]}
-    asks = [*by_row, *(x for x in asked if x[1] not in spoken)]      # v19 WAITING: what was put to him waits whether or not a row answers it
+    # v19 WAITING: what was put to him waits whether or not a row answers it, under its own name; a row's reply or order about the same thing adds no second entry
+    put = {oid for _, oid in asked}
+    asks = [*asked, *(x for r in rows if (x := answers_him(r, asked)) is not None and x[-1] not in put)]
     booked = tuple(((b["season"], b["day"]), b["days"], b["asked"] if b["asker"] == p.id else b["asker"], b["acts"][0].verb, subject_of(b["acts"][0])) for b in mine)
     called = tuple((when, w.dates[did]["venue"], next(c.id for c in p.ledger if c.subject == did and c.predicate == world_q.SCHEDULED_KIND)) for did, when in world_q.courts_of(w, p))
     # An offer is formed on what is asked of him, so a pick may be missing from one and be in the next: it is past doing only where, by the newest he has heard, what it is about is no more.
@@ -760,7 +763,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         first, last = stretch_days(w.fixtures, d.lap)
         people[pid] = p
         before = books.get(pid)
-        asked = asked_of(sheet.view.questions)
+        asked = asked_of(sheet.view.questions, w.records)
         kept = noted(w, p, off, before or Kept(), (w.tick, first, last), asked)
         why = stop_reasons(p, kept, before)
         at: dict = {}
