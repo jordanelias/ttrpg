@@ -344,11 +344,12 @@ rows:
     field:   "under_way"
     # What a person is in the middle of (`state/carriers.py::Underway`). v17 M.D8: long work, which emits nothing: it is known by what it makes, on its last day, and one that ends early by what ended it.
     # M.D1: a journey, written at RESOLVE by the act that begins it, and by `loop/calendar.py::arrivals` on the day it ends, in RESOLVE's class: the end of that act.
-    # M.D7: `ENC`: an army sets out, stands on its field and sits down before a place at ENCOUNTER (`loop/encounter.py`), where its march is fought. `class:` is unchanged.
-    steps:   [RES, ENC]
-    class:   "ACTS"
+    # M.D7: `ENC`: an army sets out, stands on its field and sits down before a place at ENCOUNTER (`loop/encounter.py`), where its march is fought.
+    # `MAT`: a besieger whose march's treasury cannot feed him goes home (`loop/matter.py::_standing_ration`).
+    steps:   [MAT, RES, ENC]
+    class:   "MATTER/ACTS"
     social:  "false"
-    by:      "v17 M.D8 (14_days_design.md, X4), M.D1: long work by `loop/effects_shared.py::set_under_way`; a journey by `loop/effects_migration.py::_set_out` and `loop/calendar.py::arrivals`"
+    by:      "v17 M.D8 (14_days_design.md, X4), M.D1: long work by `loop/effects_shared.py::set_under_way`; a journey by `loop/effects_migration.py::_set_out` and `loop/calendar.py::arrivals`; a starved siege by `loop/matter.py`"
     emits:   "`travel.set_out` · `travel.moved` · `residence.changed` · `travel.turned_back`"
   - kind:    "Person"
     field:   "weight"
@@ -461,11 +462,7 @@ rows:
     emits:   "`yield.taken`"
   - kind:    "Site"
     field:   "condition"
-    # `ENC` ADDED AT v11 CP-T04-06 (`besiege`), on `(Person, body)`'s M4 precedent: `march` folds at ENCOUNTER (`a field`
-    # carries `step: ENCOUNTER`), and its `Invested` band lowers the garrison Sites in the target's subtree there, DIRECTLY
-    # (`loop/effects_combat.py::_eff_march`) -- wear staged through `World.stage` at ENCOUNTER is never applied, so the
-    # staged writers (`restore`, `work`, `sabotage`) stay RESOLVE-scoped. `class:` is unchanged (ENCOUNTER shares RESOLVE's).
-    steps:   [MAT, RES, ENC]
+    steps:   [MAT, RES]
     class:   "MATTER/ACTS"
     social:  "false"
     by:      "DR-1"

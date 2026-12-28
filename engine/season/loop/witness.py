@@ -27,7 +27,7 @@ from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    PERSON_DIED, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    PERSON_DIED, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
@@ -52,7 +52,7 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QU
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, told_of, taken_place, quarrel_heir, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, contest_mark, deed_touch, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
@@ -1089,12 +1089,22 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # v17 M.D2: WHAT IS WRITTEN IS READ WHEN IT ARRIVES (`loop/post.py`). Everything above says who may learn of an Event; what is still on its way leaves the fan here, and what this stretch
     # brings joins it, dated the day it came. A letter shows nobody the deed, so its reader holds no `seen` claim. Not under `total`, where everyone learns everything at once.
     post = Post([], [], [], {})
+    owed: dict = {}
     if mode != "total":
+        owed.update((e.id, told) for e in events if (told := told_of(w, e)))      # AFTERMATH (v19): sent to them by name, by rider where they are not there
+        admitted = {(pid, e.id) for pid, e, _ch in fan}
+        fan += [(pid, e, DELIVERY_CHANNEL) for e in events for pid in sorted(owed.get(e.id, ())) if (pid, e.id) not in admitted]
         fan = send(self, token, fan, {eid: [(rec, proclaimed(rec, made_by.get(rec.id))) for _h, rec in held_by.values()] for eid, held_by in newly_held.items()}, DELIVERY_CHANNEL,
-                   taken, forestalled)
+                   taken, forestalled, owed)
         post = deliver(self, token, stretch_days(w.fixtures, self.lap)[1])
         taken.update(post.taken)
         late = list({e.id: e for _pid, e, _ch in post.read + post.news if e.id not in newly_held}.values())
+        # AFTERMATH (v19): word come by rider brings what word at once does, to whom it was written when it set out (the world may have moved since): a death or a lost town is written only to those owed it
+        by_name: dict = {}
+        for pid, e, _ch in post.read:
+            if (e.kind == PERSON_DIED or e.kind in TAKEN_KINDS) and (pid, e.id) not in post.taken:
+                by_name.setdefault(e.id, set()).add(pid)
+        owed.update((eid, frozenset(names)) for eid, names in by_name.items() if eid not in owed)
         self.act_of.update((e.id, act) for e in late if e.id not in self.act_of and (act := causing_act(w, e)) is not None)          # a game resumed since it was written
         for eid, (held_by, news) in _holders_by(w, late, None).items():
             newly_held[eid], holders[eid] = held_by, (held_by, news)
@@ -1172,6 +1182,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # v19 OWN DEED: a dismissal is TWO Events over one write (`tenure.closed` and `tenure.revoked`); who holds the seat and what was seen ride the first alone.
     second = {e.id for _p, e, _c in fan if e.kind == REVOKED_KIND}
     held_news = {eid: news for eid, news in held_news.items() if eid not in second}
+    taken_up = {e.id: got for _p, e, _c in fan if e.kind == PERSON_DIED and (got := quarrel_heir(w, e)) is not None}      # AFTERMATH (v19): read before the parallel map
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:
@@ -1248,6 +1259,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
             subjects = non_anchor_subjects(subjects, anchor_of(w, e))
         if mode != "total":      # the control tells every person the same thing
             subjects = released_as_heard(w, p, e, subjects)
+            if subjects and pid in owed.get(e.id, ()) and (town := taken_place(w, e)) is not None:      # AFTERMATH (v19): whoever it is owed to is told WHICH town
+                subjects = list(dict.fromkeys((*subjects, town)))
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"taken:{e.id}"), pid, town, TOWN_TAKEN, getattr(causing_act(w, e), "actor", True), w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
         # v19 OWN DEED: WHOSE DEED IT IS AND WHOM IT TOUCHED ride the event-kind claim (`Claim.touched`); the doer is claimed beside what the Event changed. A half-notice that
         # withholds the actor withholds both where either is him.
         did = lost = None
@@ -1294,6 +1308,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # the Event, or None)` for each seat or rung a `hold` change of it opened or closed (`epistemic.hold_holder_news`), at the Event's own source, refraction and confidence -- so a told
         # succession is hearsay and can be disbelieved, and a person the Event's deposit does not reach (`fan`, the notice draw's Failure among them) keeps the holder he had until a claim lands
         # (`person_q.believed_holder`, AX-7). A governor reached by purview for a read (`only`) gets the reads alone.
+        if (got := taken_up.get(e.id)) is not None and got[0] == pid:        # AFTERMATH (v19): word of the death brings the dead's quarrel to whoever takes it up
+            for k, (about, what, value) in enumerate(got[1]):
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"quarrel:{e.id}:{k}"), pid, about, what, value, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)      # untraced: a chained blow names nobody
         if only is None:
             for n, (obj, holder) in enumerate(held_news.get(e.id, ())):
                 hc = Claim(H(w.world_seed, w.tick, pid, f"held_by:{e.id}:{n}"), pid, obj, HELD_BY_PREDICATE, holder, w.tick, src, conf, "own", e.day, doer=doer)
@@ -1795,10 +1812,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
             _deposit(p, Claim(H(w.world_seed, w.tick, p.id, f"silent:{e.id}:{c.subject}"), p.id, c.subject, COMPLIANCE_WITHHELD, True, w.tick,
                               CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
     w._in_parallel_map = False
-    # v17 M.D2: A LETTER THAT FOUND NOBODY CAME BACK. Its writer learns of the one it was for that it lapsed, as one knows by a paper's business; what became of him he is not told.
+    # v17 M.D2: A LETTER THAT FOUND NOBODY CAME BACK. Its writer learns of the one it was for that it lapsed, as one knows by a paper's business; of what became of him they are told only that he has died.
     for writer, e, sought, day in post.lapsed:
         p = w.persons[writer]
-        _deposit(p, Claim(H(w.world_seed, w.tick, writer, f"lapsed:{e.id}:{sought}"), writer, sought, LETTER_LAPSED, True, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", day), e)
+        _deposit(p, Claim(H(w.world_seed, w.tick, writer, f"lapsed:{e.id}:{sought}"), writer, sought, LETTER_LAPSED, True if sought in w.persons else "dead",      # CHO-054: and why
+                          w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", day), e)
     # THE CAP, ONCE PER PERSON, AFTER EVERY DEPOSIT OF THE STEP (`forget`): this season's claims rank with the tied, so a day's news is
     # never dropped for arriving late in the step, and the cost of reading what is kept is paid once.
     for _pid, p in sorted(w.persons.items()):

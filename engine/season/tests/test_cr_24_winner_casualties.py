@@ -96,9 +96,11 @@ def test_winner_and_loser_write_losses_the_same_way(monkeypatch):
     (0.4 of it injured) leave the same row on each side -- 120 less 36 = 84 assigned, 14 injured absent -- and the same dead-only cut of the body. Falsifier: a winner written by another rule (his row
     untouched, or his body cut by the whole share). Control: `recuperation: off` writes no row on either side. Game state: `Record.subject_matter` and `Person.body` of the real fold. Lane: season_loop."""
     from engine.season.tests import test_march as M
+    from engine.season.tests._before_walls import rest_away
     from engine.season.state.carriers import Act   # noqa: F401
     M._arms(monkeypatch, aftermath=M._aftermath_block())
     w = M._army_world()
+    rest_away(w, M._CA, M._CD)     # v19 TOWN WALLS: a cohort's men on no roll stand beside its army; this test reads the army's rows alone
     before = {c: w.persons[c].body for c in (M._CA, M._CD)}
     events = M._army_fold(w, "Won", M._army_outcome((0.7, 1.0, "stood"), (0.7, 1.0, "stood"), defender_out=True))
     assert "field.won" in [e.kind for e in events], [e.kind for e in events]
@@ -108,5 +110,6 @@ def test_winner_and_loser_write_losses_the_same_way(monkeypatch):
         assert w.persons[cid].body == max(1, before[cid] * (M.SCALE - round(M.SCALE * 0.18)) // M.SCALE), "the body is cut by the dead share (0.18) alone"
     M._arms(monkeypatch, aftermath=M._aftermath_block(recuperation="off"))
     off = M._army_world()
+    rest_away(off, M._CA, M._CD)     # v19 TOWN WALLS: a cohort's men on no roll stand beside its army; this test reads the army's rows alone
     M._army_fold(off, "Won", M._army_outcome((0.7, 1.0, "stood"), (0.7, 1.0, "stood"), defender_out=True))
     assert all("absent" not in M._unit(off, rid) for rid in ("army_a", "army_d")), "control: the arm off wrote a row"
