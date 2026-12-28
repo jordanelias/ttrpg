@@ -41,7 +41,7 @@ from ..data.rosters import (
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
 # `H-66` sweep rebinds, and `align` reads it there.
 from ..data.verbs import (
-    PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
+    PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, PAPER_KINDS, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
     ARMY_ASKS, OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_FACTION_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_DRAFTED, TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
@@ -200,7 +200,17 @@ def _stocked(p: Person, referent: str, fx: "Fixtures") -> bool:
 #: moves only what the occasion is worth, never whom the answer is offered to; a roster without the row names none.
 _ANSWERS_ASKED = frozenset((OCCASION_ANSWERS.get(ASKED_SOURCE) or {}).get("answered_by", ()))
 
-OFFER_NEEDS = {"kin_wrong": _kin_wrong, "stocked": _stocked}
+def _offer_to(p: Person, said) -> bool:
+    """Is a paper saying `said` terms put to `p` that he answers yes or no? A peace is answered otherwise."""
+    return _covenant_paper(said) and said.get(FORM_KEY) not in PEACE_FORMS and addressed_to(said, p.id)
+
+
+def _no_offer(p: Person, referent: str, fx: "Fixtures") -> bool:
+    """A paper of terms put to him is answered by his word or refused (`evade / defy`), never by tearing it up (v19 ASKED). His own ledger."""
+    return not any(c.subject == referent and _offer_to(p, content_said(c)) for c in p.ledger)
+
+
+OFFER_NEEDS = {"kin_wrong": _kin_wrong, "stocked": _stocked, "no_offer": _no_offer}
 if set(OFFER_NEEDS_BY_VERB.values()) - set(OFFER_NEEDS):
     raise Unspecified(f"`rosters.yaml: offer_needs` names {sorted(set(OFFER_NEEDS_BY_VERB.values()) - set(OFFER_NEEDS))}, which no reader answers", "rosters.yaml -- offer_needs",
                       needs="a reader in `decision/options.py::OFFER_NEEDS`", law="OFFER/3 -- an offer is narrowed by a need the filter can read")
@@ -379,7 +389,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         and addressed_to(content_said(c), p.id))
                 said = tuple(t for t in dict.fromkeys(said) if t is not None and t not in refs)
                 if said and row.referent_class == "Proposition":      # FORGERY: a forged paper's `terms` name a person (`forged_key`): no word is given to a person
-                    people = frozenset(known_persons(p.ledger, p.id))
+                    # v19 OFFICIALS: nor on anything the question classes as something else (a petition's matter is often a town)
+                    people = frozenset((*known_persons(p.ledger, p.id), *(i for i, k in q.classes if k != row.referent_class)))
                     said = tuple(t for t in said if t != p.id and t not in people)
                 refs = tuple(refs) + said
         # B10.72 (`rosters.yaml: held_edge_sourced`): A VERB THAT FORMS ALSO ON THE OBJECT OF A LIVE EDGE HE HOLDS -- `release` on a
@@ -408,6 +419,16 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if delivered:                   # `plain` is read only where a paper is held (`delivered` non-empty)
                 plain = frozenset(refs)
                 refs = tuple(refs) + tuple(r for r in delivered if r not in plain)
+        # v19 HELD PAPERS (`rosters.yaml: paper_sourced`): AND ON A PAPER HE HOLDS THAT IS ABOUT A PERSON OR MATTER THIS QUESTION IS ABOUT -- to hand it over, or to tell of it.
+        # The question's own referents and the matters on the docket, not its standing stamps (the seats and places he has heard of), which would make a paper on the matter of every question.
+        borne: dict = {}
+        if verb in PAPER_SOURCED:
+            if records is None:
+                records = held_record_claims(p, tick, decay)
+            matters = frozenset(q.referents) | {i for i, cls in q.classes if cls == MATTER_CLASS}
+            borne = {c.subject: dict(content_said(c)).get("terms") for c in records if content_kind(c) in PAPER_KINDS}
+            borne = {rid: terms for rid, terms in borne.items() if terms in matters}
+            refs = tuple(dict.fromkeys((*refs, *borne)))
         # B21b.08 (IN-30's occasion; `rosters.yaml: referent_classes` `Founder`): THE FOUNDING VERB ALSO FORMS ON HIMSELF WHERE HIS QUESTION STAMPS HIM A FOUNDER
         # (`world_q.creed_occasion`: he has left a faction and holds a seat or land), carrying the creed's mood and predicate (`FACTION_CREED`) -- the one
         # `utter` of himself he forms there is the creed's, not an empty one. His own id off the stamp; no World. REVERT: drop these lines.
@@ -465,11 +486,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
                 fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))))     # B51.08: faded, as the fold reads it
         # A COVENANT IS NO ORDER: a row that answers a writ (its cell asks `awaiting`: `rosters.yaml: writ_answers`, `comply`, `evade / defy` and `construe`) does not form on a paper whose form a covenant makes. He answers that by his word.
-        # v19 DECLINE (D5: *"they accept, refuse or take it away to think about"*): BUT A NO (`REFUSING_ANSWERS`) forms on one he read by post and never held (held, he tears it up). Its answer goes back to the maker as any writ's does.
+        # v19 DECLINE (D5: *"they accept, refuse or take it away to think about"*): BUT A NO (`REFUSING_ANSWERS`) forms on one put to him, in his hand or read by post. Its answer goes back to the maker as any writ's does.
         if refs and "awaiting" in own_stems:
             if records is None:
                 records = held_record_claims(p, tick, decay)
-            papers = {c.subject for c in ((*records, *posted_claims(p)) if verb not in REFUSING_ANSWERS else records) if _covenant_paper(content_said(c))}
+            no = verb in REFUSING_ANSWERS
+            papers = {c.subject for c in (records if no else (*records, *posted_claims(p))) if _covenant_paper(content_said(c)) and not (no and _offer_to(p, content_said(c)))}
             refs = tuple(r for r in refs if r not in papers)
         # v17 OFFER/3 (`rosters.yaml: offer_needs`): A VERB OFFERED ONLY TO SOMEONE WHO HAS SOMETHING -- the need is data, its test a function of his own claims and ties.
         need = OFFER_NEEDS_BY_VERB.get(verb)
@@ -826,6 +848,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # IN-53 D2: the self half waived for a row declaring `counterparty_may_be_self`
                 # (`VerbRow.self_counterparty_refused`, the one owner the fold asks too).
                 if row.counterparty and row.self_counterparty_refused(ops.get(row.counterparty), p.id):
+                    continue
+                # v19 HELD PAPERS: and a paper on the matter is not offered to the one it names -- a forger does not hand their forgery to the person it lies about.
+                if subject in borne and ops.get("to") == borne[subject]:
                     continue
                 # B12c.11 (`14_VERBS_MATERIAL_B` §2): A BAG WHOSE TWO `distinct:` OPERANDS ARE ONE THING FORMS NO CANDIDATE -- a store moved or traded from a rung to
                 # itself. Declined here for the self-decline's reason (no read the fold makes can teach him anything by refusing it). The row's column, never a verb name;

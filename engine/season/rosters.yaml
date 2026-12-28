@@ -490,6 +490,13 @@ rosters:
       `(DocketItem, matter)` `emits:` names it is the gate's own check at the write). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the pass and the reach row.]
     values: [matter.docketed]
 
+  taken_kinds:
+    source: "v19 AFTERMATH (card; decision D4: town-fall news to its lord uses the same riders)"
+    note: >-
+      THE KINDS THAT TAKE, RAZE OR ENTER A PLACE (the act's `subject`): owed by name to whoever holds it, who is told which place (`epistemic.told_of`), and it is their occasion `fallen`
+      (`world_q.towns_lost`). [ASSUMPTION; medium; Jordan to correct: an unopposed entry counts.]
+    values: [rung.seized, rung.razed, field.unopposed, army.arrived, field.won]     # `field.won`: who held the ground is told they lost it
+
   unannounced_kinds:
     source: "v19 NEWS (decision D4)"
     note: >-
@@ -3681,6 +3688,22 @@ rosters:
       question that carries it.]
     values: [give]
 
+  paper_sourced:
+    source: >-
+      v19 HELD PAPERS (the coordinator, 2026-12-28): a holder who only knows what a paper says cannot use it.
+    note: >-
+      A PAPER ON THE MATTER IN HAND -- a verb named here forms also on each Record the person holds whose content, as he has read it, names in `terms` a person or matter
+      this question is about (`decision/options.py::_opening_set`): he may give it (show it) or tell of it. It adds the paper's id to the referents and nothing else; who
+      it goes to is the row's own fan of known persons, and R-WITH is the fan's. World-free (AX-2). ONE LOADER, `data/verbs.py::PAPER_SOURCED`. [ASSUMPTION; medium; Jordan to correct.]
+    values: [give, tell]
+
+  paper_sourced_kinds:
+    source: >-
+      v19 HELD PAPERS: the kinds of paper `paper_sourced` reaches.
+    note: >-
+      A charter, decree or covenant is a `dispensation`. A case file, a petition and an account move only by their own roads. [ASSUMPTION; medium; Jordan to correct.]
+    values: [dispensation]
+
   petition_carried:
     source: >-
       B28.04 (S1-D §1, "Exact edits, by owner" 4, 5; A-81, Folded line (4)): a held petition is carried to a named room by a draw. Before this line the
@@ -3777,7 +3800,7 @@ rosters:
       `decision/options.py::opening_set`, each need a function of the person's own claims and ties (`decision/options.py::OFFER_NEEDS`,
       which this roster must name or the load refuses). `kin_wrong`: a referent he is tied to by `kin` only where he holds a row against
       him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. `stocked`: not where his newest claims about the place he stands show every kind of food he has news of at zero (a fed patient is the fold's question). [ASSUMPTION; Jordan to correct; revert: empty `values`.]
-    values: {release: kin_wrong, tend: stocked}
+    values: {release: kin_wrong, tend: stocked, destroy_record: no_offer}
 
   held_document_declines:
     source: >-
@@ -5813,6 +5836,8 @@ rosters:
     # PROMPTS/8 (v17 part 3 §6; change 17): PEACE OFFERED. `peace_offered` (`world_q.peace_offered`: a war of his own commit on which he holds an offer of peace, or has heard
     # one accepted) is answered by `release`, leaving his side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     peace_offered: {answered_by: [release]}
+    fallen:      {answered_by: [march, petition], steps: 6}     # v19 AFTERMATH: a town of theirs they have heard is taken: go back for it, or carry it to their lord
+    taker:       {answered_by: [open_case, challenge, conspire], steps: 6}     # v19 AFTERMATH: who took a town of theirs, or killed one who was something to them: accuse, call out, plot against
     # v19 ARMIES: an army he holds, at war and short of its footing (`world_q.armies_to_muster`); `recruit` answers it, at `field`'s worth. Not `order_unit`: a war footing draws every man under
     # arms off his town's walls. [ASSUMPTION; Jordan to correct; revert: delete the row and the `muster` term]
     muster:      {answered_by: [recruit], steps: 6}

@@ -114,6 +114,7 @@ suites:
     - give
     - governance_build
     - governance_spine_play
+    - officials
     - grant_reduction
     - in09_dispensation_answer
     - in10_record_operands
@@ -235,6 +236,7 @@ suites:
     - vm_mat_c_works
     - works_founding
   wr:
+    - held_papers
     - dth1_failed_harvest
     - home_presence_index
     - in34_bodies_clock
