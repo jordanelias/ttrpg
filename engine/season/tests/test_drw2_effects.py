@@ -179,10 +179,15 @@ def test_the_old_wrong_is_drawn_at_the_worlds_making_and_never_after():
 
 def test_a_harvest_a_drought_made_poorer_names_the_card_among_its_causes():
     """FALSIFIERS: the drought is in the log and no `yield.taken` of the struck territory cites it; or one outside it does; or the grain that season is what
-    it is in the same world without the card (seed 1, where the harder obstacle turns the harvest season's draw)."""
+    it is in the same world without the card. THE SCENE IS SET HERE: the drought is planted on `terr_T6`'s harvest (no other territory keeps a field, in either world, so a
+    card can name no other), where at seed 1 one harder step turns the harvest season's draw."""
     w, without = build_realm(1), build_realm(1)
     w.tick = without.tick = 2          # the harvest season, when a year's grain comes in (v19 FIELDS)
+    for v in (w, without):
+        for s in [s for s in v.sites.values() if s.kind == "field" and world_q.enclosing_territory(v, s.rung) != "terr_T6"]:
+            del v.sites[s.id]
     place = _falls(w, _with("c_dry", [{"kind": "set_spell", "spell": 1}], kind="farming_territory", condition="not_poor_year"))
+    assert place == "terr_T6"
     card = next(e.id for e in w.log if e.kind == "card.spell")
     by_id = {e.id: e for e in w.log}
     struck = spared = 0

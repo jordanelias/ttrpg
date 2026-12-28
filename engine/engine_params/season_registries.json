@@ -4379,14 +4379,12 @@
             "matter.docketed"
           ]
         },
-        "seat_news_kinds": {
-          "source": "v11 CR-29, A-32 (one reach row for seat changes)",
-          "note": "The kinds tenure edges open or close. `witness_channels.event_reach` carries them (shipped at `realm`, by `from_stratum`); `Fixtures.seat_news: local` lifts exactly these from the `reach` channel, so the news travels by presence, jurisdiction and telling. \u26a0 A HAND LIST, AND WIDER THAN ITS NAME: no owner of \"the kinds a seat opens or closes\" exists (`data/verbs.py`'s derived openers are per tenure KIND and `hold` covers Records and Rungs), and `tenure.closed` is emitted by `release` over six tenure kinds (`hold`, `commit`, `oblige`, `succeed`, `tie`, `knot`), so `local` lifts ALL tenure-kind news, not only seats'. Every member must be an Event kind with a reach in `event_reach` (`epistemic.py` refuses at import).",
+        "unannounced_kinds": {
+          "source": "v19 NEWS (decision D4)",
+          "note": "KINDS AN ACT'S ROW EMITS THAT ARE NOT NEWS OF THE REALM, though their stratum's reach would carry them: a change of heart (`pursuit.moved`) is private, and a writer's failed decree (`dispensation.ignored`) is not announced before anyone has read it. Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`. [ASSUMPTION; medium; Jordan to correct; revert: an empty list.]",
           "values": [
-            "tenure.opened",
-            "tenure.closed",
-            "duty.lapsed",
-            "succession.claimed"
+            "pursuit.moved",
+            "dispensation.ignored"
           ]
         },
         "seat_founding_kinds": {
@@ -4394,14 +4392,6 @@
           "note": "THE KINDS A SEAT'S FOUNDING EMITS. `queries/person_q.py::vacant_named` reads a seat as vacant from the claims a person holds of it, and a seat NO ONE HAS HELD has none that say somebody came to hold it or ceased to, so a founder was never offered `confer` on the office he had just founded (the world-sourced vacancy read it as empty at once; B11.08 moved the read to the ledger). A claim of one of these kinds about a seat says it exists and nobody holds it: it reads as a ceasing, the newest news until a `tenure.opened` follows. `epistemic.py::claim_subjects` already deposits it about the new office to the founder and to those who witness it. Every member must be an Event kind a verb writing `Office.exists` emits (`person_q.py` refuses at import). [ASSUMPTION; medium; Jordan to correct; revert: an empty list, and a founded seat is offered only after someone has held and left it.]",
           "values": [
             "office.established"
-          ]
-        },
-        "seat_news_arms": {
-          "source": "v11 CR-29 (A-32: one reach row for seat changes at `realm`, B -- the seat-change kinds left out of the map -- the tested alternative), commit (2).",
-          "note": "THE ARMS OF `Fixtures.seat_news` (`H-214`), read by `epistemic._ch_reach`. `realm` (SHIPPED) leaves the seat-change kinds (`seat_news_kinds`) at the reach `event_reach` gives them; `local` is the tested alternative: the `reach` channel admits nobody for those kinds, so a seat change reaches a person only by presence, the seat's jurisdiction (`post_remit`, `document_key`) and telling. `local` is a measurement arm, not a design.",
-          "values": [
-            "realm",
-            "local"
           ]
         },
         "claim_sources": {

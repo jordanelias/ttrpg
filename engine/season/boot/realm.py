@@ -943,13 +943,6 @@ def seed_acquaintances(w: World, pairs) -> list:
     return written
 
 
-def _realm_of(w: World, x) -> "str | None":
-    """THE REALM RUNG `x` STANDS IN: the first rung at or above it of kind `realm`, else the outermost (a territory in no realm is
-    its own reach, as `epistemic._ch_reach` reads it), `None` for an id with no place."""
-    chain = ancestry(w, x)
-    return next((r for r in chain if getattr(w.rungs.get(r), "kind", None) == "realm"), chain[-1] if chain else None)
-
-
 def goal_named_seats(w: World) -> dict:
     """`{seat id: the goal ids naming it}` for every seat a loaded goal of object kind `seat_holders` lists, read off the Proposition
     `seed_goals` minted for it (`Proposition.scope`, the Office ids the listed seats built as). Empty when no goal was seeded (`goals=False`). The goals
@@ -1003,8 +996,7 @@ def seed_seat_news(w: World) -> list:
     over the hold's edge and its seat -- and the subjects are `epistemic.claim_subjects`' own (`per_change`: the holder and the seat, no
     actor at build), so the starting ledger and a played deposit are one shape. Who it reaches is the channel's own answer
     (`CHANNEL_PREDICATES["reach"]`, `event_reach`'s row for the kind), and the source is the channel's (`told_by`, an empty chain).
-    UNDER `Fixtures seat_news: local` (A-32's arm B) THE CHANNEL ADMITS NOBODY FOR THESE KINDS, so the seeded seats are those of the
-    person's own realm. A seat with no rung reaches nobody. A DEATH IS NOT SEEDED (A-33): nobody is told why a seat was filled.
+    A seat with no rung reaches nobody. A DEATH IS NOT SEEDED (A-33): nobody is told why a seat was filled.
 
     ⚠ `when` IS ONE SEASON BEFORE THE FIRST DELIBERATION'S FLOOR, `seed_self_knowledge`'s reason: what a person has always known of who
     holds what is not news, and a claim at `when` 0 would raise a question on each holder in season one. ⚠ `lap` IS THE SEAT'S OWN
@@ -1022,7 +1014,6 @@ def seed_seat_news(w: World) -> list:
     [ASSUMPTION; medium; Jordan to correct; revert: delete the build step] a seat is held, and so known, from the build."""
     conf = w.fixtures.get("confidence_default")
     when = landing_floor(w)[0] - 1
-    local = w.fixtures.get("seat_news") == "local"
     source = CHANNEL_CLAIM_SOURCE["reach"]
     named = goal_named_seats(w)
     chances = _holder_known_chances(w)
@@ -1033,10 +1024,8 @@ def seed_seat_news(w: World) -> list:
     for n_kept, (seat, t) in enumerate(held):
         e = Event(f"e_seat_{seat}", "tenure.opened", [StateChange(t.id, "set", "Event"), StateChange(seat, "set", "Event")], [ROOT], 0)
         subjects = claim_subjects(w, e, "per_change")
-        rung = w.offices[seat].rung
         for pid in sorted(w.persons):
-            if (local and (rung is None or _realm_of(w, pid) != _realm_of(w, rung))) or (
-                    not local and not CHANNEL_PREDICATES["reach"](w, e, pid)):
+            if not CHANNEL_PREDICATES["reach"](w, e, pid):
                 continue
             if seat in named and pid != t.subject and draw(pid, f"knows_holder:{seat}").random() >= chances[
                     holder_known_class(w, pid, seat, t.subject, named[seat], homes)]:
