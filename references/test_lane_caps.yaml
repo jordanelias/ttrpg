@@ -13,6 +13,10 @@ lanes:
         added: 1
         behaviour: >-
           a house is joined by asking somebody who may admit, and a person raised to an empty post has a name, a home and a patron (`tests/test_v19_joining.py`)
+      - batch: a store is sent from the seat (2026-12-28)
+        added: 1
+        behaviour: >-
+          A lord away from his seat sends grain by the road from the seat's own store; the roll reads the seat acted through.
       - batch: workplan v19 WAR AND PEACE, first part (2026-12-28)
         added: 1
         behaviour: >-
