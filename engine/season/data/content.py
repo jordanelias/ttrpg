@@ -109,9 +109,9 @@ def offences() -> tuple:
     return _cached("offences", lambda: parse_offences(load_yaml(OFFENCES_YAML.read_text(encoding="utf-8"))))
 
 
-def gravity(offence: str) -> int:
-    """WHERE `offence` STANDS IN `offences.yaml`, GRAVEST FIRST: the lower, the graver."""
-    return next(i for i, o in enumerate(offences()) if o.id == offence)
+def gravity(offence: Optional[str]) -> int:
+    """WHERE `offence` STANDS IN `offences.yaml`, GRAVEST FIRST: the lower, the graver. A charge that is no offence (a confession) stands behind them all."""
+    return next((i for i, o in enumerate(offences()) if o.id == offence), len(offences()))
 
 
 def sentence_kind(offence, authority) -> Optional[str]:

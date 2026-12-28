@@ -21,7 +21,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.substrate import composition
 
 from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
-from ..data.content import sentence_kind, untried         # v19 SENTENCE: what the offence list gives a court
+from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one

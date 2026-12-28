@@ -452,7 +452,7 @@ def kind_at(row: dict, band: str | None = None) -> str | None:
 
 #: THE KINDS A SENTENCE MAY STAND IN FOR: a row disposing one of these gives a verdict on a person, where `yield`, `none`, `hold` and `Record` dispose of something else.
 _VERDICT_KINDS = RESTRAINT_KINDS | {"oblige"}
-#: THE ONE DISPOSAL WRITE THE FOLD PERFORMS ITSELF (v19 SENTENCE): a band listing it holds the matter over instead of disposing.
+#: THE ONE DISPOSAL WRITE THE FOLD PERFORMS ITSELF (v19 SENTENCE): a `Record` row's band listing it holds the matter over instead of disposing.
 _ADJOURNS = "docket:adjourned"
 
 

@@ -256,7 +256,7 @@ context:
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
 # B24p.03: DISPOSAL (V2 p2 §J) -- `(what a row disposes, band) -> typed writes`; the fold performs every one (B24p.20, B24p.22, B27.28,
 # B33.51). v19 SENTENCE (CRT-036): THE TENURE A VERDICT OPENS IS NOT WRITTEN HERE -- it is the row's `disposes` (or the charge's sentence, `offences.yaml`) at every
-# band that carries the matter, `data/arrangements.py::kind_at`'s one reading; this table is what else a verdict writes, and `docket:adjourned` (which the fold reads) holds a matter over instead. Keys are the `disposes` values (`none`, `yield`, `oblige`, `detain`, `ban`, and `Record`, which V2's `decree` row is keyed
+# band that carries the matter, `data/arrangements.py::kind_at`'s one reading; this table is what else a verdict writes, and `docket:adjourned` (which the fold reads for a `Record` row) holds a matter over instead. Keys are the `disposes` values (`none`, `yield`, `oblige`, `detain`, `ban`, and `Record`, which V2's `decree` row is keyed
 # by: the tree's `parliamentary_debate` and `council_of_state` dispose `Record`, and their `disposes:` lines stay as they were). Each key
 # states the four degree bands and `impasse` (no verdict); each write is a `rosters.yaml: disposal_writes` member. A claim's weight (a
 # yield 1, a hint 0.4) is a cell of its write there. [ASSUMPTION; Jordan to correct: one key for the decree's writes, and the roster
