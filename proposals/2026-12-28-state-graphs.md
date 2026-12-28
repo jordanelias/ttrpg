@@ -25,7 +25,7 @@ means none was found by keyword search, which is not proof that none exists.
 | 6 | Most complaints go to someone who cannot hear them. 517 of 599 never reached a court. On main, one world over six seasons: 19 of 31 went to a judge who cannot reach the person complained of | petitions |
 | 7 | Nothing from below can remove a superior. 92 plots were laid and none can act. No petition or rising removes anyone | motions; elections are left out of the plan |
 | 8 | Warrants never lead to an arrest (3 warrants, 0 arrests, 0 confessions). Arrest works when set up by hand | arrest |
-| 9 | An army whose commander dies has no commander, and nobody is ever offered it. A power that starts with no army is never offered the act of raising one | no owner |
+| 9 | An army whose commander dies goes into the dead person's private estate. A great seat's army passes on when the seat is claimed (read in the code, not run); another's can go to kin as property. In between, nobody is offered it. A power that starts with no army is never offered the act of raising one | no owner |
 | 10 | Food in a hall, household or granary never feeds the town around it: a town starves beside its own full granary. Same on main | no owner |
 
 ## 2. The rest, by direction
@@ -37,8 +37,8 @@ means none was found by keyword search, which is not proof that none exists.
 | orders | Most refusals cannot cost the refuser a post: about 53 of 380 were by someone whose post the giver could strip | orders |
 | orders | How well an order was drawn up made no difference to whether it was obeyed (30% and 31%) | no owner |
 | orders | An unpaid charter fee, homage fee or yearly trade-right rent is never held against anyone. An unpaid lease rent is noticed, but no act answers it | grievance cards, in part |
-| orders | "Read the order another way" is offered constantly and almost never possible (1207 of 1225 tries refused) | orders, in part |
-| orders | 600 of 690 attempts to hand over goods were refused; the reason was not recorded | cause not known |
+| orders | "Read the order another way" is offered constantly and almost never possible (1207 of 1225 tries refused) | no owner |
+| orders | 600 of 690 attempts to hand over goods were refused. The one refusal checked on main was because people are offered goods from a store they are only standing in | no owner |
 | orders | Every oath sworn for a term runs out and none was renewed by paying. People can swear again | the payment prompt is to be deleted |
 | from below | Nobody can join a house; all 252 attempts in a sample were refused | joining |
 | from below | A newly admitted member would at once become head of the house, over the duke (hidden until joining exists) | war and peace; it should land no later than joining |
@@ -158,7 +158,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  A["army"] -->|"commander dies"| B["no commander, never offered to anyone (BROKEN)"]
+  A["army"] -->|"commander dies"| B["goes into their private estate; nobody is offered it (BROKEN)"]
   C["power with no army"] -.->|"never offered"| A
 ```
 

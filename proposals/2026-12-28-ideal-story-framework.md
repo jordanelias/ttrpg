@@ -3,7 +3,7 @@
 ## Status: PROPOSED. An ideal to steer by, not a description of the game. Nothing here is built or ruled by being written; merging it ratifies nothing.
 
 It keeps your rulings and adds as little as it can. It uses material another session sent on 28 December:
-your ruling that every card on the 113-card list is to be built (recorded as ED-WR-0123, not yet merged),
+your ruling that every card on the 113-card list is to be built (ED-WR-0123, since merged into the plan as part 13),
 that list, and a measurement of what moves a choice today. It has had one adversarial critic.
 
 ## 1. The idea in one screen
@@ -212,7 +212,7 @@ The last row matters most.
 ## Sources
 
 Your rulings of 24 and 27 December (`proposals/2026-12-27-era-and-regime-of-truth/`); `ED-WR-0115` to
-`0123`; `ED-IN-0352`, `ED-IN-0225`; `workplans/valoria_workplan_v19_part8.md` to `part11.md`; the card list on
-branch `claude/zealous-wright-7siw0e`. The shares of a choice were measured by another session and not re-run
+`0123`; `ED-IN-0352`, `ED-IN-0225`; `workplans/valoria_workplan_v19_part8.md` to `part13.md`; the card list in
+`proposals/2026-12-28-card-master/`. The shares of a choice were measured by another session and not re-run
 here (the plan records a different cut of an earlier run). "Courts barely sit" and "heads cannot command"
 come from `2026-12-28-people-and-power-map.md`.
