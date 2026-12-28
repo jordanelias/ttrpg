@@ -212,16 +212,13 @@ def distribute_casualties_cellwise(unit, dmg, cell_dmg):
     Falls back to the aggregate spread when no cellular shares exist (e.g. contact with no live cells)."""
     if dmg <= 0:
         return
-    tot = 0.0
-    for _k, (_atom, cells) in cell_dmg.items():
-        tot += sum(cells.values())
-    if tot <= 0:
+    if sum(sum(cells.values()) for _atom, cells in cell_dmg.values()) <= 0:
         return
     # (atom, cell id, weight); `_apply_with_spill` fills in passes so a cell that cannot
     # absorb its full share spills the remainder onto the still-living cells (keeps cells == hp).
     targets = []
-    for _k, (atom, cells) in cell_dmg.items():
-        for cid, share in cells.items():
+    for atom in unit.units:   # in the army's own order, not the contacts'
+        for cid, share in sorted(cell_dmg.get(id(atom), (atom, {}))[1].items()):
             if share > 0 and atom.cell_troops.get(cid, 0.0) > 0:
                 targets.append((atom, cid, share))
     _apply_with_spill(targets, dmg)   # [ED-MB-0041] shared primitive

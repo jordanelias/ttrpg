@@ -340,7 +340,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None):
     `pairs` is the whole tick's: the shares, faces, counts and fixers below are read over all of it."""
     _cell_shares(pairs)
     _expire_charger_latches(unit_a, unit_b, pairs)
-    dmg_a, dmg_b = 0, 0
+    fell_a, fell_b = [], []   # each contact's felled; summed exactly at the end, so the order the armies are listed in is not in the last digit
     cell_dmg_a, cell_dmg_b = {}, {}   # [ED-MB-0040] {id(atom): (atom, {abs_cell: dmg})}, MB_CELL_DAMAGE only
     # [ED-MB-0075 option (2)] Army-level envelopment-shock flags, OR-accumulated over every pair this call
     # resolves (mirrors dmg_a/dmg_b's own per-pair accumulation, at the same Army granularity
@@ -619,11 +619,13 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None):
         _pair_a, _pair_b, _sh_a, _sh_b = resolve_melee_pair(
             p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_mod, a_fixed_other, b_fixed_other, eng_counts, _atom_sides,
             _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t, first_tick=_first_tick(charge, p))
-        dmg_a += _pair_a
-        dmg_b += _pair_b
+        fell_a.append(_pair_a)
+        fell_b.append(_pair_b)
         # A broken unit raises no envelopment shock: only a unit still standing does. Its stand draws (`stand_sites`) are not touched here.
         if _sh_a and not atom_b.routed: shocked_a = True
         if _sh_b and not atom_a.routed: shocked_b = True
+    dmg_a, dmg_b = math.fsum(fell_a), math.fsum(fell_b)
+    cell_dmg_a, cell_dmg_b = ({k: (atom, {c: math.fsum(parts) for c, parts in cells.items()}) for k, (atom, cells) in store.items()} for store in (cell_dmg_a, cell_dmg_b))
     return {"dmg_a": dmg_a, "dmg_b": dmg_b, "engagements": len(pairs),
             "cell_dmg_a": cell_dmg_a, "cell_dmg_b": cell_dmg_b,
             "shocked_a": shocked_a, "shocked_b": shocked_b, "after": _after}

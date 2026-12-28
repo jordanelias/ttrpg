@@ -81,7 +81,7 @@ def _cell_damage_weights(atom, cell_mods, red):
 
 def _accum_cell_damage(store, atom, weights, dmg):
     """[ED-MB-0040] Split `dmg` across `weights` (see _cell_damage_weights) into
-    store[id(atom)] = (atom, {cell id: dmg}). No weights (all cells empty) -> the caller's aggregate
+    store[id(atom)] = (atom, {cell id: [dmg of each contact]}), summed exactly once all are in (`orchestration.resolve_engagements`). No weights (all cells empty) -> the caller's aggregate
     total still stands and the residual is reconciled by the aggregate spread at apply time."""
     if dmg <= 0 or not weights:
         return
@@ -93,7 +93,7 @@ def _accum_cell_damage(store, atom, weights, dmg):
         slot = (atom, {}); store[id(atom)] = slot
     acc = slot[1]
     for cell, w in weights.items():
-        acc[cell] = acc.get(cell, 0.0) + dmg * (w / tot)
+        acc.setdefault(cell, []).append(dmg * (w / tot))
 
 
 def hand_and_weapon(atom, side_on=False):
