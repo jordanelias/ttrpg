@@ -1960,7 +1960,10 @@ def _giving_store(p: Person, seat: Optional[str]) -> Optional[str]:
 
 
 def _spare(p: Person, place, kind: str) -> Optional[int]:
-    """What `p` knows `place` holds of `kind` past what it needs (negative: how short it is); `None` where he has not heard both."""
+    """What `p` knows `place` holds of `kind` past what it needs (negative: how short it is); `None` where he has not heard both, or not since last season (`_known_want`'s rule)."""
+    seen, _decay = fade_of(p)
+    if not any(c.subject == place and c.predicate == f"{NEED_PREDICATE}:{kind}" and c.when >= seen - 1 for c in p.ledger):
+        return None
     need, stock = _newest_of(p, place, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, place).get(kind)
     return stock - need if isinstance(need, int) and isinstance(stock, int) else None
 
@@ -1969,7 +1972,7 @@ def _trade(p: Person, frm, to, fx: "Fixtures") -> Optional[tuple]:
     """v19 TRADE: A TRADE IS MADE FOR A REASON OF HIS OWN -- `(kind, return_kind, amount)`, or `None`. He asks only for what his own store is known to be short of and the other is known to
     hold past its need; he gives only what his own holds past its need (the most of it); the amount is the least of what is short, what he can spare and what they can.
     [ASSUMPTION; medium; Jordan to correct]."""
-    if frm is None or to is None:
+    if frm is None or to is None or any(t.kind == "hold" and t.live and t.object == to for t in p.tenures):      # a place he holds has no keeper to bargain with: `transfer` moves it
         return None
     kinds = sorted(fx.get("subsistence_weight"))
     wanted = [(min(-mine, theirs), k) for k in kinds if (mine := _spare(p, frm, k)) is not None and mine < 0 and (theirs := _spare(p, to, k)) is not None and theirs > 0]

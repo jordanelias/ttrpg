@@ -2320,16 +2320,16 @@ def _short_cause(w: World, rung_id: str, terr: Optional[str], kind: str) -> str:
     worn = sorted(x.id for x in yielding if x.condition < w.fixtures.get("condition_scale"))
     if worn:
         return f"the {w.sites[worn[0]].kind} at {w.sites[worn[0]].rung} is damaged"
-    last = harvest_tick(w)
+    last = harvest_tick(w, w.tick - 1)      # the tick has moved on to the season about to be played; a harvest not yet held explains nothing
     if kind in GROWN_KINDS and yielding and last is not None and SEASON_BAND_FACTORS.get(season_band_of(w, terr, last), 1) < 1:
         return "the last harvest was poor"
     since = w.tick - len(SEASONS_OF_YEAR)
     for _i, e in reversed(w.log.of_kinds(("requisition.taken",))):
         act = causing_act(w, e)
-        if e.emitted_at > since and act is not None and subject_of(act) == rung_id:
+        if e.emitted_at > since and act is not None and subject_of(act) == rung_id and (act.payload or {}).get("kind") == kind:
             return "it was levied"
     seats = set(ancestry(w, rung_id))
-    if any(treasury in seats for _units, treasury in away(w).values()):
+    if kind in field_ration(w) and any(treasury in seats for _units, treasury in away(w).values()):
         return "an army abroad eats from the stores above it"
     if not yielding:
         return f"there is no ground for {kind} here"
@@ -9396,6 +9396,8 @@ def places_wanting(w: World, p: Person) -> frozenset:
     newest: dict = {}
     for i, c in enumerate(p.ledger):
         stem, sep, kind = str(c.predicate).partition(":")
+        if stem == "stores" and kind != w.fixtures.get("default_store_kind"):      # v19 TRADE: salt is reported too, and a store empty of it is news of salt, not of a place going without
+            continue
         if sep and kind and stem in (SHORTFALL_PREDICATE, "stores") and c.subject in w.rungs:     # `f"{scalar}:{key}"` of the `stores` form (`decision/options.py::store_kind_of`'s stem)
             key = (c.when, c.lap, i)
             if (c.subject, c.predicate) not in newest or key > newest[(c.subject, c.predicate)][0]:
