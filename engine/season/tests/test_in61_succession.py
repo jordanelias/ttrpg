@@ -276,7 +276,7 @@ def test_a_throne_released_by_its_holder_reaches_the_heir_and_he_forms_the_claim
 
     def spy(p, v, q, fx):
         out = orig(p, v, q, fx)
-        claims = [(p.id, c.subject) for c in out if c.verb == "succeed"]
+        claims = [(p.id, c.subject) for c in out if c.verb == "succeed" and c.subject == THRONE]     # v19 JOINING: other posts empty in play, and are claimed
         formed.extend(claims)
         # the title as he holds it when he forms the claim: a season can hand one over before he does (here the heir confers `off_heir` on the King who released)
         if claims and not any(t.kind == "hold" and t.live and t.object in SUCCESSIONS[THRONE] for t in p.tenures):

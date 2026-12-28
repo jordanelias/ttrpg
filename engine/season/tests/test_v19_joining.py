@@ -68,8 +68,10 @@ def test_a_joining_is_asked_of_somebody_who_may_admit_and_ends_the_old_pledge():
     duke = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_duke_varfell")
     had, posts = land(duke), [t.object for t in w.persons[duke].tenures if t.kind == "hold" and t.live and world_q.seat_faction(w, t.object) == "fac_varfell"]
     assert had and posts, "fixture"
-    assert "commitment.ended" in _commit(w, duke, GUILDS, admitter_of := next(a for a in world_q.members(w, GUILDS)), 30)
-    assert not land(duke) and not {t.object for t in w.persons[duke].tenures if t.kind == "hold" and t.live} & set(posts), (admitter_of, land(duke))
+    heirs = set()
+    kinds = _commit(w, duke, GUILDS, next(a for a in world_q.members(w, GUILDS)), 30)
+    assert {"commitment.ended", "tenure.closed", "rung.ceded"} <= set(kinds), kinds          # the post is heard empty; the land is handed, and its taker broke no word
+    assert not land(duke) and not {t.object for t in w.persons[duke].tenures if t.kind == "hold" and t.live} & set(posts), land(duke)
     assert all(world_q.holder_faction_of(w, r) == "fac_varfell" for r in had), [world_q.holder_faction_of(w, r) for r in had]
 
 

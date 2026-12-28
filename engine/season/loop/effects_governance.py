@@ -31,6 +31,7 @@ from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CL
 from ..state.ids import H
 
 from .effects_information import _mint_document, _seat_rung, house_left
+from ..queries.world_q import faction_props
 from .effects_shared import (_decline_amount, _exercised_office, _new_oblige_term, _operand, _provisional_term, _scaled,
                              _share, _shift, effect_for, whole_amount)
 
@@ -374,16 +375,18 @@ def _eff_release(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # column, which `04 §A.3` allows no seventh of; the same forced choice as `_fold`'s `CONFIDENCE_BROKEN`.
     earns = None if any(t.kind == "commit" for t in edges) else TENURE_CLOSED
     # v19 JOINING (ED-FA-0122): a house given up takes back its posts and its land in the same act
-    laid, handed = house_left(w, a, [t.object for t in edges if t.kind == "commit" and t.object in FACTION_BY_PROP])
+    houses = faction_props(w)
+    laid, handed = house_left(w, a, [t.object for t in edges if t.kind == "commit" and t.object in houses])
     if not laid:
         return _closing(w, edges, earns)
-    closing = _closing(w, [*edges, *laid], earns)
+    ended = (TENURE_CLOSED, "commitment.ended")          # only a `commit` to a house gets here
 
     def perform() -> None:
-        closing.apply()
+        for t in (*edges, *laid):
+            t.until = w.tick
         for t in handed:
             w.add_tenure(t)
-    return Change((*closing.subjects, *(Subject.edge(t, earns) for t in handed)), perform)
+    return Change((*(Subject.edge(t, "rung.ceded") for t in handed), *(Subject.edge(t, ended) for t in edges), *(Subject.edge(t, TENURE_CLOSED) for t in laid)), perform)
 
 
 @effect_for("revoke")

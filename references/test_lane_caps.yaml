@@ -12,7 +12,7 @@ lanes:
       - batch: v19 JOINING (2026-12-28)
         added: 1
         behaviour: >-
-          a house is joined by asking somebody who may admit, and a person raised to an empty post has a name, a home and a patron (`tests/test_v19_joining.py`)
+          a house is joined by asking somebody who may admit, and a person raised to an empty post thinks well of whoever raised them (`tests/test_v19_joining.py`)
       - batch: a store is sent from the seat (2026-12-28)
         added: 1
         behaviour: >-

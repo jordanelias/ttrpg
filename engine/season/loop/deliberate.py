@@ -392,6 +392,8 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
         asked = replace(deepcopy(a), verb=seems(a.verb))
         said = (answer(*deciders[who], asked) if who in deciders
                 else decision.answer_request(interior_of(self.w.persons[who], self.w.tick, self.w.fixtures.claim_decay()), None, asked, self.w.fixtures))
+        if said not in (YES, NO, LATER):
+            raise InstrumentDefect(f"{who} was asked to take somebody in and the answer was {said!r}, which is none of {(YES, NO, LATER)}")
         if said != YES:
             a.payload[LETTER_ANSWER_KEY] = said        # in place: the log knows a chosen act by this very dict (`harness/interactions.py`)
     if not approach:

@@ -3513,8 +3513,9 @@ def _era_conditions_known(open_kinds: tuple) -> tuple:
 
 
 def _emitted_by(verbs) -> frozenset:
-    """THE EVENT KINDS THE VERB ROWS `verbs` EMIT -- `data/verbs.py`'s own column, read, never spelt."""
-    return frozenset(k for v in verbs for k in _verbs.VERB_TABLE[v].emits)
+    """THE EVENT KINDS THE VERB ROWS `verbs` EMIT -- `data/verbs.py`'s own column, read, never spelt. A kind another row owns (`data/verbs.py::KIND_OWNERS`) says of a tie
+    only what its owner's row says, so a second emitter adds nothing."""
+    return frozenset(k for v in verbs for k in _verbs.VERB_TABLE[v].emits if _verbs.KIND_OWNERS.get(k, v) == v)
 
 
 def _kinds_of_tenure(kind: str) -> tuple:
@@ -3602,7 +3603,7 @@ def holders_named(ledger, obj) -> tuple:
 
 
 #: THE KINDS A CLAIM CARRIES WHEN SOMEBODY CAME TO COMMIT: what the `commit` openers emit (`_kinds_of_tenure`, derived, never spelt).
-_COMMIT_OPEN_KINDS = _kinds_of_tenure("commit")[0] - frozenset(_verbs.KIND_OWNERS)     # v19 JOINING: a kind read as another row's closing deed gives nobody a house
+_COMMIT_OPEN_KINDS = _kinds_of_tenure("commit")[0] - HOLD_CLOSE_KINDS     # v19 JOINING: a tie closing, which a joining emits for a post laid down, gives nobody a house
 
 
 def _factions_named(ledger, who, held) -> frozenset:

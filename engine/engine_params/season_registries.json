@@ -12210,7 +12210,9 @@
           "emits": [
             "commitment.made",
             "peace.accepted",
-            "commitment.ended"
+            "commitment.ended",
+            "tenure.closed",
+            "rung.ceded"
           ],
           "emits_on_refusal": {
             "write": [
@@ -15295,11 +15297,13 @@
             "kin"
           ],
           "writes": [
-            "Tenure.until"
+            "Tenure.until",
+            "Tenure.since"
           ],
           "emits": [
             "tenure.closed",
-            "commitment.ended"
+            "commitment.ended",
+            "rung.ceded"
           ],
           "emits_on_refusal": [
             "release.refused"

@@ -42,7 +42,7 @@ from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, D
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
 from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, listed_wrong, lossy_copy, peace_letters, posted_claims
-from ..queries.world_q import admitted_to, members      # v19 JOINING: the one reading of a joining, asked again where the act names its admitter
+from ..queries.world_q import admitted_to, faction_props, members      # v19 JOINING: the one reading of a joining, asked again where the act names its admitter
 from ..queries.world_q import (
     covenant_asks,
     _warrant_custody_seat,
@@ -70,7 +70,7 @@ from ..state.carriers import ARRANGEMENT, DETERMINED_BY
 from ..state.gate import (
     DETERMINABLE_DISPOSALS, NO_CHANGE, PETITIONED_DISPOSALS, PLOT_MOOD, PLOT_PREDICATE, RECORD_DISPOSAL, SEAT_DISPOSAL, UNDECLARED_DISPOSAL, Change, Subject, may_cede,
     may_determine, may_seize,
-    may_declare, may_warrant, may_wage, seat_faction,
+    may_declare, may_warrant, may_wage, seat_faction, TENURE_CLOSED,
 )
 from ..state.ids import H
 
@@ -2087,25 +2087,34 @@ def _holds_peace(w: "World", actor: str, war: str) -> bool:
     return False
 
 
+def headed_houses(w: "World", pid: str) -> list:
+    """THE HOUSES (not causes, `rosters.yaml: cause_templates`) WHOSE HEAD SEAT `pid` HOLDS, as their Propositions."""
+    mine = {t.object for t in w.persons[pid].tenures if t.kind == "hold" and t.live}
+    return [faction_prop_id(f) for f, seat in HEAD_SEAT.items() if f not in CAUSE_FACTIONS and seat in mine]
+
+
 def house_left(w: "World", a: "Act", houses: list) -> tuple:
     """WHAT LEAVING `houses` (their Propositions) TAKES WITH IT (v19 JOINING; Jordan, ED-FA-0122): `(edges to close, edges to open)`. The leaver's posts of those houses are laid down -- a head's headship
-    with them -- and the land they held for one passes to it in the same act, so none is left nobody's: to its head, else to the highest seated of it, else to a member (`handover`'s basis,
-    `state/gate.py`). A house with nobody left takes nothing back. [ASSUMPTION; medium; Jordan to correct: who receives the land.]"""
+    with them -- and, where the land they hold reads as one of those houses' (the house they head, else the one they are of), it passes to a member of it in the same act, so none is left nobody's:
+    to its head, else to the highest seated member (`handover`'s basis, `state/gate.py`). A house with no other member takes nothing back. [ASSUMPTION; medium; Jordan to correct: who receives the land.]"""
     if not houses:
         return [], []
     held = [t for t in w.persons[a.actor].tenures if t.kind == "hold" and t.live]
     closes, opens = [t for t in held if seat_faction(w, t.object) in houses], []
-    was = faction_holding(w, a.actor)
-    if was in houses:
-        seated = [t for t in w.tenures if t.kind == "hold" and t.live and t.subject != a.actor and seat_faction(w, t.object) == was]
-        head_seat = HEAD_SEAT.get(FACTION_BY_PROP.get(was))
-        heir = next((t.subject for t in sorted(seated, key=lambda t: (t.object != head_seat, -seat_rank(t.object), t.subject))), None) \
-            or next((m for m in members(w, was) if m != a.actor), None)
+    owner = next(iter(headed_houses(w, a.actor)), None) or faction_holding(w, a.actor)
+    if owner in houses:
+        head_seat = HEAD_SEAT.get(FACTION_BY_PROP.get(owner))
+
+        def standing(pid: str) -> tuple:
+            seats = [t.object for t in w.persons[pid].tenures if t.kind == "hold" and t.live and seat_faction(w, t.object) == owner]
+            return (head_seat not in seats, -max(map(seat_rank, seats), default=0), pid)
+
+        heir = min((m for m in members(w, owner) if m != a.actor and faction_holding(w, m) == owner), key=standing, default=None)
         for t in held if heir is not None else []:
             rung = w.rungs.get(t.object)
             if rung is not None and rung.kind != "person":
                 closes.append(t)
-                opens.append(replace(t, id=H(w.world_seed, w.tick, heir, f"left:{t.object}:{a.id}"), subject=heir, since=w.tick))     # copied, not spelt: a house left is no opener of `hold` (`OPENERS-DERIVE`)
+                opens.append(replace(t, id=H(w.world_seed, w.tick, heir, f"left:{t.object}:{a.id}"), subject=heir, since=w.tick))
     return closes, opens
 
 
@@ -2283,14 +2292,15 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     joined = not older and not heads and prop_id in FACTION_BY_PROP and bool(members(w, prop_id) or to is not None)
     if joined and (to is None or a.payload.get(LETTER_ANSWER_KEY) is not None or not admitted_to(w, a.actor, prop_id, to)):
         return NO_CHANGE
-    left = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.live and t.object in FACTION_BY_PROP and t.object != prop_id
-            and not factions_compatible(FACTION_BY_PROP[prop_id], FACTION_BY_PROP[t.object])] if not older and prop_id in FACTION_BY_PROP else []
+    houses = faction_props(w)        # a house founded in play is left as a rostered one is
+    left = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.live and t.object in houses and t.object != prop_id
+            and not (t.object in FACTION_BY_PROP and factions_compatible(FACTION_BY_PROP[prop_id], FACTION_BY_PROP[t.object]))] if not older and prop_id in FACTION_BY_PROP else []
     # v19 JOINING: a joining carries no band, as a membership the world was built with carries none: `world_q.head` takes the last graded word, so a banded one would make the newest member the head.
-    nt = _commit_edge(w, a.actor, prop_id, a.id, older[-1].degree if renewed else None if joined or res is None else res.degree)
-    # the posts and land of a house left go back to it. A head who takes up a CAUSE keeps their seat and every post of the house that goes with it (`admitted_to`).
-    kept = {faction_prop_id(f) for f, s in HEAD_SEAT.items() if f not in CAUSE_FACTIONS and any(t.kind == "hold" and t.live and t.object == s for t in w.persons[a.actor].tenures)} \
-        if FACTION_BY_PROP.get(prop_id) in CAUSE_FACTIONS else set()
-    laid, handed = house_left(w, a, [t.object for t in left if t.object not in kept])
+    nt = _commit_edge(w, a.actor, prop_id, a.id, older[-1].degree if renewed else None if joined or heads or res is None else res.degree)
+    # the posts and land of a house left go back to it. A head who takes up a CAUSE keeps their seat and every post of the house that goes with it; a head who joins another HOUSE lays every headship down.
+    cause = FACTION_BY_PROP.get(prop_id) in CAUSE_FACTIONS
+    headed = headed_houses(w, a.actor) if prop_id in FACTION_BY_PROP and not older else []
+    laid, handed = house_left(w, a, [x for x in dict.fromkeys((*(t.object for t in left), *(() if cause else headed))) if x != prop_id and not (cause and x in headed)])
 
     # HIS WORD GIVEN AGAIN, TO A COVENANT DRAFTED SINCE HE LAST GAVE IT (`world_q.covenant_asks`; the older word is no answer to it): the new edge takes the older one's place in one
     # write, so he holds one live word and has broken none. [ASSUMPTION; medium; Jordan to correct; revert: `if older: return NO_CHANGE`.]
@@ -2299,7 +2309,8 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
             t.until = w.tick
         for t in (nt, *handed):
             w.add_tenure(t)
-    return Change((*(Subject.edge(t, "commitment.made") for t in older), *(Subject.edge(t, "commitment.ended") for t in (*left, *laid, *handed)),     # a house left is left in the open
+    return Change((*(Subject.edge(t, "commitment.made") for t in older), *(Subject.edge(t, "commitment.ended") for t in left),     # a house left is left in the open
+                   *(Subject.edge(t, "rung.ceded") for t in handed), *(Subject.edge(t, TENURE_CLOSED) for t in laid),                   # the post is heard empty, the land handed over
                    Subject.edge(nt, "commitment.made")), give)
 
 

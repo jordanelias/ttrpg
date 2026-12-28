@@ -1173,8 +1173,10 @@ def _load_verb_table() -> dict:
         # hole is there). The name must still be a `requires_operands` member, so a typo is refused
         # rather than silently making a verb unformable. A TYPED row keeps the stricter rule: a
         # counterparty its own cell does not bind is a typo, not a declaration.
-        if row.counterparty and not row.counterparty_optional and (     # v19 JOINING: an optional one is carried by the acts that name it
-                row.counterparty not in REQUIRES_OPERANDS if row.requires_typed is None
+        if row.counterparty_optional and not row.counterparty:
+            raise SystemExit(f"verb_table.yaml: {name!r} has `counterparty_optional` and no `counterparty`")
+        if row.counterparty and (     # v19 JOINING: an optional one is carried by the acts that name it, so no cell need bind it
+                row.counterparty not in REQUIRES_OPERANDS if row.requires_typed is None or row.counterparty_optional
                 else row.counterparty not in row.requires_typed.operands()):
             raise SystemExit(
                 f"verb_table.yaml: {name!r} names counterparty {row.counterparty!r}, which its "
@@ -2210,7 +2212,7 @@ ROLE_TEMPLATE_PURSUITS = _load_role_template_pursuits()
 
 
 #: `{kind: verb}` FOR A KIND A SECOND ROW EMITS IN THE FIRST ONE'S SENSE: it is still read as that verb's deed. v19 JOINING: a house left by joining another is given up as `release` gives it up.
-KIND_OWNERS = {"commitment.ended": "release"}
+KIND_OWNERS = {"commitment.ended": "release", "rung.ceded": "give"}
 
 
 def _derive_kind_verb() -> tuple:
