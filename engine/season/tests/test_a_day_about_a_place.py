@@ -61,7 +61,7 @@ def _tells(w, to):
     return lambda pid, lap: [Act(f"a_{t}", ME, "tell", payload={"subject": "S", "to": t}) for t in to] if (pid, lap) == (ME, 0) else []
 
 
-def test_whoever_holds_an_office_so_far_as_they_have_heard_is_met_and_not_told_in_passing():
+def test_whoever_holds_a_higher_office_so_far_as_they_have_heard_is_met_and_not_told_in_passing():
     for knows, form in ((True, MET), (False, SMALL)):
         w = _town(knows)
         assert reach_query(w, w.persons[ME], {})("tell", {"subject": "S", "to": DUKE}).form == form
@@ -69,6 +69,9 @@ def test_whoever_holds_an_office_so_far_as_they_have_heard_is_met_and_not_told_i
     # what is said OF an office holder, to nobody in particular, is no word to them
     assert reach_query(w, w.persons[ME], {})("utter", {"subject": DUKE}).form == SMALL
     # the newest they have heard is what counts
+    w = _town()
+    w.add_tenure(Tenure("t_mine", ME, "off_duke", "hold", since=0))     # one whose seat stands as high is spoken to in passing
+    assert reach_query(w, w.persons[ME], {})("tell", {"subject": "S", "to": DUKE}).form == SMALL
     w = _town()
     w.persons[ME].ledger.append(Claim("c_new", ME, "off_duke", "held_by", "p_mid", w.tick, "told_by", 100, "own", 5))
     reach = reach_query(w, w.persons[ME], {})

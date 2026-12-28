@@ -38,6 +38,7 @@ import dataclasses
 
 import pytest
 
+from ..data.days import LETTERS
 from ..data.fixtures import REALM_FIXTURES
 from ..data import verbs as V
 from ..data.pursuits import to_axes
@@ -430,10 +431,12 @@ def _doer_stamps(w):
             if c.source == "inferred" and len(records) > 1:
                 records = [e for e in records if e.kind != "finding.made"]
             own = any((a := causing_act(w, e)) is not None and a.actor == p.id for e in records)
+            # NEWS (v19): what became of a letter of his own reaches its writer by word (`told_by`, no chain) and records his deed still
+            by_word = any((a := causing_act(w, e)) is not None and a.actor == p.id and a.form in LETTERS for e in records)
             assert c.doer in (None, p.id), (p.id, c)
             assert (c.doer == p.id) == own, (p.id, c.id, c.predicate, c.doer, own)
             if c.doer is not None:
-                assert c.source != "told_by" and not c.chain, c
+                assert (c.source != "told_by" or by_word) and not c.chain, c
             stamped += c.doer is not None
             unstamped += c.doer is None
     return stamped, unstamped, sitting
