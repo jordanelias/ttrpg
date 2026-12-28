@@ -12211,6 +12211,11 @@ def _read_troubles(w: World, strands: Optional[tuple] = None) -> list:
     An occupation is its commander's seat's (`_occupation_opens`); its holder is
     read back across every later taking, hand-over and release of the town or of the land above it (`_governor_at`), by today's faction of the man who held it, but not across a conferral,
     nor past the holder's own death (his edges go with him). A joiner's commit counts only while he `may_wage`."""
+    return _trouble_over(w, _trouble_rows(w), strands)
+
+
+def _trouble_rows(w: World) -> list:
+    """`troubles` as its readers open and close them (a war's row by `_war_row`), BEFORE `_trouble_over`'s two rules of when it is over."""
     out: list = []
     standing: dict = {}                       # (kind, matter) -> its row's position in `out`
     wars: dict = {}                           # war Proposition -> its latest row's position in `out`
@@ -12232,7 +12237,7 @@ def _read_troubles(w: World, strands: Optional[tuple] = None) -> list:
                 wars[matter] = standing[(cond, matter)]
     for matter, at in wars.items():
         out[at] = _war_row(w, out[at], w.propositions[matter])
-    return _trouble_over(w, out, strands)
+    return out
 
 
 def _war_row(w: World, t: Trouble, p: Proposition) -> Trouble:
@@ -12866,7 +12871,16 @@ def strife_in_force(w: World) -> Optional[str]:
     anyone else, and a caller whose driver did not ask, reads the log."""
     if w._in_parallel_map and (kept := w.barrier_cache_get("strife")) is not None:
         return kept[0]
-    standing = {t.kind for t in troubles(w) if t.closed is None}
+    # ONLY WHICH KINDS STAND IS ASKED, so `_trouble_over`, which builds every strand, is asked only of the closed rows that could change the answer: it can hold a closed row open over a
+    # captive (its other rule closes a `contested`, which the map does not name). A kind already standing, or one below the worst already standing, cannot.
+    of, unrest = CONTEXT["strife_of"], lambda c: CONTEXT["strife"][CONTEXT["strife_of"][c]]["unrest"]
+    found = _trouble_rows(w)
+    standing = {t.kind for t in found if t.closed is None}
+    worst = max((unrest(c) for c in standing if c in of), default=None)
+    held = [t for t in found if t.closed is not None and t.kind in of and t.kind not in standing and (worst is None or unrest(t.kind) >= worst)]
+    if "contested" in of:                    # a contest the map did name could be CLOSED by `_trouble_over`, so it is asked of every row
+        held, standing = found, set()
+    standing |= {t.kind for t in _trouble_over(w, held) if t.closed is None}
     rows = [CONTEXT["strife_of"][c] for c in ERA_CONDITIONS if c in standing and c in CONTEXT["strife_of"]]
     return max(rows, key=lambda r: CONTEXT["strife"][r]["unrest"]) if rows else None
 
