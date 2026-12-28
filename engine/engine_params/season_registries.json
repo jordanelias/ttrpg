@@ -5702,7 +5702,8 @@
             "refused": "act.refused",
             "approach_refused": "approach.refused",
             "approach_deferred": "approach.deferred",
-            "approach_lapsed": "approach.lapsed"
+            "approach_lapsed": "approach.lapsed",
+            "motion_lapsed": "motion.lapsed"
           }
         },
         "logged_kinds": {

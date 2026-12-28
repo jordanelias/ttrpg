@@ -9737,7 +9737,7 @@ def motion_present(w: World, pid: str, did: str) -> bool:
     """IS `pid` AT THE MOTION `did` ON ITS DAY: not held, where it sits, and called to it knowingly (the mover, or one who has heard)."""
     p, d = w.persons[pid], w.dates[did]
     return (not in_custody(p.tenures) and in_court(w, pid, d["venue"])
-            and (pid == d["caller"] or any(_tells_of_sitting(c, did) for c in p.ledger)))
+            and (pid == d["caller"] or any(tells_of_sitting(w, c, did) for c in p.ledger)))
 
 
 def motion_side(w: World, pid: str, did: str) -> Optional[str]:

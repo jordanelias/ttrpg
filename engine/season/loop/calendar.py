@@ -17,7 +17,7 @@ from dataclasses import replace
 from ..data.days import FIRST_DAY, MET, NO_END, WORK, YES, day_after, day_from, due_day, stretch_days
 from ..data.days import REPLY
 from ..data.matrix import Step
-from ..data.rosters import APPROACH_LAPSED
+from ..data.rosters import APPROACH_LAPSED, MOTION_LAPSED
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
 from ..state.carriers import Act, Asked, Event, Scene, in_custody
@@ -231,7 +231,7 @@ def fall_due(self, token: Token, day: int) -> tuple:
     died, is in custody, or does not stand where the other does, it lapses: `approach.lapsed`, which carries who was missing and why, spends nothing and takes no day."""
     w = self.w
     due = [b for b in w.booked if (b["season"], b["day"]) == (w.tick, day)]
-    events, scenes = [], _motions(w, day)
+    events, scenes = _motions(self, day)
     if not due:
         return events, scenes
     w.step, w.frozen = Step.RESOLVE, False          # barrier 3's own writes, a moment before RESOLVE opens the day: a departure from `04` §A.2's row for this module, whose token is CALENDAR's (CONVENTION)
@@ -257,26 +257,33 @@ def fall_due(self, token: Token, day: int) -> tuple:
     return events, scenes
 
 
-def _motions(w, day: int) -> list:
-    """v19 MOTION: the Scene of each motion named for `day`: a `vote` act by each person there who takes a side, his own deed, told to the one it is against, then the mover's second
-    `motion` act, which counts them (`_eff_motion`). One Scene, so the votes are folded before the count. One whose mover is dead, held or out of its plot, or whose holder has
-    left the seat, lapses: nothing is counted. A vote is a `REPLY` and the count has no `form`, so neither spends anybody's five."""
-    out = []
+def _motions(self, day: int) -> tuple:
+    """v19 MOTION: `(events, scenes)` of the motions named for `day`. A Scene is a `vote` act by each person there who takes a side, his own deed, told to the one it is against,
+    then the mover's second `motion` act, which counts them (`_eff_motion`); one Scene, so the votes are folded before the count. A vote is a `REPLY` and the count has no
+    `form`, so neither spends anybody's five. A day that cannot be counted -- the holder out of the seat, the plot over, the mover dead, held or still on the road -- is
+    `motion.lapsed`, learned by the mover and by everyone in the plot, so no named day ends in silence."""
+    w, events, out = self.w, [], []
     for did, d in w.dates.items():
         if not d.get("motion") or (d["due_at"], due_day(d)) != (w.tick, day):
             continue
         mover, holder = w.persons.get(d["caller"]), d["against"]
-        if mover is None or in_custody(mover.tenures) or world_q.motion_record(w, d["seat"], holder) is None:
-            continue
-        if d["motion"] in w.propositions and world_q.plot_joined(w, mover, holder) is None:
+        count = None if mover is None else Act(H(w.world_seed, w.tick, mover.id, f"act:motion:{did}:count"), mover.id, "motion", payload={"subject": holder, world_q.MOTION_KEY: did}, day=day)
+        if (count is None or in_custody(mover.tenures) or world_q.on_road(mover, count) or world_q.motion_record(w, d["seat"], holder) is None
+                or (d["motion"] in w.propositions and world_q.plot_joined(w, mover, holder) is None)):
+            told = (d["caller"], *(world_q.plot_members(w, d["motion"]) if d["motion"] in w.propositions else ()))
+            asking = w.acts.get(d["named_by"])
+            for pid in dict.fromkeys(told):
+                e = Event(H(w.world_seed, w.tick, pid, f"{MOTION_LAPSED}:{did}"), MOTION_LAPSED, [], [asking.id], w.tick)
+                self.act_of[e.id], self._asked[e.id] = asking, pid
+                events.append(e)
             continue
         sid = H(w.world_seed, w.tick, mover.id, f"scene:motion:{did}")
         acts = [Act(H(w.world_seed, w.tick, pid, f"act:vote:{did}"), pid, "vote", payload={"subject": holder, "side": side, world_q.MOTION_KEY: did},
                     scene=sid, day=day, form=REPLY, sent_to=holder)
                 for pid in d["called"] if pid in w.persons and world_q.motion_present(w, pid, did) and (side := world_q.motion_side(w, pid, did))]
-        acts.append(Act(H(w.world_seed, w.tick, mover.id, f"act:motion:{did}:count"), mover.id, "motion", payload={"subject": holder, world_q.MOTION_KEY: did}, scene=sid, day=day))
+        acts.append(replace(count, scene=sid))
         out.append(Scene(sid, mover.id, acts, day=day))
-    return out
+    return events, out
 
 
 # -- v17 M.D1 -- what somebody was in the middle of falls due -----------------------------------------

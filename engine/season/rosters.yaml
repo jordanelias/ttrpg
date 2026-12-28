@@ -1984,6 +1984,8 @@ rosters:
       approach_refused: "approach.refused"
       approach_deferred: "approach.deferred"
       approach_lapsed: "approach.lapsed"
+      # v19 MOTION: a named day came and nothing could be counted; the mover and the plot learn it, as two learn a meeting lapsed.
+      motion_lapsed: "motion.lapsed"
 
   logged_kinds:
     source: >-

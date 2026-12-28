@@ -638,7 +638,7 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         def name_day() -> None:
             # roster-exempt: MECHANISM -- a Date's own field names, `_eff_convene`'s, and the motion's: its plot or seat, the seat, and whom it is against.
             w.dates[did] = {"id": did, "venue": venue, "holder": None, "due_at": due[0], "due_day": due[1], "caller": a.actor, "called": called,
-                            "motion": of, "seat": seat, "against": subject, "convening_attached": True}
+                            "motion": of, "seat": seat, "against": subject, "named_by": a.id, "convening_attached": True}
         return Change((Subject.entity("dates", did, earns=scheduled),), name_day)
 
     if did not in w.dates:
