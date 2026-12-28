@@ -439,7 +439,7 @@ def test_the_struck_arc_is_read_at_the_unit_from_its_front_vector():
     by place: a body ahead of a unit's front is its front, one beside it that looks at it its flank, one behind it its rear. THE FALSIFIER OF "THE FRONT IS A VECTOR": the same unit wheeled to face the flanking
     body reads it as its front, and the body that was ahead (abeam after the quarter turn) as its flank, not a rear decided by float noise at 90 degrees; its cells merely LOOKING at the flanker do not turn its block. THE FALSIFIER
     OF "THE CONTACT IS WHERE THE BODIES MEET": a body whose corner meets the struck line's corner head-on is struck in front, though the bearing
-    between the two whole bodies is 56 degrees (a flank)."""
+    between the two whole bodies is 56 degrees; the flank is a body beside it that looks at it."""
     def body(row, col, advance):
         return Unit.of_type('levy', 'Line', 2, (row, col), troops=200, width=4, depth=2, advance_dir=advance)
 
@@ -453,7 +453,7 @@ def test_the_struck_arc_is_read_at_the_unit_from_its_front_vector():
     got = {name: arc(struck, atk) for name, atk in (('ahead', ahead), ('beside', beside), ('behind', behind))}
     assert got == {'ahead': 'front', 'beside': 'flank', 'behind': 'rear'}, got
     corner = body(42, 43, -1)                                    # cols 43-46, front rank row 42: its left corner on the struck line's right corner
-    assert arc(struck, corner) == 'flank', "control: the bearing between the two whole bodies is oblique"
+    assert arc(struck, corner) == 'front', "two fronts that point at one another meet in front, however their corners touch"
     assert arc(struck, corner, at=(41.0, 43.0), by=(42.0, 43.0)) == 'front', "a corner met head-on is struck in front"
     for cid in struck.cell_troops:
         struck.cell_turn[cid] = _hu._turn_between(struck.front(), (0.0, 1.0))   # its men look toward the flanking body; the block has not turned
