@@ -237,7 +237,8 @@ def _req_motion(w: "World", a: "Act") -> bool:
     did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
     if did is not None:
         d = w.dates.get(did)
-        return bool(d and d.get("caller") == a.actor and d.get("against") == subject and (d["due_at"], due_day(d)) == (w.tick, a.day)) or _refuse("motion", f"{did} is no motion of {a.actor} today")
+        return bool(d and d.get("caller") == a.actor and d.get("against") == subject and (d["due_at"], due_day(d)) == (w.tick, a.day)
+                    and world_q.motion_record(w, d["seat"], subject) is not None) or _refuse("motion", f"{did} is no motion of {a.actor} today")
     if subject not in w.persons or world_q.motion_open(w, p, subject, (w.tick, a.day or FIRST_DAY)) is None:
         return _refuse("motion", f"{a.actor} may bring no motion against {subject!r}")
     return True

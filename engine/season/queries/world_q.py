@@ -5571,7 +5571,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             return Reach(OWN, 0, other) if days is None else Reach(ROAD, days, other)       # a blocked road: he is refused at no cost, and does what else he would
         if row is not None and row.how == "sitting" and courts and isinstance(payload, dict) and (on := court_day(w, payload.get("subject"), courts)) is not None:
             return Reach(SITTING, 0, other, True, on)
-        if row is not None and SITS in row.writes and isinstance(payload, dict):
+        if row is not None and SITS in row.writes and isinstance(payload, dict) and payload.get("subject") in w.rungs:      # a court is called over a place; a motion names a person
             venue = payload.get("subject")                       # a court that can sit in the next season at the soonest is one of that season's five (`courts_called`)
             if venue not in courts_opened:
                 called = called_to(w, venue)
@@ -5913,7 +5913,7 @@ def days_called(w: World, pid: str) -> set:
 def courts_called(w: World, pid: str) -> int:
     """How many of `pid`'s five meetings of this season are courts he called: those still to sit, and those he came to."""
     now = opening(w)
-    return sum(1 for d in w.dates.values() if d.get("caller") == pid and d["due_at"] == w.tick and not d.get("closed")
+    return sum(1 for d in w.dates.values() if d.get("caller") == pid and d["due_at"] == w.tick and not d.get("closed") and not d.get("motion")
                and ((w.tick, due_day(d)) >= now or in_court(w, pid, d["venue"], w.places_at(due_day(d)))))
 
 
@@ -9633,7 +9633,7 @@ def plot_live(w: World, prop: Optional[Proposition]) -> bool:
     if not is_plot(prop):
         return False
     seat = str(prop.predicate).partition(":")[2]
-    return any(t.object == seat for t in w.seat_holds(prop.subject))
+    return any(t.object == seat and t.since <= prop.when for t in w.seat_holds(prop.subject))      # their tenure when it was laid: one who leaves the post and returns starts clean
 
 
 def plot_held(w: World, p: Person) -> Optional[Proposition]:
@@ -9735,9 +9735,10 @@ def motions_open(w: World, p: Person, now: tuple) -> tuple:
         return ()
     held = sorted({t.subject for o in w.offices.values() if o.revocation in CONCURRED_BASES for t in edges_to(w, "hold", o.id) if t.live and t.subject in w.persons})
     out = [h for h in held if motion_open(w, p, h, now) is not None]
-    plot = plot_joined(w, p)
-    if plot is not None and plot.subject not in out and plot_ripe(w, plot) and motion_open(w, p, plot.subject, now) is not None:
-        out.append(plot.subject)
+    for t in sorted(p.tenures, key=lambda t: str(t.object)):      # every live plot he is in, not only the first
+        plot = w.propositions.get(t.object) if t.kind == "commit" and t.live else None
+        if plot_live(w, plot) and plot.subject not in out and plot_ripe(w, plot) and motion_open(w, p, plot.subject, now) is not None:
+            out.append(plot.subject)
     return tuple(out)
 
 
@@ -9813,7 +9814,8 @@ def plot_targets(w: World, p: Person) -> tuple:
     named = (set(ledger_names(p.ledger)) | set(known_persons(p.ledger, p.id))) - {p.id}
     seated = {h for s in w.offices for h in holders_named(p.ledger, s)}
     return tuple(h for h in sorted(named & seated)
-                 if h in w.persons and not w.persons[h].is_cohort and target_seat(w, h) is not None
+                 if h in w.persons and not w.persons[h].is_cohort and plot_joined(w, p, h) is None
+                 and any(h in holders_named(p.ledger, s) and someone_may_strip(w, s, h) and plot_id(p.id, s, h) not in w.propositions for s in w.offices)      # v19 MOTION: a post he believes theirs, that can be taken, not plotted for before
                  and legitimacy(p, h, window, shift, hold, mass) < 0)
 
 

@@ -4830,7 +4830,7 @@ rosters:
       seat's own rung, in the SAME faction -- structural, NOT a rank comparison, and applied to
       every seat alike. `same_rung_same_faction` (B21b.25, IN-48's early dismissal of a regent, a seat conferred over a domain on the SAME rung as the
       title seat): the holder of ANY other seat on the revoked seat's own rung, of its faction, whose grant carries `revoke` -- the principal's seat is one such
-      sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: no shipped
+      sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: the four cardinals and the senior inquisitor (v19 MOTION, A-35) do; no other shipped
       row does. A seat with NO declared basis (`None`) is revocable by nobody,
       which is what r2's `none` meant; it needs no member of its own.
       ⚠ THIS ROSTER NAMES THE BASIS AND NOTHING ELSE -- the `fan_out_modes` split above. The rule

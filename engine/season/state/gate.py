@@ -645,8 +645,8 @@ def seated_on_the_same_rung(w: "World", seat: Office, off: Office) -> bool:
 
     ⚠ WHO IT LICENSES IS EVERY OTHER SEAT ON THE RUNG, of the faction, whose grant carries `revoke` (that is `revoke`'s eligibility, not this rule's) --
     the principal's seat is one, not the only one, and no lighter rule can name the CONFERRING seat (`Tenure.conferrer` is not a field). It is
-    SYMMETRIC: a principal's seat declaring this value is as strippable by its regent as the regent's by him. Only a seat that DECLARES it reaches it;
-    no shipped row does."""
+    SYMMETRIC: a principal's seat declaring this value is as strippable by its regent as the regent's by him. Only a seat that DECLARES it reaches it:
+    the four cardinals and the senior inquisitor (v19 MOTION, A-35), whose peers hold no `revoke`."""
     return (seat.rung is not None and seat.rung == off.rung and seat.faction == off.faction and seat.id != off.id)
 
 
@@ -1057,6 +1057,8 @@ def may_dismiss(w: "World", actor: Optional[str], via: Optional[str], off: Offic
     `CONCURRED_BASES`: such a seat is strippable only with a carried motion (the record conjunct `_req_revoke` and `_eff_revoke` ask),
     so the concurring seat does not command its holder. A-22 class (ii)'s one reader (`commands_a_seated`, `world_q.recalls`,
     `boot/realm.py::seed_command_knowledge`); `may_revoke` stays the gate's write basis."""
+    if off.revocation == "same_rung_same_faction" and "revoke" not in getattr(seat_hold(w, actor, via), "granted_acts", ()):
+        return False      # v19 MOTION (A-35): on one rung only the seat whose grant strips (the Church's head) commands; its peers, the cardinals, command nobody
     return may_revoke(w, actor, via, off) and off.revocation not in CONCURRED_BASES
 
 

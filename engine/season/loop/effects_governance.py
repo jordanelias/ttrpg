@@ -631,7 +631,7 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
             called = tuple(dict.fromkeys([a.actor, *world_q.members_of(w, world_q.PARLIAMENT), subject]))
         else:
             called = tuple(dict.fromkeys([a.actor, *world_q.plot_members(w, plot), *world_q.sworn_men(w, seat)]))
-        due = world_q.earliest_sitting(w, a.actor, venue, (w.tick, a.day or FIRST_DAY), called)
+        due = world_q.first_court_day(w, a.actor, world_q.earliest_sitting(w, a.actor, venue, (w.tick, a.day or FIRST_DAY), called))      # a day they have free, as a court they call
         of = plot or seat
         did = H(w.world_seed, w.tick, a.actor, f"motion:{of}:{due[0]}.{due[1]}")
 
