@@ -380,8 +380,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 said = (_content_answer(c, "subject") for c in records
                         if c.subject in writs and content_kind(c) in terms_kinds
                         and addressed_to(content_said(c), p.id))
-                refs = tuple(refs) + tuple(t for t in dict.fromkeys(said)
-                                           if t is not None and t not in refs)
+                said = tuple(t for t in dict.fromkeys(said) if t is not None and t not in refs)
+                if said and row.referent_class == "Proposition":      # FORGERY: a forged paper's `terms` name a person (`forged_key`): no word is given to a person
+                    people = frozenset(known_persons(p.ledger, p.id))
+                    said = tuple(t for t in said if t != p.id and t not in people)
+                refs = tuple(refs) + said
         # B10.72 (`rosters.yaml: held_edge_sourced`): A VERB THAT FORMS ALSO ON THE OBJECT OF A LIVE EDGE HE HOLDS -- `release` on a
         # `commit` of his own, which no question is about (the `need` question names the seat's holder). His own live Tenures, no
         # World; it ADDS the objects he holds and nothing else, so a person committed to nothing forms what he formed before.
