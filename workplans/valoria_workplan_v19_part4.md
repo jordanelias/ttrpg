@@ -329,6 +329,11 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
   shown before a fight say when one side would be beaten down and live. A challenge is laughed off only for a reason,
   and whether the call-out lands decides whether the duel happens. A challenge closes, and reads as declined,
   correctly.
+- **And a serious wrong for blood** (`ED-SC-0106`, Jordan: "Yes, serious wrong"). Only a serious wrong, done to the challenger or
+  theirs, may be fought over to blood or death; over a small one the two fight until one yields, or it stays a quarrel. Serious
+  is read from `person_q.py::grievance_against` (`deeds`), the measure forgiveness reads. Before setting the line, read what is
+  held at each challenge in three worlds: the smallest grudge must fall below it, and a kinsman killed above it. Someone holding
+  a small wrong is told so when the option is not there. Wrong if nobody fights to blood in three worlds, or a yield kills.
 - **Run.** Three worlds, three seasons: challenges made, fought, laughed off; wrongs held before and after a decided
   duel (today the old wrongs close and the wound becomes a new one). The estimate for a fight to a yield today shows
   no chance of being beaten down and mostly "undecided". Control: the unchanged tree.

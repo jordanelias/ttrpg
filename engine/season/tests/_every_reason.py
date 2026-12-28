@@ -10,3 +10,4 @@ def every_reason(monkeypatch) -> None:
     for name in options.FORM_REASONS:
         monkeypatch.setitem(options.FORM_REASONS, name, lambda o, subject, to: True)      # `never` too: a `tribute`'s clauses are read by the fold whether or not one is offered
     monkeypatch.setattr(options, "_term_reason", lambda p, when, against, fx, tick: True)
+    monkeypatch.setattr(options, "_known_want", lambda p, place, kind, seen: 10 ** 9)      # v19 SUPPLY: a levy is for something; here something lacks without bound, so every share is offered

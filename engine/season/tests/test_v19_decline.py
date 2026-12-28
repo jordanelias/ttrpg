@@ -4,13 +4,16 @@ from __future__ import annotations
 import pytest
 
 from ..data.days import WROTE
+from ..data.rosters import FORM_KEY
+from ..queries.person_q import terms_worth
+from ..state.ids import draw_factory
 from ..loop import resolve as resolve_step
 from ..data.rosters import PURSUIT_AXES
 from ..data.verbs import align_kind
 from ..epistemic import EVENT_REACH, STRIFE_REACH
 from ..data.matrix import WriteClass
 from ..loop.driver import mint_token
-from ..decision.choose import pack_scenes, stance_term
+from ..decision.choose import _sample_order, pack_scenes, stance_term
 from ..queries.world_q import questions_for
 from ..queries.world_q import covenant_in_force, reach_query, terms_in_hand
 from ..seam.contest import Resolution
@@ -36,11 +39,11 @@ def _noes(w, pid=OTHER):
 
 def test_a_paper_read_by_post_is_refused_by_letter_and_closed_for_both(monkeypatch):
     """game-state. Offered beside his word; one written piece; the maker learns it; it asks no one again and binds nobody, a later word on the terms included, however full a ledger.
-    CONTROL: a paper in his hand is torn up, not refused by letter."""
+    A paper in his hand is refused the same way."""
     w, d = _world()
     pid = _utter(w, d)
     assert _draw(w, d, pid) == ["covenant.offered"]
-    assert _noes(w) == [], "a paper in his hand is answered by his word or torn up"
+    assert _noes(w), "a paper in his hand is refused as a posted one is"
 
     w, d = _world()
     _move(w, OTHER, "R")
@@ -83,7 +86,7 @@ def test_the_same_offer_leans_to_yes_from_a_friend_and_to_no_from_someone_wronge
         p = w.persons[OTHER]
         p.stance = [(DUKE, feel, 5)]
         q = next(q for q in questions_for(w, p) if q.issuers)
-        assert dict(q.issuers)[pid] == dict(q.issuers)["rec:cv_c"] == (DUKE, "rec:cv_c")
+        assert dict(q.issuers)[pid] == dict(q.issuers)["rec:cv_c"] and dict(q.issuers)[pid][:2] == (DUKE, "rec:cv_c")
         picks = {c.verb: c for c in _formed(w, OTHER, q) if (c.verb, c.subject) in {("commit", pid), ("evade / defy", "rec:cv_c")}}
         scored[feel] = {v: stance_term(p, c, w.fixtures) for v, c in picks.items()}
         mint = lambda *a: ":".join(a)
@@ -94,3 +97,37 @@ def test_the_same_offer_leans_to_yes_from_a_friend_and_to_no_from_someone_wronge
     _no_die(monkeypatch)
     out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="yes", actor=OTHER, verb="commit", payload={"subject": pid}, form=WROTE)], contest_max_depth=w.fixtures.get("contest_max_depth"))
     assert [e.kind for e in out] == ["commitment.made"] and [e.degree for e in out] == ["Success"], "a yes to an offer was left to a draw"
+
+
+def test_from_the_same_maker_a_dear_ask_is_refused_more_often_than_a_cheap_one():
+    """game-state (v19 ASKED). Homage asks one relief and promises three forbearances; a farm lease asks rent every season and promises one. Same maker, same reader, same draws of their
+    choice: the lease is refused first more often. CONTROL: the two differ in nothing but the form on the paper."""
+    firsts, worth = {}, {}
+    for form in ("homage", "farm"):
+        w, d = _world()
+        _move(w, OTHER, "R")
+        pid = _utter(w, d)
+        assert _draw(w, d, pid, form=form) == ["covenant.offered"]
+        p = w.persons[OTHER]
+        q = next(q for q in questions_for(w, p) if q.issuers)
+        picks = [c for c in _formed(w, OTHER, q) if (c.verb, c.subject) in {("commit", pid), ("evade / defy", "rec:cv_c")}]
+        worth[form] = {c.verb: stance_term(p, c, w.fixtures) for c in picks}
+        refused = 0
+        for seed in range(200):
+            order = _sample_order(picks, lambda c: stance_term(p, c, w.fixtures), p, w.fixtures, draw_factory(seed, lambda: 0))
+            refused += order[0].verb == "evade / defy"
+        firsts[form] = refused
+    assert worth["farm"]["commit"] < worth["homage"]["commit"] and worth["farm"]["evade / defy"] > worth["homage"]["evade / defy"], worth
+    assert firsts["farm"] > firsts["homage"], (firsts, worth)
+    p.manner_offset = {}
+    lease = {}
+    for pursuit in ("wealth", "honour"):     # the same lease, weighed by what each lives for: rent is a transfer, which wealth leans toward
+        p.pursuits = {pursuit: 1.0}
+        lease[pursuit] = terms_worth(p, {FORM_KEY: "farm"}, None)
+    assert lease["wealth"] > lease["honour"], lease
+
+    w, d = _world()     # the same maker asks again on the same terms: the newer paper replaces the older, which can be neither accepted nor refused
+    _move(w, OTHER, "R")
+    pid = _utter(w, d)
+    assert _draw(w, d, pid) == ["covenant.offered"] and _draw(w, d, pid, form="homage", key="cv_d") == ["covenant.offered"]
+    assert terms_in_hand(w, w.persons[OTHER]) == tuple(sorted((pid, "rec:cv_d")))

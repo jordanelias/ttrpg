@@ -477,6 +477,23 @@ class GrievanceParts(NamedTuple):
     total: float
 
 
+def strongest_wrong(p: Person, fx, tick: int, among) -> Optional[tuple]:
+    """AFTERMATH (v19): `(referent, ((subject, predicate, value), ...))`: whom, of the persons `among` (a quarrel is with a person), `p` holds the most against (`grievance_against`'s deed half) on claims
+    they still hold, and those claims: the grounds (`dispute_grounds`) with the sighting or blow that names their doer (`deed_doer`'s); or `None`. Read at their death, for whoever takes up their quarrel."""
+    ranked = sorted(((grievance_against(p, r, fx, tick).deeds, r) for r in _filed(p.ledger).deeds if r in among and r != p.id), reverse=True)
+    for worth, r in ranked:
+        if worth <= 0.0:
+            break
+        grounds = set(dispute_grounds(p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
+                                      fx.get("kin_bond"), grievance_fade(fx, tick)))
+        ground = [c for c in p.ledger if c.id in grounds]
+        if ground:
+            at = {(c.subject, c.when, c.lap, c.chain) for c in ground}
+            named = [c for c in p.ledger if c.predicate in (SEEN_PREDICATE, HAND_PREDICATE) and (c.subject, c.when, c.lap, c.chain) in at]
+            return r, tuple(dict.fromkeys((c.subject, c.predicate, c.value) for c in ground + named))
+    return None
+
+
 def grievance_fade(fx, tick: int) -> tuple:
     """B51.08: `(tick, decay)`, what a grievance reader (`_deed_grievance`, `holds_dispute`, `grievance_against`) reads his claims at: `tick` and
     `Fixtures.claim_decay()` while `Fixtures grievance_fades` is on, else `(0, 0)` (a claim reads as deposited, the control and the revert).
@@ -1424,6 +1441,24 @@ def _lean(axis_w: dict, kind: str) -> float:
     """`Σ_axis axis_w[axis] · align_kind(kind, axis)`: how pursuits projected to `axis_w` lean on a
     deed of `kind`. One owner for the unpaired (`deed_valence`) and the paired (IN-58) scoring."""
     return ltr_sum(axis_w[ax] * _verbs.align_kind(kind, ax) for ax in _AXES)
+
+
+def terms_worth(p: Person, content, predicate) -> float:
+    """WHAT THE TERMS OF AN OFFER ARE WORTH TO `p` (v19 ASKED): what is given him less what is asked of him, each deed weighed by how they lean on it (`_lean`, the reading the draw made of a
+    sworn Proposition's `predicate`, kept here as it was). `content` is what they read of the paper; its form's clauses say the rest (`instruments.yaml`): ASKED, each `due` of the grantee's,
+    counted once however often it falls (by the year, rent made refusal the commoner answer to a lease); GIVEN, each deed the grantor forbears. A deed they lean toward weighs less to give; one they lean against is worth more to be spared.
+    What an `accord` asks, land bound, is no clause, so it reads here as all gift. `0.0` for a paper of no form. [ASSUMPTION; medium; Jordan to correct -- no amount is written into an instrument, so a clause counts and is priced neither by size nor by how often it falls; revert: return `0.0`.]"""
+    form = INSTRUMENTS.get((content or {}).get(FORM_KEY))
+    if form is None:
+        return 0.0
+    axes = projected_axes(p)
+
+    def weighs(kind: str) -> float:
+        return max(0.0, 1.0 - _lean(axes, kind))
+    asked = ltr_sum(weighs(c.kind) for c in form.due if c.by == "grantee")
+    given = ltr_sum(weighs(c.kind) for c in form.forbears if c.by == "grantor")
+    against = max(0.0, -_lean(axes, predicate)) if isinstance(predicate, str) else 0.0
+    return given - asked - against
 
 
 class RegardParts(NamedTuple):

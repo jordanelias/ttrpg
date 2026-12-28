@@ -9,6 +9,7 @@ import re
 import pytest
 
 from ..data import rosters
+from ._every_reason import every_reason
 from ..data.rosters import SEAT_ROW_BY_ID, _larder_reach_refusals, roster
 from ..gaps import Unspecified
 from ..queries import world_q
@@ -128,9 +129,10 @@ def test_a_lord_with_no_report_is_offered_no_larder():
     assert _offered(world) == ((S.GRANARY,), (S.GRANARY,))
 
 
-def test_a_reported_larder_is_offered_on_the_reported_stock():
+def test_a_reported_larder_is_offered_on_the_reported_stock(monkeypatch):
     """THE REPORT: the reeve holds `stores:grain` 60 about the granary and is offered it, to the stamp `requisition` forms on. The same claim at 0 (the report the IN-22 deposit left for a
     drained town) offers nothing even though the World holds stock: what he was told, not what is there."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w = _reeve_world()
     _tell(w, S.GRANARY, 60)
     assert _offered(w) == ((S.GRANARY,), (S.GRANARY,))
@@ -141,9 +143,10 @@ def test_a_reported_larder_is_offered_on_the_reported_stock():
     assert _offered(dry) == ((), ())
 
 
-def test_a_stale_report_sends_a_requisition_to_an_emptied_store():
+def test_a_stale_report_sends_a_requisition_to_an_emptied_store(monkeypatch):
     """THE STALE REPORT: told 60 grain, the granary is emptied afterwards by a `transfer` (the real effect, at Overwhelming). He is still offered it, the act forms, and the fold refuses it
     on `stores` -- the World's stock, which the offer never read."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w = _reeve_world()
     _tell(w, S.GRANARY, 60)
     gone = Act(id="a_t", actor=S.STEWARD, verb="transfer", payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": w.rungs[S.GRANARY].stores["grain"]})
@@ -198,6 +201,7 @@ def _residence_world(monkeypatch, reach="residence"):
 
 
 def test_a_residence_seat_is_offered_a_larder_under_its_rung_with_no_report(monkeypatch):
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w = _residence_world(monkeypatch)
     assert world_q.larder_reach_of(w, w.offices[S.REEVE_SEAT]) == "residence" and not w.persons[S.REEVE].ledger
     both = _offered(w)
