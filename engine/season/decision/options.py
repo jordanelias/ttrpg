@@ -647,15 +647,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # fold's `with` stays world-only, so a man who is wrong is still refused there. TWO KEPT: a person stands with himself, and a referent he
         # does not know at all -- no belief places him elsewhere, and clause 4's polarity is that only a belief declines (`to` is fanned over known persons alone).
         with_subject = "subject" in row.with_operands()
-<<<<<<< HEAD
         # ED-FA-0059: a row that answers a writ carries the seat that sent it (`Question.issuers`); v19 REGARD: and a row that gives its word, or refuses an offer, the maker of the offer.
         sent = dict(q.issuers) if q is not None and q.issuers and (verb in PLEDGE_SOURCED or row.requires_typed is not None and "awaiting" in row.requires_typed.stems()) else {}
-=======
-        # ED-FA-0059: a row that answers a writ carries the seat that sent it (`Question.issuers`).
-        sent = dict(q.issuers) if q is not None and q.issuers and row.requires_typed is not None and "awaiting" in row.requires_typed.stems() else {}
         # v19 OFFERS: NO PLEDGE TO HIS OWN POST -- a row that refuses it (`own_seat`) is not formed on a seat he holds himself
         own_posts = frozenset(t.object for t in p.tenures if t.kind == "hold" and t.live) if "own_seat" in row.refusals_by_clause else frozenset()
->>>>>>> origin/claude/v19-offers
         for subject in refs:
             if subject in own_posts:
                 if ruled is not None:
