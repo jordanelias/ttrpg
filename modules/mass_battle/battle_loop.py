@@ -202,11 +202,13 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         return [p for p in pairs if id(p["atom_a"]) not in now and id(p["atom_b"]) not in now] if now else pairs
 
     def _note_breaks(side, army):
-        """Name each unit of a STANDING army that is routed now and was not named before, in unit order."""
-        if army.routed:
+        """Name each unit of a STANDING army that is routed now and was not named before, in unit order. An army whose files gave way under it with no
+        unit named yet broke where most of a unit's files were gone: that unit is named."""
+        gone = [a.broken_cell_share() for a in army.units]
+        if army.routed and (any(s == side for s, _i in broke) or max(gone) <= 0):
             return
         for i, atom in enumerate(army.units):
-            if atom.routed and (side, i) not in _named:
+            if ((i == gone.index(max(gone))) if army.routed else atom.routed) and (side, i) not in _named:
                 _named.add((side, i))
                 broke.append((side, i))
                 trace_event('broke', side=side, unit=i, t=t)   # B20.05: when it broke, for the field's report (`t` is the loop's own, read at the call)
@@ -525,6 +527,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                     atom.routed = True
             _note_breaks('A' if u is unit_a else 'B', u)       # B17.03: named BEFORE `derive_rout` sweeps the rest
             u.derive_rout()   # single-subunit: fires iff old `u.morale<=0` did (byte-exact)
+            _note_breaks('A' if u is unit_a else 'B', u)
         # v15: phase boundary — morale_check_phase, rout_resolution
         # are now populated (G-1 + G-2). rally/reform/threadwork remain empty.
         if t % TICKS_PER_PHASE == 0:

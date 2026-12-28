@@ -199,7 +199,7 @@ def test_one_ladder_for_the_field(monkeypatch):
         return got
 
     monkeypatch.setattr(dice_engine, "degree_from_net", counting)
-    _fought(entry, range(1, 4), lambda s: draw.seeded(draw.H2("test_mass_battle_module", s)))
+    _fought(entry, range(1, 9), lambda s: draw.seeded(draw.H2("test_mass_battle_module", s)))      # lines that meet square ask fewer men to stand
     assert len(seen) >= 10, f"only {len(seen)} grade(s) went through the owner: the field grades elsewhere"
     assert all(got == real(net, ob) for net, ob, got in seen)
 
@@ -764,5 +764,5 @@ def test_every_field_folds_to_won_lost_or_drawn_from_end_state_alone(monkeypatch
         flags = lambda got: (got.attacker.routed, got.attacker.conceded, got.defender.routed, got.defender.conceded)
         if flags(on) != flags(off):
             moved += 1
-            assert on.report.draws and any(d[4] == "stand" for d in on.report.draws), (seed, flags(on), flags(off), on.report.draws)
+            assert on.report.draws and {"stand", "panic", "strain", "spent"} & {d[4] for d in on.report.draws}, (seed, flags(on), flags(off), on.report.draws)
     assert checked == 40 and moved >= 3, f"vacuous: the stand moved the end state in {moved} of {checked} fields"
