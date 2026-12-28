@@ -653,7 +653,7 @@ def build_at(case: dict, seed: int = 0) -> World:
     #
     # ⚠⚠ **THE ROTATION IS A DEFAULT, NOT A REFUSAL, AND THAT IS A KNOWN DIVERGENCE FROM THE
     # SINGLE OWNER OF THIS DECISION.** With three ANONYMOUS people nothing in the case says which
-    # of them a want is about -- `concerns_of` resolves `who_acts` to a CASE id, and no case id
+    # of them a want is about -- `concerns` in the realm's roster is a CASE id, and no case id
     # maps to `p_a`/`p_b`/`p_c`. So each person's OUGHT names the next, which guarantees only that
     # nobody's ambition is about themselves.
     #

@@ -5854,6 +5854,9 @@ rosters:
     # PROMPTS/6 (v17 part 3 §6; V5): A DEFIER PAST THE BAR. `recall` (`world_q.recalls`: a person whose answers his own ledger counts at `recall_suspicion`, and each seat of his
     # the asker may strip) is answered by `revoke`, whose subject is the seat. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     recall:      {answered_by: [revoke]}
+    # WANTS: a seat taken from him (`world_q.supplanters`: his own closed hold, and whom his ledger now names in it): the want to have it back, felt toward who took
+    # it, answered by the ordinary acts against them. [ASSUMPTION; Jordan to correct; revert: delete the row and the `supplanted` term]
+    supplanted:  {answered_by: [petition, conspire, challenge]}
     # PROMPTS/8 (v17 part 3 §6; change 17): PEACE OFFERED. `peace_offered` (`world_q.peace_offered`: a war of his own commit on which he holds an offer of peace, or has heard
     # one accepted) is answered by `release`, leaving his side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     peace_offered: {answered_by: [release]}
@@ -6577,78 +6580,10 @@ tables:
     # naming the verb and the missing axes. Sparse is still lawful in the VALUES (a `null` reads
     # 0.0); what is no longer lawful is a verb nobody considered.
     uncelled:
-      recruit: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
-      form_unit: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
-      assign_troops: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
-      order_unit: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
-      disband_unit: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
-      discharge_troops: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
-      covenant: >-
-        v9 IN-12 step 7: NOT CELLED BY THE PRODUCER -- authoring an alignment cell is a judgment the
-        build position does not own (the plan's CLAUDE.md §0 note on IN-08's cells), and #453 §9.2
-        gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so
-        `corpus_run`'s RANKING counts no covenant Candidate as a tie or a discrimination. Revert: the
-        seven cells, IN-08's method.
-      argue: >-
-        v9 IN-12 step 9: NOT CELLED BY THE PRODUCER -- authoring an alignment cell is a judgment the
-        build position does not own (`covenant`'s reason, above), and #453 §9.4 gives the row no lean
-        on any axis. It scores 0.0 on every axis until a cell is authored. Its second emission,
-        `pursuit.moved`, reads the authored `deed:pursuit.moved` cells (held at 0.0), not these.
-        Revert: the seven cells, IN-08's method.
       # `forgive` left `uncelled:` at B28.05 (v14 D-23): its cells are drafted on three axes (`selfish_selfless`, `grandiose_humble`,
       # `deontological_instrumental`) and considered null on four, so temperament decides whether a man lets a wrong go and the
       # `pursuit_signatures` floor holds for `love` and `virtue`. Its old reason, for the revert: "v9 IN-12 step 13: NOT CELLED BY THE
       # PRODUCER (`covenant`'s reason, above); #453 §9.4 gives the row no lean on any axis".
-      interrogate: >-
-        v10 IN-12 step 5: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.1 gives the
-        row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness
-        is scarred by an interrogation and the four `confession.*` kinds judge as no deed. Revert: the
-        seven cells, IN-08's method.
-      arrest: >-
-        v9 IN-12 step 5: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.1 gives the
-        row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness
-        is scarred by an arrest and `arrest.made` judges as no deed. Revert: the seven cells, IN-08's
-        method.
-      capture: >-
-        v10 CP-T03-09: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored
-        content (IN-08's method), and `capture` is `fight`'s fold with a different ending, not a new lean. It scores
-        0.0 on every axis until a cell is authored, so no witness is scarred by a capture and `person.captured` judges
-        as no deed (a wound beside it is still `fight`'s `body.changed`). Revert: the seven cells, IN-08's method.
-      pardon: >-
-        v9 IN-12 step 5: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.1 gives the
-        row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Revert: the
-        seven cells, IN-08's method.
-      raze: >-
-        v9 IN-12 step 11: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.2 gives the
-        row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness
-        is scarred by a razing and `rung.razed` judges as no deed. Revert: the seven cells, IN-08's
-        method.
-      marshal: >-
-        v11 CP-T04-02: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content
-        (IN-08's method), and a standing order is a document written before the field, whose moral weight
-        is the field's. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by an order
-        marshalled and `order.marshaled` judges as no deed. Revert: the seven cells, IN-08's method.
-      surrender: >-
-        v11 CP-T04-07: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content
-        (IN-08's method), and a place yielded on terms is a moral weight the field would have carried (the
-        stormed town's `fight`/`march` cells). It scores 0.0 on every axis until a cell is authored, so no witness is
-        scarred by a surrender and `place.surrendered` judges as no deed. Revert: the seven cells, IN-08's method.
-      tell: >-
-        No cell on any axis BY DESIGN: testimony's moral weight is in WHAT is told (a claim), which
-        no verb x axis cell can carry, and telling is driven by regard (the telling workplan's G1),
-        not by pursuit (the retired pursuit-cells draft's §3.6, §7.4; G-1, [medium;
-        Jordan to correct]). `corpus_run`'s RANKING counts only candidates whose verb has a celled
-        axis, so a `tell` is neither a tie nor a discrimination there.
-      riot: >-
-        B38.84 (B38.51 §3): J-6: no lean. NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); the design
-        gives the row no lean on any axis, so the chooser ranks `riot` against `petition`, `migrate` and
-        `evade / defy` on their other scores alone. Revert: the seven cells, IN-08's method.
     # B10.56 (`02_CHAR_choice_alignment` edit 1): AN OPTIONAL `choices:` BLOCK scores a CHOICE VALUE by alignment, and IT SHIPS ABSENT -- a
     # candidate's `choice_sourced` payload values (`marshal`'s `retreat_at`, `role`) then score as they always did. Its shape is
     # `choices: {<key>: {<value>: {<axis>: <cell>}}}`; no value is required to carry a cell. `data/verbs.py::_check_choice_cells` refuses a key
@@ -6719,6 +6654,23 @@ tables:
       # are graded `reasoned`, derived from their own `verb_table.yaml` rows in this commit, one
       # reason each so Jordan can strike any of them.
       hierarchical_equal:
+        argue: null
+        arrest: -0.4    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        covenant: null
+        capture: null
+        marshal: -0.5    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        surrender: null
+        pardon: null
+        raze: null
+        riot: 0.5    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        tell: null
+        interrogate: null
+        recruit: -0.3    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        form_unit: -0.3    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        assign_troops: -0.4    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        order_unit: -0.5    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        disband_unit: null
+        discharge_troops: null
         # negative = rank-bearing, status-asserting · positive = equal, peer-levelling (draft §3.1)
         restore:        null    # CR-21 (M14): considered, no source and no lean -- raising a site's condition exercises no rank
         determine:      -1.0    # carried: the licensed judgement made by the holder licensed to make it
@@ -6795,6 +6747,23 @@ tables:
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was null
 
       precedent_substantive:
+        argue: null
+        arrest: null
+        covenant: null
+        capture: null
+        marshal: null
+        surrender: null
+        pardon: null
+        raze: null
+        riot: null
+        tell: null
+        interrogate: null
+        recruit: null
+        form_unit: null
+        assign_troops: null
+        order_unit: null
+        disband_unit: null
+        discharge_troops: null
         # negative = returns to previous ideas/actions · positive = forges new ones (draft §3.2)
         restore:        -0.2    # CR-21 (M14) [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and return `restore` to `uncelled:`, one re-pin for the set]: reasoned -- raising a Site's `condition` (`_eff_restore`) returns a fabric toward the state it was built to; `reconstruct`'s reading ("assembling what stands, not creating what is new", -0.4), smaller because the fabric is mended, not re-read
         seize:          null    # reasoned (IN-12 step 6): taking a document under a warrant follows a form without returning to or breaking one -- considered, no lean
@@ -6865,6 +6834,23 @@ tables:
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was null
 
       partisan_equitable:
+        argue: null
+        arrest: null
+        covenant: null
+        capture: null
+        marshal: null
+        surrender: null
+        pardon: null
+        raze: null
+        riot: null
+        tell: null
+        interrogate: null
+        recruit: null
+        form_unit: null
+        assign_troops: null
+        order_unit: null
+        disband_unit: null
+        discharge_troops: 0.3    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
         # negative = for one's own · positive = impartial treatment (draft §3.3)
         restore:        null    # CR-21 (M14): considered, no source and no lean -- beneficiary `none`, for `build`'s reason: who holds the mended site is a world read
         seize:          null    # reasoned (IN-12 step 6): for whom the taking is done is the candidate's fact (the warrant's), not the verb's -- `give`'s and `requisition`'s reading
@@ -6917,7 +6903,7 @@ tables:
         revoke:         null
         speak:          null
         succeed:        null
-        examine:        null
+        examine: 0.3    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
         thread_read:    null
         conceal:        -0.3    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- a cover taken for one's own advantage (`beneficiary: actor`); `forge`'s -0.5, smaller: nothing counterfeit is made
         sabotage:       -0.4    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- harm done for one's side (`beneficiary: actor`); between `forge`'s -0.5 and `conceal`'s -0.3
@@ -6936,6 +6922,23 @@ tables:
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was null
 
       selfish_selfless:
+        argue: null
+        arrest: null
+        covenant: null
+        capture: null
+        marshal: null
+        surrender: null
+        pardon: null
+        raze: null
+        riot: null
+        tell: null
+        interrogate: null
+        recruit: null
+        form_unit: null
+        assign_troops: null
+        order_unit: null
+        disband_unit: null
+        discharge_troops: null
         # negative = for oneself · positive = for others. NO NON-NULL CELL BY DESIGN (draft §3.4):
         # the per-candidate "for whom" is `verb_table.yaml`'s `beneficiary:` column, single-owned
         # there; a cell here would be its second copy. Every verb, the six extension verbs included,
@@ -7000,6 +7003,23 @@ tables:
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was null
 
       rigid_flexible:
+        argue: null
+        arrest: null
+        covenant: null
+        capture: null
+        marshal: null
+        surrender: null
+        pardon: 0.5    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        raze: null
+        riot: null
+        tell: null
+        interrogate: null
+        recruit: null
+        form_unit: null
+        assign_troops: null
+        order_unit: null
+        disband_unit: 0.3    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        discharge_troops: null
         # negative = unwilling to deviate in the face of difficulties · positive = will (draft §3.5)
         restore:        null    # CR-21 (M14): considered, no source and no lean -- the row says nothing about holding or leaving a course
         # CR-21 (M14) [ASSUMPTION; medium; Jordan to correct; revert: delete this cell, a witnessed vow-break reads `release`'s +0.3 again, one re-pin for the set]:
@@ -7072,6 +7092,23 @@ tables:
         challenge:      null
 
       grandiose_humble:
+        argue: -0.4    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        arrest: null
+        covenant: null
+        capture: null
+        marshal: null
+        surrender: 0.4    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        pardon: null
+        raze: null
+        riot: null
+        tell: -0.2    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        interrogate: null
+        recruit: null
+        form_unit: null
+        assign_troops: null
+        order_unit: null
+        disband_unit: null
+        discharge_troops: null
         # negative = puts oneself forward before witnesses · positive = does not (draft §3.6)
         restore:        null    # CR-21 (M14): considered, no source and no lean -- a repair done where one stands is no showing
         seize:          null    # reasoned (IN-12 step 6): done between the seat and the holder, and broadcast to the seat's obligees only (`record.seized` rides `post_remit`) -- no lean as a display
@@ -7106,7 +7143,7 @@ tables:
         "deed:forgive.failed": 0.0   # as `selfish_selfless`'s cell above: same reason, revert together
         migrate:        null    # reasoned: the row records a change of residence, not a showing
         # no source (draft §3.6, "the other 35"; `tell` is in `uncelled:`)
-        carry:          null
+        carry: 0.3    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
         commit:         null
         comply:         null
         confer:         null
@@ -7146,6 +7183,23 @@ tables:
         work:           null
 
       deontological_instrumental:
+        argue: null
+        arrest: null
+        covenant: -0.4    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        capture: 0.3    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        marshal: null
+        surrender: null
+        pardon: null
+        raze: 0.6    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        riot: null
+        tell: null
+        interrogate: 0.5    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        recruit: null
+        form_unit: null
+        assign_troops: null
+        order_unit: null
+        disband_unit: null
+        discharge_troops: null
         # negative = will not take a disagreeable act even for a good outcome · positive = the
         # outcome justifies the means (draft §3.7)
         restore:        null    # CR-21 (M14): considered, no source and no lean -- mending a fabric weighs no outcome against a scruple
@@ -7225,7 +7279,7 @@ tables:
         speak:          null
         succeed:        null
         examine:        null
-        thread_read:    null
+        thread_read: 0.3    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
 
   # v12 B21d.02 (CR-89 commit (1); ED-IN-0339, ED-IN-0341, ED-IN-0343 to ED-IN-0345): THE CLOCKS, a running total folded from the log's Events of named kinds, read
   # when asked and NEVER STORED: the store is `w.log`, so nothing is written twice and `write_matrix.yaml` has no row for a clock. Loaded and refused at load by

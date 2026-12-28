@@ -13,7 +13,7 @@ from engine.season.harness import headless, populated, scenarios as SC
 from engine.season.loop.driver import mint_token
 from engine.season.loop.matter import _die
 from engine.season.queries import world_q
-from engine.season.state.carriers import Claim
+from engine.season.state.carriers import Claim, Tenure
 
 
 
@@ -159,7 +159,7 @@ def test_a_scripted_pick_moves_the_realm_hash():
 
 
 def test_a_met_ambition_ends_the_life_as_fulfilled():
-    """GAME-STATE, lane season_loop. PLANTED: a committed man of the realm's met rung goal who has heard who holds the rung reads `met` (`aim_state`), and the run
+    """GAME-STATE, lane season_loop. PLANTED: the rung is taken anew in play, and a committed man of that rung goal who has heard who holds it reads `met` (`aim_state`), and the run
     ends `fulfilled` (`won`) at once. CONTROL: the same man, nothing planted, runs on (zero seasons asked of him, so `unfinished`, the clock's name)."""
     def committed_other(w):
         governing = world_q.governing_hold(w, "terr_T13")
@@ -167,6 +167,9 @@ def test_a_met_ambition_ends_the_life_as_fulfilled():
 
     def plant(w):
         governing, other = committed_other(w)
+        governing.until = w.tick                    # the rung is lost and taken again in play: what stood at the build is never "won" (`world_q.met_at_build`)
+        w.add_tenure(Tenure(f"{governing.id}_again", governing.subject, governing.object, "hold", w.tick))
+        w.discard_caches()
         for n, subject in enumerate((governing.subject, governing.object)):          # the two claims a witness of the hold deposits (test_fi_referents.hears_of)
             w.persons[other].ledger.append(Claim(f"c_heard_{other}_{n}", other, subject, "tenure.opened", True, 0, "told_by", 100, "own", 0))
     w = build_realm(0)

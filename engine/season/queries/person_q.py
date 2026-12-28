@@ -3549,6 +3549,20 @@ def heard_dead(ledger, who: Optional[str], since: tuple) -> bool:
     return any(c.subject == who and (c.when, c.lap) >= since and ((c.predicate == exists and not c.value) or (c.predicate == PERSON_DIED and not killer(c))) for c in ledger)
 
 
+def believed_dead(p: Person, who: str) -> bool:
+    """WHETHER `p` HAS HEARD THAT `who` IS DEAD (`heard_dead`), asked through the filed ledger first, so a person nobody has been said to have lost
+    costs two look-ups and no walk. World-free."""
+    filed = _filed(p.ledger)
+    if not (filed.cell(who, KNOWN_PERSON_CLAIM.get("predicate")) or filed.cell(who, PERSON_DIED)):
+        return False
+    return heard_dead(p.ledger, who, (0, 0))
+
+
+def gave_up(p: Person, seat: str) -> bool:
+    """WHETHER `p` BELIEVES THEY CLOSED THEIR OWN HOLD ON `seat` THEMSELVES: a claim of theirs that a hold on it closed, with them as its doer."""
+    return any(c.doer == p.id for k in HOLD_CLOSE_KINDS for c in _filed(p.ledger).cell(seat, k))
+
+
 def era_known(p: Person, head_seats: tuple, open_kinds: tuple = ()) -> tuple:
     """WHAT `p` BELIEVES THE ERA TO BE (B38.58, `30_WR_A`): `(believed holder or None, standing, conditions)`, from his own ledger alone, no World (AX-2).
     The holder and standing are those of the first of `head_seats` (the caller's: the realm's head seat, as `legitimacy` takes `holder`) he has

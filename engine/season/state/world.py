@@ -413,7 +413,7 @@ def _entity_moved(item: Any, was: Any) -> bool:
 # the log), the gate's receipt serials (re-registered from the receipts the log holds), `draw`, `_departed`, `_kept_days`,
 # `_staged`, the barrier cache and the tenure shadow (all empty at a season boundary),
 # `manifest` (resolved by `boot`), `event_kinds` (the default roster), and the realm builder's census attributes
-# (`_office_census`, `_tie_of` and the like: reported by the harness, read by no step of the loop).
+# (`_office_census`, `_goal_census` and the like: reported by the harness, read by no step of the loop).
 # A `SeatId` decodes as the plain string it encodes as, and the constructors of `Office` and `Act` tag it again.
 # An Enum has no decode rule (its class is not in the encoding); none is held.
 _SNAPSHOT_TAG = "snapshot"

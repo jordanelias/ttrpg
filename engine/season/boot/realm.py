@@ -27,7 +27,7 @@ from ..data import goals as goals_data
 from ..data import tensions as tensions_data
 from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, holds_self_key, known_persons
 from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
-                               home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
+                               home_of as home_of_q, landing_floor, members, seed_met, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for, works_plans
 from ..data.rosters import (GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
@@ -446,7 +446,7 @@ _INST_CACHE = None
 
 def _mentions(candidate: str, text: str) -> bool:
     """Does `text` name `candidate` as a whole word? The one owner of this file's match rule
-    (`institution_of` and both loops in `concerns_of` use it). A hyphenated title like
+    (`institution_of` uses it). A hyphenated title like
     `Warden-Chief` is on the `TITLES` roster and does not word-match cleanly."""
     return re.search(r"\b" + re.escape(candidate) + r"\b", text) is not None
 
@@ -503,53 +503,6 @@ TITLES = ("Duchess", "Duke", "Baron", "Baroness", "Count", "Countess", "Bishop",
           "Prince", "Princess", "Captain", "Commander", "Warden", "Warden-Chief", "Inquisitor",
           "Master", "Mistress", "Father", "Mother", "Brother", "Sister", "Chancellor", "Marshal",
           "Steward", "Reeve", "Provost", "The", "the")
-
-
-def surname_index(cases: list) -> dict:
-    """`surname -> [case_id, ...]`, titles removed. A surname may be SHARED -- `Almqvist` is four
-    NPC cases, which is a family and not a collision to resolve away."""
-    out: dict = defaultdict(list)
-    for c in cases:
-        toks = [t for t in re.split(r"\s+", str(c.get("name", "")).strip())
-                if t and t not in TITLES]
-        # A one-token name ("Orm") is its own surname. Short tokens are skipped: a three-letter
-        # match against free prose is a coincidence generator, not a tie.
-        if toks and len(toks[-1]) >= 4:
-            out[toks[-1]].append(str(c.get("id")))
-    return dict(out)
-
-
-def concerns_of(case: dict, by_name: dict) -> tuple:
-    """WHO THIS LOOP'S WANT CONCERNS: `(case_id | None, institution | None)`.
-
-    Read off `who_acts`, which is a list of the parties a case says are involved. Two kinds of
-    entry, and both are used:
-
-      * A NAMED PERSON who is another case's own person. Sparse, and real, so these are used first
-        and never overridden by a heuristic.
-      * A ROLE: *"any Church Inquisitor investigating the region"*, *"Guild leadership"*,
-        *"the Warden-Chief (his senior)"*. Most entries are this. A role resolves to an
-        INSTITUTION, and an institution has a canonical seat, so the tie lands on somebody seated
-        there.
-
-    ⚠ `who_acts[0]` IS NOT RELIABLY THE CASE'S OWN PERSON. So self-exclusion is done by id
-    afterwards rather than by skipping the first entry, which is what a reader would assume.
-    """
-    acts = [str(x) for x in (case.get("who_acts") or [])]
-    for entry in acts:
-        for nm, cids in by_name.items():
-            if _mentions(nm, entry):
-                # A shared surname is a FAMILY (`Almqvist` is four cases). The tie lands on the
-                # first by id and the ambiguity is real rather than resolved -- which of four
-                # siblings *"his family"* means is not answerable from the corpus.
-                for cid in sorted(cids):
-                    if cid != case.get("id"):
-                        return cid, None
-    for entry in acts:
-        for inst in _institutions():
-            if _mentions(inst, entry):
-                return None, inst
-    return None, None
 
 
 # -- THE POPULATION SYNECDOCHES (`ED-IN-0255`) --------------------------------------------------
@@ -1778,10 +1731,9 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     `False` forces the derivation and is what `tools/export_npc_roster.py` calls to regenerate --
     the one caller that must not read the file it is about to write.
 
-    ⚠ THE MATCHERS ARE CONSULTED AT RUNTIME. `institution_of` runs over EVERY case on every build,
-    roster or not, because the institution index the `institution` tie-rule pools over is built
-    from the cases; and `concerns_of` runs for any row whose `concerns` cell is blank. What the
-    roster buys is that a row it HAS FILLED is never re-derived (a hand correction survives).
+    ⚠ `institution_of` runs over EVERY case on every build, roster or not: the institution index is built from the cases. WHOM OR WHAT
+    EACH PERSON WANTS SOMETHING OF IS NEVER DERIVED: it is the roster's written `concerns` column, so a world built with `from_roster=False`
+    holds no want of anybody's own.
 
     ⚠ THE ROSTER IS READ, NOT MERELY SHIPPED. `04 §A.2:124` binds `data/` to RAISE on a
     declared-but-unread row and `01_AXIOMS.md` ID-13 calls such a thing *"a mechanism that does not
@@ -2529,100 +2481,22 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                         "occupations": occupations, "proposed_seats": proposed,
                         "authored": authored, "minted": minted, "unauthored": unauthored}
 
-    # -- WHAT EACH PERSON WANTS, AND WHO IT CONCERNS ----------------------------
-    #
-    # ⚠ WITHOUT THIS THE WORLD BUILDS AND NOBODY ACTS. `questions_for` raises a question from a
-    # Date coming due (Q1), a claim the person holds (Q2), a band (Q3), or a Proposition they have
-    # a live `commit` to (Q4). A world seeded with none of those gives every person an empty
-    # option set, and an empty option set is not a quiet world -- it is no world at all.
-    #
-    # ⚠ THE WANT IS THE PERSON'S OWN AIM (K10): the first of their registry row's `goals:`, else the first of its `beliefs:`.
-    # A case's `season_requires` says what the CASE needs of the engine, which nobody in the world wants; `wants_of` is not
-    # read here (the corpus harness still reads it). A person whose row states neither holds no Proposition and no
-    # `commit`. The roster's `want` column is what `tools/export_npc_roster.py` derives and is not read back.
-    #
-    # ⚠ THE SUBJECT IS A PERSON, WHICH IS RULED RATHER THAN CHOSEN. `ED-IN-0210` Ruling 1
-    # (Jordan, 2026-09-10): *"verbs invoke mechanisms or interactions between a character and
-    # another entity/character. they are not fiats."* `world_q`'s Q4 emits `(prop.subject,)` as
-    # the referent, so a person-subject Proposition is the whole difference between an act about a
-    # granary and an act about somebody.
-    #
-    # THE TIE, IN PRIORITY ORDER, EACH WEAKER THAN THE LAST AND EACH SAID OUT LOUD:
-    #   1. a person another case NAMES in `who_acts` -- used first;
-    #   2. somebody at the seat of an INSTITUTION the case names -- the role entries;
-    #   3. a person under the same roof;
-    #   4. a person in the next inhabited building.
-    # Nobody is tied to a stranger by a draw. A draw here would read as a relationship and be one
-    # only by accident, which is the scripting drift `CLAUDE.md` §10 names.
-    by_home: dict = defaultdict(list)
-    for t in w.tenures:
-        if t.kind == "contain" and t.live and t.subject in w.persons:
-            by_home[t.object].append(t.subject)
-    homes = sorted(by_home)
-    home_of = {pid: home for home, mates in by_home.items() for pid in mates}
-    by_name = surname_index(cases)
-    at_institution: dict = defaultdict(list)
-    for case in cases:
-        # ROSTER WINS HERE TOO, as at seating -- and SPELLED THE SAME WAY: `or institution_of(case)`
-        # would re-derive on a FALSY roster value, and `npcs.yaml` ships `institution: null` and
-        # documents it as *"null for an unaffiliated life"*.
-        _row = (roster or {}).get(str(case.get("id")))
-        inst = _row.get("institution") if _row else institution_of(case)
-        if inst:
-            at_institution[inst].append(f"p_{_slug(str(case.get('id')))}")
-
-    ties = Counter()
-    tie_of: dict = {}
-    for n, case in enumerate(cases):
-        cid = str(case.get("id"))
-        pid = f"p_{_slug(cid)}"
-        row = (roster or {}).get(cid)
-        about = why = None
-        if row and row.get("concerns"):
-            cand = f"p_{_slug(str(row['concerns']))}"
-            if cand in w.persons and cand != pid:
-                about, why = cand, "roster"
-        if about is None:
-            named, inst = concerns_of(case, by_name)
-            if named is not None:
-                cand = f"p_{_slug(named)}"
-                if cand in w.persons and cand != pid:
-                    about, why = cand, "named"
-            # ⚠ ONE LOOP, NOT THREE NEAR-COPIES: the `q in w.persons` guard applies to every tier,
-            # and a change to the pick rule (the modulo, or a fifth tier) is one edit.
-            nxt = homes[(homes.index(home_of[pid]) + 1) % len(homes)] if homes else None
-            tiers = ((at_institution.get(inst, []) if inst is not None else [], "institution"),
-                     (by_home.get(home_of.get(pid, ""), []), "roof"),
-                     (by_home.get(nxt, []), "neighbour"))
-            for candidates, tag in tiers:
-                if about is not None:
-                    break
-                pool = [q for q in candidates if q != pid and q in w.persons]
-                if pool:
-                    about, why = pool[n % len(pool)], tag
-        # ⚠ ONE WRITE, AFTER THE WHOLE CHAIN, so no two paths can disagree about what a tie WRITES.
-        # A person with no tie, or no aim, writes nothing: an OUGHT about nobody
-        # is not a motive.
-        if about is None:
+    # -- WHAT EACH PERSON WANTS, AND WHOM OR WHAT IT IS ABOUT ---------------------
+    # The sentence is the person's own written aim (K10: the first of their registry row's `goals:`, else of its `beliefs:`; the second want,
+    # the second of `goals:`). Whom or what it is about, and for or against, is `npcs.yaml`'s row (`concerns`, `stance`, `second`, `met`): written,
+    # never dealt. Each want is a person's own OUGHT and `commit`; the sides ride the world as `Fixtures own_wants` (`data/goals.py::wants_of_rows`),
+    # read person-side. Both wants are committed at the build and `world_q.ambitions` says which of the two a person holds now.
+    wants = goals_data.wants_of_rows(
+        {f"p_{_slug(str(c.get('id')))}": ((roster or {}).get(str(c.get("id"))), cast.row(str(c.get("id"))) or {}) for c in cases},
+        lambda x: x if x in w.rungs else f"p_{_slug(str(x))}")
+    held = []
+    for want in wants:
+        if want.holder not in w.persons or (want.about not in w.persons and want.about not in w.rungs) or want.about == want.holder:
             continue
-        tie_of[cid] = why
-        # ⚠ A BELIEF CARRIES NO SUBJECT OF ITS OWN (`data/cast.py::beliefs_of` reads sentences), so it concerns the person the tie
-        # names, as a goal does. [ASSUMPTION; medium; Jordan to correct; revert: give `beliefs:` rows a subject and read it here]
-        # [ASSUMPTION; medium; Jordan to correct] one Proposition per person, from the first aim written.
-        r = cast.row(cid) or {}
-        aims = cast.goals_of(r) or cast.beliefs_of(r)
-        if not aims:
-            continue
-        ties[why] += 1
-        prop_id = f"prop_{_slug(cid)}"
-        w.propositions[prop_id] = Proposition(prop_id, "OUGHT", about, aims[0], True, 0)
-        w.add_tenure(Tenure(f"t_{prop_id}_commit", pid, prop_id, "commit", 0))
-    w._tie_census = dict(ties)   # reported by `census`, never read by the loop
-    # WHICH RULE CHOSE EACH TIE, per case. Read by `tools/export_npc_roster.py` to fill the
-    # roster's `tie` column -- provenance a human needs to tell a real tie (`named`) from a
-    # filler one (`neighbour`) before correcting a row -- and by its `--check` round-trip. The
-    # loop never reads it; the exporter is why it is not a field nothing reads.
-    w._tie_of = tie_of
+        w.propositions[want.prop] = Proposition(want.prop, "OUGHT", want.about, want.text, True, 0)
+        w.add_tenure(Tenure(f"t_{want.prop}_commit", want.holder, want.prop, "commit", 0))
+        held.append(want)
+    w.fixtures = w.fixtures.sweep("own_wants", tuple(held))
 
     # -- WHAT EACH ORGANIZATION IS FOR: THE GOALS (v9 IN-68, A-32) ---------------------------------
     # AFTER the creed (its members are the faction goal's), the offices (a body's and a seat's holders)
@@ -2671,7 +2545,9 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # -- WHO KNOWS WHOM AT THE START (CR-81, `ED-IN-0318`): last, once every person, seat and membership exists.
     # `acquaintances=False` is the control arm.
     if acquaintances:
-        w._acquaintances = seed_acquaintances(w, acquaintance_pairs(w, seat_rows, w._office_census["authored"]))
+        # WANTS: AND NOBODY WANTS SOMETHING OF A PERSON THEY HAVE NEVER HEARD OF: each holder of a want knows whom it is about.
+        wanted = {(x.holder, x.about) for x in w.fixtures.get("own_wants") if x.about in w.persons}
+        w._acquaintances = seed_acquaintances(w, sorted({*acquaintance_pairs(w, seat_rows, w._office_census["authored"]), *wanted}))
     # v12 B11.08 (`08_FI_01` edit 6; A-32): WHO HOLDS WHICH SEAT AS THE REALM HEARD IT, beside the acquaintances and after the last seat is seated.
     w._seat_news = seed_seat_news(w)
     # B38.04 (`20_NARRATIVE_C` edit 1): AND WHO HOLDS EACH SEAT AND RUNG, as a claim of his own that can go stale -- beside the seat news, after the last seat is seated.
@@ -2707,4 +2583,5 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     if w.fixtures.get("armies_at_build") != "off":
         from . import army_presets              # inside: it folds acts through the loop, which reads this module
         army_presets.install(w, organise=w.fixtures.get("armies_at_build") == "mustered")
+    w.fixtures = w.fixtures.sweep("met_at_build", seed_met(w))      # WANTS: after every hold and claim the world is made with
     return w

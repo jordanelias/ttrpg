@@ -494,7 +494,32 @@ def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional
     gain = fx.get("aim_gain")
     if not gain >= 0:                # `not >=`, so a NaN is refused too
         raise ValueError(f"aim_gain {gain} is not >= 0: a negative gain would score a goal's business against the goal (H-477)")
-    return goal_lean(p, c, fx, memo, odds, q, gain)
+    return goal_lean(p, c, fx, memo, odds, q, gain) + want_term(p, c, fx, memo, odds, q)      # one of the two is 0: a goal is no person's own want
+
+
+def want_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
+    """WHAT A PERSON'S OWN WANT ADDS TO A CANDIDATE, on the question it raised (WANTS): where the act is about or toward whom or what they want
+    something of, `Fixtures.want_steps` valence steps on the one ladder `occasion_term` reads, FOR or AGAINST the act as the want is: an act on its
+    subject takes the verb row's own `regard_sign` times the want's side, an act merely addressed to them the want's side. 0.0 elsewhere."""
+    if q is None or q.source != "need":
+        return 0.0
+    want = goals_data.want(q.about, fx)
+    if want is None:
+        return 0.0
+    row = VERB_TABLE.get(c.verb)
+    if row is None:
+        return 0.0
+    if c.subject == want.about:
+        toward = want.sign * row.regard_sign
+    elif (c.operands or {}).get("to") == want.about:
+        toward = want.sign
+    else:
+        return 0.0
+    if not toward or not any(t.kind == "commit" and t.live and t.object == q.about for t in p.tenures):
+        return 0.0
+    g, share = stance_scalers(fx)
+    worth = (1.0 + g) * share * VALENCE_STEP * fx.get("want_steps") * toward
+    return worth * odds_weight(p, c, fx, odds) if worth else 0.0
 
 
 def goal_lean(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question], gain: float) -> float:
