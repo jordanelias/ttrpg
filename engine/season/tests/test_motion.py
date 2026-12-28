@@ -161,6 +161,22 @@ def test_a_motion_outnumbered_by_the_sworn_fails_and_the_holder_knows_them():
 CROWN = "off_king"
 
 
+def test_a_named_day_that_cannot_be_counted_tells_the_plot_so():
+    w, _ = _plot()
+    d, _ = _bring_motion(w)
+    for t in w.seat_holds(HOLDER):
+        if t.object == SEAT:
+            t.until = w.tick
+    w.discard_caches()
+    for _ in range(3):
+        if any(e.kind == "motion.lapsed" for e in w.log):
+            break
+        d.season(lambda me, v, s, b: [], None)
+    assert not any(e.kind in ("motion.carried", "motion.failed") for e in w.log)
+    for who in (BRINGER, BACKER):
+        assert any(c.predicate == "motion.lapsed" for c in w.persons[who].ledger), who
+
+
 def _reign():
     """A realm, its King, its Confessor and two members of Parliament; the first of them has seen the King wound him."""
     w = build_realm(0)

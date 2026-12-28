@@ -46,6 +46,10 @@ lanes:
         added: 3
         behaviour: >-
           the chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing; a claim and a fight name the right doer
+      - batch: v19 MOTION, a lapsed day (2026-12-28)
+        added: 2
+        behaviour: >-
+          a named day that cannot be counted is learned by the mover and by everyone in the plot; the new kind `motion.lapsed` is one more case of the per-kind sweep
       - batch: v19 MOTION (2026-12-28)
         added: 4
         behaviour: >-
