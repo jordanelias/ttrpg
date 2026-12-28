@@ -2893,7 +2893,7 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # ⚠ RE-RECORDED AT v19 DECLINE, THE SAME TRIPWIRE: `terms.declined` is a single-emitter kind (`evade / defy` on a paper of terms) and authors its own `deed:` cells, so a no to an offer
     # is not judged as a defiance of an order.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "compliance.deferred", "compliance.failed", "defiance.failed", "citation.lapsed", "terms.declined",
+        "compliance.deferred", "compliance.failed", "defiance.failed", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
         "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined",
             "terms.declined",        # v19 DECLINE: an offer turned down in writing is no defiance: its three cells are 0.0
