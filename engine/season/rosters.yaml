@@ -490,6 +490,13 @@ rosters:
       `(DocketItem, matter)` `emits:` names it is the gate's own check at the write). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the pass and the reach row.]
     values: [matter.docketed]
 
+  taken_kinds:
+    source: "v19 AFTERMATH (card; decision D4: town-fall news to its lord uses the same riders)"
+    note: >-
+      THE KINDS THAT TAKE, RAZE OR ENTER A PLACE (the act's `subject`): owed by name to whoever holds it, who is told which place (`epistemic.told_of`), and it is their occasion `fallen`
+      (`world_q.towns_lost`). [ASSUMPTION; medium; Jordan to correct: an unopposed entry counts.]
+    values: [rung.seized, rung.razed, field.unopposed, army.arrived, field.won]     # `field.won`: who held the ground is told they lost it
+
   unannounced_kinds:
     source: "v19 NEWS (decision D4)"
     note: >-
@@ -5814,6 +5821,8 @@ rosters:
     # PROMPTS/8 (v17 part 3 §6; change 17): PEACE OFFERED. `peace_offered` (`world_q.peace_offered`: a war of his own commit on which he holds an offer of peace, or has heard
     # one accepted) is answered by `release`, leaving his side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     peace_offered: {answered_by: [release]}
+    fallen:      {answered_by: [march, petition], steps: 6}     # v19 AFTERMATH: a town of theirs they have heard is taken: go back for it, or carry it to their lord
+    taker:       {answered_by: [open_case, challenge, conspire], steps: 6}     # v19 AFTERMATH: who took a town of theirs, or killed one who was something to them: accuse, call out, plot against
 
   # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at
   # import against `record_kinds`' key lists), by `queries/world_q.py::papers_held` (the held papers `forge` forms on) and by `loop/effects_information.py::_eff_forge` (the key set to `to`).

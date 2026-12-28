@@ -104,6 +104,11 @@ lanes:
         behaviour: >-
           news of the realm reaches another town the day a rider could bring it and nobody draws to hear it; what a contested letter came to reaches its writer
           after the road there and back; a seat filled and heard of late is believed filled, not empty; one who has read a paper is still told what is since done with it
+      - batch: v19 AFTERMATH, told by name (2026-12-27)
+        added: 10
+        behaviour: >-
+          a death reaches by rider those it touches and no stranger; a letter that found its reader dead says so, and word nobody wrote goes back to no one; an heir takes up the dead one's
+          grievance, at once or by rider, and can name a killer; who killed one they held dear is theirs to answer; a lord whose town is entered is told which and the marcher is not; the lord of the land is owed a town seized or razed
       - batch: v19 NEWS, the coordinator's two (2026-12-27)
         added: 3
         behaviour: >-
