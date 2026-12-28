@@ -30,7 +30,7 @@ def test_a_loop_row_without_sign_fails_g13(shipped):
     reg, rows, signs, *_ = shipped
     assert R.rule_G13(reg) == []                                   # control: the shipped rows hold G13
     new = [r for r, row in rows.items() if "CR-98" in str(row.get("source"))]
-    assert len(new) == 7                                           # L1 to L5, the scar loop, the practice loop
+    assert len(new) == 6                                           # L1 to L4, the scar loop, the practice loop
     for rid in new:
         assert rid in L.DECLARED_CYCLES or rid in L.UNMAPPED, f"{rid} neither keyed nor given a reason"
     amp = next(r for r in new if signs[r] == "+")
