@@ -1006,6 +1006,7 @@ def covered_convening(borrowed=True):
     Returns `(w, taking, convening)`: the `cover.assumed` Event and the `date.scheduled` one."""
     w, d, (taking,) = framing_world(borrowed)
     w.tick += 1
+    w.docket.append({"date": None, "matter": "p_low", "arrangement": None, "petition": None})          # v19 COURT: a court is called only where something waits
     (e,) = [e for e in step(w, d, Act(id="fr_convene", actor=DUKE, verb="convene", via=SEAT, payload={"subject": "S"}))
             if e.kind == "date.scheduled"]
     return w, taking, e

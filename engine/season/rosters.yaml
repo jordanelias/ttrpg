@@ -3922,7 +3922,7 @@ rosters:
       WHICH VERBS FILE THE ITEMS THEY CITE -- a list of verbs. A listed verb's act may carry `cites` (held claim ids and Record ids) and `answers` (the filed stages it
       answers), and `loop/resolve.py::_admits` refuses it BEFORE THE DRAW when a cite is not held, is of a kind the matter's row does not admit, or contradicts an item already
       standing for the citer's own side, or an answer names no filed stage of the other side (`queries/world_q.py::filings`, the one reader); the verb's effect then writes the
-      case file's stages by the speech's own band (`queries/inputs.py`: `filed`, `excluded`, `answered`). ONE LOADER, `data/verbs.py::FILING_VERBS`, refused at import when a
+      case file's stages by the speech's own band (`queries/inputs.py`: `filed`, `answered`). ONE LOADER, `data/verbs.py::FILING_VERBS`, refused at import when a
       member names a verb the table lacks or one whose row writes no `Record.stages`. [ASSUMPTION; medium; Jordan to correct; revert: empty `values`, and no act is
       refused for its cites; the stage writes stay, filing nothing.]
     values: [speak]
@@ -5746,9 +5746,11 @@ rosters:
     larder:      {answered_by: [requisition], slot: subject, needs: none, steps: null}
     # `matter` (v18 JUSTICE/1): the tier where a matter waits undated that he may convene (`world_q.matters_awaiting`: a docketed cause, or an act of his refused for want of a council's count); `convene` answers it.
     # Precedent and worth: `field`'s (a circumstance already stamped that no row answered). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
-    matter:      {answered_by: [convene], steps: 6}
+    matter:      {answered_by: [convene], steps: 6, narrows: true}      # v19 COURT (D2): a court is called only where something waits, so `convene` FORMS only on such a tier
     # `party` (v18 JUSTICE/1): a man before his bench at a sitting (`world_q.parties_before`); `determine` answers it, at `field`'s worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     party:       {answered_by: [determine], steps: 6}
+    # v19 COURT (D2): a matter he brought, or that is about him, at a court of this stretch (`world_q.suits_before`); `speak` answers it, at the judge's worth. [ASSUMPTION; Jordan to correct; revert: delete the row and the `suit` term]
+    suit:        {answered_by: [speak], steps: 6}
     # `uncounted` (v18 COUNCIL/1): a rung he was refused for want of a council's count and still lacks (`world_q.rungs_lacking`); `petition` answers it. Its own row because `complaint` asks a shortfall
     # claim, which a lord refused a levy does not hold. [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `uncounted` term]
     uncounted:   {answered_by: [petition]}

@@ -123,7 +123,13 @@ def _case_convene_traces_both_of_its_refusals():
     w.rungs["r_person"] = Rung("r_person", "person")
     w.rungs["r_settle"] = Rung("r_settle", "settlement")
     mk = lambda subject: Act(id="c", actor="x", verb="convene", payload={"subject": subject})
-    ok, rows = _rows_of(lambda: _preds._req_convene(w, mk("r_settle")))
+    out, rows = _rows_of(lambda: _preds._req_convene(w, mk("r_settle")))
+    assert out is False and [_clause(r) for r in rows] == ["a convene with nothing waiting to be heard"], rows        # v19 COURT
+    real, _preds.waiting_matters = _preds.waiting_matters, lambda w_, venue: ["p_waits"]      # CONTROL: with something waiting it passes and traces nothing
+    try:
+        ok, rows = _rows_of(lambda: _preds._req_convene(w, mk("r_settle")))
+    finally:
+        _preds.waiting_matters = real
     assert ok is True and rows == [], rows
     out, rows = _rows_of(lambda: _preds._req_convene(w, mk("r_person")))
     assert out is False and [_clause(r) for r in rows] == [

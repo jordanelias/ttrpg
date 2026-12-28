@@ -2646,21 +2646,6 @@ def bench_reading(w: Any, viewer: str, sitting: str, seat: str, sign: int) -> in
     return composition.require(BENCH_READ_ROLE)(proceeding_dials(w.fixtures), attribute_midpoint() if attunement is None else attunement, sign, d)
 
 
-def _accuser(w: Any, matter: str) -> Optional[str]:
-    """B28.35: WHO ACCUSES THE DOCKETED `matter`, a person the world holds, else `None`: the `accuser` its case file names (`world_q.case_file_for`;
-    S-R04.c3.04: `open_case` writes the opener, so the file says whose charge it holds), else, for a carried petition (its own case file, which names
-    no accuser), the person who holds it (`hold_force`: the petitioner holds his petition, #453). A matter on no docket, or a file nobody holds, has none."""
-    filed = _world_q.case_file_for(w, matter)
-    if filed is None:
-        return None
-    said = w.records[filed].subject_matter
-    named = said.get("accuser") if isinstance(said, dict) else None
-    if named is None:
-        held = _world_q.hold_force(w, filed)
-        named = held.subject if held is not None else None
-    return named if named in w.persons else None
-
-
 def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[str], topic: Optional[str], effort: int, row: dict,
                      arranger: Optional[str] = None, rig: float = 0.0, form: str = "auto", state: Any = None,
                      seen: Optional[Mapping] = None, first_heard: bool = False, cited: tuple = (), answered_over: Optional[float] = None,
@@ -2713,11 +2698,12 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     if not _world_q.lawful(w, row, in_force):      # B51.02: the one owner of what a constitution forbids (a rite, a row); the refusal's text is unchanged
         _refuse("unlawful", f"{row['id']} is not lawful under {in_force}")
     strife = CONTEXT["strife"][(_world_q.strife_in_force(w) if fx.get("court_reads_strife") else None) or STRIFE]      # B51.06: the era's conditions, read once, after the refusals that need no era (`flows_in` replays the log); off, the constant
-    venue = place_of(w, topic) or place_of(w, fid)         # [ASSUMPTION; Jordan to correct: the matter's place, not the actor's (the seam's own rule is the act's venue: loop/sides.py); basis: B24p.13's builder reads the matter's venue]
+    heard = _world_q.sits_at(w, topic) if _heard_on_docket(verb) else None                     # v19 COURT: a matter on a court's list is heard at that court, and its public is whoever stands there, not the accused's own room
+    venue = heard or place_of(w, topic) or place_of(w, fid)         # [ASSUMPTION; Jordan to correct: the matter's place, not the actor's (the seam's own rule is the act's venue: loop/sides.py); basis: B24p.13's builder reads the matter's venue]
     floor = row["floor"] if regime["floor"] is None else regime["floor"]
     # B24.10, the engagement read (HEAR_B edit 6): until Batch B28 (`28_CORE_scene_access_A`) lands it, every attendee at the venue is present and free to
     # sit ("at its control the sitting assumes attendees free", NEG's Depends line); `presence` is that read, and B28's engagement filter composes here
-    here = [x for x in dict.fromkeys(presence(w, venue)) if x in w.persons] if venue is not None else []
+    here = _world_q.public_of(w, heard, topic) if heard else [] if venue is None else [x for x in dict.fromkeys(presence(w, venue)) if x in w.persons]
     watchers = [x for x in _watchers(w, here, floor, row["floor_basis"] if regime["floor"] is None else None) if x not in (fid, aid)]
     if form == "abridged" or (form == "auto" and effort <= 0 and not watchers):
         row = abridged(row) if row["close"] != "exchange" else row
@@ -2725,18 +2711,18 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     moves, close = dict(rite.moves), rite.close
     bench = _bench_of(w, venue, topic, row["authority"]) if close in ("bench", "declared") else []
     # B28.35 (ED-SC-0067): THE SELF-PLEA IS OPPOSED BY ITS ACCUSER. Where the subject is the bearer himself (`speak {subject: himself}`, the row's
-    # `subject_may_be_self`), the other party is his accuser (`_accuser`: whom the docketed matter's case file names, else who holds the carried
+    # `subject_may_be_self`), the other party is his accuser (`world_q.bringer_of`: whom the docketed matter's case file names, else who holds the carried
     # petition), else the presiding seat of the row's bench, who is then a party who also decides (V2 p2 §A.1; A-139: being a party is a stake).
     # He is seated as any other party is (`add`, below: a decider in an `exchange`), so his opposition is his Will plus his rank, as any
     # listener's (A-137), and his stake is a party's (`bearing`'s floor). `contest_input`'s rule stands: nobody opposes HIMSELF -- an accuser who
     # is the pleader, or a pleader who is the only seat, is passed over. A reader's believed odds read him as the ordinary man (`_Believed`) unless
-    # the reader is he. [ASSUMPTION; medium; Jordan to correct; revert: delete this block and `_accuser` -- the plea is then put to the presiding
+    # the reader is he. [ASSUMPTION; medium; Jordan to correct; revert: delete this block -- the plea is then put to the presiding
     # seat as the one addressed, no party (B24p.19); basis: B28.34's row (5), the accuser on `DocketItem.petition`, else the bench; an accuser
     # need not be at the venue]
     if judge is not None:
         bench = [judge]
     elif aid is None and subject is not None and (subject == fid or asked):
-        accuser = None if asked else _accuser(w, subject)
+        accuser = None if asked else _world_q.bringer_of(w, subject)
         aid = accuser if accuser is not None and accuser != fid else next(
             (x for x in sorted(_bench_of(w, venue, topic, row["authority"]), key=lambda x: (-_power(w, x, regime)[1], x)) if x != fid),
             subject if subject != fid else None)      # the one seat there is speaks on the request before him: to the man who asks

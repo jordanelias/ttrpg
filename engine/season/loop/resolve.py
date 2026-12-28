@@ -51,7 +51,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (COMPLIANCE_DEFERRED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, warrants_for
+from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -1733,7 +1733,7 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
         return _refuse_party_gap(self, w, a, r)
     if not isinstance(r, dict):
         return r
-    produced = self._fold(w, token, a, Resolution(degree_of(r, _target, w.fixtures), r))
+    produced = self._fold(w, token, a, Resolution(speech_band(w, a, degree_of(r, _target, w.fixtures)), r))      # v19 COURT: a party citing a true paper is not turned
     TRACE.decision(
         f"contest for {contests[0]!r} resolved", "S39/H-98",
         chose=f"read the degree off the scene and fold at it "

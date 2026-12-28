@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import itertools
 from typing import Any, Callable, Optional
-from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY
+from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import order_kinds
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
@@ -40,7 +40,7 @@ from ..data.rosters import (
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
 # `H-66` sweep rebinds, and `align` reads it there.
 from ..data.verbs import (
-    PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS,
+    PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
     ARMY_ASKS, OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_FACTION_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_DRAFTED, TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
@@ -300,6 +300,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         floor = ((fx.get("band_floors") or {}).get("body") or {}).get("withdrawal_only")
         wounded_out = floor is not None and p.body < floor
     hearings = {(man, seat): paper for man, seat, paper in q.hearings} if q is not None else {}      # HEAR/2
+    tried = frozenset(i for i, name in q.occasions if name == "tried") if q is not None else frozenset()      # ED-SC-0105 (`world_q.tried_before`)
     errand_at: dict = {}                # v17 OFFER/4: (man, seat) -> the place his errand is for (`errand_at` stamps)
     worn: set = set()                   # v19 FIELDS: the places he knows a harbour was damaged (`mend_at` stamps)
     for stamp, name in sorted(q.occasions):
@@ -695,13 +696,16 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             # no World; it NARROWS and widens nothing. `band` None (the control) reads nothing.
             # B22.13 close: ONLY AN ACT HIS LIKING PUSHES AWAY FROM (the row's own `regard_sign` -1): a row contested against its subject that
             # authors `+1` (`train`: the subject is the one taught) is done FOR the officer, not against him.
-            duty_seats = seats
+            duty_seats, relied = seats, False
             if band is not None and opposes_subject and row.regard_sign == -1:
                 if duty is None:
                     duty = officers_named(p, office_factions(p))
                 binds = duty.get(subject)
                 if binds and not _betrays(p, subject, fx, band, lifted):
-                    duty_seats = tuple(st for st in seats if _duty_exempt(p, verb, subject, st, binds, memo_duty))
+                    if row.referent_class == PARTY_CLASS and subject in tried:      # ED-SC-0105: judging a case brought before them is the office's own duty, through a seat that may hear it
+                        duty_seats, relied = tuple(st for st in seats if (subject, st) in hearings), True
+                    else:
+                        duty_seats = tuple(st for st in seats if _duty_exempt(p, verb, subject, st, binds, memo_duty))
                     if not duty_seats:
                         if declined is not None:
                             declined.append((verb, subject, DUTY_UNMET))
@@ -783,7 +787,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)), worn)) for st, ops in bagged
                           if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at]
             if hearings and row.referent_class == PARTY_CLASS:      # HEAR/2: only through a seat that may hear him, and on the paper before it (`world_q.hearings_before`)
-                bagged = [(st, {**ops, HEARING_KEY: hearings[(subject, st)]}) for st, ops in bagged if (subject, st) in hearings]
+                bagged = [(st, {**ops, HEARING_KEY: hearings[(subject, st)], **({BROUGHT_KEY: True} if relied else {})}) for st, ops in bagged if (subject, st) in hearings]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
             tested = None                   # the binding his own state and his ledger were last asked of: the forms and choices a bag fans into bind the same operands, and the answer is one
@@ -980,8 +984,17 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             out.append(Candidate(verb, subject, operands=c_ops))
                         # B24.27 (EVID_B edit 6; FI_05_B E-1): AND THE SPEECH THAT CITES, where he holds claims about the matter a speech could be admitted on -- the one variant citing
                         # ALL of them (`held_cites`), each with the `Said` it carries (`CITED_KEY`, copied out of his own ledger now, as `said` is), and the Records he holds whose content names the matter (`held_record_claims`' `subject`, B24.43: a Record's id is cited, its content claim is the reading that names the matter). It rides a plain speech's score terms; what it costs is the room learning the items and their chain (E-7).
-                        # NEVER ON HIS OWN PLEA (`subject == p.id`): the ledger arm weighs the opponent's deeds and reads 0.0 where the opponent is the actor (`world_q.proofs`), so a citing variant there is a speech no proof backs.
-                        if cites_of and subject != p.id:
+                        # ON HIS OWN PLEA (`subject == p.id`, v19 COURT) HE CITES PAPERS, NOT CLAIMS: his own deeds are no defence, and what he holds that `citable` admits (a paper about him, or the one
+                        # his matter rests on) is filed on his own side.
+                        if cites_of and subject == p.id:
+                            if records is None:
+                                records = held_record_claims(p, tick, decay)
+                            others = ({i for i, name in q.occasions if name == "suit"} | {i for i, cls in q.classes if cls == MATTER_CLASS}) - {p.id}       # another case before him, brought or judged: its papers are no defence in this one
+                            elsewhere = {c.subject for c in records if _content_answer(c, "subject") in others}
+                            papers = tuple(sorted(t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in citable and t.object not in elsewhere))
+                            if papers:
+                                out.append(Candidate(verb, subject, operands={**c_ops, CITES_KEY: papers, CITED_KEY: {}}))
+                        elif cites_of:
                             if subject not in held_of_entity:
                                 held_of_entity[subject] = held_cites(p.ledger, subject)
                             cited_held = tuple(c for c in held_of_entity[subject] if c.id in citable)      # NOT `held`: that name is the person's titles above (`OWN_TITLE_DECLINES`), read by every later verb of this call

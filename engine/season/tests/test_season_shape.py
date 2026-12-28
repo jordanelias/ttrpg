@@ -4530,6 +4530,7 @@ def test_the_governance_slice_executes_and_a_binding_decision_reaches_a_rung():
     w.offices["off_dicastery"].rung = "S"
 
     made = []
+    w.docket.append({"date": None, "matter": "p_low", "arrangement": None, "petition": None})          # v19 COURT: a court is called only where something waits
 
     def choose(p, v, s, ask_budget):
         if p.id != duke or made:
