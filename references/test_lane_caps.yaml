@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: v19 JOINING (2026-12-28)
+        added: 1
+        behaviour: >-
+          a house is joined by asking somebody who may admit, and a person raised to an empty post has a name, a home and a patron (`tests/test_v19_joining.py`)
       - batch: v19 DRAW (2026-12-27)
         added: 2
         behaviour: >-
