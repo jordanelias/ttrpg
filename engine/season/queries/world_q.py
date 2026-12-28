@@ -10256,7 +10256,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
     descendants) and the scar-shift arm (`Fixtures.scar_weight_shift`, the value `choose` projects
     with). And the summons (B25.26): the docket and dates of a room whose bench he sits on, which
     `sittings_before` reads world-side by its own construction (*what is on the room's docket is the room's
-    own business, and its bench is told*). It is read by
+    own business, and its bench is told*). The key is read by
     `questions_for`, which computes `stakes` once for the term and the key, never by the key. Never the log otherwise, never another person EXCEPT through the aim rule of an open stage (B3.2:
     `salience` -> `open_stages` -> `aim_state` reads who holds the rung; dormant while `goal_stages` is empty), never how
     important an event is (intent:
