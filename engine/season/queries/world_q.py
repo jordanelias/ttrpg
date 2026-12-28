@@ -2203,7 +2203,7 @@ def material_map(w: World, pid: str) -> Optional[str]:
         return None
     words = [{"lots": f"lots of {m}", "some": f"{m} enough", "none": f"no {m} here"}[levels[m]] for m in MATERIALS]
     if any(x.kind == "smithy" and x.condition > 0 and settlement_at(w, x.rung) == town for x in w.sites.values()):
-        holds = any(h is not None and h.subject == pid for h in (hold_force(w, town), hold_force(w, land)))
+        holds = any(h is not None and h.subject == pid for h in (hold_force(w, town), hold_force(w, enclosing_territory(w, town))))
         if (without_material(w, town, "iron") is None) if holds else levels["iron"] != "none":
             words.append("a smithy offers arms")
     return "map: " + " · ".join(words)
@@ -4542,7 +4542,8 @@ def enclosing_territory(w: World, rung_id: Optional[str]) -> Optional[str]:
 def enclosing_province(w: World, rung_id: Optional[str]) -> Optional[str]:
     """v19 PROVINCES part 1: THE PROVINCE `rung_id` LIES IN -- the land that is ONE for wood and iron, the endowment of fields, borders, temperament, the season's weather and cards, word of
     hunger between sister towns and the march limit. `enclosing_territory` is THE TOWN'S OWN LAND: what is held, seized, occupied, cut off in war or counted for victory. TODAY THE TWO ARE ONE RUNG
-    (a `territory`), so this is that walk; part 3 puts a `province` rung over the towns' territories and this reader climbs to it."""
+    (a `territory`), so this is that walk; part 3 puts a `province` rung over the towns' territories and this reader climbs to it,
+    answering the land's own territory where no province lies over it (Himmelenger)."""
     return enclosing_territory(w, rung_id)
 
 

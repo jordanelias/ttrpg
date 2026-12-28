@@ -628,7 +628,7 @@ def _stores_above_two_seasons(w: "World", rid: str, seen: dict) -> bool:
 
 def _borders_broken_site(w: "World", rid: str, seen: dict) -> bool:
     """A territory next to one holding a broken Site, `_broken_near`'s reading of broken (`condition <= 0`, which a works not yet raised also reads)."""
-    near = adjacent_territories().get(rid, frozenset())
+    near = adjacent_territories().get(world_q.enclosing_province(w, rid), frozenset())
     return any(s.condition <= 0 and world_q.enclosing_province(w, s.rung) in near for s in w.sites.values())
 
 
