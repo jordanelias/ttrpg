@@ -118,7 +118,8 @@ def _arm(mp) -> None:
 
 
 #: WOUNDS: seeds read beside `FINDING_SEED` for the road to a court, which any one season may not offer: it is read over them together, not on one picked seed.
-ROAD_SEEDS = (2, 3)
+ROAD_SEEDS = (1, 8)   # v19 RE-PICK (challenges, courts and offers merged): over seeds 0-11, two seasons, people ride to a court at 1, 5, 6, 7, 8, 9 and 11; no act unmatched at any
+ROAD_SEASONS = 2      # v19 COURT: a court is called only where something waits, so rides are few: season one of these seeds has none
 
 
 def test_the_re_read_table_is_the_choosers(season_one):
@@ -132,7 +133,7 @@ def test_the_re_read_table_is_the_choosers(season_one):
     _arm(mp)
     try:
         for seed in ROAD_SEEDS:
-            more = [r["table_check"] for r in I.run(seed, FINDING_SEASONS)[2] if r["kind"] == "deliberation" and r["table_check"]]
+            more = [r["table_check"] for r in I.run(seed, ROAD_SEASONS)[2] if r["kind"] == "deliberation" and r["table_check"]]
             assert sum(t["unmatched"] for t in more) == 0, seed
             roads += [t["to_court"] for t in more]
     finally:

@@ -151,10 +151,10 @@ def test_a_cited_id_not_held_is_refused_before_the_draw():
         # the control: a held, admitted cite files; and a row that admits no proof refuses the same deed claim
         w2, d2, case2 = hearing(seed)
         out = fold_and_witness(w2, d2, cite(w2, ("c_deed",)))
-        assert out[0].degree is not None and out[0].kind not in refusal and any(s[1] in ("filed", "excluded") for s in w2.records[case2].stages), (seed, out)
+        assert out[0].degree is not None and out[0].kind not in refusal and any(s[1] == "filed" for s in w2.records[case2].stages) is (out[0].degree != "Failure"), (seed, out)      # v19 COURT: a turned speech files nothing
         w3, d3, case3 = hearing(seed)
         world_q.docketed(w3, G.ACCUSED)[0][world_q.DOCKET_ARRANGEMENT] = "parliamentary_debate"
         out3 = fold_and_witness(w3, d3, cite(w3, ("c_deed",)))
-        assert tuple(e.kind for e in out3) == refusal and out3[0].degree is None and not any(s[1] in ("filed", "excluded") for s in w3.records[case3].stages), (seed, out3)
+        assert tuple(e.kind for e in out3) == refusal and out3[0].degree is None and not any(s[1] == "filed" for s in w3.records[case3].stages), (seed, out3)
         checked += 1
     assert checked == 12

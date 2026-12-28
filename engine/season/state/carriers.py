@@ -615,7 +615,7 @@ class Question:
     owed: tuple = ()
     works: tuple = ()
     occasions: tuple = ()
-    issuers: tuple = ()      # ED-FA-0059: `((writ id, seat id), ...)`, the seat that sent each writ he may answer; never hashed
+    issuers: tuple = ()      # ED-FA-0059, v19 REGARD: `((writ id, seat id) or (paper or terms, (maker, paper)), ...)`, the seat that sent each writ he may answer; never hashed
     hearings: tuple = ()     # HEAR/2: `((man, seat id, paper id), ...)`, each man before his bench, a seat of his that may hear him and the paper his matter rests on; never hashed
 
     def referents_for(self, cls: Optional[str]) -> tuple:
@@ -1257,7 +1257,7 @@ class Record:
 
 
 #: A CLOCK STAGE IS EXACTLY `(due, label, the act that wound the clock)` -- the one stage shape MATTER ripens and `a_stage_unmatured` counts (B24.25). A case file's `Record.stages` also holds
-#: stages that are no clock (`queries/inputs.py`: a sitting's two-cell `entered`/`struck`, a citing speech's `filed`, `excluded` and `answered`, each its own width), so a stage is a clock
+#: stages that are no clock (`queries/inputs.py`: a sitting's two-cell `entered`/`struck`, a citing speech's `filed` and `answered`, each its own width), so a stage is a clock
 #: only at this width; one that read `>= 3` would ripen every filed exhibit and emit a `term.matured` for it.
 # [JUSTIFIED: the WIDTH of a clock stage, `(due, label, act)`: three cells, the shape every clock in the tree has (B24.25); a width, not a tunable.]
 CLOCK_STAGE_CELLS = 3
