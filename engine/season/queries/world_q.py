@@ -2764,7 +2764,17 @@ def plea_closed(w: World, rid: str) -> bool:
     got = pleas_answered(w).get(rid, ())
     rec = w.records.get(rid)
     first = next(iter((rec.subject_matter or {}).get("asks") or ()), None) if rec is not None else None
-    return REFUSED_PLEA in got or (first in got if first is not None else bool(got))
+    return REFUSED_PLEA in got or (first in got if first is not None else bool(got)) or _fed_since(w, rid, rec)
+
+
+def _fed_since(w: World, rid: str, rec) -> bool:
+    """A PLEA OF HUNGER FALLS WHEN ITS TOWN IS FED: a `hunger.ended` of the town since the paper was made, and no hunger standing now."""
+    if rec is None or not (rec.subject_matter or {}).get("cause"):
+        return False
+    town = settlement_at(w, _petition_terms(rec.subject_matter))
+    made = made_at(w, rid)
+    return made is not None and _standing_hunger(w, town) is None and any(
+        e.observed[0].subject == town and e.emitted_at >= made for _i, e in w.log.of_kinds((HUNGER_ENDED,)))
 
 
 def _larder_order(w: World, cohort_pids: list) -> tuple:
