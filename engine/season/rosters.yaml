@@ -491,6 +491,16 @@ rosters:
       `(DocketItem, matter)` `emits:` names it is the gate's own check at the write). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the pass and the reach row.]
     values: [matter.docketed]
 
+  challenge_wrongs:
+    source: "v19 DUELS (card; `ED-SC-0106`; the merged-game reading the coordinator gave: challenges resting on a gift, a decree or a house's own victory)"
+    note: >-
+      THE DEEDS A CHALLENGE, AN ENMITY FIGHT AND A SERIOUS WRONG CAN REST ON: those that harm as done -- a body, a liberty, a holding, a paper, a place, a word broken or an order defied. A gift, a
+      decree drawn up, a question asked, a matter moved, an argument or a call-out itself harms nobody, however a person leans on it; what a decree takes reaches them as its own deed (`tenure.closed`,
+      `rung.seized`). Every other reading of a wrong (regard, forgiveness, duty, pleas) is unchanged. [ASSUMPTION; Jordan to correct; revert: drop the filter in `person_q._own_wrongs`]
+    values: [person.died, body.changed, person.captured, person.taken, arrest.made, record.forged, record.seized, record.destroyed, record.spoiled, requisition.taken, rung.seized, rung.razed,
+             site.damaged, site.ravaged, site.razed, riot.made, plot.laid, plot.joined, confidence.broken, commitment.ended, tenure.closed, compliance.withheld, dispensation.ignored, levy.shirked,
+             terms.distorted, field.won, field.unopposed, army.arrived, siege.pressed, place.surrendered, sabotage.seen, fight.declared, capture.declared]
+
   taken_kinds:
     source: "v19 AFTERMATH (card; decision D4: town-fall news to its lord uses the same riders)"
     note: >-

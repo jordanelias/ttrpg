@@ -47,6 +47,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
+from ..data.rosters import CHALLENGE_WRONGS
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
 from ..data.instruments import INSTRUMENTS                   # v12 B32.01: the forms `kept` reads an instrument's clauses off
@@ -365,6 +366,7 @@ def holds_dispute(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond:
 BODILY_HARM = frozenset(("person.died", "body.changed"))
 DUEL_FOUGHT = "duel.fought"
 MARCH_ARRIVED, MARCH_FIELDS = "army.arrived", frozenset(("field.won", "field.unopposed"))
+MARCHES = MARCH_FIELDS | {MARCH_ARRIVED}
 
 
 def serious_wrong(p: Person, against: str, fx, tick: int) -> bool:
@@ -418,8 +420,15 @@ def dispute_grounds(p: Person, referent: str, scar_shift: float = 0.0, sworn_bon
 
 def _own_wrongs(p: Person, referent: str, *rest):
     """`_deed_wrongs`, kept to the deeds that touched `p` or theirs (`_theirs`, `_touched`)."""
-    mine = None
+    mine = house = None
     for claims, weight in _deed_wrongs(p, referent, *rest):
+        kind = claims[0].predicate
+        if kind not in CHALLENGE_WRONGS:        # a gift, a decree, a question: harms nobody (`rosters.yaml: challenge_wrongs`)
+            continue
+        if kind in MARCHES:                     # a field one of their own house won or came to is no wrong to them
+            house = officers_named(p, office_factions(p)) if house is None else house
+            if referent in house:
+                continue
         mine = _theirs(p) if mine is None else mine
         filed = _filed(p.ledger)
         if any((_touched(p, c, filed) - {referent}) & mine for c in claims):
