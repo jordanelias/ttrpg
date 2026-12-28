@@ -51,7 +51,7 @@ from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLA
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named
-from .state.gate import purview_reaches
+from .state.gate import claim_titles, purview_reaches
 from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
@@ -756,7 +756,7 @@ def declared_on(w: "World", e) -> Optional[tuple]:
 
 #: AFTERMATH (v19): the kinds whose news is owed to somebody by name: a death to those tied to the dead, a town taken, razed or entered to its holder. [ASSUMPTION; medium; Jordan to correct.]
 TAKEN_KINDS = frozenset(("rung.seized", "rung.razed", "field.unopposed", "army.arrived"))
-TIE_KINDS = frozenset(("tie", "knot", "succeed", "oblige"))
+TIE_KINDS = frozenset(("tie", "knot", "succeed", "oblige", "kin"))
 
 
 def told_of(w: "World", e) -> frozenset:
@@ -764,9 +764,11 @@ def told_of(w: "World", e) -> frozenset:
     in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a town taken, razed or entered, whoever holds it. Empty for every other Event."""
     if e.kind == PERSON_DIED:
         dead = {c.subject for c in e.changes if c.field == "exists" and c.subject}
-        gone = dead | {t.object for t in w.tenures if t.kind == "hold" and t.subject in dead and t.object in w.offices and t.until in (None, e.emitted_at)}
-        out = {t.subject for t in w.tenures if t.kind in TIE_KINDS and t.object in gone and t.until in (None, e.emitted_at)}
-        out |= {t.object for t in w.tenures if t.kind in ("tie", "knot") and t.subject in dead and t.until in (None, e.emitted_at)}
+        gone = {o for d in dead for o in w.estates.get(d, {}).get("objects", ()) if o in w.offices}     # their own edges left with them; the estate keeps what they held
+        out = {t.subject for t in w.tenures if t.kind in TIE_KINDS and t.object in dead | gone and t.until in (None, e.emitted_at)}
+        # and whoever holds a title that may claim a seat the death emptied
+        titles = {title for seat in gone for title in claim_titles(w, seat)}
+        out |= {h.subject for seat in titles if (h := world_q.hold_force(w, seat)) is not None}
     elif e.kind in TAKEN_KINDS:
         act = causing_act(w, e)
         place = act.payload.get("subject") if act is not None and isinstance(act.payload, dict) else None
