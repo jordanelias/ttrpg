@@ -3704,8 +3704,8 @@ def belief_contradicts(p: Person, row: "VerbRow", subject: str, operands: dict,
         return False
     said = evaluate(row.requires_typed, LedgerReader(p.ledger, weigh, tick=tick, decay=decay, fades=fades),
                     binding_of(p.id if actor is None else actor, operands, via))
-    if said.value is False and why is not None:      # v19 OFFERS: the clause that stops it, by the name the fold would refuse it under
-        why.append(said.failed)
+    if said.value is False and why is not None:      # v19 OFFERS: what stops it: the cell's named conjunct, else the read that decided
+        why.append(said.failed or (said.observed[-1].predicate if said.observed else None))
     return said.value is False
 
 

@@ -844,8 +844,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 if contradicted is None:
                     said_no: list = []
                     contradicted = belief_contradicts(p, row, subject, ops, st, weigh=weigh, tick=tick, decay=decay, fades=fades, why=said_no)
-                    if contradicted and ruled is not None:
-                        ruled.append((verb, subject, said_no[0] or "what it needs"))
+                    if contradicted and ruled is not None and said_no[0] is not None:      # no name and no read: no reason to give
+                        ruled.append((verb, subject, said_no[0]))
                 if contradicted:
                     continue
                 # B22.21, B22.25 (`rosters.yaml: army_asks`; G-04: no typed conjunct can carry it): AN ARMY VERB IS NOT FORMED ON AN ARMY HIS OWN LEDGER SAYS HAS NOTHING FOR IT TO DO -- the stem the row names

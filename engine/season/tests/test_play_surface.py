@@ -843,7 +843,7 @@ def test_the_first_page_is_answers_then_folds_and_holds_every_row_once(seat_run)
     lines = [*page["answers"], *(l for f in page["folds"] for l in f["lines"])]
     assert sorted(i for l in lines for i in l["rows"]) == [r["index"] for r in rows]
     # v19 OFFERS: one line an act, its offices best odds first, what differs between them said; no pledge to his own post; a "cannot" only where no row is open
-    act = lambda i: (rows[i]["candidate"]["verb"], rows[i]["candidate"]["subject"], str(sorted((k, str(x)) for k, x in rows[i]["candidate"]["operands"].items() if k not in ("via", "issuer_seat"))))
+    act = lambda i: (rows[i]["candidate"]["verb"], rows[i]["candidate"]["subject"], str(sorted((k, str(x)) for k, x in rows[i]["candidate"]["operands"].items() if k not in ("via", "issuer_seat", "effort") and not (k == "from" and "via" in rows[i]["candidate"]["operands"]))))
     assert len({act(l["rows"][0]) for l in lines}) == len(lines) and all(len({act(i) for i in l["rows"]}) == 1 for l in lines)
     several = [l for l in lines if len(l["rows"]) > 1]
     assert several and all("via" in l["differs"] for l in several)

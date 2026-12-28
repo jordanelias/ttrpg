@@ -95,7 +95,7 @@ from ..queries import faction_q, world_q
 from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, holders_named, is_deed, present_persons
 from ..queries.world_q import continuations
 from ..state.attribution import actor_of
-from ..state.carriers import interior_of, put_off, subject_of
+from ..state.carriers import EFFORT, interior_of, put_off, subject_of
 from ..state.ids import H, draw_factory
 from ..state.world import canonical, digest128
 
@@ -607,21 +607,23 @@ def fates(kept: Kept) -> tuple:
 
 def fold_page(w: Any, p: Any, off: Any, asked: Sequence = ()) -> dict:
     """HIS OFFER AS A PAGE, over row indices and dropping none. v19 OFFERS: ONE LINE AN ACT -- the rows that do one thing to one subject are one line, the offices he could do it
-    under a choice on it: `rows` best odds first (no odds last), `differs` what is not the same between them (`via` is whose authority it is done on; `odds`; `reach`). `answers`
+    under a choice on it: `rows` best odds first (no odds last), `differs` what is not the same between them (`via`, the office it is done through: whose authority, and
+    whose treasury pays or is paid; `from`, the store it leaves; `effort`; `odds`; `reach`). `answers`
     are the lines that answer something (`answers_him`), and `folds` the rest, one a person, place or other thing they are about, in the offer's order. A client may pick any
     index in either. `cannot` is what a player would look for with the one before him or the place he stands in, `(verb, subject, why)`: a verb no row of which is open on it,
     with the conjunct of its own cell that stopped it (`Offer.withheld`, `.ruled_out`)."""
     lines: dict = {}
     for i, r in enumerate(off.rows):
         c = r.candidate
-        same = (c.verb, c.subject, canonical({k: x for k, x in c.operands.items() if k not in ("via", ISSUER_SEAT_KEY)}))
+        by_seat = ("via", ISSUER_SEAT_KEY, EFFORT, *(("from",) if c.operands.get("via") else ()))      # what an office brings to the act: its authority, its treasury, the effort it can bear
+        same = (c.verb, c.subject, canonical({k: x for k, x in c.operands.items() if k not in by_seat}))
         lines.setdefault(same, []).append(i)
     answers, folds, persons = [], {}, {}
     for group in lines.values():
         group.sort(key=lambda i: -1.0 if off.rows[i].odds is None else off.rows[i].odds, reverse=True)
         line = {"rows": group}
-        differs = [k for k, of in (("via", lambda r: (r.candidate.operands.get("via"), r.candidate.operands.get(ISSUER_SEAT_KEY))), ("odds", lambda r: r.odds), ("reach", lambda r: r.reach))
-                   if len({of(off.rows[i]) for i in group}) > 1]
+        differs = [k for k in ("via", ISSUER_SEAT_KEY, "from", EFFORT) if len({repr(off.rows[i].candidate.operands.get(k)) for i in group}) > 1]
+        differs += [k for k, of in (("odds", lambda r: r.odds), ("reach", lambda r: r.reach)) if len({of(off.rows[i]) for i in group}) > 1]
         if differs:
             line["differs"] = differs
         if any(answers_him(off.rows[i], asked) is not None for i in group):
@@ -640,7 +642,10 @@ def fold_page(w: Any, p: Any, off: Any, asked: Sequence = ()) -> dict:
     before_him = {*present_persons(p.ledger, p.id), containing_rung_of(p)} - {None}
     cannot, open_on = {}, {(r.candidate.verb, r.candidate.subject) for r in off.rows}
     for x in (*off.withheld, *off.ruled_out):
-        if x.subject in before_him and (x.verb, x.subject) not in open_on:
+        someone = x.subject in before_him and is_person(w, x.subject)
+        # not asked of a person: what he would have to hold (`held:`), a man being no thing of his; nor of a place: a warrant, which names a man
+        category = x.unmet.startswith("held:") if someone else x.unmet == "warrant"
+        if x.subject in before_him and not category and (x.verb, x.subject) not in open_on:
             cannot.setdefault((x.verb, x.subject), x.unmet)
     return {"answers": answers, "folds": [{"by": by, "id": about, "lines": of} for (by, about), of in folds.items()],
             "cannot": [[verb, subject, why] for (verb, subject), why in cannot.items()]}
