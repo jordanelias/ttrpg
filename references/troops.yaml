@@ -454,6 +454,8 @@ troops:
     {skill: 4, discipline: 4, morale: 5, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: voulge, secondary: null, armour: medium, roles: [ShieldWall, Hold, Anvil, Push],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
+  # cavalry: the pole class is the lance's reach (ruled, ED-MB-0014: "cavalry/knights lance 0.2"); the duel fights with a one-handed sword, for a lance is spent at the shock and a horseman uses his sword in
+  # the fight that follows. The duel has one arm a unit, so the first shock is fought with the sword too. [ASSUMPTION; Jordan to correct: a lance for the first tick and a sword after is not built]
   cavalry:
     {skill: 5, discipline: 5, morale: 5, strength: 5, mounted: true, charge: 3, wheel: true, default_role: null,
      cell_cap: 75, depth: 2, primary: heavy_cut, secondary: null, armour: heavy, roles: [Shock, Flanker],
