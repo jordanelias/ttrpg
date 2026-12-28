@@ -312,6 +312,7 @@ re-recorded until point 1.
 - **Rows.** `WAR-009`, `WAR-114`. **Moves:** yes, where a war's people change.
 
 ### EVEN SIDES · track: battle · M
+**Replaced by UNIT SIZE in part 11 (`ED-MB-0190`).**
 - **Notice.** Two equal armies on the same plan are an even fight, whichever is handed to the battle first.
 - **Run.** Two copies of the 5,200-man mixed army on the plain line plan, open ground, each battle fought with the
   armies handed over both ways round: on `main` the army handed over first lost 47 of 60 in one reading and 35 of 48
@@ -331,6 +332,7 @@ re-recorded until point 1.
 - **Rows.** `WAR-007`. **Moves:** yes, every stored battle of mixed arms.
 
 ### UNIT SIZE · track: battle, after EVEN SIDES · L
+**Replaced by UNIT SIZE in part 11 (`ED-MB-0190`).**
 - **Notice.** An army holds as long as it has steady, fresh men to put in front, and breaks when there are none left
   to put in and more of its line has given way than still stands. Cutting the same men into more units gives a
   commander more orders to give and never makes them hold longer. A unit still breaks of its own losses, between 15
