@@ -99,9 +99,10 @@ def carry(src: dict) -> dict:
 
 def two_handed(src: dict) -> list:
     """The duel weapons the arms name (`duel_key`, `sidearm`) that personal combat's export says take both hands (its `hands`): what a man cannot use on a ladder (`table.climbing_arm_of`)."""
-    from engine.substrate import combat_kit
+    from modules.mass_battle.troop_types import table
+    hands = table.combat_weapon_hands()
     named = {arm.get(k) for arm in src['arms'].values() for k in ('duel_key', 'sidearm')} - {None}
-    return sorted(w for w in named if combat_kit.weapon_hands(w) > 1)
+    return sorted(w for w in named if hands[w] > 1)
 
 
 def literal(data: dict) -> str:

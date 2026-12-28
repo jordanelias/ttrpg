@@ -125,7 +125,8 @@
     "spear": {
       "class": "pole",
       "duel_key": "spear",
-      "duel_key_status": "exact"
+      "duel_key_status": "exact",
+      "sidearm": "dagger"
     },
     "arming": {
       "class": "non_pole",
@@ -222,12 +223,14 @@
     "voulge": {
       "class": "pole",
       "duel_key": "voulge",
-      "duel_key_status": "exact"
+      "duel_key_status": "exact",
+      "sidearm": "dagger"
     },
     "lucerne_hammer": {
       "class": "pole",
       "duel_key": "lucerne_hammer",
-      "duel_key_status": "exact"
+      "duel_key_status": "exact",
+      "sidearm": "dagger"
     }
   },
   "classes": {

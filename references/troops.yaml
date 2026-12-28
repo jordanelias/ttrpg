@@ -66,12 +66,14 @@ role_specs:
 # `duel_key_status` says how near: `exact` (the same weapon), `proxy` (the nearest duel weapon by kind, until personal combat
 # carries the kit) or `none` (no duel weapon). A missile arm has no duel key and fights hand to hand with its `sidearm`
 # (a weapon key too). An arm carries a `duel_key` or a `sidearm`, one at least (B19a.01, MBA §2.1).
+# An arm that takes both hands carries a one-handed `sidearm`: a man storming a standing wall has one hand for his weapon (`table.climbing_arm_of`); how many hands a weapon takes is personal combat's export's. [ASSUMPTION; Jordan to correct:
+# the spear, the voulge and the long hammer have the dagger every other two-handed arm of the file has; revert: another one-handed weapon key]
 # [ASSUMPTION: the five seeds below, nearest duel weapon by kind (`04_MB_unit_loadout_and_weapon_in_hand_B.md`); content for Jordan]
 arms:
   light_cut:   {class: non_pole, mass_kg: 1.2, duel_key: arming,  duel_key_status: exact}
   heavy_cut:   {class: pole,     mass_kg: 2.0, duel_key: falchion, duel_key_status: proxy}
   heavy_blunt: {class: pole,     mass_kg: 1.5, duel_key: mace,    duel_key_status: exact}
-  spear:       {class: pole,                   duel_key: spear,   duel_key_status: exact}   # mass from personal combat's export (its key `spear`)
+  spear:       {class: pole,                   duel_key: spear,   duel_key_status: exact, sidearm: dagger}   # mass from personal combat's export (its key `spear`)
   arming:      {class: non_pole,               duel_key: arming,  duel_key_status: exact}   # mass from personal combat's export (its key `arming`)
   pike:        {class: pike,     mass_kg: 3.0, duel_key: spear,   duel_key_status: proxy, sidearm: dagger}   # the `sidearm`: what a pikeman has for the man at his side (`front_only`, below)
   bow:         {class: missile,  mass_kg: 2.0, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 40], range_stated: [2, 40], volleys: 10}
@@ -82,11 +84,11 @@ arms:
   # the heavy foot's cutting pole arm, the halberd's forerunner. Until 2026-12-28 they carried `heavy_cut`, for which the duel fought a one-handed falchion of 1.0 kg, the arm that does least to mail and plate:
   # a man in mail fell to it in under 1 of 100 rounds, so two bodies of heavy foot never settled a field. [ASSUMPTION; Jordan to correct: heavy foot carry a voulge, the halberd's
   # nearest kin in the duel's roster, a cutting pole weapon of 2.2 kg as `heavy_cut` is one of 2.0; what they hold was unstated; chosen by the weapon's kind, its felling measured by the duel, neither fitted to a battle; revert: `primary: heavy_cut`]
-  voulge:      {class: pole,                   duel_key: voulge,  duel_key_status: exact}   # mass from personal combat's export (its key `voulge`)
+  voulge:      {class: pole,                   duel_key: voulge,  duel_key_status: exact, sidearm: dagger}   # mass from personal combat's export (its key `voulge`)
   # what the hammermen's own row says they carry: a hammer on a long haft. Until 2026-12-28 they shared `heavy_blunt`, for which the duel fights a one-handed mace. [ASSUMPTION; Jordan to correct: the Lucerne
   # hammer, the duel's townsman's long hammer; chosen by the weapon's kind, its felling measured by the duel; revert: `primary: heavy_blunt`. Their skill is `armoured_foot`'s, 2, the garrison
   # foot of the roster, since 2026-12-28: they are townsmen and garrison men, and the long hammer in heavy foot's hands (4, until then) beat every other kind]
-  lucerne_hammer: {class: pole,                duel_key: lucerne_hammer, duel_key_status: exact}   # mass from personal combat's export (its key `lucerne_hammer`)
+  lucerne_hammer: {class: pole,                duel_key: lucerne_hammer, duel_key_status: exact, sidearm: dagger}   # mass from personal combat's export (its key `lucerne_hammer`)
 
 # A missile arm's volley (B19.21; `table.volley_range`, `table.volleys_of`, read by `core/volley.py`, `hierarchy/units.py`, `armies.py`):
 #   range         the least and the greatest distance, in cells, at which a body shoots (a body nearer than the least is in contact and does

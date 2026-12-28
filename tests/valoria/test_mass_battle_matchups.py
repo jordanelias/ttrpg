@@ -340,3 +340,59 @@ def test_only_shock_horse_draws_the_will_check_into_a_set_wall():
     assert checked >= n // 2, f'the horse met the wall in only {checked} of {n} fields'
     assert closes_shock >= n // 2, 'the control: the shock horse draws its will check against the set wall'
     assert closes_light == 0, f'the light horse drew {closes_light} will checks against a set wall'
+
+
+def test_men_marching_abreast_on_a_narrower_enemy_reach_him():
+    """Game-state, lane mass_battle, ~2 s. Four bodies of heavy foot side by side march on one narrower body that stands its ground: turning toward it they shoulder together, and they still strike it about when one of
+    them marching alone does. Falsifier: they come to a stand short of the enemy, each stopping his neighbour's whole step (until 2026-12-28 these four had struck nobody by tick 90)."""
+    from modules.mass_battle import orchestration
+    from modules.mass_battle.hierarchy.units import Army, Unit
+
+    def arrives(cols):
+        def body(kind_men, place, way, stance, width, depth):
+            return Unit.of_type('heavy_infantry', 'Line', 2, place, troops=kind_men, width=width, depth=depth, advance_dir=way, stance=stance, unit_type='melee')
+        a, b = (Army(name=n, faction=n, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=u, dr=1)
+                for n, u in (('A', [body(2000, (225, c), -1, 'balanced', 10, 2) for c in cols]), ('B', [body(600, (190, 190), 1, 'hold', 6, 1)])))
+        with rngsource.using(_draw.seeded(_draw.H2('abreast', 1))):
+            for t in range(1, 73):
+                orchestration.run_battle(a, b, max_ticks=1)
+                if b.units[0].halted_cells:
+                    return t
+        return None
+    alone, abreast = arrives((190,)), arrives((175, 185, 195, 205))
+    print(f'\nfirst blow: one body at tick {alone}, four abreast at tick {abreast}')
+    assert alone is not None and abreast is not None and abreast <= alone * 1.25
+
+
+def test_a_storm_is_fought_with_one_hand_until_there_is_a_breach():
+    """Game-state, lane mass_battle, ~10 s. 1,500 townspeople behind a whole wall: a thousand men never carry it and ten thousand do. A man on a ladder has one hand for his weapon, so heavy foot leave the pole arm for
+    their dagger; through a breach (a wall worn until it covers nobody) the pole arm serves, and three to one take from raised heavy foot what they seldom take at a whole wall. Falsifier: the heavy foot storm with the
+    voulge in hand, or the breach makes no difference."""
+    from modules.mass_battle.core.contact_draw import hand_and_weapon
+    from modules.mass_battle.hierarchy.units import Army, Unit
+    kit = (('heavy_infantry', 0.45), ('crossbow', 0.25), ('cavalry', 0.2), ('levy', 0.1))
+
+    def rows(men, kit, least=1):
+        out = []
+        for t, share in kit:
+            n = max(least, math.ceil(men * share / 2000))
+            out += [UnitRow(f'{t}-{i}', t, men * share / n, role={'crossbow': 'Support', 'cavalry': 'Flanker'}.get(t)) for i in range(n)]
+        return OrderOfBattle(tuple(out), drawn=tuple((u.name, u.name, u.troops) for u in out))
+
+    def falls(men, garrison, walls, n):
+        won = 0
+        for seed in range(n):
+            inp = MassBattleInput(weights=((men / 1000,), (1.5,)), territory='T4', fort_level=1.0, stances=_EVEN, walls_dr=walls, origin=None, geography=_GEO, condition_scale=_SCALE,
+                                  orders_of_battle=(rows(men, kit), garrison), max_bouts=table.deployment()['max_bouts'])
+            won += field_degree(massbattle.resolve_field(inp, _draw.seeded(_draw.H2('storm', seed)))) == WON
+        return won
+    foot = Unit.of_type('heavy_infantry', 'Line', 2, (60, 12), troops=300, width=6, depth=2)
+    host = Army(name='A', faction='A', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[foot], dr=1)
+    in_the_field = hand_and_weapon(foot)[1]
+    host.climbing = True
+    assert (in_the_field, hand_and_weapon(foot)[1]) == ('voulge', 'dagger')
+    raised = rows(1500, (('heavy_infantry', 1.0),), 3)
+    few, many = falls(1000, None, None, 10), falls(10000, None, None, 3)
+    whole, breach = falls(4500, raised, None, 10), falls(4500, raised, 0, 10)
+    print(f'\ntown falls: to 1,000 {few} of 10, to 10,000 {many} of 3; raised heavy foot to 4,500: whole wall {whole} of 10, breach {breach} of 10')
+    assert few <= 1 and many == 3 and breach >= 8 and whole <= breach - 4

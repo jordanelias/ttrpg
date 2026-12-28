@@ -3,15 +3,15 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 630,
-    "uncited": 508,
+    "total": 631,
+    "uncited": 509,
     "of_which_assumption_grade": 7
   },
-  "count": 630,
+  "count": 631,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 68,
-    "mass_battle": 154,
+    "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
@@ -1878,6 +1878,17 @@
       "module": "mass_battle",
       "file": "modules/mass_battle/hierarchy/units.py",
       "note": "[CALIBRATED-DEBT: how many times the opening pass rebuilds its candidate pairs after a push carries a cell toward bodies it was not near]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "mass_battle._TURNS_ASIDE",
+      "name": "_TURNS_ASIDE",
+      "value": 4,
+      "kind": "scalar",
+      "module": "mass_battle",
+      "file": "modules/mass_battle/hierarchy/units.py",
+      "note": "[JUSTIFIED: a bound on the work of a tick, fitted to nothing: a man hemmed in on more sides than this stands still]",
       "citation": null,
       "citation_grade": null
     },
