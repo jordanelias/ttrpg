@@ -227,7 +227,8 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     # or one whose holder he has not heard of, reads the power's own id, as before.
     head = HEAD_SEAT.get(FACTION_BY_PROP.get(own))
     if head is not None and row.regard_sign == -1 and subject == own:
-        subject = next((h for h in _holders_of(p, head, memo) if h != p.id), subject)
+        led_by = _sender_of(p, head, memo)            # his newest word on who holds the head seat, or the seat itself
+        subject = led_by if led_by != head else subject
     # v14 B49.06 (e): a Record subject on a row that declares `counterparty: to` (`accept`: the subject is the challenge, the second side is `to`, its challenger) is
     # regarded through that second side, as the Office subject above is through its holder; the sign below is the row's own. A candidate with no `to` reads the subject.
     if collection_class(row.referent_class) == "Record" and row.counterparty == "to" and subject == own:       # B25.15: `accept`'s class is `Record.challenge`, still a Record

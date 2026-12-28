@@ -45,7 +45,7 @@ from ..state.ids import draw_factory
 
 from ..queries.world_q import _may_close_custody, custody_seat, holds_against, place_of
 from .effects_migration import _relocate, arrived, at_observed
-from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for
+from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for, short_of
 
 
 # `accept` (the duel pair's second half) is the same contest over the same prize, `contests: "the
@@ -1254,7 +1254,7 @@ def _siege(w: "World", a: "Act", res: "Resolution") -> Change:
     p, here = w.persons.get(a.actor), place_of(w, a.actor)
     if (p is None or here is None or not towns_shut_by(w, target)
             or host_men(w, parties.get("claimants") or (), seat_faction(w, a.via)) <= host_men(w, parties.get("subject_members") or (), field_defender(w, a.via, target))):
-        return NO_CHANGE
+        return short_of(a, "the army does not outnumber the men on the walls")
     u = p.under_way
     again = u is not None and u.until == NO_END
     if again and subject_of(u.act) == target:

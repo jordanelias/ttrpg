@@ -3974,9 +3974,26 @@ def raisable_by(w: World, cohort_id: str, faction: str) -> bool:
     if home is not None and holder_faction_of(w, home) == faction:
         return True
     rid = army_of(w, faction)       # v19 ARMIES: the people its army already holds are its to raise and send home (the Löwenritter hold no land) [ASSUMPTION; Jordan to correct]
-    theirs = holder_faction_of(w, home) if home is not None else None
-    return (rid is not None and bool(_module_of_role(ARMY_ORDER).by_type(w.records[rid].subject_matter, cohort_id))
-            and not (theirs is not None and at_war(w, faction, theirs)))       # not out of an enemy's town
+    return rid is not None and bool(_module_of_role(ARMY_ORDER).by_type(w.records[rid].subject_matter, cohort_id))
+
+
+def unit_cap() -> int:
+    """The most men the army module lets one unit hold."""
+    return _module_of_role(ARMY_ORDER).MAX_TROOPS_PER_UNIT
+
+
+def army_floor() -> int:
+    """The fewest men the army module calls an army (ED-MB-0101)."""
+    return _module_of_role(ARMY_ORDER).MIN_ARMY_TROOPS
+
+
+def barred_from_raising(w: World, faction: str, cohort_id: str) -> bool:
+    """v19: MAY NO NEW MAN BE RAISED from `cohort_id` for `faction` now -- its town is shut in by a siege, or lies in an enemy's holding. It bars raising only: men already on a roll may still be sent home."""
+    home = residence_of(w).get(cohort_id)
+    if home is None:
+        return False
+    theirs = holder_faction_of(w, home)
+    return home in shut_rungs(w) or (theirs is not None and theirs != faction and at_war(w, faction, theirs))
 
 
 def levy_cohorts(w: World, person: str) -> tuple:
@@ -3999,7 +4016,7 @@ def at_war_anywhere(w: World, faction: str) -> bool:
     return any(at_war(w, faction, other) for other in sorted(FACTION_BY_PROP) if other != faction and other in w.propositions)
 
 
-def army_state(w: World, rid: str, actor: str, record: Optional[dict] = None) -> dict:
+def army_state(w: World, rid: str, actor: str, record: Optional[dict] = None, raising: bool = False) -> dict:
     """B22.19, B22.25 (`14_VERBS_MILITARY_C` Edit 2, `14_VERBS_MILITARY_D` Edit 2): THE ARMY `rid` AS `actor` MAY COMMAND IT -- the module's `options` (`mass_battle.army_options`) over the army as read this
     season (`army_read`), the cohorts the actor may levy (`levy_cohorts`: `may_levy` through his muster seat, never `raisable_by` alone), the condition scale, the other armies' records, and the
     footing its faction's war wants (`war` where `at_war_anywhere`, else `peace`: with FA's war living in seats that is a seat's word). The one reader the army rows' stems (`ARMY_STATE_STEMS`) ask
@@ -4007,7 +4024,10 @@ def army_state(w: World, rid: str, actor: str, record: Optional[dict] = None) ->
     TRACE.query("army_state", "resolver")
     rec = w.records[rid]
     read = army_read(w, rec)[0] if record is None else record
-    return _entry(ARMY_OPTIONS)(ArmyOptionsQuery(read, levy_cohorts(w, actor), w.fixtures.get("condition_scale"), other_army_records(w, rid),
+    cohorts = levy_cohorts(w, actor)
+    if raising:
+        cohorts = tuple(c for c in cohorts if not barred_from_raising(w, rec.subject_matter["faction"], c[0]))
+    return _entry(ARMY_OPTIONS)(ArmyOptionsQuery(read, cohorts, w.fixtures.get("condition_scale"), other_army_records(w, rid),
                                                  "war" if at_war_anywhere(w, rec.subject_matter["faction"]) else "peace"))
 
 
@@ -4015,7 +4035,7 @@ def armies_to_muster(w: World, p: Person) -> tuple:
     """v19 ARMIES, the `muster` occasion: THE ARMY HE HOLDS WHILE ITS FACTION IS AT WAR AND IT HAS MEN STILL TO RAISE (`army_state`), so `recruit` is worth choosing. `()` in peace.
     [ASSUMPTION; Jordan to correct]"""
     return tuple(rid for rid in papers_held(w, p, {"army"})
-                 if at_war_anywhere(w, w.records[rid].subject_matter["faction"]) and army_state(w, rid, p.id)["muster_room"])
+                 if at_war_anywhere(w, w.records[rid].subject_matter["faction"]) and army_state(w, rid, p.id, raising=True)["muster_room"])
 
 
 def other_army_records(w: World, rid: str) -> tuple:
@@ -4423,6 +4443,13 @@ def shut_rungs(w: World) -> set:
     return {r for b in besiegers(w) for town in towns_shut_by(w, subject_of(b.under_way.act)) for r in _subtree(w, town)}
 
 
+def walls_between(w: World, a: Optional[str], b: Optional[str]) -> bool:
+    """Does a siege's wall stand between the rungs `a` and `b`: they are not in the same shut town, and at least one is in one."""
+    shut = [town for s in besiegers(w) for town in towns_shut_by(w, subject_of(s.under_way.act))]
+    of = lambda r: next((t for t in shut if r in _subtree(w, t)), None)
+    return of(a) != of(b)
+
+
 def towns_shut_by(w: World, target: str) -> list:
     """THE TOWNS A MARCH ON `target` STANDS AGAINST: `target` itself where it is a settlement, else the settlements held through it (a march on the land is a march on its towns)."""
     if target not in w.rungs:
@@ -4467,7 +4494,7 @@ def marching_host(w: World, actor: str, via: Optional[str]) -> list[str]:
         return []
     host = seat_people_at(w, via, origin) if w.rungs[origin].kind in SUBTREE_OCCUPATION_KINDS else standing_at(w, origin, faction)
     if actor in w.persons and origin not in ancestry(w, home_of(w).get(actor)):      # WAR-003: a ruler housed above the place he musters at goes with that host
-        host = list(dict.fromkeys((actor, *seat_people_at(w, via, home_of(w)[actor]), *host)))
+        host = list(dict.fromkeys((actor, *host)))
     sitting = {p.id for p in _sitting(w)} - {actor}                     # a man before other walls is not carried off by a colleague's march
     return [p for p in host if p not in sitting and not held_in_place(w, p)]
 
@@ -5368,8 +5395,7 @@ def at_work(w: World, p: Person) -> Optional[Underway]:
         target = subject_of(u.act)
         if target not in w.rungs or holder_faction_of(w, target) == seat_faction(w, u.act.via):
             return None                 # a holder dead and unreplaced leaves the walls shut; only his own side's holding ends it
-        held = governing_hold(w, target)
-        return None if held is not None and held.since > u.begun[0] else u       # the town has a new holder since: a new march is owed
+        return u
     site = u.act.payload.get("site") if isinstance(u.act.payload, dict) else None
     return u if site is None or site in w.sites else None
 
@@ -7629,7 +7655,7 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     # A RELIEF: a town of his side that is shut in is a place he may march on, whatever he has been told of it [ASSUMPTION; Jordan to correct]
     out.update(town for b in besiegers(w) for town in towns_shut_by(w, subject_of(b.under_way.act))
                if holder_faction_of(w, town) in mine - {seat_faction(w, b.under_way.act.via)})
-    if p.under_way is not None and p.under_way.until == NO_END and at_work(w, p) is not None:      # he is not offered the siege he is already pressing
+    if p.id in {b.id for b in besiegers(w)}:      # he is not offered the siege he is already pressing
         own = subject_of(p.under_way.act)
         out -= {own, *towns_shut_by(w, own)}
     return tuple(sorted(out))

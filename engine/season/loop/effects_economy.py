@@ -13,14 +13,14 @@ and the cross-file helpers this file's effects call (`_exercised_office`, `_obli
 from __future__ import annotations
 
 from ..data.verbs import VERB_TABLE          # v16 B38.84: `riot`'s band-keyed writes, read by `_eff_riot`
-from ..queries.world_q import ceiling, home_of, price_of, share, shut_rungs, upkeep_of, works_for
+from ..queries.world_q import ceiling, home_of, price_of, share, upkeep_of, walls_between, works_for
 from ..state.carriers import Term
 from ..state.containment import descendants          # R01.motion/1 close: a riot at a seat wears a Site AT OR BENEATH its place (the built realm's seats sit on territories, its Sites on hearths and settlements)
 from ..state.gate import NO_CHANGE, Change, Subject, may_renew
 from ..trace_log import TRACE
 
 from .effects_shared import (_debit, _decline_amount, _exercised_office, _oblige_term, _operand, _scaled, _share, _shift, effect_for,
-                             whole_amount)
+                             short_of, whole_amount)
 
 
 @effect_for("work")
@@ -275,9 +275,8 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     # would make an operand-less `transfer` a WELL-FORMED act about a granary nobody named (§0.05's
     # literal-in-a-body). Their two open values are fixtures with a register row and a sweep (`H-94`).
     # REFUSE/3: WHOSE STORE `from` IS was asked before this ran (`transfer`'s `keeps` conjunct, `world_q.keeps_store`), so no clause here.
-    shut = shut_rungs(w)
-    if (_operand(a, "from") in shut) != (_operand(a, "to") in shut):      # nothing crosses a siege
-        return NO_CHANGE
+    if walls_between(w, _operand(a, "from"), _operand(a, "to")):
+        return short_of(a, "a siege's walls stand between the two stores")
     src = w.rungs.get(_operand(a, "from"))
     dst = w.rungs.get(_operand(a, "to"))
     kind, amount = _operand(a, "kind"), _operand(a, "amount")
@@ -340,9 +339,8 @@ def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     equal amounts it moves nothing, and at unequal ones it is a `transfer` of the difference
     wearing an exchange's name; and (B12c.16) a priced return that is 0 or that the other side cannot cover, and a band `exchange_terms` names no terms for. Whether each side's store
     covers its side is the precondition's (the row's two `scalar_threshold` conjuncts); `price_of` raises for a kind with no `price_base` row, which the load now refuses (every matter kind has one)."""
-    shut = shut_rungs(w)
-    if (_operand(a, "from") in shut) != (_operand(a, "to") in shut):      # nothing crosses a siege
-        return NO_CHANGE
+    if walls_between(w, _operand(a, "from"), _operand(a, "to")):
+        return short_of(a, "a siege's walls stand between the two stores")
     src = w.rungs.get(_operand(a, "from"))
     dst = w.rungs.get(_operand(a, "to"))
     kind, amount = _operand(a, "kind"), _operand(a, "amount")

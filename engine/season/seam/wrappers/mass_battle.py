@@ -469,7 +469,7 @@ def _defence(w: Any, claimants: list, via: Optional[str], rung: str, subject: Op
     no guard and no townsfolk is not defended."""
     # nobody holds the walls against his own side: the army's people, and the marching faction's members and the seat's sworn there, are not counted against it
     attacker = seat_faction(w, via) if via is not None else None
-    theirs = {p.id for p in world_q.besiegers(w)} | set(claimants) | (set(world_q.members(w, attacker)) | set(world_q.seat_people_at(w, via, rung)) if attacker is not None else set())
+    theirs = {p for b in world_q.besiegers(w) for p in world_q.siege_host(w, b.under_way.act)} | set(claimants) | (set(world_q.members(w, attacker)) | set(world_q.seat_people_at(w, via, rung)) if attacker is not None else set())
     other = [p for p in world_q.defenders(w, rung, subject) if p not in theirs] if subject is not None else []
     if other and world_q.has_soldiers(w, attacker, claimants) and not world_q.has_soldiers(w, subject, other):
         return []
@@ -844,8 +844,9 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     claimants, subject, rung = sides_of(w, Act(id="estimate", actor=actor, verb="march", via=via), target, _PRIZE)
     if not claimants:
         return dict(status="PARTY-GAP", why="a field battle needs at least one claimant", module=_PROVIDER)
+    siege = None
     if believed is None:
-        other = _opposed(w, claimants, via, rung, subject)[1]
+        siege, other = _opposed(w, claimants, via, rung, subject)
         empty = not other
     else:
         strength = believed.get("strength")
@@ -858,14 +859,15 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     if entry is None:
         return refusal
     inp = field_input(w, claimants, other, rung, factions=(seat_faction(w, via), subject if believed is None else None),
-                      actor=actor, via=via)
+                      actor=actor, via=via, walls=siege is None)
     if believed is not None:
         walls = believed.get("walls") or 0.0
         inp = replace(inp, weights=(inp.weights[0], (strength,)), members=(inp.members[0], (BELIEVED_DEFENDERS,)),
                       fort_level=walls, walls_dr=_walls_dr(w, walls))
     if order is not None:
         inp = replace(inp, orders=(order, inp.orders[1] if inp.orders is not None else None))
-    fed = _fed(w, inp, (world_q.seat_treasury(w, via), _defender_treasury(w, rung) if believed is None else None))
+    theirs = None if believed is not None else world_q.seat_treasury(w, siege.via) if siege is not None else _defender_treasury(w, rung)
+    fed = _fed(w, inp, (world_q.seat_treasury(w, via), theirs))
     troops = (fed[0].troops, fed[1].troops if believed is None else strength)
     rng = rng_of(w, actor, "estimate" if believed is None else "estimate.field")
     tally = dict.fromkeys(ESTIMATE_BANDS, 0)

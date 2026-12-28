@@ -1905,7 +1905,7 @@ def _apply_write(self, w: "World", token: Token, a: Act, kind: str, fld: str, ef
 def _hold_to(self, w: "World", token: Token, a: Act) -> None:
     """v17 M.D8: `a`, long work, begins today and holds its actor where he stands for the days of its row (`data/days.py::Reach`)."""
     p, now, here = w.persons[a.actor], (w.tick, self.day), place_of(w, a.actor)
-    if here is not None:
+    if here is not None and a.actor not in {b.id for b in besiegers(w)}:      # a watch kept from before the walls holds him no further: `under_way` is the siege
         set_under_way(w, token, p, Underway(a, here, here, now, day_after(w.fixtures, now, VERB_TABLE[a.verb].days - 1 + self._given.get(a.actor, 0)), tuple(self._occasion_ids(w, a))))
 
 
@@ -1920,7 +1920,7 @@ def _set_to_work(self, w: "World", token: Token, a: Act) -> "list | None":
         if not held_in_place(w, a.actor):
             return None
     row = VERB_TABLE[a.verb]
-    if p.under_way is not None and p.under_way.until == NO_END and at_work(w, p) is not None:      # a man before the walls begins no long work: he would lift his siege by it
+    if a.actor in {b.id for b in besiegers(w)}:      # a man before the walls begins no long work: he would lift his siege by it
         w.acts.append(a)
         refused = _act_events(self, w, a, row.refusal_for(WRITE_CLAUSE) or (FOLD_REFUSED,))
         for e in refused:
