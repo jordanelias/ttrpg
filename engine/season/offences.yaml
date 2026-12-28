@@ -7,7 +7,7 @@ offences:
   # for the Church) is written `none`: that court gives no sentence for it, and names no court for it (v19 SENTENCE).
   # THE ROWS ARE LISTED GRAVEST FIRST (v19 SENTENCE, CRT-039): where a man holds several wrongs of another, the earliest-listed is charged. [ASSUMPTION; Jordan to correct the order.]
   # The tag is the pursuit a sitting about it bears on (K06; `seam/wrappers/sigma.py::proceeding_input`). A row's condition is stated on it; the schema has no field for one.
-  # `charge_offence` asks killing's (a hand seen behind the death) and `queries/world_q.py::excused_harms` the challenge and the field.
+  # `charge_offence` asks killing's (a hand seen behind the death) and `queries/world_q.py::excused_harms` the challenge.
   - {id: killing, events: [person.died], civil: custody, church: ban, tag: family}                         # only with an act behind the death; a death on a fought field is no wrong (CRT-045); the source exempts no duel
   - {id: laying_waste, events: [site.ravaged, rung.razed], civil: custody, church: ban, tag: community}    # only outside a declared war
   - {id: conspiracy, events: [plot.laid, plot.joined], civil: custody, church: ban, tag: stability}        # needs a witness inside. The first two bind each other in one `plot.laid` (BONDS/2), a later recruit is `plot.joined`; each is claimed about the one who invited, never the recruit or the target

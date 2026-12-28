@@ -81,8 +81,6 @@ from .effects_economy import _fall                       # B23.04: `seize_place`
 # v9 SC-02 `22b` step 24: the kind a pursuit write earns, read off its matrix row (`write_matrix.yaml`
 # `(Person, pursuits)`, `emits:`), never spelt here; a row emitting other than one kind fails at import.
 PURSUIT_MOVED, = matrix_row("Person", "pursuits").emits
-# v11 CR-36 (B21c.04): the pair a mint writes (`write_matrix.yaml` `(Record, exists)`); `_eff_determine` mints a `resolution` only at a
-# band whose `writes:` declare it, so which bands mint is the verb table's column, never spelt here.
 
 
 @effect_for("create_record")
@@ -1075,7 +1073,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     # [ASSUMPTION; Jordan to correct: what a sentence of service asks is that he come.]
     order = None
     if nt is not None and nt.kind == UNDECLARED_DISPOSAL:
-        at = road_to_sitting(w, place_of(w, party), w.offices[seat].rung)[1]      # a territory is nobody's destination: its nearest town
+        at = road_to_sitting(w, ground_of(w, party), w.offices[seat].rung)[1]     # a territory is nobody's destination: its nearest town (a man on a road: from where he set out)
         content = {"terms": party, "to": party, "at": at, FORCE_KEY: res.degree if res is not None else None}
         order = _mint_document(w, a, "dispensation", content, _seat_rung(w, a))
     items = docketed(w, party)

@@ -139,7 +139,6 @@ from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOUR
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
-from ..state.carriers import DETERMINED_BY       # v19 SENTENCE: the mark of an edge a bench imposed
 from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Site, Tenure, Underway, confined, in_custody, put_off, subject_of
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
@@ -593,7 +592,7 @@ def excused_harms(w: World, matter: str) -> frozenset:
     other way stands, and so does any death. [ASSUMPTION; medium; Jordan to correct: with no season on the key (a claim told later carries the season it was heard), one who knows only of the duel may still
     charge where a brawl of theirs with the same person also happened.] A battle's deaths need no excuse: the shipped casualty model records none against a marcher (CRT-045)."""
     lawful, wrong = set(), set()
-    for _i, e in w.log.of_kinds((_WOUND_KIND,)):
+    for _i, e in w.log.of_kinds((WOUND_KIND,)):
         act = causing_act(w, e)
         if act is None:
             continue
@@ -605,9 +604,6 @@ def excused_harms(w: World, matter: str) -> frozenset:
         if act.verb == "accept":
             lawful.update((e.kind, s) for s in parties if s is not None)
     return frozenset(lawful - wrong)
-
-
-_WOUND_KIND = "body.changed"
 
 
 def admitted_kinds(fx, docketed: Optional[dict]) -> Optional[tuple]:
@@ -5284,7 +5280,7 @@ def commands(w: World, actor: Optional[str], via: Optional[str], person_id: str)
     seat = w.offices[via]
     if commands_a_seated(w, actor, via, person_id):         # (i) and (ii): B21.59 moved their one body to the gate (`may_levy` asks it too)
         return True
-    if any(t.subject == person_id and DETERMINED_BY in (t.payload or {}) for t in sworn_to(w, via)):
+    if any(t.subject == person_id and t.imposed for t in sworn_to(w, via)):
         return True      # v19 SENTENCE (CRT-030): whom this seat's bench sentenced to serve it, it may order
     return not w.seat_holds(person_id) and purview_reaches(w, seat, place_of(w, person_id))
 
@@ -9708,8 +9704,12 @@ def _petition_answer_kinds() -> frozenset:
 def _council_done(w: World, rid) -> bool:
     """v18 COUNCIL/2: HAS A COUNCIL DONE WITH THE REQUEST FOR A COUNT `rid` -- it was docketed and no docket item holds it now (granted, dismissed or lapsed), so it waits on no lord's answer (`_answered`)
     and the man who asked may ask again."""
-    return (_counted_rung(w, rid) and rid in docketed_petitions(w)
-            and not any(d.get(DOCKET_PETITION) == rid and d.get("matter") is not None for d in w.docket))
+    return _counted_rung(w, rid) and _left_docket(w, rid)
+
+
+def _left_docket(w: World, rid) -> bool:
+    """A docketing names the petition `rid` and no docket item holds it now."""
+    return rid in docketed_petitions(w) and not any(d.get(DOCKET_PETITION) == rid and d.get("matter") is not None for d in w.docket)
 
 
 def docketed_petitions(w: World) -> frozenset:
@@ -9727,12 +9727,13 @@ def docketed_petitions(w: World) -> frozenset:
 
 
 def _ruled(w: World, rid: str) -> bool:
-    """v19 SENTENCE: HAS A BENCH RULED ON THE PLEA `rid` -- a docketing names it, no docket item holds it now, and it did not lapse there (a lapsed plea was not ruled on). Once ruled it waits on nobody
+    """v19 SENTENCE: HAS A BENCH RULED ON THE PLEA `rid` -- it left the docket (`_left_docket`) and did not lapse there (a lapsed plea was not ruled on). Once ruled it waits on nobody
     (`_answered`). The lapses are read once a log length (`cache_at_barrier`), never once a person."""
-    if rid not in docketed_petitions(w) or any(d.get(DOCKET_PETITION) == rid and d.get("matter") is not None for d in w.docket):
+    if not _left_docket(w, rid):
         return False
     lapsed = w.cache_at_barrier(f"lapsed_papers:{len(w.log)}", lambda: frozenset(_docketing_ref(w, e) for _lapse, e in _lapse_pairs(w)))
     return rid not in lapsed
+
 
 def _answered(w: World, ledger, pid: str, terms, held) -> bool:
     """HAS `pid` ANSWERED A PETITION ON `terms` (v12 B25.05, `writs_addressed`' clause 3 shape): his own ledger holds a claim of his own doing (`Claim.doer`), about

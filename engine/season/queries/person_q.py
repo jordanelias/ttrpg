@@ -1336,7 +1336,7 @@ def charge_offence(ledger, matter: str, said) -> tuple:
     (`exists:`, a cell, a `concluded:`), a confession (it names no offence of itself) and no charge at all name none and open as before. [ASSUMPTION; medium; Jordan to correct]
     A `PERSON_SUBJECT_KINDS` deed an offence lists (`person.captured`) is claimed about both its ends too, the captive as well as the captor, and is charged on the same terms: only where the holder saw
     `matter` do it (`_seen_doing`).
-    NOT ASKED YET: the rows' other conditions (laying waste only outside a declared war, unlawful holding only without a warrant, wounding not in an accepted challenge). TWO ROWS COMPUTED PLAY CAN HARDLY
+    NOT ASKED HERE: wounding not in an accepted challenge, which the fold asks of the World (`world_q.excused_harms`). NOT ASKED YET: laying waste only outside a declared war, unlawful holding only without a warrant. TWO ROWS COMPUTED PLAY CAN HARDLY
     CHARGE: `defying_order` (the `compliance.withheld` claim is about the writ, not the defier) and a wounding in which both men bled, to a bystander (one sighting lands on one of them, `deed_doer`'s limit)."""
     if not isinstance(said, Said) or not is_deed(said) or said.predicate.startswith(CONFESSION_FAMILY):
         return True, None

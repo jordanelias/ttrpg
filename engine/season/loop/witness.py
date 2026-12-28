@@ -20,7 +20,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
 
 from ..data.days import stretch_days
 from ..data.matrix import MATRIX, Step
-from ..state.gate import Token
+from ..state.gate import BENCH_BASIS, Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import INSTRUMENTS
@@ -158,7 +158,7 @@ def _sent_terms(rec, verb) -> bool:
 def proclaimed(rec, verb) -> bool:
     """B21.18 (A-21): IS DOCUMENT `rec`, MADE BY `verb`, PROCLAIMED -- its kind and minting verb in `rosters.yaml:
     proclaimed`. `addressee_reads`' first branch, and the told branch's test (a telling of it carries its terms)."""
-    return verb in PROCLAIMED.get(rec.kind, ()) and not is_warrant(rec.kind, rec.subject_matter)      # a bench's warrant goes to the officer, as any warrant
+    return verb in PROCLAIMED.get(rec.kind, ()) and not (verb == BENCH_BASIS and is_warrant(rec.kind, rec.subject_matter))      # v19 SENTENCE: a bench's warrant goes to the officer, not to the room
 
 
 def _told_content(act):
