@@ -6958,7 +6958,7 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
         "exclusion above is hiding a row that never forms")
 
 
-def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
+def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it(monkeypatch):
     """§F1 CLAUSE 4 FIRING, WHICH `H-116` MEASURED AS IMPOSSIBLE.
 
     `H-116`: over 4,800 deposited claims across 8 cases x 3 seasons, the predicates the person's
@@ -6982,6 +6982,7 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
     claimants on a one-unit larder are served and §27.1's scarcity stops happening; and
     `test_w15_report_py_reproduces_every_committed_artifact_byte_for_byte` fails because the
     committed run artifacts move."""
+    every_reason(monkeypatch)          # v19 TRADE: these worlds give nobody a reason to trade
     w = P.tiny_world()
     p = w.persons["p_low"]
     # B12c.12: `transfer` forms on a `Needy`-classed referent and never on the rung it gives from (`distinct`), so it is offered toward `S`, the settlement above his hearth; the claim
@@ -7017,8 +7018,8 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
     assert ("transfer", "S") in base, (
         "`transfer x S` was never offered to a person who believes the hearth holds grain, so removing it proves nothing")
     # B26.07 (R04.c7): `create_record x Hh` joins beside `utter x Hh` BY THE SAME CONSTRUCTION -- its computed cell names the same `own_ledger` `holds` conjunct on `subject` (a writer holds a claim on what he writes about).
-    assert base - unplanted == {("transfer", "S"), ("utter", "Hh"), ("create_record", "Hh")}, (
-        f"the baseline claim added {sorted(base - unplanted)}: the stock claim should add `transfer x S` (the gate), and `utter x Hh` and `create_record x Hh` (a held claim to say or write) and nothing else")
+    assert base - unplanted == {("transfer", "S"), ("exchange", "S"), ("utter", "Hh"), ("create_record", "Hh")}, (      # v19 TRADE: `exchange` too is offered only from a stocked store
+        f"the baseline claim added {sorted(base - unplanted)}: the stock claim should add `transfer x S` and `exchange x S` (the gate), and `utter x Hh` and `create_record x Hh` (a held claim to say or write) and nothing else")
 
     empty_granary = plant(0)
     assert ("transfer", "S") not in empty_granary, (
@@ -8119,7 +8120,7 @@ def test_wb_the_fold_attaches_the_verdicts_reads_to_every_event_the_act_emits():
         "that outlived its fold")
 
 
-def test_wb_a_refusals_reads_land_as_a_claim_that_contradicts_and_the_candidate_goes():
+def test_wb_a_refusals_reads_land_as_a_claim_that_contradicts_and_the_candidate_goes(monkeypatch):
     """**THE ACCEPTANCE, END TO END, WITH ITS CONTROL.** A claim in the `requires` vocabulary,
     with a value that can be False, lands in a ledger, and `belief_contradicts` reads it.
 
@@ -8162,6 +8163,7 @@ def test_wb_a_refusals_reads_land_as_a_claim_that_contradicts_and_the_candidate_
     Restored, GREEN. MUTATION 2: deposit `o.predicate` as `e.kind` instead — the claim lands in
     the event-kind namespace, `LedgerReader.read` finds nothing, and it goes RED the same way.
     Restored, GREEN."""
+    every_reason(monkeypatch)          # v19 TRADE: these worlds give nobody a reason to trade
     w = _wb_world("actor", grain=0)
     p, row = w.persons["p_low"], VERB_TABLE["transfer"]
     q = Question("q:wb", "need", ("S",), "prop", classes=(("S", "Needy"), ("S", "Market")))      # B12c.12: `transfer` forms on a `Needy`-classed referent; B12c.14: `exchange` on a `Market`

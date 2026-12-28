@@ -52,3 +52,13 @@ def test_a_territory_without_iron_builds_by_an_open_road_and_not_when_it_is_cut(
     assert ("set_s_001", "lacks:iron") in why                                                       # the refusal says which material
     assert _build_smithy(monkeypatch, "S-007", ("terr_T17",))[:2] == (["site.built"], True)              # CONTROL: iron at home asks no road
     assert _build_smithy(monkeypatch, "S-001", ("terr_T17",), kept="S-007")[:2] == (["build.refused"], False)    # iron is asked where the smithy goes up, not where the works is kept
+
+
+def test_a_town_reads_each_need_as_a_level_and_a_shortage_names_its_cause_off_the_world(monkeypatch):
+    """v19 TRADE (ED-SE-0107): surplus, enough or short for food, salt, wood and iron, the cause one the world holds. A war on the iron's territory turns `enough` into `short`, saying the road."""
+    w = build_realm(0)
+    before = world_q.town_reading(w, "set_s_001")
+    assert set(before) == {"grain", "salt", "wood", "iron"} and before["iron"] == ("enough", "")
+    assert all((level == "short") == bool(why) for level, why in before.values())
+    monkeypatch.setattr(world_q, "_war_territories", lambda _w, _kinds: {"terr_T17"})
+    assert world_q.town_reading(w, "set_s_001")["iron"] == ("short", "no iron here, and no open road to any")

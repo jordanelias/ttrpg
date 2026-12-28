@@ -54,6 +54,7 @@ from ..gaps import Forbidden, Unspecified
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
 from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
+from ..state.containment import lives_in
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, belief_denies, channel_remove,
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, heard_dead, held_against, holds_kept, known_persons, ledger_names, ledger_range,
@@ -1873,28 +1874,38 @@ def _newest_stores(p: Person, rung) -> dict:
     return {k: v for k, (_key, v) in newest.items() if isinstance(v, int) and not isinstance(v, bool)}
 
 
-def _stock_kinds(p: Person, name: str, frm, to, fx: "Fixtures"):
-    """`kind` AND `return_kind` OF A TRADE, READ OFF HIS OWN `stores:` CLAIMS ABOUT ITS TWO PLACES (B12c.14, `14_VERBS_MATERIAL_B` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop `stock_sourced` from
-    the row, which reads both fixtures]): `kind` is the matter his newest claims about `frm` put highest (a positive quantity; the first kind by name among equals); `return_kind` is the matter his claims
-    about `to` put positive that his claims about `frm` put lowest (a kind he holds no claim about at `frm` counts 0; the larger stock at `to`, then the name, among equals), and never `kind` -- UNLESS his own newest `shortfall:<kind>` claim about `frm` names a kind other than `kind` (B12c.15, below), which comes first. Either falls
-    back to its fixture (`default_store_kind`, `default_return_kind`) when he holds no such claim, so a trader with no news offers and asks what the fixtures name. So a trader offers what his place has
-    and asks for what it lacks. `name` is the operand asked for."""
-    here, there = _newest_stores(p, frm), _newest_stores(p, to)
-    stocked = sorted((k for k, v in here.items() if v > 0), key=lambda k: (-here[k], k))
-    kind = stocked[0] if stocked else fx.get("default_store_kind")
-    if name == "kind":
-        return kind
-    # B12c.15 (`U5d_SE_owed_edits` §7, R-PES-SE-09): A KIND HIS OWN RUNG WAS SHORT OF AT THE LAST MATTER NAMES `return_kind` BEFORE THE `stores:` COMPARISON DOES. It is his own newest `shortfall:<kind>`
-    # claim about `frm` (`_from_shortfall_about`, B12c.12's reader: the larger shortfall, then ledger position, among the kinds one write recorded), never `World._subsistence_shortfall`, which is census-only.
-    # [ASSUMPTION; medium; Jordan to correct; revert: delete this branch, which leaves B12c.14's reading] The order is §7's "a kind its ladder was short of" being the more specific reading; the rung is `frm`,
-    # the one claim MATTER writes on a larder, so a person standing in a hearth under a short settlement holds none about his own rung and reads the stores. It is never `kind` (a kind traded for itself
-    # is declined), so then it falls through to the comparison below.
-    short = _from_shortfall_about(p, frm, "kind")
-    if short is not None and short != kind:
-        return short
-    wanted = sorted((k for k, v in there.items() if v > 0 and k != kind), key=lambda k: (here.get(k, 0), -there[k], k))
-    return wanted[0] if wanted else fx.get("default_return_kind")
+def _giving_store(p: Person, seat: Optional[str]) -> Optional[str]:
+    """v19 TRADE: THE STORE A PERSON CAN GIVE FROM: the treasury of the seat the act is exercised through; else where he stands if he lives there or holds it, else his home."""
+    if seat is not None:
+        return treasury_of(p, seat)
+    here = containing_rung_of(p)
+    if here is None:      # nowhere, so nothing to give from
+        return None
+    return here if any(t.live and t.object == here and t.kind in ("hold", "reside") for t in p.tenures) else lives_in(p)
 
+
+def _spare(p: Person, place, kind: str) -> Optional[int]:
+    """What `p` knows `place` holds of `kind` past what it needs (negative: how short it is); `None` where he has not heard both."""
+    need, stock = _newest_of(p, place, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, place).get(kind)
+    return stock - need if isinstance(need, int) and isinstance(stock, int) else None
+
+
+def _trade(p: Person, frm, to, fx: "Fixtures") -> Optional[tuple]:
+    """v19 TRADE: A TRADE IS MADE FOR A REASON OF HIS OWN -- `(kind, return_kind, amount)`, or `None`. He asks only for what his own store is known to be short of and the other is known to
+    hold past its need; he gives only what his own holds past its need (the most of it); the amount is the least of what is short, what he can spare and what they can.
+    [ASSUMPTION; medium; Jordan to correct]."""
+    if frm is None or to is None:
+        return None
+    kinds = sorted(fx.get("subsistence_weight"))
+    wanted = [(min(-mine, theirs), k) for k in kinds if (mine := _spare(p, frm, k)) is not None and mine < 0 and (theirs := _spare(p, to, k)) is not None and theirs > 0]
+    if not wanted:
+        return None
+    short, back = max(wanted)
+    given = [(mine, k) for k in kinds if k != back and (mine := _spare(p, frm, k)) is not None and mine > 0]
+    if not given:
+        return None
+    spare, kind = max(given)
+    return kind, back, min(short, spare)
 
 def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures",
                     seat: Optional[str] = None, held: Optional["Claim"] = None,
@@ -2050,7 +2061,8 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
             return v
     # B12c.14: AND A CLASSED ROW THAT DECLARES `stock_sourced` READS `kind` AND `return_kind` OFF HIS CLAIMS ABOUT WHERE HE GIVES FROM AND THE PLACE HE TRADES WITH (`subject`, the referent rung).
     if name in stock_sourced:
-        return _stock_kinds(p, name, treasury_of(p, seat) if seat is not None else containing_rung_of(p), subject, fx)
+        trade = _trade(p, _giving_store(p, seat), subject, fx)
+        return None if trade is None else trade[0 if name == "kind" else 1]
     # What the act is ABOUT -- three cell-side names for the one thing the person was asked about
     # (`subject` answered above, before the document the question is about could re-aim it).
     if name == "to":
@@ -2062,15 +2074,18 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     # the document supplies. See `containing_rung_of`, and register row `H-94`. THROUGH A SEAT the
     # actor's position is the seat's, so `from` is its rung (`treasury_of`, `H-160` limit 1).
     if name == "from":
-        src = treasury_of(p, seat) if seat is not None else containing_rung_of(p)
-        # B11F1.09: A ROW THAT SOURCES ITS `kind` OFF A SHORTFALL GIVES ONLY FROM A RUNG HIS OWN LEDGER HOLDS A POSITIVE `stores:<kind>` CLAIM OF -- else no candidate, not one the fold refuses (`transfer.refused`, stores).
-        if shortfall_sourced and src is not None and _newest_stores(p, src).get(_derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced, stock_sourced), 0) <= 0:
-            return None
-        return src
+        if not (shortfall_sourced or stock_sourced):      # a `from` that moves no store (`petition`'s: the ground the plea rose from) is where he acts from
+            return treasury_of(p, seat) if seat is not None else containing_rung_of(p)
+        src = _giving_store(p, seat)
+        kind = _derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced, stock_sourced)
+        return src if src is not None and _newest_stores(p, src).get(kind, 0) > 0 else None      # v19 TRADE: offered only from a store he keeps and knows to hold it
     # Values the design states no number for. `H-94`, declared / defaulted / swept.
     if name == "kind":
         return (store_kind_of(p, q, subject) if on_referent else None) or fx.get("default_store_kind")
     if name == "amount":
+        if stock_sourced:
+            trade = _trade(p, _giving_store(p, seat), subject, fx)
+            return None if trade is None else trade[2]
         # v17 OFFER/1: A ROW THAT TAKES FROM ITS SUBJECT (a levy: `takes_from_subject`) ASKS WHAT THE TAKING STORE IS SHORT OF, THE SEAT'S RUNG (else where he stands): the newest shortfall
         # claim he holds about it for the matter the act takes (`_from_shortfall_about`, `transfer`'s reader). No such claim leaves the fixture's one unit.
         # LIMITS, read not fixed [ASSUMPTION; Jordan to correct]: each larder offered is asked the whole shortfall, so several levies can exceed the need; and the claim is read as it stands, not netted against newer stock news about the taking rung.

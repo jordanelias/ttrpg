@@ -2221,6 +2221,52 @@ def season_factor_of(w: World, territory: Optional[str] = None, tick: Optional[i
     return base * (1 if band is None else SEASON_BAND_FACTORS[band]) * season_term(w, "yield", tick) * scale
 
 
+def town_reading(w: World, rung_id: str) -> dict:
+    """v19 TRADE (ED-SE-0107): `{kind: (level, cause)}` for a settlement -- `level` is `"surplus"`, `"enough"` or `"short"`; `cause` is one line off what the world holds, and `""`
+    where the town is not short. SHORT: the next draw leaves its people unfed of the kind (`demanded` past `delivered`), or a material it cannot get (`without_material`). SURPLUS: a year's
+    food at home (`SEASONS_OF_YEAR` of need), or a territory with `lots` of a material. A Query: it writes nothing, and names no cause the world does not record."""
+    need, fed = demanded(w, rung_id), delivered(w, rung_id)
+    terr = enclosing_territory(w, rung_id)
+    out: dict = {}
+    for kind in sorted(w.fixtures.get("subsistence_weight")):
+        stock, want = (w.rungs[rung_id].stores or {}).get(kind, 0), need.get(kind, 0)
+        if want - fed.get(kind, 0) > 0:
+            out[kind] = ("short", _short_cause(w, rung_id, terr, kind))
+        else:
+            out[kind] = ("surplus" if stock >= len(SEASONS_OF_YEAR) * want and stock > 0 else "enough", "")
+    levels = geo_data.material_levels().get(territory_id_of(terr), {})
+    for material in MATERIALS:
+        why = without_material(w, rung_id, material)
+        out[material] = ("short", why) if why else ("surplus" if levels.get(material) == "lots" else "enough", "")
+    return out
+
+
+def _short_cause(w: World, rung_id: str, terr: Optional[str], kind: str) -> str:
+    """The first thing on record that bears on `rung_id` going without `kind`, in the order a player would look: the road, the works that yield it, the harvest, a levy, an army, the ground."""
+    reach = _beyond_towns(w)
+    if rung_id in reach and reach[rung_id] is None:
+        return "war has cut its road"
+    under = {terr, *descendants(w, terr)} if terr is not None else {rung_id}
+    yielding = [x for x in w.sites.values() if x.rung in under and kind in (SITE_YIELD.get(x.kind) or {})]
+    worn = sorted(x.id for x in yielding if x.condition < w.fixtures.get("condition_scale"))
+    if worn:
+        return f"the {w.sites[worn[0]].kind} at {w.sites[worn[0]].rung} is damaged"
+    last = harvest_tick(w)
+    if kind in GROWN_KINDS and yielding and last is not None and SEASON_BAND_FACTORS.get(season_band_of(w, terr, last), 1) < 1:
+        return "the last harvest was poor"
+    since = w.tick - len(SEASONS_OF_YEAR)
+    for _i, e in reversed(w.log.of_kinds(("requisition.taken",))):
+        act = causing_act(w, e)
+        if e.tick > since and act is not None and subject_of(act) == rung_id:
+            return "it was levied"
+    seats = set(ancestry(w, rung_id))
+    if any(treasury in seats for _units, treasury in away(w).values()):
+        return "an army abroad eats from the stores above it"
+    if not yielding:
+        return f"there is no ground for {kind} here"
+    return "nothing on record explains it"
+
+
 def _site_rungs(w: World) -> list:
     """Every rung some Site stands on that `w.rungs` holds, sorted: the rungs `settlements.produce` yields
     at (a rung with no Site yields nothing, and a Site's rung that is not in `w.rungs` was never iterated).
