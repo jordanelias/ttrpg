@@ -5,6 +5,7 @@ from engine.season.data import claims_seed
 from engine.season.decision import assemble
 from engine.season.decision.options import opening_set
 from engine.season.queries import world_q
+from engine.season.tests._forgery_use import give_a_use
 
 
 def _documents():
@@ -26,6 +27,8 @@ def test_each_document_is_held_by_its_holder_who_may_copy_it_and_is_absent_from_
         assert [t.subject for t in world.tenures if t.kind == "hold" and t.live and t.object == rid] == [pid], row.id
         assert world.class_of(row.record["content"]["terms"]), f"{row.id}: its subject is nothing in the world"
         person = world.persons[pid]
+        others = sorted(p for p, x in world.persons.items() if p != pid and not x.is_cohort)
+        give_a_use(world, pid, others[0], others[1])        # FORGERY: a holder forges only for a use
         assert rid in _offered(world, person, "forge"), f"{row.id}: its holder is not offered to copy it"
         assert rid not in world_q.writs_addressed(world, person), f"{row.id}: its holder is ordered by it"
         checked += 1

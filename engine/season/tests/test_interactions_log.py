@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from engine.season.data.verbs import DELIVERY_SOURCED, GUARD_VERB, TERMS_DRAFTED
+from engine.season.data.verbs import DELIVERY_SOURCED, GUARD_VERB, TERMS_DRAFTED, VERB_TABLE
 
 from ..harness import interactions as I
 from ..queries import person_q, world_q
@@ -118,7 +118,8 @@ def _arm(mp) -> None:
 
 
 #: WOUNDS: seeds read beside `FINDING_SEED` for the road to a court, which any one season may not offer: it is read over them together, not on one picked seed.
-ROAD_SEEDS = (2, 3)
+ROAD_SEEDS = (1, 8)   # v19 RE-PICK (challenges, courts and offers merged): over seeds 0-11, two seasons, people ride to a court at 1, 5, 6, 7, 8, 9 and 11; no act unmatched at any
+ROAD_SEASONS = 2      # v19 COURT: a court is called only where something waits, so rides are few: season one of these seeds has none
 
 
 def test_the_re_read_table_is_the_choosers(season_one):
@@ -132,7 +133,7 @@ def test_the_re_read_table_is_the_choosers(season_one):
     _arm(mp)
     try:
         for seed in ROAD_SEEDS:
-            more = [r["table_check"] for r in I.run(seed, FINDING_SEASONS)[2] if r["kind"] == "deliberation" and r["table_check"]]
+            more = [r["table_check"] for r in I.run(seed, ROAD_SEASONS)[2] if r["kind"] == "deliberation" and r["table_check"]]
             assert sum(t["unmatched"] for t in more) == 0, seed
             roads += [t["to_court"] for t in more]
     finally:
@@ -146,8 +147,9 @@ def test_the_re_read_table_is_the_choosers(season_one):
     assert acts
     # each is traced to a deliberation of the person who did it and to a candidate of that verb which he chose, an act of a meeting put off to a later day among them
     chose = {r["i"]: r["actor"] for r in delib}
-    # v19 AGREEMENTS: the hand-over packed behind a drawing is traced to the drawing's own candidate
-    assert all(chose[r["deliberation"]] == r["actor"] and r["candidate"]["chosen"] and (r["candidate"]["verb"] == r["verb"] or (r["candidate"]["verb"] in TERMS_DRAFTED and r["verb"] in DELIVERY_SOURCED)) for r in acts)
+    # v19 AGREEMENTS: the hand-over packed behind a drawing is traced to the drawing's own candidate; FORGERY: and behind a forgery, which is handed over the same way
+    handing = TERMS_DRAFTED | {v for v, row in VERB_TABLE.items() if row.how == "drafting"}
+    assert all(chose[r["deliberation"]] == r["actor"] and r["candidate"]["chosen"] and (r["candidate"]["verb"] == r["verb"] or (r["candidate"]["verb"] in handing and r["verb"] in DELIVERY_SOURCED)) for r in acts)
 
 
 @pytest.mark.stretches(2)
