@@ -9,7 +9,7 @@ from modules.mass_battle.config import *
 from modules.mass_battle.geometry import *
 from modules.mass_battle.troop_types.table import carry_factors_of
 
-__all__ = ['ADJACENT_FILE', 'carry_fatigue', '_erode_cell_morale_from_damage', '_apply_with_spill', '_ColBlock', 'build_column_grid', '_engaged_cols', '_engaged_cells', 'slot_of', 'distribute_casualties', 'distribute_casualties_cellwise', 'sync_col_grid', 'column_stamina_share', 'column_exhausted', '_defender_depth', 'update_stamina', 'apply_to_subunit', 'file_key', 'file_keys']
+__all__ = ['ADJACENT_FILE', 'carry_fatigue', '_erode_cell_morale_from_damage', '_apply_with_spill', '_ColBlock', 'build_column_grid', '_engaged_cols', '_engaged_cells', 'slot_of', 'dice_name', 'distribute_casualties', 'distribute_casualties_cellwise', 'sync_col_grid', 'column_stamina_share', 'column_exhausted', '_defender_depth', 'update_stamina', 'apply_to_subunit', 'file_key', 'file_keys']
 
 class _ColBlock:
     """One file of a unit's formation: a depleting troop density + stamina + depth (live rank count). `col` is the file's key
@@ -47,6 +47,11 @@ def slot_of(unit, atom):
         if u is atom:
             return i
     raise ValueError("percell.slot_of: the unit is not one of the army's units")   # a bare next() would leak StopIteration into a caller's generator
+
+
+def dice_name(unit, atom):
+    """Who `atom` of the army `unit` is, in the key of a draw it owns: its army's side and name and its own slot, never which army was handed over first."""
+    return f"{unit.faction}|{unit.name}|{slot_of(unit, atom)}"
 
 
 def file_keys(unit, atom, cids):

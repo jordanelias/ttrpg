@@ -778,7 +778,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         unit_b.terrain_def_d += def_d
     unit_a.max_bouts = unit_b.max_bouts = max_bouts    # the field's length, which a route's budget is measured by (`Unit._route_speed_budget`)
 
-    ticks, broke, bouts, dropped = 0, [], 0, 0.0
+    ticks, broke, bouts = 0, [], 0
     on_window, taken, unresolved = _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools, duel, duel_inputs)    # B20.03/B20.04: no decider and nothing listed, no window
     with rngsource.using(rng), tracing(spatial=False) as trace:    # B20.05: opened here, closed before this returns; the report reads it (`_report`)
         # [B19.22] A FIELD IS BOUTS WITH LULLS, and this is the one loop of them (`resolve_field` is `_run_and_grade`'s only caller).
@@ -794,7 +794,6 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
             ran = run_battle(unit_a, unit_b, max_ticks=18, on_window=on_window)   # [JUSTIFIED: the bout's tick bound is unchanged from before B20.03 (`max_ticks=18`); `on_window` is the only new argument]
             bouts, ticks = bout, ticks + ran['turns']
             broke += [b for b in ran['broke'] if b not in broke]
-            dropped += ran['truncated_troops']    # B20.07 (R-29): `run_battle`'s battle-scoped count; `ran` is the last bout's alone
             if (unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied   # B19.58: a rallied side left the field and does not re-enter it
                     or unit_conceded(unit_a) or unit_conceded(unit_b)):
                 break
@@ -815,10 +814,10 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
     first = tuple(next((credit[i] for who, i in ran['broke'] if who == side and i < len(credit)), None)
                   for side, (_parts, credit) in zip('AB', named))
     return _grade(unit_a, unit_b, scale, ran['turns'], tuple(parts for parts, _credit in named), first, bouts=bouts, interventions=tuple(taken),
-                  report=_report(trace, unit_a, unit_b, scale, dropped, bouts), unresolved_contacts=tuple(unresolved))
+                  report=_report(trace, unit_a, unit_b, scale, bouts), unresolved_contacts=tuple(unresolved))
 
 
-def _report(trace, unit_a, unit_b, scale, dropped=0.0, bouts=1):
+def _report(trace, unit_a, unit_b, scale, bouts=1):
     """B20.05 (SCN §D): the field's `FieldReport`, read off the engine's own trace (`resolution.tracing()`, opened by `_run_and_grade` over the
     whole field): what each phase cost each side. Pure reading, no draw. A phase is six ticks (`TICKS_PER_PHASE`), `(tick - 1) // 6`, and the phases of
     every bout fold onto the same three. `casualty` events (an attributed hp loss, melee, volley or pursuit) give a side's loss, summed to a phase and
@@ -826,8 +825,7 @@ def _report(trace, unit_a, unit_b, scale, dropped=0.0, bouts=1):
     named broken, `battle_loop._note_breaks`) its parts broken; `melee` events (one per exchange, in the tick the last `tick` event opened) their
     two `arc` fields (a side's mean octagon multiplier over its contact cells), a phase's mean of them at the flank's multiplier or above being a side
     struck on the flank or rear (`_flanked`). B20.06: `order` events (a standing order applied) give `orders_fired`, `(tick, unit, trigger)`
-    in the order applied, the unit named as a window names it (`_unit_labels`). The phases run from 0 to the last one the trace has an event in; a field with none has no phases. B20.07 (R-29): `dropped` is `run_battle`'s `truncated_troops`
-    summed over the field's bouts (troops in depth groups past `MAX_SUB_PHASES`, which fight no tick), `truncated_troops` its nearest whole number.
+    in the order applied, the unit named as a window names it (`_unit_labels`). The phases run from 0 to the last one the trace has an event in; a field with none has no phases.
     B20.23 (27_MB_C 27C-1; 26 §3): `draw` events (a named draw, B19.06's sites) give `draws`, `(bout, tick, side, unit, kind, band)` in the order they fell, the
     bout counted by the `bout` event `_run_and_grade` opens each with (a draw before the first is bout 1: none is); `minutes` is `bouts` times the troop file's
     `deployment.scale.bout_minutes`. The pair's roll and the cells' breakpoints are no `draw` event and so are not listed (B19.06 traced the named sites only)."""
@@ -876,7 +874,7 @@ def _report(trace, unit_a, unit_b, scale, dropped=0.0, bouts=1):
     return FieldReport(phases=tuple(
         PhaseSummary(phase, attacker=(ends[phase, 'A'], broke.get((phase, 'A'), 0)), defender=(ends[phase, 'B'], broke.get((phase, 'B'), 0)),
                      flanked=tuple(_flanked(arcs.get((phase, side))) for side in 'AB')) for phase in range(last + 1)),
-        orders_fired=tuple(fired), truncated_troops=round(dropped), draws=tuple(drawn),
+        orders_fired=tuple(fired), draws=tuple(drawn),
         minutes=bouts * _table.deployment()['scale']['bout_minutes'])
 
 

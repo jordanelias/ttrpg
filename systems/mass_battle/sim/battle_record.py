@@ -85,10 +85,9 @@ def build_input(cfg: dict, attacker: dict, defender: dict, terrain: str = 'open_
 def _snap(army) -> dict:
     units = []
     for i, s in enumerate(army.units):
-        body = getattr(s, '_node_facing', None)
         cells = []
         for cid, (r, c) in zip(s.cell_ids(), s.cells_float()):
-            f = s.cell_facing_vec.get(cid, body) or (s.advance_dir, 0)
+            f = s.cell_heading(cid)
             cells.append((cid, r, c, s.cell_troops.get(cid, 0.0), f[0], f[1]))
         units.append({'i': i, 'name': s.name or f'unit{i}', 'type': s.troop_type, 'routed': bool(s.routed),
                       'disordered': bool(s.disordered), 'yielding': bool(s.yielding or s.gave_ground),

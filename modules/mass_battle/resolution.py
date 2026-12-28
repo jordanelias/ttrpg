@@ -49,14 +49,14 @@ def tracing_on():
     return _SCOPED_TRACE.get() is not None
 
 # [canonical: Jordan ruling 2026-08-25 "TN7 always. Never change TN anywhere ever." — ED-IN-0196]
-def roll_pool(n, tn=7):
+def roll_pool(n, tn=7, rng=None):
     """One pool roll: the ONE sampler's draw (`sigma_leverage.roll_net_continuous`, A-5; the bell curve every
     provider draws from), on the generator `rngsource` scopes to the battle. The pool is taken as it is above the
     module's one-die minimum (PP-273) -- a fractional pool rolls as the fraction it is, with no second rule below
     one die: that is the owner's. `tn` is retained for call-signature compatibility and ASSERTED, not honoured."""
     # [canonical: Jordan ruling 2026-08-25 "TN7 always. Never change TN anywhere ever." — ED-IN-0196]
     assert tn == 7, f"TN is 7. Always. (Jordan, 2026-08-25) — got {tn}; a varying difficulty is an Ob."
-    return roll_net_continuous(max(1, n), rng=rngsource.get())
+    return roll_net_continuous(max(1, n), rng=rngsource.get() if rng is None else rng)
 
 def _morale_sigma(u, atom=None):
     # Graded morale effectiveness as a delta-sigma: 0 at full morale, down to -MORALE_SIGMA_SCALE near rout.

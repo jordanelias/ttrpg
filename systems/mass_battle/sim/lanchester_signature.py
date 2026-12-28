@@ -260,36 +260,25 @@ def _rout_disabled():
 def _melee_pair_counter(diag):
     """[B19.09] Count the melee pairs the engine resolves inside the block, into `diag`.
 
-    Wraps the two resolvers on `orchestration`, where `run_battle` looks them up AT CALL TIME (its own
+    Wraps the resolver on `orchestration`, where `run_battle` looks it up AT CALL TIME (its own
     docstring: a patch there is seen), and counts the `pairs` each tick hands them: the contacts the
     tick resolves as melee. Pure observation: the wrapped call's arguments and result pass through
-    untouched. Only the outermost call counts, so a cascading resolver that calls the plain one is one
-    tick, not two. Counting the resolver's INPUT, not a trace event inside it, keeps the count honest
-    when the melee pair's body is rewritten (B19.10-B19.12 move and replace it; the resolvers stay).
+    untouched. Counting the resolver's INPUT, not a trace event inside it, keeps the count honest
+    when the melee pair's body is rewritten (B19.10-B19.12 move and replace it; the resolver stays).
     Restores unconditionally.
     """
-    names = ('resolve_engagements_cascading', 'resolve_engagements')
-    saved = {n: getattr(_orch, n) for n in names}
-    depth = [0]
+    real = _orch.resolve_engagements
 
-    def _wrap(fn):
-        def counted(unit_a, unit_b, pairs, *args, **kwargs):
-            if depth[0] == 0 and pairs:
-                diag['melee_ticks'] += 1
-                diag['melee_pairs'] += len(pairs)
-            depth[0] += 1
-            try:
-                return fn(unit_a, unit_b, pairs, *args, **kwargs)
-            finally:
-                depth[0] -= 1
-        return counted
-    for n in names:
-        setattr(_orch, n, _wrap(saved[n]))
+    def counted(unit_a, unit_b, pairs, *args, **kwargs):
+        if pairs:
+            diag['melee_ticks'] += 1
+            diag['melee_pairs'] += len(pairs)
+        return real(unit_a, unit_b, pairs, *args, **kwargs)
+    _orch.resolve_engagements = counted
     try:
         yield diag
     finally:
-        for n in names:
-            setattr(_orch, n, saved[n])
+        _orch.resolve_engagements = real
 
 
 def _trajectory(big_tier, small_tier, unit_type, stance, diag=None, instructions=()):

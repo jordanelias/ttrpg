@@ -4,7 +4,7 @@
 measured table and a handed-in `z`. `resolve_melee_pair` (moved out of `resolve_engagements` at B19.10, ED-1043) builds the two vectors
 of one contact per tick (B19.12, MBA-04 step 2: `contact_vector`, the builder) and draws each side's casualties: the pool, the sigma
 head, the opposed degree and the degree-to-damage table left the melee pair here. EVERY CELL IN CONTACT ROLLS FOR ITSELF (ED-MB-0167,
-`_side_rolls` / `cell_felled`), keyed `(field, bout, tick, pair, side, cell)` on the field's `Draw` (`contact_key`, A-30), so it takes
+`_side_rolls` / `cell_felled`), keyed `(field, bout, tick, striker, struck, cell)` on the field's `Draw` (`contact_key`, A-30), so it takes
 nothing from the field's stream and a change elsewhere never re-keys it. `pursuit_damage` is a pursuing body's attack on a routed army (B19.58: the plain contact draw from the rear, on its own key `pursuit_z`). `_momentum_speed`,
 `_cell_damage_weights` and `_accum_cell_damage` are the helpers the pair's block calls (`_momentum_speed` is also called by `orchestration._pair_reads`): they moved with it so this module imports
 nothing from `orchestration` (no cycle). A flag or a value read here is read from THIS module's namespace: a test or an instrument that
@@ -19,10 +19,10 @@ from modules.mass_battle import rngsource  # single owner of engine randomness (
 from modules.mass_battle.config import *
 from modules.mass_battle.core import contact_table  # the measured felling chances the draw reads (passed in as `table`)
 from modules.mass_battle.core.attrition import engaged_files
-from modules.mass_battle.core.exchange import _pair_troops, _support_at, ranks_behind
+from modules.mass_battle.core.exchange import _support_at, ranks_behind
 from modules.mass_battle.geometry import looks_at
 from modules.mass_battle.equipment.armour import TIERS as _ARMOUR_TIERS, dr_vs_piercing
-from modules.mass_battle.percell import _defender_depth, column_stamina_share, file_keys, slot_of
+from modules.mass_battle.percell import _defender_depth, column_stamina_share, dice_name, file_keys, slot_of
 from modules.mass_battle.resolution import _morale_sigma, roll_pool, trace_event
 from modules.mass_battle.troop_types.registry import is_mounted
 from modules.mass_battle.troop_types.table import loadout_for_names, matchup_row, side_arm_of, side_hand_of, WILDCARD, PURSUIT
@@ -139,12 +139,12 @@ def commitment(atom):
     return STANCE_COMMITMENT.get(atom.eff_stance, 0)
 
 
-def contact_key(bout, t, slot_a, slot_b, side, cell):
+def contact_key(bout, t, striker, slot_d, cell):
     """The keyed draw of ONE CELL's blows in one contact in one tick (ED-MB-0167: each cell in contact rolls individually): the field's
-    `Draw` key re-mixed with `contact|bout|tick|pair|side|cell` (`draw.H2`). One key per purpose (A-30): it takes nothing from the field's
+    `Draw` key re-mixed with `contact|bout|tick|striker|struck|cell` (`draw.H2`). One key per purpose (A-30): it takes nothing from the field's
     stream, so a replay reproduces the tick and no other draw re-keys it. `bout` is the army's `run_battle` count (`battle_loop.run_battle`
-    bumps it), `slot_a`/`slot_b` the two bodies' places in their armies, `side` the receiving side, `cell` the striking cell's id."""
-    key = _draw.H2(rngsource.get().key, f"contact|{bout}|{t}|{slot_a}|{slot_b}|{side}|{cell[0]},{cell[1]}")
+    bumps it), `striker` the body that strikes, named by its army (`percell.dice_name`), `slot_d` the struck body's place in the other army, `cell` the striking cell's id."""
+    key = _draw.H2(rngsource.get().key, f"contact|{bout}|{t}|{striker}|{slot_d}|{cell[0]},{cell[1]}")
     return _draw.seeded(key)
 
 
@@ -179,16 +179,14 @@ def cell_felled(vec, table, rng):
 
 
 def contact_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_front, a_share, fight_a,
-                   exposure_d, levels_d, side_on_d=False, side_on_a=False, support_a=None):
+                   exposure_d, levels_d, side_on_d=False, side_on_a=False, support_a=1.0):
     """The matchup vector of receiving side `d` of one contact (MBA §1.1; the builder MBA-04 step 2 names, "which state is which
     field"):
       `arm_a`, `armour_d`, `skill_a`, `skill_d`, `arm_d`, `armour_a` -- `fighter` of the two bodies, each told whether this contact is on its own flank or rear (`side_on_*`);
       `rounds_d` -- `1 + (K - 1) x (1 - s)`, `s` the column stamina share of d's contact files (`percell.column_stamina_share`, the one
           ledger), `K` the table's last round: a fresh front fights its first round, a spent one its K-th;
-      `support_a` -- `(front + support) / front` of the attacker in this contact (`exchange._pair_troops`: its contact cells' men and its
-          depth-weighted ranks behind, `support_weight`): 1 for a one-rank front, more where ranks behind reach; 0 for a body with no
-          fighting men (`fights`). The caller that rolls cell by cell hands in the pair's figure: the ranks behind back the contact, not
-          one cell of it;
+      `support_a` -- `(front + support) / front` of the striking cell: its men and the depth-weighted men behind it (`exchange.ranks_behind`,
+          `support_weight`), handed in by the caller; 1 where nobody backs it, as in a chase, where every cell is in contact;
       `exposure_d`, `levels_d` -- the caller's (they need both bodies' arcs, postures and the charge read of the pair);
       `frontage` -- the men of the two fronts facing each other, counted on the ATTACKER's front: `engaged_files` of a's contact cells
           (each at `1 / m` of the pairs it is in; on the field path a's own engaged width): each of a's front men fights one duel a
@@ -202,8 +200,6 @@ def contact_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_
     arm_d, armour_d, skill_d = fighter(atom_d, side_on_d)
     k = contact_table.rounds_k()
     s = column_stamina_share(unit_d, file_keys(unit_d, atom_d, d_cells))
-    if support_a is None:
-        support_a = _support_ratio(atom_a, a_cells, atom_d, d_cells, fight_a, side_on_a)
     men_d = engaged_files(d_cells, atom_d, None, d_share)
     frontage = engaged_files(a_cells, atom_a, a_front, a_share)
     return ContactVector(arm_a=arm_a, armour_d=armour_d, skill_a=skill_a, skill_d=skill_d, rounds_d=1.0 + (k - 1) * (1.0 - s),
@@ -211,13 +207,8 @@ def contact_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_
                          arm_d=arm_d, armour_a=armour_a)
 
 
-def _support_ratio(atom_a, a_cells, atom_d, d_cells, fight_a, side_on):
-    front_a, engaged_a = _pair_troops(atom_a, a_cells, atom_d, d_cells, side_on)
-    return engaged_a / front_a if fight_a and front_a > 0 else 0.0
-
-
 def _side_rolls(atk, unit_atk, a_cells, a_links, a_widths, a_share, fight_a, a_mods, dfd, unit_d, d_cells, d_share, d_mods,
-                d_weights_red, exposure_base, levels_d, bout, t, slot_a, slot_b, side, store):
+                d_weights_red, exposure_base, levels_d, bout, t, store):
     """Every cell of the striking body in this contact rolls for itself (ED-MB-0167) against the cells IT touches: their own facing
     (`d_mods`, the octagon arc) sets the exposure, their own files' fatigue the round. A broken cell strikes nobody. The felled are
     written on the touched cells (`store`, `_accum_cell_damage`), and the total returned."""
@@ -226,6 +217,7 @@ def _side_rolls(atk, unit_atk, a_cells, a_links, a_widths, a_share, fight_a, a_m
     troops = atk.cell_troops
     if a_links is None:   # a contact that names its cells and no links (a hand-built pair): every one of them touches every one
         a_links = {c: d_cells for c in a_cells}
+    striker, slot_d = dice_name(unit_atk, atk), slot_of(unit_d, dfd)
     total, apos, dpos = 0.0, atk.cell_positions(), dfd.cell_positions()
     for c in sorted(set(a_cells)):
         if troops.get(c, 0.0) <= 0 or (broken is not None and broken(c)):
@@ -245,7 +237,7 @@ def _side_rolls(atk, unit_atk, a_cells, a_links, a_widths, a_share, fight_a, a_m
         vec = contact_vector(dfd, unit_d, targets, d_share, atk, unit_atk, [c],
                              None if a_widths is None else a_widths.get(c, 0.0), a_share, fight_a,
                              exposure_base * arc, levels_d, side_on_d, side_on_a, support_a=support)
-        felled = cell_felled(vec, contact_table, contact_key(bout, t, slot_a, slot_b, side, c))
+        felled = cell_felled(vec, contact_table, contact_key(bout, t, striker, slot_d, c))
         total += felled
         if store is not None:
             _accum_cell_damage(store, dfd, _cell_damage_weights(dfd, mods, d_weights_red), felled)
@@ -337,6 +329,8 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
     if c_a or c_b:
         on_b.append(c_a * LEVEL_INTENT_OFFENSE + c_b * LEVEL_INTENT_DEFENSE)
         on_a.append(c_b * LEVEL_INTENT_OFFENSE + c_a * LEVEL_INTENT_DEFENSE)
+    if atom_a.overextended: on_b.append(-OVEREXTEND_PENALTY)   # chasing a feigned flight, out of order: −2D, a skill step a die
+    if atom_b.overextended: on_a.append(-OVEREXTEND_PENALTY)
     # [MB-05] A.9 terrain dice (`Army.terrain_off_d`/`terrain_def_d`, set by `massbattle._run_and_grade`): a side's own offence dice,
     # less the enemy's defence dice. Guarded so an untouched pair adds nothing.
     _ta = unit_a.terrain_off_d - unit_b.terrain_def_d
@@ -387,14 +381,12 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
     p["stamina_scale_b"] = exp_b / EXPOSURE_BASE if EXPOSURE_BASE else 1.0
     a_share, b_share = p.get("a_share"), p.get("b_share")
     bout = getattr(unit_a, '_bout', 0)
-    slot_a = slot_of(unit_a, atom_a)
-    slot_b = slot_of(unit_b, atom_b)
     # [ED-MB-0167] Each cell in contact rolls for itself; no one draw decides a pair. `cas_a` is what B's cells felled of A's.
     cas_a = _side_rolls(atom_b, unit_b, p["b_cells"], p.get("b_links"), p.get("b_widths"), b_share, fight_b, _b_cm, atom_a, unit_a,
-                        p["a_cells"], a_share, _a_cm, _red, base_a, on_a, bout, t, slot_a, slot_b, 'A',
+                        p["a_cells"], a_share, _a_cm, _red, base_a, on_a, bout, t,
                         cell_dmg_a if MB_CELL_DAMAGE else None)
     cas_b = _side_rolls(atom_a, unit_a, p["a_cells"], p.get("a_links"), p.get("a_widths"), a_share, fight_a, _a_cm, atom_b, unit_b,
-                        p["b_cells"], b_share, _b_cm, _red, base_b, on_b, bout, t, slot_a, slot_b, 'B',
+                        p["b_cells"], b_share, _b_cm, _red, base_b, on_b, bout, t,
                         cell_dmg_b if MB_CELL_DAMAGE else None)
     trace_event('melee', exp_a=round(exp_a, 4), exp_b=round(exp_b, 4),
                 cas_a=round(cas_a, 2), cas_b=round(cas_b, 2), arc_a=round(arc_a, 4), arc_b=round(arc_b, 4))   # B20.05: the arcs, read by the field's report (`flanked`)

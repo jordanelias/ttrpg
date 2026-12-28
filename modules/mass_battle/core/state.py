@@ -4,7 +4,6 @@ and rout. Pure w.r.t. modules: depends on config + duck-typed unit/atom methods 
 degrade_discipline, ...) only; imports nothing from orchestration (no cycle). Re-imported by orchestration
 via star-import.
 [canonical: mass_battle_v30.md §A.4 morale/discipline, §A.12 rout]"""
-from modules.mass_battle import rngsource  # single owner of engine randomness (see rngsource.py)
 from modules.mass_battle.config import *
 from modules.mass_battle.core.exchange import D_YIELD  # [ED-MB-0024] DG-2 yield discipline gate (single owner: core.exchange)
 from modules.mass_battle.percell import column_exhausted  # the one exhaustion reading (the column ledger, B19.07)
@@ -23,10 +22,10 @@ def _rout_resilience(atom):
     return 0.5 * disc + 0.5 * mor
 
 
-def _break_point(atom):
+def _break_point(atom, of):
     """[ED-MB-0031, Jordan 2026-07-23: routs at 15% (early) to 30% (upper).] One drawn break-point in the
-    [ROUT_ONSET_FRAC, ROUT_CAP_FRAC] casualty band, skewed by `_rout_resilience`."""
-    return ROUT_ONSET_FRAC + (ROUT_CAP_FRAC - ROUT_ONSET_FRAC) * rngsource.get().random() ** (1.0 / (0.5 + _rout_resilience(atom)))
+    [ROUT_ONSET_FRAC, ROUT_CAP_FRAC] casualty band, skewed by `_rout_resilience`, on a key of its own (`Unit.break_u`); `of` names what it is for."""
+    return ROUT_ONSET_FRAC + (ROUT_CAP_FRAC - ROUT_ONSET_FRAC) * atom.break_u(of) ** (1.0 / (0.5 + _rout_resilience(atom)))
 
 
 def _break_of_losses(atom):
@@ -41,13 +40,13 @@ def _break_of_losses(atom):
             continue
         point = atom.column_breakpoint.get(col)
         if point is None:
-            point = atom.column_breakpoint[col] = _break_point(atom)
+            point = atom.column_breakpoint[col] = _break_point(atom, f'column|{col}')
         if 1.0 - live[col] / start[col] >= point:
             for cid in atom.cell_start_troops:
                 if cid[1] == col and atom.cell_troops.get(cid, 0.0) > 0 and not atom.cell_broken(cid):
                     atom.break_cell(cid)
     if atom.rout_breakpoint is None:
-        atom.rout_breakpoint = _break_point(atom)
+        atom.rout_breakpoint = _break_point(atom, 'unit')
     return 1.0 - atom.cohesion >= atom.rout_breakpoint
 
 

@@ -6,7 +6,7 @@ troop_types.registry (stats_for), percell (build_column_grid) — and never impo
 (no cycle). Re-imported by orchestration via star-import so every Unit(...)/Army(...) call site
 is unchanged. [canonical: mass_battle_v30.md §A.3b/§A.4; derived_stats unit composition]"""
 import math
-from engine.dice_engine import fmath
+from engine.dice_engine import draw as _draw, fmath
 from modules.mass_battle import rngsource  # single owner of engine randomness (see rngsource.py)
 from dataclasses import dataclass, field
 from typing import List, Tuple, Optional, Dict, Set
@@ -425,6 +425,7 @@ class Unit:
     # morale_start (the per-subunit nominal start for degradation tracking); None inherits the Army.
     routed: bool = False
     disordered: bool = False
+    overextended: bool = False   # drawn off after a feigned flight (`orchestration.resolve_feigned_retreat`): it strikes at `OVEREXTEND_PENALTY` until the lull
     discipline_start: Optional[int] = None
     # [DG-2, designs/proposals/mass_battle_fighting_withdrawal_v1.md, Jordan-ruled "build it now"
     # 2026-07-08] A yielding subunit gives ground under pressure but keeps FIGHTING and keeps FACING
@@ -561,7 +562,7 @@ class Unit:
         # INHERITS it from its parent Army, and the back-ref `_unit` is not set until `Army.__post_init__` runs
         # -- strictly AFTER this, because the Army is constructed from an already-built subunit list. Seeding
         # here would read `eff_morale`'s no-parent fallback of 0 and give every cell morale 0.0, i.e. **born
-        # broken**: `cell_broken` is a <=0 test and `_pair_engaged_troops` excludes broken cells, so the body
+        # broken**: `cell_broken` is a <=0 test and `exchange.ranks_behind` excludes broken cells, so the body
         # would emit no combat weight and never recover (once cells exist `eff_morale` reads THEM and no
         # longer falls through to the parent scalar). Units that inherit are seeded by Army.__post_init__
         # instead.
@@ -901,7 +902,7 @@ class Unit:
         LEADING ranks (by live depth along the block's front; on an undeformed block, orig_r ascending, r=0 the front/engaged edge) are refilled toward their spawn
         prescribed density (`_cell_target`) by pulling troops FORWARD from the rear; the rearmost cells
         deplete first. So a DEEP formation sustains full front-cell density — and thus full front combat
-        pool, since `_pair_engaged_troops` weights the exchange by the actual troops in the engaged front
+        strength, since the contact draw weights the exchange by the actual troops in the engaged front
         cells — until its depth is spent, while a SHALLOW one thins at the front immediately. This is the
         reserve/rotation the depth machinery abstracts (stamina fatigue-damping), now made literal at the
         troop level: rear ranks step up as the front falls.
@@ -1814,13 +1815,6 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         else:
             self._facing = _turned((float(self.advance_dir), 0.0), fmath.atan2(across, along))
 
-    def nearest_on_line(self, at):
-        """The point of this unit's line nearest `at`: the line through its centroid, square to its front, as wide as its cells stand."""
-        (cr, cc), (fr, fc) = self.centroid(), self.front()
-        half = max(abs((p[1] - cc) * fr - (p[0] - cr) * fc) for p in self.cells())
-        y = max(-half, min(half, (at[1] - cc) * fr - (at[0] - cr) * fc))
-        return (cr - y * fc, cc + y * fr)
-
     def centroid(self):
         c = self.cells()
         if not c: return self.starting_position
@@ -2111,13 +2105,19 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 # skew toward the CAP as the body's discipline rises: a steadier body's cells hold
                 # longer before giving, mirroring _rout_resilience's treatment one scale up.
                 _d = max(0.0, min(1.0, self.eff_discipline / 6.0))  # [canonical: mass_battle_v30.md §B.2 — Discipline 1-6]
-                bp = ROUT_ONSET_FRAC + (ROUT_CAP_FRAC - ROUT_ONSET_FRAC) * (rngsource.get().random() ** (1.0 / (0.5 + _d)))
+                bp = ROUT_ONSET_FRAC + (ROUT_CAP_FRAC - ROUT_ONSET_FRAC) * (self.break_u(f'cell|{cid[0]},{cid[1]}') ** (1.0 / (0.5 + _d)))
                 self.cell_breakpoint[cid] = bp
             lost = self.cell_felled.get(cid, 0.0) / start   # men FELLED, not men gone: a cell that passes men forward has not been cut down
             if lost >= bp:
                 self.break_cell(cid)   # body-wide paths still go through erode_morale
                 broke += 1
         return broke
+
+    def break_u(self, of):
+        """The uniform behind one break-point of this unit (`of`: a cell, a column or the unit), on its own key, so it does not hang on which army is asked first."""
+        army = self._unit
+        who = '' if army is None else f"{getattr(army, '_bout', 0)}|{dice_name(army, self)}"
+        return _draw.seeded(_draw.H2(rngsource.get().key, f"break|{who}|{of}")).random()
 
     def break_cell(self, cid):
         """The one owner of a cell's break: its morale goes below zero without touching its siblings -- the whole point of a LOCAL break.

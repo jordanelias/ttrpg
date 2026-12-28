@@ -168,13 +168,13 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     # while it lived there (a patch on `orchestration.<name>` is still seen), and so that this module need not
     # import `orchestration` at load (it imports this one).
     from modules.mass_battle.orchestration import (
-        CASCADING_ENABLED, FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
+        FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
         MB_ENVELOP_SHOCK, MB_FRONTAGE_BLEND, MB_FRONTAGE_REF, MB_NODE_COHESION, PER_CELL,
         STAND, TICKS_PER_PHASE, rout_exits, captured_exits, stand_fall, stand_spread, stand_strain,
         _engaged_cols, _engaged_cells, _is_moving_atom, _unit_snapshot, apply_to_subunit, assign_targets, file_keys,
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
-        resolve_engagements, resolve_engagements_cascading, resolve_toi_and_commit, separate_all_bodies,
+        resolve_engagements, resolve_feigned_retreat, resolve_toi_and_commit, separate_all_bodies,
         sync_col_grid, trace_event, tracing_on, tracing_spatial, turn_to_face_aggressors, update_stamina, volley_phase,
     )
     # [movement-substrate review 06 — coordinate-field migration] The continuous COORDINATE FIELD requires
@@ -186,18 +186,12 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     assert (not FIELD_MOVEMENT) or MB_NODE_COHESION, \
         "FIELD_MOVEMENT=1 requires MB_NODE_COHESION=1 (the coordinate field runs on the node float path)"
     # [B19.12] The BOUT: each entry is one more engagement turn of these armies, and the contact draw's key carries it
-    # (`contact_draw.contact_key`, MBA §1.3 step 5: `(field, bout, tick, pair, side, cell)`), so a later turn -- or an instrument
+    # (`contact_draw.contact_key`, MBA §1.3 step 5: `(field, bout, tick, striker, struck, cell)`), so a later turn -- or an instrument
     # stepping the field one tick a call -- never re-reads an earlier turn's draws at the same tick number. Both armies carry it.
     unit_a._bout = unit_b._bout = max(getattr(unit_a, '_bout', 0), getattr(unit_b, '_bout', 0)) + 1
     ticks = 0
     current_phase = 0
     separate_all_bodies(unit_a, unit_b)   # an army is deployed clear of itself and of the enemy
-    # [ED-MB-0048 / A3] battle-scoped totals for the sub-phase truncation counter; see
-    # resolve_engagements_cascading. Zero on every shipped workload measured so far — the
-    # value of carrying them is that a non-zero is now READABLE rather than needing a probe.
-    trunc_groups = trunc_pairs = 0
-    trunc_troops = 0.0
-    max_groups = 0
     broke, _named = [], set()
     chasing = {}   # [B19.59] the units that left the fight to chase a broken unit, for the rest of this bout (`chase_step`)
 
@@ -245,6 +239,9 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         check_orders(unit_b, t, a_cells_set)
         chase_step(unit_a, unit_b, t, chasing)   # [B19.59] hold or chase, once a tick, before the pick (`stand.arm` on only)
         assign_targets(unit_a, unit_b)
+        for own, foe in ((unit_a, unit_b), (unit_b, unit_a)):
+            if any(getattr(a, '_feigner', False) for a in own.units):
+                resolve_feigned_retreat(foe, own, t)   # a bait has just turned: does it hold, and who is taken in
         for _c in _chasing_now(chasing).values():
             _c[0].target_atom = None             # a chasing unit fights no one
         # SIMULTANEOUS RESOLUTION — cache all target centroids BEFORE any atom moves, so both sides see each
@@ -353,16 +350,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # [canonical: Jordan design 2026-05-12 — same-cell contention rules]
         resolve_cross_side_contention(unit_a, unit_b)
         pairs = _in_fight(find_contacts(unit_a, unit_b))
-        result = (resolve_engagements_cascading(unit_a, unit_b, pairs, t=t)
-                  if CASCADING_ENABLED
-                  else resolve_engagements(unit_a, unit_b, pairs, t=t))
-        # [ED-MB-0048 / A3] Accumulate the truncation counters. `.get` because the keys exist
-        # only on the cascading path — truncation is a property of sub-phase grouping and cannot
-        # occur when CASCADING_ENABLED is off, so their absence there is correct, not a gap.
-        trunc_groups += result.get("truncated_groups", 0)
-        trunc_pairs += result.get("truncated_pairs", 0)
-        trunc_troops += result.get("truncated_troops", 0.0)
-        max_groups = max(max_groups, result.get("n_groups", 0))
+        result = resolve_engagements(unit_a, unit_b, pairs, t=t)
         # Apply Phase 2 Volley + Phase 5 Engagement damage simultaneously at Phase 6 Step 1
         # [canonical: mass_battle_v30.md §A.7 — Volley/Thread/Engagement damage applied together]
         # [B19.51, MBA-05] A volley's loss is the drawn count of men `C` (`core/volley.py`), added to `hp` (the raw troop count) as it is: the
@@ -502,7 +490,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # the rear/flank damage multiplier (ED-MB-0018) a CONTRIBUTING CAUSE of morale collapse; C3 ruled it
         # "checked against Discipline". This is that check, at the scale run_battle already commits damage at
         # (above, dmg_a/dmg_b — NOT the multi-unit loop's cross-pair post-processing (`systems/mass_battle/sim/multi.py`)). A unit flagged shocked
-        # this tick (result["shocked_a"/"shocked_b"], OR-accumulated over every engaged pair/sub-phase) rolls
+        # this tick (result["shocked_a"/"shocked_b"], OR-accumulated over every engaged pair) rolls
         # discipline_check_cascade (Ob 1, named in the trace as kind='shock'); on FAIL (does not resist), the damage it received this tick erodes
         # morale by the SAME formula the multi-unit loop's freed_attacker path uses (erosion = dmg /
         # (agg_discipline x command), via cascade_morale_hit). The sibling CHARGE-shock branches in
@@ -570,11 +558,6 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
             "a_hp_pct": round(unit_a.hp / unit_a.hp_max * 100, 1) if unit_a.hp_max else 0,
             "b_hp_pct": round(unit_b.hp / unit_b.hp_max * 100, 1) if unit_b.hp_max else 0,
             "a_morale": unit_a.morale, "b_morale": unit_b.morale,
-            # [ED-MB-0048 / A3] sub-phase truncation, battle-scoped. Not in trial_vector, so it
-            # cannot move a golden; readable by any harness that wants to know whether the
-            # MAX_SUB_PHASES bound bit during a run.
-            "truncated_groups": trunc_groups, "truncated_pairs": trunc_pairs,
-            "truncated_troops": trunc_troops, "max_groups": max_groups,
             # B17.03: the order the units broke in, `(side, unit index)` -- read by `massbattle` for `SideOutcome.broke_first`.
             "broke": broke,
             # B19.58: whether the routed side rallied, and the men each side lost to the other's pursuit (0 for the side that was not chased).

@@ -21,7 +21,7 @@ from modules.mass_battle import rngsource
 from modules.mass_battle.config import *
 from modules.mass_battle.core import contact_table
 from modules.mass_battle.core.contact_draw import fighter
-from modules.mass_battle.percell import slot_of
+from modules.mass_battle.percell import dice_name, slot_of
 from modules.mass_battle.resolution import trace_event
 from modules.mass_battle.troop_types.table import DEFAULT_MISSILE_ARM, is_mounted, volley_arm, volley_range
 
@@ -54,12 +54,12 @@ def _atom_distance(atom_a, atom_b):
     return best
 
 
-def volley_z(bout, t, side, slot_s, slot_d):
+def volley_z(bout, t, shooter, slot_d):
     """The standard normal of one body's volley in one tick (MBA §3.1 step 5): the field's `Draw` key re-mixed with
     `volley|bout|tick|shooter|target` (`draw.H2`) and read by `Draw.normal` on its own key. One key per purpose (A-30): it takes nothing from
-    the field's stream, so a replay reproduces the tick and no other draw re-keys it. `bout` is the army's `run_battle` count, `side` the
-    shooting army's side ('A' or 'B': the first or second army `volley_phase` is handed), `slot_s`/`slot_d` the two bodies' places in their armies."""
-    key = _draw.H2(rngsource.get().key, f"volley|{bout}|{t}|{side}{slot_s}|{slot_d}")
+    the field's stream, so a replay reproduces the tick and no other draw re-keys it. `bout` is the army's `run_battle` count, `shooter` the
+    body that shoots, named by its army (`percell.dice_name`), `slot_d` its target's place in the other army."""
+    key = _draw.H2(rngsource.get().key, f"volley|{bout}|{t}|{shooter}|{slot_d}")
     return _draw.seeded(key).normal(0.0, 1.0)
 
 
@@ -137,9 +137,8 @@ def volley_phase(unit_a, unit_b, tick=0):
 
     bout = getattr(unit_a, '_bout', 0)
 
-    def fire(shooter_atom, shooter_unit, target_unit, side):
-        """Pick nearest in-range target atom and draw the men its volley fells there (the module docstring's model); `side` is the shooting
-        army's place in the call ('A' or 'B'), part of the draw's key."""
+    def fire(shooter_atom, shooter_unit, target_unit):
+        """Pick nearest in-range target atom and draw the men its volley fells there (the module docstring's model)."""
         if shooter_atom.unit_type != "ranged" or shooter_atom.reforming:      # no bow in hand, or the tick it is taken up
             return 0, None
         # [A6, ED-MB-0067 Part A -- squad-engagement synthesis, "Missile ammunition and resupply"]
@@ -194,9 +193,8 @@ def volley_phase(unit_a, unit_b, tick=0):
         _arm, armour_d, _skill = fighter(best_target)
         mu, var = volley_mu_var(shooter_atom.cur_troops, volley_arm(shooter_atom.troop_type, shooter_atom.in_hand), band, dens, getattr(target_unit, 'cover', 1.0),
                                 is_mounted(best_target.troop_type), armour_d)
-        slot_s = slot_of(shooter_unit, shooter_atom)
         slot_d = slot_of(target_unit, best_target)
-        z = volley_z(bout, tick, side, slot_s, slot_d)
+        z = volley_z(bout, tick, dice_name(shooter_unit, shooter_atom), slot_d)
         out = volley_casualties(mu, var, best_target.cur_troops, z)
         # [A6] Decrement THIS shooter's own ammo on every tick it actually fires (a real target was
         # found and a shot resolved) -- not merely eligible to. drain_volleys floors at 0.
@@ -209,13 +207,13 @@ def volley_phase(unit_a, unit_b, tick=0):
     landed_a = []   # (target atom, men felled): every draw lands on the atom it was drawn on (`best_target`), not on the army
     landed_b = []
     for atom in unit_a.units:
-        dmg, tgt = fire(atom, unit_a, unit_b, 'A')
+        dmg, tgt = fire(atom, unit_a, unit_b)
         if tgt is not None:
             loss_b += dmg
             shots += 1
             landed_b.append((tgt, dmg))
     for atom in unit_b.units:
-        dmg, tgt = fire(atom, unit_b, unit_a, 'B')
+        dmg, tgt = fire(atom, unit_b, unit_a)
         if tgt is not None:
             loss_a += dmg
             shots += 1
