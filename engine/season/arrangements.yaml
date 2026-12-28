@@ -237,8 +237,6 @@ context:
   # `sc2/host.py::ERAS`, `::REGIMES`, `::STRIFE`, each a ground or key the model leaves unnamed read at its neutral value.]
   ages:
     plain:        {evidence: 1.0, consequence: 1.0, authority: 1.0, solidarity: 1.0}
-    age_of_faith: {evidence: 1.0, consequence: 0.8, authority: 1.4, solidarity: 1.0}
-    mercantile:   {evidence: 1.0, consequence: 1.4, authority: 0.8, solidarity: 1.0}
   constitutions:
     crown:     {unlawful: [], gravity: 0, standard: 0, reason_lean: 0, admits_add: [], admits_drop: [], power: {parties: 0.0, polity: 1.0, church: 0.0, guild: 0.0, none: 0.0}, silence: null, floor: null}
     theocracy: {unlawful: [debate, parliamentary_debate, council_of_state], gravity: 0.5, standard: 1, reason_lean: -0.1, admits_add: [confession, oath], admits_drop: [precedent], power: {parties: 0.0, polity: 0.0, church: 2.0, guild: 0.0, none: 0.0}, silence: admits, floor: null}
@@ -247,7 +245,6 @@ context:
     peace:  {turns: 0, unrest: 0, gravity: 0, care_want: 0}
     war:    {turns: -1, unrest: 0.5, gravity: 0.5, care_want: 0}
     famine: {turns: 0, unrest: 0.75, gravity: 0.25, care_want: 0.3}
-    schism: {turns: 0, unrest: 0.25, gravity: 0.5, care_want: 0}
   # B51.06 (J-3; R-8): WHICH `strife` ROW EACH OF THE ERA'S STANDING CONDITIONS (`rosters.yaml: era_conditions`, B38.59) READS, `world_q.strife_in_force`. A condition not named reads nothing
   # (`troubled`, `contested`, `occupation`); none named standing reads `peace`; where several stand, the row with the highest `unrest` (the first in the roster's order on a tie).
   # [ASSUMPTION; medium; Jordan to correct; revert: the first standing] [JUSTIFIED: hole_register.yaml H-1149, the map's cells are a ruling no document gives, and `Fixtures court_reads_strife` (H-1148) is its switch]
@@ -255,7 +252,6 @@ context:
     civil_war:   war
     foreign_war: war
     dearth:      famine
-    schism:      schism
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
 # B24p.03: DISPOSAL (V2 p2 §J) -- `(what a row disposes, band) -> typed writes`; the fold performs every one (B24p.20, B24p.22, B27.28,
@@ -510,7 +506,7 @@ arrangements:
     close:              hearers
     bench_basis:        none
     floor:              closed
-    admits:             [record, testimony, deed, oath, debt, rumour, state_of_realm, construal]
+    admits:             [record, testimony, deed, oath, debt, rumour, construal]
     disposes:           none
     standard:           plain
 
@@ -539,7 +535,7 @@ arrangements:
     close:              hearers
     bench_basis:        none
     floor:              open
-    admits:             [deed, rumour, state_of_realm, oath]
+    admits:             [deed, rumour, oath]
     disposes:           none
     standard:           plain
 

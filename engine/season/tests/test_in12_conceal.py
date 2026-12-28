@@ -67,6 +67,7 @@ from ..state.attribution import anchor_of, live_cover, matured_terms
 from ..state.carriers import Act, Question, Tenure
 from ..epistemic import _ch_witness_key
 from .test_in10_record_operands import _resolve
+from .test_u7_remit import _waits
 
 pytestmark = [pytest.mark.flat_fold, pytest.mark.notice_off]
 
@@ -101,6 +102,7 @@ def _conceal(w, d, subject=DUKE, key="cc"):
 
 
 def _convene(w, d, key="cv"):
+    _waits(w)          # v19 COURT: a court is called only where something waits
     out = _resolve(w, d, Act(id=key, actor=DUKE, verb="convene", via=SEAT, payload={"subject": "S"}))
     (e,) = [e for e in out if e.kind == "date.scheduled"]
     return out, e

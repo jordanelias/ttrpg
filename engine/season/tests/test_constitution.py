@@ -163,7 +163,7 @@ def _standing(*kinds):
 
 def test_a_court_in_a_realm_at_war_reads_the_war_row(monkeypatch):
     """A realm with a `civil_war` or `foreign_war` standing is tried under the `war` row with `court_reads_strife` on and under `peace` off; one with no condition mapped reads `peace` on;
-    a `dearth` and a `schism` read their own rows; two conditions read the row of the higher `unrest`. FALSIFIER: the map read with the switch off reddens the off arm (a mutation run once)."""
+    a `dearth` reads its own row; two conditions read the row of the higher `unrest`. FALSIFIER: the map read with the switch off reddens the off arm (a mutation run once)."""
     from ..data.rosters import FOREIGN_FACTION_IDS, faction_prop_id
     cells = A.CONTEXT["strife"]
     peace = _sitting(_realm(court_reads_strife=False))
@@ -182,12 +182,10 @@ def test_a_court_in_a_realm_at_war_reads_the_war_row(monkeypatch):
             assert world_q.open_era(world_q.flows_in(w)).conditions[-1] == cond, cond
             assert _sitting(w) == (war if on else peace), (cond, on)
             checked += 1
-    for cond, row in (("dearth", "famine"), ("schism", "schism")):                                    # no emitter yet: the reader is handed the conditions
-        monkeypatch.setattr(world_q, "troubles", lambda w, c=cond: _standing(c))
-        assert world_q.strife_in_force(_realm()) == row, cond
-        checked += 1
-    monkeypatch.setattr(world_q, "troubles", lambda w: _standing("civil_war", "dearth", "schism"))
-    assert world_q.strife_in_force(_realm()) == "famine"                                               # `famine` has the highest `unrest` of the three rows
+    monkeypatch.setattr(world_q, "troubles", lambda w: _standing("dearth"))          # the reader is handed the condition, so no hunger need be staged
+    assert world_q.strife_in_force(_realm()) == "famine"
+    monkeypatch.setattr(world_q, "troubles", lambda w: _standing("civil_war", "dearth"))
+    assert world_q.strife_in_force(_realm()) == "famine"                                               # `famine` has the higher `unrest` of the two rows
     monkeypatch.setitem(A.CONTEXT["strife_of"], "dearth", "peace")
     assert world_q.strife_in_force(_realm()) == "war"                                                  # the highest of what is left
     assert checked >= 4
