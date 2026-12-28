@@ -8370,7 +8370,8 @@
             "answered_by": [
               "transfer",
               "open_case"
-            ]
+            ],
+            "asking": true
           },
           "errand": {
             "answered_by": [
@@ -8388,7 +8389,8 @@
             "answered_by": [
               "accept"
             ],
-            "steps": 6
+            "steps": 6,
+            "asking": true
           },
           "works": {
             "answered_by": [
@@ -8434,7 +8436,8 @@
             "answered_by": [
               "commit",
               "destroy_record"
-            ]
+            ],
+            "asking": true
           },
           "terms_to_hand": {
             "answered_by": [
