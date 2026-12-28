@@ -2768,7 +2768,7 @@ class OwnStateReader:
                     if arg == me else UNKNOWN)
         if stem == "dispute":       # `WorldReader.read`'s own call, from the same `Fixtures`
             return (holds_dispute(self._p, subject, self._fx.get("scar_weight_shift"), self._fx.get("sworn_bond"),
-                                  self._self._fx.get("scar_hold"), self._fx.get("scar_primary_mass"), self._fx.get("kin_bond"),
+                                  self._fx.get("scar_hold"), self._fx.get("scar_primary_mass"), self._fx.get("kin_bond"),
                                   grievance_fade(self._fx, fade_of(self._p)[0]), own=True)     # B51.08: faded as `WorldReader.read`'s own call reads it
                     if arg == me else UNKNOWN)
         if stem == "individual":    # `Person.is_cohort`, the carrier's own predicate, asked of the actor
