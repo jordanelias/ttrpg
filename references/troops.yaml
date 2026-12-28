@@ -79,6 +79,10 @@ arms:
   sling:       {class: missile,  mass_kg: 0.8, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 8], range_stated: [2, 8], volleys: 10}
   javelin:     {class: missile,  mass_kg: 2.5, duel_key: null, duel_key_status: none, sidearm: dagger, range: [1, 6], range_stated: [1, 6], volleys: 10}
   siege:       {class: missile,  mass_kg: 0.0, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 8], range_stated: [2, 8], volleys: 10}   # crew-served: not carried
+  # the heavy foot's cutting pole arm, the halberd's forerunner. Until 2026-12-28 they carried `heavy_cut`, for which the duel fought a one-handed falchion of 1.0 kg, the arm that does least to mail and plate:
+  # a man in mail fell to it in under 1 of 100 rounds, so two bodies of heavy foot never settled a field. [ASSUMPTION; Jordan to correct: heavy foot carry a voulge, the halberd's
+  # nearest kin in the duel's roster, a cutting pole weapon of 2.2 kg as `heavy_cut` is one of 2.0; what they hold was unstated; chosen by the weapon's kind, its felling measured by the duel, neither fitted to a battle; revert: `primary: heavy_cut`]
+  voulge:      {class: pole,                   duel_key: voulge,  duel_key_status: exact}   # mass from personal combat's export (its key `voulge`)
 
 # A missile arm's volley (B19.21; `table.volley_range`, `table.volleys_of`, read by `core/volley.py`, `hierarchy/units.py`, `armies.py`):
 #   range         the least and the greatest distance, in cells, at which a body shoots (a body nearer than the least is in contact and does
@@ -441,7 +445,7 @@ troops:
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   heavy_infantry:
     {skill: 4, discipline: 4, morale: 5, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, depth: 2, primary: heavy_cut, secondary: null, armour: medium, roles: [ShieldWall, Hold, Anvil, Push],
+     cell_cap: 100, depth: 2, primary: voulge, secondary: null, armour: medium, roles: [ShieldWall, Hold, Anvil, Push],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   cavalry:
     {skill: 5, discipline: 5, morale: 5, strength: 5, mounted: true, charge: 3, wheel: true, default_role: null,

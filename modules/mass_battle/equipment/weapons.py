@@ -35,6 +35,7 @@ def _seed():
     R = ARSENAL.register
     R("light_cut",  damage_type="cut",   weight="light", reach="melee",  keywords=(),                          provisional=True)
     R("heavy_cut",  damage_type="cut",   weight="heavy", reach="melee",  keywords=(),                          provisional=True)
+    R("voulge",     damage_type="cut",   weight="heavy", reach="melee",  keywords=("pole",),                   provisional=True)  # the heavy foot's cutting pole arm
     R("heavy_blunt",damage_type="blunt", weight="heavy", reach="melee",  keywords=("anti_armour",),            provisional=True)  # §B.2 Anti-Armour keyword
     R("pike",       damage_type="pierce",weight="heavy", reach="melee",  keywords=("pole", "anti_cavalry"),    provisional=True)  # [v2 Stage E, ED-MB-0014 / P-DEC-1] the pike: a pole weapon, longest melee reach (0.3, the troop file's arm classes)
     R("spear",      damage_type="pierce",weight="light", reach="melee",  keywords=("pole", "anti_cavalry"),    provisional=True)  # [ED-IN-0306] generic spearmen: a one-handed pole weapon, reach 0.2 (the troop file's arm classes); the pike's lighter sibling

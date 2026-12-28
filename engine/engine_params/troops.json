@@ -218,6 +218,11 @@
         8
       ],
       "volleys": 10
+    },
+    "voulge": {
+      "class": "pole",
+      "duel_key": "voulge",
+      "duel_key_status": "exact"
     }
   },
   "classes": {
@@ -1222,7 +1227,7 @@
       "default_role": null,
       "cell_cap": 100,
       "depth": 2,
-      "primary": "heavy_cut",
+      "primary": "voulge",
       "secondary": null,
       "armour": "medium",
       "roles": [
