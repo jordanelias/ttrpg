@@ -1876,6 +1876,8 @@ def _newest_stores(p: Person, rung) -> dict:
 
 def _giving_store(p: Person, seat: Optional[str]) -> Optional[str]:
     """v19 TRADE: THE STORE A PERSON CAN GIVE FROM: the treasury of the seat the act is exercised through; else where he stands if he lives there or holds it, else his home."""
+    if in_custody(p.tenures):      # a detained man keeps his home's store and no other (`world_q.keeps_store`)
+        return lives_in(p)
     if seat is not None:
         return treasury_of(p, seat)
     here = containing_rung_of(p)
