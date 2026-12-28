@@ -22,6 +22,10 @@ from engine.season.state.gate import purview_reaches
 
 from .test_in12_raze import ACTOR, CROWN, SEAT, TOWN, _occupy
 from ._march_road import comes_up
+import pytest
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 HAFENMARK = "fac_hafenmark"
 TREASURER = "p_npc_037"               # holds a Crown seat granting `issue` and no muster, so `raze`'s term (`towns_occupied`) stamps nothing for him

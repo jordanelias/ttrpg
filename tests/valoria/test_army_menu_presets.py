@@ -380,13 +380,15 @@ def test_a_preset_army_with_sites_beats_a_town_s_levy_and_the_sites_are_why(monk
 
 def test_the_realm_s_armies_hold_no_unit_past_the_ceiling_and_are_raised_to_peace_strength():
     """game-state (W6, v17 ARMY/1): across ten seeds the armies the world is made with hold no unit past `config.MAX_TROOPS_PER_UNIT`, also after the organising orders, and no cohort has
-    more under arms than its peace strength, so a war has someone to recruit. THE FALSIFIER: one unit a kind, raised to full strength, puts a levy of 14,000 in one unit at seed 2."""
+    more under arms than its peace strength, so a war has someone to recruit (an army written at the least an army is, ED-MB-0101's thousand, is let past it: the Church's one town gives 500 at
+    that share, v19 ARMIES). THE FALSIFIER: one unit a kind, raised to full strength, puts a levy of 14,000 in one unit at seed 2."""
     checked = at_war = 0
     for seed in range(10):
         w = build_realm(seed)
         for rec in (r.subject_matter for r in w.records.values() if r.kind == "army"):
             sm = rec
-            for c in {c for c, _t, _n in sm["trained"]} | {c for sf in sm["units"] for c, _n in sf["assigned"]}:
+            least = sum(A.by_type(sm).values()) <= MIN_ARMY_TROOPS
+            for c in () if least else {c for c, _t, _n in sm["trained"]} | {c for sf in sm["units"] for c, _n in sf["assigned"]}:
                 assert sum(A.by_type(sm, c).values()) <= R.under_arms_cap(w.persons[c].weight) * A.FOOTING_SHARE["peace"], (seed, c)
             for _ in range(3):
                 for op in ("form", "assign"):

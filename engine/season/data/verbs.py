@@ -2561,8 +2561,8 @@ VOCATION_SOURCED = _load_vocation_sourced(roster_map("vocation_sourced", "values
 # `retreat_at`; CP-T04-06's `march` `posture`), and `CHOICE_RANGES`, each key's closed set. The ranges are pointers
 # at the rosters (`order_retreat_at` -- the mass-battle module's vocabulary -- and `march_postures`), never
 # lists spelt here. REFUSED AT IMPORT, `VOCATION_SOURCED`'s reason: a verb the table lacks, a key with no range, or a verb whose
-# row writes no `CHOICE_CARRIER` of the key (the order is a minted document, `Record.exists`; a besieged posture's wear is
-# written on `Site.condition`) would each carry a choice nothing reads.
+# row writes no `CHOICE_CARRIER` of the key (the order is a minted document, `Record.exists`; a besieged posture's siege is
+# its commander's `Person.under_way`) would each carry a choice nothing reads.
 SAID_KEY, SAID_RANK_KEY, IN_CONFIDENCE_KEY = "said", "said_rank", "in_confidence"
 CHOICE_RANGES = {ORDER_RETREAT_KEY: tuple(ORDER_RETREAT_AT),
                  MARCH_POSTURE_KEY: tuple(MARCH_POSTURES), IN_CONFIDENCE_KEY: (False, True), AMOUNT_SHARE_KEY: tuple(AMOUNT_SHARES),
@@ -2594,7 +2594,7 @@ NEW_ITEMS_KEY = "new_items"
 # v12 B32.05 (COL_A edit 4): `FORM_KEY` IS A CHOICE WHOSE RANGE IS FILTERED PER CANDIDATE -- the `instruments.yaml` forms the verb makes whose `grantor_act` the exercised
 # seat's grant carries (`data/instruments.py::forms_made_by`), so it has no `CHOICE_RANGES` entry (`_fanned_choices` fans a closed set for every bag alike) and is fanned
 # by `decision/options.py::_form_fan`. The carrier is the Record the row mints (`Record.exists`): `_mint_dispensation` writes the form into its content.
-CHOICE_CARRIER = {ORDER_RETREAT_KEY: "Record.exists", MARCH_POSTURE_KEY: "Site.condition", AMOUNT_SHARE_KEY: "Rung.stores",
+CHOICE_CARRIER = {ORDER_RETREAT_KEY: "Record.exists", MARCH_POSTURE_KEY: "Person.under_way", AMOUNT_SHARE_KEY: "Rung.stores",
                   SAID_KEY: "news.told", IN_CONFIDENCE_KEY: "news.told", SITE_KEY: "finding.made", CITES_KEY: ("Proposition.exists", "Record.stages"),
                   CONCLUDED_KEY: CONCLUSION_KIND, STAKES_KEY: "Record.exists", FORM_KEY: "Record.exists",
                   # B26.01: a press is carried by what it writes on the questioned man (`interview`'s `Person.stance`, the cost row at the engaged bands) or files (`interrogate`'s
@@ -2675,6 +2675,9 @@ def _load_delivery_sourced(values) -> frozenset:
 
 
 DELIVERY_SOURCED = _load_delivery_sourced(roster("delivery_sourced"))
+#: v19 HELD PAPERS: the verbs that also form on a held paper about the matter in hand (`rosters.yaml: paper_sourced`); a row that binds `to` beside `subject`, as delivery's.
+PAPER_SOURCED = _load_delivery_sourced(roster("paper_sourced"))
+PAPER_KINDS = frozenset(roster("paper_sourced_kinds"))
 
 
 # B28.04 (S1-D §1): THE VERBS THAT CARRY A HELD PAPER TO A ROOM (`rosters.yaml: petition_carried`, read in `seam/wrappers/sigma.py::_carries_to_a_room` and `loop/resolve.py::_fold`; `carry`). REFUSED AT
