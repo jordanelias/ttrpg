@@ -50,6 +50,7 @@ from .carriers import (
 from .ids import H
 from .acts import ActStore
 from .containment import home_map, home_of
+from . import gate as _gate
 from .gate import (
     EDGE, ENTITY, STAGED, TENURE_WRITE_CLASSES, Change, Gate, NoToken, Subject, Token, no_op,
     not_yours, refuse_unauthored)
@@ -1398,8 +1399,14 @@ class World:
         # B37p.03: HIS ESTATE, read before the closures below (his own edges leave `tenures` with him), written once, beside `_departed`.
         estate = sorted({t.object for t in self.tenures if t.subject == who and t.kind == "hold" and t.live
                          and self.class_of(t.object) in ESTATE_OBJECT_KINDS})
-        if estate and who not in self.estates:
-            self.estates[who] = {"tick": self.tick, "objects": tuple(estate)}
+        # v19 AFTERMATH: AND WHOM HE WAS BOUND TO (the seat or man he was sworn to, his ties and knots), which leave with him the same way; and the one wrong he held most.
+        bound = sorted({t.object for t in self.tenures if t.subject == who and t.kind in ("oblige", "tie", "knot") and t.live})
+        quarrel = None if _gate.quarrel_reader is None else _gate.quarrel_reader(self.persons[who], self.fixtures, self.tick, self.persons)
+        if quarrel is not None:
+            heir = _gate.quarrel_heir_of(self, who, quarrel[0], tuple(o for o in estate if o in self.offices))
+            quarrel = None if heir is None else (heir, quarrel[1])
+        if (estate or bound or quarrel) and who not in self.estates:        # AFTERMATH: recorded for the ties or the quarrel alone, too
+            self.estates[who] = {"tick": self.tick, "objects": tuple(estate), "bound": tuple(bound), "quarrel": quarrel}
         for t in list(self.tenures):
             if (t.subject == who or t.object == who) and t.live:
                 if t.kind == "contain" and t.subject == who:

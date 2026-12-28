@@ -5,6 +5,7 @@ from ..boot.realm import build_realm
 from ..data.rosters import faction_prop_id
 from ..data.verbs import WISH_STEM
 from ..queries import world_q
+from ..seam.wrappers import mass_battle
 from ..state.carriers import Claim
 
 ALTONIA, CROWN = faction_prop_id("Altonia"), faction_prop_id("Valorsmark")
@@ -57,3 +58,14 @@ def test_a_crowd_moves_only_on_what_it_has_heard_and_judges_it_by_its_own_creed(
     assert (world_q.crowd_side(w, orthodox), world_q.crowd_side(w, old)) == (church, restoration)
     del w.propositions[faction_prop_id("Altonia")]                                                 # a world that did not seat a rostered power still answers
     assert world_q.crowd_side(w, old) == restoration
+
+
+def test_a_crowd_that_sides_with_the_army_does_not_man_the_walls_against_it(monkeypatch):
+    w = build_realm(0)
+    town = "set_s_007"
+    seat = next(o for o in w.offices if world_q.seat_faction(w, o) == ALTONIA)
+    altonian = "cohort_set_s_007_altonian"
+    assert altonian in mass_battle._defence(w, [], None, town, CROWN)                                  # CONTROL: nobody marching, the whole town holds its walls
+    assert altonian not in mass_battle._defence(w, [], seat, town, CROWN)
+    monkeypatch.setattr(world_q, "cohort_sides", lambda: {})
+    assert altonian in mass_battle._defence(w, [], seat, town, CROWN)                                  # CONTROL: the side removed, it mans them

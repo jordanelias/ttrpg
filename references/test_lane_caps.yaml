@@ -9,6 +9,34 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: workplan v19 WAR AND PEACE, first part (2026-12-28)
+        added: 1
+        behaviour: >-
+          A war on a power is weighed by who the declarer believes leads it.
+      - batch: workplan v19 TOWN WALLS
+        added: 7
+        behaviour: >-
+          Every held town is defended by its own people; nobody without men marches; a person of name adds no troops
+          among soldiers; the townspeople's dead are written; a refused march uses up nothing; a march on the land meets its
+          towns; a tolerated entry is not fought.
+      - batch: workplan v19 ARMIES (2026-12-27)
+        added: 4
+        behaviour: >-
+          Each written power starts with its army in units, the same at every seed; an organised army fields no fewer than the muster it replaces; one order raises a unit and one roll says how many come;
+          a commander at war is prompted to raise.
+      - batch: workplan v19 TOWN WALLS, the hurt beside an army (2026-12-27)
+        added: 1
+        behaviour: >-
+          The townsfolk beside an army at home are cut by their whole loss, not by their dead alone.
+      - batch: workplan v19 TOWN WALLS besieging (2026-12-27)
+        added: 6
+        behaviour: >-
+          An army that outnumbers the walls shuts a town in, hungry, and its holder may yield after a season; one that does not is refused; the holder's won relief breaks the siege;
+          a besieger its treasury cannot feed goes home; a colleague's march does not carry him off; a peace he has heard of ends it.
+      - batch: v19 HELD PAPERS (2026-12-27)
+        added: 4
+        behaviour: >-
+          the holder of each starting paper knows what it says and nobody else does; a speech the holder forms on what it concerns cites it; a paper on the matter in hand can be given or told of, not to the one it names
       - batch: v19 DRAW (2026-12-27)
         added: 2
         behaviour: >-
@@ -62,6 +90,10 @@ lanes:
         added: 1
         behaviour: >-
           the offer taken whole on the development sheet stamps what decided each scene, as the automated chooser does; a meeting put off past the season keeps that note
+      - batch: v19 ASKED (2026-12-28)
+        added: 1
+        behaviour: >-
+          from the same maker, an offer that asks much is refused more often than one that asks little
       - batch: v19 REGARD ANSWER (2026-12-27)
         added: 1
         behaviour: >-
@@ -105,6 +137,11 @@ lanes:
         behaviour: >-
           news of the realm reaches another town the day a rider could bring it and nobody draws to hear it; what a contested letter came to reaches its writer
           after the road there and back; a seat filled and heard of late is believed filled, not empty; one who has read a paper is still told what is since done with it
+      - batch: v19 AFTERMATH, told by name (2026-12-27)
+        added: 10
+        behaviour: >-
+          a death reaches by rider those it touches and no stranger; a letter that found its reader dead says so, and word nobody wrote goes back to no one; an heir takes up the dead one's
+          grievance, at once or by rider, and can name a killer; who killed one they held dear is theirs to answer; a lord whose town is entered is told which and the marcher is not; the lord of the land is owed a town seized or razed
       - batch: v19 NEWS, the coordinator's two (2026-12-27)
         added: 3
         behaviour: >-
@@ -155,9 +192,9 @@ lanes:
         behaviour: >-
           A town is divided between the faith's two creeds only where its townspeople stand on both sides; a creed a crowd does not hold is no stand against it.
       - batch: v19 SIDES (2026-12-28)
-        added: 3
+        added: 4
         behaviour: >-
-          A town backs its holder unless its people's sides outweigh that; a crowd that backs a newcomer is not counted against them; a side is no membership; a crowd moves only on what it has heard, judged by its creed.
+          A town backs its holder unless its people's sides outweigh that; a crowd that backs a newcomer is not counted against them; a side is no membership; a crowd moves only on what it has heard, judged by its creed; it does not man the walls against the side it takes.
   engine:
     base: 1017
     warrants: []

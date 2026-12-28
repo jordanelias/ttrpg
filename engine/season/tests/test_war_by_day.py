@@ -22,8 +22,19 @@ from ..state.gate import seat_faction
 from ..state.world import decode, encode
 from ._dispatch_realm import armyless_fixtures, realm_seating_dispatch as build_realm
 from .test_cp_t09_declare import _war
+from ._before_walls import before_the_walls, give_men  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 SPY, SEAT, TARGET = "p_npc_033", "off_spymaster", "set_s_036"
+
+
+def _realm():
+    """`build_realm(0)` with men for the two seats that march here (WAR/4)."""
+    w = build_realm(0)
+    give_men(w, SPY, SEAT)
+    give_men(w, "p_npc_013", "off_cardinal_prudence")
+    return w
 
 
 def _on(d, day, *acts) -> list:
@@ -54,7 +65,7 @@ def _army(w):
 
 
 def test_an_army_is_on_its_road_ten_days_a_leg_and_fights_the_day_it_comes_up():
-    w = build_realm(0)
+    w = _realm()
     d, days, home = SeasonDriver(w), _road(w), world_q.place_of(w, SPY)
     town = world_q.march_origin(w, SPY)
     host = set(world_q.seat_people_at(w, SEAT, town))
@@ -78,7 +89,7 @@ def test_an_army_is_on_its_road_ten_days_a_leg_and_fights_the_day_it_comes_up():
 
 def test_the_season_brings_an_army_up_on_its_day():
     """The real loop: declared in the first stretch, fought in a later one, by `SeasonDriver.season` and no hand."""
-    w = build_realm(0)
+    w = _realm()
     d, days = SeasonDriver(w), _road(w)
     d.season(lambda p, v, s, ask: [_march(0)] if p.id == SPY and d.lap == 0 else [], None, contest_max_depth=2)
     got = {e.kind: e.day for e in w.log if e.causes and e.causes[0] in {a.id for a in w.acts if a.verb == "march"} and e.kind.split(".")[0] in ("march", "field")}
@@ -86,7 +97,7 @@ def test_the_season_brings_an_army_up_on_its_day():
 
 
 def test_a_march_on_a_land_takes_the_road_to_its_nearest_town():
-    w = build_realm(0)
+    w = _realm()
     home, land = world_q.march_origin(w, SPY), world_q.enclosing_territory(w, TARGET)
     roads = [world_q.road_days(w, home, r, "army") for r in w.rungs if w.rungs[r].kind == "settlement" and world_q.enclosing_territory(w, r) == land]
     assert world_q.army_days(w, home, land) == min(roads) >= 10
@@ -94,7 +105,7 @@ def test_a_march_on_a_land_takes_the_road_to_its_nearest_town():
 
 
 def test_a_town_razed_behind_an_army_does_not_lose_it_its_battle():
-    w = build_realm(0)
+    w = _realm()
     d, days = SeasonDriver(w), _road(w)
     _on(d, 1, _march(1))
     host = _army(w)
@@ -105,7 +116,7 @@ def test_a_town_razed_behind_an_army_does_not_lose_it_its_battle():
 
 
 def test_a_man_who_marches_does_nothing_here_after_he_leaves():
-    w = build_realm(0)
+    w = _realm()
     p = w.persons[SPY]
     reach = world_q.reach_query(w, p, {})
     assert reach("march", {"subject": TARGET}, SEAT).leaves and not reach("march", {"subject": world_q.march_origin(w, SPY)}, SEAT).leaves
@@ -115,7 +126,7 @@ def test_a_man_who_marches_does_nothing_here_after_he_leaves():
 
 
 def test_an_unseated_commander_fights_no_battle_and_loses_no_men():
-    w = build_realm(0)
+    w = _realm()
     d, days = SeasonDriver(w), _road(w)
     _on(d, 1, _march(1))
     host = _army(w)
@@ -128,7 +139,7 @@ def test_an_unseated_commander_fights_no_battle_and_loses_no_men():
 
 
 def test_a_watch_ends_the_day_its_watcher_is_mustered():
-    w = build_realm(0)
+    w = _realm()
     d = SeasonDriver(w)
     man = next(p for p in world_q.seat_people_at(w, SEAT, world_q.march_origin(w, SPY)) if p != SPY)
     here = world_q.place_of(w, man)
@@ -139,7 +150,7 @@ def test_a_watch_ends_the_day_its_watcher_is_mustered():
 
 def test_whoever_orders_a_march_goes_with_it():
     """His own commitment to the faction ended, he still holds the seat: the army takes its road, and he is on it."""
-    w = build_realm(0)
+    w = _realm()
     for t in w.persons[SPY].tenures:
         if t.kind == "commit":
             t.until = 0
@@ -150,7 +161,7 @@ def test_whoever_orders_a_march_goes_with_it():
 
 
 def test_a_road_that_runs_over_the_season_end_is_kept_by_a_save():
-    w = build_realm(0)
+    w = _realm()
     d, days = SeasonDriver(w), _road(w)
     act = replace(_march(85), scene="sc_1")
     w.acts.add_scene(Scene("sc_1", SPY, [act]))             # one Scene, which every man of the host is on the road for
@@ -165,7 +176,7 @@ def test_a_road_that_runs_over_the_season_end_is_kept_by_a_save():
 
 
 def test_a_march_counts_once_in_its_territory_and_its_own_fight_is_not_refused_for_it():
-    w = build_realm(0)
+    w = _realm()
     d, days = SeasonDriver(w), _road(w)
     assert _on(d, 1, _march(1)) == ["march.declared"]
     other = Act("m2", "p_npc_013", "march", payload={"subject": TARGET}, via="off_cardinal_prudence", day=5)
@@ -176,16 +187,11 @@ def test_a_march_counts_once_in_its_territory_and_its_own_fight_is_not_refused_f
 
 
 def _besieged():
-    from ..data import rosters
-    w = build_realm(0)
+    w = _realm()
+    w.persons[SPY].weight = 10          # a siege wants more men than stand on the walls
     d = SeasonDriver(w)
-    was = rosters.MARCH_POSTURES
-    rosters.MARCH_POSTURES = ("storm", "besiege")
-    try:
-        _on(d, 1, _march(1, posture="besiege"))
-        got = _on(d, 1 + _road_from(w))
-    finally:
-        rosters.MARCH_POSTURES = was
+    _on(d, 1, _march(1, posture="besiege"))
+    got = _on(d, 1 + _road_from(w))
     return w, d, got
 
 
@@ -209,7 +215,7 @@ def test_a_siege_stands_into_the_next_season_and_ends_when_its_commander_goes():
 
 
 def test_a_won_field_is_read_for_ninety_days_and_not_for_a_season():
-    w = build_realm(0)
+    w = _realm()
     a = _march(80)
     w.acts.append(a)
     w.log.append(Event("e_won", "field.won", [], causes=["m1"], emitted_at=0, day=80))
@@ -235,6 +241,8 @@ def _facing(declarer, foe, second_day=1):
         _war(w, d, declarer, foe)
     crown = next(p for p in _generals(w) if world_q.march_origin(w, p) == CAPITAL)
     seat = _generals(w)[crown]
+    give_men(w, HEAD, HIS_SEAT)
+    give_men(w, crown, seat)
     assert _on(d, 1, Act("east", HEAD, "march", payload={"subject": CAPITAL}, via=HIS_SEAT, day=1)) == ["march.declared"]
     assert _on(d, second_day, Act("west", crown, "march", payload={"subject": HIS_TOWN}, via=seat, day=second_day))[0] == "march.declared"
     return w, d, crown
