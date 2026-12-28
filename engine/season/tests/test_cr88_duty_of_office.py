@@ -433,3 +433,16 @@ def test_the_dispute_reads_a_wrong_held_not_a_net_sum():
     for n in range(2):
         p.ledger.append(Claim(f"c_wrong_again_{n}", p.id, "p_king", _WRONGS[1], True, 0, "firsthand", 100, "own"))
     assert person_q.grievance_against(p, "p_king", _fx()).deeds == once
+
+
+def test_judging_a_brought_case_against_a_fellow_officer_is_the_offices_duty():
+    """ED-SC-0105: a judge of the faction forms a ruling on its head where the matter stands before them as a brought case (`tried`, through a seat that may hear it). CONTROL: with no such case they form none."""
+    faction = _FACTIONS[0]
+    _w, a = _officer_and_head(faction)
+    seat = min(set(_seats(faction)) - {HEAD_SEAT[faction]})
+    a.tenures.clear()
+    _seat(a, seat, ("determine",))
+    heard = dataclasses.replace(_war_q(B), hearings=((B, seat, "rec:case"),))
+    brought = dataclasses.replace(heard, occasions=((B, "tried"),))
+    assert _formed(a, heard, _fx(), "determine", B) == [], "control: the decline stands"
+    assert _formed(a, brought, _fx(), "determine", B) == [("determine", B)]

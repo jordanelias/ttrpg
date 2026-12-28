@@ -81,6 +81,7 @@ ENDING = {BANDS[Degree.OVERWHELMING], BANDS[Degree.SUCCESS]}
 
 
 def _deed(p, n: int, when: int, wrong: str = WRONG) -> None:
+    p.ledger.append(Claim(f"c_b28_at_{n}", p.id, p.id, wrong, True, when, "firsthand", 100, "own"))     # it was done to him (part 11 §2 step 6: a challenge needs a wrong done to him or his)
     p.ledger.append(Claim(f"c_b28_{n}", p.id, OTHER, wrong, True, when, "firsthand", 100, "own"))
 
 
@@ -710,6 +711,6 @@ def test_a_challenge_record_names_the_deeds_it_answers_as_its_grounds(challenge_
     # CONTROL: a challenge with no wrong behind it (the dispute conjunct answered by hand, `test_pc10b_challenge_record`'s shape) names none.
     w, d = _scene()
     w.persons[DUKE].ledger[:] = [c for c in w.persons[DUKE].ledger if c.id != "c_b28_0"]
-    monkeypatch.setattr(world_q, "holds_dispute", lambda p, referent, *read: True)
+    monkeypatch.setattr(world_q, "holds_dispute", lambda p, referent, *read, **kw: True)
     _act(w, d, "challenge", {"subject": OTHER, "stakes": "blood"}, "b28_g")
     assert w.records["rec:b28_g"].subject_matter["grounds"] == []
