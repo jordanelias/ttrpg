@@ -20,7 +20,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
 
 from ..data.days import stretch_days
 from ..data.matrix import MATRIX, Step
-from ..state.gate import Token
+from ..state.gate import TENURE_CLOSED, Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import INSTRUMENTS
@@ -1179,9 +1179,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # B38.05 (`20_NARRATIVE_C` edit 2): WHO HOLDS THE SEAT OR RUNG AN EVENT'S `hold` CHANGE OPENED OR CLOSED, per Event, read once before the parallel map (it reads `w.tenures`). `{}` at
     # `deposit_holder off` (the control): nothing below deposits a holder.
     held_news = {eid: news for eid, (_held, news) in holders.items()}
-    # v19 OWN DEED: a dismissal is TWO Events over one write (`tenure.closed` and `tenure.revoked`); who holds the seat and what was seen ride the first alone.
-    second = {e.id for _p, e, _c in fan if e.kind == REVOKED_KIND}
-    held_news = {eid: news for eid, news in held_news.items() if eid not in second}
+    # v19 OWN DEED: a dismissal is TWO Events over one write (`tenure.closed` and `tenure.revoked`); who holds the seat and what was seen ride the first alone, for a person both
+    # reach. The notice draw is per Event, so one who noticed only the second takes them off it.
+    twin = {r.id: c.id for r in events if r.kind == REVOKED_KIND for c in events if c.kind == TENURE_CLOSED and c.causes == r.causes}
+    reached = {(pid, e.id) for pid, e, _c in fan}
+    doubled = {(pid, eid) for pid, eid in reached if eid in twin and (pid, twin[eid]) in reached}
     taken_up = {e.id: got for _p, e, _c in fan if e.kind == PERSON_DIED and (got := quarrel_heir(w, e)) is not None}      # AFTERMATH (v19): read before the parallel map
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
@@ -1312,7 +1314,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             for k, (about, what, value) in enumerate(got[1]):
                 _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"quarrel:{e.id}:{k}"), pid, about, what, value, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)      # untraced: a chained blow names nobody
         if only is None:
-            for n, (obj, holder) in enumerate(held_news.get(e.id, ())):
+            for n, (obj, holder) in enumerate(() if (pid, e.id) in doubled else held_news.get(e.id, ())):
                 hc = Claim(H(w.world_seed, w.tick, pid, f"held_by:{e.id}:{n}"), pid, obj, HELD_BY_PREDICATE, holder, w.tick, src, conf, "own", e.day, doer=doer)
                 if refracting:
                     hc = _refract(hc, p, channel, gain, prior_act, prior_weigh, cfx)
@@ -1508,7 +1510,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # verb's `requires_typed:` cell may ASK, and `_require_known_stem` checks verb cells at
         # load, never a deposit; `seen` is declared in `rosters.yaml: observation_terms`, the row
         # `R8.3` names.
-        _seen = None if e.id in second else seen_by.get((pid, e.id))
+        _seen = None if (pid, e.id) in doubled else seen_by.get((pid, e.id))
         if _seen is not None:
             sc = Claim(H(w.world_seed, w.tick, pid, f"seen:{e.id}"),
                        pid, _seen[0], SEEN_PREDICATE, _seen[1], w.tick, src, conf, "own",

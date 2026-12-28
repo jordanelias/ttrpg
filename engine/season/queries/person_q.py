@@ -404,7 +404,7 @@ def _deed_grievance(p: Person, referent: str, scar_shift: float, sworn_bond: flo
     return total
 
 
-def dispute_grounds(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0, 
+def dispute_grounds(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0,
                     hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0, fade: tuple = (0, 0), own: bool = False) -> tuple:
     """B28.38 (v14 D-23; c_feud BS-8): THE GROUNDS OF `p`'s DISPUTE WITH `referent` -- one claim id per distinct deed triple `holds_dispute` counts
     as a wrong (`_deed_wrongs`, the one walk, at its weigh), the triple's first claim in ledger order, so a deed told him twice is one ground. Empty
@@ -503,7 +503,7 @@ def strongest_wrong(p: Person, fx, tick: int, among) -> Optional[tuple]:
     for worth, r in ranked:
         if worth <= 0.0:
             break
-        grounds = set(dispute_grounds(p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
+        grounds = set(dispute_grounds(p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
                                       fx.get("kin_bond"), grievance_fade(fx, tick)))
         ground = [c for c in p.ledger if c.id in grounds]
         if ground:
@@ -1365,7 +1365,7 @@ def sworn_to_holder(p: Person, patient: str) -> bool:
 
 
 def _bond(p: Person, counterparty: str, lean: float, sworn_bond: float = 0.0, kin_bond: float = 0.0) -> float:
-    """v9 IN-58's FACTOR: how `p`'s allegiance to the deed's COUNTERPARTY (the one it was done to: a paired deed's patient, or at `deed_counterparty: person_subject` the Person an unpaired deed's row takes as subject) weighs the deed,
+    """v9 IN-58's FACTOR: how `p`'s allegiance to the deed's COUNTERPARTY (the one it was done to: a paired deed's patient, or the one a claim's `touched` names under a `harm` row of `rosters.yaml: deed_touches`) weighs the deed,
     `1 - a · sign(lean)`, `a = clamp(stance_toward(p, counterparty) / STANCE_MAX, -1, 1)` -- the stored
     half only, normalised as `teller_weight` normalises regard. In `[0, 2]`, and the deed term
     `lean · _bond` FALLS as `a` rises whatever the pursuits' sign: full allegiance doubles a
