@@ -5046,7 +5046,6 @@ rosters:
       - {id: law,            carrier: "Record:decree",   brings: anyone,                cost: disclosure, bears_on: fact}
       - {id: treaty,         carrier: "Record:covenant", brings: party,                 cost: disclosure, bears_on: fact}
       - {id: rumour,         carrier: "Claim:hearsay",   brings: holder,                cost: low_weight, bears_on: fact}
-      - {id: state_of_realm, carrier: strife_reading,    brings: anyone_in_realm,       cost: none, bears_on: fact}
       - {id: confession,     carrier: "Record:confession", brings: bench_or_questioner, cost: none, bears_on: fact}
       # B25.17 (IS-B2-SC-07 step 1): a construal a party holds -- the Proposition a `construe` minted (`prop:<act id>`), cited by its id beside the writ that carries the terms. Its carrier
       # suffix is the VERB THAT MINTED IT (`world_q.minting_verb`), as a Record's is its kind: `data/rosters.py::PROPOSITION_MATTER` reads it, `world_q.matter_of_proposition` asks it.
@@ -5474,9 +5473,9 @@ rosters:
     note: >-
       THE KINDS an era may hold (`queries/world_q.py::Era.conditions`): since v17 S4 the kinds of `world_q.troubles` that stood at any point inside it,
       `hunger` excepted. `contested`, `civil_war`, `foreign_war`, `occupation`, `dearth` and `hunger` are each read by their own row of
-      `world_q.ERA_CONDITION_READERS`; `schism` has none yet. `troubled` is no trouble of `troubles`: only a person's marker reads it, from their ledger
+      `world_q.ERA_CONDITION_READERS`. `troubled` is no trouble of `troubles`: only a person's marker reads it, from their ledger
       (`person_q.era_known`). THE ERA ITSELF is cut by the peace rule and nothing else (`world_q._peace_cuts`): only a war ends a peace.
-    values: [troubled, contested, civil_war, foreign_war, occupation, schism, dearth, hunger]
+    values: [troubled, contested, civil_war, foreign_war, occupation, dearth, hunger]
 
   strand_link_rules:
     source: >-
