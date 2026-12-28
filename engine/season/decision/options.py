@@ -22,7 +22,7 @@ from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import order_kinds
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
-from ..data.rosters import HEAD_SEATS
+from ..data.rosters import ADMIT_ACT, HEAD_SEATS
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY, territory_rung_id
@@ -59,7 +59,7 @@ from ..queries.person_q import (
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, heard_dead, held_against, holds_kept, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, believed_holder, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
-    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, HELD_BY_PREDICATE,
+    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows,
     BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
@@ -2464,7 +2464,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         # v19 JOINING: a pledge to a house he is not in is asked of somebody who may admit: one bag per admitter he knows, none where the asking would have to fail.
         if (row.counterparty_optional and subject in FACTION_BY_PROP and HEAD_SEAT.get(FACTION_BY_PROP[subject]) not in _held_objects(p)     # whoever holds its head seat asks nobody
                 and not any(t.kind == "commit" and t.live and t.object == subject for t in p.tenures)):
-            return [{**ops, row.counterparty: who} for who in _admitters(p, subject, fx)]
+            return [{**ops, row.counterparty: who} for who in _admitters(p, subject)]
         return [ops]
     # B11 lane A (the duel chain's fourth link, [ASSUMPTION; medium; Jordan to correct; revert: drop this branch]):
     # A ROW ABOUT A DOCUMENT (`referent_class: Record`) WHOSE SUBJECT HE HAS READ, AND WHOSE KIND ANSWERS EVERY FAN
@@ -2511,7 +2511,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         # v19 JOINING (C4): AND SOMEONE OF THE PLACE, weighed like any candidate: a liked person beats a stranger, a stranger beats a disliked one. Appointed like anyone once raised.
         if subject is not None:
             newcomer, n = f"{NEWCOMER_PREFIX}{subject}", 1
-            while heard_dead(p.ledger, newcomer, (0, 0)) or any(c.predicate == "held_by" and c.value == newcomer and c.subject != subject for c in p.ledger):   # one raised there and since dead, or moved on, makes way
+            while heard_dead(p.ledger, newcomer, (0, 0)) or any(c.predicate == HELD_BY_PREDICATE and c.value == newcomer and c.subject != subject for c in p.ledger):   # one raised there and since dead, or moved on, makes way
                 n += 1
                 newcomer = f"{NEWCOMER_PREFIX}{subject}#{n}"
             people, sitters = tuple(dict.fromkeys((*people, newcomer))), sitters | {newcomer}
@@ -2546,22 +2546,20 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     return out
 
 
-def _admitters(p: Person, prop: str, fx: "Fixtures") -> tuple:
+def _admitters(p: Person, prop: str) -> tuple:
     """WHOM `p` MAY ASK TO BE TAKEN INTO `prop` (v19 JOINING): the person-side reading of `state/gate.py::may_admit`, off their own ledger and the roster -- who they know to hold its
-    head seat or a seat of it that names people to posts; in a faction with neither, anybody they know to be of it. A crowd cannot join, and nobody holding a post of another faction
-    asks (they lay it down first). `()` then, and no Candidate forms."""
+    head seat or a seat of it that names people to posts; in a faction with neither, anybody they know to be of it. A crowd cannot join. `()` then, and no Candidate forms."""
     name = FACTION_BY_PROP[prop]
-    # a head of a house who takes up a cause keeps the headship of that house, and no other post
-    kept = {f for f, s in HEAD_SEAT.items() if f not in CAUSE_FACTIONS and s in _held_objects(p)} if name in CAUSE_FACTIONS else set()
-    if p.is_cohort or office_factions(p) - {name} - kept:
+    if p.is_cohort:
         return ()
     head = HEAD_SEAT.get(name)
-    seats = tuple(s for s in SEATS_OF_FACTION.get(name, ()) if s == head or "confer" in (SEAT_ROW_BY_ID[s].get("remit_acts") or ()))
+    seats = tuple(s for s in SEATS_OF_FACTION.get(name, ()) if s == head or ADMIT_ACT in (SEAT_ROW_BY_ID[s].get("remit_acts") or ()))
+    named = SeatHolders(p.ledger)
     if seats:
-        named = SeatHolders(p.ledger)     # who they believe holds it; where they have no such belief, who their claims name
+        # who they believe holds it; where they have no such belief, who their claims name
         found = tuple(dict.fromkeys(h for s in seats for h in ((believed_holder(p, s),) if believed_holder(p, s) is not None else named[s])))
     else:
-        found = tuple(x for x in known_persons(p.ledger, p.id) if faction_named(p.ledger, x) == prop)
+        found = tuple(x for x in known_persons(p.ledger, p.id) if faction_named(p.ledger, x, named) == prop)
     return tuple(x for x in found if x != p.id)        # asked face to face where they stand together, by letter where not
 
 

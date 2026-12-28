@@ -137,7 +137,7 @@ def _seat_home(w, seat: str, asked_at: Optional[str]) -> Optional[str]:
     ground = w.offices[seat].rung if seat in w.offices else None
     if ground is None or (asked_at is not None and ground in ancestry(w, asked_at)):
         return asked_at
-    towns = sorted(r for r in world_q.descendants(w, ground) if r in w.rungs and w.rungs[r].kind == "settlement")
+    towns = sorted(r for r in descendants(w, ground) if r in w.rungs and w.rungs[r].kind == "settlement")
     return towns[0] if towns else ground
 
 

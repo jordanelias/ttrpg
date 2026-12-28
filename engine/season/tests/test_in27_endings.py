@@ -94,8 +94,8 @@ def _row(name):
 # ======================================================================================
 
 def test_in27_the_king_converts_and_the_realm_reaches_theocracy_by_his_act():
-    """THE EXIT. The built realm's King coheres under the Crown; he releases that membership and commits
-    to the Church of Solmund, two `own` acts through the real fold. The shipped `theocracy` row is then
+    """THE EXIT. The built realm's King coheres under the Crown; he commits to the Church of Solmund in his seat, which ends
+    the Crown pledge (v19 JOINING: a head takes up a cause and stays; releasing the Crown would lay the headship down), one `own` act through the real fold. The shipped `theocracy` row is then
     reached, and its antecedents are his `commit` act and the Event it emitted."""
     w = build_realm(0)
     d = SeasonDriver(w)
@@ -103,8 +103,7 @@ def test_in27_the_king_converts_and_the_realm_reaches_theocracy_by_his_act():
     assert Q.faction_holding(w, king) == CROWN and CHURCH in w.propositions, "fixture"
     assert Q.endings_reached(w) == [], "the built realm reached an ending with no act"
     to = _admit(w, king, CHURCH, "church")
-    kinds = _fold(w, d, Act(id="in27_release", actor=king, verb="release", payload={"subject": CROWN}),
-                  Act(id="in27_commit", actor=king, verb="commit", payload={"subject": CHURCH, "to": to}))
+    kinds = _fold(w, d, Act(id="in27_commit", actor=king, verb="commit", payload={"subject": CHURCH, "to": to}))
     assert "commitment.made" in kinds and not _membership(w, king, CROWN), kinds
     assert Q.faction_holding(w, king) == CHURCH, "the conversion did not move his faction"
     assert Q.endings_reached(w) == [], "reached the season of the act"

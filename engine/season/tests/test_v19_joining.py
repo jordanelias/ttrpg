@@ -62,6 +62,17 @@ def test_a_joining_is_asked_of_somebody_who_may_admit_and_ends_the_old_pledge():
     assert a.payload.get("answered") == "no", a.payload
 
 
+    # A GREAT OFFICER WHO LEAVES gives up the house's posts, and its land stays with it (ED-FA-0122): nothing is left nobody's
+    w = build_realm(0)
+    land = lambda p: [t.object for t in w.persons[p].tenures if t.kind == "hold" and t.live and t.object.startswith("terr_")]
+    duke = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_duke_varfell")
+    had, posts = land(duke), [t.object for t in w.persons[duke].tenures if t.kind == "hold" and t.live and world_q.seat_faction(w, t.object) == "fac_varfell"]
+    assert had and posts, "fixture"
+    assert "commitment.ended" in _commit(w, duke, GUILDS, admitter_of := next(a for a in world_q.members(w, GUILDS)), 30)
+    assert not land(duke) and not {t.object for t in w.persons[duke].tenures if t.kind == "hold" and t.live} & set(posts), (admitter_of, land(duke))
+    assert all(world_q.holder_faction_of(w, r) == "fac_varfell" for r in had), [world_q.holder_faction_of(w, r) for r in had]
+
+
 def test_an_empty_seat_filled_with_someone_of_the_place_raises_them():
     """C4: the refusal of a `confer` on someone not yet there calls them into being, at the seat's place, a friend of whoever raised them; then the same `confer` seats them."""
     w = build_realm(0)

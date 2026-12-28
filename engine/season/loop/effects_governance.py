@@ -15,7 +15,7 @@ import math
 from dataclasses import replace
 from typing import Optional
 
-from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID
+from ..data.rosters import BINDS_BASES, FACTION_BY_PROP, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID
 from ..data.days import FIRST_DAY, day_after, season_days
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
@@ -30,7 +30,7 @@ from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CL
                           has_revocation_disposal, may_appeal, passes_a_seat, revocation_disposal)
 from ..state.ids import H
 
-from .effects_information import _mint_document, _seat_rung
+from .effects_information import _mint_document, _seat_rung, house_left
 from .effects_shared import (_decline_amount, _exercised_office, _new_oblige_term, _operand, _provisional_term, _scaled,
                              _share, _shift, effect_for, whole_amount)
 
@@ -373,7 +373,17 @@ def _eff_release(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # Whole-act earning keyed on a tenure-kind literal: the data-driven form is a conditional-emission
     # column, which `04 §A.3` allows no seventh of; the same forced choice as `_fold`'s `CONFIDENCE_BROKEN`.
     earns = None if any(t.kind == "commit" for t in edges) else TENURE_CLOSED
-    return _closing(w, edges, earns)
+    # v19 JOINING (ED-FA-0122): a house given up takes back its posts and its land in the same act
+    laid, handed = house_left(w, a, [t.object for t in edges if t.kind == "commit" and t.object in FACTION_BY_PROP])
+    if not laid:
+        return _closing(w, edges, earns)
+    closing = _closing(w, [*edges, *laid], earns)
+
+    def perform() -> None:
+        closing.apply()
+        for t in handed:
+            w.add_tenure(t)
+    return Change((*closing.subjects, *(Subject.edge(t, earns) for t in handed)), perform)
 
 
 @effect_for("revoke")

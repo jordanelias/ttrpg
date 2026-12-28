@@ -28,7 +28,7 @@ from typing import Any, Callable, Optional
 from ..data.arrangements import ARRANGEMENTS, kinds_of
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
-from ..data.rosters import (
+from ..data.rosters import (ADMIT_ACT,
     AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
     ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
@@ -1447,7 +1447,6 @@ def may_declare(w: "World", person: Optional[str], faction: Optional[str]) -> bo
 
 # The remit act whose grant makes a seat one that ADMITS a joiner into its faction (B21.63, `16_PESSIMIST_FA_B` edit 3): `confer`, the act
 # that names a person to a seat -- admitting a man is the faction's own naming of him. One owner of the string, read by `may_admit` alone.
-ADMIT_ACT = "confer"
 
 
 def may_admit(w: "World", person: Optional[str], faction: Optional[str]) -> bool:

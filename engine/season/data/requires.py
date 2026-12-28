@@ -867,7 +867,7 @@ ARMY_STATE_STEMS = ("muster_room", "surplus", "unformed", "unassigned", "underst
 # The relation's second argument (the actor) is not read. One stem; no form, no operand.
 # ⚠ B21.63, rebuilt at v19 JOINING: `admitted`: `relation` (form 5) asked of a PROPOSITION and the actor -- *may the actor's `commit` to it stand as a joining* (`queries/world_q.py::admitted_to`,
 # the one owner): true for any Proposition that is no rostered faction's, for a faction nobody belongs to yet, for one the actor already belongs to, or for an individual who may be taken in
-# (no other house's post held, and somebody living may admit them). `commit`'s second conjunct. WORLD-ONLY (below), `names`' reason: who may admit and who belongs where is the world's to decide
+# (somebody living may admit them; what they hold of another house is laid down as they leave it). `commit`'s second conjunct. WORLD-ONLY (below), `names`' reason: who may admit and who belongs where is the world's to decide
 # NOW, and a CELL stem would deposit an `admitted:<actor>` reading into every witness's ledger from each refused `commit`. The fold refuses it (`commitment.refused`). One stem; no form.
 # ⚠ v12 B21b.01 (IN-36 (a), A-103): `march.nth` and `march.cap`, `declared.votes`/`declared.quorum`'s pair: `scalar_threshold` (form 2) of the count of this
 # season's admitted marches into the subject's territory, WITH the one asked (`march.nth`), `<=` a SECOND READ, the cap (`march.cap`, `Fixtures march_cap_per_territory`).

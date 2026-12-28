@@ -3602,7 +3602,7 @@ def holders_named(ledger, obj) -> tuple:
 
 
 #: THE KINDS A CLAIM CARRIES WHEN SOMEBODY CAME TO COMMIT: what the `commit` openers emit (`_kinds_of_tenure`, derived, never spelt).
-_COMMIT_OPEN_KINDS = _kinds_of_tenure("commit")[0]
+_COMMIT_OPEN_KINDS = _kinds_of_tenure("commit")[0] - frozenset(_verbs.KIND_OWNERS)     # v19 JOINING: a kind read as another row's closing deed gives nobody a house
 
 
 def _factions_named(ledger, who, held) -> frozenset:

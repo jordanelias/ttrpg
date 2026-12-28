@@ -50,7 +50,7 @@ from ..data.rosters import (FAITH_CREEDS, MATERIALS, territory_id_of, FALSIFYING
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
     RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
-    FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
+    FACTION_CREED, faction_prop_id, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
     roster, roster_map, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
@@ -3491,7 +3491,7 @@ def admitted_to(w: World, person: str, prop: str, to: Optional[str] = None) -> b
     """MAY `person`'S `commit` TO `prop` STAND AS A JOINING? (B21.63 rebuilt at v19 JOINING, decision C2; `admitted`, the `requires` stem, and `_eff_commit`.) TRUE when
       * `prop` is no rostered faction Proposition -- any other `commit` is not a joining; or
       * it has no live member -- the first to join founds it; or `person` is already one -- a re-commit is no joining; or
-      * `person` is an individual who holds no seat of another faction, and somebody living may admit (`gate.may_admit`): `to` when the act
+      * `person` is an individual (whatever he holds of another house is laid down as he leaves it, `loop/effects_information.py::house_left`), and somebody living may admit (`gate.may_admit`): `to` when the act
         names one, anybody when it does not (the precondition, which reads no payload).
     What the admitter SAYS is `decision/choose.py::answer_request`, at the meeting or on the letter: a no to a meeting is never folded, a no to a letter is folded and refused. A pledge to another house ends with the joining (`_eff_commit`)."""
     TRACE.query("admitted_to", "resolver")
@@ -3502,16 +3502,11 @@ def admitted_to(w: World, person: str, prop: str, to: Optional[str] = None) -> b
     if not live or person in live:
         return True
     p = w.persons.get(person)
-    held = [t.object for t in p.tenures if t.kind == "hold" and t.live] if p is not None else []
     if p is None or p.is_cohort:
         return False
-    if HEAD_SEAT.get(name) in held:                                            # whoever holds a house's head seat asks nobody to be of it
+    if HEAD_SEAT.get(name) in {t.object for t in p.tenures if t.kind == "hold" and t.live}:      # whoever holds a house's head seat asks nobody to be of it
         return True
-    # a head of a house takes up a cause or a faith in their seat, and keeps every post of that house
-    kept = {f for f, s in HEAD_SEAT.items() if f not in CAUSE_FACTIONS and s in held} if name in CAUSE_FACTIONS else set()
-    if any((of := seat_faction(w, s)) not in (None, prop) and FACTION_BY_PROP.get(of) not in kept for s in held):
-        return False
-    askable = (to,) if to is not None else w.persons          # face to face where the two stand together, by letter where not (`loop/deliberate.py`)
+    askable = (to,) if to is not None else (*live, *(t.subject for t in edges_to(w, "hold", HEAD_SEAT.get(name)) if t.live))          # face to face where the two stand together, by letter where not (`loop/deliberate.py`)
     return any(x != person and x in w.persons and may_admit(w, x, prop) for x in askable)
 
 
