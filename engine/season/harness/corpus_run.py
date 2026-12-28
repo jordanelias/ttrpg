@@ -418,7 +418,7 @@ def world_overlay() -> dict:
         ceiling stands: a weight above the rung's `capacity` (the dwelling Sites it holds, floor 1) refuses `Forbidden`. A cohort of
         weight 6 therefore needs six dwellings, which is what `sites:` is for.
       * `stores: {kind: amount}` is that rung's larder at build (`Rung.stores`), each kind a `matter_kinds` member, each amount a positive int.
-      * `sites: [kind | {kind: <kind>, count: <n>}, ...]` REPLACES the uniform endowment (`harbour`, `seam`): the Sites the place has, `[]` a
+      * `sites: [kind | {kind: <kind>, count: <n>}, ...]` REPLACES the uniform endowment (`harbour`): the Sites the place has, `[]` a
         place that makes no food. A bare name mints one Site (id `s_<kind>`, as the endowment does); `{kind, count}` mints `count`
         (`s_<kind>_1` .. `s_<kind>_<count>`). A kind is named once.
     ⚠ A MALFORMED BLOCK REFUSES AT LOAD (`_check_world`), as does a file carrying `world:` with no non-empty string `case:` and a `case:`
@@ -531,7 +531,7 @@ def build_at(case: dict, seed: int = 0) -> World:
         w.rungs[ids[k]] = Rung(ids[k], k)
     for lower, upper in zip(chain, chain[1:]):
         w.add_tenure(Tenure(f"t_{lower}_in_{upper}", ids[lower], ids[upper], "contain", 0))
-    # B12a.51: a case world is the `uniform` endowment (`harbour`, `seam`), the control; looping every producing kind would mint a `field` here
+    # B12a.51: a case world is the `uniform` endowment (`harbour`), the control; looping every producing kind would mint a `field` here
     # the day `site_yield` holds the row, which is a Site no case ever carried.
     # B12b.21: a case's `world: sites:` replaces that endowment (`world_overlay`); a case with no block mints it as before, one id a kind.
     block = WORLD.get(str(case.get("id"))) or {}

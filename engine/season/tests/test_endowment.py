@@ -34,7 +34,7 @@ from ..queries import world_q
 
 GROUND = DEFAULT_FIXTURES.sweep("endowment_mode", "ground")          # the shipped arm since B12a.54
 UNIFORM = DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("training_mode", "uniform")        # the control: pinned where a test asserts the uniform arm's placement (no training Site either)
-PRODUCING = ("harbour", "seam", "field")
+PRODUCING = ("harbour", "field")          # FIXTURE EDIT, NAMED (v19 MATERIALS): the `seam` kind is gone
 
 # `uniform`'s whole Site id set (every kind, dwellings and garrisons too) as the realm built it BEFORE this item: 322 ids, their md5.
 # `reading @198a6c76f`, `build_realm(0)`; the id set is seed-free (the cast moves, the map does not).
@@ -72,12 +72,13 @@ def test_ground_t5_holds_a_field_and_no_seam():
     assert checked >= 3, "the loop asserted nothing: T5 holds no settlement"
 
 
-def test_ground_t17_holds_a_seam_and_no_field():
+def test_ground_t17_holds_no_producing_site():
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): the mining territory's row is `[]` where it was two seams; what is observed is still that the row reaches the mint.
     w = build_realm(0, fixtures=GROUND)
     checked = 0
     for sid in _settlements("T17"):
         kinds = [s.kind for s in _producing_at(w, sid)]
-        assert kinds == ["seam", "seam"], (sid, kinds)
+        assert kinds == [], (sid, kinds)
         checked += 1
     assert checked >= 3, "the loop asserted nothing: T17 holds no settlement"
 
@@ -89,13 +90,14 @@ def test_a_territory_with_a_settlement_and_no_row_refuses_at_load():
     ground = dict(FX.SITE_ENDOWMENT["ground"])
     FX._check_site_endowment(FX.SITE_ENDOWMENT["uniform"], ground, {}, kinds, settled, provinces)      # the shipped table loads
     refused = 0
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): an empty list is now a lawful row (a mining town), so the two "empty list" plants are a row that is no list at all.
     for name, (uniform, rows, over, exc) in {
-        "no row for a territory holding a settlement": (["harbour", "seam"], {t: k for t, k in ground.items() if t != "T5"}, {}, Ungraded),
-        "a kind outside site_kinds": (["harbour", "seam"], {**ground, "T5": ["orchard"]}, {}, Forbidden),
-        "an empty list": (["harbour", "seam"], {**ground, "T5": []}, {}, Ungraded),
-        "an empty uniform list": ([], ground, {}, Ungraded),
-        "a territory the map does not carry": (["harbour", "seam"], {**ground, "T99": ["field"]}, {}, Forbidden),
-        "a settlement the map does not carry": (["harbour", "seam"], ground, {"S-999": ["field"]}, Forbidden),
+        "no row for a territory holding a settlement": (["harbour"], {t: k for t, k in ground.items() if t != "T5"}, {}, Ungraded),
+        "a kind outside site_kinds": (["harbour"], {**ground, "T5": ["orchard"]}, {}, Forbidden),
+        "a row that is no list": (["harbour"], {**ground, "T5": "field"}, {}, Ungraded),
+        "a uniform row that is no list": ("harbour", ground, {}, Ungraded),
+        "a territory the map does not carry": (["harbour"], {**ground, "T99": ["field"]}, {}, Forbidden),
+        "a settlement the map does not carry": (["harbour"], ground, {"S-999": ["field"]}, Forbidden),
     }.items():
         with expect_refusal(), pytest.raises(exc):
             FX._check_site_endowment(uniform, rows, over, kinds, settled, provinces)
@@ -116,22 +118,28 @@ def test_uniform_mints_todays_site_ids(tmp_path, monkeypatch):
     ids = sorted(w.sites)
     assert added and not added & set(ids) and dropped <= set(ids)
     assert set(shipped.sites) == (set(ids) - dropped) | added
-    assert (len(ids), hashlib.md5("\n".join(ids).encode()).hexdigest()) == (UNIFORM_SITE_COUNT, UNIFORM_SITE_DIGEST)
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): the stored digest is unchanged; the one `seam` each peopled settlement no longer gets is added back before it is taken, so it shows nothing else moved.
+    assert not [i for i in ids if i.endswith("_seam")]
+    before = sorted([*ids, *(f"s_{_slug(sid)}_seam" for sid in _peopled())])
+    assert (len(before), hashlib.md5("\n".join(before).encode()).hexdigest()) == (UNIFORM_SITE_COUNT, UNIFORM_SITE_DIGEST)
     checked = 0
     for sid in _peopled():
-        assert [s.id for s in _producing_at(w, sid)] == [f"s_{_slug(sid)}_harbour", f"s_{_slug(sid)}_seam"]
+        assert [s.id for s in _producing_at(w, sid)] == [f"s_{_slug(sid)}_harbour"]
         checked += 1
     assert checked >= 37
 
 
 def test_a_settlement_override_comes_before_its_territory_row(monkeypatch):
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): the planted override is a school where it was a seam, and the uniform arm is a harbour alone.
     sid = _settlements("T5")[0]
     assert endowment_for(GROUND, sid, "T5") == ("field", "field")
-    assert endowment_for(UNIFORM, sid, "T5") == ("harbour", "seam")
-    monkeypatch.setattr(FX, "SITE_ENDOWMENT", {**FX.SITE_ENDOWMENT, "settlement": {sid: ("seam",)}})
-    assert endowment_for(GROUND, sid, "T5") == ("seam",)
+    assert endowment_for(UNIFORM, sid, "T5") == ("harbour",)
+    monkeypatch.setattr(FX, "SITE_ENDOWMENT", {**FX.SITE_ENDOWMENT, "settlement": {sid: ("school",)}})
+    assert endowment_for(GROUND, sid, "T5") == ("school",)
     assert endowment_for(GROUND, _settlements("T5")[1], "T5") == ("field", "field")
-    assert endowment_for(UNIFORM, sid, "T5") == ("harbour", "seam")          # the control reads no override
+    assert endowment_for(UNIFORM, sid, "T5") == ("harbour",)          # the control reads no override
+    monkeypatch.setattr(FX, "SITE_ENDOWMENT", {**FX.SITE_ENDOWMENT, "settlement": {sid: ()}})
+    assert endowment_for(GROUND, sid, "T5") == ()                     # an empty override is a row, not a missing one
 
 
 def _bands(w) -> dict:
@@ -141,7 +149,7 @@ def _bands(w) -> dict:
 
 def test_ground_reaches_produce_the_settlements_do_not_share_one_band():
     """THE SOURCE'S FALSIFIER: under `ground`, after the first yield, some settlements hold grain and some none (a territory of fields yields grain and a
-    territory of seams yields none); under `uniform` every one holds it. Read on the stock, not the hunger band: a town of seams is fed by the fields (ED-SE-0098)."""
+    territory with no producing Site yields none); under `uniform` every one holds it. Read on the stock, not the hunger band: a town with none is fed by the fields (ED-SE-0098)."""
     x1 = ("subsistence_weight", SUBSISTENCE_X1)                         # B12b.44: the one-band uniform realm is sized at the x1 arm
     # nor is a year's weather (`season_spell_draw`'s control, B98.29: a regional spell lowers one
     # settlement's yield under either arm, which is a band the ground did not make)
@@ -215,8 +223,9 @@ def test_the_farm_towns_feed_the_highlands_with_no_granary_at_all():
     """ED-SE-0097, ED-SE-0098 (it read `test_ground_granaries_feed_the_highlands_then_run_down`, which asserted that a town of seams starves once its duchy's store is empty, beside
     farm towns with grain to spare). Seed 0, no acts, weather draw off: at `granary_seasons` 0 no lord holds any grain, and no cohort falls in two seasons, the seam towns' among them.
     Control: the same realm with the farm towns' stores emptied falls from season 0."""
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): the towns that grow nothing were the towns of seams; they are now the towns given no Site.
     seam_towns = {f"set_{_slug(sid)}" for sid, row in _peopled().items()
-                  if set(endowment_for(GROUND, sid, row["territory"])) == {"seam"}}
+                  if not endowment_for(GROUND, sid, row["territory"])}
     assert len(seam_towns) >= 10
     w, control = build_realm(0, fixtures=_ground_with(0)), build_realm(0, fixtures=_ground_with(0))
     full = {pid: p.body for pid, p in w.persons.items() if p.is_cohort}

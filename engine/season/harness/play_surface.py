@@ -79,17 +79,18 @@ from ..boot.realm import build_realm
 from ..data import goals as goals_data
 from ..data.days import LATER, LETTERS, NO, NO_END, REPLY, YES, stretch_days
 from ..data.geography import geography
-from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, PERSON_DIED, SEEN_PREDICATE
+from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY, UNKNOWN
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, PERSON_DIED, SEEN_PREDICATE
 from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, act_key
 from ..decision.budget import Allowance
-from ..decision.choose import TERM_NAMES
+from ..decision.choose import TERM_NAMES, _payload_of
 from ..decision.options import seat_of
 from ..decision.sheet import account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
 from ..loop.driver import SeasonDriver, _refusals, resolvable_verbs
 from ..loop.effects_migration import TURNED_BACK
 from ..loop.witness import LETTER_LAPSED
+from ..state.attribution import causing_act, event_by_id
 from ..queries import faction_q, world_q
 from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, believed_holder, believed_holder_claim, content_kind, content_said, deed_doer_claims, deed_doers, dossier, holders_named, is_deed
 from ..queries.world_q import continuations
@@ -282,12 +283,11 @@ def account_lines(p: Any, since: tuple, known: frozenset = frozenset()) -> list:
 
 def seen_at(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> tuple:
     """`(p, s, off)` of one deliberation: the person as the chooser ranked him (`loop/deliberate.py`: a stored `Person` reads his claims unfaded, so `interior_of` at the
-    tick), his `Situation` and his `Offer` over the `fx` and `draw` the chooser was built with, rows in the sheet's own order (`DevelopmentSheet.asked_index`). The one place
+    tick), his `Situation` and his `Offer`, rows in the sheet's own order. The one place
     the transcript and `surface_trace` read the two readers, so they cannot show different things. Reads `w`, writes nothing."""
     p = interior_of(w.persons[sheet.person_id], w.tick, w.fixtures.claim_decay())
     v, allow = sheet.view, Allowance.of(sheet.budget, w.fixtures)
-    return (p, situation(p, v, lambda: sheet.budget),
-            offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index, allow.reach, allow.court, sheet))
+    return p, situation(p, v, lambda: sheet.budget), offer(p, sheet, allow.reach)
 
 
 def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> list:
@@ -434,6 +434,7 @@ class Sent:
     subject: Optional[str]
     when: tuple
     paper: Optional[str]
+    answer: tuple = ()          # ids of his claims of what it came to where it was read
 
 
 def plan_key(verb: str, subject: Any, operands: Any) -> tuple:
@@ -468,6 +469,11 @@ def _outcome(a: Any, e: Any) -> Optional[dict]:
     if not turns_away and e.kind not in (*(row.emits or ()), *row.draw_kinds, *row.access_kinds, TURNED_BACK):      # a lost draw is on neither list (`data/verbs.py`)
         return None
     o = {"act": a.id, "event": e.id, "kind": e.kind, "degree": e.degree, "refused": turns_away and e.degree is None}   # a refusal kind AT a band is a contest he made and lost (`loop/driver.py`)
+    if o["refused"] and e.kind not in APPROACH_KINDS:      # v19 REFUSALS (D9): what was short: the last read, which decided (`loop/resolve.py::_names_clause`). A person's own no is its kind
+        r = e.observed[-1] if e.observed else None
+        # no read, or a last read that held: the effect found nothing it could change and gave no reason of its own
+        o["short"] = ((None if r is None else r.subject, "clause:nothing it could change", False) if r is None or r.value is True
+                      else (r.subject, r.predicate, None if r.value is UNKNOWN else r.value))
     if put_off(a.payload):
         o.update(refused=False, put_off=True)
     elif not o["refused"] and a.form in LETTERS:
@@ -486,7 +492,7 @@ def _ended(key: tuple, got: list) -> Optional[dict]:
         return fate_row(key, RAN, outcomes=tuple({(o["kind"], o["degree"]): {"kind": o["kind"], "degree": o["degree"]} for o in done if o["kind"]}.values()))
     if no:
         return fate_row(key, GONE if all(o["kind"] == APPROACH_LAPSED for o in no) else REFUSED,
-                        outcomes=tuple({o["kind"]: {"kind": o["kind"], "heard": o["heard"]} for o in no}.values()))
+                        outcomes=tuple({o["kind"]: {k: o[k] for k in ("kind", "heard", "short") if k in o} for o in no}.values()))
     if any(o.get("put_off") for o in got):
         return fate_row(key, WAITED, reason=PUT_BY)
     return None
@@ -500,12 +506,15 @@ def noted(w: Any, p: Any, off: Any, kept: Kept, now: tuple) -> Kept:
     got: dict = {k: list(v) for k, v in kept.so_far}    # a watched pick -> what its acts' Events have said
     known = {s.act for s in sent}
     heard: dict = {}                                    # an Event -> what reached him from it, `(subject, predicate, value)` each
+    own: dict = {}                                      # an Event of his own doing -> `(claim id, predicate)` he holds of it
     held_claims = {c.id: c for c in p.ledger}
     acted: set = set()                                  # his acts this reading of the log shows
     for e in w.log[kept.folded:]:
         if e.kind == DEPOSITED:
             for c in (c for s in e.changes if (c := held_claims.get(s.subject)) is not None and c.predicate != SEEN_PREDICATE):      # who was seen there is no reason
                 heard.setdefault(e.causes[0], []).append((c.subject, c.predicate, c.value))
+                if c.doer == p.id:
+                    own.setdefault(e.causes[0], []).append((c.id, c.predicate))
             if e.causes[0] in blows:                        # what he holds of it names whoever did it, so it is known for his by the deed and not by its subject
                 struck.update((e.causes[0], s.subject) for s in e.changes if s.subject in ledger and e.causes[0] not in struck)
             continue
@@ -528,6 +537,12 @@ def noted(w: Any, p: Any, off: Any, kept: Kept, now: tuple) -> Kept:
             if a.id not in known:
                 known.add(a.id)
                 sent.append(Sent(a.id, a.verb, a.form, a.sent_to, subject_of(a), (e.emitted_at, a.day), paper))
+    for eid, got_of in own.items():                     # NEWS (v19): what a contested letter of his came to is word of it once it has reached him
+        e = event_by_id(w, eid)
+        a = None if e is None or e.degree is None else causing_act(w, e)
+        if a is not None and a.form in LETTERS and VERB_TABLE[a.verb].contests:
+            new = tuple(cid for cid, predicate in got_of if predicate == e.kind)
+            sent = [replace(s, answer=(*s.answer, *new)) if s.act == a.id and s.paper is None else s for s in sent]   # a writ's own issue is no answer to it
     held = [p.under_way.act] if p.under_way is not None else []
     mine = [b for b in w.booked if p.id in (b["asker"], b["asked"])]
     held_up = {plan_key(a.verb, subject_of(a), a.payload): fate_row(plan_key(a.verb, subject_of(a), a.payload), WAITED, reason=UNDER_WAY, begins=p.under_way.begun,
@@ -601,8 +616,8 @@ def fold_page(w: Any, off: Any) -> dict:
 def last_word(p: Any, s: Sent) -> Any:
     """The newest claim in his ledger that is word of what he sent: of the paper it made, of what the one he wrote to has said of the matter since, or that it found its reader dead.
     That its paper ran out is word only where there is no other. `None` where he has heard nothing. Never the truth, only what has reached him."""
-    since = [c for c in p.ledger if (c.when, c.lap) >= s.when and c.doer != p.id and c.predicate != SEEN_PREDICATE and not c.predicate.startswith("content:")]
-    of_it = [c for c in since if (s.paper is not None and c.subject == s.paper) or (c.teller is not None and c.teller == s.to and c.subject == s.subject)
+    since = [c for c in p.ledger if (c.when, c.lap) >= s.when and (c.doer != p.id or c.id in s.answer) and c.predicate != SEEN_PREDICATE and not c.predicate.startswith("content:")]
+    of_it = [c for c in since if c.id in s.answer or (s.paper is not None and c.subject == s.paper) or (c.teller is not None and c.teller == s.to and c.subject == s.subject)
              or (c.predicate == LETTER_LAPSED and c.subject == s.to)]
     return max(of_it, key=lambda c: (c.predicate != RAN_OUT, c.when, c.lap), default=None)
 
@@ -697,7 +712,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     """Run `surface_trace(seed, seasons, seats, pick)` with the player on a pipe, one JSON line out and one back each time.
 
     WHERE THE DAYS STOP (v17 M.D10): at a stretch's opening with a reason (`stop_reasons`), or one he asked to be stopped at, `deliberation_message` goes out with `stretch` (which of how
-    many, and their days: a stretch is folded whole, so what he sends is answered at the next one at the soonest), `why`, `calendar`, `sent`, `kept`, the rows his kept picks match, in his order, `fates`
+    many, and their days: a stretch is folded whole, so what he sends is answered at the next one at the soonest), `why`, `calendar`, `sent`, `kept`, the rows his kept picks match, in his order, `spent` (the rows he has done well this season or was turned away from with no news since: not to be shown as new), `refused` (`[index, what was short]` for those of `spent` he was refused: shown in place of the chance), `fates`
     (what became of what he chose, `noted`: each `ran`, `waited`, `refused` or `gone`, with why; a thing that is over is told once), `page` (`fold_page`), `account` (the claims of his not yet sent him) and `sheet`
     (his creation sheet). The reply is
     `{"pick": [row index, ...]}` in the order he would spend his budget (`[]` takes nothing and drops his plan; any other takes the place of what `kept` showed, and leaves what this offer did not hold); with no `pick` his plan stands. `"halt": true` beside it stops him at his next opening whatever happens.
@@ -721,6 +736,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     sent_claims: dict = {}              # person -> the ids of the claims sent him as his account
     people: dict = {}                   # person -> himself, held past his death so the end line can say what became of his last picks
     halted: set = set()                 # who asked to be stopped at his next opening
+    short_for: dict = {}                # person -> {plan_key: what was short}, of what he was refused: said on the row while it stays closed
 
     def ask(msg: dict, needs: str) -> Mapping:
         wout.write(json.dumps(msg, separators=(",", ":"), allow_nan=False) + "\n")
@@ -762,7 +778,13 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         needs = 'one JSON line `{"pick": [row index, ...]}` per deliberation'
         told = sent_claims.setdefault(pid, set())
         news = tuple(r for r in account(seen[0], (), sheet.view, w.fixtures) if r.claim.id not in told)      # his claims as faded at this tick
-        reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "why": wire(why), "calendar": wire(calendar_rows(p, kept)),
+        # v19 REFUSALS: the rows he has done well this season, or was turned away from with no news since: the chooser's own test of a second attempt (`Allowance.done`)
+        spent = [i for i, r in enumerate(off.rows) if sheet.budget.done(r.candidate.verb, _payload_of(r.candidate), seat_of(p, r.candidate))]
+        said = short_for.setdefault(pid, {})
+        for f in kept.ended:                # told once in `fates`; kept here for the row
+            said.update(((f["verb"], f["key"], f["about"]), o["short"]) for o in f["why"].get("outcomes", ()) if "short" in o)
+        refused_rows = [[i, said[k]] for i in spent if (k := plan_key(off.rows[i].candidate.verb, off.rows[i].candidate.subject, off.rows[i].candidate.operands)) in said]
+        reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "spent": spent, "refused": wire(refused_rows), "why": wire(why), "calendar": wire(calendar_rows(p, kept)),
                      "sent": wire(sent_rows(p, kept)), "kept": mine, "fates": wire(fates(kept)), "page": fold_page(w, off),
                      "account": wire(news), "sheet": wire(creation_sheet((w.persons[pid],))[0])}, needs)
         told.update(r.claim.id for r in news)

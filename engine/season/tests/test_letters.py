@@ -9,12 +9,14 @@ import pytest
 from ..data.days import REPLY, WROTE
 from ..data.matrix import Step, WriteClass
 from ..harness.flat_fold import flat_fold
+from ..harness.probes import apparatus_receipt
 from ..loop import resolve as R
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import LETTER_LAPSED
 from ..queries import world_q
-from ..state.carriers import Act, Claim, Event, Letter, Tenure
+from ..state.carriers import Act, Claim, Event, Letter, Record, Tenure
 from ..state.gate import Change, death_subjects
+from ..state.ids import ROOT
 from ..state.world import decode, encode
 from .test_travel import FAR, HOME, NEAR, STAYS, WHO, _drive, _move, _world as _roads
 
@@ -144,12 +146,12 @@ def test_one_written_to_a_man_on_a_road_is_taken_to_where_he_is_going():
     e = Event("ev", "petition.filed", [], ["pet"], 0, day=10)
     d.act_of["ev"] = act
     w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
-    assert send(d, token, [(DUKE, e, "co_located"), (WHO, e, "document_key")], [], {}, "document_key") == [(DUKE, e, "co_located")]
+    assert send(d, token, [(DUKE, e, "co_located"), (WHO, e, "document_key")], {}, "document_key") == [(DUKE, e, "co_located")]
     assert [(x.to, x.until) for x in w.under_way] == [(WHO, (0, 30))]
     assert road_of(w, e, DUKE, WHO)[:2] == (HOME, NEAR), "the road it may be taken on is the one it goes by (`witness.letter_taker`)"
     p.under_way = Underway(Act("ride", WHO, "move"), None, FAR, (0, 9), (0, 12), to=NEAR, by=(NEAR,))
     w.under_way.clear()
-    send(d, token, [(WHO, e, "document_key")], [], {}, "document_key")
+    send(d, token, [(WHO, e, "document_key")], {}, "document_key")
     assert [(x.to, x.until) for x in w.under_way] == [(WHO, (0, 13))]
 
 
@@ -162,7 +164,7 @@ def test_one_taken_on_the_road_is_read_by_its_taker_when_it_reaches_him_and_by_n
     e = Event("ev", "petition.filed", [], ["pet"], 0, day=10)
     d.act_of["ev"] = act
     w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
-    assert send(d, token, [("p_mid", e, "document_key")], [], {}, "document_key", {("p_mid", "ev"): "rec:pet"}, {(WHO, "ev")}) == []
+    assert send(d, token, [("p_mid", e, "document_key")], {}, "document_key", {("p_mid", "ev"): "rec:pet"}, {(WHO, "ev")}) == []
     assert [(x.to, x.until, x.taken) for x in w.under_way] == [("p_mid", (0, 13), "rec:pet")]
     w.log.append(e)
     got = deliver(d, token, 18)
@@ -186,8 +188,8 @@ def test_an_offer_written_to_a_town_is_answered_by_the_man_who_kept_it_that_day_
     held.subject = STAYS
     assert (bargained_with(w, act, e), bargained_with(w, act)) == (WHO, STAYS)
     w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
-    assert send(d, token, [(WHO, e, "document_key")], [], {}, "document_key") == []
-    assert [(x.to, x.until) for x in w.under_way] == [(WHO, (0, 16))]
+    assert send(d, token, [(WHO, e, "document_key")], {}, "document_key") == []
+    assert sorted((x.to, x.until) for x in w.under_way) == sorted([(WHO, (0, 16)), (DUKE, (0, 22))]), "the keeper has it where it was read, the writer after the road back"
     w.rungs.pop(FAR)
     assert bargained_with(w, act, e) == WHO, "razed since, and it was still his answer"
 
@@ -252,17 +254,6 @@ def test_what_the_dead_wrote_is_still_read():
     assert _heard(w, WHO) == [(0, 23)]
 
 
-def test_the_news_of_a_town_is_sent_though_nobody_there_would_have_noticed_it_on_the_day(monkeypatch):
-    """Each of them draws on the day it comes, and on no day before."""
-    from ..loop import witness
-    drawn = []
-    monkeypatch.setattr(witness, "notice", lambda w, pid, e, ch, trail=None: (drawn.append((pid, e.day)) or ("Failure" if e.day == 10 else "Success")) if pid == "p_mid" else None)
-    w = _world(**{"p_mid": FAR})
-    w.fixtures = w.fixtures.sweep("notice_arm", "on")
-    _drive(w, [(DUKE, 10, _order())])
-    assert _heard(w, "p_mid") == [(0, 16)] and [x for x in drawn if x[1] != 1] == [("p_mid", 10), ("p_mid", 16)], drawn
-
-
 def test_a_letter_that_lapsed_over_the_turn_of_the_year_is_counted_from_the_day_it_was_found_out():
     from ..loop.post import deliver
     w = _world()
@@ -273,3 +264,87 @@ def test_a_letter_that_lapsed_over_the_turn_of_the_year_is_counted_from_the_day_
     d.act_of["ev"] = w.acts.get("pet")
     w.under_way[:] = [Letter("ev", "p_dead", "document_key", (0, 80), (0, 86))]
     assert deliver(d, mint_token(w, WriteClass.INTERIOR), 18).lapsed == [(DUKE, e, "p_dead", 7)]
+
+
+def _resign(w, day=10):
+    """The Duke, standing at `HOME`, lays down the seat: done in person, and news of the realm."""
+    _drive(w, [(DUKE, day, Act("rel", DUKE, "release", payload={"subject": SEAT}))])
+
+
+def _knows(w, pid, predicate):
+    return sorted({(c.when, c.lap) for c in w.persons[pid].ledger if c.predicate == predicate})
+
+
+@pytest.mark.parametrize("pace, arrives", [(3, (0, 16)), (0, (0, 10))])
+def test_news_of_the_realm_goes_by_rider_to_every_town_and_nobody_draws_to_hear_it(pace, arrives):
+    """NEWS (v19): `notice_arm` on, as shipped, and everyone at `FAR` holds it the day a rider could bring it; at no pace it is known that day."""
+    w = _world(**{STAYS: HOME, "p_mid": FAR})
+    w.fixtures = w.fixtures.sweep("notice_arm", "on").sweep("days_per_leg_rider", pace)
+    _resign(w)
+    assert [(e.kind, e.day) for e in w.log if e.kind == "tenure.closed"] == [("tenure.closed", 10)]
+    assert [_knows(w, pid, "tenure.closed") for pid in (WHO, "p_mid")] == [[arrives], [arrives]]
+    assert _knows(w, STAYS, "tenure.closed") == [(0, 10)], "who stood there has it that day"
+
+
+def test_what_came_of_a_contested_letter_reaches_its_writer_after_the_road_there_and_back():
+    from ..loop.post import send
+    w = _world()
+    d = SeasonDriver(w)
+    act = w.acts.append(Act("ex", DUKE, "exchange", payload={"subject": HOME, "to": WHO}, day=10, form="wrote", sent_to=WHO))
+    e = Event("ev", "exchange.declined", [], ["ex"], 0, degree="Failure", day=10)
+    d.act_of["ev"] = act
+    w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
+    assert send(d, token, [(DUKE, e, "co_located")], {}, "document_key") == []
+    assert sorted((x.to, x.until) for x in w.under_way) == sorted([(DUKE, (0, 22)), (WHO, (0, 16))])
+
+
+def test_news_of_a_filled_seat_read_late_names_who_was_seated():
+    """NEWS (v19): a conferral read by rider seats the man it seated in the reader's belief; it does not tell them the seat is empty."""
+    from ..epistemic import hold_holder_news
+    w = _world()
+    for t in w.tenures:
+        if t.object == SEAT:
+            t.until = -1                                    # the seat has been empty
+    held = Tenure("t_new", WHO, SEAT, "hold", since=0)
+    w.add_tenure(held)
+    e = Event("ev", "tenure.opened", [_receipt("t_new")], ["a"], 0, day=10)
+    assert hold_holder_news(w, e, late=True) == ((SEAT, WHO),)
+    held.until = 0
+    closed = Event("ev2", "tenure.closed", [_receipt("t_new")], ["a"], 0, day=10)
+    assert hold_holder_news(w, closed, late=True) == ((SEAT, None),), "control: a hold ended and given to nobody"
+
+
+def _receipt(edge):
+    from ..state.carriers import StateChange
+    return StateChange(edge, "until", "Act")
+
+
+def test_one_who_has_read_a_paper_is_still_told_what_is_since_done_with_it():
+    """NEWS (v19): a judge who read a petition hears by rider that it was docketed; that he holds its words is no word of that."""
+    from ..loop.post import deliver, send
+    w = _world()
+    d = SeasonDriver(w)
+    w.records["rec_pet"] = Record("rec_pet", HOME, kind="petition", subject_matter={"terms": STAYS, "to": [WHO], "from": DUKE})
+    w.log.append(Event("made", "petition.filed", [apparatus_receipt(w, "rec_pet", "exists", "Act")], [ROOT], 0, day=1))
+    w.log.append(e := Event("ev", "matter.docketed", [apparatus_receipt(w, "rec_pet", "matter", "Event")], ["made"], 0, day=1))
+    w.persons[WHO].ledger.append(Claim("c_read", WHO, "rec_pet", "content:petition", {}, 0, "told_by", 100, "own", 1))
+    w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
+    assert send(d, token, [(WHO, e, "reach")], {}, "document_key") == []
+    assert [who for who, _e, _ch in deliver(d, token, 90).news] == [WHO]
+
+
+def test_a_war_declared_from_abroad_is_heard_by_the_power_it_is_declared_on():
+    """NEWS (v19): a declaration is made TO somebody: one made outside the realm reaches the head of the power named and, from their seat, their own country."""
+    from ..boot.realm import build_realm
+    from ..data.rosters import HEAD_SEAT, faction_prop_id
+    from ..epistemic import CHANNEL_PREDICATES
+    w = build_realm(0)
+    abroad = next(p for p in sorted(w.persons) if (at := world_q.place_of(w, p)) and world_q.ancestry(w, at)[-1] != "r_valoria")
+    head = world_q.hold_force(w, HEAD_SEAT["Varfell"]).subject
+    heard = []
+    for enemy in ("Varfell", None):
+        act = w.acts.append(Act(f"decl_{enemy}", abroad, "declare", payload={"subject": faction_prop_id(enemy) if enemy else "nobody"}))
+        e = Event(f"ev_{enemy}", "war.declared", [], [act.id], 0, day=1)
+        w.log.append(e)
+        heard.append(CHANNEL_PREDICATES["reach"](w, e, head))
+    assert heard == [True, False], heard

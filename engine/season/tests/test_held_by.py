@@ -113,11 +113,10 @@ def test_conferral_deposits_held_by_to_the_reach():
 
 @pytest.mark.usefixtures("seat_at_success")
 def test_far_person_keeps_the_old_holder_until_told():
-    """B38.05 gate 5 (AX-7). Where the seat news is not the realm's (`seat_news local`: presence, jurisdiction and telling), a person
-    in another duchy who does not witness a conferral keeps believing the old holder; a `tell` of the claim updates him, at the
+    """B38.05 gate 5 (AX-7). Until the rider arrives (NEWS, v19), a person in another town who does not witness a conferral keeps believing the old holder; a `tell` of the claim updates him, at the
     teller's own confidence."""
     w, d = _gov_world()
-    w.fixtures = w.fixtures.sweep("seat_news", "local")
+    w.fixtures = w.fixtures.sweep("days_per_leg_rider", 200)      # the news of it is still on its road when this stretch ends
     place_person(w, "p_far", "a man of the other duchy", "D2")
     far = w.persons["p_far"]
     far.ledger.append(Claim("c_far_old", "p_far", SEAT, HELD_BY, FAR_SEAT_HOLDER, -1, "told_by", 80, "own"))

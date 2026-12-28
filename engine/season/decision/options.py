@@ -208,14 +208,6 @@ def opening_set(p: Person, v: View, q: Question, fx: "Fixtures") -> list[Candida
     return _opening_set(p, v, q, fx, None)
 
 
-def own_state_declines(p: Person, v: View, q: Question, fx: "Fixtures") -> list:
-    """B34.02 (`decision/sheet.py::offer`): the candidates `opening_set` DECLINED on his own state, as `(verb, subject, unmet)` -- the decline shown, not a
-    second one made: the same walk (`_opening_set`), its formed set discarded. See `own_state_unmet`."""
-    declined: list = []
-    _opening_set(p, v, q, fx, declined)
-    return declined
-
-
 def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Optional[list]) -> list[Candidate]:
     """§F1 -- COMPUTED FROM THE VERB TABLE. No `roster` parameter: that is `D2` entire.
 
@@ -258,7 +250,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     `remit:` is evaluated person-side off the `hold` Tenure's granted acts, and `presence:` is
     the only eligibility kind that still declines unconditionally (`person_side_eligible`).
 
-    B34.02 (`decision/sheet.py::offer`): `declined`, when a list is passed (`own_state_declines`), is APPENDED `(verb, subject, unmet)` for each candidate the
+    B34.02 (`decision/sheet.py::offer`): `declined`, when a list is passed (the player's sheet's ranking, `choose.make_ranker`), is APPENDED `(verb, subject, unmet)` for each candidate the
     OWN-STATE decline below drops (`own_state_unmet`: the conjunct of the row's cell his own state answered). It is a display of the decline
     the person already makes: nothing is formed, dropped or ordered differently for it, and `None` (`opening_set`'s call) is the walk as it was."""
     TRACE.query("opening_set", "person")
@@ -1045,7 +1037,7 @@ def subject_is_opponent(row: "VerbRow") -> bool:
     return row.opposed_to_subject(OPPOSED_WITHOUT_PRIZE)
 
 
-#: B21d.05: what a duty-declined candidate's `unmet` says (`own_state_declines`, B34.02's surface): the decline is his own office, not a conjunct of the row.
+#: B21d.05: what a duty-declined candidate's `unmet` says (`Offer.withheld`, B34.02's surface): the decline is his own office, not a conjunct of the row.
 DUTY_UNMET = "duty: his own faction's officer, and no grievance past the band"
 
 #: B21d.05: the least legal `Fixtures betrayal_band` -- the most a person's build-time state can read in `grievance_against` (a grudge one step,

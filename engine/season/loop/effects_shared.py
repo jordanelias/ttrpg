@@ -15,10 +15,11 @@ from __future__ import annotations
 
 from typing import Optional
 
+from ..data.requires import CLAUSE_STEM, Observation
 from ..data.rosters import is_season_count, task_share
 from ..gaps import Forbidden, InstrumentDefect
-from ..state.carriers import Person, Tenure, Term, Underway
-from ..state.gate import NO_CHANGE, Token
+from ..state.carriers import Person, Tenure, Term, Underway, subject_of
+from ..state.gate import NO_CHANGE, Token, declined
 from ..state.ids import H
 from ..trace_log import TRACE
 
@@ -224,3 +225,9 @@ def set_under_way(w, token: Token, p: Person, u: Optional[Underway]) -> None:
     if u is None:
         w._ended.append((p.id, p.under_way))
     w.write("under_way", token, lambda: setattr(p, "under_way", u), record_kind="Person", fieldname="under_way", driver="Act", actor=p.id)
+
+
+def short_of(a: "Act", why: str, *reads: "Observation") -> "Change":
+    """v19 REFUSALS (D9): `declined` FOR AN EFFECT THAT FINDS NOTHING IT CAN DO -- `why`, what was short, in words, as the refusal's LAST read (the one that decided,
+    `loop/resolve.py::_names_clause`'s shape: world-only, so it is shown and is nobody's claim), after `reads`, what he met there, which he keeps."""
+    return declined(*reads, Observation(subject_of(a) or a.actor, f"{CLAUSE_STEM}:{why}", False))

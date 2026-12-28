@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from engine.season.data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED
+from engine.season.data.verbs import DELIVERY_SOURCED, GUARD_VERB, TERMS_DRAFTED
 
 from ..harness import interactions as I
 from ..queries import person_q, world_q
@@ -123,7 +123,7 @@ ROAD_SEASONS = 2      # v19 COURT: a court is called only where something waits,
 
 
 def test_the_re_read_table_is_the_choosers(season_one):
-    _, _, rows, _ = season_one
+    w, d, rows, _ = season_one
     delib = [r for r in rows if r["kind"] == "deliberation" and r["table_check"]]
     assert sum(r["table_check"]["returned_acts"] for r in delib) > 0
     assert sum(r["table_check"]["unmatched"] for r in delib) == 0
@@ -139,8 +139,12 @@ def test_the_re_read_table_is_the_choosers(season_one):
     finally:
         mp.undo()
     assert sum(roads) >= 1 and max(roads) == 1
-    acts = [r for r in rows if r["kind"] == "act"]
-    assert acts and all(r["deliberation"] is not None for r in acts)
+    # the one act nobody chose: a guard's `capture` of whoever was stopped on the way to their victim (`loop/encounter.py::_access`), so only of someone so stopped
+    stopped = {d.act_of[e.id].actor for e in w.log if e.kind == "fight.stopped" and e.id in d.act_of}
+    unchosen = [r for r in rows if r["kind"] == "act" and r["deliberation"] is None]
+    assert all(r["verb"] == GUARD_VERB and r["target"] in stopped for r in unchosen)
+    acts = [r for r in rows if r["kind"] == "act" and r["deliberation"] is not None]
+    assert acts
     # each is traced to a deliberation of the person who did it and to a candidate of that verb which he chose, an act of a meeting put off to a later day among them
     chose = {r["i"]: r["actor"] for r in delib}
     # v19 AGREEMENTS: the hand-over packed behind a drawing is traced to the drawing's own candidate
