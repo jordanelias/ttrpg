@@ -3,7 +3,10 @@ from __future__ import annotations
 
 from ..boot import realm
 from ..boot.realm import build_realm
-from ..queries import world_q
+from ..queries import person_q, world_q
+from ..queries.person_q import SEEN_PREDICATE
+from ..epistemic import Seen
+from ..data.verbs import VERB_TABLE
 from ..state.gate import BENCH_BASIS
 from ..state.carriers import Act, Claim, Question, Tenure, View
 from ..decision.options import opening_set
@@ -126,3 +129,16 @@ def test_half_of_each_territorys_starting_reserve_stays_with_its_duchy(monkeypat
     duchies0, realm_total0 = held(build_realm(0))
     assert duchies0 == {"grain": 0, "salt": 0} and min(duchies.values()) > 0, (duchies0, duchies)
     assert realm_total == realm_total0, (realm_total, realm_total0)
+
+
+def test_a_wrong_is_what_touched_him_or_his():
+    """Part 11 §2 step 6: a man whose brother was struck holds a wrong against the striker; the same blow on a stranger is news of the striker's character and no ground for a challenge."""
+    w = build_realm(0)
+    p, striker, struck = w.persons["p_npc_036"], "p_npc_052", "p_npc_083"
+    stratum = VERB_TABLE["fight"].stratum
+    p.ledger.extend((Claim("c_blow", p.id, struck, "person.died", True, 0, "firsthand", 100, "own"),
+                     Claim("c_hand", p.id, struck, SEEN_PREDICATE, Seen(stratum=stratum, marks=(), who=striker), 0, "firsthand", 100, "own")))
+    holds = lambda: person_q.holds_dispute(p, striker)
+    assert not holds(), "a stranger's death is no wrong done to him"
+    w.add_tenure(Tenure("t_brother", p.id, struck, "kin", 0))
+    assert holds(), person_q.dispute_grounds(p, striker)
