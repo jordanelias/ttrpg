@@ -2175,6 +2175,7 @@ def creed_shares(w: World, town: str) -> dict:
 def creed_divide(w: World, town: str) -> float:
     """v19 DIVIDED TOWNS: HOW DIVIDED `town` IS BETWEEN THE TWO CREEDS, eight times one share times the other (`creed_shares`): 2 for an even split, 0 where all agree."""
     shares = creed_shares(w, town)
+    # [canonical: workplans/valoria_workplan_v19_part10.md §1 DIVIDED TOWNS] eight times one share times the other: 2 for an even split, 0 where all agree
     return 8 * math.prod(shares.values()) if shares else 0.0
 
 
