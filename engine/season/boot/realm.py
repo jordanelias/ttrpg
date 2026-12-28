@@ -25,12 +25,12 @@ from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, holds_self_key, known_persons
+from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
 from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
+from ..data.rosters import (GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
@@ -1054,8 +1054,8 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
     has heard it so, and nobody has held or left this one. Returns the claim ids written.
 
     A row with a `record:` is no claim. It is a `Record` of that kind saying that content, with no stages: held by its one holder and drawn up at them
-    (as `create_record` draws one up at its maker), or, with a `place:`, lying at that rung with nobody holding it (a clue). Its holder gets no
-    content claim: WITNESS deposits one from an Event that opens a hold, and there is none here. A claim's `subject` and a record's `content` name
+    (as `create_record` draws one up at its maker), or, with a `place:`, lying at that rung with nobody holding it (a clue). Its holder holds what it
+    says, the `content:<kind>` claim WITNESS deposits to whoever comes to hold a paper, since no Event opens this hold; `firsthand`, as the hand it is in. A claim's `subject` and a record's `content` name
     things by world id (`terr_T15`, `p_npc_001`, `off_king`), not by cast id as `holders:` does.
 
     `when` is one season before the first floor and the source `told_by` (the `reach` channel's), `seed_held_by`'s shape: what was always known
@@ -1090,6 +1090,9 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
         w.records[rid] = Record(rid, rung, claim.record["kind"], subject_matter=_addressed(deepcopy(claim.record["content"])))
         if holder is not None:
             w.add_tenure(Tenure(f"t_{rid}_hold", holder, rid, "hold", 0))
+            w.persons[holder].ledger.append(Claim(f"c_seed_{holder}_{claim.id}", holder, rid, f"{RECORD_CONTENT['predicate']}:{w.records[rid].kind}",
+                                                  content_value(w.records[rid].subject_matter), when, CHANNEL_CLAIM_SOURCE["co_located"], conf, "own"))
+            written.append(f"c_seed_{holder}_{claim.id}")
     founded = sorted(SEAT_FOUNDING_KINDS)[0]
     vacant = sorted(r["id"] for r in seat_rows if r["holder"] is None and r["id"] in w.offices)
     held = {pid: {t.object for t in w.seat_holds(pid)} for pid in sorted(w.persons)} if vacant else {}

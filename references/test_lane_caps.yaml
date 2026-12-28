@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: v19 HELD PAPERS (2026-12-27)
+        added: 2
+        behaviour: >-
+          the holder of each starting paper knows what it says and nobody else does; a paper handed over teaches its receiver, and not that it is forged
       - batch: v19 DRAW (2026-12-27)
         added: 2
         behaviour: >-
