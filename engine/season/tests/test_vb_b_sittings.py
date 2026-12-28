@@ -20,7 +20,7 @@ from ..state.carriers import Office, Question, Record, Rung, Tenure
 from . import test_in12_arrest as ARREST
 from . import test_sc01_fired_slot as FIRED
 from .test_in10_record_operands import _formed
-from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _act, _fold, _kinds, _open
+from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _act, _fold, _kinds, _open, _waits
 
 SECOND = "off_duke_second"
 
@@ -36,11 +36,14 @@ def test_b1_two_seats_two_sittings():
     w, d = FIRED._world()
     _two_seats(w)
     for key, seat in (("cv1", SEAT), ("cv2", SECOND)):
+        _waits(w)          # v19 COURT: each court is called for something that waits
         assert _kinds(_fold(w, d, _act(key, "convene", via=seat, subject=FIRED.VENUE))) == ["date.scheduled"], key
     assert sorted(v["holder"] for v in w.dates.values()) == sorted((SEAT, SECOND)), w.dates
     w, d = FIRED._world()      # control: one seat, convening twice in the tick is the one Date and a refusal
     _two_seats(w)
+    _waits(w)
     assert _kinds(_fold(w, d, _act("cv1", "convene", via=SEAT, subject=FIRED.VENUE))) == ["date.scheduled"]
+    _waits(w)          # something does wait: the refusal is the second calling of one seat's court
     assert _kinds(_fold(w, d, _act("cv2", "convene", via=SEAT, subject=FIRED.VENUE))) == ["convene.refused"]
     assert len(w.dates) == 1
 
@@ -55,6 +58,7 @@ def test_b1_a_sitting_is_called_on_the_seats_ground_and_for_no_past_date():
     assert _kinds(_fold(w, d, _act("cv_past", "convene", via=SEAT, subject=FIRED.VENUE, when=2))) == ["convene.refused"]
     assert not w.dates, w.dates
     for key, when in (("cv_now", 3), ("cv_next", 4)):
+        _waits(w)
         assert _kinds(_fold(w, d, _act(key, "convene", via=SEAT, subject=FIRED.VENUE, when=when))) == ["date.scheduled"], when
 
 

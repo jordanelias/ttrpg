@@ -38,7 +38,7 @@ from .carriers import Office, Receipt, Tenure, in_custody
 # import-cycle instrument (`tests/valoria/test_import_cycle_game_state_npe.py`) reads a guarded
 # import as an edge like any other. The functions below take the `World` they are handed and name
 # its type as a string only.
-from .containment import ancestry, descendants, edges_all, edges_of, edges_to, ground_of, home_of, lives_in, parent_of
+from .containment import ancestry, descendants, edges_all, edges_of, edges_to, ground_of, home_of, home_of_one, lives_in, parent_of
 
 
 @dataclass(frozen=True)
@@ -1206,7 +1206,7 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
     """THE DETERMINATION BASIS, AS ONE PREDICATE: may `actor`, exercising
     `via`, open (or, for a restraint, close) a disposal edge on that seat that `party` owns -- bind
     `party` to the bench? (An `oblige` when no arrangement is declared; see `DISPOSABLE_KINDS`.)
-    `at`: where to take `party` to stand, for one who only asks which court his matter waits at while he is on a road (`petition_venue`), or who chooses now what to hear on the day he arrives (`hearings_before`); a judgment never gives it, and nobody is judged on a road (v17 M.D1).
+    `at`: where to take `party` to stand, for one who only asks which court his matter waits at while he is on a road (`petition_venue`), or who chooses now what to hear on the day he arrives (`hearings_before`); a judgment never gives it: away from a bench's ground, a man is judged only by a court of this season that listed him (v19 COURT).
 
     Four conjuncts, each the ONE owner of its rule (the fourth, v12 B24a.04, only where `row` -- the arrangement row the matter is docketed under, or the one
     the edge names (`Tenure.arranged_under`) -- is given; `None` is a computed matter, which docketed none):
@@ -1259,7 +1259,12 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
         return False
     if party is None or party == actor or party not in w.persons:
         return False
-    return seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) and sits_over(w, w.offices[via], at or home_of(w).get(party), party)
+    if not seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")):
+        return False
+    if sits_over(w, w.offices[via], at or home_of_one(w, party), party):
+        return True
+    # v19 COURT (CRT-064): a court of this season that listed them may rule them though they have left its ground (a Church seat's reach still asks whose land they stand on); that word of it reached them is the ruling's own precondition (`world_q._room_allows`)
+    return at is None and any(d.get("due_at") == w.tick and party in d.get("list", ()) and sits_over(w, w.offices[via], d.get("venue"), party) for d in w.dates.values())
 
 
 def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenure) -> bool:

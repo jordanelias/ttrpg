@@ -157,20 +157,20 @@ def _bands(verb: str) -> dict:
 
 
 def test_each_band_of_move_occurs():
-    """B22.08 (14-VM-A Edit 1, reading (iii)) as v17 M.D1 has it: `move` is ONE draw, and over hand-built worlds each of its four bands occurs. All arrive; a lost throw a leg late.
-    GAME-STATE, lane in_season. FALSIFIER: `_journey` ignoring `res.degree` -> Failure in seven days."""
+    """B22.08 (14-VM-A Edit 1, reading (iii)) as v17 M.D1 has it: `move` is ONE draw, and over hand-built worlds each of its four bands occurs. All arrive; v19 COURT: a lost throw makes a healthy traveller on an open road no later
+    (`test_travel` holds when it does). GAME-STATE, lane in_season."""
     from .test_travel import HOME, NEAR
     there = ("travel.set_out", "travel.moved")
-    assert _bands("move") == {b: {(there, 14 if b == "Failure" else 7, NEAR, HOME)} for b in ("Overwhelming", "Success", "Partial", "Failure")}
+    assert _bands("move") == {b: {(there, 7, NEAR, HOME)} for b in ("Overwhelming", "Success", "Partial", "Failure")}
 
 
 def test_a_partial_migrate_lodges_and_does_not_house():
-    """B22.08 (14-VM-A Edit 5, reading (iv)): a `migrate` that draws Partial makes the journey and leaves his `reside` edge where it was, and so does a lost one, a leg late;
+    """B22.08 (14-VM-A Edit 5, reading (iv)): a `migrate` that draws Partial makes the journey and leaves his `reside` edge where it was, and so does a lost one;
     Overwhelming and Success settle him on the day he arrives. GAME-STATE, lane in_season."""
     from .test_travel import HOME, NEAR
     lodged, housed = ("travel.set_out", "travel.moved"), ("travel.set_out", "residence.changed")
     assert _bands("migrate") == {"Overwhelming": {(housed, 7, NEAR, NEAR)}, "Success": {(housed, 7, NEAR, NEAR)},
-                                 "Partial": {(lodged, 7, NEAR, HOME)}, "Failure": {(lodged, 14, NEAR, HOME)}}
+                                 "Partial": {(lodged, 7, NEAR, HOME)}, "Failure": {(lodged, 7, NEAR, HOME)}}
 
 
 def test_a_lodged_migrant_settles_without_a_second_journey():
