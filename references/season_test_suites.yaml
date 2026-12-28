@@ -111,6 +111,7 @@ suites:
     - governance_build
     - governance_spine_play
     - officials
+    - motion
     - grant_reduction
     - in09_dispensation_answer
     - in10_record_operands

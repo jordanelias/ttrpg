@@ -2119,7 +2119,7 @@ def _eff_conspire(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     `plot.declined`.
 
     A PLOTTER WHO HOLDS NO PLOT (`world_q.plot_held`: no live `hold` and `commit` of a plot of his own) LAYS ONE: the plot Proposition (mood OUGHT, `subject` the target's
-    holder, `predicate` `plot:<seat>` for the seat he holds that stands highest, `world_q.target_seat`) is minted through `_mint_utterance`, `_eff_utter`'s one mint, and
+    holder, `predicate` `plot:<seat>` for the takeable seat he holds that stands highest, `world_q.target_seat`) is minted through `_mint_utterance`, `_eff_utter`'s one mint, and
     the plotter's own `commit` to it opens in the SAME write (`_commit_edge`, as `_eff_declare`'s declarer's does), so a plot is never of no man's ambition. BONDS/2 (v17): the
     invited person, whose draw was won, is a backer from the same write (`plot.laid`, one deed for the one act). A PLOTTER WHO HOLDS ONE RECRUITS: the invitee's own `commit` to it opens, under
     `state/gate.py::RECRUITMENT` (`may_recruit`: the plotter holds and is committed to the plot; the edge is the invitee's, so `T-m` cannot admit it) (`plot.joined`). Because a
@@ -2137,7 +2137,7 @@ def _eff_conspire(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     held = plot_held(w, plotter)
     if held is None:
         seat = target_seat(w, target)
-        pid = plot_id(a.actor, seat) if seat is not None else None
+        pid = plot_id(a.actor, seat, target) if seat is not None else None
         if seat is None or pid in w.propositions:
             return NO_CHANGE
         prop, hold = _mint_utterance(w, a.actor, pid, PLOT_MOOD, target, f"{PLOT_PREDICATE}:{seat}", None)

@@ -626,7 +626,7 @@ seats:
     remit_acts: [issue, convene, determine]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
     modifier:   minor   # SEA-2: a bench seat, as `off_senior_jarl_west`
     conferral:  appointed
-    revocation: null   # Jordan 2026-10-11, "null": no same-faction seat on the parent rung
+    revocation: same_rung_same_faction   # v19 MOTION, A-35: the Church's head, on the same ground, may strip an officer
     holder:     "NPC-040"
     obligees:   []
     source:     "systems/world/reference/worldbuilding_v30.md:39"
@@ -641,7 +641,7 @@ seats:
     remit_acts: [issue, determine, convene, dispatch]
     modifier:   minor   # B05.23, T13 edit 5: a bench seat (`off_king`'s note)
     conferral:  appointed
-    revocation: null   # Jordan 2026-10-11, "null": no same-faction seat on the parent rung
+    revocation: same_rung_same_faction   # v19 MOTION, A-35: the Church's head, on the same ground, may strip an officer
     holder:     "NPC-038"
     obligees:   []
     source:     "systems/world/reference/worldbuilding_v30.md:40; cases/exercises/NPC-038.yaml (authored office overlay)"
@@ -655,7 +655,7 @@ seats:
     remit_acts: [issue, determine]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
     modifier:   minor   # SEA-2: a bench seat, as `off_senior_jarl_west`
     conferral:  appointed
-    revocation: null   # Jordan 2026-10-11, "null": no same-faction seat on the parent rung
+    revocation: same_rung_same_faction   # v19 MOTION, A-35: the Church's head, on the same ground, may strip an officer
     holder:     "NPC-013"
     obligees:   []
     source:     "systems/world/reference/worldbuilding_v30.md:41"
@@ -669,7 +669,7 @@ seats:
     remit_acts: [issue, determine]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
     modifier:   minor   # SEA-2: a bench seat, as `off_senior_jarl_west`
     conferral:  appointed
-    revocation: null   # Jordan 2026-10-11, "null": no same-faction seat on the parent rung
+    revocation: same_rung_same_faction   # v19 MOTION, A-35: the Church's head, on the same ground, may strip an officer
     holder:     "NPC-039"
     obligees:   []
     source:     "systems/world/reference/worldbuilding_v30.md:42"
@@ -684,7 +684,7 @@ seats:
     remit_acts: [determine, dispatch]
     modifier:   minor   # B05.23, T13 edit 5: a bench seat (`off_king`'s note)
     conferral:  appointed
-    revocation: null   # Jordan 2026-10-11, "null": no same-faction seat on the parent rung
+    revocation: same_rung_same_faction   # v19 MOTION, A-35: the Church's head, on the same ground, may strip an officer
     holder:     "NPC-004"
     obligees:   []
     source:     "faction_politics_v30.md -- \"Cardinal Justice (alternate) / Senior Inquisitor\""

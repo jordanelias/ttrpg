@@ -163,7 +163,7 @@ from ..state.gate import sworn_to
 from ..state.gate import commands_a_seated, may_admit, may_declare, may_levy, may_wage
 from ..state.gate import seat_hold          # M.B3: `under` asks that the giver sits in the seat
 # B21b.18 (CP-T09-09): a plot's shape and its one reader live in the gate (`may_recruit` asks it too); `plot_id`, `plot_held`, `plot_targets` below compose on them.
-from ..state.gate import PLOT_PREDICATE, is_plot
+from ..state.gate import PLOT_PREDICATE, REVOCATION_BASES, is_plot
 from ..state.ids import H, ROOT, draw_factory
 from ..state.ledgers import present_confidence
 from ..state.world import World, rung_kind_ascends
@@ -5595,7 +5595,7 @@ def ambitions(w: World, p: Person, at: Optional[int] = None) -> list:
         if t.kind != "commit" or not held or t.object in out:
             continue
         prop = w.propositions.get(t.object)
-        if prop is not None and str(prop.mood).upper() == "OUGHT":
+        if prop is not None and str(prop.mood).upper() == "OUGHT" and (at is not None or not is_plot(prop) or plot_live(w, prop)):
             out.append(t.object)
     return out
 
@@ -9145,19 +9145,21 @@ def accusables_held(w: World, p: Person) -> tuple:
 # occasion (`plot_targets`) and the reading of a plot held (`plot_held`).
 
 
-def plot_id(plotter: str, seat: str) -> str:
-    """THE ID OF A PLOT, `plot:<plotter>:<seat>` (B21b.18): one Proposition per plotter and target seat, so a second minting of it is declined as any id already
-    uttered is (`_eff_utter`), and every man he recruits `commit`s to the one."""
-    return f"{PLOT_PREDICATE}:{plotter}:{seat}"
+def plot_id(plotter: str, seat: str, holder: str) -> str:
+    """THE ID OF A PLOT, `plot:<plotter>:<seat>:<holder>` (B21b.18): one Proposition per plotter, post and man in it, so a second minting of it is declined as any id
+    already uttered is (`_eff_utter`), every man he recruits `commit`s to the one, and v19 MOTION: a new one may be laid against the next holder of the post."""
+    return f"{PLOT_PREDICATE}:{plotter}:{seat}:{holder}"
 
 
 def target_seat(w: World, holder: str) -> Optional[str]:
-    """THE SEAT A PLOT AGAINST `holder` NAMES: the seat he holds that stands on the highest rung kind (`RUNG_KINDS`' order), ties by id; `None` for a man who holds none
-    (a plot is against a seat's holder). [ASSUMPTION; medium; Jordan to correct; revert: the plot names every seat he holds -- `FA §3.3` S7 says *'the target seat'*
-    and a man may hold several]."""
+    """THE SEAT A PLOT AGAINST `holder` NAMES: of the seats he holds that somebody may take from him (v19 MOTION: `revocation` declares a basis; a post nobody can strip
+    is nothing to vote on), the one on the highest rung kind (`RUNG_KINDS`' order), ties by id; `None` for a man who holds no such seat. [ASSUMPTION; medium; Jordan
+    to correct; revert: the plot names every seat he holds -- `FA §3.3` S7 says *'the target seat'* and a man may hold several]."""
     best = None
     for t in w.seat_holds(holder):
         office = w.offices[t.object]
+        if office.revocation not in REVOCATION_BASES:
+            continue
         r = w.rungs.get(office.rung) if office.rung is not None else None
         key = (RUNG_KINDS.index(r.kind) if r is not None else -1, t.object)
         if best is None or key[0] > best[0] or (key[0] == best[0] and key[1] < best[1]):
@@ -9165,13 +9167,22 @@ def target_seat(w: World, holder: str) -> Optional[str]:
     return None if best is None else best[1]
 
 
+def plot_live(w: World, prop: Optional[Proposition]) -> bool:
+    """v19 MOTION: IS THE PLOT `prop` STILL ON -- its target still in the post it names. Read, never stored: a target who dies or leaves the post ends it for
+    everyone in it, with nothing written."""
+    if not is_plot(prop):
+        return False
+    seat = str(prop.predicate).partition(":")[2]
+    return any(t.object == seat for t in w.seat_holds(prop.subject))
+
+
 def plot_held(w: World, p: Person) -> Optional[Proposition]:
-    """THE PLOT `p` HOLDS, or `None` (B21b.18): the plot Proposition of his own live `hold` (the maker's, `_mint_utterance`) AND live `commit` (a plotter who has
-    `release`d his commit holds no plot: `may_recruit`'s own reading), by id when he holds several. ONE PLOT PER PLOTTER IS READ, not enforced: the plan's *'no plot
-    held'* is this read, so the first `conspire` of a man who holds none mints, and every later one recruits to the plot he holds."""
+    """THE PLOT `p` HOLDS, or `None` (B21b.18): the LIVE (`plot_live`) plot Proposition of his own live `hold` (the maker's, `_mint_utterance`) AND live `commit` (a plotter
+    who has `release`d his commit holds no plot: `may_recruit`'s own reading), by id when he holds several. ONE PLOT PER PLOTTER IS READ, not enforced: the plan's
+    *'no plot held'* is this read, so the first `conspire` of a man who holds none mints, and every later one recruits to the plot he holds."""
     held = {t.object for t in p.tenures if t.kind == "hold" and t.live}
     for t in p.tenures:
-        if t.kind == "commit" and t.live and t.object in held and is_plot(w.propositions.get(t.object)):
+        if t.kind == "commit" and t.live and t.object in held and plot_live(w, w.propositions.get(t.object)):
             return w.propositions[t.object]
     return None
 
@@ -9196,7 +9207,7 @@ def plot_targets(w: World, p: Person) -> tuple:
     named = (set(ledger_names(p.ledger)) | set(known_persons(p.ledger, p.id))) - {p.id}
     seated = {h for s in w.offices for h in holders_named(p.ledger, s)}
     return tuple(h for h in sorted(named & seated)
-                 if h in w.persons and not w.persons[h].is_cohort
+                 if h in w.persons and not w.persons[h].is_cohort and target_seat(w, h) is not None
                  and legitimacy(p, h, window, shift, hold, mass) < 0)
 
 
@@ -10569,6 +10580,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # ED-FA-0059: AND THE SEAT THAT SENT EACH WRIT HE MAY ANSWER rides the question (`Question.issuers`), so the answer's regard is read toward who he believes holds it.
     if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None)):
         out[:1] = [replace(out[0], issuers=issuers)]
+    # v19 MOTION: AND WHO IS ALREADY IN HIS PLOT (`Question.backers`; he asked them, so he knows), so the same invitation is not made again to one of them.
+    if out and (plot := plot_held(w, p)) is not None:
+        out[:1] = [replace(out[0], backers=tuple(sorted(x for x, m in w.persons.items() if any(t.kind == "commit" and t.live and t.object == plot.id for t in m.tenures))))]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
     if out and owed:
         out[:1] = [replace(out[0], owed=owed)]

@@ -18,6 +18,10 @@ lanes:
         added: 3
         behaviour: >-
           the chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing; a claim and a fight name the right doer
+      - batch: v19 MOTION (2026-12-28)
+        added: 4
+        behaviour: >-
+          a plot ends when its target leaves the post; none is laid against a post nobody may take away; a cardinal can be stripped by the Confessor; nobody already in a plot is asked again
       - batch: v19 OFFICIALS (2026-12-27)
         added: 8
         behaviour: >-
