@@ -9213,9 +9213,13 @@ def sworn_men(w: World, seat: str) -> list:
 
 
 def plot_ripe(w: World, plot: Proposition) -> bool:
-    """DOES THE PLOT OUTNUMBER THE HOLDER'S SWORN PEOPLE (a member who is also sworn counts for the plot alone)."""
+    """DOES THE PLOT OUTNUMBER THE HOLDER'S SWORN PEOPLE (a member who is also sworn counts for the plot alone), AND COULD ANYONE SEATED THEN STRIP THE POST: a basis may
+    be declared that no living person holds (a duke's `rung_above_in_holdings` with nobody over the duchy), and a motion carried there would do nothing."""
+    seat = plot.predicate.partition(":")[2]
     members = plot_members(w, plot.id)
-    return len(members) > len(set(sworn_men(w, plot.predicate.partition(":")[2])) - set(members))
+    if len(members) <= len(set(sworn_men(w, seat)) - set(members)):
+        return False
+    return any(p != plot.subject and "revoke" in w.offices[t.object].remit_acts and may_revoke(w, p, t.object, w.offices[seat]) for p in w.persons for t in w.seat_holds(p))
 
 
 def motion_stands(w: World, plot: str, now: tuple) -> bool:
