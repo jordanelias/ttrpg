@@ -61,6 +61,8 @@ moved one world of two (8,415 events to 8,439; commit `8fcf42bde`; those figures
 test, fixed in advance under plans v11 and v12, was never run. So nothing in this part relies on that route, and
 RETELLING reads it first.
 
+**Settled since** (Jordan, 28 December, `ED-WR-0124`): that route is removed. RETELLING tests only what people hold.
+
 **The limits, opened and read.**
 
 | limit | what it says | how this part keeps it |
@@ -280,12 +282,8 @@ reasons in 1.1.
   item on the gathering's list: `queries/world_q.py::matters_awaiting` returns the standing trouble as one more
   matter for the gathering called on it. The rules of 1.4 in `loop/matter.py` beside the writing of hardship events
   (`::_hardship_crossings`).
-- **Those who have not heard.** Built for those who have heard. If RETELLING's first run shows that the route
-  already on does nothing, the version for those who have not heard is built under the wording Jordan ratified on 8
-  November, and passes the same test or goes. *With it*, a whole town turns to a trouble before the riders come, so
-  the realm feels as if it has a mood, and you will sometimes see someone act on a trouble with no reason they
-  could give. *Without it*, everyone acts only on what they have heard and can say why, and distant places stay
-  calm until the news arrives. It comes last because its cost is the thing asked for: reasons a player can read.
+- **Those who have not heard.** Not built (Jordan, 28 December, `ED-WR-0124`): nobody is moved by a trouble they have
+  not heard of. Everyone acts on what they hold and can say why; distant places stay calm until the news arrives.
 - **Waits for.** TROUBLES; GATHERINGS; RETELLING; NEWS; COURT; ORDERS and STRAWS for their three kinds.
 - **Wrong if.** A called gathering meets with nothing on its list; RETELLING's rule fails the holders' rows (then
   the deck goes back to GATHERINGS' five) or the sides' rows (then the sides' rows go and the cards stay); any card
