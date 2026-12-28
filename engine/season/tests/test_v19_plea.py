@@ -9,6 +9,7 @@ from ..data.matrix import Step, WriteClass
 from ..data.requires import Observation
 from ..decision.choose import settle_answers
 from ..decision.options import opening_set
+from ..harness.play_surface import asked_of
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as W
 from ..state.carriers import Act, Candidate, Event, View
@@ -61,6 +62,8 @@ def test_a_hungry_town_says_why_and_asks_and_its_lord_grants_refuses_or_is_silen
         assert said["cause"] in W.HUNGER_CAUSES and said["asks"] == ["spare_year"], said
         assert f"pet{i}" in W.pleas_held(w, w.persons[lords[i]])
 
+    waiting = lambda i: ("petition_held", f"pet{i}") in asked_of(W.questions_for(w, w.persons[lords[i]]), w.records)     # WAITING: what the seated lord is shown
+    assert all(waiting(i) for i in range(3))
     grant = _answers(w, lords[0], "pet0")
     assert {"issue", "evade / defy"} <= set(grant), grant
     g = grant["issue"]
@@ -80,6 +83,7 @@ def test_a_hungry_town_says_why_and_asks_and_its_lord_grants_refuses_or_is_silen
         assert (f"pet{i}" not in W.pleas_held(w, w.persons[lords[i]])) is answered
         assert (W.petition_ignored_by(w, f"pet{i}") is None) is answered
     assert not _answers(w, lords[0], "pet0") and not _answers(w, lords[1], "pet1"), "an answered plea waits on nobody"
+    assert [waiting(i) for i in range(3)] == [False, False, True]
 
 
 def test_each_cause_of_hunger_has_its_own_ask_and_a_crowd_goes_to_a_seat_that_can_grant_one(monkeypatch):
