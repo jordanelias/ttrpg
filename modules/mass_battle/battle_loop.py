@@ -245,8 +245,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
             p["atom_b"].halted_cells.update(p["b_cells"])
         # [Stage C] check_orders BEFORE assign_targets -- a fired order's behavior dict may itself set
         # target_condition/target_delay_ticks/stance/instructions, so orders must land first.
-        b_cells_set = set(c for sub in unit_b.units for c in sub.cells())
-        a_cells_set = set(c for sub in unit_a.units for c in sub.cells())
+        b_cells_set = set(c for sub in unit_b.units if not sub.routed for c in sub.cells())   # a broken unit is no enemy to march on (`assign_targets`)
+        a_cells_set = set(c for sub in unit_a.units if not sub.routed for c in sub.cells())
         check_orders(unit_a, t, b_cells_set)
         check_orders(unit_b, t, a_cells_set)
         chase_step(unit_a, unit_b, t, chasing)   # [B19.59] hold or chase, once a tick, before the pick (`stand.arm` on only)
