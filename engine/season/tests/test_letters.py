@@ -429,3 +429,25 @@ def test_who_killed_one_they_held_dear_is_a_thing_to_answer():
     w.persons["p_low"].stance.append((DUKE, 2.0, 1.0))
     assert world_q.bereaved_by(w, w.persons["p_low"]) == ("p_other",)
     assert world_q.bereaved_by(w, w.persons["p_mid"]) == ()
+
+
+def test_an_heir_far_off_takes_up_the_quarrel_when_the_rider_reaches_them():
+    """v19 AFTERMATH: the word that comes later brings what the word at once brings."""
+    from ..loop.matter import _die
+    w = _world(**{"p_low": FAR})
+    w.fixtures = w.fixtures.sweep("days_per_leg_rider", 40)     # past this stretch
+    w.add_tenure(Tenure("t_kin", "p_low", DUKE, "kin", since=0, payload="sibling"))
+    w.persons[DUKE].pursuits = {"doctrine": 5}
+    w.persons[DUKE].ledger.append(Claim("c_wrong", DUKE, "p_other", "record.forged", True, 0, "told_by", 100, "own", 1, chain=("p_x",)))
+    d = SeasonDriver(w)
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), DUKE)
+    out = list(w._emitted_by_write)
+    w.log.extend(out)
+    d.lap, w.step = 0, Step.WITNESS
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    heard = lambda: {c.predicate for c in w.persons["p_low"].ledger if c.subject in (DUKE, "p_other")}
+    assert "record.forged" not in heard() and w.under_way, (heard(), w.under_way)
+    w.tick, w.step = 1, Step.WITNESS
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert {"person.died", "record.forged"} <= heard(), (heard(), w.under_way)

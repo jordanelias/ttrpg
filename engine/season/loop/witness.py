@@ -1100,6 +1100,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         post = deliver(self, token, stretch_days(w.fixtures, self.lap)[1])
         taken.update(post.taken)
         late = list({e.id: e for _pid, e, _ch in post.read + post.news if e.id not in newly_held}.values())
+        owed.update((e.id, told) for e in late if e.id not in owed and (told := told_of(w, e)))      # AFTERMATH (v19): word come by rider brings what word at once does
         self.act_of.update((e.id, act) for e in late if e.id not in self.act_of and (act := causing_act(w, e)) is not None)          # a game resumed since it was written
         for eid, (held_by, news) in _holders_by(w, late, None).items():
             newly_held[eid], holders[eid] = held_by, (held_by, news)
