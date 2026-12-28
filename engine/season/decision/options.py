@@ -1933,13 +1933,13 @@ def _from_shortfall_about(p: Person, rung, name: str, only: Optional[str] = None
     return v if isinstance(v, int) and not isinstance(v, bool) and v > 0 else None
 
 
-def _newest_stores(p: Person, rung) -> dict:
+def _newest_stores(p: Person, rung, since: Optional[tuple] = None) -> dict:
     """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, per kind: `{kind: units}` from the newest claim `(rung, "stores:<kind>", units)` for each kind, by `(when, lap, ledger position)` (`world_q.places_in_need`'s
-    rule, and its caveat: position is not arrival order). A value that is no whole number is left out (the claim says nothing a quantity can be read off). Person-side: his ledger and nothing else."""
+    rule, and its caveat: position is not arrival order), of those no older than `since` `(when, lap)`. A value that is no whole number is left out (the claim says nothing a quantity can be read off). Person-side: his ledger and nothing else."""
     newest: dict = {}
     for i, c in enumerate(p.ledger):
         stem, sep, kind = str(c.predicate).partition(":")
-        if c.subject == rung and sep and kind and stem == STOCK_PREDICATE:
+        if c.subject == rung and sep and kind and stem == STOCK_PREDICATE and (since is None or (c.when, c.lap) >= since):
             key = (c.when, c.lap, i)
             if kind not in newest or key > newest[kind][0]:
                 newest[kind] = (key, c.value)
@@ -2407,13 +2407,14 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", seat
         want = _known_want(p, treasury, kind, seen) if treasury != rung else 0
         if not want:
             continue
-        # THE SIZE FOLLOWS THE WANT, AND IS WEIGHED AGAINST THE GIVER'S NEED: no share past the first that covers it, and none that leaves the giver short of what it is known to need.
-        shares.sort(key=lambda b: b["amount"])
-        cover = next((b["amount"] for b in shares if b["amount"] >= want), shares[-1]["amount"])
-        sized = [b for b in shares if b["amount"] <= cover]
+        # A LEVY ASKS FOR THE LEAST OF THE SHARE, THE WANT AND WHAT THE GIVER IS KNOWN TO SPARE (its stock past its own need), and no share past the first that covers that is offered.
         need, stock = _newest_of(p, rung, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, rung).get(kind)
-        spared = [b for b in sized if not (isinstance(need, int) and isinstance(stock, int)) or stock - b["amount"] >= need]
-        out.extend(spared)
+        limit = min(want, stock - need) if isinstance(need, int) and isinstance(stock, int) else want
+        for b in sorted(shares, key=lambda b: b["amount"]):
+            if limit > 0:
+                out.append({**b, "amount": min(b["amount"], limit)})
+            if b["amount"] >= limit:
+                break
     return out
 
 
@@ -2424,11 +2425,12 @@ def _newest_of(p: Person, rung, predicate: str):
 
 
 def _known_want(p: Person, place, kind: str, seen: int) -> int:
-    """How short `p` knows `place` to be of `kind`: what it is said to need past what it is said to hold. 0 where he has not heard both, or not since the season before `seen`: an
-    emptied store writes nothing, so its last report would otherwise stand for ever."""
-    if not any(c.subject == place and c.predicate == f"{NEED_PREDICATE}:{kind}" and c.when >= seen - 1 for c in p.ledger):
+    """How short `p` knows `place` to be of `kind`: what it is said to need past what it is said to hold, which is nothing where he has heard no figure as late as the need (an empty store's need comes without one). 0 where he has not heard the need this season
+    (`seen`): last season's want may have been met, and an emptied store writes nothing, so its last report would otherwise stand for ever."""
+    heard = max(((c.when, c.lap) for c in p.ledger if c.subject == place and c.predicate == f"{NEED_PREDICATE}:{kind}"), default=None)
+    if heard is None or heard[0] < seen:
         return 0
-    need, stock = _newest_of(p, place, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, place).get(kind)
+    need, stock = _newest_of(p, place, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, place, since=heard).get(kind, 0)
     return max(0, need - stock) if isinstance(need, int) and isinstance(stock, int) else 0
 
 

@@ -634,3 +634,18 @@ def test_a_refused_requisition_leaves_a_claim_of_the_refusal():
         if kinds == ["requisition.taken"]:
             break
     assert kinds == ["requisition.taken"] and claims == []
+
+
+@pytest.mark.usefixtures("consent_waived")
+def test_a_levy_tells_what_the_treasury_now_holds():
+    """game-state. Workplan v19 SUPPLY: the taking rides a figure for the store it paid into, so the officer who hears of it wants that much less."""
+    from .test_u7_remit import DUKE, _fold, _kinds, _larder_world, _requisition
+
+    for n in range(40):     # sweep the act's key to a draw that takes
+        w, d = _larder_world()
+        out = _fold(w, d, _requisition(f"rq{n}", subject="S", amount=5))
+        if _kinds(out) == ["requisition.taken"]:
+            break
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    seat = w.offices[_requisition("k", subject="S", amount=5).via].rung
+    assert [c.value for c in w.persons[DUKE].ledger if c.subject == seat and c.predicate == "stores:grain"][-1:] == [w.rungs[seat].stores["grain"]]

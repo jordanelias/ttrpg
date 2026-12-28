@@ -17,6 +17,7 @@ from typing import Optional
 
 from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID
 from ..data.days import FIRST_DAY, day_after, season_days
+from ..data.requires import Observation
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
 from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
@@ -740,5 +741,8 @@ def _eff_requisition(w: "World", a: "Act", res: "Resolution | None" = None) -> C
     amount = _scaled(amount, res, ceil=True) if isinstance(amount, int) else amount
     if not whole_amount(amount):    # H-306: a requisition of 0 (a share of none, Failure's) is declined here
         return _decline_amount("requisition", amount)
-    return Change((Subject.entity("rungs", src.id), Subject.entity("rungs", dst.id)),
+    # WHAT THE TREASURY NOW HOLDS rides the taking, so whoever hears of this levy knows that much less is wanted [ASSUMPTION; Jordan to correct].
+    taking = Subject.entity("rungs", dst.id)
+    held = Observation(dst.id, f"stores:{kind}", (dst.stores or {}).get(kind, 0) + amount)
+    return Change((Subject.entity("rungs", src.id), replace(taking, observed=tuple(taking.observed) + (held,))),
                   lambda: _shift(src, dst, kind, amount))

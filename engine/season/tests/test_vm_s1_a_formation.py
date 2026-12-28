@@ -201,7 +201,7 @@ def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of(monkeypatch
     news(S.GRANARY, "need:grain", 0)
     assert amounts() == {15, 30}, "30 short: a quarter and a half, the first share that covers it, and no more"
     news(S.GRANARY, "need:grain", 40)
-    assert amounts() == {15}, "a half would leave the giver under what it needs"
+    assert amounts() == {15, 20}, "a half would leave the giver under what it needs, so it is asked for the 20 it can spare"
     news(S.GRANARY, "need:grain", 60)
     assert amounts() == set(), "no share spares it: a town is not levied into want"
     news(S.GRANARY, "need:grain", 0)
