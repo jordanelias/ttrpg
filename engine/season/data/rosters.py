@@ -1783,8 +1783,7 @@ def check_event_reach(mapping: dict, rung_kinds, strata) -> dict:
 
 
 EVENT_REACH_ROWS = check_event_reach(roster_map("witness_channels", "event_reach"), RUNG_KINDS, STRATA)
-SEAT_NEWS_KINDS = roster("seat_news_kinds")
-SEAT_NEWS_ARMS = roster("seat_news_arms")
+UNANNOUNCED_KINDS = frozenset(roster("unannounced_kinds"))
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:
 # pursuit_roster`, exported behind a blocking `--check`). `roster("pursuits")` resolves to the same
 # set through `from_descriptor:` -- two routes, one owner; a third route carrying its own literal is
@@ -3234,7 +3233,7 @@ def check_clock_kinds(kinds) -> None:
 
 
 def _load_occasion_answers(raw) -> dict:
-    """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps, narrows, cohorts_only}}`, the defaults applied (`slot` `subject`,
+    """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps, narrows, cohorts_only, asking}}`, the defaults applied (`slot` `subject`,
     `needs` `none`, `steps` `None`: the row carries no worth of its own; `narrows` `False`). Refused at load: a row that is no mapping, a key beyond `answered_by`/`slot`/
     `needs`/`steps`/`narrows`/`cohorts_only`, `answered_by:` that is not a non-empty list of names, `slot:` that is neither a string nor a non-empty list of strings (B51.15: stored as a tuple of keys, one or several), `needs:` outside `none`/`shortfall`, `steps:` that
     is not a finite number >= 0. Whether each verb is a row is `decision/choose.py`'s, and whether each key names a term `queries/world_q.py`'s (neither
@@ -3248,11 +3247,11 @@ def _load_occasion_answers(raw) -> dict:
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>, cohorts_only: <bool>}`",
                           law="v14 B48.02 (D-5) -- an occasion names the verbs that answer it; a row that names none answers nothing")
     for occasion, row in (raw or {}).items():
-        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows", "cohorts_only"} or "answered_by" not in row:
+        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows", "cohorts_only", "asking"} or "answered_by" not in row:
             bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ..., cohorts_only: ...}}`")
             continue
         vs, slot, needs, steps = row["answered_by"], row.get("slot", "subject"), row.get("needs", "none"), row.get("steps")
-        narrows, cohorts_only = row.get("narrows", False), row.get("cohorts_only", False)
+        narrows, cohorts_only, asking = row.get("narrows", False), row.get("cohorts_only", False), row.get("asking", False)
         if not (isinstance(vs, list) and vs and all(isinstance(v, str) for v in vs)):
             bad.append(f"{occasion!r}: `answered_by:` {vs!r} is not a list of verb names")
         elif not isinstance(slot, str):
@@ -3265,8 +3264,10 @@ def _load_occasion_answers(raw) -> dict:
             bad.append(f"{occasion!r}: `narrows:` {narrows!r} is not a boolean, or is true on a `slot:` other than `subject`")
         elif not isinstance(cohorts_only, bool) or (cohorts_only and slot != "subject"):
             bad.append(f"{occasion!r}: `cohorts_only:` {cohorts_only!r} is not a boolean, or is true on a `slot:` other than `subject`")
+        elif not isinstance(asking, bool):
+            bad.append(f"{occasion!r}: `asking:` {asking!r} is not a boolean")
         else:
-            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows, "cohorts_only": cohorts_only}
+            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows, "cohorts_only": cohorts_only, "asking": asking}
     if bad:
         raise Unspecified("`rosters.yaml: rosters.occasion_answers` refused: " + "; ".join(bad), "rosters.yaml -- rosters.occasion_answers",
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",

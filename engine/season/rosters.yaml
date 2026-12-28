@@ -449,9 +449,8 @@ rosters:
     #     `succession.claimed`, `place.surrendered`, `dispensation.issued` ...). Where the event's place lies in no realm
     #     (Altonia, a territory) the outermost rung above it is the reach (`_ch_reach`). ⚠ WHAT THIS DOES NOT CARRY, because
     #     the Event has no place: an act of an unplaced actor exercised through no seat (`release`'s `tenure.closed` and
-    #     `commitment.ended`, whose eligibility is its own) reaches nobody by `reach` (H-214's cite). ⚠ THE LEAK IT
-    #     CARRIES: `pursuit.moved` is a `determine` kind and `argue` emits it too, so an argument's private conviction change
-    #     is realm hearsay -- carried, and open under H-333.
+    #     `commitment.ended`, whose eligibility is its own) reaches nobody by `reach` (H-214's cite). The kinds
+    #     `unannounced_kinds` names are left out of it (NEWS, v19: `pursuit.moved` was H-333's leak).
     #   the unrest kinds -> settlement: the signs of coercion (a wound, a field won, a seizure, a requisition) are deposited
     #     at the settlement they happened in, to the persons who stand in it. ⚠ NO READER YET: `person_q.stability` counts
     #     only claims whose SUBJECT is the rung (`person_q.py::stability`), and these claims' subjects are the persons and
@@ -491,17 +490,13 @@ rosters:
       `(DocketItem, matter)` `emits:` names it is the gate's own check at the write). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the pass and the reach row.]
     values: [matter.docketed]
 
-  seat_news_kinds:
-    source: "v11 CR-29, A-32 (one reach row for seat changes)"
+  unannounced_kinds:
+    source: "v19 NEWS (decision D4)"
     note: >-
-      The kinds tenure edges open or close. `witness_channels.event_reach` carries them (shipped at `realm`, by
-      `from_stratum`); `Fixtures.seat_news: local` lifts exactly these from the `reach` channel, so the news travels by
-      presence, jurisdiction and telling. ⚠ A HAND LIST, AND WIDER THAN ITS NAME: no owner of "the kinds a seat opens or
-      closes" exists (`data/verbs.py`'s derived openers are per tenure KIND and `hold` covers Records and Rungs), and
-      `tenure.closed` is emitted by `release` over six tenure kinds (`hold`, `commit`, `oblige`, `succeed`, `tie`,
-      `knot`), so `local` lifts ALL tenure-kind news, not only seats'. Every member must be an Event kind with a reach in
-      `event_reach` (`epistemic.py` refuses at import).
-    values: [tenure.opened, tenure.closed, duty.lapsed, succession.claimed]   # `duty.lapsed` (S-R01.motion.04): a matured term's close, which was `tenure.closed`
+      KINDS AN ACT'S ROW EMITS THAT ARE NOT NEWS OF THE REALM, though their stratum's reach would carry them: a change of heart (`pursuit.moved`) is private, and a writer's failed decree
+      (`dispensation.ignored`) is not announced before anyone has read it. Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`.
+      [ASSUMPTION; medium; Jordan to correct; revert: an empty list.]
+    values: [pursuit.moved, dispensation.ignored]
 
   seat_founding_kinds:
     source: "v12 B11 close, the merge with B21 (A-32's `vacant_named` against `establish`: a founded seat is empty from the moment it exists)"
@@ -514,17 +509,6 @@ rosters:
       who witness it. Every member must be an Event kind a verb writing `Office.exists` emits (`person_q.py` refuses at import).
       [ASSUMPTION; medium; Jordan to correct; revert: an empty list, and a founded seat is offered only after someone has held and left it.]
     values: [office.established]
-
-  seat_news_arms:
-    source: >-
-      v11 CR-29 (A-32: one reach row for seat changes at `realm`, B -- the seat-change kinds left out of the map -- the
-      tested alternative), commit (2).
-    note: >-
-      THE ARMS OF `Fixtures.seat_news` (`H-214`), read by `epistemic._ch_reach`. `realm` (SHIPPED) leaves the seat-change
-      kinds (`seat_news_kinds`) at the reach `event_reach` gives them; `local` is the tested alternative:
-      the `reach` channel admits nobody for those kinds, so a seat change reaches a person only by presence, the seat's
-      jurisdiction (`post_remit`, `document_key`) and telling. `local` is a measurement arm, not a design.
-    values: [realm, local]
 
   claim_sources:
     source: "#353 §20 — how a Claim came to be held"
@@ -5742,7 +5726,7 @@ rosters:
     # v12 B25.05 (v14 D-21 (d)): a petition addressed to him that he holds and has not answered (`queries/world_q.py::petitions_held`, his own ledger), its id the
     # petition's terms. [ASSUMPTION; content; Jordan to correct: `transfer` grants a shortfall (its `subject` is the short rung), `open_case` an accusation (its
     # `subject` the accused); `requisition` is NOT listed -- its `subject` is the rung taken FROM, so on the short town it is a levy on the petitioners, not relief.]
-    petition_held: {answered_by: [transfer, open_case]}
+    petition_held: {answered_by: [transfer, open_case], asking: true}      # v19 WAITING: `asking` marks a thing a person has put to him; it waits on him (`harness/play_surface.py::asked_of`)
     # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his granting `dispatch` may order, where his own ledger holds a place in that seat's purview in need
     # (`queries/world_q.py::errands`); `dispatch`'s `subject` is the man. [ASSUMPTION; Jordan to correct; revert: delete this row and the `errand` term.]
     errand:      {answered_by: [dispatch]}
@@ -5750,7 +5734,7 @@ rosters:
     # `faction_seat`: the seats he was told of that belong to a faction he is in (`world_q.faction_seats`); `oblige` FORMS only on these (`narrows: true`), not on every seat his ledger names (H-493).
     faction_seat: {answered_by: [oblige], narrows: true, steps: 0}   # steps 0: the row narrows `oblige` and adds no worth to it (the slate repair must not lift the verb it thins)
     # `challenge`: a challenge addressed to him that he has heard of; `accept` answers it (its effect is S-R04.c5.01's).
-    challenge:   {answered_by: [accept], steps: 6}      # the ONE repair round (plan 1.2 pt 4): at the shipped 4.5 `accept` ranked 10th to 25th of ~500 (seed 1, probe) and was never reached; at 6 it is attempted 0 / 2 / 2 (seeds 0 1 2, two seasons)
+    challenge:   {answered_by: [accept], steps: 6, asking: true}      # the ONE repair round (plan 1.2 pt 4): at the shipped 4.5 `accept` ranked 10th to 25th of ~500 (seed 1, probe) and was never reached; at 6 it is attempted 0 / 2 / 2 (seeds 0 1 2, two seasons)
     # `works`: a works he holds that is not yet made; the three verbs that make one answer it.
     works:       {answered_by: [found, build, work], steps: 6}      # the ONE repair round: at 4.5 `found` ranked 121st to 134th of ~1,000 (seed 1, probe) and was never reached; at 6 it is attempted 2 / 1 / 2
     # `larder` (B51.17): a stocked larder in the purview of a seat he holds whose grant carries `issue` (`world_q.larders_in_purview`, the `larder` term; `larders_to_requisition` the class `requisition` forms on); `requisition` answers it. No dearth tie: `needs: none`.
@@ -5765,7 +5749,7 @@ rosters:
     uncounted:   {answered_by: [petition]}
     # v19 AGREEMENTS (D5, `ED-SC-0102`), DELIVERED: A PAPER OF TERMS PUT IN HIS HAND OR BROUGHT BY THE POST (`world_q.terms_in_hand`, the term `terms_held`): `commit` answers its terms (his word), `destroy_record` the paper
     # itself (he tears it up: a refusal), and keeping it is neither -- a choice, never a forced yes. `give` is not named: a paper addressed to its holder is offered back to nobody. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
-    terms_held:  {answered_by: [commit, destroy_record]}
+    terms_held:  {answered_by: [commit, destroy_record], asking: true}
     # v19 AGREEMENTS: A PAPER HE DREW, STILL IN HIS HAND, ITS ADDRESSEE NOW IN HIS TOWN (`world_q.terms_to_hand`): `give` answers it, the ordinary `give` at the common worth; silent once handed
     # over. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     terms_to_hand: {answered_by: [give]}

@@ -4003,8 +4003,8 @@ rows:
     kind:      "WIRING"
     owner:     "`engine/season/epistemic.py::_ch_reach`, reading `rosters.yaml: witness_channels.event_reach` (`_ch_chronicle` is deleted)"
     grade:     "measured"
-    default:   "kept: `_ch_reach` admits a witness to an Event whose kind `event_reach` gives a reach, the `binding_decision` kinds at `realm`; `Fixtures.seat_news` (`realm` shipped / `local`) is A-32's arm B"
-    site:      "engine/season/epistemic.py::_ch_reach, looked up through `CHANNEL_PREDICATES` from `rosters.yaml`'s witness channels (`event_reach`, `from_stratum`). Fixtures seat_news, read by `engine/season/epistemic.py::_ch_reach` (the seat_news arm) and `engine/season/boot/realm.py::seed_seat_news`"
+    default:   "kept: `_ch_reach` admits a witness to an Event whose kind `event_reach` gives a reach, the `binding_decision` kinds at `realm`"
+    site:      "engine/season/epistemic.py::_ch_reach, looked up through `CHANNEL_PREDICATES` from `rosters.yaml`'s witness channels (`event_reach`, `from_stratum`). v19 NEWS deleted the setting `seat_news`: news of a seat goes by rider, and the build still tells each person (`engine/season/boot/realm.py::seed_seat_news`)"
     sweep:     []
     unblocks:  "nothing now: the deletion v9 SC-01 step 13 held is made, with its pairing; what stays lost (an unplaced actor's act exercised through no seat, persons outside the realm of a binding decision) is named in the cite"
     cite:      "CLOSED BY B11.04 (CR-29 commit 2, A2-43): `_ch_chronicle` and its roster row are deleted and the `reach` channel (B11.03) carries what it carried -- the `binding_decision` kinds at `realm` (`rosters.yaml: witness_channels.event_reach`, `from_stratum`) -- so the deletion this row held is made, with its pairing. `person.died` is not carried (A-33); the unrest kinds travel at `settlement` (H-234); `Fixtures.seat_news` (`realm` shipped / `local`) is A-32's arm B. WHAT STAYS LOST (the Event has no place, so `reach` admits nobody, where `chronicle` told everyone): an act of an unplaced actor exercised through no seat -- `release`'s `tenure.closed` and `commitment.ended`, eligibility its own, no `via` -- and persons outside the realm of a binding decision (the Altonian rungs fall back to their outermost rung). THE PRIOR CITE FOLLOWS. || MEASURED at v9 SC-01 step 13 (B-N, 2026-10-16, tree `29af7354`), an arm not kept in-tree: `_ch_chronicle` forced `False`, everything else shipped, `build_realm(0)`: 1 season `told_by` claims 879 -> 0, events 7,060 -> 5,986, hash `27717c62` -> `8ae2dce6`; 2 seasons `told_by` 3,187 -> 0, events 23,220 -> 17,300. The reasoning is `_ch_chronicle`'s docstring. CLAUDE.md §0's ladder: not superseded (no later ruling deletes it without the pairing); not irrelevant (it mints every `told_by` in the realm); the design document itself pairs the deletion with the replacement channel (`19_PLAN.md` step 16; `21_RECONCILIATION.md` C-6), so the deletion is held rather than escalated"
@@ -6012,7 +6012,7 @@ rows:
     owner:     "`engine/season/queries/world_q.py::seats_named` and `decision/options.py`'s `oblige` formation on a told-of seat (IN-10 (a), H-207), the consumer; the seed (`seed_seat_news`) is A-32's and is kept"
     grade:     "measured"
     default:   "kept: every person told of every seat of his realm at build; `oblige` forms on each"
-    site:      "engine/season/queries/world_q.py::seats_named, read by `questions_for` through `told = ledger_names(p.ledger)`. Fixtures seat_news, read by `engine/season/epistemic.py::_ch_reach` (the seat_news arm) and `engine/season/boot/realm.py::seed_seat_news`"
+    site:      "engine/season/queries/world_q.py::seats_named, read by `questions_for` through `told = ledger_names(p.ledger)`. v19 NEWS deleted the setting `seat_news`: news of a seat goes by rider, and the build still tells each person (`engine/season/boot/realm.py::seed_seat_news`)"
     sweep:     []
     unblocks:  "the realm's act mix read as a season rather than an `oblige` season; the narrowing belongs at the `seats_named`/`oblige` consumer and needs a ruling or a plan item (which told-of seats a person offers a duty on), since narrowing the seed would overwrite A-32's realm-wide news"
     cite:      "MEASURED at v12 B11.08 (`aperture 1 s`, seeds 0 to 2, before 71dd43d6c and after): `oblige` formed by 78/77/79 persons and attempted 38/29/42 times before; formed by 82 and attempted 212/225/222 after, executed 210/217/218"
@@ -9647,9 +9647,9 @@ rows:
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `loop/matter.py::draw_cards`, the one reader"
     grade:     "assumption"
-    default:   "1 a territory, 3 in the realm, 8 seasons before a card returns to a place -- SHIPPED [ASSUMPTION; Jordan to correct]; within those, each family with somewhere to fall does so once a season"
-    site:      "Fixtures cards_per_territory, cards_per_realm, card_recurrence_seasons"
-    sweep:     [["1", "3", "8"], ["1", "1", "8"], ["1", "3", "4"]]
+    default:   "1 a territory, 3 in the realm, 8 seasons before a card returns to a place, 4 before it falls anywhere again (v19 DRAW; five comes back when the deck has a dozen drawn cards: at 5, over twenty seeds of forty seasons, 282 of 800 seasons had no card) -- SHIPPED [ASSUMPTION; Jordan to correct]; within those, each family with a card that may fall does so once a season"
+    site:      "Fixtures cards_per_territory, cards_per_realm, card_recurrence_seasons, card_rest_seasons"
+    sweep:     [["1", "3", "8", "4"], ["1", "1", "8", "4"], ["1", "3", "4", "4"], ["1", "3", "8", "5"], ["1", "3", "8", "0"]]
     unblocks:  "the rate of weather, sickness, tear and outside events"
     cite:      "`engine/season/tests/test_drw1_draw.py`"
     source:    "v17 part 4 §8 DRW-1; COORD/13_content.md E01"

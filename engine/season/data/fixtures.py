@@ -652,6 +652,7 @@ DEFAULT_FIXTURES = Fixtures(
     cards_per_territory=1,            # `H-2241`, the most cards one territory takes in a season
     cards_per_realm=3,                # `H-2241`, the most in the realm in a season # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures cards_per_realm`, graded `assumption`: no source states the value]
     card_recurrence_seasons=8,        # `H-2241`, seasons before a card may fall on the same place again # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures card_recurrence_seasons`, graded `assumption`: no source states the value]
+    card_rest_seasons=4,              # v19 DRAW: seasons before a fallen card may fall anywhere again; five comes back when the deck has a dozen drawn cards [ASSUMPTION; Jordan to correct] # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures card_rest_seasons`, graded `assumption`: no source states the value]
     # B47.08 (H-550): THE TENSION'S GOAL ROWS, the drawn card's `Goal`s, carried by the world that drew them: `build_realm(tensions=True)` sweeps a NEW Fixtures value
     # holding them (never a mutation of this default), and `data/goals.py::goal(id, fx)` and `world_rows(fx)` read them, so the person-side readers (`decision/`, AX-2:
     # no World) and the world-side ones read one source, two worlds in one process keep their own rows and a snapshot resumes only under them (`fixtures_digest`).
@@ -1317,12 +1318,6 @@ DEFAULT_FIXTURES = Fixtures(
     # the batch's flip item sets it, once its gate reads (`16_PESSIMIST_FI_A` edits 1-3), so `newest` stays the shipped arm here.
     # [JUSTIFIED: engine/season/hole_register.yaml H-196 -- the slant arm; no document says which claim a teller chooses to pass on, so the readings are declared and swept newest / valence / unshared / unshared_first]
     said_slant="newest",               # `H-196`, swept newest (control, SHIPPED) / valence / unshared / unshared_first
-    # v11 CR-29, A-32. WHETHER NEWS OF A SEAT CHANGE TRAVELS BY KIND: `realm` (SHIPPED) leaves the tenure-kind news
-    # (`rosters.yaml: seat_news_kinds`) at the reach `witness_channels.event_reach` gives it; `local` lifts it from the
-    # `reach` channel, so it reaches a person only by presence, jurisdiction and telling (`epistemic._ch_reach`,
-    # `rosters.yaml: seat_news_arms`). A measurement arm, B of A-32, not a design.
-    # [JUSTIFIED: A-32 -- ruled: one reach row for seat changes at `realm` ships, and `local` is kept as the tested alternative, so both are declared and swept realm / local]
-    seat_news="realm",                 # A-32, swept realm (SHIPPED) / local (arm B)
     # v12 B34.24 (`16_PESSIMIST_GO` §2). WHO HAS HEARD WHO HOLDS A SEAT A GOAL NAMES, AT BUILD: for each seat a loaded goal's `seat_holders`
     # lists, each person the seat news reaches (`boot/realm.py::seed_seat_news`) holds its claims only on one keyed draw against his class's
     # chance (`holder_known_class`): `same_settlement` (he lives in the settlement the seat's holder lives in), `same_faction_or_goal` (his own
