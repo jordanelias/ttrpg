@@ -1257,7 +1257,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             subjects = released_as_heard(w, p, e, subjects)
             if subjects and pid in owed.get(e.id, ()) and (lost := taken_place(w, e)) is not None:      # AFTERMATH (v19): whoever it is owed to is told WHICH town
                 subjects = list(dict.fromkeys((*subjects, lost)))
-                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"taken:{e.id}"), pid, lost, TOWN_TAKEN, True, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"taken:{e.id}"), pid, lost, TOWN_TAKEN, getattr(causing_act(w, e), "actor", True), w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
         for n, subj in enumerate(subjects):
             if ungraded and not (doer == pid and e.kind in WRIT_ANSWERED_KINDS) and _holds_live(w, p, subj, e.kind, True):      # ED-FA-0059: his own answer is kept though he saw another's
                 continue

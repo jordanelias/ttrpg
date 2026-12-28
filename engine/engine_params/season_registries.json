@@ -8519,17 +8519,16 @@
           },
           "fallen": {
             "answered_by": [
-              "march"
+              "march",
+              "petition"
             ],
             "steps": 6
           },
-          "bereaved": {
+          "taker": {
             "answered_by": [
-              "interview",
-              "surveil",
-              "forgive",
+              "open_case",
               "challenge",
-              "petition"
+              "conspire"
             ],
             "steps": 6
           }

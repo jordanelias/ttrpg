@@ -485,6 +485,9 @@ def test_a_town_entered_by_an_enemy_is_told_to_its_lord():
         if world_q.towns_lost(w, w.persons[DUKE]):
             break
     assert world_q.towns_lost(w, w.persons[DUKE]) == (FAR,) and world_q.towns_lost(w, w.persons["p_mid"]) == ()
+    assert world_q.takers_heard(w, w.persons[DUKE]) == ("p_mid",)
+    q = [q for q in world_q.questions_for(w, w.persons[DUKE]) if (FAR, "Field") in q.classes]
+    assert q and {(FAR, "Complaint"), ("p_mid", "Accusable")} <= set(q[0].classes), q
 
 
 def test_the_lord_of_the_land_is_owed_a_town_that_is_seized_or_razed():
