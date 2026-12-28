@@ -2164,13 +2164,14 @@ def material_map(w: World, pid: str) -> Optional[str]:
 
 def creed_divide(w: World, town: str) -> float:
     """v19 DIVIDED TOWNS (`ED-WR-0117` (3)): HOW DIVIDED `town` IS BETWEEN THE FAITH'S TWO CREEDS (`rosters.yaml: faith_creeds`), eight times the share of its townspeople (crowds of one descent, by
-    weight; never a named person or a guard) who stand for one times the share who stand for the other: 2 for an even split, 0 where all agree or no crowd lives there. To STAND FOR a creed is
-    `person_q.stands_for`'s `stands` reading (3 or more of 5); a creed a crowd does not store is not a stand against it. Derived on each call, stored nowhere."""
+    weight; never a named person or a guard) who stand for one alone times the share who stand for the other alone: 2 for an even split, 0 where all agree or no crowd lives there. To STAND FOR a creed is
+    `person_q.stands_for`'s `stands` reading (3 or more of 5); a creed a crowd does not store is not a stand against it, and a crowd that stands for both is on neither side. Derived on each call, stored nowhere."""
     crowds = [p for pid, home in residence_of(w).items() if settlement_at(w, home) == town and (p := w.persons.get(pid)) is not None and p.is_cohort and p.heritage is not None]
     total = sum(p.weight for p in crowds)
     if not total:
         return 0.0
-    first, second = (sum(p.weight for p in crowds if creed in stands_for(p, "stands")) / total for creed in FAITH_CREEDS)
+    sides = [(p.weight, FAITH_CREEDS.intersection(stands_for(p, "stands"))) for p in crowds]
+    first, second = (sum(n for n, stood in sides if stood == {creed}) / total for creed in FAITH_CREEDS)
     return 8 * first * second
 
 
@@ -12211,7 +12212,7 @@ def _hardship_closes(kind: str) -> Callable:
 
 
 #: B38.59: THE ONE TABLE OF THE ERA'S NAMED CONDITIONS, `{condition: (opens(e, a, rd) -> Opening | None, closes(e, a, rd) -> (matter, ...))}`, read by
-#: `_reader_marks` over the log in order (`rd.memo` carries what a row remembers). `troubled` has no row (no trouble of `troubles` is it; `person_q.era_known` reads it from a ledger). A roster member with no row
+#: `_reader_marks` over the log in order (`rd.memo` carries what a row remembers). `troubled` has no row (no trouble of `troubles` is it; `person_q.era_known` reads it from a ledger). Any other member with no row
 #: reads `n/a`, never absent (`era_condition_na`). `minority` is a rule standing, B39's. A-86's conversion turn needs B38.17's `creed_bodies` and is not read here.
 ERA_HUNGER = "hunger"                  # one settlement's: read, and never an era's cut
 ERA_CONDITION_READERS = {

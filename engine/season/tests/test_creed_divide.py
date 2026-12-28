@@ -10,7 +10,11 @@ def test_a_town_divides_only_where_its_townspeople_stand_on_both_sides():
     figures = {t: world_q.creed_divide(w, t) for t, x in w.rungs.items() if x.kind == world_q.HUNGER_KIND}
     assert sum(1 for f in figures.values() if f > 0) == 10 and all(f in (0.0, 2.0) for f in figures.values())     # even splits; a guard crowd dilutes none
     town = "set_s_009"
+    assert figures[town] == 2.0                                                                                    # divided before the creeds are moved, so each 0 below is the move's
     crowds = [p for p in w.persons.values() if p.is_cohort and p.heritage is not None and world_q.settlement_at(w, world_q.residence_of(w)[p.id]) == town]
     for p in crowds:
         p.conviction = {"solmund_orthodoxy": 4}                                                                    # all of one faith, the other creed not stored: not a stand against
+    assert world_q.creed_divide(w, town) == 0.0
+    for p in crowds:
+        p.conviction = {"solmund_orthodoxy": 4, "einhir_restoration": 4}                                           # all of both: they agree, so no split
     assert world_q.creed_divide(w, town) == 0.0

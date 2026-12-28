@@ -1227,8 +1227,6 @@ SITE_KINDS = roster("site_kinds")
 #: v19 MATERIALS (ED-SE-0105): THE MATERIALS A WORKS MAY NEED AND THE LEVELS A TERRITORY MAY HOLD, and what each plan needs.
 MATERIALS = roster("materials")
 MATERIAL_LEVELS = roster("material_levels")
-#: v19 DIVIDED TOWNS: the faith's two rival creeds, the split `world_q.creed_divide` reads.
-FAITH_CREEDS = roster("faith_creeds")
 def _check_works_needs(needs: dict, plans: set, materials: set) -> dict:
     """A plan no roster carries, an empty list or a material no `materials` row holds is refused at load."""
     if set(needs) - plans or any(not wants or set(wants) - materials for wants in needs.values()):
@@ -1796,6 +1794,12 @@ _refusing_poles()      # CR-21 (H-146): refuse a typo'd or malformed refusing po
 # IN-08 H10: the religious affiliations `Person.conviction` is keyed on, through the same pointer
 # (`from_descriptor: affiliation_roster`); its intensity bounds are the leaf's.
 AFFILIATIONS = roster("affiliations")
+#: v19 DIVIDED TOWNS: the faith's two rival creeds, the split `world_q.creed_divide` reads.
+FAITH_CREEDS = roster("faith_creeds")
+if len(FAITH_CREEDS) != 2 or not FAITH_CREEDS <= AFFILIATIONS:
+    raise Unspecified(f"rosters.yaml `faith_creeds` is {sorted(FAITH_CREEDS)}, not two `affiliations` members", "rosters.yaml -- faith_creeds",
+                      needs="exactly two members of the `affiliations` roster",
+                      law="v19 DIVIDED TOWNS -- a split is between two creeds a crowd can hold; a name no one holds would read every town as undivided")
 QUESTION_SOURCES = roster("question_sources", ordered=True)
 
 
