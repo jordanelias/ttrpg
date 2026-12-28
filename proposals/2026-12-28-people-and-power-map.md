@@ -7,8 +7,8 @@ written down and reached by nothing. Dashed boxes in a diagram are off or declar
 
 ## What stands out
 
-1. **Most faction heads cannot give orders to their own officers**: the Confessor cannot order or dismiss a
-   Cardinal (5.1).
+1. **Some faction heads cannot give orders to their own officers**: the Grand Master cannot order a Riskbreaker
+   (5.1). *Corrected 28 December: on the newest main branch the Confessor can now order the four Cardinals.*
 2. **Common people barely act**: most of their choices offer them nothing to do (1.8).
 3. **The higher machinery is thin in play**: courts hardly sit, elections never happen, offered service is
    never accepted, and nobody joins a faction (3, 4).
@@ -430,9 +430,9 @@ A seat may order three kinds of people: anyone sworn to it; holders of seats it 
 with no seat who live on its ground. **Power never reaches upward.** Ranks exist in name (nine ladders of
 posts) but nothing promotes anyone and no rank carries a demand.
 
-**Most heads cannot command their own officers.** At the start the King can order the Crown's six
-officers, and the two dukes can each order their own three councillors. The Confessor cannot order or
-dismiss a Cardinal or the Inquisitor. The Grand Master cannot order a Riskbreaker. The Duchess cannot order
+**Some heads cannot command their own officers.** At the start the King can order the Crown's six
+officers, and the two dukes can each order their own three councillors. The Confessor can order the four
+Cardinals but not the Inquisitor (corrected for the newest main; dismissal not re-checked). The Grand Master cannot order a Riskbreaker. The Duchess cannot order
 the guilds.
 
 **The great houses hang from the King by oath.** At the start the Duchess, the Duke of Varfell and the Grand

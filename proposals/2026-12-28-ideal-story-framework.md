@@ -75,7 +75,7 @@ Two things must be true first, or it misfires. A name the hearer does not believ
 it counts in full). Two names for one deed must count as one deed (today they would add up).
 
 **A regime is only what binds people who never agreed to it**, and it binds only as far as its hearings and
-orders reach. Today the Confessor can judge in person but cannot order his own Cardinals.
+orders reach. Today the Confessor can judge in person and order his Cardinals, but not the Inquisitor.
 
 ## 4. One event through every scale
 
@@ -184,7 +184,7 @@ is never stored or steered; it is what a want did to a life.
 | crediting a teller by the side they publicly serve | no, by private belief | yes |
 | caste and Altonian-order stances in the towns | caste data only | no; the Altonian order waits on you |
 | a want that can move a choice | a few choices in a hundred | yes |
-| courts that sit, and heads who can command | courts barely sit; most heads cannot command their officers | in part |
+| courts that sit, and heads who can command | courts barely sit; some heads cannot command some officers | in part |
 
 The last row matters most.
 
@@ -214,5 +214,5 @@ The last row matters most.
 Your rulings of 24 and 27 December (`proposals/2026-12-27-era-and-regime-of-truth/`); `ED-WR-0115` to
 `0123`; `ED-IN-0352`, `ED-IN-0225`; `workplans/valoria_workplan_v19_part8.md` to `part13.md`; the card list in
 `proposals/2026-12-28-card-master/`. The shares of a choice were measured by another session and not re-run
-here (the plan records a different cut of an earlier run). "Courts barely sit" and "heads cannot command"
+here (the plan records a different cut of an earlier run). "Courts barely sit" and "some heads cannot command"
 come from `2026-12-28-people-and-power-map.md`.
