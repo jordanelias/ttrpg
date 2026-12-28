@@ -45,7 +45,7 @@ from typing import Optional
 from .data.rosters import FACTION_BY_PROP, HEAD_SEAT
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
-    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, FINDING_TERMS,
+    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, TAKEN_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
@@ -754,9 +754,17 @@ def declared_on(w: "World", e) -> Optional[tuple]:
     return None if place is None else (head, place)
 
 
-#: AFTERMATH (v19): the kinds whose news is owed to somebody by name: a death to those tied to the dead, a town taken, razed or entered to its holder. [ASSUMPTION; medium; Jordan to correct.]
-TAKEN_KINDS = frozenset(("rung.seized", "rung.razed", "field.unopposed", "army.arrived"))
+#: AFTERMATH (v19): the ties that make a death owed to somebody.
 TIE_KINDS = frozenset(("tie", "knot", "succeed", "oblige", "kin"))
+
+
+def taken_place(w: "World", e) -> Optional[str]:
+    """The place a `TAKEN_KINDS` Event took, razed or entered (the act's `subject`, a rung), else `None`."""
+    if e.kind not in TAKEN_KINDS:
+        return None
+    act = causing_act(w, e)
+    place = act.payload.get("subject") if act is not None and isinstance(act.payload, dict) else None
+    return place if place in w.rungs else None
 
 
 def told_of(w: "World", e) -> frozenset:
@@ -769,14 +777,10 @@ def told_of(w: "World", e) -> frozenset:
         # and whoever holds a title that may claim a seat the death emptied
         titles = {title for seat in gone for title in claim_titles(w, seat)}
         out |= {h.subject for seat in titles if (h := world_q.hold_force(w, seat)) is not None}
-    elif e.kind in TAKEN_KINDS:
-        act = causing_act(w, e)
-        place = act.payload.get("subject") if act is not None and isinstance(act.payload, dict) else None
-        if place not in w.rungs:
-            return frozenset()
+    elif e.kind in TAKEN_KINDS and (place := taken_place(w, e)) is not None:
         held = world_q.governing_hold(w, place)
         out = {t.subject for t in w.tenures if t.kind == "hold" and t.object == place and t.until == e.emitted_at} | ({held.subject} if held is not None else set())
-        dead = {act.actor}
+        dead = {causing_act(w, e).actor}
     else:
         return frozenset()
     return frozenset(p for p in out - dead if p in w.persons and not w.persons[p].is_cohort)

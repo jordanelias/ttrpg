@@ -4379,6 +4379,16 @@
             "matter.docketed"
           ]
         },
+        "taken_kinds": {
+          "source": "v19 AFTERMATH (card; decision D4: town-fall news to its lord uses the same riders)",
+          "note": "THE KINDS THAT TAKE, RAZE OR ENTER A PLACE (the act's `subject`): owed by name to whoever holds it, who is told which place (`epistemic.told_of`), and it is their occasion `fallen` (`world_q.towns_lost`). [ASSUMPTION; medium; Jordan to correct: an unopposed entry counts.]",
+          "values": [
+            "rung.seized",
+            "rung.razed",
+            "field.unopposed",
+            "army.arrived"
+          ]
+        },
         "unannounced_kinds": {
           "source": "v19 NEWS (decision D4)",
           "note": "KINDS AN ACT'S ROW EMITS THAT ARE NOT NEWS OF THE REALM, though their stratum's reach would carry them: a change of heart (`pursuit.moved`) is private, and a writer's failed decree (`dispensation.ignored`) is not announced before anyone has read it. Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`. [ASSUMPTION; medium; Jordan to correct; revert: an empty list.]",
@@ -8502,6 +8512,13 @@
             "answered_by": [
               "release"
             ]
+          },
+          "fallen": {
+            "answered_by": [
+              "march",
+              "petition"
+            ],
+            "steps": 6
           }
         },
         "forgeable_kinds": {

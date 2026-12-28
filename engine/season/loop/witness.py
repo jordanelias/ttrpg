@@ -52,7 +52,7 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QU
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, told_of, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, told_of, taken_place, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
@@ -1090,8 +1090,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # v17 M.D2: WHAT IS WRITTEN IS READ WHEN IT ARRIVES (`loop/post.py`). Everything above says who may learn of an Event; what is still on its way leaves the fan here, and what this stretch
     # brings joins it, dated the day it came. A letter shows nobody the deed, so its reader holds no `seen` claim. Not under `total`, where everyone learns everything at once.
     post = Post([], [], [], {})
+    owed: dict = {}
     if mode != "total":
-        owed = {e.id: told for e in events if (told := told_of(w, e))}       # AFTERMATH (v19): sent to them by name, by rider where they are not there
+        owed.update((e.id, told) for e in events if (told := told_of(w, e)))      # AFTERMATH (v19): sent to them by name, by rider where they are not there
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         fan += [(pid, e, DELIVERY_CHANNEL) for e in events for pid in sorted(owed.get(e.id, ())) if (pid, e.id) not in admitted]
         fan = send(self, token, fan, {eid: [(rec, proclaimed(rec, made_by.get(rec.id))) for _h, rec in held_by.values()] for eid, held_by in newly_held.items()}, DELIVERY_CHANNEL,
@@ -1247,6 +1248,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
             subjects = non_anchor_subjects(subjects, anchor_of(w, e))
         if mode != "total":      # the control tells every person the same thing
             subjects = released_as_heard(w, p, e, subjects)
+            if subjects and pid in owed.get(e.id, ()) and (lost := taken_place(w, e)) is not None:      # AFTERMATH (v19): whoever it is owed to is told WHICH town
+                subjects = list(dict.fromkeys((*subjects, lost)))
         for n, subj in enumerate(subjects):
             if ungraded and not (doer == pid and e.kind in WRIT_ANSWERED_KINDS) and _holds_live(w, p, subj, e.kind, True):      # ED-FA-0059: his own answer is kept though he saw another's
                 continue

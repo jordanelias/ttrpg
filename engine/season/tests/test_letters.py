@@ -383,3 +383,13 @@ def test_a_letter_that_found_its_reader_dead_says_so():
     w.under_way[:] = [Letter("ev", "p_dead", "document_key", (0, 80), (0, 86))]
     d.witness(mint_token(w, WriteClass.INTERIOR), [])
     assert [(c.subject, c.value) for c in w.persons[DUKE].ledger if c.predicate == LETTER_LAPSED] == [("p_dead", "dead")]
+
+
+def test_a_lord_who_holds_word_that_their_town_is_taken_has_it_to_answer():
+    """AFTERMATH (v19): the place is named to whoever it is owed to, and it is their occasion; a telling passed on is not."""
+    w = _world()
+    p = w.persons[DUKE]
+    p.ledger.append(Claim("c_told", DUKE, FAR, "field.unopposed", True, 0, "told_by", 100, "own", 5, chain=("p_x",)))
+    assert world_q.towns_lost(w, p) == ()
+    p.ledger.append(Claim("c_owed", DUKE, FAR, "field.unopposed", True, 0, "told_by", 100, "own", 5))
+    assert world_q.towns_lost(w, p) == (FAR,)
