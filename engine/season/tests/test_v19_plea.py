@@ -185,14 +185,16 @@ def test_a_plea_to_judge_carries_the_wrong_and_the_lord_may_open_the_case_on_it(
 
 
 def test_a_plea_of_hunger_falls_when_its_town_is_fed():
-    """game-state. A town fed again is owed nothing on its old plea: it waits on nobody and offers no answer. CONTROL: while the hunger stands, it waits."""
+    """game-state. A town fed again is owed nothing on its old plea: it waits on nobody and offers no answer. CONTROL: a season later, while the petitioner still goes short or the town reads hungry, it waits."""
     w = build_realm(0)
     d = SeasonDriver(w)
     pid = PLEADERS[0]
     lord = _plead(w, d, pid, "pet")
     town = W.settlement_at(w, W.containing_rung_of(w.persons[pid]))
-    w.log.append(_hunger_began(w, town))
     w.tick += 1
-    assert "pet" in W.pleas_held(w, w.persons[lord])
+    assert "pet" in W.pleas_held(w, w.persons[lord]), "still short"
+    del w._subsistence_shortfall[pid]
+    w.log.append(_hunger_began(w, town))
+    assert "pet" in W.pleas_held(w, w.persons[lord]), "the town still reads hungry"
     w.log.append(Event(id="ev_fed", kind=W.HUNGER_ENDED, changes=[], causes=["ev_hunger"], emitted_at=w.tick, observed=(Observation(town, "hunger", "fed"),)))
     assert "pet" not in W.pleas_held(w, w.persons[lord]) and not _answers(w, lord, "pet")

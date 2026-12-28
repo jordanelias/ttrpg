@@ -2841,13 +2841,13 @@ def _on_docket(w: World, rid: str) -> bool:
 
 
 def _fed_since(w: World, rid: str, rec) -> bool:
-    """A PLEA OF HUNGER FALLS WHEN ITS TOWN IS FED: a `hunger.ended` of the town since the paper was made, and no hunger standing now."""
+    """A PLEA OF HUNGER FALLS WHEN ITS TOWN IS FED: a season or more after the paper was made, no hunger stands in the town and the petitioner did not go short at the last MATTER (a crowd may
+    go short in a town that never read hungry, so the town's `hunger.ended` alone would miss it)."""
     if rec is None or not (rec.subject_matter or {}).get("cause"):
         return False
-    town = settlement_at(w, _petition_terms(rec.subject_matter))
     made = made_at(w, rid)
-    return made is not None and _standing_hunger(w, town) is None and any(
-        e.observed[0].subject == town and e.emitted_at >= made for _i, e in w.log.of_kinds((HUNGER_ENDED,)))
+    return (made is not None and made < w.tick and _standing_hunger(w, settlement_at(w, _petition_terms(rec.subject_matter))) is None
+            and issuer_of(w, rid) not in w._subsistence_shortfall)
 
 
 def _larder_order(w: World, cohort_pids: list) -> tuple:
