@@ -78,6 +78,7 @@ DATA = {'_generated': 'tools/export_troops.py -- do not hand-edit; edit referenc
  'contact': {'exposure': {'base': {'value': None, 'status': 'seed'},
                           'posture_k': {'value': 0.5, 'status': 'seed'},
                           'cover': {'walls': {'value': 0.5, 'status': 'seed'}}},
+             'mount_armour': {'value': 'light', 'status': 'seed'},
              'levels': {'intent_offense': {'value': 0.5, 'status': 'seed'},
                         'intent_defense': {'value': 1.0, 'status': 'seed'},
                         'terrain_die': {'value': 1, 'status': 'seed'},

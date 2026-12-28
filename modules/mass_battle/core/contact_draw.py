@@ -23,9 +23,9 @@ from modules.mass_battle.core.exchange import _support_at, ranks_behind
 from modules.mass_battle.geometry import looks_at
 from modules.mass_battle.equipment.armour import TIERS as _ARMOUR_TIERS, dr_vs_piercing
 from modules.mass_battle.percell import _defender_depth, column_stamina_share, dice_name, file_keys, slot_of
-from modules.mass_battle.resolution import _morale_sigma, roll_pool, trace_event
+from modules.mass_battle.resolution import _morale_sigma, _subunit_braced, roll_pool, trace_event
 from modules.mass_battle.troop_types.registry import is_mounted
-from modules.mass_battle.troop_types.table import loadout_for_names, matchup_row, side_arm_of, side_hand_of, WILDCARD, PURSUIT
+from modules.mass_battle.troop_types.table import loadout_for_names, matchup_row, side_arm_of, side_hand_of, troop_class, WILDCARD, PURSUIT
 
 __all__ = ['ContactVector', 'contact_mu_var', 'contact_casualties', 'contact_vector', 'contact_z', 'fighter', 'fights',
            'commitment', 'resolve_melee_pair', 'cell_felled', 'pursuit_damage', 'pursuit_z', 'captured_share', 'REARGUARD_PENALTY', 'EXPOSURE_BASE',
@@ -40,6 +40,7 @@ EXPOSURE_BASE = contact_table.value('contact.exposure.base')         # duel roun
 if EXPOSURE_BASE is None:
     EXPOSURE_BASE = EXPOSURE_BASE_SEED
 POSTURE_K = contact_table.value('contact.exposure.posture_k')        # posture = 1 + POSTURE_K x (cA + cB)
+MOUNT_ARMOUR = contact_table.value('contact.mount_armour')            # a horse's cover, where a pole arm strikes it and not the rider
 COVER_WALLS = contact_table.value('contact.exposure.cover.walls')    # the defender's cover behind walls (`massbattle._run_and_grade`)
 LEVEL_INTENT_OFFENSE = contact_table.value('contact.levels.intent_offense')
 LEVEL_INTENT_DEFENSE = contact_table.value('contact.levels.intent_defense')
@@ -179,10 +180,11 @@ def cell_felled(vec, table, rng):
 
 
 def contact_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_front, a_share, fight_a,
-                   exposure_d, levels_d, side_on_d=False, side_on_a=False, support_a=1.0):
+                   exposure_d, levels_d, side_on_d=False, side_on_a=False, support_a=1.0, points_a=False):
     """The matchup vector of receiving side `d` of one contact (MBA §1.1; the builder MBA-04 step 2 names, "which state is which
     field"):
       `arm_a`, `armour_d`, `skill_a`, `skill_d`, `arm_d`, `armour_a` -- `fighter` of the two bodies, each told whether this contact is on its own flank or rear (`side_on_*`);
+          a pole arm or pike set to receive them (`points_a`) strikes a mounted body's horses, not its riders (`MOUNT_ARMOUR`);
       `rounds_d` -- `1 + (K - 1) x (1 - s)`, `s` the column stamina share of d's contact files (`percell.column_stamina_share`, the one
           ledger), `K` the table's last round: a fresh front fights its first round, a spent one its K-th;
       `support_a` -- `(front + support) / front` of the striking cell: its men and the depth-weighted men behind it (`exchange.ranks_behind`,
@@ -198,6 +200,8 @@ def contact_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_
       `men_d` -- d's men in its contact cells at the same shares, the draw's upper clip."""
     arm_a, armour_a, skill_a = fighter(atom_a, side_on_a)
     arm_d, armour_d, skill_d = fighter(atom_d, side_on_d)
+    if points_a and is_mounted(atom_d.troop_type) and not side_on_a:
+        armour_d = MOUNT_ARMOUR
     k = contact_table.rounds_k()
     s = column_stamina_share(unit_d, file_keys(unit_d, atom_d, d_cells))
     men_d = engaged_files(d_cells, atom_d, None, d_share)
@@ -218,6 +222,7 @@ def _side_rolls(atk, unit_atk, a_cells, a_links, a_widths, a_share, fight_a, a_m
     if a_links is None:   # a contact that names its cells and no links (a hand-built pair): every one of them touches every one
         a_links = {c: d_cells for c in a_cells}
     striker, slot_d = dice_name(unit_atk, atk), slot_of(unit_d, dfd)
+    points = _subunit_braced(atk, t) and troop_class(atk.troop_type, atk.in_hand) in ('foot_pole', 'foot_pike')   # a line set to receive horse
     total, apos, dpos = 0.0, atk.cell_positions(), dfd.cell_positions()
     for c in sorted(set(a_cells)):
         if troops.get(c, 0.0) <= 0 or (broken is not None and broken(c)):
@@ -236,7 +241,7 @@ def _side_rolls(atk, unit_atk, a_cells, a_links, a_widths, a_share, fight_a, a_m
         support = 1.0 + sum(m * _support_at(depth, atk.troop_type, hand) for depth, m in behind.get(c, ())) / troops[c]
         vec = contact_vector(dfd, unit_d, targets, d_share, atk, unit_atk, [c],
                              None if a_widths is None else a_widths.get(c, 0.0), a_share, fight_a,
-                             exposure_base * arc, levels_d, side_on_d, side_on_a, support_a=support)
+                             exposure_base * arc, levels_d, side_on_d, side_on_a, support_a=support, points_a=points)
         felled = cell_felled(vec, contact_table, contact_key(bout, t, striker, slot_d, c))
         total += felled
         if store is not None:

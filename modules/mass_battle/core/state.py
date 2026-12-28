@@ -8,7 +8,7 @@ from modules.mass_battle.config import *
 from modules.mass_battle.core.exchange import D_YIELD  # [ED-MB-0024] DG-2 yield discipline gate (single owner: core.exchange)
 from modules.mass_battle.percell import column_exhausted  # the one exhaustion reading (the column ledger, B19.07)
 
-__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase']
+__all__ = ['morale_check_phase', 'judge_breaks', 'rout_resolution', 'discipline_check_phase']
 
 
 def _rout_resilience(atom):
@@ -115,15 +115,15 @@ def morale_check_phase(unit_a, unit_b, phase_idx):  # noqa: ARG001
                 # capped quantity, so the EFFECTIVE cap is -2.1, NOT -3. This is a deliberate tuning
                 # divergence (Jordan 2026-07-24: "we are allowed to break canon values in the pursuit of
                 # balancing/tuning") — slower morale bleed => longer, more attritional battles. Routes own-else-Army.
-            # [ED-MB-0031] Stochastic morale break at the historical 15-30% casualty band (du Picq): the
-            # canonical §A.4 steps above don't fire until 50% losses, so units grind to ~58% before breaking.
-            # When gated on, a subunit whose casualties cross its own drawn break-point routs NOW (drive its
-            # morale <=0 -> rout_resolution breaks it this phase). Fires AFTER the §A.4 erosion so a unit
-            # already collapsing by canon still routs; this only pulls the break EARLIER, into the band.
-            # [ED-MB-0041, ED-MB-0168] The cell loop, run once per phase alongside the body-wide morale steps above: each cell gives way at its own
-            # casualty break-point, drawn in the historical 15-30% band (ED-MB-0031). Panic then runs cell to cell (`orchestration.stand_spread`);
-            # no cell is pulled to the body's average. Each column and the unit have a point of their own as well (`_break_of_losses`).
-            if atom.cell_morale:
+
+
+def judge_breaks(*armies):
+    """Once a TICK, when its losses have landed, for every unit of both armies alike (Jordan's order of a tick, ED-MB-0188 point 4): each cell, each column
+    and the unit give way when its men lost cross its own point, drawn once in the historical 15-30% band (ED-MB-0031, ED-MB-0168). Panic then runs
+    from cell to cell (`orchestration.stand_spread`); no cell is pulled to the body's average."""
+    for u in armies:
+        for atom in u.units:
+            if atom.cell_morale and not atom.routed:
                 atom.check_cell_breaks()
                 if _break_of_losses(atom) or atom.unit_gone():
                     atom.routed = True

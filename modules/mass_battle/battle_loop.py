@@ -7,6 +7,7 @@ every `orchestration.run_battle` name resolves there. Nothing imports this modul
 import math
 
 from engine.dice_engine import fmath
+from modules.mass_battle.core.state import judge_breaks
 from modules.mass_battle.geometry import CELL_RADIUS, TIE, nearest_point
 from modules.mass_battle.hierarchy.units import unit_conceded
 from modules.mass_battle.percell import carry_fatigue
@@ -588,6 +589,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                 if _sdisc > 0 and u.command > 0 and not discipline_check_cascade(u, tick=t):
                     u.cascade_morale_hit(_dmg / (_sdisc * u.span()))   # the commander's span: the hit is army-wide (27A-5)
 
+        judge_breaks(*(u for u in (unit_a, unit_b) if not u.routed))   # by losses, before any fright
         if STAND['arm'] == 'on':   # [ED-MB-0168] the pulled-apart support first, then panic cell to cell, one ring a tick, before the rout check
             stand_strain(unit_a, unit_b, pairs, t)
             for u in [unit_a, unit_b]:

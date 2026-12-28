@@ -269,6 +269,10 @@
         }
       }
     },
+    "mount_armour": {
+      "value": "light",
+      "status": "seed"
+    },
     "levels": {
       "intent_offense": {
         "value": 0.5,

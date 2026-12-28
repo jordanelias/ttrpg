@@ -435,7 +435,7 @@ def test_a_broken_unit_nobody_chases_leaves_those_who_broke_it():
     levy = build_army([{'shape': 'Line', 'tier': 3, 'troop_type': 'levy', 'starting_position': p} for p in ((198, 190), (150, 230), (150, 250))], 'B', 'B')
     victor, runner = foot.units[0], levy.units[0]
     with rngsource.using(draw.seeded(draw.H2('unchased', 0))):
-        run_battle(foot, levy, max_ticks=2)
+        run_battle(foot, levy, max_ticks=1)
         assert victor.halted_cells and runner.halted_cells, 'the control: the two are in contact'
         runner.routed, at = True, runner.centroid()[0]
         got = run_battle(foot, levy, max_ticks=6)

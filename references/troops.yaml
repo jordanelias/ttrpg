@@ -115,6 +115,9 @@ contact:
     posture_k: {value: 0.5, status: seed}  # the factor `1 + 0.5 x (cA + cB)`, floored at 0.25, c from STANCE_COMMITMENT
     cover:
       walls: {value: 0.5, status: seed}    # WALLS_DEFENDER_DR (3) as the defender's cover behind walls
+  # What the points of a line set to receive horse (braced, with a pole arm or a pike) find before them: the horse, not the rider's harness. [ASSUMPTION; medium; Jordan to correct: a horse is as well covered as a man in light armour (a
+  # cloth caparison: `research/pre_firearms_formations/04_high_medieval.md`; plate for horses came later); revert: `heavy`, the rider's own. Fitted to no battle; the felling is the duel's own figure for that armour]
+  mount_armour: {value: light, status: seed}
   levels:                         # in skill steps, on the one ladder
     intent_offense: {value: 0.5, status: seed}    # INTENT_OFFENSE_D
     intent_defense: {value: 1.0, status: seed}    # INTENT_DEFENSE_D

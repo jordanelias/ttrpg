@@ -63,7 +63,7 @@ DEFAULT_MISSILE_ARM = 'bow'
 OPENING_AUTO = 'auto'
 CLASS_COLUMNS = ('reach', 'support_ranks', 'front_only')   # `front_only`: an arm of the class serves against an enemy before the man and not one at his side (`side_arm_of`)
 #: What a `contact` value, a `matchups` row and its first tick may be named (MBA §1.3, §1.4, §3.1, §3.2).
-CONTACT_COLUMNS = ('exposure', 'levels', 'K', 'missile')
+CONTACT_COLUMNS = ('exposure', 'mount_armour', 'levels', 'K', 'missile')
 EXPOSURE_COLUMNS = ('base', 'posture_k', 'cover')
 LEVEL_COLUMNS = ('intent_offense', 'intent_defense', 'terrain_die', 'charge_cap', 'morale_near_rout')
 MISSILE_COLUMNS = ('bands', 'hit', 'shots_per_tick', 'felling_per_hit', 'profile')
@@ -205,6 +205,7 @@ def _check_contact(contact: dict, arms: dict, tiers: set) -> None:
     _columns('contact', contact, CONTACT_COLUMNS, CONTACT_COLUMNS)
     _columns('contact.exposure', contact['exposure'], EXPOSURE_COLUMNS, EXPOSURE_COLUMNS)
     _columns('contact.exposure.cover', contact['exposure']['cover'], ('walls',), ('walls',))
+    _member('contact.mount_armour', contact['mount_armour']['value'], tiers, 'armour tier', nullable=False)
     _columns('contact.levels', contact['levels'], LEVEL_COLUMNS, LEVEL_COLUMNS)
     missile = contact['missile']
     _columns('contact.missile', missile, MISSILE_COLUMNS, MISSILE_COLUMNS)
