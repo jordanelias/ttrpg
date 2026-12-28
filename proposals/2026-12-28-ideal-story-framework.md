@@ -165,7 +165,7 @@ is never stored or steered; it is what a want did to a life.
 1. Only events are stored.
 2. Nothing above an event reaches a choice except as something the person holds: a public act against them or
    theirs, an occasion, a wrong, a want. No die or target is touched by any of this.
-3. No unseen pressure. For the era this is your ruling. For strife it is my recommendation (§11).
+3. No unseen pressure, from an era or from a trouble. Both are your rulings (27 and 28 December).
 4. A card asks. It never answers, chooses or writes an ending.
 5. Smaller spans hold harder: a wrong just done, then my own want, then a trouble I am merely in. (This rests
    on an answer of 24 December that you have not confirmed.)
@@ -205,9 +205,9 @@ The last row matters most.
 2. **May the person named be prompted to answer** (accept, refuse, carry it)? Recommended: yes. If play shows
    one answer is always chosen, it goes.
 3. **May followers give a rival name to a deed?** Recommended: yes, for the faith only at first.
-4. **Should a trouble ever move people who have not heard of it?** Your 8 November ruling allows it and the
-   plan holds it in reserve until a test is run. Recommended: no, unless that test shows telling alone is too
-   weak.
+
+**Answered, 28 December:** a trouble never moves people who have not heard of it. This replaces the version your
+8 November wording allowed and the plan held in reserve.
 
 ## Sources
 

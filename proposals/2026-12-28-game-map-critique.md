@@ -25,7 +25,7 @@ and deletes the prompt unless it passes. Your 27 December ruling bars unseen pre
   only on what they know, so every act has a reason you can read.
 - *No:* the plan stands, and a town may stir before the riders arrive.
 
-Until you answer, nothing changes.
+**Answered 28 December: yes.** The prompt goes. Nothing in the game has changed yet.
 
 ## Changes proposed to the game
 

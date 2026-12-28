@@ -12,7 +12,7 @@ named `sg/...` were run in the tracing session and are not in the repository.
 - Most gaps are already owned by a card in the plan. Do not design a second fix for those.
 - **Fourteen faults have no owner** and can be built now, two of them after another (section 2).
 - **A few cards do not fully cover what they were thought to** (section 3).
-- **Six questions are the director's** (section 4).
+- **Questions for the director** are in section 4; two were answered on 28 December.
 
 ## 2. No owner: can be built now
 
@@ -47,18 +47,37 @@ its cost before building).
 | verdicts on complaints all give service | sentences | the card speaks of charged wrongs only |
 | prisoners offered journeys | arrest | covered on paper; one clause would fix it sooner |
 
-## 4. Yours to decide
+## 4. Rulings and open questions
 
-1. **When a great officer quits their house, do they lose what it gave them, or walk off with their lands?**
-   Today the land belongs to no house while they still sit as duke, which is wrong either way. Decide before
-   joining is built.
-2. **Should a war that goes nowhere press both leaders to talk**, or end only when won, inherited, or a
-   leader thinks of peace unprompted?
-3. **May a public card be told in the teller's words?** (framework, question 1)
-4. **May a named person be prompted to answer the name, and may followers give a rival name?** (framework,
-   questions 2 and 3)
-5. **Should elections be pulled back into the plan?** Today nothing calls one.
-6. **Should unpaid dues and walking out on an oath be offences?** The plan leaves both out.
+**Ruled by Jordan, 28 December**
+
+1. **A great officer who quits their house does not take the land with them. "They can try to seize the land
+   but that has consequences."** The consequences are not named. That the post is laid down on leaving is
+   assumed from the coordinator's provisional answer. To build, before joining:
+   - leaving closes the leaver's posts in that house and leaves its land with the house (today only the
+     membership closes, and the land then belongs to no house);
+   - a way to try to seize the land. The `seize` act needs a seat that may issue papers, so someone who has
+     laid down their post cannot use it as it stands;
+   - consequences for trying: a charge in court (no offence covers taking land today), the house's enmity, and
+     the plan's cards for a seized town.
+2. **The bar on unseen pressure covers troubles too.** Nobody is moved by a trouble they have not heard of.
+   To change: remove the setting `stamp_flow_within` (`data/fixtures.py`, about line 1303), which is on today
+   and prompts people with troubles they merely live inside, together with the reading it calls
+   (`queries/world_q.py::flow_stakes_within`), rather than leave it switched off. The version the plan holds in
+   reserve for people who have not heard is dropped. Expect runs of three seasons or more to change.
+
+**Answered by the coordinator** (not by the director, who may overrule)
+
+- A war that goes nowhere prompts both leaders to talk.
+- Unpaid dues are a grievance, not an offence.
+
+**Still open, held for the next plan**
+
+- May a public card be told in the teller's words? (framework, question 1)
+- May a named person be prompted to answer the name, and may followers give a rival name? (framework,
+  questions 2 and 3)
+- Should elections be pulled back into the plan? Today nothing calls one.
+- Should walking out on an oath be an offence? The plan leaves it out.
 
 Also yours, later and large: what counts in the measure of an era, and whether each office gets aims of its own.
 A banned officer keeps office and keeps judging, on purpose; say if you do not want that.
@@ -90,7 +109,7 @@ Rows A1-A10, B and C of section 6 are not repeated. Nothing in the repo was edit
   not this reading.
 - (d) `leaveland.py` on the changed tree: under the first answer the release is refused and the 10 towns stay; after
   giving up seat and land it succeeds. Under the second: the seat closes, the towns count for the new house.
-- (e) **Needs the director.** In plain words: when a great officer quits their house, do they lose what the house gave
+- (e) **Ruled 28 December (section 4, item 1):** neither answer below as written; the land stays with the house and the leaver may try to seize it, with consequences. The question as traced, in plain words: when a great officer quits their house, do they lose what the house gave
   them (quitting is a sacrifice), or do they walk off with their lands (lords can defect and carry territory across)?
   The reference design says forfeiture for treason (`faction_politics_v30.md:96`, reference only). Either way, today's
   third state (land that belongs to no house while its lord still sits as duke) is a plain fault.
