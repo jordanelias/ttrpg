@@ -3,15 +3,15 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 631,
-    "uncited": 509,
+    "total": 632,
+    "uncited": 510,
     "of_which_assumption_grade": 7
   },
-  "count": 631,
+  "count": 632,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 68,
-    "mass_battle": 155,
+    "mass_battle": 156,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
@@ -1838,6 +1838,28 @@
       "citation_grade": "source"
     },
     {
+      "key": "mass_battle._CHANGES_OF_STEP",
+      "name": "_CHANGES_OF_STEP",
+      "value": 12,
+      "kind": "scalar",
+      "module": "mass_battle",
+      "file": "modules/mass_battle/hierarchy/units.py",
+      "note": "[JUSTIFIED: a bound on the work of a tick, fitted to nothing: a man whose friends have changed his step this often in one tick is hemmed in, and stands]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "mass_battle._CLOSING",
+      "name": "_CLOSING",
+      "value": 1e-06,
+      "kind": "scalar",
+      "module": "mass_battle",
+      "file": "modules/mass_battle/hierarchy/units.py",
+      "note": "[JUSTIFIED: a float guard: two men closing by less than this in a tick are walking together, not into each other]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "mass_battle._FACE_BALANCE_TOL",
       "name": "_FACE_BALANCE_TOL",
       "value": 0.1,
@@ -1878,17 +1900,6 @@
       "module": "mass_battle",
       "file": "modules/mass_battle/hierarchy/units.py",
       "note": "[CALIBRATED-DEBT: how many times the opening pass rebuilds its candidate pairs after a push carries a cell toward bodies it was not near]",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "mass_battle._TURNS_ASIDE",
-      "name": "_TURNS_ASIDE",
-      "value": 4,
-      "kind": "scalar",
-      "module": "mass_battle",
-      "file": "modules/mass_battle/hierarchy/units.py",
-      "note": "[JUSTIFIED: a bound on the work of a tick, fitted to nothing: a man hemmed in on more sides than this stands still]",
       "citation": null,
       "citation_grade": null
     },

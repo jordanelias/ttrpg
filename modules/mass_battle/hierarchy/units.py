@@ -2266,13 +2266,14 @@ def _relax_bodies(pos, near, moving, passes, depth=None, apart=None):
 _SAME_UNIT_SLACK = 0.1   # [canonical: registers/editorial_ledger_mb.jsonl ED-MB-0190 (2)] a block that wheels draws its own neighbours a hair closer on straight paths; they are not collisions
 
 
-_TURNS_ASIDE = 4   # [JUSTIFIED: a bound on the work of a tick, fitted to nothing: a man hemmed in on more sides than this stands still]
+_CHANGES_OF_STEP = 12   # [JUSTIFIED: a bound on the work of a tick, fitted to nothing: a man whose friends have changed his step this often in one tick is hemmed in, and stands]
+_CLOSING = 1e-6   # [JUSTIFIED: a float guard: two men closing by less than this in a tick are walking together, not into each other]
 
 
 def _meet(cells_a, cells_b):
     """From every wanted path together: each cell travels until its own first collision, settled in order of TIME alone. Two enemies that
-    meet both stop (a contact). Two friends who shoulder together, each walking into the other, lose the part of their step that goes into each other and keep the rest (at most `_TURNS_ASIDE` times a tick, then they stop); where only one
-    walks into the other he keeps his own path at the pace the other leaves him, and waits where the other stands. A cell stopped stays stopped for the tick, and is then
+    meet both stop (a contact). Two friends who shoulder together, each walking into the other, lose the part of their step that goes into each other and keep the rest; where only one
+    walks into the other he keeps his own path at the pace the other leaves him, and waits where the other stands. One whose step has been changed `_CHANGES_OF_STEP` times in the tick stands. A cell stopped stays stopped for the tick, and is then
     an obstacle to whoever is still walking (the chain). All collisions of one instant are judged on the velocities before that instant."""
     cells = cells_a + cells_b
     n_a, D, eps = len(cells_a), 2.0 * CELL_RADIUS, 1e-7   # [canonical: epsilon: float guard on a time and a squared gap]
@@ -2295,7 +2296,7 @@ def _meet(cells_a, cells_b):
         (ar, ac), (br, bc), (vr, vc), (wr, wc) = at(i, now), at(j, now), vel(i), vel(j)
         dr, dc, ur, uc = ar - br, ac - bc, vr - wr, vc - wc
         close, gap = dr * ur + dc * uc, dr * dr + dc * dc - d * d
-        if close >= -_BODY_TOL:
+        if close >= -_CLOSING:
             return None
         if gap <= eps:
             return now
@@ -2307,7 +2308,7 @@ def _meet(cells_a, cells_b):
         return when if when <= 1.0 else None
 
     due = [meets(i, j, d, 0.0) for i, j, d, _e in pairs]
-    of, turned = {}, {}
+    of, changed = {}, {}
     for k, (i, j, _d, _e) in enumerate(pairs):
         of.setdefault(i, []).append(k)
         of.setdefault(j, []).append(k)
@@ -2327,7 +2328,9 @@ def _meet(cells_a, cells_b):
             both = not enemy and p > 1e-10 and q > 1e-10
             for k, mine, his, sign in ((i, p, q, 1.0), (j, q, p, -1.0)):
                 if going[k] and (enemy or mine > 1e-10):
-                    if both and k not in aside and turned.get(k, 0) < _TURNS_ASIDE:
+                    if changed.get(k, 0) >= _CHANGES_OF_STEP:
+                        halt.add(k)
+                    elif both and k not in aside:
                         f = sign * mine / (nr * nr + nc * nc)
                         aside[k] = (v[k][0] - f * nr, v[k][1] - f * nc)
                     elif enemy or his > -1e-10:
@@ -2336,10 +2339,12 @@ def _meet(cells_a, cells_b):
                         slow[k] = min(slow.get(k, 1.0), -his / mine)
         for k, w in aside.items():
             here = at(k, now)
-            v[k], turned[k] = w, turned.get(k, 0) + 1
+            v[k] = w
             s[k] = (here[0] - w[0] * now, here[1] - w[1] * now)
         for k, f in slow.items():
             s[k], v[k] = tuple(x - f * w * now for x, w in zip(at(k, now), v[k])), (f * v[k][0], f * v[k][1])
+        for k in slow.keys() | aside.keys():
+            changed[k] = changed.get(k, 0) + 1
         for k in halt:
             stop[k], going[k] = now, False
         for k in {m for h in halt | set(slow) | set(aside) for m in of[h]} | set(seen):
