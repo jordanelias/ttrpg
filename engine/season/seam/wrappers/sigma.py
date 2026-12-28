@@ -118,7 +118,7 @@ from ...queries.inputs import (SIDE_SIGN, SIDES, Card, Choice, Input, Item, Marg
                                is_answered, is_filed, is_first, other_side)
 # The room's two resolver-side reads. The host READS them; the module composes the obstacle they move.
 from ...queries.faction_q import weight as faction_weight
-from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, guard_weight, hold_force, court_of, in_court, judging_set, ladder_distance, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of, stock_thirds_asked, hands_own_terms
+from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, guard_weight, hold_force, court_of, in_court, judging_set, ladder_distance, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of, stock_thirds_asked, hands_own_terms, declines_offer, accepts_offer
 from ...state.carriers import EFFORT, Said, effort_of
 from ...state.gate import BENCH_BASIS, OFFICE_AUTHORITIES, UNDECLARED_DISPOSAL, across_chains, seat_faction, seat_has_authority, sits_over
 from ...state.ids import draw_factory
@@ -2024,6 +2024,8 @@ def _rolled_as(w: Any, act: Any, owner: str = _PROVIDER) -> Optional[tuple]:
         if not parties:
             return None
         return parties, subject, (rung if prize.get("heard_by") else None), None, prize, seat_named_by(w, act, contests[0])
+    if declines_offer(w, act) or accepts_offer(w, act):      # v19 DECLINE, REGARD: an offer's answer is not drawn
+        return None
     route = graded_route(act.verb, w.fixtures)          # B07.01: the fold's own reading of the route (`task_draw_arm`)
     if route is not None and route.get("provider") == owner:
         subject = payload.get("subject")
@@ -2388,8 +2390,7 @@ def proceeding_dials(fx: Any) -> Any:
 
 #: `[HOOK]` THE CONTEXT'S CARRIERS (V2 p2 §A.3's rule: a layer with no carrier is a key of the context table read as its control
 #: until one exists). The constitution in force is read, not carried: `world_q.constitution_in_force` (B51.01), and the strife the era stands under is read at `Fixtures
-#: court_reads_strife` (B51.06, `world_q.strife_in_force`); `STRIFE` is its control and the row where no mapped condition stands. No tree field names an age of faith or
-#: trade (R-7: no emitter exists for `age_of_faith` or `mercantile`), so the age reads its plain row; `arrangements.yaml: context` holds the rest.
+#: court_reads_strife` (B51.06, `world_q.strife_in_force`); `STRIFE` is its control and the row where no mapped condition stands. `arrangements.yaml: context` holds the one age row and the rest.
 AGE, STRIFE = "plain", "peace"
 
 _SIX = ("focus", "reason", "attunement", "presence", "grace", "will")      # the six attributes a `Present` carries, by the module's names
@@ -2532,7 +2533,7 @@ def _items_of(w: Any, p: Any, ctx: _Sitting, side: Optional[str], act: Any = Non
     """The things he holds of the kinds the rite admits (V2 p2 §G), from his own edges and his own ledger: the `Record`s he holds (a kind a
     `matters` row names by its carrier, else `record`), the seats he holds (`title`), the oaths he swore, the claims he holds on the matter (by
     the kind of proof each is, `person_q.proof_kind`: a cell or a withheld confession is none and is no item), and, for a speaker, his own false word (`false_items`). `debt` (an oath owed to him is on
-    the debtor's side) and `precedent`, `confession` and `state_of_realm` (the case file and the strife reading) have no carrier he holds `[HOOK]`."""
+    the debtor's side) and `precedent` and `confession` (the case file) have no carrier he holds `[HOOK]`."""
     out = []
     for t in p.tenures:
         if not t.live:

@@ -80,6 +80,7 @@ class SpanReport:
     acts: tuple                     # the act ids placed (all that left an Event; under a focus, those he heard of)
     unplaced: int                   # acts that left no Event; under a focus 0 (how much they missed is not theirs to know)
     heard_as: dict                  # under a focus, act id -> (the doer where their claims of it name one, what they say happened)
+    divided: tuple = ()             # `((town rung, figure), ...)` of the towns split between the faith's creeds (`world_q.creed_divide`); empty under a focus (it is no person's to read)
 
     def of(self, kind: str) -> tuple:
         return tuple(s for s in self.spans if s.kind == kind)
@@ -334,6 +335,7 @@ def report(w, focus: Optional[str] = None) -> SpanReport:
     if focus is not None and focus not in w.persons:
         raise ValueError(f"no living person {focus!r} to tell it from")
     rd, t = _Acts(w), CH.telling()
+    divided = () if focus is not None else tuple((r, f) for r in sorted(w.rungs) if w.rungs[r].kind == world_q.HUNGER_KIND and (f := world_q.creed_divide(w, r)) > 0)
     if focus is None:
         flows = world_q.flows_in(w)
         strifes = _strifes(w, rd, flows, t)
@@ -343,7 +345,7 @@ def report(w, focus: Optional[str] = None) -> SpanReport:
         spans, seen = _focused(w, rd, t, focus)
     return SpanReport(tuple(spans), focus, w.tick, max(w.tick - 1, 0), tuple(a for a in rd.by_id if a in seen),
                       0 if focus is not None else len(rd.by_id) - len(seen),
-                      {a: (rd.by_id[a].actor if rd.by_id[a].actor in rd.known[a] else None, tuple(sorted(v))) for a, v in rd.heard_as.items()})
+                      {a: (rd.by_id[a].actor if rd.by_id[a].actor in rd.known[a] else None, tuple(sorted(v))) for a, v in rd.heard_as.items()}, divided)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -364,6 +366,8 @@ def lines(r: SpanReport, top: int = 10) -> list:
         s = r.size(k)
         out.append(f"  {k:<8}{s['spans']:>6}{s['standing']:>9}{s['seasons_mean']:>13.1f} / {s['seasons_max']:<3}"
                    f"{s['people_mean']:>11.1f} / {s['people_max']:<3}{s['acts']:>5}")
+    if r.divided:
+        out.append(f"  divided between the faith's creeds ({len(r.divided)} towns, 0-2): " + ", ".join(f"{town} {f:.1f}" for town, f in r.divided))
     for k in KINDS:
         timed = k in ("era", "regime")                      # listed in order of time and in full
         ss = list(r.of(k)) if timed else sorted(r.of(k), key=lambda s: (-len(s.people), -len(s.acts), s.name))

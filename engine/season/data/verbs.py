@@ -32,7 +32,7 @@ from . import files, rosters as _rosters
 from ...substrate.descriptors import ATTRIBUTES, CAPABILITIES
 from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
 from .arrangements import ARRANGEMENTS, CONTEXT, _DISPOSES_LITERALS, kinds_of
-from .days import MET, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, Reach
+from .days import DRAFT, MET, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, Reach
 from .matrix import MATRIX, Step
 from .requires import (
     CELL_STEMS, HEARING_KEY, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, STOCK_SOURCED_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
@@ -593,7 +593,7 @@ _VERB_ROW_KEYS = (frozenset(f.name for f in fields(VerbRow)
                   | {"domain", "source"})
 
 # M.B2: the closed sets of the `reach:` block. `how`, `days` and `small` live only there, so a row's own key of that name is unknown and refused.
-REACHES = ("person", "either", "writing", "force", "journey", "sitting", "place", "alone", "rule")
+REACHES = ("person", "either", "writing", "force", "journey", "sitting", "place", "alone", "rule", "drafting")
 DAY_WORDS = ("road", "ordered")
 
 def seems(verb: str) -> str:
@@ -613,6 +613,8 @@ def reach_of(verb: str, *, other: Optional[str] = None, via: Optional[str] = Non
     if row is None or not row.how:
         return Reach(OWN, 1, other)
     days = row.days if type(row.days) is int else 1
+    if row.how == "drafting":
+        return Reach(DRAFT, 0, other, True)
     if row.how == "writing" or (row.how == "either" and not here):
         if row.how == "writing" and via is None and "hold:<store>" in row.eligibility:
             return Reach(OWN, 0, other, True)

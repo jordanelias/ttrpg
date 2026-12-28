@@ -182,7 +182,8 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     # WAR/1 (v18) RE-PICK, seed 27 -> 0 (only the head of a faction declares war: at 27 the season now rolls no fight, `seen` empty). This test's own body at seeds 0-9, 11, 27, 32, 33 and 36,
     # run once and not kept: holds at 0, 3 and 36; 1, 2, 4-7, 11 and 33 mint no holder, 9 and 27 roll no fight, 8 and 32 roll an (8, 2.4) (as 28 and 35 did above); the first is taken.
     # Selected-seed existence claim, not a rate. [ASSUMPTION; medium; Jordan to correct; revert: seed 27, with WAR/1's `gate.may_declare` undone]
-    w = build_realm(0)  # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 15 (seeds 0-28 scanned once and not kept; at 2 no one is felled, so no minted holder exists; 15, 20 and 23 hold the claim, 15 is the first)
+    # v19 RE-PICK, seed 0 -> 2 (a challenge needs a wrong done to the challenger or theirs, so there are fewer duels: 50 -> 21 over seeds 0-11 as shipped): this body at seeds 0-11 holds at 2, 4 and 7-11; the first is taken.
+    w = build_realm(2)  # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 15 (seeds 0-28 scanned once and not kept; at 2 no one is felled, so no minted holder exists; 15, 20 and 23 hold the claim, 15 is the first)
     # BA1.99 re-point (BA1.01 authors `arms` 3 or 5 on 11 persons, so "nobody holds one at the build" is no longer the world): the rolls read
     # the untrained score alone for every person who authors none, and the authored holders read their own score (each raised by `_grown` at
     # most up to the value they hold after the season); a roll reads no other pool or Ob.
@@ -190,7 +191,7 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     from ..seam.wrappers.pool import FIGHT_DICE_SITE, pool_pair, untrained
     authored = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
     assert len(authored) == 11 and set(authored.values()) == {3, 5}, authored
-    run(1, 0, w=w)
+    run(1, 2, w=w)
     held = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
     # B10.99 re-read: B10.72 moved the season's fights, and a survivor of two bloodied fights now holds 2 here (was: every holder at 1);
     # what the claim needs is that no MINTED holder stands above the untrained score (`pool_default`), so a minted rank adds nothing to a roll
@@ -337,10 +338,11 @@ def test_season_every_person_holding_arms_2_some_survivor_grows_at_the_encounter
     # R06.ch RE-SWEEP, seed 26 -> 240 (B45.01's cells moved the stream; this test's own body at seeds 0-260, run once and not kept: holds at 240 alone, the attribution assertion included) [ASSUMPTION; medium; Jordan to correct; revert: seed 26 on the parent tree].
     # R08.in/1 RE-SWEEP on the merged tree, seed 240 -> 2 (the slate repair moved the stream again: this test's own body at seeds 0-45, run once and not kept, `PYTHONHASHSEED=0`: holds at 2, 4, 9, 10, 12, 13 and 24 more, the first is taken; attribution assertion included) [ASSUMPTION; medium; Jordan to correct].
     # R04.c2d/2 RE-SWEEP, seed 2 -> 10 (B37.16 moved four homes: this body at seeds 0-15, `PYTHONHASHSEED=0`, run once and not kept: holds at 10 and 14, a growth by `accept`; the first is taken) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 on the parent tree].
-    w = build_realm(10)   # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 55 (seeds 0-55 scanned once and not kept; the first at which a survivor grows is 55; attribution assertion below passes there) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 at 0.05]
+    # v19 RE-PICK, seed 10 -> 2 (the same cause): this body at seeds 0-11 holds at 2, 7, 9 and 11; the first is taken.
+    w = build_realm(2)   # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 55 (seeds 0-55 scanned once and not kept; the first at which a survivor grows is 55; attribution assertion below passes there) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 at 0.05]
     for p in w.persons.values():
         p.capability = {**(p.capability or {}), KEY: 2}
-    run(1, 10, w=w)
+    run(1, 2, w=w)
     vals = Counter(int(p.capability[KEY]) for p in w.persons.values())
     assert sum(vals.values()) >= 50
     assert min(vals) >= 2 and max(vals) >= 3, dict(vals)

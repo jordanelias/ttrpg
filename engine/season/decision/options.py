@@ -23,7 +23,7 @@ from ..data.content import order_kinds
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
-from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SICKBED_VERBS
+from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY, territory_rung_id
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
@@ -47,7 +47,7 @@ from ..data.verbs import (
     align,
 )
 from ..data.verbs import QUANTITY_STEMS, WISH_STEM       # v17 NEWS/2: what an utterance at a need can wish
-from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND   # v12 B25.14: the topic an interview carries; the asked question's fan
+from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND, PLEDGE_SOURCED   # v12 B25.14: the topic an interview carries; the asked question's fan
 from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06 step 4: what ends a held challenge's liveness (`holds_own_document`)
 from ..gaps import Forbidden, Unspecified
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
@@ -59,9 +59,10 @@ from ..queries.person_q import (
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, heard_dead, held_against, holds_kept, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
-    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news,
+    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows,
     BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
+    REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
 )
 from ..data.goals import org_faction         # B21d.05: a seat's faction (`_duty_exempt`), the one rule
@@ -147,7 +148,7 @@ def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, p
 
 
 def _covenant_paper(said) -> bool:
-    """Is a document saying `said` (or `None`) a covenant -- its form one a `rosters.yaml: terms_drafted` verb makes? A covenant is answered by his own word and is no order to obey."""
+    """Is a document saying `said` (or `None`) a covenant -- its form one a `rosters.yaml: terms_drafted` verb makes? A covenant is answered by his own word, or refused by letter where he read it by post (v19 DECLINE), and is no order to obey."""
     form = INSTRUMENTS.get((said or {}).get(FORM_KEY))
     return form is not None and form.made_by in TERMS_DRAFTED
 
@@ -159,9 +160,10 @@ def _asked_again(p: Person, records: list) -> frozenset:
     one). Nor once he has been refused a word on them since he read the paper: he may have given his before he read it and after it was drawn, which its text does not tell him, and the
     refusal does. His own Tenures and ledger, no World."""
     out = set()
+    said_no = answered_writs(p)     # v19 DECLINE: a paper he refused asks him nothing
     for c in records:
         said, terms = content_said(c), _content_answer(c, "subject")
-        if (not _covenant_paper(said) or said.get(FORM_KEY) in PEACE_FORMS or not addressed_to(said, p.id)
+        if (c.subject in said_no or not _covenant_paper(said) or said.get(FORM_KEY) in PEACE_FORMS or not addressed_to(said, p.id)
                 or any(d.predicate == "war.declared" and d.subject == terms for d in p.ledger)):
             continue
         words = {t.id: t.since for t in p.tenures if t.kind == "commit" and t.live and t.object == terms}
@@ -208,7 +210,7 @@ def opening_set(p: Person, v: View, q: Question, fx: "Fixtures") -> list[Candida
     return _opening_set(p, v, q, fx, None)
 
 
-def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Optional[list]) -> list[Candidate]:
+def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Optional[list], ruled: Optional[list] = None) -> list[Candidate]:
     """§F1 -- COMPUTED FROM THE VERB TABLE. No `roster` parameter: that is `D2` entire.
 
     `questions_for()` produces `q`, so the set is computed from it:
@@ -263,6 +265,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     named: Optional[frozenset] = None
     people: Optional[tuple] = None
     sought: Optional[frozenset] = None  # whom he looked for and never saw, that finding stale (OFFER/1), for the same rows
+    shown_to: Optional[tuple] = None    # FORGERY: whom a forged paper could be handed to, read once
     hearers: Optional[tuple] = None     # B11.08, B11.69: `telling_hearers`, for a row whose cell has a `with` conjunct (on `to`: the fan; on `subject`: the referent)
     records: Optional[list] = None
     held: Optional[frozenset] = None
@@ -373,8 +376,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 said = (_content_answer(c, "subject") for c in records
                         if c.subject in writs and content_kind(c) in terms_kinds
                         and addressed_to(content_said(c), p.id))
-                refs = tuple(refs) + tuple(t for t in dict.fromkeys(said)
-                                           if t is not None and t not in refs)
+                said = tuple(t for t in dict.fromkeys(said) if t is not None and t not in refs)
+                if said and row.referent_class == "Proposition":      # FORGERY: a forged paper's `terms` name a person (`forged_key`): no word is given to a person
+                    people = frozenset(known_persons(p.ledger, p.id))
+                    said = tuple(t for t in said if t != p.id and t not in people)
+                refs = tuple(refs) + said
         # B10.72 (`rosters.yaml: held_edge_sourced`): A VERB THAT FORMS ALSO ON THE OBJECT OF A LIVE EDGE HE HOLDS -- `release` on a
         # `commit` of his own, which no question is about (the `need` question names the seat's holder). His own live Tenures, no
         # World; it ADDS the objects he holds and nothing else, so a person committed to nothing forms what he formed before.
@@ -454,10 +460,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
                 fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))))     # B51.08: faded, as the fold reads it
         # A COVENANT IS NO ORDER: a row that answers a writ (its cell asks `awaiting`: `rosters.yaml: writ_answers`, `comply`, `evade / defy` and `construe`) does not form on a paper whose form a covenant makes. He answers that by his word.
+        # v19 DECLINE (D5: *"they accept, refuse or take it away to think about"*): BUT A NO (`REFUSING_ANSWERS`) forms on one he read by post and never held (held, he tears it up). Its answer goes back to the maker as any writ's does.
         if refs and "awaiting" in own_stems:
             if records is None:
                 records = held_record_claims(p, tick, decay)
-            papers = {c.subject for c in records if _covenant_paper(content_said(c))}
+            papers = {c.subject for c in ((*records, *posted_claims(p)) if verb not in REFUSING_ANSWERS else records) if _covenant_paper(content_said(c))}
             refs = tuple(r for r in refs if r not in papers)
         # v17 OFFER/3 (`rosters.yaml: offer_needs`): A VERB OFFERED ONLY TO SOMEONE WHO HAS SOMETHING -- the need is data, its test a function of his own claims and ties.
         need = OFFER_NEEDS_BY_VERB.get(verb)
@@ -641,15 +648,23 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # fold's `with` stays world-only, so a man who is wrong is still refused there. TWO KEPT: a person stands with himself, and a referent he
         # does not know at all -- no belief places him elsewhere, and clause 4's polarity is that only a belief declines (`to` is fanned over known persons alone).
         with_subject = "subject" in row.with_operands()
-        # ED-FA-0059: a row that answers a writ carries the seat that sent it (`Question.issuers`).
-        sent = dict(q.issuers) if q is not None and q.issuers and row.requires_typed is not None and "awaiting" in row.requires_typed.stems() else {}
+        # ED-FA-0059: a row that answers a writ carries the seat that sent it (`Question.issuers`); v19 REGARD: and a row that gives its word, or refuses an offer, the maker of the offer.
+        sent = dict(q.issuers) if q is not None and q.issuers and (verb in PLEDGE_SOURCED or row.requires_typed is not None and "awaiting" in row.requires_typed.stems()) else {}
+        # v19 OFFERS: NO PLEDGE TO HIS OWN POST -- a row that refuses it (`own_seat`) is not formed on a seat he holds himself
+        own_posts = frozenset(t.object for t in p.tenures if t.kind == "hold" and t.live) if "own_seat" in row.refusals_by_clause else frozenset()
         for subject in refs:
+            if subject in own_posts:
+                if ruled is not None:
+                    ruled.append((verb, subject, "own_seat"))
+                continue
             # v17 OFFER/1: AN ACT ASKING ITS SUBJECT TO BE WITH THE ACTOR IS NOT FORMED ON A MAN HE HAS FOUND ABSENT since he last travelled, known to him or only heard of.
             if with_subject and subject != p.id and subject in gone:
                 continue
             if told is not None and subject not in told:
                 continue
             if warranted is not None and subject not in warranted:
+                if ruled is not None:
+                    ruled.append((verb, subject, "warrant"))
                 continue
             if with_subject and subject != p.id:
                 if hearers is None:
@@ -812,6 +827,23 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # the loader guarantees both are bound, so a bag always carries the pair. `()` (every shipped row) reads nothing.
                 if row.distinct and ops.get(row.distinct[0]) == ops.get(row.distinct[1]):
                     continue
+                # FORGERY: A FORGERY IS MADE FOR A USE -- a paper naming someone he thinks ill of (`to`), to be handed to a person who can act on it: an office
+                # holder he believes stands where he is (`show`; `give` is face to face). No such target or no such person, no forgery. Read off the row's
+                # `how`, never its name; his own ledger alone (AX-2). [ASSUMPTION; medium; Jordan to correct: the holder of a seat or a rung, the one best regarded]
+                if row.how == "drafting":
+                    against = ops.get(row.counterparty)
+                    if against == p.id:
+                        continue
+                    if shown_to is None:
+                        if hearers is None:
+                            hearers = telling_hearers(p.ledger, p.id, fx)
+                        officers = {believed_holder(p, c.subject) for c in p.ledger if c.predicate == HELD_BY_PREDICATE}
+                        # the one they think best of first: a name is not a rank
+                        shown_to = tuple(sorted((h for h in officers.intersection(hearers) if h not in (None, p.id) and h not in gone), key=lambda h: (-regard(p, h, fx), h)))
+                    other = next((h for h in shown_to if h != against), None)
+                    if other is None or regard(p, against, fx) >= 0:
+                        continue
+                    ops = {**ops, SHOWN_KEY: other}
                 # B21b.30: AND AN ACT DONE AGAINST ITS SUBJECT IS NOT ASKED OF THE SUBJECT AS ITS SECOND SIDE. A row whose `regard_sign` is `-1` and whose
                 # counterparty is an operand other than `subject` (`conspire`'s invitee `to`) forms no Candidate binding that operand to the subject's own id: a
                 # plotter is never offered his target as a backer, and the fold's refusal of it (`_eff_conspire`: the plotter, the invitee and the target are three
@@ -839,7 +871,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # sides. `st` is the seat this Candidate is formed for.
                 # `T3a`: and the person reads their own ledger WEIGHING hearsay by its teller.
                 if contradicted is None:
-                    contradicted = belief_contradicts(p, row, subject, ops, st, weigh=weigh, tick=tick, decay=decay, fades=fades)
+                    said_no: list = []
+                    contradicted = belief_contradicts(p, row, subject, ops, st, weigh=weigh, tick=tick, decay=decay, fades=fades, why=said_no)
+                    if contradicted and ruled is not None and said_no[0] is not None:      # no name and no read: no reason to give
+                        ruled.append((verb, subject, said_no[0]))
                 if contradicted:
                     continue
                 # B22.21, B22.25 (`rosters.yaml: army_asks`; G-04: no typed conjunct can carry it): AN ARMY VERB IS NOT FORMED ON AN ARMY HIS OWN LEDGER SAYS HAS NOTHING FOR IT TO DO -- the stem the row names
@@ -1158,7 +1193,7 @@ def _hates(p: Person, r: str, fx: "Fixtures") -> bool:
 @_context("enmity")
 def _enmity_context(p: Person, q: Question, r: str, records: list, memo: dict) -> bool:
     """ENMITY (v12 B37.13, A-16; the doer's side of ED-IN-0337's criminal context) [ASSUMPTION; medium; Jordan to correct; revert: drop
-    `enmity` from `fight`'s line]: BOTH (1) A REASON -- he holds a dispute against `r` (`person_q.holds_dispute`, read at the same
+    `enmity` from `fight`'s line]: BOTH (1) A REASON -- he holds a dispute against `r` over a wrong done to him or his (`person_q.holds_dispute(own=True)`, read at the same
     fixtures as `challenge`'s `dispute` stem, `OwnStateReader.read`), or `r` is a RIVAL for a seat: his own ledger names `r` holding a
     seat (`person_q.holders_named`, inheriting its over-inclusion) that a title he himself holds may claim: `SUCCESSIONS`, and for a head seat with no list
     the house's other rostered seats (v19: what a person can know of `state/gate.py::claim_titles`, which also counts seats founded in play);
@@ -1177,7 +1212,7 @@ def _enmity_context(p: Person, q: Question, r: str, records: list, memo: dict) -
                                    for h in holders_named(p.ledger, seat) if h != p.id)
     return r in memo["rivals"] or holds_dispute(
         p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
-        fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))     # B51.08: faded, as the fold reads it
+        fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]), own=True)     # B51.08: faded, as the fold reads it; v19 (part 11 §2 step 6): done to him or his, as a challenge's
 
 
 # The deed kinds a DEFENCE reads: the paired kinds (a patient on the claim) emitted by a VIOLENT opponent-rule row

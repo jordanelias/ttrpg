@@ -61,6 +61,7 @@ from ..queries.world_q import (
     charged_offence, excused_harms, sentenced_row,         # v19 SENTENCE
     HELD_OVER_KIND, earliest_sitting, first_court_day,      # v19 COURT: a matter held over, and the court's new day
     spoken_to,
+    refused_this_season,
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -533,7 +534,7 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     p, fx = w.persons.get(a.actor), w.fixtures
     content[GROUNDS_KEY] = [] if p is None else list(dispute_grounds(
         p, _operand(a, "subject"), fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
-        fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick)))     # B51.08: faded, as the `dispute` stem that admits it reads it
+        fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick), own=True))     # B51.08: faded, as the `dispute` stem that admits it reads it
     band = DEGREE_LABEL[Degree.SUCCESS] if res is None else res.degree
     return _mint_document(w, a, CHALLENGE_KIND, content, d.get("rung") or a.actor, earns=VERB_TABLE["challenge"].emits_at(band)[0])
 
@@ -2280,6 +2281,8 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
             for t in older:
                 t.until = w.tick
         return Change(tuple(Subject.edge(t, "peace.accepted") for t in older), give_up)
+    if refused_this_season(w, a.actor, prop_id):      # v19 DECLINE: no yes to what he has just said no to (`commitment.refused`)
+        return NO_CHANGE
     if older and not (covenant_asks(w, a.actor, prop_id) or _paper_unanswered(w, a.actor, prop_id, older)):     # BONDS/2: a second live word to one thing changes nothing (`commitment.refused`)
         return NO_CHANGE
     # A MEMBERSHIP RENEWED IS NOT RE-GRADED (v19 AGREEMENTS): a word given again on a house's creed keeps the band of the word it replaces, so renewing moves neither who heads the house

@@ -206,6 +206,7 @@ suites:
     - withheld_inquiry_rows
   se:
     - cr08_census_weight
+    - creed_divide
     - demand_delivery
     - fortification_adds
     - endowment
