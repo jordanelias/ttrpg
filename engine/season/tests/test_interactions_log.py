@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from engine.season.data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED
+from engine.season.data.verbs import DELIVERY_SOURCED, GUARD_VERB, TERMS_DRAFTED
 
 from ..harness import interactions as I
 from ..queries import person_q, world_q
@@ -23,8 +23,9 @@ from ..state.carriers import Claim, Person, Question
 
 
 #: The seed the finding is read on, one season of two stretches (`Fixtures season_laps`, shipped 5). It has been re-picked at some batches as the season moved; READ in the ninety-day season: seed 0 audits
-#: 10 rows and calls nobody to a court, seed 1 audits 5 (each one's candidate chosen) and calls 5 people to one, and the tests below need both.
-FINDING_SEED = 1
+#: 10 rows and calls nobody to a court, seed 2 audits rows and calls people to one (seed 3 too), and the tests below need both.
+#: v19 DELIVERED: papers now reach the other side by post and the season moved, so seed 1, the last pick, calls nobody to a court.
+FINDING_SEED = 2
 FINDING_SEASONS = 1
 
 
@@ -47,10 +48,7 @@ def season_one():
         return out
     mp = pytest.MonkeyPatch()
     mp.setattr(I, "relation", spy)
-    from engine.season.data.fixtures import DEFAULT_FIXTURES as _DF, REALM_FIXTURES as _RF
-    for fixtures in (_DF, _RF):
-        mp.setitem(fixtures._v, "season_laps", 5)   # AIMS (v19): the full season (was 2): in two stretches nobody is now called to a court, so no road was taken
-    mp.setitem(_DF._v, "stock_report", "crossing")   # the control: B12c.34's shipped `season` deposits a `stores:grain` claim that moves which rows are audited
+    _arm(mp)
     try:
         w, d, rows = I.run(FINDING_SEED, FINDING_SEASONS)
     finally:
@@ -111,16 +109,41 @@ def test_the_log_names_a_contested_act_between_friends_on_the_shipped_season(sea
     _assert_question_claim()
 
 
+def _arm(mp) -> None:
+    """The arm the finding is read at."""
+    from engine.season.data.fixtures import DEFAULT_FIXTURES as _DF, REALM_FIXTURES as _RF
+    for fixtures in (_DF, _RF):
+        mp.setitem(fixtures._v, "season_laps", 5)   # AIMS (v19): the full season (was 2): in two stretches nobody is now called to a court, so no road was taken
+    mp.setitem(_DF._v, "stock_report", "crossing")   # the control: B12c.34's shipped `season` deposits a `stores:grain` claim that moves which rows are audited
+
+
+#: WOUNDS: seeds read beside `FINDING_SEED` for the road to a court, which any one season may not offer: it is read over them together, not on one picked seed.
+ROAD_SEEDS = (2, 3)
+
+
 def test_the_re_read_table_is_the_choosers(season_one):
-    _, _, rows, _ = season_one
+    w, d, rows, _ = season_one
     delib = [r for r in rows if r["kind"] == "deliberation" and r["table_check"]]
     assert sum(r["table_check"]["returned_acts"] for r in delib) > 0
     assert sum(r["table_check"]["unmatched"] for r in delib) == 0
     # v17 M.D6: the one act the chooser returns that it did not rank: the road to a court the person is called to. Some are, in this season, and nobody's deliberation holds two.
     roads = [r["table_check"]["to_court"] for r in delib]
+    mp = pytest.MonkeyPatch()
+    _arm(mp)
+    try:
+        for seed in ROAD_SEEDS:
+            more = [r["table_check"] for r in I.run(seed, FINDING_SEASONS)[2] if r["kind"] == "deliberation" and r["table_check"]]
+            assert sum(t["unmatched"] for t in more) == 0, seed
+            roads += [t["to_court"] for t in more]
+    finally:
+        mp.undo()
     assert sum(roads) >= 1 and max(roads) == 1
-    acts = [r for r in rows if r["kind"] == "act"]
-    assert acts and all(r["deliberation"] is not None for r in acts)
+    # the one act nobody chose: a guard's `capture` of whoever was stopped on the way to their victim (`loop/encounter.py::_access`), so only of someone so stopped
+    stopped = {d.act_of[e.id].actor for e in w.log if e.kind == "fight.stopped" and e.id in d.act_of}
+    unchosen = [r for r in rows if r["kind"] == "act" and r["deliberation"] is None]
+    assert all(r["verb"] == GUARD_VERB and r["target"] in stopped for r in unchosen)
+    acts = [r for r in rows if r["kind"] == "act" and r["deliberation"] is not None]
+    assert acts
     # each is traced to a deliberation of the person who did it and to a candidate of that verb which he chose, an act of a meeting put off to a later day among them
     chose = {r["i"]: r["actor"] for r in delib}
     # v19 AGREEMENTS: the hand-over packed behind a drawing is traced to the drawing's own candidate

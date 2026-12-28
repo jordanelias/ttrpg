@@ -185,7 +185,7 @@ def _write_body(w: "World", token, pid: str, person, after: int, observed: tuple
                or w.last_emission_of("body.changed", pid, written=True))
     _m = len(w._emitted_by_write)
     w.write("body", token,
-            lambda: setattr(person, "body", after),
+            lambda: person.hurt(after, w.tick),
             record_kind="Person", fieldname="body", driver="Event",
             emits="body.changed", subject=pid,
             causes=[prior_b] if prior_b else [ROOT],
@@ -573,8 +573,16 @@ def _holding_a_site(w: "World", site_kind: str, rung_kind: str, standing: bool =
                    for r in ancestry(w, s.rung) if r in w.rungs and w.rungs[r].kind == rung_kind})
 
 
-#: `data/tensions.py::PLACE_SCALES`' kinds, each found in the world; `seat` is the holder's place and reads its card (`_places_for`).
-PLACE_FINDERS = {
+def _of_the_realm(w: "World", rungs: list) -> list:
+    """v19 DRAW: the rungs that stand in the realm. A foreign root and what it holds is no place for a card to fall: nobody of the realm would meet it. A world built with
+    no realm rung at all (a hand-made one) has no foreign ground, and every rung stands."""
+    if not any(r.kind == "realm" for r in w.rungs.values()):
+        return rungs
+    return [r for r in rungs if any(w.rungs[a].kind == "realm" for a in (r, *ancestry(w, r)) if a in w.rungs)]
+
+
+#: `data/tensions.py::PLACE_SCALES`' kinds, each found in the world, foreign ground left out; `seat` is the holder's place and reads its card (`_places_for`).
+_FOUND = {
     "territory": lambda w: _rungs_of(w, "territory"),
     "farming_territory": lambda w: _holding_a_site(w, "field", "territory"),
     "settlement": lambda w: _rungs_of(w, "settlement"),
@@ -582,6 +590,7 @@ PLACE_FINDERS = {
     "garrison": lambda w: [s for s in _rungs_of(w, "settlement") if _guard_cohorts(w, s)],   # men, not walls [ASSUMPTION; Jordan to correct]
     "household": lambda w: _rungs_of(w, "hearth"),
 }
+PLACE_FINDERS = {kind: (lambda w, found=found: _of_the_realm(w, found(w))) for kind, found in _FOUND.items()}
 
 
 def _guard_cohorts(w: "World", rid: str) -> list:
@@ -654,18 +663,24 @@ def _places_for(w: "World", card, seen: dict) -> list:
     return [p for p in places if PLACE_CONDITIONS[card.condition](w, p, seen)]
 
 
-def _recently_fallen(w: "World", seasons: int) -> set:
-    """`{(card id, place)}` for every card drawn fewer than `seasons` seasons ago, read off the log (AX-5: nothing about a card is stored)."""
-    out: set = set()
+def _recently_fallen(w: "World", seasons: int, rest: int) -> tuple:
+    """`({(card id, place)}, {card id})`: the cards drawn at a place fewer than `seasons` seasons ago, and the cards drawn anywhere fewer than `rest` seasons ago, read off
+    the log (AX-5: nothing about a card is stored)."""
+    pairs: set = set()
+    resting: set = set()
     for e in reversed(w.log):
-        if w.tick - e.emitted_at >= seasons:
+        ago = w.tick - e.emitted_at
+        if ago >= max(seasons, rest):
             break
         if e.kind in tensions_data.CARD_KINDS:
             for o in e.observed:
                 stem, _, cid = str(o.predicate).partition(":")
                 if stem == tensions_data.CARD_PREDICATE:
-                    out.add((cid, o.subject))
-    return out
+                    if ago < seasons:
+                        pairs.add((cid, o.subject))
+                    if ago < rest:
+                        resting.add(cid)
+    return pairs, resting
 
 
 def _sites_of(w: "World", place: str, kind: str) -> list:
@@ -725,7 +740,7 @@ def _arrival_harm(w: "World", token: Token) -> list:
     no edge before the stay came from nowhere (placed there when the world was made, or minted there) and is not harmed, and one whose last place was razed
     long since came from somewhere and is. One band: to just under the highest body floor he stands at; a man already under every floor is not
     lowered, and harm never takes a body to nothing. The write cites the act's Event that opened the stay (its leg's id is `_relocate`'s) and carries the `(pid, "body", v)`
-    Observation the mend's does, so who stands with him sees him hurt. He mends from the next season as anyone does. One who goes in and comes out within
+    Observation the mend's does, so who stands with him sees him hurt. He mends after a whole season without a new hurt, as anyone does. One who goes in and comes out within
     a season is not harmed. [ASSUMPTION; Jordan to correct]
     ⚠ LAYER 1, GRADED CONVENTION: `04` §A.2:174 gives MATTER Sites and bodies to read; this reads `contain` Tenures and the log too, as `dock_petitions` does."""
     harms = {s.rung: GROUND_HARMS[s.kind] for s in w.sites.values() if s.kind in GROUND_HARMS}
@@ -761,7 +776,7 @@ def _arrival_harm(w: "World", token: Token) -> list:
 
 def _card_body_step(w: "World", token: Token, place: str, args: dict, cause: str) -> list:
     """Those who live at the household and are at home, or the garrison's men, are lowered one spell step (`Fixtures spell_step`). A card does not kill: a body stops at 1.
-    A named person mends `recovery_step` in the same barrier, so he is down less than a cohort is. [ASSUMPTION; Jordan to correct]"""
+    A named person hurt by one keeps the hurt through the season that follows. [ASSUMPTION; Jordan to correct]"""
     if w.rungs[place].kind == "hearth":
         sick = sorted(p for p, home in _at_home(w).items() if home == place)
     else:
@@ -793,18 +808,19 @@ if set(CARD_EFFECTS) != set(tensions_data.PLACE_EFFECTS) - {"set_spell"}:
 
 
 def draw_cards(w: "World", token: Token) -> list:
-    """E01 (DRW-1, DRW-2): one card a family a season, within `cards_per_territory`, `cards_per_realm` and `card_recurrence_seasons`. Which place a family falls on,
-    which card among those allowed there, and which family goes first are keyed draws on (seed, tick, place, purpose) -- the tick is the year and the season --
+    """E01 (DRW-1, DRW-2): one card a family a season, within `cards_per_territory`, `cards_per_realm`, `card_recurrence_seasons` and `card_rest_seasons`. v19 DRAW: THE CARD IS
+    DRAWN FIRST, among those of its family that have somewhere to fall and are not resting, and then its place, so a card that fits one office falls about as often as one that
+    fits fourteen harbours. Which family goes first, which card, and which place are keyed draws on (seed, tick, place, purpose) -- the tick is the year and the season --
     so one seed gives one draw. Each card that falls is one actorless Event of `data/tensions.py::CARD_KINDS` at its place, its id carried as the Observation
     `(place, "card:<id>", True)`: at `learns: addressee` the value is None, which no ledger takes (WITNESS), so who stands there learns that some card
     fell and not which. Its effects (`CARD_EFFECTS`) follow it, each its own write. Every write's Event reaches WITNESS through MATTER's emission buffer;
-    what is returned is the band crossings, which the caller adds. [ASSUMPTION; Jordan to correct: there is no chance of nothing; within the limits, each family with somewhere to fall does so each season.]"""
+    what is returned is the band crossings, which the caller adds. [ASSUMPTION; Jordan to correct: there is no chance of nothing; within the limits, each family with a card that may fall does so each season.]"""
     deck = [c for c in tensions_data.deck() if c.family in tensions_data.DRAWN_FAMILIES]
     if not deck:
         return []
     crossings: list = []
     keyed = draw_factory(w.world_seed, lambda: w.tick)
-    recent = _recently_fallen(w, int(w.fixtures.get("card_recurrence_seasons")))
+    recent, resting = _recently_fallen(w, int(w.fixtures.get("card_recurrence_seasons")), int(w.fixtures.get("card_rest_seasons")))
     per_territory, per_realm = int(w.fixtures.get("cards_per_territory")), int(w.fixtures.get("cards_per_realm"))
     used: dict = {}
     seen: dict = {}
@@ -813,16 +829,17 @@ def draw_cards(w: "World", token: Token) -> list:
     for family in families:
         if fallen >= per_realm:
             break
-        allowed: dict = {}
-        for card in sorted((c for c in deck if c.family == family), key=lambda c: c.id):
-            for place in _places_for(w, card, seen):
-                ground = world_q.enclosing_territory(w, place) or place
-                if used.get(ground, 0) < per_territory and (card.id, place) not in recent:
-                    allowed.setdefault(place, []).append(card)
+        allowed: dict = {}                       # card id -> (card, the places it may fall this season)
+        for card in sorted((c for c in deck if c.family == family and c.id not in resting), key=lambda c: c.id):
+            places = [p for p in _places_for(w, card, seen)
+                      if used.get(world_q.enclosing_territory(w, p) or p, 0) < per_territory and (card.id, p) not in recent]
+            if places:
+                allowed[card.id] = card, places
         if not allowed:
             continue
-        place = max(sorted(allowed), key=lambda p: keyed(p, f"card:{family}").random())
-        card = keyed(place, f"card_pick:{family}").pick(allowed[place])
+        cid = max(sorted(allowed), key=lambda c: keyed(c, f"card:{family}").random())
+        card, places = allowed[cid]
+        place = max(sorted(places), key=lambda p: keyed(p, f"card_place:{cid}").random())
         ground = world_q.enclosing_territory(w, place) or place
         used[ground] = used.get(ground, 0) + 1
         kind = (tensions_data.CARD_SPELL if card.spells else
@@ -1255,17 +1272,17 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             mended = _write_body(w, token, row.pid, person, after)
             emitted.extend(_crossings(w, row.pid, floors_body, was, person.body,
                                       mended.id if mended else None, rising=True))
-        # R04.c2d B37p.05 (CP-T10-04 items 0-2; `U5d_WR_owed_edits` §3's recovery half): A NAMED PERSON BELOW HIS CEILING MENDS. He eats no larder (ED-IN-0255), so the ration step
-        # above never reaches him; he gains `recovery_step` a season, to his own `body_ceiling` and no further (so a fight's lasting mark is never healed away), under the
-        # same `body_mend` switch, and the same upward predicate reads the write. The write carries the `(pid, "body", v)` Observation `_eff_kill` and `tend` write, so a witness's
-        # claim of the wound is superseded by a claim of the mended body.
-        recovery = int(w.fixtures.get("recovery_step"))
+        # WOUNDS: A NAMED PERSON MENDS ONE STEP EACH WHOLE SEASON WITHOUT A NEW HURT (near death, badly hurt, hurt, sound: the floors of `band_floors["body"]`,
+        # then his own `body_ceiling`, which a fight to the death may have lowered for life). He eats no larder (ED-IN-0255), so the ration step above never
+        # reaches him. "Without a new hurt": nothing lowered him last season or in this barrier so far (`Person.hurt_at`, written by `Person.hurt`). The same
+        # `body_mend` switch and upward predicate; the write carries the `(pid, "body", v)` Observation `_eff_kill` and `tend` write, so a witness's claim
+        # of the wound is superseded by a claim of the mended body.
         for pid in sorted(w.persons):
             person = w.persons[pid]
-            if person.is_cohort or person.body >= person.body_ceiling:
+            if person.is_cohort or person.body >= person.body_ceiling or (person.hurt_at is not None and person.hurt_at >= w.tick - 1):
                 continue
             was = person.body
-            after = min(person.body_ceiling, was + recovery)
+            after = min([person.body_ceiling, *(f for f in floors_body.values() if f > was)])
             mended = _write_body(w, token, pid, person, after, body_observed(pid, after))
             emitted.extend(_crossings(w, pid, floors_body, was, person.body, mended.id if mended else None, rising=True))
 

@@ -591,7 +591,7 @@ def test_the_believed_estimate_is_private_and_moves_no_hash():
 # ---------------------------------------------------------------------------------------------------------------------
 def test_drawn_marks_yield_all_three_outcomes_over_200_seeds():
     """200 seeded fights, each leaving a survivor at his limit (`wounds == max_wounds`, one gate short of felling), folded through the real
-    gate at `body_mark_model` `drawn`: Failure leaves ceiling 499 (`marked_ceiling` applied twice), Partial 799 (as today), Success and better
+    gate at `body_mark_model` `drawn`: Failure and Partial leave ceiling 799 (one mark, WOUNDS), Success and better
     1000 (no mark); one `marked` Observation on the survivor's Event exactly where a mark fell, carrying the ceiling written. FALSIFIER: under
     `drawn`, a mark on every such survivor (the 1000 outcome absent), or a `marked` Observation beside no mark. CONTROL: `deepest_gate` marks
     every one of the same fights at 799 and records no `marked`, so the assertions can see what `drawn` changed. The draw is keyed by the victim
@@ -612,13 +612,13 @@ def test_drawn_marks_yield_all_three_outcomes_over_200_seeds():
     for seed in range(200):
         ceiling, marked = one(seed, "drawn")
         assert (len(marked) == 1 and marked[0].subject == SUBJECT and marked[0].value == ceiling) if ceiling < 1000 else not marked, (seed, ceiling, marked)
-        assert not marked or ceiling in (799, 499), (seed, ceiling)
+        assert not marked or ceiling == 799, (seed, ceiling)
         ceilings[ceiling] = ceilings.get(ceiling, 0) + 1
         checked += 1
         held, held_marked = one(seed, "deepest_gate")                    # the control, the same fight
         assert (held, held_marked) == (799, []), (seed, held, held_marked)
     assert checked >= 200
-    assert set(ceilings) == {1000, 799, 499}, f"the three outcomes each occur over {checked} seeds: {ceilings}"
+    assert set(ceilings) == {1000, 799}, f"both outcomes occur over {checked} seeds: {ceilings}"
     assert ceilings[1000] < checked, "a mark on every survivor is the certainty the draw replaces"
     for seed in range(8):                                                # keyed by victim and purpose, not by the act or a stream position
         assert one(seed, "drawn", aid="x")[0] == one(seed, "drawn", aid="y")[0]

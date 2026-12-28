@@ -24,6 +24,7 @@ from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import WARRANT_MARK                     # v17 NOTICE/2: the mark `warrant`'s effect writes
+from ..data.rosters import factions_compatible      # v19 JOINING
 from ..data.rosters import is_faction_proposition
 from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT      # v19 COURT NAMED: whose court a seat opens a case in
 from ..data.matrix import matrix_row
@@ -39,8 +40,7 @@ from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
-from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, listed_wrong, lossy_copy, peace_letters
-from ..data.rosters import factions_compatible      # v19 JOINING
+from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, listed_wrong, lossy_copy, peace_letters, posted_claims
 from ..queries.world_q import admitted_to, members      # v19 JOINING: the one reading of a joining, asked again where the act names its admitter
 from ..queries.world_q import (
     covenant_asks,
@@ -422,7 +422,7 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
 
     THE MINT HOLDS ONLY THE MAKER (`_mint_document`). WHERE HE DREW IT IN A MEETING WITH THE COUNTERPARTY, his own `give` of the paper is the next act he packs
     (`decision/choose.py::pack_scenes`; v19 AGREEMENTS, D5, `ED-SC-0102`), a hand-over of a maker's own terms being undrawn; holding it binds nobody, only his own word does. He learns the terms
-    only when he holds the Record (#453 K-54) or, for a peace sent by letter, when its text reaches him (BONDS/4).
+    when he holds the Record (#453 K-54) or, for a form not `in_person`, when its text reaches him (BONDS/4; v19 DELIVERED).
     His
     acceptance is his own `commit` to the Proposition, formed from the held dispensation
     (`rosters.yaml: terms_sourced`, `decision/options.py::opening_set`). The instrument is in force
@@ -2060,12 +2060,13 @@ def _commit_edge(w: "World", actor: str, prop_id: str, act_id: str, degree: Opti
 
 
 def _paper_unanswered(w: "World", actor: str, terms: str, words: list) -> bool:
-    """IS THERE A COVENANT IN `actor`'S OWN HAND, ADDRESSED TO HIM, ON `terms`, THAT NONE OF HIS `words` ANSWERS (each older than the paper)? v19 AGREEMENTS: a renewed word counts,
+    """IS THERE A COVENANT IN `actor`'S OWN HAND, OR READ BY POST, ADDRESSED TO HIM, ON `terms`, THAT NONE OF HIS `words` ANSWERS (each older than the paper)? v19 AGREEMENTS: a renewed word counts,
     on a house's creed too, which `world_q.covenant_asks` leaves out; a war is `_holds_peace`'s."""
     if w.propositions[terms].mood == WAR_MOOD:
         return False
-    for t in w.persons[actor].tenures:
-        rec = w.records.get(t.object) if t.kind == "hold" and t.live else None
+    p = w.persons[actor]
+    for rid in [t.object for t in p.tenures if t.kind == "hold" and t.live] + [c.subject for c in posted_claims(p)]:
+        rec = w.records.get(rid)
         said = rec.subject_matter if rec is not None and rec.kind == "dispensation" else None
         if (isinstance(said, dict) and said.get("terms") == terms and addressed_to(said, actor) and minting_verb(w, rec.id) in TERMS_DRAFTED
                 and not any(_word_answers(w, word, made_at(w, rec.id)) for word in words)):

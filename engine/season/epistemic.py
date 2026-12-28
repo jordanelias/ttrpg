@@ -42,9 +42,10 @@ from dataclasses import dataclass, fields as _dc_fields
 from typing import Optional
 
 
+from .data.rosters import FACTION_BY_PROP, HEAD_SEAT
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
-    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, FINDING_TERMS,
+    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
@@ -53,8 +54,9 @@ from .state.containment import ancestry, edge_named
 from .state.gate import purview_reaches
 from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
+from .state.gate import TENURE_CLOSED
 from .queries import cache, world_q
-from .queries.person_q import DUTY_OATHS, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import GIVEN_UP_KINDS, RELEASE_KIND, DUTY_OATHS, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -123,8 +125,13 @@ def hold_holder_news(w: "World", e: "Event", late: bool = False) -> tuple:
         if t is None or t.kind != "hold":
             continue
         if late:                    # v17 M.D2: read out of a letter, which says what was so when it was written: the man the Event seated, or, of a hold it ended and gave to nobody, nobody
-            if t.object in w.offices or (t.object in w.rungs and c.field != "until"):       # an ended hold of a rung leaves whoever governs above it, whom the letter does not name
-                news[t.object] = t.subject if c.field != "until" else news.get(t.object)
+            # the edge's own end, since a receipt names `until` for an edge opened too; one opened by this Event is read as it was seated, whenever it ended after
+            ended = t.until == e.emitted_at and (t.since != e.emitted_at or e.kind == TENURE_CLOSED)
+            if ended and t.object in w.offices and (now := world_q.hold_force(w, t.object)) is not None and now.id != t.id \
+                    and (made := w.first_event_naming(now.id)) is not None and made.causes[:1] == e.causes[:1]:
+                continue            # the same act seated another in it: the Event that seated them says who holds it
+            if t.object in w.offices or (t.object in w.rungs and not ended):       # an ended hold of a rung leaves whoever governs above it, whom the letter does not name
+                news.setdefault(t.object, None if ended else t.subject)     # the edge an act opens is named before the one it closes
             continue
         if t.object in news:
             continue
@@ -290,6 +297,15 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
 # is about* -- and this module imports `world_q`, so `world_q` cannot import it back. Beside its owner,
 # the query composes on it instead of re-deriving it.
 # ---------------------------------------------------------------------------
+
+def released_as_heard(w: "World", p: "Person", e: "Event", subjects: list) -> list:
+    """NEWS (v19): the subjects of a release as `p` hears it. What was let go is named only to one it touches -- it is `p`, or `p` is committed, sworn, seated or tied to it, so it is nothing they did not know
+    (`person_q._released_touching`); to anyone else the edge stays its own opaque id (`H-71`: nobody has ruled an oath witnessable)."""
+    if e.kind != RELEASE_KIND:
+        return subjects
+    mine = {p.id} | {t.object for t in p.tenures if t.live and t.kind in GIVEN_UP_KINDS}
+    return list(dict.fromkeys(t.object if (t := edge_named(w, s)) is not None and t.kind in GIVEN_UP_KINDS and t.object in mine else s for s in subjects))
+
 
 def non_anchor_subjects(subj, anchor) -> list:
     """`subj` (a `claim_subjects` answer) minus the Event's anchor (`anchor_of`), order kept -- the
@@ -702,19 +718,44 @@ def _ch_reach(w: "World", e, pid) -> bool:
     kind that contains the event's place (`world_q.event_place`, else `_seat_place`), or is that place for `room`. Where the
     event's place has NO rung of that kind above it and the reach is wider than the place itself (Altonia, a territory in no
     `realm`), the outermost rung above it is the reach. An event no one placed, a kind with no reach or an unplaced person
-    admits nobody (a strife opener has one only while `Fixtures.strife_reach` is on, B51.12: `_reach_of`); so does a seat-change kind (`SEAT_NEWS_KINDS`) at `Fixtures.seat_news == "local"`, the A-32 arm that
-    leaves that news to presence, jurisdiction and telling. Unlike the `chronicle` it replaced, it reads `pid`: a person
+    admits nobody (a strife opener has one only while `Fixtures.strife_reach` is on, B51.12: `_reach_of`). Unlike the `chronicle` it replaced, it reads `pid`: a person
     nowhere within the reach is not admitted.
 
     ⚠ `person.died` IS NOT IN THE MAP (A-33): a death reaches those who were there, those on its trail and those told.
     The seats it empties earn `tenure.closed`, which does travel."""
     reach = _reach_of(w, e.kind)
-    if reach is None or (e.kind in SEAT_NEWS_KINDS and _seat_news(w) == "local"):
+    if reach is None:
         return False
     homes = w.places_on(e) or cache.home_index(w)
     at, here = world_q.event_place(w, e, homes=homes) or _seat_place(w, e), world_q.place_of(w, pid, homes=homes)
-    if at is None or here is None:
+    if here is None:
         return False
+    if at is not None and _within(w, reach, at, here):
+        return True
+    enemy = declared_on(w, e)                   # a war is declared TO somebody: their seat hears it wherever the declarer sits, and it is told from there as any news is
+    return enemy is not None and _within(w, reach, enemy[1], here)
+
+
+WAR_DECLARED = "war.declared"           # `declare`'s kind
+
+
+def declared_on(w: "World", e) -> Optional[tuple]:
+    """NEWS (v19): `(head, place)` of the power a `war.declared` Event declares on -- who holds its head seat and where they are, or the seat's rung -- or `None` for any other Event, or a power with no head seat."""
+    if e.kind != WAR_DECLARED:
+        return None
+    act = causing_act(w, e)
+    pay = getattr(act, "payload", None)
+    seat = HEAD_SEAT.get(FACTION_BY_PROP.get(pay.get("subject"))) if isinstance(pay, dict) else None
+    if seat not in w.offices:
+        return None
+    held = world_q.hold_force(w, seat)
+    head = None if held is None else held.subject
+    place = (world_q.place_of(w, head) if head is not None else None) or w.offices[seat].rung
+    return None if place is None else (head, place)
+
+
+def _within(w: "World", reach: str, at: str, here: str) -> bool:
+    """Is `here` within `reach` of `at`: the same place for `room`, else inside the rung of that kind that contains `at` (the outermost where none does and the reach is wider)."""
     if reach == REACH_ROOM:
         return here == at
     chain = ancestry(w, at)
@@ -801,14 +842,9 @@ def _reach_of(w: "World", kind: str) -> Optional[str]:
     return EVENT_REACH.get(kind) or (STRIFE_REACH.get(kind) if w.fixtures.get("strife_reach") else None)
 
 
-def _seat_news(w: "World") -> str:
-    """`Fixtures.seat_news`, held to `rosters.yaml: seat_news_arms` (H-214): an unknown arm raises rather than reading as
-    `realm`, the control."""
-    arm = w.fixtures.get("seat_news")
-    require_member(arm, SEAT_NEWS_ARMS, f"seat_news {arm!r} is not one of the declared arms {sorted(SEAT_NEWS_ARMS)}", "H-214",
-                   law="`rosters.yaml: seat_news_arms` -- an arm outside it that read as `realm` would make every reading "
-                       "of the A-32 sweep report the control")
-    return arm
+def realm_news(kind: str) -> bool:
+    """NEWS (v19): IS AN EVENT OF `kind` ANNOUNCED TO THE REALM? Such news goes by rider to every town (`loop/post.py`) and nobody draws to notice it (`notice.py`)."""
+    return EVENT_REACH.get(kind) == world_q.REALM_KIND
 
 
 def _event_reach(rows: dict) -> dict:
@@ -823,7 +859,7 @@ def _event_reach(rows: dict) -> dict:
             for stratum, reach in v.items():
                 for r in VERB_TABLE.values():
                     if r.stratum == stratum:
-                        out.update({kind: reach for kind in (r.emits or ())})
+                        out.update({kind: reach for kind in (r.emits or ()) if kind not in UNANNOUNCED_KINDS})
         elif k == REACH_FROM_UNREST:
             out.update({kind: v for kind in DOMINANCE_KINDS if kind != PERSON_DIED})
         elif k == REACH_FROM_STRIFE:
@@ -853,15 +889,6 @@ def _strife_reach(rows: dict, base: dict) -> dict:
 
 #: `{event kind: reach}` for the strife openers, read by `_reach_of` only while `Fixtures.strife_reach` is on (B51.12).
 STRIFE_REACH = _strife_reach(EVENT_REACH_ROWS, EVENT_REACH)
-_no_reach = sorted(k for k in SEAT_NEWS_KINDS if k not in EVENT_REACH)
-if _no_reach:
-    raise Unspecified(
-        f"`seat_news_kinds` names {_no_reach}, which `witness_channels.event_reach` gives no reach", "rosters.yaml -- seat_news_kinds",
-        needs="give each seat-change kind a reach in `event_reach`, or drop it from `seat_news_kinds`",
-        law="A-32 -- the `local` arm lifts the seat-change news from the map; a kind the map never carried is a lift of nothing")
-del _no_reach
-
-
 # ⚠ BUILT FROM THE ROSTER, NOT TYPED HERE. A dict literal mapping five channel names to five
 # functions is A ROSTER OF NAMES IN A PYTHON BODY, which is exactly what Jordan ruled against on
 # 2026-09-02 (*"I do not want definitions etc to be hardcoded"*) and what

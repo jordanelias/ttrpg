@@ -32,6 +32,7 @@ MUTATIONS, run at the build 2026-10-23, each RED then restored GREEN (results in
 
 from __future__ import annotations
 
+from ..data import tensions
 from ..data.matrix import WriteClass
 from ..data.requires import REQUIRES_STEMS, WORLD_ONLY_STEMS
 from ..data.verbs import VERB_TABLE
@@ -54,13 +55,14 @@ OPEN = "Hh"                                      # an unguarded rung the mover c
 
 def _world(guarded=True):
     """`tiny_world`, a guard cohort (weight 3) at the Duke's own place sworn to his seat, one MATTER
-    barrier run."""
+    barrier run with no card drawn."""
     w = P.tiny_world()
     if guarded:
         P.plant_cohort(w, "c_guard", COURT, weight=3)
         w.add_tenure(Tenure("t_guard_oath", "c_guard", SEAT, "oblige", 0))
     d = SeasonDriver(w)
-    d.matter(mint_token(w, WriteClass.MATTER), [])
+    with tensions.deck_replaced(()):               # no card at this barrier: the guard planted above is the one the tests read
+        d.matter(mint_token(w, WriteClass.MATTER), [])
     return w, d
 
 

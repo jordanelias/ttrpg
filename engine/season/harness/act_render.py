@@ -3,8 +3,15 @@
 A leaf: `harness/storybar.py` renders a story or an overlap instance through `render` and may not import `chronicle`, which imports it. Pure."""
 from __future__ import annotations
 
+from ..data.geography import place_names
+from ..data.verbs import counterparty_of
+from engine.substrate.names import CANONICAL
+
+from ..boot.realm import venues
 from ..data.rosters import MARGIN_ENDING
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
+from ..queries import world_q
+from ..queries.person_q import PAIRED_KINDS
 from ..state.carriers import subject_of
 
 
@@ -101,17 +108,17 @@ def lines(log, act_of: dict, rows: dict, persons, acts=None, propositions=None, 
     `why` (B36.03) the question the act answered, said as `_why` does (`""` for an act the store holds no Scene of, and for a question of
     any source but `need` and `claim_landed`; `propositions` is `World.propositions`, which names a `need`'s predicate where handed in),
     `shape` a fight's `(n rounds, first blood X, k lead changes)` (`""` for every act whose Events carry no `fight_rounds`, B14.15),
-    `decided` what decided the act's Scene (`Scene.decided`, read through `acts.scene_of`, the act store; `""` for an act the store
-    does not hold, one with no stamp, or with no `acts` handed in), `answers` the earlier line's `n` (None on the first). Root first.
-    The deciding term is the Scene's FIRST act's: the line prints it for that act and for the others in the Scene as the Scene's."""
+    `decided` what decided the act (`Act.decided`; `""` for one with no stamp), `answers` the earlier line's `n` (None on the first). Root first.
+    """
     chain = deepest_chain(rows) if chain is None else chain
     tags = tags or {}
     told = told or {}
     kinds = _kinds(log, act_of)
     rolled = _rolled(log, act_of)
     shapes = _shapes(log, act_of, persons)
-    verb, subject = {}, {}
+    verb, subject, decided = {}, {}, {}
     for a in act_of.values():
+        decided.setdefault(a.id, getattr(a, "decided", ""))           # a planted act (a test's namespace) may carry none
         verb.setdefault(a.id, a.verb)
         subject.setdefault(a.id, subject_of(a))
     out = []
@@ -121,18 +128,12 @@ def lines(log, act_of: dict, rows: dict, persons, acts=None, propositions=None, 
                     "actor": _name(persons, r["actor"]), "verb": verb.get(aid, "?"),
                     "about": _name(persons, subject[aid]) if subject.get(aid) else "",
                     "kinds": kinds.get(aid, []), "rolled": rolled.get(aid, ()),
-                    "shape": shapes.get(aid, ""), "decided": _decided(acts, aid),
+                    "shape": shapes.get(aid, ""), "decided": decided.get(aid, ""),
                     "why": _why(acts, aid, r["actor"], persons, propositions),
                     "seen": tags.get(aid, ""),
                     "era": td.get("era", ""), "story": td.get("story", ""), "left": list(td.get("left", ())),
                     "answers": i if i else None})
     return out
-
-
-def _decided(acts, act_id: str) -> str:
-    """`Scene.decided` of the Scene the act store keeps `act_id` in; `""` without a store, or without a Scene or a stamp. Reads only."""
-    sc = None if acts is None else acts.scene_of(act_id)
-    return getattr(sc, "decided", "")
 
 
 def _why(acts, act_id: str, actor: str, persons, propositions) -> str:
@@ -178,3 +179,249 @@ def render(log, act_of: dict, rows: dict, persons, acts=None, propositions=None,
         out.append(f"{l['n']}. season {l['season']} | {l['actor']} {l['verb']}{about} | "
                    f"emitted {', '.join(l['kinds']) or '(nothing)'}{roll}{told_in} | {tail}")
     return "\n".join(out)
+
+
+# ---------------------------------------------------------------------------------------------
+# THE SENTENCES (v19 WORDS; WLD-003, WLD-013). Names and sentences for what happened and what was said, over `telling.yaml`'s tables (`chronicle.load_telling`, handed in).
+# Reads only, and prints no id: a thing this module cannot name is named for what kind of thing it is.
+# ---------------------------------------------------------------------------------------------
+
+#: What an act-less Event or a doer nobody knows reads as, where the sentence's own words would name a doer wrongly, is `telling.yaml: unattributed`.
+SOMEONE = "someone"
+
+
+class Words:
+    """The one namer and sentence-maker over one finished world. `table` is `telling.yaml`'s loaded tables; `names` is `{person id: name}` for everyone the run saw, the
+    dead included (a dead person is no longer in `w.persons`)."""
+
+    def __init__(self, w, table, names: dict):
+        self.w, self.t = w, table
+        self.names = {pid: p.name for pid, p in w.persons.items() if p.name}
+        self.names.update(names)
+        self.persons_named = frozenset(self.names.values())
+        self.places = place_names()
+        rows = venues()
+        self.buildings = {b["slug"]: b["name"] for group in (*rows["buildings"].values(), *((s.get("buildings") or []) for s in (rows.get("settlements") or {}).values()))
+                          for b in group if b.get("name")}
+        self.titled = tuple(v for k, v in CANONICAL.items() if k.startswith("world."))      # the names index holds a person's title with the name
+        self.tenures = {t.id: t for t in w.tenures}
+        self.factions = {p.value for pid, p in w.propositions.items() if str(pid).startswith("fac_") and isinstance(p.value, str)}
+        self.stood: dict = {}                       # person id -> every `contain` edge of his, ended or live
+        self.stood_for: dict = {}                   # person id -> his `commit` edges to a faction
+        for t in w.tenures:
+            if t.kind == "commit" and str(t.object).startswith("fac_"):
+                self.stood_for.setdefault(t.subject, []).append(t)
+            if t.kind == "contain":
+                self.stood.setdefault(t.subject, []).append(t)
+
+    # -- names ---------------------------------------------------------------------------------
+
+    def place(self, rid: str) -> str:
+        """A rung by name: a place the geography names, else its quarter or building in one, else the realm or a duchy off its slug, else `""`."""
+        if rid in self.places:
+            return self.places[rid]
+        head, _, rest = str(rid).partition("_")
+        if head in ("q", "b"):
+            parts = rest.split("_")                     # `b_s_001_court`: the settlement `s_001`, then the building
+            at = self.places.get("set_" + "_".join(parts[:2]))
+            if at:
+                what = "_".join(parts[2:])
+                named = self.buildings.get(what) if head == "b" else None
+                what = what.replace("_", " ")
+                return f"the {what} quarter of {at}" if head == "q" else f"the {named or what} at {at}"
+        if head == "duchy":
+            return f"the duchy of {rest.replace('_', ' ').title()}"
+        if head == "r":
+            return rest.replace("_", " ").title()
+        return ""
+
+    def where(self, pid: str, season: int) -> str:
+        """Where a person stood in `season`, by name: the one place their `contain` edges put them in then, `""` where they moved that season, so no line names the wrong place."""
+        at = {t.object for t in self.stood.get(pid, ()) if t.since <= season and (t.until is None or t.until >= season)}
+        return self.place(at.pop()) if len(at) == 1 else ""
+
+    def office(self, oid: str) -> str:
+        o = self.w.offices.get(oid)
+        if o is None:
+            return "an office"
+        at = self.place(o.rung) if o.rung and not o.rung.startswith("r_") else ""
+        return f"the office of {o.post}" + (f" of {at.removeprefix('the duchy of ')}" if at else "")
+
+    def proposition(self, pid: str) -> str:
+        p = self.w.propositions.get(pid)
+        if p is None:
+            return "a matter of belief"
+        if str(pid).startswith("fac_"):                 # a faction's own line: its name is the value or the subject
+            faction = p.value if isinstance(p.value, str) else str(p.subject)
+            return f"the {faction}" if faction in self.t.with_the else faction
+        if p.mood == "WAR":
+            return f"the war between {self.name(p.subject)} and {self.name(p.value)}"
+        for written in (p.predicate, p.value):                      # an aim is written out, in the predicate or the value
+            if isinstance(written, str) and " " in written:
+                written = written.replace(" -- ", ": ")
+                return f"the cause of {written}" if written in self.factions else f'the aim "{written}"'
+        if str(p.predicate).startswith("plot:"):
+            return f"a plot against {self.office(str(p.predicate)[5:])}"
+        return "the claim that " + self.claim(p.subject, p.predicate, p.value)
+
+    def record(self, rid: str) -> str:
+        rec = self.w.records.get(rid)
+        if rec is None:
+            return "a paper since lost"
+        m = rec.subject_matter if isinstance(rec.subject_matter, dict) else {}
+        about = lambda k: self.name(m[k]) if m.get(k) else "someone"
+        kind = rec.kind
+        if kind == "army":
+            return f"the army of {about('faction')}"
+        if kind == "petition":
+            return f"a petition about {about('terms')}"
+        if kind == "dispensation":
+            form = str(m.get("form") or "order").replace("_", " ")
+            return f"the {form} concerning {about('terms')}"
+        if kind == "case":
+            return f"the case against {about('terms')}"
+        if kind == "challenge":
+            return f"the challenge to {about('terms')}"
+        if kind == "works":
+            return f"the plan for a {str(m.get('plan', 'work')).replace('_', ' ')} at {about('at')}"
+        if kind == "faction_sheet":
+            return f"an account of {about('proposition')}"
+        if kind in ("account", "resolution"):
+            return f"a paper about {about('terms')}" if kind == "account" else f"the ruling on {about('terms')}"
+        return {"cover": "a false name", "standing_order": "a standing order"}.get(kind, "a paper")
+
+    def name(self, x) -> str:
+        """Anything an act, claim or Event is about, by name. Never an id."""
+        if not isinstance(x, str) or not x:
+            return "something"
+        if x in self.t.with_the:
+            return f"the {x}"
+        if x in self.names:
+            n = self.names[x].replace("the guard of ", "the guard of the ")
+            return next((v for v in self.titled if v.endswith(" " + n)), n)
+        if x in self.w.offices:
+            return self.office(x)
+        if x in self.w.records:
+            return self.record(x)
+        if x in self.w.sites:
+            s = self.w.sites[x]
+            return f"the {s.kind.replace('_', ' ')} at {self.place(s.rung) or 'its place'}"
+        if x in self.w.propositions:
+            return self.proposition(x)
+        if x in self.tenures:
+            t = self.tenures[x]
+            return f"{self.name(t.subject)}'s {'hold on' if t.kind == 'hold' else t.kind + ' with'} {self.name(t.object)}"
+        at = self.place(x)
+        if at:
+            return at
+        if x.startswith("rec:"):
+            return "a paper since lost"
+        if x.startswith(("p_", "cohort_")):
+            return SOMEONE
+        return "something"
+
+    # -- sentences -----------------------------------------------------------------------------
+
+    def fact(self, kind: str, who: str, whom: str, to: str) -> str:
+        """The sentence of an Event kind over three names. An unknown doer reads `unattributed`'s row where the kind has one."""
+        template = None
+        if not who:                                                   # a post lost is not a post emptied
+            template = (self.t.unattributed.get(f"{kind}@person") if whom in self.persons_named else None) or self.t.unattributed.get(kind)
+        template = template or self.t.sentences.get(kind)
+        if template is None:
+            return f"something happened to {whom or 'someone'}"
+        return template.format(who=who or SOMEONE, whom=whom or "something", to=to or "another")
+
+    def claim(self, subject, predicate, value, doer: str = "") -> str:
+        """What a claim says, as a sentence: `subject` is what it is about, `predicate` an Event kind or a stem, `doer` the person the holder saw do it."""
+        stem, _, rest = str(predicate).partition(":")
+        whom = self.name(subject)
+        who = self.name(doer) if doer else ""
+        if str(predicate) in self.t.sentences:
+            if not who and subject in self.names and str(predicate) not in PAIRED_KINDS and str(predicate) not in self.t.unattributed and f"{predicate}@person" not in self.t.unattributed:
+                return self.fact(str(predicate), whom, "someone", "")       # an unpaired deed's claim is about the one who did it (H-192)
+            return self.fact(str(predicate), who, whom, "")
+        if stem == "ought" and rest:
+            return "it ought to be that " + self.claim(subject, rest, value, doer)
+        v = self.name(value) if isinstance(value, str) else str(value)
+        if stem == "concluded" and rest:
+            return self.fact(rest, self.name(value) if isinstance(value, str) else "", whom, "")
+        if stem == "exists" and not value:
+            return f"{whom} no longer exists"
+        if stem == "held_by":
+            holder = rest or (value if isinstance(value, str) else "")
+            return f"{whom} is held by {self.name(holder)}" if holder else f"{whom} is held by no one"
+        if stem == "stores" and value == 0:
+            return f"{whom} has no {rest.replace('_', ' ') or 'goods'} left"
+        if stem == "stores":
+            v = f"{value} measures of {rest.replace('_', ' ') or 'goods'}"
+        if stem == "seen":
+            v = self.name(getattr(value, "who", None)) if getattr(value, "who", None) else SOMEONE
+        return (self.t.stems.get(stem) or self.t.stems["*"]).format(whom=whom, value=v)
+
+    def said(self, said) -> str:
+        """A `Said` (what a telling carried), with whom the teller saw do it where he paired one."""
+        seen = getattr(said, "pairing", None)
+        return self.claim(said.subject, said.predicate, said.value, getattr(seen, "who", None) or "")
+
+    def foe(self, act, event) -> str:
+        """Who was fought, off what the battle wrote: an army of another faction, else a person of another faction who was hurt and is not sworn to the seat that marched;
+        `""` where neither shows, and where the marcher's side cannot be told. A battle's changes hold the marchers as well as those they met."""
+        sides = lambda pid: {t.object for t in self.stood_for.get(pid, ())}
+        mine = sides(act.actor) | {world_q.seat_faction(self.w, act.via)} - {None}
+        if not mine:
+            return ""
+        sworn = {t.subject for t in self.w.tenures if t.kind == "oblige" and t.object == act.via}
+        hit = [c.subject for c in event.changes if c.subject != act.actor and c.subject not in sworn]
+        for x in hit:
+            rec = self.w.records.get(x)
+            if rec is not None and rec.kind == "army" and (rec.subject_matter or {}).get("faction") not in mine:
+                return self.name(x)
+        return next((self.name(x) for x in hit if x in self.names and sides(x) and not sides(x) & mine), "")
+
+    def act(self, act, kind: str, hurt: str | None = None) -> str:
+        """One act by the Event kind it is told as: who did what to whom. An order, an offer, a telling and a proclamation say what they hold."""
+        d = act.payload if isinstance(act.payload, dict) else {}
+        who, about = self.name(act.actor), subject_of(act)
+        rec = self.w.records.get(about)
+        if rec is not None and rec.kind == "challenge" and d.get("to"):          # a duel is between persons, not with the paper that called it
+            about = d["to"]
+        if kind.startswith("argument.") or kind in ("plot.joined", "plot.declined"):     # the one argued with or asked in, not what it was about
+            about = counterparty_of(act.verb, d) or about
+        whom = who if not about else "themselves" if about == act.actor else self.name(about)
+        to = self.name(d["to"]) if d.get("to") and d.get("to") != about else (whom if d.get("to") else "")
+        said = d.get("said")
+        if kind in ("dispensation.issued", "covenant.offered") and d.get("to"):
+            p = self.w.propositions.get(about)
+            said_only = p is not None and not str(about).startswith("fac_")           # nothing is granted out of a thing merely said
+            form = self.t.forms["claim"] if said_only else self.t.forms.get(d.get("form") or "*") or self.t.forms["*"]
+            return f"{who} " + form.format(to=self.name(d["to"]), about=whom)          # what it grants or orders, and to whom; its maker's grounds are not in the paper
+        if kind in ("news.told", "news.untold") and said is not None:
+            head = f"{who} told {self.name(d.get('to'))}{', falsely,' if act.verb == 'lie' else ''} that {self.said(said)}"
+            return head if kind == "news.told" else head + ", and was not believed"
+        if kind in ("proposition.uttered", "proposition.believed") and said is not None:
+            return f"{who} proclaimed that {self.said(said)}" + (", and was believed" if kind == "proposition.believed" else "")
+        if kind == "challenge.issued":
+            return self.fact(kind, who, whom, to) + " " + (self.t.stakes.get(d.get("stakes")) or self.t.stakes["*"])
+        if act.verb in ("fight", "accept", "capture") and kind in ("person.died", "body.changed", "duel.yielded"):
+            other = (d.get("to") or about) if hurt == act.actor else act.actor    # whoever was not hurt did it
+            whom, who = self.name(hurt or about), self.name(other)
+            return f"{who} killed {whom}" if kind == "person.died" else self.fact(kind, who, whom, "")
+        if kind in ("tenure.opened", "tenure.closed") and d.get("to"):
+            to = self.name(d["to"])
+        if kind == "order.given" and d.get("dest"):              # an errand: who is sent, where, and to do what
+            return f"{who} ordered {whom} to go to {self.name(d['dest'])}" + (" and send grain there" if d.get("deed") else "")
+        if kind in ("travel.moved", "travel.set_out") and about in self.w.records:       # the journey an order sent them on, not a journey to a paper
+            return f"{who} set out under {whom}" if kind == "travel.set_out" else f"{who} travelled as {whom} asked"
+        if kind == "office.established" and about in self.w.offices:
+            return f"{who} set up {whom}"
+        if kind == "tenure.closed" and act.verb == "release":
+            return f"{who} gave up {whom}"
+        if act.verb in ("build", "found", "work") and self.w.records.get(subject_of(act)) is not None:
+            plan = self.w.records[subject_of(act)].subject_matter
+            if isinstance(plan, dict) and plan.get("plan"):
+                whom = f"a {str(plan['plan']).replace('_', ' ')} at {self.name(plan.get('at'))}"
+        if kind == "tenure.closed":                  # who lost it: the holder of the edge the act closed
+            held = self.tenures.get(hurt)
+            to = self.name(held.subject) if held is not None else "its holder"
+        return self.fact(kind, who, whom, to)

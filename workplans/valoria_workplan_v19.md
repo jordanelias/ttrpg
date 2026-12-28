@@ -1,8 +1,8 @@
 # Valoria workplan v19, part 1: the page for Jordan, the waves and the cards
 
-## Status: ADOPTED 2026-12-27 (`ED-IN-0588`, Jordan: "yes to all"). One critic read it and its changes are made; the card GATHERINGS was added after. **Two additions were adopted the same day (`ED-WR-0116`, Jordan: "yes, adopt both"): `_part8`, the strife deck in full and what makes events a story, and `_part9`, which places the 35 gaps in the game's content.** Resolves nothing at runtime (CLAUDE.md §0.05).
+## Status: ADOPTED 2026-12-27 (`ED-IN-0588`, Jordan: "yes to all"). One critic read it and its changes are made; the card GATHERINGS was added after. **Part 10, the cards for part 8's held section, was adopted the same day (`ED-WR-0120`), and part 11, the new battle, content, scenes and reasons (`ED-IN-0603`).** **Two additions were adopted the same day (`ED-WR-0116`, Jordan: "yes, adopt both"): `_part8`, the strife deck in full and what makes events a story, and `_part9`, which places the 35 gaps in the game's content.** Resolves nothing at runtime (CLAUDE.md §0.05).
 ## Lane: IN, covering all nine lanes. The one active plan for every lane; it replaced v17; the unmerged v18 (pull request 893) is material only.
-## Parts: this file · `_part2` rules, the first readings and the first wave · `_part3` the chains · `_part4` strife, the deck, battle and the seat · `_part5` long play, the nine, tidying and records · `_part6` where every known issue about the game went · `_part7` the same for tools, tidiness, records and what earlier plans left · `_part8` the strife deck, the tilt by scale, how it is shown, and every older card taken or refused · `_part9` where the game has no content, and the ten cards that fill it.
+## Parts: this file · `_part2` rules, the first readings and the first wave · `_part3` the chains · `_part4` strife, the deck, battle and the seat · `_part5` long play, the nine, tidying and records · `_part6` where every known issue about the game went · `_part7` the same for tools, tidiness, records and what earlier plans left · `_part8` the strife deck, the tilt by scale, how it is shown, and every older card taken or refused · `_part9` where the game has no content, and the ten cards that fill it · `_part10` era, regime of truth and the called cards · `_part11` the new battle, the content amendments, what costs a scene, and what a person needs before acting against another.
 
 Written against `main` at `303638db`. Sources: the collected state (`evidence/2026-12-27-v19-basis/state/`), the forty-two decisions taken on Jordan's behalf and the critic's verdict on them
 (`evidence/2026-12-27-v19-basis/decisions/`; each decision's ledger row is listed in `ED-IN-0588`), and the strife and deck content
@@ -231,8 +231,8 @@ A card further down a track is built by the same session after the one above it.
 | food | HEADCOUNT | a town loses to its fields the men it sent and no more | nothing |
 | food | OWN HUNGER | a starving town can ask, and can rise; a fed one does not | HEADCOUNT (same file) |
 | war record | WAR'S HEIRS | a war passes to the heir of the seat and can close | nothing |
-| battle | EVEN SIDES | two equal armies are an even fight whichever is read first | BENCH |
-| battle | UNIT SIZE | an army holds while it has fresh men to put in front; the same men in more units do not win by it; a unit still breaks of its losses between 15 and 30 in 100. **Nothing of it lands until its gate passes** | EVEN SIDES |
+| battle | EVEN SIDES (now part of UNIT SIZE, part 11) | two equal armies are an even fight whichever is read first | BENCH |
+| battle | UNIT SIZE (the card is part 11's) | an army holds while it has fresh men to put in front; the same men in more units do not win by it; a unit still breaks of its losses between 15 and 30 in 100. **Nothing of it lands until its gate passes** | EVEN SIDES |
 | readers | SECOND READING | every wave-0 reading taken again on the merged tree, and the page for point 1 | all of the above |
 
 **Battle is the least certain part of this plan.** EVEN SIDES and UNIT SIZE follow decision A as finally amended.

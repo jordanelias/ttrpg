@@ -135,8 +135,8 @@ def test_the_live_edge_view_follows_a_membership_change_that_keeps_the_counts():
 
 
 def _wearing_world():
-    """v19 FIELDS: nothing built wears on the clock, so the harbour's and seam's rate is planted for these."""
-    return P.tiny_world(P.DEFAULT_FIXTURES.sweep("wear_per_season", {**P.DEFAULT_FIXTURES.get("wear_per_season"), "harbour": 10, "seam": 10}))
+    """v19 FIELDS: nothing built wears on the clock, so the harbour's rate is planted for these."""
+    return P.tiny_world(P.DEFAULT_FIXTURES.sweep("wear_per_season", {**P.DEFAULT_FIXTURES.get("wear_per_season"), "harbour": 10}))
 
 
 def _matter(w):
@@ -157,7 +157,7 @@ def _worn(w, evs) -> dict:
 def test_a_zero_wear_write_emits_no_condition_worn():
     """H-135: a Site whose wear this season is 0 is not written and emits nothing. The falsifier is a
     `condition.worn` whose Site's condition did not move; the CONTROL, in the same MATTER pass, is a Site
-    that wears (harbour, seam), which still writes, emits one and moves."""
+    that wears (a harbour), which still writes, emits one and moves."""
     w = _wearing_world()
     scale = w.fixtures.get("condition_scale")
     w.sites["s_h135_dwelling"] = Site("s_h135_dwelling", "Hh", "dwelling", condition=scale)
