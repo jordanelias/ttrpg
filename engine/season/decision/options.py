@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import itertools
 from typing import Any, Callable, Optional
-from ..data.requires import HEARING_KEY, ISSUER_SEAT_KEY
+from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import order_kinds
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
@@ -299,6 +299,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         floor = ((fx.get("band_floors") or {}).get("body") or {}).get("withdrawal_only")
         wounded_out = floor is not None and p.body < floor
     hearings = {(man, seat): paper for man, seat, paper in q.hearings} if q is not None else {}      # HEAR/2
+    tried = frozenset(i for i, name in q.occasions if name == "tried") if q is not None else frozenset()      # ED-SC-0105 (`world_q.tried_before`)
     errand_at: dict = {}                # v17 OFFER/4: (man, seat) -> the place his errand is for (`errand_at` stamps)
     worn: set = set()                   # v19 FIELDS: the places he knows a harbour was damaged (`mend_at` stamps)
     for stamp, name in sorted(q.occasions):
@@ -691,13 +692,16 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             # no World; it NARROWS and widens nothing. `band` None (the control) reads nothing.
             # B22.13 close: ONLY AN ACT HIS LIKING PUSHES AWAY FROM (the row's own `regard_sign` -1): a row contested against its subject that
             # authors `+1` (`train`: the subject is the one taught) is done FOR the officer, not against him.
-            duty_seats = seats
+            duty_seats, relied = seats, False
             if band is not None and opposes_subject and row.regard_sign == -1:
                 if duty is None:
                     duty = officers_named(p, office_factions(p))
                 binds = duty.get(subject)
                 if binds and not _betrays(p, subject, fx, band, lifted):
-                    duty_seats = tuple(st for st in seats if _duty_exempt(p, verb, subject, st, binds, memo_duty))
+                    if row.referent_class == PARTY_CLASS and subject in tried:      # ED-SC-0105: judging a case brought before them is the office's own duty, through a seat that may hear it
+                        duty_seats, relied = tuple(st for st in seats if (subject, st) in hearings), True
+                    else:
+                        duty_seats = tuple(st for st in seats if _duty_exempt(p, verb, subject, st, binds, memo_duty))
                     if not duty_seats:
                         if declined is not None:
                             declined.append((verb, subject, DUTY_UNMET))
@@ -779,7 +783,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)), worn)) for st, ops in bagged
                           if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at]
             if hearings and row.referent_class == PARTY_CLASS:      # HEAR/2: only through a seat that may hear him, and on the paper before it (`world_q.hearings_before`)
-                bagged = [(st, {**ops, HEARING_KEY: hearings[(subject, st)]}) for st, ops in bagged if (subject, st) in hearings]
+                bagged = [(st, {**ops, HEARING_KEY: hearings[(subject, st)], **({BROUGHT_KEY: True} if relied else {})}) for st, ops in bagged if (subject, st) in hearings]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
             tested = None                   # the binding his own state and his ledger were last asked of: the forms and choices a bag fans into bind the same operands, and the answer is one

@@ -5542,6 +5542,23 @@ def called_to(w: World, venue: Optional[str]) -> list[str]:
     return list(dict.fromkeys([*judging_set(w, venue), *electors, *waiting, *(b for m in waiting if (b := bringer_of(w, m)) is not None)]))
 
 
+def tried_before(w: World, p: Person, hearings: tuple) -> tuple:
+    """ED-SC-0105: OF THE PERSONS `p` MAY HEAR NOW (`hearings_before`), THOSE BEFORE THEM AS A BROUGHT CASE: filed at a court (`stored_court`), dated to a called sitting of that court, and brought by another
+    (`bringer_of`). Judging such a one is the office's duty and no attack on a fellow officer (`decision/options.py`'s duty decline lets it through; `_eff_determine` then asks that the matter was spoken to)."""
+    return tuple(m for m in dict.fromkeys(m for m, _seat, _paper in hearings) if bringer_of(w, m) not in (None, p.id) and (at := stored_court(w, m)) is not None
+                 and any(w.dates.get(d.get("date"), {}).get("venue") == at and "list" in w.dates[d["date"]] for d in docketed(w, m)))
+
+
+def spoken_to(w: World, matter: str) -> bool:
+    """ED-SC-0105: has a speech on `matter` been made since the day its court opened (a row of `FILING_VERBS`, emitted and not refused)."""
+    d = next((w.dates[i["date"]] for i in docketed(w, matter) if "list" in w.dates.get(i.get("date"), {})), None)
+    if d is None:
+        return False
+    opened = (d["due_at"], due_day(d))
+    kinds = tuple(k for v in sorted(FILING_VERBS) for k in VERB_TABLE[v].emits)
+    return any((e.emitted_at, e.day or FIRST_DAY) >= opened and any((a := w.acts.get(c)) is not None and a.verb in FILING_VERBS and subject_of(a) == matter for c in e.causes) for _, e in w.log.of_kinds(kinds))
+
+
 def _heard_of_court(w: World, pid: str, did: str) -> bool:
     """Did word of the court `did` reach `pid`: he called it, or his own ledger holds it."""
     p = w.persons.get(pid)
@@ -9777,6 +9794,7 @@ OCCASION_TERMS = (
     "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
     "occupation", "withdrawal", "held",            # B23.04, S-R04.c4.05, B23.17 (below)
     "party", "restrained", "accused",              # S-R04.c3.02, B32.24, B32.25 (below)
+    "tried",                                       # ED-SC-0105: a matter before this bench as a brought case (`tried_before`)
     "suit",                                        # v19 COURT: a matter he brought, or that is about him, at a court of this stretch (`suits_before`)
     "breach", "due", "errand_at", "mend_at")                   # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
@@ -10728,6 +10746,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
         stamped = _stamped(head, added, w, held,
                            tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs) + sitters
                            + tuple((i, "citable") for m in brought for i in citable_to(w, p, m))
+                           + tuple((m, "tried") for m in tried_before(w, p, hearings))
                            + tuple((ERRAND_SEP.join(row), "errand_at") for row in errand_rows)
                            + (tuple((rid, "mend_at") for rid in sorted(worn_known(w, p))) if errand_rows else ()), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
         out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)

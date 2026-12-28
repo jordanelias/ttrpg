@@ -28,7 +28,7 @@ from ..data.rosters import WARRANT_MARK                     # v17 NOTICE/2: the 
 from ..data.rosters import is_faction_proposition
 from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT      # v19 COURT NAMED: whose court a seat opens a case in
 from ..data.matrix import matrix_row
-from ..data.requires import HEARING_KEY, REQUIRES_OPERANDS, Observation
+from ..data.requires import BROUGHT_KEY, HEARING_KEY, REQUIRES_OPERANDS, Observation
 from ..data.rosters import (
     DEGREE_STEP, MATTERS, task_share,
     ACCOUNT_KIND, ACCOUNT_SAID_KEY, CASE_KIND, CHALLENGE_KIND, FORGEABLE_KINDS, FORGED_KEY, CHALLENGE_TERMS, CHALLENGER_KEY, GROUNDS_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
@@ -58,6 +58,7 @@ from ..queries.world_q import (
     _word_answers, made_at, minting_verb,  # v19 AGREEMENTS
     DOCKET_VENUE, bringer_of, ground_of, judging_set, lawful,  # v19 COURT NAMED
     HELD_OVER_KIND, earliest_sitting, first_court_day,      # v19 COURT: a matter held over, and the court's new day
+    spoken_to,
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -1000,6 +1001,8 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         return _voided(w, a, party)                   # B27.12 (VERD edit 3): a sitting whose bearing side has nothing left standing could not lawfully decide, at WHATEVER band the draw fell: no disposal, no failure counted
     if seat is not None and not hears_count(w, seat, party):
         return NO_CHANGE                              # v18 COUNCIL/2: a seat over no council of the land neither grants the count nor dismisses it
+    if isinstance(a.payload, dict) and a.payload.get(BROUGHT_KEY) and not spoken_to(w, party):
+        return NO_CHANGE                              # ED-SC-0105: only the brought case lets this judge rule a fellow officer, and it has not been spoken to
     if isinstance(sat, Outcome) and (bench := adjourned_by(sat.beats)) is not None:
         return _held_over(w, a, party, sat, bench)    # v19 COURT: the bench adjourned (v17 M.B4) -- no disposal
     if res is not None and res.degree not in DISPOSING_BANDS:
