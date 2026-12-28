@@ -39,11 +39,11 @@ def _noes(w, pid=OTHER):
 
 def test_a_paper_read_by_post_is_refused_by_letter_and_closed_for_both(monkeypatch):
     """game-state. Offered beside his word; one written piece; the maker learns it; it asks no one again and binds nobody, a later word on the terms included, however full a ledger.
-    CONTROL: a paper in his hand is torn up, not refused by letter."""
+    A paper in his hand is refused the same way."""
     w, d = _world()
     pid = _utter(w, d)
     assert _draw(w, d, pid) == ["covenant.offered"]
-    assert _noes(w) == [], "a paper in his hand is answered by his word or torn up"
+    assert _noes(w), "a paper in his hand is refused as a posted one is"
 
     w, d = _world()
     _move(w, OTHER, "R")
@@ -125,3 +125,9 @@ def test_from_the_same_maker_a_dear_ask_is_refused_more_often_than_a_cheap_one()
         p.pursuits = {pursuit: 1.0}
         lease[pursuit] = terms_worth(p, {FORM_KEY: "farm"}, None)
     assert lease["wealth"] > lease["honour"], lease
+
+    w, d = _world()     # the same maker asks again on the same terms: the newer paper replaces the older, which can be neither accepted nor refused
+    _move(w, OTHER, "R")
+    pid = _utter(w, d)
+    assert _draw(w, d, pid) == ["covenant.offered"] and _draw(w, d, pid, form="homage", key="cv_d") == ["covenant.offered"]
+    assert terms_in_hand(w, w.persons[OTHER]) == tuple(sorted((pid, "rec:cv_d")))

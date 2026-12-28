@@ -198,7 +198,17 @@ def _stocked(p: Person, referent: str, fx: "Fixtures") -> bool:
 #: moves only what the occasion is worth, never whom the answer is offered to; a roster without the row names none.
 _ANSWERS_ASKED = frozenset((OCCASION_ANSWERS.get(ASKED_SOURCE) or {}).get("answered_by", ()))
 
-OFFER_NEEDS = {"kin_wrong": _kin_wrong, "stocked": _stocked}
+def _offer_to(p: Person, said) -> bool:
+    """Is a paper saying `said` terms put to `p` that he answers yes or no? A peace is answered otherwise."""
+    return _covenant_paper(said) and said.get(FORM_KEY) not in PEACE_FORMS and addressed_to(said, p.id)
+
+
+def _no_offer(p: Person, referent: str, fx: "Fixtures") -> bool:
+    """A paper of terms put to him is answered by his word or refused (`evade / defy`), never by tearing it up (v19 ASKED). His own ledger."""
+    return not any(c.subject == referent and _offer_to(p, content_said(c)) for c in p.ledger)
+
+
+OFFER_NEEDS = {"kin_wrong": _kin_wrong, "stocked": _stocked, "no_offer": _no_offer}
 if set(OFFER_NEEDS_BY_VERB.values()) - set(OFFER_NEEDS):
     raise Unspecified(f"`rosters.yaml: offer_needs` names {sorted(set(OFFER_NEEDS_BY_VERB.values()) - set(OFFER_NEEDS))}, which no reader answers", "rosters.yaml -- offer_needs",
                       needs="a reader in `decision/options.py::OFFER_NEEDS`", law="OFFER/3 -- an offer is narrowed by a need the filter can read")
@@ -454,11 +464,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
                 fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))))     # B51.08: faded, as the fold reads it
         # A COVENANT IS NO ORDER: a row that answers a writ (its cell asks `awaiting`: `rosters.yaml: writ_answers`, `comply`, `evade / defy` and `construe`) does not form on a paper whose form a covenant makes. He answers that by his word.
-        # v19 DECLINE (D5: *"they accept, refuse or take it away to think about"*): BUT A NO (`REFUSING_ANSWERS`) forms on one he read by post and never held (held, he tears it up). Its answer goes back to the maker as any writ's does.
+        # v19 DECLINE (D5: *"they accept, refuse or take it away to think about"*): BUT A NO (`REFUSING_ANSWERS`) forms on one put to him, in his hand or read by post. Its answer goes back to the maker as any writ's does.
         if refs and "awaiting" in own_stems:
             if records is None:
                 records = held_record_claims(p, tick, decay)
-            papers = {c.subject for c in ((*records, *posted_claims(p)) if verb not in REFUSING_ANSWERS else records) if _covenant_paper(content_said(c))}
+            no = verb in REFUSING_ANSWERS
+            papers = {c.subject for c in (records if no else (*records, *posted_claims(p))) if _covenant_paper(content_said(c)) and not (no and _offer_to(p, content_said(c)))}
             refs = tuple(r for r in refs if r not in papers)
         # v17 OFFER/3 (`rosters.yaml: offer_needs`): A VERB OFFERED ONLY TO SOMEONE WHO HAS SOMETHING -- the need is data, its test a function of his own claims and ties.
         need = OFFER_NEEDS_BY_VERB.get(verb)
