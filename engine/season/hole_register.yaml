@@ -7750,7 +7750,7 @@ rows:
 
   - id:        H-560
     tier:      1
-    hole:      "WHAT A FOUNDING OR A BUILDING CONSUMES OF ITS STAKE AT EACH BAND. `Fixtures.works_outlay`, per-mille of the plan's `rosters.yaml: works_cost`, per matter kind, rounded up (`14_VERBS_MATERIAL_C` §3 (d)): for `found` the share of the stake CONSUMED, the rest carried two-sided into the new Rung at a winning band; for `build` the share consumed, one-sided (under the price a cheap build, over it an overrun); at `Failure` the share is lost and nothing is made. A `Partial` the payer cannot meet is priced as `Failure`. It scales the stake consumed, a different quantity from `task_fraction`'s share of an effect (U1 §3 `cost / price`), so it is the rows' own content table and no second share table. The source proposes found {Overwhelming 0, Success 350, Partial 700, Failure 350} and build {Overwhelming 700, Success 1000, Partial 1350, Failure 500}; no document derives the numbers."
+    hole:      "[v19 MATERIALS: `found` ALONE PAYS; `build` consumes nothing and its rows here are history] WHAT A FOUNDING OR A BUILDING CONSUMES OF ITS STAKE AT EACH BAND. `Fixtures.works_outlay`, per-mille of the plan's `rosters.yaml: works_cost`, per matter kind, rounded up (`14_VERBS_MATERIAL_C` §3 (d)): for `found` the share of the stake CONSUMED, the rest carried two-sided into the new Rung at a winning band; for `build` the share consumed, one-sided (under the price a cheap build, over it an overrun); at `Failure` the share is lost and nothing is made. A `Partial` the payer cannot meet is priced as `Failure`. It scales the stake consumed, a different quantity from `task_fraction`'s share of an effect (U1 §3 `cost / price`), so it is the rows' own content table and no second share table. The source proposes found {Overwhelming 0, Success 350, Partial 700, Failure 350} and build {Overwhelming 700, Success 1000, Partial 1350, Failure 500}; no document derives the numbers."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.works_outlay` the one home. READER: `engine/season/loop/effects_founding.py::_cost` (`_outlay`), through the band `Resolution.degree` of the drawn `found` / `build`"
     grade:     "assumption"
@@ -7761,18 +7761,6 @@ rows:
     cite:      "B12c.21; `14_VERBS_MATERIAL_C` §3 (d), (e). CONTROL: `engine/season/tests/test_vm_mat_c_works.py::test_the_debit_is_consumed_plus_carried_at_every_band[control]` (a founding carries its whole stake and a building consumes its whole price at every winning band; a lost draw is refused), and `test_works_founding.py`, which runs at `Success` on the control."
     source:    "workplan v12 B12c.21 (B12c's H block slot 10; H-551 to H-559 were slots 1 to 9)"
 
-  - id:        H-561
-    tier:      1
-    hole:      "WHAT A WORKSHOP MAKES, AND WHAT IT COSTS TO MAKE IT. `rosters.yaml: recipes`, `{product: {inputs: {kind: n}, site_kind, floor}}` (CP-T08-04, AM-E-15; `craft`): the card names `coin <- ore` at a mint and `arms <- ore + timber` at a smithy and no quantity or floor, and the two workshop kinds' `works_cost` (timber 10, ore 10: the military works' price) and `wear_per_season` (10: a harbour's) are as invented. One ore a coin, one ore and one timber an arms, a floor of 500 (half of `condition_scale`) at both; the quantities are JQ-6's family."
-    kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption (content: listed in the PR body); `engine/season/rosters.yaml: recipes`, `works_cost` and `wear_per_season` the one home of each. READER: `engine/season/queries/world_q.py::makeable` (the typed cell's stem) and `engine/season/loop/effects_economy.py::_eff_craft` (the debit), through `data/rosters.py::RECIPES`"
-    grade:     "assumption"
-    default:   "coin: ore 1 at a mint, floor 500; arms: ore 1 and timber 1 at a smithy, floor 500; each workshop costs timber 10 and ore 10 and, since v19 FIELDS, wears nothing on the clock (10 a season before it) -- SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: withhold the verb (`Fixtures withheld_verbs`, which it ships in), then delete the recipes, the roster, the two kinds and `arms`]"
-    site:      "rosters.yaml recipes, read by `world_q.makeable` once per `craft` formation or fold and by `_eff_craft` once per executed craft: `makeable = min over inputs of (rung stores // n)`, 0 under the floor or at another workshop kind; what is made is `_scaled(amount, res)` and the inputs debited are `n x made`"
-    sweep:     ["the shipped quantities and floors", "every input and floor halved", "every input and floor doubled"]
-    unblocks:  "`craft` (B12c.25): goods made from goods at a workshop `build` raised; the arm that drops it from `withheld_verbs` is a declared mover, read for scene crowding"
-    cite:      "B12c.25; CP-T08-04. CONTROL: `engine/season/tests/test_craft.py::test_coin_is_crafted_from_ore_by_the_recipe` (inputs out equal recipe x made; dropping the debit reds it) and `test_craft_forms_for_nobody_while_withheld_and_forms_on_the_sink_arm`."
-    source:    "workplan v12 B12c.25 (B12c's H block slot 11; H-551 to H-560 were slots 1 to 10)"
 
   - id:        H-563
     tier:      1
@@ -7968,18 +7956,6 @@ rows:
     cite:      "B98.31; B12b.35, B12b.36, B12b.38; `07_SE_population_census` R1, R2; f5 D-13, D-25; readings on cdcdd75 (pre-#737)."
     source:    "B98.31's producer, 4- and 8-season runs at seeds 0 to 2, on its own tree"
 
-  - id:        H-1355
-    tier:      1
-    hole:      "B98.35 SHIPS NOTHING: `craft` DROPPED FROM `withheld_verbs` FORMS ON EVERY REFERENT AND NEVER MAKES A GOOD (RULE (a) FAILS). Readings (pre-#737 base 3355abd, `PYTHONHASHSEED=0`, `harness.aperture 2 <seed>`, two seasons, realm, seeds 0 to 2; both arms run fresh, the on arm by patching `DEFAULT_FIXTURES._v['withheld_verbs']` in the instrument's process). `goods.made` Events: 0 / 0 / 0 at seeds 0 / 1 / 2 (the log holds `craft.refused` 52 / 39 / 45 and no `craft.failed`); rule (a) needs above 0 at some seed. `craft` attempted acts (all refused, executed 0, every one `clause:exists`; 100 persons form it): 52 / 39 / 45 of 1168 / 1156 / 1145 attempted acts in the per-verb block (4.5 / 3.4 / 3.9 %, under the 20 % bound; rule (b) holds on share). NULL SCENES null: 0 / 0 / 0 on both arms (not above the withheld arm's); BUILT OUT verb count 28 / 29 / 31 on both arms, no verb leaves it. So the crowding bound passes and the formation yields no making: the row forms person-side on referents that are no Site, and the act is refused at its first conjunct. Seed-0 `content_hash` (storybar.drive, off): withheld (control, shipped) one season 52123517f6e344b8740283991b6ec79c, two seasons 95be37a92427258d6a0d47b30c16f78e (equal to the last committed flip's reading); craft dropped one season a5a21b07d3753ccbc4b7f7b4dc8071a6, two seasons 5df9be02bcb4654f69511202552560b0; seeds 1 and 2 at two seasons withheld 0ca1174e000c3d8db425c2b726cbffc6 / a4492af28df5378b947817a28f3ad9c6, dropped b6d80a3e66229d009c05d090b2bf8d3d / e8b0190911862a3d8132e5b81f67c6c3. The flip would move every seeded hash for acts that all refuse."
-    kind:      "RULING"
-    owner:     "Jordan: whether `craft` forms only at a Site where the workshop stands (a person-side presence read) before it leaves `withheld_verbs`, or stays withheld until a workshop is built in the shipped realm"
-    grade:     "measured"
-    default:   "`withheld_verbs` keeps `craft` [ASSUMPTION; medium; Jordan to correct; revert: none, nothing shipped]"
-    site:      "`engine/season/data/fixtures.py::withheld_verbs`; `engine/season/decision/options.py::opening_set`; `engine/season/verb_table.yaml` `craft` row (`exists` conjunct); `engine/season/tests/test_craft.py`"
-    sweep:     ["withheld_verbs with and without `craft`, seeds 0 to 2, two seasons: `goods.made` count, `craft` attempted share, NULL SCENES, BUILT OUT set", "the same at a realm with a workshop Site built, once one is"]
-    unblocks:  "B98.35's flip; B99's quote of row 44"
-    cite:      "B98.35; B12c.25; CP-T08-04; H-156; readings on 3355abd (pre-#737)."
-    source:    "B98.35's producer, two-season aperture runs at seeds 0 to 2 both arms, on its own tree"
 
   - id:        H-1356
     tier:      1
@@ -8470,18 +8446,6 @@ rows:
     cite:      "`engine/season/tests/test_recovery.py` (tend at 250 under ceiling 1000 reads 625; under ceiling 799, 524; never 1000)"
     source:    "workplan v16 R04.c2d, B37p.04 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part34_cont.md#B37p.04`); id block H-1241..1260"
 
-  - id:        H-1246
-    tier:      1
-    hole:      "HOW MUCH A NAMED PERSON MENDS A SEASON (R04.c2d, B37p.05; CP-T10-04 item 1). `Fixtures recovery_step`, read by `loop/matter.py`'s body pass only, under `body_mend`: a living individual below his own `body_ceiling` gains it, capped at the ceiling. A cohort mends by its ration (B12b.14). The source gives 50 and no rule for it."
-    kind:      "NUMBER"
-    owner:     "Jordan (the pace of mending)"
-    grade:     "assumption"
-    default:   "50 -- SHIPPED ON with `body_mend` True, the source's value"
-    site:      "Fixtures recovery_step, read by `engine/season/loop/matter.py`'s body pass"
-    sweep:     ["25", "50 (SHIPPED)", "100"]
-    unblocks:  "the wounded named person who mends over seasons, and a mend that is news (`world_q.wounded_with`)"
-    cite:      "`engine/season/tests/test_recovery.py` (a named person at 450 reads 500 then 550; a marked person at 799 gains nothing past it)"
-    source:    "workplan v16 R04.c2d, B37p.05 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part34_cont.md#B37p.05`); id block H-1241..1260"
   - id:        H-1247
     tier:      1
     hole:      "S-R04 CLOSE: 82 LANE REDS ARE NOT RED AT THE SLICE BASE. The lanes (`-m \"(combat or pc_season or mass_battle or mb_season or season_loop or social_contest or sc_season) and not shipped_pin\"` over tests/valoria, engine/season/tests, engine/tests, python 3.13) read 89 failed, 5007 passed, 3 xfailed. Run again at 0dff2df0: 7 of the 59 ids that exist there are red (cp_t03_08 tend, cr27_lie numeric, sc_hearing_sitting echo, season_shape task-draw, three mass_battle_partition: the named list); 52 are red only at the tip, and 30 ids do not exist or are parametrised there. NOT bisected, NOT repaired. Clusters read from the failure line: (1) `record.created` expected, `record.spoiled` read: test_vm_mil_c_muster x4, test_vm_mil_d_order_of_battle x3, test_vm_mat_d_paper x3, test_b23_08_09_18_won_fold; (2) `build.refused`/`found.refused`/missing `q:works:wh`: test_vm_mat_a_mending x4, test_vm_mat_c_works x3; (3) stale counts or pins: test_governance_build x3, test_in62_decision_spread x4, test_cr17_odds_weighting x3, test_mass_battle_partition x5, test_in36_foreign, test_u7_remit; (4) other single reds in test_boot_module x2 (boot/realm.py:2546 imports harness), test_import_cycle_game_state_npe (5 cycles, 3 declared), test_sc01_the_bar (scripting drift: effects_combat.py:965 'rally'), test_season_shape, test_in61_succession, test_k3_thread_sensitivity x2, test_self_knowledge x3, test_fa_levy_through_the_seat x2, test_army_phase5 x3, and twenty-odd more. Every one reads red under a re-run at the tip (89 of 89, 244 s)."
@@ -9399,14 +9363,14 @@ rows:
     source:    "provisional content pass (Jordan, 2026-12-16), lane L2; block P.content H-1641..1700"
   - id:        H-1671
     tier:      1
-    hole:      "PROVISIONAL-CONTENT: A SMITHY PLANNED AT SCHMIEDHOF (S-025), THE GUILD'S, so `build` reaches its effect in the shipped `ground` world. The one shipped `build` works (`works_dwelling_court`) is paid by S-001, which under `endowment_mode: ground` is a harbour alone and holds no timber, so every `build` was `build.refused` (`clause:write`, H-1481's cite). S-025's two seams yield ore 100 and timber 20 a season, which pays `works_cost.smithy` `{timber: 10, ore: 10}`. The built Site is the realm's first workshop (`recipes.arms` reads a `smithy`), so `craft` has somewhere to make goods once it leaves `withheld_verbs` (R04.c6's B98.35, not this row)."
+    hole:      "PROVISIONAL-CONTENT: A SMITHY PLANNED AT SCHMIEDHOF (S-025), THE GUILD'S, so `build` reaches its effect in the shipped `ground` world. Since v19 MATERIALS a smithy asks for iron and wood of its own land or by road (`rosters.yaml: works_needs`, `ED-SE-0105`), pays no counted stores, and S-025's territory has both."
     kind:      "CONTENT"
     owner:     "`engine/season/venues.yaml` (`planned_works`, row `works_smithy_schmiedhof`)"
     grade:     "assumption"
     default:   "none"
     site:      "venues.yaml planned_works"
     sweep:     []
-    unblocks:  "`build` executes (`site.built`, and `build.failed` on a lost draw); `work` forms on the built smithy (`works_sites`) and advances it toward the works' ceiling; `craft`'s workshop precondition (`world_q.makeable`) can be met"
+    unblocks:  "`build` executes (`site.built`, and `build.failed` on a lost draw); `work` forms on the built smithy (`works_sites`) and advances it toward the works' ceiling"
     cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the row `works_smithy_schmiedhof` from `venues.yaml: planned_works`]. Premise: geography S-025 'Smithing village', T17 'Northern mines. Iron and copper. Guild operations.' (`systems/settlements/valoria_geography_v30.yaml`); precedent `works_dwelling_court` / `works_hearth_auerheim` (IN-45 M5 option (B)). P-01..P-15 govern no material economy; none is touched."
     source:    "content lane L3 (economy, places, roads), 2026-12-16"
 
@@ -9425,14 +9389,14 @@ rows:
 
   - id:        H-1673
     tier:      1
-    hole:      "PROVISIONAL-CONTENT: LODGINGS AT THE CATHEDRAL OF HIMMELENGER (S-036), a `dwelling` works mastered by the Cardinal of Temperance and paid in timber by Himmelenger's own seam. Seven seated persons lodge in `b_s_036_cathedral` at `build_realm(0)`, which holds one dwelling (`world_q.capacity` counts dwelling Sites, `ED-SE-0051`)."
+    hole:      "PROVISIONAL-CONTENT: LODGINGS AT THE CATHEDRAL OF HIMMELENGER (S-036), a `dwelling` works mastered by the Cardinal of Temperance (it asks for wood, which T9 has; nothing is paid, v19 MATERIALS). Seven seated persons lodge in `b_s_036_cathedral` at `build_realm(0)`, which holds one dwelling (`world_q.capacity` counts dwelling Sites, `ED-SE-0051`)."
     kind:      "CONTENT"
     owner:     "`engine/season/venues.yaml` (`planned_works`, row `works_dwelling_himmelenger`)"
     grade:     "assumption"
     default:   "none"
     site:      "venues.yaml planned_works"
     sweep:     []
-    unblocks:  "a payable `build` of a dwelling (the court works' shape, which S-001 cannot pay), a second dwelling under the cathedral hearth and Himmelenger"
+    unblocks:  "a second dwelling under the cathedral hearth and Himmelenger"
     cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the row `works_dwelling_himmelenger` from `venues.yaml: planned_works`]. Premise: geography S-036 'Sovereign ecclesiastical city-state'; precedent `works_dwelling_court`. Not the Church's buildings themselves (worship, templar_quarters, school), which are R04.c6/2's B11F1.02 content row."
     source:    "content lane L3 (economy, places, roads), 2026-12-16"
 
@@ -9942,6 +9906,19 @@ rows:
     unblocks:  "a fair and an unfair price being refused at different rates"
     cite:      "`tests/test_in33_exchange.py` runs the shipped value and the control; the other arms have not been run"
     source:    "workplan v17 part 3, REFUSE/4"
+
+  - id:        H-2372
+    tier:      1
+    hole:      "HOW HARD IT IS TO GET AWAY FROM A LOST FIELD (v19 WOUNDS, decision A2 rule 3). `Fixtures.escape_ob`, one obstacle for an open field and one for a stormed town: each person of name on the beaten side rolls once, and one who fails is taken to a seat of the winner's side. No document gives how many of a beaten side's lords are taken."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.escape_ob` the one home. READER: `engine/season/loop/effects_combat.py`"
+    grade:     "assumption"
+    default:   "field 2.4, stormed 3.4 -- SHIPPED [ASSUMPTION; Jordan to correct]: the even line in the open, one step harder where a town is taken"
+    site:      "Fixtures escape_ob, read once per person of name on the beaten side of a decided field; a winner that holds no seat takes nobody"
+    sweep:     ["field 1.4, stormed 2.4", "field 2.4, stormed 3.4 (SHIPPED)", "field 3.4, stormed 4.4"]
+    unblocks:  "prisoners of war, and what a peace says of them"
+    cite:      "`engine/season/tests/test_wounds.py` runs the shipped values; the other arms have not been run"
+    source:    "workplan v19 part 3, WOUNDS"
 
 discharges:
   D1:   "row:H-01"

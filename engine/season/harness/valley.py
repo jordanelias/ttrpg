@@ -25,7 +25,7 @@ seasons have been played with neither. `KINDS`: `emptied` and `unseated` are `lo
 WHAT DIFFERS FROM THE ITEM'S TEXT, MEASURED AT THE SITE (B12c.28):
   * the works are minted through `EFFECTS["create_record"]` and `Change.apply`, `boot/realm.py::mint_planned_works`' own two steps, and
     not through `mint_planned_works`: that function names a works' master by an `offices.yaml` SEAT row and the first live `hold` on it,
-    and the miller holds no seat. Its row keys (`PLANNED_WORKS_FIELDS`) and its refusals of a plan `works_cost` does not price and of a
+    and the miller holds no seat. Its row keys (`PLANNED_WORKS_FIELDS`) and its refusals of a plan neither `works_cost` nor `works_needs` names and of a
     second works on one target are the ones reused here; the master is a person.
   * (B12c.29 reverses this) the row is registered and `run` plays through `scenarios.run`; each season's acts are read back from the log (`acts_by_season`),
     since the loop is no longer this module's.

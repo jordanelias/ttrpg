@@ -29,7 +29,7 @@ from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FO
 from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
-from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for
+from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for, works_plans
 from ..data.rosters import (GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
@@ -1402,15 +1402,14 @@ def mint_planned_works(w: World, rows: list, anchors: dict, authored: dict, part
     (`test_in45_planned_works.py`), and why no shipped row is `kind: text`.
 
     REFUSES (`Unspecified`), each one change from a row that mints: a row that is not a mapping of exactly
-    `PLANNED_WORKS_FIELDS`; an `id` already a Record's; a `plan` that `works_cost` does not price (every
-    priced key is a `rung_kinds` or `site_kinds` member, `fixtures.py::_check_works_cost`; a place nobody can pay for is dead data, `_cost`'s own
-    decline arriving a season late); `terms` that is not a positive integer; an `at` or `rung` that resolves
+    `PLANNED_WORKS_FIELDS`; an `id` already a Record's; a `plan` that neither `works_cost` nor `works_needs` names (`works_cost`
+    keys are rung kinds and `works_needs` keys site kinds, checked at import; a works nothing can make is dead data); `terms` that is not a positive integer; an `at` or `rung` that resolves
     to no rung (`resolve_anchor`'s refusal, never a guess); a `master` seat this realm did not seat or nobody
     holds; and a second live works on one `(plan, at)` target (`create_record`'s decline). `partial` (a `cap`
     dropped the cast) skips, without a sound, a row whose master's seat was not seated, as the per-case loops
     skip their absent. No operand is coined: the act carries only what `create_record` already reads."""
     term = w.fixtures.get("record_stage_term")
-    priced = w.fixtures.get("works_cost") or {}
+    plans = works_plans(w.fixtures)
     made: list = []
     for row in rows:
         if not isinstance(row, dict) or set(row) != PLANNED_WORKS_FIELDS:
@@ -1425,12 +1424,12 @@ def mint_planned_works(w: World, rows: list, anchors: dict, authored: dict, part
                 f"{whose} names an id that is not text, or that a Record already carries",
                 "engine/season/venues.yaml -- planned_works",
                 needs="a unique text id", law="v10 IN-45 -- one Record per id; a mint would replace it")
-        if plan not in priced:           # every priced key is a rung or site kind (`fixtures.py::_check_works_cost`, at import, default fixtures)
+        if plan not in plans:
             raise Unspecified(
-                f"{whose} plans {plan!r}, which is no priced `rung_kinds` or `site_kinds` member",
+                f"{whose} plans {plan!r}, which neither `works_cost` nor `works_needs` names",
                 "engine/season/venues.yaml -- planned_works",
-                needs="a plan `found` or `build` can make and `rosters.yaml: works_cost` prices",
-                law="v9 IN-28 (H-166 limit 1) -- a plan with no price has nobody to pay for it")
+                needs="a plan `found` or `build` can make: a `works_cost` or `works_needs` row",
+                law="v9 IN-28 (H-166 limit 1) -- a works nothing can make is dead data")
         if isinstance(terms, bool) or not isinstance(terms, int) or terms < 1:
             raise Unspecified(
                 f"{whose} declares terms {terms!r}", "engine/season/venues.yaml -- planned_works",
@@ -1944,7 +1943,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # sites are all in one place is the co-location defect again by another route.
     # B12a.51 (CP-T08-02): WHAT A PLACE IS ENDOWED WITH is `data/fixtures.py::endowment_for`'s answer -- one Site per entry of the settlement's list
     # under `endowment_mode`. The id is `s_<slug>_<kind>` for the first Site of a kind and `s_<slug>_<kind>_<n>` (n the 1-based ordinal) for the
-    # rest, so the `uniform` arm (`harbour`, `seam`) mints today's ids byte for byte. (Looping every `SITE_YIELD` kind would mint a `field` at
+    # rest, so the `uniform` arm (`harbour`) mints today's ids byte for byte. (Looping every `SITE_YIELD` kind would mint a `field` at
     # every settlement once the table has the row.)
     for sid in geo["settlements"]:                              # SIT-1 (b): a ruin is given its ground here and nothing else
         minted: dict = {}

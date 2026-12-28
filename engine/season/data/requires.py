@@ -876,8 +876,6 @@ ARMY_STATE_STEMS = ("muster_room", "surplus", "unformed", "unassigned", "underst
 # ⚠ v12 B12b.42 (`16_PESSIMIST_SE_A` edit 4): `ration.taken` and `ration.asked`, `march.nth`/`march.cap`'s shape: `scalar_threshold` (form 2) of the units the larder ladder gives the subject cohort
 # (`taken`) `>=` the units it wants (`asked`), so the cell admits `tend` on a cohort whose unfed gap (`asked - taken`) is 0. `WorldReader.read` answers both through `world_q.cohort_ration`, the one owner;
 # WORLD-ONLY (below), `march.nth`'s reason: what the larder gives changes with every transfer and every season, so a witness's ledger must not hold it as a belief. No form, no operand.
-# ⚠ v12 B12c.25 (CP-T08-04): `makeable:<kind>`, `scalar_threshold` (form 2) of how many units of `<kind>` the Site `of` can make now (`world_q.makeable`, the one owner: the recipe's workshop kind, its condition floor
-# and the rung's inputs), `>=` the `amount` asked -- `craft`'s whole cell beside `existence` and `present_at`. WORLD-ONLY (below), `ration.taken`'s reason. No form, no operand.
 # ⚠ v12 B24a.01 (CR-58): `consent`: `relation` (form 5) asked of the act's SUBJECT and the actor -- *does the actor hold the council's count this
 # object's cession or requisition needs* (`queries/world_q.py::consented`, the one owner): true for a subject that is no rung of a kind
 # `rosters.yaml: consent_acts` lists, else a live `resolution` naming it is the actor's, held or heard of (v18, `world_q.consented`) (`confirming_resolutions`, CR-36's reader). A cell
@@ -915,7 +913,7 @@ REQUIRES_STEMS = frozenset({
     "exists", "stores", "condition", "contain.path", "held_by", "present_at",
     "claim.held", "rank", "purview", "purview_or_occupation", "scope", "command", "bench", "bench.size", "quorum", "with", "audience", "room",
     "individual", "names", "dispute", "stage_open", "admitted",
-    "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM,
+    "march.nth", "march.cap", "ration.asked", "ration.taken", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM,
     "at_liberty", "answerable", "forgivable", "holdable", "keeps",
 }) | OWN_STATE_STEMS | frozenset(ARMY_STATE_STEMS)
 
@@ -968,7 +966,7 @@ SPELL_STEM = "spell"      # R04.c2d B37.04: the stem of `spell:season/want/age`,
 # `SPELL_STEM` is in the set below: `spell:season/want/age` is what a spell read of a person, a record on his `body.changed`, never a claim about him.
 WORLD_ONLY_STEMS = frozenset({WITH_STEM, "audience", "individual", "names", "dispute", SPELL_STEM,
                               "stage_open", "command", "admitted", "purview_or_occupation",
-                              "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM, PRECEDENCE_STEM,
+                              "march.nth", "march.cap", "ration.asked", "ration.taken", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM, PRECEDENCE_STEM,
                               "at_liberty", "answerable", "forgivable", "holdable", "keeps",
                               CLAUSE_STEM}) | SENSITIVITY_STEMS
 
