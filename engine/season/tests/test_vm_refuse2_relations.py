@@ -77,7 +77,7 @@ def test_forgive_asks_whether_there_is_anything_to_forgive():
 
 @pytest.mark.usefixtures("challenge_at_success")
 def test_an_answered_challenge_is_refused_before_the_fight(monkeypatch):
-    monkeypatch.setattr(world_q, "holds_dispute", lambda p, referent, *read: True)      # the challenger's dispute is `test_cr87_violence_contexts.py`'s subject
+    monkeypatch.setattr(world_q, "holds_dispute", lambda p, referent, *read, **kw: True)      # the challenger's dispute is `test_cr87_violence_contexts.py`'s subject
     w, d = _challenged()
     act = _accept(0)
     assert _cell(w, act)[0] is True, "CONTROL: an open challenge is admitted"
@@ -93,7 +93,7 @@ def test_an_answered_challenge_is_refused_before_the_fight(monkeypatch):
 def test_a_wrong_done_by_someone_since_dead_can_still_be_forgiven(monkeypatch):
     """The cell asks the effect's own question: a wrong remembered of a person no longer in the world is something to forgive."""
     w = P.tiny_world()
-    monkeypatch.setattr(world_q, "holds_dispute", lambda p, referent, *read: True)
+    monkeypatch.setattr(world_q, "holds_dispute", lambda p, referent, *read, **kw: True)
     del w.persons["p_other"]
     assert _cell(w, Act(id="f", actor="p_high", verb="forgive", payload={"subject": "p_other"}))[0] is True
 

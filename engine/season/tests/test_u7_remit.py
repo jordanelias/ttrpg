@@ -138,6 +138,13 @@ def _requisition(key, subject="S", amount=5, **kw):
     return _act(key, "requisition", subject=subject, kind="grain", amount=amount, **kw)
 
 
+def _waits(w):
+    """v19 COURT: a court is called only where something waits: a matter on the docket that no court has listed."""
+    listed = {m for d in w.dates.values() for m in d.get("list", ())}
+    who = next(p for p in (PARTY, "p_low", "p_other") if p not in listed and not world_q.docketed(w, p))
+    w.docket.append({"date": None, "matter": who, world_q.DOCKET_ARRANGEMENT: None, world_q.DOCKET_PETITION: None})
+
+
 def _open(key, subject=PARTY, **kw):
     # v19 COURT NAMED: an act naming no row now takes its opener's court (custody, heard at his rung). The tests that use this helper are about the case that names none -- the fallback row's service, heard by
     # whichever sitting holds the party -- so it names that row. The computed court is observed in `test_sc_case_file.py`.
@@ -202,7 +209,7 @@ def test_19_none_of_the_four_executes_with_via_none():
         want = [k for k in want if k != CITATION_LAPSED_KIND]          # v16 R04.c3 B28.33: `open_case`'s `citation.lapsed` is WITNESS's reading, never an Event of the fold
         if verb == "determine":
             assert not w.persons[DUKE].pursuits, w.persons[DUKE].pursuits
-            want = [k for k in want if k not in (PURSUIT_MOVED, "matter.voided")]      # B27.12: `matter.voided` is earned only by a sitting that could not decide, none here
+            want = [k for k in want if k not in (PURSUIT_MOVED, "matter.voided", "matter.undetermined")]      # B27.12: `matter.voided` is earned only by a sitting that could not decide; v19 COURT: `matter.undetermined` only by one that put the matter off
         assert _kinds(seated) == want, (verb, _kinds(seated))
         assert not row.contests or seated[0].degree in OPENS, (verb, seated[0].degree)
         w, d = _ready(verb)
@@ -453,17 +460,16 @@ def test_19_a_determination_needs_a_docketed_person_inside_the_benchs_ground():
     assert not [t for t in w.tenures if t.kind == "oblige"]
 
 
-def test_19_the_disposal_declines_a_party_already_bound_to_the_seat():
-    """One `oblige` per person and seat (`_req_oblige`'s clause 4, one step over): a party who already
-    serves the seat is not bound twice. The precondition cannot spell the negation, so the effect
-    declines, keyed to the `write` clause."""
+def test_19_a_ruling_on_a_man_who_already_serves_the_seat_is_given_and_closes_the_case():
+    """v19 COURT (CRT-025): a winning ruling is not refused because the party already serves the judge. The sentence's edge is opened beside his oath, the matter leaves the docket, and he is listed once."""
     w, d = _world(**JUDGE)
     assert _kinds(_fold(w, d, Act(id="ob", actor=PARTY, verb="oblige",
                                   payload={"subject": SEAT}))) == ["duty.taken"]
     _fold(w, d, _open("oc"))
     out = _fold(w, d, _determine("dt"))
-    assert _kinds(out) == list(VERB_TABLE["determine"].refusal_for(WRITE_CLAUSE))
-    assert len(_obliges(w)) == 1 and len(world_q.docketed(w, PARTY)) == 1
+    assert _kinds(out) == ["matter.determined"] and not world_q.docketed(w, PARTY), _kinds(out)
+    assert sorted(t.imposed for t in _obliges(w)) == [False, True]
+    assert world_q.establishment_of(w, SEAT).count(PARTY) == 1
 
 
 def test_19_the_disposal_opener_closes_c1s_report():
@@ -839,21 +845,17 @@ def test_sc03a_move_is_refused_while_a_detain_is_live():
     assert [t for t in w.tenures if t.subject == PARTY and t.kind == "contain" and t.live] == legs
 
 
-def test_sc03a_a_ban_does_not_stop_travel_and_a_second_sentence_of_one_kind_is_declined():
-    """Two claims the `detain` test above cannot make, each with its mutation. (a) A `ban` holder
-    TRAVELS (`travel.moved`): `restrained` is asked of one kind, so the custody refusal is `detain`'s
-    and not any restraint's. Mutation: `world_q.restrained` matches `t.kind in RESTRAINT_KINDS`, any restraint (red here). (b) A second
-    `open_case` + `determine` under the SAME `ban` row on the same seat and party is declined on the
-    `write` clause: the effect's one-live-edge-per-kind test reads the DISPOSED kind, not `oblige`.
-    Mutation: `_eff_determine`'s `t.kind == kind` back to `t.kind == "oblige"` (red: a second ban
-    opens, `matter.determined`)."""
+def test_sc03a_a_ban_does_not_stop_travel_and_a_second_sentence_of_one_kind_is_given():
+    """Two claims the `detain` test above cannot make. (a) A `ban` holder TRAVELS (`travel.moved`): `restrained` is asked of one kind, so the custody refusal is `detain`'s
+    and not any restraint's. Mutation: `world_q.restrained` matches `t.kind in RESTRAINT_KINDS`, any restraint (red here). (b) v19 COURT: a second
+    `open_case` + `determine` under the SAME `ban` row on the same seat and party is a ruling like the first -- it is not refused, and it closes its case."""
     w, d = _sentenced(BAN_KIND)
     assert _kinds(_fold(w, d, Act(id="mv", actor=PARTY, verb="move",
                                   payload={"to": "S"}))) == ["travel.moved"]
     row = _row_disposing(BAN_KIND)
     assert _kinds(_fold(w, d, _open("oc2", arrangement=row, petition=_petition(w)))) == ["case.opened"]
-    assert _kinds(_fold(w, d, _determine("dt2"))) == list(VERB_TABLE["determine"].refusal_for(WRITE_CLAUSE))
-    assert len(_edges(w, BAN_KIND)) == 1 and not _edges(w, "oblige")
+    assert _kinds(_fold(w, d, _determine("dt2"))) == ["matter.determined"]
+    assert len(_edges(w, BAN_KIND)) == 2 and not _edges(w, "oblige") and not world_q.docketed(w, PARTY)
 
 
 def test_sc03a_the_determination_basis_closes_a_restraint_and_nothing_else():
@@ -1327,8 +1329,9 @@ def test_sc03b_determine_is_a_contested_row_keyed_on_the_four_ladder_bands():
     assert row.writes_at("Success")[0] == "Tenure.since"        # the opening is the first pair, the effect's
     # B27.12: `matter.voided` is declared last at every band (a sitting that could not decide, at whatever band the draw fell: `_voided`); the band's own kinds are what they were.
     assert row.emits_at("Failure") == ("matter.undetermined", "matter.dismissed", "matter.voided")
-    assert row.emits_at("Partial") == ("matter.determined", "matter.voided")
-    assert all(row.emits_at(b) == ("matter.determined", PURSUIT_MOVED, "matter.voided") for b in ("Overwhelming", "Success"))
+    # v19 COURT: a winning band may also put the matter off (`matter.undetermined`, last): an adjournment, a motion held over.
+    assert row.emits_at("Partial") == ("matter.determined", "matter.voided", "matter.undetermined")
+    assert all(row.emits_at(b) == ("matter.determined", PURSUIT_MOVED, "matter.voided", "matter.undetermined") for b in ("Overwhelming", "Success"))
     # ONE refusal kind, because a contested row may key only one (the party-gap refusal emits the union).
     assert row.emits_on_refusal == ("determine.refused",), row.emits_on_refusal
     assert {k for v in row.refusals_by_clause.values() for k in v} == {"determine.refused"}

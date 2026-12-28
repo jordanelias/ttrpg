@@ -1,0 +1,16 @@
+"""FORGERY: the use a forger needs, planted on a hand-built or seeded world -- someone they think ill of to name, and an office holder they see here to show it to."""
+from __future__ import annotations
+
+from ..state.carriers import Claim
+from ._gov_fixtures import see
+
+
+def give_a_use(w, forger: str, against: str, shown: str, seat: str = "off_shown") -> None:
+    """`forger` knows `against` and thinks ill of them; knows `shown` holds an office and has seen them here."""
+    p = w.persons[forger]
+    p.stance = [*p.stance, (against, -1.0, 1.0)]
+    for i, who in enumerate((against, shown)):
+        p.ledger.append(Claim(f"c_use_{forger}_{i}", forger, who, "exists:Person", 1, w.tick, "firsthand", 90, "own"))
+    p.ledger.append(Claim(f"c_use_{forger}_seat", forger, seat, "held_by", shown, w.tick, "firsthand", 90, "own"))
+    see(w, forger, shown, w.tick)
+    w.discard_caches()

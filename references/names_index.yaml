@@ -513,6 +513,7 @@ entries:
   event.defiance.failed: {canonical: "defiance that failed", category: event_kind, enforce: warn}
   event.compliance.impossible: {canonical: "no decree to obey or defy", category: event_kind, enforce: warn}
   event.compliance.withheld: {canonical: "decree defied", category: event_kind, enforce: warn}
+  event.terms.declined: {canonical: "terms turned down", category: event_kind, enforce: warn}
   event.conceal.failed: {canonical: "cover failed", category: event_kind, enforce: warn}
   event.conceal.refused: {canonical: "cover refused", category: event_kind, enforce: warn}
   event.conclusion.reached: {canonical: "conclusion reached", category: event_kind, enforce: warn}

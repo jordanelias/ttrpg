@@ -78,6 +78,7 @@ def test_a_faded_wrong_ends_the_dispute_for_the_person_as_for_the_fold():
         p = w.persons["p_mid"]
         p.pursuits = {"doctrine": 5}
         for n, kind in enumerate(_WRONGS):
+            p.ledger.append(Claim(f"c_at_{n}", p.id, p.id, kind, True, 0, "firsthand", fx.get("confidence_default"), "own", 0))     # it was done to him (part 11 §2 step 6: a challenge needs a wrong done to him or his)
             p.ledger.append(Claim(f"c_{n}", p.id, "p_king", kind, True, 0, "firsthand", fx.get("confidence_default"), "own", 0))
         stem = f"dispute:{p.id}"
         at0 = interior_of(p, 0, fx.claim_decay())

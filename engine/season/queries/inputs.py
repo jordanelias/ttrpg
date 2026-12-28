@@ -438,13 +438,10 @@ EXCHANGE_CELLS = ("entered", "struck")
 # writes them, `seam/wrappers/sigma.py::_exhibits_of` reads them; none is a clock stage, `state/carriers.py::is_clock_stage`):
 #   `(tick, "filed", side, rung, ref, weight, origin, act)` -- an item the room took, `ref` the cited claim as the citer said it (a `Said`) or the id of the cited Record, `weight` what it was
 #       entered at (its derived weight times the speech band's share), `origin` the root of its chain; the 9-cell form adds a ninth, `True`, at the top band only (the first-heard mark, B24.26);
-#   `(tick, "excluded", side, ref, act)` -- an item the room did not take (the speech's band entered nothing): the record an appeal cites, and no exhibit;
 #   `(tick, "answered", target, band, impeached, act)` -- an answering speech against the filed stage at index `target`: `band` the speech's own band (the target's `answered_band`) and
 #       `impeached` whether the speech cited a finding that the Record is forged (the target's `forged_found`).
 # [JUSTIFIED: `filed` 8 cells, 9 with the first-heard mark: the cell count of the stage shape written above, a width read to tell one stage from another in a case file's `Record.stages` (B24.25), not a tunable.]
 FILED_STAGE, FILED_CELLS, FIRST_CELLS = "filed", 8, 9
-# [JUSTIFIED: `excluded` 5 cells: the cell count of the stage shape written above, a width read to tell one stage from another in a case file's `Record.stages` (B24.25), not a tunable.]
-EXCLUDED_STAGE, EXCLUDED_CELLS = "excluded", 5
 # [JUSTIFIED: `answered` 6 cells: the cell count of the stage shape written above, a width read to tell one stage from another in a case file's `Record.stages` (B24.25), not a tunable.]
 ANSWERED_STAGE, ANSWERED_CELLS = "answered", 6
 
@@ -516,11 +513,6 @@ def is_first(st) -> bool:
 def is_answered(st) -> bool:
     """IS `st` AN ANSWERED STAGE: a tuple of `ANSWERED_CELLS` cells labelled `ANSWERED_STAGE`."""
     return isinstance(st, tuple) and len(st) == ANSWERED_CELLS and st[1] == ANSWERED_STAGE
-
-
-def is_excluded(st) -> bool:
-    """IS `st` AN EXCLUDED STAGE: a tuple of `EXCLUDED_CELLS` cells labelled `EXCLUDED_STAGE`."""
-    return isinstance(st, tuple) and len(st) == EXCLUDED_CELLS and st[1] == EXCLUDED_STAGE
 
 
 def exchanges(beats) -> tuple:
