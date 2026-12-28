@@ -8,7 +8,8 @@ from engine.season.boot.chooser import chooser
 from engine.season.boot.realm import build_realm
 from engine.season.loop.driver import SeasonDriver
 from engine.season.queries import world_q
-from engine.season.state.carriers import Act
+from engine.season.queries.world_q import WAR_MOOD
+from engine.season.state.carriers import Act, Claim
 
 KING, KING_SEAT, DUKE_SEAT, CROWN = "p_npc_020", "off_king", "off_duke_valorsmark", "fac_valorsmark"
 DUCHESS, DUCHESS_SEAT, HAFENMARK = "p_npc_050", "off_duchess_hafenmark", "fac_hafenmark"
@@ -80,6 +81,25 @@ def test_a_colleagues_march_leaves_the_besieger_before_the_walls():
     assert [p.id for p in world_q.besiegers(w)] == [KING]
     assert KING not in world_q.marching_host(w, "p_npc_036", "off_royal_marshal")
     assert HAF_TOWN not in world_q.fields_in_reach(w, w.persons[KING])
+
+
+def test_peace_ends_a_siege_once_the_besieger_has_heard_of_it():
+    """game-state. The war ends by a peace: the besieger sits on until word of it reaches him, then lifts the siege, and the town keeps its holder."""
+    w, d = _world()
+    _season(w, d, {KING: Act("m_war", KING, "declare", payload={"subject": HAFENMARK}, via=KING_SEAT)})
+    assert world_q.at_war(w, CROWN, HAFENMARK)
+    w.rungs[w.offices[DUKE_SEAT].rung].stores["grain"] = 100000          # the besiegers are fed throughout: only the peace can send them home
+    _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    war = next(x for x in w.propositions.values() if x.mood == WAR_MOOD and {x.subject, x.value} == {CROWN, HAFENMARK})
+    given = [t for t in w.tenures if t.kind == "commit" and t.object == war.id and t.live]
+    for t in given:
+        t.until = w.tick
+    assert not world_q.at_war(w, CROWN, HAFENMARK)
+    _season(w, d)
+    assert [p.id for p in world_q.besiegers(w)] == [KING], "no word has reached him"
+    w.persons[KING].ledger.append(Claim("c_peace", KING, given[0].id, world_q.PEACE_ACCEPTED_KIND, True, w.tick, "told_by", 100, "own"))
+    assert "travel.turned_back" in _season(w, d)
+    assert world_q.besiegers(w) == [] and world_q.holder_faction_of(w, HAF_TOWN) == HAFENMARK
 
 
 def test_the_holders_relief_breaks_a_siege():

@@ -4443,6 +4443,18 @@ def shut_rungs(w: World) -> set:
     return {r for b in besiegers(w) for town in towns_shut_by(w, subject_of(b.under_way.act)) for r in _subtree(w, town)}
 
 
+def peace_heard(w: World, p: Person, mine: Optional[str], theirs: Optional[str]) -> bool:
+    """v19: has `p` HEARD that a peace ended a war between the factions `mine` and `theirs`, and is no war between them on now? His own ledger's `peace.accepted` claim, which names the `commit` given up
+    and so its war; a siege begun in no war is ended by no peace."""
+    if mine is None or theirs is None or at_war(w, mine, theirs):
+        return False
+    given_up = {c.subject for c in p.ledger if c.predicate == PEACE_ACCEPTED_KIND}
+    if not given_up:
+        return False
+    wars = (w.propositions.get(t.object) for t in w.tenures if t.id in given_up)
+    return any(x is not None and x.mood == WAR_MOOD and {x.subject, x.value} == {mine, theirs} for x in wars)
+
+
 def walls_between(w: World, a: Optional[str], b: Optional[str]) -> bool:
     """Does a siege's wall stand between the rungs `a` and `b`: they are not in the same shut town, and at least one is in one."""
     shut = [town for s in besiegers(w) for town in towns_shut_by(w, subject_of(s.under_way.act))]

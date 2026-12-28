@@ -35,8 +35,8 @@ from ..state.containment import ancestry, descendants, edges_to
 from ..seam.wrappers.combat import party_end
 from .effects_combat import body_observed
 from ..seam.wrappers.mass_battle import provision_input
-from ..state.carriers import Event, is_clock_stage
-from ..state.gate import PERSON_DIED, TENURE_CLOSED, Change, Token, death_subjects
+from ..state.carriers import Event, is_clock_stage, subject_of
+from ..state.gate import PERSON_DIED, TENURE_CLOSED, Change, Token, death_subjects, seat_faction
 from ..state.ids import H, ROOT, draw_factory
 from ..trace_log import TRACE
 from engine.substrate import composition
@@ -554,6 +554,9 @@ def _standing_ration(w: "World", token: Token, larder_after: dict, short_seen: d
     `shortfall:<kind>` Observation exactly as a drained larder's does (`short_seen`). Nothing else is written: the occupied settlement is read nowhere. Returns whether any treasury
     was debited, so the yield is credited on the stores as this left them.
 
+    PEACE ENDS A SIEGE (ruled by the coordinator, v19): a besieger who has heard that a peace ended the war between him and the town's holder lifts it and is home; the town keeps its holder and its stores. Until word comes he sits on,
+    and that is nobody's breach. [ASSUMPTION; Jordan to correct: he lifts it as soon as he has heard, so no besieger stays on past the news]
+
     A BESIEGER ITS MARCH'S TREASURY CANNOT FEED GOES HOME: where a treasury fed fewer than its units, each siege whose march it fed is lifted, its commander no longer in the middle of it (he stands where he set out from
     already). [ASSUMPTION; Jordan to correct: any shortfall lifts it; the store is the marching seat's own rung, as the field's; the Event is `travel.turned_back`]"""
     if not w.fixtures.get("standing_ration"):
@@ -582,7 +585,8 @@ def _standing_ration(w: "World", token: Token, larder_after: dict, short_seen: d
             debited = True
     for p in world_q.besiegers(w):
         act = p.under_way.act
-        if world_q.seat_treasury(w, act.via) in starved:
+        held_by = world_q.holder_faction_of(w, subject_of(act))
+        if world_q.seat_treasury(w, act.via) in starved or world_q.peace_heard(w, p, seat_faction(w, act.via), held_by):
             w._ended.append((p.id, p.under_way))
             w.write("under_way", token, lambda p=p: setattr(p, "under_way", None), record_kind="Person", fieldname="under_way",
                     driver="Event", emits="travel.turned_back", subject=p.id, causes=[act.id])
@@ -1422,6 +1426,10 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
         # The debit is the module's (`SubsistOutcome.larder_after`: changed rungs only, each take
         # already capped at what was there); the write and its `observed=` are these.
         after = larder_after.get(rid)
+        # AN EMPTY STORE THAT IS NEEDED IS NEWS (v19; ruled by the coordinator): hunger is when a lord would ask, so a store holding nothing, that nothing else writes this season, is written at nothing and reports its need.
+        kind = w.fixtures.get("default_store_kind")
+        if not after and rid not in yielded and stock_mode != "off" and not (r.stores or {}).get(kind) and _need(w, rid, kind) > 0:
+            after = {kind: 0}
         if after:
             prior = w.last_emission_of("stores.changed", rid)
             # `observed=`: the shortfall this draw left at `rid` if it ran dry here (`19d`,
