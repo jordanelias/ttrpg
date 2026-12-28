@@ -354,6 +354,7 @@ sentences:
   tenure.closed: "{who} took {whom} away from {to}"
   tenure.opened: "{who} gave {whom} to {to}"
   tenure.payload_set: "{who} set what {whom} may do"
+  tenure.revoked: "{who} stripped {to} of {whom}"
   term.matured: "a term fell due on {whom}"
   term.renewed: "{who} renewed the term on {whom}"
   terms.construed: "{who} put their own reading on {whom}"
@@ -402,6 +403,7 @@ stems:
   bond: "{whom} has a bond with someone"
   self: "{whom} knows something of themselves"
   ought: "it ought to be that {value}"
+  bested: "{whom} got the better of them"
   "*": "there is news of {whom}"
 
 # The forms an order or an offer of terms takes (`instruments.yaml`), and the words for a challenge's terms (`rosters.yaml: challenge_terms`).
@@ -515,6 +517,7 @@ weights:
   card.drawn: 50
   tenure.opened: 45
   tenure.closed: 45
+  tenure.revoked: 46
   commitment.ended: 46
   matter.determined: 45
   person.captured: 45
@@ -548,6 +551,8 @@ unattributed:
   body.changed: "{whom} grew weaker"
   tenure.opened: "{whom} was taken up"
   tenure.closed: "{whom} fell vacant"
+  tenure.revoked: "someone was dismissed from {whom}"
+  tenure.revoked@person: "{whom} was dismissed from a post"
   tenure.closed@person: "{whom} lost a place they held"
   tenure.opened@person: "{whom} took up a place"
   train.refused: "{whom} could not be trained with"
