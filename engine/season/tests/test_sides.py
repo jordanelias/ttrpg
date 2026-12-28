@@ -44,8 +44,16 @@ def test_a_crowd_moves_only_on_what_it_has_heard_and_judges_it_by_its_own_creed(
     church, restoration = faction_prop_id("Church of Solmund"), faction_prop_id("Restoration Movement")
     orthodox, old = w.persons["cohort_set_s_001"], w.persons["cohort_set_s_009_southern"]
     assert (world_q.crowd_side(w, orthodox), world_q.crowd_side(w, old)) == (None, None)          # CONTROL: they have heard nothing, so nothing moves them
-    for p in (orthodox, old):
-        for fid in (church, restoration):                                                          # the same words to both: each power's creed, argued and heard
-            c = w.propositions[fid]
-            p.ledger.append(Claim(f"c_{p.id}_{fid}", p.id, c.subject, f"{WISH_STEM}:{c.predicate}", c.value, 0, "told_by", 100, "p_npc_001"))
+    def hear(p, fid):                                                                              # the power's creed, argued and heard
+        c = w.propositions[fid]
+        p.ledger.append(Claim(f"c_{p.id}_{fid}", p.id, c.subject, f"{WISH_STEM}:{c.predicate}", c.value, 0, "told_by", 100, "p_npc_001"))
+
+    altonian = w.persons["cohort_set_s_007_altonian"]
+    for p in (orthodox, altonian):                                                                 # one power's words alone, against the crowd's creed: nobody moves
+        hear(p, restoration)
+    assert (world_q.crowd_side(w, orthodox), world_q.crowd_side(w, altonian)) == (None, ALTONIA)
+    for p, fid in ((orthodox, church), (old, church), (old, restoration)):                         # both have now heard both
+        hear(p, fid)
     assert (world_q.crowd_side(w, orthodox), world_q.crowd_side(w, old)) == (church, restoration)
+    del w.propositions[faction_prop_id("Altonia")]                                                 # a world that did not seat a rostered power still answers
+    assert world_q.crowd_side(w, old) == restoration

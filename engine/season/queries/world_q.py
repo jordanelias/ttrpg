@@ -72,7 +72,7 @@ from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
 from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
 from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
-from .person_q import opinion_terms    # v19 SIDES: how a creed judges what is heard, `crowd_side`
+from .person_q import conviction_stand    # v19 SIDES: how a creed judges what is heard, `crowd_side`
 from ..data.verbs import WISH_STEM
 from .person_q import heard_dead
 from .person_q import RELEASE_KIND
@@ -2224,18 +2224,19 @@ def heard_for(w: World, p: Person) -> tuple:
     told = {(c.subject, c.predicate, c.value) for c in p.ledger if c.source == "told_by"}
     out = []
     for fid in sorted(faction_props(w)):
-        creed = w.propositions[fid]
-        if (creed.subject, f"{WISH_STEM}:{creed.predicate}", creed.value) in told:
+        creed = w.propositions.get(fid)     # a rostered power this world did not seat has no creed to have heard
+        if creed is not None and (creed.subject, f"{WISH_STEM}:{creed.predicate}", creed.value) in told:
             out.append((fid, engaged_poles(FACTION_BY_PROP[fid], w.fixtures) if fid in FACTION_BY_PROP else ()))
     return tuple(out)
 
 
-def crowd_side(w: World, p: Person, heard: Optional[tuple] = None) -> Optional[str]:
+def crowd_side(w: World, p: Person) -> Optional[str]:
     """v19 SIDES: WHOM THE CROWD `p` SIDES WITH -- a faction Proposition id, or `None` for whoever holds their ground. It starts from its row's `side:` (`cohort_sides`) and moves only
-    on what it has `heard` (`heard_for`), judged by ITS OWN CREED (`person_q.opinion_terms`' affiliation term over the poles): it takes up the heard power its creed leans furthest
-    toward, and drops one it has heard of that its creed leans against. A power that stands on no creed moves nobody. [ASSUMPTION; medium; Jordan to correct]"""
+    on what it has heard (`heard_for`), judged by ITS OWN CREED: how far it stands for each side a power's poles take (`person_q.conviction_stand`, so an intensity below the scale's
+    midpoint stands AGAINST). It takes up the heard power its creed leans furthest toward, and drops one it has heard of that its creed leans against. A power that stands on no
+    creed moves nobody. [ASSUMPTION; medium; Jordan to correct]"""
     side = cohort_sides().get(p.id)
-    leans = {f: opinion_terms(p, {}, poles, (), w.fixtures)[1] for f, poles in (heard_for(w, p) if heard is None else heard)}
+    leans = {f: ltr_sum(sign * conviction_stand(p, a) for a, sign in poles) for f, poles in heard_for(w, p)}
     for f in sorted(leans):
         if leans[f] > 0 and (side not in leans or leans[f] > leans[side]):
             side = f
@@ -2260,11 +2261,13 @@ def town_talk(w: World, pid: str) -> Optional[str]:
     if town is None:
         return None
     holds = any(h is not None and h.subject == pid for h in (hold_force(w, town), hold_force(w, enclosing_territory(w, town))))
-    named = sorted({f for p in townspeople(w, town) if (f := crowd_side(w, p) if holds else cohort_sides().get(p.id)) is not None and f != holder_faction_of(w, town)})
+    holder = holder_faction_of(w, town)
+    named = sorted({f for p in townspeople(w, town) if (f := crowd_side(w, p) if holds else cohort_sides().get(p.id)) is not None and f != holder})
     if not named:
         return None
-    if holds and backs(w, town) in named:
-        return f"talk of the town: it backs {FACTION_BY_PROP[backs(w, town)]}"
+    backed = backs(w, town) if holds else None
+    if backed in named:
+        return f"talk of the town: it backs {FACTION_BY_PROP[backed]}"
     return "talk of the town: some here back " + ", ".join(FACTION_BY_PROP[f] for f in named)
 
 
@@ -4227,7 +4230,7 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     (`occupies`, B23.05; A-68, A-70). A held TOWN taken
     without a won field of its own this lap goes to the faction with strictly more heads (`Person.weight`) mustered there (CP-T09-04 (b), Pax Pamir's rule);
     after a won field the licence is unchanged; a territory's is `occupies` alone. BOTH SIDES ARE COUNTED IN MEN (A1): a person's weight as the troops the field reads it as (`under_arms_cap`), and a commander's army with him (`army_men`, which counts its absent men too: a stated limit).
-    The town's own people -- the cohorts that live in it and stand there -- count with whoever stands against the army. An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
+    The town's own people -- the cohorts that live in it and stand there -- count with whoever stands against the army, all but a crowd that sides with the newcomer (v19 SIDES, `crowd_side`). An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
     people there must be strictly more than EVERY other faction's `mustered` there (B21b.06, CP-T09-04 (a); HR-4's first residue: every mustered faction counts;
     its second, two armies arriving at one empty target, is a stated limit -- the licence goes to the one faction that outnumbers). B21b.04, the limit: "a won field" is a `field.won` in `w.log` within the last season's length of days whose causing
     `march` named the place (`_march_acts_lately`; an Event carries no payload, the act's `subject` is the field's rung), and the log takes a day's
