@@ -5,11 +5,12 @@ cites the writing of that warrant, not the arrested man's last change (WLD-021).
 from __future__ import annotations
 
 import re
+from types import SimpleNamespace as NS
 
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
 from ..loop import resolve as R
-from ..state.carriers import Question
+from ..state.carriers import Question, Tenure
 from .test_in12_arrest import DUKE, PRISONER, WATCH, WATCHMAN, _act, _warrant_to_watchman, _world
 from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture)
 
@@ -47,3 +48,16 @@ def test_a_claim_and_an_act_name_the_right_doer():
     fight = _act("f1", "fight", WATCHMAN, None, subject=PRISONER)
     assert words.act(fight, "body.changed", WATCHMAN) == "Bo wounded Cy"                       # the attacker hurt: the other party did it
     assert words.act(fight, "body.changed", PRISONER) == "Cy wounded Bo"
+
+
+def test_a_battle_names_no_man_of_the_marchers_own_side():
+    """A battle's changes hold the host that marched as well as those it met: a man sworn to the marching seat is no foe, whatever faction he commits to."""
+    w, _d = _world()
+    for who, faction in ((WATCHMAN, "fac_valorsmark"), (PRISONER, "fac_hafenmark"), (DUKE, "fac_hafenmark")):
+        w.add_tenure(Tenure(f"t_c_{who}", who, faction, "commit", since=0))
+    w.add_tenure(Tenure("t_sworn", PRISONER, WATCH, "oblige", since=0))
+    words = CH.Words(w, CH.telling(), {DUKE: "Ada", PRISONER: "Bo", WATCHMAN: "Cy"})
+    march = _act("m1", "march", WATCHMAN, WATCH, subject="S")
+    hurt = lambda *who: NS(changes=[NS(subject=x) for x in who])
+    assert words.foe(march, hurt(PRISONER)) == ""                  # the sworn man of another faction marched with him
+    assert words.foe(march, hurt(PRISONER, DUKE)) == "Ada"
