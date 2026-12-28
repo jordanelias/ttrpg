@@ -2953,9 +2953,10 @@ rosters:
     # (an EMERGED faction), with no threshold, counter or stored entity; membership is the existing `commit`. Loaded by
     # `data/rosters.py::FACTION_CREED`, which refuses any key but these two and an optional third. B38.14 (`20_NARRATIVE_D` edit 1):
     # `poles: {<faction>: {<affiliation>: -1 | 1}}` -- the affiliation poles a faction's creed stands on (sign only, the `affiliation_engagement`
-    # cells' own rule), loaded and refused beside `head_seat`; `queries/world_q.py::engaged_poles` appends them to the goal pairs. This file
-    # writes no content: no faction carries one yet. [ASSUMPTION; medium; Jordan to correct; revert: drop the `poles` key, the goal pairs alone]
-    creed: {mood: OUGHT, predicate: "carries the creed of"}
+    # cells' own rule), loaded and refused beside `head_seat`; `queries/world_q.py::engaged_poles` appends them to the goal pairs.  [ASSUMPTION; medium; Jordan to correct; revert: drop the `poles` key, the goal pairs alone]
+    # v19 TWO STANDS: the Church stands publicly for Solmund's faith (the director's November stances), the Restoration for the old faith. [ASSUMPTION; the Restoration's, Jordan to correct; held back from ratification]
+    creed: {mood: OUGHT, predicate: "carries the creed of",
+            poles: {"Church of Solmund": {solmund_orthodoxy: 1}, "Restoration Movement": {einhir_restoration: 1}}}
 
   role_templates:
     source: "`systems/factions/reference/faction_canon_v30.md` §4 'Role Templates and Expected Convictions', per PP-686 §3.3.1 over the PP-684 13-Conviction taxonomy."

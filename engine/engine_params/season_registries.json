@@ -6175,7 +6175,15 @@
           "compatible_with": {},
           "creed": {
             "mood": "OUGHT",
-            "predicate": "carries the creed of"
+            "predicate": "carries the creed of",
+            "poles": {
+              "Church of Solmund": {
+                "solmund_orthodoxy": 1
+              },
+              "Restoration Movement": {
+                "einhir_restoration": 1
+              }
+            }
           }
         },
         "role_templates": {
