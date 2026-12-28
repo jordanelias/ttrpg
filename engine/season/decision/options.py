@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import itertools
 from typing import Any, Callable, Optional
-from ..data.content import gravity, offences
+from ..data.content import gravity
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import order_kinds
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
@@ -948,8 +948,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             # `grounds` names the FIRST claim of each deed; the deed is charged by its newest telling, and the newest deed wins.
                             wronged = {(c.subject, c.predicate, c.value) for c in p.ledger if c.id in grounds}
                             # v17 CRT-1: ONLY A WRONG THE FOLD WILL TRY -- `charge_offence`, asked person-side of the same ledger, so no judge spends a scene on a charge refused as no offence.
-                            newest = max((c for c in p.ledger if (c.subject, c.predicate, c.value) in wronged and charge_offence(p.ledger, entity, cited_said(c))[0]),
-                                         key=lambda c: (-_weight_of(p, entity, c), c.when, c.lap), default=None)
+                            charged = [(c, offence) for c in p.ledger if (c.subject, c.predicate, c.value) in wronged
+                                       for admitted, offence in (charge_offence(p.ledger, entity, cited_said(c)),) if admitted]
+                            newest = max(charged, key=lambda x: (-gravity(x[1]), x[0].when, x[0].lap), default=(None,))[0]      # the gravest wrong held, newest of equals
                             # the `seen` claims pair a hand with a deed, and so does the holder's own `struck_by` (`person_q.deed_doer`)
                             heard = [c for c in p.ledger if c is newest or c.predicate == SEEN_PREDICATE or (c.predicate == HAND_PREDICATE and not c.chain)] if newest else ()
                         said_of_entity[key] = _told_first(p, hearer, said_set(
@@ -1101,12 +1102,6 @@ def subject_is_opponent(row: "VerbRow") -> bool:
     against a disliked opponent scores higher, not lower). B11 lane A: OR the row is listed in `rosters.yaml: opposed_without_prize` (`challenge`:
     no prize, done against the man it calls out)."""
     return row.opposed_to_subject(OPPOSED_WITHOUT_PRIZE)
-
-
-def _weight_of(p: Person, matter: str, c) -> int:
-    """v19 SENTENCE (CRT-039): where the wrong `c` charges stands in the offence list, gravest lowest; a claim naming no offence stands behind them all."""
-    offence = charge_offence(p.ledger, matter, cited_said(c))[1]
-    return len(offences()) if offence is None else gravity(offence)
 
 
 #: B21d.05: what a duty-declined candidate's `unmet` says (`Offer.withheld`, B34.02's surface): the decline is his own office, not a conjunct of the row.

@@ -21,7 +21,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.substrate import composition
 
 from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
-from ..data.content import gravity, offences, sentence_kind         # v19 SENTENCE: what the offence list gives a court
+from ..data.content import sentence_kind, untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
@@ -577,7 +577,7 @@ def _court_for(w: "World", a: "Act", matter: str, offence: Optional[str] = None)
     row = row or _COURT_BY_AUTHORITY.get(authority)
     if row is None or seat.rung is None:
         return None, None, None
-    if offence is not None and sentence_kind(offence, authority) == "none":
+    if offence in untried(authority):
         return None, None, f"The {authority} has no sentence for this."
     at = ground_of(w, matter)
     if not may_determine(w, a.actor, a.via, matter, row, at=at) or not lawful(w, ARRANGEMENTS[row]):
@@ -677,18 +677,19 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     ledger = w.persons[a.actor].ledger
     admitted, offence = charge_offence(ledger, matter, said)
     if not admitted or offence is not None:
-        # v19 SENTENCE: THE GRAVEST WRONG HE HOLDS IS THE ONE CHARGED (CRT-039), a wound of an accepted challenge is none (CRT-017, `excused_harms`: the World's own record of how it was done), and one this
-        # court has no sentence for gives way to one it has.
+        # v19 SENTENCE: formation picks the gravest wrong held (CRT-039, `decision/options.py`); here a charge is replaced only where it is refused, excused (a wound of an accepted challenge, CRT-017,
+        # `excused_harms`) or one this court has no sentence for, by the gravest listed wrong left.
         excused = excused_harms(w, matter)
         if offence is not None and (said.predicate, said.subject) in excused:
             admitted = False
         authority = AUTHORITY_BY_FACTION.get(getattr(w.offices.get(a.via), "faction", None))
-        untried = frozenset(o.id for o in offences() if sentence_kind(o.id, authority) == "none")
-        wrong = listed_wrong(ledger, matter, excused, untried)
-        if wrong is not None and (not admitted or offence in untried):
-            said, offence = wrong
-        elif not admitted:
-            return NO_CHANGE
+        no_sentence = untried(authority)
+        if not admitted or offence in no_sentence:
+            wrong = listed_wrong(ledger, matter, excused, no_sentence)
+            if wrong is not None:
+                said, offence = wrong
+            elif not admitted:
+                return NO_CHANGE
     # S-R04.c3.04: the file records its accuser, the opener. B27.33: and rests on what he can cite -- his held claims about the accused, entered as `filed` stages by the one filer (`_filed_stages`).
     content = {"terms": matter, "charge": said._asdict() if isinstance(said, Said) else None, "arrangement": arrangement, "accuser": a.actor, "offence": offence}
     # v19 COURT NAMED (`ED-SC-0100`): A CASE NAMES ITS COURT. Where the act named no row and the accused is a person, the row follows the authority of the seat that opens it and the court is that
@@ -1027,7 +1028,8 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         return NO_CHANGE                  # a hand-planted item naming no row `open_case` admits, or a `consent` row (B24.31: no edge under the judge's act)
     # B27.02 (ARR edit 2): THE KIND IS THE BAND'S -- `kind_at` the margin's band; a hand-built call with no contest takes the row's `Success` entry (a scalar row's one kind, unchanged). A band-mapped row that
     # names none at this band opens nothing: the determination declines, as it does for any row it cannot dispose.
-    kind = _verdict_kind(w, party, row, res.degree if res is not None else None)
+    degree = None if res is None else res.degree
+    kind = _verdict_kind(w, party, row, degree)
     if kind is None:
         return NO_CHANGE
     # B27.11 (PRES §8 part 1, SC_C item 4; A-38): A ROW THAT `disposes_to: petition` OPENS ITS `oblige` ON THE SEAT THE DOCKETED PETITION'S `terms` NAME (`petition_seat`, read off the item's `DOCKET_PETITION`: the item
@@ -1060,13 +1062,12 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
             return NO_CHANGE
     # v19 SENTENCE (D3): A SENTENCE OF CUSTODY ON A MAN THE JUDGE IS NOT WITH HOLDS NOBODY -- he is WANTED: the judge draws up a warrant naming him, issued through his seat, which an officer may act on
     # (`arrest`). Present is `with`'s reading (one place).
-    wanted = kind == DETAIN_KIND and not restrained(w, party, DETAIN_KIND) and not in_the_same_town(w, party, a.actor)      # one already held is held on [ASSUMPTION: a second custody beside the first]
-    if wanted:
-        made = _mint_document(w, a, "dispensation", {"terms": party, "to": None, "at": None, FORCE_KEY: None if res is None else res.degree, WARRANT_MARK["dispensation"]: True},
+    if kind == DETAIN_KIND and not restrained(w, party, DETAIN_KIND) and not in_the_same_town(w, party, a.actor):      # one already held is held on [ASSUMPTION: a second custody beside the first]
+        made = _mint_document(w, a, "dispensation", {"terms": party, "to": None, "at": None, FORCE_KEY: degree, WARRANT_MARK["dispensation"]: True},
                               _seat_rung(w, a))
         if not made.subjects:
             return NO_CHANGE
-    nt = _disposal(w, a, party, seat, kind, res.degree if res is not None else None, row) if made is None else None
+    nt = _disposal(w, a, party, seat, kind, degree, row) if made is None else None
     if nt is None and made is None:
         return NO_CHANGE
     # v19 SENTENCE (CRT-030): A SENTENCE OF SERVICE ASKS SOMETHING -- with it goes an order to the man it binds to come to the court's seat, which he answers as any order (`comply`, `evade / defy`).
@@ -1074,7 +1075,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     order = None
     if nt is not None and nt.kind == UNDECLARED_DISPOSAL:
         at = settlement_at(w, place_of(w, a.actor)) or place_of(w, a.actor)     # a territory is nobody's destination: its nearest town (a man on a road: from where he set out)
-        content = {"terms": party, "to": party, "at": at, FORCE_KEY: res.degree if res is not None else None}
+        content = {"terms": party, "to": party, "at": at, FORCE_KEY: degree}
         order = _mint_document(w, a, "dispensation", content, _seat_rung(w, a))
     items = docketed(w, party)
     judge = w.persons.get(a.actor)
@@ -1127,7 +1128,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
 def _verdict_kind(w: "World", party: str, row: Optional[str], degree: Optional[str]) -> Optional[str]:
     """v19 COURT: WHAT A VERDICT DOES, the one call `_eff_determine` asks -- the disposal kind the docketed `row` gives at the band (`kind_at`), `UNDECLARED_DISPOSAL` where the docket names no row,
     `None` where the row names none at this band. v19 SENTENCE: the row is read as it disposes of the charge (`world_q.sentenced_row`), and a court the offence list gives no sentence for it opens nothing."""
-    if row is not None and sentence_kind(charged_offence(w, party), ARRANGEMENTS[row]["authority"]) == "none":
+    if row is not None and charged_offence(w, party) in untried(ARRANGEMENTS[row]["authority"]):
         return None                               # reached by a hand-named court only: `_court_for` names none
     return kind_at(sentenced_row(w, party, ARRANGEMENTS[row]), degree) if row is not None else UNDECLARED_DISPOSAL
 

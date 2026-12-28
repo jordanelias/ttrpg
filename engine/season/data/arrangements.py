@@ -52,7 +52,7 @@ from ..queries.inputs import SIDES   # the stdlib-only record leaf: it imports n
 from . import files
 from .rosters import (
     AUTHORITIES, DEGREE_BANDS, DEGREE_STEP, DIFFICULTY_LEVELS, DISPOSAL_WRITES, ERA_CONDITIONS, GROUNDS, ISSUE_RUNGS, LADDERS, MATTERS,
-    PROCEEDING_FAULTS, PROCEEDING_MOVES, REMIT_ACTS, TENURE_KINDS, in_tenths, is_number, load_yaml, roster,
+    PROCEEDING_FAULTS, PROCEEDING_MOVES, REMIT_ACTS, RESTRAINT_KINDS, TENURE_KINDS, in_tenths, is_number, load_yaml, roster,
 )
 
 
@@ -451,7 +451,7 @@ def kind_at(row: dict, band: str | None = None) -> str | None:
 
 
 #: THE KINDS A SENTENCE MAY STAND IN FOR: a row disposing one of these gives a verdict on a person, where `yield`, `none`, `hold` and `Record` dispose of something else.
-_VERDICT_KINDS = frozenset({"oblige", "detain", "ban"})
+_VERDICT_KINDS = RESTRAINT_KINDS | {"oblige"}
 #: THE ONE DISPOSAL WRITE THE FOLD PERFORMS ITSELF (v19 SENTENCE): a band listing it holds the matter over instead of disposing.
 _ADJOURNS = "docket:adjourned"
 

@@ -754,8 +754,12 @@ def _edges(w, kind, who=PARTY, seat=SEAT):
 
 def _judge_with(w, who=PARTY):
     """v19 SENTENCE: the judge goes to where `who` stands -- custody on a man the judge is not with is a warrant and no edge, so a test about a custody puts them in one place."""
-    edge, = [t for t in w.tenures if t.kind == "contain" and t.subject == DUKE and t.live]
-    edge.object = world_q.place_of(w, who)
+    _move(w, DUKE, world_q.place_of(w, who))
+
+
+def _move(w, who, where):
+    edge, = [t for t in w.tenures if t.kind == "contain" and t.subject == who and t.live]
+    edge.object = where
     w.discard_caches()
 
 

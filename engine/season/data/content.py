@@ -14,9 +14,9 @@ from .verbs import EVENT_KINDS, VERB_TABLE
 from ..gaps import Forbidden, Unspecified
 
 OFFENCES_YAML, ORDER_KINDS_YAML = files.OFFENCES_YAML, files.ORDER_KINDS_YAML
-SENTENCES = ("custody", "ban", "none")   # [JUSTIFIED: 13_content.md D1 -- the two sentences the game can perform today, and CN's "none": that court gives no sentence]
 #: THE TENURE KIND EACH SENTENCE OPENS (v19 SENTENCE); `none` opens none.
 SENTENCE_KINDS = {"custody": DETAIN_KIND, "ban": BAN_KIND, "none": "none"}
+SENTENCES = tuple(SENTENCE_KINDS)   # [JUSTIFIED: 13_content.md D1 -- the two sentences the game can perform today, and CN's "none": that court gives no sentence]
 #: WHICH OF A ROW'S TWO SENTENCES A COURT OF EACH `authorities` MEMBER GIVES; a court of any other (the parties' own) gives neither. [ASSUMPTION; Jordan to correct.]
 SENTENCE_SIDE = {"polity": "civil", "church": "church"}
 _LAW = "X1 -- the offence list and the order kinds are closed shapes; a misspelt key is refused, never skipped"
@@ -119,6 +119,11 @@ def sentence_kind(offence, authority) -> Optional[str]:
     row = next((o for o in offences() if o.id == offence), None)
     side = SENTENCE_SIDE.get(authority)
     return None if row is None or side is None else SENTENCE_KINDS.get(getattr(row, side))
+
+
+def untried(authority: Optional[str]) -> frozenset:
+    """The offences a court of `authority` gives no sentence for."""
+    return frozenset(o.id for o in offences() if sentence_kind(o.id, authority) == "none")
 
 
 def offence_tag(offence) -> Optional[str]:

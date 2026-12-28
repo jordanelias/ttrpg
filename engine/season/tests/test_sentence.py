@@ -15,7 +15,7 @@ from ..loop.effects_information import _court_for
 from ..queries import world_q
 from ..seam.wrappers import sigma
 from ..state.carriers import Act, Claim, Event, Question, Rung, Said, Tenure, View
-from .test_u7_remit import DUKE, JUDGE, OPENS, PARTY, _act, _determine, _fold, _kinds, _open, _world, _wronged
+from .test_u7_remit import DUKE, JUDGE, OPENS, PARTY, _act, _determine, _move, _fold, _kinds, _open, _world, _wronged
 
 VICTIM = "p_other"
 SEEN_HAND = dict(stratum="contested_physical", who=PARTY)
@@ -31,11 +31,6 @@ def _saw_kill(w, holder, when=0):
     w.persons[holder].ledger.append(Claim(f"c_seen_{when}", holder, VICTIM, "seen", Seen(**SEEN_HAND), when, "firsthand", 100, "own"))
 
 
-def _join(w, who, where):
-    edge, = [t for t in w.tenures if t.kind == "contain" and t.subject == who and t.live]
-    edge.object = where
-
-
 def _another_town(w):
     """A second town of the Duke's duchy, so that a person can be on their ground and not with them."""
     w.rungs["S2"] = Rung("S2", "settlement")
@@ -43,25 +38,23 @@ def _another_town(w):
     return "S2"
 
 
-def _decide(row, said, *, present=True, saw_kill=False):
-    """`PARTY` is charged `said` under `row` and the Duke rules; `present`: they stand with him. Returns the world, the determination's Events and the live edges `PARTY` owns by kind."""
+def _decide(row, said, *, present=True):
+    """`PARTY` is charged `said` under `row` and the Duke rules; `present`: they stand with him. Returns the world and the live edges `PARTY` owns by kind."""
     w, d = _world(**JUDGE)
     _wronged(w, DUKE, PARTY)
-    if saw_kill:
-        _saw_kill(w, DUKE)
-    _join(w, PARTY, world_q.place_of(w, DUKE))
+    _move(w, PARTY, world_q.place_of(w, DUKE))
     opened = _fold(w, d, _open("oc", arrangement=row, said=said))
     assert _kinds(opened) == ["case.opened"], _kinds(opened)
     d.witness(mint_token(w, WriteClass.INTERIOR), opened)
     if not present:
         for item in world_q.docketed(w, PARTY):
             item[world_q.DOCKET_VENUE] = "D"   # filed at the Duke's court, as a case opened in play is (`_court_for`)
-        _join(w, PARTY, _another_town(w))      # gone to another town of the duchy: still within the court, not with the judge
+        _move(w, PARTY, _another_town(w))      # gone to another town of the duchy: still within the court, not with the judge
     out = _fold(w, d, _determine("dt"))
     ruled, = [e for e in out if e.kind == "matter.determined"]
     assert ruled.degree in OPENS, ruled.degree
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
-    return w, d, out, {t.kind for t in w.tenures if t.subject == PARTY and t.live and t.kind in ("oblige", "detain", "ban")}
+    return w, d, {t.kind for t in w.tenures if t.subject == PARTY and t.live and t.kind in ("oblige", "detain", "ban")}
 
 
 def _claims_of_ruling(w, who):
@@ -76,9 +69,9 @@ def test_a_verdict_fits_the_charge():
     """A tribunal bars by itself. On a forgery, which the civil list sends to custody, it holds instead; CONTROL: on a charge that is no offence it bars as the row says. And the card the room is shown names
     the same kind the fold opens."""
     forged, confessed = Said(PARTY, "record.forged", True, 100, ()), Said(PARTY, "confession.made", True, 100, ())
-    w, _, _, edges = _decide("tribunal", forged)
+    w, _, edges = _decide("tribunal", forged)
     assert edges == {"detain"}
-    w2, _, _, control = _decide("tribunal", confessed)
+    w2, _, control = _decide("tribunal", confessed)
     assert control == {"ban"}
     for row, said, stake in (("tribunal", forged, "detain"), ("tribunal", confessed, "ban")):
         w, d = _world(**JUDGE)
@@ -90,19 +83,19 @@ def test_a_verdict_fits_the_charge():
 
 def test_custody_on_one_the_judge_is_not_with_is_a_warrant_and_not_a_prison():
     said = Said(PARTY, "record.forged", True, 100, ())
-    w, _, _, edges = _decide("legal_trial", said, present=False)
+    w, _, edges = _decide("legal_trial", said, present=False)
     assert edges == set(), edges
     warrants = [r for _, r in _orders(w) if is_warrant("dispensation", r.subject_matter)]
     assert [r.subject_matter["terms"] for r in warrants] == [PARTY]
     assert not world_q.docketed(w, PARTY), "the matter is decided"
     assert _claims_of_ruling(w, DUKE) >= {PARTY}, "a witness holds that the man was ruled on"
-    held, _, _, edges = _decide("legal_trial", said)                       # CONTROL: the same man, with the judge
+    held, _, edges = _decide("legal_trial", said)                       # CONTROL: the same man, with the judge
     assert edges == {"detain"} and not [r for _, r in _orders(held) if is_warrant("dispensation", r.subject_matter)]
 
 
 def test_a_sentence_of_service_orders_the_man_and_leaves_him_free_to_swear():
     said = Said(PARTY, "record.forged", True, 100, ())
-    w, d, _, edges = _decide("arbitration", said, present=False)
+    w, d, edges = _decide("arbitration", said, present=False)
     assert edges == {"oblige"}
     (rid, order), = [(i, r) for i, r in _orders(w) if r.subject_matter["terms"] == PARTY]      # the summons beside the case names the case
     assert order.subject_matter["to"] == [PARTY] and world_q.order_destination(w, rid) == "S"      # the judge's town: the person lives in another of the duchy
@@ -136,7 +129,6 @@ def _harm(w, verb, kind, actor, subject, to=None):
 def test_a_wound_of_an_accepted_challenge_is_no_wrong():
     """A wound of an accepted challenge opens no case; the same wound of a fight does, and so does a death in a challenge."""
     cases = (("body.changed", "accept", True), ("body.changed", "fight", False), ("person.died", "fight", False), ("person.died", "accept", False))
-    checked = 0
     for kind, verb, excused in cases:
         w, d = _world()
         _holds(w, DUKE, VICTIM, kind)
@@ -144,8 +136,6 @@ def test_a_wound_of_an_accepted_challenge_is_no_wrong():
         _harm(w, verb, kind, PARTY, VICTIM, to=VICTIM if verb == "accept" else None)
         out = _kinds(_fold(w, d, _open("oc", said=Said(VICTIM, kind, True, 100, ()))))
         assert out == (["case.refused"] if excused else ["case.opened"]), (kind, verb, out)
-        checked += 1
-    assert checked == len(cases)
 
 
 def test_what_a_charge_bears_on_is_its_offences_tag():

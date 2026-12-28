@@ -411,13 +411,9 @@ LAPSED_KIND = "matter.lapsed"       # the kind `loop/matter.py`'s lapse pass emi
 
 def _lapse_pairs(w: World) -> list:
     """EVERY `matter.lapsed` EVENT OF THE LOG with the docketing Event it cites (`causes[0]`: the `case.opened` or `petition.carried` that put the item there, `lapsing_items`), `[(lapsed, docketing or None)]`.
-    The log is the record of a lapse (the item is gone from the docket and no stage was written), so this is read from it; `[]` where nothing ever lapsed (the log's own filing by kind, and one pass over it only then)."""
+    The log is the record of a lapse (the item is gone from the docket and no stage was written), so this is read from it; `[]` where nothing ever lapsed (the log's own filing by kind and by id)."""
     lapsed = [e for _, e in w.log.of_kinds((LAPSED_KIND,))]
-    if not lapsed:
-        return []
-    wanted = {c for e in lapsed for c in e.causes}
-    by_id = {e.id: e for e in w.log if e.id in wanted}
-    return [(e, by_id.get(e.causes[0]) if e.causes else None) for e in lapsed]
+    return [(e, event_by_id(w, e.causes[0]) if e.causes else None) for e in lapsed]
 
 
 def _matters_of(w: World, subject) -> tuple:
@@ -602,10 +598,12 @@ def excused_harms(w: World, matter: str) -> frozenset:
         parties = (act.actor, said.get("to"), said.get("subject"))
         if matter not in parties:
             continue
-        (lawful if act.verb == "accept" else wrong).update((e.kind, c.subject) for c in e.changes)
+        hurt = {c.subject for c in e.changes}
         if act.verb == "accept":
-            lawful.update((e.kind, s) for s in parties if s is not None)
-    return frozenset(lawful - wrong)
+            lawful |= hurt | {s for s in parties if s is not None}
+        else:
+            wrong |= hurt
+    return frozenset((WOUND_KIND, s) for s in lawful - wrong)
 
 
 def admitted_kinds(fx, docketed: Optional[dict]) -> Optional[tuple]:
