@@ -403,13 +403,12 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
     readers are the sum (`_deed_grievance`) and the grounds (`dispute_grounds`)."""
     groups: dict = {}
     factors: dict = {}
-    given = None            # NEWS (v19): the releases of a commitment that touch `p`, by their day and telling; read only if one is judged
+    mine = None             # v19 (part 11 §2 step 6): `p` and theirs; read only if a deed is judged
     for c, factor in attributed_deeds(p.ledger, referent, forgiven_since(p, referent)):
-        if c.predicate == RELEASE_KIND:
-            if given is None:
-                given = _released_touching(p)
-            if all(who == c.subject for who in given.get((c.when, c.lap, c.chain), ())):
-                continue        # a commitment given up that was nothing to `p` is news of the man's character, no wrong done to them
+        if mine is None:
+            mine = _theirs(p)
+        if not (_touched(p, c) - {referent}) & mine:
+            continue        # a deed that touched neither `p` nor theirs is news of the man's character (regard reads it), no wrong done to them
         groups.setdefault((c.subject, c.predicate, c.value), []).append(c)
         factors[id(c)] = factor
     if not groups:
@@ -425,12 +424,36 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
             yield claims, wrong * reader._support(claims)[0]
 
 
-def _released_touching(p: Person) -> dict:
-    """`{(when, lap, chain): {what was released}}` of the releases `p` holds word of that touch them: the thing given up is `p`, or something `p` is committed, sworn, seated or tied to (their house, their
-    creed, their lord's seat). A release names both who let go and what was let go (`epistemic.claim_subjects`). [ASSUMPTION; medium; Jordan to correct: `about` them is read only as the thing being them; what
-    a sworn matter is about is not on the claim.]"""
-    mine = {p.id} | {t.object for t in p.tenures if t.live and t.kind in GIVEN_UP_KINDS}
-    return {day: hit for day, what in _filed(p.ledger).releases.items() if (hit := what & mine)}
+def _theirs(p: Person) -> set:
+    """`p` AND THEIRS (part 11 §2 step 6), as their own state names them: themself; what a live tie of theirs reaches (a seat or thing held, a house or cause committed to, a seat sworn to, a tie, a knot, kin);
+    kin their ledger names; the holder of a seat they are sworn to; and, for a seat-holder, those they know to have sworn (`duty.taken`). Person-side (AX-2).
+    [ASSUMPTION; medium; Jordan to correct: their house is the faction itself, not every man of it.]"""
+    mine = {p.id} | {t.object for t in p.tenures if t.live and (t.kind in GIVEN_UP_KINDS or t.kind == "kin")}
+    kin, sworn = _filed(p.ledger).kin_and_sworn
+    mine |= kin | {h for t in p.tenures if t.sworn and t.live for h in holders_named(p.ledger, t.object)}
+    if any(t.kind == "hold" and t.live for t in p.tenures):
+        mine |= sworn
+    return mine
+
+
+def _touched(p: Person, c) -> set:
+    """WHOM OR WHAT THE DEED CLAIM `c` RECORDS IT TOUCHED, the doer among them: the subjects of the claims of its kind, day and telling (what was changed or given up; a paired deed's patient);
+    the one the doer was seen to act on (`deed_counterparty`); `p`, where the deed was done to the claim's holder; and whom a paper so named is addressed to or about, where `p` holds what it says.
+    A claim that records none of these touched nobody `p` can name. Person-side (AX-2)."""
+    filed = _filed(p.ledger)
+    hit = set(filed.days.get((c.predicate, c.when, c.lap, c.chain), ()))
+    who = deed_counterparty(c, filed.seen)
+    if who is not None:
+        hit.add(who)
+    if done_to_holder(c):
+        hit.add(p.id)
+    for rid in hit & filed.papers.keys():
+        for d in filed.papers[rid]:
+            said = content_said(d) or {}
+            hit.update(addressees_of(said))
+            if isinstance(said.get(ABOUT_KEYS.get(content_kind(d))), str):
+                hit.add(said[ABOUT_KEYS[content_kind(d)]])
+    return hit
 
 
 class GrievanceParts(NamedTuple):
@@ -733,12 +756,27 @@ class _Filed:
         self.recent: dict = {}             # `recent_claims`' answers, by the window
 
     @functools.cached_property
-    def releases(self) -> dict:
-        """`{(when, lap, chain): the subjects of the release claims of that day and telling}`: who let go, and what was let go."""
+    def days(self) -> dict:
+        """`{(kind, when, lap, chain): the subjects of the deed claims of that kind, day and telling}`: with the doer among them, whom the deed touched."""
         out: dict = {}
         for c in self.claims:
-            if c.predicate == RELEASE_KIND:
-                out.setdefault((c.when, c.lap, c.chain), set()).add(c.subject)
+            if is_deed(c):
+                out.setdefault((c.predicate, c.when, c.lap, c.chain), set()).add(c.subject)
+        return out
+
+    @functools.cached_property
+    def kin_and_sworn(self) -> tuple:
+        """`(kin named, those known to have sworn)`, the holder's own untold claims."""
+        own = [c for c in self.claims if not c.chain]
+        return ({c.subject for c in own if c.predicate == BOND_STEM + "kin" and c.value is True}, {c.subject for c in own if c.predicate == DUTY_TAKEN})
+
+    @functools.cached_property
+    def papers(self) -> dict:
+        """`{record: [its content claims]}`."""
+        out: dict = {}
+        for c in self.claims:
+            if content_kind(c) is not None:
+                out.setdefault(c.subject, []).append(c)
         return out
 
     @functools.cached_property
