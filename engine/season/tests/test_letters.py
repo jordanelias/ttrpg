@@ -413,4 +413,6 @@ def test_the_dead_s_own_lord_is_told_and_an_heir_takes_up_his_wrong():
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     died = next(e for e in out if e.kind == "person.died")
     assert "p_mid" in EP.told_of(w, died)
+    w.estates[DUKE] = {"tick": 0, "objects": ("rec:gone",), "bound": (), "quarrel": None}      # a paper destroyed since the death is nobody's to inherit
+    assert world_q.estates_named(w, w.persons["p_low"]) == ()
     assert [c for c in w.persons["p_low"].ledger if c.subject == "p_other" and c.predicate == "record.forged"], w.persons["p_low"].ledger

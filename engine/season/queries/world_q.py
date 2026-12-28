@@ -9572,7 +9572,7 @@ def inherited_from(w: World, actor: Optional[str], obj: str) -> Optional[str]:
     lives to take it, holds the head seat of a house whose seat the dead man held (v19: it goes back to the house). ONE PREDICATE, TWO
     READERS, `may_claim`'s shape: `loop/predicates.py::_req_succeed` asks it before the write and `_eff_succeed` again inside it, so the two cannot
     disagree. The gate's own `T-m` admits a person opening his own `hold` on a non-seat object; this is what makes the estate his to open."""
-    if actor is None or hold_force(w, obj) is not None:
+    if actor is None or w.class_of(obj) is None or hold_force(w, obj) is not None:      # v19: a paper destroyed since is nobody's to inherit
         return None
     for dead in sorted(w.estates):
         objects = w.estates[dead]["objects"]
