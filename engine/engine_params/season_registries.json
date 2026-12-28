@@ -384,18 +384,6 @@
             "consequence": 1.0,
             "authority": 1.0,
             "solidarity": 1.0
-          },
-          "age_of_faith": {
-            "evidence": 1.0,
-            "consequence": 0.8,
-            "authority": 1.4,
-            "solidarity": 1.0
-          },
-          "mercantile": {
-            "evidence": 1.0,
-            "consequence": 1.4,
-            "authority": 0.8,
-            "solidarity": 1.0
           }
         },
         "constitutions": {
@@ -484,19 +472,12 @@
             "unrest": 0.75,
             "gravity": 0.25,
             "care_want": 0.3
-          },
-          "schism": {
-            "turns": 0,
-            "unrest": 0.25,
-            "gravity": 0.5,
-            "care_want": 0
           }
         },
         "strife_of": {
           "civil_war": "war",
           "foreign_war": "war",
-          "dearth": "famine",
-          "schism": "schism"
+          "dearth": "famine"
         }
       },
       "disposal": {
@@ -854,7 +835,6 @@
             "oath",
             "debt",
             "rumour",
-            "state_of_realm",
             "construal"
           ],
           "disposes": "none",
@@ -898,7 +878,6 @@
           "admits": [
             "deed",
             "rumour",
-            "state_of_realm",
             "oath"
           ],
           "disposes": "none",
@@ -6186,7 +6165,15 @@
           "compatible_with": {},
           "creed": {
             "mood": "OUGHT",
-            "predicate": "carries the creed of"
+            "predicate": "carries the creed of",
+            "poles": {
+              "Church of Solmund": {
+                "solmund_orthodoxy": 1
+              },
+              "Restoration Movement": {
+                "einhir_restoration": 1
+              }
+            }
           }
         },
         "role_templates": {
@@ -6899,6 +6886,14 @@
             "regard",
             "declared",
             "beneficiary"
+          ]
+        },
+        "faith_creeds": {
+          "source": "ED-WR-0117 (3); workplan v19 part 10, DIVIDED TOWNS: the faith's two rival creeds, Solmund's and the Einhir's. [PROVISIONAL, the director to correct: the faith first]",
+          "open": false,
+          "values": [
+            "solmund_orthodoxy",
+            "einhir_restoration"
           ]
         },
         "held_readings": {
@@ -7664,13 +7659,6 @@
               "bears_on": "fact"
             },
             {
-              "id": "state_of_realm",
-              "carrier": "strife_reading",
-              "brings": "anyone_in_realm",
-              "cost": "none",
-              "bears_on": "fact"
-            },
-            {
               "id": "confession",
               "carrier": "Record:confession",
               "brings": "bench_or_questioner",
@@ -8142,14 +8130,13 @@
         "era_conditions": {
           "source": "v16 B38.57 (`30_WR_A_the_era_is_a_named_period`, \"The resolution, decided\" 2): what is the matter with the realm, as the era reads it. Read by `data/rosters.py::ERA_CONDITIONS`.",
           "cite": "ED-WR-0066",
-          "note": "THE KINDS an era may hold (`queries/world_q.py::Era.conditions`): since v17 S4 the kinds of `world_q.troubles` that stood at any point inside it, `hunger` excepted. `contested`, `civil_war`, `foreign_war`, `occupation`, `dearth` and `hunger` are each read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` has none yet. `troubled` is no trouble of `troubles`: only a person's marker reads it, from their ledger (`person_q.era_known`). THE ERA ITSELF is cut by the peace rule and nothing else (`world_q._peace_cuts`): only a war ends a peace.",
+          "note": "THE KINDS an era may hold (`queries/world_q.py::Era.conditions`): since v17 S4 the kinds of `world_q.troubles` that stood at any point inside it, `hunger` excepted. `contested`, `civil_war`, `foreign_war`, `occupation`, `dearth` and `hunger` are each read by their own row of `world_q.ERA_CONDITION_READERS`. `troubled` is no trouble of `troubles`: only a person's marker reads it, from their ledger (`person_q.era_known`). THE ERA ITSELF is cut by the peace rule and nothing else (`world_q._peace_cuts`): only a war ends a peace.",
           "values": [
             "troubled",
             "contested",
             "civil_war",
             "foreign_war",
             "occupation",
-            "schism",
             "dearth",
             "hunger"
           ]

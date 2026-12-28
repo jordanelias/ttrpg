@@ -118,7 +118,7 @@ def _arm(mp) -> None:
 
 
 #: WOUNDS: seeds read beside `FINDING_SEED` for the road to a court, which any one season may not offer: it is read over them together, not on one picked seed.
-ROAD_SEEDS = (2, 3)
+ROAD_SEEDS = (2, 3, 4)   # FIXTURE EDIT, NAMED (v19 TWO STANDS): the second stance moves the season and seeds 2 and 3 offer nobody a road to a court; one more is read with them
 
 
 def test_the_re_read_table_is_the_choosers(season_one):

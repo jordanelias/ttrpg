@@ -43,7 +43,7 @@ from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's 
 from ..data.requires import (SPELL_STEM, 
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
-from ..data.rosters import (MATERIALS, territory_id_of,
+from ..data.rosters import (FAITH_CREEDS, MATERIALS, territory_id_of,
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
@@ -71,6 +71,7 @@ from .person_q import doubted, paper_read, peace_letters, posted_claims      # v
 from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
 from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
+from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
 from .person_q import heard_dead
 from .person_q import RELEASE_KIND
 from .person_q import own_station
@@ -2159,6 +2160,22 @@ def material_map(w: World, pid: str) -> Optional[str]:
         if (without_material(w, town, "iron") is None) if holds else levels["iron"] != "none":
             words.append("a smithy offers arms")
     return "map: " + " · ".join(words)
+
+
+def creed_shares(w: World, town: str) -> dict:
+    """v19 DIVIDED TOWNS (`ED-WR-0117` (3)): `{creed: share}` of `town`'s townspeople (crowds of one descent, by weight; never a named person or a guard) who stand for that one
+    of the faith's two creeds (`rosters.yaml: faith_creeds`) alone; `{}` where no crowd lives there. To STAND FOR a creed is `person_q.stands_for`'s `stands` reading (3 or more
+    of 5); a creed a crowd does not store is not a stand against it, and a crowd that stands for both is on neither side. Derived on each call, stored nowhere."""
+    crowds = [p for pid, home in residence_of(w).items() if settlement_at(w, home) == town and (p := w.persons.get(pid)) is not None and p.is_cohort and p.heritage is not None]
+    total = sum(p.weight for p in crowds)
+    sides = [(p.weight, FAITH_CREEDS.intersection(stands_for(p, "stands"))) for p in crowds]
+    return {} if not total else {creed: sum(n for n, stood in sides if stood == {creed}) / total for creed in FAITH_CREEDS}
+
+
+def creed_divide(w: World, town: str) -> float:
+    """v19 DIVIDED TOWNS: HOW DIVIDED `town` IS BETWEEN THE TWO CREEDS, eight times one share times the other (`creed_shares`): 2 for an even split, 0 where all agree."""
+    shares = creed_shares(w, town)
+    return 8 * math.prod(shares.values()) if shares else 0.0
 
 
 def harvest_tick(w: World, tick: Optional[int] = None) -> Optional[int]:
@@ -5862,9 +5879,8 @@ def opinion_of(w: World, p: Person, faction: str) -> float:
     and none is guessed. An EMERGED creed (B21b.08) is one: it expects nothing and engages no pole, so its opinion
     is the regard term alone (`faction_regarded`: its founder, the creed's subject, and the members his ledger names).
 
-    [ASSUMPTION; medium; Jordan to correct; revert: the entry's own wording, a SUM of the three terms'
-    inputs rather than the affiliation and regard MEANS: a term then leaves `[-1, +1]` with the number
-    of poles or regarded persons] The affiliation and regard terms are MEANS, so each stays on `[-1, +1]`."""
+    The affiliation term is a SUM over the poles, held within `[-1, +1]` (v19 TWO STANDS); the regard term is a MEAN. [ASSUMPTION; medium; Jordan to correct; revert: the regard term a
+    sum too]"""
     name = FACTION_BY_PROP.get(faction)
     if name is None and not (faction in w.propositions and faction in faction_props(w)):
         raise Unspecified(f"{faction!r} is not a faction's Proposition", "rosters.yaml: factions",
@@ -12203,9 +12219,8 @@ def _hardship_closes(kind: str) -> Callable:
 
 
 #: B38.59: THE ONE TABLE OF THE ERA'S NAMED CONDITIONS, `{condition: (opens(e, a, rd) -> Opening | None, closes(e, a, rd) -> (matter, ...))}`, read by
-#: `_reader_marks` over the log in order (`rd.memo` carries what a row remembers). `troubled` has no row (no trouble of `troubles` is it; `person_q.era_known` reads it from a ledger). `schism` has none
-#: (`faction_q.influence_rung` exists now; no row reads a schism from it yet), so it reads `n/a`, never absent
-#: (`era_condition_na`). `minority` is a rule standing, B39's. A-86's conversion turn needs B38.17's `creed_bodies` and is not read here.
+#: `_reader_marks` over the log in order (`rd.memo` carries what a row remembers). `troubled` has no row (no trouble of `troubles` is it; `person_q.era_known` reads it from a ledger). Any other member with no row
+#: reads `n/a`, never absent (`era_condition_na`). `minority` is a rule standing, B39's. A-86's conversion turn needs B38.17's `creed_bodies` and is not read here.
 ERA_HUNGER = "hunger"                  # one settlement's: read, and never an era's cut
 ERA_CONDITION_READERS = {
     "contested": (_contested_opens, _contested_closes),
@@ -12254,7 +12269,7 @@ def _reader_marks(w: World, rd: _StrifeReading):
 
 #: S3c: the kinds of trouble that are MAJOR: while one stands the realm does not enter peace and the game does not end (v17 S4, S8; only a war ENDS a
 #: standing peace, `COORD/20_reconciled.md` N4). `troubled` by itself is not major; a hardship of one place is not.
-MAJOR_TROUBLES = ("contested", "civil_war", "foreign_war", "occupation", "dearth", "schism")
+MAJOR_TROUBLES = ("contested", "civil_war", "foreign_war", "occupation", "dearth")
 for _c in MAJOR_TROUBLES:
     require_member(_c, ERA_CONDITIONS, f"major trouble {_c!r} is not in the roster", "B38.59", law="rosters.yaml -- era_conditions")
 del _c

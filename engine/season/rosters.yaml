@@ -2937,9 +2937,10 @@ rosters:
     # (an EMERGED faction), with no threshold, counter or stored entity; membership is the existing `commit`. Loaded by
     # `data/rosters.py::FACTION_CREED`, which refuses any key but these two and an optional third. B38.14 (`20_NARRATIVE_D` edit 1):
     # `poles: {<faction>: {<affiliation>: -1 | 1}}` -- the affiliation poles a faction's creed stands on (sign only, the `affiliation_engagement`
-    # cells' own rule), loaded and refused beside `head_seat`; `queries/world_q.py::engaged_poles` appends them to the goal pairs. This file
-    # writes no content: no faction carries one yet. [ASSUMPTION; medium; Jordan to correct; revert: drop the `poles` key, the goal pairs alone]
-    creed: {mood: OUGHT, predicate: "carries the creed of"}
+    # cells' own rule), loaded and refused beside `head_seat`; `queries/world_q.py::engaged_poles` appends them to the goal pairs.  [ASSUMPTION; medium; Jordan to correct; revert: drop the `poles` key, the goal pairs alone]
+    # v19 TWO STANDS: the Church stands publicly for Solmund's faith (the director's November stances), the Restoration for the old faith. [ASSUMPTION; the Restoration's, Jordan to correct; held back from ratification]
+    creed: {mood: OUGHT, predicate: "carries the creed of",
+            poles: {"Church of Solmund": {solmund_orthodoxy: 1}, "Restoration Movement": {einhir_restoration: 1}}}
 
   role_templates:
     source: "`systems/factions/reference/faction_canon_v30.md` §4 'Role Templates and Expected Convictions', per PP-686 §3.3.1 over the PP-684 13-Conviction taxonomy."
@@ -4269,6 +4270,11 @@ rosters:
       in place of its subject; a row with no such person reads the subject. Not shipped: `declared` is (B98.16 read it and withheld the flip).
     values: [legacy, regard, declared, beneficiary]
 
+  faith_creeds:
+    source: "ED-WR-0117 (3); workplan v19 part 10, DIVIDED TOWNS: the faith's two rival creeds, Solmund's and the Einhir's. [PROVISIONAL, the director to correct: the faith first]"
+    open: false
+    values: [solmund_orthodoxy, einhir_restoration]
+
   held_readings:
     source: >-
       B38.01 (`20_NARRATIVE_A_stands_for` edit 1, ED-WR-0056): which test of a stored affiliation intensity counts as HOLDING it.
@@ -5030,7 +5036,6 @@ rosters:
       - {id: law,            carrier: "Record:decree",   brings: anyone,                cost: disclosure, bears_on: fact}
       - {id: treaty,         carrier: "Record:covenant", brings: party,                 cost: disclosure, bears_on: fact}
       - {id: rumour,         carrier: "Claim:hearsay",   brings: holder,                cost: low_weight, bears_on: fact}
-      - {id: state_of_realm, carrier: strife_reading,    brings: anyone_in_realm,       cost: none, bears_on: fact}
       - {id: confession,     carrier: "Record:confession", brings: bench_or_questioner, cost: none, bears_on: fact}
       # B25.17 (IS-B2-SC-07 step 1): a construal a party holds -- the Proposition a `construe` minted (`prop:<act id>`), cited by its id beside the writ that carries the terms. Its carrier
       # suffix is the VERB THAT MINTED IT (`world_q.minting_verb`), as a Record's is its kind: `data/rosters.py::PROPOSITION_MATTER` reads it, `world_q.matter_of_proposition` asks it.
@@ -5458,9 +5463,9 @@ rosters:
     note: >-
       THE KINDS an era may hold (`queries/world_q.py::Era.conditions`): since v17 S4 the kinds of `world_q.troubles` that stood at any point inside it,
       `hunger` excepted. `contested`, `civil_war`, `foreign_war`, `occupation`, `dearth` and `hunger` are each read by their own row of
-      `world_q.ERA_CONDITION_READERS`; `schism` has none yet. `troubled` is no trouble of `troubles`: only a person's marker reads it, from their ledger
+      `world_q.ERA_CONDITION_READERS`. `troubled` is no trouble of `troubles`: only a person's marker reads it, from their ledger
       (`person_q.era_known`). THE ERA ITSELF is cut by the peace rule and nothing else (`world_q._peace_cuts`): only a war ends a peace.
-    values: [troubled, contested, civil_war, foreign_war, occupation, schism, dearth, hunger]
+    values: [troubled, contested, civil_war, foreign_war, occupation, dearth, hunger]
 
   strand_link_rules:
     source: >-

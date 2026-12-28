@@ -107,6 +107,10 @@ lanes:
         added: 1
         behaviour: >-
           A plea a person has put to a seated holder waits on them and stops their days once, whether or not any row of their offer answers it.
+      - batch: v19 DIVIDED TOWNS (2026-12-28)
+        added: 1
+        behaviour: >-
+          A town is divided between the faith's two creeds only where its townspeople stand on both sides; a creed a crowd does not hold is no stand against it.
   engine:
     base: 1017
     warrants: []
