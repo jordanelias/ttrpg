@@ -22,7 +22,8 @@ from typing import Optional
 
 from engine.dice_engine.fmath import ltr_sum
 from .files import GEOGRAPHY_YAML
-from .rosters import FOREIGN_CAST, load_yaml, settlement_rung_id, territory_rung_id
+from ..gaps import Unspecified
+from .rosters import FOREIGN_CAST, MATERIAL_LEVELS, MATERIALS, load_yaml, settlement_rung_id, territory_rung_id
 
 _CACHE: Optional[dict] = None
 
@@ -36,8 +37,22 @@ def geography() -> dict:
     return _CACHE
 
 
+def material_levels() -> dict:
+    """v19 MATERIALS: `{territory code: {material: level}}`, the file's `wood` and `iron` per province. A row lacking one, or naming a level `material_levels` does not
+    hold, is refused: nothing about a territory's wood or iron is defaulted."""
+    out: dict = {}
+    for code, row in (geography().get("provinces") or {}).items():
+        out[code] = {m: row.get(m) for m in MATERIALS}
+        bad = {m: v for m, v in out[code].items() if v not in MATERIAL_LEVELS}
+        if bad:
+            raise Unspecified(f"territory {code} gives {bad} -- every province states {list(MATERIALS)} as one of {list(MATERIAL_LEVELS)}", "valoria_geography_v30.yaml",
+                              needs="a `wood:` and an `iron:` line under the province", law="ED-SE-0105")
+    return out
+
+
 def load() -> dict:
-    """`data.load_all`'s handle on this loader: read the file now. The same cache `geography()` fills."""
+    """`data.load_all`'s handle on this loader: read the file now, refusing a province with no wood or iron level. The same cache `geography()` fills."""
+    material_levels()
     return geography()
 
 

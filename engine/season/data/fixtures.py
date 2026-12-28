@@ -24,7 +24,7 @@ from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
 from ..gaps import Forbidden, Ungraded, Unspecified
 from .arrangements import CONTEXT      # B51.01: the keys of `context.constitutions` are `default_constitution`'s arms
 from .geography import geography, ruins
-from .rosters import CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, roster, roster_list, roster_map, table
+from .rosters import CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, WORKS_NEEDS, roster, roster_list, roster_map, table
 
 class Fixtures:
     """S42.2.1: never invent a constant. Inject it, declare it a harness fixture at
@@ -178,14 +178,12 @@ def _load_capacity_floor() -> dict:
 
 def _load_works_cost() -> dict:
     """v9 IN-28 (`H-166` limit 1): `rosters.yaml: works_cost.costs`, `{plan kind: {matter kind:
-    amount}}` -- what `found`/`build` charge the works' rung (the row says why, and why it is keyed
-    ONE way, not on `site_kinds` in both directions: a plan kind with no row has no price and is
-    refused). The checks are the ones a cost table can fail silently: a key no ladder or site roster
+    amount}}` -- what `found` charges the works' rung (the row says why, and why it is keyed
+    ONE way: a plan kind with no row has no price and is
+    refused). The checks are the ones a cost table can fail silently: a key no ladder roster
     carries (a price for nothing), an empty cell or a non-positive amount (a place that rises for
     free, which is the defect this table exists to close), a matter kind no registry row carries."""
-    return _check_works_cost(roster_map("works_cost", "costs"),
-                             set(roster("rung_kinds")) | set(roster("site_kinds")),
-                             set(roster("matter_kinds")))
+    return _check_works_cost(roster_map("works_cost", "costs"), set(roster("rung_kinds")), set(roster("matter_kinds")))      # `found` alone pays, and it founds rungs
 
 
 def _check_works_cost(costs, plans: set, mk: set) -> dict:
@@ -196,7 +194,7 @@ def _check_works_cost(costs, plans: set, mk: set) -> dict:
     if set(costs) - plans:
         raise Forbidden(
             f"works_cost prices plan kind(s) no roster carries: {sorted(set(costs) - plans)}",
-            "rosters.yaml", needs="a `rung_kinds` or `site_kinds` member, or drop the row",
+            "rosters.yaml", needs="a `rung_kinds` member, or drop the row",
             law="S42.2.1 -- a table keyed past its own roster answers for a kind nobody declared")
     for plan, cell in costs.items():
         if not isinstance(cell, dict) or not cell or set(cell) - mk or any(
@@ -223,17 +221,17 @@ def _load_site_endowment() -> dict:
 def _check_site_endowment(uniform, ground, override, kinds: set, settled: dict, provinces: set, ruins: frozenset = frozenset()) -> dict:
     """`_load_site_endowment`'s refusals, with the rosters and the map passed in so a test can plant each one (`_check_works_cost`'s precedent,
     §0.1 pt 3). `settled` is `{settlement code: its territory}` and `provinces` the geography's territory codes. A territory holding a settlement with no `ground` row is UNGRADED (a place
-    nothing says what to make of: a missing row is not an empty endowment); an empty list is UNGRADED; a kind outside `site_kinds`, or a
+    nothing says what to make of: a missing row is not an empty endowment); `[]` is a place whose ground yields nothing; a kind outside `site_kinds`, or a
     `ground` key no geography territory carries, or an override key no settlement carries, is FORBIDDEN (a table keyed past its own roster). Returns
     the validated copy, every list a tuple."""
     territories = set(settled.values())
     lists = {"uniform": uniform, **{f"ground[{t}]": v for t, v in ground.items()}, **{f"settlement[{c}]": v for c, v in override.items()}}
     for name, kinds_listed in lists.items():
-        if not isinstance(kinds_listed, (list, tuple)) or not kinds_listed:
+        if not isinstance(kinds_listed, (list, tuple)):
             raise Ungraded(
-                f"site_endowment.{name} is {kinds_listed!r}: an endowment is a non-empty list of site kinds", "rosters.yaml",
-                needs="one site kind per Site the place is given, at least one",
-                law="CP-T08-02 -- a place endowed with nothing is a settlement that produces nothing; an empty list is refused, not a choice")
+                f"site_endowment.{name} is {kinds_listed!r}: an endowment is a list of site kinds", "rosters.yaml",
+                needs="one site kind per Site the place is given, or `[]` where its ground produces nothing",
+                law="CP-T08-02 -- a missing row is not an empty endowment; v19 MATERIALS: a mining or timber territory's ground yields no counted goods, so `[]` is its row")
         if set(kinds_listed) - kinds:
             raise Forbidden(
                 f"site_endowment.{name} names site kind(s) no roster carries: {sorted(set(kinds_listed) - kinds)}", "rosters.yaml",
@@ -290,6 +288,11 @@ WORKS_COST = _load_works_cost()
 SITE_ENDOWMENT = _load_site_endowment()
 
 
+def works_plans(fixtures: "Fixtures") -> set:
+    """The plans some works can make: `found`'s priced plans and `build`'s (`works_needs`). The one reading both works minters refuse by."""
+    return {*(fixtures.get("works_cost") or {}), *WORKS_NEEDS}
+
+
 def endowment_for(fixtures: "Fixtures", sid: str, territory: str) -> tuple:
     """B12a.51: THE ONE READER of `rosters.yaml: site_endowment` -- the producing Site kinds settlement `sid` (a geography code) in
     `territory` is given, one Site per entry, in minting order. `endowment_mode` `uniform` (the control) is the `uniform` list at every
@@ -299,7 +302,8 @@ def endowment_for(fixtures: "Fixtures", sid: str, territory: str) -> tuple:
     if mode == "uniform":
         return () if ruin else SITE_ENDOWMENT["uniform"]
     if mode == "ground":
-        return SITE_ENDOWMENT["settlement"].get(sid) or (() if ruin else SITE_ENDOWMENT["ground"][territory])
+        own = SITE_ENDOWMENT["settlement"].get(sid)            # `[]` is an override too: a place whose ground yields nothing
+        return own if own is not None else (() if ruin else SITE_ENDOWMENT["ground"][territory])
     raise Forbidden(
         f"endowment_mode {mode!r} is no arm", "data/fixtures.py", needs="`uniform` (the control) or `ground`",
         law="CP-T08-02 -- an arm outside the two is refused, never read as the control")
@@ -722,10 +726,9 @@ DEFAULT_FIXTURES = Fixtures(
     # kind for the second, so it is `default_store_kind`'s shape: declare, default, sweep.
     # `return_amount` takes `default_transfer_amount` above (one unit back per default unit given),
     # so no second new fixture. `salt` because it is a STOCKED kind other than `kind`'s default
-    # (`rosters.yaml: site_yield`: harbours yield grain and salt). ARMS: `salt` (shipped) · `timber` (the
-    # other stocked family, a seam's) · `coin` (THE CONTROL: registered, produced by no site and held by no
+    # (`rosters.yaml: site_yield`: harbours yield grain and salt). ARMS: `salt` (shipped) · `coin` (THE CONTROL: registered, produced by no site and held by no
     # rung, so the second side reads 0 and every exchange refuses). REVERT: delete this fixture with IN-33.
-    default_return_kind="salt",        # `H-58`, swept salt / timber / coin
+    default_return_kind="salt",        # `H-58`, swept salt / coin
     # v10 CR-23 / `H-243` (M17 taken (a), [ASSUMPTION; medium; Jordan to correct; revert: `off`]): WHEN A
     # LARDER'S STOCK REACHES THE SEATS OVER IT. MATTER's last actorless `stores` write to a rung in the
     # barrier carries `(rung, "stores:<default_store_kind>", units after)` -- at `crossing` only when
@@ -853,11 +856,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-525 -- `site: Fixtures arrival_report`, graded `assumption`; the source ships the arm `off` and names neither a setter nor a reading that flips it, so it is injected at the control and swept off / on]
     arrival_report="on",               # `H-525`, swept off (control) / on (SHIPPED, B98.25's flip)
     # B12a.51 (`07_SE_ground_and_granaries` §4 (b), CP-T08-02): WHICH PRODUCING SITES A SETTLEMENT IS ENDOWED WITH at the world's making
-    # (`boot/realm.py::build_realm`'s site loop, through `endowment_for`, which reads `rosters.yaml: site_endowment`). `uniform` places `harbour` and `seam`
-    # at every settlement (today's placement, B12a.51's control); `ground` places each territory's own row.
+    # (`boot/realm.py::build_realm`'s site loop, through `endowment_for`, which reads `rosters.yaml: site_endowment`). `uniform` places `harbour`
+    # at every settlement (B12a.51's control); `ground` places each territory's own row.
     # [ASSUMPTION; medium; Jordan to correct; revert: `endowment_mode: uniform`]
     # B12a.54 FLIPPED IT to `ground` (a declared HASH MOVER): each territory's own row of `site_endowment` is the placement. `uniform` is THE CONTROL, the arm the
-    # flip came from (`harbour` and `seam` at every settlement; the realm hash and Site ids of B12a.53's tree byte for byte). Revert: `uniform`.
+    # flip came from (`harbour` at every settlement). Revert: `uniform`.
     # [JUSTIFIED: engine/season/hole_register.yaml H-526 -- `site: Fixtures endowment_mode`, graded `assumption`; CP-T08-02 gives the arm and no territory's row, so the arm is injected and swept uniform (control) / ground (SHIPPED)]
     endowment_mode="ground",           # `H-526`, swept uniform (control) / ground (SHIPPED, B12a.54's flip)
     # B22.17 (`07_SE_campaign_supply_and_muster` (f); R-SE-35): WHICH TRAINING SITES A SETTLEMENT IS GIVEN AT THE WORLD'S MAKING (`boot/realm.py::build_realm`'s mint, through `training_for`,
@@ -1314,12 +1317,6 @@ DEFAULT_FIXTURES = Fixtures(
     # the batch's flip item sets it, once its gate reads (`16_PESSIMIST_FI_A` edits 1-3), so `newest` stays the shipped arm here.
     # [JUSTIFIED: engine/season/hole_register.yaml H-196 -- the slant arm; no document says which claim a teller chooses to pass on, so the readings are declared and swept newest / valence / unshared / unshared_first]
     said_slant="newest",               # `H-196`, swept newest (control, SHIPPED) / valence / unshared / unshared_first
-    # v11 CR-29, A-32. WHETHER NEWS OF A SEAT CHANGE TRAVELS BY KIND: `realm` (SHIPPED) leaves the tenure-kind news
-    # (`rosters.yaml: seat_news_kinds`) at the reach `witness_channels.event_reach` gives it; `local` lifts it from the
-    # `reach` channel, so it reaches a person only by presence, jurisdiction and telling (`epistemic._ch_reach`,
-    # `rosters.yaml: seat_news_arms`). A measurement arm, B of A-32, not a design.
-    # [JUSTIFIED: A-32 -- ruled: one reach row for seat changes at `realm` ships, and `local` is kept as the tested alternative, so both are declared and swept realm / local]
-    seat_news="realm",                 # A-32, swept realm (SHIPPED) / local (arm B)
     # v12 B34.24 (`16_PESSIMIST_GO` §2). WHO HAS HEARD WHO HOLDS A SEAT A GOAL NAMES, AT BUILD: for each seat a loaded goal's `seat_holders`
     # lists, each person the seat news reaches (`boot/realm.py::seed_seat_news`) holds its claims only on one keyed draw against his class's
     # chance (`holder_known_class`): `same_settlement` (he lives in the settlement the seat's holder lives in), `same_faction_or_goal` (his own
@@ -1468,7 +1465,7 @@ DEFAULT_FIXTURES = Fixtures(
     # B26.13 (`14_VERBS_MATERIAL_E` §3): `reconstruct` LEAVES THE HOLD. Its winning bands deposit the conclusion to its maker (`loop/witness.py`, a `concluded:<kind>` claim in his
     # ledger, the act's product), and it forms only where his own ledger names a doer (`decision/options.py::opening_set` declines a subject with no conclusion), so no formed act is a
     # still scene. [ASSUMPTION; medium; Jordan to correct: a ledger deposit counts as the product B26.06's rule asks for; revert: add `reconstruct` back.]
-    withheld_verbs=("craft", "thread_read"),   # `H-156`, swept ("craft", "thread_read") (SHIPPED, B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2) / ("craft",) / ("destroy_record", "craft", "reconstruct", "thread_read") (control: the burning held out, B26.09's state); `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ships withheld so the season is EQUAL at shipped, each flip a separate declared mover
+    withheld_verbs=("thread_read",),   # `H-156`, swept ("thread_read",) (SHIPPED; v19 MATERIALS deleted `craft`) / ("destroy_record", "reconstruct", "thread_read") (control: the burning held out, B26.09's state); was B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2
     # `H-356` (v11 CR-55). HOW MANY SEASONS AFTER ITS OWN A DOCKET ITEM MAY BE HELD BEFORE MATTER LAPSES IT
     # (`matter.lapsed`, `loop/matter.py`; age read off the item's docketing Event or Date by
     # `queries/world_q.py::lapsing_items`, nothing stored). An item whose party has died, whose venue
@@ -2251,17 +2248,13 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `None`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-559 -- site: Fixtures upkeep_lead, graded `assumption`; the card names the dial and no value, so it is injected and swept None / 1 / 2, shipped off]
     upkeep_lead=None,                 # `H-559`, swept None (control, SHIPPED) / 1 / 2
-    # B12c.21 (`14_VERBS_MATERIAL_C` §3 (d)). WHAT A FOUNDING OR A BUILDING CONSUMES OF ITS STAKE, BY BAND: per-mille of the plan's `rosters.yaml: works_cost`, per matter kind, rounded UP to whole units
-    # (`loop/effects_founding.py::_cost`, the one reader). For `found` the share of the stake CONSUMED: at a winning band the rest is CARRIED two-sided into the new Rung, so the payer always puts down the
-    # whole price and the band decides how much of it arrives; at Failure the share is lost and nothing is founded. For `build` the share CONSUMED, one-sided: under 1000 a band that builds cheap,
-    # over it an overrun, at Failure a loss with no Site. A payer that cannot meet a band's total declines (`found.refused` / `build.refused`), except a `Partial` it cannot meet, which is priced as
-    # `Failure`. It scales the stake CONSUMED, a different quantity from `task_fraction`'s share of an effect (U1 §3 "cost / price"), so it is the rows' own content table, not a second share table.
-    # A band the table names no share for declines: THE CONTROL is `found` 0 and `build` 1000 at the three winning bands and no `Failure` row (refused), which is the arithmetic before the draw.
+    # B12c.21 (`14_VERBS_MATERIAL_C` §3 (d)). WHAT A FOUNDING CONSUMES OF ITS STAKE, BY BAND: per-mille of the plan's `rosters.yaml: works_cost`, per matter kind, rounded UP to whole units
+    # (`loop/effects_founding.py::_cost`, the one reader). At a winning band the rest is CARRIED two-sided into the new Rung, so the payer always puts down the whole price and the band decides
+    # how much of it arrives; at Failure the share is lost and nothing is founded. A payer that cannot meet a band's total declines (`found.refused`), except a `Partial` it cannot meet, which is
+    # priced as `Failure`. v19 MATERIALS: `build` consumes no store. A band the table names no share for declines: THE CONTROL is `found` 0 at the three winning bands and no `Failure` row.
     # [ASSUMPTION; medium; Jordan to correct; revert: the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-560 -- site: Fixtures works_outlay, graded `assumption`; the source proposes these two rows and no document derives them, so they are injected at the proposal and swept against the control]
-    works_outlay={"found": {"Overwhelming": 0,   "Success": 350,  "Partial": 700,  "Failure": 350},
-                  # [JUSTIFIED: engine/season/hole_register.yaml H-560 -- the `build` row of the same table, the source's proposal, swept against the control 1000/1000/1000 and Failure refused]
-                  "build": {"Overwhelming": 700, "Success": 1000, "Partial": 1350, "Failure": 500}},   # `H-560`, swept the control (found 0, build 1000, Failure refused) / the proposal (SHIPPED) / each band at the control in turn
+    works_outlay={"found": {"Overwhelming": 0,   "Success": 350,  "Partial": 700,  "Failure": 350}},   # `H-560`: `found` alone pays stores (v19 MATERIALS)
     # B22.31 (`14_VERBS_PHYSICAL_B` B2 grading). HOW MUCH OF A RAZED TOWN'S STORES THE RAZER CARRIES OFF, BY BAND: per mille of each store of the town, moved to the exercised seat's rung (`loop/effects_founding.py::_eff_raze`,
     # the one reader); at Overwhelming and Success the town is then ended and the rest goes with it, at Partial the town stands and its Sites fall. No `Failure` row: nothing is written. [ASSUMPTION; medium; Jordan to correct; revert: no row.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1281 -- site: Fixtures raze_sack_share, graded `assumption`; the source proposes the three shares and no document derives them]

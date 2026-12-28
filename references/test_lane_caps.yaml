@@ -7,7 +7,7 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 3853
+    base: 3848
     warrants:
       - batch: v19 DRAW (2026-12-27)
         added: 2
@@ -57,6 +57,15 @@ lanes:
         behaviour: >-
           A lone traveller's draw leaves an army's occupation as it was. Marching home occupies nothing. A soldier who settles stops occupying. Nobody occupies or may seize a town by living in it; an army that marched in occupies it until it has gone;
           the town's own people stand against an army.
+      - batch: v19 NEWS (2026-12-27)
+        added: 4
+        behaviour: >-
+          news of the realm reaches another town the day a rider could bring it and nobody draws to hear it; what a contested letter came to reaches its writer
+          after the road there and back; a seat filled and heard of late is believed filled, not empty; one who has read a paper is still told what is since done with it
+      - batch: v19 NEWS, the coordinator's two (2026-12-27)
+        added: 3
+        behaviour: >-
+          a commitment given up wrongs those it touches and nobody else who hears of it; a war declared from abroad is heard by the power it is declared on
       - batch: v19 WOUNDS (2026-12-27)
         added: 7
         behaviour: >-
@@ -71,6 +80,10 @@ lanes:
         added: 1
         behaviour: >-
           A person who forgets a deed keeps the opinion and the grudge it gave them.
+      - batch: v19 REFUSALS (2026-12-27)
+        added: 1
+        behaviour: >-
+          A seated person's page marks the rows they have already done this season or been turned away from.
       - batch: v19 SUCCESSION (2026-12-27)
         added: 11
         behaviour: >-
@@ -93,13 +106,8 @@ lanes:
     base: 490
     warrants: []
   mass_battle:
-    base: 421
-    warrants:
-      - batch: MB stress test (overkill, 2026-12-26)
-        added: 2
-        behaviour: >-
-          Two tests fight ticks in which more men are drawn from a unit than it has (two archer units on one unit of 100; a
-          melee on a front of one man), and read that each army's strength still equals the men in its cells.
+    base: 423
+    warrants: []
   social_contest:
     base: 0
     warrants: []

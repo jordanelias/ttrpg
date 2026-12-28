@@ -209,6 +209,7 @@ Each is added to a wave-3 track that exists, so the thirteen sessions are not ex
 the longest (LAWS is large, and PARISH follows it): **PARISH is the first card to slip** if the wave runs long.
 
 ### MATTERS · track: talk, after TELLING · M
+**Amended in part 11, section 2** (`ED-WR-0121`).
 - **Notice.** People have things they would rather were not known, and somebody knows: a cardinal's dealings, which
   today are an aim to keep hidden and a rival's "partial proof" with nothing behind either. Towns carry rumours,
   some false. There are questions people take sides on that are not "which house is right": whether Einhir
@@ -243,6 +244,7 @@ the longest (LAWS is large, and PARISH follows it): **PARISH is the first card t
 - **For Jordan to correct.** The invented facts, held back until read; which questions the realm argues about.
 
 ### LAWS · track: prompts, after GATHERINGS · L
+**Amended in part 11, section 2** (`ED-WR-0121`).
 - **Notice.** A dispute can end in a law. Parliament, a lord over their own land, or the Church over its own
   people can make a standing rule that forbids one kind of act in one place: no levy in a hungry year; no rite
   outside a church. A law is on paper, is told, can be broken in the sight of others, charged, repealed, and kept
@@ -300,6 +302,7 @@ the longest (LAWS is large, and PARISH follows it): **PARISH is the first card t
 - **Rows.** None. **Moves:** yes. **Stories, on paper, not walked:** 36, 50; 4 with MATTERS and LAWS.
 
 ### LEVERAGE · track: talk, the second session, after FORGERY · M
+**Amended in part 11, section 2** (`ED-WR-0121`).
 - **Notice.** You can press someone with what they dread: "sign, or the Confessor hears of it." You can also give
   before you ask. Naming someone's fear, or a secret you hold about them, makes them likelier to yield, and you
   cannot be sure which way a cornered person breaks. Telling the secret spends it; pressing a fear does not. A
@@ -322,6 +325,7 @@ the longest (LAWS is large, and PARISH follows it): **PARISH is the first card t
   than told), 18.
 
 ### PENALTIES · track: goods, after BUILDING · M
+**Amended in part 11, section 2** (`ED-WR-0121`).
 - **Notice.** A court can do more than jail or ban. It can fine; order the wrong made good to the person wronged;
   set a penance, which is an order the sentenced must be seen to carry out; and censure in public, which is told.
   Making amends unasked is one of these done before any court asks, and it ends the matter if the wronged forgives.

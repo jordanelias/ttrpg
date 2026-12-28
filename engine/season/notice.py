@@ -68,10 +68,9 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     and every term the composer made the obstacle of -- WITNESS records it on the deposit's `observed`."""
     if e.kind not in DEED_KINDS:
         return None
+    if ch == "reach" and EP.realm_news(e.kind):
+        return None                 # NEWS (v19): news of the realm is told in every town, and nobody draws to hear it
     act = causing_act(w, e)
-    # v19 SUCCESSION (A-32): A SEAT NOBODY'S ACT EMPTIED (a death, a term run out) IS NEWS, NOT A DEED SEEN: where the reach channel carries it, all of it arrives.
-    if ch == "reach" and e.kind in EP.SEAT_NEWS_KINDS and (act is None or any((t := EP.edge_named(w, c.subject)) is not None and t.ran_out for c in e.changes)):
-        return None
     row = VERB_TABLE.get(act.verb) if act is not None else None
     # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does.
     # REFUSE/4: and where that operand names a place, the man who keeps it and answered the offer (`bargained_with`).

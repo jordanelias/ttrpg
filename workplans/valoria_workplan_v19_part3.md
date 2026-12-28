@@ -54,6 +54,7 @@ the town hears which.**
 - **For Jordan to correct.** Four seasons for "take nothing for a year"; the ten asks.
 
 ### RISING · track: petitions, after PLEA · L · third landing
+**Amended in part 11, section 2** (`ED-WR-0121`).
 **The chain: a grievance is refused or ignored; the town refuses its lord, or, if hungry, riots; the rising is won,
 put down or bought off; it ends, and something is left behind.**
 - **Notice.** A town whose plea was refused, or left a season unanswered, may stop answering its lord, who can raise no
@@ -145,6 +146,7 @@ until ARREST has landed and one reader has followed the whole of it by hand.
   reader takes.
 
 ### SENTENCE · track: courts, after COURT · M · second landing
+**Amended in part 11, section 2** (`ED-WR-0121`).
 - **Notice.** Losing a case can mean custody or a ban, not always service to the judge. Only wrongs are charged, and
   the worst before the newest. A duel on agreed terms is not a wounding to be charged, and a captain is not charged
   for winning a battle. A sentence to serve asks something of the person bound. A prison sentence on someone absent
@@ -217,6 +219,7 @@ motion on a named day; it is voted; the post is taken away or the plotters are k
 - **For Jordan to correct.** Whether the Church's agreement should also be drawn (as decided it is a person's choice).
 
 ### WAR AND PEACE · track: war · L · second landing
+**Amended in part 11, section 4:** its first part is that a war is felt toward whoever leads the enemy.
 **The chain: someone wants a place, or a person who wronged them; the head of their power agrees to war; armies
 march; the aim is won or not; both leaders are pressed to make peace; the peace is on paper and ends the war for
 both.**
@@ -260,6 +263,7 @@ both.**
   writes it an army raised in its own province, as any lord may (`WAR-137`).
 
 ### AFTERMATH · track: aftermath, after NEWS · L · second landing
+**Amended in part 11, section 2** (`ED-WR-0121`).
 **The chain: a person of name dies, an army is beaten, or a town is lost; those it touches hear of it; each has
 something to do about it, and does.**
 - **Notice.** The lord of a town that has fallen is told, by rider. The beaten are told they lost. The heir, the kin
@@ -289,6 +293,7 @@ something to do about it, and does.**
 ## 2. The repairs the chains stand on
 
 ### OFFICIALS · track: offices · M · first landing
+**Corrected in part 11, section 5:** "half stops below" is struck.
 - **Notice.** Under every leader there are people who deal with most of what comes to the office, more of them at each
   rung down. A territory has its lord's office: one body, with one or two named faces, that judges local matters, so
   a village's plea stops there first and only what is most serious climbs. The King's household (steward, marshal,
@@ -642,6 +647,7 @@ something to do about it, and does.**
 - **Rows.** `BND-005`, `WLD-019`, `BND-051`, `CRT-022`, `WLD-056`. **Moves:** yes.
 
 ### OWN DEED · track: people, after WOUNDS · M · first landing
+**Amended in part 11, section 2** (`ED-WR-0121`).
 - **Notice.** A deed belongs to whoever did it. Being refused friendship no longer makes you like the refuser; being
   appointed is the giver's deed. Losing an argument, a duel, a case or a vote leaves a mark on what the loser thinks
   of the winner. A ruler fills posts from their own people first, and someone in arms against them comes last, behind
@@ -660,6 +666,7 @@ something to do about it, and does.**
 - **Rows.** `BND-030`, `BND-008`, `BND-018`, `SEAT-002`, `CRT-028`. **Moves:** yes.
 
 ### WANTS · track: people, after OWN DEED · M · second landing
+**Amended in part 11, section 2** (`ED-WR-0121`).
 - **Notice.** Every named person wants something that is about a real person or place, and opens the season with it
   unless called to something. Their own want counts for more than the call of office and less than a wrong just done
   to them. A want can be met, and lost. Nobody's want is a place they have never heard of. Every act says something
@@ -755,6 +762,7 @@ something to do about it, and does.**
 - **Rows.** `WLD-062`. **Moves:** yes, every world that draws one.
 
 ### REFUSALS · track: seat, after MEANWHILE · M · second landing
+**Corrected in part 11, section 5:** what a refusal closes, and for how long.
 - **Notice.** A refusal always says what was short, and your character then knows it: "needs 10 grain at Auerheim;
   it has 7". The chance shown is the chance of doing it well once allowed. An act already done well this season is
   not offered again as if new, and a refusal is remembered into the next season. A letter's outcome is shown when word
