@@ -35,7 +35,7 @@ from typing import Any, Callable, Optional
 from engine.substrate import battle_orders
 
 from ..boot.army_presets import _empty_army, act_for, cohorts_raisable
-from ..data.days import MET, WROTE
+from ..data.verbs import spends_form
 from ..data.rosters import FACTION_BY_PROP
 from ..decision.budget import Allowance
 from ..loop.effects_army import faction_officers
@@ -129,9 +129,9 @@ def callback(w, select: Callable[[MilitaryMenu], list]) -> Callable[..., list]:
     """
     def cb(p: Any, v: Any, s: Any, ask_budget: Callable[[], int], auto: Callable[..., list]) -> list:
         allow, out = Allowance.of(ask_budget(), w.fixtures), []
-        left = {MET: int(allow), WROTE: allow.wrote}
+        left = allow.left()
         for a in select(menu(w, p.id)):
-            form = allow.reach(a.verb, a.payload, a.via).form
+            form = spends_form(allow.reach(a.verb, a.payload, a.via).form, a.verb)
             if left.get(form, 1) > 0:
                 out.append(a)
                 if form in left:

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Iterable, Optional
 
-from ..data.days import FIRST_DAY, MET, REPLY, ROAD, SITTING, SMALL, WROTE, Reach, season_days
+from ..data.days import FIRST_DAY, MET, REPLY, ROAD, SITTING, SMALL, TALK, WROTE, Reach, season_days
 from ..data.verbs import aimed_at, reach_of
 from ..state.carriers import Act, Person, View, effort_of
 from ..trace_log import TRACE
@@ -21,8 +21,8 @@ from ..trace_log import TRACE
 
 def budget(p: Person, v: View, k: int, fx: "Fixtures") -> int:
     """S26 / `H-28`: `budget : (Person, View) -> int`, PERSON-SIDE, NO WORLD. Returns SCENE
-    ACTIONS, per Jordan's 2026-09-02 ruling. v17 M.C: asked twice, once for each of the two fives (`k` `scene_budget`: the meetings and fights he may
-    start in a season; `k` `written_budget`: his written pieces), since a wound narrows both alike.
+    ACTIONS, per Jordan's 2026-09-02 ruling. v17 M.C: asked once for each of his counts (`k` `scene_budget`: the meetings and fights he may
+    start in a season; `k` `written_budget`: his written pieces), since a wound narrows both alike (and `k` `small_meetings`, v19 FREE WORDS).
 
     ⚠ IT READS ITS OWN ARGUMENTS, NOT AN INJECTED FIXTURE (a returned fixture is the FIELD S26.3
     forbids). S26 types it with no `World`, and S26.3 says it varies by condition and distance
@@ -98,6 +98,10 @@ class Allowance(int):
         self.court, self.away = court, away
         self.done = done or (lambda verb, payload, via: False)
         return self
+
+    def left(self) -> dict:
+        """What he has left to begin, `{form: n}` by `data/verbs.py::spends_form`."""
+        return {MET: int(self), TALK: self.talks, WROTE: self.wrote}
 
     @classmethod
     def of(cls, n: Any, fx: "Fixtures") -> "Allowance":

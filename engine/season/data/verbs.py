@@ -32,7 +32,7 @@ from . import files, rosters as _rosters
 from ...substrate.descriptors import ATTRIBUTES, CAPABILITIES
 from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
 from .arrangements import ARRANGEMENTS, CONTEXT, _DISPOSES_LITERALS, kinds_of
-from .days import DRAFT, MET, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, Reach
+from .days import DRAFT, MET, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, Reach
 from .matrix import MATRIX, Step
 from .requires import (
     CELL_STEMS, HEARING_KEY, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, STOCK_SOURCED_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
@@ -2102,6 +2102,14 @@ def opportunity_key(verb: str, subject, operands) -> Optional[tuple]:
     if other is None or other == subject:
         return (verb, subject, digest) if digest else (verb, subject)
     return (verb, subject, other)
+
+
+def spends_form(form: str, verb: str) -> str:
+    """WHICH OF HIS COUNTS BEGINNING `verb` IN `form` SPENDS (v19 FREE WORDS): a meeting with nothing marked `scene` in it is one of his small ones (`TALK`), a forgery kept in
+    hand one of his written pieces; any other form is its own name. The one owner, for every chooser."""
+    if form == DRAFT:
+        return WROTE
+    return TALK if form == MET and not VERB_TABLE[verb].scene else form
 
 
 def refusal_key(verb: str, subject, operands, via) -> Optional[tuple]:

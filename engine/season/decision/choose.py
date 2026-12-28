@@ -44,7 +44,7 @@ from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
     CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
-    counterparty_of, prize_step, DELIVERY_SOURCED, TERMS_DRAFTED,
+    counterparty_of, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import SHOWN_KEY
@@ -1570,8 +1570,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             groups.setdefault(c.subject or "", []).append(c)
         ranked = [c for g in groups.values() for c in g]
 
-    left = {MET: int(allow), TALK: allow.talks, WROTE: allow.wrote}
-    costs = lambda form, verb: WROTE if form == DRAFT else form if form != MET or VERB_TABLE[verb].scene else TALK      # v19 FREE WORDS: what beginning it spends (a forgery is a written piece)
+    left = allow.left()
     day, held, scenes, ordered, away = allow.day, allow.held, [], set(), allow.away
     joins: dict = {}                     # whom he meets, or the one sitting -> the scene that has it
     packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
@@ -1638,7 +1637,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             held += longer if held >= sc.at else 0
             packed.add(chance)
             continue
-        spend = costs(r.form, c.verb)
+        spend = spends_form(r.form, c.verb)
         if spend in left and left[spend] <= 0 or r.calls and left[MET] <= 0:
             continue
         if r.form == ORDER and leans is not None and (c.verb, c.subject) in ordered:

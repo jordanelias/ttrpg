@@ -27,7 +27,7 @@ from types import MappingProxyType
 from typing import Any, Mapping, NamedTuple, Optional
 
 from ..data.days import DRAFT, MET, TALK, WROTE
-from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED, VERB_TABLE
+from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED, spends_form
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX
 from ..data.rosters import (SHOWN_KEY, 
@@ -765,17 +765,17 @@ class Scene:
     @property
     def met(self) -> int:
         """v17 M.C: the meetings it spends of the five its actor may start: one, however much is done in it, where any act of it is one (`Act.form`), else none."""
-        return int(any(a.form == MET and VERB_TABLE[a.verb].scene for a in self.acts))
+        return int(any(spends_form(a.form, a.verb) == MET for a in self.acts))
 
     @property
     def talk(self) -> int:
         """v19 FREE WORDS: a meeting in which nothing costs a scene spends one of his small meetings."""
-        return int(any(a.form == MET for a in self.acts) and not self.met)
+        return int(not self.met and any(spends_form(a.form, a.verb) == TALK for a in self.acts))
 
     @property
     def wrote(self) -> int:
         """v17 M.C: the written pieces it spends of his five: one per act that is one. An order and a first reply are none."""
-        return sum(1 for a in self.acts if a.form in (WROTE, DRAFT))     # FORGERY: a drafted paper is one of his five too
+        return sum(1 for a in self.acts if spends_form(a.form, a.verb) == WROTE)     # FORGERY: a drafted paper is one of his five too
 
     @property
     def spends(self) -> dict:

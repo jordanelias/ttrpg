@@ -3452,7 +3452,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "v19 FREE WORDS: meetings with nothing marked `scene` in them, counted apart from the five [Jordan to correct]",
+      "note": "v19 FREE WORDS: meetings with nothing marked `scene` in them",
       "citation": null,
       "citation_grade": null
     },

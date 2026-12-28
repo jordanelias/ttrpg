@@ -172,7 +172,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                               head_seats=HEAD_SEATS,
                               strand_facts=world_q.strand_facts_known(w, p, strands, rd))
         # S26.3: the PERSON asks their own budget. `choose` receives the QUERY, not the answer.
-        # ⚠ `U2`: THE REMAINDER, NOT THE WHOLE. Both fives are the SEASON's and the season is several stretches, so what a person has left is what he was given less
+        # ⚠ `U2`: THE REMAINDER, NOT THE WHOLE. His counts are the SEASON's and the season is several stretches, so what a person has left is what he was given less
         # what he has spent. v17 M.C: beside them, his days -- the first he has free, and where the stretch and the season end (`decision/budget.py::Allowance`).
         # B4, NAMED AT THE SITE (`layer-conformance`): how an act reaches is a World reading (`world_q.reach_query`: who stands where, who is under whom), handed to the person as a
         # query bound to him, `View.odds`' departure and for its reason: `decision/` names no World.
