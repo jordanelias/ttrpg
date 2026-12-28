@@ -67,7 +67,7 @@ from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the 
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.verbs import KIND_VERB, PLEDGE_SOURCED
-from .person_q import paper_read, peace_letters, posted_claims      # v17 PROMPTS/8: the offers of peace he holds
+from .person_q import REFUSING_ANSWERS, answered_writs, paper_read, peace_letters, posted_claims      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
 from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
@@ -5257,7 +5257,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
 
     def by_row(verb: str, payload: Any, via: Optional[str]) -> Reach:
         rid = payload.get("subject") if isinstance(payload, dict) else None
-        if verb in WRIT_ANSWERS and not VERB_TABLE[verb].writes and rid in w.records and minting_verb(w, rid) in TERMS_DRAFTED:
+        if verb in REFUSING_ANSWERS and rid in w.records and minting_verb(w, rid) in TERMS_DRAFTED:
             return Reach(WROTE, 0, maker_of(w, rid), True)     # v19 DECLINE: a no to a paper read by post is one written piece, and takes no day
         if put_off(payload):
             return Reach(OWN, 0, None, True)        # v17 M.D5: word sent back takes no day
@@ -6525,7 +6525,7 @@ def recalls(w: World, p: Person) -> tuple:
         return ()
 
     def commanded(other, writ):
-        return commands(w, p.id, issuing_seat(w, writ), other)
+        return commands(w, p.id, issuing_seat(w, writ), other) and minting_verb(w, writ) not in TERMS_DRAFTED     # v19 DECLINE: turning down an offer defies no order
     out = []
     for other, n in suspicions(p, commanded).items():
         if n < threshold or other not in w.persons:
@@ -6645,11 +6645,6 @@ if _unanswering:
         "verb_table.yaml -- emits",
         needs="kinds the rows of `rosters.yaml: writ_answers` emit, or the net retired with them",
         law="B21.22 (`06_FA_decree_binds` edit 3) -- an answered writ is one the actor's own ledger holds his answer to")
-
-
-def answered_writs(p: Person) -> set:
-    """THE WRITS `p` HAS ANSWERED (complied with, defied, or read otherwise and won), by his own ledger (`WRIT_ANSWERED_KINDS`, his own doing): `writs_addressed` nets them and the `awaiting` stem refuses a second answer."""
-    return {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
 
 
 def _answered_already(w: World, pid: str, rid: str) -> bool:
@@ -8264,7 +8259,13 @@ def _covenants_on(w: World, terms) -> list:
 def offers_answered(w: World, act: "Act | None", e: Event) -> frozenset:
     """WHO DREW THE PAPERS OF TERMS THAT EVENT `e` OF `act` ANSWERS (v19 DELIVERED): the living makers of the covenants on the terms a `rosters.yaml: pledge_sourced` verb gave or refused its
     word on, among those addressed to the actor that he has read. Empty for every other act, and for a precondition refusal, which answers nothing. Resolver-side and read-only."""
-    if act is None or act.verb not in PLEDGE_SOURCED or e.degree is None:
+    if act is None or e.degree is None:
+        return frozenset()
+    if act.verb in WRIT_ANSWERS:      # v19 DECLINE: the no to a paper of terms, the draw of it lost included
+        rid = (act.payload or {}).get("subject")
+        maker = issuer_of(w, rid) if rid in w.records and minting_verb(w, rid) in TERMS_DRAFTED else None
+        return frozenset({maker} - {None, act.actor})
+    if act.verb not in PLEDGE_SOURCED:
         return frozenset()
     terms, who = (act.payload or {}).get("subject"), w.persons.get(act.actor)
     if who is None:
@@ -8307,9 +8308,10 @@ def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
     if set(held) != parties:
         return 0.0
     # v19 AGREEMENTS: NOBODY IS HELD TO TERMS THAT NEVER REACHED HIM -- each party but the maker has held the paper, holds it now, or has read it as it was sent (DELIVERED; a peace by letter is not asked)
-    if any(x in w.persons and rid in answered_writs(w.persons[x]) for x in parties - {act.actor}):     # v19 DECLINE: one refused is closed for both
-        return 0.0
     unhanded = parties - {act.actor, *(t.subject for t in edges_to(w, "hold", rid))}
+    # v19 DECLINE: one refused is closed for both, whatever word on its terms comes later
+    if any(c.doer == x and c.subject == rid and c.predicate == COMPLIANCE_WITHHELD for x in parties - {act.actor} if x in w.persons for c in w.persons[x].ledger):
+        return 0.0
     if unhanded and content.get(FORM_KEY) != PEACE_LETTER and (_in_person(content) or not all(x in w.persons and paper_read(w.persons[x], rid) for x in unhanded)):
         return 0.0
     force = _FORCE_BY_BAND.get(content.get("force"), _UNDRAWN_FORCE)
@@ -10837,7 +10839,8 @@ class WorldReader:
             # mature and is open (it can never lapse). `arg` (the actor) is not read. UNKNOWN for a subject
             # that is no Record (`ID-5`). The person side never answers this (`WORLD_ONLY_STEMS`).
             rec = w.records.get(subject)
-            return UNKNOWN if rec is None else (not rec.stages or a_stage_unmatured(w, rec))
+            # v19 DECLINE: an offer of terms does not lapse with its stages -- its word may still be given, so it may still be refused
+            return UNKNOWN if rec is None else (not rec.stages or a_stage_unmatured(w, rec) or minting_verb(w, subject) in TERMS_DRAFTED)
         if stem == "admitted":
             # B21.63 (`16_PESSIMIST_FA_B` edit 3): MAY THE ACTOR (`arg`) JOIN THE PROPOSITION `subject` -- `admitted_to`, the one owner.
             # UNKNOWN for a subject that is no Proposition or an actor who is no person (`ID-5`). The person side never answers this

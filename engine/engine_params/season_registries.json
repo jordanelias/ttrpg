@@ -12680,7 +12680,7 @@
           "requires": "as comply",
           "referent_class": "Record.dispensation",
           "referent_named": true,
-          "referent_class_note": "v10 REM-2B: as `comply` -- FORMED ON A WRIT THE PERSON HOLDS AND IS ADDRESSED BY, AND HIS OWN LEDGER NAMES (`queries/world_q.py::writs_held`, `referent_named`). The shared `Record` class stamps more onto the question (REM-25's held petition or works, REM-2C's own referents), so this row also forms on those and the fold refuses each on `exists:dispensation`; a WRIT reaches a question through `writs_held` alone. REVERT: drop both columns and the typed cell AND restore the row's `requires_decline_note:` (IN-41; the row returns to `requires_typed: none`, which `resolvable_verbs()` drops, and a dropped row must say why).",
+          "referent_class_note": "v10 REM-2B: as `comply` -- FORMED ON A WRIT THE PERSON HOLDS AND IS ADDRESSED BY, AND HIS OWN LEDGER NAMES (`queries/world_q.py::writs_held`, `referent_named`). The shared `Record` class stamps more onto the question (REM-25's held petition or works, REM-2C's own referents), so this row also forms on those and the fold refuses each on `exists:dispensation`; a WRIT reaches a question through `writs_held`, and (v19 DECLINE) a paper of terms read by post, which this row refuses, through `terms_in_hand`. REVERT: drop both columns and the typed cell AND restore the row's `requires_decline_note:` (IN-41; the row returns to `requires_typed: none`, which `resolvable_verbs()` drops, and a dropped row must say why).",
           "requires_typed": {
             "all": [
               {
