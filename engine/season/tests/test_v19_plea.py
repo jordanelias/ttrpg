@@ -77,6 +77,7 @@ def test_a_hungry_town_says_why_and_asks_and_its_lord_grants_refuses_or_is_silen
     kinds = _run(w, d, Act(id="no", actor=lords[1], verb="evade / defy", payload=dict(no.operands)))
     assert kinds == ["terms.declined"], kinds
 
+    _run(w, d, Act(id="late", actor=lords[1], verb="issue", via=g.operands["via"], payload={**grant["issue"].operands, "subject": "pet1", "plea": "pet1", "to": PLEADERS[1], "at": w.records["pet1"].subject_matter["terms"]}))
     got = W.pleas_answered(w)
     assert got == {"pet0": {"spare_year"}, "pet1": {W.REFUSED_PLEA}}, got
     assert _heard(w, PLEADERS[0], "pet0") == ["spare_year"] and _heard(w, PLEADERS[1], "pet1") == [W.REFUSED_PLEA] and _heard(w, PLEADERS[2], "pet2") == []
