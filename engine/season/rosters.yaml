@@ -6918,6 +6918,7 @@ tables:
         work:           null
         challenge:      null
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was null
+        "deed:duel.fought": 0.0   # v19 DUELS: as on the other axes; with none it would take `accept`'s cell and judge the fighting of a duel
 
       selfish_selfless:
         # negative = for oneself · positive = for others. NO NON-NULL CELL BY DESIGN (draft §3.4):
@@ -6982,6 +6983,7 @@ tables:
         work:           null
         challenge:      null
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was null
+        "deed:duel.fought": 0.0   # v19 DUELS: as on the other axes; with none it would take `accept`'s cell and judge the fighting of a duel
 
       rigid_flexible:
         # negative = unwilling to deviate in the face of difficulties · positive = will (draft §3.5)
@@ -7003,6 +7005,7 @@ tables:
         oblige:         -0.3    # derived: duty-taken -- the vow's own form
         "deed:duty.declined": 0.0
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was -0.3, "accepting the challenge as offered"
+        "deed:duel.fought": 0.0   # v19 DUELS: as on the other axes; with none it would take `accept`'s cell and judge the fighting of a duel
         tie:            -0.2    # derived: a bound tie
         knot:           -0.2    # B25.19: the `tie / knot` cell, carried to each half of the split
         migrate:         0.3    # reasoned: abandons the established hearth for another -- a deviation from one's course when circumstances press
@@ -7069,6 +7072,7 @@ tables:
         petition:        0.3    # derived: the channel a subordinate has
         "deed:petition.ignored": -0.4   # [ASSUMPTION; content; Jordan to correct] as `hierarchical_equal`'s cell: the lord above the asker, not answering him -- without this cell it would read `petition`'s humble +0.3
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was -0.2
+        "deed:duel.fought": 0.0   # v19 DUELS: as on the other axes; with none it would take `accept`'s cell and judge the fighting of a duel
         # v9 IN-58 (RS-29: RATIFIED as authored cells; the numbers are authored here and revised in
         # the CELL-VALUE AND COSINE PASS) [ASSUMPTION; medium; Jordan to correct]. A `deed:<kind>`
         # cell scores the KIND, and `queries/person_q.py` reads these two only for the DOER the

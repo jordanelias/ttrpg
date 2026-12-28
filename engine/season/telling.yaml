@@ -116,6 +116,7 @@ sentences:
   case.unauthorized: "{who} tried to open a case against {whom} without the right"
   challenge.declined: "{whom} declined {who}'s challenge"
   challenge.failed: "{who} dared {whom} to fight"
+  challenge.over: "the call to fight in {whom} was let lapse"      # v19 DUELS: said of the paper
   challenge.issued: "{who} challenged {whom}"
   challenge.refused: "{who} could not challenge {whom}"
   citation.lapsed: "the summons of {whom} lapsed unserved"

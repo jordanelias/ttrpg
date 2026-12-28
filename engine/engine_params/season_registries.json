@@ -10146,7 +10146,8 @@
               "utter": null,
               "work": null,
               "challenge": null,
-              "accept": -0.3
+              "accept": -0.3,
+              "deed:duel.fought": 0.0
             },
             "selfish_selfless": {
               "restore": null,
@@ -10206,7 +10207,8 @@
               "utter": null,
               "work": null,
               "challenge": null,
-              "accept": -0.3
+              "accept": -0.3,
+              "deed:duel.fought": 0.0
             },
             "rigid_flexible": {
               "restore": null,
@@ -10221,6 +10223,7 @@
               "oblige": -0.3,
               "deed:duty.declined": 0.0,
               "accept": -0.3,
+              "deed:duel.fought": 0.0,
               "tie": -0.2,
               "knot": -0.2,
               "migrate": 0.3,
@@ -10285,6 +10288,7 @@
               "petition": 0.3,
               "deed:petition.ignored": -0.4,
               "accept": -0.3,
+              "deed:duel.fought": 0.0,
               "deed:person.died": -0.3,
               "deed:body.changed": -0.3,
               "deed:duel.yielded": 0.3,
