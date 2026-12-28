@@ -183,10 +183,10 @@ def test_a_court_in_a_realm_at_war_reads_the_war_row(monkeypatch):
             assert _sitting(w) == (war if on else peace), (cond, on)
             checked += 1
     for cond, row in (("dearth", "famine"), ("schism", "schism")):                                    # no emitter yet: the reader is handed the conditions
-        monkeypatch.setattr(world_q, "_trouble_rows", lambda w, c=cond: _standing(c))
+        monkeypatch.setattr(world_q, "_trouble_rows", lambda w, only=None, c=cond: _standing(c))
         assert world_q.strife_in_force(_realm()) == row, cond
         checked += 1
-    monkeypatch.setattr(world_q, "_trouble_rows", lambda w: _standing("civil_war", "dearth", "schism"))
+    monkeypatch.setattr(world_q, "_trouble_rows", lambda w, only=None: _standing("civil_war", "dearth", "schism"))
     assert world_q.strife_in_force(_realm()) == "famine"                                               # `famine` has the highest `unrest` of the three rows
     monkeypatch.setitem(A.CONTEXT["strife_of"], "dearth", "peace")
     assert world_q.strife_in_force(_realm()) == "war"                                                  # the highest of what is left

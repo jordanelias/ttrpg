@@ -12233,16 +12233,17 @@ def era_condition_na() -> tuple:
                  and (c not in ERA_CONDITION_READERS or any(k not in EVENT_KINDS for k in _ERA_EMITS.get(c, ("<no kind>",)))))
 
 
-def _reader_marks(w: World, rd: _StrifeReading):
+def _reader_marks(w: World, rd: _StrifeReading, only=None):
     """Each `ERA_CONDITION_READERS` row over the log, in order, a closing then an opening per Event: `(position, Event, condition, matter, Opening)`,
     one per matter opened or closed; `Opening` is `None` for a closing."""
-    kinds = frozenset(k for c in ERA_CONDITION_READERS for k in _ERA_EMITS.get(c, ()))
+    rows = {c: r for c, r in ERA_CONDITION_READERS.items() if only is None or c in only}     # each row reads its own memo and no other's
+    kinds = frozenset(k for c in rows for k in _ERA_EMITS.get(c, ()))
     for i, e in enumerate(w.log):
         if e.kind not in kinds:
             continue
         a = causing_act(w, e)
         rd.memo["at"] = i
-        for cond, (opens, closes) in ERA_CONDITION_READERS.items():
+        for cond, (opens, closes) in rows.items():
             for matter in closes(e, a, rd):
                 yield i, e, cond, matter, None
             opening = opens(e, a, rd)
@@ -12299,13 +12300,14 @@ def _read_troubles(w: World, strands: Optional[tuple] = None) -> list:
     return _trouble_over(w, _trouble_rows(w), strands)
 
 
-def _trouble_rows(w: World) -> list:
-    """`troubles` as its readers open and close them (a war's row by `_war_row`), BEFORE `_trouble_over`'s two rules of when it is over."""
+def _trouble_rows(w: World, only=None) -> list:
+    """`troubles` as its readers open and close them (a war's row by `_war_row`), BEFORE `_trouble_over`'s two rules of when it is over. `only`: the conditions
+    to read, `None` for every one."""
     out: list = []
     standing: dict = {}                       # (kind, matter) -> its row's position in `out`
     wars: dict = {}                           # war Proposition -> its latest row's position in `out`
     replays: dict = {}
-    for i, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w)):
+    for i, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w), only):
         if opening is None:
             at = standing.pop((cond, matter))
             out[at] = out[at]._replace(closed=e.id, closed_season=e.emitted_at)
@@ -12963,7 +12965,7 @@ def strife_in_force(w: World) -> Optional[str]:
     # ONLY WHICH KINDS STAND IS ASKED, so `_trouble_over`, which builds every strand, is asked only of the closed rows that could change the answer: it can hold a closed row open over a
     # captive (its other rule closes a `contested`, which the map does not name). A kind already standing, or one below the worst already standing, cannot.
     of, unrest = CONTEXT["strife_of"], lambda c: CONTEXT["strife"][CONTEXT["strife_of"][c]]["unrest"]
-    found = _trouble_rows(w)
+    found = _trouble_rows(w, only=of)      # the conditions the map names, and no other: nothing else can turn the row
     standing = {t.kind for t in found if t.closed is None}
     worst = max((unrest(c) for c in standing if c in of), default=None)
     held = [t for t in found if t.closed is not None and t.kind in of and t.kind not in standing and (worst is None or unrest(t.kind) >= worst)]
