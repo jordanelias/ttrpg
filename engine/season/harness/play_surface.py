@@ -92,7 +92,7 @@ from ..loop.effects_migration import TURNED_BACK
 from ..loop.witness import LETTER_LAPSED
 from ..state.attribution import causing_act, event_by_id
 from ..queries import faction_q, world_q
-from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, believed_holder, believed_holder_claim, content_kind, content_said, deed_doer_claims, deed_doers, dossier, holders_named, is_deed
+from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, believed_holder, believed_holder_claim, containing_rung_of, content_kind, content_said, deed_doer_claims, deed_doers, dossier, holders_named, is_deed, present_persons
 from ..queries.world_q import continuations
 from ..state.attribution import actor_of
 from ..state.carriers import interior_of, put_off, subject_of
@@ -498,8 +498,8 @@ def _ended(key: tuple, got: list) -> Optional[dict]:
     no = [o for o in got if o["refused"] and o["kind"] != APPROACH_DEFERRED]
     shut = {o["act"] for o in no}
     done = [o for o in got if not o["refused"] and not o.get("put_off") and o["act"] not in shut]
-    if done:
-        return fate_row(key, RAN, outcomes=tuple({(o["kind"], o["degree"]): {"kind": o["kind"], "degree": o["degree"]} for o in done if o["kind"]}.values()))
+    if done:      # SEAT-008: that he did it is his to know; what came of it only where a claim of it has reached him (`heard`)
+        return fate_row(key, RAN, outcomes=tuple({(o["kind"], o["degree"]): {"kind": o["kind"], "degree": o["degree"]} for o in done if o["kind"] and o.get("heard")}.values()))
     if no:
         return fate_row(key, GONE if all(o["kind"] == APPROACH_LAPSED for o in no) else REFUSED,
                         outcomes=tuple({o["kind"]: {k: o[k] for k in ("kind", "heard", "short") if k in o} for o in no}.values()))
@@ -605,14 +605,29 @@ def fates(kept: Kept) -> tuple:
     return (*kept.ended, *kept.waiting)
 
 
-def fold_page(w: Any, off: Any, asked: Sequence = ()) -> dict:
-    """HIS OFFER AS A PAGE, over row indices and dropping none: `answers` are the rows that answer something (`answers_him`), and `folds` the rest, one a person, place or other thing
-    they are about, in the offer's order. A client may pick any index in either."""
-    answers, folds, persons = [], {}, {}
+def fold_page(w: Any, p: Any, off: Any, asked: Sequence = ()) -> dict:
+    """HIS OFFER AS A PAGE, over row indices and dropping none. v19 OFFERS: ONE LINE AN ACT -- the rows that do one thing to one subject are one line, the offices he could do it
+    under a choice on it: `rows` best odds first (no odds last), `differs` what is not the same between them (`via` is whose authority it is done on; `odds`; `reach`). `answers`
+    are the lines that answer something (`answers_him`), and `folds` the rest, one a person, place or other thing they are about, in the offer's order. A client may pick any
+    index in either. `cannot` is what a player would look for with the one before him or the place he stands in, `(verb, subject, why)`: a verb no row of which is open on it,
+    with the conjunct of its own cell that stopped it (`Offer.withheld`, `.ruled_out`)."""
+    lines: dict = {}
     for i, r in enumerate(off.rows):
-        if answers_him(r, asked) is not None:
-            answers.append(i)
+        c = r.candidate
+        same = (c.verb, c.subject, canonical({k: x for k, x in c.operands.items() if k not in ("via", ISSUER_SEAT_KEY)}))
+        lines.setdefault(same, []).append(i)
+    answers, folds, persons = [], {}, {}
+    for group in lines.values():
+        group.sort(key=lambda i: -1.0 if off.rows[i].odds is None else off.rows[i].odds, reverse=True)
+        line = {"rows": group}
+        differs = [k for k, of in (("via", lambda r: (r.candidate.operands.get("via"), r.candidate.operands.get(ISSUER_SEAT_KEY))), ("odds", lambda r: r.odds), ("reach", lambda r: r.reach))
+                   if len({of(off.rows[i]) for i in group}) > 1]
+        if differs:
+            line["differs"] = differs
+        if any(answers_him(off.rows[i], asked) is not None for i in group):
+            answers.append(line)
             continue
+        r = off.rows[group[0]]
         ops = r.candidate.operands
         named = tuple(x for x in (r.reach.other, ops.get("to"), ops.get("dest"), r.candidate.subject) if isinstance(x, str) and x)
         for x in named:
@@ -621,8 +636,14 @@ def fold_page(w: Any, off: Any, asked: Sequence = ()) -> dict:
         by, about = (next((("person", x) for x in named if persons[x]), None)
                      or next((("place", x) for x in named if w.class_of(x) in ("Rung", "Site")), None)
                      or ("thing", r.candidate.subject))
-        folds.setdefault((by, about), []).append(i)
-    return {"answers": answers, "folds": [{"by": by, "id": about, "rows": rows} for (by, about), rows in folds.items()]}
+        folds.setdefault((by, about), []).append(line)
+    before_him = {*present_persons(p.ledger, p.id), containing_rung_of(p)} - {None}
+    cannot, open_on = {}, {(r.candidate.verb, r.candidate.subject) for r in off.rows}
+    for x in (*off.withheld, *off.ruled_out):
+        if x.subject in before_him and (x.verb, x.subject) not in open_on:
+            cannot.setdefault((x.verb, x.subject), x.unmet)
+    return {"answers": answers, "folds": [{"by": by, "id": about, "lines": of} for (by, about), of in folds.items()],
+            "cannot": [[verb, subject, why] for (verb, subject), why in cannot.items()]}
 
 
 def last_word(p: Any, s: Sent) -> Any:
@@ -798,7 +819,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
             said.update(((f["verb"], f["key"], f["about"]), o["short"]) for o in f["why"].get("outcomes", ()) if "short" in o)
         refused_rows = [[i, said[k]] for i in spent if (k := plan_key(off.rows[i].candidate.verb, off.rows[i].candidate.subject, off.rows[i].candidate.operands)) in said]
         reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "spent": spent, "refused": wire(refused_rows), "why": wire(why), "calendar": wire(calendar_rows(p, kept)),
-                     "sent": wire(sent_rows(p, kept)), "kept": mine, "fates": wire(fates(kept)), "page": fold_page(w, off, asked), "waiting": wire(kept.asks),
+                     "sent": wire(sent_rows(p, kept)), "kept": mine, "fates": wire(fates(kept)), "page": fold_page(w, p, off, asked), "waiting": wire(kept.asks),
                      "account": wire(news), "sheet": wire(creation_sheet((w.persons[pid],))[0])}, needs)
         told.update(r.claim.id for r in news)
         books[pid] = kept = replace(kept, ended=())

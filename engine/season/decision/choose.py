@@ -1370,7 +1370,7 @@ def settle_and_order(p: Person, cands: list, scores: dict, score: Callable, fx: 
 
 def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
                 draw: Optional[Callable[[str, str], Any]] = None,
-                watch: Optional[Callable[..., None]] = None, declined: Optional[list] = None) -> Callable[..., list]:
+                watch: Optional[Callable[..., None]] = None, declined: Optional[list] = None, ruled: Optional[list] = None) -> Callable[..., list]:
     """`rank(p, v) -> list[Candidate]`: THE SHIPPED POLICY'S ORDER over the person's own candidate set
     -- `opening_set`, narrowed to `verbs`, scored, struck by his scruple (the armed gate, B10.24), effort-settled and sampled -- and
     nothing packed.
@@ -1384,7 +1384,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         q = getattr(v, "question", None)
         if q is None:
             return []
-        cands = opening_set(p, v, q, fx) if declined is None else _opening_set(p, v, q, fx, declined)      # v19 PAGE: what his own state declined, from this walk
+        cands = opening_set(p, v, q, fx) if declined is None else _opening_set(p, v, q, fx, declined, ruled)      # v19 PAGE, OFFERS: what was declined, from this walk
         if verbs is not None:
             cands = [c for c in cands if c.verb in verbs]
         # `U3`: the person's pursuits are weights over the FIFTEEN (`ED-IN-0261`), so they are projected into

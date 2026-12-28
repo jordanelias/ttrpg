@@ -3639,7 +3639,7 @@ def telling_hearers(claims, actor, fx) -> tuple:
 
 def belief_contradicts(p: Person, row: "VerbRow", subject: str, operands: dict,
                        via: "str | None" = None, weigh=None,
-                       actor: "str | None" = None, tick: int = 0, decay: int = 0, fades: bool = False) -> bool:
+                       actor: "str | None" = None, tick: int = 0, decay: int = 0, fades: bool = False, why: "list | None" = None) -> bool:
     """§F1 clause 4 -- is `requires(verb)` KNOWN-FALSE from `p`'s OWN claims?
 
     ⚠ THE ASYMMETRY IS THE WHOLE POINT AND MUST NOT BE SOFTENED TO "requires holds". This returns
@@ -3702,8 +3702,11 @@ def belief_contradicts(p: Person, row: "VerbRow", subject: str, operands: dict,
     `False` is the reading above, exactly."""
     if (row.requires or "").strip() in NO_PRECONDITION:
         return False
-    return evaluate(row.requires_typed, LedgerReader(p.ledger, weigh, tick=tick, decay=decay, fades=fades),
-                    binding_of(p.id if actor is None else actor, operands, via)).value is False
+    said = evaluate(row.requires_typed, LedgerReader(p.ledger, weigh, tick=tick, decay=decay, fades=fades),
+                    binding_of(p.id if actor is None else actor, operands, via))
+    if said.value is False and why is not None:      # v19 OFFERS: the clause that stops it, by the name the fold would refuse it under
+        why.append(said.failed)
+    return said.value is False
 
 
 def belief_denies(p: Person, subject: str, stem: str, weigh=None, tick: int = 0, decay: int = 0, fades: bool = False) -> bool:
