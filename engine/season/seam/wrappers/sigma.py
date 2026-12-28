@@ -117,7 +117,7 @@ from ...queries.inputs import (SIDE_SIGN, SIDES, Card, Choice, Input, Item, Marg
                                is_answered, is_filed, is_first, other_side)
 # The room's two resolver-side reads. The host READS them; the module composes the obstacle they move.
 from ...queries.faction_q import weight as faction_weight
-from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, guard_weight, hold_force, court_of, in_court, judging_set, ladder_distance, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of, stock_thirds_asked, hands_own_terms, declines_offer
+from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, guard_weight, hold_force, court_of, in_court, judging_set, ladder_distance, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of, stock_thirds_asked, hands_own_terms, declines_offer, declines_plea
 from ...state.carriers import EFFORT, Said, effort_of
 from ...state.gate import BENCH_BASIS, OFFICE_AUTHORITIES, UNDECLARED_DISPOSAL, across_chains, seat_faction, seat_has_authority, sits_over
 from ...state.ids import draw_factory
@@ -2023,7 +2023,7 @@ def _rolled_as(w: Any, act: Any, owner: str = _PROVIDER) -> Optional[tuple]:
         if not parties:
             return None
         return parties, subject, (rung if prize.get("heard_by") else None), None, prize, seat_named_by(w, act, contests[0])
-    route = graded_route(act.verb, w.fixtures)          # B07.01: the fold's own reading of the route (`task_draw_arm`)
+    route = None if declines_plea(w, act) else graded_route(act.verb, w.fixtures)          # B07.01: the fold's own reading of the route (`task_draw_arm`)
     if route is not None and route.get("provider") == owner:
         subject = payload.get("subject")
         return [act.actor], subject, None, subject, None, None

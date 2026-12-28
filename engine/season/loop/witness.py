@@ -1051,7 +1051,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if act is None or act.verb not in WRIT_ANSWERS or (e.degree is None and e.kind != COMPLIANCE_DEFERRED):
                 continue
             answered = (act.payload or {}).get("subject") if isinstance(act.payload, dict) else None
-            if world_q.minting_verb(w, answered) in TERMS_DRAFTED:     # v19 DECLINE: a no to an offer goes as a yes does, below, with the road's risk
+            if world_q.is_offer(w, answered):     # v19 DECLINE: a no to an offer goes as a yes does, below, with the road's risk
                 continue
             issuer = world_q.issuer_of(w, answered)
             if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
@@ -1365,7 +1365,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # relative to no holder, and it is what anyone standing at the drained larder or holding it
         # saw. `none` is still the control and deposits nothing.
         if (obs_mode != "none" and e.observed
-                and (obs_mode == "total" or actor is None or pid == actor or e.kind == APPROACH_LAPSED)):      # v17 M.D3: either of the two learns who was missing, and why
+                and (obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED))):      # v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
             # B11.71: the reads this Event's row LOOKS AT (`observes:`), by stem -- `()` for every row that declares none.
             looks = frozenset(lk.read for lk in getattr(VERB_TABLE.get(getattr(self.act_of.get(e.id), "verb", None)), "observes", ()))
@@ -1374,6 +1374,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
             for o in e.observed:
                 if o.value is UNKNOWN or o.value is None:
                     continue
+                if pid != actor and e.kind in (world_q.PLEA_GRANTED, TERMS_DECLINED) and o.predicate != world_q.PLEA_PREDICATE and obs_mode != "total":
+                    continue      # v19 PLEA: of the answer's reads only the answer itself is his
                 if only is not None and o.subject not in only:
                     continue      # v9 IN-22: a read about a rung outside this governor's seat
                 # ⚠ AND A READ COMPUTED FROM THE LEDGER IS NEVER DEPOSITED INTO IT (see

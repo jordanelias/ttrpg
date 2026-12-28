@@ -182,7 +182,7 @@ forms:
     in_person:   false
     grantor_act: issue
     offered_when: rules_a_place
-    term:        null
+    term:        4             # v19 PLEA: what a town is granted when it asks to have nothing taken from it for a year [ASSUMPTION; Jordan to correct]
     lapse:       reverts
     due:         []
     forbears:

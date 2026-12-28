@@ -55,6 +55,7 @@ from ..queries.world_q import (
     challenge_stands,                                      # WAR/1: a second call-out of a man while the first is open
     is_citation,                                           # v16 R04.c3 B28.33: a citation's answer window, wound as a challenge's
     _word_answers, made_at, minting_verb, refused_this_season,  # v19 AGREEMENTS
+    petition_asks,                                          # v19 PLEA
     DOCKET_VENUE, ground_of, judging_set, lawful,  # v19 COURT NAMED
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
@@ -1383,8 +1384,14 @@ def _eff_petition(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
 
     v12 B25.05: the mint earns the row's FIRST kind (`petition.filed`) alone; `petition.ignored` is read at WITNESS (the row's `emits_note`). Who learns what it
     says -- the addressee too, H-299 -- is WITNESS's (`rosters.yaml: read_to_addressee`), never a deposit made here: an effect writes no ledger (`04` §A.2)."""
-    return _mint_document(w, a, "petition", _content_of(a, "petition"), _operand(a, "from"),
-                          earns=VERB_TABLE[a.verb].emits[0])
+    content = _content_of(a, "petition")
+    # v19 PLEA: AND WHY, AND WHAT IS ASKED -- read here off the World the petitioner lives in (the hunger's cause on record) and the addressee's own seats; written only where there is something to ask
+    filer = w.persons.get(a.actor)
+    to = next(iter(addressees_of(_addressed(content))), None)
+    if filer is not None and to is not None:
+        cause, wanted = petition_asks(w, content.get("terms"), to, filer)
+        content = {**content, **({"cause": cause} if cause else {}), **({"asks": list(wanted)} if wanted else {})}
+    return _mint_document(w, a, "petition", content, _operand(a, "from"), earns=VERB_TABLE[a.verb].emits[0])
 
 
 @effect_for("survey")

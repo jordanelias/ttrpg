@@ -1062,7 +1062,7 @@ def _kind_engages(kind: str, affiliation: str) -> bool:
 
 def _kind_cells(kind: str, affiliation: str) -> list:
     """`affiliation`'s `engagement` cell for each verb row that emits `kind`, in table order (`[]` where no row emits it)."""
-    return [engagement(v, affiliation) for v, r in _verbs.VERB_TABLE.items() if kind in r.emits and kind != TERMS_DECLINED]      # v19 DECLINE: an offer turned down engages no creed
+    return [engagement(v, affiliation) for v, r in _verbs.VERB_TABLE.items() if kind in r.emits and kind not in (TERMS_DECLINED, "plea.granted")]      # v19 DECLINE: an offer turned down engages no creed
 
 
 def kind_engagement_sign(kind: str, affiliation: str) -> int:
