@@ -805,12 +805,14 @@ def told_of(w: "World", e) -> frozenset:
         for bound in (b for d in dead for b in w.estates.get(d, {}).get("bound", ())):
             held = world_q.hold_force(w, bound) if bound in w.offices else None
             out.add(held.subject if held is not None else bound)
-        out -= dead
     elif (place := taken_place(w, e)) is not None:
         act = causing_act(w, e)
         if e.kind in ("field.unopposed", "army.arrived", "field.won") and act.via is not None and world_q.field_defender(w, act.via, place) is None:
             return frozenset()      # a march by leave, or onto the marcher's own side (a relief too), takes nothing
-        out = _lords_of(w, place, e.emitted_at, act.actor, world_q.seat_faction(w, act.via) if act.via is not None else None)
+        side = world_q.seat_faction(w, act.via) if act.via is not None else None
+        if e.kind == "siege.pressed" and side is not None and world_q.holder_faction_of(w, place) == side:
+            return frozenset()      # sitting down before their own town, to have it back from whoever stands in it, takes nothing
+        out = _lords_of(w, place, e.emitted_at, act.actor, side)
     else:
         return frozenset()
     return frozenset(p for p in out if p in w.persons and not w.persons[p].is_cohort)

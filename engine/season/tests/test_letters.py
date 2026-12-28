@@ -532,6 +532,7 @@ def test_a_death_in_a_fight_is_owed_like_any_other():
 def test_the_judge_over_a_town_is_owed_it_when_it_is_besieged():
     """The lord of the land and the lord who judges there are told, though only the siege is laid."""
     from .. import epistemic as EP
+    from ..data.rosters import faction_prop_id
     from ..state.carriers import Office
     w = _world()
     w.add_tenure(Tenure("t_land", DUKE, "D", "hold", since=0))
@@ -547,3 +548,6 @@ def test_the_judge_over_a_town_is_owed_it_when_it_is_besieged():
     w.acts.append(Act("m2", "p_mid", "march", payload={"subject": FAR}, via="off_lord"))      # pressed through a Valorsmark seat: a Valorsmark judge hears nothing against it
     w.log.append(own := Event("ev_own", "siege.pressed", [], ["m2"], 0, day=1))
     assert EP.told_of(w, own) == {DUKE}
+    w.add_tenure(Tenure("t_own", "p_king", FAR, "hold", since=0))
+    w.add_tenure(Tenure("t_kin_side", "p_king", faction_prop_id("Valorsmark"), "commit", since=0))      # FAR is now held by the marching seat's own side
+    assert EP.told_of(w, own) == frozenset()
