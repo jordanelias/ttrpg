@@ -6912,8 +6912,11 @@ def terms_in_hand(w: World, p: Person) -> tuple:
 
 def accepts_offer(w: World, a: Act) -> bool:
     """IS `a` A YES TO AN OFFER THAT STANDS BEFORE THE ACTOR (v19 REGARD): a `pledge_sourced` verb on terms that ask him (`terms_in_hand`, the one owner of *what asks him*) or a war on which a
-    peace is offered him (`peace_offered`). Nobody needs luck to say yes to what is offered: it takes no draw, as a no takes none. Read by `_grade` and the chooser's odds."""
+    peace is offered him (`peace_offered`). Nobody needs luck to say yes to what is offered: it takes no draw, as a no takes none. Read by `_grade` and the chooser's odds.
+    v19 JOINING: nor to be taken into a house one asks to join (`commit` naming who admits, `to`): whether they say yes is theirs (`answer_request`), no roll's."""
     terms, who = (a.payload.get("subject") if isinstance(a.payload, dict) else None), w.persons.get(a.actor)
+    if a.verb == "commit" and terms in FACTION_BY_PROP and a.payload.get("to") is not None:
+        return True
     return a.verb in PLEDGE_SOURCED and who is not None and (terms in terms_in_hand(w, who) or terms in peace_offered(w, who))
 
 

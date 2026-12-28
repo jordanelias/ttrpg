@@ -37,10 +37,7 @@ def test_a_joining_is_asked_of_somebody_who_may_admit_and_ends_the_old_pledge():
     before = {t.object for t in w.persons[who].tenures if t.kind == "commit" and t.live and t.object.startswith("fac_")}
     assert "commitment.made" not in _commit(w, who, GUILDS, stranger, 1), "somebody who may not admit admitted them"
     assert "commitment.made" not in _commit(w, who, GUILDS, admitter, 20, answered="no"), "a house that said no took them in"
-    for n in range(2, 14):                              # the pledge is drawn: a lost draw is no refusal and may be tried again
-        kinds = _commit(w, who, GUILDS, admitter, n)
-        if kinds != ["commitment.failed"]:
-            break
+    kinds = _commit(w, who, GUILDS, admitter, 2)          # no draw: whether they are taken is the admitter's to say
     assert "commitment.made" in kinds, kinds
     mine = {t.object for t in w.persons[who].tenures if t.kind == "commit" and t.live and t.object.startswith("fac_")}
     assert mine == {GUILDS}, (before, mine)
