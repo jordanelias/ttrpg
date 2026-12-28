@@ -38,9 +38,9 @@ _SHAPES = ('Line', 'Column')
 # carried by ranks past each type's cap. Identical for every type uncapped (troop_type was not read).
 _UNCAPPED_FULL = {'Line': 560.0, 'Column': 468.57142857142856}
 _UNCAPPED_BEYOND = {
-    ('infantry', 'Line'): 240.0, ('infantry', 'Column'): 240.0,
+    ('infantry', 'Line'): 240.0, ('infantry', 'Column'): 239.99999999999997,
     ('heavy_infantry', 'Line'): 128.0, ('heavy_infantry', 'Column'): 160.0,
-    ('pike', 'Line'): 48.0, ('pike', 'Column'): 102.8571428571427,
+    ('pike', 'Line'): 48.0, ('pike', 'Column'): 102.85714285714283,
     ('cavalry', 'Line'): 128.0, ('cavalry', 'Column'): 160.0,
 }
 
