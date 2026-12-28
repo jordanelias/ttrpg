@@ -562,7 +562,7 @@ DATA = {'_generated': 'tools/export_troops.py -- do not hand-edit; edit referenc
                               'training_site': 'barracks',
                               'min_site_condition': 0.5,
                               'upkeep': 0},
-            'hammermen': {'skill': 4,
+            'hammermen': {'skill': 2,
                           'discipline': 3,
                           'morale': 4,
                           'strength': 3.34,
