@@ -54,6 +54,7 @@ def _play(seed, monkeypatch):
     w = P.tiny_world()
     w.world_seed = seed
     me = w.persons[A]
+    me.ledger.append(Claim("c_vm_phy_a_at", A, A, "fight.declared", True, w.tick, "firsthand", 100, "own"))     # it was done to him (part 11 §2 step 6: a challenge needs a wrong done to him or his)
     me.ledger.append(Claim("c_vm_phy_a_deed", A, B, "fight.declared", True, w.tick, "firsthand", 100, "own"))
     me.pursuits = {"liberty": 1.0}                    # his own pursuits judge the deed against him: a dispute
 
