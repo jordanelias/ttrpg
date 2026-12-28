@@ -7,9 +7,11 @@ from ..boot.realm import build_realm
 from ..data import claims_seed
 from ..decision import assemble
 from ..decision.options import opening_set
+from ..harness import probes as P
 from ..queries import world_q
 from ..queries.person_q import content_value
-from ..state.carriers import Claim
+from ..state.carriers import Claim, Question, Record, Tenure
+from ._gov_fixtures import see
 
 TERMS = "content:dispensation"
 
@@ -50,3 +52,19 @@ def test_a_paper_in_hand_is_one_proof_on_what_it_concerns_and_none_once_known_fa
     w.persons[holder].ledger.append(Claim("c_false", holder, rid, "record.forged", True, 0, "firsthand", 90, "own"))
     w.discard_caches()
     assert world_q.proofs(w, holder, matter, room) == 0.0
+
+
+def test_a_paper_on_the_matter_in_hand_can_be_given_and_told_of_to_one_who_is_there():
+    w = P.tiny_world()
+    paper = Record("rec:p", "p_low", "dispensation", subject_matter={"terms": "Hh", "to": [], "at": None, "force": None})
+    w.records[paper.id] = paper
+    w.add_tenure(Tenure("t_p_hold", "p_low", paper.id, "hold", 0))
+    holder = w.persons["p_low"]
+    holder.ledger.append(Claim("c_p", "p_low", paper.id, TERMS, content_value(paper.subject_matter), 0, "firsthand", 90, "own"))
+    see(w, "p_low", "p_mid", w.tick)
+    w.discard_caches()
+    q = Question("q_x", "claim_landed", ("Hh",), "c_x")
+    offered = {(c.verb, dict(c.operands).get("to")) for c in opening_set(holder, assemble(holder, q, 12), q, w.fixtures) if c.subject == paper.id}
+    assert {("give", "p_mid"), ("tell", "p_mid")} <= offered, offered
+    other = Question("q_y", "claim_landed", ("p_high",), "c_y")
+    assert not [c for c in opening_set(holder, assemble(holder, other, 12), other, w.fixtures) if c.subject == paper.id and c.verb in ("give", "tell")]

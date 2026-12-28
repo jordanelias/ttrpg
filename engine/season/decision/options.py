@@ -40,7 +40,7 @@ from ..data.rosters import (
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
 # `H-66` sweep rebinds, and `align` reads it there.
 from ..data.verbs import (
-    PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
+    PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
     ARMY_ASKS, OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_FACTION_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_DRAFTED, TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
@@ -406,6 +406,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if delivered:                   # `plain` is read only where a paper is held (`delivered` non-empty)
                 plain = frozenset(refs)
                 refs = tuple(refs) + tuple(r for r in delivered if r not in plain)
+        # v19 HELD PAPERS (`rosters.yaml: paper_sourced`): AND ON A PAPER HE HOLDS THAT IS ABOUT A PERSON OR MATTER THIS QUESTION IS ABOUT -- to give it, which is to show it, or to tell of it.
+        if verb in PAPER_SOURCED:
+            if records is None:
+                records = held_record_claims(p, tick, decay)
+            matters = frozenset(q.referents) | {i for i, _cls in q.classes}
+            refs = tuple(dict.fromkeys((*refs, *(c.subject for c in records if dict(content_said(c)).get("terms") in matters))))
         # B21b.08 (IN-30's occasion; `rosters.yaml: referent_classes` `Founder`): THE FOUNDING VERB ALSO FORMS ON HIMSELF WHERE HIS QUESTION STAMPS HIM A FOUNDER
         # (`world_q.creed_occasion`: he has left a faction and holds a seat or land), carrying the creed's mood and predicate (`FACTION_CREED`) -- the one
         # `utter` of himself he forms there is the creed's, not an empty one. His own id off the stamp; no World. REVERT: drop these lines.
