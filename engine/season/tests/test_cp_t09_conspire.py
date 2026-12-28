@@ -5,7 +5,7 @@ draw on the invitee (`contests: "a standing"`), its obstacle the one composer's,
 target (`regard_of_target`) among its terms. A plotter who holds no plot LAYS one (the OUGHT Proposition and his own `commit`, `plot.laid`); one who holds a plot RECRUITS:
 won, the invitee's own `commit` to it opens (`plot.joined`, the gate's `recruitment` basis); lost, `plot.declined` and nothing opens. All drive the built realm, the uncapped
 arm (`obstacle_ceiling` None: `H-213`'s control, where every term is read), folding through the shipped `SeasonDriver.resolve`. The Duke of Varfell plots against the
-Duchess of Hafenmark (the first act's occasion at tick 0: he reads her below 0), inviting a Varfell man with no seat and no oath.
+Hafenmark legal advisor (his built-in grudge against the Duchess, moved to them: the first act's occasion at tick 0), inviting a Varfell man with no seat and no oath.
 """
 from __future__ import annotations
 
@@ -23,7 +23,8 @@ from engine.season.state.carriers import Act, Candidate, Claim, Tenure
 from ._gov_fixtures import see as _saw
 from .test_in53_vacancy_need import _formed
 
-PLOTTER, TARGET, TARGET_SEAT, MAN, OTHER = "p_npc_052", "p_npc_050", "off_duchess_hafenmark", "p_npc_002", "p_npc_005"
+PLOTTER, TARGET, TARGET_SEAT, MAN, OTHER = "p_npc_052", "p_npc_071", "off_legal_advisor_hm", "p_npc_002", "p_npc_005"
+DUCHESS = "p_npc_050"      # the Duke of Varfell's built-in grudge; nobody living may strip her post, so v19 MOTION offers no plot against her
 
 
 def _bring(w, who, to):
@@ -37,6 +38,8 @@ def _bring(w, who, to):
 def _world(seed=0, apart=False):
     """The realm at `seed`, uncapped, MAN and OTHER standing with PLOTTER unless `apart`."""
     w = build_realm(seed)
+    p = w.persons[PLOTTER]
+    p.stance = [(TARGET, a, b) if who == DUCHESS else (who, a, b) for who, a, b in p.stance]      # the same grudge, toward a holder whose post can be taken
     if not apart:
         _bring(w, MAN, PLOTTER)
         _bring(w, OTHER, PLOTTER)

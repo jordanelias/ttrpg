@@ -9604,13 +9604,13 @@ def plot_id(plotter: str, seat: str, holder: str) -> str:
 
 
 def target_seat(w: World, holder: str) -> Optional[str]:
-    """THE SEAT A PLOT AGAINST `holder` NAMES: of the seats he holds that somebody may take from him (v19 MOTION: `revocation` declares a basis; a post nobody can strip
+    """THE SEAT A PLOT AGAINST `holder` NAMES: of the seats he holds that somebody may take from him (v19 MOTION, `someone_may_strip`: a declared way of taking it that no living person holds is none; a post nobody can strip
     is nothing to vote on), the one on the highest rung kind (`RUNG_KINDS`' order), ties by id; `None` for a man who holds no such seat. [ASSUMPTION; medium; Jordan
     to correct; revert: the plot names every seat he holds -- `FA §3.3` S7 says *'the target seat'* and a man may hold several]."""
     best = None
     for t in w.seat_holds(holder):
         office = w.offices[t.object]
-        if office.revocation not in REVOCATION_BASES:
+        if not someone_may_strip(w, office.id, holder):
             continue
         r = w.rungs.get(office.rung) if office.rung is not None else None
         key = (RUNG_KINDS.index(r.kind) if r is not None else -1, t.object)
