@@ -325,7 +325,9 @@ def test_drawn_up_apart_it_goes_by_post_and_his_word_on_what_he_read_binds():
     w.tick += 3                              # past the road's 200 days
     d.witness(mint_token(w, WriteClass.INTERIOR), [])
     assert _said(w, OTHER) == _said(w, DUKE) and hold_force(w, "rec:cv_c").subject == DUKE
-    assert terms_in_hand(w, w.persons[OTHER]) == (pid,), "there is nothing of his to tear up"
+    assert terms_in_hand(w, w.persons[OTHER]) == tuple(sorted((pid, "rec:cv_c"))), "his word on the terms, a no on the paper"
+    p = w.persons[OTHER]
+    assert not [c for q in questions_for(w, p) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "destroy_record"], "there is nothing of his to tear up"
     assert covenant_in_force(w, "rec:cv_c") == 0.0, "read, not accepted"
     assert _commits_formed(w, pid)
     assert _accepts(w, d, pid) == ["commitment.made"]

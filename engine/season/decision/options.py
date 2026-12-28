@@ -62,6 +62,7 @@ from ..queries.person_q import (
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news,
     _judgement_factor, _judgement_rows,
     BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
+    REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
 )
 from ..data.goals import org_faction         # B21d.05: a seat's faction (`_duty_exempt`), the one rule
@@ -147,7 +148,7 @@ def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, p
 
 
 def _covenant_paper(said) -> bool:
-    """Is a document saying `said` (or `None`) a covenant -- its form one a `rosters.yaml: terms_drafted` verb makes? A covenant is answered by his own word and is no order to obey."""
+    """Is a document saying `said` (or `None`) a covenant -- its form one a `rosters.yaml: terms_drafted` verb makes? A covenant is answered by his own word, or refused by letter where he read it by post (v19 DECLINE), and is no order to obey."""
     form = INSTRUMENTS.get((said or {}).get(FORM_KEY))
     return form is not None and form.made_by in TERMS_DRAFTED
 
@@ -159,9 +160,10 @@ def _asked_again(p: Person, records: list) -> frozenset:
     one). Nor once he has been refused a word on them since he read the paper: he may have given his before he read it and after it was drawn, which its text does not tell him, and the
     refusal does. His own Tenures and ledger, no World."""
     out = set()
+    said_no = answered_writs(p)     # v19 DECLINE: a paper he refused asks him nothing
     for c in records:
         said, terms = content_said(c), _content_answer(c, "subject")
-        if (not _covenant_paper(said) or said.get(FORM_KEY) in PEACE_FORMS or not addressed_to(said, p.id)
+        if (c.subject in said_no or not _covenant_paper(said) or said.get(FORM_KEY) in PEACE_FORMS or not addressed_to(said, p.id)
                 or any(d.predicate == "war.declared" and d.subject == terms for d in p.ledger)):
             continue
         words = {t.id: t.since for t in p.tenures if t.kind == "commit" and t.live and t.object == terms}
@@ -456,10 +458,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
                 fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))))     # B51.08: faded, as the fold reads it
         # A COVENANT IS NO ORDER: a row that answers a writ (its cell asks `awaiting`: `rosters.yaml: writ_answers`, `comply`, `evade / defy` and `construe`) does not form on a paper whose form a covenant makes. He answers that by his word.
+        # v19 DECLINE (D5: *"they accept, refuse or take it away to think about"*): BUT A NO (`REFUSING_ANSWERS`) forms on one he read by post and never held (held, he tears it up). Its answer goes back to the maker as any writ's does.
         if refs and "awaiting" in own_stems:
             if records is None:
                 records = held_record_claims(p, tick, decay)
-            papers = {c.subject for c in records if _covenant_paper(content_said(c))}
+            papers = {c.subject for c in ((*records, *posted_claims(p)) if verb not in REFUSING_ANSWERS else records) if _covenant_paper(content_said(c))}
             refs = tuple(r for r in refs if r not in papers)
         # v17 OFFER/3 (`rosters.yaml: offer_needs`): A VERB OFFERED ONLY TO SOMEONE WHO HAS SOMETHING -- the need is data, its test a function of his own claims and ties.
         need = OFFER_NEEDS_BY_VERB.get(verb)

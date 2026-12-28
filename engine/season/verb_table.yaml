@@ -789,7 +789,7 @@ verbs:
     requires:    "as comply"
     referent_class: Record.dispensation
     referent_named: true
-    referent_class_note: "v10 REM-2B: as `comply` -- FORMED ON A WRIT THE PERSON HOLDS AND IS ADDRESSED BY, AND HIS OWN LEDGER NAMES (`queries/world_q.py::writs_held`, `referent_named`). The shared `Record` class stamps more onto the question (REM-25's held petition or works, REM-2C's own referents), so this row also forms on those and the fold refuses each on `exists:dispensation`; a WRIT reaches a question through `writs_held` alone. REVERT: drop both columns and the typed cell AND restore the row's `requires_decline_note:` (IN-41; the row returns to `requires_typed: none`, which `resolvable_verbs()` drops, and a dropped row must say why)."
+    referent_class_note: "v10 REM-2B: as `comply` -- FORMED ON A WRIT THE PERSON HOLDS AND IS ADDRESSED BY, AND HIS OWN LEDGER NAMES (`queries/world_q.py::writs_held`, `referent_named`). The shared `Record` class stamps more onto the question (REM-25's held petition or works, REM-2C's own referents), so this row also forms on those and the fold refuses each on `exists:dispensation`; a WRIT reaches a question through `writs_held`, and (v19 DECLINE) a paper of terms read by post, which this row refuses, through `terms_in_hand`. REVERT: drop both columns and the typed cell AND restore the row's `requires_decline_note:` (IN-41; the row returns to `requires_typed: none`, which `resolvable_verbs()` drops, and a dropped row must say why)."
     requires_typed:
       all:
         - form:      existence
@@ -805,7 +805,7 @@ verbs:
           relation:  stage_open
     requires_typed_note: "v10 REM-2B restores v9 IN-09's typing (`19b`, J-2 arm A: ONE ROW, NOT TWO), `comply`'s cell VERBATIM (§E3 `:431` — *as `comply`*): the act's `subject` is a writ (`existence`, kind `dispensation`) and the actor's own ledger holds a claim on it (`own_ledger`); `comply`'s note carries the reading, its operand (no name coined, `H-94` not filled) and its limit (`claim.held` accepts any claim on the writ). #453's K-24 split (`evade` = no transfer before the term matures, `defy` = a public refusal) is not built. It is a declared mover, with no realm execution required (P9); the hand-built proof is `tests/test_in09_dispensation_answer.py`."
     writes:      []
-    emits:       ["compliance.withheld", "scruple.overridden"]
+    emits:       ["compliance.withheld", "terms.declined", "scruple.overridden"]      # v19 DECLINE: the first for an order, the second for an offer of terms (`world_q.declines_offer`)
     emits_on_refusal: {draw: ["defiance.failed"], sequence: ["compliance.impossible"]}
     draw_note:   "B28.03 (S1-B §2): the `draw` clause's Event reports a LOST DRAW -- he could not bring himself to refuse -- not a refusal, so it writes nothing: the order stands, unanswered (ORDERS/3: `defiance.failed`, never a kind that reads as obedience). WITNESS deposits it to the writ's issuer as it does the answer (`rosters.yaml: writ_answers`)."
     grade:       "ruled"
