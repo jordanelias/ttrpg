@@ -772,7 +772,7 @@ def _the_dead(w: "World", e) -> set:
     return {c.subject for c in e.changes if c.subject and c.subject not in w.persons}
 
 
-def _lords_of(w: "World", place: str, at: int, taker: str) -> set:
+def _lords_of(w: "World", place: str, at: int, taker: str, side: Optional[str] = None) -> set:
     """WHOSE `place` WAS when it was taken at tick `at`, and who judges there, `taker` aside: the holders of the nearest rung above it (or itself) that has any -- a town has no hold of its own,
     and the lord of the land governs it -- and the Lord of its territory, who holds the seat there that grants `determine` (ED-FA-0106: a plea is judged there before it climbs). Edges the deed
     itself closed (a razing closes the town's own `contain`) still count."""
@@ -783,7 +783,8 @@ def _lords_of(w: "World", place: str, at: int, taker: str) -> set:
         if not land:
             land = {t.subject for t in held if t.object == rung}
         if (r := w.rungs.get(rung)) is not None and r.kind == "territory":
-            judge = {t.subject for t in held if BENCH_BASIS in t.granted_acts and (seat := w.offices.get(t.object)) is not None and seat.rung == rung}
+            judge = {t.subject for t in held if BENCH_BASIS in t.granted_acts and (seat := w.offices.get(t.object)) is not None and seat.scope_rung == rung
+                     and (side is None or seat.faction != side)}       # `petition_venue`'s reading of a court; the taker's own side judges nothing against them
         rung = next((t.object for t in w.tenures if t.kind == "contain" and t.subject == rung and t.until in (None, at)), None)
     return land | judge
 
@@ -805,7 +806,7 @@ def told_of(w: "World", e) -> frozenset:
     elif e.kind in TAKEN_KINDS and (place := taken_place(w, e)) is not None:
         act = causing_act(w, e)
         dead = {act.actor}
-        out = _lords_of(w, place, e.emitted_at, act.actor)
+        out = _lords_of(w, place, e.emitted_at, act.actor, world_q.seat_faction(w, act.via) if act.via is not None else None)
         if e.kind in ("field.unopposed", "army.arrived", "field.won") and act.via is not None and world_q.field_defender(w, act.via, place) is None:
             out = set()      # a march by leave, or onto the marcher's own side (a relief too), takes nothing
     else:
@@ -813,11 +814,11 @@ def told_of(w: "World", e) -> frozenset:
     return frozenset(p for p in out - dead if p in w.persons and not w.persons[p].is_cohort)
 
 
-def quarrel_heir(w: "World", e) -> Optional[tuple]:
-    """AFTERMATH (v19; part 11 §2 step 5): `(heir, ((subject, predicate, value), ...))`: who takes up the dead's strongest wrong, as settled at the death (`World.remove_person`), or `None`."""
+def quarrel_heir(w: "World", e) -> tuple:
+    """AFTERMATH (v19; part 11 §2 step 5): `((heir, ((subject, predicate, value), ...)), ...)`: who takes up each of the dead's strongest wrong, as settled at the death (`World.remove_person`); `()` for none."""
     if e.kind != PERSON_DIED:
-        return None
-    return next((got for dead in sorted(_the_dead(w, e)) if (got := (w.estates.get(dead) or {}).get("quarrel")) is not None), None)
+        return ()
+    return tuple(got for dead in sorted(_the_dead(w, e)) if (got := (w.estates.get(dead) or {}).get("quarrel")) is not None)
 
 
 def _within(w: "World", reach: str, at: str, here: str) -> bool:

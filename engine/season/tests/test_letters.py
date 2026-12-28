@@ -538,6 +538,9 @@ def test_the_judge_over_a_town_is_owed_it_when_it_is_besieged():
     w.rungs["D"].kind = "territory"
     w.offices["off_lord"] = Office("off_lord", "Lord", "D", ["determine"], faction="Valorsmark")
     w.add_tenure(Tenure("t_bench", "p_low", "off_lord", "hold", since=0))
+    w.offices["off_far"] = Office("off_far", "Cardinal", "D", ["determine"], faction="Church of Solmund")      # sits there, judges the whole realm
+    w.offices["off_far"].scope_rung = "R"
+    w.add_tenure(Tenure("t_far", "p_king", "off_far", "hold", since=0))
     w.acts.append(Act("m", "p_mid", "march", payload={"subject": FAR}))
     w.log.append(e := Event("ev_s", "siege.pressed", [], ["m"], 0, day=1))
     assert EP.told_of(w, e) == {DUKE, "p_low"}
