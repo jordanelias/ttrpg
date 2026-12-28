@@ -61,7 +61,7 @@ from ..queries.world_q import (
     charged_offence, excused_harms, sentenced_row,         # v19 SENTENCE
     HELD_OVER_KIND, earliest_sitting, first_court_day,      # v19 COURT: a matter held over, and the court's new day
     spoken_to,
-    road_to_sitting,
+    in_the_same_town, settlement_at,
     refused_this_season,
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
@@ -685,7 +685,7 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         authority = AUTHORITY_BY_FACTION.get(getattr(w.offices.get(a.via), "faction", None))
         untried = frozenset(o.id for o in offences() if sentence_kind(o.id, authority) == "none")
         wrong = listed_wrong(ledger, matter, excused, untried)
-        if wrong is not None and (not admitted or offence in untried or gravity(wrong[1]) < gravity(offence)):
+        if wrong is not None and (not admitted or offence in untried):
             said, offence = wrong
         elif not admitted:
             return NO_CHANGE
@@ -1060,7 +1060,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
             return NO_CHANGE
     # v19 SENTENCE (D3): A SENTENCE OF CUSTODY ON A MAN THE JUDGE IS NOT WITH HOLDS NOBODY -- he is WANTED: the judge draws up a warrant naming him, issued through his seat, which an officer may act on
     # (`arrest`). Present is `with`'s reading (one place).
-    wanted = kind == DETAIN_KIND and not restrained(w, party, DETAIN_KIND) and (place_of(w, party) is None or place_of(w, party) != place_of(w, a.actor))      # one already held is held on [ASSUMPTION: a second custody beside the first]
+    wanted = kind == DETAIN_KIND and not restrained(w, party, DETAIN_KIND) and not in_the_same_town(w, party, a.actor)      # one already held is held on [ASSUMPTION: a second custody beside the first]
     if wanted:
         made = _mint_document(w, a, "dispensation", {"terms": party, "to": None, "at": None, FORCE_KEY: None if res is None else res.degree, WARRANT_MARK["dispensation"]: True},
                               _seat_rung(w, a))
@@ -1073,7 +1073,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     # [ASSUMPTION; Jordan to correct: what a sentence of service asks is that he come.]
     order = None
     if nt is not None and nt.kind == UNDECLARED_DISPOSAL:
-        at = road_to_sitting(w, ground_of(w, party), w.offices[seat].rung)[1]     # a territory is nobody's destination: its nearest town (a man on a road: from where he set out)
+        at = settlement_at(w, place_of(w, a.actor)) or place_of(w, a.actor)     # a territory is nobody's destination: its nearest town (a man on a road: from where he set out)
         content = {"terms": party, "to": party, "at": at, FORCE_KEY: res.degree if res is not None else None}
         order = _mint_document(w, a, "dispensation", content, _seat_rung(w, a))
     items = docketed(w, party)

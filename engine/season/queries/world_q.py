@@ -870,7 +870,6 @@ def undated_matters(w: World) -> list[dict]:
 FALLBACK_ROW = VERB_TABLE["determine"].proceeds[-1][1]
 LEVY_TAKEN = VERB_TABLE["requisition"].emits      # the Events that spend a council's leave (`leave_stands`)
 DETERMINED_KIND = "matter.determined"      # the Event a bench's determination emits (`verb_table.yaml: determine`), the one a venue's having heard a matter is read off
-DISMISSED_KIND = "matter.dismissed"        # and the Event of the failure that takes a matter off the docket
 HELD_OVER_KIND = "matter.undetermined"     # v19 COURT: the Event of a matter heard and not disposed of (`determine`: a failure that leaves it docketed, an adjournment, a motion held over)
 
 
@@ -11061,7 +11060,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # v19 AFTERMATH: WHAT CAN BE DONE ABOUT IT. A lost town is a ground to march on and a complaint to carry to one's lord; who took it, or killed one's own, is a man to accuse, call out or plot against.
     lost, wrongers = towns_lost(w, p), next(ids for n, ids in terms if n == "taker")
     held_terms.append(("fallen", tuple((r, c) for r in lost for c in (FIELD_CLASS, COMPLAINT_CLASS))))
-    held_terms.append(("taker", tuple((x, c) for x in wrongers for c in (ACCUSABLE_CLASS, DISPUTANT_CLASS, TARGET_CLASS))))
+    held_terms.append(("taker", (*((x, ACCUSABLE_CLASS) for x in within_reach(w, p, wrongers)), *((x, c) for x in wrongers for c in (DISPUTANT_CLASS, TARGET_CLASS)))))
     held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or towns_lost(w, p) else ()))
     # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and the `rosters.yaml: class_sourced` roster]): AND THE RUNGS HE HOLDS
     # (`holdings_of`, the one owner: every rung a live `hold` of his names; a man knows his own lands, so no ledger gate), as `Held` -- no collection, `Founder`'s shape;

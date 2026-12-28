@@ -8646,7 +8646,8 @@
               "proposition.uttered"
             ],
             "Record.dispensation": [
-              "order.given"
+              "order.given",
+              "matter.determined"
             ],
             "Wounded": [
               "body.changed"

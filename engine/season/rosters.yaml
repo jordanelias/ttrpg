@@ -5671,7 +5671,7 @@ rosters:
       # a place in need, a town complained of or a larder by its last `stores.changed` (a person complained of has none); an unfinished site by the `site.built` that began it;
       # a worn site by the last thing that wore it (`fabric_news.lowers`); a man under restraint by what put him there; a restive town as a town in need is.
       # [ASSUMPTION; medium; Jordan to correct; revert: delete the nine rows]
-      Record.dispensation: [order.given]
+      Record.dispensation: [order.given, matter.determined]
       Wounded:     [body.changed]
       Needy:       [stores.changed]
       Complaint:   [stores.changed]
