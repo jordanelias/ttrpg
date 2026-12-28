@@ -127,6 +127,8 @@ from typing import NamedTuple, Optional
 
 from ..data.files import TELLING_YAML
 from ..data.matrix import MATRIX
+from engine.substrate.descriptors import PURSUITS
+
 from ..data.rosters import OCCASION_ANSWERS
 from ..data.rosters import ERA_CONDITIONS, ERA_RULE_STANDINGS, ERA_UNKNOWN, HEAD_SEATS, SEASONS_OF_YEAR, STRIFE_KINDS, load_yaml
 from ..data.rosters import PERSON_DIED
@@ -250,13 +252,14 @@ class Telling(NamedTuple):
     stakes: dict
     reasons: dict
     occasions: dict
+    pursuits: dict
     weights: dict
     with_the: dict
     per_season: int
 
 
 #: The sections of `telling.yaml` beyond `meta`, `era_names` and `story_names`, each a mapping, and the keys each must hold.
-SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "stakes", "reasons", "occasions", "weights", "with_the")
+SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "stakes", "reasons", "occasions", "pursuits", "weights", "with_the")
 
 
 def era_template(t: Telling, standing: str, condition: str, regard: str) -> Optional[str]:
@@ -333,9 +336,9 @@ def load_telling(text: Optional[str] = None) -> Telling:
             if not isinstance(text, str) or not text or set(_field_names(text)) - set(fields):
                 _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")
     strays = sorted({*(k.partition("@")[0] for k in doc["unattributed"]), *(k for k in doc["weights"] if k != "capital")} - set(EVENT_KINDS))
-    strays += sorted(set(doc["reasons"]) ^ {n for n in CHOOSE.TERM_NAMES if n != "occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS))
+    strays += sorted(set(doc["reasons"]) ^ {n for n in CHOOSE.TERM_NAMES if n != "occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS))
     if strays:
-        _refuse_telling(f"`unattributed`, `weights`, `reasons` or `occasions` miss or hold {strays}", "tables", "an Event kind, a term of the score, or an occasion")
+        _refuse_telling(f"`unattributed`, `weights`, `reasons`, `occasions` or `pursuits` miss or hold {strays}", "tables", "an Event kind, a term of the score, an occasion or a pursuit")
     for name in ("stems", "forms", "stakes"):
         if "*" not in doc[name]:
             _refuse_telling(f"`{name}` has no `*` row", name, "a row for what no other row names")
@@ -991,6 +994,8 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             return f"At {words.name(e.observed[0].subject)}, {cards.get(card) or 'something befell the place'}"
         if a is not None:
             text = words.act(a, e.kind, e.changes[0].subject if e.changes else None)
+            if e.kind in ("field.won", "field.lost") and (foe := words.foe(a, e)):
+                text += f" against {foe}"
         else:
             text = words.fact(e.kind, "", words.name(_about_of(e)) if _about_of(e) else "", "")
             store = next((o for o in e.observed if str(o.predicate).startswith("stores:")), None)
@@ -1022,6 +1027,10 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             p, e = prompt_of(at)
             if p is None or p not in items or p in seen:
                 break
+            if (e or head[p]).kind == head[k].kind and _about_of(e or head[p]) == _about_of(head[k]) and getattr(items[p][0], "actor", None) == getattr(items[k][0], "actor", None):     # a thing is not its own cause
+                seen.add(p)
+                at = p
+                continue
             said = cause(at, p, e)
             if not said:
                 break
@@ -1050,11 +1059,16 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
 
     def why(k, led: list) -> str:
         a = items[k][0]
+        if head[k].kind.startswith("field."):       # why he marched is no reason why he won or lost
+            return ""
         said = []
         for label in (a.decided.split("+") if a is not None and a.decided else []):
             term, _, name = label.partition(":")
-            if name and not led:                    # an occasion, where no line above has said what led to it
-                said.append(t.occasions[name])
+            if term == "occasion":
+                if not led:                         # said only where no line above has said what led to it
+                    said.append(t.occasions[name])
+            elif term == "pursuit" and name:
+                said.append(t.pursuits[name])
             elif term in t.reasons:
                 said.append(t.reasons[term])
         return ("because " + ", and because ".join(said)) if said else ""
