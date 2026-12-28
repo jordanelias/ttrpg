@@ -805,7 +805,7 @@ verbs:
           relation:  stage_open
     requires_typed_note: "v10 REM-2B restores v9 IN-09's typing (`19b`, J-2 arm A: ONE ROW, NOT TWO), `comply`'s cell VERBATIM (§E3 `:431` — *as `comply`*): the act's `subject` is a writ (`existence`, kind `dispensation`) and the actor's own ledger holds a claim on it (`own_ledger`); `comply`'s note carries the reading, its operand (no name coined, `H-94` not filled) and its limit (`claim.held` accepts any claim on the writ). #453's K-24 split (`evade` = no transfer before the term matures, `defy` = a public refusal) is not built. It is a declared mover, with no realm execution required (P9); the hand-built proof is `tests/test_in09_dispensation_answer.py`."
     writes:      []
-    emits:       ["compliance.withheld", "scruple.overridden"]
+    emits:       ["compliance.withheld", "terms.declined", "scruple.overridden"]      # v19 DECLINE: the first for an order, the second for an offer of terms (`world_q.declines_offer`)
     emits_on_refusal: {draw: ["defiance.failed"], sequence: ["compliance.impossible"]}
     draw_note:   "B28.03 (S1-B §2): the `draw` clause's Event reports a LOST DRAW -- he could not bring himself to refuse -- not a refusal, so it writes nothing: the order stands, unanswered (ORDERS/3: `defiance.failed`, never a kind that reads as obedience). WITNESS deposits it to the writ's issuer as it does the answer (`rosters.yaml: writ_answers`)."
     grade:       "ruled"

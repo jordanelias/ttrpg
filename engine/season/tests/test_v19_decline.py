@@ -4,6 +4,9 @@ from __future__ import annotations
 import pytest
 
 from ..data.days import WROTE
+from ..data.rosters import PURSUIT_AXES
+from ..data.verbs import align_kind
+from ..epistemic import EVENT_REACH, STRIFE_REACH
 from ..data.matrix import WriteClass
 from ..loop.driver import mint_token
 from ..queries.world_q import covenant_in_force, reach_query, terms_in_hand
@@ -39,17 +42,19 @@ def test_a_paper_read_by_post_is_refused_by_letter_and_closed_for_both():
     w.records["rec:cv_c"].stages = [(-1, "due", "cv_c")]      # its stages run out: the offer stands, and so may the no
     act = Act(id="no", actor=OTHER, verb="evade / defy", payload={"subject": "rec:cv_c"}, form=WROTE)
     w.step, w.frozen = Step.RESOLVE, False
-    out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))     # through the contest: a no to an offer is not drawn
     w.log.extend(out)
     d.act_of.update((e.id, act) for e in out)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
-    assert [e.kind for e in out][0] == "compliance.withheld"
+    assert [e.kind for e in out][0] == "terms.declined"
     assert _accepts(w, d, pid) == ["commitment.refused"], "one season, one answer: no yes to what was just turned down"
-    assert any(c.predicate == "compliance.withheld" and c.subject == "rec:cv_c" for c in w.persons[DUKE].ledger), "the maker was not told"
+    assert any(c.predicate == "terms.declined" and c.subject == "rec:cv_c" for c in w.persons[DUKE].ledger), "the maker was not told"
+    # it is no defiance: those there and the maker know of it and no one else, and it is judged by nobody
+    assert "terms.declined" not in {**EVENT_REACH, **STRIFE_REACH} and not any(align_kind("terms.declined", ax) for ax in PURSUIT_AXES)
     w.tick += 1
     w.fixtures = w.fixtures.sweep("ledger_cap", 4)      # most of what each holds goes; the no to a standing paper is not what goes
     d.witness(mint_token(w, WriteClass.INTERIOR), [])
-    assert any(c.predicate == "compliance.withheld" and c.subject == "rec:cv_c" for c in w.persons[OTHER].ledger), "he forgot he refused"
+    assert any(c.predicate == "terms.declined" and c.subject == "rec:cv_c" for c in w.persons[OTHER].ledger), "he forgot he refused"
     assert terms_in_hand(w, w.persons[OTHER]) == () and _noes(w) == []
     assert _accepts(w, d, pid) == ["commitment.made"]
     assert covenant_in_force(w, "rec:cv_c") == 0.0, "a refused paper bound"
