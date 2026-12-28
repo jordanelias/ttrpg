@@ -449,6 +449,21 @@ def test_a_resisted_requisition_is_a_deed_stability_counts_as_it_counts_a_taking
 # return is `Fixtures exchange_terms[band]` of `return_amount`; `migrate` is offered to `Settlement` (`world_q.settlements_named`), the places he was told of at the settlement's scale or below.
 
 
+def _not_his(w, who, rung):
+    """FIXTURE EDIT, NAMED: `who`'s hold on `rung` ended, so the other side of a bargain has a keeper who is not the trader (v19 TRADE: no bargain with a place he holds)."""
+    for t in w.persons[who].tenures:
+        if t.kind == "hold" and t.live and t.object == rung:
+            t.until = w.tick
+
+
+def _exchanges_after(w, st):
+    """The trade the news below would raise, asked while `st` still holds the hungry town."""
+    for rung, kind, stock, need in ((S.GRANARY, "salt", 50, 10), (S.GRANARY, "grain", 10, 30), (S.HUNGRY, "grain", 40, 5)):
+        _stock(st, rung, kind, stock)
+        _need(st, rung, kind, need)
+    return _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
+
+
 def _need(p, rung, kind, n):
     p.ledger.append(Claim(f"cn_{rung}_{kind}_{len(p.ledger)}", p.id, rung, f"need:{kind}", n, 0, "firsthand", 100, "own"))
 
@@ -489,6 +504,9 @@ def test_exchange_forms_on_a_market_and_reads_kinds_off_his_claims():
     give what his holds past its need, the least of the two the amount. CONTROLS: no `Market` class, no other rung, and no need news."""
     w = S.build(seed=0, fixtures=X1)
     st = w.persons[S.STEWARD]
+    assert _exchanges_after(w, st) == [], "control: a place he holds has no keeper to bargain with"
+    _not_his(w, S.STEWARD, S.HUNGRY)
+    st.ledger.clear()
     for rung, kind, stock, need in ((S.GRANARY, "salt", 50, 10), (S.GRANARY, "grain", 10, 30), (S.HUNGRY, "grain", 40, 5)):
         _stock(st, rung, kind, stock)
         _need(st, rung, kind, need)
@@ -506,6 +524,7 @@ def test_a_trade_forms_only_where_one_side_wants_and_the_other_can_spare():
     """v19 TRADE: each missing half of the reason forms nothing (nothing wanted at home; nothing spare to give; theirs not past its need); with all three it forms once."""
     def offered(grain_home, salt_home, grain_there):
         w = S.build(seed=0, fixtures=X1)
+        _not_his(w, S.STEWARD, S.HUNGRY)
         for rung, kind, stock, need in ((S.GRANARY, "grain", grain_home, 30), (S.GRANARY, "salt", salt_home, 10), (S.HUNGRY, "grain", grain_there, 5)):
             _stock(w.persons[S.STEWARD], rung, kind, stock)
             _need(w.persons[S.STEWARD], rung, kind, need)
@@ -618,6 +637,7 @@ def test_exchange_between_unlike_settlements():
     w.step = Step.RESOLVE
     w.rungs[S.GRANARY].stores = {"grain": 60, "salt": 5}
     w.rungs[S.HUNGRY].stores = {"grain": 9, "salt": 12}    # B12c.16: a town holding none of the grain offered prices it past all its salt (`price_of`), so it holds some
+    _not_his(w, S.STEWARD, S.HUNGRY)
     st = w.persons[S.STEWARD]
     for rung, kind, stock, need in ((S.GRANARY, "grain", 60, 57), (S.GRANARY, "salt", 5, 20), (S.HUNGRY, "salt", 12, 2)):
         _stock(st, rung, kind, stock)
