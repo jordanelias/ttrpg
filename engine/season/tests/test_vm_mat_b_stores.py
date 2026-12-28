@@ -15,6 +15,7 @@ from unittest import mock
 import pytest
 import yaml
 
+from ._every_reason import every_reason
 from ..data import verbs as V
 from ..decision.options import opening_set
 from ..harness import probes as P
@@ -310,10 +311,11 @@ def _terms(w, act=None, verb="requisition"):
     return {n: (v, s) for n, v, s in contest_input(w, [DUKE], verb=verb, subject="S", via=SEAT, act=act).obstacle_operands}
 
 
-def test_requisition_forms_only_on_a_larder_a_seat_granting_its_own_act_reaches():
+def test_requisition_forms_only_on_a_larder_a_seat_granting_its_own_act_reaches(monkeypatch):
     """The stamp, twice: a larder his seat reaches is `Rung` for every row that was offered it and `Larder` where the seat grants the act `requisition` is eligible by, read off the row.
     A seat granting `dispatch` and `convene` only still gets the `Rung` stamp (so `migrate`, `march` and `convene` do not move) and no `Larder` stamp, so no requisition forms for it
     (the measured need: four of ten computed requisitions at seed 2 were refused `requisition.unauthorized`, each formed for such a seat)."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w, _d = _larder_world()
     duke = w.persons[DUKE]
     assert LARDER_REMIT_ACTS == frozenset(a.partition(":")[2] for a in V.VERB_TABLE["requisition"].eligibility if a.startswith("remit:")) == {"issue"}
@@ -332,6 +334,7 @@ def test_requisition_amount_taken_varies_over_seeds(monkeypatch):
     """`tiny_world`'s duke and larder with `amount_shares: [250, 1000]`: the quarter-share candidate asks 10 of the 40 he knows `S` holds, and over seeds 0 to 19 the amount that leaves `S` takes more
     than one value, each the band's share of the ask (the whole at Overwhelming and Success, half at Partial, none at Failure, which is `requisition.resisted`), the same act at every seed.
     CONTROL: what left `S` is what reached the seat's treasury, at every seed."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     monkeypatch.setitem(CHOICE_RANGES, "amount_share", ("250", "1000"))
     moved, kinds = set(), set()
     for seed in range(20):
