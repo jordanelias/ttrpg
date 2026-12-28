@@ -223,6 +223,11 @@
       "class": "pole",
       "duel_key": "voulge",
       "duel_key_status": "exact"
+    },
+    "lucerne_hammer": {
+      "class": "pole",
+      "duel_key": "lucerne_hammer",
+      "duel_key_status": "exact"
     }
   },
   "classes": {
@@ -1501,7 +1506,7 @@
       "default_role": null,
       "cell_cap": 100,
       "depth": 2,
-      "primary": "heavy_blunt",
+      "primary": "lucerne_hammer",
       "secondary": null,
       "armour": "medium",
       "roles": [

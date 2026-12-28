@@ -83,6 +83,9 @@ arms:
   # a man in mail fell to it in under 1 of 100 rounds, so two bodies of heavy foot never settled a field. [ASSUMPTION; Jordan to correct: heavy foot carry a voulge, the halberd's
   # nearest kin in the duel's roster, a cutting pole weapon of 2.2 kg as `heavy_cut` is one of 2.0; what they hold was unstated; chosen by the weapon's kind, its felling measured by the duel, neither fitted to a battle; revert: `primary: heavy_cut`]
   voulge:      {class: pole,                   duel_key: voulge,  duel_key_status: exact}   # mass from personal combat's export (its key `voulge`)
+  # what the hammermen's own row says they carry: a hammer on a long haft. Until 2026-12-28 they shared `heavy_blunt`, for which the duel fights a one-handed mace. [ASSUMPTION; Jordan to correct: the Lucerne
+  # hammer, the duel's townsman's long hammer; chosen by the weapon's kind, its felling measured by the duel; revert: `primary: heavy_blunt`]
+  lucerne_hammer: {class: pole,                duel_key: lucerne_hammer, duel_key_status: exact}   # mass from personal combat's export (its key `lucerne_hammer`)
 
 # A missile arm's volley (B19.21; `table.volley_range`, `table.volleys_of`, read by `core/volley.py`, `hierarchy/units.py`, `armies.py`):
 #   range         the least and the greatest distance, in cells, at which a body shoots (a body nearer than the least is in contact and does
@@ -502,7 +505,7 @@ troops:
   # hammermen: townsmen and garrison foot given long hammers from the Halvarshelm forges. The hammer fells men in plate or mail whom a blade barely hurts; spears and pikes cut them down.
   hammermen:
     {skill: 4, discipline: 3, morale: 4, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, depth: 2, primary: heavy_blunt, secondary: null, armour: medium, roles: [Push, Hold],
+     cell_cap: 100, depth: 2, primary: lucerne_hammer, secondary: null, armour: medium, roles: [Push, Hold],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   # Three kinds that carry a second weapon (Jordan's own examples: 2026-12-25, and "Archers carry arming swords too", 2026-11-12): each is the row it is named for, with another arm carried. They tire faster, rest more slowly and march a shorter
   # step than that row, and gain the second arm: when an order puts it in their hands, and, for a pike, at a struck side without one. [ASSUMPTION; Jordan to correct: the rows; revert: delete the row]

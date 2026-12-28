@@ -10,7 +10,7 @@ the duel as the `scores` entry (`faculty`'s scale). Every duel is run with the d
 (D-09: `from modules.combat import fight, wrapper`; never `modules/mass_battle`; the module never imports this tool).
 
 WHAT IT READS AND WRITES. The grid is read from `references/troops.yaml` (the distinct duel arms, the `armour_tiers`, `contact.K`)
-and the skill levels the grid runs (1, 3, 5; the fourteen interpolation check cells run skill 2 and 4 against 3 in light armour, MBA §2.1,
+and the skill levels the grid runs (1, 3, 5; the sixteen interpolation check cells run skill 2 and 4 against 3 in light armour, MBA §2.1,
 §2.5). The measured table is `references/mb_contact/duel_grid.json` in the schema of MBA §2.3 (round_source, terms, K, seed_rule, cells[]
 with duels, outcome, and per side h / h_lo / h_hi / rounds_at_k / flags / damage / felled_mortal); it is written by this tool and never
 by hand. `engine_fingerprint()` below is the ONE owner of the duel-engine fingerprint the table records; `tools/export_mb_contact.py`
@@ -46,9 +46,9 @@ Usage:
   python tools/calibrate_mb_contact.py --trust [--table PATH]                  # the seven checks of MBA §5.2, stop on the first failure
 CHUNKING THE GRID. `--cells` is a regex searched in a cell's key text, `arm/armour/skill,arm/armour/skill`, whose first side is the
 lower in grid order (arms as `troops.yaml` first names them, then armour tier, then skill), so `^<arm>/<armour>/` selects every cell
-whose first side is that arm in that armour: for each arm in (arming, falchion, mace, spear, dagger, voulge) and armour in (none, light,
-medium, heavy), `^<arm>/<armour>/` is one of 24 chunks that are disjoint and, together, the whole grid (each cell has one first side;
-the fourteen check cells' first side is a light-armour type, so they fall in the `light` chunks). Run each chunk to its own file
+whose first side is that arm in that armour: for each arm in (arming, falchion, mace, spear, dagger, voulge, lucerne_hammer) and armour in (none, light,
+medium, heavy), `^<arm>/<armour>/` is one of 28 chunks that are disjoint and, together, the whole grid (each cell has one first side;
+the sixteen check cells' first side is a light-armour type, so they fall in the `light` chunks). Run each chunk to its own file
 (`run chunk_arming_none.json --cells '^arming/none/' --workers 4`), `run --cells REGEX --dry` for the count, then
 `merge duel_grid.json chunk_*.json --complete`: the merged bytes equal one whole `run`'s. Combine chunks as an alternation
 (`'^arming/(none|light)/'`) to size them.
@@ -149,8 +149,8 @@ class Grid:
         return sorted(((a, ar, s) for a in self.arms for ar in self.armours for s in GRID_SKILLS), key=self.sortkey)
 
     def cells(self) -> list:
-        """Every cell key in key order: the unordered pairs with mirrors of the fighter types (72 x 73 / 2 = 2,628), then the
-        fourteen interpolation check cells (skill 2 and 4 against 3, each arm, light armour; plus two mirrors of the first arm)."""
+        """Every cell key in key order: the unordered pairs with mirrors of the fighter types (84 x 85 / 2 = 3,570), then the
+        sixteen interpolation check cells (skill 2 and 4 against 3, each arm, light armour; plus two mirrors of the first arm)."""
         ts = self.types()
         out = {self.canon(ts[i], ts[j]) for i in range(len(ts)) for j in range(i, len(ts))}
         for arm in self.arms:

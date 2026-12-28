@@ -1262,8 +1262,8 @@ class PhaseSummary:
     """What one phase of a battle (six ticks, `TICKS_PER_PHASE`) cost each side (B20.05, SCN §D). `phase` counts from 0; a bout's phases fold onto the
     same three, so a field of several bouts has at most three. `attacker` and `defender` are each `(lost_share, parts_broken)`: the share of the side's
     men the phase took, an integer on the body scale (the difference of the side's quantised survivors at the phase's two ends, so the phases of a side
-    add to `scale - share` exactly), and how many of its units broke in the phase. `flanked` is `(attacker, defender)`: whether the phase's contact struck that
-    side on the flank or rear on the whole (its mean octagon multiplier over the phase's exchanges at the flank's or above)."""
+    add to `scale - share` exactly), and how many of its units broke in the phase. `flanked` is `(attacker, defender)`: whether any unit of that
+    side was struck on a side or from behind in the phase, by the place it was struck."""
     phase: int
     attacker: tuple = (0, 0)
     defender: tuple = (0, 0)

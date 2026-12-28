@@ -20,7 +20,7 @@ from engine.season.queries.inputs import DuelRoundInput, DuelRoundOutcome, DuelS
 from modules.mass_battle import rngsource
 from modules.mass_battle import config as _config
 from modules.mass_battle.config import (STAMINA_MAX, COMMAND_DEFAULT, MAX_TROOPS_PER_UNIT, MIN_ARMY_TROOPS,
-                                        MIN_UNITS_PER_ARMY, OCTAGON_DMG_MULT, ROLE_SPEC, TICKS_PER_PHASE)
+                                        MIN_UNITS_PER_ARMY, ROLE_SPEC, TICKS_PER_PHASE)
 from modules.mass_battle.armies import UNIT_CAP
 from modules.mass_battle.core.contact import (_DEFAULT_ROLLER, _apply_order, _distance_steps, check_orders, command_roll, find_contacts, give_order,
                                                 steadiness)
@@ -822,14 +822,13 @@ def _report(trace, unit_a, unit_b, scale, bouts=1):
     whole field): what each phase cost each side. Pure reading, no draw. A phase is six ticks (`TICKS_PER_PHASE`), `(tick - 1) // 6`, and the phases of
     every bout fold onto the same three. `casualty` events (an attributed hp loss, melee, volley or pursuit) give a side's loss, summed to a phase and
     quantised the one way the module does (`_share`) at each phase's end, so a side's phases add to `scale - share` exactly; `broke` events (a unit
-    named broken, `battle_loop._note_breaks`) its parts broken; `melee` events (one per exchange, in the tick the last `tick` event opened) their
-    two `arc` fields (a side's mean octagon multiplier over its contact cells), a phase's mean of them at the flank's multiplier or above being a side
-    struck on the flank or rear (`_flanked`). B20.06: `order` events (a standing order applied) give `orders_fired`, `(tick, unit, trigger)`
+    named broken, `battle_loop._note_breaks`) its parts broken; `melee` events (one per exchange, in the tick the last `tick` event opened) whether
+    either unit was struck on a side or from behind, by place (`_atom_sides`): one such blow in the phase and its side was `flanked`. B20.06: `order` events (a standing order applied) give `orders_fired`, `(tick, unit, trigger)`
     in the order applied, the unit named as a window names it (`_unit_labels`). The phases run from 0 to the last one the trace has an event in; a field with none has no phases.
     B20.23 (27_MB_C 27C-1; 26 §3): `draw` events (a named draw, B19.06's sites) give `draws`, `(bout, tick, side, unit, kind, band)` in the order they fell, the
     bout counted by the `bout` event `_run_and_grade` opens each with (a draw before the first is bout 1: none is); `minutes` is `bouts` times the troop file's
     `deployment.scale.bout_minutes`. The pair's roll and the cells' breakpoints are no `draw` event and so are not listed (B19.06 traced the named sites only)."""
-    lost, broke, arcs, last, tick, fired, drawn, bout = {}, {}, {}, -1, 0, [], [], 1
+    lost, broke, struck, last, tick, fired, drawn, bout = {}, {}, set(), -1, 0, [], [], 1
     labels = {'A': _unit_labels(unit_a), 'B': _unit_labels(unit_b)}
     for ev in trace:
         cat = ev['cat']
@@ -851,9 +850,7 @@ def _report(trace, unit_a, unit_b, scale, bouts=1):
             side, t = ev['side'], ev['t']
         elif cat == 'melee':
             phase = (tick - 1) // TICKS_PER_PHASE
-            for side, arc in (('A', ev['arc_a']), ('B', ev['arc_b'])):
-                total, n = arcs.get((phase, side), (0.0, 0))
-                arcs[phase, side] = (total + arc, n + 1)
+            struck |= {(phase, side) for side, off in (('A', ev['side_a']), ('B', ev['side_b'])) if off}
             last = max(last, phase)
             continue
         else:
@@ -873,15 +870,9 @@ def _report(trace, unit_a, unit_b, scale, bouts=1):
             ends[phase, side], share = share - after, after
     return FieldReport(phases=tuple(
         PhaseSummary(phase, attacker=(ends[phase, 'A'], broke.get((phase, 'A'), 0)), defender=(ends[phase, 'B'], broke.get((phase, 'B'), 0)),
-                     flanked=tuple(_flanked(arcs.get((phase, side))) for side in 'AB')) for phase in range(last + 1)),
+                     flanked=tuple((phase, side) in struck for side in 'AB')) for phase in range(last + 1)),
         orders_fired=tuple(fired), draws=tuple(drawn),
         minutes=bouts * _table.deployment()['scale']['bout_minutes'])
-
-
-def _flanked(arc):
-    """B20.05: whether a side's contact in a phase, `(sum of its arcs, exchanges)` or `None`, was on the flank or rear on the whole: the mean arc at the
-    flank's own multiplier or above (`OCTAGON_DMG_MULT['YELLOW']`)."""
-    return arc is not None and arc[0] >= OCTAGON_DMG_MULT['YELLOW'] * arc[1]
 
 
 def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None), bouts=1, interventions=(), report=FieldReport(), unresolved_contacts=()):

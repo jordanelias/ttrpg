@@ -1356,53 +1356,40 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         return None
 
     def _envelop_goal(self, enemy_cells):
-        """[ED-MB-0035; the perimeter.py primitive is Jordan's, 2026-07-23] Uses perimeter.py's target-point/normal primitive in the maneuver
-        pathing (the ad-hoc wide_c/rear_r geometry is kept as _envelop_goal_legacy). An enveloping body picks a TARGET
-        FACE on the enemy's perimeter and approaches it SQUARE-ON along that face's OUTWARD normal (swing wide, come
-        in perpendicular). Face choice depends on
-        MOBILITY (Jordan: 'envelopment needs cavalry that moves quickly'): a FAST encircler (cavalry) aims
-        for the enemy's REAR face (the far side it can actually wheel behind); a slower body turns onto the
-        nearest FLANK face (infantry envelops the flank, cavalry the rear — Cannae's division of labour)."""
-        # FAST (cavalry) keeps the PROVEN legacy wide-then-rear wrap — it already wheels behind and
-        # annihilates (C7). Perimeter's contribution is for the SLOWER (infantry) case the legacy gets wrong:
-        # infantry cannot wrap to the rear (too slow / too far), so it should turn onto the enemy's nearest
-        # FLANK face (infantry envelops the flank, cavalry the rear — Cannae's division of labour). The full
-        # relative-waypoint standoff approach ("maintain distance D from the nearest enemy face while
-        # circling") is the next build on top of this face-selection.
+        """Where a body ordered round the enemy goes. MOBILITY decides which face (Jordan: 'envelopment needs cavalry that moves quickly'): horse wheels
+        round to the REAR (`_envelop_wheel_goal`), foot goes round the nearer SIDE (`_round_side_goal`)."""
         fast = wheels_fast(getattr(self, 'troop_type', None)) or getattr(self, 'unit_type', None) == 'cavalry'  # [B17.11] the troop file's `wheel` column (`cavalry`, `light_cavalry`: ED-IN-0306)
         if fast:
             return self._envelop_wheel_goal(enemy_cells)
-        from modules.mass_battle import perimeter as _peri   # wired here; perimeter imports only geometry/config (no cycle)
-        faces = _peri.perimeter_faces(enemy_cells)
-        if not faces:
-            return self._envelop_goal_legacy(enemy_cells)
-        ar, ac = self._node_anchor
-        ecen_c = sum(c for _r, c in enemy_cells) / len(enemy_cells)
-        side = -1.0 if ac < ecen_c else 1.0                     # left wing -> left flank, right wing -> right
-        lateral = [f for f in faces if abs(f.normal[1]) >= abs(f.normal[0])]
-        tgt = min(lateral or faces, key=lambda f: (f.normal[1] - side) ** 2)
-        return self._round_side_goal(tgt)
+        target = getattr(self, 'target_atom', None)
+        foes = [u for u in target._unit.units if u.present and not u.routed] if target is not None else []
+        if not foes:
+            return min(enemy_cells, key=lambda e: (e[0] - self._node_anchor[0]) ** 2 + (e[1] - self._node_anchor[1]) ** 2)
+        side = -1.0 if self._node_anchor[1] < sum(c for _r, c in enemy_cells) / len(enemy_cells) else 1.0   # left wing -> left flank, right wing -> right
+        return self._round_side_goal(max(foes, key=lambda u: max(side * c for _r, c in u.cells())), side)
 
-    def _round_side_goal(self, face):
-        """The order's own points for a body sent round a side, whose end is `face`: out past that end, on level with its middle, and there it turns to
-        it and only then closes. Read each tick from where both stand, so an enemy who moves is followed; in contact it presses on the middle."""
-        (mr, mc), (nr, nc), (tr, tc) = face.mid, face.normal, (-face.normal[1], face.normal[0])   # the end's middle, outward from it, along it
+    def _round_side_goal(self, foe, side):
+        """The order's own points for a body sent round a side, `foe` the unit that stands at that end of the enemy's line: out past it, on level with its
+        middle, and there it turns to it and only then closes. The side is read off the foe's own front and centre each tick, so an enemy who moves is
+        followed; in contact it presses on the middle of the side."""
+        (fr, fc), (er, ec) = foe.front(), foe.centroid()
+        nr, nc = (-fc, fr) if fr * side > 0 else (fc, -fr)                  # outward from that side, square to the foe's front
+        half = max((r - er) * nr + (c - ec) * nc for r, c in foe.cells_float())
+        mid = (er + half * nr, ec + half * nc)
         ar, ac = self._node_anchor
-        out, along = (ar - mr) * nr + (ac - mc) * nc, (ar - mr) * tr + (ac - mc) * tc
-        size = max(fmath.hypot(*rel) for rel in self._node_rel.values())
-        clear = size + 2.0                                                  # room to turn about without touching the end
+        out, ahead = (ar - mid[0]) * nr + (ac - mid[1]) * nc, (ar - mid[0]) * fr + (ac - mid[1]) * fc
+        clear = max(fmath.hypot(*rel) for rel in self._node_rel.values()) + 2.0   # room to turn about without touching the end
         if self.halted_cells:
-            return face.mid
-        if abs(along) > 1.0:
-            ahead = 0.0 if out >= clear - 1.0 else min(abs(along), 0.5 * fmath.hypot(face.b[0] - face.a[0], face.b[1] - face.a[1]) + clear)
-            ahead = ahead if along > 0 else -ahead                          # past the end first, then level with its middle
-            self._looks = (mr + clear * nr + ahead * tr, mc + clear * nc + ahead * tc)   # it marches the way it looks
+            return mid
+        if abs(ahead) > 1.0:                                                # not yet level: out past the end first, then level with its middle
+            keep = 0.0 if out >= clear - 0.5 else ahead
+            self._looks = (mid[0] + clear * nr + keep * fr, mid[1] + clear * nc + keep * fc)   # it marches the way it looks
             return self._looks
-        self._looks = face.mid
-        fr, fc = self.front()
-        if -(fr * nr + fc * nc) < 0.9:                                      # level, and not yet turned to it: it stands and turns
+        self._looks = mid
+        mine = self.front()
+        if -(mine[0] * nr + mine[1] * nc) < 0.9:                            # level, and not yet turned to it: it stands and turns
             return (ar, ac)
-        return face.mid
+        return mid
 
     def _envelop_wheel_goal(self, enemy_cells):
         """[ED-MB-0035, Jordan 2026-07-24 — the cavalry ORBITAL WHEEL]. A fast encircler MAINTAINS a field-
@@ -1439,46 +1426,6 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         s = fmath.sin(step) * direction; c = fmath.cos(step)
         nb = (bu[0] * c - bu[1] * s, bu[0] * s + bu[1] * c)     # bearing rotated toward the rear
         return (ecen_r + radius * nb[0], ecen_c + radius * nb[1])
-
-    def _envelop_goal_legacy(self, enemy_cells):
-        """Two-phase wrap-to-rear, ported from the legacy per-cell version verbatim (same
-        clearance/rear-margin magnitudes: +2 frontage clearance, +/-2 rear margin -- ported, not
-        reinvented). Phase 1 (not yet past the enemy's depth): steer wide of the nearer flank and
-        beyond the enemy's far row edge -- go AROUND, not into the front. Phase 2 (past the
-        enemy's depth -- Jordan's "smaller x than their opponent" crossing test): turn in to the
-        nearest enemy cell, now a REAR cell."""
-        ar, ac = self._node_anchor
-        er_rows = [er for (er, _ec) in enemy_cells]
-        ec_cols = [ec for (_er, ec) in enemy_cells]
-        emin_r, emax_r = min(er_rows), max(er_rows)
-        emin_c, emax_c = min(ec_cols), max(ec_cols)
-        cen_c = (emin_c + emax_c) / 2.0
-        ew = (emax_c - emin_c) + 2   # [ported from advance_cells L903] clearance >= enemy frontage, stays out of contact range
-        wide_c = (emin_c - ew) if ac < cen_c else (emax_c + ew)
-        if self.advance_dir < 0:
-            rear_r = emin_r - 2      # [ported from advance_cells L907]
-            past = ar <= rear_r
-        else:
-            rear_r = emax_r + 2      # [ported from advance_cells L910]
-            past = ar >= rear_r
-        # [anchor-level adjustment, not present in the ported legacy version -- see docstring] `past` requires
-        # REACHING the rear_r depth itself, not merely crossing the enemy's near edge (the legacy per-cell test,
-        # `my_r < _emin_r` with no margin). Reuses the SAME existing `2` constant already established for rear_r --
-        # no new magnitude. This goal is a SINGLE anchor-level decision for the whole body (one flip point), whereas
-        # the legacy version lets each cell flip independently at its own row; a single anchor flipping at the bare
-        # edge would turn the WHOLE body in almost immediately upon crossing, converging on a much shallower rear
-        # position.
-        #
-        # [D2, 2026-07-05] `past` alone is NOT safe to re-test every tick once phase 2 has begun: phase 2's own
-        # target (the nearest enemy cell) sits on the near side of `rear_r` from the wing's perspective, so driving
-        # toward it re-crosses `rear_r` and `past` flips back to False -- phase 1's goal then yanks the anchor back
-        # out to `wide_c`, forever. Latch commitment the first time `past` is true (entry condition) rather than
-        # re-testing the same threshold as an exit condition every tick.
-        if past:
-            self._envelop_committed = True
-        if not self._envelop_committed:
-            return (rear_r, wide_c)  # phase 1: around the flank, past the depth
-        return min(enemy_cells, key=lambda e: (e[0] - ar) ** 2 + (e[1] - ac) ** 2)  # phase 2: turn in to the (now rear) cells
 
     def _sweep_goal(self, enemy_cells):
         """Lateral flank-march then frontal engagement, ported from the legacy per-cell version.
@@ -1736,17 +1683,17 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # is to turn it toward `face_to` (read before anyone moved), about the unit's centroid, half of what is left a tick and never faster than
         # the outermost man can walk; Discipline enters once, through the cohesion below, by which the cells close on the turned slots.
         # An exact reversal turns one fixed way.
-        ordered = self._facing
+        ordered, turn = self._facing, 0.0
         if face_to is not None or target_centroid:
             to = face_to if face_to is not None else target_centroid
             me = self.centroid()
             left = _turn_between(ordered, (to[0] - me[0], to[1] - me[1]))
             turn = 0.5 * left
-            most = step / max((fmath.hypot(*rel) for rel in self._node_rel.values()), default=0.0) if len(self._node_rel) > 1 else math.pi
+            most = self.turn_rate(step)
             turn = max(-most, min(most, turn))
             ordered = _turned(ordered, turn)
         rc_w, rs_w = ordered[0] * self.advance_dir, ordered[1] * self.advance_dir   # (cos, sin) of the turn from the deployed front to it
-        # Cohesion: the discipline multiplier, on the SHAPE only. A cell is carried by the anchor's whole step and closes `k` of the
+        # Cohesion: the discipline multiplier, on the SHAPE only. A cell is carried by the anchor's whole step and whole turn and closes `k` of the
         # way from where it stands to its slot (at the anchor the tick opened on, turned by the wheel): disciplined formations hold tight,
         # ragged ones deform, and neither marches slower for it.
         k = disc_mult
@@ -1779,8 +1726,12 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             if k == 1.0:   # the whole error closed in the tick: the slot itself, by the expression that rounds as it always has
                 pr, pc = cr + k * (des_r - cr), cc + k * (des_c - cc)
             else:
-                pr = cr + step_r + k * (des_r - step_r - cr)
-                pc = cc + step_c + k * (des_c - step_c - cc)
+                if turn:
+                    br, bc = _turned((cr - ar, cc - ac), turn)
+                    br, bc = nar + br, nac + bc
+                else:
+                    br, bc = cr + step_r, cc + step_c
+                pr, pc = br + k * (des_r - br), bc + k * (des_c - bc)
             if self.halted_cells and abs(self.cell_turn.get(cid, 0.0)) > TIE and not self.yield_active and self.eff_stance != "retreat":   # its unit is fighting and it has turned to an enemy near it: it walks the way it looks
                 (fr, fc) = self.cell_heading(cid)
                 pr, pc = cr + step * fr, cc + step * fc
@@ -2190,6 +2141,13 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             return (-fv[0], -fv[1])
         return fv
 
+    def turn_rate(self, step):
+        """The most a unit turns in a tick, in radians: its outermost man walks no further than `step`, and men walking straight to their new places
+        come no nearer one another on the way than men of one unit may (`_SAME_UNIT_SLACK`)."""
+        if len(self._node_rel) <= 1:
+            return math.pi
+        return min(step / max(fmath.hypot(*rel) for rel in self._node_rel.values()), 2.0 * math.acos(1.0 - _SAME_UNIT_SLACK))
+
     def cell_heading(self, cid):
         """The way a cell looks: its unit's front turned by the cell's own angle off it (field path); the grid arm keeps its movement vector."""
         if not hasattr(self, '_node_pos'):
@@ -2443,7 +2401,7 @@ def turn_to_face_aggressors(unit_a, unit_b):
         if items[i][2] != items[j][2]:
             near.setdefault(i, []).append(j)
             near.setdefault(j, []).append(i)
-    turned = 0
+    turned, was = 0, {id(it[0]): dict(it[0].cell_turn) for it in items}   # every man reads the others as the tick left them
     for i, (atom, cid, _side, p) in enumerate(items):
         want, js = 0.0, near.get(i)          # nobody near: back to the unit's front
         cur = atom.cell_turn.get(cid, 0.0)
@@ -2456,9 +2414,17 @@ def turn_to_face_aggressors(unit_a, unit_b):
             if MB_FACING_FOV_GATE and math.degrees(abs(_turn_between(look, (dr, dc)))) > FOV_HALF_DEG:
                 continue
             want = _turn_between(atom.front(), (dr, dc))
+        else:                                # behind a man who has turned off the front: he turns after him, rank after rank
+            for q, turn in was[id(atom)].items():
+                if abs(turn) > math.pi / 4 and q in atom._node_pos and atom.cell_troops.get(q, 0.0) > 0:
+                    (fr, fc), (r, c) = _turned(atom.front(), turn), atom._node_pos[q]
+                    if 0.5 < (r - p[0]) * fr + (c - p[1]) * fc < 1.5 and abs((c - p[1]) * fr - (r - p[0]) * fc) < 0.75:
+                        want = turn
         if want == cur:
             continue
-        atom.cell_turn[cid] = _turn_between(atom.front(), _slew_facing(look, _turned(atom.front(), want), atom.eff_discipline))
+        most = atom.turn_rate(carry_factors_of(atom.troop_type, atom.in_hand)[1] * (MB_CAVALRY_SPEED_MULT if is_mounted(atom.troop_type) else 1.0))
+        by = _turn_between(look, _turned(atom.front(), want))
+        atom.cell_turn[cid] = _turn_between(atom.front(), _turned(look, max(-most, min(most, by))))
         turned += 1
     return turned
 

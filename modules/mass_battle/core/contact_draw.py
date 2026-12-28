@@ -389,7 +389,8 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
                         p["b_cells"], b_share, _b_cm, _red, base_b, on_b, bout, t,
                         cell_dmg_b if MB_CELL_DAMAGE else None)
     trace_event('melee', exp_a=round(exp_a, 4), exp_b=round(exp_b, 4),
-                cas_a=round(cas_a, 2), cas_b=round(cas_b, 2), arc_a=round(arc_a, 4), arc_b=round(arc_b, 4))   # B20.05: the arcs, read by the field's report (`flanked`)
+                cas_a=round(cas_a, 2), cas_b=round(cas_b, 2), arc_a=round(arc_a, 4), arc_b=round(arc_b, 4),
+                side_a=bool(set(_atom_sides.get(id(atom_a), ())) - {'F'}), side_b=bool(set(_atom_sides.get(id(atom_b), ())) - {'F'}))   # struck on a side or behind, by place: the field's report (`flanked`)
     return cas_a, cas_b, shocked_a, shocked_b
 
 
