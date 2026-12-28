@@ -520,6 +520,7 @@ _OFFICES_DOC = _load_offices()
 # two rows (`off_king`, `off_duke_valorsmark`) -- `OFFICES_BY_HOLDER` below deliberately is not
 # that reader.
 OFFICES_SEATS = tuple(_OFFICES_DOC.get("seats") or ())
+DUCHY_RESERVE_SHARE = float(_OFFICES_DOC.get("duchy_reserve_share", 0.0))   # v19 OFFICIALS: `boot/realm.py::seed_stores`
 # The seats of a FOREIGN faction (`rosters.yaml: foreign_cast`), authored in the same row shape under their own key
 # so the realm's own seat count stands (v9 IN-36). `build_realm(foreign=True)` reads them beside `OFFICES_SEATS`
 # and `foreign=False` reads neither them nor any goal about them; `data/goals.py` knows both, as a goal row's

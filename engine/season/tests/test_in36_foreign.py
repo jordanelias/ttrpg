@@ -422,6 +422,9 @@ def test_a_guard_stands_where_each_principal_is_and_the_king_is_guarded_harder_t
     # Grand Master (NPC-070, the throne's named obligee) is sworn to the King, and lives apart from him.
     gm_home = home["p_npc_070"]
     assert home["p_npc_020"] != gm_home and world_q.guard_weight(w, gm_home) == 0
+    # v19 OFFICIALS: she holds a seat, so she is no guard anywhere; a sworn man who holds none shows it is the principal's absence that reads 0
+    w.add_tenure(Tenure("t_in36_apart", "p_npc_001", "off_king", "oblige", 0))
+    assert home["p_npc_001"] != home["p_npc_020"] and world_q.guard_weight(w, home["p_npc_001"]) == 0
     # the guard is a cohort (S9) and holds no title and no commitment
     for pid in (p for p in w.persons if p.startswith(COHORT_PREFIX + "guard_")):
         assert w.persons[pid].weight > 1 and not [t for t in w.tenures if t.subject == pid and t.kind in ("hold", "commit")]

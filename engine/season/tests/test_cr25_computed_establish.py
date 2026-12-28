@@ -175,12 +175,19 @@ def test_cr25_the_effect_and_the_precondition_read_one_derivation():
     assert G.office_founded_by is _preds.office_founded_by
 
 
-def test_cr25_holdings_to_found_on_the_realm_offers_the_dukes_their_territories():
+def test_cr25_holdings_to_found_on_the_realm_offers_the_dukes_their_territories(monkeypatch):
     """The stamper on `build_realm(0)`: every holding `founds_over` admits through a `confer`-granting seat, and
     nothing for a person whose seats grant no `confer`. MEASURED at the build (14 holdings, every one a
-    territory under a duchy whose duke holds it; the design's probe on the pre-CR-81 tree read 14 too)."""
+    territory under a duchy whose duke holds it; the design's probe on the pre-CR-81 tree read 14 too).
+    v19 OFFICIALS SEATS THEIR LORDS AT BUILD, so as shipped nobody is offered one; the fourteen are read with those rows removed."""
+    def offers(w):
+        return {pid: world_q.holdings_to_found(w, p) for pid, p in w.persons.items()}
+
+    assert not any(offers(build_realm(0)).values()), "a territory's lord's office is left to found at build"
+    from ..boot import realm as boot_realm
+    monkeypatch.setattr(boot_realm, "OFFICES_SEATS", tuple(r for r in boot_realm.OFFICES_SEATS if not r["id"].startswith("off_lord_terr")))
     w = build_realm(0)
-    found = {pid: world_q.holdings_to_found(w, p) for pid, p in w.persons.items()}
+    found = offers(w)
     found = {k: v for k, v in found.items() if v}
     assert sum(map(len, found.values())) == 14, found
     for pid, rungs in found.items():

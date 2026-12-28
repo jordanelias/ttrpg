@@ -3283,8 +3283,9 @@
       ]
     },
     "engine/season/offices.yaml": {
+      "duchy_reserve_share": 0.5,
       "meta": {
-        "source": "engine/season/offices.yaml -- the governance ladder's titles, and 32 authored seats (29, then the two Riskbreakers rows at v9 IN-64, then NPC-084's at B21.03).",
+        "source": "engine/season/offices.yaml -- the governance ladder's titles, and 46 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS).",
         "derivation": "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md \u00a7A.13-\u00a7A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)",
         "rule": "one seat = one row. `rung` is an ANCHOR (never an id), resolved at load against the world being built -- `CLAUDE.md` \u00a75's hand-transcription hazard, one layer earlier."
       },
@@ -3459,7 +3460,12 @@
           "obligees": [
             "NPC-070",
             "NPC-050",
-            "NPC-052"
+            "NPC-052",
+            "NPC-009",
+            "NPC-036",
+            "NPC-037",
+            "NPC-033",
+            "NPC-008"
           ],
           "source": "systems/world/reference/worldbuilding_v30.md:24",
           "note": "[LIVE]. draft `titles:` row 1 (r2 03 \u00a7A.15 row 1)."
@@ -3582,6 +3588,297 @@
           "obligees": [],
           "source": "harness/populated.py -- no draft row; kept as one of the two Royal Family succession seats",
           "note": "[LIVE]. No `offices_draft.yaml` row; r2 03 \u00a7A.13.2 argues the Royal Family seats stay against the draft's silence. A title of the royal house, conferred through `off_king` (`off_heir`'s shape, IN-61); HAPPENINGS-B."
+        },
+        {
+          "id": "off_lord_terr_T1",
+          "post": "Lord",
+          "rung": {
+            "territory": "T1"
+          },
+          "body": null,
+          "faction": "Valorsmark",
+          "remit_acts": [
+            "determine",
+            "convene"
+          ],
+          "modifier": "minor",
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": "NPC-020",
+          "obligees": [],
+          "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
+          "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
+        },
+        {
+          "id": "off_lord_terr_T2",
+          "post": "Lord",
+          "rung": {
+            "territory": "T2"
+          },
+          "body": null,
+          "faction": "Valorsmark",
+          "remit_acts": [
+            "determine",
+            "convene",
+            "issue"
+          ],
+          "modifier": "minor",
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
+          "holder": "NPC-037",
+          "obligees": [],
+          "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
+          "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
+        },
+        {
+          "id": "off_lord_terr_T3",
+          "post": "Lord",
+          "rung": {
+            "territory": "T3"
+          },
+          "body": null,
+          "faction": "Valorsmark",
+          "remit_acts": [
+            "determine",
+            "convene",
+            "issue"
+          ],
+          "modifier": "minor",
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
+          "holder": "NPC-033",
+          "obligees": [],
+          "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
+          "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
+        },
+        {
+          "id": "off_lord_terr_T5",
+          "post": "Lord",
+          "rung": {
+            "territory": "T5"
+          },
+          "body": null,
+          "faction": "Valorsmark",
+          "remit_acts": [
+            "determine",
+            "convene",
+            "issue"
+          ],
+          "modifier": "minor",
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
+          "holder": "NPC-036",
+          "obligees": [],
+          "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
+          "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
+        },
+        {
+          "id": "off_lord_terr_T6",
+          "post": "Lord",
+          "rung": {
+            "territory": "T6"
+          },
+          "body": null,
+          "faction": "Valorsmark",
+          "remit_acts": [
+            "determine",
+            "convene",
+            "issue"
+          ],
+          "modifier": "minor",
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
+          "holder": "NPC-009",
+          "obligees": [],
+          "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
+          "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
+        },
+        {
+          "id": "off_lord_terr_T14",
+          "post": "Lord",
+          "rung": {
+            "territory": "T14"
+          },
+          "body": null,
+          "faction": "Valorsmark",
+          "remit_acts": [
+            "determine",
+            "convene",
+            "issue"
+          ],
+          "modifier": "minor",
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
+          "holder": "NPC-083",
+          "obligees": [],
+          "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
+          "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
+        },
+        {
+          "id": "off_lord_terr_T4",
+          "post": "Lord",
+          "rung": {
+            "territory": "T4"
+          },
+          "body": null,
+          "faction": "Varfell",
+          "remit_acts": [
+            "determine",
+            "convene",
+            "issue"
+          ],
+          "modifier": "minor",
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
+          "holder": "NPC-073",
+          "obligees": [],
+          "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
+          "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
+        },
+        {
+          "id": "off_lord_terr_T11",
+          "post": "Lord",
+          "rung": {
+            "territory": "T11"
+          },
+          "body": null,
+          "faction": "Varfell",
+          "remit_acts": [
+            "determine",
+            "convene",
+            "issue"
+          ],
+          "modifier": "minor",
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
+          "holder": "NPC-082",
+          "obligees": [],
+          "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
+          "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
+        },
+        {
+          "id": "off_lord_terr_T12",
+          "post": "Lord",
+          "rung": {
+            "territory": "T12"
+          },
+          "body": null,
+          "faction": "Varfell",
+          "remit_acts": [
+            "determine",
+            "convene"
+          ],
+          "modifier": "minor",
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": "NPC-052",
+          "obligees": [],
+          "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
+          "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
+        },
+        {
+          "id": "off_lord_terr_T13",
+          "post": "Lord",
+          "rung": {
+            "territory": "T13"
+          },
+          "body": null,
+          "faction": "Varfell",
+          "remit_acts": [
+            "determine",
+            "convene",
+            "issue"
+          ],
+          "modifier": "minor",
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
+          "holder": "NPC-074",
+          "obligees": [],
+          "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
+          "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
+        },
+        {
+          "id": "off_lord_terr_T7",
+          "post": "Lord",
+          "rung": {
+            "territory": "T7"
+          },
+          "body": null,
+          "faction": "Hafenmark",
+          "remit_acts": [
+            "determine",
+            "convene",
+            "issue"
+          ],
+          "modifier": "minor",
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
+          "holder": "NPC-071",
+          "obligees": [],
+          "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
+          "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
+        },
+        {
+          "id": "off_lord_terr_T8",
+          "post": "Lord",
+          "rung": {
+            "territory": "T8"
+          },
+          "body": null,
+          "faction": "Hafenmark",
+          "remit_acts": [
+            "determine",
+            "convene"
+          ],
+          "modifier": "minor",
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": "NPC-050",
+          "obligees": [],
+          "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
+          "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
+        },
+        {
+          "id": "off_lord_terr_T10",
+          "post": "Lord",
+          "rung": {
+            "territory": "T10"
+          },
+          "body": null,
+          "faction": "Hafenmark",
+          "remit_acts": [
+            "determine",
+            "convene",
+            "issue"
+          ],
+          "modifier": "minor",
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
+          "holder": "NPC-072",
+          "obligees": [],
+          "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
+          "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
+        },
+        {
+          "id": "off_lord_terr_T17",
+          "post": "Lord",
+          "rung": {
+            "territory": "T17"
+          },
+          "body": null,
+          "faction": "Hafenmark",
+          "remit_acts": [
+            "determine",
+            "convene",
+            "issue"
+          ],
+          "modifier": "minor",
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
+          "holder": "NPC-081",
+          "obligees": [],
+          "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
+          "note": "v19 OFFICIALS. A bench seat, so `modifier: minor` as every bench seat carries. The territory's crowds are not sworn to it (an oath edge would take them to war with it)."
         },
         {
           "id": "off_royal_marshal",
@@ -3733,7 +4030,12 @@
           "conferral": "elected",
           "revocation": null,
           "holder": "NPC-021",
-          "obligees": [],
+          "obligees": [
+            "NPC-038",
+            "NPC-013",
+            "NPC-040",
+            "NPC-039"
+          ],
           "source": "systems/world/reference/worldbuilding_v30.md:27",
           "note": "[NEW]. draft `titles:` row 4. `governs: \"ecclesiastical institution\"` is not a rung kind, so the rung is authored (T9 Himmelenger, the Church's one territory) rather than transferred; `Confessor` is not on `titles.domains`, so a body is lawful. `conferral: elected` -- the Cardinals elect. `revocation: null`, matching the old `none` basis rather than re-deriving one the ruling never named for this seat."
         },
