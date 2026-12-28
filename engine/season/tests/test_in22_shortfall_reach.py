@@ -534,3 +534,22 @@ def test_governed_at_the_shipped_fixtures_reads_the_shipped_larder_walk():
     shipped = DEFAULT_FIXTURES.get("larder_walk")
     assert shipped in arms, f"the shipped walk {shipped!r} has no arm here: add it"
     assert _town_fate() == arms[shipped]
+
+
+def test_a_store_is_sent_from_the_seat_and_not_from_where_the_lord_stands(monkeypatch):
+    """game-state. A duke away from his seat sends grain through it: the road the roll reads is the one from the seat's own store, the same the odds he is shown read (`seam/contest.py::grade` once dropped the seat)."""
+    from ..boot.realm import build_realm
+    from ..data.rosters import graded_route
+    from ..seam import grade
+    from ..seam.wrappers import sigma
+    from ..state.carriers import Act
+    seed = 0
+    w, seat, town = build_realm(seed), "off_duke_valorsmark", "set_s_016"
+    lord = next(t.subject for t in w.tenures if t.object == seat and t.kind == "hold" and t.live)
+    act = Act("m_send", lord, "transfer", payload={"subject": town, "from": w.offices[seat].rung, "kind": "grain", "amount": 10}, via=seat)
+    read, real = [], sigma._carriage_of
+    monkeypatch.setattr(sigma, "_carriage_of", lambda *a: read.append(real(*a)) or read[-1])
+    grade(w, [lord], [act.id], graded_route("transfer", w.fixtures), verb="transfer", subject=town, rng=draw_factory(seed, lambda: 0)(lord, "send"), act=act)
+    from_seat, from_him = real(w, w.persons[lord], seat, town), real(w, w.persons[lord], None, town)
+    assert from_seat != from_him, "the lord stands at his seat: the plant cannot see the fault"
+    assert read and set(read) == {from_seat}
