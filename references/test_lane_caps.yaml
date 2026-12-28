@@ -108,6 +108,10 @@ lanes:
         behaviour: >-
           A refused friendship, a dismissal, a post given to a friend or a foe, a lost argument, a house left and a war heard each
           change what a person reads of another (`tests/test_own_deed.py`); one test of the retired `deed_counterparty` switch goes.
+      - batch: v19 WAITING (2026-12-27)
+        added: 1
+        behaviour: >-
+          A plea a person has put to a seated holder waits on them and stops their days once, whether or not any row of their offer answers it.
   engine:
     base: 1017
     warrants: []
