@@ -18,6 +18,10 @@ lanes:
         added: 3
         behaviour: >-
           the chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing; a claim and a fight name the right doer
+      - batch: v19 SENTENCE, the bringer may speak (2026-12-28)
+        added: 1
+        behaviour: >-
+          whoever brought a case against a fellow officer may speak for it at its sitting (ED-SC-0105)
       - batch: v19 COURT, a brought case is the office's duty (2026-12-28)
         added: 1
         behaviour: >-
