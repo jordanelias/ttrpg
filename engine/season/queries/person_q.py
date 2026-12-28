@@ -70,7 +70,6 @@ from .clock import sittings_failed_of        # B21d.03: the breaking point's cou
 from ..state.carriers import Claim, Person, PersonInterior, Said, fade_of
 from .inputs import SIDE_SIGN, Item
 from ..state.ledgers import present_confidence
-from ..state.gate import provide_quarrel_reader
 from ..trace_log import TRACE
 
 # B14.16, B42.13: THE OBSERVATION THAT NAMES THE HAND THAT STRUCK THE ACT'S ACTOR -- who struck him, the other party of a two-party fight.
@@ -4534,6 +4533,3 @@ def explain(p: PersonInterior, v: Value) -> Derivation:
     seen = _seen_index(ledger) if moved else None
     unattributed = any(not names_a_doer(c, seen) for c in moved)
     return Derivation(v, tuple((c.id, c.source, held(c), c.when, w) for c, w in fed), unattributed)
-
-
-provide_quarrel_reader(strongest_wrong)      # v19 AFTERMATH: `state/` may not import a Query, so the death cascade is handed this reader

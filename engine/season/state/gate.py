@@ -1138,7 +1138,7 @@ def provide_land_holder(reader: Callable) -> None:
     _land_holder = reader
 
 
-# WHOSE QUARREL THE DEAD LEAVE, HANDED IN (v19 AFTERMATH): `queries/person_q.py::strongest_wrong`, the same way. Unprovided, a death records none.
+# WHOSE QUARREL THE DEAD LEAVE, HANDED IN (v19 AFTERMATH): `queries/person_q.py::strongest_wrong`, provided the same way by `queries/world_q.py`. Unprovided, a death records none.
 quarrel_reader: Optional[Callable] = None
 
 
