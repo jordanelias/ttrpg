@@ -11,6 +11,10 @@ from engine.season.state.carriers import Act, Event, Tenure
 
 from .test_b23_04_seize_place import _copy
 from .test_in12_raze import ACTOR, CROWN, SEAT, TOWN, _fold, _occupy
+import pytest
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 HOME = "set_s_001"          # the Crown town the army marched from
 

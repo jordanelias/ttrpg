@@ -234,7 +234,7 @@ def holds_mark(p: Person, referent: str) -> bool:
     if not lost:
         return False
     marks = forgiven_since(p, referent)
-    return any(all(f for key, f in marks if (c.when, c.lap) <= key) for c in lost)
+    return any(_mark_factor(c, marks) for c in lost)
 
 
 def _is_mark(row) -> bool:
@@ -344,13 +344,9 @@ def _split_deeds(p: Person, referent: str, scar_shift: float, sworn_bond: float,
             told += v
     lost = _filed(p.ledger).bested.get(referent)
     if lost:                    # v19 OWN DEED: a contest lost to `referent` leaves its mark (`rosters.yaml: contest_marks`), forgiven as any wrong is
-        mark = forgiven_since(p, referent)
+        marks = forgiven_since(p, referent)
         for c in lost:
-            factor = 1.0
-            for key, f in mark:
-                if (c.when, c.lap) <= key:
-                    factor *= f
-            judged += CONTEST_MARK * factor
+            judged += CONTEST_MARK * _mark_factor(c, marks)
     return judged, told
 
 
@@ -404,7 +400,7 @@ def _deed_grievance(p: Person, referent: str, scar_shift: float, sworn_bond: flo
     return total
 
 
-def dispute_grounds(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0, 
+def dispute_grounds(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0,
                     hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0, fade: tuple = (0, 0), own: bool = False) -> tuple:
     """B28.38 (v14 D-23; c_feud BS-8): THE GROUNDS OF `p`'s DISPUTE WITH `referent` -- one claim id per distinct deed triple `holds_dispute` counts
     as a wrong (`_deed_wrongs`, the one walk, at its weigh), the triple's first claim in ledger order, so a deed told him twice is one ground. Empty
@@ -462,10 +458,11 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
         if c.predicate == RELEASE_KIND:
             if given is None:
                 given = _released_touching(p)
-            if all(who == c.subject for who in given.get((c.when, c.lap, c.chain), ())):
+            if all(who == c.subject for who in given.get((c.when, c.lap, c.chain), ())) and c.touched not in {t.object for t in p.tenures if t.live}:
                 continue        # a commitment given up that was nothing to `p` is news of the man's character, no wrong done to them
-        if c.touched is not None and DEED_TOUCHES.get(c.predicate, {}).get("weigh") == "kindness":
-            continue            # only harm grounds a dispute: a kindness to one he dislikes moves regard and is no wrong done
+        row = DEED_TOUCHES.get(c.predicate, {}) if c.touched is not None else {}
+        if row.get("weigh") == "kindness" or not row.get("wrong", True):
+            continue            # a kindness, a yield, a pardon or a failed nursing moves regard and is no wrong done
         groups.setdefault((c.subject, c.predicate, c.value), []).append(c)
         factors[id(c)] = factor
     if not groups:
@@ -494,6 +491,23 @@ class GrievanceParts(NamedTuple):
     stance: float
     creed: float
     total: float
+
+
+def strongest_wrong(p: Person, fx, tick: int, among) -> Optional[tuple]:
+    """AFTERMATH (v19): `(referent, ((subject, predicate, value), ...))`: whom, of the persons `among` (a quarrel is with a person), `p` holds the most against (`grievance_against`'s deed half) on claims
+    they still hold, and those claims: the grounds (`dispute_grounds`) with the sighting or blow that names their doer (`deed_doer`'s); or `None`. Read at their death, for whoever takes up their quarrel."""
+    ranked = sorted(((grievance_against(p, r, fx, tick).deeds, r) for r in _filed(p.ledger).deeds if r in among and r != p.id), reverse=True)
+    for worth, r in ranked:
+        if worth <= 0.0:
+            break
+        grounds = set(dispute_grounds(p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
+                                      fx.get("kin_bond"), grievance_fade(fx, tick)))
+        ground = [c for c in p.ledger if c.id in grounds]
+        if ground:
+            at = {(c.subject, c.when, c.lap, c.chain) for c in ground}
+            named = [c for c in p.ledger if c.predicate in (SEEN_PREDICATE, HAND_PREDICATE) and (c.subject, c.when, c.lap, c.chain) in at]
+            return r, tuple(dict.fromkeys((c.subject, c.predicate, c.value, c.touched) for c in ground + named))
+    return None
 
 
 def grievance_fade(fx, tick: int) -> tuple:
@@ -664,14 +678,16 @@ def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
     `world_q.proofs` read the bare claims: forgiving a seat-holder moves `regard`, not his `legitimacy` [ASSUMPTION; plan step 4 names two summing readers; revert: pass the mark there too]. Every other reader passes nothing and gets bare claims. [ASSUMPTION; medium: a signature change to a shared
     owner, its summing callers edited in the same commit; revert: a `Person.forgiven` dict.]"""
     for c in _filed(ledger).deeds.get(referent, ()):
-        if mark is _UNMARKED:
-            yield c
-        else:
-            factor = 1.0
-            for key, f in mark:
-                if (c.when, c.lap) <= key:
-                    factor *= f
-            yield c, factor
+        yield c if mark is _UNMARKED else (c, _mark_factor(c, mark))
+
+
+def _mark_factor(c, marks) -> float:
+    """What `marks` (`forgiven_since`) leave of a claim: the product of the factors of every mark at or after its `(when, lap)`."""
+    factor = 1.0
+    for key, f in marks:
+        if (c.when, c.lap) <= key:
+            factor *= f
+    return factor
 
 
 def deed_term(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, *, kin_bond: float = 0.0, impeach_gain: float = 0.0) -> float:
@@ -815,7 +831,6 @@ PERSON_SUBJECT_KINDS = frozenset(k for k in _verbs.DEED_KINDS
 # another class (a forging, a cover assumed, a site damaged) was done to off the same sightings. A wider key set only: no existing lookup changes.
 _KIND_STRATA = {k: frozenset(r.stratum for r in _verbs.VERB_TABLE.values() if k in r.emits)
                 for k in _verbs.DEED_KINDS | PAIRED_KINDS | PERSON_SUBJECT_KINDS}
-
 
 
 def _seen_index(ledger) -> tuple:
@@ -1164,6 +1179,8 @@ def _kind_cells(kind: str, affiliation: str) -> list:
 def kind_engagement_sign(kind: str, affiliation: str) -> int:
     """THE SIGN OF A DEED KIND'S CELL ON AN AFFILIATION (B38.75): `+1` or `-1` where the kind engages `affiliation` (`_kind_engages`) and every verb row emitting it agrees
     in sign, `0` where it does not engage or the emitters disagree (a claim does not say which row made it, and the reading never guesses). Person-free."""
+    if kind in _FAILED_KINDS:
+        return 0
     signs = {(c > 0) - (c < 0) for c in _kind_cells(kind, affiliation)}
     return signs.pop() if len(signs) == 1 else 0
 
@@ -1348,7 +1365,7 @@ def sworn_to_holder(p: Person, patient: str) -> bool:
 
 
 def _bond(p: Person, counterparty: str, lean: float, sworn_bond: float = 0.0, kin_bond: float = 0.0) -> float:
-    """v9 IN-58's FACTOR: how `p`'s allegiance to the deed's COUNTERPARTY (the one it was done to: a paired deed's patient, or at `deed_counterparty: person_subject` the Person an unpaired deed's row takes as subject) weighs the deed,
+    """v9 IN-58's FACTOR: how `p`'s allegiance to the deed's COUNTERPARTY (the one it was done to: a paired deed's patient, or the one a claim's `touched` names under a `harm` row of `rosters.yaml: deed_touches`) weighs the deed,
     `1 - a · sign(lean)`, `a = clamp(stance_toward(p, counterparty) / STANCE_MAX, -1, 1)` -- the stored
     half only, normalised as `teller_weight` normalises regard. In `[0, 2]`, and the deed term
     `lean · _bond` FALLS as `a` rises whatever the pursuits' sign: full allegiance doubles a
@@ -1523,6 +1540,24 @@ def _lean(axis_w: dict, kind: str) -> float:
     """`Σ_axis axis_w[axis] · align_kind(kind, axis)`: how pursuits projected to `axis_w` lean on a
     deed of `kind`. One owner for the unpaired (`deed_valence`) and the paired (IN-58) scoring."""
     return ltr_sum(axis_w[ax] * _verbs.align_kind(kind, ax) for ax in _AXES)
+
+
+def terms_worth(p: Person, content, predicate) -> float:
+    """WHAT THE TERMS OF AN OFFER ARE WORTH TO `p` (v19 ASKED): what is given him less what is asked of him, each deed weighed by how they lean on it (`_lean`, the reading the draw made of a
+    sworn Proposition's `predicate`, kept here as it was). `content` is what they read of the paper; its form's clauses say the rest (`instruments.yaml`): ASKED, each `due` of the grantee's,
+    counted once however often it falls (by the year, rent made refusal the commoner answer to a lease); GIVEN, each deed the grantor forbears. A deed they lean toward weighs less to give; one they lean against is worth more to be spared.
+    What an `accord` asks, land bound, is no clause, so it reads here as all gift. `0.0` for a paper of no form. [ASSUMPTION; medium; Jordan to correct -- no amount is written into an instrument, so a clause counts and is priced neither by size nor by how often it falls; revert: return `0.0`.]"""
+    form = INSTRUMENTS.get((content or {}).get(FORM_KEY))
+    if form is None:
+        return 0.0
+    axes = projected_axes(p)
+
+    def weighs(kind: str) -> float:
+        return max(0.0, 1.0 - _lean(axes, kind))
+    asked = ltr_sum(weighs(c.kind) for c in form.due if c.by == "grantee")
+    given = ltr_sum(weighs(c.kind) for c in form.forbears if c.by == "grantor")
+    against = max(0.0, -_lean(axes, predicate)) if isinstance(predicate, str) else 0.0
+    return given - asked - against
 
 
 class RegardParts(NamedTuple):

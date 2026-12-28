@@ -54,6 +54,8 @@ Counting acts in one arm shows nothing.
   telling about a person that they would count against the teller prompts them; praise does not. *Soldiers' term:* a
   body formed five seasons ago and away from home petitions its commander; one formed last season, and the three
   standing garrisons, do not. Then three worlds, eight seasons, with and without each row.
+- **Also (the content register, 28 December).** The friend's row also covers someone sentenced: the friend may ask whoever holds the prisoner for a pardon, one more
+  row in PLEA's list of asks, answered by the pardon that exists.
 - **Owns.** `rosters.yaml`: one list of straws in data (the lord's death, an arrest or taking there, a killing or
   wounding by the lord's people, a levy, a torn-ground card, a neighbouring town's refusal being granted, and any of
   these heard from someone else), and the `occasion_answers` rows `last_straw`, `breach`, `spoken_of` and the
@@ -230,6 +232,9 @@ learns which; something follows.**
   cite one. Today with the wound switched on by hand it reaches two territories and 114 people hold a claim, and no
   act cites one. After: at least one act a season cites it, in two of three worlds. Control: the same worlds with the
   two prompt rows removed.
+- **Also (the content register, 28 December).** Hearing of the tear counts, for the hearer, as a sign for the question it bears on: whether the southern Einhir brought
+  the Calamity. And a third row of prompts, `dearth`: when a town's harvest has failed (`failed_harvest_at`), its holder and
+  its people are prompted that season, before anyone is hungry, to send grain, ask for it, buy it or leave.
 - **Owns.** `boot/realm.py::build_realm` (the wound ships on); `loop/matter.py::_ruptures`; `data/fixtures.py`:
   `lattice_coupling`; `rosters.yaml: occasion_answers`, the rows `failing_together` and `instructed`; their two stamps
   in `queries/world_q.py::questions_for`.
@@ -324,6 +329,11 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
   shown before a fight say when one side would be beaten down and live. A challenge is laughed off only for a reason,
   and whether the call-out lands decides whether the duel happens. A challenge closes, and reads as declined,
   correctly.
+- **And a serious wrong for blood** (`ED-SC-0106`, Jordan: "Yes, serious wrong"). Only a serious wrong, done to the challenger or
+  theirs, may be fought over to blood or death; over a small one the two fight until one yields, or it stays a quarrel. Serious
+  is read from `person_q.py::grievance_against` (`deeds`), the measure forgiveness reads. Before setting the line, read what is
+  held at each challenge in three worlds: the smallest grudge must fall below it, and a kinsman killed above it. Someone holding
+  a small wrong is told so when the option is not there. Wrong if nobody fights to blood in three worlds, or a yield kills.
 - **Run.** Three worlds, three seasons: challenges made, fought, laughed off; wrongs held before and after a decided
   duel (today the old wrongs close and the wound becomes a new one). The estimate for a fight to a yield today shows
   no chance of being beaten down and mostly "undecided". Control: the unchanged tree.
@@ -423,6 +433,8 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
 - **Run.** Three worlds, one season: tellings that told the hearer something new (today 6 of 21); told claims passed
   on a second time (today almost none); authored histories said aloud (today 0 of 188 remembered claims never said);
   and MEASURE's reading on one telling. Control: the same worlds with the preference for news removed.
+- **Also (the content register, 28 December).** Two of the rewritten town histories are kindnesses done by the Church, such as a town fed or a dispute settled, each
+  held back for Jordan with the rest.
 - **Owns.** `verb_table.yaml`: `tell`; the choice of what to say in `decision/options.py` (`said_choices`);
   `loop/witness.py`, the deposit of a told claim and its chain of tellers; `data/claims_seed.py`.
 - **Waits for.** ARGUMENT (same track); NEWS.
@@ -442,6 +454,8 @@ accusation goes to a court.**
   any crime closes the case, and questioning is not among its acts. After: the case closes only on its own crime, and
   an unaided investigator names the right person in at least a third. Then by hand the whole chain, ending in COURT's
   second part. Control: the unchanged tree.
+- **Also (the content register, 28 December).** A paper lying where someone stands, held by nobody, is offered to them to read or take; this card owns that offer. One
+  clue row points at the wrong person, and whoever holds two or more clues about one deed is prompted to conclude.
 - **Owns.** `harness/scenarios.py::inquiry_ending`, `CUT_A_VERBS`; `verb_table.yaml`: `research`, `interview`,
   `examine`; `epistemic.py::trail_of`; `queries/world_q.py::leads_named`; the stamps for a reported crime and a lapsed lead in
   `queries/world_q.py::questions_for`; `WORLD_ONLY_STEMS` in `data/requires.py`; the `surveil` row of

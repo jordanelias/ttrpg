@@ -637,3 +637,18 @@ def test_each_of_two_addressees_answers_once():
     with answers_at():
         again = _resolve(w, d, Act(id="two_c", actor="p_low", verb=DEFY, payload={"subject": rec.id}))
     assert [e.kind for e in again] == ["compliance.impossible"], [e.kind for e in again]
+
+
+def test_a_war_on_a_power_is_weighed_by_who_he_believes_leads_it():
+    """game-state (v19 WAR AND PEACE, first part; ED-FA-0121): a `declare` on a power is regarded toward the person his own ledger names in its head seat; with no such news, toward the power itself."""
+    from ..data.rosters import HEAD_SEAT, faction_prop_id
+    from ..decision.choose import stance_referent
+    from ..state.carriers import Candidate
+    w, _ = _world()
+    p, power = w.persons[OTHER], faction_prop_id("Hafenmark")
+    declare = Candidate("declare", power, {})
+    assert stance_referent(p, declare, w.fixtures) == power
+    p.ledger.append(Claim("c_head", OTHER, HEAD_SEAT["Hafenmark"], "held_by", "p_their_head", 0, "firsthand", 100, "own"))
+    p.ledger.append(Claim("c_head_o", OTHER, HEAD_SEAT["Hafenmark"], "tenure.opened", True, 0, "firsthand", 100, "own"))
+    p.ledger.append(Claim("c_head_h", OTHER, "p_their_head", "tenure.opened", True, 0, "firsthand", 100, "own"))
+    assert stance_referent(p, declare, w.fixtures) == "p_their_head"

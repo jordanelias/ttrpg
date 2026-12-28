@@ -19,7 +19,7 @@ from engine.season.state.carriers import Claim, Proposition, Question, Record, T
 from ._every_reason import every_reason
 from .test_cr28_propositions_heard import HEARD, _question, _utter_witnessed
 from .test_in53_vacancy_need import _formed, _know
-from .test_larder_reach import S, _reeve_world, _requisitions, _tell
+from .test_larder_reach import S, _assemble, _options, _reeve_world, _requisitions, _tell
 from .test_works_founding import ABSENT, PRESENT, _world
 
 
@@ -160,6 +160,7 @@ def test_a_question_put_to_him_does_not_stop_his_other_dealings():
 def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of(monkeypatch):
     """W3: with no share to choose (a one-member `amount_shares`, the roster before v19 LEVY) the levy's `amount` is the seat rung's known shortfall of the matter taken (`transfer`'s reader); with no
     such news it is the fixture's one unit. SHIPPED (v19 LEVY) the levy is a quarter, a half or all of the known stock instead, whatever the shortfall."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     from engine.season.data.verbs import CHOICE_RANGES
     w = _reeve_world()
     _tell(w, S.GRANARY, 60)
@@ -175,9 +176,41 @@ def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of(monkeypatch
     _tell(w, S.GRANARY, 5, when=w.tick)                  # newer news: the store holds less than the seat is short of
     assert [a.payload["amount"] for a in _requisitions(w)] == [5], "a levy larger than the known stock forms none at all"
 
+    # v19 SUPPLY: A LEVY IS FOR SOMETHING, sized by the want and weighed against the giver's need. The want is a store of his known to hold less than it is said to need.
+    monkeypatch.undo()
+    w = _reeve_world()
+    _tell(w, S.GRANARY, 60)
+    ledger = w.persons[S.REEVE].ledger
+
+    def amounts():
+        p = w.persons[S.REEVE]
+        q = questions_for(w, p, since=(w.tick, 0))[0]
+        return {c.operands["amount"] for c in _options.opening_set(p, _assemble(p, q, 12), q, w.fixtures) if c.verb == "requisition"}
+
+    def news(rung, predicate, value, when=None):
+        ledger.append(Claim(f"c_{len(ledger)}", S.REEVE, rung, predicate, value, w.tick if when is None else when, "firsthand", 100, "own"))
+
+    assert amounts() == set(), "no store of his is known to lack anything: no levy"
+    news(S.GRANARY, "need:grain", 900)
+    assert amounts() == set(), "the giver's own want is no reason to take from it"
+    news(seat, "need:grain", 40, when=w.tick - 3)
+    news(seat, "stores:grain", 10, when=w.tick - 3)
+    assert amounts() == set(), "three seasons old: a report of want is no reason once nothing has been heard since"
+    news(seat, "need:grain", 40)
+    news(seat, "stores:grain", 10)
+    news(S.GRANARY, "need:grain", 0)
+    assert amounts() == {15, 30}, "30 short: a quarter and a half, the first share that covers it, and no more"
+    news(S.GRANARY, "need:grain", 40)
+    assert amounts() == {15}, "a half would leave the giver under what it needs"
+    news(S.GRANARY, "need:grain", 60)
+    assert amounts() == set(), "no share spares it: a town is not levied into want"
+    news(S.GRANARY, "need:grain", 0)
+    assert amounts() == {15, 30}
+
 
 def test_offer1_a_requisition_never_asks_more_than_he_believes_the_store_holds(monkeypatch):
     """A later-lap, weaker claim is the newest but not the believed one: capping at it alone formed no levy."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     w = _reeve_world()
     ledger = w.persons[S.REEVE].ledger
     ledger.append(Claim("c_short", S.REEVE, w.offices[S.REEVE_SEAT].rung, "shortfall:grain", 9, w.tick, "firsthand", 100, "own"))
