@@ -224,7 +224,7 @@ COMPARATORS = {">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b}
 # bindings: `decision/options.py` writes it onto a multi-seat Candidate's operands and reads it back
 # (`seat_of`), and `data/verbs.py::act_key` appends it to the id.
 VIA = "via"
-#: ED-FA-0059: the key a Candidate that answers a writ carries the issuing seat under (`Question.issuers`), read by `decision/choose.py::stance_referent` and dropped from the Act's payload.
+#: ED-FA-0059: the key a Candidate that answers a writ carries the issuing seat under, or one that answers an offer of terms its `(maker, paper)` (`Question.issuers`), read by `decision/choose.py::stance_referent` and dropped from the Act's payload.
 ISSUER_SEAT_KEY = "issuer_seat"
 #: HEAR/2: the key a judge's act carries the paper he chose to rule on under (`Question.hearings`), on the Act's payload: a docket holds a MAN, so without it a charge that displaced his request took the ruling
 #: meant for the request (`loop/effects_information.py::_eff_determine`). No binding and no part of the act's id.

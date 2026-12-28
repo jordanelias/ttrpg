@@ -59,6 +59,7 @@ from ..queries.world_q import (
     DOCKET_VENUE, bringer_of, ground_of, judging_set, lawful,  # v19 COURT NAMED
     HELD_OVER_KIND, earliest_sitting, first_court_day,      # v19 COURT: a matter held over, and the court's new day
     spoken_to,
+    refused_this_season,
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -2245,6 +2246,8 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
             for t in older:
                 t.until = w.tick
         return Change(tuple(Subject.edge(t, "peace.accepted") for t in older), give_up)
+    if refused_this_season(w, a.actor, prop_id):      # v19 DECLINE: no yes to what he has just said no to (`commitment.refused`)
+        return NO_CHANGE
     if older and not (covenant_asks(w, a.actor, prop_id) or _paper_unanswered(w, a.actor, prop_id, older)):     # BONDS/2: a second live word to one thing changes nothing (`commitment.refused`)
         return NO_CHANGE
     # A MEMBERSHIP RENEWED IS NOT RE-GRADED (v19 AGREEMENTS): a word given again on a house's creed keeps the band of the word it replaces, so renewing moves neither who heads the house
