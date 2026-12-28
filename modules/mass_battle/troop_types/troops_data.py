@@ -667,4 +667,5 @@ DATA = {'_generated': 'tools/export_troops.py -- do not hand-edit; edit referenc
            'pikes_with_swords': {'primary': [1.1266, 0.974], 'secondary': [1.4492, 0.9371]},
            'archers_with_spears': {'primary': [1.3879, 0.957], 'secondary': [1.2128, 0.9571]},
            'archers_with_swords': {'primary': [1.2317, 0.9739], 'secondary': [1.2998, 0.9571]},
-           'infantry': {'primary': [1.0, 1.0]}}}
+           'infantry': {'primary': [1.0, 1.0]}},
+ 'two_handed': ['lucerne_hammer', 'spear', 'voulge']}

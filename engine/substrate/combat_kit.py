@@ -103,6 +103,11 @@ def weapon_mass(weapon: str) -> float:
     return _WEAPON_RECORDS[weapon]['mass']
 
 
+def weapon_hands(weapon: str) -> int:
+    """The hands a weapon record takes, from the export."""
+    return _WEAPON_RECORDS[weapon]['hands']
+
+
 def carry_factors(held: str, masses: tuple, armour: str, strength: float) -> tuple:
     """`(fatigue, step)`: what a man with the weapon `held` in hand pays for the `masses` he carries besides, as two factors a body of men can be charged by (the carry rule at unit scale,
     `04_MB_unit_loadout_and_weapon_in_hand_B.md` section 5). THE PRICES ARE A PERSON'S OWN, from the same export, and the two formulas restate the duel's (pinned against it by `tests/valoria/test_mass_battle_second_weapon.py`): `fatigue` is an uncommitted action's stamina with the shortfall over the

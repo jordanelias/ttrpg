@@ -25,7 +25,7 @@ from modules.mass_battle.equipment.armour import TIERS as _ARMOUR_TIERS, dr_vs_p
 from modules.mass_battle.percell import _defender_depth, column_stamina_share, dice_name, file_keys, slot_of
 from modules.mass_battle.resolution import _morale_sigma, _subunit_braced, roll_pool, trace_event
 from modules.mass_battle.troop_types.registry import is_mounted
-from modules.mass_battle.troop_types.table import loadout_for_names, matchup_row, side_arm_of, side_hand_of, troop_class, WILDCARD, PURSUIT
+from modules.mass_battle.troop_types.table import loadout_for_names, matchup_row, climbing_arm_of, side_arm_of, side_hand_of, troop_class, WILDCARD, PURSUIT
 
 __all__ = ['ContactVector', 'contact_mu_var', 'contact_casualties', 'contact_vector', 'contact_z', 'fighter', 'fights',
            'commitment', 'resolve_melee_pair', 'cell_felled', 'pursuit_damage', 'pursuit_z', 'captured_share', 'REARGUARD_PENALTY', 'EXPOSURE_BASE',
@@ -96,22 +96,32 @@ def _accum_cell_damage(store, atom, weights, dmg):
         acc[cell] = acc.get(cell, 0.0) + dmg * (w / tot)
 
 
-def fighter(atom, side_on=False):
-    """`(arm, armour, skill)` of the men of `atom` as the measured table keys them (MBA §1.1): the duel weapon of the arm they have in hand
-    (`Unit.in_hand`; `contact_table.duel_arm`: its `duel_key`, or a missile arm's `sidearm`). `side_on`, struck on the flank or rear, the men there cannot use an arm that serves only to the front
-    (`table.side_arm_of`): they fight with the other arm they carry, or with their `sidearm` if they carry none, while the unit keeps the first in hand, the row's armour tier, and the men's martial
+def hand_and_weapon(atom, side_on=False, climbing=False):
+    """`(hand, duel weapon)` the men of `atom` strike with: `hand` the column whose class sets how far the ranks behind reach, the weapon the measured table's key. That of the arm in hand (`Unit.in_hand`;
+    `contact_table.duel_arm`: its `duel_key`, or a missile arm's `sidearm`), but for men `climbing` a wall, who have one hand for it (`table.climbing_arm_of`), and for men struck on the flank or rear (`side_on`), who cannot
+    use an arm that serves only to the front (`table.side_arm_of`): these fight with the other arm they carry, or with their `sidearm`, while the unit keeps the first in hand.
+    A body whose row names no kit (the unmustered `infantry`) fights with `FALLBACK_ARM`."""
+    troop_type, in_hand = getattr(atom, 'troop_type', None), getattr(atom, 'in_hand', 'primary')
+    freed = climbing_arm_of(troop_type, in_hand) if climbing else None
+    if freed is not None:
+        return freed
+    side = side_arm_of(troop_type, in_hand) if side_on else None
+    if side is not None:
+        return side_hand_of(troop_type, in_hand), side
+    return in_hand, contact_table.duel_arm(loadout_for_names(troop_type, in_hand)[0] or FALLBACK_ARM)
+
+
+def fighter(atom, side_on=False, climbing=False):
+    """`(arm, armour, skill)` of the men of `atom` as the measured table keys them (MBA §1.1): the duel weapon they strike with (`hand_and_weapon`), the row's armour tier, and the men's martial
     skill (`eff_power`, the troop row's `skill` through the loader's alias until MBA-04 step 8) clipped to the table's grid [1, 5].
-    A body whose row names no kit (the unmustered `infantry`) fights with `FALLBACK_ARM`, its armour the catalogue tier its own `dr`
-    reads on the catalogue's DR scale (`equipment/armour.py::dr_vs_piercing`: none 0, light 1, medium 2, heavy 3).
+    A body whose row names no kit has the catalogue tier its own `dr` reads on the catalogue's DR scale (`equipment/armour.py::dr_vs_piercing`: none 0, light 1, medium 2, heavy 3).
     [ASSUMPTION: skill outside [1, 5] is clipped, not refused -- basis: the table refuses it, and a field must not raise on a body the
     order of battle allowed; reversible: refuse instead]"""
-    troop_type, in_hand = getattr(atom, 'troop_type', None), getattr(atom, 'in_hand', 'primary')
-    arm, armour = loadout_for_names(troop_type, in_hand)
+    _arm, armour = loadout_for_names(getattr(atom, 'troop_type', None), getattr(atom, 'in_hand', 'primary'))
     if armour is None:
         dr = atom.eff_dr
         armour = next((t for t in _ARMOUR_TIERS if dr_vs_piercing(t) >= dr), _ARMOUR_TIERS[-1])
-    weapon = (side_on and side_arm_of(troop_type, in_hand)) or contact_table.duel_arm(arm or FALLBACK_ARM)
-    return weapon, armour, min(max(float(atom.eff_power), 1.0), 5.0)
+    return hand_and_weapon(atom, side_on, climbing)[1], armour, min(max(float(atom.eff_power), 1.0), 5.0)
 
 
 def fights(unit, atom):
@@ -198,8 +208,8 @@ def contact_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_
           own (the OBB overlap is per side), and the smaller of the two would spare it the blows of the front that faces it; measured
           on the flank row's own field, the defender's losses FELL when a flanker joined. Reversible: this line];
       `men_d` -- d's men in its contact cells at the same shares, the draw's upper clip."""
-    arm_a, armour_a, skill_a = fighter(atom_a, side_on_a)
-    arm_d, armour_d, skill_d = fighter(atom_d, side_on_d)
+    arm_a, armour_a, skill_a = fighter(atom_a, side_on_a, unit_a.climbing)
+    arm_d, armour_d, skill_d = fighter(atom_d, side_on_d, unit_d.climbing)
     if points_a and is_mounted(atom_d.troop_type) and not side_on_a:
         armour_d = MOUNT_ARMOUR
     k = contact_table.rounds_k()
@@ -237,7 +247,7 @@ def _side_rolls(atk, unit_atk, a_cells, a_links, a_widths, a_share, fight_a, a_m
         side_on_a, side_on_d = a_mods.get(c, 0.0) <= -0.5, mean_mod <= -0.5   # struck nearer the flank than the front: the other arm
         if not fight_a:
             continue
-        hand = side_hand_of(atk.troop_type, atk.in_hand) if side_on_a else atk.in_hand   # the arm it uses sets how far the ranks behind reach
+        hand = hand_and_weapon(atk, side_on_a, unit_atk.climbing)[0]   # the arm it uses sets how far the ranks behind reach
         support = 1.0 + sum(m * _support_at(depth, atk.troop_type, hand) for depth, m in behind.get(c, ())) / troops[c]
         vec = contact_vector(dfd, unit_d, targets, d_share, atk, unit_atk, [c],
                              None if a_widths is None else a_widths.get(c, 0.0), a_share, fight_a,

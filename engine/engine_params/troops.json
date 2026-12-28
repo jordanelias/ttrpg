@@ -1745,5 +1745,10 @@
         1.0
       ]
     }
-  }
+  },
+  "two_handed": [
+    "lucerne_hammer",
+    "spear",
+    "voulge"
+  ]
 }

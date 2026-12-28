@@ -39,13 +39,13 @@ from typing import Optional
 
 __all__ = ['TroopFileError', 'check', 'combat_weapon_keys', 'COMBAT_EXPORT_PATH', 'troop_types', 'row_of',
            'stats_for', 'is_mounted', 'roles_for', 'training_site_for', 'loadout_for_names', 'cell_cap_of',
-           'fatigue', 'drill', 'deployment', 'formations', 'formation', 'doctrines', 'doctrine', 'doctrine_shares', 'doctrine_commander_post', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'side_hand_of', 'side_arm_of', 'has_second', 'carry_factors_of', 'IN_HAND', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
+           'fatigue', 'drill', 'deployment', 'formations', 'formation', 'doctrines', 'doctrine', 'doctrine_shares', 'doctrine_commander_post', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'side_hand_of', 'side_arm_of', 'climbing_arm_of', 'has_second', 'carry_factors_of', 'IN_HAND', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
 
 _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 COMBAT_EXPORT_PATH = os.path.join(_REPO, 'engine', 'engine_params', 'combat_engine_v1.json')
 
 #: The keys the exporter adds to the file's own; the loader accepts and ignores them.
-META_KEYS = ('_generated', 'schema_version', 'source', 'carry')
+META_KEYS = ('_generated', 'schema_version', 'source', 'carry', 'two_handed')
 #: The two arms a row may name, and what a body may have IN HAND: the column read (`row[in_hand]`). `carry` above is the exporter's: `{troop type: {in hand: [fatigue, step]}}`, what the row's
 #: loadout costs with that arm in hand and the other carried, by a person's own rule and prices (`engine/substrate/combat_kit.py::carry_factors`); no person writes it.
 IN_HAND = ('primary', 'secondary')
@@ -870,6 +870,21 @@ def side_arm_of(troop_type, in_hand='primary') -> Optional[str]:
         return None
     row, arms = _rows()[_lower(troop_type)], _data()['arms']
     return arms[row[in_hand]]['sidearm'] if row[hand] is None else arms[row[hand]]['duel_key'] or arms[row[hand]]['sidearm']
+
+
+def climbing_arm_of(troop_type, in_hand='primary') -> Optional[tuple]:
+    """`(hand, duel weapon)` for a man climbing a wall, who has one hand for his weapon: the arm in hand if it takes one hand (the exporter's `two_handed`), else the other arm the row carries if that does, else the `sidearm`
+    of the arm in hand. `hand` is whose ranks behind reach, as `side_hand_of`'s. None where the kit holds nothing for one hand (and for a row with no arm): he keeps what he has."""
+    row, arms, both = _rows().get(_lower(troop_type)) if troop_type else None, _data()['arms'], _data().get('two_handed', ())
+    if row is None or row[in_hand] is None:
+        return None
+    other = 'secondary' if in_hand == 'primary' else 'primary'
+    for hand in (in_hand, other):
+        weapon = row[hand] and (arms[row[hand]]['duel_key'] or arms[row[hand]]['sidearm'])
+        if weapon and weapon not in both:
+            return hand, weapon
+    side = arms[row[in_hand]].get('sidearm')
+    return (other, side) if side and side not in both else None
 
 
 def has_second(troop_type) -> bool:

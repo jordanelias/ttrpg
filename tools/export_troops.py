@@ -16,7 +16,7 @@ that is not one of the season's own (`engine/engine_params/season_registries.jso
 
 THE HEADER SECTIONS. Beside `troops` the document carries the sections the module reads by name (`HEADER_KEYS` in `table.py`): `site_kinds`,
 `armour_tiers`, `default_roles`, `role_specs`, `arms`, `classes`, `contact`, `matchups`, `fatigue`, `deployment`, `formations`, `stand`,
-`armour` and `captured`; each is exported whole and each has a loader refusal. One section is DERIVED here and authored nowhere: `carry` (the function `carry`).
+`armour` and `captured`; each is exported whole and each has a loader refusal. Two sections are DERIVED here and authored nowhere: `carry` and `two_handed` (the functions of those names).
 
 TWO ARTIFACTS, ONE DOCUMENT. `engine/engine_params/troops.json` is the port's; `modules/mass_battle/troop_types/
 troops_data.py` is the same document as a Python literal, because a registered module opens no file (A-25) and so cannot
@@ -74,6 +74,7 @@ def build() -> dict:
     }
     out.update({k: src[k] for k in table.HEADER_KEYS})
     out['carry'] = carry(src)
+    out['two_handed'] = two_handed(src)
     return out
 
 
@@ -94,6 +95,13 @@ def carry(src: dict) -> dict:
             factors = combat_kit.carry_factors(arm['duel_key'] or arm['sidearm'], () if other is None else (mass[other],), row['armour'] or 'none', row['strength'])
             out[name][held] = [round(f, 4) for f in factors]
     return out
+
+
+def two_handed(src: dict) -> list:
+    """The duel weapons the arms name (`duel_key`, `sidearm`) that personal combat's export says take both hands (its `hands`): what a man cannot use on a ladder (`table.climbing_arm_of`)."""
+    from engine.substrate import combat_kit
+    named = {arm.get(k) for arm in src['arms'].values() for k in ('duel_key', 'sidearm')} - {None}
+    return sorted(w for w in named if combat_kit.weapon_hands(w) > 1)
 
 
 def literal(data: dict) -> str:

@@ -2603,6 +2603,8 @@ class Army:
     # by the contact draw, `core/contact_draw.py::resolve_melee_pair`). Set by `massbattle._run_and_grade` on a WALLS field from
     # `troops.yaml: contact.exposure.cover.walls`. 1.0 -> no cover.
     cover: float = 1.0
+    # The army is storming a wall that still covers the men on it: each of its men has one hand for his weapon (`contact_draw.hand_and_weapon`). Set by `massbattle._run_and_grade`.
+    climbing: bool = False
     # [27A-3, B19.04] The army's commander as a typed record (`queries/inputs.py::CommandRecord`) and the NAME of the unit he
     # rides with (`commander_post`; None is the army's rear centre). Both None -> no record, which reads as it does today.
     commander: Optional[object] = field(default=None, repr=False)
