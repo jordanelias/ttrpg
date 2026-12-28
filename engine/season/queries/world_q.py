@@ -62,7 +62,7 @@ from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determin
 from ..data.rosters import APPROACH_LAPSED, FABRIC_NEWS, is_season_count
 from ..data.rosters import CHALLENGER_KEY           # PREMISE-CHECK: a dead challenger's call-out is closed
 from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
-from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
+from ..data.rosters import OUGHT_CLASS, RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
@@ -9901,6 +9901,8 @@ def _class_pairs(w: World, o: str, known: frozenset = frozenset()) -> tuple:
     cls = _class_as_asker_holds(w, o, known)         # `known`: the asker's own persons (B44.03), so the stamp and `_of_stamped_class` read one class
     if cls == RECORD_CLASS:
         return ((o, cls), (o, record_subclass(w.records[o].kind)))
+    if cls == "Proposition" and w.propositions[o].mood == ADMISSION_MOOD:      # DECREES: and beside it, that it says what ought to be -- what `issue` forms on
+        return ((o, cls), (o, OUGHT_CLASS))
     return ((o, cls),)
 
 

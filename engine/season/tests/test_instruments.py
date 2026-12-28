@@ -77,7 +77,7 @@ def _issue_world():
     _knows(duke, "p_mid")
     _reads_sworn(duke, "p_mid")
     duke.ledger.append(Claim("c_s", DUKE, PROP, "exists:Proposition", 1, 0, "firsthand", 100, "own"))
-    return w, d, Question("q:s", "claim_landed", (PROP,), None, classes=((PROP, "Proposition"),))
+    return w, d, Question("q:s", "claim_landed", (PROP,), None, classes=((PROP, "Proposition"), (PROP, "Proposition.OUGHT")))
 
 
 def _issue_forms(w, q):

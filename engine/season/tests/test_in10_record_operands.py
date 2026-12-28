@@ -58,7 +58,7 @@ from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import content_value
 from ..queries import world_q
-from ..state.carriers import Act, Claim, Question, Record, Tenure
+from ..state.carriers import Act, Claim, Proposition, Question, Record, Tenure
 from ..state.ids import H
 
 from ._seat_at_success import seat_at_success, writ_at_success  # noqa: F401  (the fixtures; their reason is in their module)
@@ -239,7 +239,7 @@ def test_in10_issue_fans_over_known_persons_so_terms_and_executor_separate():
     _knows(p, "p_mid", "p_low")
     _reads_sworn(p, "p_mid", "p_low")
     p.ledger.append(Claim("c_s", p.id, PROP, "exists:Proposition", 1, 0, "firsthand", 100, "own"))
-    q = Question("q:s", "claim_landed", (PROP,), None, classes=((PROP, "Proposition"),))
+    q = Question("q:s", "claim_landed", (PROP,), None, classes=((PROP, "Proposition"), (PROP, "Proposition.OUGHT")))
     got = [c for c in _formed(w, DUKE, q) if c.verb == "issue" and c.operands.get("form") == "charter"]     # one form of the several (`test_instruments.py`); no decree is blank (v19 FORMS)
     assert sorted(c.operands["to"] for c in got) == ["p_low", "p_mid"], got
     assert all(c.subject == c.operands["subject"] == PROP for c in got)
@@ -255,6 +255,15 @@ def test_in10_issue_fans_over_known_persons_so_terms_and_executor_separate():
         assert not [c for c in _formed(w2, DUKE, q) if c.verb == "issue"]
 
 
+def test_a_decree_orders_only_what_ought_to_be():
+    """DECREES: a thing held to be so (news, an outcome) is no matter of a decree. Classed by the Proposition's mood, so `issue` forms on the `OUGHT` one alone."""
+    w, _ = _issue_world()
+    for pid, mood in (("prop_ought", "OUGHT"), ("prop_holds", "HOLDS")):
+        w.propositions[pid] = Proposition(pid, mood, DUKE, "news.untold", True, 0)
+    q = world_q._stamped(Question("q:s", "claim_landed", ("x",), None), ("prop_ought", "prop_holds"), w)
+    assert VERB_TABLE["issue"].referents_of(q) == ("prop_ought",), q.classes
+
+
 @pytest.mark.usefixtures("writ_at_success")   # B21.56: the clauses and the mint, not the draw (D3's test)
 def test_in10_a_fanned_issue_folds_through_its_seat_to_a_writ_whose_terms_is_not_its_executor():
     w, d = _issue_world()
@@ -262,7 +271,7 @@ def test_in10_a_fanned_issue_folds_through_its_seat_to_a_writ_whose_terms_is_not
     _knows(duke, "p_mid")
     _reads_sworn(duke, "p_mid")
     duke.ledger.append(Claim("c_s", DUKE, PROP, "exists:Proposition", 1, 0, "firsthand", 100, "own"))
-    q = Question("q:s", "claim_landed", (PROP,), None, classes=((PROP, "Proposition"),))
+    q = Question("q:s", "claim_landed", (PROP,), None, classes=((PROP, "Proposition"), (PROP, "Proposition.OUGHT")))
     (a,) = [a for a in _acts(w, DUKE, [c for c in _formed(w, DUKE, q) if c.operands.get("form") == "charter"]) if a.verb == "issue"]     # one form; no decree is blank (v19 FORMS)
     assert a.via == SEAT, a                                       # the falsifier's `Act.via`
     # CONTROL, FIRST and one change (B-K close, LOG 9): the same act with no seat, folded before the

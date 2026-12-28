@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: v19 DECREES (2026-12-28)
+        added: 1
+        behaviour: >-
+          a decree is formed only on what ought to be, never on a thing held to be so (a piece of news or an outcome)
       - batch: v19 DRAW (2026-12-27)
         added: 2
         behaviour: >-
