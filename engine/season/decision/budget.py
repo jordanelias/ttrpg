@@ -80,7 +80,7 @@ def body_band_penalty(p: Person, fx: "Fixtures") -> int:
 
 
 class Allowance(int):
-    """v17 M.C: WHAT A PERSON MAY STILL DO, the answer to `ask_budget()`. It IS the number of meetings and fights he may still start this season, as the budget has always been one
+    """v17 M.C: WHAT A PERSON MAY STILL DO, the answer to `ask_budget()`. It IS the number of meetings that cost a scene he may still start this season, as the budget has always been one
     number, and carries the rest: `wrote`, the written pieces he has left; `talks`, the small meetings (v19 FREE WORDS); `day`, his first free day; `last`, the last day of this stretch, after which nothing begins; `end`, the
     last day of the season, which nothing but long work may run past; `held`, the last day the long work he is in holds him (0: he is in none; past `end` it is the next season's, M.D8),
     all counted over the days he has free, as if those promised (v17 M.D3) were not there; and two questions he may ask, `reach(verb, payload, via)`, how an act would

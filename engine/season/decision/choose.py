@@ -1502,7 +1502,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
 
     `allow` (`decision/budget.py::Allowance`) says what he may still do and how each act would reach. What a candidate costs is read off `data/days.py::Reach` and nowhere else:
 
-      * a MEETING OR FIGHT is one of the five he may start; what else he would do with the same person joins it, up to `interactions_per_scene` slots (R11, X1);
+      * a MEETING with something marked `scene` in it (a fight among them) is one of the five he may start, any other one of his five small ones (v19 FREE WORDS); what else he would do with the same person joins it, up to `interactions_per_scene` slots (R11, X1);
       * a WRITTEN PIECE is one of his five and takes no days; an order and a first reply spend neither (R13, X5, X21);
       * a JOURNEY takes the days of its road, runs on into the next season where it must, and is the last thing he does in the stretch, but for what he does at a court he rode to and will be at in time: what else is at its far end he does not know yet;
       * a SMALL THING said or asked joins a meeting with that person, or else A DAY ABOUT THE PLACE he is in, which holds as many as a meeting does, to whoever is there (M.D9);

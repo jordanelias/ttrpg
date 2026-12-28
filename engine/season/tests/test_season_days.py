@@ -278,7 +278,7 @@ def test_the_rules_turning_an_act_away_cost_its_day_and_no_count_and_both_fives_
         if p.id != "p_low":
             return []
         a = ask()
-        asked[d.lap] = (int(a), a.wrote, a.day)
+        asked[d.lap] = (a.talks, a.wrote, a.day)      # a `tie` is a small meeting
         # nobody of that name exists: refused at admission
         return [Act("a_no", p.id, "tie", payload={"subject": "p_nobody", "to": "p_nobody"})] if d.lap == 0 else []
     d = SeasonDriver(w)
@@ -286,7 +286,7 @@ def test_the_rules_turning_an_act_away_cost_its_day_and_no_count_and_both_fives_
     refused = [e for e in w.log if e.causes[0] == "a_no"]
     assert refused and all(e.degree is None for e in refused), [e.kind for e in refused]
     assert asked[0] == (5, 5, 1) and asked[1] == (5, 5, 19), asked
-    assert w.acts.scenes()[-1].met == 0 and w.acts.scenes()[-1].day == 1
+    assert w.acts.scenes()[-1].talk == 0 and w.acts.scenes()[-1].day == 1
     assert w.acts.get("a_no").form == "", "kept on the act, which is saved with the world: it was no meeting and no letter"
     hurt = P.tiny_world()
     hurt.persons["p_low"].body = 1

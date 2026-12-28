@@ -712,7 +712,7 @@ class Scene:
     is exactly the triage the budget exists to create. The noun changes; the spray argument does
     not.
 
-    v17 M.C: A SCENE TAKES DAYS (`day`, `days`), and spends one of the five meetings its actor may start (`met`) or his written pieces (`wrote`), or neither. Up to
+    v17 M.C: A SCENE TAKES DAYS (`day`, `days`), and spends one of the five meetings its actor may start (`met`), one of his small ones (`talk`, v19 FREE WORDS) or his written pieces (`wrote`), or none. Up to
     `interactions_per_scene` things done in one meeting spend one (R11, X1).
 
     A LAYER 1 DEPARTURE, NAMED HERE (B10.24; B4's third disposition; `04` not edited): `forgone`, `((verb, subject, margin), ...)`,
