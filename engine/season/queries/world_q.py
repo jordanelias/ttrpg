@@ -9672,7 +9672,7 @@ def governors_named(w: World, p: Person) -> tuple:
     if here is None:
         return ()
     named = [(s, h) for s in seats_over(w, here) for h in holders_named(p.ledger, s) if h in w.persons and h != p.id]
-    named = [x for x in named if w.offices[x[0]].remit_acts] or named       # v19 PLEA: a seat granted no act at all can grant nothing
+    named = [x for x in named if any(t.object == x[0] and t.granted_acts for t in w.seat_holds(x[1]))] or named       # v19 PLEA: a seat granted no act at all can grant nothing
     if p.is_cohort and short_here(w, p) is not None:     # and a short crowd asks first a lord who can grant what its town's hunger calls for
         cause = _recorded_cause(w, settlement_at(w, here)) or TOO_MANY_MOUTHS
         verbs = [v for a in asks() if cause in a.causes for v in a.acts]
