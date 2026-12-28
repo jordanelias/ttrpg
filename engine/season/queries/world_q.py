@@ -75,7 +75,7 @@ from .person_q import heard_dead
 from ..data.rosters import TOWN_TAKEN
 from .person_q import RELEASE_KIND
 from .person_q import own_station
-from .person_q import BOND_STEM, _index_sightings, deed_doer   # v19 AFTERMATH: `bereaved_by`
+from .person_q import BOND_STEM, deed_doer   # v19 AFTERMATH: `bereaved_by`
 from ..data.rosters import seat_rank
 from ..data.arrangements import determining_arrangement
 from .person_q import cited_said, held_cites      # v17 OFFER/5: what he could cite
@@ -9526,7 +9526,7 @@ def petition_ignored_by(w: World, rid: str) -> Optional[str]:
 
 def towns_lost(w: World, p: Person) -> tuple:
     """AFTERMATH (v19): THE STANDING TOWNS `p` HAS BEEN TOLD ARE TAKEN FROM THEM OR ENTERED, this season or the last: their own `TOWN_TAKEN` claims, which only whoever it is owed to is given
-    (`epistemic.told_of`). A razed town is told and left nothing to act on. Stamped as the occasion `fallen`, which `march` and `petition` answer."""
+    (`epistemic.told_of`). A razed town is told and left nothing to act on. Stamped as the occasion `fallen`, which `march` answers (`petition` forms only on a complaint, never on a town)."""
     return tuple(dict.fromkeys(c.subject for c in p.ledger if c.predicate == TOWN_TAKEN and c.subject in w.rungs and not c.chain and c.when >= w.tick - 1))
 
 
@@ -9538,7 +9538,7 @@ def bereaved_by(w: World, p: Person) -> tuple:
         return ()
     bonds = {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)} | {t.object for t in p.tenures if t.kind in ("tie", "knot", "kin", "oblige") and (t.live or t.until >= w.tick - 1)}     # the death ended it: still what they were to each other
     felt = [c for c in dead if c.subject != p.id and (stance_toward(p, c.subject) or c.subject in bonds)]
-    seen = _index_sightings(p.ledger)
+    seen = _seen_index(p.ledger)
     return tuple(dict.fromkeys(who for c in felt if (who := deed_doer(c, seen)) not in (None, p.id, c.subject) and who in w.persons))
 
 
@@ -10417,7 +10417,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              # EACH INSTRUMENT HE READS AS BROKEN (`breaches`: `person_q.kept` below 0 over his own ledger), as `Person`. Empty for a man party to no formed instrument, and then the output is byte-identical.
              ("breach", breaches(w, p)),
              ("fallen", towns_lost(w, p)),
-             ("bereaved", bereaved_by(w, p)))     # AFTERMATH (v19): who did it, where one they held dear or hated, or were bound to, is killed     # AFTERMATH (v19): a town of theirs they have heard is taken, razed or entered
+             ("bereaved", bereaved_by(w, p)))     # AFTERMATH (v19): a town of theirs heard taken or entered; who did it, where one dear, hated or bound to is killed
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no

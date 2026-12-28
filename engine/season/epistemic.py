@@ -767,6 +767,19 @@ def taken_place(w: "World", e) -> Optional[str]:
     return place if place in w.rungs or (e.kind == "rung.razed" and place is not None) else None      # a razed town is gone, and still named to its lord
 
 
+def _lords_of(w: "World", place: str, at: int, taker: str) -> set:
+    """WHOSE `place` WAS when it was taken at tick `at`: the holders, `taker` aside, of the nearest rung above it (or itself) that has any -- a town has no hold of its own, and the lord of the land
+    governs it; edges the deed itself closed (a razing closes the town's own `contain`) still count."""
+    rung, seen = place, set()
+    while rung is not None and rung not in seen:
+        seen.add(rung)
+        out = {t.subject for t in w.tenures if t.kind == "hold" and t.object == rung and t.until in (None, at) and t.subject != taker}
+        if out:
+            return out
+        rung = next((t.object for t in w.tenures if t.kind == "contain" and t.subject == rung and t.until in (None, at)), None)
+    return set()
+
+
 def told_of(w: "World", e) -> frozenset:
     """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
     in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a town taken, razed or entered, whoever holds it. Empty for every other Event."""
@@ -782,12 +795,11 @@ def told_of(w: "World", e) -> frozenset:
             held = world_q.hold_force(w, bound) if bound in w.offices else None
             out.add(held.subject if held is not None else bound)
     elif e.kind in TAKEN_KINDS and (place := taken_place(w, e)) is not None:
-        held = world_q.governing_hold(w, place)
-        out = {t.subject for t in w.tenures if t.kind == "hold" and t.object == place and t.until == e.emitted_at} | ({held.subject} if held is not None else set())
         act = causing_act(w, e)
         dead = {act.actor}
-        if e.kind in ("field.unopposed", "army.arrived") and act.via is not None and world_q.field_defender(w, act.via, place) is None:
-            out = set()      # a march by leave, or onto the marcher's own side, takes nothing
+        out = _lords_of(w, place, e.emitted_at, act.actor)
+        if e.kind in ("field.unopposed", "army.arrived", "field.won") and act.via is not None and world_q.field_defender(w, act.via, place) is None:
+            out = set()      # a march by leave, or onto the marcher's own side (a relief too), takes nothing
     else:
         return frozenset()
     return frozenset(p for p in out - dead if p in w.persons and not w.persons[p].is_cohort)

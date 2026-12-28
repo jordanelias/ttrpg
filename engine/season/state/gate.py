@@ -1138,6 +1138,15 @@ def provide_land_holder(reader: Callable) -> None:
     _land_holder = reader
 
 
+# WHOSE QUARREL THE DEAD LEAVE, HANDED IN (v19 AFTERMATH): `queries/person_q.py::strongest_wrong`, the same way. Unprovided, a death records none.
+quarrel_reader: Optional[Callable] = None
+
+
+def provide_quarrel_reader(reader: Callable) -> None:
+    global quarrel_reader
+    quarrel_reader = reader
+
+
 def _church_reaches(w: "World", seat: Office, accused: Optional[str]) -> bool:
     """MAY THIS SEAT'S BENCH REACH `accused`, BY WHOSE LAND HE STANDS ON? Asks nothing of a seat of any authority but the church's, and nothing where
     no person is accused. Land nobody holds is in no faction's row, so it is not reached."""

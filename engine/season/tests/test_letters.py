@@ -487,6 +487,22 @@ def test_a_town_entered_by_an_enemy_is_told_to_its_lord():
     assert world_q.towns_lost(w, w.persons[DUKE]) == (FAR,) and world_q.towns_lost(w, w.persons["p_mid"]) == ()
 
 
+def test_the_lord_of_the_land_is_owed_a_town_that_is_seized_or_razed():
+    """v19 AFTERMATH: a town has no hold of its own: its lord holds the land above, and is owed it though the taker now holds the town or the razing has closed its edge."""
+    from .. import epistemic as EP
+    w = _world()
+    w.add_tenure(Tenure("t_land", DUKE, "D", "hold", since=0))
+    w.add_tenure(Tenure("t_new", "p_mid", FAR, "hold", since=0))
+    for kind in ("rung.seized", "rung.razed"):
+        w.acts.append(Act(f"a_{kind}", "p_mid", "seize_place", payload={"subject": FAR}))
+        e = Event(f"ev_{kind}", kind, [], [f"a_{kind}"], 0, day=1)
+        w.log.append(e)
+        if kind == "rung.razed":
+            next(t for t in w.tenures if t.kind == "contain" and t.subject == FAR).until = 0
+            del w.rungs[FAR]
+        assert EP.told_of(w, e) == {DUKE}, kind
+
+
 def test_the_heir_of_a_killing_can_name_the_killer():
     """v19 AFTERMATH: the inherited grounds carry the sighting that names the doer."""
     from ..queries import person_q as PQ

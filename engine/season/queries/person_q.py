@@ -70,6 +70,7 @@ from .clock import sittings_failed_of        # B21d.03: the breaking point's cou
 from ..state.carriers import Claim, Person, PersonInterior, Said, fade_of
 from .inputs import SIDE_SIGN, Item
 from ..state.ledgers import present_confidence
+from ..state.gate import provide_quarrel_reader
 from ..trace_log import TRACE
 
 # B14.16, B42.13: THE OBSERVATION THAT NAMES THE HAND THAT STRUCK THE ACT'S ACTOR -- who struck him, the other party of a two-party fight.
@@ -453,7 +454,7 @@ def strongest_wrong(p: Person, fx, tick: int, among) -> Optional[tuple]:
         ground = [c for c in p.ledger if c.id in grounds]
         if ground:
             at = {(c.subject, c.when, c.lap, c.chain) for c in ground}
-            named = [c for c in p.ledger if c.predicate in ("seen", HAND_PREDICATE) and (c.subject, c.when, c.lap, c.chain) in at]
+            named = [c for c in p.ledger if c.predicate in (SEEN_PREDICATE, HAND_PREDICATE) and (c.subject, c.when, c.lap, c.chain) in at]
             return r, tuple(dict.fromkeys((c.subject, c.predicate, c.value) for c in ground + named))
     return None
 
@@ -4533,3 +4534,6 @@ def explain(p: PersonInterior, v: Value) -> Derivation:
     seen = _seen_index(ledger) if moved else None
     unattributed = any(not names_a_doer(c, seen) for c in moved)
     return Derivation(v, tuple((c.id, c.source, held(c), c.when, w) for c, w in fed), unattributed)
+
+
+provide_quarrel_reader(strongest_wrong)      # v19 AFTERMATH: `state/` may not import a Query, so the death cascade is handed this reader
