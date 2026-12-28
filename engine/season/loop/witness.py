@@ -27,7 +27,7 @@ from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    PERSON_DIED, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    PERSON_DIED, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
@@ -52,7 +52,7 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QU
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, told_of, taken_place, quarrel_heir, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, _ended_entities, told_of, taken_place, quarrel_heir, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
@@ -407,41 +407,6 @@ def _credit(w, c: Claim, hearer: str, teller: str, regime_gain: float, ceiling: 
     # `k` is in [-1, 1] (the range check and `commensurate`), so `x` is never below 0 and only the ceiling clamps
     x = min(c.confidence * (1.0 + k), max(ceiling, c.confidence))
     return replace(c, confidence=int(x + 0.5))
-
-
-def _ended_entities(w, e: Event) -> list:
-    """B11.60 (`16_PESSIMIST_FI_C` edit 3, R-02): THE ENTITIES THE EVENT ENDED, as `(entity id, Kind)` -- what a witness of an
-    ending holds as `(entity, exists:<Kind>, 0)`, the cell the fold's `kind` conjunct asks (`data/requires.py::Existence`).
-
-    KEYED ON THE CELL WRITTEN AND THE WORLD'S ANSWER, NEVER ON AN EVENT KIND OR A VERB. A change names an entity cell when its
-    receipt's field is a write-matrix field, and it ENDED the entity when the gate read it so -- the receipt's `mode` is `delete`
-    (a whole-entity write that left the subject absent, `world._mode`), or its `delta`, `(before, after)` over the named
-    attributes (`world._delta`), reads the subject absent after the write -- or when the cell is `exists` itself (the cell MATTER's
-    death writes, whose Event carries a bare `set` receipt on it: `create` is `exists`'s other direction, `person.individuated`,
-    `record.created`) -- AND the subject is in no kind's store now (a town that paid for a building is named by `site.built` and stands, as a town). The second half is what tells `exists` set false from
-    `exists` set true. `fight` writes `Person.body` and `World.remove_person` pops him in the same `apply()`, so a killing names
-    `body`, not `exists`: a test of `field == "exists"` alone would see hunger's death and miss every blow. A write that leaves
-    its subject standing (a `body.changed`) ends nothing.
-
-    THE KIND comes from the write matrix by the field written: the kinds that have a row for it. `body` is Person's alone; `exists`
-    is six kinds' cell, and there the rows that DECLARE the Event's kind (`emits`) say which -- the matrix naming its own cell,
-    not a branch per kind. Not exactly one kind: nothing is deposited (an unknown is not a reading, the observation block's rule
-    below; the receipt carries no record kind to ask). `w._entity_stores` is the one list of what can cease to exist, which
-    `class_of` and the F3 gate share (a dead man's own same-id rung goes with him, `World.remove_person`, so he too is in none of them)."""
-    stores = dict(w._entity_stores())
-    out = []
-    for c in e.changes:
-        after = c.delta[1] if isinstance(c.delta, tuple) and len(c.delta) == 2 else None
-        if not c.subject or not (c.mode == "delete" or after == (False,) or (c.field == "exists" and c.mode != "create")):      # M.D2: a letter tells of a making whose maker's paper may be gone since
-            continue
-        kinds = {k for (k, f) in MATRIX if f == c.field}
-        if len(kinds) > 1:
-            kinds = {k for k in kinds if e.kind in MATRIX[(k, c.field)].emits}
-        if len(kinds) == 1:
-            (kind,) = kinds
-            if not any(c.subject in held for held in stores.values()):
-                out.append((c.subject, kind))
-    return out
 
 
 def _happened(act, e: Event):
@@ -1101,7 +1066,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # AFTERMATH (v19): word come by rider brings what word at once does, to whom it was written when it set out (the world may have moved since): a death or a lost town is written only to those owed it
         by_name: dict = {}
         for pid, e, _ch in post.read:
-            if (e.kind == PERSON_DIED or e.kind in TAKEN_KINDS) and (pid, e.id) not in post.taken:
+            if (e.kind == PERSON_DIED or e.kind in PLACE_NEWS_KINDS) and (pid, e.id) not in post.taken:
                 by_name.setdefault(e.id, set()).add(pid)
         owed.update((eid, frozenset(names)) for eid, names in by_name.items() if eid not in owed)
         self.act_of.update((e.id, act) for e in late if e.id not in self.act_of and (act := causing_act(w, e)) is not None)          # a game resumed since it was written
@@ -1256,7 +1221,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
             subjects = released_as_heard(w, p, e, subjects)
             if subjects and pid in owed.get(e.id, ()) and (lost := taken_place(w, e)) is not None:      # AFTERMATH (v19): whoever it is owed to is told WHICH town
                 subjects = list(dict.fromkeys((*subjects, lost)))
-                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"taken:{e.id}"), pid, lost, TOWN_TAKEN, getattr(causing_act(w, e), "actor", True), w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
+                if e.kind in TAKEN_KINDS:      # a siege is told, and nothing has been taken
+                    _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"taken:{e.id}"), pid, lost, TOWN_TAKEN, getattr(causing_act(w, e), "actor", True), w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
         for n, subj in enumerate(subjects):
             if ungraded and not (doer == pid and e.kind in WRIT_ANSWERED_KINDS) and _holds_live(w, p, subj, e.kind, True):      # ED-FA-0059: his own answer is kept though he saw another's
                 continue

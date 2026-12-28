@@ -545,6 +545,16 @@ def test_the_judge_over_a_town_is_owed_it_when_it_is_besieged():
     w.acts.append(Act("m", "p_mid", "march", payload={"subject": FAR}))
     w.log.append(e := Event("ev_s", "siege.pressed", [], ["m"], 0, day=1))
     assert EP.told_of(w, e) == {DUKE, "p_low"}
+    d = SeasonDriver(w)
+    w.tick, w.step = 1, Step.WITNESS
+    d.act_of["ev_s"] = w.acts.get("m")
+    d.witness(mint_token(w, WriteClass.INTERIOR), [e])
+    for _ in range(2):
+        w.tick += 1
+        w.step = Step.WITNESS
+        d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    held = {c.predicate for c in w.persons[DUKE].ledger if c.subject == FAR}
+    assert "siege.pressed" in held and "town.taken" not in held, held      # told of the siege; nothing is said to have fallen
     w.acts.append(Act("m2", "p_mid", "march", payload={"subject": FAR}, via="off_lord"))      # pressed through a Valorsmark seat: a Valorsmark judge hears nothing against it
     w.log.append(own := Event("ev_own", "siege.pressed", [], ["m2"], 0, day=1))
     assert EP.told_of(w, own) == {DUKE}

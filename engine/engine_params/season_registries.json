@@ -4754,13 +4754,19 @@
         },
         "taken_kinds": {
           "source": "v19 AFTERMATH (card; decision D4: town-fall news to its lord uses the same riders)",
-          "note": "THE KINDS THAT TAKE, RAZE, ENTER OR BESIEGE A PLACE (the act's `subject`): owed by name to whoever holds it, who is told which place (`epistemic.told_of`), and it is their occasion `fallen` (`world_q.towns_lost`). [ASSUMPTION; medium; Jordan to correct: an unopposed entry counts.]",
+          "note": "THE KINDS THAT TAKE, RAZE OR ENTER A PLACE (the act's `subject`): owed by name to whoever holds it, who is told which place (`epistemic.told_of`), and it is their occasion `fallen` (`world_q.towns_lost`). [ASSUMPTION; medium; Jordan to correct: an unopposed entry counts.]",
           "values": [
             "rung.seized",
             "rung.razed",
             "field.unopposed",
             "army.arrived",
-            "field.won",
+            "field.won"
+          ]
+        },
+        "besieged_kinds": {
+          "source": "v19 AFTERMATH, the coordinator's play (2026-12-28): a siege is told to the land's holder and the province's lord",
+          "note": "A SIEGE IS LAID AT A PLACE (the act's `subject`): owed by name as a taken town is (`epistemic.told_of`), and nothing has fallen, so no `town.taken` claim and no occasion.",
+          "values": [
             "siege.pressed"
           ]
         },

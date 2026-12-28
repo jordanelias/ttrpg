@@ -42,10 +42,11 @@ from dataclasses import dataclass, fields as _dc_fields
 from typing import Optional
 
 
+from .data.matrix import MATRIX
 from .data.rosters import FACTION_BY_PROP, HEAD_SEAT
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
-    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, TAKEN_KINDS, FINDING_TERMS,
+    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, TAKEN_KINDS, BESIEGED_KINDS, PLACE_NEWS_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
@@ -758,9 +759,44 @@ def declared_on(w: "World", e) -> Optional[tuple]:
 TIE_KINDS = frozenset(("tie", "knot", "succeed", "oblige", "kin"))
 
 
+def _ended_entities(w, e: Event) -> list:
+    """B11.60 (`16_PESSIMIST_FI_C` edit 3, R-02): THE ENTITIES THE EVENT ENDED, as `(entity id, Kind)` -- what a witness of an
+    ending holds as `(entity, exists:<Kind>, 0)`, the cell the fold's `kind` conjunct asks (`data/requires.py::Existence`).
+
+    KEYED ON THE CELL WRITTEN AND THE WORLD'S ANSWER, NEVER ON AN EVENT KIND OR A VERB. A change names an entity cell when its
+    receipt's field is a write-matrix field, and it ENDED the entity when the gate read it so -- the receipt's `mode` is `delete`
+    (a whole-entity write that left the subject absent, `world._mode`), or its `delta`, `(before, after)` over the named
+    attributes (`world._delta`), reads the subject absent after the write -- or when the cell is `exists` itself (the cell MATTER's
+    death writes, whose Event carries a bare `set` receipt on it: `create` is `exists`'s other direction, `person.individuated`,
+    `record.created`) -- AND the subject is in no kind's store now (a town that paid for a building is named by `site.built` and stands, as a town). The second half is what tells `exists` set false from
+    `exists` set true. `fight` writes `Person.body` and `World.remove_person` pops him in the same `apply()`, so a killing names
+    `body`, not `exists`: a test of `field == "exists"` alone would see hunger's death and miss every blow. A write that leaves
+    its subject standing (a `body.changed`) ends nothing.
+
+    THE KIND comes from the write matrix by the field written: the kinds that have a row for it. `body` is Person's alone; `exists`
+    is six kinds' cell, and there the rows that DECLARE the Event's kind (`emits`) say which -- the matrix naming its own cell,
+    not a branch per kind. Not exactly one kind: nothing is deposited (an unknown is not a reading, the observation block's rule
+    below; the receipt carries no record kind to ask). `w._entity_stores` is the one list of what can cease to exist, which
+    `class_of` and the F3 gate share (a dead man's own same-id rung goes with him, `World.remove_person`, so he too is in none of them)."""
+    stores = dict(w._entity_stores())
+    out = []
+    for c in e.changes:
+        after = c.delta[1] if isinstance(c.delta, tuple) and len(c.delta) == 2 else None
+        if not c.subject or not (c.mode == "delete" or after == (False,) or (c.field == "exists" and c.mode != "create")):      # M.D2: a letter tells of a making whose maker's paper may be gone since
+            continue
+        kinds = {k for (k, f) in MATRIX if f == c.field}
+        if len(kinds) > 1:
+            kinds = {k for k in kinds if e.kind in MATRIX[(k, c.field)].emits}
+        if len(kinds) == 1:
+            (kind,) = kinds
+            if not any(c.subject in held for held in stores.values()):
+                out.append((c.subject, kind))
+    return out
+
+
 def taken_place(w: "World", e) -> Optional[str]:
-    """The place a `TAKEN_KINDS` Event took, razed, entered or besieged (the act's `subject`, a rung), else `None`."""
-    if e.kind not in TAKEN_KINDS:
+    """The place a `TAKEN_KINDS` Event took, razed or entered, or a siege was laid to (the act's `subject`, a rung), else `None`."""
+    if e.kind not in PLACE_NEWS_KINDS:
         return None
     act = causing_act(w, e)
     place = act.payload.get("subject") if act is not None and isinstance(act.payload, dict) else None
@@ -769,7 +805,7 @@ def taken_place(w: "World", e) -> Optional[str]:
 
 def _the_dead(w: "World", e) -> set:
     """WHO A `person.died` EVENT SAYS DIED: its subjects who are persons no longer, whatever field each death wrote (a fight writes `body`, hunger `exists`)."""
-    return {c.subject for c in e.changes if c.subject and c.subject not in w.persons}
+    return {who for who, kind in _ended_entities(w, e) if kind == "Person"}
 
 
 def _lords_of(w: "World", place: str, at: int, taker: str, side: Optional[str] = None) -> set:
@@ -810,7 +846,7 @@ def told_of(w: "World", e) -> frozenset:
         if e.kind in ("field.unopposed", "army.arrived", "field.won") and act.via is not None and world_q.field_defender(w, act.via, place) is None:
             return frozenset()      # a march by leave, or onto the marcher's own side (a relief too), takes nothing
         side = world_q.seat_faction(w, act.via) if act.via is not None else None
-        if e.kind == "siege.pressed" and side is not None and world_q.holder_faction_of(w, place) == side:
+        if e.kind in BESIEGED_KINDS and side is not None and world_q.holder_faction_of(w, place) == side:
             return frozenset()      # sitting down before their own town, to have it back from whoever stands in it, takes nothing
         out = _lords_of(w, place, e.emitted_at, act.actor, side)
     else:
