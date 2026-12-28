@@ -1875,9 +1875,10 @@ def collection_class(cls: str) -> str:
 #: IN-53 (H-207, DECISION 2026-10-13 D1): THE CLASSES A QUESTION MAY CARRY A REFERENT AS -- the
 #: closed set a `Question.classes` pair and a verb row's `referent_class:` column may name. A classed
 #: referent is a partition beside the plain `referents` (`rosters.yaml: referent_classes`' note).
-#: DECREES: a Proposition that says what OUGHT to be, the kind a person can be ordered to; the other moods (`HOLDS` a thing held to be so, news and outcomes among them; `WAR`; a claim) are none.
-OUGHT_CLASS = "Proposition.OUGHT"
-REFERENT_CLASSES = roster("referent_classes") | frozenset(record_subclass(k) for k in RECORD_KINDS) | {OUGHT_CLASS}
+#: DECREES: a Proposition that says something to be done -- what ought to be, or a war to be waged -- which a person can be ordered to; `HOLDS` (a thing held to be so, news and outcomes among
+#: them) and a claim to a territory are none. Which moods those are is `queries/world_q.py::DEED_MOODS`.
+DEED_CLASS = "Proposition.Deed"
+REFERENT_CLASSES = roster("referent_classes") | frozenset(record_subclass(k) for k in RECORD_KINDS) | {DEED_CLASS}
 #: v10 REM-21 (AM-A-06's exclusion): THE CLASSES ONLY A STANDING OCCASION STAMPS -- held back from
 #: `queries/world_q.py::own_referents_of_class` (`rosters.yaml: occasion_only_classes`' note). A member
 #: that is no referent class would hold back nothing and let its namesake through, so it refuses here.

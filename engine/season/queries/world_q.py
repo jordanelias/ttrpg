@@ -62,7 +62,7 @@ from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determin
 from ..data.rosters import APPROACH_LAPSED, FABRIC_NEWS, is_season_count
 from ..data.rosters import CHALLENGER_KEY           # PREMISE-CHECK: a dead challenger's call-out is closed
 from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
-from ..data.rosters import OUGHT_CLASS, RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
+from ..data.rosters import DEED_CLASS, RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
@@ -7081,7 +7081,7 @@ def writs_inherited(w: World, p: Person) -> tuple:
 def inherited_terms(w: World, p: Person) -> tuple:
     """THE PROPOSITIONS THE WRITS `writs_inherited` NAMES ORDER (B21.66), sorted by id, each once: the writ's `terms`
     (`person_q.ABOUT_KEYS`, the one owner of what a document is about) where that is a Proposition (`World.class_of`) -- `issue`'s
-    `referent_class` (B21.54), so what `questions_for` stamps is what the confirming `issue` forms on. A writ whose terms name a
+    `referent_class` (B21.54; since DECREES only one of something to be done), so what `questions_for` stamps is what the confirming `issue` forms on. A writ whose terms name a
     person (a `dispatch`'s order, the man sent) or anything else is the predecessor's act to make again by his own row, not a
     Proposition to confirm, and names none."""
     terms = {w.records[r].subject_matter.get(ABOUT_KEYS.get(w.records[r].kind)) for r in writs_inherited(w, p)
@@ -9897,12 +9897,12 @@ def _stamped(q: Question, added: tuple, w: World, classed: tuple = (), named: tu
 def _class_pairs(w: World, o: str, known: frozenset = frozenset()) -> tuple:
     """THE CLASS PAIRS ONE STAMPED ID CARRIES (v12 B25.15, S2A edit 2; C-19, C-28): `(o, <its collection>)`, and for a Record the pair BESIDE it, `(o, Record.<its kind>)` -- the kind the
     WORLD's own record says (`w.records[o].kind`; `opening_set` still never asks, L2), so a row declaring `Record.<kind>` forms on the documents of that kind and no other, and the rows
-    that keep the bare `Record` (`research`) form on every Record as before. Bare first: `loop/resolve.py::_opening_of` asks in this order."""
+    that keep the bare `Record` (`research`) form on every Record as before. A Proposition of something to be done carries `Proposition.Deed` beside its bare class. Bare first: `loop/resolve.py::_opening_of` asks in this order."""
     cls = _class_as_asker_holds(w, o, known)         # `known`: the asker's own persons (B44.03), so the stamp and `_of_stamped_class` read one class
     if cls == RECORD_CLASS:
         return ((o, cls), (o, record_subclass(w.records[o].kind)))
-    if cls == "Proposition" and w.propositions[o].mood == ADMISSION_MOOD:      # DECREES: and beside it, that it says what ought to be -- what `issue` forms on
-        return ((o, cls), (o, OUGHT_CLASS))
+    if cls == "Proposition" and w.propositions[o].mood in (ADMISSION_MOOD, WAR_MOOD):      # DECREES: and beside it, that it says something to be done -- what `issue` forms on
+        return ((o, cls), (o, DEED_CLASS))
     return ((o, cls),)
 
 
