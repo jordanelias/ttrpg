@@ -368,13 +368,14 @@ MARCH_ARRIVED, MARCH_FIELDS = "army.arrived", frozenset(("field.won", "field.uno
 
 
 def serious_wrong(p: Person, against: str, fx, tick: int) -> bool:
-    """v19 DUELS (ED-SC-0106): is the wrong `against` has done to `p` OR THEIRS grave enough to be fought over to blood or death? `grievance_against`'s `deeds`, over the deeds that
-    touched them (`dispute_grounds`' reading: a stranger's wrong, however much they condemn it, is no serious wrong of theirs), at `Fixtures.serious_wrong`; rounded so a wrong that
-    comes to the line by addition reaches it."""
-    total = ltr_sum(weight for _claims, weight in
-                    _own_wrongs(p, against, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
-                                fx.get("confidence_default"), fx.get("kin_bond"), *grievance_fade(fx, tick)))
-    return round(total + kept_grudge(p, against), 6) >= fx.get("serious_wrong")
+    """v19 DUELS (ED-SC-0106): has `against` done `p` or theirs a serious wrong that is unanswered? THE SINGLE WORST ONE, AS IT WAS DONE: one deed of `_deed_wrongs`' measure that
+    touched them or theirs (`_own_wrongs`), unfaded, at `Fixtures.serious_wrong`. Many small ones do not add up to it, and it does not wear off (fading goes on governing regard,
+    forgiveness and who bothers to call out); it is answered by being forgiven or fought over (the forgiveness mark, `forgiven_since`), and a grudge kept after the deed is
+    forgotten is no one deed. Rounded so a wrong that comes to the line by addition reaches it. `tick` is taken for the readers' one shape."""
+    worst = max((weight for _claims, weight in
+                 _own_wrongs(p, against, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
+                             fx.get("confidence_default"), fx.get("kin_bond"))), default=0.0)
+    return round(worst, 6) >= fx.get("serious_wrong")
 
 
 RELEASE_KIND = "commitment.ended"           # `release`'s kind: a commitment let go (`data/verbs.py` holds its row)

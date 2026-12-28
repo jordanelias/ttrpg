@@ -32,6 +32,12 @@ def test_a_kinsman_killed_is_a_serious_wrong_a_duel_accepted_is_none_and_one_mar
         _saw(p, "person.died", "p_brother", "p_q")
     assert _reads(kin) == 1.5 and serious_wrong(kin, "p_q", FX, 0), _reads(kin)
     assert _reads(none) == 0.0, "a stranger's death is weighed by what he holds dear"
+    assert serious_wrong(kin, "p_q", FX, 40) and grievance_against(kin, "p_q", FX, 40).deeds < 1.5, "felt less with the years, it is still a killing"
+    many = Person("p_p")
+    many.pursuits = {"doctrine": 5}
+    for n, kind in enumerate(("record.forged", "plot.laid", "exchange.made")):
+        many.ledger += [Claim(f"a{n}", "p_p", "p_p", kind, True, 0, "firsthand", 100, "own"), Claim(f"q{n}", "p_p", "p_q", kind, True, 0, "firsthand", 100, "own")]
+    assert _reads(many) >= 1.5 and not serious_wrong(many, "p_q", FX, 0), ("small wrongs do not add up to a serious one", _reads(many))
 
     assert all(align_kind("duel.fought", axis) == 0.0 for axis in PURSUIT_AXES), "a duel fought is judged by nobody, on any axis"
 
