@@ -537,7 +537,7 @@ def test_governed_at_the_shipped_fixtures_reads_the_shipped_larder_walk():
 
 
 def test_a_store_is_sent_from_the_seat_and_not_from_where_the_lord_stands(monkeypatch):
-    """game-state. A duke away from his seat sends grain through it: the road the roll reads is the one from the seat's own store, the same the odds he is shown read (`seam/contest.py::grade` once dropped the seat)."""
+    """game-state. A duke away from his seat sends grain through it: the road the roll reads is the one from the seat's own store (`seam/contest.py::grade` once dropped the seat)."""
     from ..boot.realm import build_realm
     from ..data.rosters import graded_route
     from ..seam import grade
