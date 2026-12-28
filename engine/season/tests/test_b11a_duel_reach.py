@@ -74,7 +74,7 @@ def _grievance(w, holder=A, about=B):
     """`holder` saw `about` declare a fight, and his own pursuits judge it against him (`test_cr87`'s dispute)."""
     p = w.persons[holder]
     p.ledger.append(Claim("c_b11a_deed", holder, about, "fight.declared", True, w.tick, "firsthand", 100, "own"))
-    p.ledger.append(Claim("c_b11a_at", holder, holder, "fight.declared", True, w.tick, "firsthand", 100, "own"))     # it was done to him (part 11 §2 step 6: a challenge needs a wrong done to him or his)
+    p.ledger.append(Claim("c_b11a_to", holder, holder, "fight.declared", True, w.tick, "firsthand", 100, "own"))     # it was done to him (part 11 §2 step 6: a challenge needs a wrong done to him or his)
     p.pursuits = {"liberty": 1.0}
 
 
