@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: workplan v19 WAR AND PEACE, first part (2026-12-28)
+        added: 1
+        behaviour: >-
+          A war on a power is weighed by who the declarer believes leads it.
       - batch: workplan v19 TOWN WALLS
         added: 7
         behaviour: >-
