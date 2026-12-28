@@ -381,7 +381,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
         said = (answer(*deciders[who], asked) if who in deciders
                 else decision.answer_request(interior_of(self.w.persons[who], self.w.tick, self.w.fixtures.claim_decay()), None, asked, self.w.fixtures))
         if said != YES:
-            a.payload = {**a.payload, LETTER_ANSWER_KEY: said}
+            a.payload[LETTER_ANSWER_KEY] = said        # in place: the log knows a chosen act by this very dict (`harness/interactions.py`)
     approach: dict = {}                     # lead act id -> (its Scene, whom it asks)
     for sc in scenes.values():
         lead = next((a for a in sc.acts if a.form == MET), None)
