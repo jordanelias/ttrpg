@@ -441,10 +441,10 @@ class GrievanceParts(NamedTuple):
     total: float
 
 
-def strongest_wrong(p: Person, fx, tick: int) -> Optional[tuple]:
-    """AFTERMATH (v19): `(referent, ((subject, predicate, value), ...))`: whom `p` holds the most against (`grievance_against`'s deed half), and the claims of it, its grounds (`dispute_grounds`) with
+def strongest_wrong(p: Person, fx, tick: int, among) -> Optional[tuple]:
+    """AFTERMATH (v19): `(referent, ((subject, predicate, value), ...))`: whom, of the persons `among` (a quarrel is with a person), `p` holds the most against (`grievance_against`'s deed half), and the claims of it, its grounds (`dispute_grounds`) with
     the sightings that name their doer; or `None`. Read at their death, for whoever takes up their quarrel."""
-    worst = max(((grievance_against(p, r, fx, tick).deeds, r) for r in sorted(k for k in _filed(p.ledger).deeds if k is not None and k != p.id)), default=(0.0, None))
+    worst = max(((grievance_against(p, r, fx, tick).deeds, r) for r in sorted(k for k in _filed(p.ledger).deeds if k in among and k != p.id)), default=(0.0, None))
     if worst[0] <= 0.0:
         return None
     grounds = set(dispute_grounds(p, worst[1], fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"),

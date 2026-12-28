@@ -416,3 +416,16 @@ def test_the_dead_s_own_lord_is_told_and_an_heir_takes_up_his_wrong():
     w.estates[DUKE] = {"tick": 0, "objects": ("rec:gone",), "bound": (), "quarrel": None}      # a paper destroyed since the death is nobody's to inherit
     assert world_q.estates_named(w, w.persons["p_low"]) == ()
     assert [c for c in w.persons["p_low"].ledger if c.subject == "p_other" and c.predicate == "record.forged"], w.persons["p_low"].ledger
+
+
+def test_who_killed_one_they_held_dear_is_a_thing_to_answer():
+    """v19 AFTERMATH: a mourner whose own ledger names the killer has that person to answer; a stranger to the dead has not."""
+    from ..data.rosters import PERSON_DIED
+    from ..queries.person_q import HAND_PREDICATE
+    w = _world()
+    for pid in ("p_low", "p_mid"):
+        w.persons[pid].ledger.append(Claim(f"c_died_{pid}", pid, DUKE, PERSON_DIED, True, 0, "told_by", 100, "own", 5))
+        w.persons[pid].ledger.append(Claim(f"c_hand_{pid}", pid, DUKE, HAND_PREDICATE, "p_other", 0, "told_by", 100, "own", 5))
+    w.persons["p_low"].stance.append((DUKE, 2.0, 1.0))
+    assert world_q.bereaved_by(w, w.persons["p_low"]) == ("p_other",)
+    assert world_q.bereaved_by(w, w.persons["p_mid"]) == ()
