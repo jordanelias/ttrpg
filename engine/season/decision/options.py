@@ -413,6 +413,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         founding = verb == FOUNDING_VERB and p.id in q.referents_for(FOUNDER_CLASS)
         if founding and p.id not in refs:
             refs = tuple(refs) + (p.id,)
+        # v19 (ED-FA-0112): A ROW THAT MINTS WHAT IT SAYS ALSO FORMS ON EACH PLACE HE AIMS AT AND DOES NOT CLAIM, whatever his question is about (the founder's shape): what he says there is the claim.
+        claims = _aim_claims(p, fx) if mints_what_it_says(row) else {}
+        if claims:
+            refs = tuple(refs) + tuple(r for r in sorted(claims) if r not in refs)
         # B23.17 (H-229 limit 1; `rosters.yaml: class_sourced`, `give: Held`): A VERB NAMED THERE ALSO FORMS ON EACH REFERENT HIS QUESTION STAMPS WITH ITS CLASS
         # (`Held`: `world_q.questions_for`'s rungs he holds), beside its plain referents -- `founding`'s shape, so the row stays unclassed and its Record half forms
         # exactly as before. Off the stamp, no World; whether he still holds it is the `held_by` reading below and the fold's.
@@ -898,12 +902,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # columns) CARRIES THE MOOD HE SAYS IT IN, `_derive_operand`'s `mood` -- `rosters.yaml: utter_mood_by_source`'s for this question's source -- and a source
                 # with no row forms no Candidate (S2B: *a source with no row forms no `utter`*). Like `said` it is no `requires_operands` member: `binding_of` drops it.
                 mood = None
-                claim = None
-                if utters:
+                claim = claims.get(subject)
+                if utters and claim is None:
                     mood = _derive_operand(p, MOOD_OPERAND, q, subject, fx)
                     if mood is None:
                         continue
-                    claim = _aim_claim(p, q, subject, fx)
                 if ledger_of and claim is None:
                     # `said` depends on the entity, and for a telling on the hearer (`_told_first`), so a subject's
                     # telling is read once however many hearers it fans to.
@@ -1949,18 +1952,20 @@ def _stock_kinds(p: Person, name: str, frm, to, fx: "Fixtures"):
     return wanted[0] if wanted else fx.get("default_return_kind")
 
 
-def _aim_claim(p: Person, q: "Question", subject, fx: "Fixtures") -> Optional[dict]:
-    """v19 (ED-FA-0112): THE CLAIM A PERSON MAY UTTER TO THE LAND HE AIMS AT, or `None`: the question is the `need` of an aim whose place is `subject`, he sits in a seat that musters or issues, he is of one faction, and he holds
-    no claim of that faction to it yet. His own edges and the goal table only. [ASSUMPTION; Jordan to correct]"""
-    goal = goal_of(q.about, fx) if q.source == "need" and isinstance(q.about, str) else None
-    if goal is None or goal.object.get("rung") != subject:
-        return None
+def _aim_claims(p: Person, fx: "Fixtures") -> dict:
+    """v19 (ED-FA-0112): `{rung: claim operands}`, THE CLAIMS A PERSON MAY UTTER TO THE LAND HE AIMS AT: he sits in a seat that musters or issues, he is of one faction, an aim he is committed to has the rung for its place and he
+    holds no claim of that faction to it yet. His own edges and the goal table only. [ASSUMPTION; Jordan to correct]"""
     mine = [t.object for t in p.tenures if t.live and t.kind == "commit" and t.object in FACTION_BY_PROP]
     if len(mine) != 1 or not any(t.live and t.kind == "hold" and not WAR_REMIT_ACTS.isdisjoint(t.granted_acts) for t in p.tenures):
-        return None
-    if any(t.live and t.object == claim_id(mine[0], subject) for t in p.tenures):
-        return None
-    return {"mood": CLAIM_MOOD, "subject": mine[0], "value": subject}
+        return {}
+    held = {t.object for t in p.tenures if t.live}
+    out: dict = {}
+    for t in p.tenures:
+        goal = goal_of(t.object, fx) if t.live and t.kind == "commit" else None
+        rung = goal.object.get("rung") if goal is not None else None
+        if rung is not None and claim_id(mine[0], rung) not in held:
+            out[rung] = {"mood": CLAIM_MOOD, "subject": mine[0], "value": rung}
+    return out
 
 
 def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures",
