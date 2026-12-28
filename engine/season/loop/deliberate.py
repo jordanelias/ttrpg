@@ -45,7 +45,7 @@ from dataclasses import replace
 from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
-from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, JOURNEY_VERBS, SEASONS_OF_YEAR
+from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, JOURNEY_VERBS, LETTER_ANSWER_KEY, SEASONS_OF_YEAR
 from ..data.days import LATER, LETTERS, MET, NO, REPLY, SITTING, WORK, WROTE, YES, season_days, span, stretch_days, take_days
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key, seems
 from ..decision import aggregate_questions
@@ -370,6 +370,15 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
     for sc in scenes.values():
         if sc.id in departs:
             leaves[sc.actor] = min(sc.day, leaves.get(sc.actor, sc.day))
+    # v19 JOINING: A HOUSE ASKED BY LETTER ANSWERS AS IT DOES FACE TO FACE, with the same reading (`answer_request`), taken on the day of writing; the news goes by the post.
+    # One who is not deciding this stretch has not answered yet, and the word is not taken. [ASSUMPTION; medium; Jordan to correct: answered the day it is written, not the day it arrives.]
+    for a in (x for sc in scenes.values() for x in sc.acts if x.verb == "commit" and x.form in LETTERS):
+        who = a.payload.get("to") if isinstance(a.payload, dict) else None
+        if who is None:
+            continue
+        said = answer(*deciders[who], replace(deepcopy(a), verb=seems(a.verb))) if who in deciders else LATER
+        if said != YES:
+            a.payload = {**a.payload, LETTER_ANSWER_KEY: said}
     approach: dict = {}                     # lead act id -> (its Scene, whom it asks)
     for sc in scenes.values():
         lead = next((a for a in sc.acts if a.form == MET), None)

@@ -1074,6 +1074,7 @@ COHORT_MOVES = roster("cohort_moves")
 # beside `_demand_earned` and a member here, in one edit.
 PERSON_DEMANDED = "person.demanded"
 #: v19 JOINING (decision C4): the id of "someone of the place" an empty seat's filler may raise, `<prefix><seat id>`: held by nobody until a `confer` demands them.
+LETTER_ANSWER_KEY = "answered"      # v19 JOINING: on a written asking to be taken into a house, what the one written to said where it was not yes
 NEWCOMER_PREFIX = "p_of_"
 
 

@@ -24,7 +24,7 @@ from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import WARRANT_MARK                     # v17 NOTICE/2: the mark `warrant`'s effect writes
-from ..data.rosters import factions_compatible      # v19 JOINING
+from ..data.rosters import factions_compatible, LETTER_ANSWER_KEY      # v19 JOINING
 from ..data.rosters import is_faction_proposition
 from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT      # v19 COURT NAMED: whose court a seat opens a case in
 from ..data.matrix import matrix_row
@@ -2219,7 +2219,7 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     renewed = older and is_faction_proposition(prop_id, w.propositions[prop_id])
     # v19 JOINING: THE ADMITTER THE ACT NAMES MUST BE ONE (the precondition reads no payload), and joining ends a pledge to any house this one is not compatible with.
     joined = not older and prop_id in FACTION_BY_PROP and members(w, prop_id)
-    if joined and (a.payload.get("to") is None or not admitted_to(w, a.actor, prop_id, a.payload["to"])):
+    if joined and (a.payload.get("to") is None or a.payload.get(LETTER_ANSWER_KEY) is not None or not admitted_to(w, a.actor, prop_id, a.payload["to"])):
         return NO_CHANGE
     left = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.live and t.object in FACTION_BY_PROP and t.object != prop_id
             and not factions_compatible(FACTION_BY_PROP[prop_id], FACTION_BY_PROP[t.object])] if not older and prop_id in FACTION_BY_PROP else []

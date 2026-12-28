@@ -2455,8 +2455,7 @@ def _admitters(p: Person, prop: str, fx: "Fixtures") -> tuple:
         found = tuple(dict.fromkeys(h for s in seats for h in ((believed_holder(p, s),) if believed_holder(p, s) is not None else named[s])))
     else:
         found = tuple(x for x in known_persons(p.ledger, p.id) if faction_named(p.ledger, x) == prop)
-    here = set(telling_hearers(p.ledger, p.id, fx))
-    return tuple(x for x in found if x != p.id and x in here)        # a joining is asked face to face
+    return tuple(x for x in found if x != p.id)        # asked face to face where they stand together, by letter where not
 
 
 def _operands(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixtures",

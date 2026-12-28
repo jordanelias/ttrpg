@@ -3415,9 +3415,9 @@ def admitted_to(w: World, person: str, prop: str, to: Optional[str] = None) -> b
     """MAY `person`'S `commit` TO `prop` STAND AS A JOINING? (B21.63 rebuilt at v19 JOINING, decision C2; `admitted`, the `requires` stem, and `_eff_commit`.) TRUE when
       * `prop` is no rostered faction Proposition -- any other `commit` is not a joining; or
       * it has no live member -- the first to join founds it; or `person` is already one -- a re-commit is no joining; or
-      * `person` is an individual who holds no seat of another faction, and somebody who may admit (`gate.may_admit`) stands where they do: `to` when the act
+      * `person` is an individual who holds no seat of another faction, and somebody living may admit (`gate.may_admit`): `to` when the act
         names one, anybody when it does not (the precondition, which reads no payload).
-    What the admitter SAYS is the meeting's (`decision/choose.py::answer_request`): a no is never folded. A pledge to another house ends with the joining (`_eff_commit`)."""
+    What the admitter SAYS is `decision/choose.py::answer_request`, at the meeting or on the letter: a no to a meeting is never folded, a no to a letter is folded and refused. A pledge to another house ends with the joining (`_eff_commit`)."""
     TRACE.query("admitted_to", "resolver")
     name = FACTION_BY_PROP.get(prop)
     if name is None:
@@ -3430,8 +3430,8 @@ def admitted_to(w: World, person: str, prop: str, to: Optional[str] = None) -> b
     keeps = name in CAUSE_FACTIONS and any(s in HEAD_SEATS for s in held)     # a house's head takes up a cause or a faith in their seat
     if p is None or p.is_cohort or (not keeps and any(seat_faction(w, s) not in (None, prop) for s in held)):
         return False
-    askable = (to,) if to is not None else w.persons
-    return any(x != person and stand_together(w, person, x) and may_admit(w, x, prop) for x in askable)
+    askable = (to,) if to is not None else w.persons          # face to face where the two stand together, by letter where not (`loop/deliberate.py`)
+    return any(x != person and x in w.persons and may_admit(w, x, prop) for x in askable)
 
 
 def marching(p: Person) -> Optional[Act]:
