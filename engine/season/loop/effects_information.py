@@ -2256,8 +2256,10 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     # (`world_q.head` takes the last graded word) nor the member's weight in it.
     renewed = older and is_faction_proposition(prop_id, w.propositions[prop_id])
     # v19 JOINING: THE ADMITTER THE ACT NAMES MUST BE ONE (the precondition reads no payload), and joining ends a pledge to any house this one is not compatible with.
-    joined = not older and prop_id in FACTION_BY_PROP and members(w, prop_id)
-    if joined and (a.payload.get("to") is None or a.payload.get(LETTER_ANSWER_KEY) is not None or not admitted_to(w, a.actor, prop_id, a.payload["to"])):
+    to = a.payload.get("to")
+    heads = prop_id in FACTION_BY_PROP and any(t.kind == "hold" and t.live and t.object == HEAD_SEAT.get(FACTION_BY_PROP[prop_id]) for t in w.persons[a.actor].tenures)
+    joined = not older and not heads and prop_id in FACTION_BY_PROP and bool(members(w, prop_id) or to is not None)
+    if joined and (to is None or a.payload.get(LETTER_ANSWER_KEY) is not None or not admitted_to(w, a.actor, prop_id, to)):
         return NO_CHANGE
     left = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.live and t.object in FACTION_BY_PROP and t.object != prop_id
             and not factions_compatible(FACTION_BY_PROP[prop_id], FACTION_BY_PROP[t.object])] if not older and prop_id in FACTION_BY_PROP else []
@@ -2270,7 +2272,7 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         for t in (*older, *left):
             t.until = w.tick
         w.add_tenure(nt)
-    return Change((*(Subject.edge(t, "commitment.made") for t in older), *(Subject.edge(t, "tenure.closed") for t in left),     # a house left is left in the open
+    return Change((*(Subject.edge(t, "commitment.made") for t in older), *(Subject.edge(t, "commitment.ended") for t in left),     # a house left is left in the open
                    Subject.edge(nt, "commitment.made")), give)
 
 

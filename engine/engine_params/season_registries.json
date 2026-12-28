@@ -12201,7 +12201,7 @@
               }
             ]
           },
-          "requires_typed_note": "\u00a7E3 `:426` \u2014 *the Proposition exists (immutable, \u00a714)*. Definite article: the one the act commits to, which is the act's `subject`. \u00a714 makes a Proposition immutable and `utter` is the only verb that creates one, so this is the clause that makes `utter` a precondition of the social layer rather than a formality. v19 JOINING (decision C2; [ASSUMPTION; medium; Jordan to correct; revert: drop the second conjunct]) keeps the second conjunct, `relation` of `subject`, `admitted` (`data/requires.py`; `queries/world_q.py::admitted_to`): a house is joined by asking. It is true of every Proposition that is no rostered faction's, of a faction nobody belongs to, of a member's re-commit, and of an individual who holds no post of another faction (a head of a house may take up a cause or a faith in their seat, `rosters.yaml: cause_templates`) and stands with somebody who may admit (`state/gate.py::may_admit`: the faction's `head_seat` holder, or a member whose seat's grant carries `confer`; any member where the faction has no such seat). The act names them (`to`, `counterparty`), and a no is theirs to give at the meeting. Joining ends a live pledge to a house this one is not compatible with (`commitment.ended`). BONDS/2 (v17): a second live `commit` to one thing is the effect's decline (`commitment.refused`).",
+          "requires_typed_note": "\u00a7E3 `:426` \u2014 *the Proposition exists (immutable, \u00a714)*. Definite article: the one the act commits to, which is the act's `subject`. \u00a714 makes a Proposition immutable and `utter` is the only verb that creates one, so this is the clause that makes `utter` a precondition of the social layer rather than a formality. v19 JOINING (decision C2; [ASSUMPTION; medium; Jordan to correct; revert: drop the second conjunct]) keeps the second conjunct, `relation` of `subject`, `admitted` (`data/requires.py`; `queries/world_q.py::admitted_to`): a house is joined by asking. It is true of every Proposition that is no rostered faction's, of a faction nobody belongs to, of a member's re-commit, and of an individual who holds no post of another faction (a head of a house may take up a cause or a faith in their seat, `rosters.yaml: cause_templates`) and somebody living may admit them, face to face or by letter (`state/gate.py::may_admit`: the faction's `head_seat` holder, or a member whose seat's grant carries `confer`; any member where the faction has no such seat). The act names them (`to`, `counterparty`), and a no is theirs to give at the meeting. Joining ends a live pledge to a house this one is not compatible with (`commitment.ended`, read as `release`'s deed: `data/verbs.py::KIND_OWNERS`). BONDS/2 (v17): a second live `commit` to one thing is the effect's decline (`commitment.refused`).",
           "writes": [
             "Tenure.since",
             "Tenure.until"
@@ -12210,7 +12210,7 @@
           "emits": [
             "commitment.made",
             "peace.accepted",
-            "tenure.closed"
+            "commitment.ended"
           ],
           "emits_on_refusal": {
             "write": [

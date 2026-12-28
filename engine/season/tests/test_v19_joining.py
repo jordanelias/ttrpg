@@ -5,10 +5,14 @@ Falsifiers: a letter answered no lands; the person asked may not admit; a holder
 from __future__ import annotations
 
 from ..boot.realm import build_realm
+from types import SimpleNamespace
+
+from ..data.days import WROTE
 from ..data.matrix import Step, WriteClass
+from ..loop.deliberate import _settle_approaches
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
-from ..state.carriers import Act
+from ..state.carriers import Act, Scene
 
 GUILDS = "fac_guilds"
 
@@ -42,6 +46,14 @@ def test_a_joining_is_asked_of_somebody_who_may_admit_and_ends_the_old_pledge():
     mine = {t.object for t in w.persons[who].tenures if t.kind == "commit" and t.live and t.object.startswith("fac_")}
     assert mine == {GUILDS}, (before, mine)
     assert world_q.head(w, GUILDS) != who, "the newest member heads the house"
+    # THE LETTER IS ANSWERED BY THE ONE WRITTEN TO: a head who thinks ill of the asker says no, and the mark is on the act (`loop/deliberate.py::_settle_approaches`)
+    other = next(p for p in sorted(w.persons) if p not in world_q.members(w, GUILDS) and not w.persons[p].is_cohort and p not in (who, admitter))
+    for stance, mark in (([(other, -5, 5)], "no"), ([(other, 5, 5)], None)):
+        w.persons[admitter].stance = stance
+        a = Act(id=f"letter{mark}", actor=other, verb="commit", payload={"subject": GUILDS, "to": admitter})
+        a.form = WROTE
+        _settle_approaches(SimpleNamespace(w=w), {"s": Scene("s", other, [a])}, {}, set(), {}, {}, 0, None)
+        assert a.payload.get("answered") == mark, (stance, a.payload)
 
 
 def test_an_empty_seat_filled_with_someone_of_the_place_raises_them():

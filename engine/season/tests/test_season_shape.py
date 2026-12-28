@@ -2848,8 +2848,8 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
         for kind in set(row.emits) | set(row.emits_on_refusal) | set(row.draw_kinds) | set(row.access_kinds):   # B07.01: a lost draw's `<verb>.failed` is emitted too; B37.14: a lost access draw's `fight.stopped`
             emitters.setdefault(kind, set()).add(verb)
     assert set(EMITTED_KINDS) == set(emitters) and EMITTED_KINDS
-    assert KIND_VERB == {k: next(iter(vs)) for k, vs in emitters.items() if len(vs) == 1}
-    shared = sorted(k for k, vs in emitters.items() if len(vs) > 1)
+    assert KIND_VERB == {**{k: next(iter(vs)) for k, vs in emitters.items() if len(vs) == 1}, **data_verbs.KIND_OWNERS}     # v19 JOINING: an owned kind keeps its owner's reading
+    shared = sorted(k for k, vs in emitters.items() if len(vs) > 1 and k not in data_verbs.KIND_OWNERS)
     assert not any(k in KIND_VERB for k in shared), "a kind several rows emit maps to a verb"
 
     def authored(kind, axis):

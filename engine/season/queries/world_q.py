@@ -54,7 +54,7 @@ from ..data.rosters import (FAITH_CREEDS, MATERIALS, territory_id_of, FALSIFYING
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
     roster, roster_map, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
-    task_share, NEWCOMER_PREFIX, HEAD_SEATS, CAUSE_FACTIONS,
+    task_share, NEWCOMER_PREFIX, CAUSE_FACTIONS,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
@@ -3501,8 +3501,13 @@ def admitted_to(w: World, person: str, prop: str, to: Optional[str] = None) -> b
         return True
     p = w.persons.get(person)
     held = [t.object for t in p.tenures if t.kind == "hold" and t.live] if p is not None else []
-    keeps = name in CAUSE_FACTIONS and any(s in HEAD_SEATS for s in held)     # a house's head takes up a cause or a faith in their seat
-    if p is None or p.is_cohort or (not keeps and any(seat_faction(w, s) not in (None, prop) for s in held)):
+    if p is None or p.is_cohort:
+        return False
+    if HEAD_SEAT.get(name) in held:                                            # whoever holds a house's head seat asks nobody to be of it
+        return True
+    # a head of a house takes up a cause or a faith in their seat, and keeps every post of that house
+    kept = {f for f, s in HEAD_SEAT.items() if f not in CAUSE_FACTIONS and s in held} if name in CAUSE_FACTIONS else set()
+    if any((of := seat_faction(w, s)) not in (None, prop) and FACTION_BY_PROP.get(of) not in kept for s in held):
         return False
     askable = (to,) if to is not None else w.persons          # face to face where the two stand together, by letter where not (`loop/deliberate.py`)
     return any(x != person and x in w.persons and may_admit(w, x, prop) for x in askable)
@@ -8794,10 +8799,9 @@ def breach_strength(w: World, e) -> float:
     if e.kind != CREED_RELEASE_KIND:
         return 0.0
     act = causing_act(w, e)
-    terms = (getattr(act, "payload", None) or {}).get("subject") if act is not None else None
-    if terms not in w.propositions:
-        return 0.0
-    return max((_covenant_strength(w, rid, e.emitted_at) for rid in _covenants_on(w, terms) if _party_to(w, rid, act.actor)), default=0.0)
+    ids = {c.subject for c in e.changes if c.field == "until"}
+    given_up = [] if act is None else [t.object for t in w.persons[act.actor].tenures if t.id in ids and t.kind == "commit"] if act.actor in w.persons else []
+    return max((_covenant_strength(w, rid, e.emitted_at) for terms in given_up if terms in w.propositions for rid in _covenants_on(w, terms) if _party_to(w, rid, act.actor)), default=0.0)
 
 
 def _party_to(w: World, rid, who: str) -> bool:

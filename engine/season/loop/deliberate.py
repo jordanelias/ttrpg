@@ -375,9 +375,10 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
     for sc in scenes.values():
         if sc.id in departs:
             leaves[sc.actor] = min(sc.day, leaves.get(sc.actor, sc.day))
-    # v19 JOINING: A HOUSE ASKED BY LETTER ANSWERS AS IT DOES FACE TO FACE, with the same reading (`answer_request`), taken on the day of writing; the news goes by the post.
+    # v19 JOINING: A HOUSE ASKED BY LETTER, OR BY ANY ACT BUT THE ONE A MEETING IS MADE FOR (below), ANSWERS AS IT DOES FACE TO FACE, with the same reading (`answer_request`), taken on the day of writing; the news goes by the post.
     # One not choosing this stretch is answered for by the same reading. [ASSUMPTION; medium; Jordan to correct: answered the day it is written, not the day it arrives.]
-    for a in (x for sc in scenes.values() for x in sc.acts if x.verb == "commit" and x.form in LETTERS):
+    leads = {id(a) for sc in scenes.values() if (a := next((x for x in sc.acts if x.form == MET), None)) is not None}
+    for a in _canonical_order(w, [x for sc in scenes.values() for x in sc.acts if x.verb == "commit" and id(x) not in leads]):
         who = a.payload.get("to") if isinstance(a.payload, dict) else None
         prop = a.payload.get("subject") if who in self.w.persons else None
         if prop not in FACTION_BY_PROP or any(t.kind == "commit" and t.live and t.object == prop for t in self.w.persons[a.actor].tenures):

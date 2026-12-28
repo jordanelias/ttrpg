@@ -415,6 +415,8 @@ class Words:
             return f"{who} set out under {whom}" if kind == "travel.set_out" else f"{who} travelled as {whom} asked"
         if kind == "office.established" and about in self.w.offices:
             return f"{who} set up {whom}"
+        if kind == "commitment.ended" and act.verb == "commit" and (left := self.tenures.get(hurt)) is not None:      # v19 JOINING: the house left, not the one joined
+            whom = self.name(left.object)
         if kind == "tenure.closed" and act.verb == "release":
             return f"{who} gave up {whom}"
         if act.verb in ("build", "found", "work") and self.w.records.get(subject_of(act)) is not None:

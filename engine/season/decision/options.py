@@ -2510,10 +2510,10 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         # v19 JOINING (C4): AND SOMEONE OF THE PLACE, weighed like any candidate: a liked person beats a stranger, a stranger beats a disliked one. Appointed like anyone once raised.
         if subject is not None:
             newcomer, n = f"{NEWCOMER_PREFIX}{subject}", 1
-            while heard_dead(p.ledger, newcomer, (0, 0)):        # one raised there and since dead makes way for the next
+            while heard_dead(p.ledger, newcomer, (0, 0)) or any(c.predicate == "held_by" and c.value == newcomer and c.subject != subject for c in p.ledger):   # one raised there and since dead, or moved on, makes way
                 n += 1
                 newcomer = f"{NEWCOMER_PREFIX}{subject}#{n}"
-            people, sitters = (*people, newcomer), sitters | {newcomer}
+            people, sitters = tuple(dict.fromkeys((*people, newcomer))), sitters | {newcomer}
             # THE APPOINTMENT FOLLOWS THE RAISING: their own ledger holds the asking that called somebody into being for this seat (a refusal deposits its claim about the seat).
             if any(c.predicate == PERSON_DEMANDED and c.subject == subject and c.doer == p.id and c.when >= tick - 1 for c in p.ledger):
                 people = (newcomer,)
@@ -2550,8 +2550,9 @@ def _admitters(p: Person, prop: str, fx: "Fixtures") -> tuple:
     head seat or a seat of it that names people to posts; in a faction with neither, anybody they know to be of it. A crowd cannot join, and nobody holding a post of another faction
     asks (they lay it down first). `()` then, and no Candidate forms."""
     name = FACTION_BY_PROP[prop]
-    keeps = name in CAUSE_FACTIONS and _held_objects(p).intersection(HEAD_SEAT.values())
-    if p.is_cohort or (office_factions(p) - {name} and not keeps):
+    # a head of a house who takes up a cause keeps the headship of that house, and no other post
+    kept = {f for f, s in HEAD_SEAT.items() if f not in CAUSE_FACTIONS and s in _held_objects(p)} if name in CAUSE_FACTIONS else set()
+    if p.is_cohort or office_factions(p) - {name} - kept:
         return ()
     head = HEAD_SEAT.get(name)
     seats = tuple(s for s in SEATS_OF_FACTION.get(name, ()) if s == head or "confer" in (SEAT_ROW_BY_ID[s].get("remit_acts") or ()))

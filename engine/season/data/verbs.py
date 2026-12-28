@@ -2209,6 +2209,10 @@ def _load_role_template_pursuits(rows: Optional[dict] = None) -> dict:
 ROLE_TEMPLATE_PURSUITS = _load_role_template_pursuits()
 
 
+#: `{kind: verb}` FOR A KIND A SECOND ROW EMITS IN THE FIRST ONE'S SENSE: it is still read as that verb's deed. v19 JOINING: a house left by joining another is given up as `release` gives it up.
+KIND_OWNERS = {"commitment.ended": "release"}
+
+
 def _derive_kind_verb() -> tuple:
     """`(KIND_VERB, EMITTED_KINDS)`, derived from every row's `emits:` and `emits_on_refusal:`.
 
@@ -2221,6 +2225,7 @@ def _derive_kind_verb() -> tuple:
         for kind in set(row.emits) | set(row.emits_on_refusal) | set(row.draw_kinds) | set(row.access_kinds):   # B07.01, B37.14: a lost draw is emitted too
             emitters.setdefault(kind, set()).add(verb)
     kind_verb = {k: next(iter(vs)) for k, vs in emitters.items() if len(vs) == 1}
+    kind_verb.update({k: v for k, v in KIND_OWNERS.items() if v in emitters.get(k, ())})
     return kind_verb, frozenset(emitters)
 
 

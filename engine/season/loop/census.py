@@ -99,7 +99,8 @@ def census(self, token: Token) -> None:
         if pid.startswith(NEWCOMER_PREFIX):     # v19 JOINING: someone of the seat's own place, while the cast has room for them
             if sum(1 for x in w.persons if x.startswith(NEWCOMER_PREFIX)) >= w.fixtures.get("newcomers_max"):
                 continue
-            raiser = a.actor       # they appear where they were asked for, so they stand where the raiser does
+            raiser = a.actor
+            at = _seat_home(w, pid[len(NEWCOMER_PREFIX):].partition("#")[0], at)
         if at not in w.rungs:
             TRACE.note(f"{e.id} demanded {pid!r} at no place; individuated nobody "
                        "(F.30: a Person with no `contain` edge is nowhere)")
@@ -133,6 +134,15 @@ def census(self, token: Token) -> None:
     TRACE.step("CENSUS", "leave")
 
 
+def _seat_home(w, seat: str, asked_at: Optional[str]) -> Optional[str]:
+    """v19 JOINING: WHERE SOMEONE OF A POST'S PLACE STANDS: where they were asked for, if that lies in the post's ground, else the first settlement of it."""
+    ground = w.offices[seat].rung if seat in w.offices else None
+    if ground is None or (asked_at is not None and ground in ancestry(w, asked_at)):
+        return asked_at
+    towns = sorted(r for r in world_q.descendants(w, ground) if r in w.rungs and w.rungs[r].kind == "settlement")
+    return towns[0] if towns else ground
+
+
 def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
     # `born`: a person minted now is `age_at_build` old NOW (v9 IN-34); the bare default would be
     # `-age_at_build`, i.e. that old at tick 0, and so older by every season the realm has run.
@@ -146,10 +156,10 @@ def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
     while name in taken and heritage is not None and n < 8:      # no two of one full name, while the lists can tell them apart
         n += 1
         name = _name_of(w.world_seed, f"{pid}#{n}", heritage)
-    w.persons[pid] = Person(pid, name, heritage=heritage, born=w.tick - w.fixtures.get("age_at_build"),
+    # a patron: they think well of whoever raised them [ASSUMPTION; Jordan to correct: one stance row at the grudge's weight]
+    stance = [] if raiser is None else [(raiser, 1.0, w.fixtures.get("field_grudge_weight"))]
+    w.persons[pid] = Person(pid, name, stance=stance, heritage=heritage, born=w.tick - w.fixtures.get("age_at_build"),
                             attributes=generated_attributes(w.world_seed, pid,
                                                             w.fixtures.get("generated_attribute_range")))
     w.rungs[pid] = Rung(pid, "person")
     w.add_tenure(Tenure(f"t_{pid}_in", pid, at, "contain", w.tick))
-    if raiser is not None:      # a patron: they think well of whoever raised them [ASSUMPTION; Jordan to correct: one stance row at the grudge's weight]
-        w.persons[pid].stance = [(raiser, 1.0, w.fixtures.get("field_grudge_weight"))]
