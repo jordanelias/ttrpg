@@ -660,6 +660,9 @@ def board_lines(w: World, pid: str) -> list:
     where = None if p is None else world_q.material_map(w, pid)
     if where:
         lines.append(where)
+    said = None if p is None else world_q.town_talk(w, pid)
+    if said:
+        lines.append(said)
     for x in [] if p is None else board(p, w.fixtures):
         if x["kind"] == "claim":
             row = x["row"]

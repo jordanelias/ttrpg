@@ -1,0 +1,37 @@
+"""v19 SIDES: whom a town backs, and a crowd that backs a newcomer standing with them -- read off the built realm. A side is an opinion, never a membership."""
+from __future__ import annotations
+
+from ..boot.realm import build_realm
+from ..data.rosters import faction_prop_id
+from ..queries import world_q
+
+ALTONIA, CROWN = faction_prop_id("Altonia"), faction_prop_id("Valorsmark")
+
+
+def test_a_town_backs_its_holder_unless_its_people_outweigh_that_and_nobody_joins_a_house(monkeypatch):
+    w = build_realm(0)
+    town = "set_s_007"                                            # one Altonian crowd and one of the Crown's, equal weight: a tie goes to the holder
+    assert world_q.holder_faction_of(w, town) == CROWN and world_q.backs(w, town) == CROWN
+    altonian = w.persons["cohort_set_s_007_altonian"]
+    altonian.weight += 1
+    assert world_q.backs(w, town) == ALTONIA
+    assert altonian.id not in world_q.members(w, ALTONIA)                                                          # an opinion: the crowd is no member of the house it backs
+    reader = next(p for p in w.persons if world_q.home_settlement(w, p) == town)
+    assert world_q.town_talk(w, reader) == "talk of the town: it backs Altonia"
+    monkeypatch.setattr(world_q, "cohort_sides", lambda: {})       # CONTROL: the sides removed
+    assert world_q.backs(w, town) == CROWN and world_q.town_talk(w, reader) is None
+
+
+def test_a_crowd_that_backs_the_newcomer_is_not_counted_against_them(monkeypatch):
+    w = build_realm(0)
+    town = "set_s_007"
+    seat = next(o for o in w.offices if world_q.seat_faction(w, o) == ALTONIA)
+    newcomers = [p.id for p in w.persons.values() if not p.is_cohort and world_q.members(w, ALTONIA).count(p.id)][:3]
+    assert len(newcomers) == 3
+    monkeypatch.setattr(world_q, "occupies", lambda _w, _r, _f: True)
+    monkeypatch.setattr(world_q, "mustered", lambda _w, _at, faction: newcomers if faction == ALTONIA else [])
+    monkeypatch.setattr(world_q, "seat_people_at", lambda _w, _via, _at: [])
+    monkeypatch.setattr(world_q, "_soldiers_at", lambda _w, _at, _sworn, _mine: newcomers)
+    assert world_q.occupying_faction(w, seat, town) == ALTONIA    # three against the one crowd of weight 2 that still stands with the Crown
+    monkeypatch.setattr(world_q, "cohort_sides", lambda: {})
+    assert world_q.occupying_faction(w, seat, town) is None        # CONTROL: both crowds, weight 4, outnumber them

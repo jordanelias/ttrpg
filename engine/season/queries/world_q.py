@@ -43,7 +43,7 @@ from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's 
 from ..data.requires import (SPELL_STEM, 
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
-from ..data.rosters import (FAITH_CREEDS, MATERIALS, territory_id_of, FALSIFYING_KINDS,
+from ..data.rosters import (FAITH_CREEDS, cohort_sides, MATERIALS, territory_id_of, FALSIFYING_KINDS,
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
@@ -2211,11 +2211,37 @@ def material_map(w: World, pid: str) -> Optional[str]:
     return "map: " + " · ".join(words)
 
 
+def townspeople(w: World, town: str) -> list:
+    """The crowds of one descent that live in `town`: never a named person, never a guard. The one reading of who its townspeople are."""
+    return [p for pid, home in residence_of(w).items() if settlement_at(w, home) == town and (p := w.persons.get(pid)) is not None and p.is_cohort and p.heritage is not None]
+
+
+def backs(w: World, town: str) -> Optional[str]:
+    """v19 SIDES: WHOM `town`'S PEOPLE BACK, a faction Proposition id or `None`. Each crowd backs its row's `side:` (`cohort_sides`), else whoever holds the ground
+    (`holder_faction_of`); the heaviest wins, and a tie goes to the holder [ASSUMPTION; medium; Jordan to correct]. An opinion, never a membership; derived on each call."""
+    holder, sides, weight = holder_faction_of(w, town), cohort_sides(), {}
+    for p in townspeople(w, town):
+        side = sides.get(p.id, holder)
+        weight[side] = weight.get(side, 0) + p.weight
+    top = [f for f, n in weight.items() if n == max(weight.values())]
+    return top[0] if len(top) == 1 and top[0] is not None else holder
+
+
+def town_talk(w: World, pid: str) -> Optional[str]:
+    """v19 SIDES: what is said in the town `pid` stands in about whom it backs, or `None` where no crowd there backs anyone but its holder (nothing to say)."""
+    town = home_settlement(w, pid)
+    named = sorted({f for p in townspeople(w, town) if (f := cohort_sides().get(p.id)) is not None}) if town is not None else []
+    if not named:
+        return None
+    whole = backs(w, town)
+    return f"talk of the town: it backs {FACTION_BY_PROP[whole]}" if whole in named else "talk of the town: some here back " + ", ".join(FACTION_BY_PROP[f] for f in named)
+
+
 def creed_shares(w: World, town: str) -> dict:
     """v19 DIVIDED TOWNS (`ED-WR-0117` (3)): `{creed: share}` of `town`'s townspeople (crowds of one descent, by weight; never a named person or a guard) who stand for that one
     of the faith's two creeds (`rosters.yaml: faith_creeds`) alone; `{}` where no crowd lives there. To STAND FOR a creed is `person_q.stands_for`'s `stands` reading (3 or more
     of 5); a creed a crowd does not store is not a stand against it, and a crowd that stands for both is on neither side. Derived on each call, stored nowhere."""
-    crowds = [p for pid, home in residence_of(w).items() if settlement_at(w, home) == town and (p := w.persons.get(pid)) is not None and p.is_cohort and p.heritage is not None]
+    crowds = townspeople(w, town)
     total = sum(p.weight for p in crowds)
     sides = [(p.weight, FAITH_CREEDS.intersection(stands_for(p, "stands"))) for p in crowds]
     return {} if not total else {creed: sum(n for n, stood in sides if stood == {creed}) / total for creed in FAITH_CREEDS}
@@ -4214,7 +4240,8 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
         # the rival is the most of them (`faction_props`, the one owner of what a faction is); a held town's rival is still the holder's alone.
         # THE TOWN'S OWN PEOPLE are on the town's side (decision A1): the cohorts that live in it and stand there, over and above the holder's members present; the seat's own faction's and sworn are not.
         here, residence = _subtree(w, rid), residence_of(w)
-        crowd = [p for p in dict.fromkeys(_present_in(w, here)) if p in w.persons and w.persons[p].is_cohort and residence.get(p) in here]
+        sides = cohort_sides()           # v19 SIDES: a crowd that backs the newcomer is not counted against them
+        crowd = [p for p in dict.fromkeys(_present_in(w, here)) if p in w.persons and w.persons[p].is_cohort and residence.get(p) in here and sides.get(p) != mine]
 
         def rivals(at: str) -> int:
             sworn = set(seat_people_at(w, via, at))

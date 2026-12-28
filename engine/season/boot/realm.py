@@ -30,7 +30,7 @@ from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, pre
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
+from ..data.rosters import (COHORT_PREFIX, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
@@ -562,7 +562,6 @@ COHORT_REQUIRED = frozenset({"rung", "weight"})
 COHORT_FIELDS = COHORT_REQUIRED | {"label", "heritage", "conviction", "side"}
 # The id a cohort's `Person` (and its `person` rung) is minted under: this prefix, the rung it lives in and, where the row
 # carries a `label`, `_<label>`. One cohort per `(rung, label)`, so those two are the whole of what distinguishes two of them.
-COHORT_PREFIX = "cohort_"
 _LABEL = re.compile(r"[a-z][a-z0-9]*")
 
 

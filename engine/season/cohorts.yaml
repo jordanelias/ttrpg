@@ -116,7 +116,8 @@ cohorts:
 - {rung: set_s_006, weight: 2, heritage: northern_einhir, conviction: {solmund_orthodoxy: 5, einhir_restoration: 1, altonian_civics: 1}}  # H5
 # T3 Lowenskyst (band 5)
 - {rung: set_s_007, weight: 2, heritage: northern_einhir, conviction: {solmund_orthodoxy: 5, einhir_restoration: 1, altonian_civics: 1}}  # H5
-- {rung: set_s_007, weight: 2, label: altonian, heritage: altonian, conviction: {solmund_orthodoxy: 1, einhir_restoration: 1, altonian_civics: 4}}  # C4, V2
+# SIDES (v19; [ASSUMPTION; Jordan to correct]): backs Altonia -- Altonian by descent and custom (altonian_civics 4) at the chief Altonian pass.
+- {rung: set_s_007, weight: 2, label: altonian, heritage: altonian, conviction: {solmund_orthodoxy: 1, einhir_restoration: 1, altonian_civics: 4}, side: "Altonia"}  # C4, V2
 - {rung: set_s_008, weight: 2, heritage: northern_einhir, conviction: {solmund_orthodoxy: 5, einhir_restoration: 1, altonian_civics: 1}}  # H5
 # T5 Feldmark (band 2)
 - {rung: set_s_009, weight: 2, heritage: central_einhir, conviction: {solmund_orthodoxy: 3, einhir_restoration: 1, altonian_civics: 1}}   # H4
@@ -126,9 +127,11 @@ cohorts:
 - {rung: set_s_011, weight: 2, heritage: central_einhir, conviction: {solmund_orthodoxy: 3, einhir_restoration: 1, altonian_civics: 1}}   # H4
 - {rung: set_s_011, weight: 2, label: southern, heritage: southern_einhir, conviction: {solmund_orthodoxy: 1, einhir_restoration: 4, altonian_civics: 1}}  # C1
 # T6 Stillhelm (band 1)
-- {rung: set_s_012, weight: 2, heritage: southern_einhir, conviction: {solmund_orthodoxy: 1, einhir_restoration: 5, altonian_civics: 1}}  # H3
+# SIDES (v19; [ASSUMPTION; Jordan to correct]): backs Restoration Movement -- southern Einhir, the old faith at 5, under an orthodox Crown; geography: "Population uneasy".
+- {rung: set_s_012, weight: 2, heritage: southern_einhir, conviction: {solmund_orthodoxy: 1, einhir_restoration: 5, altonian_civics: 1}, side: "Restoration Movement"}  # H3
 - {rung: set_s_012, weight: 2, label: central, heritage: central_einhir, conviction: {solmund_orthodoxy: 2, einhir_restoration: 1, altonian_civics: 1}}  # C1
-- {rung: set_s_013, weight: 2, heritage: southern_einhir, conviction: {solmund_orthodoxy: 1, einhir_restoration: 5, altonian_civics: 1}}  # H3
+# SIDES (v19; [ASSUMPTION; Jordan to correct]): backs Restoration Movement -- southern Einhir, the old faith at 5, under an orthodox Crown; geography: "uneasy population".
+- {rung: set_s_013, weight: 2, heritage: southern_einhir, conviction: {solmund_orthodoxy: 1, einhir_restoration: 5, altonian_civics: 1}, side: "Restoration Movement"}  # H3
 - {rung: set_s_013, weight: 2, label: central, heritage: central_einhir, conviction: {solmund_orthodoxy: 2, einhir_restoration: 1, altonian_civics: 1}}  # C1
 # T14 Ehrenfeld (band 3)
 - {rung: set_s_014, weight: 2, heritage: central_einhir, conviction: {solmund_orthodoxy: 4, einhir_restoration: 1, altonian_civics: 1}}   # H4
@@ -148,7 +151,8 @@ cohorts:
 - {rung: set_s_024, weight: 2, heritage: northern_einhir, conviction: {solmund_orthodoxy: 5, einhir_restoration: 1, altonian_civics: 1}}  # H5
 - {rung: set_s_025, weight: 2, heritage: northern_einhir, conviction: {solmund_orthodoxy: 5, einhir_restoration: 1, altonian_civics: 1}}  # H5
 # T4 Grauwald (Varfell; band 3)
-- {rung: set_s_026, weight: 2, heritage: southern_einhir, conviction: {solmund_orthodoxy: 1, einhir_restoration: 3, altonian_civics: 1}}  # H1
+# SIDES (v19; [ASSUMPTION; Jordan to correct]): backs Restoration Movement -- geography: "Einhir heritage site. RM presence".
+- {rung: set_s_026, weight: 2, heritage: southern_einhir, conviction: {solmund_orthodoxy: 1, einhir_restoration: 3, altonian_civics: 1}, side: "Restoration Movement"}  # H1
 - {rung: set_s_026, weight: 2, label: northern, heritage: northern_einhir, conviction: {solmund_orthodoxy: 4, einhir_restoration: 1, altonian_civics: 1}}  # C3
 - {rung: set_s_027, weight: 2, heritage: southern_einhir, conviction: {solmund_orthodoxy: 1, einhir_restoration: 3, altonian_civics: 1}}  # H1
 # T11 Halvardshelm (Varfell; band 3)
