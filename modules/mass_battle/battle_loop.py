@@ -78,6 +78,7 @@ def _ways_out(u, pace, foes, bodies):
                 x, y = -u.advance_dir * fmath.cos(a * math.pi / 4), fmath.sin(a * math.pi / 4)
                 off = 0.0 if e is None else x * e[0] + y * e[1]
                 if off >= -TIE:
+                    # [canonical: epsilon: float noise is no preference between two ways]
                     tries.append((turn, -round(off, 6), -round(x * (r - mid[0]) + y * (k - mid[1]), 6), x, y))
         for _t, _o, _m, x, y in sorted(tries):
             along = [(dr * x + dk * y, abs(dr * y - dk * x), fmath.hypot(dr - pace * x, dk - pace * y)) for dr, dk in near]
