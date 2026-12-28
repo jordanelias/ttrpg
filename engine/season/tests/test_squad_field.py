@@ -277,6 +277,40 @@ def test_the_squad_scenarios_march_is_refused_and_its_fight_still_hurts_differen
     assert _refused(_fold_one(FS.build_squad(0), _march_act(policy.leader, FS.TARGET, seat(policy))))
 
 
+def test_a_grid_attack_is_the_duel_round_at_the_same_key():
+    """B30.07 (PB section 6; `IS-PC-02`): the squad host's first pairing round IS `fight_round` called directly on the same input at the key `(field key, exchange 1, the pair)` --
+    the outcomes equal field by field and the draw counts (`Draw.n`) equal -- over seeds 0-19. The direct call is built here from the two persons' halves, not through the host.
+    CONTROL (the nearest honest one: `fight_round` reads no `plans` yet, so a plan changed on one side cannot change the round): the direct call at a different key differs at some seed."""
+    from engine.season.queries.inputs import DuelRoundInput, DuelState
+    fight_round = importlib.import_module("modules.combat.fight").fight_round  # by string: `engine/` imports no module code
+    attackers, defenders = [_member("a1", "front", 1, "arming", (("front_empty", "aggressive"),))], [_member("b1", "front", 1, "arming", (("front_empty", "defensive"),))]
+    checked, moved = 0, 0
+    for seed in range(20):
+        field_rng = draw.seeded(draw.H2("b30_07", seed))
+        seen = []
+
+        def duel(i, rng):
+            out = nested_entry("combat.round", 1, FX)(i, rng)
+            seen.append((i, rng.key, out, rng.n))
+            return out
+        resolve_squad = importlib.import_module("modules.mass_battle.squad").resolve_squad  # by string: `engine/` imports no module code
+        resolve_squad(_input(attackers, defenders), field_rng, duel=duel)
+        assert seen, "the host fought no round"
+        i, key, hosted, hosted_draws = seen[0]
+        assert key == draw.H2(field_rng.key, "squad|1|a1|b1")
+        half = lambda m: m.combat
+        direct_in = DuelRoundInput(fighters=replace(half(attackers[0]), claimants=("a1", "b1"), ends=(5, 5), kits=(half(attackers[0]).kits[0], half(defenders[0]).kits[0])),
+                                   states=(DuelState(), DuelState()), plans=({1: "aggressive"}, {}), round=1, prev_closed=False)
+        assert direct_in.fighters == i.fighters and direct_in.states == i.states and direct_in.round == i.round
+        rng = draw.seeded(draw.H2(field_rng.key, "squad|1|a1|b1"))
+        direct = fight_round(direct_in, rng)
+        assert direct == hosted and rng.n == hosted_draws, f"seed {seed}: the host's round is not the duel round at its key"
+        other = fight_round(direct_in, draw.seeded(draw.H2(field_rng.key, "squad|2|a1|b1")))
+        moved += other != direct
+        checked += 1
+    assert checked >= 20 and moved >= 1, (checked, moved)
+
+
 def test_a_side_with_no_person_and_a_played_party_are_not_squad_fields(monkeypatch):
     """Two reasons a field of persons is NOT the squad's, each against the control that it is. (1) A side whose claimants hold no `World` person has `members == ()`: `all(...)` over it is
     vacuously true, and `squad_input` would take `members[0][0]` of nothing; `squad_field` refuses it, so it reaches `resolve_field` as before the squad entry. (2) A field whose party the host
