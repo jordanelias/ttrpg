@@ -234,7 +234,7 @@ rosters:
       # B28.38 (v14 D-23; c_feud BS-8): `grounds` is the list of the challenger's deed-claim ids his dispute with the challenged rests on
       # (`queries/person_q.py::dispute_grounds`, one per distinct deed), written by `_eff_challenge`, so wrong -> challenge -> accept is read
       # off the Record. [ASSUMPTION; medium; Jordan to correct; revert: drop the key and its write.]
-      challenge:    [terms, to, stakes, challenger, force, grounds]
+      challenge:    [terms, to, stakes, challenger, force, grounds, laughed]      # v19 DUELS: `laughed` why the room laughed it off (`room` or `rank`), `None` where it landed
       # A STANDING ORDER (B10-12, `marshal`), minted by `marshal`
       # (`loop/effects_information.py::_eff_marshal`) into the marshal's hand through `_mint_document`, the one mint. `at`
       # is the settlement the order is read about (the place marched on, for both sides; v17 ARMY/3),

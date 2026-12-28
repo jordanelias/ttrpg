@@ -4620,7 +4620,8 @@
               "stakes",
               "challenger",
               "force",
-              "grounds"
+              "grounds",
+              "laughed"
             ],
             "standing_order": [
               "at",
@@ -14247,7 +14248,8 @@
               "challenge.declined"
             ],
             "Failure": [
-              "challenge.failed"
+              "challenge.failed",
+              "challenge.issued"
             ]
           },
           "emits_note": "B28.06 (S1-D \u00a73; C3-C7, D-48's precedent): `challenge.declined` IS NO EVENT OF THE FOLD -- `_eff_challenge` earns its band's first kind alone (`challenge.issued`, or `challenge.failed` at Failure; the mint's `earns`, `petition.ignored`'s shape). It is READ at WITNESS off a `term.matured` Event of the challenge's Record (`loop/witness.py`): where it was served on the challenged at least `Fixtures.challenge_answer_ticks` ago and he has not accepted it (`queries/world_q.py::challenge_declined_by`), every holder of a claim of the challenge takes `(the challenged, challenge.declined, True)`, its confidence scaled by the challenge's `force` (the band's ladder ordinal over the top band's). Declared here so the kind is a deed of this row (`data/verbs.py::DEED_KINDS`, `KIND_VERB`), judged at its `deed:` cells.",

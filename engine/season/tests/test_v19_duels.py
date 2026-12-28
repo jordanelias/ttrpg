@@ -3,8 +3,10 @@ from __future__ import annotations
 
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..epistemic import Seen
+from ..loop import effects_information
 from ..queries.person_q import grievance_against, serious_wrong
-from ..state.carriers import Claim, Person, Tenure
+from ..state.carriers import Act, Claim, Person, Tenure
+from .test_in12_covenant import DUKE, OTHER, _world
 
 FX = DEFAULT_FIXTURES
 
@@ -43,3 +45,21 @@ def test_a_kinsman_killed_is_a_serious_wrong_a_duel_accepted_is_none_and_one_mar
     one.pursuits = dict(marched.pursuits)
     one.ledger.append(marched.ledger[-1])
     assert _reads(marched) == _reads(one), (_reads(marched), _reads(one))
+
+
+def test_a_failed_call_out_is_laughed_off_only_for_a_reason_the_room_can_name(monkeypatch):
+    """game-state. The room on the challenged's side, or rank over a small wrong; over a serious one rank is not enough. CONTROL: with none of these it lands."""
+    w, _ = _world()
+    a = Act(id="x", actor=DUKE, verb="challenge", payload={"subject": OTHER})
+    gap, sides, grave = [0], [0.0], [False]
+    monkeypatch.setattr(effects_information, "_rank_gap_of", lambda *_: gap[0])
+    monkeypatch.setattr(effects_information, "reception", lambda w, target, seen, actor: sides[0] if target == OTHER else 0.0)
+    monkeypatch.setattr(effects_information, "serious_wrong", lambda *_: grave[0])
+    why = lambda: effects_information._laughed_off(w, a, OTHER)
+    assert why() is None
+    gap[0] = 1
+    assert why() == "rank"
+    grave[0] = True
+    assert why() is None, "rank alone does not shield the great over a serious wrong"
+    sides[0] = 1.0
+    assert why() == "room"
