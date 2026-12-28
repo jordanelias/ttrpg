@@ -965,7 +965,6 @@
           "causes": [
             "cut off by war"
           ],
-          "holds": false,
           "form": null,
           "deed": null
         },
@@ -977,7 +976,6 @@
           "causes": [
             "a harbour broken"
           ],
-          "holds": false,
           "form": null,
           "deed": "mend"
         },
@@ -989,7 +987,6 @@
           "causes": [
             "short of hands"
           ],
-          "holds": false,
           "form": null,
           "deed": null
         },
@@ -1003,7 +1000,6 @@
             "the harvest failed",
             "more mouths than food"
           ],
-          "holds": false,
           "form": "immunity",
           "deed": null
         },
@@ -1013,7 +1009,6 @@
             "open_case"
           ],
           "causes": [],
-          "holds": false,
           "form": null,
           "deed": null
         },
@@ -1023,7 +1018,6 @@
             "revoke"
           ],
           "causes": [],
-          "holds": true,
           "form": null,
           "deed": null
         }

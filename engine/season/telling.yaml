@@ -391,6 +391,7 @@ stems:
   stores: "{whom} has {value} in store"
   content: "{whom} is written down"
   exists: "{whom} exists"
+  plea: "the petition about {whom} was answered: {value}"
   absent: "{whom} is not where they were expected"
   present_at: "{whom} is at {value}"
   body: "{whom} is hurt"

@@ -68,6 +68,7 @@ from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETT
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.verbs import KIND_VERB, PLEDGE_SOURCED
 from ..data.content import asks
+from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
 from .person_q import doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
@@ -107,7 +108,7 @@ from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # The asker-first module's readers (it may not import this one; this edge runs the other way).
 from .person_q import HELD_BY_PREDICATE
 from .person_q import (
-    COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, LedgerReader, OwnStateReader, addressed_to, content_said, content_value, ledger_names,
+    COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, PLEA_GRANTED, TERMS_DECLINED, WRIT_ANSWERED_KINDS, LedgerReader, OwnStateReader, addressed_to, content_said, content_value, ledger_names,
     suspicions)
 # v9 IN-57: `attention_key`'s tier 2 scores a deed claim by `deed_valence`, one owner per factor.
 from .person_q import (
@@ -2672,7 +2673,7 @@ _HARBOUR_KIND = "harbour"
 def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = None) -> Optional[str]:
     """WHY THE TOWN `rung_id` IS HUNGRY under `draw`, or `None` where it is not (ED-SE-0098: the player can see which). Each answer must cover what is missing in the land that feeds it, of a kind
     it is short of: `CUT_OFF` where the lords' stores and other towns' surplus over their own people's want that war keeps from it would (a town the map does not hold is never cut off); else
-    `HARVEST_FAILED` where what the last failed harvests lost there would; else `TOO_MANY_MOUTHS`. `reach` is a caller's own `_beyond_towns`. [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
+    `HARVEST_FAILED` where what the last failed harvests lost there would; else `TOO_MANY_MOUTHS`; v19 PLEA adds `HARBOUR_BROKEN` (asked before the harvest) and `SHORT_OF_HANDS` (before too many mouths). `reach` is a caller's own `_beyond_towns`. [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
     want, got = demanded(w, rung_id, draw), delivered(w, rung_id, draw)
     short = {k for k in want if want[k] > got.get(k, 0)}
     if not short:
@@ -2718,13 +2719,11 @@ HUNGER_CAUSES = frozenset((CUT_OFF, HARBOUR_BROKEN, HARVEST_FAILED, SHORT_OF_HAN
 if not {c for a in asks() for c in a.causes} <= HUNGER_CAUSES:
     raise Unspecified(f"`asks.yaml` names a cause of hunger nothing writes: {sorted({c for a in asks() for c in a.causes} - HUNGER_CAUSES)}", "asks.yaml",
                       needs="causes of `queries/world_q.py::hunger_cause`", law="v19 PLEA -- an ask for a cause that never occurs is never asked")
+if {v for a in asks() for v in a.acts} | REFUSING_ANSWERS != set(OCCASION_ANSWERS["petition_held"]["answered_by"]):
+    raise Unspecified("`rosters.yaml: occasion_answers.petition_held.answered_by` is not `asks.yaml`'s acts and the written no", "rosters.yaml -- occasion_answers",
+                      needs="the two lists alike", law="v19 PLEA -- an ask's act the occasion does not name is worth nothing to answer")
 #: v19 PLEA: what a lord's answer is read off -- the two Event kinds that carry it, and the predicate they observe it under: an ask id granted, or `REFUSED_PLEA`.
-PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA = "plea.granted", "plea", "refused"
-
-
-def _remits(verb: str) -> frozenset:
-    """The `remit:` acts a row's eligibility names."""
-    return frozenset(e.partition(":")[2] for e in VERB_TABLE[verb].eligibility if e.startswith("remit:"))
+PLEA_PREDICATE, REFUSED_PLEA = "plea", "refused"
 
 
 def petition_asks(w: World, terms, to, filer: Person, carried: bool = False) -> tuple:
@@ -2741,23 +2740,22 @@ def petition_asks(w: World, terms, to, filer: Person, carried: bool = False) -> 
         if cause is None:
             return None, ()
     return cause, tuple(a.id for a in asks()
-                        if (not a.causes if person else cause in a.causes) and (not a.holds or w.seat_holds(terms))
+                        if (not a.causes if person else cause in a.causes)
                         and any(granting_seat(w, to, v, filer.id, terms) for v in a.acts)
-                        and ("open_case" not in a.acts or carried or to in w.persons and listed_wrong(w.persons[to].ledger, terms) is not None)      # a case is opened on a wrong: the paper carries the asker's, or the judge holds one
-                        and ("discharge_troops" not in a.acts or _armies_of(w, to))
+                        and ("open_case" not in a.acts or carried)      # a case is opened on a wrong, and the paper carries the asker's; what the judge secretly holds writes nothing on it
+                        and ("discharge_troops" not in a.acts or papers_held(w, w.persons[to], {"army"}))
                         and ("revoke" not in a.acts or any(may_dismiss(w, to, x.object, w.offices[o.object]) for x in w.seat_holds(to) for o in w.seat_holds(terms) if x.object in w.offices)))
 
 
+@kept_while_reading
 def pleas_answered(w: World) -> dict:
     """WHAT LORDS HAVE ANSWERED (v19 PLEA), `{petition id: {ask id or `REFUSED_PLEA`}}`, off the log's answering Events (`PLEA_GRANTED`, `TERMS_DECLINED`)."""
-    def scan() -> dict:
-        out: dict = {}
-        for _, e in w.log.of_kinds((PLEA_GRANTED, TERMS_DECLINED)):
-            for o in e.observed:
-                if o.predicate == PLEA_PREDICATE:
-                    out.setdefault(o.subject, set()).add(o.value)
-        return out
-    return scan()      # not cached: a question may be read inside a parallel map, where nothing may be kept; the two kinds are indexed and few
+    out: dict = {}
+    for _, e in w.log.of_kinds((PLEA_GRANTED, TERMS_DECLINED)):
+        for o in e.observed:
+            if o.predicate == PLEA_PREDICATE:
+                out.setdefault(o.subject, set()).add(o.value)
+    return out
 
 
 def plea_closed(w: World, rid: str) -> bool:
@@ -7235,7 +7233,7 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
     for c in p.ledger:
         rec = w.records.get(c.subject)
         if (rec is None or c.subject in out or c.subject in tried or rec.kind not in RECORD_REFERENT_KINDS
-                or rec.kind not in PROCLAIMED or not addressed_to(content_said(c), p.id)):
+                or rec.kind not in PROCLAIMED or not addressed_to(content_said(c), p.id) or _answers_a_petition(w, rec)):
             continue
         tried.add(rec.id)
         seat = issuing_seat(w, rec.id, frozenset(PROCLAIMED[rec.kind]))
@@ -9817,11 +9815,18 @@ def riot_place(w: World, p: Person) -> Optional[str]:
 def hunger_since(w: World, town: Optional[str]) -> Optional[int]:
     """THE SEASON `town`'S STANDING HUNGER BEGAN, read off the log, or `None` where none stands: the last `hunger.began` MATTER wrote about it with no `hunger.ended` after
     it (`loop/matter.py::_hardship_crossings`, one of each per hunger). `troubles` folds the same Events over the whole log; this reads only the two kinds. Stored nowhere."""
-    since = None
+    began = _standing_hunger(w, town)
+    return None if began is None else began.emitted_at
+
+
+@kept_while_reading
+def _standing_hunger(w: World, town: Optional[str]):
+    """THE `hunger.began` EVENT OF `town`'S STANDING HUNGER, or `None`: the one fold `hunger_since` and `_recorded_cause` read a field off."""
+    began = None
     for _i, e in w.log.of_kinds((HUNGER_BEGAN, HUNGER_ENDED)):
         if e.observed[0].subject == town:
-            since = e.emitted_at if e.kind == HUNGER_BEGAN else None
-    return since
+            began = e if e.kind == HUNGER_BEGAN else None
+    return began
 
 
 def has_asked_and_not_risen(w: World, p: Person, here: str) -> bool:
@@ -9889,22 +9894,14 @@ def governors_named(w: World, p: Person) -> tuple:
     if p.is_cohort and short_here(w, p) is not None:     # and a short crowd asks first a lord who can grant what its town's hunger calls for
         cause = _recorded_cause(w, settlement_at(w, here)) or TOO_MANY_MOUTHS
         verbs = [v for a in asks() if cause in a.causes for v in a.acts]
-        named = [x for x in named if any(granting_seat(w, x[1], v, p.id, here) == x[0] for v in verbs)] or named
+        named = [x for x in named if any(granting_seat(w, x[1], v, p.id, here) is not None for v in verbs)] or named
     return tuple(dict.fromkeys(h for _s, h in named))
 
 
 def _recorded_cause(w: World, town: Optional[str]) -> Optional[str]:
     """THE CAUSE OF `town`'S STANDING HUNGER AS THE LOG RECORDS IT (`hunger.began`'s observation), else `None`."""
-    last = None
-    for _i, e in w.log.of_kinds((HUNGER_BEGAN, HUNGER_ENDED)):
-        if e.observed[0].subject == town:
-            last = e
-    return next((o.value for o in last.observed if o.predicate == HUNGER_CAUSE), None) if last is not None and last.kind == HUNGER_BEGAN else None
-
-
-def _armies_of(w: World, pid: str) -> tuple:
-    """THE ARMY RECORDS `pid` HOLDS, sorted: what a `discharge_troops` of theirs would send home."""
-    return tuple(sorted(t.object for t in w.tenures if t.kind == "hold" and t.live and t.subject == pid and t.object in w.records and w.records[t.object].kind == "army"))
+    began = _standing_hunger(w, town)
+    return None if began is None else next((o.value for o in began.observed if o.predicate == HUNGER_CAUSE), None)
 
 
 def granting_seat(w: World, lord: str, verb: str, petitioner: str, ground: str) -> Optional[str]:
@@ -9912,7 +9909,7 @@ def granting_seat(w: World, lord: str, verb: str, petitioner: str, ground: str) 
     petitioner as its executor), that commands them, else whose purview reaches `ground` (a person complained of: where they stand)."""
     place = place_of(w, ground) if ground in w.persons else ground
     for t in w.seat_holds(lord):
-        if t.object in w.offices and _remits(verb) & set(t.granted_acts) and (commands(w, lord, t.object, petitioner) if verb == "issue" else purview_reaches(w, w.offices[t.object], place)):
+        if t.object in w.offices and _remit_acts_of(VERB_TABLE[verb]) & set(t.granted_acts) and (commands(w, lord, t.object, petitioner) if verb == "issue" else purview_reaches(w, w.offices[t.object], place)):
             return t.object
     return None
 
@@ -10017,7 +10014,8 @@ def open_asks(w: World, p: Person) -> tuple:
         terms = _petition_terms(w.records[rid].subject_matter)
         ground = (settlement_at(w, terms) if terms in w.rungs and terms not in w.persons else None) or terms     # a person is a rung too: a man complained of is the matter, not his town
         filer = issuer_of(w, rid) or ""
-        for ask_id in ("", *(w.records[rid].subject_matter.get("asks") or ())):
+        no = () if got.get(rid) else ("",)      # the written no, until something of it has been granted
+        for ask_id in (*no, *(w.records[rid].subject_matter.get("asks") or ())):
             if ask_id not in got.get(rid, ()):
                 acts_of = next((a.acts for a in asks() if a.id == ask_id), ())
                 seat = next((x for x in (granting_seat(w, p.id, v, filer, terms) for v in acts_of) if x), "")
@@ -10025,7 +10023,7 @@ def open_asks(w: World, p: Person) -> tuple:
                 if "march" in acts_of and ground in w.rungs:
                     targets = tuple(r for r in ancestry(w, ground) if w.rungs[r].kind in (HUNGER_KIND, "territory"))
                 elif "discharge_troops" in acts_of:
-                    targets = _armies_of(w, p.id)
+                    targets = papers_held(w, p, {"army"})
                 out.append((rid, ask_id, ground, filer, seat, ",".join(targets)))
     return tuple(out)
 
@@ -10043,6 +10041,13 @@ if not any(PETITION_IGNORED_KIND in r.emits for r in VERB_TABLE.values()):
 _ORDER_ANSWER_KINDS = frozenset(k for v in WRIT_ANSWERS for k in (VERB_TABLE[v].emits[0], *(VERB_TABLE[v].draw_kinds if v in _OPENERS_FROM_EFFECTS.get("oblige", ()) else ())))
 
 
+def _answers_a_petition(w: World, rec) -> bool:
+    """IS THE WRIT `rec` AN EXEMPTION GRANTED ON A PETITION (v19 PLEA): its `terms` is the petition's own paper. It asks nothing of the town it names, so it is no order to obey or defy."""
+    terms = (rec.subject_matter or {}).get("terms")
+    paper = w.records.get(terms) if isinstance(terms, str) else None
+    return paper is not None and paper.kind == PETITION_RECORD_KIND
+
+
 def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
     """ED-FA-0059: `(issuer, addressee)` WHERE THE ORDER `rid` HAS RUN OUT UNANSWERED, else `None`: a proclaimed writ (`rosters.yaml: proclaimed`; a warrant or a citation is no order) to one
     person its issuing seat commands (`writs_addressed`' offer), every declared stage ripened, whose text had reached him (his ledger holds its content claim) and on which he has done nothing:
@@ -10052,7 +10057,7 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
         return None
     to = addressees_of(rec.subject_matter)
     made = minting_verb(w, rid)
-    if len(to) != 1 or made not in PROCLAIMED[rec.kind]:
+    if len(to) != 1 or made not in PROCLAIMED[rec.kind] or _answers_a_petition(w, rec):
         return None
     issuer, addressee = issuer_of(w, rid), to[0]
     q = w.persons.get(addressee)

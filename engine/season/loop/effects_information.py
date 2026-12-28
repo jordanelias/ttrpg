@@ -1427,8 +1427,10 @@ def _eff_petition(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     if filer is not None and to is not None:
         # AND, AGAINST A MAN, THE WRONG THE ASKER HOLDS (`person_q.listed_wrong`, the newest an offence lists), its chain closed with the asker as an account's is: told to whoever reads the paper, proved by nothing
         # ONLY A WRONG ITS READER CAN CHARGE ON BEING TOLD: a deed claimed of both its ends (a killing, a taking) is charged by one who saw the hand (`charge_offence`), which no paper gives
-        heard = [c for c in filer.ledger if c.predicate not in PAIRED_KINDS | PERSON_SUBJECT_KINDS]
-        held = listed_wrong(heard, content.get("terms")) if content.get("terms") in w.persons else None
+        held = None
+        if content.get("terms") in w.persons:
+            unseen = PAIRED_KINDS | PERSON_SUBJECT_KINDS
+            held = listed_wrong([c for c in filer.ledger if c.predicate not in unseen], content.get("terms"))
         if held is not None:
             content = {**content, ACCOUNT_SAID_KEY: held[0]._replace(chain=tuple(held[0].chain) + (a.actor,))._asdict()}
         cause, wanted = petition_asks(w, content.get("terms"), to, filer, carried=held is not None)

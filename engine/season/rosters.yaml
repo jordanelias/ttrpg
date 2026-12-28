@@ -5747,9 +5747,7 @@ rosters:
     holding:     {answered_by: [establish]}
     warrant:     {answered_by: [arrest]}     # Jordan, 2026-12-07: "warrant should be a thing" -- rostered over step 0's class (ii) reading of `warrants_heard`
     heir:        {answered_by: [succeed]}    # v14 B43.07: the seat he may claim and has heard empty (`heirs_named`: his own titles, his own ledger); `succeed`'s `subject` is the seat
-    # v12 B25.05 (v14 D-21 (d)): a petition addressed to him that he holds and has not answered (`queries/world_q.py::petitions_held`, his own ledger), its id the
-    # petition's terms. [ASSUMPTION; content; Jordan to correct: `transfer` grants a shortfall (its `subject` is the short rung), `open_case` an accusation (its
-    # `subject` the accused); `requisition` is NOT listed -- its `subject` is the rung taken FROM, so on the short town it is a levy on the petitioners, not relief.]
+    # v12 B25.05, v19 PLEA: a petition addressed to him that he holds and has not answered (`queries/world_q.py::pleas_held`), by its paper; the acts are those `asks.yaml`'s rows name, and the written no (checked at import).
     petition_held: {answered_by: [march, covenant, dispatch, discharge_troops, issue, open_case, revoke, "evade / defy"], slot: plea, asking: true}      # v19 PLEA: `slot: plea`, so only an answer naming the paper is worth it; `asking` marks a thing a person has put to him; it waits on him (`harness/play_surface.py::asked_of`)
     # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his granting `dispatch` may order, where his own ledger holds a place in that seat's purview in need
     # (`queries/world_q.py::errands`); `dispatch`'s `subject` is the man. [ASSUMPTION; Jordan to correct; revert: delete this row and the `errand` term.]

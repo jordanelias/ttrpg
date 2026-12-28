@@ -20,7 +20,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
 from engine.substrate import composition
 from ..gaps import InstrumentDefect
-from ..data.rosters import (BED_VERBS, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
+from ..data.rosters import (BED_VERBS, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, UNOPPOSED, WON, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
                             SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, RESTRAINT_KINDS, OCCASION_ANSWERS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND, collection_class,
                             require_member, require_use_site, task_share)
@@ -1088,10 +1088,12 @@ def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, 
     if rec is None or rec.kind != PETITION_RECORD_KIND or not addressed_to(rec.subject_matter, a.actor):
         return out
     if declines_offer(w, a):
+        if pleas_answered(w).get(rid):      # something of it is already granted: a later no takes nothing back
+            return out
         return [replace(e, observed=tuple(e.observed) + (Observation(rid, PLEA_PREDICATE, REFUSED_PLEA),)) if e.kind == TERMS_DECLINED else e for e in out]
-    if d.get("ask") is None or REFUSED_PLEA in pleas_answered(w).get(rid, ()) or lost or degree in (DECLARED, "Lost") or (not changed and degree == FAILURE):     # a march grants when the field is taken, not when declared
+    if d.get("ask") is None or REFUSED_PLEA in pleas_answered(w).get(rid, ()) or lost or (a.verb == "march" and degree not in (WON, UNOPPOSED)) or (not changed and degree == _FAILURE):     # a march grants when the field is taken: not declared, drawn, invested or lost
         return out
-    return out + _act_events(self, w, a, (PLEA_GRANTED,), list(a.changes) + changed, degree, (Observation(rid, PLEA_PREDICATE, d["ask"]),), formed_by=formed)
+    return out + _act_events(self, w, a, (PLEA_GRANTED,), [], degree, (Observation(rid, PLEA_PREDICATE, d["ask"]),), formed_by=formed)      # no changes: the news is of the paper, not of whatever the granting act moved
 
 
 def _heard(w: "World", a: Act) -> bool:

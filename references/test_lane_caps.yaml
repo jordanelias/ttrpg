@@ -192,10 +192,10 @@ lanes:
         behaviour: >-
           A town is divided between the faith's two creeds only where its townspeople stand on both sides; a creed a crowd does not hold is no stand against it.
       - batch: v19 PLEA (2026-12-28)
-        added: 6
+        added: 7
         behaviour: >-
           A hungry town's petition says why it is hungry and what it asks; its lord grants (the paper named), refuses in writing or is silent, and the town holds which; a cause has its own ask, and a
-          seat that cannot grant is passed over; a broken harbour is told from too many mouths; a refused crowd may rise as an ignored one may; a petition is never both granted and refused; a lord with no wrong of their own heard is not asked to judge.
+          seat that cannot grant is passed over; a broken harbour is told from too many mouths; a refused crowd may rise as an ignored one may; a petition is never both granted and refused; a lord is not asked to judge where the paper carries no wrong, and may open the case on the wrong it does carry.
   engine:
     base: 1017
     warrants: []

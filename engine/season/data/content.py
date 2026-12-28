@@ -1,4 +1,4 @@
-"""`season.data.content` -- THE ONE LOADER of `offences.yaml` and `order_kinds.yaml` (X1).
+"""`season.data.content` -- THE ONE LOADER of `offences.yaml`, `order_kinds.yaml` (X1) and `asks.yaml` (v19 PLEA).
 
 It reads and validates. `queries/person_q.py::charge_offence` reads the offence rows (v17 CRT-1); no step reads the order rows yet (K08). A key outside the schema, an id met twice, a row whose id is
 file's `ids:`, an event kind nothing writes, a sentence the game cannot perform, a deed that is no verb and an order not sent to one person are refused by name.
@@ -97,20 +97,19 @@ class Ask:
     id: str
     acts: tuple
     causes: tuple
-    holds: bool
     form: Optional[str]
     deed: Optional[str]
 
 
 def parse_asks(doc) -> tuple:
     out = []
-    for row, where in _rows(doc, "asks", ("id", "acts", "causes", "holds", "form", "deed"), "asks.yaml"):
+    for row, where in _rows(doc, "asks", ("id", "acts", "causes", "form", "deed"), "asks.yaml"):
         acts, causes = _ids(row.get("acts"), f"{where}: acts"), _ids(row.get("causes"), f"{where}: causes")
         for verb in acts:
             require_member(verb, VERB_TABLE, f"{where}: {verb!r} is no verb", where, _LAW)
-        if not acts or not isinstance(row.get("holds"), bool):
-            raise Unspecified(f"{where}: {row!r}", where, needs="an act the lord answers by, and `holds:` true or false", law=_LAW)
-        out.append(Ask(row["id"], acts, causes, row["holds"], row.get("form"), row.get("deed")))
+        if not acts:
+            raise Unspecified(f"{where}: {row!r}", where, needs="an act the lord answers by", law=_LAW)
+        out.append(Ask(row["id"], acts, causes, row.get("form"), row.get("deed")))
     return tuple(out)
 
 
