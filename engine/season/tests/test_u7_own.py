@@ -100,6 +100,8 @@ def test_14_every_counterparty_row_is_refused_at_the_fold_when_the_act_names_no_
         assert want, f"{row.verb!r} names a counterparty and declares no refusal for it"
         other = {"subject": "Hh"} if row.counterparty != "subject" else {}
         for key, named in (("self", "p_low"), ("none", None)):
+            if key == "none" and row.counterparty_optional:      # v19: an act of an optional row that names nobody asks nobody (`commit` to a cause)
+                continue
             payload = {**other, **({row.counterparty: named} if named is not None else {})}
             ok, kinds, _ = d._admits(w, Act(id=f"cp_{key}", actor="p_low", verb=row.verb,
                                              payload=payload), open_row)

@@ -97,10 +97,9 @@ def census(self, token: Token) -> None:
         at = world_q.event_place(w, e)
         raiser = None
         if pid.startswith(NEWCOMER_PREFIX):     # v19 JOINING: someone of the seat's own place, while the cast has room for them
-            seat = w.offices.get(pid[len(NEWCOMER_PREFIX):])
             if sum(1 for x in w.persons if x.startswith(NEWCOMER_PREFIX)) >= w.fixtures.get("newcomers_max"):
                 continue
-            at, raiser = (seat.rung if seat is not None and seat.rung in w.rungs and rung_kind_ascends("person", w.rungs[seat.rung].kind) else at), a.actor
+            raiser = a.actor       # they appear where they were asked for, so they stand where the raiser does
         if at not in w.rungs:
             TRACE.note(f"{e.id} demanded {pid!r} at no place; individuated nobody "
                        "(F.30: a Person with no `contain` edge is nowhere)")

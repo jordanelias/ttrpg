@@ -2408,10 +2408,13 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         people = tuple(x for x in people if x in sitters)
         # v19 JOINING (C4): AND SOMEONE OF THE PLACE, weighed like any candidate: a liked person beats a stranger, a stranger beats a disliked one. Appointed like anyone once raised.
         if subject is not None:
-            newcomer = f"{NEWCOMER_PREFIX}{subject}"
+            newcomer, n = f"{NEWCOMER_PREFIX}{subject}", 1
+            while heard_dead(p.ledger, newcomer, (0, 0)):        # one raised there and since dead makes way for the next
+                n += 1
+                newcomer = f"{NEWCOMER_PREFIX}{subject}#{n}"
             people, sitters = (*people, newcomer), sitters | {newcomer}
-            # THE APPOINTMENT FOLLOWS THE RAISING: whoever called them into being offers them the seat (their own ledger holds that asking).
-            if any(c.predicate == PERSON_DEMANDED and c.subject == newcomer and c.doer == p.id for c in p.ledger):
+            # THE APPOINTMENT FOLLOWS THE RAISING: their own ledger holds the asking that called somebody into being for this seat (a refusal deposits its claim about the seat).
+            if any(c.predicate == PERSON_DEMANDED and c.subject == subject and c.doer == p.id and c.when >= tick - 1 for c in p.ledger):
                 people = (newcomer,)
     out = []
     for who in people:
@@ -2446,16 +2449,17 @@ def _admitters(p: Person, prop: str, fx: "Fixtures") -> tuple:
     head seat or a seat of it that names people to posts; in a faction with neither, anybody they know to be of it. A crowd cannot join, and nobody holding a post of another faction
     asks (they lay it down first). `()` then, and no Candidate forms."""
     name = FACTION_BY_PROP[prop]
-    if p.is_cohort or office_factions(p) - {name}:
+    if p.is_cohort or (office_factions(p) - {name} and not _held_objects(p).intersection(HEAD_SEAT.values())):
         return ()
     head = HEAD_SEAT.get(name)
     seats = tuple(s for s in SEATS_OF_FACTION.get(name, ()) if s == head or "confer" in (SEAT_ROW_BY_ID[s].get("remit_acts") or ()))
     if seats:
-        named = SeatHolders(p.ledger)
-        found = tuple(dict.fromkeys(h for s in seats for h in (*named[s], believed_holder(p, s)) if h is not None))
+        named = SeatHolders(p.ledger)     # who they believe holds it; where they have no such belief, who their claims name
+        found = tuple(dict.fromkeys(h for s in seats for h in ((believed_holder(p, s),) if believed_holder(p, s) is not None else named[s])))
     else:
         found = tuple(x for x in known_persons(p.ledger, p.id) if faction_named(p.ledger, x) == prop)
-    return tuple(x for x in found if x != p.id)
+    here = set(telling_hearers(p.ledger, p.id, fx))
+    return tuple(x for x in found if x != p.id and x in here)        # a joining is asked face to face
 
 
 def _operands(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixtures",

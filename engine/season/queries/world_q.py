@@ -50,11 +50,11 @@ from ..data.rosters import (
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
     RECIPES, RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
-    FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
+    FACTION_CREED, faction_prop_id, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
     roster, roster_map, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
-    task_share, NEWCOMER_PREFIX,
+    task_share, NEWCOMER_PREFIX, HEAD_SEATS,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
@@ -1925,7 +1925,7 @@ def demanded_person(w: World, a) -> Optional[str]:
     s = b.get("subject")
     if a.verb == "confer":      # v19 JOINING (C4): or "someone of the place", raised to an empty seat by whoever may fill it
         off, s = w.offices.get(s), b.get("to")
-        if off is None or s != f"{NEWCOMER_PREFIX}{off.id}" or hold_force(w, off.id) is not None or not may_fill(w, a.actor, a.via, off):
+        if off is None or off.conferral in CONFIRMED_BASES or not (isinstance(s, str) and s.split("#")[0] == f"{NEWCOMER_PREFIX}{off.id}") or hold_force(w, off.id) is not None or not may_fill(w, a.actor, a.via, off):
             return None
     return s if isinstance(s, str) and s and not ever_named(w, s) else None
 
@@ -3385,7 +3385,8 @@ def admitted_to(w: World, person: str, prop: str, to: Optional[str] = None) -> b
     if not live or person in live:
         return True
     p = w.persons.get(person)
-    if p is None or p.is_cohort or any(seat_faction(w, t.object) not in (None, prop) for t in p.tenures if t.kind == "hold" and t.live):
+    held = [t.object for t in p.tenures if t.kind == "hold" and t.live] if p is not None else []
+    if p is None or p.is_cohort or (not HEAD_SEATS.intersection(held) and any(seat_faction(w, s) not in (None, prop) for s in held)):     # a house's head converts in their seat
         return False
     askable = (to,) if to is not None else w.persons
     return any(x != person and stand_together(w, person, x) and may_admit(w, x, prop) for x in askable)

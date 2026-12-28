@@ -64,15 +64,15 @@ def _fold(w, d, *acts):
 
 
 def _admit(w, joiner, fac, tag):
-    """B21.63: joining a faction is answered by it. Fold, BEFORE the joiner's own `commit` (a batch is not folded in the order written), the two
-    acts by which a person who may admit (`gate.may_admit`: the head seat's holder or a member whose seat confers) utters an `OUGHT` naming
-    `joiner` and `fac` and commits to it. The tests below were each a unilateral join."""
-    who = next(m for m in sorted(w.persons) if gate.may_admit(w, m, fac))
-    d = SeasonDriver(w)
-    from ._utter_helpers import utter_logged          # B25.06: `utter` is typed and drawn -- the held claim planted, folded at the undrawn band
-    said = [e.kind for e in utter_logged(w, d, Act(id=f"in27_say_{tag}", actor=who, verb="utter", payload={"mood": "OUGHT", "subject": joiner, "value": fac}))]
-    yes = _fold(w, d, Act(id=f"in27_yes_{tag}", actor=who, verb="commit", payload={"subject": f"prop:in27_say_{tag}"}))
-    assert said == ["proposition.uttered"] and yes == ["commitment.made"], (said, yes)
+    """v19 JOINING: a house is joined by asking somebody who may admit, where the two stand together: stands `joiner` beside one and returns them for the act's `to`."""
+    who = next(m for m in sorted(w.persons) if m != joiner and gate.may_admit(w, m, fac))
+    at = next(t for t in w.persons[who].tenures if t.kind == "contain" and t.live).object
+    for t in w.persons[joiner].tenures:
+        if t.kind == "contain" and t.live:
+            t.until = w.tick
+    w.persons[joiner].tenures.append(Tenure(f"t_in27_{tag}", joiner, at, "contain", w.tick))
+    w.discard_caches()
+    return who
 
 
 def _king(w):
@@ -102,9 +102,9 @@ def test_in27_the_king_converts_and_the_realm_reaches_theocracy_by_his_act():
     off, king = _king(w)
     assert Q.faction_holding(w, king) == CROWN and CHURCH in w.propositions, "fixture"
     assert Q.endings_reached(w) == [], "the built realm reached an ending with no act"
-    _admit(w, king, CHURCH, "church")
+    to = _admit(w, king, CHURCH, "church")
     kinds = _fold(w, d, Act(id="in27_release", actor=king, verb="release", payload={"subject": CROWN}),
-                  Act(id="in27_commit", actor=king, verb="commit", payload={"subject": CHURCH}))
+                  Act(id="in27_commit", actor=king, verb="commit", payload={"subject": CHURCH, "to": to}))
     assert "commitment.made" in kinds and not _membership(w, king, CROWN), kinds
     assert Q.faction_holding(w, king) == CHURCH, "the conversion did not move his faction"
     assert Q.endings_reached(w) == [], "reached the season of the act"
@@ -175,8 +175,8 @@ def test_in27_peninsular_sovereignty_is_reached_by_the_last_holders_act_and_not_
     assert w.rungs["terr_T16"].kind == "territory" and "terr_T16" not in _realm_territories(w), "fixture"
     assert Q.governing_hold(w, "terr_T16") is None, "fixture: the foreign root is held by nobody"
     assert not Q._ending_edges(w, row) and Q.endings_reached(w) == [], "fixture: one holder is under none"
-    _admit(w, last, CROWN, "crown")
-    kinds = _fold(w, SeasonDriver(w), Act(id="in27_swear", actor=last, verb="commit", payload={"subject": CROWN}))
+    to = _admit(w, last, CROWN, "crown")
+    kinds = _fold(w, SeasonDriver(w), Act(id="in27_swear", actor=last, verb="commit", payload={"subject": CROWN, "to": to}))
     assert kinds[-1] == "commitment.made", kinds
     w.tick += 2
     (got,) = Q.endings_reached(w)
@@ -231,8 +231,8 @@ def test_peninsular_sovereignty_is_reached_when_every_settled_territory_is_held_
     settled = set(_settled_territories(w))
     assert len(settled) >= 14 and "terr_T15" not in settled, settled
     assert Q.governing_hold(w, "terr_T15") is None, "fixture: the unsettled territory is unheld"
-    _admit(w, last, CROWN, "crown9")
-    kinds = _fold(w, SeasonDriver(w), Act(id="in27_swear9", actor=last, verb="commit", payload={"subject": CROWN}))
+    to = _admit(w, last, CROWN, "crown9")
+    kinds = _fold(w, SeasonDriver(w), Act(id="in27_swear9", actor=last, verb="commit", payload={"subject": CROWN, "to": to}))
     assert kinds[-1] == "commitment.made", kinds
     w.tick += 2
     (got,) = Q.endings_reached(w)
@@ -261,8 +261,8 @@ def test_it_is_not_reached_when_one_settled_territory_is_held_by_another_faction
             t.until = w.tick
     w.add_tenure(Tenure("t_in27_other_church", other, CHURCH, "commit", 0))
     assert Q.faction_holding(w, other) == CHURCH, "fixture"
-    _admit(w, last, CROWN, "crown9b")
-    _fold(w, SeasonDriver(w), Act(id="in27_swear9b", actor=last, verb="commit", payload={"subject": CROWN}))
+    to = _admit(w, last, CROWN, "crown9b")
+    _fold(w, SeasonDriver(w), Act(id="in27_swear9b", actor=last, verb="commit", payload={"subject": CROWN, "to": to}))
     w.fixtures = w.fixtures.sweep("era_quiet_seasons", 0)   # only the gate and the condition can hold it now
     assert Q.endings_reached(w) == [], "a Church man's territory was read as one faction's"
     for t in w.persons[other].tenures:
@@ -280,9 +280,9 @@ def test_in27_a_king_who_commits_to_a_third_faction_is_no_theocracy():
     w = build_realm(0)
     _, king = _king(w)
     third = next(f for f in sorted(R.FACTION_BY_PROP) if f in w.propositions and f not in (CROWN, CHURCH))
-    _admit(w, king, third, "third")
+    to = _admit(w, king, third, "third")
     kinds = _fold(w, SeasonDriver(w), Act(id="in27_release3", actor=king, verb="release", payload={"subject": CROWN}),
-                  Act(id="in27_commit3", actor=king, verb="commit", payload={"subject": third}))
+                  Act(id="in27_commit3", actor=king, verb="commit", payload={"subject": third, "to": to}))
     assert "commitment.made" in kinds and Q.faction_holding(w, king) == third, kinds
     w.fixtures = w.fixtures.sweep("era_quiet_seasons", 0)   # only the gate and the condition can hold it now
     assert "theocracy" not in [r.ending for r in Q.endings_reached(w)], "a King of a third faction"
