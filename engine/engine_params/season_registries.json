@@ -11617,8 +11617,7 @@
         "convene": {
           "how": "writing",
           "days": 0,
-          "small": false,
-          "scene": true
+          "small": false
         },
         "dispatch": {
           "how": "writing",

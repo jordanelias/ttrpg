@@ -76,7 +76,7 @@
 # THE AT-A-PLACE DAYS ARE [ASSUMPTION; Jordan to correct]: found, build, restore, surveil and research are inside the ruled model's ten to thirty;
 # destroy_record, sabotage, examine, thread_read and work are 1, outside it. Read first by the season in days (M.C).
 # =============================================================================================
-# v19 FREE WORDS (ED-SC-0104): `scene: true` -- doing it costs one of the five: force, calling a court, a plot, pressing for a confession. Any other meeting is a small one, counted apart.
+# v19 FREE WORDS (ED-SC-0104): `scene: true` -- doing it costs one of the five: force, a plot, pressing for a confession (calling a court costs one by `calls`, not by this mark). Any other meeting is a small one, counted apart.
 reach:
   covenant:         {how: either, days: 3, small: false}
   challenge:        {how: person, days: 1, small: true}
@@ -99,7 +99,7 @@ reach:
   conspire:         {how: either, days: 1, small: false, scene: true}
   tell:             {how: either, days: 1, small: true}
   utter:            {how: either, days: 1, small: true}
-  convene:          {how: writing, days: 0, small: false, scene: true}
+  convene:          {how: writing, days: 0, small: false}
   dispatch:         {how: writing, days: 0, small: false}
   establish:        {how: rule, days: 0, small: false}
   declare:          {how: writing, days: 0, small: false}
