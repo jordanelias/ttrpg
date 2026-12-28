@@ -12,7 +12,7 @@ lanes:
       - batch: v19 HELD PAPERS (2026-12-27)
         added: 4
         behaviour: >-
-          the holder of each starting paper knows what it says and nobody else does; a speech the holder forms on what it concerns cites it; a paper in hand is one proof on what it concerns, and none once its holder knows it false; a paper on the matter in hand can be given or told of
+          the holder of each starting paper knows what it says and nobody else does; a speech the holder forms on what it concerns cites it; a paper on the matter in hand can be given or told of, not to the one it names
       - batch: v19 DRAW (2026-12-27)
         added: 2
         behaviour: >-

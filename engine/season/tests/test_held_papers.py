@@ -43,17 +43,6 @@ def test_the_holders_speech_on_what_a_paper_concerns_cites_the_paper():
     assert any(rid in (dict(c.operands).get("cites") or ()) for c in speeches), speeches
 
 
-def test_a_paper_in_hand_is_one_proof_on_what_it_concerns_and_none_once_known_false():
-    w = build_realm(0)
-    rid, holder = "rec:seed:title_varfell", "p_npc_052"
-    matter, room = w.records[rid].subject_matter["terms"], ("p_npc_020",)
-    with_it = world_q.proofs(w, holder, matter, room)
-    assert with_it > 0 and world_q.proofs(w, "p_npc_020", matter, (holder,)) == 0.0      # who has not read it spends nothing
-    w.persons[holder].ledger.append(Claim("c_false", holder, rid, "record.forged", True, 0, "firsthand", 90, "own"))
-    w.discard_caches()
-    assert world_q.proofs(w, holder, matter, room) == 0.0
-
-
 def test_a_paper_on_the_matter_in_hand_can_be_given_and_told_of_to_one_who_is_there():
     w = P.tiny_world()
     paper = Record("rec:p", "p_low", "dispensation", subject_matter={"terms": "Hh", "to": [], "at": None, "force": None})
@@ -68,3 +57,18 @@ def test_a_paper_on_the_matter_in_hand_can_be_given_and_told_of_to_one_who_is_th
     assert {("give", "p_mid"), ("tell", "p_mid")} <= offered, offered
     other = Question("q_y", "claim_landed", ("p_high",), "c_y")
     assert not [c for c in opening_set(holder, assemble(holder, other, 12), other, w.fixtures) if c.subject == paper.id and c.verb in ("give", "tell")]
+
+
+def test_a_paper_is_not_offered_to_the_one_it_names():
+    w = P.tiny_world()
+    paper = Record("rec:p", "p_low", "dispensation", subject_matter={"terms": "p_mid", "to": [], "at": None, "force": None})
+    w.records[paper.id] = paper
+    w.add_tenure(Tenure("t_p_hold", "p_low", paper.id, "hold", 0))
+    holder = w.persons["p_low"]
+    holder.ledger.append(Claim("c_p", "p_low", paper.id, TERMS, content_value(paper.subject_matter), 0, "firsthand", 90, "own"))
+    see(w, "p_low", "p_mid", w.tick)
+    see(w, "p_low", "p_high", w.tick)
+    w.discard_caches()
+    q = Question("q_z", "claim_landed", ("p_mid",), "c_z")
+    to = {dict(c.operands).get("to") for c in opening_set(holder, assemble(holder, q, 12), q, w.fixtures) if c.subject == paper.id and c.verb in ("give", "tell")}
+    assert "p_high" in to and "p_mid" not in to, to

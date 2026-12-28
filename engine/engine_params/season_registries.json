@@ -6693,6 +6693,13 @@
             "tell"
           ]
         },
+        "paper_sourced_kinds": {
+          "source": "v19 HELD PAPERS: the kinds of paper `paper_sourced` reaches.",
+          "note": "A charter, decree or covenant is a `dispensation`. A case file, a petition and an account move only by their own roads. [ASSUMPTION; medium; Jordan to correct.]",
+          "values": [
+            "dispensation"
+          ]
+        },
         "petition_carried": {
           "source": "B28.04 (S1-D \u00a71, \"Exact edits, by owner\" 4, 5; A-81, Folded line (4)): a held petition is carried to a named room by a draw. Before this line the docket item `carry` wrote named no room and its lost draw wrote nothing.",
           "note": "THE VERBS THAT CARRY A HELD PAPER TO A ROOM -- a list. Two reads, one concept (the carriage is addressed to a room and the room answers it): (1) the host (`seam/wrappers/sigma.py::_carries_to_a_room`) names the room before the draw, `queries/world_q.py::petition_venue`, and prices the act at the room's own terms: the arrangement's `standard`, the bench's `reception` of the petitioner and the room's `backlog`; (2) the fold (`loop/resolve.py::_fold`) runs the verb's effect at a lost draw too, because the declined carriage is entered on the paper (a `declined` stage, A-81: *\"every band names a write\"*) and the lost draw's own kind (`<verb>.failed`) is what it emits; a verb not listed here writes nothing at a lost draw. ONE LOADER, `data/verbs.py::PETITION_CARRIED`, refused at import for a verb the table lacks, a row that is no `graded_tasks` task, one that writes nothing, or one with no `draw` clause. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and `carry` is priced at `plain` alone and writes nothing at a lost draw.]",

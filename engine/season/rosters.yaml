@@ -3694,6 +3694,13 @@ rosters:
       it goes to is the row's own fan of known persons, and R-WITH is the fan's. World-free (AX-2). ONE LOADER, `data/verbs.py::PAPER_SOURCED`. [ASSUMPTION; medium; Jordan to correct.]
     values: [give, tell]
 
+  paper_sourced_kinds:
+    source: >-
+      v19 HELD PAPERS: the kinds of paper `paper_sourced` reaches.
+    note: >-
+      A charter, decree or covenant is a `dispensation`. A case file, a petition and an account move only by their own roads. [ASSUMPTION; medium; Jordan to correct.]
+    values: [dispensation]
+
   petition_carried:
     source: >-
       B28.04 (S1-D §1, "Exact edits, by owner" 4, 5; A-81, Folded line (4)): a held petition is carried to a named room by a draw. Before this line the
