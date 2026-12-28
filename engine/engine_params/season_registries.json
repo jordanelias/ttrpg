@@ -11760,7 +11760,7 @@
           "emits": [
             "commitment.made",
             "peace.accepted",
-            "commitment.ended"
+            "tenure.closed"
           ],
           "emits_on_refusal": {
             "write": [

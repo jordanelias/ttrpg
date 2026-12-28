@@ -2232,7 +2232,7 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         for t in (*older, *left):
             t.until = w.tick
         w.add_tenure(nt)
-    return Change((*(Subject.edge(t, "commitment.made") for t in older), *(Subject.edge(t, "commitment.ended") for t in left),     # a house left is left in the open
+    return Change((*(Subject.edge(t, "commitment.made") for t in older), *(Subject.edge(t, "tenure.closed") for t in left),     # a house left is left in the open
                    Subject.edge(nt, "commitment.made")), give)
 
 

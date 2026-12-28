@@ -99,7 +99,7 @@ def _conferees(w, weight):
     q = world_q.questions_for(w, p)[0]   # the first question carries the vacancies (`questions_for`)
     ranked = CH.make_ranker(fx, verbs=frozenset({"confer"}))(p, assemble(p, q, 12))
     tos = [c.operands["to"] for c in ranked if c.subject == _OFFICE]   # one per seat he may confer through (`via`)
-    return list(dict.fromkeys(tos))
+    return [x for x in dict.fromkeys(tos) if not x.startswith("p_of_")]     # v19 JOINING: beside the known, somebody of the place may be raised
 
 
 def test_confer_fit_weight_zero_is_positional():
@@ -124,7 +124,7 @@ def test_the_fit_term_is_the_third_of_score_terms_and_is_exactly_zero_at_weight_
     q = world_q.questions_for(w, p)[0]   # the first question carries the vacancies (`questions_for`)
     fx = w.fixtures.sweep("confer_fit_weight", 0.0)
     view = assemble(p, q, 12)
-    cands = [c for c in CH.opening_set(p, view, q, fx) if c.verb == "confer" and c.subject == _OFFICE]
+    cands = [c for c in CH.opening_set(p, view, q, fx) if c.verb == "confer" and c.subject == _OFFICE and not c.operands["to"].startswith("p_of_")]     # v19 JOINING: the newcomer aside
     memo = CH.deliberation_memo(p, fx)
     checked = 0
     for c in cands:

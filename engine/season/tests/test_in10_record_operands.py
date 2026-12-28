@@ -304,7 +304,7 @@ def _commission(w, pid, seat, to, rec_id="rec_cm"):
 
 def _confers_on(w, pid, seat):
     (q, *_) = world_q.questions_for(w, w.persons[pid])
-    return q, [c for c in _formed(w, pid, q) if c.verb == "confer" and c.subject == seat]
+    return q, [c for c in _formed(w, pid, q) if c.verb == "confer" and c.subject == seat and not c.operands.get("to", "").startswith("p_of_")]     # v19 JOINING: the newcomer aside
 
 
 def test_in10_a_held_commission_forms_a_confer_of_its_seat_on_its_addressee():

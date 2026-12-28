@@ -201,12 +201,14 @@ def test_in53v_b_confer_forms_on_the_vacancy_with_to_over_known_persons_and_hims
     vac = set(world_q.vacancies(w, p))
     confer = [c for q in world_q.questions_for(w, p) for c in _formed(w, "p_king", q)
               if c.verb == "confer"]
+    assert any(c.operands["to"] == f"p_of_{c.subject}" for c in confer), "v19 JOINING: somebody of the place may be raised to each"
+    confer = [c for c in confer if not c.operands["to"].startswith("p_of_")]
     assert {c.subject for c in confer} == vac, (sorted({c.subject for c in confer}), vac)
     assert {c.operands.get("to") for c in confer} == {"p_mid", "p_low", "p_king"}, confer
     # Knowing nobody, he may still assume the seat himself (D2) -- and only that.
     w2, _ = _heard_world()
     q2 = world_q.questions_for(w2, w2.persons["p_king"])
-    tos = {c.operands.get("to") for q in q2 for c in _formed(w2, "p_king", q) if c.verb == "confer"}
+    tos = {c.operands.get("to") for q in q2 for c in _formed(w2, "p_king", q) if c.verb == "confer" and not c.operands.get("to", "").startswith("p_of_")}
     assert tos == {"p_king"}, tos
 
 
