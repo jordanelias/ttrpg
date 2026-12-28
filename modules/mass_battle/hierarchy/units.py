@@ -1757,7 +1757,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             else:
                 pr = cr + step_r + k * (des_r - step_r - cr)
                 pc = cc + step_c + k * (des_c - step_c - cc)
-            if self.halted_cells and abs(self.cell_turn.get(cid, 0.0)) > 1e-6 and not self.yield_active and self.eff_stance != "retreat":   # its unit is fighting and it has turned to an enemy near it: it walks the way it looks
+            if self.halted_cells and abs(self.cell_turn.get(cid, 0.0)) > TIE and not self.yield_active and self.eff_stance != "retreat":   # its unit is fighting and it has turned to an enemy near it: it walks the way it looks
                 (fr, fc) = self.cell_heading(cid)
                 pr, pc = cr + step * fr, cc + step * fc
             nr = min(BATTLEFIELD_SIZE - 1, max(0, pr))
@@ -2280,7 +2280,7 @@ def _relax_bodies(pos, near, moving, passes, depth=None, apart=None):
     return False
 
 
-_SAME_UNIT_SLACK = 0.1   # a block that wheels draws its own neighbours a hair closer on straight paths; they are not collisions
+_SAME_UNIT_SLACK = 0.1   # [canonical: registers/editorial_ledger_mb.jsonl ED-MB-0190 (2)] a block that wheels draws its own neighbours a hair closer on straight paths; they are not collisions
 
 
 def _meet(cells_a, cells_b):
@@ -2289,7 +2289,7 @@ def _meet(cells_a, cells_b):
     pace the other leaves him, and waits where the other stands or comes on. A cell stopped stays stopped for the tick, and is then
     an obstacle to whoever is still walking (the chain). All collisions of one instant are judged on the velocities before that instant."""
     cells = cells_a + cells_b
-    n_a, D, eps = len(cells_a), 2.0 * CELL_RADIUS, 1e-7
+    n_a, D, eps = len(cells_a), 2.0 * CELL_RADIUS, 1e-7   # [canonical: epsilon: float guard on a time and a squared gap]
     s = [(e.sr, e.sc) for e in cells]
     v = [(e.pr - e.sr, e.pc - e.sc) if e.movable and e.cid not in e.atom.halted_cells else (0.0, 0.0) for e in cells]
     stop = [1.0] * len(cells)
@@ -2309,7 +2309,7 @@ def _meet(cells_a, cells_b):
         (ar, ac), (br, bc), (vr, vc), (wr, wc) = at(i, now), at(j, now), vel(i), vel(j)
         dr, dc, ur, uc = ar - br, ac - bc, vr - wr, vc - wc
         close, gap = dr * ur + dc * uc, dr * dr + dc * dc - d * d
-        if close >= -1e-9:
+        if close >= -_BODY_TOL:
             return None
         if gap <= eps:
             return now
@@ -2415,7 +2415,7 @@ def turn_to_face_aggressors(unit_a, unit_b):
                 items.append((atom, cid, side, (float(r), float(c))))
     pos = [it[3] for it in items]
     near = {}
-    for i, j in _pairs_within(pos, OCTAGON_LOCAL_REACH + 1e-6):   # a tie at the reach is near, wherever the field lies
+    for i, j in _pairs_within(pos, OCTAGON_LOCAL_REACH + TIE):   # a tie at the reach is near, wherever the field lies
         if items[i][2] != items[j][2]:
             near.setdefault(i, []).append(j)
             near.setdefault(j, []).append(i)

@@ -562,7 +562,7 @@ def assign_targets(unit_a, unit_b):
         cond, my = atom.target_condition or 'nearest', at[id(atom)]
 
         def away(e):   # to a millionth: float drift picks no enemy
-            return round(fmath.hypot(my[0] - at[id(e)][0], my[1] - at[id(e)][1]), 6)
+            return round(fmath.hypot(my[0] - at[id(e)][0], my[1] - at[id(e)][1]), 6)   # [JUSTIFIED: a numerical guard, not a game value: decimals kept, `geometry.TIE`]
         if cond == 'nearest':
             return min(enemies, key=away)
         elif cond == 'weakest':
@@ -761,7 +761,7 @@ def _find_contacts_standoff(unit_a, unit_b):
 
 def _cell_widths(atom, ids, bodies, links, enemy_bodies):
     """`{cell id: width}`: how much of each engaged cell's own front, across the way it looks, meets the enemy cells it touches."""
-    return {ids[i]: round(engaged_frontage([bodies[i]], [enemy_bodies[j] for j in links[i]], atom.cell_heading(ids[i])), 9) for i in bodies}   # to a billionth: float drift is no width
+    return {ids[i]: round(engaged_frontage([bodies[i]], [enemy_bodies[j] for j in links[i]], atom.cell_heading(ids[i])), 9) for i in bodies}   # to a billionth: [JUSTIFIED: a numerical guard, not a game value: float drift is no width]
 
 def count_engagements_per_atom(pairs):
     counts = {}

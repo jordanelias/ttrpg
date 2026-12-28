@@ -12,7 +12,7 @@ import math
 
 from engine.dice_engine import fmath
 from modules.mass_battle.config import *
-from modules.mass_battle.geometry import _normalize_heading
+from modules.mass_battle.geometry import TIE, _normalize_heading
 from modules.mass_battle.troop_types.registry import support_weight
 
 __all__ = ['clamp_command', 'ranks_behind', 'D_YIELD']
@@ -71,7 +71,7 @@ def ranks_behind(atom, engaged):
         for c in front:
             (fr, fc), dr, dc = looks[c], pos[c][0] - pos[q][0], pos[c][1] - pos[q][1]
             depth = dr * fr + dc * fc
-            if depth >= BEHIND_LINE - 1e-6 and abs(dc * fr - dr * fc) <= BEHIND_LINE + 1e-6:
+            if depth >= BEHIND_LINE - TIE and abs(dc * fr - dr * fc) <= BEHIND_LINE + TIE:
                 backs.append((c, depth))
         for c, depth in backs:
             out[c].append((depth, men / len(backs)))

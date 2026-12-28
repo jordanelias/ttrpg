@@ -41,7 +41,7 @@ from modules.mass_battle.orderofbattle import OrderOfBattle, UnitRow  # noqa: E4
 from modules.mass_battle.terrain import OPEN_FLAT  # noqa: E402
 from modules.mass_battle.troop_types import table  # noqa: E402
 
-_SCALE = 1000   # the body scale a share is quantised onto; the probe reads the two sides' flags and no share
+_SCALE = 1000   # [JUSTIFIED: harness value (report quantisation), no game value] the body scale a share is quantised onto; the probe reads the two sides' flags and no share
 
 def _limit():
     """The standard-deviation limit. A function, not a module scalar: `tools/export_sim_params.py` reads every module-level
