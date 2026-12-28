@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: a store is sent from the seat (2026-12-28)
+        added: 1
+        behaviour: >-
+          A lord away from his seat sends grain by the road from the seat's own store; the roll reads the seat acted through.
       - batch: workplan v19 WAR AND PEACE, first part (2026-12-28)
         added: 1
         behaviour: >-
