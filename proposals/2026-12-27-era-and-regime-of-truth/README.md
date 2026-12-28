@@ -2,7 +2,7 @@
 
 ## Status: PROPOSED
 
-Work of one session, 26 and 27 December 2026. **Merging this ratifies nothing** (held back from the merge-ratifies default). The only rulings here are the director's own words and three answers, all quoted in `collated_ideas.md`. Ledger rows and plan changes are the coordinating session's work, not this folder's.
+Work of one session, 26 and 27 December 2026. **Merging this ratifies nothing** (held back from the merge-ratifies default). The only rulings here are the director's own words and three answers, all quoted in `collated_ideas.md`. Ledger rows and plan changes are the coordinating session's work, not this folder's. Part 10 of the plan was later adopted (`ED-WR-0120`); this folder stays reference.
 
 ## Read in this order
 
@@ -13,6 +13,8 @@ Work of one session, 26 and 27 December 2026. **Merging this ratifies nothing** 
 | `collated_ideas.md` | the director's words, in order |
 | `regime_of_truth.md`, `discourse_hegemony_antagonism.md`, `fable_critique.md` | the two readings underneath and the critique of them |
 | `narrative_report.md`, `narrative_issues.md`, `narrative_adjudication.md` | what runs of the game could and could not tell, and what to do about it |
+| `code_rewrite.md` | how the code would be rewritten; build cards from it are `workplans/valoria_workplan_v19_part10.md` |
+| `firing_logic_test.md` | the adopted card-firing rule tested against the director's account of a card (case strengths are made up) |
 | `runs/` | the test scripts |
 
 ## Ruled, 27 December
@@ -20,6 +22,8 @@ Work of one session, 26 and 27 December 2026. **Merging this ratifies nothing** 
 1. The 4 November wording of "era" is replaced: an era is the space in which regimes of truth contend, always present, known by changes in its tenets.
 2. The game cannot end while a principal tenet is held shut by force against most of those ruled.
 3. The era works only from what is public and carried to people. [Assumption: town crowds are counted, although a crowd is stored as a person and the architecture bars adding up persons' tallies.]
+
+`code_rewrite.md` also cites a reading of the director's private strife document (`strife_coverage.md`); it is not in this public repository.
 
 ## What this changes in `engine/season/`
 

@@ -34,6 +34,7 @@ from itertools import chain
 from typing import Any, Callable, NamedTuple, Optional
 
 from engine.dice_engine import fmath
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
 from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
@@ -380,6 +381,15 @@ def _believed_chance(p: Person, c: Candidate, odds: Callable) -> Optional[float]
     bands (nothing a chance can price) and for the query's own `None` (a factor he cannot know)."""
     bands = _writing_bands(c)
     if bands is None:
+        return None
+    return odds(Act(f"odds:{c.verb}", p.id, c.verb, payload=_payload_of(c), via=seat_of(p, c)), bands)
+
+
+def chance_well(p: Person, c: Candidate, odds: Callable) -> Optional[float]:
+    """v19 REFUSALS: THE CHANCE A PLAYER IS SHOWN, of doing it WELL: `_believed_chance` over the writing bands less `Failure`, which writes what a lost attempt costs and is not doing it.
+    The chooser still weighs by every writing band (`odds_weight`), which the coordinator holds (it would move twelve verbs' choices)."""
+    bands = tuple(b for b in (_writing_bands(c) or ()) if b != DEGREE_LABEL[Degree.FAILURE])
+    if not bands:
         return None
     return odds(Act(f"odds:{c.verb}", p.id, c.verb, payload=_payload_of(c), via=seat_of(p, c)), bands)
 

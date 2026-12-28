@@ -653,9 +653,13 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
 def board_lines(w: World, pid: str) -> list:
     """The board's lines for `pid`, printed before each stretch's offered acts: `play_surface.board(w.persons[pid], w.fixtures)` rendered one line a row (a `dossier` row, the suspects
     line, a held document). A person the world no longer holds has no board. It prints what he holds and nothing of the world's truth (A-49): a claim's own fields, its support
-    and the ids of his claims that disagree with it."""
+    and the ids of his claims that disagree with it. The first line is the map's (`world_q.material_map`, v19 MATERIALS):
+    fixed levels, and for the holder of the land whether its smithy can get iron now."""
     p = w.persons.get(pid)
     lines: list = []
+    where = None if p is None else world_q.material_map(w, pid)
+    if where:
+        lines.append(where)
     for x in [] if p is None else board(p, w.fixtures):
         if x["kind"] == "claim":
             row = x["row"]

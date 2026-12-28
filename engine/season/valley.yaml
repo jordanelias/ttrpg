@@ -2,8 +2,8 @@
 #
 # ⚠⚠ A TEST FIXTURE, NOT CANON. It names no place or person from `canon/`. Every id and number below is
 # `[ASSUMPTION; medium; Jordan to correct; revert: edit the row]`, sized so the settlement layer BINDS inside a few
-# seasons and a reader can hold the whole world: a field town (grain), a harbour town (salt, a little grain), a seam
-# village (ore and timber, no food); cohorts of weight 4, 3, 2 within each place's dwellings (5, 4, 3); a granary at the
+# seasons and a reader can hold the whole world: a field town (grain), a harbour town (salt, a little grain), a hill
+# village (no food); cohorts of weight 4, 3, 2 within each place's dwellings (5, 4, 3); a granary at the
 # territory rung holding what the village lacks; one territory seat (`remit: [issue]`, so `transfer` and `requisition`
 # are his `via` it) whose holder lives at the field town; two residents with ends of their own.
 #
@@ -17,7 +17,7 @@ territory: {id: terr_valley}
 settlements:       # the fields and the granary open at three seasons' grain: the first harvest is in the third season (v19 FIELDS); the harbour stays short
   - {id: set_field,   sites: [field, field],  dwellings: 5, stores: {grain: 240, salt: 6}}
   - {id: set_harbour, sites: [harbour],       dwellings: 4, stores: {grain: 10, salt: 30}}
-  - {id: set_seam,    sites: [seam],          dwellings: 3, stores: {ore: 50, timber: 10}}
+  - {id: set_seam,    sites: [],              dwellings: 3, stores: {}}
 granary: {rung: terr_valley, stores: {grain: 48, salt: 8}}
 cohorts:
   - {rung: set_field, weight: 4}

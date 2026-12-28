@@ -153,7 +153,8 @@ def test_lb2b_a_duke_is_not_reached_by_a_crossing_in_his_purview_that_nobody_wit
     present to witness must reach nobody's ledger, and therefore raise no question for him, no
     matter how wide his purview is. `01` §A.4.4: `reach` is applied to `p.ledger` and nothing else,
     and `observers_for` is untouched -- unaware `reach` exists at all."""
-    w = P.tiny_world(P.DEFAULT_FIXTURES.sweep("wear_per_season", {**P.DEFAULT_FIXTURES.get("wear_per_season"), "seam": 10}))      # v19 FIELDS: nothing built wears, so the clock is planted
+    w = P.tiny_world(P.DEFAULT_FIXTURES.sweep("wear_per_season", {**P.DEFAULT_FIXTURES.get("wear_per_season"), "harbour": 10}))   # v19 FIELDS: nothing built wears, so the clock is planted
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): the worn Site is a harbour at its `fishing` floor where it was a seam at its `surface_gleaning` floor.
     duke = w.persons["p_high"]
     assert w.offices["off_duke"].rung == "D"
     assert "D" in world_q.reach(w, duke), (
@@ -163,8 +164,8 @@ def test_lb2b_a_duke_is_not_reached_by_a_crossing_in_his_purview_that_nobody_wit
     assert not world_q.presence(w, "D"), (
         "the fixture now puts somebody at D; this site would then be witnessed and the test would "
         "not be exercising the unwitnessed case")
-    floor = w.fixtures.get("band_floors")["seam"]["surface_gleaning"]
-    w.sites["s_lb2b"] = Site("s_lb2b", "D", "seam", condition=floor + 5)
+    floor = w.fixtures.get("band_floors")["harbour"]["fishing"]
+    w.sites["s_lb2b"] = Site("s_lb2b", "D", "harbour", condition=floor + 5)
 
     w.step = Step.MATTER
     evs = SeasonDriver(w).matter(mint_token(w, WriteClass.MATTER), [])

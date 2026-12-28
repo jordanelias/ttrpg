@@ -136,6 +136,7 @@ Counting acts in one arm shows nothing.
 - **For Jordan to correct.** Two seasons as the line.
 
 ### ORDERS · track: orders · L
+**Amended in part 11, section 2** (`ED-WR-0121`).
 **The chain: a lord gives an order; the person ordered obeys, refuses, reads it otherwise or says nothing; the lord
 learns which; something follows.**
 - **Notice.** An order says what it orders: go, send, mend, attend, muster, hold. "Your decree was ignored" is said
@@ -318,6 +319,7 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
 - **Rows.** `WAR-034`, `WAR-078`, `WAR-080`, `WAR-081`, `WAR-108`, `WAR-128`. **Moves:** yes.
 
 ### DUELS · track: battle, the second session, after ARMS · M
+**Amended in part 11, section 2** (`ED-WR-0121`).
 - **Notice.** A decided duel closes the quarrel it was fought over, and those who saw it remember who won. The odds
   shown before a fight say when one side would be beaten down and live. A challenge is laughed off only for a reason,
   and whether the call-out lands decides whether the duel happens. A challenge closes, and reads as declined,
@@ -397,6 +399,7 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
   reached.
 
 ### ARGUMENT · track: talk · M
+**Amended in part 11, section 2** (`ED-WR-0121`).
 - **Notice.** Winning an argument moves the listener on the thing argued and on the want the speech appealed to, and
   on nothing else. The loser no longer drifts toward the winner, and remembers. What a person believes their chance
   to be depends on who they are and whom they face. A first lesson in arguing or fighting changes the next argument
@@ -413,6 +416,7 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
 - **Rows.** `KNOW-001`, `KNOW-003`, `KNOW-004`, `KNOW-022`, `KNOW-045`, `KNOW-069`, `CHO-010`. **Moves:** yes.
 
 ### TELLING · track: talk, after ARGUMENT · M
+**Amended in part 11, section 2** (`ED-WR-0121`).
 - **Notice.** When someone tells you something, it is mostly something you did not know. What you were told you can
   pass on, and it weakens as it goes. The histories written for the cast come up in talk. News that one person tells
   another can become the matter they act on.
