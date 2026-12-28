@@ -34,7 +34,7 @@ from ..data.rosters import (DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, B
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
-from ..data.geography import geography, ruins
+from ..data.geography import geography, ruins, town_of
 from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
 from ..loop.effects_information import _addressed
@@ -1343,21 +1343,22 @@ def seed_stores(w: World, geo: dict) -> None:
         no key."""
     draw = subsistence_draw(w)
     seasons = w.fixtures.get("granary_seasons")
-    for sid in geo["settlements"]:
-        srid = settlement_rung_id(sid)
+    for sid, row in geo["settlements"].items():
+        # v19 PROVINCES: each entry is reckoned by its own ground and its own mouths, as it was; what a place makes and its granary row's arithmetic are kept in its town's store.
+        own, srid = settlement_rung_id(sid), settlement_rung_id(town_of(sid, geo))
         made: dict = {}          # a year's harvest of a grown kind, a season's of any other
         for site in sorted(w.sites.values(), key=lambda s: s.id):
-            if site.rung == srid:
+            if site.id.startswith(f"s_{_slug(sid)}_"):
                 for k, n in (SITE_YIELD.get(site.kind) or {}).items():
                     made[k] = made.get(k, 0) + n
         if made:
-            w.rungs[srid].stores = dict(made)
+            stores = dict(w.rungs[srid].stores or {})
+            w.rungs[srid].stores = {**stores, **{k: stores.get(k, 0) + n for k, n in made.items()}}
         t = treasury_above(w, srid)
         if t is None:
             continue
-        places = [settlement_rung_id(p) for p, row in geo["settlements"].items() if row.get("place_of") == sid]
-        beneath = [demanded(w, p, draw) for p in places]          # v19 PROVINCES: a town's want is its own; each place's granary is its own row
-        for k, want in demanded(w, srid, draw).items():
+        beneath = [demanded(w, settlement_rung_id(p), draw) for p, other in geo["settlements"].items() if other.get("place_of") == sid]
+        for k, want in demanded(w, own, draw).items():
             want -= sum(d.get(k, 0) for d in beneath)
             owed = seasons * max(0, want - made.get(k, 0) // (len(SEASONS_OF_YEAR) if k in GROWN_KINDS else 1))
             duchy = next((r for r in ancestry(w, t)[1:] if w.rungs[r].kind == "duchy"), None) if w.rungs[t].kind == "territory" else None
@@ -1950,7 +1951,9 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         for k in endowment_for(w.fixtures, sid, geo["settlements"][sid]["territory"]):
             minted[k] = minted.get(k, 0) + 1
             s_id = f"s_{_slug(sid)}_{k}" if minted[k] == 1 else f"s_{_slug(sid)}_{k}_{minted[k]}"
-            w.sites[s_id] = Site(s_id, settlement_rung_id(sid), k,
+            # v19 PROVINCES: a place's producing ground is its town's (its food and iron go to the town's store, which its own people draw from up the ladder); what yields nothing stays at the place.
+            ground = town_of(sid, geo) if k in SITE_YIELD else sid
+            w.sites[s_id] = Site(s_id, settlement_rung_id(ground), k,
                                  condition=w.fixtures.get("condition_scale"))
 
     # -- a dwelling per hearth, at the hearth (`ED-SE-0055`) -----------------------------------

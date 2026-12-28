@@ -200,13 +200,13 @@ planned_works:
   # its own position, re-pin and J-4 re-measure] The Duke of Valorsmark founds a hearth at Auerheim,
   # the Valorsmark town he lives in (`b_s_002_cottage`); Auerheim's own harbour pays the grain stake.
   - {id: works_hearth_auerheim, kind: works, plan: hearth, at: {community: "S-002"},
-     rung: {community: "S-002"}, master: off_duke_valorsmark, terms: 3}
+     rung: {settlement: "S-001"}, master: off_duke_valorsmark, terms: 3}
   # [ASSUMPTION; medium; Jordan to correct; revert: option (A), a works-declaring operand or verb with
   # its own position, re-pin and J-4 re-measure] The Lord Steward, who lives at the Royal Court
   # (`b_s_001_court`), builds a dwelling there. It needs wood, which T1 has enough of (v19 MATERIALS, `works_needs.dwelling`); nothing is paid. The works' rung stays S-008,
   # a Crown settlement in T3 [ASSUMPTION; medium; Jordan to correct; revert: `rung: {settlement: "S-001"}`].
   - {id: works_dwelling_court, kind: works, plan: dwelling, at: {hearth: "S-001:court"},
-     rung: {community: "S-008"}, master: off_lord_steward, terms: 3}
+     rung: {settlement: "S-007"}, master: off_lord_steward, terms: 3}
   # ---- PROVISIONAL-CONTENT (lane L3, economy/places/roads; hole rows H-1671 .. H-1673). Three works the shipped `ground`
   # world can carry out, so `build`/`found` reach their effect instead of `build.refused` (`clause:write`).
   #
