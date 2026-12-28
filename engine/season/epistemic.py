@@ -776,16 +776,17 @@ def _lords_of(w: "World", place: str, at: int, taker: str, side: Optional[str] =
     """WHOSE `place` WAS when it was taken at tick `at`, and who judges there, `taker` aside: the holders of the nearest rung above it (or itself) that has any -- a town has no hold of its own,
     and the lord of the land governs it -- and the Lord of its territory, who holds the seat there that grants `determine` (ED-FA-0106: a plea is judged there before it climbs). Edges the deed
     itself closed (a razing closes the town's own `contain`) still count."""
+    edges = [t for t in w.tenures if t.until in (None, at)]        # read once: `World.tenures` rebuilds on every read
+    holds = [t for t in edges if t.kind == "hold" and t.subject != taker]
     rung, seen, land, judge = place, set(), set(), set()
     while rung is not None and rung not in seen:
         seen.add(rung)
-        held = [t for t in w.tenures if t.kind == "hold" and t.until in (None, at) and t.subject != taker]
         if not land:
-            land = {t.subject for t in held if t.object == rung}
+            land = {t.subject for t in holds if t.object == rung}
         if (r := w.rungs.get(rung)) is not None and r.kind == "territory":
-            judge = {t.subject for t in held if BENCH_BASIS in t.granted_acts and (seat := w.offices.get(t.object)) is not None and seat.scope_rung == rung
+            judge = {t.subject for t in holds if BENCH_BASIS in t.granted_acts and (seat := w.offices.get(t.object)) is not None and seat.scope_rung == rung
                      and (side is None or world_q.seat_faction(w, t.object) != side)}       # `petition_venue`'s reading of a court; the taker's own side judges nothing against them
-        rung = next((t.object for t in w.tenures if t.kind == "contain" and t.subject == rung and t.until in (None, at)), None)
+        rung = next((t.object for t in edges if t.kind == "contain" and t.subject == rung), None)
     return land | judge
 
 
@@ -804,15 +805,15 @@ def told_of(w: "World", e) -> frozenset:
         for bound in (b for d in dead for b in w.estates.get(d, {}).get("bound", ())):
             held = world_q.hold_force(w, bound) if bound in w.offices else None
             out.add(held.subject if held is not None else bound)
-    elif e.kind in TAKEN_KINDS and (place := taken_place(w, e)) is not None:
+        out -= dead
+    elif (place := taken_place(w, e)) is not None:
         act = causing_act(w, e)
-        dead = {act.actor}
-        out = _lords_of(w, place, e.emitted_at, act.actor, world_q.seat_faction(w, act.via) if act.via is not None else None)
         if e.kind in ("field.unopposed", "army.arrived", "field.won") and act.via is not None and world_q.field_defender(w, act.via, place) is None:
-            out = set()      # a march by leave, or onto the marcher's own side (a relief too), takes nothing
+            return frozenset()      # a march by leave, or onto the marcher's own side (a relief too), takes nothing
+        out = _lords_of(w, place, e.emitted_at, act.actor, world_q.seat_faction(w, act.via) if act.via is not None else None)
     else:
         return frozenset()
-    return frozenset(p for p in out - dead if p in w.persons and not w.persons[p].is_cohort)
+    return frozenset(p for p in out if p in w.persons and not w.persons[p].is_cohort)
 
 
 def quarrel_heir(w: "World", e) -> tuple:

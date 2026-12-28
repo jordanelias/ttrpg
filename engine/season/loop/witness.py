@@ -1177,7 +1177,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # B38.05 (`20_NARRATIVE_C` edit 2): WHO HOLDS THE SEAT OR RUNG AN EVENT'S `hold` CHANGE OPENED OR CLOSED, per Event, read once before the parallel map (it reads `w.tenures`). `{}` at
     # `deposit_holder off` (the control): nothing below deposits a holder.
     held_news = {eid: news for eid, (_held, news) in holders.items()}
-    taken_up = {e.id: got for _p, e, _c in fan if e.kind == PERSON_DIED and (got := quarrel_heir(w, e))}      # AFTERMATH (v19): read before the parallel map
+    taken_up = {e.id: got for e in {e.id: e for _p, e, _c in fan}.values() if (got := quarrel_heir(w, e))}      # AFTERMATH (v19): read before the parallel map
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:
@@ -1283,9 +1283,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # the Event, or None)` for each seat or rung a `hold` change of it opened or closed (`epistemic.hold_holder_news`), at the Event's own source, refraction and confidence -- so a told
         # succession is hearsay and can be disbelieved, and a person the Event's deposit does not reach (`fan`, the notice draw's Failure among them) keeps the holder he had until a claim lands
         # (`person_q.believed_holder`, AX-7). A governor reached by purview for a read (`only`) gets the reads alone.
-        if (got := taken_up.get(e.id)) is not None:        # AFTERMATH (v19): word of the death brings the dead's quarrel to whoever takes it up
-            for k, (about, what, value) in enumerate(c for heir, claims in got if heir == pid for c in claims):
-                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"quarrel:{e.id}:{k}"), pid, about, what, value, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)      # untraced: a chained blow names nobody
+        # AFTERMATH (v19): word of the death brings the dead's quarrel to whoever takes it up
+        for k, (about, what, value) in enumerate(c for heir, claims in taken_up.get(e.id, ()) if heir == pid for c in claims):
+            _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"quarrel:{e.id}:{k}"), pid, about, what, value, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)      # untraced: a chained blow names nobody
         if only is None:
             for n, (obj, holder) in enumerate(held_news.get(e.id, ())):
                 hc = Claim(H(w.world_seed, w.tick, pid, f"held_by:{e.id}:{n}"), pid, obj, HELD_BY_PREDICATE, holder, w.tick, src, conf, "own", e.day, doer=doer)
