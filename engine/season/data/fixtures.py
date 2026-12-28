@@ -1465,7 +1465,7 @@ DEFAULT_FIXTURES = Fixtures(
     # B26.13 (`14_VERBS_MATERIAL_E` §3): `reconstruct` LEAVES THE HOLD. Its winning bands deposit the conclusion to its maker (`loop/witness.py`, a `concluded:<kind>` claim in his
     # ledger, the act's product), and it forms only where his own ledger names a doer (`decision/options.py::opening_set` declines a subject with no conclusion), so no formed act is a
     # still scene. [ASSUMPTION; medium; Jordan to correct: a ledger deposit counts as the product B26.06's rule asks for; revert: add `reconstruct` back.]
-    withheld_verbs=("thread_read",),   # `H-156`, swept ("thread_read",) (SHIPPED; v19 MATERIALS deleted `craft`) / ("destroy_record", "reconstruct", "thread_read") (control: the burning held out, B26.09's state); was B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2
+    withheld_verbs=("thread_read", "vote"),   # `H-156`, swept ("thread_read",) (SHIPPED; v19 MATERIALS deleted `craft`) / ("destroy_record", "reconstruct", "thread_read") (control: the burning held out, B26.09's state); was B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2
     # `H-356` (v11 CR-55). HOW MANY SEASONS AFTER ITS OWN A DOCKET ITEM MAY BE HELD BEFORE MATTER LAPSES IT
     # (`matter.lapsed`, `loop/matter.py`; age read off the item's docketing Event or Date by
     # `queries/world_q.py::lapsing_items`, nothing stored). An item whose party has died, whose venue

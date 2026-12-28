@@ -275,6 +275,9 @@ sentences:
   motion.carried: "{who} carried a motion against {whom}"
   motion.failed: "{who}'s motion failed, and {whom} is named in it"
   motion.refused: "{who} could not bring a motion against {whom}"
+  vote.for: "{who} voted to move against {whom}"
+  vote.against: "{who} voted to keep {whom} in place"
+  vote.refused: "{who} had no vote on {whom}"
   plot.declined: "{whom} would not join {who}'s plot"
   plot.joined: "{whom} joined {who} in a plot"
   plot.laid: "{who} laid a plot touching {whom}"
@@ -436,6 +439,8 @@ reasons:
 
 # The occasion an act answered, by its name (`rosters.yaml: occasion_answers`), each a clause after "because". Told only where no line above already says what led to it.
 occasions:
+  ripe: "a holder could be called to account"
+  carried: "a motion had carried"
   vacancy: "the seat stood empty"
   writ: "an order lay on them"
   holding: "the holding was still to be settled"

@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from ..data.days import FIRST_DAY, MET, NO_END, WORK, YES, day_after, day_from, due_day, stretch_days
+from ..data.days import REPLY
 from ..data.matrix import Step
 from ..data.rosters import APPROACH_LAPSED
 from ..queries import world_q
@@ -227,18 +228,24 @@ def fall_due(self, token: Token, day: int) -> tuple:
 
 
 def _motions(w, day: int) -> list:
-    """v19 MOTION: the Scene of each motion named for `day`: its mover's second `motion` act, which counts it (`_eff_motion`). One whose mover is dead, held or out of the plot lapses: nothing
-    is counted and the plot stays open. The act has no `form`, so it spends none of his five."""
+    """v19 MOTION: the Scene of each motion named for `day`: a `vote` act by each person there who takes a side, his own deed, told to the one it is against, then the mover's second
+    `motion` act, which counts them (`_eff_motion`). One Scene, so the votes are folded before the count. One whose mover is dead, held or out of its plot, or whose holder has
+    left the seat, lapses: nothing is counted. A vote is a `REPLY` and the count has no `form`, so neither spends anybody's five."""
     out = []
     for did, d in w.dates.items():
         if not d.get("motion") or (d["due_at"], due_day(d)) != (w.tick, day):
             continue
-        mover, plot = w.persons.get(d["caller"]), w.propositions[d["motion"]]
-        if mover is None or in_custody(mover.tenures) or world_q.plot_joined(w, mover, plot.subject) is None:
+        mover, holder = w.persons.get(d["caller"]), d["against"]
+        if mover is None or in_custody(mover.tenures) or world_q.motion_record(w, d["seat"], holder) is None:
+            continue
+        if d["motion"] in w.propositions and world_q.plot_joined(w, mover, holder) is None:
             continue
         sid = H(w.world_seed, w.tick, mover.id, f"scene:motion:{did}")
-        act = Act(H(w.world_seed, w.tick, mover.id, f"act:motion:{did}:count"), mover.id, "motion", payload={"subject": plot.subject, world_q.MOTION_KEY: did}, scene=sid, day=day)
-        out.append(Scene(sid, mover.id, [act], day=day))
+        acts = [Act(H(w.world_seed, w.tick, pid, f"act:vote:{did}"), pid, "vote", payload={"subject": holder, "side": side, world_q.MOTION_KEY: did},
+                    scene=sid, day=day, form=REPLY, sent_to=holder)
+                for pid in d["called"] if pid in w.persons and world_q.motion_present(w, pid, did) and (side := world_q.motion_side(w, pid, did))]
+        acts.append(Act(H(w.world_seed, w.tick, mover.id, f"act:motion:{did}:count"), mover.id, "motion", payload={"subject": holder, world_q.MOTION_KEY: did}, scene=sid, day=day))
+        out.append(Scene(sid, mover.id, acts, day=day))
     return out
 
 

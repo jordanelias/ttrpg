@@ -1829,6 +1829,7 @@ rosters:
       # `commit` left this class at B28.08 (S1-D §4): giving one's word is drawn (a `graded_tasks` route), and a row is exactly one class.
       # `oblige` left this class at B25.04 (S2B §4, U-6): swearing to a seat is drawn (`contests: "a standing"`), and a row is exactly one class.
       motion:           {why: "v19 MOTION: a day is named and later counted; who is for it is who turns up, and nothing is rolled"}
+      vote:             {why: "v19 MOTION: a person says which side they are on; nothing is rolled"}
       convene:          {why: "a sitting is scheduled; what it decides is its members' acts [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       dispatch:         {why: "an order is sent; its addressee's compliance is his act [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       declare:          {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write; a declaration opens a war and moves no one's body, holding or stores (B21b.11) [ASSUMPTION: the producer's sentence]"}
@@ -5807,7 +5808,7 @@ rosters:
     recall:      {answered_by: [revoke]}
     # v19 MOTION: A MOTION CARRIED AGAINST A HOLDER HE MAY STRIP (`world_q.motions_to_act_on`): `revoke` answers it, undrawn. [ASSUMPTION; Jordan to correct; revert: delete the row]
     carried:     {answered_by: [revoke]}
-    # v19 MOTION: HIS PLOT OUTNUMBERS THE HOLDER'S SWORN PEOPLE (`Ripe`): `motion` answers it.
+    # v19 MOTION: HE MAY BRING A MOTION AGAINST A HOLDER (`Ripe`, `world_q.motions_open`): `motion` answers it.
     ripe:        {answered_by: [motion]}
     # PROMPTS/8 (v17 part 3 §6; change 17): PEACE OFFERED. `peace_offered` (`world_q.peace_offered`: a war of his own commit on which he holds an offer of peace, or has heard
     # one accepted) is answered by `release`, leaving his side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
@@ -6600,6 +6601,8 @@ tables:
         not by pursuit (the retired pursuit-cells draft's §3.6, §7.4; G-1, [medium;
         Jordan to correct]). `corpus_run`'s RANKING counts only candidates whose verb has a celled
         axis, so a `tell` is neither a tie nor a discrimination there.
+      vote: >-
+        v19 MOTION: nobody chooses it (`Fixtures withheld_verbs`), so it has no verb cell; how each side is JUDGED is its two `deed:` cells.
       motion: >-
         v19 MOTION: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above): no source gives a motion a lean on any axis; it is worth what the occasion `ripe` is worth. Revert: the
         seven cells, IN-08's method.
@@ -6693,6 +6696,8 @@ tables:
         "deed:citation.lapsed": 0.3   # R04.c3 B28.33 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its two twins] the party lets a court's summons lapse unanswered -- a defiance by omission, judged LIGHTLY against him: `deed:challenge.declined`'s 0.3, on the side of `evade / defy`'s cell; doer the party (`world_q.citation_lapsed_by`); without a cell it would read `open_case`'s own and judge him as the man who opened the case
         establish:      -0.7    # carried: founding an office adds a rung to the ladder that was not there
         revoke:         -0.7    # carried: an officeholder unmaking a subordinate's standing; rank exercised
+        "deed:vote.for": 0.9   # v19 MOTION [ASSUMPTION; content; Jordan to correct]: `evade / defy`'s cell
+        "deed:vote.against": -0.6   # v19 MOTION [ASSUMPTION; content; Jordan to correct]: `comply`'s cell here
         issue:          -0.6    # carried: a dispensation is a remit reaching the executors named in scope
         warrant:         -0.6    # S-R04.c3.02: `issue`'s cell, a writ whose terms is the accused
         comply:         -0.6    # carried: obeying a dispensation's terms is literal deference to the issuer
@@ -6805,6 +6810,8 @@ tables:
         move:           null
         petition:       null
         revoke:         null
+        "deed:vote.for": 0.5   # v19 MOTION [ASSUMPTION; content; Jordan to correct]: `evade / defy`'s cell
+        "deed:vote.against": -0.3   # v19 MOTION [ASSUMPTION; content; Jordan to correct]: `oblige`'s cell
         speak:          null
         examine:        null
         thread_read:    null
@@ -7008,6 +7015,7 @@ tables:
         open_case:      null
         petition:       null
         revoke:         null
+        "deed:vote.against": -0.3   # v19 MOTION [ASSUMPTION; content; Jordan to correct]: `oblige`'s cell
         speak:          null
         succeed:        null
         examine:        null
@@ -7174,6 +7182,8 @@ tables:
         petition:       null
         release:        null
         revoke:         null
+        "deed:vote.for": 0.7   # v19 MOTION [ASSUMPTION; content; Jordan to correct]: `evade / defy`'s cell
+        "deed:vote.against": -0.3   # v19 MOTION [ASSUMPTION; content; Jordan to correct]: `oblige`'s cell
         speak:          null
         succeed:        null
         examine:        null

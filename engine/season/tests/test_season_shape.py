@@ -2894,7 +2894,7 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
         "compliance.deferred", "compliance.failed", "defiance.failed", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
-        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined",
+        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined", "vote.for", "vote.against",   # v19 MOTION: each side of a vote is judged by its own `deed:` cells
             "person.taken"}, (       # WOUNDS: its three cells are 0.0: being taken is no deed of the one taken
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
@@ -7571,7 +7571,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # arm, once a document is in his hand. DERIVED FROM THE FIXTURE AND THE CELL.
     WALK_HELD: frozenset = (frozenset(v for v, r in VERB_TABLE.items()
                                       if r.requires_typed is not None and "held_by" in r.requires_typed.stems())
-                            | frozenset(w.fixtures.get("withheld_verbs")))
+                            | frozenset(v for v in w.fixtures.get("withheld_verbs") if VERB_TABLE[v].requires_typed is not None))     # v19 MOTION: `vote` is withheld and untyped, and this walk is of typed rows
     # v11 CR-87: `fight` forms only on a subject the person holds a context of violence against (`rosters.yaml:
     # violence_contexts`), and `p_low` holds none on this question. The walk is about BINDING, not formation, so it is read
     # with the block emptied and `fight` stays in it (an exclusion would drop the one combat row from the binding check).
@@ -9204,7 +9204,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # 64 -> 65, `lie` (v11 CR-27, re-recorded at the B10-13 pin commit, P15), contested (`a standing`, `tell`'s prize; the contested
     # set above moves with it), a re-record.
     # FIXTURE EDIT, NAMED (v19 MATERIALS): `craft` is deleted, 75 -> 74.
-    assert len(VERB_TABLE) == 75, len(VERB_TABLE)    # v19 MOTION: `motion`, 74 -> 75. S-R04.c3.02: `warrant`, B23.04: `seize_place`, B38.84: `riot`, 72 -> 75. B25.19: 71 -> 72 (the `tie / knot` row splits into `tie`, contested, and `knot`, declined; the contested set above gains `tie`). B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
+    assert len(VERB_TABLE) == 76, len(VERB_TABLE)    # v19 MOTION: `motion`, 74 -> 75, and `vote`, 75 -> 76. S-R04.c3.02: `warrant`, B23.04: `seize_place`, B38.84: `riot`, 72 -> 75. B25.19: 71 -> 72 (the `tie / knot` row splits into `tie`, contested, and `knot`, declined; the contested set above gains `tie`). B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
     # AND THE SIX ARE SIX, not a row that says six. This is the half of the pin that the old
     # count could not express: a table carrying the placeholder passed `== 32` while no act in it
     # could be formed, and `runs/CASELOG_NPC.md:64` reported the same case as a blocked one.
@@ -9407,7 +9407,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
         assert v not in contested and v not in drawn, f"the bookkeeping row {v!r} is graded"
         checked += 1
     # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs). `pardon` rejoined it undrawn (v17 L6 (ED-FA-0080)).
-    assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "motion", "open_case", "pardon", "petition"}, sorted(BOOKKEEPING_VERBS)
+    assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "motion", "open_case", "pardon", "petition", "vote"}, sorted(BOOKKEEPING_VERBS)
     # Planted: a writing row in no class is refused at load (the loader's class refusal, 18-A gate 6).
     unclassed = next(v for v in BOOKKEEPING_VERBS if VERB_TABLE[v].writes)
     msg = _load(BOOKKEEPING_VERBS={v: r for v, r in BOOKKEEPING_VERBS.items() if v != unclassed})

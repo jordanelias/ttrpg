@@ -10,7 +10,8 @@ from engine.season.loop.effects_information import _commit_edge, _mint_utterance
 from engine.season.queries import world_q as Q
 from engine.season.queries.person_q import ledger_names
 from engine.season.state import gate
-from engine.season.state.carriers import Act, Tenure
+from engine.season.epistemic import Seen
+from engine.season.state.carriers import Act, Claim, Tenure
 
 from ._gov_fixtures import see as _saw
 from .test_in53_vacancy_need import _formed
@@ -154,3 +155,92 @@ def test_a_motion_outnumbered_by_the_sworn_fails_and_the_holder_knows_them():
     assert Q.motion_record(w, SEAT, HOLDER) not in w.records and not Q.motion_carried(w, SEAT)
     outsiders = (p for p in w.persons.values() if p.id not in (BRINGER, BACKER, *SWORN))
     assert any(c.subject == BACKER and c.predicate == "motion.failed" for p in outsiders for c in p.ledger), "his name did not get out"
+
+
+# -- part 3: the King is called to account ------------------------------------------------------------------------------------------------------------------------------
+CROWN = "off_king"
+
+
+def _reign():
+    """A realm, its King, its Confessor and two members of Parliament; the first of them has seen the King wound him."""
+    w = build_realm(0)
+    holder = lambda seat: next(p for p in sorted(w.persons) if any(t.object == seat for t in w.seat_holds(p)))
+    king, confessor = holder(CROWN), holder("off_confessor")
+    members = [p for p in Q.members_of(w, Q.PARLIAMENT) if p not in (king, confessor)]
+    return w, king, confessor, members
+
+
+def _wronged(w, who, by):
+    """`who` has seen `by` wound him."""
+    _saw(w, who, by, w.tick)
+    w.persons[who].ledger.append(Claim(f"c_blow_{who}", who, who, "body.changed", True, w.tick, "firsthand", 100, "own", 0))
+    w.persons[who].ledger.append(Claim(f"c_hand_{who}", who, who, "seen", Seen(stratum="contested_physical", who=by), w.tick, "firsthand", 100, "own", 0))
+
+
+def _offered(w, who, king):
+    return any(c.verb == "motion" and c.subject == king for q in Q.questions_for(w, w.persons[who]) for c in _formed(w, who, q))
+
+
+def _move(w, mover, king, name="m1"):
+    return _fold(w, Act(name, mover, "motion", payload={"subject": king}, day=1, form="wrote", sent_to=king))
+
+
+def _strip(w, confessor, name):
+    return _fold(w, Act(name, confessor, "revoke", payload={"subject": CROWN}, via="off_confessor"))
+
+
+def test_a_wronged_member_of_parliament_moves_against_the_king_with_no_plot():
+    w, king, _confessor, members = _reign()
+    who = members[0]
+    assert not _offered(w, who, king), "control: no wrong, no motion"
+    assert [e.kind for e in _move(w, who, king, "m0")[1]] == ["motion.refused"]
+    _wronged(w, who, king)
+    assert Q.plot_joined(w, w.persons[who]) is None and _offered(w, who, king)
+    assert [e.kind for e in _move(w, who, king)[1]] == ["date.scheduled"]
+    (date,) = _motions(w)
+    assert date["against"] == king and date["seat"] == CROWN and king in date["called"] and set(date["called"]) >= set(Q.members_of(w, Q.PARLIAMENT))
+    _wronged(w, members[1], king)
+    assert [e.kind for e in _move(w, members[1], king, "m2")[1]] == ["motion.refused"], "a second motion while one is named"
+
+
+def test_each_vote_is_a_named_deed_that_reaches_the_king_and_a_carried_motion_lets_the_confessor_strip_him(monkeypatch):
+    drawn = []
+    real = SeasonDriver._contest
+    monkeypatch.setattr(SeasonDriver, "_contest", lambda self, *a, **k: drawn.append(a[2].id) or real(self, *a, **k))
+    control, king, confessor, _ = _reign()
+    assert [e.kind for e in _strip(control, confessor, "a_control")[1]] == ["revoke.no_resolution"] and drawn == []
+    w, king, confessor, members = _reign()
+    for who in members:
+        _wronged(w, who, king)
+    seats = {t.object for t in w.seat_holds(king)}
+    d, _ = _move(w, members[0], king)
+    _to_the_count(d, w)
+    votes = [e for e in w.log if e.kind in ("vote.for", "vote.against")]
+    voters = {w.acts.get(e.causes[0]).actor for e in votes}
+    assert voters and voters <= set(members) and king not in voters
+    assert [e.kind for e in w.log if e.kind.startswith("motion.")] == ["motion.carried"]
+    for _ in range(3):
+        if Q.motions_to_act_on(w, w.persons[confessor], ledger_names(w.persons[confessor].ledger)):
+            break
+        d.season(lambda me, v, s, b: [], None)
+    heard = {c.subject for c in w.persons[king].ledger if c.predicate == "vote.for"}
+    assert heard & voters, "who voted never reached the man it was against"
+    assert any(c.verb == "revoke" and c.subject == CROWN for q in Q.questions_for(w, w.persons[confessor]) for c in _formed(w, confessor, q))
+    assert [e.kind for e in _strip(w, confessor, "a_strip")[1]] == ["tenure.closed"] and drawn == []
+    assert {t.object for t in w.seat_holds(king)} == seats - {CROWN} and seats - {CROWN} and king in w.persons
+
+
+def test_a_motion_parliament_does_not_carry_leaves_the_king_seated_and_bars_the_mover():
+    w, king, confessor, members = _reign()
+    mover, sworn = members[0], members[1:4]
+    _wronged(w, mover, king)
+    for who in sworn:
+        w.add_tenure(Tenure(f"t_sworn_{who}", who, CROWN, "oblige", since=w.tick))
+    d, _ = _move(w, mover, king)
+    _to_the_count(d, w)
+    assert [e.kind for e in w.log if e.kind.startswith("motion.")] == ["motion.failed"]
+    assert {w.acts.get(e.causes[0]).actor for e in w.log if e.kind == "vote.against"} >= set(sworn)
+    assert any(t.object == CROWN for t in w.seat_holds(king)) and not Q.motion_carried(w, CROWN)
+    assert [e.kind for e in _strip(w, confessor, "a_strip")[1]] == ["revoke.no_resolution"]
+    assert any(r == mover and v < 0 for r, v, _ in w.persons[king].stance)
+    assert not _offered(w, mover, king), "the same mover, that season or the next"

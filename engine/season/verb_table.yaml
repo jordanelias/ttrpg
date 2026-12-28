@@ -110,6 +110,7 @@ reach:
   pardon:           {how: writing, days: 0, small: false}
   petition:         {how: writing, days: 0, small: false}
   motion:           {how: writing, days: 0, small: false}
+  vote:             {how: writing, days: 0, small: false}
   revoke:           {how: writing, days: 0, small: false}
   succeed:          {how: writing, days: 0, small: false}
   recruit:          {how: writing, days: 0, small: false}
@@ -2334,8 +2335,8 @@ verbs:
     brute:       "own"
     brute_note:  "v19 MOTION: it is counted on a named day, never rolled."
     referent_class: Ripe
-    referent_class_note: "v19 MOTION: the target of a plot the asker is in that outnumbers the holder's sworn people and has no motion named (`queries/world_q.py::questions_for`)."
-    requires:    "the actor is in a live plot against the man named, and no motion of it is still to be counted; to count it, its day is today"
+    referent_class_note: "v19 MOTION: a holder the asker may bring a motion against (`queries/world_q.py::motions_open`): the target of their ripe plot, or whoever holds a seat only Parliament can move against who has wronged or not heard them."
+    requires:    "the actor may bring a motion against the man named (a live plot, or a member of Parliament he has wronged or not heard) and none is still to be counted; to count it, its day is today"
     requires_typed: none
     requires_typed_note: "v19 MOTION: the grammar has no cell for a commit to a plot, nor for a Date still to be counted; `loop/predicates.py::_req_motion` owns it."
     writes:      ["Date.due_at", "ConveningCondition.attached", "Record.exists", "Tenure.since", "Tenure.until", "Person.stance"]
@@ -2345,6 +2346,23 @@ verbs:
     emits_on_refusal: ["motion.refused"]
     grade:       "assumption"
     source:      "v19 MOTION part 2"
+  - verb:        "vote"
+    public:      true
+    stratum:     "social"
+    stratum_note: "v19 MOTION: a vote is known to those who saw it and to the one it was against (the act's letter), not announced to the realm."
+    eligibility: ["own"]
+    beneficiary: "none"
+    brute:       "own"
+    brute_note:  "v19 MOTION: it is their say, never rolled."
+    requires:    "a motion against the man named falls today, the actor is there, has not voted, and the side is theirs"
+    requires_typed: none
+    requires_typed_note: "v19 MOTION: the grammar has no cell for a Date still to be counted; `loop/predicates.py::_req_vote` owns it."
+    writes:      ["ConveningCondition.attached"]
+    writes_note: "v19 MOTION (`loop/effects_governance.py::_eff_vote`): the side is set down on the motion's Date for the count."
+    emits:       ["vote.for", "vote.against"]
+    emits_on_refusal: ["vote.refused"]
+    grade:       "assumption"
+    source:      "v19 MOTION part 3"
   - verb:        "revoke"
     public:      false
     stratum:     "binding_decision"

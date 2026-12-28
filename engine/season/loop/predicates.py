@@ -228,20 +228,29 @@ def _req_confer(w: "World", a: "Act") -> Answer:
 
 @requires_predicate("motion")
 def _req_motion(w: "World", a: "Act") -> bool:
-    """v19 MOTION: TO BRING ONE, the actor is in a live plot against the man named, its post has a place to meet and no motion of that plot is still to be counted. TO COUNT ONE
-    (`MOTION_KEY`, the act `loop/calendar.py::fall_due` mints on the day), the Date is his, falls today, and his plot against that man is still on."""
+    """v19 MOTION: TO BRING ONE, `world_q.motion_open` admits the actor against the man named. TO COUNT ONE (`MOTION_KEY`, the act `loop/calendar.py::fall_due` mints on the day),
+    the Date is his, against that man, and falls today."""
     p, subject = w.persons.get(a.actor), subject_of(a)
     if p is None:
-        return False
-    plot = world_q.plot_joined(w, p, subject)
+        return _refuse("motion", f"{a.actor} is no person")
     did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
-    if plot is None:
-        return _refuse("motion", f"{a.actor} holds no live plot against {subject!r}")
     if did is not None:
         d = w.dates.get(did)
-        return bool(d and d.get("motion") == plot.id and d.get("caller") == a.actor and (d["due_at"], due_day(d)) == (w.tick, a.day)) or _refuse("motion", f"{did} is no motion of {a.actor} today")
-    if w.offices[plot.predicate.partition(":")[2]].rung is None or world_q.motion_stands(w, plot.id, (w.tick, a.day or FIRST_DAY)):
-        return _refuse("motion", f"{plot.id} has a motion named, or no place to meet")
+        return bool(d and d.get("caller") == a.actor and d.get("against") == subject and (d["due_at"], due_day(d)) == (w.tick, a.day)) or _refuse("motion", f"{did} is no motion of {a.actor} today")
+    if subject not in w.persons or world_q.motion_open(w, p, subject, (w.tick, a.day or FIRST_DAY)) is None:
+        return _refuse("motion", f"{a.actor} may bring no motion against {subject!r}")
+    return True
+
+
+@requires_predicate("vote")
+def _req_vote(w: "World", a: "Act") -> bool:
+    """v19 MOTION: the motion falls today against the man named, the actor is there, has not voted on it, and `side` is his (`world_q.motion_side`)."""
+    did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
+    d = w.dates.get(did)
+    if not (d and d.get("motion") and a.actor in w.persons and d["against"] == subject_of(a) and (d["due_at"], due_day(d)) == (w.tick, a.day)
+            and a.actor not in d.get("votes", {}) and world_q.motion_present(w, a.actor, did)
+            and world_q.motion_side(w, a.actor, did) == a.payload.get("side")):
+        return _refuse("vote", f"{a.actor} has no such vote on {did!r}")
     return True
 
 
@@ -762,9 +771,9 @@ def _req_revoke(w: "World", a: "Act") -> Answer:
     # v11 CR-37 (B21c.05) step 4: THE RECORD CONJUNCT -- a seat whose revocation basis needs a carried motion (`CONCURRED_BASES`) is
     # stripped only by an actor holding a live `resolution` naming it and its current holder, made through another seat
     # (`confirming_resolutions`); `revoke.no_resolution` otherwise (asked again in `_eff_revoke`).
-    if off.revocation in CONCURRED_BASES and not any(confirming_resolutions(w, a.actor, a.via, obj, h) for h in holders):
+    if off.revocation in CONCURRED_BASES and not world_q.motion_carried(w, obj) and not any(confirming_resolutions(w, a.actor, a.via, obj, h) for h in holders):
         return _refuse_at("concurrence", f"{a.actor} via {a.via!r} on {obj!r}",
-                          "a revoke of a seat needing a carried motion, with no resolution held naming it and its holder made through another seat")
+                          "a revoke of a seat needing a carried motion, with no resolution held naming it and its holder made through another seat, and no motion carried")
     return ADMITTED
 
 
