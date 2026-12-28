@@ -3,15 +3,15 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 627,
-    "uncited": 505,
+    "total": 628,
+    "uncited": 506,
     "of_which_assumption_grade": 7
   },
-  "count": 627,
+  "count": 628,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 66,
-    "mass_battle": 153,
+    "mass_battle": 154,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
@@ -1032,6 +1032,17 @@
       "module": "mass_battle",
       "file": "modules/mass_battle/battle_loop.py",
       "note": "[JUSTIFIED: an assumption, fitted to nothing: two bodies and a half; a unit whose front stands no further than this behind friends in contact is held up by them]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "mass_battle._TOUCH",
+      "name": "_TOUCH",
+      "value": 0.1,
+      "kind": "scalar",
+      "module": "mass_battle",
+      "file": "modules/mass_battle/battle_loop.py",
+      "note": "[JUSTIFIED: an assumption, fitted to nothing: a tenth of a pitch, `_SAME_UNIT_SLACK`'s measure; two bodies no further apart than this touch]",
       "citation": null,
       "citation_grade": null
     },
