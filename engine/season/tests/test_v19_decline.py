@@ -4,6 +4,8 @@ from __future__ import annotations
 import pytest
 
 from ..data.days import WROTE
+from ..data.rosters import FORM_KEY
+from ..queries.person_q import terms_worth
 from ..state.ids import draw_factory
 from ..loop import resolve as resolve_step
 from ..data.rosters import PURSUIT_AXES
@@ -117,3 +119,9 @@ def test_from_the_same_maker_a_dear_ask_is_refused_more_often_than_a_cheap_one()
         firsts[form] = refused
     assert worth["farm"]["commit"] < worth["homage"]["commit"] and worth["farm"]["evade / defy"] > worth["homage"]["evade / defy"], worth
     assert firsts["farm"] > firsts["homage"], (firsts, worth)
+    p.manner_offset = {}
+    lease = {}
+    for pursuit in ("wealth", "honour"):     # the same lease, weighed by what each lives for: rent is a transfer, which wealth leans toward
+        p.pursuits = {pursuit: 1.0}
+        lease[pursuit] = terms_worth(p, {FORM_KEY: "farm"}, None)
+    assert lease["wealth"] > lease["honour"], lease
