@@ -4,7 +4,7 @@ The world is `governance_spine.build_hearing(seed)` -- a sitting due, a case fil
 citing one held deed claim and one held Record, folded through the real fold (`_fold`: RESOLVE then ENCOUNTER) and witnessed. Each seed draws its own band. `_filing_run` is the one fold the tests read, so
 a table the fold wrote is read by every assertion.
 
-    Failure        `(tick, "excluded", side, ref, act)` for each item: no exhibit, no `proofs` level -- and the room still heard it said
+    Failure        nothing: no item is filed and none thrown out (v19 COURT) -- and the room still heard it said
     Partial        `(tick, "filed", side, rung, ref, weight x 1/2, origin, act)`
     Success        `filed` at the derived weight
     Overwhelming   `filed` at the derived weight, a ninth cell `True`: first heard
@@ -27,7 +27,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
 from ..queries.inputs import FILED_CELLS, FIRST_CELLS, is_filed, is_first
 from ..seam.wrappers import sigma
-from ..state.carriers import Act, Claim, Office, Rung, Said, Tenure
+from ..state.carriers import Act, Claim, Event, Office, Rung, Said, Tenure
 from . import test_in45_carry as CARRY
 from .test_u7_remit import _fold
 
@@ -106,21 +106,18 @@ def _filing_run(seed: int) -> dict:
 
 
 def test_admission_follows_the_citing_band_over_200_seeds():
-    """ADM's table, read off the case file after 200 real filing speeches (each seed its own draw): all four bands occur; per band the new stages are exactly the table's -- `excluded` at `Failure` and only
-    there (no `filed`), the weight halved at `Partial` and only there, the first-heard cell at `Overwhelming` and only there -- and each stage names the speaker's side, the item and the act.
+    """ADM's table, read off the case file after 200 real filing speeches (each seed its own draw): all four bands occur; per band the new stages are exactly the table's -- none at `Failure` (v19 COURT: a
+    turned speech throws out no paper), the weight halved at `Partial` and only there, the first-heard cell at `Overwhelming` and only there -- and each stage names the speaker's side, the item and the act.
     FALSIFIER: a dispatch that files at every band, or that halves nothing, or that marks `first` at `Success`, reddens a row."""
     seen, checked = {}, 0
     for seed in range(SEEDS):
         r = _filing_run(seed)
         band, stages = r["band"], r["stages"]
         claim_w, rec_w = r["derived"]
-        assert band in BANDS and len(stages) == 2, (seed, band, stages)
+        assert band in BANDS and len(stages) == (0 if band == "Failure" else 2), (seed, band, stages)
         seen[band] = seen.get(band, 0) + 1
         for st, ref, base in zip(stages, (Said(G.ACCUSED, DEED, True, 100), r["rec"]), (claim_w, rec_w)):
             assert st[0] == 1 and st[2] == "for", (seed, st)                                           # the tick and the speaker's side
-            if band == "Failure":
-                assert st[1] == "excluded" and len(st) == 5 and st[3] == ref and st[4] == "sp0" and not is_filed(st), (seed, st)
-                continue
             assert is_filed(st) and st[1] == "filed" and st[3] == "fact" and st[4] == ref and st[7] == "sp0", (seed, st)
             assert st[5] == (base * 0.5 if band == "Partial" else base), (seed, band, st)             # the half is read for Partial, nowhere else
             assert len(st) == (FIRST_CELLS if band == "Overwhelming" else FILED_CELLS) and is_first(st) == (band == "Overwhelming"), (seed, band, st)
@@ -128,12 +125,12 @@ def test_admission_follows_the_citing_band_over_200_seeds():
     assert checked == SEEDS and set(seen) == set(BANDS), seen
 
 
-def test_excluded_items_add_no_proofs_level():
-    """ADM's falsifier: an excluded item changes nothing the roll reads. At `case_file` the exhibits of the matter after a `Failure` filing are NONE and the `proofs` levels (0, 0), the speaker's own ledger
+def test_a_turned_speech_adds_no_proofs_level():
+    """ADM's falsifier: a turned speech's items change nothing the roll reads. At `case_file` the exhibits of the matter after a `Failure` filing are NONE and the `proofs` levels (0, 0), the speaker's own ledger
     read for the matter by nothing (`proofs` 0.0); the same filing at `Partial` brings ONE level (half of 1.95) and at `Success` and `Overwhelming` TWO; and at every band the obstacle terms are the empty
     case file's, to the term (A-25: standing items are leverage, never an obstacle term). THE MATTER'S OWN CLOSE reads the same (B24's close, R1: `determine` proceeds, so it reads the file itself):
     its board leverage before the filing is 0.0 and after it is the same count of `proof_level` levels (none at `Failure`), its terms the empty file's.
-    FALSIFIER: an `excluded` stage counted as an exhibit gives `Failure` the levels of `Success`; a close that reads no exhibit stays at 0.0 after every band."""
+    FALSIFIER: a turned speech filed as an exhibit gives `Failure` the levels of `Success`; a close that reads no exhibit stays at 0.0 after every band."""
     from engine.dice_engine.sigma_leverage import levels_to_net_sigma
     levels, closes, checked = {}, {}, 0
     for seed in range(SEEDS):
@@ -164,7 +161,7 @@ def test_partial_enters_at_half_weight():
 
 
 def test_failure_still_deposits_the_told_copy():
-    """ADM's third falsifier: the room heard it said even though the bench did not take it. At `Failure` the stages are `excluded`, and still a present hearer holds the told copy of the cited claim with the
+    """ADM's third falsifier: the room heard it said even though the bench did not take it. At `Failure` nothing is written on the file, and still a present hearer holds the told copy of the cited claim with the
     citer at the head of its chain (E-3: the told deposit fires at every band the told channel deposits at, whether or not the item was entered). FALSIFIER: no `Failure` run carries a told copy -- the
     deposit has been tied to admission."""
     deposited = {b: 0 for b in BANDS}
@@ -174,8 +171,35 @@ def test_failure_still_deposits_the_told_copy():
         assert all(c.chain and c.chain[0] == G.ACCUSER for c in copies), (seed, copies)
         deposited[r["band"]] += bool(copies)
         if r["band"] == "Failure":
-            assert all(st[1] == "excluded" for st in r["stages"]), seed
+            assert r["stages"] == (), seed
     assert deposited["Failure"] > 0 and all(deposited[b] > 0 for b in BANDS), deposited
+
+
+@pytest.mark.parametrize("paper,brought,happened,turns", [("rec", True, False, False), ("c_deed", True, True, False), ("c_deed", True, False, True), ("rec", False, False, True), ("c_deed+file", True, False, True)],
+                         ids=["his-own-true-record", "his-own-true-claim", "his-own-untrue-claim", "not-his-matter", "his-own-case-file-is-no-proof"])
+def test_a_party_citing_a_true_paper_is_not_turned_by_the_speaking(paper, brought, happened, turns):
+    """v19 COURT: whoever brought the matter, citing a paper that is true (a record nothing made false; a claim of a deed the world did), is never turned by speaking. CONTROLS: the same man citing a claim of a deed
+    nobody did, and the same record cited by a man the matter is not his own, are still turned."""
+    bands, filed, checked = set(), set(), 0
+    for seed in range(60):
+        w, d, case = hearing(seed)
+        if brought:
+            w.records[case].subject_matter = {**w.records[case].subject_matter, "accuser": G.ACCUSER}
+        if happened:
+            deed = Act(id="did", actor=G.ACCUSED, verb="speak", payload={})
+            w.acts.append(deed)
+            w.log.append(Event("ev_did", DEED, [], [deed.id], 0))
+        if paper == "c_deed+file":      # the accuser holds the file they opened, as an opener in play does
+            for x in [t for p in w.persons.values() for t in p.tenures if t.kind == "hold" and t.live and t.object == case]:
+                x.until = w.tick
+            w.add_tenure(Tenure("t_file", G.ACCUSER, case, "hold", since=w.tick))
+            w.discard_caches()
+        out = fold_and_witness(w, d, cite(w, (records_of(w, G.ACCUSER)[0],) if paper == "rec" else ("c_deed", case) if paper == "c_deed+file" else (paper,)))
+        bands.add(out[0].degree)
+        filed.add((out[0].degree, sum(1 for st in w.records[case].stages if is_filed(st))))
+        checked += 1
+    assert checked == 60 and ("Failure" in bands) is turns, bands
+    assert all(n == (0 if band == "Failure" else 2 if paper == "c_deed+file" else 1) for band, n in filed), filed
 
 
 def test_a_speak_citing_nothing_files_nothing():

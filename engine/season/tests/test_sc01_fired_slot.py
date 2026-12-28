@@ -54,9 +54,10 @@ VENUE = "S"                     # where the Duke stands, inside his seat's scope
 
 
 def _convene(w, d, key="cv", venue=VENUE, via=SEAT):
-    out = _fold(w, d, _act(key, "convene", via=via, subject=venue, when=w.tick + 1))       # the season after: these tests turn the seasons over by hand
-    assert _kinds(out) == ["date.scheduled"], _kinds(out)
-    did, = [k for k, v in w.dates.items() if v.get("venue") == venue and not v.get("fired")]
+    """A Date nobody called, the shape a corpus fixture builds: held by a seat, no list. v19 COURT: a computed `convene` calls a court only where something waits and lists it (`test_courts.py`), so the
+    slot mechanics read here are a hand-built Date's."""
+    did = f"d_{key}_{venue}"
+    w.dates[did] = {"id": did, "venue": venue, "holder": via, "due_at": w.tick + 1, "fired": False}       # the season after: these tests turn the seasons over by hand
     return did
 
 
@@ -92,9 +93,12 @@ def _walks_to(w, e, target) -> bool:
 # (i) A CONVENED DATE HAS A HOLDER; A VACANT DATE STILL FIRES AND LAPSES
 # ======================================================================================
 
-def test_a_convened_date_is_held_by_the_conveners_seat_and_forms_a_slot_where_a_vacant_one_lapses():
+def test_a_convened_date_is_held_by_the_conveners_seat_and_takes_what_waits_where_a_vacant_one_lapses():
     w, d = _world()
-    did = _convene(w, d)
+    assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
+    out = _fold(w, d, _act("cv", "convene", via=SEAT, subject=VENUE, when=w.tick + 1))
+    assert _kinds(out) == ["date.scheduled"], _kinds(out)
+    did, = w.dates
     assert w.dates[did]["holder"] == SEAT, w.dates[did]
     # CONTROL, the plan's first falsifier clause: a date nobody holds, due the same season.
     w.dates["d_vacant"] = dict(id="d_vacant", venue="D", due_at=w.tick + 1, holder=None, fired=False)
@@ -103,10 +107,10 @@ def test_a_convened_date_is_held_by_the_conveners_seat_and_forms_a_slot_where_a_
     assert len([e for e in cal if e.kind == "date.fired"]) == 2, _kinds(cal)
     formed = [e for e in cal if e.kind == "docket.formed"]
     assert len(formed) == 1 and world_q.anchor_of(w, formed[0]) == VENUE, (
-        f"one slot for the held date and none for the vacant one: {_kinds(cal)}")
-    assert w.docket == [{"date": did, "matter": None}], w.docket
-    # The vacant date decided nothing: no slot names it, no bench is asked about it.
-    assert world_q.open_slots(w, "D") == [] and world_q.sittings_before(w, w.persons[DUKE]) == []
+        f"the court's list takes the waiting item and nothing is formed for the vacant one: {_kinds(cal)}")
+    assert [(i["matter"], i["date"]) for i in w.docket] == [(PARTY, did)], w.docket
+    # The vacant date decided nothing: no slot names it; a called court takes no late case.
+    assert world_q.open_slots(w, "D") == [] and world_q.open_slots(w, VENUE) == [] and world_q.sittings_before(w, w.persons[DUKE]) == []
 
 
 # ======================================================================================
@@ -274,17 +278,18 @@ def test_a_slot_refilled_in_one_resolve_is_asked_under_a_new_question_id():
 def _w26_run():
     w, d = _world(**JUDGE)
     duke = w.persons[DUKE]
-    did = _convene(w, d)                                           # a convene by a seated holder
-    cal = _next_season_calendar(w, d)                              # next season: it fires
+    assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]     # something waits
+    assert _kinds(_fold(w, d, _act("cv", "convene", via=SEAT, subject=VENUE, when=w.tick + 1))) == ["date.scheduled"]      # a convene by a seated holder
+    did, = w.dates
+    w.persons[PARTY].ledger.append(Claim("c_word", PARTY, did, "date.scheduled", True, w.tick, "told_by", 100, "own"))      # a hand-built act posts no summons
+    cal = _next_season_calendar(w, d)                              # next season: the list is drawn and it fires
     fired, = [e for e in cal if e.kind == "date.fired"]
-    assert [e.kind for e in cal] == ["date.fired", "docket.formed"], _kinds(cal)
-    assert w.docket == [{"date": did, "matter": None}], "the firing formed no docket slot"
+    assert [e.kind for e in cal] == ["docket.formed", "date.fired"], _kinds(cal)
     assert d.witness(mint_token(w, WriteClass.INTERIOR), cal) > 0
     assert any(c.predicate == "date.fired" for c in duke.ledger), "no date.fired claim reached a ledger"
-    assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]   # fills the slot
     assert w.docket == [{"date": did, "matter": PARTY, world_q.DOCKET_ARRANGEMENT: "arbitration",
                          world_q.DOCKET_PETITION: None,
-                         world_q.DOCKET_ARRANGER: DUKE, world_q.DOCKET_RIG: 0.0, world_q.DOCKET_CASE: "rec:oc"}], "no `{'date': None}` item may be appended"
+                         world_q.DOCKET_ARRANGER: DUKE, world_q.DOCKET_RIG: 0.0, world_q.DOCKET_CASE: "rec:oc"}], "the court's list is the waiting item"
     # The bench member's COMPUTED question names the docketed party ...
     q, = [q for q in world_q.questions_for(w, duke) if (PARTY, "Matter") in q.classes and q.id.startswith("q:sitting:")]
     # ... the person-side opening set forms the determination on it ...

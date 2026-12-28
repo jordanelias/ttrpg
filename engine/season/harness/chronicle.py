@@ -136,7 +136,7 @@ from ..data.geography import capitals
 from ..data.verbs import EVENT_KINDS, VERB_TABLE
 from ..loop.matter import TERM_CLOSE_KINDS, TERM_LAPSED
 from ..queries.cache import deposit_index
-from ..queries.inputs import (DISMISSED_STAGE, EXCHANGE_CELLS, FAILED_STAGE, VOIDED_KIND, is_adjourned, is_answered, is_dismissed, is_excluded, is_failed,
+from ..queries.inputs import (DISMISSED_STAGE, EXCHANGE_CELLS, FAILED_STAGE, VOIDED_KIND, is_adjourned, is_answered, is_dismissed, is_failed,
                               is_filed, is_first, is_voided)
 from ..decision import choose as CHOOSE
 from ..decision import sheet as SHEET
@@ -514,8 +514,6 @@ def _stage_act(st):
     """The id of the act a case-file stage names, by its shape (`queries/inputs.py`'s one owner of each), else `None` (a rite's declared stage, an exchange, an adjournment)."""
     if is_filed(st):
         return st[7]
-    if is_excluded(st):
-        return st[4]
     if is_answered(st):
         return st[5]
     if is_failed(st) or is_dismissed(st):
@@ -535,9 +533,6 @@ def _stage_text(w, st, idx: int) -> str:
     if is_filed(st):
         what = _said_text(P, st[4]) if hasattr(st[4], "_asdict") else (f"record {st[4]} ({w.records[st[4]].kind})" if st[4] in w.records else f"{st[4]}")
         return f"{idx}. filed on the {st[2]} side, {what} (weight {st[5]:.3g}, rung {st[3]}{', first heard' if is_first(st) else ''})"
-    if is_excluded(st):
-        what = _said_text(P, st[3]) if hasattr(st[3], "_asdict") else f"{st[3]}"
-        return f"{idx}. excluded on the {st[2]} side: {what}"
     if is_answered(st):
         return f"{idx}. answered stage {st[2]} at {st[3]}{', calling it forged' if st[4] else ''}"
     if is_failed(st):

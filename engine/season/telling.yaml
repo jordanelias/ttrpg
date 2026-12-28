@@ -37,7 +37,6 @@ era_names:
   - {standing: "*", condition: civil_war,   regard: "*", template: "the civil war, year {year}"}
   - {standing: "*", condition: foreign_war, regard: "*", template: "the foreign war, year {year}"}
   - {standing: "*", condition: occupation,  regard: "*", template: "the occupation, year {year}"}
-  - {standing: "*", condition: schism,      regard: "*", template: "the schism, year {year}"}
   - {standing: "*", condition: dearth,      regard: "*", template: "the dearth, year {year}"}
   - {standing: "*", condition: hunger,      regard: "*", template: "the hungry time, year {year}"}
   # v17 S4: a world era's own name, chosen before the key above
@@ -131,6 +130,7 @@ sentences:
   compliance.given: "{who} carried out {whom}"
   compliance.impossible: "{who} could not possibly carry out {whom}"
   compliance.withheld: "{who} refused {whom}"
+  terms.declined: "{who} turned down {whom}"
   conceal.failed: "{who} tried to go unrecognised and failed"
   conceal.refused: "{who} could not take a false name"
   conclusion.reached: "{who} worked out what happened concerning {whom}"
@@ -447,6 +447,7 @@ occasions:
   larder: "a full store lay within their reach"
   matter: "a matter waited to be heard"
   party: "someone stood before their bench"
+  suit: "a case of theirs was to be heard"
   uncounted: "they had been refused for want of a council"
   terms_held: "terms had been put into their hand"
   terms_to_hand: "the one they drew terms for was at hand"
@@ -584,6 +585,7 @@ unattributed:
   compliance.failed: "an order about {whom} was not carried out"
   compliance.given: "an order about {whom} was carried out"
   compliance.withheld: "an order about {whom} was refused"
+  terms.declined: "terms concerning {whom} were turned down"
   dispensation.issued: "an order went out concerning {whom}"
   dispensation.ignored: "a badly drawn order concerning {whom} went out"
   duty.declined: "someone was turned down for {whom}"

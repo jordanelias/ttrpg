@@ -8771,14 +8771,14 @@ rows:
 
   - id:        H-1149
     tier:      1
-    hole:      "WHICH STRIFE ROW EACH STANDING ERA CONDITION READS, AND WHICH ONE WHEN SEVERAL STAND -- `arrangements.yaml: context.strife_of` (v16 B51.06; R-8). `civil_war` and `foreign_war` read `war`, `dearth` reads `famine`, `schism` reads `schism`; `troubled`, `contested` and `occupation` are named by no row and read nothing, none mapped reads `peace`; where several map, the row with the highest `unrest` (the first in `rosters.yaml: era_conditions`' order on a tie). The cells are `[ASSUMPTION; medium; Jordan to correct; revert: the first standing]`: no document says a foreign war weighs on a court as a civil one does, or an occupation not at all."
+    hole:      "WHICH STRIFE ROW EACH STANDING ERA CONDITION READS, AND WHICH ONE WHEN SEVERAL STAND -- `arrangements.yaml: context.strife_of` (v16 B51.06; R-8). `civil_war` and `foreign_war` read `war`, `dearth` reads `famine`; `troubled`, `contested` and `occupation` are named by no row and read nothing, none mapped reads `peace`; where several map, the row with the highest `unrest` (the first in `rosters.yaml: era_conditions`' order on a tie). The cells are `[ASSUMPTION; medium; Jordan to correct; revert: the first standing]`: no document says a foreign war weighs on a court as a civil one does, or an occupation not at all."
     kind:      "RULING"
     owner:     "`engine/season/arrangements.yaml: context.strife_of` the one home (`data/arrangements.py::_load_context` refuses a key that is no `era_conditions` member and a value that is no `context.strife` row). READER: `engine/season/queries/world_q.py::strife_in_force`"
     grade:     "assumption"
-    default:   "the four rows above, SHIPPED; the tie-break is the highest `unrest`"
+    default:   "the three rows above, SHIPPED; the tie-break is the highest `unrest`"
     site:      "`strife_of` read ONLY by `world_q.strife_in_force`, and only while `Fixtures court_reads_strife` is on"
-    sweep:     ["the four rows above (SHIPPED)", "`occupation: war` added (an occupier on a rung a court sits in)", "the first standing instead of the highest `unrest`"]
-    unblocks:  "B51.06's reading of a realm at war; the `dearth` and `schism` rows read once their conditions can open (R04.c6's B98.29, B11F2's `influence_rung`)"
+    sweep:     ["the three rows above (SHIPPED)", "`occupation: war` added (an occupier on a rung a court sits in)", "the first standing instead of the highest `unrest`"]
+    unblocks:  "B51.06's reading of a realm at war; the `dearth` row reads once its condition can open (R04.c6's B98.29)"
     cite:      "`engine/season/tests/test_constitution.py::test_a_court_in_a_realm_at_war_reads_the_war_row` (each condition's row, none standing, two conditions reading the higher-`unrest` row)."
     source:    "workplan v16 B51.06 (v14 B51.06; R01.motion's H block)"
 
