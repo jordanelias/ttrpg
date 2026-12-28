@@ -1814,8 +1814,8 @@ def holds_own_document(p: Person, kind: str, window: Optional[tuple] = None) -> 
 
     B28.06 step 4 (*"a second challenge on the same `to` while one is LIVE"*): A HELD CHALLENGE IS LIVE UNTIL HIS OWN LEDGER SAYS IT
     WAS ANSWERED -- a claim on the Record of a kind that answers it (`CHALLENGE_ANSWER_KINDS`: the `accept`, his own or witnessed,
-    which a duel fought on it, and so a spent one, always carries), or a `challenge.declined` claim naming its addressee
-    (`addressees_of`) deposited after he first read the Record (WITNESS's decline, whose subject is the challenged, not the paper).
+    which a duel fought on it, and so a spent one, always carries), or a `challenge.over` claim on the Record
+    (WITNESS's decline, deposited beside `challenge.declined`, whose subject is the challenged, not the paper).
     An answered or declined challenge he still holds declines nothing, nor, with `window` `(this tick, the answer window)`, one he read longer ago than the window: a paper whose other
     party died, or never heard it spoken, is never answered nor declined. Read off his own ledger: World-free, as above."""
     held = _held_objects(p)

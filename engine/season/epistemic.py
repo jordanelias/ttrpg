@@ -783,25 +783,28 @@ def _lords_of(w: "World", place: str, at: int, taker: str) -> set:
 DUEL_FOUGHT = "duel.fought"
 
 
+def _close_to(w: "World", e, ids: set) -> set:
+    """Whom a death of each of `ids` is owed to (`told_of`): the tied, the knotted, the sworn, the claimants of a seat it emptied and whom each was bound to. Unfiltered: `told_of` keeps the living persons."""
+    gone = {o for d in ids for o in w.estates.get(d, {}).get("objects", ()) if o in w.offices}     # their own edges left with them; the estate keeps what they held
+    out = {t.subject for t in w.tenures if t.kind in TIE_KINDS and t.object in ids | gone and t.until in (None, e.emitted_at)}
+    # and whoever holds a title that may claim a seat the death emptied
+    titles = {title for seat in gone for title in claim_titles(w, seat)}
+    out |= {h.subject for seat in titles if (h := world_q.hold_force(w, seat)) is not None}
+    # and whom the dead was bound to: the lord they were sworn to first, and their ties (the cascade recorded them)
+    for bound in (b for d in ids for b in w.estates.get(d, {}).get("bound", ())):
+        held = world_q.hold_force(w, bound) if bound in w.offices else None
+        out.add(held.subject if held is not None else bound)
+    return out
+
+
 def told_of(w: "World", e) -> frozenset:
     """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
     in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a town taken, razed or entered, whoever holds it. Empty for every other Event."""
     if e.kind == DUEL_FOUGHT:           # v19 DUELS: whoever a death would be owed to hears it was a duel accepted, so it is no wrong to them
-        fought = {c.subject for c in e.changes if c.subject}
-        return frozenset(t.subject for t in w.tenures if t.kind in TIE_KINDS and t.object in fought and t.subject in w.persons) | frozenset(
-            (hold.subject if (hold := world_q.hold_force(w, b)) else None) if b in w.offices else b
-            for d in fought for b in w.estates.get(d, {}).get("bound", ())) - {None}
-    if e.kind == PERSON_DIED:
+        dead, out = set(), _close_to(w, e, {c.subject for c in e.changes if c.subject})
+    elif e.kind == PERSON_DIED:
         dead = {c.subject for c in e.changes if c.field == "exists" and c.subject}
-        gone = {o for d in dead for o in w.estates.get(d, {}).get("objects", ()) if o in w.offices}     # their own edges left with them; the estate keeps what they held
-        out = {t.subject for t in w.tenures if t.kind in TIE_KINDS and t.object in dead | gone and t.until in (None, e.emitted_at)}
-        # and whoever holds a title that may claim a seat the death emptied
-        titles = {title for seat in gone for title in claim_titles(w, seat)}
-        out |= {h.subject for seat in titles if (h := world_q.hold_force(w, seat)) is not None}
-        # and whom the dead was bound to: the lord they were sworn to first, and their ties (the cascade recorded them)
-        for bound in (b for d in dead for b in w.estates.get(d, {}).get("bound", ())):
-            held = world_q.hold_force(w, bound) if bound in w.offices else None
-            out.add(held.subject if held is not None else bound)
+        out = _close_to(w, e, dead)
     elif e.kind in TAKEN_KINDS and (place := taken_place(w, e)) is not None:
         act = causing_act(w, e)
         dead = {act.actor}

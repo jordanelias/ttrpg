@@ -3829,7 +3829,7 @@ rosters:
       he holds a LIVE `challenge` Record whose content names him -- his own, minted into his hand until he serves it, or one served on him.
       FOR A CHALLENGE "LIVE" IS NOT "HELD": a held challenge stops declining once his own ledger says it was answered --
       a claim on the Record of a kind `accept` emits (the duel was accepted; a fought, spent one always carries it) or that it was
-      laughed off (`challenge.failed`, WAR/1), or a `challenge.declined` claim naming its addressee deposited after he first read it (`decision/options.py::_challenge_answered`).
+      laughed off (`challenge.failed`, WAR/1), or a `challenge.over` claim on the Record, deposited beside its decline (`decision/options.py::_challenge_answered`).
       THE SHAPE IS PER VERB, NOT PER `to`, so it is wider than the source's sentence: a man holding a live challenge calls out nobody
       else either, and a man holding one served on him answers it before he calls out another. [ASSUMPTION; medium; Jordan to
       correct; revert: delete the `challenge` line, or narrow the read to the held challenge's `to` in `decision/options.py`.]
