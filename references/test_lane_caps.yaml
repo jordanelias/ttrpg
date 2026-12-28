@@ -191,6 +191,10 @@ lanes:
         added: 1
         behaviour: >-
           A town is divided between the faith's two creeds only where its townspeople stand on both sides; a creed a crowd does not hold is no stand against it.
+      - batch: v19 TRADE (2026-12-28)
+        added: 1
+        behaviour: >-
+          Each town reads surplus, enough or short for food, salt, wood and iron, and a shortage names only a cause the world holds.
   engine:
     base: 1017
     warrants: []
