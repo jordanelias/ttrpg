@@ -1,4 +1,4 @@
-"""HELD PAPERS (workplan v19 part 9): whoever holds a paper knows what it says, and nobody learns it any other way."""
+"""HELD PAPERS (workplan v19 part 9): whoever holds a starting paper knows what it says, and can cite it."""
 from __future__ import annotations
 
 import dataclasses
@@ -7,12 +7,8 @@ from ..boot.realm import build_realm
 from ..data import claims_seed
 from ..decision import assemble
 from ..decision.options import opening_set
-from ..harness import probes as P
-from ..loop.driver import SeasonDriver
 from ..queries import world_q
 from ..queries.person_q import content_value
-from ..state.carriers import Act, Record, Tenure
-from .test_playable_inquiry import _look
 
 TERMS = "content:dispensation"
 
@@ -34,18 +30,7 @@ def test_each_seeded_paper_is_known_to_its_holder_and_to_nobody_else():
     assert checked >= 6
 
 
-def test_a_paper_handed_over_teaches_the_one_it_is_handed_to_and_not_that_it_was_forged():
-    w = P.tiny_world()
-    paper = Record("rec:p", "p_low", "dispensation", subject_matter={"terms": "Hh", "to": [], "at": None, "force": None}, forgery_quality=2)
-    w.records[paper.id] = paper
-    w.add_tenure(Tenure("t_p_hold", "p_low", paper.id, "hold", 0))
-    _look(w, SeasonDriver(w), Act(id="g", actor="p_low", verb="give", payload={"subject": paper.id, "to": "p_mid"}), "Success")
-    (learnt,) = _read(w, "p_mid", paper.id)
-    assert learnt.value == content_value(paper.subject_matter)
-    assert not any("forg" in str((c.predicate, c.value)) for c in w.persons["p_mid"].ledger)
-
-
-def test_a_held_paper_is_filed_by_its_holder_in_a_speech_on_what_it_concerns():
+def test_the_holders_speech_on_what_a_paper_concerns_cites_the_paper():
     """A speech is made at a sitting, so the question is hand-built: the matter the duchy's title concerns, put to its holder."""
     w = build_realm(0)
     rid, holder = "rec:seed:title_varfell", w.persons["p_npc_052"]

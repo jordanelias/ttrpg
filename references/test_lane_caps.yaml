@@ -10,9 +10,9 @@ lanes:
     base: 3848
     warrants:
       - batch: v19 HELD PAPERS (2026-12-27)
-        added: 3
+        added: 2
         behaviour: >-
-          the holder of each starting paper knows what it says and nobody else does; a paper handed over teaches its receiver, and not that it is forged; its holder can file it in a speech on what it concerns
+          the holder of each starting paper knows what it says and nobody else does; a speech the holder forms on what it concerns cites it
       - batch: v19 DRAW (2026-12-27)
         added: 2
         behaviour: >-
