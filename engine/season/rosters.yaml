@@ -467,6 +467,7 @@ rosters:
       from_stratum: {binding_decision: realm}
       from_unrest: settlement
       duel.yielded: settlement
+      duel.fought: settlement      # v19 DUELS: told where the wound travels, so whoever hears of the hurt hears it was a duel accepted
       card.spread: territory     # a card on a territory is news to everyone in it
       card.spell: territory      # and so is the year's turning poor
       duty.lapsed: realm    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; unchanged
@@ -1297,11 +1298,11 @@ rosters:
       unchecked. `_eff_challenge` refuses a `stakes` outside it; a computed challenge names none, and its duel is fought
       under `duel_terms`' `accept` line, `blood` since v11 CR-87. [ASSUMPTION; medium; Jordan to correct -- the three
       terms; revert: no terms, a duel is lethal, as before.] v19 FORMS (decision C9): `when` is the reason a challenger would name each term (`decision/options.py::_form_fan`):
-      `any` always; `grave_wrong` when the wrongs they hold against the challenged reach `betrayal_band`; `hatred` when what they hold against them is at or below
-      `enmity_floor`. [ASSUMPTION; Jordan to correct; revert: drop `when`]
+      `any` always; `serious_wrong` when the wrongs they hold against the challenged reach `Fixtures.serious_wrong` (ED-SC-0106); `hatred` when they do and what they hold
+      against them is also at or below `enmity_floor`. Over a small wrong a challenge is fought until one yields. [ASSUMPTION; Jordan to correct; revert: drop `when`]
     when:
-      yield: grave_wrong
-      blood: any
+      yield: any
+      blood: serious_wrong
       death: hatred
     values: [yield, blood, death]
 
@@ -6716,6 +6717,7 @@ tables:
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
+        "deed:duel.fought": 0.0   # v19 DUELS [ASSUMPTION; Jordan to correct]: having fought one is judged by nobody; the challenge, the yield and the death are
         "deed:citation.lapsed": 0.3   # R04.c3 B28.33 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its two twins] the party lets a court's summons lapse unanswered -- a defiance by omission, judged LIGHTLY against him: `deed:challenge.declined`'s 0.3, on the side of `evade / defy`'s cell; doer the party (`world_q.citation_lapsed_by`); without a cell it would read `open_case`'s own and judge him as the man who opened the case
         establish:      -0.7    # carried: founding an office adds a rung to the ladder that was not there
         revoke:         -0.7    # carried: an officeholder unmaking a subordinate's standing; rank exercised
@@ -6792,6 +6794,7 @@ tables:
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
+        "deed:duel.fought": 0.0   # v19 DUELS [ASSUMPTION; Jordan to correct]: having fought one is judged by nobody; the challenge, the yield and the death are
         reconstruct:    -0.4    # carried: assembling what stands, not creating what is new
         confer:         -0.4    # carried: office and title pass down established forms of investiture
         open_case:      -0.4    # carried: a case runs the stage-and-terms template -- procedure by precedent
@@ -7145,6 +7148,7 @@ tables:
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
+        "deed:duel.fought": 0.0   # v19 DUELS [ASSUMPTION; Jordan to correct]: having fought one is judged by nobody; the challenge, the yield and the death are
         construe:        0.7    # carried: calculated to serve the construer's aim
         exchange:        0.6    # carried: ledger-logic, no oath behind either side
         "deed:exchange.declined": 0.0   # REFUSE/4: `deed:plot.declined`'s reason -- an offer turned down moved nothing, and without a cell it would be judged as the bargain it failed to be [ASSUMPTION; medium; Jordan to correct]

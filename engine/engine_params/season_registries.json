@@ -4738,6 +4738,7 @@
             },
             "from_unrest": "settlement",
             "duel.yielded": "settlement",
+            "duel.fought": "settlement",
             "card.spread": "territory",
             "card.spell": "territory",
             "duty.lapsed": "realm",
@@ -5185,10 +5186,10 @@
         "challenge_terms": {
           "source": "v10 PC-10b (RS-25, Jordan 2026-10-14: *a duel doesn't have to be lethal*; H-240 route (1)): the terms a challenge may name.",
           "cite": "H-240",
-          "note": "THE CLOSED SET OF A `challenge` RECORD'S `stakes` (`record_kinds.challenge`). Its members are the engine's (`modules/combat/wrapper.py::DUEL_TERMS`): `engine/season/data` may not import the module, so the two are held equal by a TEST (`engine/season/tests/test_pc10b_challenge_record.py`), never by an import and never re-declared unchecked. `_eff_challenge` refuses a `stakes` outside it; a computed challenge names none, and its duel is fought under `duel_terms`' `accept` line, `blood` since v11 CR-87. [ASSUMPTION; medium; Jordan to correct -- the three terms; revert: no terms, a duel is lethal, as before.] v19 FORMS (decision C9): `when` is the reason a challenger would name each term (`decision/options.py::_form_fan`): `any` always; `grave_wrong` when the wrongs they hold against the challenged reach `betrayal_band`; `hatred` when what they hold against them is at or below `enmity_floor`. [ASSUMPTION; Jordan to correct; revert: drop `when`]",
+          "note": "THE CLOSED SET OF A `challenge` RECORD'S `stakes` (`record_kinds.challenge`). Its members are the engine's (`modules/combat/wrapper.py::DUEL_TERMS`): `engine/season/data` may not import the module, so the two are held equal by a TEST (`engine/season/tests/test_pc10b_challenge_record.py`), never by an import and never re-declared unchecked. `_eff_challenge` refuses a `stakes` outside it; a computed challenge names none, and its duel is fought under `duel_terms`' `accept` line, `blood` since v11 CR-87. [ASSUMPTION; medium; Jordan to correct -- the three terms; revert: no terms, a duel is lethal, as before.] v19 FORMS (decision C9): `when` is the reason a challenger would name each term (`decision/options.py::_form_fan`): `any` always; `serious_wrong` when the wrongs they hold against the challenged reach `Fixtures.serious_wrong` (ED-SC-0106); `hatred` when they do and what they hold against them is also at or below `enmity_floor`. Over a small wrong a challenge is fought until one yields. [ASSUMPTION; Jordan to correct; revert: drop `when`]",
           "when": {
-            "yield": "grave_wrong",
-            "blood": "any",
+            "yield": "any",
+            "blood": "serious_wrong",
             "death": "hatred"
           },
           "values": [
@@ -9949,6 +9950,7 @@
               "deed:compliance.deferred": 0.0,
               "deed:defiance.failed": 0.0,
               "deed:terms.declined": 0.0,
+              "deed:duel.fought": 0.0,
               "deed:citation.lapsed": 0.3,
               "establish": -0.7,
               "revoke": -0.7,
@@ -10023,6 +10025,7 @@
               "deed:compliance.deferred": 0.0,
               "deed:defiance.failed": 0.0,
               "deed:terms.declined": 0.0,
+              "deed:duel.fought": 0.0,
               "reconstruct": -0.4,
               "confer": -0.4,
               "open_case": -0.4,
@@ -10349,6 +10352,7 @@
               "deed:compliance.deferred": 0.0,
               "deed:defiance.failed": 0.0,
               "deed:terms.declined": 0.0,
+              "deed:duel.fought": 0.0,
               "construe": 0.7,
               "exchange": 0.6,
               "deed:exchange.declined": 0.0,
@@ -14345,11 +14349,13 @@
               "person.died",
               "tenure.closed",
               "body.changed",
+              "duel.fought",
               "capability.raised"
             ],
             "Wounded": [
               "body.changed",
               "duel.yielded",
+              "duel.fought",
               "capability.raised"
             ],
             "Untouched": [
@@ -18038,7 +18044,7 @@
           "class": "MATTER/ACTS",
           "social": "false",
           "by": "DR-1",
-          "emits": "`body.changed` \u00b7 `person.died` \u00b7 `tenure.closed`"
+          "emits": "`body.changed` \u00b7 `duel.fought` \u00b7 `person.died` \u00b7 `tenure.closed`"
         },
         {
           "kind": "Person",
@@ -18050,7 +18056,7 @@
           "class": "ACTS",
           "social": "false",
           "by": "v11 CP-T03-07 (P32): `Person.body_ceiling`, built at `condition_scale`; it falls to one below the next `band_floors[\"body\"]` floor beneath it when a party survives a fight at the deepest wound gate (`body_mark_model: deepest_gate`, `H-258`). Read by `_eff_tend`, which heals toward it. `social: false` on `(Person, body)`'s precedent: the mark is the scene's verdict, not a person's choice",
-          "emits": "`body.changed`"
+          "emits": "`body.changed` \u00b7 `duel.fought`"
         },
         {
           "kind": "Person",

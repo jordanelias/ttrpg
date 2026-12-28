@@ -361,6 +361,18 @@ def holds_dispute(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond:
     return _deed_grievance(p, referent, scar_shift, sworn_bond, counterparty_arm, hold, mass, _CONTROL_CONFIDENCE, kin_bond, *fade) > 0.0
 
 
+#: v19 DUELS: the kinds that hurt a body, the kind a duel accepted leaves beside them (`verb_table.yaml`'s `accept` row), and a march's arrival and the field it came to.
+BODILY_HARM = frozenset(("person.died", "body.changed"))
+DUEL_FOUGHT = "duel.fought"
+MARCH_ARRIVED, MARCH_FIELDS = "army.arrived", frozenset(("field.won", "field.unopposed"))
+
+
+def serious_wrong(p: Person, against: str, fx, tick: int) -> bool:
+    """v19 DUELS (ED-SC-0106): is the wrong `p` holds against `against` grave enough to be fought over to blood or death? The one measure, `grievance_against`'s `deeds`, at
+    `Fixtures.serious_wrong`; rounded so a wrong that comes to the line by addition reaches it."""
+    return round(grievance_against(p, against, fx, tick).deeds, 6) >= fx.get("serious_wrong")
+
+
 RELEASE_KIND = "commitment.ended"           # `release`'s kind: a commitment let go (`data/verbs.py` holds its row)
 GIVEN_UP_KINDS = frozenset(("commit", "oblige", "hold", "tie", "knot", "succeed"))     # the edges `release` closes, by kind
 
@@ -446,6 +458,10 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
                 given = _released_touching(p)
             if all(who == c.subject for who in given.get((c.when, c.lap, c.chain), ())):
                 continue        # a commitment given up that was nothing to `p` is news of the man's character, no wrong done to them
+        if c.predicate in BODILY_HARM and (c.subject, c.when) in _filed(p.ledger).duels:
+            continue        # v19 DUELS: a wound or death taken in a duel the hurt person accepted is no wrong, and starts no next one
+        if c.predicate == MARCH_ARRIVED and (c.subject, c.when) in _filed(p.ledger).fields:
+            continue        # v19 DUELS: one march is one wrong; the field it came to is that wrong
         groups.setdefault((c.subject, c.predicate, c.value), []).append(c)
         factors[id(c)] = factor
     if not groups:
@@ -454,9 +470,13 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
     seen_of = functools.cache(lambda: _seen_index(p.ledger))
     held = {t.object for t in p.tenures if t.kind == "hold" and t.live}
     reader = LedgerReader(p.ledger, lambda c: min(1.0, present_confidence(c.confidence, c.when, tick, decay) / confidence_default))
+    kin = {t.object for t in p.tenures if t.live and t.kind == "kin"} | _filed(p.ledger).kin_and_sworn[0]
     for (subject, kind, _value), claims in groups.items():
         patient = p.id if kind in PAIRED_KINDS and subject in held else None
         wrong = max(max(0.0, 0.0 - deed_steps(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, patient=patient, kin_bond=kin_bond)) * factors[id(c)] for c in claims)
+        if kind in BODILY_HARM and (subject == p.id or subject in kin):
+            # v19 DUELS: a death or a wound done to them or their kin is a full step whatever they hold dear (a full one is `_bond` at full condemnation)
+            wrong = max(wrong, _bond(p, subject, -1.0, sworn_bond, kin_bond) * max(factors[id(c)] for c in claims))
         if wrong:
             yield claims, wrong * reader._support(claims)[0]
 
@@ -802,6 +822,16 @@ class _Filed:
             if is_deed(c):
                 out.setdefault((c.predicate, c.when, c.lap, c.chain), set()).add(c.subject)
         return out
+
+    @functools.cached_property
+    def duels(self) -> set:
+        """`(person, season)` of each claim that they fought a duel they accepted."""
+        return {(c.subject, c.when) for c in self.claims if c.predicate == DUEL_FOUGHT and c.value is True}
+
+    @functools.cached_property
+    def fields(self) -> set:
+        """`(marcher, season)` of each claim of the field a march came to."""
+        return {(c.subject, c.when) for c in self.claims if c.predicate in MARCH_FIELDS and c.value is True}
 
     @functools.cached_property
     def kin_and_sworn(self) -> tuple:

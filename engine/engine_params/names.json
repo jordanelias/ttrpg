@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 512,
+  "count": 513,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -222,6 +222,7 @@
     "event.dispensation.ignored": "a decree that carried no force",
     "event.dispensation.issued": "decree issued",
     "event.docket.formed": "docket formed",
+    "event.duel.fought": "duel fought",
     "event.duel.yielded": "duel yielded",
     "event.duty.already": "duty already taken",
     "event.duty.bad_binds": "not eligible for this duty",

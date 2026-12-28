@@ -1632,8 +1632,8 @@ verbs:
       Untouched:    []
     emits:
       Declared:    ["accept.declared"]
-      Felled:      ["person.died", "tenure.closed", "body.changed", "capability.raised"]
-      Wounded:     ["body.changed", "duel.yielded", "capability.raised"]
+      Felled:      ["person.died", "tenure.closed", "body.changed", "duel.fought", "capability.raised"]
+      Wounded:     ["body.changed", "duel.yielded", "duel.fought", "capability.raised"]
       Untouched:   ["contest.undecided"]
     emits_on_refusal: ["accept.refused"]
     grade:       "assumption"

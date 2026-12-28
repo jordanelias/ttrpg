@@ -1,0 +1,45 @@
+"""v19 DUELS (ED-SC-0106): what is a serious wrong, and what a duel accepted leaves behind."""
+from __future__ import annotations
+
+from ..data.fixtures import DEFAULT_FIXTURES
+from ..epistemic import Seen
+from ..queries.person_q import grievance_against, serious_wrong
+from ..state.carriers import Claim, Person, Tenure
+
+FX = DEFAULT_FIXTURES
+
+
+def _saw(p: Person, kind: str, subject: str, doer: str, when: int = 0) -> None:
+    """`p` saw `doer` do `kind` to `subject`: the deed and the sighting that pairs it, as WITNESS deposits them."""
+    n = len(p.ledger)
+    p.ledger.append(Claim(f"d{n}", p.id, subject, kind, True, when, "firsthand", 100, "own"))
+    p.ledger.append(Claim(f"s{n}", p.id, subject, "seen", Seen(stratum="contested_physical", who=doer), when, "firsthand", 100, "own"))
+
+
+def _reads(p: Person, q: str = "p_q") -> float:
+    return grievance_against(p, q, FX, 0).deeds
+
+
+def test_a_kinsman_killed_is_a_serious_wrong_a_duel_accepted_is_none_and_one_march_is_one_wrong():
+    """game-state. Whatever he holds dear (here nothing). CONTROLS: the same death of a stranger; the same wound outside a duel."""
+    kin, none = Person("p_p"), Person("p_p")
+    kin.tenures.append(Tenure("k", "p_p", "p_brother", "kin", since=0))
+    for p in (kin, none):
+        _saw(p, "person.died", "p_brother", "p_q")
+    assert _reads(kin) == 1.5 and serious_wrong(kin, "p_q", FX, 0), _reads(kin)
+    assert _reads(none) == 0.0, "a stranger's death is weighed by what he holds dear"
+
+    hurt, fought = Person("p_p"), Person("p_p")
+    for p in (hurt, fought):
+        _saw(p, "body.changed", "p_p", "p_q")
+    fought.ledger.append(Claim("f", "p_p", "p_p", "duel.fought", True, 0, "firsthand", 100, "own"))
+    assert _reads(hurt) >= 1.5 and _reads(fought) == 0.0, (_reads(hurt), _reads(fought))
+
+    marched = Person("p_p")
+    marched.pursuits = {"doctrine": 5}
+    for kind in ("army.arrived", "field.unopposed"):
+        marched.ledger.append(Claim(f"m{kind}", "p_p", "p_q", kind, True, 0, "firsthand", 100, "own"))
+    one = Person("p_p")
+    one.pursuits = dict(marched.pursuits)
+    one.ledger.append(marched.ledger[-1])
+    assert _reads(marched) == _reads(one), (_reads(marched), _reads(one))

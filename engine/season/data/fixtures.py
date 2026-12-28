@@ -2309,6 +2309,9 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: betrayal_band None, duty_weight 0.0]
     # [JUSTIFIED: engine/season/hole_register.yaml H-635 -- the floor of the band, 2.0, is the design's ("more than his build-time state can carry"); injected and swept None / 2.0 / 3.0 / +inf]
     betrayal_band=2.0,                # `H-635`, swept None (control, revert) / 2.0 (the floor, SHIPPED) / 3.0 / +inf (total)
+    # [JUSTIFIED: v19 DUELS, ED-SC-0106 (a duel to blood needs a serious wrong); the line is the coordinator's from a reading in play, Jordan to correct]. Not `betrayal_band`: that is what
+    # breaks a duty to one's own side, more than a grudge and a rival creed can carry; this is what a person may be bled for, and a kinsman killed (1.5 on one firsthand word) reaches it.
+    serious_wrong=1.5,
     # [JUSTIFIED: engine/season/hole_register.yaml H-635 -- the weight of the office's binding; no document gives one, so it is injected and swept 0 / 0.5 / 1.0 / 2.0, aim_gain's points]
     duty_weight=1.0,                  # `H-635`, swept 0 (control, revert) / 0.5 / 1.0 (SHIPPED) / 2.0
     # v14 B51.08 (R-4; ED-IN-0408 overwriting ED-IN-0322's stored-confidence reading): A GRIEVANCE FADES THROUGH THE ONE OWNER OF FADING. On, the deed half of

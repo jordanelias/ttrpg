@@ -61,7 +61,7 @@ from ..queries.person_q import (
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows,
-    BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
+    BUILD_TIME_GRIEVANCE, grievance_against, serious_wrong, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
 )
@@ -2336,11 +2336,10 @@ def _term_reason(p: Person, when: str, against: str, fx: "Fixtures", tick: int) 
     """WHETHER A CHALLENGER HAS THE REASON TO NAME A TERM (`rosters.yaml: challenge_terms: when`)."""
     if when == "any":
         return True
-    if when == "grave_wrong":
-        band = betrayal_band(fx)                      # `None` is the control: no wrong is grave
-        return band is not None and grievance_against(p, against, fx, tick).deeds >= band
+    if when == "serious_wrong":
+        return serious_wrong(p, against, fx, tick)
     if when == "hatred":
-        return _hates(p, against, fx)
+        return serious_wrong(p, against, fx, tick) and _hates(p, against, fx)
     raise ValueError(f"`rosters.yaml: challenge_terms` names the reason {when!r}, which nothing reads")
 
 
