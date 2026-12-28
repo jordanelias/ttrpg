@@ -446,25 +446,70 @@ def test_a_broken_unit_nobody_chases_leaves_those_who_broke_it():
 
 def test_a_broken_man_with_nowhere_to_run_is_taken_and_one_behind_his_friends_waits():
     """Game state, lane mass_battle. One man of a broken unit with formed friends at his back and on both hands. An enemy touching him: he is taken at once (gone from the field, a prisoner,
-    off his army's count). No enemy near: he stands and is not lost. No friend at his back: he runs, enemy or none. Falsifier: any arm does as another."""
+    off his army's count), or cut down where that enemy was told to take no prisoners. No enemy near: he stands and is not lost. No friend at his back: he runs, enemy or none. Falsifier: any arm does as another."""
     from modules.mass_battle.armies import build_army
     from modules.mass_battle.battle_loop import _run
     lay = lambda t, row: {'shape': 'Line', 'tier': 3, 'troop_type': t, 'starting_position': (row, 190)}
 
-    def fate(pressed, walled):
+    def fate(pressed, walled, quarter=True):
         foe, own = build_army([lay('heavy_infantry', 200)], 'A', 'A'), build_army([lay('levy', 100), lay('levy', 50)], 'B', 'B')
         (runner, friends), back = own.units, -own.units[0].advance_dir
         put = [(runner, [(150, 190)]), (friends, [(150, 189), (150, 191)] + [(150 + back, c) for c in (189, 190, 191) if walled]), (foe.units[0], [(150 - back, 190)] if pressed else [])]
         for k, (u, places) in enumerate(put):    # the men under test where they are put, every other one far off and apart
             places = places + [(300 + 10 * k, 5.0 * n) for n in range(len(u.cell_ids()) - len(places))]
             u._node_pos = {c: (float(r), float(q)) for c, (r, q) in zip(sorted(u.cell_ids()), places)}
+        foe.units[0].captured = None if quarter else 0
         man, runner.routed, count = sorted(runner.cell_ids())[0], True, own.hp
         his = runner.cell_troops[man]
         _run(foe, own, 1)
         if man in runner.taken:
-            assert runner.taken == {man} and man not in runner.cell_positions() and count - own.hp == pytest.approx(his) == pytest.approx(runner.captured_men)
-            return 'taken'
+            assert runner.taken == {man} and man not in runner.cell_positions() and count - own.hp == pytest.approx(his) == pytest.approx(runner.pursuit_lost)
+            return 'taken' if runner.captured_men == pytest.approx(his) else 'killed' if runner.captured_men == 0 else 'both'
         assert own.hp == count
         r, c, to_r, to_c = runner._node_pending_proposal[man]
         return 'stands' if (r, c) == (to_r, to_c) else 'runs'
     assert (fate(True, True), fate(False, True), fate(True, False), fate(False, False)) == ('taken', 'stands', 'runs', 'runs')
+    assert fate(True, True, quarter=False) == 'killed', 'an enemy ordered to take no prisoners took one'
+
+
+def test_an_army_breaks_when_more_than_half_its_men_are_in_broken_files_and_nobody_fresh_is_left():
+    """Game state, lane mass_battle. Three units of a thousand, the files of one, then of two of them broken. One: the army stands. Two, all having fought: it routs. Two, with the third not yet in the fight: it stands for
+    that bout and routs in the next. Falsifier: it breaks at a third of its men, or before its fresh unit has had its bout, or that unit holds it up for ever."""
+    from modules.mass_battle.armies import build_army
+
+    def stands(broken, fresh, bouts):
+        army = build_army([{'shape': 'Line', 'tier': 4, 'troop_type': 'spearmen', 'starting_position': (100, 100 + 40 * k)} for k in range(3)], 'A', 'A')
+        for u in army.units:
+            u._fought = True
+        army.units[2]._fought = not fresh
+        for u in army.units[:broken]:
+            for c in u.cell_ids():
+                u.break_cell(c)
+        for army._bout in bouts:
+            army.derive_rout()
+        return not army.routed
+    assert stands(1, False, (1, 2)) and not stands(2, False, (1,))
+    assert stands(2, True, (1, 1)) and not stands(2, True, (1, 2))
+
+
+def test_a_charge_the_horse_refused_presses_nobody(monkeypatch):
+    """Game state, lane mass_battle. Horse ride at a braced pike block. Where their will fails at the points the two have not met: no cell of the pikes is strained by it and neither has fought.
+    Control: where it holds, both have. Falsifier: a charge that never went home tires the wall, or uses up its army's fresh horse."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import orchestration, rngsource
+    from modules.mass_battle.hierarchy.units import Army, Unit
+
+    def fought(closes):
+        monkeypatch.setattr(orchestration, 'charge_closes', lambda *_a: closes)
+        put = lambda t, row, way, stance: Unit.of_type(t, 'Line', 2, (row, 100), troops=400, width=4, depth=2, advance_dir=way, stance=stance, unit_type='melee')
+        horse, pikes = put('cavalry', 110, -1, 'aggressive'), put('pike', 100, 1, 'hold')
+        a, b = (Army(name=n, faction=n, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[u], dr=1) for n, u in (('A', horse), ('B', pikes)))
+        met, real = [], orchestration.resolve_engagements
+        monkeypatch.setattr(orchestration, 'resolve_engagements', lambda *x, **k: met.append(bool(x[2])) or real(*x, **k))
+        with rngsource.using(draw.seeded(draw.H2('refused', 1))):
+            while not (met and met[-1]) and len(met) < 30:
+                orchestration.run_battle(a, b, max_ticks=1)
+        monkeypatch.setattr(orchestration, 'resolve_engagements', real)
+        assert met[-1], 'vacuous: they never touched'
+        return getattr(horse, '_fought', False), getattr(pikes, '_fought', False)
+    assert fought(True) == (True, True) and fought(False) == (False, False)

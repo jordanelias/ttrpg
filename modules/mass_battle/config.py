@@ -71,7 +71,7 @@ class EngineConfig:
     FIELD_CONTACT: bool = True
     MB_FACING_MODEL: bool = True
     MB_FACING_ATTENTION: bool = True
-    MB_FACING_SLEW_BASE: float = 60.0
+    MB_FACING_SLEW_BASE: float = 60.0   # the legacy grid path's alone: on the field a cell turns by `Unit.turn_rate`
     MB_FACING_FOV_GATE: bool = True
     MB_FACING_ROUT: bool = True
     MB_ROLE_INSTRUCTIONS: bool = True
@@ -170,10 +170,9 @@ MIN_ARMY_TROOPS = 1000    # an army is at least this many troops (a warning at f
 # should be able to have worse morale than another cell in same subunit").
 #
 # The model is aggregate-up / modulate-down, per Jordan's framing: cells carry morale; the subunit's
-# holistic morale is the troop-weighted MEAN of its cells (so it is derived, not stored); and that
-# holistic value pulls its own cells back toward it (a steady body steadies a shaky corner, a
-# disintegrating one drags a firm corner down). Cohesion is what a formation IS -- men hold because the
-# men beside them hold -- so the pull rate is discipline-gated. Every body gets internal sections that
+# holistic morale is the troop-weighted MEAN of its cells (so it is derived, not stored). No cell is pulled to that mean:
+# steadiness and panic pass between neighbours (`orchestration.stand_spread`). Cohesion is what a formation IS -- men hold because the
+# men beside them hold. Every body gets internal sections that
 # can break independently: the same contagion mechanism as the army's line one level up (a
 # single-subunit army has no line to come apart otherwise).
 #
@@ -220,8 +219,8 @@ BLOCK_SIZE = 100  # [canonical: designs/provincial/mass_battle_v30.md §A.3 — 
 CASUALTY_SCALE = DEFAULT.CASUALTY_SCALE  # D-B: per-tick lethality. Default 4 = even units take ~3 turns to resolve (playable). TUNING.
 STAMINA_MAX = 100
 # [ED-MB-0031, Jordan 2026-07-23: "routs would occur as early as 15% losses with 30% the upper hand."]
-# The band a CELL's break-point is drawn in (`Unit.check_cell_breaks`): a fraction of the cell's own men felled, skewed by its Discipline. No body
-# draws a break-point of its own (ED-MB-0168): each column and the unit draw a point of their own in the same band (`core/state.py::_break_of_losses`).
+# The band a break-point is drawn in, a fraction of men felled, skewed by Discipline: each cell draws its own (`Unit.check_cell_breaks`), and so do each column and the unit
+# (`core/state.py::_break_of_losses`; ED-MB-0186).
 ROUT_ONSET_FRAC = 0.15  # [canonical: Jordan historical research 2026-07-23 — routs occur as early as 15% losses] casualty fraction where morale-break risk begins
 ROUT_CAP_FRAC   = 0.30  # [canonical: Jordan historical research 2026-07-23 — 30% the upper bound] casualty fraction by which a break is near-certain
 MORALE_PHASE_CAP = 3  # [CALIBRATED-DEBT: per-phase morale-loss bound — magnitude fitted to engine behaviour, no external source; was tagged `canonical: sim_verification_ledger.json`, the bare-integer self-whitelist deleted in ED-MB-0041 Tier-0.1]

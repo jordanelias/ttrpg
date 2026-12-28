@@ -177,7 +177,6 @@ def reform_check(unit_a, unit_b, phase_idx):  # noqa: ARG001
                 continue
             if atom.eff_discipline < atom.eff_discipline_start:
                 atom.restore_discipline()   # +1 toward start, routes own-else-Army (byte-exact single-subunit)
-        u.check_drift()
 
 
 def phase_boundary(unit_a, unit_b, phase_idx):
@@ -626,7 +625,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None):
         if _sh_b and not atom_a.routed: shocked_b = True
     dmg_a, dmg_b = math.fsum(fell_a), math.fsum(fell_b)
     cell_dmg_a, cell_dmg_b = ({k: (atom, {c: math.fsum(parts) for c, parts in cells.items()}) for k, (atom, cells) in store.items()} for store in (cell_dmg_a, cell_dmg_b))
-    return {"dmg_a": dmg_a, "dmg_b": dmg_b, "engagements": len(pairs),
+    return {"dmg_a": dmg_a, "dmg_b": dmg_b, "engagements": len(pairs), "met": [p for p in pairs if _frozen[id(p)][2]],   # `met`: without a charge its horse refused
             "cell_dmg_a": cell_dmg_a, "cell_dmg_b": cell_dmg_b,
             "shocked_a": shocked_a, "shocked_b": shocked_b, "after": _after}
 
@@ -775,22 +774,11 @@ def between_turn_recovery(unit):
 # What breaks a unit at once, whatever its losses: a draw of its Discipline pool against `STAND['obstacle']` (`references/troops.yaml: stand`), on the one
 # sampler and the one ladder. Behind `STAND['arm']`: at `off` no site below runs and a field reads as it did (the casualty band alone breaks a unit).
 FOOT_PACE = 1   # [ASSUMPTION: a charge is a closing speed above base pace, base pace being the foot march of a cell a tick (`advance_cells`' `base`) -- basis: `_momentum_speed` reads cells a tick; reversible: this line]
-Shock = namedtuple('Shock', 'kind tick arc horse size src', defaults=(0.0, -1))   # `kind` charge | arc | fall | feint (B20.10: the bait's own draw, no term of a shock); `tick`; the struck `arc` front | flank | rear; `horse` the charger is mounted; `size` the charge's moral shock in skill steps (B19.63; 0 for a charge with no matchup row); `src` the charger's slot in its army (-1 for a shock with no charger), so two chargers on one struck unit in a tick draw apart
+Shock = namedtuple('Shock', 'kind tick arc horse size src', defaults=(0.0, -1))   # `kind` charge | arc | fall | feint | panic | strain | spent (B20.10: the bait's own draw, no term of a shock); `tick`; the struck `arc` front | flank | rear; `horse` the charger is mounted; `size` the charge's moral shock in skill steps (B19.63; 0 for a charge with no matchup row); `src` the charger's slot in its army (-1 for a shock with no charger), so two chargers on one struck unit in a tick draw apart
 STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS = 'stands', 'gives_ground', 'breaks'
 
 
 _ZONE_OF_ARC = {'front': 'GREEN', 'flank': 'YELLOW', 'rear': 'RED'}   # `_arc_of`'s names read as the octagon zones `situation_of` takes
-
-
-_ABEAM_DEG = 90.0   # [canonical: geometry.octagon_angle: the rear hemisphere begins at 90 degrees, ED-MB-0018 octagon arc partition]
-_ARC_ABEAM_TOL_DEG = 0.01   # [JUSTIFIED: float drift of the contact means is ~5e-5 of a pitch (above units._BODY_TOL, 1e-9); at the contact distances of one to two pitches that is under 0.003 degrees]
-_ARC_COINCIDENT = 1e-6       # [JUSTIFIED: a thousand times units._BODY_TOL (1e-9), far below the 5e-5 drift: two means this close have no bearing]
-
-
-def _stands_ahead(at, by, facing):
-    """Sides are judged by place (decision A, question 8): whoever stands half a cell or more ahead of `at` along `facing` is in front of it,
-    whatever the angle of the bearing."""
-    return _ahead(at, by, facing) >= CELL_RADIUS
 
 
 def _contact_face(dfd, atk, dfd_cells, atk_cells):
@@ -824,14 +812,6 @@ def _arc_of(dfd, atk, dfd_cells, atk_cells):
     return _ARC_OF_FACE[_contact_face(dfd, atk, dfd_cells, atk_cells)]
 
 
-def _pole_arm(atom):
-    """Whether the unit's troop row carries a pole or pike arm (the matchup class `troop_class`); a type with no row does not."""
-    try:
-        return _troop_table.troop_class(atom.troop_type, atom.in_hand) in ('foot_pole', 'foot_pike')
-    except KeyError:
-        return False
-
-
 def _reserve_behind(unit, atom):
     """A held reserve of its own army (the `reserve` instruction), not yet broken, behind the unit along its line of advance and within one order's reach."""
     row, col = atom.centroid()
@@ -858,7 +838,7 @@ def stand_draw(unit, atom, shock, cell):
     `stand_cells` is what applies the results."""
     terms = STAND['obstacle']
     braced = _subunit_braced(atom, shock.tick)
-    pole = _pole_arm(atom)
+    pole = _troop_table.pole_in_hand(atom.troop_type, atom.in_hand)
     charge = shock.kind == 'charge'
     # a cell that gives ground as ordered is not being beaten: a charge on its front carries no `base`, only what the charger and its own state add
     ordered = charge and shock.arc == 'front' and _gives_ground_as_ordered(atom)
@@ -1124,7 +1104,7 @@ _ARC_OF_ZONE = {zone: arc for arc, zone in _ZONE_OF_ARC.items()}
 
 def _cell_arcs(atk, dfd, dfd_links):
     """`{struck cell: 'front' | 'flank' | 'rear'}`: for each cell of `dfd` in contact, the arc the cells of `atk` it touches stand in, read off
-    where that cell's own men look (its facing; `octagon_angle` on the mean of their live positions, and `_stands_ahead`)."""
+    where that cell's own men look (its facing; `octagon_angle` on the mean of their live positions, and `geometry.looks_at`)."""
     apos, dpos = atk.cell_positions(), dfd.cell_positions()
     out = {}
     for c, touching in dfd_links.items():
@@ -1134,7 +1114,7 @@ def _cell_arcs(atk, dfd, dfd_links):
         centre = (fmath.ltr_sum(r for r, _c in pts) / len(pts), fmath.ltr_sum(k for _r, k in pts) / len(pts))
         facing = dfd.get_cell_facing(*c)
         zone, _ang = octagon_angle(centre, dpos[c], facing)
-        out[c] = 'front' if _stands_ahead(dpos[c], centre, facing) else _ARC_OF_ZONE[zone]
+        out[c] = 'front' if looks_at(dpos[c], centre, facing) else _ARC_OF_ZONE[zone]
     return out
 
 

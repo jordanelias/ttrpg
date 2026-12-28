@@ -25,7 +25,7 @@ from modules.mass_battle.equipment.armour import TIERS as _ARMOUR_TIERS, dr_vs_p
 from modules.mass_battle.percell import _defender_depth, column_stamina_share, dice_name, file_keys, slot_of
 from modules.mass_battle.resolution import _morale_sigma, _subunit_braced, roll_pool, trace_event
 from modules.mass_battle.troop_types.registry import is_mounted
-from modules.mass_battle.troop_types.table import loadout_for_names, matchup_row, climbing_arm_of, side_arm_of, side_hand_of, troop_class, WILDCARD, PURSUIT
+from modules.mass_battle.troop_types.table import loadout_for_names, matchup_row, climbing_arm_of, pole_in_hand, side_arm_of, side_hand_of, WILDCARD, PURSUIT
 
 __all__ = ['ContactVector', 'contact_mu_var', 'contact_casualties', 'contact_vector', 'contact_z', 'fighter', 'fights',
            'commitment', 'resolve_melee_pair', 'cell_felled', 'pursuit_damage', 'pursuit_z', 'captured_share', 'REARGUARD_PENALTY', 'EXPOSURE_BASE',
@@ -232,7 +232,7 @@ def _side_rolls(atk, unit_atk, a_cells, a_links, a_widths, a_share, fight_a, a_m
     if a_links is None:   # a contact that names its cells and no links (a hand-built pair): every one of them touches every one
         a_links = {c: d_cells for c in a_cells}
     striker, slot_d = dice_name(unit_atk, atk), slot_of(unit_d, dfd)
-    points = _subunit_braced(atk, t) and troop_class(atk.troop_type, atk.in_hand) in ('foot_pole', 'foot_pike')   # a line set to receive horse
+    points = _subunit_braced(atk, t) and pole_in_hand(atk.troop_type, atk.in_hand)   # a line set to receive horse
     total, apos, dpos = 0.0, atk.cell_positions(), dfd.cell_positions()
     for c in sorted(set(a_cells)):
         if troops.get(c, 0.0) <= 0 or (broken is not None and broken(c)):

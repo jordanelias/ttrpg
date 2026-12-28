@@ -63,15 +63,7 @@ FIELD_PINS = {
     'FIELD_CONTACT': '0', 'MB_FACING_MODEL': '0',
     'MB_OCTAGON_DMG': '1', 'MB_CELL_MORALE': '0',
     # Group A — unconditional in shared code (digest-relevant in all four modes)
-    'SIGMA_HEAD': '1', 'MORALE_FIX': '1', 
-    # [A8, ED-MB-0067 Part A / ED-MB-0071, 2026-09-27, corrected same day] Was '1.0' (the pre-sweep
-    # inert default), briefly '0.5', now '0.6' -- adversarial review found 0.5 under-evidenced once
-    # the sweep's own row set was corrected to include C4/C7; 0.6 achieves the identical
-    # casualty-realism gain with zero win-share-control cost (see config.py's own comment). Re-pinned
-    # to track config.py's own default, same reason MB_AMMO_ENABLED's pin moved when THAT default
-    # flipped -- an ambient ROUT_CASCADE_FRAC in the runner must produce a named red, not a silent
-    # check against a superseded value.
- 'REFORM_CHECK_ENABLED': '0',
+    'SIGMA_HEAD': '1', 'MORALE_FIX': '1', 'REFORM_CHECK_ENABLED': '0',
     'MB_CELL_DAMAGE': '0', 'MULTI_SIDE_SHOCK': '0.5',
     'OCTAGON_LOCAL_REACH': '2.0', 'FACING_REACTION_TICKS': '2',
     'LANCHESTER_ENABLED': '1',
@@ -94,11 +86,6 @@ FIELD_PINS = {
     # (MB_INTENT_RESOLUTION is live via the battery's stance='hold' rows; MB_CLOSE_RANKS
     # via the PER_CELL lifecycle; MB_TROOP_DENSITY_CAP via the cavalry rows.)
     'MB_INTENT_RESOLUTION': '0', 'MB_CLOSE_RANKS': '0', 'MB_TROOP_DENSITY_CAP': '0',
-    # [ED-MB-0059, 2026-07-29] Same-side cell exclusion. Default ON, and STRONGLY digest-moving on
-    # the two field modes (it is a no-op on the legacy-lattice modes — the pass lives inside
-    # resolve_toi_and_commit, which only runs under FIELD_MOVEMENT). Pinned at its shipped default
-    # for the same reason every Group C entry is: an ambient flip must produce a named red here,
-    # not a mystery digest mismatch.
     # [A6, ED-MB-0067 Part A, 2026-09-26] Missile ammunition/resupply. Reclassified OUT of
     # tests/valoria/test_field_golden_pins.py's _KNOWN_INERT (round 1 shipped the feature flag
     # OFF, so it was genuinely inert at the time) and INTO this pin vector now that the default is
@@ -107,7 +94,7 @@ FIELD_PINS = {
     # not a mystery digest mismatch, the same reason every entry in this dict exists. See
     # bat.py's EXPECTED comment (same ED, same date) for which mode(s) this re-recorded.
     'MB_AMMO_ENABLED': '1', 'MB_VOLLEYS_START': '10', 'MB_VOLLEYS_RESUPPLY': '3',
-    # [MB-07 / MB-07r, J-18 (A)] Support rank cap: shared non-gated pool code (core/exchange._pair_engaged_troops),
+    # [MB-07 / MB-07r, J-18 (A)] Support rank cap: shared non-gated pool code (core/exchange.py),
     # digest-moving in all three modes. Shipped ON since MB-07r (with the pool scale recalibrated);
     # pinned at that default so an ambient '0' produces a named red, not a mystery mismatch.
     'MB_SUPPORT_RANK_CAP': '1',

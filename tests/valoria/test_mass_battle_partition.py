@@ -103,9 +103,9 @@ def test_partition_same_cells_inside_sampling_band(role):
 
 
 def test_shape_one_rank_loses_but_makes_the_block_pay():
-    """Row 2: a one-row line (six files by one) against a block of equal men (three by two) usually loses, and costs the block at least a third of
+    """Row 2: a one-row line (six files by one) against a block of equal men (three by two) usually loses, wins some, and costs the block at least a third of
     what it loses itself: its end men come round the block's ends, turn in and strike. Falsifier: the line wins at least as often as it
-    loses, or its end men stand idle and the block loses next to nothing."""
+    loses, or never, or its end men stand idle and the block loses next to nothing."""
     checked = won = lost = 0
     fell = [0.0, 0.0]
     for seed in range(N):
@@ -115,7 +115,7 @@ def test_shape_one_rank_loses_but_makes_the_block_pay():
         fell = [fell[0] + ua.hp_max - ua.hp, fell[1] + ub.hp_max - ub.hp]
         checked += 1
     assert checked >= N
-    assert lost > won, f'line against block: line won {won}, lost {lost} of {N}'
+    assert lost > won and won > 0, f'line against block: line won {won}, lost {lost} of {N}'
     assert fell[0] > 0 and 3 * fell[1] >= fell[0], f'the line lost {fell[0] / N:.0f} men a field and the block {fell[1] / N:.0f}'
 
 
@@ -191,7 +191,7 @@ _GEO = None
 
 def test_walls_hold_back_three_to_one_and_not_ten():
     """Row 5, through `resolve_field`, shipped configuration: 300 spearmen behind walls. 900 spearmen beat them less often than the same 300 on
-    open ground, and 3,000 usually beat them. Levy against levy on open ground: somebody is hurt in most fields. Falsifier: the walls change
+    open ground, and 3,000 usually beat them; levy behind the same walls lose somebody to 3,000 in most fields. Levy against levy on open ground: somebody is hurt in most fields. Falsifier: the walls change
     nothing, or stop any number."""
     from engine.season.data.rosters import WON
     from engine.season.seam.ladder import field_degree
@@ -209,6 +209,8 @@ def test_walls_hold_back_three_to_one_and_not_ten():
         wins[name] = sum(field_degree(out) == WON for out in fields)
     assert terrain.terrain_row_for_territory(walled, 1.0, geography=_GEO) == terrain.WALLS
     assert wins['walls'] < wins['open'] and wins['ten to one'] > n / 2, f'the attacker won, of {n}: {wins}'
+    bled = sum(_field(oob('spearmen', 3000), oob('levy', 300), walled, 1.0, seed).defender.share < 100 for seed in range(n))
+    assert bled > n / 2, f'behind walls the levy lost nobody in {n - bled} of {n} fields'
     for seed in range(N):
         out = _field(oob('levy', 300), oob('levy', 300), None, 0.0, seed)
         hurt += out.attacker.share < 100 or out.defender.share < 100

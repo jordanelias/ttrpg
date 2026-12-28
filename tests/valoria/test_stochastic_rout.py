@@ -1,7 +1,7 @@
 """The break-point at the historical 15-30% casualty band (ED-MB-0031; Jordan historical research 2026-07-23: "routs would occur as early as 15%
 losses with 30% the upper hand"), drawn by each CELL (ED-MB-0041) with panic running cell to cell (ED-MB-0168, ED-MB-0167: each cell rolls for
 itself). Verifies each cell's point lands in the band, Discipline skews it, a cell breaks once its casualties cross it, the loser breaks near the
-band (not at the grind), and panic reaches a broken cell's neighbours on live positions. The body's own single draw (ED-MB-0031) is gone.
+band (not at the grind), and panic reaches a broken cell's neighbours on live positions. Each column and the unit draw points of their own in the same band (ED-MB-0186).
 """
 import os
 import statistics
@@ -28,7 +28,7 @@ def _unit(faction, disc=5, mor=6):
 
 def test_default_is_on():
     """[ED-MB-0041, ED-MB-0168] The early break-point ships on, in the cells: a built body has cell morale, so its cells draw the 15-30% points.
-    [ED-MB-0168] read `MB_STOCHASTIC_ROUT`, the body's own draw, until each cell drew and no body does."""
+    [ED-MB-0168] read `MB_STOCHASTIC_ROUT`, the body's one draw, until each cell drew its own."""
     assert C.MB_CELL_MORALE is True, "cell break-points are ratified ON: without them the loser grinds to annihilation"
     assert _unit('A').units[0].cell_morale
 

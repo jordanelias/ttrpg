@@ -234,10 +234,10 @@ def _support_along_vector(cell, attacker_pos, friendly_cells):
 
 
 # ─── F-iii: FACING ───────────────────────────────────────────────────────────
-# An engaged defender's cells pivot to face their attacker via `Unit.cell_facing_vec`
-# (`hierarchy/units.py`): MB_FACING_ATTENTION turns each cell toward the committed target, `_slew_facing`
-# gates the turn rate by Discipline (no instant full pivot), MB_FACING_ROUT flips a routed body's
-# facing, and `get_cell_facing` is what `_octagon_cell_mods` / `_cell_facing_for_box` read.
+# On the field path a cell looks the way of its unit's front, turned by its own `cell_turn` toward an enemy near it
+# (`hierarchy/units.py`: `turn_to_face_aggressors`, at most `Unit.turn_rate` a tick; `Unit.cell_heading`). On the legacy grid path it is
+# `Unit.cell_facing_vec`, slewed by Discipline (`_slew_facing`). MB_FACING_ROUT flips a routed body's facing, and `get_cell_facing` is what
+# `_octagon_cell_mods` / `_cell_facing_for_box` read.
 
 # ─── PER-CELL SPEED ──────────────────────────────────────────────────────────
 

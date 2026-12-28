@@ -13,6 +13,7 @@ digit, so the flip moved no number that the OFF arm reads.
 The forces: a tier-4 Line (7 files x 5 ranks) and a tier-4 Column (5 files x 7 ranks) — 35 cells and the
 same 800 troops each, so the only difference is depth. Contact is each force's front rank (orig row 0).
 """
+import math
 import os
 
 import pytest
@@ -27,8 +28,7 @@ from engine.dice_engine import draw
 
 def _engaged(atom, front):
     """The men `atom` brings to bear on a contact of its cells `front`: theirs, and the weight of those who back them, as the contact draw reads it."""
-    return sum(atom.cell_troops[c] + sum(m * _support_at(d, atom.troop_type, atom.in_hand) for d, m in behind)
-               for c, behind in ranks_behind(atom, front).items())
+    return math.fsum(x for c, behind in ranks_behind(atom, front).items() for x in (atom.cell_troops[c], *(m * _support_at(d, atom.troop_type, atom.in_hand) for d, m in behind)))
 
 
 _TYPES = ('infantry', 'heavy_infantry', 'pike', 'cavalry')
@@ -36,12 +36,12 @@ _SHAPES = ('Line', 'Column')
 
 # Measured on the pre-MB-07 tree (HEAD bec707aa, Python 3.11.17): full engaged troops and the share
 # carried by ranks past each type's cap. Identical for every type uncapped (troop_type was not read).
-_UNCAPPED_FULL = {'Line': 560.0000000000002, 'Column': 468.5714285714283}
+_UNCAPPED_FULL = {'Line': 560.0, 'Column': 468.57142857142856}
 _UNCAPPED_BEYOND = {
-    ('infantry', 'Line'): 240.00000000000028, ('infantry', 'Column'): 239.99999999999974,
-    ('heavy_infantry', 'Line'): 128.00000000000028, ('heavy_infantry', 'Column'): 159.99999999999977,
-    ('pike', 'Line'): 48.00000000000023, ('pike', 'Column'): 102.85714285714266,
-    ('cavalry', 'Line'): 128.00000000000028, ('cavalry', 'Column'): 159.99999999999977,
+    ('infantry', 'Line'): 240.0, ('infantry', 'Column'): 240.0,
+    ('heavy_infantry', 'Line'): 128.0, ('heavy_infantry', 'Column'): 160.0,
+    ('pike', 'Line'): 48.0, ('pike', 'Column'): 102.8571428571427,
+    ('cavalry', 'Line'): 128.0, ('cavalry', 'Column'): 160.0,
 }
 
 
@@ -95,8 +95,8 @@ def test_off_control_is_the_uncapped_stack_exactly(uncapped):
     for tt in _TYPES:
         for shape in _SHAPES:
             full, beyond, _ = _pool(tt, shape)
-            assert full == pytest.approx(_UNCAPPED_FULL[shape], rel=1e-12), (tt, shape, repr(full))
-            assert beyond == pytest.approx(_UNCAPPED_BEYOND[(tt, shape)], rel=1e-12), (tt, shape, repr(beyond))
+            assert full == _UNCAPPED_FULL[shape], (tt, shape, repr(full))
+            assert beyond == _UNCAPPED_BEYOND[(tt, shape)], (tt, shape, repr(beyond))
             checked += 1
     assert checked == 8
 

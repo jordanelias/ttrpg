@@ -289,7 +289,7 @@ def test_report_draws_lists_every_named_draw_that_fired(monkeypatch):
     it fell, `(bout, tick, side, unit, kind, band)` (the bout the draw fell in, then the five of the trace event). The field is one person
     a side on open ground at four bouts, seeds 0 to 23 (0.1 s each): panic, tired men asked to stand and the rally fall in it, some in a bout after the
     first. Read against an enclosing `tracing()` block, which the field's own block hands its events to on close (B20.05), so the report
-    is compared with the engine's trace and not with itself. Control: the same field for one bout with the stand's draws off draws nothing, and reports `()`.
+    is compared with the engine's trace and not with itself. Control: with the stand's draws off, some of the same fields for one bout draw nothing, and report `()`.
     `report.minutes` is `bouts x deployment.scale.bout_minutes` (26 §3's duration line)."""
     import dataclasses
     from modules.mass_battle.massbattle import resolve_field

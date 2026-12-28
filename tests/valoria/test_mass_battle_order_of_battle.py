@@ -326,16 +326,16 @@ def test_a_new_row_charges_and_wheels_with_no_code_edit(new_rows):
     assert sim_unit('Line', 3, 'A', 'A', 9, troop_type='cataphracts_unlanced').units[0].charge_pen == 0
     assert sim_unit('Line', 3, 'A', 'A', 9, troop_type='pike').units[0].charge_pen == 0
 
-    # wheels: the fast enveloping wheel is the column (the control takes the infantry's flank face instead)
+    # wheels: the fast enveloping wheel is the column (the control, foot with no enemy unit in view, makes for the nearest enemy cell)
     enemy = [(r, c) for r in range(10, 13) for c in range(10, 13)]
 
     def goal(tt):
         me = SimpleNamespace(troop_type=tt, unit_type='melee', _node_anchor=(30.0, 11.0),
-                             _envelop_wheel_goal=lambda cells: 'WHEEL', _envelop_goal_legacy=lambda cells: 'LEGACY')
+                             _envelop_wheel_goal=lambda cells: 'WHEEL')
         return hu.Unit._envelop_goal(me, enemy)
     assert goal('cataphracts') == 'WHEEL' and goal('cavalry') == 'WHEEL' and goal('light_cavalry') == 'WHEEL'
     assert goal('cataphracts_unlanced') == 'WHEEL', "wheel is its own column, not charge"
-    assert goal('pike') not in ('WHEEL', 'LEGACY')
+    assert goal('pike') == (12, 11)
 
     # recoils: a braced pike wall repels a charge from the new row exactly as it repels the `cavalry` row's, and not at all
     # when the new row's charge is 0 (same seeds, same everything else)

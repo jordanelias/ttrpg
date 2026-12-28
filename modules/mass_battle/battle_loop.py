@@ -29,7 +29,7 @@ def _chase_pace(atom):
 def _run(unit_a, unit_b, t):
     """THE BROKEN RUN, once a tick, both sides read before either moves. Each man of a broken unit makes for the nearest free ground away from the enemy: straight to
     his own rear, else the least turn from it that no body bars. His fellows run too and bar nobody, unless one of them has nowhere to go. One who touches an
-    enemy and has nowhere to go is TAKEN: he leaves the field at once, a prisoner. One barred only by his own side stands until they give way."""
+    enemy and has nowhere to go is TAKEN: he leaves the field at once, a prisoner (cut down, where every enemy who touches him takes none). One barred only by his own side stands until they give way."""
     from modules.mass_battle.orchestration import attribute_hp_loss, sync_col_grid, trace_event
     fates = []
     for army, foe in ((unit_a, unit_b), (unit_b, unit_a)):
@@ -41,14 +41,17 @@ def _run(unit_a, unit_b, t):
                 u.want(-u.advance_dir * pace, 0)
                 continue
             foes = [p for x in foe.units if x.present and not x.routed for p in x.cells_float()]
+            takers = [p for x in foe.units if x.present and not x.routed and x.captured is None for p in x.cells_float()]
             bodies = [p for x in (*army.units, *foe.units) if x is not u and x.present for p in x.cells_float()]
-            fates.append((army, u, *_ways_out(u, pace, foes, bodies)))
-    for army, u, ways, taken in fates:
+            ways, taken = _ways_out(u, pace, foes, bodies)
+            fates.append((army, u, ways, taken, {c for c in taken if not _touched(u.cell_positions()[c], takers)}))
+    for army, u, ways, taken, spared_none in fates:
         u.halted_cells = set()
         u._node_pending_proposal = {c: (r, k, r + ways[c][0], k + ways[c][1]) for c, (r, k) in u.cell_positions().items() if c not in taken}
         u._node_pending_target_centroid, u._node_pending_discipline = None, u.eff_discipline
         if taken:
             men, before = sum(u.cell_troops.get(c, 0.0) for c in taken), army.hp
+            alive = sum(u.cell_troops.get(c, 0.0) for c in taken if c not in spared_none)
             for c in taken:
                 u.cell_troops[c] = 0.0
                 u._node_pos.pop(c, None)
@@ -56,8 +59,8 @@ def _run(unit_a, unit_b, t):
             army.hp = max(0, army.hp - men)
             attribute_hp_loss(army, before, army.hp, 'pursuit', t=t)
             u.pursuit_lost += men
-            u.captured_men += men
-            u._captured_seen = getattr(u, '_captured_seen', 0.0) + men   # already prisoners: `captured_exits` draws no share of them
+            u.captured_men += alive   # none from an enemy ordered to take no prisoners (`Unit.captured`): he cuts them down
+            u._captured_seen = getattr(u, '_captured_seen', 0.0) + men   # settled here: `captured_exits` draws no share of them
             trace_event('taken', t=t, side=army.faction, unit=getattr(u, 'name', '?'), men=men)
             sync_col_grid(army)
             army.recalc_size()
@@ -97,12 +100,16 @@ def _ways_out(u, pace, foes, bodies):
                     grown = True
     for c in stuck:
         ways[c] = (0.0, 0.0)
-        if any(fmath.hypot(pos[c][0] - f[0], pos[c][1] - f[1]) <= D + _TOUCH for f in foes):
+        if _touched(pos[c], foes):
             taken.add(c)
     return ways, taken
 
 
-_TOUCH = 0.1   # [JUSTIFIED: an assumption, fitted to nothing: a tenth of a pitch, `_SAME_UNIT_SLACK`'s measure; two bodies no further apart than this touch]
+_TOUCH = 0.1   # [JUSTIFIED: an assumption, fitted to nothing: a tenth of a pitch; two enemies no further apart than this touch]
+
+
+def _touched(at, foes):
+    return any(fmath.hypot(at[0] - f[0], at[1] - f[1]) <= 2.0 * CELL_RADIUS + _TOUCH for f in foes)
 
 
 def _follows(chaser, runner):
@@ -188,40 +195,6 @@ def _face_point(atom, foes):
     mine, (r, c) = atom.cells(), atom.centroid()
     near = [nearest_point(p, line) for p in mine]
     return (r + sum(q[0] - p[0] for p, q in zip(mine, near)) / len(mine), c + sum(q[1] - p[1] for p, q in zip(mine, near)) / len(mine))
-
-
-_BEHIND = 2.5   # [JUSTIFIED: an assumption, fitted to nothing: two bodies and a half; a unit whose front stands no further than this behind friends in contact is held up by them]
-
-
-def _way_round(atom, friends):
-    """Where a unit goes that stands behind friends in contact: sideways, past the nearer end of them, then to its enemy. None where nothing holds it
-    up. Read before anyone moves. Shooters with arrows left stand where they are."""
-    foe = atom.target_atom
-    if foe is None or atom.halted_cells or atom.routed or atom.eff_stance == 'retreat' or atom.escort_of is not None or (atom.unit_type == 'ranged' and atom.eff_volleys > 0):
-        return None
-    (r, c), (fr, fc) = atom.centroid(), atom.front()
-    place = lambda p: ((p[0] - r) * fr + (p[1] - c) * fc, (p[1] - c) * fr - (p[0] - r) * fc)   # ahead, aside
-    mine = [place(p) for p in atom.cells_float()]
-    ahead, half = max(x for x, _y in mine), max(abs(y) for _x, y in mine)
-    spans = []
-    for f in friends:
-        ys = [y for x, y in map(place, f.cells_float()) if ahead < x <= ahead + _BEHIND] if f is not atom and not f.routed and f.cur_troops > 0 else []
-        if ys:
-            spans.append((min(ys), max(ys), bool(f.halted_cells)))
-    lo, hi, held = -half, half, False
-    grown = True
-    while grown:   # the friends in the way, and those beside them with no room between for this unit
-        grown = False
-        for a, b, fights in spans:
-            if a <= hi + (2 * half + 2.0 if held else 0.5) and b >= lo - (2 * half + 2.0 if held else 0.5) and (a < lo or b > hi or (fights and not held)):
-                lo, hi, held, grown = min(lo, a), max(hi, b), held or fights, True
-    if not held:
-        return foe.centroid() if atom._going_round else None
-    atom._going_round = True
-    right, left = hi + half + 1.0, half + 1.0 - lo
-    to = place(foe.centroid())[1]
-    y = right if right < left - TIE or (right <= left + TIE and to >= -TIE) else -left
-    return (r - y * fc, c + y * fr)
 
 
 def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6)]
@@ -336,9 +309,6 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         for atom in unit_a.units + unit_b.units:
             if atom.target_atom:
                 cached_centroids[id(atom)] = atom.target_atom.centroid()
-        for army in (unit_a, unit_b):
-            for atom in army.units:
-                atom._round = _way_round(atom, army.units)
         faces_to = {id(atom): _face_point(atom, foe.units) for own, foe in ((unit_a, unit_b), (unit_b, unit_a)) for atom in own.units if atom.target_atom and atom.present}   # which way each turns, read with the centroids: before anyone moves
 
         # [Stage C] Escort / formation-relative positioning ("hold position in front of the marching
@@ -592,7 +562,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
 
         judge_breaks(*(u for u in (unit_a, unit_b) if not u.routed))   # by losses, before any fright
         if STAND['arm'] == 'on':   # [ED-MB-0168] the pulled-apart support first, then panic cell to cell, one ring a tick, before the rout check
-            stand_strain(unit_a, unit_b, pairs, t)
+            stand_strain(unit_a, unit_b, result["met"], t)
             for u in [unit_a, unit_b]:
                 if not u.routed:
                     stand_spread(u, t)

@@ -34,6 +34,7 @@ from modules.mass_battle.config import BLOCK_SIZE, TROOPS_PER_TIER   # [ED-MB-00
 from systems.mass_battle.sim.engine import (Unit, Army, run_battle,
                                 SIDE_A_START_ROW, SIDE_B_START_ROW, LANCHESTER_ENABLED)
 import modules.mass_battle.hierarchy.units as _units   # [ED-MB-0050 / A6a] patched by _rout_disabled below
+import modules.mass_battle.core.state as _state        # the same
 import modules.mass_battle.orchestration as _orch  # [B19.09] observed (not altered) by _melee_pair_counter below
 from engine.dice_engine import draw  # noqa: E402
 from modules.mass_battle import rngsource  # noqa: E402
@@ -206,11 +207,11 @@ BIG_CV = 9.0   # [JUSTIFIED: sentinel for "no conservation at any p"; a magnitud
 #
 # REPAIR 1 — the no-rout pin did not disable rout. `NO_ROUT_MORALE = 1e9` is a MORALE pin, but
 # a casualty break-point keys on the CASUALTY FRACTION and never reads morale at all
-# (`return loss_frac >= bp`, where bp is drawn in the [ROUT_ONSET_FRAC, ROUT_CAP_FRAC] band). That
+# (a point drawn in the [ROUT_ONSET_FRAC, ROUT_CAP_FRAC] band). That
 # mechanism landed 2026-07-23 (ED-MB-0031) and defaulted ON 2026-07-25 — one day before the audits —
 # and silently invalidated every exponent this file produces. Measured before the repair: 40/40 melee
-# trajectories routed, fit window 30 ticks of 160. `MB_STOCHASTIC_ROUT` is the flag that owns that
-# break-point, so the pin is completed by turning it off FOR THE TRAJECTORY WINDOW ONLY — the other
+# trajectories routed, fit window 30 ticks of 160. Cells, columns and the unit each draw one, so the pin is
+# completed by turning all three off (`_rout_disabled`) FOR THE TRAJECTORY WINDOW ONLY — the other
 # three checks are statements about SHIPPED behaviour and keep rout on (check_no_annihilation is
 # literally "the battle ends by rout", which would be vacuous without it).
 #
@@ -246,14 +247,14 @@ VOLLEY_INSTRUCTIONS = ('kite',)
 
 @contextlib.contextmanager
 def _rout_disabled():
-    """Turn the cells' casualty break-points OFF for the enclosed block, then restore, so no body breaks on its losses in the trajectory window.
+    """Turn the casualty break-points of the cells, the columns and the unit OFF for the enclosed block, then restore, so no body breaks on its losses in the trajectory window.
     Restores unconditionally, so a raising body cannot leak a disabled rout into the checks that need it on."""
-    prev = _units.Unit.check_cell_breaks
-    _units.Unit.check_cell_breaks = lambda self: 0
+    prev, losses = _units.Unit.check_cell_breaks, _state._break_of_losses
+    _units.Unit.check_cell_breaks, _state._break_of_losses = (lambda self: 0), (lambda atom: False)
     try:
         yield
     finally:
-        _units.Unit.check_cell_breaks = prev
+        _units.Unit.check_cell_breaks, _state._break_of_losses = prev, losses
 
 
 @contextlib.contextmanager

@@ -39,7 +39,7 @@ from typing import Optional
 
 __all__ = ['TroopFileError', 'check', 'combat_weapon_hands', 'COMBAT_EXPORT_PATH', 'troop_types', 'row_of',
            'stats_for', 'is_mounted', 'roles_for', 'training_site_for', 'loadout_for_names', 'cell_cap_of',
-           'fatigue', 'drill', 'deployment', 'formations', 'formation', 'doctrines', 'doctrine', 'doctrine_shares', 'doctrine_commander_post', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'side_hand_of', 'side_arm_of', 'climbing_arm_of', 'has_second', 'carry_factors_of', 'IN_HAND', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
+           'fatigue', 'drill', 'deployment', 'formations', 'formation', 'doctrines', 'doctrine', 'doctrine_shares', 'doctrine_commander_post', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'side_hand_of', 'side_arm_of', 'climbing_arm_of', 'pole_in_hand', 'has_second', 'carry_factors_of', 'IN_HAND', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
 
 _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 COMBAT_EXPORT_PATH = os.path.join(_REPO, 'engine', 'engine_params', 'combat_engine_v1.json')
@@ -496,8 +496,9 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
             raise TroopFileError(f"{where}: neither a `duel_key` nor a `sidearm`; the duel has no weapon to read for it")
         if classes[arm['class']]['front_only'] and arm.get('sidearm') is None:
             raise TroopFileError(f"{where}: no `sidearm`; an arm of a `front_only` class needs one for the enemy at a man's side")
-        if combat_weapons.get(arm['duel_key'], 1) > 1 and combat_weapons.get(arm.get('sidearm'), 2) > 1:
-            raise TroopFileError(f"{where}: no one-handed `sidearm`; {arm['duel_key']!r} takes both hands, and a man storming a wall has one")
+        fought = arm['duel_key'] or arm['sidearm']
+        if combat_weapons.get(fought, 1) > 1 and combat_weapons.get(arm.get('sidearm'), 2) > 1:
+            raise TroopFileError(f"{where}: no one-handed `sidearm`; {fought!r} takes both hands, and a man storming a wall has one")
         if 'mass_kg' in arm and name in combat_weapons:
             raise TroopFileError(f"{where}: mass stated twice -- `mass_kg` here and the key {name!r} in personal "
                                  f"combat's export; keep it in one place")
@@ -886,6 +887,14 @@ def climbing_arm_of(troop_type, in_hand='primary') -> Optional[tuple]:
         if weapon and weapon not in both:
             return hand, weapon
     return other, arms[row[in_hand]]['sidearm']
+
+
+def pole_in_hand(troop_type, in_hand='primary') -> bool:
+    """Whether the arm in hand is a pole or a pike (`troop_class`); a type with no row holds none."""
+    try:
+        return troop_class(troop_type, in_hand) in ('foot_pole', 'foot_pike')
+    except KeyError:
+        return False
 
 
 def has_second(troop_type) -> bool:

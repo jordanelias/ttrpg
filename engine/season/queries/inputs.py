@@ -1276,7 +1276,7 @@ class FieldReport:
     The commander's actions taken are not a second member: they are `FieldOutcome.interventions`, which the report is written beside (one copy).
     `draws` (B20.23, 27_MB_C 27C-1) is `((bout, tick, side, unit, kind, band), ...)`, each named draw the field made, in the order it fell: the bout it fell in
     (counted from 1), then the tick (bout-local; `None` for a draw made outside a tick: the recall, the feint), the side `A` or `B`, the unit, the kind (`stand`,
-    `close`, `obey`, `rally`, `recall`, `feint`, `chase`, `pursuit`, `captured`, `shock`, and B30.03's `duel`) and the band the draw graded to. `()` is a field that made none. `minutes` (26 §3) is the
+    `close`, `obey`, `rally`, `recall`, `feint`, `chase`, `pursuit`, `captured`, `shock`, `panic`, `strain`, `spent`, and B30.03's `duel`) and the band the draw graded to. `()` is a field that made none. `minutes` (26 §3) is the
     field's duration, `bouts x deployment.scale.bout_minutes`; `0` where no field was traced."""
     phases: tuple = ()
     orders_fired: tuple = ()

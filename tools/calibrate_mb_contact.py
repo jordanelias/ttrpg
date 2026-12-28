@@ -421,6 +421,8 @@ def cmd_run(grid: Grid, out: str | None, workers: int, cells_re: str | None, dry
     if os.path.exists(part):
         with open(part, encoding="utf-8") as f:
             results = {_cell_key(c): c for c in (json.loads(line) for line in f if line.endswith("\n")) if _cell_key(c) in wanted}
+        with open(part, "w", encoding="utf-8", newline="\n") as f:   # a line cut off by the stop is dropped, not written on to
+            f.writelines(cell_json(c) + "\n" for c in results.values())
     t0, done, certain = time.time(), len(results), [k for k, c in results.items() if c.get("certain")]
     for key, (cell, extra) in _pool_map([(k, grid.K) for k in keys if k not in results], workers):
         with open(part, "a", encoding="utf-8", newline="\n") as f:

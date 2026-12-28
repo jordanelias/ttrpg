@@ -271,7 +271,7 @@ EXPECTED = {
     # (unit_field_mor0 af70014961a9... -> 034e4896e01b..., cell_field_mor0 d1399c9cb66a... -> 65710a268f45...), a
     # deliberate behaviour change measured under Python 3.11 (CI's interpreter; the digests differ under 3.13). The cell
     # body is now a circle one pitch across (geometry.CellBody) and no two bodies interpenetrate at the end of any tick
-    # (hierarchy.units._separate_bodies in the movement step, separate_all_bodies at the end of every tick). The three
+    # (then by two separation passes, since 2026-12-27 by `hierarchy.units._meet` in the movement step). The three
     # GRID modes are untouched: the new code is field-gated, and test_mass_battle_byte_exact (the two legacy-lattice modes) and the golden-modes gate (cell_legacy_mor1) confirm their digests unchanged.
     # [2026-07-08, ED-MB-0004, partition-invariance fix, Jordan-ruled "genuine defect -- fix it"]
     # re-recorded a final time, all 4 modes -- orchestration.py's new `_convergence_scale` renormalizes

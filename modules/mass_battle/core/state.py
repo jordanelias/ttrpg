@@ -193,5 +193,4 @@ def discipline_check_phase(unit_a, unit_b, phase_idx):  # noqa: ARG001
             # already applied for THIS subunit (single-subunit: == u.discipline_start - u.discipline)
             already_applied = atom.eff_discipline_start - atom.eff_discipline
             if disc_hits > already_applied and my_loss > their_loss:
-                atom.degrade_discipline()   # -1 toward 0, routes own-else-Army
-        u.check_drift()
+                atom.degrade_discipline()   # -1 toward 0, routes own-else-Army. The tick's own drift check (`battle_loop.run_battle`) re-lays a unit that can no longer hold its shape, and parts the bodies

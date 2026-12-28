@@ -3,7 +3,7 @@
 Jordan, 2026-11-01: "troops have geometry. they cannot overlap." The body is a circle one pitch across
 (geometry.CellBody). Two things keep it so: movement (hierarchy.units._meet, inside
 resolve_toi_and_commit: every man of both sides goes until his own first collision, all settled together) and one pass over
-every body when a bout opens (hierarchy.units.separate_all_bodies), for the builder's deployment.
+every body when a bout opens, for the builder's deployment, or when a unit is re-laid in another shape (hierarchy.units.separate_all_bodies).
 
 THE CHECK RUNS THE BATTLE, not a fixture of two cells: armies of at least 5,000 troops a side from
 systems/mass_battle/sim/stress_scenarios.json (the harness's own scenarios, shipped flags), measured from the

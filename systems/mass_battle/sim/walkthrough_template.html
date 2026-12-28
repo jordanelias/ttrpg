@@ -195,7 +195,7 @@ th { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercas
       <li><b>Damage is simultaneous.</b> Melee and volley losses for both sides are computed, then subtracted together. Size is recalculated only afterward.</li>
     </ul>
     <p>The loop stops early the moment either Army has routed. If neither does, the battle ends at tick 18 and the grade decides.</p>
-    <p class="note">Code: <code>run_battle</code>, <code>volley_phase</code>, <code>resolve_engagements_cascading</code>, <code>phase_boundary</code> in <code>modules/mass_battle/orchestration.py</code>. The rout check at stage 9 runs every tick; the casualty-based break check runs only in stage 10.</p>
+    <p class="note">Code: <code>run_battle</code>, <code>volley_phase</code>, <code>resolve_engagements</code>, <code>phase_boundary</code> in <code>modules/mass_battle/orchestration.py</code>. The rout check at stage 9 runs every tick, breaking by losses included.</p>
   </div>
 </section>
 
@@ -282,10 +282,10 @@ th { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercas
     <p>A subunit breaks one of three ways:</p>
     <ul>
       <li><b>Morale at zero.</b> At each phase boundary, a subunit with under 50% of its strength left loses 1 morale, and under 25% loses another; exhaustion costs more. The loss is scaled by 0.7.</li>
-      <li><b>Too few left.</b> Fewer than 80 troops (<code>UNIT_ROUT_FLOOR</code>).</li>
-      <li><b>A drawn break-point.</b> Each subunit draws one casualty fraction between 15% and 30% (skewed later for disciplined, high-morale troops) and breaks at the next phase boundary after crossing it.</li>
+      <li><b>Nobody left.</b> No men, or no file still standing.</li>
+      <li><b>A drawn break-point.</b> The subunit, each of its files and each cell draws a casualty fraction between 15% and 30% (skewed later for disciplined troops) and breaks on the tick its losses cross it.</li>
     </ul>
-    <p>The whole Army routs when its general is gone, its troop-weighted morale reaches zero, or more than half its <i>starting</i> men stand in files that have given way and no formed unit is still unfought (<code>Army.derive_rout</code>).</p>
+    <p>The whole Army routs when its general is gone, its troop-weighted morale reaches zero, or more than half its <i>starting</i> men stand in files that have given way and no formed unit is still unfought, or a lull has passed since (<code>Army.derive_rout</code>).</p>
   </div>
 </section>
 
@@ -618,11 +618,7 @@ function lost(all, faction, source) { var s = 0; all.forEach(function (e) { if (
   if (lp !== null) s += '<circle class="s-a" cx="' + X(lp) + '" cy="88" r="5"/><text class="s-mono" x="' + X(lp) + '" y="54" text-anchor="middle" style="fill:var(--fg)">tick ' + prev + ': ' + lp.toFixed(1) + '%</text><line x1="' + X(lp) + '" y1="58" x2="' + X(lp) + '" y2="80" stroke="var(--fg)" stroke-width="1"/>';
   s += '<circle class="s-warn" cx="' + X(lr) + '" cy="88" r="5"/><text class="s-mono" x="' + (X(lr) - 6) + '" y="30" text-anchor="end" style="fill:var(--warn)">tick ' + found.t + ': ' + lr.toFixed(1) + '%, routed</text><line x1="' + X(lr) + '" y1="34" x2="' + X(lr) + '" y2="80" stroke="var(--warn)" stroke-width="1"/>';
   svgG.innerHTML = s;
-  var lo = lp === null ? on : Math.max(lp, on), hi = Math.min(lr, cap);
-  document.getElementById('band-text').textContent = onBoundary
-    ? 'Tick ' + found.t + ' is a phase boundary, where the break-point is checked. ' + (lp !== null ? 'At the boundary before it (tick ' + prev + ') the subunit had lost ' + lp.toFixed(1) + '% and held; at tick ' + found.t + ' it had lost ' + lr.toFixed(1) + '% and was routed. ' +
-      (lo <= on && hi >= cap ? 'Both observations sit outside the ' + on.toFixed(0) + ' to ' + cap.toFixed(0) + '% window, so they are consistent with any draw in it and do not narrow it.' : 'So its drawn break-point lay between ' + lo.toFixed(1) + '% and ' + hi.toFixed(1) + '% (inferred from two observations; the draw itself is not in the trace).') : 'It had lost ' + lr.toFixed(1) + '% and was routed.')
-    : 'Tick ' + found.t + ' is not a phase boundary, so this rout came from the per-tick checks (morale at zero, or no file left standing), not the drawn break-point. The subunit had lost ' + lr.toFixed(1) + '%.';
+  document.getElementById('band-text').textContent = 'Breaking is judged every tick. At tick ' + found.t + ' the subunit had lost ' + lr.toFixed(1) + '% and was routed; the points it drew lie between ' + on.toFixed(0) + '% and ' + cap.toFixed(0) + '%, and are not in the trace.';
   var last = TICKS[String(LAST)].detail, whole = last.a.routed ? 'a' : (last.b.routed ? 'b' : null), wt = null;
   if (whole) { for (var t3 = 0; t3 <= LAST; t3++) if (TICKS[String(t3)].detail[whole].routed) { wt = t3; break; } }
   function startShare(det0, det, rt) {

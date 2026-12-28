@@ -297,7 +297,7 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
         for pair_idx in list(active_pairs):
             a_idx, b_idx = pairings[pair_idx]
             ua, ub = side_a[a_idx], side_b[b_idx]
-            if ua.routed or ub.routed:
+            if ua.routed or ub.routed or ua.rallied or ub.rallied:   # a rallied side has left the field
                 continue
 
             # Reset positions for this turn's engagement
@@ -448,8 +448,7 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
 
         # ── Remove resolved pairs ──
         active_pairs = [p for p in active_pairs
-                        if not (side_a[pairings[p][0]].routed or
-                                side_b[pairings[p][1]].routed)]
+                        if not any(u.routed or u.rallied for u in (side_a[pairings[p][0]], side_b[pairings[p][1]]))]
 
         # ── Log state ──
         turn_log['active_pairs'] = len(active_pairs)
@@ -466,8 +465,8 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
         # [canonical: §A.12 — pursuit continues until recall or routing unit destroyed]
         # Battle ends when: both sides fully routed, OR no activity remains
         # (no active pairs, no pursuit, no freed attackers with targets)
-        a_all_routed = all(u.routed for u in side_a)
-        b_all_routed = all(u.routed for u in side_b)
+        a_all_routed = all(u.routed or u.rallied for u in side_a)
+        b_all_routed = all(u.routed or u.rallied for u in side_b)
         if a_all_routed and b_all_routed:
             break  # mutual rout — no one left to pursue
         if not active_pairs and not pursuing_units and not reserve_pairs:
@@ -481,8 +480,8 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
                 between_turn_recovery(u)
 
     # ── Determine winner ──
-    a_surviving = sum(1 for u in side_a if not u.routed)
-    b_surviving = sum(1 for u in side_b if not u.routed)
+    a_surviving = sum(1 for u in side_a if not (u.routed or u.rallied))
+    b_surviving = sum(1 for u in side_b if not (u.routed or u.rallied))
     if a_surviving > b_surviving:
         winner = 'A'
     elif b_surviving > a_surviving:

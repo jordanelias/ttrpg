@@ -87,7 +87,7 @@ arms:
   voulge:      {class: pole,                   duel_key: voulge,  duel_key_status: exact, sidearm: dagger}   # mass from personal combat's export (its key `voulge`)
   # what the hammermen's own row says they carry: a hammer on a long haft. Until 2026-12-28 they shared `heavy_blunt`, for which the duel fights a one-handed mace. [ASSUMPTION; Jordan to correct: the Lucerne
   # hammer, the duel's townsman's long hammer; chosen by the weapon's kind, its felling measured by the duel; revert: `primary: heavy_blunt`. Their skill is `armoured_foot`'s, 2, the garrison
-  # foot of the roster, since 2026-12-28: they are townsmen and garrison men, and the long hammer in heavy foot's hands (4, until then) beat every other kind]
+  # foot of the roster, since 2026-12-28 (4, until then): they are townsmen and garrison men]
   lucerne_hammer: {class: pole,                duel_key: lucerne_hammer, duel_key_status: exact, sidearm: dagger}   # mass from personal combat's export (its key `lucerne_hammer`)
 
 # A missile arm's volley (B19.21; `table.volley_range`, `table.volleys_of`, read by `core/volley.py`, `hierarchy/units.py`, `armies.py`):
@@ -279,18 +279,19 @@ formations:
 
 # What breaks a body at once, whatever its losses (B19.54; `orchestration.stand_draw` is the one function, `26_MASS_BATTLE_rout_pursuit_and_giving_ground` section 1):
 # a roll of the unit's Discipline pool against `base` plus the terms below that hold, on the one sampler and the one ladder (`degree_from_net`).
-# Success or better: it stands; Partial: it gives ground (`yielding`); Failure: it breaks. Called when a charge reaches it, when it is first struck on a
-# flank or rear arc in a bout, and when its army's commander is removed from command (once per unit).
+# Success or better: it stands; Partial: it gives ground (`yielding`); Failure: it breaks. Each cell rolls for itself: those a charge reaches, those first struck on a flank or rear
+# in a bout, those beside a cell that broke (`panic`), those whose support is pulled more than one way (`strain`), those with no stamina left (`spent`), and those nearest the commander's post when he falls.
 #   arm       `off` is the band-only reading, the control: the casualty breakpoint band is the only way a body breaks (and a commander's fall routs
 #             every unit, as `battle_loop` has it); `on` adds the draw. The loader refuses any other value
 #   obstacle  the closed set of terms (a term outside it is refused, naming the row). ALL SEEDS (B19.67 reads them):
-#     base                          every draw
+#     base                          every draw but panic, strain and a charge on the front of a cell giving ground as ordered
 #     charged_by_horse_unbraced     charged by horse while not braced and not holding a pole or pike arm (MV H1-H3)
 #     struck_flank, struck_rear     the arc the struck body is hit on (CR D2)
 #     shaken                        morale below half its start
 #     reforming                     switching weapons this tick (MV X2; `Unit.reforming`, set by an order's `in_hand`); re-forming a shape does not set it yet
 #     braced_against_front_charge   braced, or in a Hold role with a pole or pike arm, against a frontal charge (SQ 3 step 5)
 #     reserve_behind                a held reserve of its own side within reach behind it (CR D3; SQ 3 step 6, SQ 8)
+#     panic                         times the share of the cells beside it that have broken (`orchestration.stand_spread`)
 stand:
   arm: 'on'                   # quoted: unquoted, YAML reads off and on as booleans and the loader refuses them
   obstacle:
