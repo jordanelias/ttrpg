@@ -300,7 +300,7 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
 
 def released_as_heard(w: "World", p: "Person", e: "Event", subjects: list) -> list:
     """NEWS (v19): the subjects of a release as `p` hears it. What was let go is named only to one it touches -- it is `p`, or `p` is committed, sworn, seated or tied to it, so it is nothing they did not know
-    (`person_q._released_touching`); to anyone else the edge stays its own opaque id (`H-71`: nobody has ruled an oath witnessable)."""
+    (`person_q._theirs`); to anyone else the edge stays its own opaque id (`H-71`: nobody has ruled an oath witnessable)."""
     if e.kind != RELEASE_KIND:
         return subjects
     mine = {p.id} | {t.object for t in p.tenures if t.live and t.kind in GIVEN_UP_KINDS}
