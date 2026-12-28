@@ -401,7 +401,7 @@ def test_the_dead_s_own_lord_is_told_and_an_heir_takes_up_his_wrong():
     from ..loop.matter import _die
     w = _world()
     w.add_tenure(Tenure("t_bound", "p_mid", DUKE, "oblige", since=0))
-    w.add_tenure(Tenure("t_kin", "p_low", DUKE, "kin", since=0))
+    w.add_tenure(Tenure("t_kin", "p_low", DUKE, "kin", since=0, payload="sibling"))
     w.persons[DUKE].pursuits = {"doctrine": 5}      # `record.forged` runs against it (`test_cr88_duty_of_office::_judge`)
     w.persons[DUKE].ledger.append(Claim("c_wrong", DUKE, "p_other", "record.forged", True, 0, "told_by", 100, "own", 1, chain=("p_x",)))
     d = SeasonDriver(w)
