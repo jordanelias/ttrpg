@@ -46,7 +46,7 @@ FOUGHT = tuple(b for b in COMBAT_BANDS if b != DECLARED)           # the bands a
 @pytest.fixture(autouse=True)
 def _a_dispute_behind_every_challenge(monkeypatch):
     """`challenge`'s DISPUTE conjunct is `test_cr87_violence_contexts.py`'s; here every challenger holds one."""
-    monkeypatch.setattr(world_q, "holds_dispute", lambda p, referent, *read: True)
+    monkeypatch.setattr(world_q, "holds_dispute", lambda p, referent, *read, **kw: True)
 
 
 def _run(w, d, *scenes):

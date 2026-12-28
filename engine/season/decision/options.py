@@ -1148,7 +1148,7 @@ def _hates(p: Person, r: str, fx: "Fixtures") -> bool:
 @_context("enmity")
 def _enmity_context(p: Person, q: Question, r: str, records: list, memo: dict) -> bool:
     """ENMITY (v12 B37.13, A-16; the doer's side of ED-IN-0337's criminal context) [ASSUMPTION; medium; Jordan to correct; revert: drop
-    `enmity` from `fight`'s line]: BOTH (1) A REASON -- he holds a dispute against `r` (`person_q.holds_dispute`, read at the same
+    `enmity` from `fight`'s line]: BOTH (1) A REASON -- he holds a dispute against `r` over a wrong done to him or his (`person_q.holds_dispute(own=True)`, read at the same
     fixtures as `challenge`'s `dispute` stem, `OwnStateReader.read`), or `r` is a RIVAL for a seat: his own ledger names `r` holding a
     seat (`person_q.holders_named`, inheriting its over-inclusion) that a title he himself holds may claim: `SUCCESSIONS`, and for a head seat with no list
     the house's other rostered seats (v19: what a person can know of `state/gate.py::claim_titles`, which also counts seats founded in play);
@@ -1167,7 +1167,7 @@ def _enmity_context(p: Person, q: Question, r: str, records: list, memo: dict) -
                                    for h in holders_named(p.ledger, seat) if h != p.id)
     return r in memo["rivals"] or holds_dispute(
         p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
-        fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))     # B51.08: faded, as the fold reads it
+        fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]), own=True)     # B51.08: faded, as the fold reads it; v19 (part 11 §2 step 6): done to him or his, as a challenge's
 
 
 # The deed kinds a DEFENCE reads: the paired kinds (a patient on the claim) emitted by a VIOLENT opponent-rule row
