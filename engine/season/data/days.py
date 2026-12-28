@@ -70,6 +70,7 @@ def due_day(date: dict) -> int:
 # last wrote to him, spend neither (R13, X5, X21). `SMALL`: a small thing said or asked. `SITTING`: done at a court somebody called. `ROAD`: a journey to another settlement, `days` its road (M.D1). `OWN`: his own business. These spend days alone.
 # `WORK` (M.D8): long work, more than one day's of something done at a place: it holds him there until its days are done (`state/carriers.py::Underway`).
 MET, WROTE, ORDER, REPLY, SMALL, SITTING, ROAD, OWN, WORK = "met", "wrote", "order", "reply", "small", "sitting", "road", "own", "work"
+TALK = "talk"       # v19 FREE WORDS: not a form -- what a meeting with nothing marked `scene` in it spends, one of his small meetings
 LETTERS = (WROTE, ORDER, REPLY)                 # what is sent in writing
 
 

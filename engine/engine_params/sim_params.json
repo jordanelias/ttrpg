@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 629,
-    "uncited": 507,
+    "total": 630,
+    "uncited": 508,
     "of_which_assumption_grade": 7
   },
-  "count": 629,
+  "count": 630,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 66,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 331,
+    "engine.season.settings": 332,
     "engine.season.realm": 11
   },
   "params": [
@@ -3394,6 +3394,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.small_meetings",
+      "name": "small_meetings",
+      "value": 5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "v19 FREE WORDS: meetings with nothing marked `scene` in them, counted apart from the five [Jordan to correct]",
       "citation": null,
       "citation_grade": null
     },

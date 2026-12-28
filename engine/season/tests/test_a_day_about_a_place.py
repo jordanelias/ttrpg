@@ -3,7 +3,7 @@ who holds an office is reached only as a caller."""
 
 from __future__ import annotations
 
-from ..data.days import MET, SMALL, YES
+from ..data.days import MET, SMALL, YES, Reach
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..decision.budget import Allowance
 from ..decision.choose import pack_scenes
@@ -87,7 +87,7 @@ def test_a_word_to_an_office_holder_is_asked_for_and_counted_and_one_to_anybody_
     w = _town()
     asked = []
     r = Run(w, _tells(w, (DUKE, "p_mid")), lambda pid, act: asked.append(pid) or YES).season()
-    assert asked == [DUKE] and r.d._spent[ME, "met"] == 1 and r.left[ME, 0, 1] == 4
+    assert asked == [DUKE] and r.d._spent[ME, "talk"] == 1 and r.left[ME, 0, 1] == 4
     assert not r.d._busy.get("p_mid") and r.d._busy[DUKE], "whoever is spoken to in passing keeps the day"
 
 
@@ -108,3 +108,13 @@ def test_someone_in_another_town_takes_no_place_in_the_day():
 def test_one_thing_said_in_passing_hangs_on_no_other():
     got = _pack([Candidate("interview", "p_a"), Candidate("utter", "p_a")])
     assert [[a.verb for a in sc.acts] for sc in got] == [["interview", "utter"]] and [a.after for a in got[0].acts] == [None, None]
+
+
+def test_a_friendship_costs_a_small_meeting_and_force_costs_a_scene():
+    """v19 FREE WORDS (ED-SC-0104): with no scene left and small meetings left, he still makes friends and cannot fight; the scene the fight takes is not one of the small ones."""
+    def met(verb, payload, via):
+        return Reach(MET, 1, payload["to"] if "to" in payload else payload["subject"], False)
+    both = [Candidate("tie", "p_a", {"to": "p_a"}), Candidate("fight", "p_b", {"to": "p_b"})]
+    pack = lambda allow: [(a.verb, sc.met, sc.talk) for sc in pack_scenes(Person(ME), list(both), allow, DEFAULT_FIXTURES, lambda *a: ":".join(a)) for a in sc.acts]
+    assert pack(Allowance(0, wrote=5, day=1, last=90, end=90, reach=met, talks=5)) == [("tie", 0, 1)]
+    assert pack(Allowance(5, wrote=5, day=1, last=90, end=90, reach=met, talks=0)) == [("fight", 1, 0)]

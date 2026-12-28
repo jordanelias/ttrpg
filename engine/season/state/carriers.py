@@ -26,8 +26,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Mapping, NamedTuple, Optional
 
-from ..data.days import MET, WROTE
-from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED
+from ..data.days import MET, TALK, WROTE
+from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED, VERB_TABLE
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX
 from ..data.rosters import (
@@ -765,7 +765,12 @@ class Scene:
     @property
     def met(self) -> int:
         """v17 M.C: the meetings it spends of the five its actor may start: one, however much is done in it, where any act of it is one (`Act.form`), else none."""
-        return int(any(a.form == MET for a in self.acts))
+        return int(any(a.form == MET for a in self.acts) and any(VERB_TABLE[a.verb].scene for a in self.acts))
+
+    @property
+    def talk(self) -> int:
+        """v19 FREE WORDS: a meeting in which nothing costs a scene spends one of his small meetings."""
+        return int(any(a.form == MET for a in self.acts) and not self.met)
 
     @property
     def wrote(self) -> int:
@@ -774,8 +779,8 @@ class Scene:
 
     @property
     def spends(self) -> dict:
-        """v17 M.C: what it spends of his two fives, `{form: n}`, a form it spends none of left out."""
-        return {form: n for form, n in ((MET, self.met), (WROTE, self.wrote)) if n}
+        """v17 M.C, v19 FREE WORDS: what it spends of his three fives, `{form: n}`, a form it spends none of left out."""
+        return {form: n for form, n in ((MET, self.met), (TALK, self.talk), (WROTE, self.wrote)) if n}
 
 
 EFFORT = "effort"       # the payload key (`Candidate.operands` -> `Act.payload`) `effort_of` reads and `decision/choose.py` forms

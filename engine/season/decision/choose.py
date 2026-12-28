@@ -37,7 +37,7 @@ from engine.dice_engine import fmath
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
-from ..data.days import LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
+from ..data.days import LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import CHALLENGE_KIND, FORM_KEY, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
@@ -1535,7 +1535,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             groups.setdefault(c.subject or "", []).append(c)
         ranked = [c for g in groups.values() for c in g]
 
-    left = {MET: int(allow), WROTE: allow.wrote}
+    left = {MET: int(allow), TALK: allow.talks, WROTE: allow.wrote}
+    costs = lambda form, verb: form if form != MET or VERB_TABLE[verb].scene else TALK      # v19 FREE WORDS: what beginning it spends
     day, held, scenes, ordered, away = allow.day, allow.held, [], set(), allow.away
     joins: dict = {}                     # whom he meets, or the one sitting -> the scene that has it
     packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
@@ -1578,6 +1579,10 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if sc is not None and sc.beside and not r.beside:
             sc = None                    # what his work does not let him do is no part of a meeting beside it
         if sc is not None and sc.slots + need <= width:
+            # v19 FREE WORDS: a marked act joining a small meeting makes it a scene, if he has one left
+            turns = r.form == MET and VERB_TABLE[c.verb].scene and not any(VERB_TABLE[x.verb].scene for x in sc.lead)
+            if turns and left[MET] <= 0:
+                continue
             longer = max(0, r.days - sc.days)
             after = [x for x in scenes[scenes.index(sc) + 1:] if x.days]
             if longer and (sc.at + r.days - 1 > allow.end or any(
@@ -1585,6 +1590,9 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 continue                 # to stay on for it would push out what he ranked above it
             for x in after:
                 x.at += longer
+            if turns:
+                left[MET] -= 1
+                left[TALK] += 1
             sc.acts.append(act(c, r.form, None if sc.acts[0].form == SMALL else sc.lead[-1]))      # among people met in passing one thing hangs on no other
             sc.lead.append(c)
             sc.days += longer
@@ -1592,7 +1600,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             held += longer if held >= sc.at else 0
             packed.add(chance)
             continue
-        if r.form in left and left[r.form] <= 0 or r.calls and left[MET] <= 0:
+        spend = costs(r.form, c.verb)
+        if spend in left and left[spend] <= 0 or r.calls and left[MET] <= 0:
             continue
         if r.form == ORDER and leans is not None and (c.verb, c.subject) in ordered:
             continue
@@ -1623,8 +1632,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         packed.add(chance)
         if r.form == REPLY:
             answered.add((r.other, c.subject))
-        if r.form in left:
-            left[r.form] -= 1
+        if spend in left:
+            left[spend] -= 1
         if r.calls:
             left[MET] -= 1
         if r.form == ORDER:

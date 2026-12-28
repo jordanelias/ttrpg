@@ -313,6 +313,7 @@ class VerbRow:
     how: str = ""
     days: object = None
     small: bool = False
+    scene: bool = False      # v19 FREE WORDS: doing it costs one of the five (`reach:`, an optional mark)
 
     def sits_after_draw(self) -> bool:
         """B28.13 (`IS-B2-SC-05` step 2): THE SITTING THIS ROW'S `proceeds:` NAMES FOLLOWS THE ACT'S OWN DRAW -- the row proceeds AND has a `graded_tasks` route, so its dice are
@@ -589,7 +590,7 @@ _REACH_KEYS = frozenset(("how", "days", "small"))   # M.B2: the three `VerbRow` 
 # `refusals_by_clause` from `emits_on_refusal:`, not read), plus `domain` (read for `release`,
 # invariant 6) and `source` (every row's provenance column).
 _VERB_ROW_KEYS = (frozenset(f.name for f in fields(VerbRow)
-                            if not f.name.endswith(("_by_degree", "_by_clause")) and f.name not in _REACH_KEYS)
+                            if not f.name.endswith(("_by_degree", "_by_clause")) and f.name not in _REACH_KEYS and f.name != "scene")
                   | {"domain", "source"})
 
 # M.B2: the closed sets of the `reach:` block. `how`, `days` and `small` live only there, so a row's own key of that name is unknown and refused.
@@ -632,7 +633,7 @@ def _apply_reach(rows: dict, block) -> dict:
         raise SystemExit("verb_table.yaml: no `reach:` block. Every verb says how it reaches, its days and whether it is small.")
     bad = [f"{v!r}: no `reach:` row" for v in rows if v not in block] + [f"{v!r}: a `reach:` row for no verb" for v in block if v not in rows]
     for verb, cell in block.items():
-        if not isinstance(cell, dict) or set(cell) != _REACH_KEYS:
+        if not isinstance(cell, dict) or set(cell) - {"scene"} != _REACH_KEYS:
             bad.append(f"{verb!r}: keys {sorted(map(str, cell)) if isinstance(cell, dict) else cell!r}, not {sorted(_REACH_KEYS)}")
             continue
         how, days, small = cell["how"], cell["days"], cell["small"]
@@ -640,6 +641,8 @@ def _apply_reach(rows: dict, block) -> dict:
             bad.append(f"{verb!r}: `how: {how!r}` is none of {list(REACHES)}")
         if not (days in DAY_WORDS or (type(days) is int and days >= 0)):
             bad.append(f"{verb!r}: `days: {days!r}` is neither a whole number of days nor one of {list(DAY_WORDS)}")
+        if type(cell.get("scene", False)) is not bool:
+            bad.append(f"{verb!r}: `scene: {cell['scene']!r}` is not a boolean")
         if type(small) is not bool:
             bad.append(f"{verb!r}: `small: {small!r}` is not a boolean")
     if bad:

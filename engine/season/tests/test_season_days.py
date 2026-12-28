@@ -136,9 +136,9 @@ def test_a_person_starts_five_meetings_and_what_is_done_in_one_spends_one():
     assert [sc.acts[0].payload["to"] for sc in _pack(six)] == [f"p_{n}" for n in range(5)]
     three = [Candidate(v, s, {"to": "p_b"}) for v, s in (("tie", "p_b"), ("covenant", "t_x"), ("argue", "t_y"))]
     one, = _pack(three)
-    assert [a.verb for a in one.acts] == ["tie", "covenant", "argue", "give"] and (one.met, one.days) == (1, 3), "one meeting, as long as its longest part"      # v19 AGREEMENTS: the drawing ends with its hand-over, which fills no slot
+    assert [a.verb for a in one.acts] == ["tie", "covenant", "argue", "give"] and (one.met, one.talk, one.days) == (0, 1, 3), "one meeting, as long as its longest part"      # v19 AGREEMENTS: the drawing ends with its hand-over, which fills no slot
     left = _pack([*three, *(Candidate("tie", f"p_{n}", {"to": f"p_{n}"}) for n in range(9))])
-    assert sum(sc.met for sc in left) == 5 and len(left) == 5, "three things in one meeting leave four"
+    assert sum(sc.talk for sc in left) == 5 and len(left) == 5, "three things in one meeting leave four"
 
 
 def test_five_written_pieces_go_out_and_an_order_or_a_first_reply_is_not_one_of_them():
@@ -158,7 +158,7 @@ def test_days_run_out_and_long_work_is_begun_though_it_runs_past_the_season_end(
 
 
 def test_a_plain_number_and_a_full_day_still_leave_writing_open():
-    assert sum(sc.met for sc in _pack([Candidate("tie", f"p_{n}", {"to": f"p_{n}"}) for n in range(9)], 2)) == 2
+    assert sum(sc.talk for sc in _pack([Candidate("tie", f"p_{n}", {"to": f"p_{n}"}) for n in range(9)], 2)) == 2
     full = _allow(met=0, day=19, last=18, reach=lambda v, q, via: reach_of(v, here=False))
     assert [sc.acts[0].verb for sc in _pack([Candidate("examine", "s_0"), Candidate("commit", "t_0")], full)] == ["commit"]
 
@@ -301,14 +301,14 @@ def test_what_a_person_did_is_spent_for_the_season_and_what_others_brought_him_i
     asked = {}
 
     def choose(p, v, s, ask):
-        asked[p.id, d.lap] = int(ask())
+        asked[p.id, d.lap] = ask().talks
         if d.lap or p.id == "p_king":
             return []
         return [Scene(f"sc_{p.id}", p.id, [Act(f"a_{p.id}", p.id, "interview", payload={"subject": "p_king"}), Act(f"b_{p.id}", p.id, "tend", payload={"subject": "p_mid"})])]
     d = SeasonDriver(w)
     d.season(choose, None, contest_max_depth=1)
     assert asked["p_king", 1] == 5
-    held = {sc.actor: sc.met == 0 for sc in w.acts.scenes()}
+    held = {sc.actor: sc.talk == 0 for sc in w.acts.scenes()}
     assert held and all(asked[who, 1] == (5 if away else 4) for who, away in held.items()), (held, asked)
     assert not all(held.values()), "at least one meeting must have been held, or nothing was tested"
 

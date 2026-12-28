@@ -346,6 +346,7 @@ DEFAULT_FIXTURES = Fixtures(
     scene_budget=5,
     # v17 M.C: THE WRITTEN PIECES ONE PERSON MAY SEND IN A SEASON (Jordan, R1, R2: five). An order and the first reply to someone are not among them.
     # [JUSTIFIED: engine/season/hole_register.yaml H-2322 -- R2 gives five, and says it is a cap on paperwork, so it is injected and swept 2 / 5 (SHIPPED) / 9]
+    small_meetings=5,                  # v19 FREE WORDS: meetings with nothing marked `scene` in them, counted apart from the five [Jordan to correct]
     written_budget=5,                  # `H-2322`, swept 2 / 5 (SHIPPED) / 9
     # v17 M.D4: HOW MANY CALLERS THE HOLDER OF AN OFFICE HEARS IN ONE DAY, by the kind of rung the office sits at (Jordan, R3). A kind not listed, an office on no rung and no office hear one.
     # [JUSTIFIED: engine/season/hole_register.yaml H-2350 -- R3 gives two, three, four and five; injected and swept against one for everybody]

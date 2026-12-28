@@ -46,7 +46,7 @@ class Run:
         self.w, self.d, self.left = w, SeasonDriver(w), {}
 
         def choose(p, v, s, ask):
-            self.left[p.id, w.tick, self.d.lap] = int(ask())
+            self.left[p.id, w.tick, self.d.lap] = ask().talks      # v19 FREE WORDS: these meetings are small ones
             return plan(p.id, self.d.lap)
         if said is not None:
             choose.answer = lambda p, v, act: said(p.id, act)
@@ -125,8 +125,8 @@ def test_with_no_day_left_the_answer_is_another_day_and_the_count_falls_only_whe
     held = [a for a in w.acts if a.verb == "tie" and a.day != 1]
     assert [a.day for a in held] == [19], "the first day of the next stretch"
     assert [e.day for e in w.log if held[0].id in e.causes and not e.kind.startswith("claim.")][:1] == [19]
-    assert r.left[A, 0, 1] == r.left[A, 0, 0] - 1, "one of the five is held back while it is promised"
-    assert r.d._spent[A, "met"] == 1
+    assert r.left[A, 0, 1] == r.left[A, 0, 0] - 1, "one of the five small meetings is held back while it is promised"
+    assert r.d._spent[A, "talk"] == 1
 
 
 def test_a_meeting_put_off_from_the_last_stretch_is_held_next_season_and_is_state():
@@ -143,7 +143,7 @@ def test_a_meeting_put_off_from_the_last_stretch_is_held_next_season_and_is_stat
     w.booked[0]["day"] = 1
     r.season()
     assert not w.booked and r.left[A, 1, 0] == r.left[A, 0, 0] - 1
-    assert r.d._spent[A, "met"] == 1, "and it is one of that season's five"
+    assert r.d._spent[A, "talk"] == 1, "and it is one of that season's five"
 
 
 def test_a_yes_takes_the_day_of_both_and_moves_to_the_first_both_have_free():
@@ -155,7 +155,7 @@ def test_a_yes_takes_the_day_of_both_and_moves_to_the_first_both_have_free():
     r.season()
     assert [a.day for a in w.acts if a.verb == "tie"] == [4]
     assert days[0][A] == {4} and days[0][B] == {1, 2, 3, 4}, "he had not set out, so waiting costs him nothing"
-    assert r.d._spent[A, "met"] == 1 and (B, "met") not in r.d._spent, "being asked spends none of theirs"
+    assert r.d._spent[A, "talk"] == 1 and (B, "talk") not in r.d._spent, "being asked spends none of theirs"
 
 
 def test_a_promised_meeting_lapses_when_one_of_them_cannot_be_met_and_the_other_learns_why():

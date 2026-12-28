@@ -208,9 +208,9 @@ def test_a_court_he_calls_is_one_of_his_five_meetings_as_he_packs():
     from ..decision.choose import pack_scenes
     w = P.tiny_world()
     reach = lambda verb, payload, via: Reach(ORDER, 0, None, True, calls=True) if verb == "convene" else Reach(MET, 1, payload["subject"])
-    ranked = [Candidate("convene", VENUE), Candidate("tie", "p_low"), Candidate("tie", "p_mid"), Candidate("convene", "S")]
+    ranked = [Candidate("convene", VENUE), Candidate("interrogate", "p_low"), Candidate("interrogate", "p_mid"), Candidate("convene", "S")]      # v19 FREE WORDS: acts that cost a scene, as a court does
     got = pack_scenes(w.persons[DUKE], ranked, Allowance(2, wrote=5, day=1, last=18, end=90, reach=reach), w.fixtures, lambda *a: ":".join(a))
-    assert [(a.verb, a.payload["subject"]) for sc in got for a in sc.acts] == [("convene", VENUE), ("tie", "p_low")]
+    assert [(a.verb, a.payload["subject"]) for sc in got for a in sc.acts] == [("convene", VENUE), ("interrogate", "p_low")]
 
 
 def test_a_court_called_in_the_last_stretch_is_none_of_this_seasons_five(monkeypatch):

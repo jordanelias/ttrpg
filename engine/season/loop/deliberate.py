@@ -46,7 +46,7 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, JOURNEY_VERBS, SEASONS_OF_YEAR
-from ..data.days import LATER, LETTERS, MET, NO, REPLY, SITTING, WORK, WROTE, YES, season_days, span, stretch_days, take_days
+from ..data.days import LATER, LETTERS, MET, NO, REPLY, SITTING, TALK, WORK, WROTE, YES, season_days, span, stretch_days, take_days
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key, seems
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -90,6 +90,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     k_budget = w.fixtures.get("scene_budget")
     q_rule = w.fixtures.get("question_aggregation_rule")
     k_written = w.fixtures.get("written_budget")
+    k_small = w.fixtures.get("small_meetings")
     first, last = stretch_days(w.fixtures, self.lap)
     end = season_days(w.fixtures)
     letters = world_q.letters_sent(w)
@@ -180,7 +181,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         due = [bk for bk in w.booked if bk["asker"] == p.id]
         # What is written in it is held back the same way, from his written pieces; and a court he called is one of his five meetings (M.D6, X6).
         kept = [Scene("", p.id, bk["acts"]) for bk in due if bk["season"] == w.tick]
-        held_back = {MET: sum(sc.met for sc in kept) + world_q.courts_called(w, p.id), WROTE: sum(sc.wrote for sc in kept)}
+        held_back = {MET: sum(sc.met for sc in kept) + world_q.courts_called(w, p.id), TALK: sum(sc.talk for sc in kept), WROTE: sum(sc.wrote for sc in kept)}
         court = None if riding else world_q.leaves_for_court(w, p, courts)
         held = world_q.held_until(w, p)
         for season, day in sorted(promised.get(p.id, ())):          # a day promised in it makes the work that much longer (`loop/calendar.py::work_due`)
@@ -202,6 +203,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         ask_budget = lambda p=p, me=me, v=v, reach=reach, taken=taken, closed=closed, free=free, here=here, held=held, n_open=len(open_days), held_back=held_back, court=court, riding=riding: decision.Allowance(
             max(0, decision.budget(me, v, k_budget, w.fixtures) - self._spent.get((p.id, MET), 0) - held_back[MET]),
             wrote=max(0, decision.budget(me, v, k_written, w.fixtures) - self._spent.get((p.id, WROTE), 0) - held_back[WROTE]),
+            talks=max(0, decision.budget(me, v, k_small, w.fixtures) - self._spent.get((p.id, TALK), 0) - held_back[TALK]),
             day=free, last=free + here - 1, end=free + n_open - 1, held=held, reach=reach, court=court, away=riding, done=lambda verb, payload, via: _spent_opportunity(verb, payload, via, taken, closed))
         b = ask_budget()
         # -------------------------------------------------------------------
@@ -239,10 +241,10 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                 reached[id(a)] = r
                 if r.form == REPLY:
                     answered.add((r.other, _subject_of(a)))
-        met, wrote = sum(sc.met for sc in chosen), sum(sc.wrote for sc in chosen)
+        met, wrote, talk = sum(sc.met for sc in chosen), sum(sc.wrote for sc in chosen), sum(sc.talk for sc in chosen)
         # S26.3: the engine does NOT truncate. Any cap applied here would be AN ENGINE
         # DECIDING A PERSON'S OPTIONS, which is L1. Over-budget is the CALLER'S defect.
-        if met > b or wrote > b.wrote:
+        if met > b or wrote > b.wrote or talk > b.talks:
             raise Forbidden(
                 f"{p.id} returned {len(chosen)} scenes, {met} meetings and {wrote} written pieces, against a budget of "
                 f"{int(b)} and {b.wrote}", "S26.3",

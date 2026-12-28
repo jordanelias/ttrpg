@@ -189,7 +189,7 @@ def test_c_meetings_with_an_effort_candidate_are_never_overspent(cells, monkeypa
     formed = 0
     for budget in (1, 2, 3, 4, 5, 6):
         scenes = _run(monkeypatch, [_argue(f"prop_{i}") for i in range(6)], _curve(RISING), budget=budget)
-        assert 1 <= sum(sc.met for sc in scenes) <= budget, (budget, [sc.slots for sc in scenes])
+        assert 1 <= sum(sc.talk for sc in scenes) <= budget, (budget, [sc.slots for sc in scenes])
         assert all(sc.slots <= per for sc in scenes), [sc.slots for sc in scenes]
         formed += sum(1 for e in _efforts(scenes) if e)
     assert formed >= 1, "no effort was formed in any case: the overspend check observed nothing"
