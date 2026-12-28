@@ -1181,7 +1181,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
     held_news = {eid: news for eid, (_held, news) in holders.items()}
     # v19 OWN DEED: a dismissal is TWO Events over one write (`tenure.closed` and `tenure.revoked`); who holds the seat and what was seen ride the first alone, for a person both
     # reach. The notice draw is per Event, so one who noticed only the second takes them off it.
-    twin = {r.id: c.id for r in events if r.kind == REVOKED_KIND for c in events if c.kind == TENURE_CLOSED and c.causes == r.causes}
+    seen_events = [*events, *{e.id: e for _p, e, _c in fan}.values()]      # news by rider is in `fan` too
+    twin = {r.id: c.id for r in seen_events if r.kind == REVOKED_KIND for c in seen_events if c.kind == TENURE_CLOSED and c.causes == r.causes}
     reached = {(pid, e.id) for pid, e, _c in fan}
     doubled = {(pid, eid) for pid, eid in reached if eid in twin and (pid, twin[eid]) in reached}
     taken_up = {e.id: got for _p, e, _c in fan if e.kind == PERSON_DIED and (got := quarrel_heir(w, e)) is not None}      # AFTERMATH (v19): read before the parallel map
@@ -1311,8 +1312,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # succession is hearsay and can be disbelieved, and a person the Event's deposit does not reach (`fan`, the notice draw's Failure among them) keeps the holder he had until a claim lands
         # (`person_q.believed_holder`, AX-7). A governor reached by purview for a read (`only`) gets the reads alone.
         if (got := taken_up.get(e.id)) is not None and got[0] == pid:        # AFTERMATH (v19): word of the death brings the dead's quarrel to whoever takes it up
-            for k, (about, what, value) in enumerate(got[1]):
-                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"quarrel:{e.id}:{k}"), pid, about, what, value, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)      # untraced: a chained blow names nobody
+            for k, (about, what, value, touched) in enumerate(got[1]):
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"quarrel:{e.id}:{k}"), pid, about, what, value, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day, touched=touched), e)      # untraced: a chained blow names nobody
         if only is None:
             for n, (obj, holder) in enumerate(() if (pid, e.id) in doubled else held_news.get(e.id, ())):
                 hc = Claim(H(w.world_seed, w.tick, pid, f"held_by:{e.id}:{n}"), pid, obj, HELD_BY_PREDICATE, holder, w.tick, src, conf, "own", e.day, doer=doer)

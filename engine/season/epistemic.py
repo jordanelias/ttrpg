@@ -126,7 +126,7 @@ def hold_holder_news(w: "World", e: "Event", late: bool = False) -> tuple:
             continue
         if late:                    # v17 M.D2: read out of a letter, which says what was so when it was written: the man the Event seated, or, of a hold it ended and gave to nobody, nobody
             # the edge's own end, since a receipt names `until` for an edge opened too; one opened by this Event is read as it was seated, whenever it ended after
-            ended = t.until == e.emitted_at and (t.since != e.emitted_at or e.kind == TENURE_CLOSED)
+            ended = t.until == e.emitted_at and (t.since != e.emitted_at or e.kind in (TENURE_CLOSED, "tenure.revoked"))
             if ended and t.object in w.offices and (now := world_q.hold_force(w, t.object)) is not None and now.id != t.id \
                     and (made := w.first_event_naming(now.id)) is not None and made.causes[:1] == e.causes[:1]:
                 continue            # the same act seated another in it: the Event that seated them says who holds it
@@ -335,7 +335,9 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
         return next((x for x in (act.actor, subject, pay.get("to")) if x in w.persons and x not in changed), None)
     if role == "filer":                           # who keeps the case file of the matter, whether or not this sitting wrote a stage on it
         rec = world_q.case_file_for(w, subject)
-        files = ([rec] if rec is not None else []) + [c.subject for c in e.changes if c.subject in w.records]
+        # the verdict's own write has cleared the docket by now, so a conviction's file is read off the `case.opened` it cites
+        opened = (ev for c in e.causes if (ev := event_by_id(w, c)) is not None and ev.kind == "case.opened")
+        files = ([rec] if rec is not None else []) + [c.subject for ev in (e, *opened) for c in ev.changes if c.subject in w.records]
         return next((h for f in files if (h := held(f)) is not None), None)
     raise Unspecified(f"deed role {role!r} is not one `_role` reads", "rosters.yaml -- deed_touches", needs="a role of `epistemic._role`",
                       law="a role nothing resolves would read as a deed that touched nobody")

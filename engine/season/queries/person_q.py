@@ -458,10 +458,11 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
         if c.predicate == RELEASE_KIND:
             if given is None:
                 given = _released_touching(p)
-            if all(who == c.subject for who in given.get((c.when, c.lap, c.chain), ())):
+            if all(who == c.subject for who in given.get((c.when, c.lap, c.chain), ())) and c.touched not in {t.object for t in p.tenures if t.live}:
                 continue        # a commitment given up that was nothing to `p` is news of the man's character, no wrong done to them
-        if c.touched is not None and DEED_TOUCHES.get(c.predicate, {}).get("weigh") == "kindness":
-            continue            # only harm grounds a dispute: a kindness to one he dislikes moves regard and is no wrong done
+        row = DEED_TOUCHES.get(c.predicate, {}) if c.touched is not None else {}
+        if row.get("weigh") == "kindness" or not row.get("wrong", True):
+            continue            # a kindness, a yield, a pardon or a failed nursing moves regard and is no wrong done
         groups.setdefault((c.subject, c.predicate, c.value), []).append(c)
         factors[id(c)] = factor
     if not groups:
@@ -505,7 +506,7 @@ def strongest_wrong(p: Person, fx, tick: int, among) -> Optional[tuple]:
         if ground:
             at = {(c.subject, c.when, c.lap, c.chain) for c in ground}
             named = [c for c in p.ledger if c.predicate in (SEEN_PREDICATE, HAND_PREDICATE) and (c.subject, c.when, c.lap, c.chain) in at]
-            return r, tuple(dict.fromkeys((c.subject, c.predicate, c.value) for c in ground + named))
+            return r, tuple(dict.fromkeys((c.subject, c.predicate, c.value, c.touched) for c in ground + named))
     return None
 
 
@@ -1178,6 +1179,8 @@ def _kind_cells(kind: str, affiliation: str) -> list:
 def kind_engagement_sign(kind: str, affiliation: str) -> int:
     """THE SIGN OF A DEED KIND'S CELL ON AN AFFILIATION (B38.75): `+1` or `-1` where the kind engages `affiliation` (`_kind_engages`) and every verb row emitting it agrees
     in sign, `0` where it does not engage or the emitters disagree (a claim does not say which row made it, and the reading never guesses). Person-free."""
+    if kind in _FAILED_KINDS:
+        return 0
     signs = {(c > 0) - (c < 0) for c in _kind_cells(kind, affiliation)}
     return signs.pop() if len(signs) == 1 else 0
 

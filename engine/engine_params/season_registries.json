@@ -8401,7 +8401,7 @@
         },
         "deed_touches": {
           "source": "v19 OWN DEED (card; `proposals/2026-12-27-content-master/05_proposal.md` \u00a72; ED-WR-0121): a deed belongs to whoever did it and is judged by whom it was done to.",
-          "note": "BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`, `unseated`, `house`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH A POST GIVEN: no kind already weighed by its victim is one. `duty.declined`, `plot.declined` and every failed work that touches no one have no row. [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]",
+          "note": "BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`, `unseated`, `house`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH A POST GIVEN: no kind already weighed by its victim is one. `duty.declined`, `plot.declined` and every failed work that touches no one have no row. [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]",
           "values": [
             "tenure.opened",
             "tenure.revoked",
@@ -8476,29 +8476,34 @@
               "doer": "yielder",
               "touched": "other_party",
               "weigh": "none",
-              "patient": false
+              "patient": false,
+              "wrong": false
             },
             "tend.failed": {
               "doer": "actor",
               "touched": "of_subject",
-              "weigh": "none"
+              "weigh": "none",
+              "wrong": false
             },
             "exchange.declined": {
               "doer": "actor",
               "touched": "to",
               "weigh": "none",
-              "patient": false
+              "patient": false,
+              "wrong": false
             },
             "forgive.failed": {
               "doer": "actor",
               "touched": "of_subject",
-              "weigh": "none"
+              "weigh": "none",
+              "wrong": false
             },
             "stance.moved": {
               "by": "forgive",
               "doer": "actor",
               "touched": "of_subject",
-              "weigh": "none"
+              "weigh": "none",
+              "wrong": false
             },
             "watcher.seen": {
               "doer": "actor",
@@ -8508,7 +8513,8 @@
             "conclusion.reached": {
               "doer": "actor",
               "touched": "of_subject",
-              "weigh": "none"
+              "weigh": "none",
+              "wrong": false
             },
             "revocation.resisted": {
               "doer": "actor",
@@ -8538,7 +8544,8 @@
             "survey.failed": {
               "doer": "actor",
               "touched": "of_subject",
-              "weigh": "none"
+              "weigh": "none",
+              "wrong": false
             }
           }
         },

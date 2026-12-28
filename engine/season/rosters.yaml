@@ -5351,7 +5351,7 @@ rosters:
       `unseated`, `house`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he
       touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a
       row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is
-      his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH
+      his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH
       A POST GIVEN: no kind already weighed by its victim is one. `duty.declined`, `plot.declined` and every failed work that touches no one have no row.
       [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]
     values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
@@ -5366,19 +5366,19 @@ rosters:
       tenure.closed:       {by: release, doer: actor, touched: lord, weigh: none, patient: false}
       bond.formed:         {doer: actor, touched: to, weigh: none, patient: false}
       war.declared:        {doer: actor, touched: war_target, weigh: none, patient: false}
-      duel.yielded:        {doer: yielder, touched: other_party, weigh: none, patient: false}
-      tend.failed:         {doer: actor, touched: of_subject, weigh: none}
-      exchange.declined:   {doer: actor, touched: to, weigh: none, patient: false}
-      forgive.failed:      {doer: actor, touched: of_subject, weigh: none}
-      stance.moved:        {by: forgive, doer: actor, touched: of_subject, weigh: none}
+      duel.yielded:        {doer: yielder, touched: other_party, weigh: none, patient: false, wrong: false}
+      tend.failed:         {doer: actor, touched: of_subject, weigh: none, wrong: false}
+      exchange.declined:   {doer: actor, touched: to, weigh: none, patient: false, wrong: false}
+      forgive.failed:      {doer: actor, touched: of_subject, weigh: none, wrong: false}
+      stance.moved:        {by: forgive, doer: actor, touched: of_subject, weigh: none, wrong: false}
       watcher.seen:        {doer: actor, touched: of_subject, weigh: none}
-      conclusion.reached:  {doer: actor, touched: of_subject, weigh: none}
+      conclusion.reached:  {doer: actor, touched: of_subject, weigh: none, wrong: false}
       revocation.resisted: {doer: actor, touched: of_subject, weigh: none}
       seize.resisted:      {doer: actor, touched: of_subject, weigh: none}
       raze.resisted:       {doer: actor, touched: of_subject, weigh: none}
       field.lost:          {doer: actor, touched: of_subject, weigh: none}
       march.declared:      {doer: actor, touched: of_subject, weigh: none}
-      survey.failed:       {doer: actor, touched: of_subject, weigh: none}
+      survey.failed:       {doer: actor, touched: of_subject, weigh: none, wrong: false}
 
   contest_marks:
     source: >-
