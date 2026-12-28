@@ -64,12 +64,12 @@ a book, a sickness or a boatload of people, never soldiers (`ED-WR-0079`).
 - **Fire in the dry season.** Revives the fire cut on 26 December because a building's condition changed little. Four towns remember a great fire. Load it when a worn building costs its town something.
 - **A sign in the sky.** It moves nothing in the land; it only gives everyone the same thing to see, as the adopted cracked stones do. That is the one exception to the rule at the head of this section. The adopted prompt for fresh events leaves omens out. With no written questions it is only talk, so it waits on them.
 - **Sickness off a ship.** Sickness family. The adopted *Fever on the road* then carries it inland by itself. Nobody can shut a harbour, so no answer says so.
-- **Families off the boats.** HELD BACK. Refugees, never an army. It adds people to a realm whose number of people is fixed, so it needs Jordan's word and one new effect (a crowd arrives).
+- **Families off the boats.** Included by ED-WR-0123. Refugees, never an army. It adds people to a realm whose number of people is fixed, so it needs one new effect (a crowd arrives).
 - **A true report is asked for.** The best-attested foreign moment in the arcs. Takes in the older Laskaris Flip without its written outcome. The two people it fits best, the Doux and the factor, hold no seat, and the adopted letter cards reach only a seat: that is the one thing to change.
 - **Hold them to the letter.** Gives the Kommerkiarios the one task their written aim asks for. The instruction is the envoy's kind and builds nothing new.
 - **Books from over the water.** Foreign faith comes as paper, not as a new preacher, because the cast is fixed. Canon has missionaries crossing both ways.
 - **The port makes an offer.** Schoenland's own bargain, for its own profit, in goods and not coin. It does not speak for anyone else: carrying peace between two others is left out of the plan.
-- **A new ruler over the water.** Lets a demand end without anybody here having won. Needs one small effect (instructions lapse). HELD BACK: that the Emperor dies is a fact about canon's one throne.
+- **A new ruler over the water.** Lets a demand end without anybody here having won. Needs one small effect (instructions lapse). Included by ED-WR-0123, though that the Emperor dies is a fact about canon's one throne.
 
 The torn ground gets nothing new. Its three adopted cards are as far as the setting goes while threadwork is held.
 

@@ -1,6 +1,6 @@
 # The master list of cards
 
-## Status: PROPOSED (28 December 2026). Every new card is a proposal. Reference; the game reads nothing here. One Opus critic has read the list and its findings are applied. No new card has been run.
+## Status: RULED TO BE BUILT (Jordan, 28 December 2026, ED-WR-0123): every card here is to be built and able to come into play. The new cards' wording, answers and triggers are drafts the build may correct. Reference; the game reads nothing here. One Opus critic has read the list and its findings are applied. No new card has been run.
 
 Three parts. This one: the summary and the strife cards. `00_MASTER_CARD_LIST_part2.md`: character and office cards.
 `00_MASTER_CARD_LIST_part3.md`: world cards, older cards worth reviving, and what cannot be covered. Every card ever
@@ -29,13 +29,13 @@ enemies, ordered against your own, holding a secret about someone you love. That
 
 - **12 strife cards.** 9 are other sentences for cards the plan already has, so that a card can say what the trouble is over and who is
   blamed. 3 are for kinds with no card: an oath given back, blood between two houses, a child in the chair.
-- **1 old quarrel** for the start of a world, about a custom taken. Held back.
+- **1 old quarrel** for the start of a world, about a custom taken.
 - **15 character cards**, each a dilemma that recurs across the arcs.
 - **13 office cards**, each a moment only a certain post brings.
 - **10 world cards**: two for the coast and the dry season, one sickness, one sign in the sky, six foreign.
 
-Three new cards are **held back** for your word, because each would invent a fact or change the fixed number of people: *The lodge that was
-searched*, *Families off the boats*, *A new ruler over the water*. A gap in the new cards' numbers is a card withdrawn or merged after the review.
+Three new cards invent a fact or change the fixed number of people (*The lodge that was searched*, *Families off the boats*, *A new ruler
+over the water*); they had been held back, and `ED-WR-0123` includes them. A gap in the new cards' numbers is a card withdrawn or merged after the review.
 
 **How ready they are.** For 22 of the 51, the game can already notice the moment that would call them. That says nothing about their
 answers, which were checked against the list of acts and the powers of each post, and not tried. 26 wait on work v19 has adopted and not
@@ -58,11 +58,10 @@ always open, so it is seldom listed among the answers.
 **Why each card names a tie or a wrong.** In the running game what people feel about each other decides far more than what they believe or
 want. So no card's occasion is a topic. It is *this person you are sworn to*, *that harm done to your brother*. The column "rests on" says which.
 
-**Three things to decide with this list**
+**One thing settled and two still open**
 
-1. **Whether new strife cards are wanted at all.** Part 11 of the plan, which you approved, says no new strife card. You have since asked that every
-   strife possibility exist. I took the later request as the one to follow, and kept to the rule beneath it (`ED-WR-0122`): a card is
-   called by a standing trouble, and one event opens at most one.
+1. **Settled: the new strife cards are wanted** (`ED-WR-0123`). This overtakes part 11 of the plan, which says no new strife card. They keep to
+   the rule beneath it (`ED-WR-0122`): a card is called by a standing trouble, and one event opens at most one.
 2. **Two gaps closed by a ruling you may overturn.** `ED-WR-0122`, decided by a critic at your request, allows no kind of its own for a *new
    burden* or for *persecution*. I did not draft around it. A burden gets a card when somebody refuses it; persecution when somebody pleads,
    refuses, rises or is charged. If you want either to call a card the day it is imposed, that ruling has to change.
@@ -184,10 +183,10 @@ New:
 |---|---|---|---|---|---|---|
 | **The lodge that was searched** (Q01) | Eight years ago the Church's officers searched an Einhir lodge at Grauwald and carried off its books, and nobody would say who gave the order. | one named person who was there, against one named office | ask for the books back, ask for a judgment, look for the order, say it aloud, or let it go; the office shows the order, returns the books, or refuses | drawn once when a world is made, like the other old quarrels. *Needs something nobody has planned* | a custom taken, by a hidden hand | NPC-087 NPC-088 HER ARC-S47 |
 
-- **The lodge that was searched.** HELD BACK: who gave the order, and who holds it against them, are invented. The search is already a remembered event (`past_s_026_einhir_lodge_searched`). The two who remember it hold no office, and every live quarrel hangs its aim on an office: that must change first. Fills the opening set's gap in custom and descent.
+- **The lodge that was searched.** INVENTS A FACT (included by ED-WR-0123): who gave the order, and who holds it against them, are invented. The search is already a remembered event (`past_s_026_einhir_lodge_searched`). The two who remember it hold no office, and every live quarrel hangs its aim on an office: that must change first. Fills the opening set's gap in custom and descent.
 
 The opening set now has a wrong about pay, a false paper, a taken family, a fortress, a toll, grain, untaxed land, a lost seat, shut-out
-trades, and (held back) a banned custom. It still has none about being held lower by birth that has an office to hang on.
+trades, and a banned custom. It still has none about being held lower by birth that has an office to hang on.
 
 ---
 
