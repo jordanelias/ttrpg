@@ -52,7 +52,7 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QU
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, told_of, taken_place, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, told_of, taken_place, quarrel_heir, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
@@ -1172,6 +1172,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # B38.05 (`20_NARRATIVE_C` edit 2): WHO HOLDS THE SEAT OR RUNG AN EVENT'S `hold` CHANGE OPENED OR CLOSED, per Event, read once before the parallel map (it reads `w.tenures`). `{}` at
     # `deposit_holder off` (the control): nothing below deposits a holder.
     held_news = {eid: news for eid, (_held, news) in holders.items()}
+    taken_up = {e.id: got for _p, e, _c in fan if e.kind == PERSON_DIED and (got := quarrel_heir(w, e, owed.get(e.id, frozenset()))) is not None}      # AFTERMATH (v19): read before the parallel map
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:
@@ -1276,6 +1277,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # the Event, or None)` for each seat or rung a `hold` change of it opened or closed (`epistemic.hold_holder_news`), at the Event's own source, refraction and confidence -- so a told
         # succession is hearsay and can be disbelieved, and a person the Event's deposit does not reach (`fan`, the notice draw's Failure among them) keeps the holder he had until a claim lands
         # (`person_q.believed_holder`, AX-7). A governor reached by purview for a read (`only`) gets the reads alone.
+        if (got := taken_up.get(e.id)) is not None and got[0] == pid:        # AFTERMATH (v19): word of the death brings the dead's quarrel to whoever takes it up
+            for k, (about, what, value) in enumerate(got[1]):
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"quarrel:{e.id}:{k}"), pid, about, what, value, w.tick, src, conf, "own", e.day), e)
         if only is None:
             for n, (obj, holder) in enumerate(held_news.get(e.id, ())):
                 hc = Claim(H(w.world_seed, w.tick, pid, f"held_by:{e.id}:{n}"), pid, obj, HELD_BY_PREDICATE, holder, w.tick, src, conf, "own", e.day, doer=doer)

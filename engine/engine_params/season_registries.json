@@ -8520,6 +8520,16 @@
               "petition"
             ],
             "steps": 6
+          },
+          "bereaved": {
+            "answered_by": [
+              "interview",
+              "surveil",
+              "forgive",
+              "challenge",
+              "petition"
+            ],
+            "steps": 6
           }
         },
         "forgeable_kinds": {

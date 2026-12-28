@@ -393,3 +393,24 @@ def test_a_lord_who_holds_word_that_their_town_is_taken_has_it_to_answer():
     assert world_q.towns_lost(w, p) == ()
     p.ledger.append(Claim("c_owed", DUKE, FAR, "field.unopposed", True, 0, "told_by", 100, "own", 5))
     assert world_q.towns_lost(w, p) == (FAR,)
+
+
+def test_the_dead_s_own_lord_is_told_and_an_heir_takes_up_his_wrong():
+    """v19 AFTERMATH: whom he was bound to hears of the death though the bond ends with him; one kinsman takes up the wrong he held most."""
+    from .. import epistemic as EP
+    from ..loop.matter import _die
+    w = _world()
+    w.add_tenure(Tenure("t_bound", "p_mid", DUKE, "oblige", since=0))
+    w.add_tenure(Tenure("t_kin", "p_low", DUKE, "kin", since=0))
+    w.persons[DUKE].pursuits = {"doctrine": 5}      # `record.forged` runs against it (`test_cr88_duty_of_office::_judge`)
+    w.persons[DUKE].ledger.append(Claim("c_wrong", DUKE, "p_other", "record.forged", True, 0, "told_by", 100, "own", 1, chain=("p_x",)))
+    d = SeasonDriver(w)
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), DUKE)
+    out = list(w._emitted_by_write)
+    w.log.extend(out)
+    d.lap, w.step = 0, Step.WITNESS
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    died = next(e for e in out if e.kind == "person.died")
+    assert "p_mid" in EP.told_of(w, died)
+    assert [c for c in w.persons["p_low"].ledger if c.subject == "p_other" and c.predicate == "record.forged"], w.persons["p_low"].ledger

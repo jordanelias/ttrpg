@@ -75,6 +75,7 @@ from .person_q import heard_dead
 from ..data.rosters import TAKEN_KINDS
 from .person_q import RELEASE_KIND
 from .person_q import own_station
+from .person_q import BOND_STEM, _index_sightings, deed_doer   # v19 AFTERMATH: `bereaved_by`
 from ..data.rosters import seat_rank
 from ..data.arrangements import determining_arrangement
 from .person_q import cited_said, held_cites      # v17 OFFER/5: what he could cite
@@ -9529,6 +9530,18 @@ def towns_lost(w: World, p: Person) -> tuple:
     return tuple(dict.fromkeys(c.subject for c in p.ledger if c.predicate in TAKEN_KINDS and c.subject in w.rungs and not c.chain and c.when >= w.tick - 1))
 
 
+def bereaved_by(w: World, p: Person) -> tuple:
+    """AFTERMATH (v19): WHOM `p`'s OWN LEDGER NAMES AS HAVING KILLED SOMEBODY WHO WAS SOMETHING TO THEM, this season or the last: a death they were told of or saw, of one they hold a stance toward
+    (dear or hated) or a bond with, its doer read off the sighting (`person_q.deed_doer`). Stamped as the occasion `bereaved`; which answer they give is their own feeling's."""
+    dead = [c for c in p.ledger if c.predicate == PERSON_DIED and c.value is True and c.when >= w.tick - 1]
+    if not dead:
+        return ()
+    bonds = {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)} | {t.object for t in p.tenures if t.live and t.kind in ("tie", "knot", "kin")}
+    felt = [c for c in dead if c.subject != p.id and (stance_toward(p, c.subject) or c.subject in bonds)]
+    seen = _index_sightings(p.ledger)
+    return tuple(dict.fromkeys(who for c in felt if (who := deed_doer(c, seen)) not in (None, p.id, c.subject) and who in w.persons))
+
+
 def heirs_named(w: World, p: Person) -> tuple:
     """THE SEATS `p` MAY TAKE BY THE CLAIM OF A TITLE HE HOLDS THAT HIS OWN LEDGER HOLDS EMPTY (v14 B43.07, c_succ BS-2), sorted: the seats
     `state/gate.py::claimable_seats` names for the titles of his own live `hold`s (`may_claim`: the basis, a listed title, and NO live `hold`
@@ -9597,7 +9610,7 @@ OCCASION_TERMS = (
     "complaint", "governor", "petition_held", "terms_held", "terms_to_hand", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
-    "estate", "uprooted", "fallen",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
+    "estate", "uprooted", "fallen", "bereaved",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
     "own_hunger",     # v19 OWN HUNGER: the town a crowd is short in, as the matter of a petition; its own belly, no claim about a store
@@ -10403,7 +10416,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              # v12 B32.04 (COL_A edit 5 [ASSUMPTION; medium; Jordan to correct; revert: drop the term, the `due` term and both `OCCASION_TERMS` names]), APPENDED LAST: THE OTHER PARTY OF
              # EACH INSTRUMENT HE READS AS BROKEN (`breaches`: `person_q.kept` below 0 over his own ledger), as `Person`. Empty for a man party to no formed instrument, and then the output is byte-identical.
              ("breach", breaches(w, p)),
-             ("fallen", towns_lost(w, p)))     # AFTERMATH (v19): a town of theirs they have heard is taken, razed or entered
+             ("fallen", towns_lost(w, p)),
+             ("bereaved", bereaved_by(w, p)))     # AFTERMATH (v19): who did it, where one they held dear or hated, or were bound to, is killed     # AFTERMATH (v19): a town of theirs they have heard is taken, razed or entered
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no

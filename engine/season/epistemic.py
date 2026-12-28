@@ -777,6 +777,10 @@ def told_of(w: "World", e) -> frozenset:
         # and whoever holds a title that may claim a seat the death emptied
         titles = {title for seat in gone for title in claim_titles(w, seat)}
         out |= {h.subject for seat in titles if (h := world_q.hold_force(w, seat)) is not None}
+        # and whom the dead was bound to: the lord they were sworn to first, and their ties (the cascade recorded them)
+        for bound in (b for d in dead for b in w.estates.get(d, {}).get("bound", ())):
+            held = world_q.hold_force(w, bound) if bound in w.offices else None
+            out.add(held.subject if held is not None else bound)
     elif e.kind in TAKEN_KINDS and (place := taken_place(w, e)) is not None:
         held = world_q.governing_hold(w, place)
         out = {t.subject for t in w.tenures if t.kind == "hold" and t.object == place and t.until == e.emitted_at} | ({held.subject} if held is not None else set())
@@ -784,6 +788,24 @@ def told_of(w: "World", e) -> frozenset:
     else:
         return frozenset()
     return frozenset(p for p in out - dead if p in w.persons and not w.persons[p].is_cohort)
+
+
+def quarrel_heir(w: "World", e, told: frozenset) -> Optional[tuple]:
+    """AFTERMATH (v19; part 11 §2 step 5): `(heir, ((subject, predicate, value), ...))`: the one person who takes up the dead's strongest wrong: of those told of the death who hold a title that may
+    claim what the dead held, or are their kin, the first by id, never the one it is held against; `None` where the dead held no wrong or left no such person.
+    [ASSUMPTION; medium; Jordan to correct: one heir, not every claimant.]"""
+    if e.kind != PERSON_DIED:
+        return None
+    for dead in (c.subject for c in e.changes if c.field == "exists" and c.subject):
+        entry = w.estates.get(dead) or {}
+        if (wrong := entry.get("quarrel")) is None:
+            continue
+        against, claims = wrong
+        titles = {title for seat in entry.get("objects", ()) if seat in w.offices for title in claim_titles(w, seat)}
+        heirs = sorted(p for p in told if p != against and any(t.kind == "hold" and t.live and t.object in titles or t.kind == "kin" and t.object == dead for t in w.persons[p].tenures))
+        if heirs:
+            return heirs[0], claims
+    return None
 
 
 def _within(w: "World", reach: str, at: str, here: str) -> bool:
