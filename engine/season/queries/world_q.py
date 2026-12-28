@@ -2257,7 +2257,7 @@ def _short_cause(w: World, rung_id: str, terr: Optional[str], kind: str) -> str:
     since = w.tick - len(SEASONS_OF_YEAR)
     for _i, e in reversed(w.log.of_kinds(("requisition.taken",))):
         act = causing_act(w, e)
-        if e.tick > since and act is not None and subject_of(act) == rung_id:
+        if e.emitted_at > since and act is not None and subject_of(act) == rung_id:
             return "it was levied"
     seats = set(ancestry(w, rung_id))
     if any(treasury in seats for _units, treasury in away(w).values()):

@@ -11,7 +11,7 @@ from ..boot.realm import VENUES, build_realm
 from ..loop.driver import SeasonDriver, mint_token
 from ..data.matrix import WriteClass
 from ..queries import world_q
-from ..state.carriers import Act, Tenure
+from ..state.carriers import Act, Event, Tenure
 from .test_works_founding import plant_band
 
 pytestmark = pytest.mark.flat_fold
@@ -62,3 +62,13 @@ def test_a_town_reads_each_need_as_a_level_and_a_shortage_names_its_cause_off_th
     assert all((level == "short") == bool(why) for level, why in before.values())
     monkeypatch.setattr(world_q, "_war_territories", lambda _w, _kinds: {"terr_T17"})
     assert world_q.town_reading(w, "set_s_001")["iron"] == ("short", "no iron here, and no open road to any")
+    monkeypatch.undo()
+    # every cause past the road, the works and the harvest is read off the log: a levy on the town names itself
+    monkeypatch.setattr(world_q, "demanded", lambda _w, _r, *a: {"grain": 10, "salt": 0})
+    monkeypatch.setattr(world_q, "delivered", lambda _w, _r, *a: {"grain": 0, "salt": 0})
+    w = build_realm(0)
+    levy = w.acts.append(Act(id="lv", actor=MASTER, verb="requisition", payload={"subject": "set_s_001", "kind": "grain", "amount": 1}))
+    w.log.append(Event("e_lv", "requisition.taken", [], [levy.id], w.tick))
+    for s in w.sites.values():
+        s.condition = w.fixtures.get("condition_scale")
+    assert world_q.town_reading(w, "set_s_001")["grain"] == ("short", "it was levied")
