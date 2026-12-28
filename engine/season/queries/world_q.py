@@ -5879,9 +5879,8 @@ def opinion_of(w: World, p: Person, faction: str) -> float:
     and none is guessed. An EMERGED creed (B21b.08) is one: it expects nothing and engages no pole, so its opinion
     is the regard term alone (`faction_regarded`: its founder, the creed's subject, and the members his ledger names).
 
-    [ASSUMPTION; medium; Jordan to correct; revert: the entry's own wording, a SUM of the three terms'
-    inputs rather than the affiliation and regard MEANS: a term then leaves `[-1, +1]` with the number
-    of poles or regarded persons] The affiliation and regard terms are MEANS, so each stays on `[-1, +1]`."""
+    The affiliation term is a SUM over the poles, held within `[-1, +1]` (v19 TWO STANDS); the regard term is a MEAN. [ASSUMPTION; medium; Jordan to correct; revert: the regard term a
+    sum too]"""
     name = FACTION_BY_PROP.get(faction)
     if name is None and not (faction in w.propositions and faction in faction_props(w)):
         raise Unspecified(f"{faction!r} is not a faction's Proposition", "rosters.yaml: factions",

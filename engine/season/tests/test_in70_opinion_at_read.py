@@ -140,8 +140,8 @@ def test_equal_but_for_the_engaged_pole_read_different_opinion():
     hot, cold = w.persons["h_devout"], w.persons["h_cold"]
     o_hot, o_cold = world_q.opinion_of(w, hot, CHURCH), world_q.opinion_of(w, cold, CHURCH)
     assert o_hot != o_cold, (o_hot, o_cold)
-    # the whole difference is the affiliation term: one pole at full intensity, in a mean over the poles engaged
-    assert abs((o_hot - o_cold) - sides[POLE] / len(engaged)) < 1e-12, (o_hot, o_cold, engaged)
+    # the whole difference is the affiliation term: one pole at full intensity, the whole of it whatever else the faction stands on (a sum, v19 TWO STANDS)
+    assert abs((o_hot - o_cold) - sides[POLE]) < 1e-12, (o_hot, o_cold, engaged)
 
 
 def test_the_engaged_side_is_the_goals_own_stance_where_authored():
@@ -169,7 +169,12 @@ def test_the_terms_are_their_owners_numbers():
     regarded = (KILLER,)
     cos, aff, reg = PQ.opinion_terms(p, expected, world_q.engaged_poles("Church of Solmund"), regarded, fx)
     assert cos == pursuit_cosine_axes(PQ.projected_axes(p, fx.get("scar_weight_shift")), to_axes(expected))
-    assert aff == -3 / PQ.AFFILIATION_CEILING / 2                       # the mean over the Church's two poles; only the Einhir one is held
+    assert aff == -3 / PQ.AFFILIATION_CEILING                           # the sum over the Church's two poles; only the Einhir one is held
+    p.conviction = {POLE: 1, "solmund_orthodoxy": 5}
+    assert PQ.opinion_terms(p, expected, world_q.engaged_poles("Church of Solmund"), regarded, fx)[1] == (5 - 1) / PQ.AFFILIATION_CEILING    # two reasons add
+    p.conviction = {POLE: 0, "solmund_orthodoxy": 5}
+    assert PQ.opinion_terms(p, expected, ((POLE, 1), ("solmund_orthodoxy", 1)), regarded, fx)[1] == 1.0 and PQ.opinion_terms(p, expected, (("solmund_orthodoxy", 1),) * 2, regarded, fx)[1] == 1.0    # held within the term's range
+    p.conviction = {POLE: 3}
     assert reg == max(-1.0, min(1.0, PQ.regard(p, KILLER, fx) / STANCE_MAX))
     assert all(-1.0 <= t <= 1.0 for t in (cos, aff, reg))
     assert PQ.opinion(p, expected, world_q.engaged_poles("Church of Solmund"), regarded, fx) == cos + aff + reg
