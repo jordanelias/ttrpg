@@ -37,7 +37,7 @@ from engine.dice_engine import fmath
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
-from ..data.days import LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
+from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import CHALLENGE_KIND, FORM_KEY, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
@@ -47,6 +47,7 @@ from ..data.verbs import (
     counterparty_of, prize_step, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
+from ..data.rosters import SHOWN_KEY
 from ..data.rosters import FORM_KEY
 from ..gaps import Unspecified
 from ..data.matrix import Step
@@ -207,6 +208,9 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     row = VERB_TABLE.get(c.verb)
     if fx.get("stance_polarity") == "legacy" or row is None:
         return own
+    # FORGERY: a drafted paper is made against the person it names (`to`), so he is who it is weighed toward, not the paper copied.
+    if row.how == "drafting":
+        return (getattr(c, "operands", None) or {}).get(row.counterparty) or own
     # ED-FA-0059: an answer to a writ is regarded toward whoever HIS OWN ledger names as holding the seat that sent it (else the seat id), not toward the paper.
     sent_by = (getattr(c, "operands", None) or {}).get(ISSUER_SEAT_KEY)        # a bare stand-in candidate carries no operands
     if sent_by is not None:
@@ -1535,14 +1539,18 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         person), THE HAND-OVER IS HIS NEXT ACT IN IT -- his own `give` of that paper (`rosters.yaml: delivery_sourced`), packed in the same scene, so it costs no second meeting (`ED-IN-0600`).
         The paper is the one the drawing mints (`rec:<act id>`, `_mint_document`); a lost drawing leaves the `give` nothing and it is refused. `None` for every other act, and for a peace
         by letter, which travels. It is added after everything he chose and fills no slot of the meeting (`Scene.slots`), so it never pushes a chosen act out of it.
-        [ASSUMPTION; medium; Jordan to correct; revert: return `None`.]"""
+        [ASSUMPTION; medium; Jordan to correct; revert: return `None`.]
+        FORGERY: and a paper forged to be handed to someone standing here (`SHOWN_KEY`) is slipped to them the same way, as a small thing (`loop/deliberate.py` stamps it so)."""
         d = a.payload or {}
-        to = d.get("to")
-        if a.verb not in TERMS_DRAFTED or form != MET or not to or to == p.id or d.get(FORM_KEY) == PEACE_LETTER:
+        drafting = form == DRAFT
+        to = d.get(SHOWN_KEY) if drafting else d.get("to")
+        if not drafting and (a.verb not in TERMS_DRAFTED or form != MET or d.get(FORM_KEY) == PEACE_LETTER):
+            return None
+        if not to or to == p.id:
             return None
         verb, = DELIVERY_SOURCED
         paper = f"rec:{a.id}"
-        return act(Candidate(verb, paper, {"subject": paper, "to": to}), form, None)
+        return act(Candidate(verb, paper, {"subject": paper, "to": to}), SMALL if drafting else form, None)
 
     if rule == "by_subject":
         groups: dict = {}                # first appearance in the ranked list, never the subject's ID: a name is not a rank
@@ -1607,7 +1615,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             held += longer if held >= sc.at else 0
             packed.add(chance)
             continue
-        if r.form in left and left[r.form] <= 0 or r.calls and left[MET] <= 0:
+        spends = WROTE if r.form == DRAFT else r.form
+        if spends in left and left[spends] <= 0 or r.calls and left[MET] <= 0:
             continue
         if r.form == ORDER and leans is not None and (c.verb, c.subject) in ordered:
             continue
@@ -1638,8 +1647,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         packed.add(chance)
         if r.form == REPLY:
             answered.add((r.other, c.subject))
-        if r.form in left:
-            left[r.form] -= 1
+        if spends in left:
+            left[spends] -= 1
         if r.calls:
             left[MET] -= 1
         if r.form == ORDER:

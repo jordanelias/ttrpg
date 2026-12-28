@@ -4941,8 +4941,9 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # CP-T01-05 (`npc_effort`, shipped on): `effort` is `said`'s case -- a payload key the chooser forms (`choose.settle_efforts`), read by the roll alone
     # (`state/carriers.py::effort_of`), bound by no cell and dropped by `binding_of` (outside `requires_operands`).
     from ..state.carriers import EFFORT
+    from ..data.rosters import SHOWN_KEY     # FORGERY: who a forged paper is to be handed to
     from ..data.rosters import FORM_KEY      # v12 B32.05: `form` is a `choice_sourced` key whose range is filtered per Candidate (`options.py::_form_fan`), read by the mint alone, dropped by `binding_of`
-    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY, MOOD_OPERAND, TOPIC_OPERAND, EFFORT, FORM_KEY}
+    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY, MOOD_OPERAND, TOPIC_OPERAND, EFFORT, FORM_KEY, SHOWN_KEY}
     carried = {k for a in minted for k in (a.payload or {})}
     assert carried <= set(REQUIRES_OPERANDS) | carry_ok | set(CHOICE_RANGES), (
         f"a minted act carries "
@@ -7652,6 +7653,8 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # v9 IN-26: THE HELD WALK, at the sink arm (`withheld_verbs` empty) with a document in `p_low`'s hand,
     # so every row asking `held_by` forms on it and its two bindings are compared, not vacuously.
     _hold_document(w, p, "petition", {"terms": "p_mid", "to": "p_mid", "from": "Hh"}, rec_id="rec_wc_held")
+    from ._forgery_use import give_a_use
+    give_a_use(w, p.id, "p_mid", "p_high")          # FORGERY: `forge` forms only for a use, on the held paper
     sink = w.fixtures.sweep("withheld_verbs", ())
     # B11 lane A: `carry`, `found` and `build` ask `held_by` of their subject and form only on a `Record`-classed referent, so the
     # held document rides as that class too (the sub-kind rule is emptied for this walk, above).

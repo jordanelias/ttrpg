@@ -2532,6 +2532,8 @@ ARRIVAL_ONLY_KINDS = roster("arrival_only_kinds")
 JOURNEY_VERBS = roster("journey_verbs")
 #: WOUNDS: what a person near death does not do, beside a journey (`decision/options.py::opening_set`).
 BED_VERBS = roster("bed_verbs")
+#: FORGERY: the operand a forged paper carries of the person it is to be handed to (`decision/options.py` forms it, `decision/choose.py::pack_scenes` hands it over).
+SHOWN_KEY = "show"
 #: WOUNDS: what takes a body, which a person near death does not do (`bed_verbs`' note; a prisoner is not bound by it).
 SICKBED_VERBS = roster("sickbed_verbs")
 #: B03.68 (`09_WR_threadwork_module` edit 3): THE THREAD OPERATIONS -- the closed set of the names of the workings a

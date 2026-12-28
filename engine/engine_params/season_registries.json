@@ -7070,7 +7070,7 @@
         },
         "sickbed_verbs": {
           "source": "WOUNDS (workplan v19; decision A2, 'near death you keep to your bed'): what takes a body.",
-          "note": "BESIDE `bed_verbs` AND `journey_verbs`, WHAT A NAMED PERSON NEAR DEATH DOES NOT DO (a prisoner is not bound by this list): going and looking, taking by hand, work of the body and nursing. Everything a sick person does from a bed is left: speaking to who comes, writing, deciding, giving orders, making peace, pleading, naming an heir. [ASSUMPTION; Jordan to correct]",
+          "note": "BESIDE `bed_verbs` AND `journey_verbs`, WHAT A NAMED PERSON NEAR DEATH DOES NOT DO (a prisoner is not bound by this list): going and looking, taking by hand, work of the body and nursing. Everything a sick person does from a bed is left: speaking to who comes, writing, deciding, giving orders, making peace, pleading, naming an heir. One thing done from a bed is barred all the same: forging (FORGERY). [ASSUMPTION; Jordan to correct]",
           "values": [
             "surveil",
             "train",
@@ -7091,7 +7091,8 @@
             "restore",
             "tend",
             "destroy_record",
-            "carry"
+            "carry",
+            "forge"
           ]
         },
         "said_slants": {
@@ -11403,8 +11404,8 @@
           "small": false
         },
         "forge": {
-          "how": "alone",
-          "days": 1,
+          "how": "drafting",
+          "days": 0,
           "small": false
         },
         "forgive": {
@@ -12782,6 +12783,7 @@
         {
           "verb": "forge",
           "public": false,
+          "regard_sign": -1,
           "difficulty": "plain",
           "difficulty_note": "B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`).",
           "capability": "copying",
@@ -12837,7 +12839,7 @@
           "counterparty": "to",
           "counterparty_note": "v12 B26.09: `to` is whom the false paper names; the fan reads it off the persons the forger knows and himself (`counterparty_may_be_self`), and the fold's counterparty clause refuses a hand-built act with none. The person named is a party, not a bystander: `epistemic.py`'s notice draw skips the person an act is aimed at (`counterparty_of(...) == pid`), as it skips the doer, so he holds the deed as the forger does and the act stays private to everyone else.",
           "counterparty_may_be_self": true,
-          "counterparty_may_be_self_note": "v12 B26.09 [ASSUMPTION; medium; Jordan to correct; revert: drop the column, and a forger forges no paper naming himself]: the forger may be the person the false paper names -- the false head of a sheet, the party of a forged writ -- `confer`'s precedent (IN-53 D2).",
+          "counterparty_may_be_self_note": "v12 B26.09 [ASSUMPTION; medium; Jordan to correct; revert: drop the column, and a forger forges no paper naming himself; since FORGERY the fan forms none (a forgery is made against someone the forger thinks ill of), so this admits a hand-built act only]: the forger may be the person the false paper names -- the false head of a sheet, the party of a forged writ -- `confer`'s precedent (IN-53 D2).",
           "emits_on_refusal": {
             "counterparty": [
               "forge.refused"

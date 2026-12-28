@@ -23,7 +23,7 @@ from ..data.content import order_kinds
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
-from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SICKBED_VERBS
+from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY, territory_rung_id
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
@@ -59,7 +59,7 @@ from ..queries.person_q import (
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, heard_dead, held_against, holds_kept, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
-    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news,
+    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows,
     BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
@@ -263,6 +263,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     named: Optional[frozenset] = None
     people: Optional[tuple] = None
     sought: Optional[frozenset] = None  # whom he looked for and never saw, that finding stale (OFFER/1), for the same rows
+    shown_to: Optional[tuple] = None    # FORGERY: whom a forged paper could be handed to, read once
     hearers: Optional[tuple] = None     # B11.08, B11.69: `telling_hearers`, for a row whose cell has a `with` conjunct (on `to`: the fan; on `subject`: the referent)
     records: Optional[list] = None
     held: Optional[frozenset] = None
@@ -371,8 +372,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 said = (_content_answer(c, "subject") for c in records
                         if c.subject in writs and content_kind(c) in terms_kinds
                         and addressed_to(content_said(c), p.id))
-                refs = tuple(refs) + tuple(t for t in dict.fromkeys(said)
-                                           if t is not None and t not in refs)
+                said = tuple(t for t in dict.fromkeys(said) if t is not None and t not in refs)
+                if said and row.referent_class == "Proposition":      # FORGERY: a forged paper's `terms` name a person (`forged_key`): no word is given to a person
+                    people = frozenset(known_persons(p.ledger, p.id))
+                    said = tuple(t for t in said if t != p.id and t not in people)
+                refs = tuple(refs) + said
         # B10.72 (`rosters.yaml: held_edge_sourced`): A VERB THAT FORMS ALSO ON THE OBJECT OF A LIVE EDGE HE HOLDS -- `release` on a
         # `commit` of his own, which no question is about (the `need` question names the seat's holder). His own live Tenures, no
         # World; it ADDS the objects he holds and nothing else, so a person committed to nothing forms what he formed before.
@@ -807,6 +811,23 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # the loader guarantees both are bound, so a bag always carries the pair. `()` (every shipped row) reads nothing.
                 if row.distinct and ops.get(row.distinct[0]) == ops.get(row.distinct[1]):
                     continue
+                # FORGERY: A FORGERY IS MADE FOR A USE -- a paper naming someone he thinks ill of (`to`), to be handed to a person who can act on it: an office
+                # holder he believes stands where he is (`show`; `give` is face to face). No such target or no such person, no forgery. Read off the row's
+                # `how`, never its name; his own ledger alone (AX-2). [ASSUMPTION; medium; Jordan to correct: the holder of a seat or a rung, the one best regarded]
+                if row.how == "drafting":
+                    against = ops.get(row.counterparty)
+                    if against == p.id:
+                        continue
+                    if shown_to is None:
+                        if hearers is None:
+                            hearers = telling_hearers(p.ledger, p.id, fx)
+                        officers = {believed_holder(p, c.subject) for c in p.ledger if c.predicate == HELD_BY_PREDICATE}
+                        # the one they think best of first: a name is not a rank
+                        shown_to = tuple(sorted((h for h in officers.intersection(hearers) if h not in (None, p.id) and h not in gone), key=lambda h: (-regard(p, h, fx), h)))
+                    other = next((h for h in shown_to if h != against), None)
+                    if other is None or regard(p, against, fx) >= 0:
+                        continue
+                    ops = {**ops, SHOWN_KEY: other}
                 # B21b.30: AND AN ACT DONE AGAINST ITS SUBJECT IS NOT ASKED OF THE SUBJECT AS ITS SECOND SIDE. A row whose `regard_sign` is `-1` and whose
                 # counterparty is an operand other than `subject` (`conspire`'s invitee `to`) forms no Candidate binding that operand to the subject's own id: a
                 # plotter is never offered his target as a backer, and the fold's refusal of it (`_eff_conspire`: the plotter, the invitee and the target are three
