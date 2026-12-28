@@ -80,15 +80,24 @@ def ruins() -> frozenset:
     return frozenset(sid for sid, row in (geography().get("settlements") or {}).items() if row.get("unpeopled"))
 
 
+def town_of(sid: str, geo: Optional[dict] = None) -> str:
+    """v19 PROVINCES part 2: THE TOWN a settlement entry belongs to -- its `place_of:`, else itself. A PLACE (one with a `place_of`) is somewhere a scene happens, on its town's land: it keeps its
+    id, buildings, sites and people, is built as a `community` under its town, and is no node on the roads, its town is."""
+    return ((geography() if geo is None else geo)["settlements"].get(sid) or {}).get("place_of") or sid
+
+
 def settlement_neighbours(geo: Optional[dict] = None) -> dict:
     """B12b.02 (CP-T10-01): `{settlement geography id: tuple of the ids it borders, sorted}`, read off the file's `settlement_adjacency:`
     edges (`from`/`to`) and made UNDIRECTED, as `adjacent_territories` does for the territories. The edge `type:` is not read: what an
     edge costs is the ground of the settlement it enters (`route_over`). Read each call, so a test that swaps `geography()`'s
     cache sees its own graph; 55 edges. `geo` `None` reads `geography()`."""
     out: dict = {}
-    for e in (geography() if geo is None else geo).get("settlement_adjacency") or ():
-        out.setdefault(e["from"], set()).add(e["to"])
-        out.setdefault(e["to"], set()).add(e["from"])
+    geo = geography() if geo is None else geo
+    for e in geo.get("settlement_adjacency") or ():
+        a, b = town_of(e["from"], geo), town_of(e["to"], geo)          # a place's roads are its town's
+        if a != b:
+            out.setdefault(a, set()).add(b)
+            out.setdefault(b, set()).add(a)
     return {s: tuple(sorted(n)) for s, n in sorted(out.items())}
 
 
@@ -125,9 +134,9 @@ TERRAIN_TYPE_AT = "mass_battle.terrain_type_at"
 
 
 def settlement_by_rung(geo: dict) -> dict:
-    """B12b.04: `{settlement Rung id: settlement geography id}` over `geo`'s `settlements:`, the inverse `rosters.settlement_rung_id` documents
+    """B12b.04: `{settlement Rung id: the geography id of its town}` over `geo`'s `settlements:` (a town's own id, a place's `place_of`), the inverse `rosters.settlement_rung_id` documents
     (read off the file, never off the spelling). The one table `world_q.route` resolves a rung by, through `ancestry`."""
-    return {settlement_rung_id(s): s for s in geo.get("settlements") or ()}
+    return {settlement_rung_id(s): town_of(s, geo) for s in geo.get("settlements") or ()}
 
 
 def route_over(a: str, b: str, geo: Optional[dict] = None) -> Optional[tuple]:

@@ -2631,7 +2631,7 @@ def _beyond_towns(w: World) -> dict:
     absent. Nobody orders, carries or sells: a Query, and MATTER's debit is the only write. CUT OFF, by war [ASSUMPTION; Jordan to correct]: a field was fought or a siege pressed in its
     territory this season or the last, or an army of another faction marched in, holds it (`troubles`' `occupation`) and stands there: one that has marched off shuts nothing while it is on the road (v17 M.D1). Nothing passes into, out of or through such a town, and a town gets nothing from or through land
     whose holder its own is at war with, nor from a store only such factions' seats keep."""
-    near, rung_of = geo_data.settlement_neighbours(), {c: r for r, c in geo_data.settlement_by_rung(geo_data.geography()).items() if r in w.rungs}
+    near, rung_of = geo_data.settlement_neighbours(), {c: r for r, c in geo_data.settlement_by_rung(geo_data.geography()).items() if r in w.rungs and w.rungs[r].kind == HUNGER_KIND}
     fought = _war_territories(w, tuple(VERB_TABLE["march"].emits_at(band)[0] for band in (WON, LOST, DRAWN)))     # a siege shuts its own towns, below
     taken = {t.place for t in troubles(w) if t.kind == "occupation" and t.closed is None and mustered(w, t.place, t.sides[0])} if w.log.of_kinds((ARMY_ARRIVED_KIND,)) else set()
     taken |= {town for b in besiegers(w) for town in towns_shut_by(w, subject_of(b.under_way.act))}      # a siege shuts its towns for as long as it stands

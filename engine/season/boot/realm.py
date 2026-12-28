@@ -1355,7 +1355,10 @@ def seed_stores(w: World, geo: dict) -> None:
         t = treasury_above(w, srid)
         if t is None:
             continue
+        places = [settlement_rung_id(p) for p, row in geo["settlements"].items() if row.get("place_of") == sid]
+        beneath = [demanded(w, p, draw) for p in places]          # v19 PROVINCES: a town's want is its own; each place's granary is its own row
         for k, want in demanded(w, srid, draw).items():
+            want -= sum(d.get(k, 0) for d in beneath)
             owed = seasons * max(0, want - made.get(k, 0) // (len(SEASONS_OF_YEAR) if k in GROWN_KINDS else 1))
             duchy = next((r for r in ancestry(w, t)[1:] if w.rungs[r].kind == "duchy"), None) if w.rungs[t].kind == "territory" else None
             share = int(owed * DUCHY_RESERVE_SHARE) if duchy is not None else 0       # v19 OFFICIALS: `offices.yaml: duchy_reserve_share`
@@ -1664,8 +1667,9 @@ def seed_arms(w: World, seeds: dict | None = None) -> int:
     from ..data.rosters import ARMS_AT_BUILD
     seeds = ARMS_AT_BUILD if seeds is None else seeds
     n = 0
+    places = {settlement_rung_id(sid) for sid, row in geography()["settlements"].items() if row.get("place_of")}      # v19 PROVINCES: a folded place keeps its arms
     for rid in sorted(w.rungs):
-        stock = seeds.get(w.rungs[rid].kind)
+        stock = seeds.get("settlement" if rid in places else w.rungs[rid].kind)
         if not stock:
             continue
         r = w.rungs[rid]
@@ -1874,10 +1878,10 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         # either. Both hang off the realm, which the ladder permits.
         w.add_tenure(Tenure(f"t_{rid}_in", rid, duchy_of.get(holder, realm), "contain", 0))
     for sid, s in geo["settlements"].items():
-        rid = settlement_rung_id(sid)
-        w.rungs[rid] = Rung(rid, "settlement")
+        rid, town = settlement_rung_id(sid), s.get("place_of")
+        w.rungs[rid] = Rung(rid, "community" if town else "settlement")      # v19 PROVINCES: a place is a community on its town (`geography.town_of`)
         _index_anchor(w, anchors, sid, rid)
-        w.add_tenure(Tenure(f"t_{rid}_in", rid, territory_rung_id(s["territory"]), "contain", 0))
+        w.add_tenure(Tenure(f"t_{rid}_in", rid, settlement_rung_id(town) if town else territory_rung_id(s["territory"]), "contain", 0))
 
     # -- THE FOREIGN FACTIONS' PLACES (v9 IN-36; `foreign=True` only) ----------------------------------
     # A ROOT territory with no `contain` edge into `r_valoria` -- T16's own shape (above), so it is outside
@@ -1918,7 +1922,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 f"silently. Known: {sorted(ven['buildings'])}")
         srid = settlement_rung_id(sid)
         own = (ven.get("settlements") or {}).get(sid) or {}          # X1: what this settlement has beside its type's
-        for q in [*ven["quarters"][kind], *(own.get("quarters") or [])]:
+        # v19 PROVINCES: a place is itself the community its hearths stand in (`rung_kinds` puts no community inside one), so it has no quarters.
+        for q in [] if s.get("place_of") else [*ven["quarters"][kind], *(own.get("quarters") or [])]:
             qid = f"q_{_slug(sid)}_{q}"
             w.rungs[qid] = Rung(qid, "community")
             w.add_tenure(Tenure(f"t_{qid}_in", qid, srid, "contain", 0))
@@ -1929,7 +1934,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
             # `venues.yaml: planned_works` row names a building the way a seat names a settlement — by what
             # tells it apart, never by a built rung id. One more line at a mint site, no branch in the resolver.
             _index_anchor(w, anchors, f"{sid}:{b['slug']}", bid)
-            w.add_tenure(Tenure(f"t_{bid}_in", bid, f"q_{_slug(sid)}_{b['quarter']}",
+            w.add_tenure(Tenure(f"t_{bid}_in", bid, srid if s.get("place_of") else f"q_{_slug(sid)}_{b['quarter']}",
                                 "contain", 0))
             buildings_at[sid].append((bid, b))
 
