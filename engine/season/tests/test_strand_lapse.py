@@ -1,5 +1,5 @@
-"""v16 B51.05 (J-2): A STRAND LAPSES. Lane: the season loop (`world_q.strand_state`, `strand_ended` and the present-tense reader that calls it,
-`presented`, on hand-built logs: a lapse of two seasons or more cannot be observed in a realm run under the two-season cap).
+"""v16 B51.05 (J-2): A STRAND LAPSES. Lane: the season loop (`world_q.strand_state`, `strand_ended` and the present-tense readers that call it,
+`presented` and `open_strands_between`, on hand-built logs: a lapse of two seasons or more cannot be observed in a realm run under the two-season cap).
 
 A strand of the world reading lapses when no living person holds it open, no restraint, war or docketed matter among its parties is live, and its last move is
 `Fixtures strand_lapse` or more seasons old; `None` is the control and the revert.

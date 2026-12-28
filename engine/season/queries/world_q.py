@@ -10256,8 +10256,8 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
     descendants) and the scar-shift arm (`Fixtures.scar_weight_shift`, the value `choose` projects
     with). And the summons (B25.26): the docket and dates of a room whose bench he sits on, which
     `sittings_before` reads world-side by its own construction (*what is on the room's docket is the room's
-    own business, and its bench is told*). The key is read by
-    `questions_for`, which computes `stakes` once for the term and the key, never by the key. Never the log otherwise, never another person EXCEPT through the aim rule of an open stage (B3.2:
+    own business, and its bench is told*). `stakes` is computed once by
+    `questions_for`, for the term and the key, never by the key. Never the log otherwise, never another person EXCEPT through the aim rule of an open stage (B3.2:
     `salience` -> `open_stages` -> `aim_state` reads who holds the rung; dormant while `goal_stages` is empty), never how
     important an event is (intent:
     `07_DYNAMICS.md` §7).
@@ -13377,7 +13377,7 @@ def lazy_known(w: World) -> Callable:
 
 def strand_ended(w: World, strand: Strand, known=None, rd: Optional[_StrifeReading] = None) -> bool:
     """B51.05 (J-2): HAS A STRAND OF THE WORLD READING ENDED -- `concluded`, or `lapsed` (`strand_state`'s two ended states): THE ONE PREDICATE THE PRESENT-TENSE READERS OF A STRAND'S OPENNESS CALL
-    (`presented`'s slot). `known` is `{person id: flows_known(w, p)}` or a zero-argument reader of it (`lazy_known`); `None` builds it here, when a lapse is
+    (`presented`'s slot, `open_strands_between`'s count). `known` is `{person id: flows_known(w, p)}` or a zero-argument reader of it (`lazy_known`); `None` builds it here, when a lapse is
     reached. Cheap conjuncts first: a strand `concluded`, or one that has not passed out of use, never reads a person. `era_turns` does not call it: it replays by index, and who remembered a
     strand at a past index has no carrier (the stated limit above `era_turns`)."""
     if concluded(w, strand):
