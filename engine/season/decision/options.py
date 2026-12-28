@@ -20,6 +20,7 @@ import itertools
 from typing import Any, Callable, Optional
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import asks, order_kinds
+from ..data.verbs import DOCKET_PETITION
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
@@ -1072,12 +1073,12 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
             if verb == "issue" and petitioner and seat:
                 out.append(Candidate(verb, rid, {"subject": rid, "to": petitioner, "at": ground, FORM_KEY: ask.form, VIA: seat, **mark}))
             elif verb == "dispatch" and seat:
-                out.extend(Candidate(verb, man, {"subject": man, "dest": ground, "deed": ask.deed, VIA: seat, **mark}) for man in sorted(commanded_read(p, seat) - {p.id}))
+                out.extend(Candidate(verb, man, {"subject": man, "dest": dest, "deed": ask.deed, VIA: seat, **mark}) for man in sorted(commanded_read(p, seat) - {p.id}) for dest in targets or (ground,))
             elif verb == "open_case":
                 # JUDGING A CASE ANOTHER BRINGS IS THE OFFICE'S DUTY (`ED-SC-0105`), so it asks no dispute of the judge's own: the charge is the newest listed wrong he holds against the man, the paper's among them
                 held = listed_wrong(p.ledger, ground)
                 if held is not None:
-                    out.append(Candidate(verb, ground, {"subject": ground, "said": held[0], **({VIA: seat} if seat else {}), **mark}))
+                    out.append(Candidate(verb, ground, {"subject": ground, "said": held[0], DOCKET_PETITION: rid, **({VIA: seat} if seat else {}), **mark}))
             elif verb == "discharge_troops":
                 out.extend(Candidate(verb, army, {"subject": army, **mark}) for army in targets)
             else:

@@ -155,6 +155,11 @@ def test_a_lord_is_asked_to_judge_only_where_the_lord_can():
     assert _run(w, d, Act(id="f", actor=pid, verb="petition", payload={"record": "pet", "subject": accused, "to": lord, "from": here})) == ["petition.filed"]
     assert "asks" not in w.records["pet"].subject_matter
     assert set(_answers(w, lord, "pet")) == {"evade / defy"}
+    no = _answers(w, lord, "pet")["evade / defy"]
+    _run(w, d, Act(id="no", actor=lord, verb="evade / defy", payload=dict(no.operands)))
+    w.tick += 1
+    d.matter(mint_token(w, WriteClass.MATTER), [])
+    assert "pet" not in W.docketed_petitions(w), "the lord said no and the season put it before the bench anyway"
 
 
 def test_a_plea_to_judge_carries_the_wrong_and_the_lord_may_open_the_case_on_it():
@@ -176,6 +181,7 @@ def test_a_plea_to_judge_carries_the_wrong_and_the_lord_may_open_the_case_on_it(
     kinds = _run(w, d, Act(id="case", actor=lord, verb="open_case", via=case.operands.get("via"), payload={k: v for k, v in case.operands.items() if k != "via"}))
     assert "plea.granted" in kinds, kinds
     assert W.pleas_answered(w)["pet"] == {"judge"}
+    assert "pet" in W.docketed_petitions(w), "the case named no paper, so the season would docket the plea a second time"
 
 
 def test_a_plea_of_hunger_falls_when_its_town_is_fed():

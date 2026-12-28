@@ -2724,6 +2724,7 @@ if {v for a in asks() for v in a.acts} | REFUSING_ANSWERS != set(OCCASION_ANSWER
                       needs="the two lists alike", law="v19 PLEA -- an ask's act the occasion does not name is worth nothing to answer")
 #: v19 PLEA: what a lord's answer is read off -- the two Event kinds that carry it, and the predicate they observe it under: an ask id granted, or `REFUSED_PLEA`.
 PLEA_PREDICATE, REFUSED_PLEA = "plea", "refused"
+JUDGE_ASK = next(a.id for a in asks() if "open_case" in a.acts)
 
 
 def petition_asks(w: World, terms, to, filer: Person, carried: bool = False) -> tuple:
@@ -2764,7 +2765,12 @@ def plea_closed(w: World, rid: str) -> bool:
     got = pleas_answered(w).get(rid, ())
     rec = w.records.get(rid)
     first = next(iter((rec.subject_matter or {}).get("asks") or ()), None) if rec is not None else None
-    return REFUSED_PLEA in got or (first in got if first is not None else bool(got)) or _fed_since(w, rid, rec)
+    return REFUSED_PLEA in got or (first in got if first is not None else bool(got)) or _fed_since(w, rid, rec) or first == JUDGE_ASK and _on_docket(w, rid)
+
+
+def _on_docket(w: World, rid: str) -> bool:
+    """HAS A BENCH TAKEN THE PETITION UP (`docketed_petitions`' reading, unkept, since a question may be read inside a parallel map): the court has it, and nothing more is asked of its reader."""
+    return any(d.get(DOCKET_PETITION) == rid for d in w.docket) or any(_docketing_ref(w, e) == rid for _i, e in w.log.of_kinds(DOCKETING_KINDS))
 
 
 def _fed_since(w: World, rid: str, rec) -> bool:
@@ -10041,6 +10047,9 @@ def open_asks(w: World, p: Person) -> tuple:
                 targets = ()      # what an ask's act may be aimed at: the ground a march would open, the armies a discharge would send home
                 if "march" in acts_of and ground in w.rungs:
                     targets = tuple(r for r in ancestry(w, ground) if w.rungs[r].kind in (HUNGER_KIND, "territory"))
+                elif "dispatch" in acts_of and ground in w.rungs:      # the broken harbour itself, which may lie in another town the hungry one draws on
+                    fed_by = {ground, *(_beyond_towns(w).get(ground) or ())}
+                    targets = tuple(sorted(s.rung for s in w.sites.values() if s.kind == _HARBOUR_KIND and s.condition < w.fixtures.get("condition_scale") and settlement_at(w, s.rung) in fed_by))
                 elif "discharge_troops" in acts_of:
                     targets = papers_held(w, p, {"army"})
                 out.append((rid, ask_id, ground, filer, seat, ",".join(targets)))
