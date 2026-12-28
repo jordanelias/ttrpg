@@ -204,6 +204,11 @@ lanes:
         added: 4
         behaviour: >-
           A town backs its holder unless its people's sides outweigh that; a crowd that backs a newcomer is not counted against them; a side is no membership; a crowd moves only on what it has heard, judged by its creed; it does not man the walls against the side it takes.
+      - batch: v19 PLEA (2026-12-28)
+        added: 8
+        behaviour: >-
+          A hungry town's petition says why it is hungry and what it asks; its lord grants (the paper named), refuses in writing or is silent, and the town holds which; a cause has its own ask, and a
+          seat that cannot grant is passed over; a broken harbour is told from too many mouths; a refused crowd may rise as an ignored one may; a petition is never both granted and refused; a lord is not asked to judge where the paper carries no wrong, and may open the case on the wrong it does carry; a plea of hunger falls when its town is fed.
   engine:
     base: 1017
     warrants: []

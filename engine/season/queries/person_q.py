@@ -1173,7 +1173,7 @@ def _kind_engages(kind: str, affiliation: str) -> bool:
 
 def _kind_cells(kind: str, affiliation: str) -> list:
     """`affiliation`'s `engagement` cell for each verb row that emits `kind`, in table order (`[]` where no row emits it)."""
-    return [engagement(v, affiliation) for v, r in _verbs.VERB_TABLE.items() if kind in r.emits and kind != TERMS_DECLINED]      # v19 DECLINE: an offer turned down engages no creed
+    return [engagement(v, affiliation) for v, r in _verbs.VERB_TABLE.items() if kind in r.emits and kind not in (TERMS_DECLINED, PLEA_GRANTED)]      # v19 DECLINE: an offer turned down engages no creed
 
 
 def kind_engagement_sign(kind: str, affiliation: str) -> int:
@@ -3249,6 +3249,8 @@ COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD = "compliance.given", "compliance.withheld
 #: v19 DECLINE: a no to an offer of terms. Not a refusal of an order: it reaches those there and the maker by post, opens no strife story, is charged as nothing and judged by nobody
 #: (`rosters.yaml: tables.alignment`'s `deed:terms.declined` cells).
 TERMS_DECLINED = "terms.declined"
+#: v19 PLEA: a lord's grant of an ask, beside the granting act's own kinds. It engages no creed, as a no to an offer does not.
+PLEA_GRANTED = "plea.granted"
 #: v17 M.D5: WORD THAT AN ORDER WAITS. No answer to it, so it is not among them: the order stays open, and left until it runs out it reads as silence (`world_q.order_ignored_by`).
 COMPLIANCE_DEFERRED = "compliance.deferred"
 WRIT_ANSWERED_KINDS = frozenset({COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, TERMS_DECLINED, "terms.construed"})      # ORDERS/3: a won reading answers. The one spelling of them: `world_q` (the net) and `decision/choose.py::ANSWER_VERBS` import it

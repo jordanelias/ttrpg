@@ -946,6 +946,83 @@
         }
       ]
     },
+    "engine/season/asks.yaml": {
+      "ids": [
+        "open_road",
+        "mend",
+        "send_home",
+        "spare_year",
+        "judge",
+        "dismiss"
+      ],
+      "asks": [
+        {
+          "id": "open_road",
+          "acts": [
+            "march",
+            "covenant"
+          ],
+          "causes": [
+            "cut off by war"
+          ],
+          "form": null,
+          "deed": null
+        },
+        {
+          "id": "mend",
+          "acts": [
+            "dispatch"
+          ],
+          "causes": [
+            "a harbour broken"
+          ],
+          "form": null,
+          "deed": "mend"
+        },
+        {
+          "id": "send_home",
+          "acts": [
+            "discharge_troops"
+          ],
+          "causes": [
+            "short of hands"
+          ],
+          "form": null,
+          "deed": null
+        },
+        {
+          "id": "spare_year",
+          "acts": [
+            "issue"
+          ],
+          "causes": [
+            "short of hands",
+            "the harvest failed",
+            "more mouths than food"
+          ],
+          "form": "immunity",
+          "deed": null
+        },
+        {
+          "id": "judge",
+          "acts": [
+            "open_case"
+          ],
+          "causes": [],
+          "form": null,
+          "deed": null
+        },
+        {
+          "id": "dismiss",
+          "acts": [
+            "revoke"
+          ],
+          "causes": [],
+          "form": null,
+          "deed": null
+        }
+      ]
+    },
     "engine/season/claims/charters.yaml": {
       "claims": [
         {
@@ -3660,7 +3737,7 @@
           "in_person": false,
           "grantor_act": "issue",
           "offered_when": "rules_a_place",
-          "term": null,
+          "term": 4,
           "lapse": "reverts",
           "due": [],
           "forbears": [
@@ -5285,6 +5362,11 @@
             "case": [
               "offence",
               "unheard"
+            ],
+            "petition": [
+              "cause",
+              "asks",
+              "said"
             ],
             "account": [
               "to"
@@ -9593,9 +9675,16 @@
           },
           "petition_held": {
             "answered_by": [
-              "transfer",
-              "open_case"
+              "march",
+              "covenant",
+              "dispatch",
+              "discharge_troops",
+              "issue",
+              "open_case",
+              "revoke",
+              "evade / defy"
             ],
+            "slot": "plea",
             "asking": true
           },
           "errand": {
@@ -10764,6 +10853,7 @@
               "deed:compliance.failed": 0.45,
               "deed:compliance.deferred": 0.0,
               "deed:defiance.failed": 0.0,
+              "deed:plea.granted": 0.0,
               "deed:terms.declined": 0.0,
               "deed:citation.lapsed": 0.3,
               "establish": -0.7,
@@ -10839,6 +10929,7 @@
               "deed:compliance.failed": 0.25,
               "deed:compliance.deferred": 0.0,
               "deed:defiance.failed": 0.0,
+              "deed:plea.granted": 0.0,
               "deed:terms.declined": 0.0,
               "reconstruct": -0.4,
               "confer": -0.4,
@@ -11167,6 +11258,7 @@
               "deed:compliance.failed": 0.35,
               "deed:compliance.deferred": 0.0,
               "deed:defiance.failed": 0.0,
+              "deed:plea.granted": 0.0,
               "deed:terms.declined": 0.0,
               "construe": 0.7,
               "exchange": 0.6,
@@ -13896,7 +13988,7 @@
               {
                 "form": "existence",
                 "of": "subject",
-                "kind": "dispensation"
+                "kind": "dispensation|petition"
               },
               {
                 "form": "own_ledger",
@@ -15968,7 +16060,8 @@
           ],
           "emits": [
             "petition.filed",
-            "petition.ignored"
+            "petition.ignored",
+            "plea.granted"
           ],
           "emits_note": "v12 B25.05 (v14 D-21 (e), H-57; c_famine BS-6 (c)): `petition.ignored` IS NO EVENT OF THE FOLD -- `_eff_petition` earns `petition.filed` alone (the mint's `earns`). It is READ, at WITNESS, off the `term.matured` Event of a petition's first stage (`loop/witness.py`): where its addressee holds what it says and has answered nothing (`queries/world_q.py::petition_ignored_by`), the petition's holder takes `(addressee, petition.ignored, True)` -- a deed of the addressee, so neglect is remembered without a fade. Declared here so it is a deed kind (`data/verbs.py::DEED_KINDS`) with this row as its one emitter; its own `deed:petition.ignored` cells (`rosters.yaml: tables.alignment`) judge it, not the petitioner's. [ASSUMPTION; content; Jordan to correct; revert: drop the kind, its cells and the WITNESS lines]",
           "emits_on_refusal": [
