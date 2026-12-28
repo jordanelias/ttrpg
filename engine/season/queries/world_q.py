@@ -1789,18 +1789,28 @@ def proofs(w: World, actor: str, opponent: Optional[str], audience: tuple, admit
     ⚠ WHAT IS TOLD IS EVERY SUCH CLAIM THE ACTOR HOLDS, AND THAT IS A NAMED LIMIT, NOT THE DESIGN: the
     design spends proofs one at a time inside a nested run (`21_RECONCILIATION.md` step 15, unbuilt),
     which is where hoarding one becomes a choice; one `speak` is one act, so it spends its whole
-    inventory."""
+    inventory.
+
+    AND A PAPER IN HIS HAND THAT IS ABOUT THE MATTER (v19 HELD PAPERS), `opponent` being what the act is on: each Record he holds whose content, as he has read it, names it in `terms`,
+    once per paper, at the weight of how he came to read it, and none he holds a claim against (`person_q.impeaches`: a paper he knows to be false). Under `admitted` it counts where
+    the Record's matter kind is admitted."""
     TRACE.query("proofs", "resolver")
     who = w.persons.get(actor)
     if who is None or opponent is None or opponent == actor:
         return 0.0
     held = list(attributed_deeds(who.ledger, opponent))
-    if not held or not any(hid != actor for hid in audience):
+    mine = held_record_ids(w, who)
+    papers = {c.subject: c for c in who.ledger
+              if c.subject in mine and c.predicate.startswith(f"{RECORD_CONTENT.get('predicate')}:") and dict(c.value or ()).get("terms") == opponent
+              and (admitted is None or matter_of_record(w.records[c.subject].kind) in admitted)
+              and not any(impeaches(k, c.subject) for k in who.ledger)}
+    if not (held or papers) or not any(hid != actor for hid in audience):
         return 0.0
     mirror = {(prop.subject, prop.predicate) for prop in _live_commit_propositions(w, opponent)}
-    return ltr_sum(remove_weight(c.source) for c in held
-               if (c.subject, c.predicate) not in mirror
-               and (admitted is None or proof_kind(c) in admitted))
+    return ltr_sum([remove_weight(c.source) for c in held
+                    if (c.subject, c.predicate) not in mirror
+                    and (admitted is None or proof_kind(c) in admitted)]
+                   + [remove_weight(c.source) for c in papers.values()])
 
 
 def place_of(w: World, x: Optional[str], homes: Optional[dict] = None) -> Optional[str]:
