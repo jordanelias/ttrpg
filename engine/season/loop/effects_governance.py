@@ -22,9 +22,9 @@ from ..gaps import InstrumentDefect
 from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
 from ..queries import world_q
 from ..queries.inputs import VOIDED_STAGE
-from ..queries.world_q import BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals
+from ..queries.world_q import RESOLUTION_KIND, RESOLUTION_SEAT_KEY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals
 from ..queries.world_q import hold_force, inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
-from ..state.carriers import Tenure, Term, subject_of
+from ..state.carriers import Tenure, Term, in_custody, subject_of
 from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claim_titles, claimable_seats, last_dead_holder, may_claim, regency_ends,
                           has_revocation_disposal, may_appeal, passes_a_seat, revocation_disposal)
 from ..state.ids import H
@@ -608,6 +608,55 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         for file, cause, refused in unmarked:
             w.records[file].stages = [*w.records[file].stages, (w.tick, VOIDED_STAGE, cause, refused)]
     return Change((Subject.entity("dates", did, earns=scheduled), *(Subject.entity("records", f, earns=voided, fields=("stages",)) for f in dict.fromkeys(f for f, _, _ in unmarked))), perform)
+
+
+@effect_for("motion")
+def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
+    """v19 MOTION: A PLOT'S MOTION. Brought (no `MOTION_KEY`), it is a Date like `convene`'s, holder None (no docket): `called` the mover, the plot's members and those sworn to the
+    post, at the post's seat of land, on the earliest day they can ride in (`world_q.earliest_sitting`). On that day (`loop/calendar.py::fall_due`) it is COUNTED, not rolled: each
+    member who has heard the call and stands there is for it, each of the holder's sworn against (a member counts for alone; a cohort is one). Carried: a `resolution` naming the post
+    and the holder, `motion.carried`. Failed: `motion.failed` over the members' words (their names go out, `epistemic.py`) and the holder keeps a grudge against each. Either way every
+    member's word to the plot ends, so this plot is done. [ASSUMPTION; Jordan to correct: a carried motion licenses that tenure of the post alone.]"""
+    plot = world_q.plot_joined(w, w.persons[a.actor], _operand(a, "subject"))
+    seat = plot.predicate.partition(":")[2]
+    venue, holder = w.offices[seat].rung, plot.subject
+    members, sworn = world_q.plot_members(w, plot.id), world_q.sworn_men(w, seat)
+    scheduled, carried, failed = VERB_TABLE[a.verb].emits
+    did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
+    if did is None:
+        called = tuple(dict.fromkeys([a.actor, *members, *sworn]))
+        due = world_q.earliest_sitting(w, a.actor, venue, (w.tick, a.day or FIRST_DAY), called)
+        did = H(w.world_seed, w.tick, a.actor, f"motion:{plot.id}:{due[0]}.{due[1]}")
+
+        def name_day() -> None:
+            # roster-exempt: MECHANISM -- a Date's own field names, `_eff_convene`'s, and `motion`, the plot it is of.
+            w.dates[did] = {"id": did, "venue": venue, "holder": None, "due_at": due[0], "due_day": due[1], "caller": a.actor, "called": called,
+                            "motion": plot.id, "convening_attached": True}
+        return Change((Subject.entity("dates", did, earns=scheduled),), name_day)
+
+    def turned_up(pid: str) -> bool:
+        p = w.persons[pid]
+        return (not in_custody(p.tenures) and world_q.in_court(w, pid, venue)
+                and (pid == a.actor or any(world_q._tells_of_sitting(c, did) for c in p.ledger)))
+    ayes = sum(map(turned_up, members))
+    noes = sum(turned_up(x) for x in sworn if x not in members)
+    words = [t for x in members for t in w.persons[x].tenures if t.kind == "commit" and t.object == plot.id and t.live]
+    record = world_q.motion_record(w, seat, holder)
+    mint = None
+    if ayes > noes and record not in w.records:
+        mint = _mint_document(w, replace(a, payload={"record": record}), RESOLUTION_KIND, {RESOLUTION_SEAT_KEY: seat, "to": [holder]}, venue, earns=carried)
+    grudged = [] if ayes > noes else [(x, -1.0, w.fixtures.get("field_grudge_weight")) for x in members if x != holder]
+    earns = carried if ayes > noes else failed
+
+    def close() -> None:
+        if mint is not None:
+            mint.apply()
+        for t in words:
+            t.until = w.tick
+        held = list(w.persons[holder].stance or [])
+        if new := [g for g in grudged if g not in held]:
+            w.persons[holder].stance = held + new
+    return Change((*(mint.subjects if mint is not None else ()), *(Subject.edge(t, earns) for t in words)), close)
 
 
 @effect_for("oblige")

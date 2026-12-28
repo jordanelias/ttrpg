@@ -143,6 +143,7 @@ class NotYours(Forbidden):
 # cascade*; `conferral` is named for the thing that licenses it -- the seat's declared conferral
 # basis -- rather than coined.
 T_M = "T-m"
+MOTION_SPENT = "motion"       # v19 MOTION: the basis of `tenure_write_basis`'s plot closure
 T_O = "T-o"
 # `04 §B.8`'s own name: the actorless closure of an edge whose declared `term` has matured -- MATTER's
 # write, the second cause `04 §B.8`'s synthesis call licenses.
@@ -1792,6 +1793,10 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     moved = _moved(t, was)
     closed = _closes(t, was, moved)
     seat = w.offices.get(t.object) if t.kind == "hold" else None
+    # v19 MOTION: `motion` -- THE COUNT ENDS EVERY MEMBER'S WORD TO THE PLOT: a pure closure of a `commit` to a plot whose motion the actor brought and that is named for this season.
+    if closed and was.kind == "commit" and is_plot(w.propositions.get(was.object)) and any(
+            d.get("motion") == was.object and d.get("caller") == actor and d.get("due_at") == w.tick for d in w.dates.values()):
+        return MOTION_SPENT
     # ⚠ T-M NEVER ADMITS OPENING OR RE-GRANTING A SEAT-HOLD, EVEN THE ACTOR'S OWN. `owner` on an
     # OPENED edge is read from the write itself (`t.subject`), so "the actor IS the owner" is
     # self-fulfilling for any actor who names themselves the new holder: a bare gate write would let

@@ -901,7 +901,7 @@ rosters:
       B38.84 (the design B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): `Restive` -- THE ONE PLACE A
       PERSON SHORT WHERE HE STANDS MAY RISE AT (`queries/world_q.py::riot_place`; `data/verbs.py::RESTIVE_CLASS`), what `riot` is formed on. Occasion-only and no collection: one stamp
       per (person, place), never the fan-out a `Rung` class would form over every rung a question carries.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage]
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -933,7 +933,7 @@ rosters:
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
       `Restive` (B38.84) too: only the `restive` term stamps it. `Front` (B23.13) is a member as `Field` and `Occupied` are (B22.29, B22.30): only `fronts_known` stamps it [ASSUMPTION: basis the sibling classes; revert: leave it out of the roster].
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -1828,6 +1828,7 @@ rosters:
       # `utter` left this class at B25.06 (S2B §1, U-6): whether the room believes a word is drawn (`contests: "a standing"`), and a row is exactly one class.
       # `commit` left this class at B28.08 (S1-D §4): giving one's word is drawn (a `graded_tasks` route), and a row is exactly one class.
       # `oblige` left this class at B25.04 (S2B §4, U-6): swearing to a seat is drawn (`contests: "a standing"`), and a row is exactly one class.
+      motion:           {why: "v19 MOTION: a day is named and later counted; who is for it is who turns up, and nothing is rolled"}
       convene:          {why: "a sitting is scheduled; what it decides is its members' acts [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       dispatch:         {why: "an order is sent; its addressee's compliance is his act [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       declare:          {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write; a declaration opens a war and moves no one's body, holding or stores (B21b.11) [ASSUMPTION: the producer's sentence]"}
@@ -5804,6 +5805,10 @@ rosters:
     # PROMPTS/6 (v17 part 3 §6; V5): A DEFIER PAST THE BAR. `recall` (`world_q.recalls`: a person whose answers his own ledger counts at `recall_suspicion`, and each seat of his
     # the asker may strip) is answered by `revoke`, whose subject is the seat. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     recall:      {answered_by: [revoke]}
+    # v19 MOTION: A MOTION CARRIED AGAINST A HOLDER HE MAY STRIP (`world_q.motions_to_act_on`): `revoke` answers it, undrawn. [ASSUMPTION; Jordan to correct; revert: delete the row]
+    carried:     {answered_by: [revoke]}
+    # v19 MOTION: HIS PLOT OUTNUMBERS THE HOLDER'S SWORN PEOPLE (`Ripe`): `motion` answers it.
+    ripe:        {answered_by: [motion]}
     # PROMPTS/8 (v17 part 3 §6; change 17): PEACE OFFERED. `peace_offered` (`world_q.peace_offered`: a war of his own commit on which he holds an offer of peace, or has heard
     # one accepted) is answered by `release`, leaving his side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     peace_offered: {answered_by: [release]}
@@ -6595,6 +6600,9 @@ tables:
         not by pursuit (the retired pursuit-cells draft's §3.6, §7.4; G-1, [medium;
         Jordan to correct]). `corpus_run`'s RANKING counts only candidates whose verb has a celled
         axis, so a `tell` is neither a tie nor a discrimination there.
+      motion: >-
+        v19 MOTION: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above): no source gives a motion a lean on any axis; it is worth what the occasion `ripe` is worth. Revert: the
+        seven cells, IN-08's method.
       riot: >-
         B38.84 (B38.51 §3): J-6: no lean. NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); the design
         gives the row no lean on any axis, so the chooser ranks `riot` against `petition`, `migrate` and

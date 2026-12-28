@@ -22,6 +22,10 @@ lanes:
         added: 4
         behaviour: >-
           a plot ends when its target leaves the post; none is laid against a post nobody may take away; a cardinal can be stripped by the Confessor; nobody already in a plot is asked again
+      - batch: v19 MOTION part 2 (2026-12-28)
+        added: 3
+        behaviour: >-
+          a ripe plot's member names a day and the call goes out; a motion carried on its day lets the superior strip the post with no draw; one outnumbered by the holder's sworn fails, the plot ends and the holder holds it against each plotter whose name got out
       - batch: v19 OFFICIALS (2026-12-27)
         added: 8
         behaviour: >-

@@ -276,6 +276,8 @@ class VerbRow:
     # loader refuses a row that omits it or writes a non-boolean (a string, an integer, a null). Read by `notice.py::notice` (B11.66): a `public`
     # row's deed draws no notice for a person its precedence-head channel admits. ⚠ LAYER 1, NAMED AT THE SITE, as `regard_sign` above: `04` §B.13 inv. 10 admits the key once the loader knows it; `04` is not edited.
     public: bool = False
+    # v19 MOTION: KINDS THIS ROW EMITS THAT ARE ANOTHER ROW'S (`motion` sets a day as `convene` does), so `KIND_VERB` still names that row for them.
+    borrows: tuple = ()
     # B11.71 (`08_FI_03` §2, FRES §8): WHAT AN ACT OF THIS ROW LOOKS AT BESIDE THE READS ITS OWN CELL MAKES -- a FLAT list of `Look`s (`observes:`), the
     # non-gating reads the fold takes and attaches to the act's Events as `Observation`s; WITNESS deposits the ones the Event's band lists in
     # `rosters.yaml: finding_terms` (the actor's own reads, as every observation). `()` is the declared absence (every row but three). ⚠ LAYER 1,
@@ -1144,6 +1146,7 @@ def _load_verb_table() -> dict:
                       difficulty=str(r["difficulty"]).strip() if r.get("difficulty") else None,
                       regard_sign=r.get("regard_sign"),
                       public=r["public"],
+                      borrows=tuple(r.get("borrows") or ()),
                       proceeds=_proceeds_entries(name, r.get("proceeds")),
                       domain=tuple(r.get("domain") or ()),
                       distinct=tuple(r.get("distinct") or ()),
@@ -2215,11 +2218,16 @@ def _derive_kind_verb() -> tuple:
     for verb, row in VERB_TABLE.items():
         for kind in set(row.emits) | set(row.emits_on_refusal) | set(row.draw_kinds) | set(row.access_kinds):   # B07.01, B37.14: a lost draw is emitted too
             emitters.setdefault(kind, set()).add(verb)
-    kind_verb = {k: next(iter(vs)) for k, vs in emitters.items() if len(vs) == 1}
+    kind_verb = {}
+    for kind, vs in emitters.items():
+        own = [v for v in vs if kind not in VERB_TABLE[v].borrows]      # v19 MOTION: a row that borrows another's kind does not unname it
+        if len(own) == 1:
+            kind_verb[kind] = own[0]
     return kind_verb, frozenset(emitters)
 
 
 KIND_VERB, EMITTED_KINDS = _derive_kind_verb()
+(_, _, MOTION_FAILED_KIND) = VERB_TABLE["motion"].emits      # v19 MOTION: the Event whose ended words are read as their makers' (`epistemic.py::claim_subjects`)
 check_clock_kinds(EMITTED_KINDS)     # B21d.02: a clock feeder of a kind no verb row emits is refused here, where the kinds are known (`rosters` may not import this module)
 
 # Every kind some row emits ON REFUSAL (`emits_on_refusal:`), read off the table as `EMITTED_KINDS`
@@ -3406,6 +3414,12 @@ if TARGET_CLASS not in REFERENT_CLASSES:
     raise Forbidden(f"{TARGET_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                     needs="the plot-target class in the closed roster",
                     law="B21b.18 -- a class stamped by name must be one the roster declares")
+
+# v19 MOTION: THE TARGET OF A RIPE PLOT, `Target`'s shape -- stamped by name by `queries/world_q.py::questions_for`; `motion` declares it.
+RIPE_CLASS = "Ripe"
+if RIPE_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{RIPE_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the ripe-plot class in the closed roster", law="v19 MOTION -- a class stamped by name must be one the roster declares")
 
 # v12 B25.05 (S2B §3, v14 D-21 (a), (b) [ASSUMPTION; medium; Jordan to correct; revert: drop both values and stamps, `petition` declares `Person`]): A MATTER THE
 # ASKER HOLDS A CLAIM OF (`Complaint`: a shortfall at his home, the doer of a covert deed he holds), and A SEAT-HOLDER HIS LEDGER NAMES OVER WHERE HE STANDS

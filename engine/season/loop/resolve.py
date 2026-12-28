@@ -51,6 +51,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (COMPLIANCE_DEFERRED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
+from ..queries import world_q
 from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, warrants_for
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
@@ -2015,6 +2016,10 @@ def resolve(self, token: Token, acts: list[Act],
         # B07.01 (18-A edit 6): `graded_route` -- a route carrying `armed_by: task_draw_arm` is taken only with the arm `on`;
         # `off` (the control) folds the act flat below, as before B07.
         _route = None if put_off(a.payload) else graded_route(a.verb, w.fixtures)      # v17 M.D5: there is nothing yet to do well or badly
+        # v19 MOTION: A REVOCATION OF A POST A CARRIED MOTION STANDS AGAINST IS NOT DRAWN: it folds at Success.
+        _carried = bool(_contests) and _row is not None and "remit:revoke" in _row.eligibility and world_q.motion_carried(w, office_named_by(a))
+        if _carried:
+            _contests = []
         if _contests or _route:
             # ⚠⚠ §E2's ORDER: ELIGIBILITY AND `requires` BEFORE THE SEAM, NOT AFTER IT. `_fold`, which
             # owns that check, is the branch this one is the alternative to, so a contested act's
@@ -2044,7 +2049,7 @@ def resolve(self, token: Token, acts: list[Act],
         else:
             # S27.1: CONTENTION IS AN ORDERED FOLD. Each act sees the world its predecessors
             # left. SEQUENCE, NOT SIMULTANEITY -- and NO ACT NEEDS TO KNOW ANOTHER EXISTED.
-            produced = self._fold(w, token, a)
+            produced = self._fold(w, token, a, Resolution("Success", {}) if _carried else None)
         # ⚠ `W-E`: THE TWO PATHS SHARE THE BOOKKEEPING BELOW (§8): duplicating those three loops
         # inside the contest branch would be a second copy of a rule that gets to disagree with
         # the first.

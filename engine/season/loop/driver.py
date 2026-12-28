@@ -482,7 +482,7 @@ class SeasonDriver:
                         self._spent[sc.actor, form] = self._spent.get((sc.actor, form), 0) + n
                     for given in range(self.day, self.day + sc.days):
                         self._heard[sc.asked.who, given] = self._heard.get((sc.asked.who, given), 0) + 1
-                    for pid in (sc.actor, sc.asked.who):
+                    for pid in (sc.actor, *((sc.asked.who,) if sc.asked is not None else ())):     # v19 MOTION: a count asks nobody
                         self._busy.setdefault(pid, set()).update(range(self.day, self.day + sc.days))
                 planned = todays
                 todays, ended, self._given = work_due(w, mint_token(w, WriteClass.ACTS), self.day, planned, self._lent)     # v17 M.D8: long work that ends today is folded today

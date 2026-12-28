@@ -4849,7 +4849,8 @@
             "Paper",
             "Damning",
             "Warranted",
-            "Vantage"
+            "Vantage",
+            "Ripe"
           ]
         },
         "occasion_only_classes": {
@@ -4883,7 +4884,8 @@
             "Paper",
             "Damning",
             "Warranted",
-            "Vantage"
+            "Vantage",
+            "Ripe"
           ]
         },
         "question_own_classes": {
@@ -5508,6 +5510,9 @@
             "verb_table"
           ],
           "values": {
+            "motion": {
+              "why": "v19 MOTION: a day is named and later counted; who is for it is who turns up, and nothing is rolled"
+            },
             "convene": {
               "why": "a sitting is scheduled; what it decides is its members' acts [ASSUMPTION: the producer's sentence, 18-A gives none]"
             },
@@ -8803,6 +8808,16 @@
               "revoke"
             ]
           },
+          "carried": {
+            "answered_by": [
+              "revoke"
+            ]
+          },
+          "ripe": {
+            "answered_by": [
+              "motion"
+            ]
+          },
           "peace_offered": {
             "answered_by": [
               "release"
@@ -9765,6 +9780,7 @@
             "marshal": "v11 CP-T04-02: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content (IN-08's method), and a standing order is a document written before the field, whose moral weight is the field's. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by an order marshalled and `order.marshaled` judges as no deed. Revert: the seven cells, IN-08's method.",
             "surrender": "v11 CP-T04-07: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content (IN-08's method), and a place yielded on terms is a moral weight the field would have carried (the stormed town's `fight`/`march` cells). It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a surrender and `place.surrendered` judges as no deed. Revert: the seven cells, IN-08's method.",
             "tell": "No cell on any axis BY DESIGN: testimony's moral weight is in WHAT is told (a claim), which no verb x axis cell can carry, and telling is driven by regard (the telling workplan's G1), not by pursuit (the retired pursuit-cells draft's \u00a73.6, \u00a77.4; G-1, [medium; Jordan to correct]). `corpus_run`'s RANKING counts only candidates whose verb has a celled axis, so a `tell` is neither a tie nor a discrimination there.",
+            "motion": "v19 MOTION: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above): no source gives a motion a lean on any axis; it is worth what the occasion `ripe` is worth. Revert: the seven cells, IN-08's method.",
             "riot": "B38.84 (B38.51 \u00a73): J-6: no lean. NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); the design gives the row no lean on any axis, so the chooser ranks `riot` against `petition`, `migrate` and `evade / defy` on their other scores alone. Revert: the seven cells, IN-08's method."
           },
           "choices": {
@@ -11515,6 +11531,11 @@
           "small": false
         },
         "petition": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "motion": {
           "how": "writing",
           "days": 0,
           "small": false
@@ -15437,6 +15458,46 @@
           "grade": "assumption",
           "grade_note": "an argued addition (CP-T09-09, AM-F-17; `FA \u00a73.3` S7): the matrix rows `(Tenure, since)` and `(Proposition, exists)` are the tree's; the row, its `Target` class and the three kinds are B21b.18's. Its seven alignment cells are content: [ASSUMPTION; content, Jordan's to correct].",
           "source": "v12 B21b.18 (`workplans/valoria_master_workplan_v12_part21_cont.md`), on CP-T09-09 (`proposals/2026-10-23-subsystem-completion/2026-10-23-subsystem-completion-09-factions-war-diplomacy.md`), AM-F-17"
+        },
+        {
+          "verb": "motion",
+          "public": true,
+          "stratum": "binding_decision",
+          "stratum_note": "v19 MOTION: a motion is a decision put to a body, so its news goes to the realm (`rosters.yaml: event_reach`), and with a failed one the plotters' names.",
+          "eligibility": [
+            "own"
+          ],
+          "beneficiary": "actor",
+          "regard_sign": -1,
+          "brute": "own",
+          "brute_note": "v19 MOTION: it is counted on a named day, never rolled.",
+          "referent_class": "Ripe",
+          "referent_class_note": "v19 MOTION: the target of a plot the asker is in that outnumbers the holder's sworn people and has no motion named (`queries/world_q.py::questions_for`).",
+          "requires": "the actor is in a live plot against the man named, and no motion of it is still to be counted; to count it, its day is today",
+          "requires_typed": "none",
+          "requires_typed_note": "v19 MOTION: the grammar has no cell for a commit to a plot, nor for a Date still to be counted; `loop/predicates.py::_req_motion` owns it.",
+          "writes": [
+            "Date.due_at",
+            "ConveningCondition.attached",
+            "Record.exists",
+            "Tenure.since",
+            "Tenure.until",
+            "Person.stance"
+          ],
+          "writes_note": "v19 MOTION (`loop/effects_governance.py::_eff_motion`): bringing it writes the Date; counting it writes the carried `resolution` and its maker's hold, ends each member's word to the plot, and on a failure the holder's grudges.",
+          "emits": [
+            "date.scheduled",
+            "motion.carried",
+            "motion.failed"
+          ],
+          "borrows": [
+            "date.scheduled"
+          ],
+          "emits_on_refusal": [
+            "motion.refused"
+          ],
+          "grade": "assumption",
+          "source": "v19 MOTION part 2"
         },
         {
           "verb": "revoke",

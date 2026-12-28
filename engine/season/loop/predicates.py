@@ -19,6 +19,8 @@ from ..data.requires import binding_from_act
 from ..data.verbs import DISPOSAL_EVENTS
 from ..data.rosters import (BINDS_BASES, FOUNDED_CONFERRAL, FOUNDED_REVOCATION, FOUNDER_KEEPS, RELEASABLE_KINDS,
                             RUNG_KINDS, is_season_count)
+from ..data.days import FIRST_DAY, due_day
+from ..queries import world_q
 from ..gaps import Forbidden, Refusal, Unowned, Unspecified, refusal_of
 from ..queries.person_q import ABOUT_KEYS
 from ..queries.world_q import (BAN_KIND, DETAIN_KIND, DOCKET_CASE, DOCKET_PETITION, WAR_MOOD, commands, docketed, founded_office_id,
@@ -222,6 +224,25 @@ def _req_confer(w: "World", a: "Act") -> Answer:
         return _refuse_at("displacement", f"{a.actor} via {a.via!r} displacing {others[0]!r} on {obj!r}",
                           "a confer displacing a holder the seat exercised has no revocation authority over")
     return ADMITTED
+
+
+@requires_predicate("motion")
+def _req_motion(w: "World", a: "Act") -> bool:
+    """v19 MOTION: TO BRING ONE, the actor is in a live plot against the man named, its post has a place to meet and no motion of that plot is still to be counted. TO COUNT ONE
+    (`MOTION_KEY`, the act `loop/calendar.py::fall_due` mints on the day), the Date is his, falls today, and his plot against that man is still on."""
+    p, subject = w.persons.get(a.actor), subject_of(a)
+    if p is None:
+        return False
+    plot = world_q.plot_joined(w, p, subject)
+    did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
+    if plot is None:
+        return _refuse("motion", f"{a.actor} holds no live plot against {subject!r}")
+    if did is not None:
+        d = w.dates.get(did)
+        return bool(d and d.get("motion") == plot.id and d.get("caller") == a.actor and (d["due_at"], due_day(d)) == (w.tick, a.day)) or _refuse("motion", f"{did} is no motion of {a.actor} today")
+    if w.offices[plot.predicate.partition(":")[2]].rung is None or world_q.motion_stands(w, plot.id, (w.tick, a.day or FIRST_DAY)):
+        return _refuse("motion", f"{plot.id} has a motion named, or no place to meet")
+    return True
 
 
 @requires_predicate("succeed", clauses=("operand", "banned", "claim"))

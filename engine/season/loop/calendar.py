@@ -19,7 +19,7 @@ from ..data.matrix import Step
 from ..data.rosters import APPROACH_LAPSED
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
-from ..state.carriers import Asked, Event, Scene, in_custody
+from ..state.carriers import Act, Asked, Event, Scene, in_custody
 from ..state.gate import Token
 from ..state.ids import H, ROOT
 from ..trace_log import TRACE
@@ -188,7 +188,8 @@ def due_days(w, first: int, last: int) -> set:
     ends = (day_from(w.fixtures, w.tick, p.under_way.until) for p in w.persons.values() if p.under_way is not None)       # v17 M.D8: the last day of long work
     meets = (day for p in w.persons.values() for day in world_q.gives_way(w, p))                   # the day an army on its road meets an enemy's
     sits = (when[1] for p in w.persons.values() if world_q.held_until(w, p) for _did, when in world_q.courts_of(w, p, (w.tick, first)) if when[0] == w.tick)         # a court calls a man from his long work for its days
-    return {day for day in (*(b["day"] for b in w.booked if b["season"] == w.tick), *ends, *meets, *sits) if first <= day <= last}
+    motions = (due_day(d) for d in w.dates.values() if d.get("motion") and d["due_at"] == w.tick)     # v19 MOTION: a motion's day is folded to count it
+    return {day for day in (*(b["day"] for b in w.booked if b["season"] == w.tick), *ends, *meets, *sits, *motions) if first <= day <= last}
 
 
 def fall_due(self, token: Token, day: int) -> tuple:
@@ -199,12 +200,12 @@ def fall_due(self, token: Token, day: int) -> tuple:
     died, is in custody, or does not stand where the other does, it lapses: `approach.lapsed`, which carries who was missing and why, spends nothing and takes no day."""
     w = self.w
     due = [b for b in w.booked if (b["season"], b["day"]) == (w.tick, day)]
+    events, scenes = [], _motions(w, day)
     if not due:
-        return [], []
+        return events, scenes
     w.step, w.frozen = Step.RESOLVE, False          # barrier 3's own writes, a moment before RESOLVE opens the day: a departure from `04` §A.2's row for this module, whose token is CALENDAR's (CONVENTION)
     w.write("booked", token, lambda: w.booked.__setitem__(slice(None), [b for b in w.booked if (b["season"], b["day"]) != (w.tick, day)]),
             record_kind="Booking", fieldname="day", driver="Event")
-    events, scenes = [], []
     for b in due:
         asking, asker, asked = w.acts.get(b["act"]), b["asker"], b["asked"]
         missing = [(who, "held") for who in (asked, asker) if who in w.persons and in_custody(w.persons[who].tenures)] or world_q.missing_from(w, asker, asked, b["at"])
@@ -223,6 +224,22 @@ def fall_due(self, token: Token, day: int) -> tuple:
         scenes.append(Scene(sid, asker, acts, occasion=b["occasion"], forgone=b["forgone"], day=day, days=b["days"],
                             asked=Asked(asked, YES, (w.tick, day), b["days"])))
     return events, scenes
+
+
+def _motions(w, day: int) -> list:
+    """v19 MOTION: the Scene of each motion named for `day`: its mover's second `motion` act, which counts it (`_eff_motion`). One whose mover is dead, held or out of the plot lapses: nothing
+    is counted and the plot stays open. The act has no `form`, so it spends none of his five."""
+    out = []
+    for did, d in w.dates.items():
+        if not d.get("motion") or (d["due_at"], due_day(d)) != (w.tick, day):
+            continue
+        mover, plot = w.persons.get(d["caller"]), w.propositions[d["motion"]]
+        if mover is None or in_custody(mover.tenures) or world_q.plot_joined(w, mover, plot.subject) is None:
+            continue
+        sid = H(w.world_seed, w.tick, mover.id, f"scene:motion:{did}")
+        act = Act(H(w.world_seed, w.tick, mover.id, f"act:motion:{did}:count"), mover.id, "motion", payload={"subject": plot.subject, world_q.MOTION_KEY: did}, scene=sid, day=day)
+        out.append(Scene(sid, mover.id, [act], day=day))
+    return out
 
 
 # -- v17 M.D1 -- what somebody was in the middle of falls due -----------------------------------------

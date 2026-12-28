@@ -47,7 +47,7 @@ from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
-from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
+from .data.verbs import MOTION_FAILED_KIND, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named
@@ -205,6 +205,9 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
             # closure still deposits the Tenure's own opaque id -- the safe default, and correct: nobody has ruled those witnessable in this form (B27.03: a restraint and an imposed edge are expanded).
             for s in _public_edge_ends(w, c.subject):
                 _add(s)
+            # v19 MOTION: A MOTION THAT FAILS PUTS THE NAMES OF THE PLOTTERS OUT: each ended word to the plot is read as its maker.
+            if e.kind == MOTION_FAILED_KIND and (word := edge_named(w, c.subject)) is not None and word.kind == "commit":
+                _add(word.subject)
         # ⚠ **AND WHAT THE ACT NAMED.** An Event that wrote
         # nothing has an empty `changes[]`, so every claim deposited from one is minted about
         # **the actor** — by the `or [anchor]` fallback below, the anchor being the actor for
