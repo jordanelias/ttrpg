@@ -47,6 +47,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
+from ..data.rosters import SEASONS_OF_YEAR
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
 from ..data.instruments import INSTRUMENTS                   # v12 B32.01: the forms `kept` reads an instrument's clauses off
@@ -1363,6 +1364,25 @@ def _lean(axis_w: dict, kind: str) -> float:
     """`Σ_axis axis_w[axis] · align_kind(kind, axis)`: how pursuits projected to `axis_w` lean on a
     deed of `kind`. One owner for the unpaired (`deed_valence`) and the paired (IN-58) scoring."""
     return ltr_sum(axis_w[ax] * _verbs.align_kind(kind, ax) for ax in _AXES)
+
+
+def terms_worth(p: Person, content, predicate) -> float:
+    """WHAT THE TERMS OF AN OFFER ARE WORTH TO `p` (v19 ASKED): what is given him less what is asked of him, each deed weighed by how they lean on it (`_lean`, the reading the draw made of a
+    sworn Proposition's `predicate`, kept here as it was). `content` is what they read of the paper; its form's clauses say the rest (`instruments.yaml`): ASKED, each `due` of the grantee's, as
+    often as it falls in a year (a `once` due once); GIVEN, each deed the grantor forbears. A deed they lean toward weighs less to give; one they lean against is worth more to be spared.
+    `0.0` for a paper of no form. [ASSUMPTION; medium; Jordan to correct -- no amount is written into an instrument, so a clause counts and is not priced; revert: return `0.0`.]"""
+    form = INSTRUMENTS.get((content or {}).get(FORM_KEY))
+    if form is None:
+        return 0.0
+    axes = projected_axes(p)
+
+    def weighs(kind: str) -> float:
+        return max(0.0, 1.0 - _lean(axes, kind))
+    year = len(SEASONS_OF_YEAR)
+    asked = ltr_sum(weighs(c.kind) * (year / c.every if c.every else 1.0) for c in form.due if c.by == "grantee")
+    given = ltr_sum(weighs(c.kind) for c in form.forbears if c.by == "grantor")
+    against = max(0.0, -_lean(axes, predicate)) if isinstance(predicate, str) else 0.0
+    return given - asked - against
 
 
 class RegardParts(NamedTuple):

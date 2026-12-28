@@ -56,6 +56,7 @@ from ..queries.person_q import (crisis_weights,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    content_said, terms_worth,                                        # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, WRIT_ANSWERED_KINDS,                         # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number
@@ -253,8 +254,10 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
     if subject not in memo:
         memo[subject] = regard(p, subject, fx)
     r = _bounded(memo[subject], clamp)
-    if isinstance((getattr(c, "operands", None) or {}).get(ISSUER_SEAT_KEY), tuple):      # v19 REGARD: what is thought of the maker ADDS to what is thought of the thing offered
-        r = _bounded(memo[subject] + regard(p, c.subject or "", fx), clamp)
+    offer = (getattr(c, "operands", None) or {}).get(ISSUER_SEAT_KEY)
+    if isinstance(offer, tuple):      # v19 REGARD, ASKED: to what is thought of the maker ADD what is thought of the thing offered, and what its terms are worth to them
+        said = next((content_said(x) for x in reversed(p.ledger) if x.subject == offer[1] and content_said(x) is not None), None)
+        r = _bounded(memo[subject] + regard(p, c.subject or "", fx) + terms_worth(p, said, offer[2]), clamp)
     if arm == "regard":
         return r
     # AN ACT ON ONESELF SCORES NO REGARD (workplan v17 CHOOSE/1; verb design change 10): liking oneself is no reason to train or speak out, and it outweighed every other act.
