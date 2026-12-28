@@ -9396,9 +9396,9 @@ def places_wanting(w: World, p: Person) -> frozenset:
     newest: dict = {}
     for i, c in enumerate(p.ledger):
         stem, sep, kind = str(c.predicate).partition(":")
-        if stem == "stores" and kind != w.fixtures.get("default_store_kind"):      # v19 TRADE: salt is reported too, and a store empty of it is news of salt, not of a place going without
+        if stem == STOCK_PREDICATE and kind != w.fixtures.get("default_store_kind"):      # v19 TRADE: salt is reported too, and a store empty of it is news of salt, not of a place going without
             continue
-        if sep and kind and stem in (SHORTFALL_PREDICATE, "stores") and c.subject in w.rungs:     # `f"{scalar}:{key}"` of the `stores` form (`decision/options.py::store_kind_of`'s stem)
+        if sep and kind and stem in (SHORTFALL_PREDICATE, STOCK_PREDICATE) and c.subject in w.rungs:     # `f"{scalar}:{key}"` of the `stores` form (`decision/options.py::store_kind_of`'s stem)
             key = (c.when, c.lap, i)
             if (c.subject, c.predicate) not in newest or key > newest[(c.subject, c.predicate)][0]:
                 newest[(c.subject, c.predicate)] = (key, stem, c.value)
@@ -9466,7 +9466,8 @@ def markets_known(w: World, p: Person) -> tuple:
     if not out:
         return ()
     giving = _giving_rungs(w, p)
-    return tuple(sorted(r for r in out if r not in giving and w.class_of(r) == "Rung"))
+    mine = lambda r: (h := governing_hold(w, r)) is not None and h.subject == p.id      # v19 TRADE: a place he keeps has nobody opposite to bargain with
+    return tuple(sorted(r for r in out if r not in giving and w.class_of(r) == "Rung" and not mine(r)))
 
 
 SETTLEMENT_KIND = "settlement"        # the highest rung kind a cohort may settle in (B12c.14); `HUNGER_KIND`'s own spelling, a second reading of the one roster member

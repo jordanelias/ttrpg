@@ -487,6 +487,7 @@ def test_markets_are_the_stocked_places_he_has_heard_of_beside_his_own():
     newer claim emptied is out. CONTROLS (each its own premise): another man's claim is not his; the rung he stands in is the one he gives from."""
     w = S.build(seed=0, fixtures=X1)
     st, other = w.persons[S.STEWARD], w.persons[S.POPULACE]
+    _not_his(w, S.STEWARD, S.HUNGRY)                                    # v19 TRADE: a place he holds is no market of his
     assert world_q.markets_known(w, st) == ()
     _stock(st, S.HUNGRY, "salt", 4, when=1)
     _stock(st, S.GRANARY, "grain", 60, when=1)                         # where he stands: the one he gives from

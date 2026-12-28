@@ -361,8 +361,9 @@ def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     # REFUSE/4: GOODS WORTH LESS THAN ONE UNIT OF WHAT IS ASKED ARE AN UNFAIR OFFER, NOT AN IMPOSSIBLE ONE: the holder opposite has been asked and rolled against it (`unfair`), so where he agrees he
     # parts with one unit. Goods the place prices at nothing, or a kind it is glutted with, still settle nothing. [ASSUMPTION; medium; Jordan to correct; revert: the bare floor, 0 declined]
     par = max(1, amount * price_given // price_asked) if price_given and price_asked else 0
-    par = min(par, (dst.stores or {}).get(back, 0))      # v19 TRADE: the other gives what it holds, never more; a priced return past it is a smaller bargain, not a refusal of what was offered
-    if par == 0:
+    if par > (dst.stores or {}).get(back, 0):      # v19 TRADE: the other gives what it holds, never more, and the trader gives as much less: a smaller bargain, not a refusal of what was offered
+        amount, par = amount * (dst.stores or {}).get(back, 0) // par, (dst.stores or {}).get(back, 0)
+    if par == 0 or amount == 0:
         TRACE.decision(f"exchange of {amount} {kind!r} for {back!r} at {dst.id!r}: its prices ({price_given} for {kind!r}, {price_asked} for {back!r}) give {par}, which is 0",
                        "B12c.16", chose="change nothing, so the fold emits the refusal", alternatives=["return `return_amount` regardless of the place's prices"])
         return NO_CHANGE

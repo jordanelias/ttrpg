@@ -69,6 +69,7 @@ from .clock import clock_fold                # B21d.02: the one fold of a clock
 from .clock import sittings_failed_of        # B21d.03: the breaking point's count
 from ..state.carriers import Claim, Person, PersonInterior, Said, fade_of
 from .inputs import SIDE_SIGN, Item
+from ..state.containment import lives_in      # v19 TRADE: a person-side read of his own edge, taken here by `decision/`, which imports no state function
 from ..state.ledgers import present_confidence
 from ..trace_log import TRACE
 
