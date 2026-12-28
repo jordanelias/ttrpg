@@ -5,9 +5,10 @@ Lane: the mass-battle suite (`references/season_test_suites.yaml`).
 from __future__ import annotations
 
 from engine.season.boot.realm import build_realm
+from engine.season.decision.options import opening_set
 from engine.season.loop.driver import SeasonDriver
 from engine.season.queries import world_q
-from engine.season.state.carriers import Proposition
+from engine.season.state.carriers import Proposition, View
 
 DUKE, SEAT, VARFELL, ASKEHEIM, KING = "p_npc_052", "off_duke_varfell", "fac_varfell", "terr_T15", "p_npc_020"
 
@@ -29,9 +30,13 @@ def test_a_houses_claim_to_unheld_land_is_a_place_its_lords_may_march_on():
     assert ASKEHEIM in world_q.fields_in_reach(w, p)
 
 
-def test_a_commanders_army_goes_with_him_through_whichever_seat_he_marches():
-    """game-state. The duke commands Varfell's army; a march ordered through a seat of his with no people where he stands still sets out with him, and so has soldiers."""
+def test_the_claim_is_offered_to_the_head_of_the_house_and_no_other():
+    """game-state. The duke, who may declare for Varfell, is offered the claim to the land he aims at and does not hold; the jarl of the same house and aim is not."""
     w = build_realm(0)
-    other = "off_skald_chief"               # a seat of his house he does not sit in: its people are none of his host's own
-    host = world_q.marching_host(w, DUKE, other)
-    assert DUKE in host and world_q.may_march(w, VARFELL, host), (other, host)
+    def offered(pid):
+        p, out = w.persons[pid], set()
+        for q in world_q.questions_for(w, p):
+            out |= {c.operands.get("value") for c in opening_set(p, View(pid, [], w.fixtures.get("view_k"), q), q, w.fixtures)
+                    if c.verb == "utter" and c.operands.get("mood") == world_q.CLAIM_MOOD}
+        return out
+    assert ASKEHEIM in offered(DUKE) and "terr_T13" not in offered(DUKE) and offered("p_npc_082") == set()

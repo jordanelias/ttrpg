@@ -22,7 +22,7 @@ from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import order_kinds
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
-from ..data.rosters import CLAIM_MOOD, FACTION_BY_PROP, HEAD_SEATS, claim_id
+from ..data.rosters import CLAIM_MOOD, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, claim_id
 from ..data.goals import goal as goal_of
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
@@ -47,7 +47,7 @@ from ..data.verbs import (
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
     align,
 )
-from ..data.verbs import QUANTITY_STEMS, WAR_REMIT_ACTS, WISH_STEM       # v17 NEWS/2: what an utterance at a need can wish
+from ..data.verbs import QUANTITY_STEMS, WISH_STEM       # v17 NEWS/2: what an utterance at a need can wish
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND, PLEDGE_SOURCED   # v12 B25.14: the topic an interview carries; the asked question's fan
 from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06 step 4: what ends a held challenge's liveness (`holds_own_document`)
 from ..gaps import Forbidden, Unspecified
@@ -67,6 +67,7 @@ from ..queries.person_q import (
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
 )
 from ..data.goals import org_faction         # B21d.05: a seat's faction (`_duty_exempt`), the one rule
+from ..state.gate import MUSTER_ACT
 from ..state.carriers import Act, Candidate, Claim, Person, Question, Record, View, bedridden, confined, fade_of, in_custody
 from ..trace_log import TRACE
 
@@ -1953,17 +1954,21 @@ def _stock_kinds(p: Person, name: str, frm, to, fx: "Fixtures"):
 
 
 def _aim_claims(p: Person, fx: "Fixtures") -> dict:
-    """v19 (ED-FA-0112): `{rung: claim operands}`, THE CLAIMS A PERSON MAY UTTER TO THE LAND HE AIMS AT: he sits in a seat that musters or issues, he is of one faction, an aim he is committed to has the rung for its place and he
-    holds no claim of that faction to it yet. His own edges and the goal table only. [ASSUMPTION; Jordan to correct]"""
+    """v19 (ED-FA-0112): `{rung: claim operands}`, THE CLAIMS A PERSON MAY UTTER TO THE LAND HE AIMS AT. He is of one faction and may declare for it (`world_q.may_declare`'s rule read off his own edges: he holds its head seat, or,
+    where none is authored, a seat that musters), so the claim is the man's who may make war on it; an aim he is committed to has the rung for its place; he does not hold that rung; he holds no claim of that faction to it; and he has
+    heard of his own faction (the utterance is about it). His own edges, ledger and the goal table only. [ASSUMPTION; Jordan to correct]"""
     mine = [t.object for t in p.tenures if t.live and t.kind == "commit" and t.object in FACTION_BY_PROP]
-    if len(mine) != 1 or not any(t.live and t.kind == "hold" and not WAR_REMIT_ACTS.isdisjoint(t.granted_acts) for t in p.tenures):
+    if len(mine) != 1 or not any(c.subject == mine[0] for c in p.ledger):
         return {}
     held = {t.object for t in p.tenures if t.live}
+    head = HEAD_SEAT.get(FACTION_BY_PROP[mine[0]])
+    if not (head in held if head is not None else any(t.live and t.kind == "hold" and MUSTER_ACT in t.granted_acts for t in p.tenures)):
+        return {}
     out: dict = {}
     for t in p.tenures:
         goal = goal_of(t.object, fx) if t.live and t.kind == "commit" else None
         rung = goal.object.get("rung") if goal is not None else None
-        if rung is not None and claim_id(mine[0], rung) not in held:
+        if rung is not None and rung not in held and claim_id(mine[0], rung) not in held:
             out[rung] = {"mood": CLAIM_MOOD, "subject": mine[0], "value": rung}
     return out
 

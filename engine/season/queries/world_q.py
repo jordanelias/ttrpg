@@ -4572,8 +4572,6 @@ def marching_host(w: World, actor: str, via: Optional[str]) -> list[str]:
     host = seat_people_at(w, via, origin) if w.rungs[origin].kind in SUBTREE_OCCUPATION_KINDS else standing_at(w, origin, faction)
     if actor in w.persons and origin not in ancestry(w, home_of(w).get(actor)):      # WAR-003: a ruler housed above the place he musters at goes with that host
         host = list(dict.fromkeys((actor, *host)))
-    if actor in w.persons and army_commander(w, faction, [actor])[0]:      # AN ARMY GOES WITH ITS COMMANDER, whichever seat of his he orders the march through
-        host = list(dict.fromkeys((actor, *host)))
     sitting = {p.id for p in _sitting(w)} - {actor}                     # a man before other walls is not carried off by a colleague's march
     return [p for p in host if p not in sitting and not held_in_place(w, p)]
 
@@ -6678,13 +6676,13 @@ def events_by_claim(w: World) -> dict:
 
 
 def claimed_unheld(w: World, p: Person) -> tuple:
-    """v19: THE RUNGS NOBODY HOLDS THAT `p`'S FACTION CLAIMS (`claim:<faction>:<rung>`, whoever of the house uttered it): no war or purview is needed to march on them. A claimed rung somebody holds is reached through the war declared
-    on it. [ASSUMPTION; Jordan to correct]"""
+    """v19: THE RUNGS NOBODY HOLDS THAT `p`'S FACTION CLAIMS (`claim:<faction>:<rung>`, whoever of the house uttered it): no war or purview is needed to march on them. (A claimed rung somebody holds is reached by the claim's occasion, `_occasion_claim`, and by a war declared on it.) Not the place he already stands at. [ASSUMPTION; Jordan to correct]"""
     mine = faction_holding(w, p.id)
     if mine is None:
         return ()
+    here = march_origin(w, p.id)
     return tuple(sorted({c.value for c in w.propositions.values()
-                         if c.mood == CLAIM_MOOD and c.subject == mine and c.value in w.rungs and holder_faction_of(w, c.value) is None}))
+                         if c.mood == CLAIM_MOOD and c.subject == mine and c.value in w.rungs and c.value != here and holder_faction_of(w, c.value) is None}))
 
 
 def claimed_rungs(w: World, war) -> tuple:
