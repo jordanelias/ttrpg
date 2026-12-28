@@ -4448,6 +4448,13 @@ rosters:
       bond CLAIM a person holds about another; this is the edge itself.
     values: [spouse, parent, child, sibling]
 
+  cause_templates:
+    source: "v19 JOINING; the coordinator's ruling of 28 December on decision C2: a head may take up a cause or a faith in their seat, and leaves it to join another house."
+    note: >-
+      THE ROLE TEMPLATES (`role_templates.by_faction`) THAT MARK A CAUSE OR A FAITH RATHER THAN A HOUSE: the Church's and the Restoration's. A faction with no template
+      (the Guilds, Schoenland, Altonia) reads as a house. [ASSUMPTION; Jordan to correct]
+    values: [ecclesiastical, reformist]
+
   estate_object_kinds:
     source: >-
       B37p.03 (CP-T10-07, AM-F-02): what a dead man held that his heir may claim -- a Record or a Rung (a landholding). An Office is recorded too

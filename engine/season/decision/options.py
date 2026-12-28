@@ -33,7 +33,7 @@ from ..data.requires import (
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT, NEWCOMER_PREFIX, PERSON_DEMANDED,
+    CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT, NEWCOMER_PREFIX, PERSON_DEMANDED, CAUSE_FACTIONS,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
@@ -2449,7 +2449,8 @@ def _admitters(p: Person, prop: str, fx: "Fixtures") -> tuple:
     head seat or a seat of it that names people to posts; in a faction with neither, anybody they know to be of it. A crowd cannot join, and nobody holding a post of another faction
     asks (they lay it down first). `()` then, and no Candidate forms."""
     name = FACTION_BY_PROP[prop]
-    if p.is_cohort or (office_factions(p) - {name} and not _held_objects(p).intersection(HEAD_SEAT.values())):
+    keeps = name in CAUSE_FACTIONS and _held_objects(p).intersection(HEAD_SEAT.values())
+    if p.is_cohort or (office_factions(p) - {name} and not keeps):
         return ()
     head = HEAD_SEAT.get(name)
     seats = tuple(s for s in SEATS_OF_FACTION.get(name, ()) if s == head or "confer" in (SEAT_ROW_BY_ID[s].get("remit_acts") or ()))

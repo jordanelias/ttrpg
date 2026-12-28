@@ -54,7 +54,7 @@ from ..data.rosters import (
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
     roster, roster_map, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
-    task_share, NEWCOMER_PREFIX, HEAD_SEATS,
+    task_share, NEWCOMER_PREFIX, HEAD_SEATS, CAUSE_FACTIONS,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
@@ -3386,7 +3386,8 @@ def admitted_to(w: World, person: str, prop: str, to: Optional[str] = None) -> b
         return True
     p = w.persons.get(person)
     held = [t.object for t in p.tenures if t.kind == "hold" and t.live] if p is not None else []
-    if p is None or p.is_cohort or (not HEAD_SEATS.intersection(held) and any(seat_faction(w, s) not in (None, prop) for s in held)):     # a house's head converts in their seat
+    keeps = name in CAUSE_FACTIONS and any(s in HEAD_SEATS for s in held)     # a house's head takes up a cause or a faith in their seat
+    if p is None or p.is_cohort or (not keeps and any(seat_faction(w, s) not in (None, prop) for s in held)):
         return False
     askable = (to,) if to is not None else w.persons
     return any(x != person and stand_together(w, person, x) and may_admit(w, x, prop) for x in askable)

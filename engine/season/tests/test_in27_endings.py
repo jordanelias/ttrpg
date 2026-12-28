@@ -161,6 +161,11 @@ def _all_but_one_under_the_crown(w):
                 t.until = w.tick
         if pid != last:
             w.add_tenure(Tenure(f"t_in27_{pid}_crown", pid, CROWN, "commit", 0))
+    # v19 JOINING: whoever joins a house lays down another house's post first
+    for t in w.persons[last].tenures:
+        if t.kind == "hold" and t.live and Q.seat_faction(w, t.object) not in (None, CROWN):
+            t.until = w.tick
+    w.discard_caches()
     return last
 
 
@@ -275,11 +280,11 @@ def test_it_is_not_reached_when_one_settled_territory_is_held_by_another_faction
 
 def test_in27_a_king_who_commits_to_a_third_faction_is_no_theocracy():
     """KILLS deleting `set(facs) != want` (A-F2 i): the built realm's King releases the Crown and commits
-    by act to a rostered faction that is neither the Crown nor the Church. He coheres under a faction,
+    by act to a rostered cause that is neither the Crown nor the Church (another HOUSE would ask him to lay the crown down first, v19 JOINING). He coheres under a faction,
     his act opened the edge, and `theocracy` is still not reached: his faction is not the row's."""
     w = build_realm(0)
     _, king = _king(w)
-    third = next(f for f in sorted(R.FACTION_BY_PROP) if f in w.propositions and f not in (CROWN, CHURCH))
+    third = next(f for f in sorted(R.FACTION_BY_PROP) if f in w.propositions and f not in (CROWN, CHURCH) and R.FACTION_BY_PROP[f] in R.CAUSE_FACTIONS)
     to = _admit(w, king, third, "third")
     kinds = _fold(w, SeasonDriver(w), Act(id="in27_release3", actor=king, verb="release", payload={"subject": CROWN}),
                   Act(id="in27_commit3", actor=king, verb="commit", payload={"subject": third, "to": to}))

@@ -2710,6 +2710,8 @@ for _body in CONCURRING_BODIES:
                    "rosters.yaml -- concurring_bodies", law="v11 CR-37 -- a concurring body is a body a seat can belong to",
                    needs="a member of `office_bodies.faction`")
 ROLE_TEMPLATE_OF = roster_map("role_templates", "by_faction")
+#: v19 JOINING: the factions that are a cause or a faith, not a house (`rosters.yaml: cause_templates`): a house's head converts to one in their seat.
+CAUSE_FACTIONS = frozenset(f for f, t in ROLE_TEMPLATE_OF.items() if t in roster("cause_templates"))
 #: `{faction name: {territory: {code}, settlement: {code}}}` -- the factions whose persons and
 #: places exist only in a world built with `build_realm(foreign=True)` (v9 IN-36). A member of `FACTIONS` in
 #: both arms; absent from the control arm's world. Read by `boot/realm.py`, nothing else.
