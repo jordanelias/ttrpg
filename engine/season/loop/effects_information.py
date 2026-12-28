@@ -40,7 +40,7 @@ from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
-from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, listed_wrong, lossy_copy, peace_letters, posted_claims
+from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
 from ..queries.world_q import (
     covenant_asks,
     _warrant_custody_seat,
@@ -1425,7 +1425,13 @@ def _eff_petition(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     filer = w.persons.get(a.actor)
     to = next(iter(addressees_of(_addressed(content))), None)
     if filer is not None and to is not None:
-        cause, wanted = petition_asks(w, content.get("terms"), to, filer)
+        # AND, AGAINST A MAN, THE WRONG THE ASKER HOLDS (`person_q.listed_wrong`, the newest an offence lists), its chain closed with the asker as an account's is: told to whoever reads the paper, proved by nothing
+        # ONLY A WRONG ITS READER CAN CHARGE ON BEING TOLD: a deed claimed of both its ends (a killing, a taking) is charged by one who saw the hand (`charge_offence`), which no paper gives
+        heard = [c for c in filer.ledger if c.predicate not in PAIRED_KINDS | PERSON_SUBJECT_KINDS]
+        held = listed_wrong(heard, content.get("terms")) if content.get("terms") in w.persons else None
+        if held is not None:
+            content = {**content, ACCOUNT_SAID_KEY: held[0]._replace(chain=tuple(held[0].chain) + (a.actor,))._asdict()}
+        cause, wanted = petition_asks(w, content.get("terms"), to, filer, carried=held is not None)
         content = {**content, **({"cause": cause} if cause else {}), **({"asks": list(wanted)} if wanted else {})}
     return _mint_document(w, a, "petition", content, _operand(a, "from"), earns=VERB_TABLE[a.verb].emits[0])
 

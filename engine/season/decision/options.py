@@ -60,7 +60,7 @@ from ..queries.person_q import (
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, HELD_BY_PREDICATE,
-    _judgement_factor, _judgement_rows,
+    _judgement_factor, _judgement_rows, listed_wrong,
     BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
@@ -1073,6 +1073,11 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
                 out.append(Candidate(verb, rid, {"subject": rid, "to": petitioner, "at": ground, FORM_KEY: ask.form, VIA: seat, **mark}))
             elif verb == "dispatch" and seat:
                 out.extend(Candidate(verb, man, {"subject": man, "dest": ground, "deed": ask.deed, VIA: seat, **mark}) for man in sorted(commanded_read(p, seat) - {p.id}))
+            elif verb == "open_case":
+                # JUDGING A CASE ANOTHER BRINGS IS THE OFFICE'S DUTY (`ED-SC-0105`), so it asks no dispute of the judge's own: the charge is the newest listed wrong he holds against the man, the paper's among them
+                held = listed_wrong(p.ledger, ground)
+                if held is not None:
+                    out.append(Candidate(verb, ground, {"subject": ground, "said": held[0], **({VIA: seat} if seat else {}), **mark}))
             elif verb == "discharge_troops":
                 out.extend(Candidate(verb, army, {"subject": army, **mark}) for army in targets)
             else:
@@ -1080,7 +1085,7 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
                     ops = c.operands or {}
                     if c.verb != verb or "plea" in ops:
                         continue
-                    if verb == "march" and c.subject not in targets or verb == "open_case" and c.subject != ground or verb == "revoke" and ground not in holders_named(p.ledger, c.subject) or verb == "covenant" and ops.get(FORM_KEY) not in PEACE_FORMS:
+                    if verb == "march" and c.subject not in targets or verb == "revoke" and ground not in holders_named(p.ledger, c.subject) or verb == "covenant" and ops.get(FORM_KEY) not in PEACE_FORMS:
                         continue
                     out.append(Candidate(verb, c.subject, {**ops, **mark}))
     return out

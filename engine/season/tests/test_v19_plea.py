@@ -12,7 +12,8 @@ from ..decision.options import opening_set
 from ..harness.play_surface import asked_of
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as W
-from ..state.carriers import Act, Candidate, Event, View
+from ..state.carriers import Act, Candidate, Claim, Event, View
+from ..queries.person_q import listed_wrong
 from ..state.ids import ROOT
 
 PLEADERS = ("cohort_guard_off_duke_varfell", "cohort_guard_off_duchess_hafenmark", "cohort_guard_off_king")
@@ -143,8 +144,7 @@ def test_one_petition_is_not_both_granted_and_refused():
 
 
 def test_a_lord_is_asked_to_judge_only_where_the_lord_can():
-    """game-state. A case is opened on a wrong its opener holds. A lord who holds none against the person complained of is not asked to judge them, and can still say no. CONTROL: a lord's own
-    heard wrong puts the ask on the paper."""
+    """game-state. A case is opened on a wrong. Where neither the asker nor the lord holds one, the lord is not asked to judge, and can still say no. """
     w = build_realm(0)
     d = SeasonDriver(w)
     pid = PLEADERS[0]
@@ -154,3 +154,24 @@ def test_a_lord_is_asked_to_judge_only_where_the_lord_can():
     assert _run(w, d, Act(id="f", actor=pid, verb="petition", payload={"record": "pet", "subject": accused, "to": lord, "from": here})) == ["petition.filed"]
     assert "asks" not in w.records["pet"].subject_matter
     assert set(_answers(w, lord, "pet")) == {"evade / defy"}
+
+
+def test_a_plea_to_judge_carries_the_wrong_and_the_lord_may_open_the_case_on_it():
+    """game-state. The asker holds a wrong against a named person; the paper carries it; the lord, who held none, holds it as something told and may open the case (`ED-SC-0105`); the case
+    grants the plea. CONTROL: an asker who holds no wrong carries none, and the lord is not asked."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    pid = PLEADERS[0]
+    p = w.persons[pid]
+    here, lord = W.containing_rung_of(p), W.governors_named(w, p)[0]
+    accused = next(x for x in sorted(w.persons) if x not in (lord, pid) and not w.persons[x].is_cohort and not w.seat_holds(x) and W.granting_seat(w, lord, "open_case", pid, x))
+    assert listed_wrong(w.persons[lord].ledger, accused) is None
+    p.ledger.append(Claim("c_wrong", pid, accused, "record.forged", True, 0, "firsthand", 100, "own"))
+    assert _run(w, d, Act(id="f", actor=pid, verb="petition", payload={"record": "pet", "subject": accused, "to": lord, "from": here})) == ["petition.filed"]
+    assert w.records["pet"].subject_matter["asks"] == ["judge"]
+    told = [c for c in w.persons[lord].ledger if c.subject == accused and c.predicate == "record.forged"]
+    assert told and told[0].source == "told_by" and told[0].chain == (pid,), told
+    case = _answers(w, lord, "pet")["open_case"]
+    kinds = _run(w, d, Act(id="case", actor=lord, verb="open_case", via=case.operands.get("via"), payload={k: v for k, v in case.operands.items() if k != "via"}))
+    assert "plea.granted" in kinds, kinds
+    assert W.pleas_answered(w)["pet"] == {"judge"}

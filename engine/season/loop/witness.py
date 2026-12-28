@@ -1121,7 +1121,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             grounds = content.get(GROUNDS_KEY, ())
             if isinstance(grounds, (list, tuple)):
                 cited.update(x for x in grounds if isinstance(x, str))
-        elif r.kind in (CASE_KIND, ACCOUNT_KIND):
+        elif r.kind in (CASE_KIND, ACCOUNT_KIND, world_q.PETITION_RECORD_KIND):
             said = ([content.get("charge")] + [st[4] for st in r.stages if world_q.is_filed(st)] if r.kind == CASE_KIND
                     else [content.get(ACCOUNT_SAID_KEY)])
             for c in said:       # a paper's key may hold anything a forger wrote into it; only a claim's three cells protect one
@@ -1704,7 +1704,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # off the act store, through the told channel's guard (one origin is one witness), refraction and credit (the teller is the writer, the
         # chain's last hop). The writer himself, holding his own paper, learns nothing from it. Read as written: no second lossy copy.
         for holder, rec in ((newly_held.get(e.id) or {}) if only is None else {}).values():
-            _acct = rec.subject_matter.get(ACCOUNT_SAID_KEY) if holder == pid and rec.kind == ACCOUNT_KIND else None
+            # v19 PLEA: and a petition's addressee, reading it, is told the wrong it carries
+            _reads = holder == pid and rec.kind == ACCOUNT_KIND or rec.kind == world_q.PETITION_RECORD_KIND and addressee_reads(rec, pid, made_by.get(rec.id))
+            _acct = rec.subject_matter.get(ACCOUNT_SAID_KEY) if _reads else None
             if not isinstance(_acct, dict) or not _acct.get("chain") or _acct["chain"][-1] == pid:
                 continue
             _said = Said(**_acct)

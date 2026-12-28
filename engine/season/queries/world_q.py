@@ -80,7 +80,7 @@ from .person_q import own_station
 from .person_q import BOND_STEM, deed_doer, strongest_wrong   # v19 AFTERMATH: `bereaved_by`, and the reader handed to the gate
 from ..data.rosters import seat_rank
 from ..data.arrangements import determining_arrangement
-from .person_q import cited_said, held_cites      # v17 OFFER/5: what he could cite
+from .person_q import cited_said, held_cites, listed_wrong      # v17 OFFER/5: what he could cite
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
 from .person_q import DUTY_OATHS, DUTY_PROBATION, SOVEREIGN_FACTION, TIE_KIND, containing_rung_of   # the sovereign's faction; B12c.18: the oath's kind
 # IN-09: the Record kinds a held document is an occasion for, derived off the verb table's rows;
@@ -2727,7 +2727,7 @@ def _remits(verb: str) -> frozenset:
     return frozenset(e.partition(":")[2] for e in VERB_TABLE[verb].eligibility if e.startswith("remit:"))
 
 
-def petition_asks(w: World, terms, to, filer: Person) -> tuple:
+def petition_asks(w: World, terms, to, filer: Person, carried: bool = False) -> tuple:
     """WHAT A PETITION SAYS AND ASKS (v19 PLEA), `(cause, ask ids)`: the cause of the hunger in the town `terms` lies in (the one standing on the log, else read now, else for a crowd
     that went short itself more mouths than food), or for a man complained of no cause; the asks of that matter (`asks.yaml`) whose act the addressee `to`'s seats are granted, in the file's
     order. `(None, ())` for a matter nothing can be asked about (a request for a council's count). Resolver-side and read-only."""
@@ -2743,13 +2743,13 @@ def petition_asks(w: World, terms, to, filer: Person) -> tuple:
     return cause, tuple(a.id for a in asks()
                         if (not a.causes if person else cause in a.causes) and (not a.holds or w.seat_holds(terms))
                         and any(granting_seat(w, to, v, filer.id, terms) for v in a.acts)
-                        and ("open_case" not in a.acts or to in w.persons and terms in accusables_held(w, w.persons[to]))      # a case is opened only on a wrong the judge holds; the paper does not carry one
+                        and ("open_case" not in a.acts or carried or to in w.persons and listed_wrong(w.persons[to].ledger, terms) is not None)      # a case is opened on a wrong: the paper carries the asker's, or the judge holds one
                         and ("discharge_troops" not in a.acts or _armies_of(w, to))
                         and ("revoke" not in a.acts or any(may_dismiss(w, to, x.object, w.offices[o.object]) for x in w.seat_holds(to) for o in w.seat_holds(terms) if x.object in w.offices)))
 
 
 def pleas_answered(w: World) -> dict:
-    """WHAT LORDS HAVE ANSWERED (v19 PLEA), `{petition id: {ask id or `REFUSED_PLEA`}}`, off the log's answering Events (`PLEA_GRANTED`, `TERMS_DECLINED`). Scanned once a log length."""
+    """WHAT LORDS HAVE ANSWERED (v19 PLEA), `{petition id: {ask id or `REFUSED_PLEA`}}`, off the log's answering Events (`PLEA_GRANTED`, `TERMS_DECLINED`)."""
     def scan() -> dict:
         out: dict = {}
         for _, e in w.log.of_kinds((PLEA_GRANTED, TERMS_DECLINED)):
@@ -2757,7 +2757,7 @@ def pleas_answered(w: World) -> dict:
                 if o.predicate == PLEA_PREDICATE:
                     out.setdefault(o.subject, set()).add(o.value)
         return out
-    return w.cache_at_barrier(f"pleas_answered:{len(w.log)}", scan)
+    return scan()      # not cached: a question may be read inside a parallel map, where nothing may be kept; the two kinds are indexed and few
 
 
 def plea_closed(w: World, rid: str) -> bool:
@@ -10015,7 +10015,7 @@ def open_asks(w: World, p: Person) -> tuple:
     got, out = pleas_answered(w), []
     for rid in pleas_held(w, p):
         terms = _petition_terms(w.records[rid].subject_matter)
-        ground = (settlement_at(w, terms) if terms in w.rungs else None) or terms
+        ground = (settlement_at(w, terms) if terms in w.rungs and terms not in w.persons else None) or terms     # a person is a rung too: a man complained of is the matter, not his town
         filer = issuer_of(w, rid) or ""
         for ask_id in ("", *(w.records[rid].subject_matter.get("asks") or ())):
             if ask_id not in got.get(rid, ()):
