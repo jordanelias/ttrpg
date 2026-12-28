@@ -363,6 +363,19 @@ def test_calling_a_court_is_not_spent_for_the_season(monkeypatch):
     assert not seen[DUKE, later].done("convene", {"subject": VENUE}, SEAT)
 
 
+def test_a_judge_at_the_court_may_call_it_for_a_case_filed_there_though_nobody_told_them(monkeypatch):
+    """v19 COURT: a court's docket is its bench's own business. CONTROL: one away from the court, with no word of the filing, is offered nothing."""
+    w = _town(monkeypatch)          # the Duke filed it
+    _seat_a_judge(w, OUTSIDER)
+    w.offices["off_second"].rung = VENUE
+    w.docket[0][world_q.DOCKET_VENUE] = VENUE      # filed at that court, as a case opened in play is
+    w.persons[OUTSIDER].ledger.clear()
+    for stands, offered in ((VENUE, True), (ELSEWHERE, False)):
+        _stands(w, OUTSIDER, stands)
+        w.discard_caches()
+        assert bool(world_q.matters_awaiting(w, w.persons[OUTSIDER])) is offered, (stands, world_q.stored_court(w, PARTY))
+
+
 def test_a_judge_who_did_not_bring_the_case_rules_first(monkeypatch):
     w = _town(monkeypatch)          # the Duke brought it
     bench = lambda who, seat: world_q.WorldReader(w, who, via=seat).read(PARTY, f"sitting:{who}")

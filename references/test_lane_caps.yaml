@@ -18,6 +18,10 @@ lanes:
         added: 3
         behaviour: >-
           the chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing; a claim and a fight name the right doer
+      - batch: v19 COURT, the court's own docket (2026-12-28)
+        added: 1
+        behaviour: >-
+          a judge who stands at the court a case was filed with may call it without having been told; one away may not
       - batch: v19 COURT close (2026-12-27)
         added: 3
         behaviour: >-

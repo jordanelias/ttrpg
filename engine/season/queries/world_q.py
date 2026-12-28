@@ -8816,6 +8816,8 @@ def matters_awaiting(w: World, p: Person) -> tuple:
     # v12 B11.08 (`08_FI_01` edit 5): A MATTER IS ADMITTED ONLY WHERE HIS OWN LEDGER HOLDS A CLAIM OF ITS DOCKETING EVENT (`docket_question`'s
     # gate): a man who has not heard it docketed is not offered a venue for it.
     known = {m for _, ms in _docketed_in_ledger(w, p) for m in ms} if items else set()
+    # v19 COURT: AND WHAT IS FILED AT A COURT IS KNOWN TO A JUDGE OF IT WHO STANDS THERE (`sittings_before`: a room's docket is the room's business, and its bench is told). One away from it learns as anyone does.
+    known |= {i["matter"] for i in items if (at := stored_court(w, i["matter"])) is not None and in_court(w, p.id, at) and any(judges and sits_over(w, o, at, i["matter"]) for o, judges in seats)}
     out: dict = {}
     for matter in [i["matter"] for i in items if i["matter"] in known] + lacking:
         place = waits_at(w, matter)      # v18 COUNCIL/2: a request for a count is waiting at its council's room
