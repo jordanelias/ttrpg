@@ -3351,7 +3351,7 @@ rosters:
       `loop/witness.py::proclaimed` (through `addressee_reads`, since B21.18). Refused at import as `read_to_addressee` is. [ASSUMPTION; medium;
       Jordan to correct; revert: `{}`, which restores the holder-and-addressee deposits alone.]
     values:
-      dispensation: [issue, dispatch, determine]      # v19 SENTENCE: `determine`, the order a sentence of service carries and the warrant for an absent man (`loop/effects_information.py::_eff_determine`)
+      dispensation: [issue, dispatch, determine]      # v19 SENTENCE: `determine`, the order a sentence of service carries (never the warrant it may draw: `witness.proclaimed`) (`loop/effects_information.py::_eff_determine`)
 
   record_sourced_operands:
     source: >-

@@ -21,7 +21,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.substrate import composition
 
 from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
-from ..data.content import gravity, sentence_kind         # v19 SENTENCE: what the offence list gives a court
+from ..data.content import gravity, offences, sentence_kind         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
@@ -61,6 +61,7 @@ from ..queries.world_q import (
     charged_offence, excused_harms, sentenced_row,         # v19 SENTENCE
     HELD_OVER_KIND, earliest_sitting, first_court_day,      # v19 COURT: a matter held over, and the court's new day
     spoken_to,
+    road_to_sitting,
     refused_this_season,
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
@@ -563,7 +564,7 @@ def _eff_marshal(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     return _mint_document(w, a, ORDER_KIND, content, _seat_rung(w, a))
 
 
-#: v19 COURT NAMED: the row a computed case names, by the authority of the seat that opens it. [ASSUMPTION; medium; Jordan to correct; replaced by the charge when SENTENCE lands]
+#: v19 COURT NAMED: the row a computed case names, by the authority of the seat that opens it. [ASSUMPTION; medium; Jordan to correct; what the court then does is the charge's (`arrangements.sentenced`)]
 _COURT_BY_AUTHORITY = {"polity": "legal_trial", "church": "inquisition_hearing"}
 _COURT_OF_THE_HEAD = {"church": "excommunication_deliberation"}      # from the authority's head seat (the Confessor)
 
@@ -678,15 +679,15 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     ledger = w.persons[a.actor].ledger
     admitted, offence = charge_offence(ledger, matter, said)
     if not admitted or offence is not None:
-        # v19 SENTENCE: THE GRAVEST WRONG HE HOLDS IS THE ONE CHARGED (CRT-039), AND A HARM OF AN ACCEPTED CHALLENGE OR A FOUGHT FIELD IS NONE (CRT-017, CRT-045: `excused_harms`, the World's own record of
-        # how it was done, so a charge he only heard of is read the same).
+        # v19 SENTENCE: THE GRAVEST WRONG HE HOLDS IS THE ONE CHARGED (CRT-039), a wound of an accepted challenge is none (CRT-017, `excused_harms`: the World's own record of how it was done), and one this
+        # court has no sentence for gives way to one it has.
         excused = excused_harms(w, matter)
-        if offence is not None:
-            held = [c for c in ledger if (c.subject, c.predicate) == (said.subject, said.predicate)]
-            if held and all((c.predicate, c.subject, c.when) in excused for c in held):
-                admitted = False
-        wrong = listed_wrong(ledger, matter, excused)
-        if wrong is not None and (not admitted or gravity(wrong[1]) < gravity(offence)):
+        if offence is not None and (said.predicate, said.subject) in excused:
+            admitted = False
+        authority = AUTHORITY_BY_FACTION.get(getattr(w.offices.get(a.via), "faction", None))
+        untried = frozenset(o.id for o in offences() if sentence_kind(o.id, authority) == "none")
+        wrong = listed_wrong(ledger, matter, excused, untried)
+        if wrong is not None and (not admitted or offence in untried or gravity(wrong[1]) < gravity(offence)):
             said, offence = wrong
         elif not admitted:
             return NO_CHANGE
@@ -1061,7 +1062,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
             return NO_CHANGE
     # v19 SENTENCE (D3): A SENTENCE OF CUSTODY ON A MAN THE JUDGE IS NOT WITH HOLDS NOBODY -- he is WANTED: the judge draws up a warrant naming him, issued through his seat, which an officer may act on
     # (`arrest`). Present is `with`'s reading (one place).
-    wanted = kind == DETAIN_KIND and (place_of(w, party) is None or place_of(w, party) != place_of(w, a.actor))
+    wanted = kind == DETAIN_KIND and not restrained(w, party, DETAIN_KIND) and (place_of(w, party) is None or place_of(w, party) != place_of(w, a.actor))      # one already held is held on [ASSUMPTION: a second custody beside the first]
     if wanted:
         made = _mint_document(w, a, "dispensation", {"terms": party, "to": None, "at": None, FORCE_KEY: None if res is None else res.degree, WARRANT_MARK["dispensation"]: True},
                               _seat_rung(w, a))
@@ -1074,7 +1075,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     # [ASSUMPTION; Jordan to correct: what a sentence of service asks is that he come.]
     order = None
     if nt is not None and nt.kind == UNDECLARED_DISPOSAL:
-        at = w.offices[seat].rung
+        at = road_to_sitting(w, place_of(w, party), w.offices[seat].rung)[1]      # a territory is nobody's destination: its nearest town
         content = {"terms": party, "to": party, "at": at, FORCE_KEY: res.degree if res is not None else None}
         order = _mint_document(w, a, "dispensation", content, _seat_rung(w, a))
     items = docketed(w, party)

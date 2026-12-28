@@ -1,5 +1,5 @@
 """v19 SENTENCE: WHAT A VERDICT DOES FITS THE CHARGE, AND ONLY A WRONG IS CHARGED. The charge a case file names decides what a verdict opens (`offences.yaml`'s `civil`/`church` sentence, one reading:
-`queries/world_q.py::docketed_row`); the gravest wrong a man holds is the one charged; a wound traded in an accepted challenge and a death on a fought field are no wrong; a sentence of service comes with an
+`queries/world_q.py::sentenced_row`); the gravest wrong a man holds is the one charged; a wound traded in an accepted challenge is no wrong; a sentence of service comes with an
 order to the man it binds and does not stop him swearing; a sentence of custody on a man the judge is not with makes him wanted and not held. Hand-built acts through the real fold, on U7-remit's world.
 """
 from __future__ import annotations
@@ -94,7 +94,7 @@ def test_a_sentence_of_service_orders_the_man_and_leaves_him_free_to_swear():
     w, d, _, edges = _decide("arbitration", said, present=False)
     assert edges == {"oblige"}
     (rid, order), = [(i, r) for i, r in _orders(w) if r.subject_matter["terms"] == PARTY]      # the summons beside the case names the case
-    assert order.subject_matter["to"] == [PARTY] and world_q.order_destination(w, rid) == w.offices["off_duke"].rung
+    assert order.subject_matter["to"] == [PARTY] and world_q.order_destination(w, rid) == "S"      # the town of the duchy, which nobody rides to itself
     assert rid in world_q.writs_addressed(w, w.persons[PARTY]), "they have the order to answer"
     sworn = _fold(w, d, _act("ob", "oblige", via=None, actor=PARTY, subject="off_duke"))
     assert len([t for t in w.tenures if t.kind == "oblige" and t.subject == PARTY and t.object == "off_duke" and t.live and t.sworn]) == 1, _kinds(sworn)
@@ -122,9 +122,9 @@ def _harm(w, verb, kind, actor, subject, to=None):
     w.log.append(Event(f"e_{verb}", kind, [apparatus_receipt(w, subject, "body", "Person", "body")], [f"a_{verb}"], w.tick))
 
 
-def test_a_harm_of_an_accepted_challenge_or_a_fought_field_is_no_wrong():
-    """A wound of an accepted challenge and a death of a marched field open no case; the same harm of a fight does, and so does a death in a challenge."""
-    cases = (("body.changed", "accept", True), ("body.changed", "fight", False), ("person.died", "march", True), ("person.died", "fight", False), ("person.died", "accept", False))
+def test_a_wound_of_an_accepted_challenge_is_no_wrong():
+    """A wound of an accepted challenge opens no case; the same wound of a fight does, and so does a death in a challenge."""
+    cases = (("body.changed", "accept", True), ("body.changed", "fight", False), ("person.died", "fight", False), ("person.died", "accept", False))
     checked = 0
     for kind, verb, excused in cases:
         w, d = _world()

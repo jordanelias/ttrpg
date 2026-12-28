@@ -99,7 +99,7 @@ def _public_edge_ends(w: "World", subject: str) -> tuple:
         return (subject,) if t.subject == t.object else (t.subject, t.object)
     rec = w.records.get(subject)
     if rec is not None and is_warrant(rec.kind, rec.subject_matter) and (made := w.first_event_naming(subject)) is not None and made.kind == world_q.DETERMINED_KIND:
-        return (subject, rec.subject_matter["terms"])      # v19 SENTENCE: a warrant a bench draws up in place of a custody is done TO the man it names, as the sentence would have been
+        return (rec.subject_matter["terms"], subject)      # v19 SENTENCE: a warrant a bench draws up in place of a custody is done TO the man it names, as the sentence would have been
     if t is not None and t.obeyed:      # B28.03: an obedience is done ON A WRIT -- the man who obeyed and the order he obeyed, the two a `comply` named before it wrote an edge
         return (t.subject, t.payload[OBEYED_WRIT])
     return (subject,)

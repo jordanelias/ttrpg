@@ -2759,7 +2759,7 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     if close in ("bench", "declared"):
         need = 1 if close == "bench" else (rite.quorum or 1)
         for x in list(seats):
-            partial, _ = conflict(w.persons[x], bears, for_party=fid, against_party=aid, edges=w.persons[x].tenures)
+            partial, _ = conflict(w.persons[x], {}, for_party=fid, against_party=aid, edges=w.persons[x].tenures)      # [ASSUMPTION; Jordan to correct: the offence's tag leans the room and recuses nobody, so the `partial` claim WITNESS reckons agrees]
             if x not in (fid, aid) and partial >= fx.get("recuse_at") and len(seats) > need:
                 seats.remove(x)
                 recused.append(x)

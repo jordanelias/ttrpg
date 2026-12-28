@@ -139,6 +139,7 @@ from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOUR
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
+from ..state.carriers import DETERMINED_BY       # v19 SENTENCE: the mark of an edge a bench imposed
 from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Site, Tenure, Underway, confined, in_custody, put_off, subject_of
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
@@ -587,23 +588,26 @@ def sentenced_row(w: World, matter: Optional[str], row: dict) -> dict:
     return row if offence is None else sentenced(row, sentence_kind(offence, row["authority"]))
 
 
-#: The deeds a fought challenge or a field leaves that the offence list would otherwise charge.
-_WOUND_KIND, _DEATH_KINDS = "body.changed", frozenset({"body.changed", "person.died"})
-
-
 def excused_harms(w: World, matter: str) -> frozenset:
-    """v19 SENTENCE (CRT-017, CRT-045): THE HARMS `matter` DID THAT ARE NO WRONG -- a wound traded in a challenge they accepted or had accepted, and a death of a field they marched on -- as `(kind, subject, tick)`,
-    the key a claim of one carries. A harm of the same key done any other way (a fight, another act of theirs that season) stands. A killing in a challenge stays a wrong (the list exempts no duel from it).
-    [ASSUMPTION; medium; Jordan to correct: the key is the season's, so a brawl the same season between the same two as an accepted challenge is excused only if it left a claim no other act explains.]"""
+    """v19 SENTENCE (CRT-017): THE WOUNDS OF A CHALLENGE `matter` ACCEPTED OR HAD ACCEPTED, which are no wrong, as `(kind, subject)` -- the pair a claim of one carries. A wound of the same one done by them any
+    other way stands, and so does any death. [ASSUMPTION; medium; Jordan to correct: with no season on the key (a claim told later carries the season it was heard), one who knows only of the duel may still
+    charge where a brawl of theirs with the same person also happened.] A battle's deaths need no excuse: the shipped casualty model records none against a marcher (CRT-045)."""
     lawful, wrong = set(), set()
-    for _i, e in w.log.of_kinds(_DEATH_KINDS):
+    for _i, e in w.log.of_kinds((_WOUND_KIND,)):
         act = causing_act(w, e)
-        parties = () if act is None else (act.actor, act.payload.get("to") if isinstance(act.payload, dict) else None)
+        if act is None:
+            continue
+        said = act.payload if isinstance(act.payload, dict) else {}
+        parties = (act.actor, said.get("to"), said.get("subject"))
         if matter not in parties:
             continue
-        keys = {(e.kind, s, e.emitted_at) for s in (*parties, *(c.subject for c in e.changes)) if s is not None}
-        (lawful if act.verb == "march" or (act.verb == "accept" and e.kind == _WOUND_KIND) else wrong).update(keys)
+        (lawful if act.verb == "accept" else wrong).update((e.kind, c.subject) for c in e.changes)
+        if act.verb == "accept":
+            lawful.update((e.kind, s) for s in parties if s is not None)
     return frozenset(lawful - wrong)
+
+
+_WOUND_KIND = "body.changed"
 
 
 def admitted_kinds(fx, docketed: Optional[dict]) -> Optional[tuple]:
@@ -5280,6 +5284,8 @@ def commands(w: World, actor: Optional[str], via: Optional[str], person_id: str)
     seat = w.offices[via]
     if commands_a_seated(w, actor, via, person_id):         # (i) and (ii): B21.59 moved their one body to the gate (`may_levy` asks it too)
         return True
+    if any(t.subject == person_id and DETERMINED_BY in (t.payload or {}) for t in sworn_to(w, via)):
+        return True      # v19 SENTENCE (CRT-030): whom this seat's bench sentenced to serve it, it may order
     return not w.seat_holds(person_id) and purview_reaches(w, seat, place_of(w, person_id))
 
 
@@ -9721,23 +9727,12 @@ def docketed_petitions(w: World) -> frozenset:
 
 
 def _ruled(w: World, rid: str) -> bool:
-    """v19 SENTENCE: HAS A BENCH RULED ON THE PLEA `rid` -- a docketing names it, no docket item holds it now, and its matter has been determined or dismissed (`determine`'s Event) no earlier than the season it was
-    made. Once ruled it waits on nobody (`_answered`). A plea that only lapsed was not ruled on. The rulings are read once a log length (`cache_at_barrier`), never once a person."""
+    """v19 SENTENCE: HAS A BENCH RULED ON THE PLEA `rid` -- a docketing names it, no docket item holds it now, and it did not lapse there (a lapsed plea was not ruled on). Once ruled it waits on nobody
+    (`_answered`). The lapses are read once a log length (`cache_at_barrier`), never once a person."""
     if rid not in docketed_petitions(w) or any(d.get(DOCKET_PETITION) == rid and d.get("matter") is not None for d in w.docket):
         return False
-    made = w.first_event_naming(rid)
-    if made is None:
-        return False
-
-    def scan() -> dict:
-        out: dict = {}
-        for _i, e in w.log.of_kinds((DETERMINED_KIND, DISMISSED_KIND)):
-            act = causing_act(w, e)
-            if act is not None and act.verb == "determine":
-                out[subject_of(act)] = e.emitted_at
-        return out
-    return w.cache_at_barrier(f"ruled:{len(w.log)}", scan).get(carried_matter(w, rid), -1) >= made.emitted_at
-
+    lapsed = w.cache_at_barrier(f"lapsed_papers:{len(w.log)}", lambda: frozenset(_docketing_ref(w, e) for _lapse, e in _lapse_pairs(w)))
+    return rid not in lapsed
 
 def _answered(w: World, ledger, pid: str, terms, held) -> bool:
     """HAS `pid` ANSWERED A PETITION ON `terms` (v12 B25.05, `writs_addressed`' clause 3 shape): his own ledger holds a claim of his own doing (`Claim.doer`), about

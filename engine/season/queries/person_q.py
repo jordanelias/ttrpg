@@ -1363,12 +1363,12 @@ def _seen_doing(ledger, who: str, kind: str) -> bool:
     return any(not struck(end, when, lap) for subject, when, lap in ends if subject == who for end in struck(who, when, lap))
 
 
-def listed_wrong(ledger, matter: str, excused: frozenset = frozenset()) -> Optional[tuple]:
+def listed_wrong(ledger, matter: str, excused: frozenset = frozenset(), untried: frozenset = frozenset()) -> Optional[tuple]:
     """v17 CRT-1: `(Said, offence id)` OF THE GRAVEST LISTED WRONG the holder of `ledger` can lay at `matter` (`held_cites`, each asked `charge_offence`), the newest of that gravity, or `None`. So neither an
-    unlisted deed nor a petty one hides a killing they also hold (v19 SENTENCE, CRT-039: `content.gravity`, `offences.yaml`'s order). `excused`: the `(kind, subject, tick)` of the harms that are no wrong
-    (`world_q.excused_harms`), which no claim of theirs charges."""
-    found = [(-gravity(offence), c.when, c.lap, i, said, offence) for i, c in enumerate(held_cites(ledger, matter)) if (c.predicate, c.subject, c.when) not in excused
-             for said in (cited_said(c),) for _, offence in (charge_offence(ledger, matter, said),) if offence is not None]
+    unlisted deed nor a petty one hides a killing they also hold (v19 SENTENCE, CRT-039: `content.gravity`, `offences.yaml`'s order). `excused`: the `(kind, subject)` of the harms that are no wrong
+    (`world_q.excused_harms`), which no claim of theirs charges; `untried`: the offences the asking court has no sentence for."""
+    found = [(-gravity(offence), c.when, c.lap, i, said, offence) for i, c in enumerate(held_cites(ledger, matter)) if (c.predicate, c.subject) not in excused
+             for said in (cited_said(c),) for _, offence in (charge_offence(ledger, matter, said),) if offence is not None and offence not in untried]
     if not found:
         return None
     *_, said, offence = max(found, key=lambda x: x[:4])
