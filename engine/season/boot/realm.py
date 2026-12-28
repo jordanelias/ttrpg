@@ -29,7 +29,7 @@ from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FO
 from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
-from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for
+from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for, works_plans
 from ..data.rosters import (GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
@@ -943,13 +943,6 @@ def seed_acquaintances(w: World, pairs) -> list:
     return written
 
 
-def _realm_of(w: World, x) -> "str | None":
-    """THE REALM RUNG `x` STANDS IN: the first rung at or above it of kind `realm`, else the outermost (a territory in no realm is
-    its own reach, as `epistemic._ch_reach` reads it), `None` for an id with no place."""
-    chain = ancestry(w, x)
-    return next((r for r in chain if getattr(w.rungs.get(r), "kind", None) == "realm"), chain[-1] if chain else None)
-
-
 def goal_named_seats(w: World) -> dict:
     """`{seat id: the goal ids naming it}` for every seat a loaded goal of object kind `seat_holders` lists, read off the Proposition
     `seed_goals` minted for it (`Proposition.scope`, the Office ids the listed seats built as). Empty when no goal was seeded (`goals=False`). The goals
@@ -1003,8 +996,7 @@ def seed_seat_news(w: World) -> list:
     over the hold's edge and its seat -- and the subjects are `epistemic.claim_subjects`' own (`per_change`: the holder and the seat, no
     actor at build), so the starting ledger and a played deposit are one shape. Who it reaches is the channel's own answer
     (`CHANNEL_PREDICATES["reach"]`, `event_reach`'s row for the kind), and the source is the channel's (`told_by`, an empty chain).
-    UNDER `Fixtures seat_news: local` (A-32's arm B) THE CHANNEL ADMITS NOBODY FOR THESE KINDS, so the seeded seats are those of the
-    person's own realm. A seat with no rung reaches nobody. A DEATH IS NOT SEEDED (A-33): nobody is told why a seat was filled.
+    A seat with no rung reaches nobody. A DEATH IS NOT SEEDED (A-33): nobody is told why a seat was filled.
 
     ⚠ `when` IS ONE SEASON BEFORE THE FIRST DELIBERATION'S FLOOR, `seed_self_knowledge`'s reason: what a person has always known of who
     holds what is not news, and a claim at `when` 0 would raise a question on each holder in season one. ⚠ `lap` IS THE SEAT'S OWN
@@ -1022,7 +1014,6 @@ def seed_seat_news(w: World) -> list:
     [ASSUMPTION; medium; Jordan to correct; revert: delete the build step] a seat is held, and so known, from the build."""
     conf = w.fixtures.get("confidence_default")
     when = landing_floor(w)[0] - 1
-    local = w.fixtures.get("seat_news") == "local"
     source = CHANNEL_CLAIM_SOURCE["reach"]
     named = goal_named_seats(w)
     chances = _holder_known_chances(w)
@@ -1033,10 +1024,8 @@ def seed_seat_news(w: World) -> list:
     for n_kept, (seat, t) in enumerate(held):
         e = Event(f"e_seat_{seat}", "tenure.opened", [StateChange(t.id, "set", "Event"), StateChange(seat, "set", "Event")], [ROOT], 0)
         subjects = claim_subjects(w, e, "per_change")
-        rung = w.offices[seat].rung
         for pid in sorted(w.persons):
-            if (local and (rung is None or _realm_of(w, pid) != _realm_of(w, rung))) or (
-                    not local and not CHANNEL_PREDICATES["reach"](w, e, pid)):
+            if not CHANNEL_PREDICATES["reach"](w, e, pid):
                 continue
             if seat in named and pid != t.subject and draw(pid, f"knows_holder:{seat}").random() >= chances[
                     holder_known_class(w, pid, seat, t.subject, named[seat], homes)]:
@@ -1402,15 +1391,14 @@ def mint_planned_works(w: World, rows: list, anchors: dict, authored: dict, part
     (`test_in45_planned_works.py`), and why no shipped row is `kind: text`.
 
     REFUSES (`Unspecified`), each one change from a row that mints: a row that is not a mapping of exactly
-    `PLANNED_WORKS_FIELDS`; an `id` already a Record's; a `plan` that `works_cost` does not price (every
-    priced key is a `rung_kinds` or `site_kinds` member, `fixtures.py::_check_works_cost`; a place nobody can pay for is dead data, `_cost`'s own
-    decline arriving a season late); `terms` that is not a positive integer; an `at` or `rung` that resolves
+    `PLANNED_WORKS_FIELDS`; an `id` already a Record's; a `plan` that neither `works_cost` nor `works_needs` names (`works_cost`
+    keys are rung kinds and `works_needs` keys site kinds, checked at import; a works nothing can make is dead data); `terms` that is not a positive integer; an `at` or `rung` that resolves
     to no rung (`resolve_anchor`'s refusal, never a guess); a `master` seat this realm did not seat or nobody
     holds; and a second live works on one `(plan, at)` target (`create_record`'s decline). `partial` (a `cap`
     dropped the cast) skips, without a sound, a row whose master's seat was not seated, as the per-case loops
     skip their absent. No operand is coined: the act carries only what `create_record` already reads."""
     term = w.fixtures.get("record_stage_term")
-    priced = w.fixtures.get("works_cost") or {}
+    plans = works_plans(w.fixtures)
     made: list = []
     for row in rows:
         if not isinstance(row, dict) or set(row) != PLANNED_WORKS_FIELDS:
@@ -1425,12 +1413,12 @@ def mint_planned_works(w: World, rows: list, anchors: dict, authored: dict, part
                 f"{whose} names an id that is not text, or that a Record already carries",
                 "engine/season/venues.yaml -- planned_works",
                 needs="a unique text id", law="v10 IN-45 -- one Record per id; a mint would replace it")
-        if plan not in priced:           # every priced key is a rung or site kind (`fixtures.py::_check_works_cost`, at import, default fixtures)
+        if plan not in plans:
             raise Unspecified(
-                f"{whose} plans {plan!r}, which is no priced `rung_kinds` or `site_kinds` member",
+                f"{whose} plans {plan!r}, which neither `works_cost` nor `works_needs` names",
                 "engine/season/venues.yaml -- planned_works",
-                needs="a plan `found` or `build` can make and `rosters.yaml: works_cost` prices",
-                law="v9 IN-28 (H-166 limit 1) -- a plan with no price has nobody to pay for it")
+                needs="a plan `found` or `build` can make: a `works_cost` or `works_needs` row",
+                law="v9 IN-28 (H-166 limit 1) -- a works nothing can make is dead data")
         if isinstance(terms, bool) or not isinstance(terms, int) or terms < 1:
             raise Unspecified(
                 f"{whose} declares terms {terms!r}", "engine/season/venues.yaml -- planned_works",
@@ -1944,7 +1932,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # sites are all in one place is the co-location defect again by another route.
     # B12a.51 (CP-T08-02): WHAT A PLACE IS ENDOWED WITH is `data/fixtures.py::endowment_for`'s answer -- one Site per entry of the settlement's list
     # under `endowment_mode`. The id is `s_<slug>_<kind>` for the first Site of a kind and `s_<slug>_<kind>_<n>` (n the 1-based ordinal) for the
-    # rest, so the `uniform` arm (`harbour`, `seam`) mints today's ids byte for byte. (Looping every `SITE_YIELD` kind would mint a `field` at
+    # rest, so the `uniform` arm (`harbour`) mints today's ids byte for byte. (Looping every `SITE_YIELD` kind would mint a `field` at
     # every settlement once the table has the row.)
     for sid in geo["settlements"]:                              # SIT-1 (b): a ruin is given its ground here and nothing else
         minted: dict = {}

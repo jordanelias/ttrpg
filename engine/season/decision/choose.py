@@ -36,6 +36,7 @@ from typing import Any, Callable, NamedTuple, Optional
 from collections import Counter
 
 from engine.dice_engine import fmath
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
 from ..data.days import LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
@@ -53,7 +54,7 @@ from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (
+from ..queries.person_q import (crisis_weights, 
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
@@ -379,6 +380,15 @@ def _believed_chance(p: Person, c: Candidate, odds: Callable) -> Optional[float]
     bands (nothing a chance can price) and for the query's own `None` (a factor he cannot know)."""
     bands = _writing_bands(c)
     if bands is None:
+        return None
+    return odds(Act(f"odds:{c.verb}", p.id, c.verb, payload=_payload_of(c), via=seat_of(p, c)), bands)
+
+
+def chance_well(p: Person, c: Candidate, odds: Callable) -> Optional[float]:
+    """v19 REFUSALS: THE CHANCE A PLAYER IS SHOWN, of doing it WELL: `_believed_chance` over the writing bands less `Failure`, which writes what a lost attempt costs and is not doing it.
+    The chooser still weighs by every writing band (`odds_weight`), which the coordinator holds (it would move twelve verbs' choices)."""
+    bands = tuple(b for b in (_writing_bands(c) or ()) if b != DEGREE_LABEL[Degree.FAILURE])
+    if not bands:
         return None
     return odds(Act(f"odds:{c.verb}", p.id, c.verb, payload=_payload_of(c), via=seat_of(p, c)), bands)
 
@@ -1181,6 +1191,19 @@ def spoke(terms: tuple) -> list:
     return [name for v, name in said[:2] if v >= SPOKE_CLOSE * said[0][0]] if said else []
 
 
+def cared_for(p: Person, c: "Candidate", fx: "Fixtures") -> str:
+    """v19 WORDS: WHICH OF HIS PURSUITS SPOKE LOUDEST FOR `c`: the one whose weight AS THE SCORE READS IT (`person_q.crisis_weights`, the swept scar arms), projected to the
+    axes, leans furthest toward the act (`score_terms`' `pursuit` term, a pursuit at a time, without the odds that scale every pursuit alike); `""` where none leans toward it."""
+    weights = crisis_weights(p, fx.get("scar_weight_shift"), fx.get("scar_hold"), fx.get("scar_primary_mass"))
+    leans = {}
+    for name, w in weights.items():
+        if w > 0:
+            axes = to_axes({name: w})
+            leans[name] = ltr_sum(axes[ax] * (align(c.verb, ax) + ltr_sum(choice_lean(k, x, ax) for k, x in chosen_values(c))) for ax in _AXES)
+    best = max(sorted(leans), key=leans.get, default="")
+    return best if best and leans[best] > 0 else ""
+
+
 def deciding_term(cands: list, terms: list, actual: Optional[Candidate], tau: float) -> dict:
     """WHICH TERM DECIDED A TOP: THE ONE OWNER OF THE ATTRIBUTION RULE (B09.13; it was `harness/decision_spread.py::attribute_top`'s,
     moved here beside `score_order` so a reader of what the chooser saw -- the `watch` hook -- and the one that re-scores a
@@ -1418,6 +1441,8 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
             if held is None:
                 return ""
             said = spoke(_terms[id(held)])
+            if "pursuit" in said and (name := cared_for(p, held, fx)):
+                said[said.index("pursuit")] = f"pursuit:{name}"
             if "occasion" in said:
                 said[said.index("occasion")] = "occasion:" + occasion_of(p, held, q, fx, memo)[1]
             return "+".join(said)

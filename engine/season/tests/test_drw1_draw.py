@@ -3,7 +3,7 @@
 The deck here is PLANTED (`tensions.parse`, `tensions.deck_replaced`) on the real realm; no shipped card is read. THE FALSIFIERS:
   * a card naming a place, a foreign kind or condition, or the wrong scale loads;
   * one seed draws two different things;
-  * the limits: two cards on one territory in a season, more than the realm's three, a card back at its place inside eight seasons;
+  * the limits: two cards on one territory in a season, more than the realm's three, a card back at its place inside eight seasons or anywhere inside its rest;
   * a drawn card changes anything but the record (its barrier writes what a deckless one writes, plus `(Rung, card)`), or reaches WITNESS twice;
   * a condition on a kind of place it can never hold on loads, or a kind of place is never found;
   * the people of the place never learn which card fell, or a card for one `addressee` is learned by anyone.
@@ -14,6 +14,7 @@ import pytest
 
 from ..boot.realm import build_realm
 from ..data import tensions
+from ..data.matrix import Step
 from ..gaps import Forbidden, Unspecified
 from ..loop import matter
 from ..loop.driver import SeasonDriver, mint_token
@@ -68,7 +69,7 @@ def test_a_card_that_names_a_place_or_an_unlisted_kind_condition_or_scale_is_ref
 
 
 def test_one_seed_draws_one_thing_and_seeds_differ():
-    deck = _deck(*(_card(f"c_{f}", family=f) for f in FAMILIES[:2]))
+    deck = _deck(*(_card(f"c_{f}{n}", family=f) for f in FAMILIES[:2] for n in (1, 2)))
     out = []
     for seed in (0, 0, 1, 2):
         w = build_realm(seed, tensions=False)
@@ -81,7 +82,7 @@ def test_one_seed_draws_one_thing_and_seeds_differ():
 
 
 def test_the_limits_one_a_territory_three_a_realm_and_eight_seasons_before_a_card_returns():
-    deck = _deck(*(_card(f"c_{f}", family=f) for f in FAMILIES))       # four families may all fall on any territory
+    deck = _deck(*(_card(f"c_{f}{n}", family=f) for f in FAMILIES for n in range(5)))       # four families, five cards each: one rested a season, one always free
     w = build_realm(0, tensions=False)
     with tensions.deck_replaced(deck):
         _matter(w, SeasonDriver(w), 12)
@@ -100,6 +101,12 @@ def test_the_limits_one_a_territory_three_a_realm_and_eight_seasons_before_a_car
             gaps.append(tick - last[(card, place)])
         last[(card, place)] = tick
     assert all(g >= 8 for g in gaps), gaps
+    seen_at: dict = {}                                    # v19 DRAW: a card rests everywhere for `card_rest_seasons`
+    rest = w.fixtures.get("card_rest_seasons")
+    assert rest >= 4, rest
+    for tick, _place, card in draws:
+        assert tick - seen_at.get(card, -99) >= rest, (card, tick, seen_at[card])
+        seen_at[card] = tick
     w2 = build_realm(0, tensions=False)                  # control: with one place only, a card waits out the eight seasons
     with tensions.deck_replaced(_deck(_card("c_one", kind="seat", condition="seat_held_free", family="outside", scale="realm",
                                             seat="off_katepano", learns="addressee"))):
@@ -169,3 +176,21 @@ def test_each_condition_refuses_some_place_of_its_kind():
     w.fixtures = w.fixtures.sweep("season_spell_draw", (1,))          # every region's year is poor
     card, = _deck(_card("c_k", kind="farming_territory", condition="not_poor_year"))
     assert matter._places_for(w, card, {}) == []
+
+
+def test_a_card_is_drawn_before_its_place_and_never_on_foreign_ground():
+    """v19 DRAW: a card that fits one office falls as often as one that fits every harbour; no card but a named seat's falls outside the realm. The rests are swept off so
+    that only the order of the two draws decides: place first, the one-office card would fall about once in the number of harbours and one."""
+    deck = _deck(_card("c_wide", kind="harbour_town", scale="settlement"),
+                 _card("c_narrow", kind="seat", condition="seat_held_free", scale="realm", seat="off_king", learns="addressee"))
+    w = build_realm(0, tensions=False)
+    w.fixtures = w.fixtures.sweep("card_rest_seasons", 0).sweep("card_recurrence_seasons", 0)
+    with tensions.deck_replaced(deck):
+        for t in range(60):
+            w.tick, w.step = t, Step.MATTER
+            matter.draw_cards(w, mint_token(w, WriteClass.MATTER))
+    draws = _draws(w)
+    narrow = sum(card == "c_narrow" for _t, _p, card in draws)
+    assert len(draws) == 60 and narrow >= 20, narrow
+    abroad = [(p, c) for _t, p, c in draws if c == "c_wide" and not any(w.rungs[a].kind == "realm" for a in world_q.ancestry(w, p) if a in w.rungs)]
+    assert not abroad, abroad

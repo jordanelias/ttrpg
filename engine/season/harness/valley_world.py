@@ -7,7 +7,7 @@ from typing import Optional
 
 from ..boot.realm import PLANNED_WORKS_FIELDS, place_person, seat_cohorts
 from ..data import files
-from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.fixtures import DEFAULT_FIXTURES, works_plans
 from ..data.rosters import SITE_KINDS, load_yaml
 from ..gaps import Unspecified
 from ..loop.effects import EFFECTS
@@ -171,15 +171,15 @@ def _seat(w: World, row: dict, term_n, holders_of: dict) -> None:
 
 def _works(w: World, planned: list, persons: list) -> None:
     """Mint each planned works as ONE `create_record` effect run at tick 0 and applied (`boot/realm.py::mint_planned_works`' two steps; its master is
-    a person here, not a seat's holder, so it is not called). Refused: a plan `works_cost` does not price, an id a Record already carries, terms that are
+    a person here, not a seat's holder, so it is not called). Refused: a plan neither `works_cost` nor `works_needs` names, an id a Record already carries, terms that are
     not a positive integer, a place or master the file does not build, a second live works on one target."""
-    priced = w.fixtures.get("works_cost") or {}
+    plans = works_plans(w.fixtures)
     term = w.fixtures.get("record_stage_term")
     for row in planned:
         rid, plan, terms = row["id"], row["plan"], row["terms"]
-        if rid in w.records or plan not in priced or isinstance(terms, bool) or not isinstance(terms, int) or terms < 1:
-            _refuse(f"`valley.yaml` planned work {rid!r} is a duplicate id, an unpriced plan {plan!r} or has terms {terms!r}", "planned_works",
-                    "a unique id, a priced plan and a positive whole number of terms")
+        if rid in w.records or plan not in plans or isinstance(terms, bool) or not isinstance(terms, int) or terms < 1:
+            _refuse(f"`valley.yaml` planned work {rid!r} is a duplicate id, plans {plan!r} that neither `works_cost` nor `works_needs` names, or has terms {terms!r}", "planned_works",
+                    "a unique id, a `works_cost` or `works_needs` plan and a positive whole number of terms")
         for k in ("at", "rung"):
             if row[k] not in w.rungs:
                 _refuse(f"`valley.yaml` planned work {rid!r} names {k} {row[k]!r}, which the file does not build", "planned_works", "a rung the file builds")
