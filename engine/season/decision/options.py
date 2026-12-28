@@ -861,7 +861,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         continue
                     if spent is None:
                         spent = forgery_spent(p)
-                    if spent(subject, against):      # nor the paper he knows is false, nor the lie on it he has made
+                    if spent(subject, against):      # nor the lie on it they have made already
                         continue
                     if shown_to is None:
                         if hearers is None:

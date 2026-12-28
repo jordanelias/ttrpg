@@ -1,12 +1,16 @@
 """FORGERY (workplan v19): a forgery is made for a use, costs a written piece, and is handed over in passing."""
 from __future__ import annotations
 
+from .. import decision
 from ..data.days import DRAFT, SMALL
 from ..decision.choose import pack_scenes
 from ..decision.budget import Allowance
 from ..harness import probes as P
-from ..queries import person_q, world_q
-from ..state.carriers import Candidate, Claim
+from ..queries import world_q
+from ..queries.person_q import content_value
+from ..state.carriers import Candidate, Claim, View
+from ._forgery_use import give_a_use
+from .test_vm_mat_d_paper import _plant_paper
 
 
 def _packed(wrote):
@@ -31,21 +35,22 @@ def test_with_no_written_piece_left_nobody_forges():
     assert _packed(0)[0] == []
 
 
-def test_nobody_is_offered_a_paper_they_know_is_forged_nor_the_same_lie_twice():
-    """Read off the person's own ledger: their copy is known false; the lie they made of the original is spent; another name on it, and a
-    forgery someone else holds in good faith, are still open."""
+def test_a_forger_who_hands_the_copy_over_is_not_offered_the_same_lie_again():
+    """Through a played season: the copy goes to another the day it is made, the maker still knows what they wrote, and the next offer on the same paper does not name the same person."""
     w = P.tiny_world()
-    p, other = w.persons["p_low"], w.persons["p_mid"]
+    rid, content = _plant_paper(w, "dispensation", named="p_mid")
+    give_a_use(w, "p_low", "p_high", "p_mid")
+    p = w.persons["p_low"]
+    p.ledger.append(Claim("c_paper", "p_low", rid, "content:dispensation", content_value(content), 0, "firsthand", 90, "own"))
 
-    def held(person, i, subject, predicate, value, doer=None):
-        person.ledger.append(Claim(f"c{i}", person.id, subject, predicate, value, 0, "firsthand", 90, "own", doer=doer))
-    for i, (rid, named) in enumerate((("rec:true", "p_high"), ("rec:copy", "p_mid"))):
-        held(p, i, rid, "content:account", (("terms", named), ("said", ())))
-        held(other, i, rid, "content:account", (("terms", named), ("said", ())))
-    held(p, 9, "rec:copy", "record.forged", True, doer=p.id)
-    spent = person_q.forgery_spent(p)
-    assert spent("rec:copy", "p_high"), "their own copy"
-    assert spent("rec:true", "p_mid"), "the lie already made"
-    assert not spent("rec:true", "p_high2")
-    theirs = person_q.forgery_spent(other)
-    assert not theirs("rec:copy", "p_high") and not theirs("rec:true", "p_mid"), "who does not know is not told"
+    def offered():
+        qs = world_q.questions_for(w, p)
+        return {(c.operands["subject"], c.operands["to"]) for q in qs
+                for c in decision.opening_set(p, View(p.id, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "forge"}
+    assert (rid, "p_high") in offered(), "control: the lie is on offer before it is made"
+    d = P.SeasonDriver(w)
+    d.season(P.chooser(w, verbs=("forge",)), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    copies = [r for r in w.records if r != rid]
+    assert copies and world_q.hold_force(w, copies[0]).subject != "p_low", "control: the copy was handed on"
+    w.discard_caches()
+    assert (rid, "p_high") not in offered()
