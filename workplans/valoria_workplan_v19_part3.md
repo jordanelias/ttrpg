@@ -69,6 +69,7 @@ put down or bought off; it ends, and something is left behind.**
   house and nothing else; a failed riot cuts the crowd's health from 1,000 to 800 to 500 to 100; 85 of 456 riots were
   by people who had eaten; in three crowds-only worlds riots take heads from about 115 to 2, 91 and under 42 by season
   20. Control: the same worlds with the refusal row removed, and with riots off.
+- **Also (the content register, 28 December).** News of a rising put down reaches the lord it concerns and the next town.
 - **Owns.** `queries/world_q.py::riot_place`, a new reading `risen` (read from the record, stored nowhere), and
   `holder_faction_of` only for a province whose living towns have all risen; `loop/effects_economy.py::_eff_riot`
   (the write that damages a building is deleted; injury only where soldiers stood); `_garrison_term` (soldiers count
@@ -204,6 +205,8 @@ motion on a named day; it is voted; the post is taken away or the plotters are k
   blocks any other plot for good. By hand: kill a plot's target; the plot ends and a new one may be laid. And the
   flood: every lord wronged by the King, four seasons, three worlds: at least one motion is voted. Control: the same
   worlds with the motion's row removed.
+- **Also (the content register, 28 December).** How each member voted is an event with their name on it, seen by those present and told to the one it was against, and
+  judged like any other deed.
 - **Owns.** `loop/effects_information.py::_eff_conspire`; in `queries/world_q.py`: `plot_held`, `plot_targets`,
   `plot_id`, `petition_seat`, `grievance_against`; `offices.yaml` and `offices/orders.yaml`: the `revocation` rows of
   the Church's posts (ruling A-35 applied in the same step, or no plot against a Church officer is ever offered; the
@@ -236,6 +239,9 @@ both.**
   homage. By hand: a war for one town; the town is taken; both leaders are prompted; one offers; the other accepts;
   both are at peace the same day and the prisoner goes home. Control: the same worlds with the prompt "the aim is met"
   removed.
+- **Also (the content register, 28 December).** Whoever hears of a war hears what it is said to be for. The attacked, and the lords called to it, each judge that
+  reason by what they believe and by what they hold against either side; that is what makes a lord answer the call or stay
+  home. News of a capture reaches the lord it concerns and the next town.
 - **Owns.** `verb_table.yaml`: `declare`; `loop/effects_information.py::_eff_declare` and the peace branch of
   `_eff_commit` (this card takes that branch from AGREEMENTS once that has landed); in `queries/world_q.py`:
   `war_fields`, `war_targets`, `claimed_rungs` (deleted), `peace_offered`, `grievance_creeds`, `claim_creeds`,
@@ -327,6 +333,8 @@ something to do about it, and does.**
 - **Run.** World 0: a duke hands one province to a deputy; pleas from it stop at the deputy; the duke can take one
   back. And the count of named people before and after (it should rise by a handful at most). Control: the same world
   with the holding not handed over.
+- **Also (the content register, 28 December).** Someone raised from a crowd takes that crowd's creed and one want of their own, about the place or the patron they were
+  raised by, written in `loop/census.py` where they are made.
 - **Owns.** The act of handing over a holding (in `loop/effects_governance.py`, beside conferral) and its row in
   `verb_table.yaml`; `cohorts.yaml` (a spokesman's name on each crowd; the four settlements with no crowd gain one);
   `loop/census.py` as it makes a spokesman a full person when dealt with.
@@ -655,6 +663,8 @@ something to do about it, and does.**
 - **Run.** MEASURE's reading on world 0: play a refusal of friendship, a lost argument and a lost duel each to both
   outcomes; today none moves what the loser thinks. And three worlds, one season: the King's appointments. Today 24
   of 30 go to two rivals, 8 to someone at war with the King that day; the trial read 9 of 28. Control: the unchanged tree.
+- **Also (the content register, 28 December).** A commander whose part of the field broke, rallied or took prisoners is judged for it by those who were there; the field
+  already records which.
 - **Owns.** `queries/person_q.py::attributed_deeds`, `::regard_parts`, `::_kind_engages`; the scoring of `confer` in
   `decision/choose.py::stance_term`; the rows of `rosters.yaml` that judge a lost contest.
 - **Waits for.** WOUNDS, only because one session builds both; FORMS has left `decision/choose.py`.
@@ -675,6 +685,7 @@ something to do about it, and does.**
   for a person's own want, and 6 to 8 acts in 100 touch the wanted thing; the trial read 46 opening turns of about
   225 and 9 to 10 in 100. Today 12 wants are named in the text of old test requirements and 34 are dealt out in list
   order. Control: the dice re-rolled with nothing changed (it reads as today).
+- **Also (the content register, 28 December).** When a person's want is met or lost, their written second aim takes its place, so that nobody is left wanting nothing.
 - **Owns.** `npcs.yaml`: the column of wants, each as a row saying whom or what, for or against; `goals.yaml`: the
   rows for wants; `decision/choose.py::aim_term`, `::goal_lean`; `queries/world_q.py::aim_state` (an aim counts only
   if it became true while the game was being played); `boot/realm.py::seed_goals` (the dealing-out is deleted; and a
