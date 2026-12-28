@@ -383,7 +383,6 @@ entries:
   act.construe: {canonical: "reinterpret a decree", category: verb, enforce: warn}
   act.convene: {canonical: "convene a sitting", category: verb, enforce: warn}
   act.covenant: {canonical: "offer a covenant", category: verb, enforce: warn}
-  act.craft: {canonical: "craft goods", category: verb, enforce: warn}
   act.create_record: {canonical: "write a record", category: verb, enforce: warn}
   act.declare: {canonical: "declare war", category: verb, enforce: warn}
   act.destroy_record: {canonical: "destroy a record", category: verb, enforce: warn}
@@ -548,8 +547,6 @@ entries:
   event.covenant.offered: {canonical: "covenant offered", category: event_kind, enforce: warn}
   event.covenant.refused: {canonical: "covenant refused", category: event_kind, enforce: warn}
   event.cover.assumed: {canonical: "cover assumed", category: event_kind, enforce: warn}
-  event.craft.failed: {canonical: "crafting failed", category: event_kind, enforce: warn}
-  event.craft.refused: {canonical: "crafting refused", category: event_kind, enforce: warn}
   event.create_record.refused: {canonical: "record writing refused", category: event_kind, enforce: warn}
   event.date.fired: {canonical: "appointed date fell due", category: event_kind, enforce: warn}
   event.date.scheduled: {canonical: "sitting scheduled", category: event_kind, enforce: warn}
@@ -609,7 +606,6 @@ entries:
   event.give.declined: {canonical: "giving declined", category: event_kind, enforce: warn}
   event.give.refused: {canonical: "giving refused", category: event_kind, enforce: warn}
   event.give.unlicensed: {canonical: "giving without licence", category: event_kind, enforce: warn}
-  event.goods.made: {canonical: "goods made", category: event_kind, enforce: warn}
   event.inquiry.refused: {canonical: "inquiry refused", category: event_kind, enforce: warn}
   event.interrogation.refused: {canonical: "interrogation refused", category: event_kind, enforce: warn}
   event.interview.asked: {canonical: "questions asked", category: event_kind, enforce: warn}
@@ -648,6 +644,7 @@ entries:
   event.warrant.refused: {canonical: "warrant refused", category: event_kind, enforce: warn}
   event.watcher.seen: {canonical: "watcher seen", category: event_kind, enforce: warn}
   event.person.captured: {canonical: "taken captive", category: event_kind, enforce: warn}
+  event.person.taken: {canonical: "taken prisoner", category: event_kind, enforce: warn}
   event.person.demanded: {canonical: "person demanded", category: event_kind, enforce: warn}
   event.person.died: {canonical: "died", category: event_kind, enforce: warn}
   event.person.individuated: {canonical: "person singled out of the crowd", category: event_kind, enforce: warn}

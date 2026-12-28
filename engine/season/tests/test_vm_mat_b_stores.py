@@ -18,7 +18,7 @@ import yaml
 from ..data import verbs as V
 from ..decision.options import opening_set
 from ..harness import probes as P
-from ..state.carriers import Question, View
+from ..state.carriers import Rung, Question, View
 
 _SRC = yaml.safe_load(V.VERB_TABLE_YAML.read_text())
 
@@ -208,11 +208,14 @@ def test_transfer_places_in_need_are_the_askers_own_reasons_and_never_where_he_g
     assert world_q.places_in_need(w, mine) == ("terr_march",)
     # (b) a works he holds at a rung he does not stand in, until what it makes stands
     w, d = _works_world()
-    _declare(w, d, "wk", "harbour", "S", actor="p_low")
+    _declare(w, d, "wk", "community", "S", actor="p_low")             # FIXTURE EDIT, NAMED (v19 MATERIALS): only a `found` works is paid for; a `build` takes no store
     low = w.persons["p_low"]
     assert world_q.places_in_need(w, low) == ("S",) and world_q.places_in_need(w, w.persons["p_mid"]) == ()
-    w.sites["harbour:wk"] = Site("harbour:wk", "S", "harbour", condition=0)
+    w.rungs["community:wk"] = Rung("community:wk", "community")
     assert world_q.places_in_need(w, low) == ()
+    w, d = _works_world()
+    _declare(w, d, "wk", "harbour", "S", actor="p_low")
+    assert world_q.places_in_need(w, w.persons["p_low"]) == ()        # CONTROL: nothing is sent to a works that takes nothing
     # (c) the duke holds `off_duke` (rung D) and stands in S; a man of Hh sworn to it is a reason once the duke knows him
     w = P.tiny_world()
     duke = w.persons["p_high"]
@@ -287,7 +290,7 @@ def test_transfer_distance_is_the_ladder_path_in_contain_edges_priced_by_distanc
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 # B12c.13 -- `requisition` ON A LARDER THE SEAT MAY TAKE FROM, DRAWN (`14_VERBS_MATERIAL_B` §4, §6 "requisition", "Conservation")
 # ---------------------------------------------------------------------------------------------------------------------------------------------
-# The row is offered to `Larder` (`world_q.larders_to_requisition`: a seat of his granting the row's own act reaches it), is `routine` plus `stakes` (per third of the known stock asked) and `regard`
+# The row is offered to `Larder` (`world_q.larders_to_requisition`: a seat of his granting the row's own act reaches it), is `plain` plus `stakes` (per third of the known stock asked) and `regard`
 # (of the one cohort that lives at the larder), and its lost draw is `requisition.resisted`, a dominance deed. The effect (`_eff_requisition`, `_scaled`) was already the band's share.
 
 from ..data.rosters import DOMINANCE_KINDS

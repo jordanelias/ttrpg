@@ -87,7 +87,7 @@ systems:
     archived: ".designs/ — design doc quarantined 2026-09-16; see references/restructure_ledger.md. Canon for this system is the code (CLAUDE.md §0.05)."
   territories:
     geographic_data: systems/settlements/valoria_geography_v30.yaml
-    canonical_sha__systems__settlements__valoria_geography_v30_yaml: "6d4c2a8c417acb768c927519f43b4dc66ee54d1b"
+    canonical_sha__systems__settlements__valoria_geography_v30_yaml: "c1c78588c5665ad3446964ff1a0992c527b0c9dc"
     geographic_map: systems/settlements/valoria_map_v30.svg
     canonical_sha__systems__settlements__valoria_map_v30_svg: "570bde5ccfb7cd0cada8f326cbb79360b47e6b0b"
   mass_combat:

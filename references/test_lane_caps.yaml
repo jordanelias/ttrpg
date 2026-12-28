@@ -7,13 +7,30 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 3853
+    base: 3848
     warrants:
+      - batch: v19 DRAW (2026-12-27)
+        added: 2
+        behaviour: >-
+          a card is drawn before its place, so one that fits one office falls as often as one that fits every harbour, and none falls outside the realm; a battle's
+          telling names no man of the marcher's own side as the enemy
+      - batch: v19 WORDS (2026-12-27)
+        added: 3
+        behaviour: >-
+          the chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing; a claim and a fight name the right doer
       - batch: v19 COURT NAMED (2026-12-27)
         added: 4
         behaviour: >-
           a case with a court waits for that court's sitting and no lesser seat rules it; a case opened by the act alone names its court by the opening seat and is ruled on there (a lay case and a Church one); a court with too few judges to
           sit is not named and the case file says why
+      - batch: v19 PINS repair (2026-12-27)
+        added: 1
+        behaviour: >-
+          the offer taken whole on the development sheet stamps what decided each scene, as the automated chooser does; a meeting put off past the season keeps that note
+      - batch: v19 DELIVERED (2026-12-27)
+        added: 3
+        behaviour: >-
+          a covenant drawn up apart reaches its addressee by the post, he asks himself about it, and his word on it binds; his answer reaches the maker only when its road is run; an accord read by post binds land
       - batch: v19 AGREEMENTS (2026-12-27)
         added: 7
         behaviour: >-
@@ -40,6 +57,21 @@ lanes:
         behaviour: >-
           A lone traveller's draw leaves an army's occupation as it was. Marching home occupies nothing. A soldier who settles stops occupying. Nobody occupies or may seize a town by living in it; an army that marched in occupies it until it has gone;
           the town's own people stand against an army.
+      - batch: v19 NEWS (2026-12-27)
+        added: 4
+        behaviour: >-
+          news of the realm reaches another town the day a rider could bring it and nobody draws to hear it; what a contested letter came to reaches its writer
+          after the road there and back; a seat filled and heard of late is believed filled, not empty; one who has read a paper is still told what is since done with it
+      - batch: v19 NEWS, the coordinator's two (2026-12-27)
+        added: 3
+        behaviour: >-
+          a commitment given up wrongs those it touches and nobody else who hears of it; a war declared from abroad is heard by the power it is declared on
+      - batch: v19 WOUNDS (2026-12-27)
+        added: 7
+        behaviour: >-
+          a named person mends one step each whole season without a new hurt; near death a person is kept (a crowd is not) and an act chosen before is not done; a duel on
+          agreed terms leaves nobody near death or marked; a fight to the death marks once; a lost field cuts no person of name and holds those who fail to get away where the
+          winner's seat can release them; from a sick bed one speaks and does nothing that takes a body
       - batch: v19 MEANWHILE (2026-12-27)
         added: 1
         behaviour: >-
@@ -48,6 +80,25 @@ lanes:
         added: 1
         behaviour: >-
           A person who forgets a deed keeps the opinion and the grudge it gave them.
+      - batch: v19 REFUSALS (2026-12-27)
+        added: 1
+        behaviour: >-
+          A seated person's page marks the rows they have already done this season or been turned away from.
+      - batch: v19 SUCCESSION (2026-12-27)
+        added: 11
+        behaviour: >-
+          When the holder of a great seat dies, kin or else the house's own officers claim it and everything it held goes with it;
+          a child waits on the widow regent; a king who abdicated does not claim again; a refused appointment is not news of a
+          filled seat; and the news of an emptied seat reaches the realm (`tests/test_v19_succession.py`).
+      - batch: v19 SUCCESSION mends (2026-12-27)
+        added: 3
+        behaviour: >-
+          A banned kin heir does not shut the house's officers out of the seat, and an officer who may claim a head seat counts
+          its holder a rival (`tests/test_v19_succession.py`).
+      - batch: v19 PAGE (2026-12-27)
+        added: 1
+        behaviour: >-
+          The questions asked of everyone inside the step's one reading are the ones each is asked alone.
   engine:
     base: 1017
     warrants: []
@@ -55,13 +106,8 @@ lanes:
     base: 490
     warrants: []
   mass_battle:
-    base: 421
-    warrants:
-      - batch: MB stress test (overkill, 2026-12-26)
-        added: 2
-        behaviour: >-
-          Two tests fight ticks in which more men are drawn from a unit than it has (two archer units on one unit of 100; a
-          melee on a front of one man), and read that each army's strength still equals the men in its cells.
+    base: 423
+    warrants: []
   social_contest:
     base: 0
     warrants: []

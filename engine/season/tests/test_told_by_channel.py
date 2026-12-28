@@ -23,6 +23,7 @@ when they stand in `Hh`.
 
 from __future__ import annotations
 
+from ..data.days import FIRST_DAY
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, WITNESS_CHANNELS
 from .. import epistemic as EP
@@ -2040,11 +2041,11 @@ def test_a_realm_reach_event_in_a_territory_with_no_realm_reaches_that_territory
     assert {"p_king", "p_low"} <= set(realm) and "p_alt2" not in realm, realm
 
 
-def _released_seat(arm):
-    """`p_high` resigns `off_duke` through the real fold and the real WITNESS under `Fixtures.seat_news` `arm`; returns the
+def _released_seat(pace):
+    """`p_high` resigns `off_duke` through the real fold and the real WITNESS at `Fixtures.days_per_leg_rider` `pace`; returns the
     world. `p_king` stands in `R`, nowhere near `S`, holds nothing there and is the far heir's stand-in."""
     from ..data.fixtures import DEFAULT_FIXTURES
-    w = P.tiny_world(DEFAULT_FIXTURES.sweep("seat_news", arm))
+    w = P.tiny_world(DEFAULT_FIXTURES.sweep("days_per_leg_rider", pace))
     d = SeasonDriver(w)
     d.matter(mint_token(w, WriteClass.MATTER), [])
     out = d.resolve(mint_token(w, WriteClass.ACTS),
@@ -2057,13 +2058,17 @@ def _released_seat(arm):
 
 
 def test_a_throne_released_by_its_holder_still_reaches_the_heir():
-    """CR-29's control and A-32: a seat vacated by its holder is news to the realm, so a person far from it holds the
-    vacancy as hearsay at the shipped `seat_news: realm`; at `local` (the seat-change kinds lifted from the map) the same
-    person holds nothing of it, so the news above is the map's and not another channel's."""
+    """CR-29 and A-32: a seat vacated by its holder is news to the realm, so a person far from it holds the vacancy as hearsay, by rider (NEWS, v19): at no pace
+    they hold it at once, and at the shipped pace it is on its way to their town."""
     def held(w):
         return [c.source for c in w.persons["p_king"].ledger if c.subject == "off_duke"]
-    assert held(_released_seat("realm")) == ["told_by"] * len(held(_released_seat("realm"))) != []
-    assert held(_released_seat("local")) == []
+    def days(w):
+        return {c.lap for c in w.persons["p_king"].ledger if c.subject == "off_duke"}
+    at_once, riding = _released_seat(0), _released_seat(3)
+    assert held(at_once) == ["told_by"] * len(held(at_once)) != [] and held(riding) == held(at_once)
+    assert min(days(riding)) == FIRST_DAY + 3 > min(days(at_once)), "the road to their town is one leg"
+    slow = _released_seat(200)
+    assert held(slow) == [] and [x for x in slow.under_way if x.place], "control: still on its road, they hold nothing"
 
 
 def test_a_death_does_not_travel_by_reach():

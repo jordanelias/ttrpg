@@ -180,12 +180,12 @@ seats:
 #   kind    `works`. NEVER `text`: a text Record carries no `{plan, at}`, so its master holds nothing
 #           `found` or `build` can name, and neither verb forms.
 #   plan    what it makes: a `rung_kinds` member for `found`, a `site_kinds` member for `build`, priced
-#           in `rosters.yaml: works_cost` (a plan nobody can pay for is refused at build).
+#           in `rosters.yaml: works_cost` (`found`) or `works_needs` (`build`): a plan neither names is refused.
 #   at      where it is made: a rung ANCHOR, resolved by `populated.resolve_anchor` like an
 #           `offices.yaml` seat's `rung:` — `{settlement: "<geography code>"}` or, for a building, the
 #           hearth form `{hearth: "<geography code>:<building slug>"}` (the building's own `slug:` above).
 #   rung    the rung that PAYS and keeps the works (`Record.rung`, `loop/effects_founding.py::_cost`): an
-#           anchor, and the place whose stores meet the plan's `works_cost` when the master acts.
+#           anchor, and, for `found`, the place whose stores meet the plan's `works_cost` when the master acts.
 #   master  the `offices.yaml` seat row whose holder is the works' master (`id:` of the row, resolved
 #           through the seats `build_realm` seated); his is the maker's `hold`.
 #   terms   how many terms it declares, one per season from tick 1 (`fixtures: record_stage_term`);
@@ -203,22 +203,21 @@ planned_works:
      rung: {settlement: "S-002"}, master: off_duke_valorsmark, terms: 3}
   # [ASSUMPTION; medium; Jordan to correct; revert: option (A), a works-declaring operand or verb with
   # its own position, re-pin and J-4 re-measure] The Lord Steward, who lives at the Royal Court
-  # (`b_s_001_court`), builds a dwelling there. S-001 is in T1, a harbour alone under the shipped `ground`
-  # endowment, so the timber is paid from S-008, a Crown settlement in T3 whose own seam yields it
-  # [ASSUMPTION; medium; Jordan to correct; revert: `rung: {settlement: "S-001"}`].
+  # (`b_s_001_court`), builds a dwelling there. It needs wood, which T1 has enough of (v19 MATERIALS, `works_needs.dwelling`); nothing is paid. The works' rung stays S-008,
+  # a Crown settlement in T3 [ASSUMPTION; medium; Jordan to correct; revert: `rung: {settlement: "S-001"}`].
   - {id: works_dwelling_court, kind: works, plan: dwelling, at: {hearth: "S-001:court"},
      rung: {settlement: "S-008"}, master: off_lord_steward, terms: 3}
   # ---- PROVISIONAL-CONTENT (lane L3, economy/places/roads; hole rows H-1671 .. H-1673). Three works the shipped `ground`
-  # world CAN PAY: each `rung:` is a settlement whose own Sites (`site_endowment.ground`) yield the plan's `works_cost`
-  # kinds, so `build`/`found` reach their effect instead of `build.refused` (`clause:write`).
+  # world can carry out, so `build`/`found` reach their effect instead of `build.refused` (`clause:write`).
   #
   # PROVISIONAL-CONTENT [ASSUMPTION; medium; Jordan to correct; revert: delete this row (H-1671)] A SMITHY AT SCHMIEDHOF,
   # the Guild's. Canon: geography S-025 Schmiedhof *"Smithing village"* in T17 *"Northern mines. Iron and copper. Guild
-  # operations."* (`systems/settlements/valoria_geography_v30.yaml`); `smithy` and its price `{timber: 10, ore: 10}` are
-  # B12c.25's (`rosters.yaml: site_kinds`, `works_cost`), and S-025's two seams yield ore 100 and timber 20 a season
-  # (`site_yield.seam` x 2). The Guild Leader is the master (a seat as master: the rows above). The built
-  # Site is the realm's first workshop, where `craft` makes `arms` (`rosters.yaml: recipes`) once `craft` leaves
-  # `withheld_verbs` (R04.c6's B98.35, not this row).
+  # operations."* (`systems/settlements/valoria_geography_v30.yaml`), which has lots of iron; its wood comes by road
+  # (v19 MATERIALS, `works_needs.smithy`). The Guild Leader is the master (a seat as master: the rows above).
+  # [ASSUMPTION; medium; Jordan to correct; revert: delete this row] v19 MATERIALS: A SMITHY AT EHRENFELD, the military headquarters and road hub (geography S-014, T14, no iron of its own), so one
+  # works in play asks for iron by road. The Duke of Valorsmark, who holds T14, is the master.
+  - {id: works_smithy_ehrenfeld, kind: works, plan: smithy, at: {settlement: "S-014"},
+     rung: {settlement: "S-014"}, master: off_duke_valorsmark, terms: 3}
   - {id: works_smithy_schmiedhof, kind: works, plan: smithy, at: {settlement: "S-025"},
      rung: {settlement: "S-025"}, master: off_guild_leader, terms: 3}
   # PROVISIONAL-CONTENT [ASSUMPTION; medium; Jordan to correct; revert: delete this row (H-1672)] A GRANARY HEARTH AT
@@ -232,7 +231,7 @@ planned_works:
   # PROVISIONAL-CONTENT [ASSUMPTION; medium; Jordan to correct; revert: delete this row (H-1673)] LODGINGS AT THE
   # CATHEDRAL OF HIMMELENGER. Seven seated persons lodge in `b_s_036_cathedral` (`build_realm(0)`), which holds one
   # dwelling; a second dwelling raises its `capacity` (`world_q.capacity`, `ED-SE-0051`). Canon: S-036 *"Sovereign
-  # ecclesiastical city-state"* (geography, T9, a seam: timber 10 a season pays `works_cost.dwelling`). The Cardinal
+  # ecclesiastical city-state"* (geography, T9, which has wood enough, `works_needs.dwelling`). The Cardinal
   # of Temperance is the master (the Four-Cardinal structure, `offices.yaml`). Precedent: `works_dwelling_court` above.
   - {id: works_dwelling_himmelenger, kind: works, plan: dwelling, at: {hearth: "S-036:cathedral"},
      rung: {settlement: "S-036"}, master: off_cardinal_temperance, terms: 3}
