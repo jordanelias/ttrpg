@@ -344,7 +344,8 @@ def test_only_shock_horse_draws_the_will_check_into_a_set_wall():
 
 def test_men_marching_abreast_on_a_narrower_enemy_reach_him():
     """Game-state, lane mass_battle, ~2 s. Four bodies of heavy foot side by side march on one narrower body that stands its ground: turning toward it they shoulder together, and they still strike it about when one of
-    them marching alone does. Falsifier: they come to a stand short of the enemy, each stopping his neighbour's whole step (until 2026-12-28 these four had struck nobody by tick 90)."""
+    them marching alone does; halfway there they still stand in one line, each on its own ground. Falsifier: they come to a stand short of the enemy, each stopping his neighbour's whole step (until 2026-12-28 these four
+    had struck nobody by tick 90), or the wings cut in and come up behind the centre."""
     from modules.mass_battle import orchestration
     from modules.mass_battle.hierarchy.units import Army, Unit
 
@@ -354,14 +355,19 @@ def test_men_marching_abreast_on_a_narrower_enemy_reach_him():
         a, b = (Army(name=n, faction=n, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=u, dr=1)
                 for n, u in (('A', [body(2000, (225, c), -1, 'balanced', 10, 2) for c in cols]), ('B', [body(600, (190, 190), 1, 'hold', 6, 1)])))
         with rngsource.using(_draw.seeded(_draw.H2('abreast', 1))):
+            began, halfway = [u.centroid() for u in a.units], None
             for t in range(1, 73):
                 orchestration.run_battle(a, b, max_ticks=1)
+                if t == 18:
+                    halfway = [u.centroid() for u in a.units]
                 if b.units[0].halted_cells:
-                    return t
-        return None
-    alone, abreast = arrives((190,)), arrives((175, 185, 195, 205))
-    print(f'\nfirst blow: one body at tick {alone}, four abreast at tick {abreast}')
+                    return t, began, halfway
+        return None, began, halfway
+    (alone, _b, _h), (abreast, began, halfway) = arrives((190,)), arrives((175, 185, 195, 205))
+    print(f'\nfirst blow: one body at tick {alone}, four abreast at tick {abreast}; halfway they stand at {halfway}')
     assert alone is not None and abreast is not None and abreast <= alone * 1.25
+    rows = [r for r, _c in halfway]
+    assert max(rows) - min(rows) < 1 and all(abs(now - then) < 1 for (_r, now), (_q, then) in zip(halfway, began)), 'the line broke up on the march'
 
 
 def test_a_storm_is_fought_with_one_hand_until_there_is_a_breach():

@@ -1347,13 +1347,17 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # a per-cell goal is neither needed nor coherent here (same reasoning as this method's docstring).
         # Requires a genuine whole-body overhang, so a body with any file inside the enemy frontage is
         # untouched — INERT for every head-on matchup.
+        # It marches on with its line until that enemy lies more to its side than ahead, and turns in then: a wing that cut in from
+        # the start of the march came up behind its own centre, not on the enemy's flank.
         if MB_WHEEL:
             _e_cols = [ec for (_er, ec) in enemy_cells]
             _emin, _emax = min(_e_cols), max(_e_cols)
             _my = [mc for (_mr, mc) in self.cells()] if hasattr(self, '_node_pos') else []
             if _my and (max(_my) < _emin or min(_my) > _emax):
                 _ar, _ac = self._node_anchor
-                return min(enemy_cells, key=lambda e: (e[0] - _ar) ** 2 + (e[1] - _ac) ** 2)
+                _er, _ec = min(enemy_cells, key=lambda e: (e[0] - _ar) ** 2 + (e[1] - _ac) ** 2)
+                if abs(_ec - _ac) >= abs(_er - _ar):
+                    return _er, _ec
         return None
 
     def _envelop_goal(self, enemy_cells):
