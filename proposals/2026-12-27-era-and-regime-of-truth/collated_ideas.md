@@ -80,3 +80,11 @@ To be answered directly by the adjudicator, keeping separate: better weighting, 
 2. The game cannot end while a principal tenet is held shut by force against most of those ruled.
 3. The era works only from what is public and what is carried to people: no adding up of private convictions, no unseen pressure inside a choice. [Assumption: town crowds are counted.]
 - "pull existing code about these systems as well as character decision making / have Fable interrogate these based upon the work from this session in order to figure out how to rewrite code accordingly for the game so that we achieve the narrative influences we are desiring"
+- On the code rewrite: "work from Fable unified" (the unified account is the specification the code is judged against).
+- On the code rewrite: "Ensure all directions for code applicability, ensure you are using regime of truth definition as driver and our era definition"
+- On the code rewrite: "Ensure you are correctly calling for all the strife cards to be built"
+- On cards: "cards can occur once thresholds are hit, and these thresholds are summed game states. not sure how they're calculated but vectors would help for that probably but it'd also be about overall intensities idk"
+- "point is cards are ways to harness many things based upon a threshold being hit such that a locus is triggered and orients the world accoridngly to produce a narrative happening by card"
+- On cards: "existing plan for how to fire should be logic tested against my proposal"
+- Standing ruling: "if I overcomplicate when it can occur more easily for same results then go simple"
+- Standing ruling, general: "that's a standing rule in general: build as small and simple as possible without losing robustness"

@@ -52,7 +52,7 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QU
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
@@ -64,7 +64,7 @@ from ..state.carriers import Claim, Event, Said
 from ..state import ledgers
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
-from .post import Post, deliver, road_of, send
+from .post import BY_NEWS, Post, deliver, road_of, send
 from .resolve import _milli
 from .sides import bargained_with
 from ..seam.wrappers.sigma import bench_reading, topic_of
@@ -816,7 +816,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # holds what he was told, and that deposit stays the told channel's (the source's "a telling ... is unchanged"). At `off`, `noticed` is empty and the fan is untouched.
     noticed: dict = {}
     notice_trail: dict = {}
-    missed: list = []                # v17 M.D2: whom the draw took out of the fan
+    missed_deed: set = set()      # (person, Event id) told of a realm deed they did not notice
     if notice_arm:
         drawn = []
         for pid, e, ch in fan:
@@ -825,8 +825,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
                 drawn.append((pid, e, ch))
-            else:
-                missed.append((pid, e, ch))
+            elif realm_news(e.kind):            # NEWS (v19): who missed the deed still hears it in their town, as news and not as something seen
+                del noticed[(pid, e.id)]
+                notice_trail.pop((pid, e.id), None)
+                missed_deed.add((pid, e.id))
+                drawn.append((pid, e, BY_NEWS))
         fan = drawn
     # (this count is the FAN alone: IN-22's purview extension below appends after it)
     TRACE.decision(f"fan-out over {n_handed} events -> {len(fan)} deposits", "S28/S61",
@@ -915,7 +918,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         shown = shown_terms(w, e, pid, mode)
         if HAND_TERM in TERMS_SUPPLIED_BY[_ch] and HAND_TERM not in shown:
             hand_masked.add((pid, e.id))
-        subj = seen_subject(w, e, pid, mode)
+        subj = None if (pid, e.id) in missed_deed else seen_subject(w, e, pid, mode)
         seen_by[(pid, e.id)] = (None if subj is None
                                 else (subj, seen_showing(w, e, self.act_of.get(e.id), pid,
                                                          shown - (frozenset((HAND_TERM,)) if noticed.get((pid, e.id)) == NOTICE_PARTIAL else frozenset()))))
@@ -1088,25 +1091,20 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # brings joins it, dated the day it came. A letter shows nobody the deed, so its reader holds no `seen` claim. Not under `total`, where everyone learns everything at once.
     post = Post([], [], [], {})
     if mode != "total":
-        fan = send(self, token, fan, missed, {eid: [(rec, proclaimed(rec, made_by.get(rec.id))) for _h, rec in held_by.values()] for eid, held_by in newly_held.items()}, DELIVERY_CHANNEL,
+        fan = send(self, token, fan, {eid: [(rec, proclaimed(rec, made_by.get(rec.id))) for _h, rec in held_by.values()] for eid, held_by in newly_held.items()}, DELIVERY_CHANNEL,
                    taken, forestalled)
         post = deliver(self, token, stretch_days(w.fixtures, self.lap)[1])
         taken.update(post.taken)
-        late = [e for _pid, e, _ch in post.read + post.news if e.id not in newly_held]
+        late = list({e.id: e for _pid, e, _ch in post.read + post.news if e.id not in newly_held}.values())
         self.act_of.update((e.id, act) for e in late if e.id not in self.act_of and (act := causing_act(w, e)) is not None)          # a game resumed since it was written
         for eid, (held_by, news) in _holders_by(w, late, None).items():
             newly_held[eid], holders[eid] = held_by, (held_by, news)
             made_by.update((rid, world_q.minting_verb(w, rid)) for rid, (_h, rec) in held_by.items() if rec.kind in READ_TO_ADDRESSEE or rec.kind in PROCLAIMED)
-        for n, (pid, e, ch) in enumerate(post.read + post.news):
-            band = notice(w, pid, e, ch, notice_trail) if notice_arm and n >= len(post.read) else None      # a man reads what is sent to him; the town's news he may miss, as when it was near
-            noticed.pop((pid, e.id), None)          # what he drew on the day it was written, if he did, was for the room
-            if band is None:
-                notice_trail.pop((pid, e.id), None)
-            else:
-                noticed[(pid, e.id)] = band
-            if band != NOTICE_FAILURE:
-                seen_by.pop((pid, e.id), None)
-                fan.append((pid, e, ch))
+        for pid, e, ch in post.read + post.news:      # what is sent to them is read, and the town's news is told: neither is drawn for
+            noticed.pop((pid, e.id), None)          # what they drew on the day it was written, if they did, was for the room
+            notice_trail.pop((pid, e.id), None)
+            seen_by.pop((pid, e.id), None)
+            fan.append((pid, e, ch))
     cited = set()      # what a paper or a case rests on, read for the cap at the end of this step
     terms_stem = RECORD_CONTENT.get("predicate")
     for r in w.records.values():
@@ -1238,12 +1236,14 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # B11.58 (CP-T06-09): a channel that shows `who` files a covered deed under the actor, not the alias (`deposit_anchor`).
         # B11.66: A PARTIAL NOTICE KEEPS THE DEED AND NOT THE HAND (`_found_claims`' Partial shape): the anchor is not filed under the actor and the claim about the anchor is dropped.
         # v12 B26.15: AND A CHANNEL WHOSE OWN MASK WITHHELD THE HAND (`hand_masked`, above) keeps the deed and not the hand, the same shape.
-        masked = noticed.get((pid, e.id)) == NOTICE_PARTIAL or (pid, e.id) in hand_masked
+        masked = (noticed.get((pid, e.id)) == NOTICE_PARTIAL and not realm_news(e.kind)) or (pid, e.id) in hand_masked      # what the realm is told names its doer, to a half-notice too
         hand_seen = HAND_TERM in TERMS_SUPPLIED_BY[channel] and not masked
         subjects = (() if only is not None or e.kind in UNDEPOSITED_KINDS else
                     claim_subjects(w, e, claim_rule, act_refs(self.act_of.get(e.id)), deposit_anchor(w, e, hand_seen)))
         if masked:
             subjects = non_anchor_subjects(subjects, anchor_of(w, e))
+        if mode != "total":      # the control tells every person the same thing
+            subjects = released_as_heard(w, p, e, subjects)
         for n, subj in enumerate(subjects):
             if ungraded and not (doer == pid and e.kind in WRIT_ANSWERED_KINDS) and _holds_live(w, p, subj, e.kind, True):      # ED-FA-0059: his own answer is kept though he saw another's
                 continue
