@@ -229,6 +229,8 @@ ISSUER_SEAT_KEY = "issuer_seat"
 #: HEAR/2: the key a judge's act carries the paper he chose to rule on under (`Question.hearings`), on the Act's payload: a docket holds a MAN, so without it a charge that displaced his request took the ruling
 #: meant for the request (`loop/effects_information.py::_eff_determine`). No binding and no part of the act's id.
 HEARING_KEY = "hearing"
+#: ED-SC-0105: the key a judge's act carries where only the brought case before them let the duty rule form it; `_eff_determine` then asks that the matter was spoken to. No binding and no part of the act's id.
+BROUGHT_KEY = "brought_case"
 
 REQUIREMENT_TYPES: dict = {}
 

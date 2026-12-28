@@ -384,18 +384,6 @@
             "consequence": 1.0,
             "authority": 1.0,
             "solidarity": 1.0
-          },
-          "age_of_faith": {
-            "evidence": 1.0,
-            "consequence": 0.8,
-            "authority": 1.4,
-            "solidarity": 1.0
-          },
-          "mercantile": {
-            "evidence": 1.0,
-            "consequence": 1.4,
-            "authority": 0.8,
-            "solidarity": 1.0
           }
         },
         "constitutions": {
@@ -484,19 +472,12 @@
             "unrest": 0.75,
             "gravity": 0.25,
             "care_want": 0.3
-          },
-          "schism": {
-            "turns": 0,
-            "unrest": 0.25,
-            "gravity": 0.5,
-            "care_want": 0
           }
         },
         "strife_of": {
           "civil_war": "war",
           "foreign_war": "war",
-          "dearth": "famine",
-          "schism": "schism"
+          "dearth": "famine"
         }
       },
       "disposal": {
@@ -854,7 +835,6 @@
             "oath",
             "debt",
             "rumour",
-            "state_of_realm",
             "construal"
           ],
           "disposes": "none",
@@ -898,7 +878,6 @@
           "admits": [
             "deed",
             "rumour",
-            "state_of_realm",
             "oath"
           ],
           "disposes": "none",
@@ -1752,6 +1731,98 @@
                   "stewardship": 0.4
                 },
                 "source": "deck/grievance.yaml card_old_forgery. [ASSUMPTION; Jordan to correct]"
+              }
+            }
+          ]
+        },
+        {
+          "id": "card_family_taken",
+          "family": "grievance",
+          "text": "five years ago the Church's officers took an Einhir family from a forest hamlet, and nobody was told what became of them",
+          "source": "content/02_cards.md 1.3, The family from Skogheim (ED-WR-0106). [ASSUMPTION; Jordan to correct]",
+          "effects": [
+            {
+              "kind": "seed_fact",
+              "holders": [
+                "NPC-073"
+              ],
+              "subject": "p_npc_004",
+              "predicate": "took_the_family_of_skogheim",
+              "value": "without_a_judge"
+            },
+            {
+              "kind": "seed_fact",
+              "holders": [
+                "NPC-004"
+              ],
+              "subject": "p_npc_004",
+              "predicate": "took_the_family_of_skogheim",
+              "value": "on_a_sworn_charge"
+            },
+            {
+              "kind": "goal",
+              "goal": {
+                "id": "goal_grievance_family_taken",
+                "org": {
+                  "seat": "off_senior_jarl_west"
+                },
+                "text": "the Inquisitor should say where the family from Skogheim is",
+                "object": {
+                  "kind": "person",
+                  "case": "NPC-004"
+                },
+                "stance": -1,
+                "pursuits": {
+                  "family": 0.5,
+                  "justice": 0.5
+                },
+                "source": "deck/grievance.yaml card_family_taken. [ASSUMPTION; Jordan to correct]"
+              }
+            }
+          ]
+        },
+        {
+          "id": "card_whose_walls",
+          "family": "grievance",
+          "text": "the Order has held the fortress of Ehrenfeld since the Secession, and the Crown's Marshal thinks it was only lent",
+          "source": "content/02_cards.md 1.6, Whose walls (ED-WR-0106). [ASSUMPTION; Jordan to correct]",
+          "effects": [
+            {
+              "kind": "seed_fact",
+              "holders": [
+                "NPC-036"
+              ],
+              "subject": "p_npc_070",
+              "predicate": "keeps_ehrenfeld",
+              "value": "on_loan_from_the_crown"
+            },
+            {
+              "kind": "seed_fact",
+              "holders": [
+                "NPC-070"
+              ],
+              "subject": "p_npc_070",
+              "predicate": "keeps_ehrenfeld",
+              "value": "by_right_of_the_oath"
+            },
+            {
+              "kind": "goal",
+              "goal": {
+                "id": "goal_grievance_whose_walls",
+                "org": {
+                  "seat": "off_royal_marshal"
+                },
+                "text": "the Crown should command its own fortress",
+                "object": {
+                  "kind": "person",
+                  "case": "NPC-070"
+                },
+                "stance": -1,
+                "pursuits": {
+                  "stability": 0.5,
+                  "honour": 0.5
+                },
+                "source": "deck/grievance.yaml card_whose_walls. [ASSUMPTION; Jordan to correct]"
               }
             }
           ]
@@ -6186,7 +6257,15 @@
           "compatible_with": {},
           "creed": {
             "mood": "OUGHT",
-            "predicate": "carries the creed of"
+            "predicate": "carries the creed of",
+            "poles": {
+              "Church of Solmund": {
+                "solmund_orthodoxy": 1
+              },
+              "Restoration Movement": {
+                "einhir_restoration": 1
+              }
+            }
           }
         },
         "role_templates": {
@@ -6718,7 +6797,7 @@
         },
         "filing_verbs": {
           "source": "B24.25 (EVID_B \"Exact edits\" 4, ADM edit 3): the speech that puts held items on a matter's case file.",
-          "note": "WHICH VERBS FILE THE ITEMS THEY CITE -- a list of verbs. A listed verb's act may carry `cites` (held claim ids and Record ids) and `answers` (the filed stages it answers), and `loop/resolve.py::_admits` refuses it BEFORE THE DRAW when a cite is not held, is of a kind the matter's row does not admit, or contradicts an item already standing for the citer's own side, or an answer names no filed stage of the other side (`queries/world_q.py::filings`, the one reader); the verb's effect then writes the case file's stages by the speech's own band (`queries/inputs.py`: `filed`, `excluded`, `answered`). ONE LOADER, `data/verbs.py::FILING_VERBS`, refused at import when a member names a verb the table lacks or one whose row writes no `Record.stages`. [ASSUMPTION; medium; Jordan to correct; revert: empty `values`, and no act is refused for its cites; the stage writes stay, filing nothing.]",
+          "note": "WHICH VERBS FILE THE ITEMS THEY CITE -- a list of verbs. A listed verb's act may carry `cites` (held claim ids and Record ids) and `answers` (the filed stages it answers), and `loop/resolve.py::_admits` refuses it BEFORE THE DRAW when a cite is not held, is of a kind the matter's row does not admit, or contradicts an item already standing for the citer's own side, or an answer names no filed stage of the other side (`queries/world_q.py::filings`, the one reader); the verb's effect then writes the case file's stages by the speech's own band (`queries/inputs.py`: `filed`, `answered`). ONE LOADER, `data/verbs.py::FILING_VERBS`, refused at import when a member names a verb the table lacks or one whose row writes no `Record.stages`. [ASSUMPTION; medium; Jordan to correct; revert: empty `values`, and no act is refused for its cites; the stage writes stay, filing nothing.]",
           "values": [
             "speak"
           ]
@@ -6902,6 +6981,14 @@
             "beneficiary"
           ]
         },
+        "faith_creeds": {
+          "source": "ED-WR-0117 (3); workplan v19 part 10, DIVIDED TOWNS: the faith's two rival creeds, Solmund's and the Einhir's. [PROVISIONAL, the director to correct: the faith first]",
+          "open": false,
+          "values": [
+            "solmund_orthodoxy",
+            "einhir_restoration"
+          ]
+        },
         "held_readings": {
           "source": "B38.01 (`20_NARRATIVE_A_stands_for` edit 1, ED-WR-0056): which test of a stored affiliation intensity counts as HOLDING it.",
           "note": "THE ARMS OF `Fixtures.held_reading`, read by `queries/person_q.py::stands_for`, the one owner of which affiliations a person holds for every yes-or-no question (is he commensurate with another, does his own set strain, can this act scar him, which creed can a crisis fold into). `any` is the CONTROL: every key stored above zero, the reading before this roster. `stands` is the affiliations he stands for: `conviction_stand(p, a) > 0`, an intensity above the scale's midpoint. A reading outside this set is refused where it is read, never read as `any`. [ASSUMPTION: the roster's name and shape -- basis: `stance_polarities` is the tree's form for a swept string arm; Jordan to correct.]",
@@ -7071,7 +7158,7 @@
         },
         "sickbed_verbs": {
           "source": "WOUNDS (workplan v19; decision A2, 'near death you keep to your bed'): what takes a body.",
-          "note": "BESIDE `bed_verbs` AND `journey_verbs`, WHAT A NAMED PERSON NEAR DEATH DOES NOT DO (a prisoner is not bound by this list): going and looking, taking by hand, work of the body and nursing. Everything a sick person does from a bed is left: speaking to who comes, writing, deciding, giving orders, making peace, pleading, naming an heir. [ASSUMPTION; Jordan to correct]",
+          "note": "BESIDE `bed_verbs` AND `journey_verbs`, WHAT A NAMED PERSON NEAR DEATH DOES NOT DO (a prisoner is not bound by this list): going and looking, taking by hand, work of the body and nursing. Everything a sick person does from a bed is left: speaking to who comes, writing, deciding, giving orders, making peace, pleading, naming an heir. One thing done from a bed is barred all the same: forging (FORGERY). [ASSUMPTION; Jordan to correct]",
           "values": [
             "surveil",
             "train",
@@ -7092,7 +7179,8 @@
             "restore",
             "tend",
             "destroy_record",
-            "carry"
+            "carry",
+            "forge"
           ]
         },
         "said_slants": {
@@ -7664,13 +7752,6 @@
               "bears_on": "fact"
             },
             {
-              "id": "state_of_realm",
-              "carrier": "strife_reading",
-              "brings": "anyone_in_realm",
-              "cost": "none",
-              "bears_on": "fact"
-            },
-            {
               "id": "confession",
               "carrier": "Record:confession",
               "brings": "bench_or_questioner",
@@ -8142,14 +8223,13 @@
         "era_conditions": {
           "source": "v16 B38.57 (`30_WR_A_the_era_is_a_named_period`, \"The resolution, decided\" 2): what is the matter with the realm, as the era reads it. Read by `data/rosters.py::ERA_CONDITIONS`.",
           "cite": "ED-WR-0066",
-          "note": "THE KINDS an era may hold (`queries/world_q.py::Era.conditions`): since v17 S4 the kinds of `world_q.troubles` that stood at any point inside it, `hunger` excepted. `contested`, `civil_war`, `foreign_war`, `occupation`, `dearth` and `hunger` are each read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` has none yet. `troubled` is no trouble of `troubles`: only a person's marker reads it, from their ledger (`person_q.era_known`). THE ERA ITSELF is cut by the peace rule and nothing else (`world_q._peace_cuts`): only a war ends a peace.",
+          "note": "THE KINDS an era may hold (`queries/world_q.py::Era.conditions`): since v17 S4 the kinds of `world_q.troubles` that stood at any point inside it, `hunger` excepted. `contested`, `civil_war`, `foreign_war`, `occupation`, `dearth` and `hunger` are each read by their own row of `world_q.ERA_CONDITION_READERS`. `troubled` is no trouble of `troubles`: only a person's marker reads it, from their ledger (`person_q.era_known`). THE ERA ITSELF is cut by the peace rule and nothing else (`world_q._peace_cuts`): only a war ends a peace.",
           "values": [
             "troubled",
             "contested",
             "civil_war",
             "foreign_war",
             "occupation",
-            "schism",
             "dearth",
             "hunger"
           ]
@@ -8411,11 +8491,18 @@
             "answered_by": [
               "convene"
             ],
-            "steps": 6
+            "steps": 6,
+            "narrows": true
           },
           "party": {
             "answered_by": [
               "determine"
+            ],
+            "steps": 6
+          },
+          "suit": {
+            "answered_by": [
+              "speak"
             ],
             "steps": 6
           },
@@ -11408,8 +11495,8 @@
           "small": false
         },
         "forge": {
-          "how": "alone",
-          "days": 1,
+          "how": "drafting",
+          "days": 0,
           "small": false
         },
         "forgive": {
@@ -12376,16 +12463,19 @@
             "Overwhelming": [
               "matter.determined",
               "pursuit.moved",
-              "matter.voided"
+              "matter.voided",
+              "matter.undetermined"
             ],
             "Success": [
               "matter.determined",
               "pursuit.moved",
-              "matter.voided"
+              "matter.voided",
+              "matter.undetermined"
             ],
             "Partial": [
               "matter.determined",
-              "matter.voided"
+              "matter.voided",
+              "matter.undetermined"
             ],
             "Failure": [
               "matter.undetermined",
@@ -12393,7 +12483,7 @@
               "matter.voided"
             ]
           },
-          "emits_note": "v9 SC-03b: \u00a7B.2's emissions, keyed on the ladder's own four names (`speak`'s shape). `matter.undetermined` is the Failure band's kind: the room heard the matter and did not dispose of it, which a witness reads differently from a refusal (`determine.refused`: the act never reached the contest). B27.01 (ACQ edit 1, PRES \u00a74.2): EACH FAILURE KIND IS EARNED BY ITS OWN RECEIPT, the pattern `_eff_pardon` uses for `_RESTRAINT_ENDED`: a `failed` stage that is not the file's `ballots`-th earns `matter.undetermined`; the failure that dismisses the matter (the `dismissed` stage and the docket write) earns `matter.dismissed` ALONE, so one determination is one Event. `matter.undetermined` keeps its readers (`loop/witness.py`'s keyed-kinds comment, the `deed:matter.undetermined` alignment cell, the `undeposited_kinds` note in `rosters.yaml`), and `matter.dismissed` is read where it was (`rosters.yaml` turmoil's feeder).",
+          "emits_note": "v9 SC-03b: \u00a7B.2's emissions, keyed on the ladder's own four names (`speak`'s shape). `matter.undetermined` is the Failure band's kind, and since v19 COURT that of a matter adjourned or held over at any band: the room heard the matter and did not dispose of it, which a witness reads differently from a refusal (`determine.refused`: the act never reached the contest). B27.01 (ACQ edit 1, PRES \u00a74.2): EACH FAILURE KIND IS EARNED BY ITS OWN RECEIPT, the pattern `_eff_pardon` uses for `_RESTRAINT_ENDED`: a `failed` stage that is not the file's `ballots`-th earns `matter.undetermined`; the failure that dismisses the matter (the `dismissed` stage and the docket write) earns `matter.dismissed` ALONE, so one determination is one Event. `matter.undetermined` keeps its readers (`loop/witness.py`'s keyed-kinds comment, the `deed:matter.undetermined` alignment cell, the `undeposited_kinds` note in `rosters.yaml`), and `matter.dismissed` is read where it was (`rosters.yaml` turmoil's feeder).",
           "emits_on_refusal": {
             "eligibility": [
               "determine.refused"
@@ -12788,6 +12878,7 @@
         {
           "verb": "forge",
           "public": false,
+          "regard_sign": -1,
           "difficulty": "plain",
           "difficulty_note": "B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`).",
           "capability": "copying",
@@ -12843,7 +12934,7 @@
           "counterparty": "to",
           "counterparty_note": "v12 B26.09: `to` is whom the false paper names; the fan reads it off the persons the forger knows and himself (`counterparty_may_be_self`), and the fold's counterparty clause refuses a hand-built act with none. The person named is a party, not a bystander: `epistemic.py`'s notice draw skips the person an act is aimed at (`counterparty_of(...) == pid`), as it skips the doer, so he holds the deed as the forger does and the act stays private to everyone else.",
           "counterparty_may_be_self": true,
-          "counterparty_may_be_self_note": "v12 B26.09 [ASSUMPTION; medium; Jordan to correct; revert: drop the column, and a forger forges no paper naming himself]: the forger may be the person the false paper names -- the false head of a sheet, the party of a forged writ -- `confer`'s precedent (IN-53 D2).",
+          "counterparty_may_be_self_note": "v12 B26.09 [ASSUMPTION; medium; Jordan to correct; revert: drop the column, and a forger forges no paper naming himself; since FORGERY the fan forms none (a forgery is made against someone the forger thinks ill of), so this admits a hand-built act only]: the forger may be the person the false paper names -- the false head of a sheet, the party of a forged writ -- `confer`'s precedent (IN-53 D2).",
           "emits_on_refusal": {
             "counterparty": [
               "forge.refused"
@@ -14560,7 +14651,7 @@
               }
             ]
           },
-          "requires_typed_note": "B27.01 (ACQ edit 5, PRES \u00a74.5): A SECOND CONJUNCT, `fresh`, NOTHING RE-OPENED WITHOUT SOMETHING NEW -- `relation` `fresh`, `world_q.reopening_barred`, the one owner: no case file carries a `dismissed` stage naming the matter and no `matter.lapsed` Event cites a docket item put there for it, within `docket_lapse` seasons of now. The act that carries `new_items` (held items its matter's earlier files do not carry as `filed` or `excluded`, `world_q.something_new`) is read with the conjunct waived (`loop/resolve.py::_admits`; a typed conjunct cannot ask about the act's own payload, `04` \u00a7F.24a); a computed act carries none, so a barred matter is never re-opened by computed play inside the window. THE FIRST CONJUNCT IS (B24a.04, CR-60, R-34): THE RULE IS `scope`, NOT `purview` -- `sits_over`, the bench's ground (`Office.scope_rung`), over the matter's place; a church seat's scope is the realm and its rung T9, so it opens a case on a resident outside T9 while `arrest`, `seize` and `issue` keep `purview` (`rung`) [ASSUMPTION; medium; Jordan to correct; revert: `basis: purview` here, and no `scope:` key on the church seats -- P4 Q1]. PLAN POSITION `19`: ONE CONJUNCT, `Basis` (\u00a7F.24a form 7) with the `purview` rule -- the seat exercised has purview over the place the matter is AT (`world_q.place_of`, the one owner; ruling (4), `04:330`). A cluster seat reaches nowhere and opens nothing. The matter is the act's `subject`, any id a question can be about: a person, a Record, a rung. Whether the matter is ALREADY before a room is a NEGATION the grammar cannot spell, so `_eff_open_case` declines it (`case.refused`, the `write` clause). v12 B25.09 (S2C \u00a71): A SECOND CONJUNCT, `charge` -- `own_ledger` of `subject`, `tell`'s `holds` shape: the opener's own ledger holds a claim on the party. Being NAMED is what `decision/options.py::opening_set` reads to carry `said` (the opener's own claim about the party, `person_q.said_of`, copied at CHOOSE) and to decline a Candidate with nothing to charge; `_eff_open_case` writes it on the case file under `charge`. Refused at the fold it is `case.refused` keyed `charge`. [ASSUMPTION; medium; Jordan to correct; revert: drop the conjunct and its refusal key, and the case file carries no charge.]",
+          "requires_typed_note": "B27.01 (ACQ edit 5, PRES \u00a74.5): A SECOND CONJUNCT, `fresh`, NOTHING RE-OPENED WITHOUT SOMETHING NEW -- `relation` `fresh`, `world_q.reopening_barred`, the one owner: no case file carries a `dismissed` stage naming the matter and no `matter.lapsed` Event cites a docket item put there for it, within `docket_lapse` seasons of now. The act that carries `new_items` (held items its matter's earlier files do not carry as `filed`, `world_q.something_new`) is read with the conjunct waived (`loop/resolve.py::_admits`; a typed conjunct cannot ask about the act's own payload, `04` \u00a7F.24a); a computed act carries none, so a barred matter is never re-opened by computed play inside the window. THE FIRST CONJUNCT IS (B24a.04, CR-60, R-34): THE RULE IS `scope`, NOT `purview` -- `sits_over`, the bench's ground (`Office.scope_rung`), over the matter's place; a church seat's scope is the realm and its rung T9, so it opens a case on a resident outside T9 while `arrest`, `seize` and `issue` keep `purview` (`rung`) [ASSUMPTION; medium; Jordan to correct; revert: `basis: purview` here, and no `scope:` key on the church seats -- P4 Q1]. PLAN POSITION `19`: ONE CONJUNCT, `Basis` (\u00a7F.24a form 7) with the `purview` rule -- the seat exercised has purview over the place the matter is AT (`world_q.place_of`, the one owner; ruling (4), `04:330`). A cluster seat reaches nowhere and opens nothing. The matter is the act's `subject`, any id a question can be about: a person, a Record, a rung. Whether the matter is ALREADY before a room is a NEGATION the grammar cannot spell, so `_eff_open_case` declines it (`case.refused`, the `write` clause). v12 B25.09 (S2C \u00a71): A SECOND CONJUNCT, `charge` -- `own_ledger` of `subject`, `tell`'s `holds` shape: the opener's own ledger holds a claim on the party. Being NAMED is what `decision/options.py::opening_set` reads to carry `said` (the opener's own claim about the party, `person_q.said_of`, copied at CHOOSE) and to decline a Candidate with nothing to charge; `_eff_open_case` writes it on the case file under `charge`. Refused at the fold it is `case.refused` keyed `charge`. [ASSUMPTION; medium; Jordan to correct; revert: drop the conjunct and its refusal key, and the case file carries no charge.]",
           "writes": [
             "Record.exists",
             "Record.stages",
@@ -15686,7 +15777,7 @@
           "contests": "a matter",
           "contests_note": "v9 SC-01 step 12: `04_VERBS.md` \u00a7B.1's prize, *the proceeding is ONE act at the season scale*. `rosters.yaml: contest_subsystems.prizes` carries an `a matter` row routed to the social contest scene's `social_contest` provider (ED-SC-0033 clause (2)), so a docketed `speak` resolves there. The opponent is `subject` (the row names no `counterparty:`), so the docketed matter's party stands against the speaker when it is a person, and the provider's `opposed_ob(pool_default)` stands in when it is not (`modules/social_contest/roll.py::obstacle`, under `H-213`'s ceiling since step 14). v10 CP-T05-02 (iii): `subject_may_be_self` (below) waives `opening_set`'s contested-verb decline (*a person is not his own adversary*) for this row, so a docketed party speaks to his own matter in computed play; `seam/wrappers/sigma.py::contest_input` reads no opposition for a subject who is the actor, so the plea rolls at the row's difficulty plus `opposed_ob(pool_default)` under the room's terms.",
           "subject_may_be_self": true,
-          "subject_may_be_self_note": "v10 CP-T05-02 (iii) (AM-D-02) [ASSUMPTION; medium; Jordan to correct; revert: remove the column]. THE ACCUSED ANSWERS: a person docketed, holding the docketing claim, may `speak {subject: himself}` -- the self-plea. Since v17 OFFER/5 he is offered none (a speech is formed only to cite, and a man cites nothing on his own plea, B24.27), so only a hand-built act makes one. Waives `decision/options.py::opening_set`'s self-subject decline for this row alone (the loader admits the column only on a row contested against its subject, `VerbRow.opponent_operand() == 'subject'`). It is NOT `counterparty_may_be_self` (`confer`), which waives the counterparty operand's self-exclusion. A DECLARED MOVER of every world in which a docketed party is offered his own matter.",
+          "subject_may_be_self_note": "v10 CP-T05-02 (iii) (AM-D-02) [ASSUMPTION; medium; Jordan to correct; revert: remove the column]. THE ACCUSED ANSWERS: a person docketed, holding the docketing claim, may `speak {subject: himself}` -- the self-plea. Since v17 OFFER/5 he is offered none (a speech is formed only to cite, and a man cites nothing on his own plea, B24.27), so only a hand-built act made one. v19 COURT: an accused now cites papers on their own plea. Waives `decision/options.py::opening_set`'s self-subject decline for this row alone (the loader admits the column only on a row contested against its subject, `VerbRow.opponent_operand() == 'subject'`). It is NOT `counterparty_may_be_self` (`confer`), which waives the counterparty operand's self-exclusion. A DECLARED MOVER of every world in which a docketed party is offered his own matter.",
           "writes": {
             "Overwhelming": [
               "Record.stages"
@@ -15701,7 +15792,7 @@
               "Record.stages"
             ]
           },
-          "writes_note": "B24.25 (EVID_B edit 4 with ADM edit 3; `loop/effects_information.py::_eff_speak`): `Record.stages` AT ALL FOUR BANDS, because the band that decides a citing speech's items is its own, and `Failure` writes the `excluded` stage. The speech files what it cites on the matter's case file by its band: `Failure` an `excluded` stage and no exhibit, `Partial` a `filed` stage at the half weight `task_fraction` gives that band, `Success` one at its derived weight, `Overwhelming` one at its derived weight with the first-heard mark; an `answers` act adds an `answered` stage naming the band it drew (`queries/inputs.py` owns the shapes). A speech that cites and answers nothing, or whose matter has no case file, writes nothing: `rosters.yaml: write_optional` lists the verb, so the decline is answered by the band's own kind and not refused. The two stances' writes below are STILL NOT BUILT, as the older note says. OLDER NOTE, KEPT: \u26a0 EMPTY AT EVERY BAND, AND THE DESIGN'S ROW IS NOT, SO THIS WAS A STOP, NOT A READING (v9 SC-01 step 12; the measurement is `hole_register.yaml` `H-63`'s step-12 clause). `04_VERBS.md` \u00a7B.1 writes `Person.stance` on `Overwhelming`/`Success`/`Failure` (the SPEAKER's own, (ix)) and `DocketItem.matter` on `Partial` (*the docket grows*, (vii)). NEITHER IS BUILT: (1) the stance write names no VALUE -- no referent, sign or weight (`H-63`: Part E names the cell, never the value; `march`'s `(faction, -1.0, w)` rows are a different act's); (2) `Partial`'s append has NO CARRIER the gate can receipt -- `World.docket` is a SEQUENCE with no `get()` (`state/gate.py`), and `Partial` writes nothing else to ride on -- and no operand names WHAT is docketed (*the speaker's operand*, `21_RECONCILIATION.md:576`). Building three bands' writes and not the fourth would make `Partial` the empty middle band \u00a7B.1 (vii) rejects, so all four write nothing, `tell`'s precedent (a contest whose product is a deposit at WITNESS), and `_eff_speak` does not exist (the plan builds it only for a non-empty `writes:`). Each band still leaves the room in a different place: what it emits is witnessed, so hearers hold which way the matter went. Revert: the row before SC-01 step 12 (above).",
+          "writes_note": "B24.25 (EVID_B edit 4 with ADM edit 3; `loop/effects_information.py::_eff_speak`): `Record.stages` AT ALL FOUR BANDS, because the band that decides a citing speech's items is its own. The speech files what it cites on the matter's case file by its band: `Failure` files nothing and throws nothing out (v19 COURT; a party citing a true paper never draws it, `world_q.speech_band`), `Partial` a `filed` stage at the half weight `task_fraction` gives that band, `Success` one at its derived weight, `Overwhelming` one at its derived weight with the first-heard mark; an `answers` act adds an `answered` stage naming the band it drew (`queries/inputs.py` owns the shapes). A speech that cites and answers nothing, or whose matter has no case file, writes nothing: `rosters.yaml: write_optional` lists the verb, so the decline is answered by the band's own kind and not refused. The two stances' writes below are STILL NOT BUILT, as the older note says. OLDER NOTE, KEPT: \u26a0 EMPTY AT EVERY BAND, AND THE DESIGN'S ROW IS NOT, SO THIS WAS A STOP, NOT A READING (v9 SC-01 step 12; the measurement is `hole_register.yaml` `H-63`'s step-12 clause). `04_VERBS.md` \u00a7B.1 writes `Person.stance` on `Overwhelming`/`Success`/`Failure` (the SPEAKER's own, (ix)) and `DocketItem.matter` on `Partial` (*the docket grows*, (vii)). NEITHER IS BUILT: (1) the stance write names no VALUE -- no referent, sign or weight (`H-63`: Part E names the cell, never the value; `march`'s `(faction, -1.0, w)` rows are a different act's); (2) `Partial`'s append has NO CARRIER the gate can receipt -- `World.docket` is a SEQUENCE with no `get()` (`state/gate.py`), and `Partial` writes nothing else to ride on -- and no operand names WHAT is docketed (*the speaker's operand*, `21_RECONCILIATION.md:576`). Building three bands' writes and not the fourth would make `Partial` the empty middle band \u00a7B.1 (vii) rejects, so all four write nothing, `tell`'s precedent (a contest whose product is a deposit at WITNESS), and `_eff_speak` does not exist (the plan builds it only for a non-empty `writes:`). Each band still leaves the room in a different place: what it emits is witnessed, so hearers hold which way the matter went. Revert: the row before SC-01 step 12 (above).",
           "emits": {
             "Overwhelming": [
               "matter.carried"
@@ -17469,11 +17560,12 @@
           "kind": "Date",
           "field": "due_at",
           "steps": [
-            "RES"
+            "RES",
+            "ENC"
           ],
           "class": "ACTS",
           "social": "true",
-          "by": "W2 -- CAL struck. `due_at` is written ONLY by `convene`, which is an act (Part E), and V2 marked the row `true at RES` on a column L4 calls a STATIC SCHEMA COLUMN. A per-step `social:` is not a static column",
+          "by": "W2 -- CAL struck. `due_at` is written ONLY by acts: `convene` (Part E), and `determine` adjourning at ENCOUNTER (v19 COURT, `_held_over`). V2 marked the row `true at RES` on a column L4 calls a STATIC SCHEMA COLUMN. A per-step `social:` is not a static column",
           "emits": "`date.scheduled`"
         },
         {

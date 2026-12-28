@@ -15,6 +15,7 @@ from ..queries import world_q
 from ..queries.person_q import said_of
 from ..state.carriers import Act, Claim, Said
 from .test_playable_inquiry import _look
+from ._forgery_use import give_a_use
 
 pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
@@ -207,19 +208,19 @@ def test_a_forge_copies_a_held_paper_and_lies_about_the_one_key_it_names():
     assert [e.kind for e in _look(w, d, Act(id="fg", actor=WRITER, verb="forge", payload={"subject": "rec:txt", "to": READER}), "Success")] == ["forge.refused"]
 
 
-def test_forge_forms_only_on_a_held_paper_naming_a_person_he_knows_or_himself():
-    """A holder of a forgeable paper is offered `forge` on it, one Candidate per person his ledger names and one with himself as the name, and on no paper he
-    does not hold; the paper is stamped `Paper` and not `Record`, so `comply` is not offered his held writ. CONTROL: the same world with the paper held by
+def test_forge_forms_only_on_a_held_paper_naming_a_person_he_thinks_ill_of():
+    """A holder of a forgeable paper with a use for it (FORGERY) is offered `forge` on it, one Candidate per person he thinks ill of, to be shown to an office
+    holder he sees here, and on no paper he does not hold; the paper is stamped `Paper` and not `Record`, so `comply` is not offered his held writ. CONTROL: the same world with the paper held by
     another forms no `forge` for him."""
     from ..decision.options import opening_set
     from ..state.carriers import Question, View
     w = P.tiny_world()
     rid, _ = _plant_paper(w, "dispensation")
-    w.persons[WRITER].ledger.append(Claim("c_knows_reader", WRITER, READER, "exists:Person", 1, 0, "firsthand", 90, "own"))
+    give_a_use(w, WRITER, READER, "p_high")
     qs = world_q.questions_for(w, w.persons[WRITER])
     assert any((rid, "Paper") in q.classes for q in qs) and not any((rid, "Record") in q.classes for q in qs), [q.classes for q in qs]
     forged = [c.operands for q in qs for c in opening_set(w.persons[WRITER], View(WRITER, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "forge"]
-    assert {o["to"] for o in forged} == {READER, WRITER} and all(o["subject"] == rid for o in forged), forged
+    assert {(o["to"], o["show"]) for o in forged} == {(READER, "p_high")} and all(o["subject"] == rid for o in forged), forged
     w2 = P.tiny_world()
     _plant_paper(w2, "dispensation", holder=READER)
     assert not any(("rec:paper_dispensation", "Paper") in q.classes for q in world_q.questions_for(w2, w2.persons[WRITER]))

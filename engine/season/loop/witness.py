@@ -137,15 +137,10 @@ def letter_taker(w, sender: str, addressee: str, rid: str, ends: Optional[tuple]
     found = world_q.route(w, a, b) if a and b else None
     if not found or not found[0]:
         return None
-    ours = world_q.faction_of(w, sender)
-    for place in found[0]:
-        held = world_q.governing_hold(w, place)
-        holder = held.subject if held is not None else None
-        theirs = world_q.faction_holding(w, holder) if holder in w.persons and holder not in (sender, addressee) else None
-        if ours and theirs and world_q.at_war(w, ours, theirs):
-            taken = draw_factory(w.world_seed, lambda: w.tick)(sender, f"intercept:{rid}").random() < chance
-            return holder if taken else None
-    return None
+    holder = world_q.enemy_on_road(w, sender, found[0], (sender, addressee))
+    if holder is None:
+        return None
+    return holder if draw_factory(w.world_seed, lambda: w.tick)(sender, f"intercept:{rid}").random() < chance else None
 
 
 def _sent_terms(rec, verb) -> bool:

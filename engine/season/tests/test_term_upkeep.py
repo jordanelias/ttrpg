@@ -290,6 +290,11 @@ def test_17b_a_payment_covers_as_many_as_it_pays_for_soonest_maturing_first():
     _pay(w, d, "token")
     assert [_edge(w, p).term.declared_by for p in ("p_low", "p_mid")] == ["token", "token"]
 
+    w, d = _both_obliged(oblige_term=4)          # v19 COURT: a sentence beside an oath is one man to pay, not two
+    w.add_tenure(Tenure("t_sentence", "p_low", SEAT, "oblige", since=0, term=Term(4, "ob_low"), payload={"determined_by": "ob_low"}))
+    _pay(w, d, "both", amount=2)
+    assert [t.term.declared_by for t in w.tenures if t.kind == "oblige"] == ["both"] * 3
+
 
 def test_17b_a_declared_upkeep_is_what_a_payment_is_counted_against():
     """`Office.upkeep` read, not the fixture, when the seat declares one: at `3`, two units renew

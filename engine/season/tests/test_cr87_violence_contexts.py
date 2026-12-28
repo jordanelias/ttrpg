@@ -251,6 +251,7 @@ def test_the_dispute_is_a_world_only_stem_answered_off_the_actors_own_judgement(
     assert rd.read(B, f"dispute:{A}") is False, "no deed claim of B's: no dispute"
     assert rd.read(B, f"dispute:{B}") is world_q.UNKNOWN, "the stem is asked of the actor's own ledger only"
     p = w.persons[A]
+    p.ledger.append(Claim("c_at", A, A, "fight.declared", True, 0, "firsthand", 100, "own"))     # it was done to him (part 11 §2 step 6: a challenge needs a wrong done to him or his)
     p.ledger.append(Claim("c_deed", A, B, "fight.declared", True, 0, "firsthand", 100, "own"))
     p.pursuits = {"honour": 1.0}
     assert rd.read(B, f"dispute:{A}") is False
@@ -454,6 +455,7 @@ def _enmity_fights(w, q) -> list:
 def _dispute(w) -> None:
     """A wrong B did A, by A's own pursuits (`test_the_dispute_is_a_world_only_stem_answered_off_the_actors_own_judgement`'s deed)."""
     p = w.persons[A]
+    p.ledger.append(Claim("c_b3713_at", A, A, "fight.declared", True, 0, "firsthand", 100, "own"))     # it was done to him (part 11 §2 step 6)
     p.ledger.append(Claim("c_b3713_deed", A, B, "fight.declared", True, 0, "firsthand", 100, "own"))
     p.pursuits = {"liberty": 1.0}
 

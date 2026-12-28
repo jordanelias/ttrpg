@@ -2896,6 +2896,7 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
         "compliance.deferred", "compliance.failed", "defiance.failed", "citation.lapsed", "terms.declined",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
         "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined",
+            "terms.declined",        # v19 DECLINE: an offer turned down in writing is no defiance: its three cells are 0.0
             "person.taken"}, (       # WOUNDS: its three cells are 0.0: being taken is no deed of the one taken
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
@@ -3335,7 +3336,7 @@ def test_w9_check3_every_fixture_read_resolves_to_a_register_site():
         "Each is a number the instrument supplied and no row declared, which is `G1`.")
 
 
-def test_w9_check4b_she_returned_at_most_budget_scenes():
+def test_w9_check4b_she_returned_at_most_budget_scenes(monkeypatch):
     """§6.3 check 4b *(added by Jordan's 2026-09-02 ruling)*: **Carin returned at most `budget`
     SCENES**, and each scene's interaction count was checked against the **swept** bound rather
     than a constant.
@@ -3359,6 +3360,18 @@ def test_w9_check4b_she_returned_at_most_budget_scenes():
     # [GROUNDED: measured 2026-09-29 -- `HL.run(seasons=1, seed=0)["acts"]` is 16 (Carin 9, Bailiff
     # 7 by `Act.actor`), both individually within `scene_budget(5) x interactions_per_scene(3) = 15`]
     # v17 M.C: the five are the meetings and fights she STARTS; what she writes and her own business spend a second five and her days.
+    # v19 OFFICIALS (part 11 §2 step 6): she meets the Bailiff by calling him out, and a challenge needs a wrong done to her. What she held against him (a thing he uttered) touched
+    # nobody, so one that did is planted: he declared a fight at her.
+    build = HL.build_world
+
+    def wronged(*read, **kw):
+        world = build(*read, **kw)
+        her = world.persons[HL.CARIN]
+        for n, who in enumerate((HL.BAILIFF, HL.CARIN)):
+            her.ledger.append(Claim(f"c_4b_{n}", HL.CARIN, who, "fight.declared", True, world.tick, "firsthand", 100, "own"))
+        return world
+
+    monkeypatch.setattr(HL, "build_world", wronged)
     out = HL.run(seasons=1, seed=0)
     hers = [sc for sc in out["world"].acts.scenes() if sc.actor == HL.CARIN]
     assert 1 <= sum(sc.met for sc in hers) <= b and sum(sc.wrote for sc in hers) <= w.fixtures.get("written_budget"), [(sc.met, sc.wrote) for sc in hers]
@@ -4520,6 +4533,7 @@ def test_the_governance_slice_executes_and_a_binding_decision_reaches_a_rung():
     w.offices["off_dicastery"].rung = "S"
 
     made = []
+    w.docket.append({"date": None, "matter": "p_low", "arrangement": None, "petition": None})          # v19 COURT: a court is called only where something waits
 
     def choose(p, v, s, ask_budget):
         if p.id != duke or made:
@@ -4943,8 +4957,9 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # CP-T01-05 (`npc_effort`, shipped on): `effort` is `said`'s case -- a payload key the chooser forms (`choose.settle_efforts`), read by the roll alone
     # (`state/carriers.py::effort_of`), bound by no cell and dropped by `binding_of` (outside `requires_operands`).
     from ..state.carriers import EFFORT
+    from ..data.rosters import SHOWN_KEY     # FORGERY: who a forged paper is to be handed to
     from ..data.rosters import FORM_KEY      # v12 B32.05: `form` is a `choice_sourced` key whose range is filtered per Candidate (`options.py::_form_fan`), read by the mint alone, dropped by `binding_of`
-    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY, MOOD_OPERAND, TOPIC_OPERAND, EFFORT, FORM_KEY}
+    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY, MOOD_OPERAND, TOPIC_OPERAND, EFFORT, FORM_KEY, SHOWN_KEY}
     carried = {k for a in minted for k in (a.payload or {})}
     assert carried <= set(REQUIRES_OPERANDS) | carry_ok | set(CHOICE_RANGES), (
         f"a minted act carries "
@@ -7475,6 +7490,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # declined at formation for a man who holds none): one deed claim his own pursuits judge against its doer, the
     # `test_b11a_duel_reach._grievance` shape, so `challenge` stays in the walk instead of sitting in `WALK_EXCLUDES`.
     p.ledger.append(Claim("c_wc_deed", p.id, "p_mid", "fight.declared", True, 0, "firsthand", 100, "own"))
+    p.ledger.append(Claim("c_wc_deed_to", p.id, p.id, "fight.declared", True, 0, "firsthand", 100, "own"))     # it was done to him (part 11 §2 step 6: a challenge needs a wrong done to him or his)
     p.pursuits = {"liberty": 1.0}
     # v12 B25.05: AND `p_mid` RIDES AS A `Complaint` AND `p_high` AS A `Governor`, for `petition` (formed only on a `Complaint` since that item, its `to`
     # fanned over the `Governor`s) on REM-24's ground: without them `petition` drops out of `cands`.
@@ -7654,6 +7670,8 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # v9 IN-26: THE HELD WALK, at the sink arm (`withheld_verbs` empty) with a document in `p_low`'s hand,
     # so every row asking `held_by` forms on it and its two bindings are compared, not vacuously.
     _hold_document(w, p, "petition", {"terms": "p_mid", "to": "p_mid", "from": "Hh"}, rec_id="rec_wc_held")
+    from ._forgery_use import give_a_use
+    give_a_use(w, p.id, "p_mid", "p_high")          # FORGERY: `forge` forms only for a use, on the held paper
     sink = w.fixtures.sweep("withheld_verbs", ())
     # B11 lane A: `carry`, `found` and `build` ask `held_by` of their subject and form only on a `Record`-classed referent, so the
     # held document rides as that class too (the sub-kind rule is emptied for this walk, above).

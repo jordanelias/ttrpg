@@ -26,11 +26,11 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Mapping, NamedTuple, Optional
 
-from ..data.days import MET, WROTE
+from ..data.days import DRAFT, MET, WROTE
 from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX
-from ..data.rosters import (
+from ..data.rosters import (SHOWN_KEY, 
     BINDS_BASES, CONFERRAL_BASES, DETAIN_KIND, QUESTION_OWN_CLASSES, QUESTION_SOURCES, RECORD_KIND_KEYS, RECORD_KIND_OPTIONAL, RECORD_KINDS,
     REFERENT_CLASSES, REMIT_ACTS, REVOCATION_BASES, RUNG_KINDS, office_faction, require_member,
     title_domain,
@@ -751,7 +751,7 @@ class Scene:
         ONE ACT FILLS NO SLOT (v19 AGREEMENTS; Jordan's `ED-IN-0600`, paperwork must not use up what a scene has): the maker's hand-over of a paper drawn earlier in this same
         scene, to a party of that paper (`choose.py::pack_scenes` packs it only in a meeting with them) -- a `delivery_sourced` act, at no effort, whose paper is `rec:<id>` of a
         `terms_drafted` act here, once a paper. It is the end of drawing it, not a further thing done; every other `give` fills its slot."""
-        drawn = {f"rec:{a.id}": (a.payload or {}).get("to") for a in self.acts if a.verb in TERMS_DRAFTED}
+        drawn = {f"rec:{a.id}": (a.payload or {}).get(SHOWN_KEY if a.form == DRAFT else "to") for a in self.acts if a.verb in TERMS_DRAFTED or a.form == DRAFT}
         filled = 0
         for a in self.acts:
             d = a.payload if isinstance(a.payload, dict) else {}
@@ -770,7 +770,7 @@ class Scene:
     @property
     def wrote(self) -> int:
         """v17 M.C: the written pieces it spends of his five: one per act that is one. An order and a first reply are none."""
-        return sum(1 for a in self.acts if a.form == WROTE)
+        return sum(1 for a in self.acts if a.form in (WROTE, DRAFT))     # FORGERY: a drafted paper is one of his five too
 
     @property
     def spends(self) -> dict:
@@ -1257,7 +1257,7 @@ class Record:
 
 
 #: A CLOCK STAGE IS EXACTLY `(due, label, the act that wound the clock)` -- the one stage shape MATTER ripens and `a_stage_unmatured` counts (B24.25). A case file's `Record.stages` also holds
-#: stages that are no clock (`queries/inputs.py`: a sitting's two-cell `entered`/`struck`, a citing speech's `filed`, `excluded` and `answered`, each its own width), so a stage is a clock
+#: stages that are no clock (`queries/inputs.py`: a sitting's two-cell `entered`/`struck`, a citing speech's `filed` and `answered`, each its own width), so a stage is a clock
 #: only at this width; one that read `>= 3` would ripen every filed exhibit and emit a `term.matured` for it.
 # [JUSTIFIED: the WIDTH of a clock stage, `(due, label, act)`: three cells, the shape every clock in the tree has (B24.25); a width, not a tunable.]
 CLOCK_STAGE_CELLS = 3
