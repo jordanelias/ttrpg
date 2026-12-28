@@ -27,6 +27,7 @@ from ._before_walls import before_the_walls, give_men  # noqa: F401  (workplan v
 pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 SPY, SEAT, TARGET = "p_npc_033", "off_spymaster", "set_s_036"
+AWAY = "set_s_018"        # two legs from where his army stands; `TARGET` is one (v19 PROVINCES: Nordhain, between the two, is a place of his own town)
 
 
 def _realm():
@@ -56,8 +57,8 @@ def _march(day, target=TARGET, name="m1", **payload):
     return Act(name, SPY, "march", payload={"subject": target, **payload}, via=SEAT, day=day)
 
 
-def _road(w):
-    return world_q.road_days(w, world_q.march_origin(w, SPY), TARGET, "army")
+def _road(w, target=TARGET):
+    return world_q.road_days(w, world_q.march_origin(w, SPY), target, "army")
 
 
 def _army(w):
@@ -66,11 +67,11 @@ def _army(w):
 
 def test_an_army_is_on_its_road_ten_days_a_leg_and_fights_the_day_it_comes_up():
     w = _realm()
-    d, days, home = SeasonDriver(w), _road(w), world_q.place_of(w, SPY)
+    d, days, home = SeasonDriver(w), _road(w, AWAY), world_q.place_of(w, SPY)
     town = world_q.march_origin(w, SPY)
     host = set(world_q.seat_people_at(w, SEAT, town))
     assert days >= 20 and days % 10 == 0 and len(host) >= 2, (days, host)
-    assert _on(d, 1, _march(1)) == ["march.declared"]
+    assert _on(d, 1, _march(1, AWAY)) == ["march.declared"]
     assert _army(w) == host and all(world_q.place_of(w, p) is None for p in host), "all of them are on it, and in no place"
     late = next(p for p in world_q.members(w, "fac_valorsmark") if p not in host and world_q.place_of(w, p) is not None)
     for t in w.persons[late].tenures:
@@ -79,21 +80,21 @@ def test_an_army_is_on_its_road_ten_days_a_leg_and_fights_the_day_it_comes_up():
     assert _on(d, days) == [], "the day before, nothing is fought"
     seen = {}
     contest = d._contest
-    d._contest = lambda w_, t, a, *rest: (seen.update(who=sides_of(w_, a, TARGET, "a field")[0]), contest(w_, t, a, *rest))[1]
+    d._contest = lambda w_, t, a, *rest: (seen.update(who=sides_of(w_, a, AWAY, "a field")[0]), contest(w_, t, a, *rest))[1]
     fought = _on(d, days + 1)
     assert [k for k in fought if k.startswith("field.")], fought
     assert set(seen["who"]) == host, "those who set out fight, and nobody else"
     assert _army(w) == set() and all(world_q.place_of(w, p) is not None for p in host if p in w.persons)
-    assert world_q.place_of(w, SPY) == (TARGET if "army.arrived" in fought else home), "the winner stands in the place, and everyone else where he set out from"
+    assert world_q.place_of(w, SPY) == (AWAY if "army.arrived" in fought else home), "the winner stands in the place, and everyone else where he set out from"
 
 
 def test_the_season_brings_an_army_up_on_its_day():
     """The real loop: declared in the first stretch, fought in a later one, by `SeasonDriver.season` and no hand."""
     w = _realm()
-    d, days = SeasonDriver(w), _road(w)
-    d.season(lambda p, v, s, ask: [_march(0)] if p.id == SPY and d.lap == 0 else [], None, contest_max_depth=2)
+    d, days = SeasonDriver(w), _road(w, AWAY)
+    d.season(lambda p, v, s, ask: [_march(0, AWAY)] if p.id == SPY and d.lap == 0 else [], None, contest_max_depth=2)
     got = {e.kind: e.day for e in w.log if e.causes and e.causes[0] in {a.id for a in w.acts if a.verb == "march"} and e.kind.split(".")[0] in ("march", "field")}
-    assert got.pop("march.declared") == 1 and set(got.values()) == {days + 1} and not _army(w), got
+    assert got.pop("march.declared") == 1 and set(got.values()) == {days + 1} and days + 1 > 18 and not _army(w), got
 
 
 def test_a_march_on_a_land_takes_the_road_to_its_nearest_town():

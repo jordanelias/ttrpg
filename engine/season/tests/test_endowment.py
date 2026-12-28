@@ -20,7 +20,7 @@ from ..boot import realm as boot_realm
 from ..boot.realm import _slug, build_realm
 from ..data import fixtures as FX
 from ..data.fixtures import DEFAULT_FIXTURES, SUBSISTENCE_X1, endowment_for
-from ..data.geography import geography
+from ..data.geography import geography, town_of
 from ..data.rosters import roster
 from ..gaps import Forbidden, Ungraded, expect_refusal
 from ..harness import populated as POP
@@ -58,7 +58,14 @@ def _settlements(territory: str) -> list[str]:
 
 
 def _producing_at(w, sid: str) -> list:
-    return sorted((s for s in w.sites.values() if s.rung == f"set_{_slug(sid)}" and s.kind in PRODUCING), key=lambda s: s.id)
+    """The producing Sites the entry `sid` was given, each read to stand on its town's rung (v19 PROVINCES: a place's ground is its town's, and what it makes goes to the town's store)."""
+    got = sorted((s for s in w.sites.values() if s.id.startswith(f"s_{_slug(sid)}_") and s.kind in PRODUCING), key=lambda s: s.id)
+    assert all(s.rung == f"set_{_slug(town_of(sid))}" for s in got), [(s.id, s.rung) for s in got]
+    return got
+
+
+def _towns() -> list:
+    return [sid for sid in _peopled() if town_of(sid) == sid]
 
 
 def test_ground_t5_holds_a_field_and_no_seam():
@@ -165,9 +172,10 @@ def test_ground_reaches_produce_the_settlements_do_not_share_one_band():
     # POPULATED settlements (36 against 35, measured). What stays comparable is the census's cover: each arm reads every settlement of the realm once, `empty` ones included.
     # v17 M.D: each against its OWN settlements: a raze that succeeds in one arm leaves it a settlement fewer than the other (`set_s_006`, day 3, under `ground`).
     covered = [(sum(POP.census(w)["hunger_by_settlement"].values()), sum(1 for r in w.rungs.values() if r.kind == "settlement")) for w in (ground, uniform)]
-    assert all(read == standing >= 30 for read, standing in covered), covered
-    assert sum(g.values()) >= 30 and sum(u.values()) >= 30, (g, u)
-    grows = [{bool((w.rungs[rid].stores or {}).get("grain")) for rid in (f"set_{_slug(sid)}" for sid in _peopled()) if rid in w.rungs} for w in (ground, uniform)]       # one razed since holds nothing
+    # v19 PROVINCES: twenty peopled towns, three ruins and the Altonian town, where the map's thirty-seven peopled entries were each a settlement; the seventeen others are read in their town's band.
+    assert len(_towns()) == 20 and all(read == standing >= 23 for read, standing in covered), covered
+    assert sum(g.values()) >= 18 and sum(u.values()) >= 18, (g, u)
+    grows = [{bool((w.rungs[rid].stores or {}).get("grain")) for rid in (f"set_{_slug(sid)}" for sid in _towns()) if rid in w.rungs} for w in (ground, uniform)]       # one razed since holds nothing
     assert grows == [{True, False}, {True}], grows
 
 

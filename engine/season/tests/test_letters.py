@@ -1,6 +1,6 @@
 """v17 M.D2: WHAT IS WRITTEN IS READ WHEN IT ARRIVES. A rider makes three days a leg, so what is written over two legs on day 10 is read on day 16, and on no day before.
 
-The world is `test_travel.py`'s: the Duke at S-001 (`HOME`), and the man he writes to at S-005 (`FAR`), two legs away, or S-002 (`NEAR`), one."""
+The world is `test_travel.py`'s: the Duke at S-001 (`HOME`), and the man he writes to at S-006 (`FAR`), two legs away, or S-009 (`NEAR`), one."""
 
 from __future__ import annotations
 

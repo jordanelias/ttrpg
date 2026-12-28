@@ -1070,11 +1070,11 @@ def test_in13_exit_vi_seize_on_an_occupied_settlement_flips_its_holder():
     # the `write` clause and moves no title.
     assert world_q.mustered(w, "terr_T7", CROWN), "fixture: the Crown stands under the territory"
     assert w.rungs["terr_T7"].kind == "territory"
-    assert world_q.holder_faction_of(w, "set_s_002") == CROWN
-    for refused in ("terr_T7", "set_s_002"):
+    assert world_q.holder_faction_of(w, "set_s_003") == CROWN
+    for refused in ("terr_T7", "set_s_003"):
         assert _seize_kinds(w, refused, act_id=f"zc_{refused}") == ["seize.refused"], refused
     assert world_q.holder_faction_of(w, "terr_T7") == "fac_hafenmark", "the territory changed hands"
-    assert world_q.holder_faction_of(w, "set_s_002") == CROWN
+    assert world_q.holder_faction_of(w, "set_s_003") == CROWN
     out = _resolve_one(w, _seize_act("set_s_016"))
     assert [e.kind for e in out] == ["rung.seized"], [e.kind for e in out]
     assert world_q.holder_faction_of(w, "set_s_016") == CROWN
@@ -1328,7 +1328,7 @@ def test_a_taken_territory_still_licenses_the_settlement_held_through_it():
     assert not world_q.mustered(w, "terr_T3", holder) and not world_q.mustered(w, "set_s_007", CHURCH)
     assert occupying_faction(w, "off_cardinal_prudence", "set_s_007") is None            # nobody of the Church stands there
     _brought(w, [world_q.members(w, CHURCH)[0]], "terr_T3", "tt")
-    _weigh(w, [world_q.members(w, CHURCH)[0]], 5)          # more than the four weights of townsfolk in the town
+    _weigh(w, [world_q.members(w, CHURCH)[0]], 7)          # more than the six weights of townsfolk in the town (v19 PROVINCES: four of its own, two of its place Tiefental)
     assert world_q.occupies(w, "set_s_007", CHURCH) and not world_q.mustered(w, "set_s_007", CHURCH)   # held through the territory alone
     assert occupying_faction(w, "off_cardinal_prudence", "set_s_007") == CHURCH
 

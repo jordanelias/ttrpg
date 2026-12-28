@@ -59,7 +59,7 @@ def test_a_second_march_into_one_territory_in_one_season_is_refused():
     assert "march.declared" in other, other
     # the count is of the current tick's Events alone: the next season admits a march into the same territory again
     w.tick += 1
-    next_season, _ = _march(w, CARDINAL, "set_s_002", "m_cap_4")
+    next_season, _ = _march(w, CARDINAL, "set_s_003", "m_cap_4")
     assert "march.declared" in next_season, next_season
     # the fixture's documented semantic, which is also the mutation of this test: 0 (or a registered None) is no cap,
     # so the second march into the territory is admitted and the cap's two reads are the no-cap pair (0, 0)
@@ -67,18 +67,18 @@ def test_a_second_march_into_one_territory_in_one_season_is_refused():
         w_off = _realm()
         w_off.fixtures = w_off.fixtures.sweep(CAP, off)
         _march(w_off, SPY, "set_s_001", "m_cap_1")
-        both, events_off = _march(w_off, CARDINAL, "set_s_002", "m_cap_2")
+        both, events_off = _march(w_off, CARDINAL, "set_s_003", "m_cap_2")
         assert "march.declared" in both, (off, both)
         assert _cap_reads(events_off) == {"march.nth": 0, "march.cap": 0}, (off, _cap_reads(events_off))
 
 
 def test_a_march_on_a_settlement_counts_against_its_territory():
     w = _realm()
-    assert world_q.ancestry(w, "set_s_001")[1] == world_q.ancestry(w, "set_s_002")[1] == "terr_T1"
+    assert world_q.ancestry(w, "set_s_001")[1] == world_q.ancestry(w, "set_s_003")[1] == "terr_T1"
     first, _ = _march(w, SPY, "set_s_001", "m_cap_1")
     assert "march.declared" in first, first
     # a sibling settlement of the same territory: refused
-    sibling, events = _march(w, CARDINAL, "set_s_002", "m_cap_2")
+    sibling, events = _march(w, CARDINAL, "set_s_003", "m_cap_2")
     assert sibling == ["march.refused"] and _cap_reads(events)["march.nth"] == 2, (sibling, _cap_reads(events))
     # the territory's own rung is the same count (a march on the territory is a march into it)
     w2 = _realm()

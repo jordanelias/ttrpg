@@ -41,27 +41,36 @@ def planted(monkeypatch):
 
 
 def _check_an_adjacent_pair_is_one_leg_apart(realm):
-    path, cost = world_q.route(realm, S("S-001"), S("S-002"))
-    assert path == (S("S-001"), S("S-002")) and cost == 1.0
-    assert world_q.road_days(realm, S("S-001"), S("S-002")) == 7
+    path, cost = world_q.route(realm, S("S-001"), S("S-003"))
+    assert path == (S("S-001"), S("S-003")) and cost == 1.0
+    assert world_q.road_days(realm, S("S-001"), S("S-003")) == 7
 
 
-def _check_aschenbach_is_four_legs_away(realm):
-    """The card's probe: S-001 -> S-013 is five edges at cost 7.0, `ceil(7.0 / 2.0)` = 4 legs of seven days."""
+def _check_five_edges_are_four_legs(realm):
+    """S-003 -> S-101 is five edges at cost 8.0, `ceil(8.0 / 2.0)` = 4 legs of seven days. (The card's own probe, S-013, is a place of S-012 since v19 PROVINCES: below.)"""
+    path, cost = world_q.route(realm, S("S-003"), S("S-101"))
+    assert len(path) == 6 and path[0] == S("S-003") and path[-1] == S("S-101") and cost == 8.0
+    assert world_q.road_days(realm, S("S-003"), S("S-101")) == 28
+
+
+def _check_a_places_roads_are_its_towns(realm):
+    """v19 PROVINCES: Aschenbach (S-013) is a place on Stillhelm's land (S-012): the road to it and from it is Stillhelm's, and between the two there is none to go."""
     path, cost = world_q.route(realm, S("S-001"), S("S-013"))
-    assert len(path) == 6 and path[0] == S("S-001") and path[-1] == S("S-013") and cost == 7.0
-    assert world_q.road_days(realm, S("S-001"), S("S-013")) == 28
+    assert (path, cost) == world_q.route(realm, S("S-001"), S("S-012")) and path[-1] == S("S-012") and cost == 3.0
+    assert world_q.road_days(realm, S("S-001"), S("S-013")) == world_q.road_days(realm, S("S-001"), S("S-012")) == 14
+    assert world_q.road_days(realm, S("S-013"), S("S-001")) == world_q.road_days(realm, S("S-012"), S("S-001")) == 7        # the ground entered is what is priced, so the way back is shorter
+    assert world_q.route(realm, S("S-013"), S("S-012")) == ((), 0.0) and world_q.road_days(realm, S("S-013"), S("S-012")) == 0
 
 
 def _check_a_journey_inside_one_settlement_has_no_road_and_one_from_no_settlement_is_a_leg(realm):
     assert world_q.route(realm, S("S-001"), S("S-001")) == ((), 0.0)
-    assert world_q.route(realm, "terr_T1", S("S-002")) == ((), 0.0)
-    assert world_q.road_days(realm, S("S-001"), S("S-001")) == 0 and world_q.road_days(realm, "terr_T1", S("S-002")) == 7
+    assert world_q.route(realm, "terr_T1", S("S-003")) == ((), 0.0)
+    assert world_q.road_days(realm, S("S-001"), S("S-001")) == 0 and world_q.road_days(realm, "terr_T1", S("S-003")) == 7
 
 
 def test_road_days_count_legs_between_settlements(realm):
     failures = []
-    for check in (_check_an_adjacent_pair_is_one_leg_apart, _check_aschenbach_is_four_legs_away, _check_a_journey_inside_one_settlement_has_no_road_and_one_from_no_settlement_is_a_leg):
+    for check in (_check_an_adjacent_pair_is_one_leg_apart, _check_five_edges_are_four_legs, _check_a_places_roads_are_its_towns, _check_a_journey_inside_one_settlement_has_no_road_and_one_from_no_settlement_is_a_leg):
         try:
             check(realm)
         except (AssertionError, pytest.fail.Exception) as e:
@@ -81,17 +90,17 @@ def test_journey_into_t16_is_still_travel_blocked(realm):
 def _check_nested_mountain_pass_costs_two_not_999(realm, planted):
     """A settlement inside a `mountain_pass` polygon nested in a `mountain` reads the smaller polygon (`terrain_type_at`'s smallest-area
     match), so entering it costs the matrix's 2.0 and the journey is not blocked."""
-    planted("S-002", (1400, 150))
-    path, cost = world_q.route(realm, S("S-001"), S("S-002"))
-    assert path == (S("S-001"), S("S-002")) and cost == 2.0
+    planted("S-003", (1400, 150))
+    path, cost = world_q.route(realm, S("S-001"), S("S-003"))
+    assert path == (S("S-001"), S("S-003")) and cost == 2.0
 
 
 def _check_route_through_mountain_interior_is_none(realm, planted):
     """Inside the mountain and outside both passes the ground costs the matrix's `mountain` entry: the settlement may not be entered, so
     the route is `None` (and `road_days` with it)."""
-    planted("S-002", (800, 150))
-    assert world_q.route(realm, S("S-001"), S("S-002")) is None
-    assert world_q.road_days(realm, S("S-001"), S("S-002")) is None
+    planted("S-003", (800, 150))
+    assert world_q.route(realm, S("S-001"), S("S-003")) is None
+    assert world_q.road_days(realm, S("S-001"), S("S-003")) is None
 
 
 def test_a_mountain_blocks_the_road_except_through_its_pass(realm, planted):
@@ -111,9 +120,9 @@ def test_days_on_a_road_go_by_the_leg_and_by_who_travels():
     geo = geo_data.geography()
     before = copy.deepcopy(geo)
     days = lambda a, b, kind, on=geo: geo_data.days_between(a, b, kind, on, fixtures=DEFAULT_FIXTURES)
-    assert [days("S-001", "S-005", k) for k in ("traveller", "rider", "army")] == [14, 6, 20]
+    assert [days("S-001", "S-006", k) for k in ("traveller", "rider", "army")] == [14, 6, 20]
     assert days("S-001", "S-001", "army") == 0
     shut = copy.deepcopy(geo)
     shut["terrain_cost_matrix"] = {t: shut["terrain_cost_matrix"]["mountain"] for t in shut["terrain_cost_matrix"]}
-    assert days("S-001", "S-005", "rider", shut) is None
+    assert days("S-001", "S-006", "rider", shut) is None
     assert geo == before, "a route wrote into the one shared map"

@@ -15,8 +15,10 @@ import pytest
 from ..harness import populated as POP
 from ..boot.realm import build_realm, place_person
 from ..data.fixtures import DEFAULT_FIXTURES, X1_FIXTURES
+from ..data.geography import geography
 from ..data.matrix import WriteClass
 from ..data.requires import SHORTFALL_PREDICATE
+from ..data.rosters import settlement_rung_id
 from ..gaps import Unspecified, expect_refusal
 from ..harness import scarce as S
 from ..loop.driver import SeasonDriver, mint_token
@@ -62,6 +64,14 @@ UNIFORM = DEFAULT_FIXTURES.sweep("endowment_mode", "uniform")
 X1 = X1_FIXTURES    # B12b.44: the planted worlds below are sized at the x1 arm (grain 2, salt 1)
 
 
+def _peopled_towns(w) -> set:
+    """The towns the map's thirty-seven peopled entries stand in: twenty since v19 PROVINCES, seventeen of the entries being places on a town's land, whose people eat from its store."""
+    entries = [settlement_rung_id(sid) for sid, row in geography()["settlements"].items() if not row.get("unpeopled")]
+    towns = {world_q.settlement_at(w, rid) for rid in entries}
+    assert len(entries) == 37 and len(towns) == 20 and None not in towns, (len(entries), towns)
+    return towns
+
+
 def test_i_on_the_built_realm_every_populated_settlement_starves_before_the_first_yield():
     """KEPT AS WRITTEN UNDER `uniform` (B12a.54): one Site of every kind at every settlement, so every larder is empty at build and the whole
     realm starves at once. The arm is pinned here because the shipped realm is `ground` since the flip; the uniform realm is its control."""
@@ -69,13 +79,14 @@ def test_i_on_the_built_realm_every_populated_settlement_starves_before_the_firs
     draw = world_q.subsistence_draw(realm)
     hist = POP.census(realm)["hunger_by_settlement"]
     settlements = [r for r in sorted(realm.rungs) if realm.rungs[r].kind == world_q.HUNGER_KIND]
-    assert list(hist) == sorted(hist) and sum(hist.values()) == len(settlements) >= 30, hist
+    towns = _peopled_towns(realm)
+    assert list(hist) == sorted(hist) and sum(hist.values()) == len(settlements) >= len(towns), hist
     checked = 0
     for rid in settlements:
         if sum(world_q.demanded(realm, rid, draw).values()) > 0:
             assert world_q.hunger(realm, rid, draw)[0] == "starving", rid
             checked += 1
-    assert checked >= 30, "the loop asserted nothing: no settlement carried a cohort"
+    assert checked == len(towns), "a peopled town carried no cohort"
     assert hist.get("starving", 0) == checked
 
 
@@ -102,8 +113,9 @@ def test_i_under_ground_no_cohort_is_short_at_season_0():
         rids = [r for r in sorted(realm.rungs) if realm.rungs[r].kind == world_q.HUNGER_KIND
                 and sum(world_q.demanded(realm, r, draw).values()) > 0]
         return [r for r in rids if world_q.hunger(realm, r, draw)[2] > 0], len(rids)
-    gone, populated = short(build_realm(0))
-    assert populated >= 30, "the loop asserted nothing: no settlement carried a cohort"
+    shipped = build_realm(0)
+    gone, populated = short(shipped)
+    assert populated == len(_peopled_towns(shipped)), "a peopled town carried no cohort"
     assert gone == [], gone
     assert short(build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("granary_seasons", 0)))[0] == []
     bare = build_realm(0)
