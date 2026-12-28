@@ -6,6 +6,7 @@ from ..boot.realm import build_realm
 from ..queries import person_q, world_q
 from ..queries.person_q import SEEN_PREDICATE
 from ..epistemic import Seen
+from ..data.rosters import FACTION_BY_PROP
 from ..data.verbs import VERB_TABLE
 from ..state.gate import BENCH_BASIS
 from ..state.carriers import Act, Claim, Question, Tenure, View
@@ -107,7 +108,8 @@ def test_a_petition_about_a_man_forms_no_commit_on_him():
     w = build_realm(0)
     holder, accused = "p_npc_020", "p_npc_021"
     p = w.persons[holder]
-    prop = next(i for i in sorted(w.propositions) if not any(t.kind == "commit" and t.live and t.subject == holder and t.object == i for t in w.tenures))
+    prop = next(i for i in sorted(w.propositions) if i not in FACTION_BY_PROP and not any(      # v19 JOINING: a house's is formed only where they know whom to ask
+        t.kind == "commit" and t.live and t.subject == holder and t.object == i for t in w.tenures))
     formed = {}
     for rid, terms in (("pet_man", accused), ("pet_prop", prop)):
         w.add_tenure(Tenure(f"t_{rid}", holder, rid, "hold", 0))

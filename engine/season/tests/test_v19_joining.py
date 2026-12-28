@@ -7,7 +7,7 @@ from __future__ import annotations
 from ..boot.realm import build_realm
 from types import SimpleNamespace
 
-from ..data.days import WROTE
+from ..data.days import MET, WROTE
 from ..data.matrix import Step, WriteClass
 from ..loop.deliberate import _settle_approaches
 from ..loop.driver import SeasonDriver, mint_token
@@ -54,6 +54,12 @@ def test_a_joining_is_asked_of_somebody_who_may_admit_and_ends_the_old_pledge():
         a.form = WROTE
         _settle_approaches(SimpleNamespace(w=w), {"s": Scene("s", other, [a])}, {}, set(), {}, {}, 0, None)
         assert a.payload.get("answered") == mark, (stance, a.payload)
+    # nobody is approached in a scene that takes something by force, so the asking beside it is answered as a letter is
+    w.persons[admitter].stance = [(other, -5, 5)]
+    a, blow = (Act(id=f"beside_{v}", actor=other, verb=v, payload=p) for v, p in (("commit", {"subject": GUILDS, "to": admitter}), ("fight", {"subject": admitter})))
+    a.form = blow.form = MET
+    _settle_approaches(SimpleNamespace(w=w), {"s": Scene("s", other, [a, blow])}, {"s": ()}, set(), {}, {}, 0, None)
+    assert a.payload.get("answered") == "no", a.payload
 
 
 def test_an_empty_seat_filled_with_someone_of_the_place_raises_them():

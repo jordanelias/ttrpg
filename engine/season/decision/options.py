@@ -2462,7 +2462,8 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         if ops is None:
             return []
         # v19 JOINING: a pledge to a house he is not in is asked of somebody who may admit: one bag per admitter he knows, none where the asking would have to fail.
-        if row.counterparty_optional and subject in FACTION_BY_PROP and not any(t.kind == "commit" and t.live and t.object == subject for t in p.tenures):
+        if (row.counterparty_optional and subject in FACTION_BY_PROP and HEAD_SEAT.get(FACTION_BY_PROP[subject]) not in _held_objects(p)     # whoever holds its head seat asks nobody
+                and not any(t.kind == "commit" and t.live and t.object == subject for t in p.tenures)):
             return [{**ops, row.counterparty: who} for who in _admitters(p, subject, fx)]
         return [ops]
     # B11 lane A (the duel chain's fourth link, [ASSUMPTION; medium; Jordan to correct; revert: drop this branch]):

@@ -96,9 +96,7 @@ def census(self, token: Token) -> None:
         # day it was given (v17 M.C); a place razed since is none, and the demand individuates nobody (below).
         at = world_q.event_place(w, e)
         raiser = None
-        if pid.startswith(NEWCOMER_PREFIX):     # v19 JOINING: someone of the seat's own place, while the cast has room for them
-            if sum(1 for x in w.persons if x.startswith(NEWCOMER_PREFIX)) >= w.fixtures.get("newcomers_max"):
-                continue
+        if pid.startswith(NEWCOMER_PREFIX):     # v19 JOINING: someone of the seat's own place (`demanded_person` holds the cast's room for them)
             raiser = a.actor
             at = _seat_home(w, pid[len(NEWCOMER_PREFIX):].partition("#")[0], at)
         if at not in w.rungs:

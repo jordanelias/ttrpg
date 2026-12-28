@@ -2000,6 +2000,8 @@ def demanded_person(w: World, a) -> Optional[str]:
         off, s = w.offices.get(s), b.get("to")
         if off is None or off.conferral in CONFIRMED_BASES or not (isinstance(s, str) and s.split("#")[0] == f"{NEWCOMER_PREFIX}{off.id}") or hold_force(w, off.id) is not None or not may_fill(w, a.actor, a.via, off):
             return None
+        if sum(1 for x in w.persons if x.startswith(NEWCOMER_PREFIX)) >= w.fixtures.get("newcomers_max"):      # no room in the cast: nobody is asked for, so the appointer is not held to them
+            return None
     return s if isinstance(s, str) and s and not ever_named(w, s) else None
 
 

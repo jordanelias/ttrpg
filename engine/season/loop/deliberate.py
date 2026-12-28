@@ -375,10 +375,16 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
     for sc in scenes.values():
         if sc.id in departs:
             leaves[sc.actor] = min(sc.day, leaves.get(sc.actor, sc.day))
-    # v19 JOINING: A HOUSE ASKED BY LETTER, OR BY ANY ACT BUT THE ONE A MEETING IS MADE FOR (below), ANSWERS AS IT DOES FACE TO FACE, with the same reading (`answer_request`), taken on the day of writing; the news goes by the post.
+    approach: dict = {}                     # lead act id -> (its Scene, whom it asks)
+    for sc in scenes.values():
+        lead = next((a for a in sc.acts if a.form == MET), None)
+        forced = any(a.verb in VERB_TABLE and VERB_TABLE[a.verb].how == "force" for a in sc.acts)       # nobody is asked for a day somebody means to take by force
+        who = world_q.approached(w, lead) if lead is not None and not forced and sc.id in spread and sc.day <= leaves.get(sc.actor, sc.day) else None
+        if who is not None:
+            approach[lead.id] = sc, lead, who
+    # v19 JOINING: A HOUSE ASKED BY LETTER, OR BY ANY ACT NO MEETING WAS MADE FOR (above: a second act of a scene, or a lead nobody is approached over, as in a scene that takes something by force), ANSWERS AS IT DOES FACE TO FACE, with the same reading (`answer_request`), taken on the day of writing; the news goes by the post.
     # One not choosing this stretch is answered for by the same reading. [ASSUMPTION; medium; Jordan to correct: answered the day it is written, not the day it arrives.]
-    leads = {id(a) for sc in scenes.values() if (a := next((x for x in sc.acts if x.form == MET), None)) is not None}
-    for a in _canonical_order(w, [x for sc in scenes.values() for x in sc.acts if x.verb == "commit" and id(x) not in leads]):
+    for a in _canonical_order(w, [x for sc in scenes.values() for x in sc.acts if x.verb == "commit" and x.id not in approach]):
         who = a.payload.get("to") if isinstance(a.payload, dict) else None
         prop = a.payload.get("subject") if who in self.w.persons else None
         if prop not in FACTION_BY_PROP or any(t.kind == "commit" and t.live and t.object == prop for t in self.w.persons[a.actor].tenures):
@@ -388,13 +394,6 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
                 else decision.answer_request(interior_of(self.w.persons[who], self.w.tick, self.w.fixtures.claim_decay()), None, asked, self.w.fixtures))
         if said != YES:
             a.payload[LETTER_ANSWER_KEY] = said        # in place: the log knows a chosen act by this very dict (`harness/interactions.py`)
-    approach: dict = {}                     # lead act id -> (its Scene, whom it asks)
-    for sc in scenes.values():
-        lead = next((a for a in sc.acts if a.form == MET), None)
-        forced = any(a.verb in VERB_TABLE and VERB_TABLE[a.verb].how == "force" for a in sc.acts)       # nobody is asked for a day somebody means to take by force
-        who = world_q.approached(w, lead) if lead is not None and not forced and sc.id in spread and sc.day <= leaves.get(sc.actor, sc.day) else None
-        if who is not None:
-            approach[lead.id] = sc, lead, who
     if not approach:
         return
     requests = []

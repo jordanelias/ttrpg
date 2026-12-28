@@ -545,7 +545,8 @@ def _the_king_dies(route):
         assert world_q.body_hazard(w, king) == 1.0
         # In the season that kills him the heir claims by their own choice, and the throne is filled before this fixture reads it. This test's premise is a vacant throne after the
         # death, and its claim is the heir's hand-built `succeed`, so nobody is offered `succeed` in the death season.
-        SeasonDriver(w).season(P.chooser(w, verbs=resolvable_verbs() - {"succeed"}), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+        # Nor `move`: an heir still on a road at the season's end does nothing, and the claim below would be `act.ineligible`.
+        SeasonDriver(w).season(P.chooser(w, verbs=resolvable_verbs() - {"succeed", "move"}), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
     else:
         w.step = Step.MATTER
         _die(w, mint_token(w, WriteClass.MATTER), king)          # `World.write` appends its own emission to the log
