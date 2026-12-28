@@ -37,10 +37,9 @@ from engine.dice_engine import fmath
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
-from ..data.rosters import AMOUNT_SHARE_KEY
 from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.requires import ISSUER_SEAT_KEY
-from ..data.rosters import CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class
+from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
@@ -1598,9 +1597,10 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         payload, seat = _payload_of(c), seat_of(p, c)
         offer = (c.operands or {}).get(ISSUER_SEAT_KEY)
         chance = ("offer", offer[1]) if isinstance(offer, tuple) else opportunity_key(c.verb, c.subject, payload)      # v19 REGARD: a yes and a no to one offer are one answer, the first he packs
-        if AMOUNT_SHARE_KEY in payload:       # a levy for one store's want is one errand, whichever town it falls on: a second is weighed once he has heard what the first brought in
-            chance = ("levy", next((t.seat_rung for t in p.tenures if t.live and t.kind == "hold" and t.object == seat), None), payload.get("kind"))
-        if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
+        errand = None       # a levy for one store's want is one errand, whichever town it falls on: a second is weighed once he has heard what the first brought in
+        if AMOUNT_SHARE_KEY in payload:
+            errand = ("levy", next((t.seat_rung for t in p.tenures if t.live and t.kind == "hold" and t.object == seat), None), payload.get("kind"))
+        if (chance is not None and chance in packed) or (errand is not None and errand in packed) or allow.done(c.verb, payload, seat):
             continue
         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
         if r.shut:          # v19 COURT: not to be done this stretch (`world_q.reach_query`)
@@ -1631,7 +1631,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             sc.days += longer
             day += longer
             held += longer if held >= sc.at else 0
-            packed.add(chance)
+            packed.update((chance, errand))
             continue
         spends = WROTE if r.form == DRAFT else r.form
         if spends in left and left[spends] <= 0 or r.calls and left[MET] <= 0:
@@ -1662,7 +1662,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         sc = _Packed([a], [carried], days, c, at, bool(days) and held >= at)
         day, held = free, holds
         scenes.append(sc)
-        packed.add(chance)
+        packed.update((chance, errand))
         if r.form == REPLY:
             answered.add((r.other, c.subject))
         if spends in left:

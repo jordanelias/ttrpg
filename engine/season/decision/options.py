@@ -2408,7 +2408,8 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", seat
         if not want:
             continue
         # A LEVY ASKS FOR THE LEAST OF THE SHARE, THE WANT AND WHAT THE GIVER IS KNOWN TO SPARE (its stock past its own need), and no share past the first that covers that is offered.
-        need, stock = _newest_of(p, rung, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, rung).get(kind)
+        at, need = _need_heard(p, rung, kind), _newest_of(p, rung, f"{NEED_PREDICATE}:{kind}")
+        stock = _newest_stores(p, rung, since=at).get(kind, None if at is None else 0)
         limit = min(want, stock - need) if isinstance(need, int) and isinstance(stock, int) else want
         for b in sorted(shares, key=lambda b: b["amount"]):
             if limit > 0:
@@ -2418,17 +2419,26 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", seat
     return out
 
 
+_LEVY_TAKEN = VERB_TABLE["requisition"].emits[0]     # what one who sees a levy made holds about the two stores it touched
+
+
 def _newest_of(p: Person, rung, predicate: str):
     """The value of the newest claim `(rung, predicate)` in `p`'s own ledger, `None` where he holds none."""
     held = [((c.when, c.lap, i), c.value) for i, c in enumerate(p.ledger) if c.subject == rung and c.predicate == predicate]
     return max(held, key=lambda h: h[0])[1] if held else None
 
 
+def _need_heard(p: Person, place, kind: str) -> Optional[tuple]:
+    """`(when, lap)` of the newest `need:<kind>` claim `p` holds about `place`, `None` where he holds none."""
+    return max(((c.when, c.lap) for c in p.ledger if c.subject == place and c.predicate == f"{NEED_PREDICATE}:{kind}"), default=None)
+
+
 def _known_want(p: Person, place, kind: str, seen: int) -> int:
     """How short `p` knows `place` to be of `kind`: what it is said to need past what it is said to hold, which is nothing where he has heard no figure as late as the need (an empty store's need comes without one). 0 where he has not heard the need this season
-    (`seen`): last season's want may have been met, and an emptied store writes nothing, so its last report would otherwise stand for ever."""
-    heard = max(((c.when, c.lap) for c in p.ledger if c.subject == place and c.predicate == f"{NEED_PREDICATE}:{kind}"), default=None)
-    if heard is None or heard[0] < seen:
+    (`seen`): last season's want may have been met, and an emptied store writes nothing, so its last report would otherwise stand for ever. 0 too where he has heard since of another's
+    levy into it: what it brought he was not told, so the want waits for the next report."""
+    heard = _need_heard(p, place, kind)
+    if heard is None or heard[0] < seen or any(c.subject == place and c.predicate == _LEVY_TAKEN and c.doer != p.id and (c.when, c.lap) >= heard for c in p.ledger):
         return 0
     need, stock = _newest_of(p, place, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, place, since=heard).get(kind, 0)
     return max(0, need - stock) if isinstance(need, int) and isinstance(stock, int) else 0

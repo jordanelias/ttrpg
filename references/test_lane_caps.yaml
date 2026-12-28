@@ -12,7 +12,7 @@ lanes:
       - batch: workplan v19 SUPPLY, a levy asks for the want (2026-12-28)
         added: 1
         behaviour: >-
-          A levy's taking tells what the treasury now holds, so the officer who hears of it wants that much less.
+          A levy's taking tells its officer what the treasury now holds, so he wants that much less.
       - batch: a store is sent from the seat (2026-12-28)
         added: 1
         behaviour: >-
