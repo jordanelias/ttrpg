@@ -81,8 +81,7 @@ from engine.season.data import rosters as R
 from engine.season.data.verbs import VERB_TABLE
 from engine.season.harness import probes as P
 from engine.season.harness.arc import shuffled_causes
-from engine.season.state.carriers import Act, Event, Office, Person, Rung
-from engine.season.state.containment import ancestry
+from engine.season.state.carriers import Act, Event, Office
 from engine.season.state.ids import ROOT
 from engine.season.tests import test_cr104_influence_rung as C104
 from engine.season.tests.test_strife_flows import _petition
@@ -242,7 +241,7 @@ def test_cr97_arm_8_the_shuffled_membership_control_keeps_strand_sizes_and_the_m
     assert H.matched_holders({"p_e"}, acts) == {}                                       # nobody else acts in that mix: no match is claimed
 
 
-def test_cr97_the_block_prints_columns_a_to_h_and_the_spread_and_writes_nothing():
+def test_cr97_the_block_prints_columns_a_to_f_and_h_and_the_spread_and_writes_nothing():
     w = _lines_world()
     before = (w.content_hash(), len(w.log))
     nums = {}
