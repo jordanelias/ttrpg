@@ -17,9 +17,14 @@ from engine.season.state.carriers import Act, Event, Proposition, Tenure
 
 from .test_b23_04_seize_place import _copy, _planted
 from ._dispatch_realm import armyless_fixtures
+from .test_cp_t09_declare import _war
 from .test_in12_raze import ACTOR, CROWN, SEAT, TOWN, _occupy
-from .test_march import _fold_one, _patch_won, _station
+from .test_march import _fold_one, _patch_won, _station, _weigh
 from ._march_road import comes_up
+import pytest
+from ._before_walls import before_the_walls, give_men  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 HAFENMARK = "fac_hafenmark"
 DUCHESS, DUCHY_SEAT = "p_npc_050", "off_duchess_hafenmark"     # the Hafenmark seat granting `issue`: she grants the leave
@@ -181,8 +186,10 @@ def test_a_won_field_where_the_army_stands_clears_an_older_trespass(monkeypatch)
     w = _trespassed()
     assert world_q.occupying_faction(w, SEAT, TOWN) is None
     _station(w, [DUCHESS], TOWN, "t_f1_def")
+    _weigh(w, [DUCHESS], 2)                              # she stands with men: a person of name alone is no defence against soldiers
     _patch_won(monkeypatch)
     w.tick += 1                                          # the next season: one march a season into a territory (`march_cap_per_territory`)
+    _war(w, SeasonDriver(w), CROWN, HAFENMARK)           # at war: in peace the march back is judged first and may be let in unfought, and this arm reads the fought field
     a = w.acts.append(Act(id="m2", actor=ACTOR, verb="march", payload={"subject": TOWN}, via=SEAT))
     out = _fold_one(w, a)
     w.log.extend(out)
@@ -228,10 +235,12 @@ def test_an_open_strand_and_a_war_raise_the_entry_draws_aggression_count(monkeyp
     the control, and reads aggression strictly more often on the treated world. BOTH REALMS ARE ARMYLESS (B22.33): the premise is a field over the Duchess, and with Hafenmark's army mustered its levy cohort fights
     in her place; a cohort is committed to no faction, so that field's strand names no Hafenmark party."""
     treated = build_realm(0, fixtures=armyless_fixtures())
+    give_men(treated, ACTOR, SEAT)                       # WAR/4: armyless, so the marshal's men are a cohort sworn to his seat
     assert _fold(treated, Act(id="d0", actor=ACTOR, verb="declare", payload={"subject": HAFENMARK}, via=SEAT)) == ["declare.refused"]
     king = world_q.hold_force(treated, HEAD_SEAT["Valorsmark"]).subject
     assert _fold(treated, Act(id="d1", actor=king, verb="declare", payload={"subject": HAFENMARK}, via=HEAD_SEAT["Valorsmark"])) == ["war.declared"]
     _station(treated, [DUCHESS], TOWN, "t_f8_def")
+    _weigh(treated, [DUCHESS], 2)                        # she stands with men, so there is a field and a Hafenmark party in it
     _patch_won(monkeypatch)
     treated.log.extend(_fold_one(treated, treated.acts.append(Act(id="m0", actor=ACTOR, verb="march", payload={"subject": TOWN}, via=SEAT))))
     assert world_q.open_strands_between(treated, CROWN, HAFENMARK) == 1 and world_q.at_war(treated, CROWN, HAFENMARK)

@@ -154,6 +154,7 @@ landing.
   counts exist (one written for "The Counter She Keeps", one for Ehrenwall's coup), each at three, and nothing
   answers a full count. After: at least six counts, and someone whose count filled does something about its
   subject in two worlds of three. Control: the same worlds with the rows removed.
+- **Also (the content register, 28 December).** One of the counts is of pleas a lord left unanswered (`petition.ignored`), so that doing nothing also adds up.
 - **Owns.** `rosters.yaml: tally_axes`: six or more rows, each saying which events are counted, about whom (a
   person, a post or a place) and how many; one row of `rosters.yaml: occasion_answers` for a full count, with at
   least one act that presses and one that settles.

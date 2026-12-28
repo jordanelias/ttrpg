@@ -60,7 +60,7 @@ The text is `proposals/2026-12-27-content-master/05_proposal.md`; its order stan
 the neighbours are seen to keep or break (SENTENCE); then death, as an order somebody must carry out and may refuse
 (PENALTIES). No calendar of feasts, no sanctuary for now.
 
-**Not written or built:** a new strife card; a mechanism for martyrs, caste, honour, charity or debt; a ninth question
+**Not written or built** (new strife cards were ruled in on 28 December, `ED-WR-0123`, part 13)**:** a mechanism for martyrs, caste, honour, charity or debt; a ninth question
 before step 1's run has passed; LAWS' example "no rite outside a church" stands only with the act above.
 
 ---
@@ -118,6 +118,11 @@ looks at the enemy: all four wars in three worlds were the Altonian governor's, 
   which 9 with a grudge, to 6 of 6; declarations of war with a reason, 0 of 11 to 12 of 12; seizures and razings 20 to 2;
   challenges 105 to 81; in one world spying 57 to 20. Control: the unchanged tree; and the quarrels between leaders taken
   out, where wars must stop.
+- **Also (measured 28 December, the first two to be re-read before building).** (1) What someone does *first* is held to the
+  same rule: `choose.py::pack_scenes` asks whether they lean to an act only from the second on, so 76 of 2,872 first acts
+  scored nothing or less; a person with no reason to do anything does nothing. (2) A movement's aim does not make someone
+  drop their own on the strength of the movement's question. (3) The chronicle says "because" only of what decided the
+  act: where the draw overrode the score (`choose.py::deciding_term` already tells), it gives no reason.
 - **Owns.** The `leans` line of `decision/choose.py::make_ranker`, for acts the verb table already marks as done against
   their subject. No list by hand.
 - **Waits for.** OWN DEED, WANTS and FIRST QUARRELS, which give people reasons; WAR AND PEACE's first part.
