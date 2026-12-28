@@ -2675,6 +2675,9 @@ def _load_delivery_sourced(values) -> frozenset:
 
 
 DELIVERY_SOURCED = _load_delivery_sourced(roster("delivery_sourced"))
+#: v19 HELD PAPERS: the verbs that also form on a held paper about the matter in hand (`rosters.yaml: paper_sourced`); a row that binds `to` beside `subject`, as delivery's.
+PAPER_SOURCED = _load_delivery_sourced(roster("paper_sourced"))
+PAPER_KINDS = frozenset(roster("paper_sourced_kinds"))
 
 
 # B28.04 (S1-D §1): THE VERBS THAT CARRY A HELD PAPER TO A ROOM (`rosters.yaml: petition_carried`, read in `seam/wrappers/sigma.py::_carries_to_a_room` and `loop/resolve.py::_fold`; `carry`). REFUSED AT
