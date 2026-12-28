@@ -7311,6 +7311,18 @@
             "beneficiary"
           ]
         },
+        "card_ties": {
+          "source": "workplan v19 part 13 \u00a71: one private card at a time to a person, the nearest tie first: kin, friend, sworn lord, faith [the coordinator's; Jordan to correct]. `neighbour` (a town they live in or hold) and `bound` (the paper or word itself) come last.",
+          "open": false,
+          "values": [
+            "kin",
+            "friend",
+            "sworn",
+            "faith",
+            "neighbour",
+            "bound"
+          ]
+        },
         "faith_creeds": {
           "source": "ED-WR-0117 (3); workplan v19 part 10, DIVIDED TOWNS: the faith's two rival creeds, Solmund's and the Einhir's. [PROVISIONAL, the director to correct: the faith first]",
           "open": false,
@@ -8952,6 +8964,133 @@
               "recruit"
             ],
             "steps": 6
+          },
+          "two_oaths": {
+            "answered_by": [
+              "release",
+              "tell",
+              "speak"
+            ],
+            "tie": [
+              "sworn"
+            ]
+          },
+          "ordered_against": {
+            "answered_by": [
+              "comply",
+              "evade / defy",
+              "construe",
+              "tell",
+              "petition"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "faith",
+              "neighbour"
+            ]
+          },
+          "secret_of_ours": {
+            "answered_by": [
+              "tell",
+              "interview",
+              "petition",
+              "open_case",
+              "lie"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn"
+            ]
+          },
+          "kin_held": {
+            "answered_by": [
+              "petition",
+              "move",
+              "tell",
+              "march"
+            ],
+            "tie": [
+              "kin"
+            ]
+          },
+          "holding_kin": {
+            "answered_by": [
+              "pardon",
+              "determine",
+              "tell"
+            ],
+            "tie": [
+              "bound"
+            ]
+          },
+          "two_offers": {
+            "answered_by": [
+              "commit",
+              "give",
+              "tell"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "plot_asked": {
+            "answered_by": [
+              "tell",
+              "interview"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "plot_heard": {
+            "answered_by": [
+              "tell",
+              "interview"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "word_due": {
+            "answered_by": [
+              "tell",
+              "transfer",
+              "found",
+              "restore"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "last_order": {
+            "answered_by": [
+              "comply",
+              "evade / defy",
+              "construe",
+              "tell",
+              "move"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
           }
         },
         "forgeable_kinds": {

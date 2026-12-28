@@ -616,13 +616,14 @@ class Question:
     works: tuple = ()
     occasions: tuple = ()
     issuers: tuple = ()      # ED-FA-0059, v19 REGARD: `((writ id, seat id) or (paper or terms, (maker, paper, predicate)), ...)`, the seat that sent each writ he may answer; never hashed
+    card: tuple = ()         # v19 PRIVATE CARDS: the ids the person's one private card rests on; a row declaring no class forms on them too, and `attention_key` never reads them; never hashed
     hearings: tuple = ()     # HEAR/2: `((man, seat id, paper id), ...)`, each man before his bench, a seat of his that may hear him and the paper his matter rests on; never hashed
 
     def referents_for(self, cls: Optional[str]) -> tuple:
         """THE REFERENTS A ROW DECLARING `cls` FORMS ON: the plain `referents` for `None` (a row
-        declaring no class), else the ids carried in `classes` as exactly `cls`, in their order."""
+        declaring no class) and then `card`'s, else the ids carried in `classes` as exactly `cls`, in their order."""
         if cls is None:
-            return self.referents
+            return tuple(dict.fromkeys(self.referents + self.card)) if self.card else self.referents
         return tuple(r for r, c in self.classes if c == cls)
 
     def asked_about(self) -> tuple:

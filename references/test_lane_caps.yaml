@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: workplan v19 PRIVATE CARDS (2026-12-28)
+        added: 10
+        behaviour: >-
+          Each private card is told to the person whose position it is, not to a bystander and not with the tie cut, and at least two answers form for them.
       - batch: workplan v19 WAR AND PEACE, first part (2026-12-28)
         added: 1
         behaviour: >-

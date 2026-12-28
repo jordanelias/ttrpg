@@ -4288,6 +4288,11 @@ rosters:
       in place of its subject; a row with no such person reads the subject. Not shipped: `declared` is (B98.16 read it and withheld the flip).
     values: [legacy, regard, declared, beneficiary]
 
+  card_ties:
+    source: "workplan v19 part 13 §1: one private card at a time to a person, the nearest tie first: kin, friend, sworn lord, faith [the coordinator's; Jordan to correct]. `neighbour` (a town they live in or hold) and `bound` (the paper or word itself) come last."
+    open: false
+    values: [kin, friend, sworn, faith, neighbour, bound]
+
   faith_creeds:
     source: "ED-WR-0117 (3); workplan v19 part 10, DIVIDED TOWNS: the faith's two rival creeds, Solmund's and the Einhir's. [PROVISIONAL, the director to correct: the faith first]"
     open: false
@@ -5840,6 +5845,18 @@ rosters:
     # v19 ARMIES: an army he holds, at war and short of its footing (`world_q.armies_to_muster`); `recruit` answers it, at `field`'s worth. Not `order_unit`: a war footing draws every man under
     # arms off his town's walls. [ASSUMPTION; Jordan to correct; revert: delete the row and the `muster` term]
     muster:      {answered_by: [recruit], steps: 6}
+    # v19 PRIVATE CARDS (workplan v19 part 13): each a moment only the person can see is theirs (`world_q.private_card`, which gives a person one at a time). `tie` names what the card may rest on
+    # (`card_ties`, nearest first): a card whose moment rests on none of its own is not told. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    two_oaths:       {answered_by: [release, tell, speak], tie: [sworn]}
+    ordered_against: {answered_by: [comply, "evade / defy", construe, tell, petition], tie: [kin, friend, sworn, faith, neighbour]}
+    secret_of_ours:  {answered_by: [tell, interview, petition, open_case, lie], tie: [kin, friend, sworn]}
+    kin_held:        {answered_by: [petition, move, tell, march], tie: [kin]}
+    holding_kin:     {answered_by: [pardon, determine, tell], tie: [bound]}
+    two_offers:      {answered_by: [commit, give, tell], tie: [kin, friend, sworn, bound]}
+    plot_asked:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}
+    plot_heard:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}
+    word_due:        {answered_by: [tell, transfer, found, restore], tie: [kin, friend, sworn, bound]}
+    last_order:      {answered_by: [comply, "evade / defy", construe, tell, move], tie: [kin, friend, sworn, bound]}
 
   # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at
   # import against `record_kinds`' key lists), by `queries/world_q.py::papers_held` (the held papers `forge` forms on) and by `loop/effects_information.py::_eff_forge` (the key set to `to`).
