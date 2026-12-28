@@ -24187,6 +24187,7 @@
           "description": "Royal court. Palace, Riverside trade quarter, and Cathedral collapse into this settlement as districts (PP-726). Lion's Table HQ. Torben resides here."
         },
         "S-002": {
+          "place_of": "S-001",
           "name": "Auerheim",
           "territory": "T1",
           "type": "Town",
@@ -24235,6 +24236,7 @@
           "description": "Agricultural heartland center. Crown's breadbasket administration."
         },
         "S-005": {
+          "place_of": "S-004",
           "name": "Saatfeld",
           "territory": "T2",
           "type": "Village",
@@ -24283,6 +24285,7 @@
           "description": "NE pass fortress. Primary Altonian chokepoint. Fort Level 3 (max 4). Garrison Town collapses into this settlement as a civilian-quarter district (PP-726)."
         },
         "S-008": {
+          "place_of": "S-007",
           "name": "Tiefental",
           "territory": "T3",
           "type": "Village",
@@ -24315,6 +24318,7 @@
           "description": "Breadbasket territory. Granary complex. Hafenmark food dependency anchor. Storehouse collapses into this settlement as an industrial district (PP-726)."
         },
         "S-010": {
+          "place_of": "S-009",
           "name": "Erntehof",
           "territory": "T5",
           "type": "Village",
@@ -24331,6 +24335,7 @@
           "description": "Feldmark province spoke. Harvest-collection village, forms the Feldmark intra-province triangle with S-009/S-011."
         },
         "S-011": {
+          "place_of": "S-009",
           "name": "Spelzdorf",
           "territory": "T5",
           "type": "Village",
@@ -24363,6 +24368,7 @@
           "description": "Southern farming settlement. Calamity-adjacent. Population uneasy. Watch collapses into this settlement as an outpost district (PP-726)."
         },
         "S-013": {
+          "place_of": "S-012",
           "name": "Aschenbach",
           "territory": "T6",
           "type": "Village",
@@ -24396,6 +24402,7 @@
           "description": "Military headquarters. L\u00f6wenritter base. 5-way connection hub. Fort Level 3. Citadel, Market, and Barracks collapse into this settlement as districts (PP-726) \u2014 fortress-city itself is the gate."
         },
         "S-015": {
+          "place_of": "S-014",
           "name": "Nordhain",
           "territory": "T14",
           "type": "Village",
@@ -24428,6 +24435,7 @@
           "description": "Timber processing. Remote valley settlement."
         },
         "S-017": {
+          "place_of": "S-016",
           "name": "Holzbr\u00fcck",
           "territory": "T7",
           "type": "Village",
@@ -24460,6 +24468,7 @@
           "description": "Hafenmark constitutional capital. Baralta's court. Parliament, Harbor, and Market Quarter collapse into this settlement as districts (PP-726). Western sea trade, Schoenland route."
         },
         "S-019": {
+          "place_of": "S-018",
           "name": "Niedersol",
           "territory": "T8",
           "type": "Town",
@@ -24508,6 +24517,7 @@
           "description": "NW pass fortress. Secondary Altonian chokepoint. Fort Level 2. Village collapses into this settlement as a civilian-quarter district (PP-726)."
         },
         "S-022": {
+          "place_of": "S-021",
           "name": "Gelbgrund",
           "territory": "T10",
           "type": "Village",
@@ -24540,6 +24550,7 @@
           "description": "Miner settlement. Guild labor presence. Mines collapse into this settlement as an industrial district (PP-726)."
         },
         "S-024": {
+          "place_of": "S-023",
           "name": "Erzbach",
           "territory": "T17",
           "type": "Village",
@@ -24556,6 +24567,7 @@
           "description": "Halvarshelm province spoke. Ore-stream mining village, forms the Halvarshelm intra-province triangle with S-023/S-025."
         },
         "S-025": {
+          "place_of": "S-023",
           "name": "Schmiedhof",
           "territory": "T17",
           "type": "Village",
@@ -24588,6 +24600,7 @@
           "description": "Highland settlement. Einhir heritage site. RM presence. Lodge collapses into this settlement as a hidden-site district (PP-726)."
         },
         "S-027": {
+          "place_of": "S-026",
           "name": "Skogheim",
           "territory": "T4",
           "type": "Village",
@@ -24620,6 +24633,7 @@
           "description": "Central fjord settlement."
         },
         "S-029": {
+          "place_of": "S-028",
           "name": "Geirsvik",
           "territory": "T11",
           "type": "Village",
@@ -24636,6 +24650,7 @@
           "description": "Halvardshelm province spoke. Fjord-inlet fishing village, forms the Halvardshelm intra-province triangle with S-028/S-030."
         },
         "S-030": {
+          "place_of": "S-028",
           "name": "Yrnastead",
           "territory": "T11",
           "type": "Village",
@@ -24668,6 +24683,7 @@
           "description": "Varfell seat. Vaynard's court. Private Collection housed here. Cove collapses into this settlement as a fjord-port district (PP-726)."
         },
         "S-032": {
+          "place_of": "S-033",
           "name": "Brynjard",
           "territory": "T12",
           "type": "Town",
@@ -24716,6 +24732,7 @@
           "description": "Southern fishing settlement. Calamity-adjacent. Shrine collapses into this settlement as a sacred-site district (PP-726)."
         },
         "S-035": {
+          "place_of": "S-034",
           "name": "Salgrund",
           "territory": "T13",
           "type": "Village",
