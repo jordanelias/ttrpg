@@ -6,10 +6,13 @@ import pytest
 from ..boot.realm import build_realm
 from ..data.content import asks
 from ..data.matrix import Step, WriteClass
+from ..data.requires import Observation
+from ..decision.choose import settle_answers
 from ..decision.options import opening_set
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as W
-from ..state.carriers import Act, View
+from ..state.carriers import Act, Candidate, Event, View
+from ..state.ids import ROOT
 
 PLEADERS = ("cohort_guard_off_duke_varfell", "cohort_guard_off_duchess_hafenmark", "cohort_guard_off_king")
 
@@ -80,7 +83,7 @@ def test_a_hungry_town_says_why_and_asks_and_its_lord_grants_refuses_or_is_silen
 
 
 def test_each_cause_of_hunger_has_its_own_ask_and_a_crowd_goes_to_a_seat_that_can_grant_one(monkeypatch):
-    """game-state. The paper asks what its cause calls for, only what its reader's seats can grant; a man complained of is judged, not granted bread."""
+    """game-state. The paper asks what its cause calls for, only what its reader's seats can grant; a man complained of has no cause of hunger."""
     w = build_realm(0)
     pid = PLEADERS[0]
     p = w.persons[pid]
@@ -93,7 +96,7 @@ def test_each_cause_of_hunger_has_its_own_ask_and_a_crowd_goes_to_a_seat_that_ca
         monkeypatch.setattr(W, "hunger_cause", lambda *a, _c=cause, **k: _c)
         assert W.petition_asks(w, here, lord, p) == (cause, wanted), cause
         assert W.petition_asks(w, here, pid, p) == (cause, ()), "a reader with no seat is asked for nothing"
-    assert W.petition_asks(w, lord, lord, p)[0] is None and "judge" in W.petition_asks(w, lord, lord, p)[1]
+    assert W.petition_asks(w, lord, lord, p)[0] is None, "a man complained of is no hunger"
 
 
 def test_a_broken_harbour_is_told_from_too_many_mouths():
@@ -108,3 +111,42 @@ def test_a_broken_harbour_is_told_from_too_many_mouths():
         if s.kind == "harbour":
             s.condition = 0
     assert [cause(t) for t in towns] == [W.HARBOUR_BROKEN] * 2
+
+
+def test_a_refused_crowd_may_rise_as_an_ignored_one_may():
+    """game-state. A crowd asks before it riots: a plea refused has been asked, as a silent one has; a plea granted has not been refused."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    pid = PLEADERS[0]
+    lord = _plead(w, d, pid, "pet")
+    here = W.containing_rung_of(w.persons[pid])
+    w.log.append(_hunger_began(w, W.settlement_at(w, here)))
+    assert _run(w, d, Act(id="no", actor=lord, verb="evade / defy", payload={"subject": "pet", "plea": "pet"})) == ["terms.declined"]
+    w.tick += 2
+    assert W.has_asked_and_not_risen(w, w.persons[pid], here)
+
+
+def _hunger_began(w, town):
+    return Event(id="ev_hunger", kind=W.HUNGER_BEGAN, changes=[], causes=[ROOT], emitted_at=0, observed=(Observation(town, "hunger", "starving"),))
+
+
+def test_one_petition_is_not_both_granted_and_refused():
+    """game-state. A lord who draws a grant and a no for one paper does the first and not the second; two grants of different asks are one side. CONTROL: two papers, two answers."""
+    grant = lambda rid, ask: Candidate("issue", rid, {"plea": rid, "ask": ask})
+    no = lambda rid: Candidate("evade / defy", rid, {"subject": rid, "plea": rid})
+    kept = settle_answers([grant("a", "spare_year"), no("a"), grant("a", "mend"), no("b"), grant("b", "spare_year")])
+    assert [(c.verb, c.subject) for c in kept] == [("issue", "a"), ("issue", "a"), ("evade / defy", "b")], kept
+
+
+def test_a_lord_is_asked_to_judge_only_where_the_lord_can():
+    """game-state. A case is opened on a wrong its opener holds. A lord who holds none against the person complained of is not asked to judge them, and can still say no. CONTROL: a lord's own
+    heard wrong puts the ask on the paper."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    pid = PLEADERS[0]
+    p = w.persons[pid]
+    here, lord = W.containing_rung_of(p), W.governors_named(w, p)[0]
+    accused = next(x for x in sorted(w.persons) if x not in (lord, pid) and not w.persons[x].is_cohort and not w.seat_holds(x) and W.granting_seat(w, lord, "open_case", pid, x))
+    assert _run(w, d, Act(id="f", actor=pid, verb="petition", payload={"record": "pet", "subject": accused, "to": lord, "from": here})) == ["petition.filed"]
+    assert "asks" not in w.records["pet"].subject_matter
+    assert set(_answers(w, lord, "pet")) == {"evade / defy"}

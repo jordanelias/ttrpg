@@ -112,6 +112,11 @@ lanes:
         added: 1
         behaviour: >-
           A plea a person has put to a seated holder waits on them and stops their days once, whether or not any row of their offer answers it.
+      - batch: v19 PLEA (2026-12-28)
+        added: 6
+        behaviour: >-
+          A hungry town's petition says why it is hungry and what it asks; its lord grants (the paper named), refuses in writing or is silent, and the town holds which; a cause has its own ask, and a
+          seat that cannot grant is passed over; a broken harbour is told from too many mouths; a refused crowd may rise as an ignored one may; a petition is never both granted and refused; a lord with no wrong of their own heard is not asked to judge.
   engine:
     base: 1017
     warrants: []

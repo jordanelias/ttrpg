@@ -916,7 +916,7 @@ def test_what_is_put_to_him_waits_whether_or_not_a_row_answers_it():
     early = PS.noted(w, p, blank, PS.Kept(), (0, 19, 36), asked)
     assert early.asks == asked and (PS.ASKS, asked[0]) in PS.stop_reasons(p, early, None)
     assert (PS.ASKS, asked[0]) not in PS.stop_reasons(p, early, early)
-    row = SimpleNamespace(candidate=SimpleNamespace(verb="transfer", subject="short_town"), reach=SimpleNamespace(form="met"))
+    row = SimpleNamespace(candidate=SimpleNamespace(verb="issue", subject="short_town", operands={"plea": "short_town"}), reach=SimpleNamespace(form="met"))     # v19 PLEA: an answer names the paper
     assert PS.answers_him(row, asked) == asked[0]
     # a reply owed about the same thing is no second entry, and does not hide the plea
     reply = SimpleNamespace(candidate=SimpleNamespace(verb="tell", subject="short_town", operands={}), reach=SimpleNamespace(form="reply", other="p_low"))

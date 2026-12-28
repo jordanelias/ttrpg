@@ -992,7 +992,8 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
     def may(verb: str) -> bool:
         return verb not in withheld and person_side_eligible(p, VERB_TABLE[verb])
 
-    for rid, ask_id, ground, petitioner, seat in pleas:
+    for rid, ask_id, ground, petitioner, seat, targets in pleas:
+        targets = tuple(t for t in targets.split(",") if t)
         ask = by_id.get(ask_id)
         if ask is None:
             if may("evade / defy"):
@@ -1006,12 +1007,14 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
                 out.append(Candidate(verb, rid, {"subject": rid, "to": petitioner, "at": ground, FORM_KEY: ask.form, VIA: seat, **mark}))
             elif verb == "dispatch" and seat:
                 out.extend(Candidate(verb, man, {"subject": man, "dest": ground, "deed": ask.deed, VIA: seat, **mark}) for man in sorted(commanded_read(p, seat) - {p.id}))
+            elif verb == "discharge_troops":
+                out.extend(Candidate(verb, army, {"subject": army, **mark}) for army in targets)
             else:
                 for c in formed:
                     ops = c.operands or {}
                     if c.verb != verb or "plea" in ops:
                         continue
-                    if verb == "open_case" and c.subject != ground or verb == "revoke" and ground not in holders_named(p.ledger, c.subject) or verb == "covenant" and ops.get(FORM_KEY) not in PEACE_FORMS:
+                    if verb == "march" and c.subject not in targets or verb == "open_case" and c.subject != ground or verb == "revoke" and ground not in holders_named(p.ledger, c.subject) or verb == "covenant" and ops.get(FORM_KEY) not in PEACE_FORMS:
                         continue
                     out.append(Candidate(verb, c.subject, {**ops, **mark}))
     return out

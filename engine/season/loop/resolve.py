@@ -1089,7 +1089,7 @@ def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, 
         return out
     if declines_offer(w, a):
         return [replace(e, observed=tuple(e.observed) + (Observation(rid, PLEA_PREDICATE, REFUSED_PLEA),)) if e.kind == TERMS_DECLINED else e for e in out]
-    if d.get("ask") is None or lost or (not changed and degree is not None and degree == FAILURE):
+    if d.get("ask") is None or lost or degree in (DECLARED, "Lost") or (not changed and degree == FAILURE):     # a march grants when the field is taken, not when declared
         return out
     return out + _act_events(self, w, a, (PLEA_GRANTED,), list(a.changes) + changed, degree, (Observation(rid, PLEA_PREDICATE, d["ask"]),), formed_by=formed)
 

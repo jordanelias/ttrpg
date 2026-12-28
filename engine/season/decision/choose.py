@@ -748,8 +748,12 @@ def settle_answers(ranked: list) -> list:
     A Candidate that is no answer, or names no writ, passes; a `Ranked` keeps its `decide` and `forgone_of`.
 """
     seen: set = set()
+    sides: dict = {}         # v19 PLEA: a petition is granted or refused, never both: the first drawn side stands (further grants of other asks are the same side)
     kept = []
     for c in ranked:
+        plea = (c.operands or {}).get("plea")
+        if plea is not None and sides.setdefault(plea, c.verb in ANSWER_VERBS) != (c.verb in ANSWER_VERBS):
+            continue
         if c.verb in ANSWER_VERBS and c.subject:
             if c.subject in seen:
                 continue

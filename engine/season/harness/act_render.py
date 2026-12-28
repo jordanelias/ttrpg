@@ -410,7 +410,7 @@ class Words:
         if kind in ("tenure.opened", "tenure.closed") and d.get("to"):
             to = self.name(d["to"])
         if kind == "order.given" and d.get("dest"):              # an errand: who is sent, where, and to do what
-            return f"{who} ordered {whom} to go to {self.name(d['dest'])}" + (" and send grain there" if d.get("deed") else "")
+            return f"{who} ordered {whom} to go to {self.name(d['dest'])}" + ({"send_grain": " and send grain there", "mend": " to mend it"}.get(d.get("deed"), ""))
         if kind in ("travel.moved", "travel.set_out") and about in self.w.records:       # the journey an order sent them on, not a journey to a paper
             return f"{who} set out under {whom}" if kind == "travel.set_out" else f"{who} travelled as {whom} asked"
         if kind == "office.established" and about in self.w.offices:
