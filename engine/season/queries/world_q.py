@@ -34,7 +34,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data.matrix import Step
 from ..data.tensions import CARD_SPELL
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.rosters import JOURNEY_VERBS
+from ..data.rosters import CLAIM_MOOD, claim_id, JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
@@ -6478,15 +6478,8 @@ def war_fields(w: World, p: Person) -> tuple:
 # roster `rosters.yaml: casus_grounds` (`loop/predicates.py::_req_utter`, through `casus_ground` below). It is NEVER A GATE ON `march` (A-103; `IS-B3-FA-04` (4)):
 # `declare` takes a held one as its occasion (`claim_creeds`) and a war declared on one has the claimed rungs for its target set (`war_fields`, `claimed_rungs`).
 
-CLAIM_MOOD = "CLAIM"            # the mood a claim to a territory is uttered in (B21b.13, CR-91 (1)) [ASSUMPTION: the name; the source gives the shape `claim:<faction>:<rung>`]
 _SEIZED_RUNG_KIND = VERB_TABLE["seize"].emits[1]                    # `rung.seized`, the Rung half's kind (ground (i))
 _SUCCESSION_REFUSED_KIND = VERB_TABLE["succeed"].emits_on_refusal[0]     # `succession.refused`, the flat row's one refusal (ground (iii))
-
-
-def claim_id(faction: str, rung: str) -> str:
-    """THE ID OF A CLAIM TO A TERRITORY, `claim:<faction>:<rung>` (CR-91 (1)): one Proposition per claimant faction and rung, so a second utterance of it is
-    refused as any id already uttered is (`_eff_utter`) and a second claimant `commit`s to the first."""
-    return f"claim:{faction}:{rung}"
 
 
 def _seized_from_faction(w: World, actor: str, faction: str, rung: str) -> bool:
@@ -6540,13 +6533,18 @@ def _church_under_theocratic_war(w: World, actor: str, faction: str, rung: str) 
     return False
 
 
+def _aimed_at(w: World, actor: str, faction: str, rung: str) -> bool:
+    """GROUND (v) (v19, ED-FA-0112: an aim to take land is a reason): THE UTTERER IS AT WORK TOWARD AN AIM WHOSE PLACE IS `rung`."""
+    p = w.persons.get(actor)
+    return p is not None and any((g := _goals.goal(a, w.fixtures)) is not None and g.object.get("rung") == rung for a in ambitions(w, p))
+
+
 #: `casus_grounds` member -> its reader `(w, actor, faction, rung) -> bool`. THE ONE OWNER OF WHAT EACH MEMBER MEANS; the roster names the members and their order.
 CASUS_GROUND_READERS = {
     "seized_from_faction": _seized_from_faction,
     "seat_once_held": _seat_once_held,
     "succession_refused": _succession_refused,
-    "church_under_theocratic_war": _church_under_theocratic_war,
-}
+    "church_under_theocratic_war": _church_under_theocratic_war, "aimed_at": _aimed_at}
 if set(CASUS_GROUNDS) - set(CASUS_GROUND_READERS):
     raise Unspecified(
         f"rosters.yaml `casus_grounds` names {sorted(set(CASUS_GROUNDS) - set(CASUS_GROUND_READERS))!r}, which no reader means", "rosters.yaml -- casus_grounds",
@@ -6675,6 +6673,12 @@ def events_by_claim(w: World) -> dict:
     wants the Event itself (`harness/play_surface.py::reveal`). Read-only."""
     TRACE.query("events_by_claim", "resolver")
     return _by_claim(w, {e.id: e for e in w.log})
+
+
+def claimed_unheld(w: World, p: Person) -> tuple:
+    """v19: THE RUNGS `p` HOLDS A CLAIM TO THAT NOBODY HOLDS: no war or purview is needed to march on them (a claimed rung somebody holds is reached through the war declared on it). [ASSUMPTION; Jordan to correct]"""
+    return tuple(sorted({c.value for t in p.tenures if t.live and t.kind in ("hold", "commit") and (c := w.propositions.get(t.object)) is not None and c.mood == CLAIM_MOOD
+                         and c.value in w.rungs and holder_faction_of(w, c.value) is None}))
 
 
 def claimed_rungs(w: World, war) -> tuple:
@@ -7875,6 +7879,7 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     if not any(may_march(w, seat_faction(w, v), marching_host(w, p.id, v)) for v in _muster_seats(w, p)):
         return ()                                  # WAR/4
     out = set(war_fields(w, p)) | set(uncontrolled_in_purview(w, p))
+    out.update(r for r in claimed_unheld(w, p) if is_field_kind(w, r))
     out.update(field_occasions(w, p, named))
     mine = {seat_faction(w, v) for v in _muster_seats(w, p)}
     # A RELIEF: a town of his side that is shut in is a place he may march on, whatever he has been told of it [ASSUMPTION; Jordan to correct]

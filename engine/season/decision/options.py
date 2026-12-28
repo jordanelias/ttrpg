@@ -22,7 +22,8 @@ from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import order_kinds
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
-from ..data.rosters import HEAD_SEATS
+from ..data.rosters import CLAIM_MOOD, FACTION_BY_PROP, HEAD_SEATS, claim_id
+from ..data.goals import goal as goal_of
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY, territory_rung_id
@@ -46,7 +47,7 @@ from ..data.verbs import (
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
     align,
 )
-from ..data.verbs import QUANTITY_STEMS, WISH_STEM       # v17 NEWS/2: what an utterance at a need can wish
+from ..data.verbs import QUANTITY_STEMS, WAR_REMIT_ACTS, WISH_STEM       # v17 NEWS/2: what an utterance at a need can wish
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND, PLEDGE_SOURCED   # v12 B25.14: the topic an interview carries; the asked question's fan
 from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06 step 4: what ends a held challenge's liveness (`holds_own_document`)
 from ..gaps import Forbidden, Unspecified
@@ -897,11 +898,13 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # columns) CARRIES THE MOOD HE SAYS IT IN, `_derive_operand`'s `mood` -- `rosters.yaml: utter_mood_by_source`'s for this question's source -- and a source
                 # with no row forms no Candidate (S2B: *a source with no row forms no `utter`*). Like `said` it is no `requires_operands` member: `binding_of` drops it.
                 mood = None
+                claim = None
                 if utters:
                     mood = _derive_operand(p, MOOD_OPERAND, q, subject, fx)
                     if mood is None:
                         continue
-                if ledger_of:
+                    claim = _aim_claim(p, q, subject, fx)
+                if ledger_of and claim is None:
                     # `said` depends on the entity, and for a telling on the hearer (`_told_first`), so a subject's
                     # telling is read once however many hearers it fans to.
                     entity = ops.get(ledger_of[0])
@@ -979,6 +982,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     # `Act.via`. A single-seat Candidate carries nothing extra: byte-identical.
                     if len(seats) > 1:
                         cand_ops = {**cand_ops, VIA: st}
+                    if claim is not None:                  # what he says at an aim for land he does not yet claim is the claim
+                        cand_ops = {**cand_ops, **claim}
                     if founding and subject == p.id:        # B21b.08: the founder's own `utter` is the creed's (above)
                         cand_ops = {**cand_ops, "mood": FACTION_CREED["mood"], "predicate": FACTION_CREED["predicate"], "value": p.id}
                     # B24p.24: AND HOW HARD HE WOULD RIG THE SITTING, where the act carries a rig and he has the power to work one.
@@ -1942,6 +1947,20 @@ def _stock_kinds(p: Person, name: str, frm, to, fx: "Fixtures"):
         return short
     wanted = sorted((k for k, v in there.items() if v > 0 and k != kind), key=lambda k: (here.get(k, 0), -there[k], k))
     return wanted[0] if wanted else fx.get("default_return_kind")
+
+
+def _aim_claim(p: Person, q: "Question", subject, fx: "Fixtures") -> Optional[dict]:
+    """v19 (ED-FA-0112): THE CLAIM A PERSON MAY UTTER TO THE LAND HE AIMS AT, or `None`: the question is the `need` of an aim whose place is `subject`, he sits in a seat that musters or issues, he is of one faction, and he holds
+    no claim of that faction to it yet. His own edges and the goal table only. [ASSUMPTION; Jordan to correct]"""
+    goal = goal_of(q.about, fx) if q.source == "need" and isinstance(q.about, str) else None
+    if goal is None or goal.object.get("rung") != subject:
+        return None
+    mine = [t.object for t in p.tenures if t.live and t.kind == "commit" and t.object in FACTION_BY_PROP]
+    if len(mine) != 1 or not any(t.live and t.kind == "hold" and not WAR_REMIT_ACTS.isdisjoint(t.granted_acts) for t in p.tenures):
+        return None
+    if any(t.live and t.object == claim_id(mine[0], subject) for t in p.tenures):
+        return None
+    return {"mood": CLAIM_MOOD, "subject": mine[0], "value": subject}
 
 
 def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures",

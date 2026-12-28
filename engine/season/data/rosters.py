@@ -2575,6 +2575,13 @@ FACTION_BY_PROP = {faction_prop_id(f): f for f in FACTIONS}
 #: `{faction name: office id}` -- the seat whose live holder heads the faction (`faction_q.head`; CR-86). A faction
 #: absent here has no head seat authored and `head` answers `None` for it.
 HEAD_SEAT = roster_map("factions", "head_seat")
+CLAIM_MOOD = "CLAIM"            # the mood a claim to a territory is uttered in (B21b.13, CR-91 (1)) [ASSUMPTION: the name; the source gives the shape `claim:<faction>:<rung>`]
+
+
+def claim_id(faction: str, rung: str) -> str:
+    """THE ID OF A CLAIM TO A TERRITORY, `claim:<faction>:<rung>` (CR-91 (1)): one Proposition per claimant faction and rung, so a second utterance of it is
+    refused as any id already uttered is (`_eff_utter`) and a second claimant `commit`s to the first."""
+    return f"claim:{faction}:{rung}"
 for _hf, _hs in HEAD_SEAT.items():
     require_member(_hf, FACTIONS, f"`factions.head_seat` names {_hf!r}, which is not a faction",
                    "rosters.yaml -- factions", law="CR-86 -- a head seat belongs to a faction the roster names",

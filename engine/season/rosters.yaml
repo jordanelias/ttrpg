@@ -1544,7 +1544,8 @@ rosters:
       claim as its occasion and a war declared on one has the claimed rungs for its target set (`world_q.claim_creeds`, `world_q.war_fields`);
       no `requires_typed` conjunct of any row names a claim. [ASSUMPTION: the member names; CR-91 gives (i) to (iv) in prose. Jordan to
       correct; revert: delete this roster, `CLAIM_MOOD`'s branch of `_req_utter`, and the claim terms in `questions_for`.]
-    values: [seized_from_faction, seat_once_held, succession_refused, church_under_theocratic_war]
+      `aimed_at` (v19, ED-FA-0112) -- the utterer is at work toward an aim whose place is the rung.
+    values: [seized_from_faction, seat_once_held, succession_refused, church_under_theocratic_war, aimed_at]
 
   raze_target_kinds:
     source: "ED-IN-0306 phase 4. What `raze` may end."
