@@ -1981,19 +1981,21 @@ def _stock_kinds(p: Person, name: str, frm, to, fx: "Fixtures"):
 def _aim_claims(p: Person, fx: "Fixtures") -> dict:
     """v19 (ED-FA-0112): `{rung: claim operands}`, THE CLAIMS A PERSON MAY UTTER TO THE LAND HE AIMS AT. He is of one faction and may declare for it (`world_q.may_declare`'s rule read off his own edges: he holds its head seat, or,
     where none is authored, a seat that musters), so the claim is the man's who may make war on it; an aim he is committed to has the rung for its place; he does not hold that rung; he holds no claim of that faction to it; and he has
-    heard of his own faction (the utterance is about it). His own edges, ledger and the goal table only. [ASSUMPTION; Jordan to correct]"""
+    heard of his own faction (the utterance is about it). He is not in custody. His own edges, ledger and the goal table only. [ASSUMPTION; Jordan to correct]"""
     mine = [t.object for t in p.tenures if t.live and t.kind == "commit" and t.object in FACTION_BY_PROP]
-    if len(mine) != 1 or not any(c.subject == mine[0] for c in p.ledger):
+    if len(mine) != 1 or not any(c.subject == mine[0] for c in p.ledger) or in_custody(p.tenures):
         return {}
-    held = {t.object for t in p.tenures if t.live}
-    head = HEAD_SEAT.get(FACTION_BY_PROP[mine[0]])
-    if not (head in held if head is not None else any(t.live and t.kind == "hold" and MUSTER_ACT in t.granted_acts for t in p.tenures)):
+    held = {t.object for t in p.tenures if t.live and t.kind == "hold"}       # an oath or a home is no holding
+    named = {t.object for t in p.tenures if t.live}                           # a claim he uttered (`hold`) or joined (`commit`)
+    faction = FACTION_BY_PROP[mine[0]]
+    head = HEAD_SEAT.get(faction)
+    if not (head in held if head is not None else any(t.live and t.kind == "hold" and MUSTER_ACT in t.granted_acts and org_faction("seat", t.object) == faction for t in p.tenures)):
         return {}
     out: dict = {}
     for t in p.tenures:
         goal = goal_of(t.object, fx) if t.live and t.kind == "commit" else None
         rung = goal.object.get("rung") if goal is not None else None
-        if rung is not None and rung not in held and claim_id(mine[0], rung) not in held:
+        if rung is not None and rung not in held and claim_id(mine[0], rung) not in named:
             out[rung] = {"mood": CLAIM_MOOD, "subject": mine[0], "value": rung}
     return out
 
@@ -2453,11 +2455,11 @@ def _newest_of(p: Person, rung, predicate: str):
 
 
 def _known_want(p: Person, place, kind: str, seen: int) -> int:
-    """How short `p` knows `place` to be of `kind`: what it is said to need past what it is said to hold. 0 where he has not heard both, or not since the season before `seen`: an
-    emptied store writes nothing, so its last report would otherwise stand for ever."""
+    """How short `p` knows `place` to be of `kind`: what it is said to need past what it is said to hold, which is nothing where he has heard no figure (an empty store's need comes without one). 0 where he has not heard the need since the
+    season before `seen`: an emptied store writes nothing, so its last report would otherwise stand for ever."""
     if not any(c.subject == place and c.predicate == f"{NEED_PREDICATE}:{kind}" and c.when >= seen - 1 for c in p.ledger):
         return 0
-    need, stock = _newest_of(p, place, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, place).get(kind)
+    need, stock = _newest_of(p, place, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, place).get(kind, 0)
     return max(0, need - stock) if isinstance(need, int) and isinstance(stock, int) else 0
 
 

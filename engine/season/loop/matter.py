@@ -106,12 +106,12 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
     return (Observation(rid, f"stores:{kind}", units),) + need
 
 
-def _need(w: "World", rid: str, kind: str) -> int:
+def _need(w: "World", rid: str, kind: str, after: Optional[dict] = None) -> int:
     """v19 SUPPLY: what one season asks of `rid`'s store of `kind`. A town's is its residents' subsistence (`demanded`). A store above towns is asked for what the towns under it cannot
-    cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`)."""
+    cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`). `after` is a draw not yet written, `{rung: {kind: units}}`, laid over the stores."""
     if w.rungs[rid].kind == "settlement":
         return world_q.demanded(w, rid).get(kind, 0)
-    need = sum(max(0, world_q.demanded(w, t).get(kind, 0) - (w.rungs[t].stores or {}).get(kind, 0)) for t in descendants(w, rid) if t in w.rungs and w.rungs[t].kind == "settlement")
+    need = sum(max(0, world_q.demanded(w, t).get(kind, 0) - {**(w.rungs[t].stores or {}), **(after or {}).get(t, {})}.get(kind, 0)) for t in descendants(w, rid) if t in w.rungs and w.rungs[t].kind == "settlement")
     units = sum(u for u, treasury in world_q.away(w).values() if treasury == rid)
     if units:
         need += units * dict(provision_input(w, units, rid, (), standing=True).ration).get(kind, 0)
@@ -1209,14 +1209,14 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # B22.16: the standing ration, after the larder's own draw and before the yield; `produced_on` is what the yield is credited on.
     produced_on = tuple((rid, tuple(kinds.items())) for rid, kinds in sorted(larder_after.items())) if _standing_ration(w, token, larder_after, short_seen) else sub.larder_after
     # AN EMPTY STORE'S NEED IS KNOWN (ruled by the coordinator, v19): it rides the dearth report the ladder already makes, never a write of a store that did not change. Each store at or above a rung that reports,
-    # holding nothing of the kind and asked for some, is named once with what is asked of it, beside what it holds, so whoever governs it can levy for it.
+    # holding nothing of the kind and asked for some, is named once with what is asked of it, so whoever governs it can levy for it.
     kind, told = w.fixtures.get("default_store_kind"), set()
-    for src in sorted(short_seen):
+    for src in sorted(short_seen) if stock_mode != "off" else ():
         for rid in ancestry(w, src):
-            if rid in told or rid not in w.rungs or (w.rungs[rid].stores or {}).get(kind) or (need := _need(w, rid, kind)) <= 0:
+            if rid in told or rid not in w.rungs or (w.rungs[rid].stores or {}).get(kind) or (need := _need(w, rid, kind, larder_after)) <= 0:
                 continue
             told.add(rid)
-            short_seen[src] = short_seen[src] + (Observation(rid, f"stores:{kind}", 0), Observation(rid, f"{NEED_PREDICATE}:{kind}", need))
+            short_seen[src] = short_seen[src] + (Observation(rid, f"{NEED_PREDICATE}:{kind}", need),)
     unridden = {rid: seen for rid, seen in short_seen.items() if not larder_after.get(rid)}
     chain_of = dict(sub_in.chains)
     home_of_row = {row.pid: row.home for row in sub.draw.rows}
