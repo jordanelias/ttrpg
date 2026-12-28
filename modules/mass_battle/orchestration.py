@@ -817,12 +817,8 @@ _ARC_OF_FACE = {'F': 'front', 'L': 'flank', 'R': 'flank', 'B': 'rear'}
 
 
 def _arc_of(dfd, atk, dfd_cells, atk_cells):
-    """The arc `dfd` is struck on by `atk` ("the grid is nominal", Jordan): the octagon zone (`geometry.octagon_angle`, the one owner of the
-    45 and 90 degree bounds) of the bearing from the struck unit's contact cells to the attacker's contact cells (the mean live float position
-    of each side's cells in this contact), against the struck unit's front as its block is laid out (`Unit.front`: its starting front turned
-    by its wheel). It reads one direction per contact, at the place the two bodies meet, so a corner met across the struck unit's front rank
-    is struck in front though the bearing between the two whole bodies is oblique, and a flank or a rear is the end of its files or its back,
-    wherever its men happen to be looking (the per-man arc of the damage is `_octagon_cell_mods`', on each cell's facing)."""
+    """The arc `dfd` is struck on by `atk`: front, flank or rear, by place (`_contact_face`), one reading a contact at the place the two bodies
+    meet, wherever the struck men happen to be looking (the per-man arc of the damage is `_octagon_cell_mods`', on each cell's facing)."""
     return _ARC_OF_FACE[_contact_face(dfd, atk, dfd_cells, atk_cells)]
 
 
@@ -876,7 +872,7 @@ def stand_draw(unit, atom, shock, cell):
     elif shock.arc == 'rear':
         obstacle += terms['struck_rear']
     morale = atom.cell_morale.get(cell, atom.eff_morale) if atom.cell_morale else atom.eff_morale   # the cell's own, where it has one
-    if atom.eff_morale_start and morale < 0.5 * atom.eff_morale_start and shock.kind != 'feint':   # a feint's bait is in an army that has routed, so its morale is nothing: the draw reads its Discipline against `base` (B20.10)
+    if atom.eff_morale_start and morale < 0.5 * atom.eff_morale_start:
         obstacle += terms['shaken']
     if atom.reforming:   # it is changing the weapon in its hands this tick (`Unit.rearm`)
         obstacle += terms['reforming']

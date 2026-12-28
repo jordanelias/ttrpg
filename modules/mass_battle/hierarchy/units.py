@@ -66,7 +66,7 @@ ROLE_INSTRUCTION_PRIMITIVES = {
     'push':    ('stance:aggressive', 'Unit.eff_stance'),
     'charge':  ('stance:aggressive', 'Unit.eff_stance'),
     # MB-04 -- PP-256 Feigned Retreat (the same Army-wide feint the 'feign_retreat' order pseudo-field declares)
-    'lure':    ('feigned_retreat', 'unit_lures -> orchestration.resolve_feigned_retreat'),
+    'lure':    ('feigned_retreat', 'unit_lures -> orchestration.resolve_feigned_retreat, when an order turns the unit back (core.contact._apply_order)'),
     # unwired -- no existing primitive this keyword could honestly drive
     'pin':     (None, "pinning is emergent, not chosen: a body engaged in an enemy's front arc pins it "
                       "(MB_PIN_REACH, fixed_by_other in the per-cell refusal pass). Anvil's own behaviour is "
@@ -1231,8 +1231,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         STALL BREAKER: a waypoint can be out of reach (cells are clamped to the field's edge one by one), and a pending
         route pre-empts every other goal. So a waypoint the body has come no closer to for ROUTE_BUDGET_TICKS ticks
         together is dropped, and the cursor advances as if it had been reached. REACHED is read on the anchor, the point
-        `_node_advance` steers. PROGRESS is read on the centroid, because the anchor leaves out halted cells and jumps
-        when some are halted or freed; it is measured against the least distance yet (`_route_wait_left`), since a body
+        `_node_advance` steers. PROGRESS is read on the centroid; it is measured against the least distance yet (`_route_wait_left`), since a body
         rocking in place is nearer than the tick before at every other tick, so the count restarts only at a new closest
         approach. The count belongs to one waypoint (`_route_wait_idx`; None: to none, and the next call starts it).
 
@@ -1758,7 +1757,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             else:
                 pr = cr + step_r + k * (des_r - step_r - cr)
                 pc = cc + step_c + k * (des_c - step_c - cc)
-            if self.halted_cells and abs(self.cell_turn.get(cid, 0.0)) > 1e-6:   # its unit is fighting and it has turned to an enemy near it: it walks the way it looks
+            if self.halted_cells and abs(self.cell_turn.get(cid, 0.0)) > 1e-6 and not self.yield_active and self.eff_stance != "retreat":   # its unit is fighting and it has turned to an enemy near it: it walks the way it looks
                 (fr, fc) = self.cell_heading(cid)
                 pr, pc = cr + step * fr, cc + step * fc
             nr = min(BATTLEFIELD_SIZE - 1, max(0, pr))
@@ -1787,7 +1786,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
 
     def _commit_cell_position(self, cid, nr, nc, target_centroid, discipline):
         """[TOI refactor, factored out of _node_advance] Write one cell's FINAL (post-standoff, if
-        any) position and update its attention/facing state. Called either immediately (legacy /
+        any) position; its unit's front is read off the positions afterwards (`settle_front`). Called either immediately (legacy /
         no-clamp paths, from _node_advance itself) or once per cell from resolve_toi_and_commit after
         the cross-side TOI resolve has determined the final position on the FIELD_MOVEMENT +
         enemy_cells_float path."""
@@ -2401,7 +2400,7 @@ def turn_to_face_aggressors(unit_a, unit_b):
     per tick. A cell caught between enemies on opposite sides has a centroid on top of itself and keeps its facing; a
     cell whose aggressors lie in its rear blind arc does not see them and does not turn (MB_FACING_FOV_GATE, the same
     arc `_octagon_cell_mods` uses). Routed bodies are left alone (MB_FACING_ROUT owns theirs). It writes
-    cell_facing_vec for held cells and `hold` stances too, which `_node_advance` never reaches: a cell in contact is
+    cell_turn, each man's angle off his unit's front, for held cells and `hold` stances too, which `_node_advance` never reaches: a cell in contact is
     halted, and a body on hold returns before it commits anything. Run once at the end of a tick, so the damage step
     reads the facing the cell had turned to by the tick before. Only on the field path. Returns the number turned."""
     if not (FIELD_MOVEMENT and MB_NODE_COHESION and MB_FACING_MODEL and MB_FACING_ATTENTION):
@@ -2566,10 +2565,8 @@ class Army:
     # [C4, ED-MB-0067 Part C / ED-MB-0071] Jordan ruled fog stands (no automatic "enemy routing"
     # reveal) with a roll for the observer to identify it: orchestration.py's feigned_retreat_recognized
     # (Command Ob 2) chained into feigned_retreat_check (Discipline Ob 1), both invoked from
-    # resolve_feigned_retreat at the pursuit call site. `'feign_retreat'` in core/contact.py's check_orders
-    # is the path that SETS this flag: a commander pre-declares the ruse via an Order before the unit's
-    # normal rout mechanism ever fires, so WHEN it later routs, resolve_feigned_retreat finds `.feigned`
-    # True. See Order's own docstring below and _ORDER_SAFE_FIELDS' note.
+    # resolve_feigned_retreat on the tick the bait turns (`battle_loop.run_battle`). `'feign_retreat'` in core/contact.py's check_orders
+    # is the path that SETS this flag; the resolver clears it: declared once, settled once. See Order's own docstring below and _ORDER_SAFE_FIELDS' note.
     feigned: bool = False
     overextended: bool = False
     stance: str = "balanced"
@@ -2766,9 +2763,11 @@ class Army:
     def check_drift(self):
         # per-subunit formation drift: each subunit's OWN Discipline governs whether it can hold its
         # shape (consistent with the per-subunit Discipline model); single-subunit == unit -> byte-exact.
+        # Returns whether any unit lost its shape.
+        drifted = False
         for a in self.units:
             if a.eff_discipline < MIN_DISCIPLINE[a.shape] and a.shape != "Line":
-                a.shape = "Line"
+                a.shape, drifted = "Line", True
                 new_ids = a.cell_ids()
                 # [movement audit finding 1.5, ED-1096] The node-path position state (_node_pos/_node_rel, keyed by pattern
                 # id) is re-keyed too: left holding the OLD shape's ids, cells()/_node_advance's per-cell lookups
@@ -2780,6 +2779,7 @@ class Army:
                 a.rekey_cells(new_ids)
                 if MB_NODE_COHESION and hasattr(a, '_node_pos'):
                     a._rekey_node_state(new_ids)
+        return drifted
 
 # ─── DICE ────────────────────────────────────────────────────────────────────
 

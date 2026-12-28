@@ -116,7 +116,7 @@ def _way_round(atom, friends):
     """Where a unit goes that stands behind friends in contact: sideways, past the nearer end of them, then to its enemy. None where nothing holds it
     up. Read before anyone moves. Shooters with arrows left stand where they are."""
     foe = atom.target_atom
-    if foe is None or atom.halted_cells or atom.routed or atom.escort_of is not None or (atom.unit_type == 'ranged' and atom.eff_volleys > 0):
+    if foe is None or atom.halted_cells or atom.routed or atom.eff_stance == 'retreat' or atom.escort_of is not None or (atom.unit_type == 'ranged' and atom.eff_volleys > 0):
         return None
     (r, c), (fr, fc) = atom.centroid(), atom.front()
     place = lambda p: ((p[0] - r) * fr + (p[1] - c) * fc, (p[1] - c) * fr - (p[0] - r) * fc)   # ahead, aside
@@ -320,8 +320,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # goal/_resolve_maneuver_goal chain is what actually supplies the route as the goal.
         # [F5] The route clause is gated on the node path actually being active -- see _is_moving_atom's own
         # docstring.
-        moving_a = [atom for atom in unit_a.units if _is_moving_atom(atom)]
-        moving_b = [atom for atom in unit_b.units if _is_moving_atom(atom)]
+        # A runner and its chaser have asked for their move already (`chase_step`, `Unit.want`): no ordinary march is laid over it.
+        moving_a, moving_b = ([atom for atom in army.units if _is_moving_atom(atom) and not hasattr(atom, '_node_pending_proposal')] for army in (unit_a, unit_b))
         for atom in moving_a:
             # per-subunit formation-hold: each subunit advances on its OWN Discipline
             # (single-subunit inherits -> == unit.discipline -> byte-exact)
@@ -467,9 +467,9 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
             _do()
         # Discipline degradation runs at phase_boundary (D-6). Per-tick integer Size changes are rare at
         # TroopCount HP scale. check_drift still runs per-tick for formation coherence.
-        for u in [unit_a, unit_b]:
-            if not u.routed and not u.disordered:
-                u.check_drift()
+        drifted = [u.check_drift() for u in (unit_a, unit_b) if not u.routed and not u.disordered]
+        if any(drifted):
+            separate_all_bodies(unit_a, unit_b)   # a block that lost its shape was laid out afresh where others may stand
         # SIMULTANEOUS MORALE — compute erosion for both units, then check rout for both, so ordering cannot
         # affect which unit routs first within a single tick.
         # [canonical: designs/provincial/mass_battle_v30.md §A.4 — generalship]

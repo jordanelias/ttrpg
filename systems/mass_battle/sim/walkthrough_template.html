@@ -283,9 +283,9 @@ th { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercas
     <ul>
       <li><b>Morale at zero.</b> At each phase boundary, a subunit with under 50% of its strength left loses 1 morale, and under 25% loses another; exhaustion costs more. The loss is scaled by 0.7.</li>
       <li><b>Too few left.</b> Fewer than 80 troops (<code>UNIT_ROUT_FLOOR</code>).</li>
-      <li><b>A drawn break-point.</b> Each subunit draws one casualty fraction between 15% and 30% (skewed later for disciplined, high-morale troops) and breaks at the next phase boundary after crossing it. <code>MB_STOCHASTIC_ROUT</code> is on by default.</li>
+      <li><b>A drawn break-point.</b> Each subunit draws one casualty fraction between 15% and 30% (skewed later for disciplined, high-morale troops) and breaks at the next phase boundary after crossing it.</li>
     </ul>
-    <p>The whole Army routs when its general is gone, its troop-weighted morale reaches zero, or the broken units held 60% of its <i>starting</i> strength (<code>ROUT_CASCADE_FRAC</code>).</p>
+    <p>The whole Army routs when its general is gone, its troop-weighted morale reaches zero, or more than half its <i>starting</i> men stand in files that have given way and no formed unit is still unfought (<code>Army.derive_rout</code>).</p>
   </div>
 </section>
 
@@ -622,7 +622,7 @@ function lost(all, faction, source) { var s = 0; all.forEach(function (e) { if (
   document.getElementById('band-text').textContent = onBoundary
     ? 'Tick ' + found.t + ' is a phase boundary, where the break-point is checked. ' + (lp !== null ? 'At the boundary before it (tick ' + prev + ') the subunit had lost ' + lp.toFixed(1) + '% and held; at tick ' + found.t + ' it had lost ' + lr.toFixed(1) + '% and was routed. ' +
       (lo <= on && hi >= cap ? 'Both observations sit outside the ' + on.toFixed(0) + ' to ' + cap.toFixed(0) + '% window, so they are consistent with any draw in it and do not narrow it.' : 'So its drawn break-point lay between ' + lo.toFixed(1) + '% and ' + hi.toFixed(1) + '% (inferred from two observations; the draw itself is not in the trace).') : 'It had lost ' + lr.toFixed(1) + '% and was routed.')
-    : 'Tick ' + found.t + ' is not a phase boundary, so this rout came from the per-tick checks (morale at zero, or fewer than ' + CONST.rout_floor + ' troops), not the drawn break-point. The subunit had lost ' + lr.toFixed(1) + '%.';
+    : 'Tick ' + found.t + ' is not a phase boundary, so this rout came from the per-tick checks (morale at zero, or no file left standing), not the drawn break-point. The subunit had lost ' + lr.toFixed(1) + '%.';
   var last = TICKS[String(LAST)].detail, whole = last.a.routed ? 'a' : (last.b.routed ? 'b' : null), wt = null;
   if (whole) { for (var t3 = 0; t3 <= LAST; t3++) if (TICKS[String(t3)].detail[whole].routed) { wt = t3; break; } }
   function startShare(det0, det, rt) {
@@ -631,7 +631,7 @@ function lost(all, faction, source) { var s = 0; all.forEach(function (e) { if (
     return 100 * r / tot;
   }
   document.getElementById('band-text2').textContent = whole
-    ? sideName(whole) + '’s whole army routed at tick ' + wt + ': its general is gone, its morale reached zero, or the broken units held ' + Math.round(CONST.cascade_frac * 100) + '% of its starting strength. The trace does not say which. The tick before, the units already routed held ' +
+    ? sideName(whole) + '’s whole army routed at tick ' + wt + ': its general is gone, its morale reached zero, or more than half its starting men stood in files that had given way. The trace does not say which. The tick before, the units already routed held ' +
       startShare(TICKS['0'].detail[whole], TICKS[String(wt - 1)].detail[whole]).toFixed(0) + '% of its starting troops.'
     : 'Neither army routed before the loop ended.';
 })();

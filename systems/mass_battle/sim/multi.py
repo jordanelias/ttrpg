@@ -51,6 +51,8 @@ def reset_morale_between_battles(unit):
         # battle's starting strength: a rout is a per-BATTLE will-to-fight collapse, and a subunit that ended the prior battle
         # past its cells' break-points would otherwise auto-rout on phase 1 of every later battle.
         atom.cell_felled = {}
+        atom.column_breakpoint, atom.rout_breakpoint = {}, None
+        atom.cell_start_troops = {c: atom.cell_troops.get(c, 0.0) for c in atom.cell_start_troops}
         atom.panic_seen = frozenset()
         atom._start_troops = atom.cur_troops
         # [ED-MB-0024, DG-2] pocketed is a live per-tick yield signal — clear it at the battle boundary

@@ -455,6 +455,10 @@ def test_the_struck_arc_is_read_at_the_unit_from_its_front_vector():
     corner = body(42, 43, -1)                                    # cols 43-46, front rank row 42: its left corner on the struck line's right corner
     assert arc(struck, corner) == 'front', "two fronts that point at one another meet in front, however their corners touch"
     assert arc(struck, corner, at=(41.0, 43.0), by=(42.0, 43.0)) == 'front', "a corner met head-on is struck in front"
+    round_end = body(41, 44, -1)                                 # rows 41-42, cols 44-47: it overlaps the line's end and looks along the line at it
+    round_end._facing = (0.0, -1.0)
+    assert arc(struck, round_end) == 'front', "control: taken whole it stands ahead"
+    assert arc(struck, round_end, at=(41.0, 43.0), by=(41.0, 44.0)) == 'flank', "the arc is read where the bodies meet"
     for cid in struck.cell_troops:
         struck.cell_turn[cid] = _hu._turn_between(struck.front(), (0.0, 1.0))   # its men look toward the flanking body; the block has not turned
     assert arc(struck, beside) == 'flank', "a block is not turned by where its men look"

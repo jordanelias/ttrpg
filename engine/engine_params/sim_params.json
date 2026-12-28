@@ -3,15 +3,15 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 121,
-    "total": 629,
-    "uncited": 508,
+    "total": 626,
+    "uncited": 505,
     "of_which_assumption_grade": 7
   },
-  "count": 629,
+  "count": 626,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 66,
-    "mass_battle": 155,
+    "mass_battle": 152,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
@@ -2873,46 +2873,6 @@
       "module": "mass_battle",
       "file": "systems/mass_battle/sim/walkthrough.py",
       "note": "the body scale a share is read on (the world's `condition_scale`); the page shows a share as a fraction of it",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "mass_battle.CANDIDATE_VALUES",
-      "name": "CANDIDATE_VALUES",
-      "value": [
-        1.0,
-        0.9,
-        0.8,
-        0.7,
-        0.6,
-        0.5
-      ],
-      "kind": "vector",
-      "module": "mass_battle",
-      "file": "systems/mass_battle/sim/workbench/rout_cascade_sweep.py",
-      "note": "[JUSTIFIED: 0.1-step screening grid, see comment above]",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "mass_battle._DEFAULT_SCREEN_N",
-      "name": "_DEFAULT_SCREEN_N",
-      "value": 40,
-      "kind": "scalar",
-      "module": "mass_battle",
-      "file": "systems/mass_battle/sim/workbench/rout_cascade_sweep.py",
-      "note": "[JUSTIFIED: half of gauge_mb.py's own default n=60]",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "mass_battle._WORKER_TIMEOUT_S",
-      "name": "_WORKER_TIMEOUT_S",
-      "value": 300,
-      "kind": "scalar",
-      "module": "mass_battle",
-      "file": "systems/mass_battle/sim/workbench/rout_cascade_sweep.py",
-      "note": "[JUSTIFIED: matches ci_golden_modes_check.py's own per-mode timeout]",
       "citation": null,
       "citation_grade": null
     },

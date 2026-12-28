@@ -403,3 +403,22 @@ def test_a_chase_follows_a_fleeing_body_and_ends_when_it_is_gone():
         none = {}
         chase_step(foot, horse, 1, none)
         assert none == {} and (foot.units[0].centroid(), horse.units[0].centroid()) == stood, 'foot cannot follow horse'
+
+
+def test_a_chased_unit_runs_from_its_chaser_through_the_battles_own_tick():
+    """Game state, lane mass_battle. One tick of `run_battle`: a routed unit of a standing army, chased by horse, goes toward its own rear, and the horse after it.
+    Falsifier: the runner is given an ordinary march at the enemy over its flight (it was, while the chase was a wanted move and the march was laid over it)."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.armies import build_army
+    from modules.mass_battle.battle_loop import run_battle
+    horse = build_army([{'shape': 'Line', 'tier': 3, 'troop_type': 'cavalry', 'starting_position': (200, 190)}], 'A', 'A')
+    levy = build_army([{'shape': 'Line', 'tier': 3, 'troop_type': 'levy', 'starting_position': p} for p in ((195, 190), (150, 230), (150, 250))], 'B', 'B')
+    chaser, runner = horse.units[0], levy.units[0]
+    runner.routed, chaser.target_atom = True, runner
+    at = chaser.centroid()[0], runner.centroid()[0]
+    with rngsource.using(draw.seeded(draw.H2('chase_in_the_tick', 0))):
+        got = run_battle(horse, levy, max_ticks=1)
+    assert got['chased'] == [('A', 0)] and not levy.routed
+    assert (runner.centroid()[0] - at[1]) * runner.advance_dir < -0.5, 'the runner did not run'
+    assert (chaser.centroid()[0] - at[0]) * chaser.advance_dir > 0.5, 'the chaser did not follow'

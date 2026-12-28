@@ -221,7 +221,7 @@ CASUALTY_SCALE = DEFAULT.CASUALTY_SCALE  # D-B: per-tick lethality. Default 4 = 
 STAMINA_MAX = 100
 # [ED-MB-0031, Jordan 2026-07-23: "routs would occur as early as 15% losses with 30% the upper hand."]
 # The band a CELL's break-point is drawn in (`Unit.check_cell_breaks`): a fraction of the cell's own men felled, skewed by its Discipline. No body
-# draws a break-point of its own (ED-MB-0168): a body breaks when its broken cells hold `CELL_BREAK_ROUT_FRAC` of its men.
+# draws a break-point of its own (ED-MB-0168): each column and the unit draw a point of their own in the same band (`core/state.py::_break_of_losses`).
 ROUT_ONSET_FRAC = 0.15  # [canonical: Jordan historical research 2026-07-23 — routs occur as early as 15% losses] casualty fraction where morale-break risk begins
 ROUT_CAP_FRAC   = 0.30  # [canonical: Jordan historical research 2026-07-23 — 30% the upper bound] casualty fraction by which a break is near-certain
 MORALE_PHASE_CAP = 3  # [CALIBRATED-DEBT: per-phase morale-loss bound — magnitude fitted to engine behaviour, no external source; was tagged `canonical: sim_verification_ledger.json`, the bare-integer self-whitelist deleted in ED-MB-0041 Tier-0.1]

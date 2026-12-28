@@ -265,9 +265,8 @@ def check_orders(unit, t, enemy_cells, lull=False):
     once THIS order's own trigger condition fires, NAME is added to the issuing Army's
     fired_signals, the one real order-writable path to release a 'signal:NAME' trigger from inside
     a battle. behavior may also set 'feign_retreat': bool (C4, ED-MB-0067 Part C / ED-MB-0071) --
-    another pseudo-field: sets the issuing Army's `.feigned` (PP-256), pre-declaring a Feigned
-    Retreat before the unit's normal rout check runs -- the order-writable path that mechanic (fully
-    built in orchestration.py) was missing.
+    another pseudo-field: sets the issuing Army's `.feigned` (PP-256), declaring a Feigned
+    Retreat, which `orchestration.resolve_feigned_retreat` settles the same tick: the bait has turned.
 
     [27A-4, B19.05] An order whose trigger holds is then DRAWN (`obey`) when `ORDER_OBEY['arm']` is 'on': obeyed -> applied now; late
     -> held `1 +` distance steps ticks (`Unit._order_due`), or, for an order on a signal while the unit holds another pending order on a
@@ -501,6 +500,8 @@ def _apply_order(unit, sub, order, t):
             sub.rearm(v)
             continue
         if k == 'stance':
+            if v == 'retreat' and any(i in _u._FEINT_KEYWORDS for i in sub.instructions):
+                unit.feigned = sub._feigner = True   # a unit told to lure feigns when it is told to turn back
             sub._stance_explicit = True   # [MB-04] an Order's stance (even 'balanced') beats a role keyword
         if k == 'yielding':
             sub._yield_ordered = bool(v)   # [ED-MB-0168] giving ground because told to, not because it was driven (`orchestration.stand_draw`)

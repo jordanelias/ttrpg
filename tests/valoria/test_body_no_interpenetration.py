@@ -137,3 +137,27 @@ def test_a_broken_unit_raises_no_envelopment_shock(monkeypatch):
     for atom in b.units:
         atom.routed = True
     assert shocked() == (False, True)
+
+
+def test_a_block_that_loses_its_shape_stands_in_nobody():
+    """A column between two neighbours, its Discipline under what the shape asks, is laid out as a line inside the tick (`Army.check_drift`): at the tick's
+    end no man of it stands in a man of another unit. Falsifier: the bodies are not parted after the new layout."""
+    import math
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.battle_loop import run_battle
+    from modules.mass_battle.config import MIN_DISCIPLINE
+    from modules.mass_battle.hierarchy.units import Army, Unit
+
+    def army(faction, way, units):
+        return Army(name=faction, faction=faction, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=units)
+    column = Unit(shape='Column', troop_type='infantry', tier=3, starting_position=(100, 100), advance_dir=1, discipline=MIN_DISCIPLINE['Column'] - 1)
+    cols = [c for _r, c in column.cells()]
+    beside = [Unit.of_type('heavy_infantry', 'Line', 2, (100, c), troops=800, width=4, depth=2, advance_dir=1) for c in (int(min(cols)) - 4, int(max(cols)) + 1)]
+    a = army('A', 1, [column, *beside])
+    b = army('B', -1, [Unit.of_type('levy', 'Line', 2, (160, 100), troops=800, width=4, depth=2, advance_dir=-1)])
+    with rngsource.using(draw.seeded(draw.H2('drift', 0))):
+        run_battle(a, b, max_ticks=1)
+    assert column.shape == 'Line'
+    gaps = [math.hypot(p[0] - q[0], p[1] - q[1]) for u in beside for p in column.cells() for q in u.cells()]
+    assert min(gaps) >= 1.0 - 1e-6, min(gaps)
