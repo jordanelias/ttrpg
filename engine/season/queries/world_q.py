@@ -6676,9 +6676,13 @@ def events_by_claim(w: World) -> dict:
 
 
 def claimed_unheld(w: World, p: Person) -> tuple:
-    """v19: THE RUNGS `p` HOLDS A CLAIM TO THAT NOBODY HOLDS: no war or purview is needed to march on them (a claimed rung somebody holds is reached through the war declared on it). [ASSUMPTION; Jordan to correct]"""
-    return tuple(sorted({c.value for t in p.tenures if t.live and t.kind in ("hold", "commit") and (c := w.propositions.get(t.object)) is not None and c.mood == CLAIM_MOOD
-                         and c.value in w.rungs and holder_faction_of(w, c.value) is None}))
+    """v19: THE RUNGS NOBODY HOLDS THAT `p`'S FACTION CLAIMS (`claim:<faction>:<rung>`, whoever of the house uttered it): no war or purview is needed to march on them. A claimed rung somebody holds is reached through the war declared
+    on it. [ASSUMPTION; Jordan to correct]"""
+    mine = faction_holding(w, p.id)
+    if mine is None:
+        return ()
+    return tuple(sorted({c.value for c in w.propositions.values()
+                         if c.mood == CLAIM_MOOD and c.subject == mine and c.value in w.rungs and holder_faction_of(w, c.value) is None}))
 
 
 def claimed_rungs(w: World, war) -> tuple:
