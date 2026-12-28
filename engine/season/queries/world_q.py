@@ -6515,6 +6515,15 @@ def terms_in_hand(w: World, p: Person) -> tuple:
     return tuple(sorted(out))
 
 
+def accepts_offer(w: World, a: Act) -> bool:
+    """IS `a` A YES TO A PAPER OF TERMS THAT STANDS BEFORE THE ACTOR (v19 REGARD): a `pledge_sourced` verb on terms a covenant addressed to him names, which he has read and not refused.
+    Nobody needs luck to say yes to what is offered him: it takes no draw, as a no takes none. Read by the fold, `_contest` and the chooser's odds."""
+    terms, who = (a.payload.get("subject") if isinstance(a.payload, dict) else None), w.persons.get(a.actor)
+    if a.verb not in PLEDGE_SOURCED or who is None:
+        return False
+    return any(a.actor in addressees_of(w.records[rid].subject_matter) and paper_read(who, rid) and rid not in answered_writs(who) for rid in _covenants_on(w, terms))
+
+
 def declines_offer(w: World, a: Act) -> bool:
     """IS `a` A NO TO A PAPER OF TERMS (v19 DECLINE): a refusing answer (`person_q.REFUSING_ANSWERS`) on a Record a `terms_drafted` verb minted. It is no defiance of an order: it takes no draw
     (there is no nerve to find, as for a maker's own hand-over) and reports `terms.declined`, never `compliance.withheld`. Read by the fold, `_contest` and the chooser's odds."""
@@ -10397,7 +10406,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              # ADDRESSED TO HIM THAT HE HOLDS AND HAS NOT ANSWERED (`petitions_held`), each as its terms, as the class `World.class_of` gives it -- the occasion
              # `petition_held`, which `transfer` (on a short rung) and `open_case` (on an accused man) answer. `()` for a man who holds no petition.
              ("petition_held", petitions_held(w, p)),
-             ("terms_held", terms_in_hand(w, p)),     # v19 AGREEMENTS: a paper of terms in his hand, unanswered
+             ("terms_held", terms_asking := terms_in_hand(w, p)),     # v19 AGREEMENTS: a paper of terms in his hand, unanswered
              ("terms_to_hand", terms_to_hand(w, p)),     # v19 AGREEMENTS: a paper of terms he drew, its addressee now in his town
              # B37p.03 (CP-T10-07, AM-F-02; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]), APPENDED LAST: THE ESTATE OBJECTS OF A DEAD
              # KINSMAN HE IS HEIR TO AND HAS HEARD DEAD (`estates_named`), as the class `World.class_of` gives each. `()` while nobody's estate names him.
@@ -10583,7 +10592,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     if out and hearings:      # HEAR/2: and, for each man before his bench, the seat that may hear him and the paper (`Question.hearings`)
         out[:1] = [replace(out[0], hearings=hearings)]
     # ED-FA-0059: AND THE SEAT THAT SENT EACH WRIT HE MAY ANSWER rides the question (`Question.issuers`), so the answer's regard is read toward who he believes holds it.
-    if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None)):
+    # v19 REGARD: AND THE MAKER OF EACH OFFER OF TERMS THAT ASKS HIM, beside the paper (which refuses it) and its terms (which accept it): a letter is signed. A maker stands as `(maker,)`, a seat as itself. After the writs, so a held
+    # paper of terms is regarded through its maker and not its seat; of several offers on the same terms the last by id speaks.
+    makers = tuple((i, (maker,)) for rid in terms_asking if rid in w.records and (maker := issuer_of(w, rid)) is not None for i in (rid, w.records[rid].subject_matter.get("terms")))
+    if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None) + makers):
         out[:1] = [replace(out[0], issuers=issuers)]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
     if out and owed:

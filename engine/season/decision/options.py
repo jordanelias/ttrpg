@@ -47,7 +47,7 @@ from ..data.verbs import (
     align,
 )
 from ..data.verbs import QUANTITY_STEMS, WISH_STEM       # v17 NEWS/2: what an utterance at a need can wish
-from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND   # v12 B25.14: the topic an interview carries; the asked question's fan
+from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND, PLEDGE_SOURCED   # v12 B25.14: the topic an interview carries; the asked question's fan
 from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06 step 4: what ends a held challenge's liveness (`holds_own_document`)
 from ..gaps import Forbidden, Unspecified
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
@@ -642,8 +642,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # fold's `with` stays world-only, so a man who is wrong is still refused there. TWO KEPT: a person stands with himself, and a referent he
         # does not know at all -- no belief places him elsewhere, and clause 4's polarity is that only a belief declines (`to` is fanned over known persons alone).
         with_subject = "subject" in row.with_operands()
-        # ED-FA-0059: a row that answers a writ carries the seat that sent it (`Question.issuers`).
-        sent = dict(q.issuers) if q is not None and q.issuers and row.requires_typed is not None and "awaiting" in row.requires_typed.stems() else {}
+        # ED-FA-0059: a row that answers a writ carries the seat that sent it (`Question.issuers`); v19 REGARD: and a row that gives its word, or refuses an offer, the maker of the offer.
+        sent = dict(q.issuers) if q is not None and q.issuers and (verb in PLEDGE_SOURCED or row.requires_typed is not None and "awaiting" in row.requires_typed.stems()) else {}
         for subject in refs:
             # v17 OFFER/1: AN ACT ASKING ITS SUBJECT TO BE WITH THE ACTOR IS NOT FORMED ON A MAN HE HAS FOUND ABSENT since he last travelled, known to him or only heard of.
             if with_subject and subject != p.id and subject in gone:

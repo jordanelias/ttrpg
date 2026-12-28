@@ -4,11 +4,14 @@ from __future__ import annotations
 import pytest
 
 from ..data.days import WROTE
+from ..loop import resolve as resolve_step
 from ..data.rosters import PURSUIT_AXES
 from ..data.verbs import align_kind
 from ..epistemic import EVENT_REACH, STRIFE_REACH
 from ..data.matrix import WriteClass
 from ..loop.driver import mint_token
+from ..decision.choose import stance_term
+from ..queries.world_q import questions_for
 from ..queries.world_q import covenant_in_force, reach_query, terms_in_hand
 from ..seam.contest import Resolution
 from ..state.carriers import Act
@@ -19,12 +22,19 @@ from .test_in10_record_operands import _formed
 pytestmark = pytest.mark.usefixtures("give_at_success", "covenant_at_success")
 
 
+def _no_die(monkeypatch):
+    """Any draw by the fold is a failure: an offer's answer takes none."""
+    def rolled(*a, **k):
+        raise AssertionError("a die was rolled for an offer's answer")
+    monkeypatch.setattr(resolve_step, "draw_factory", rolled)
+
+
 def _noes(w, pid=OTHER):
     from ..queries.world_q import questions_for
     return [c for q in questions_for(w, w.persons[pid]) for c in _formed(w, pid, q) if c.verb == "evade / defy" and c.subject == "rec:cv_c"]
 
 
-def test_a_paper_read_by_post_is_refused_by_letter_and_closed_for_both():
+def test_a_paper_read_by_post_is_refused_by_letter_and_closed_for_both(monkeypatch):
     """game-state. Offered beside his word; one written piece; the maker learns it; it asks no one again and binds nobody, a later word on the terms included, however full a ledger.
     CONTROL: a paper in his hand is torn up, not refused by letter."""
     w, d = _world()
@@ -42,6 +52,7 @@ def test_a_paper_read_by_post_is_refused_by_letter_and_closed_for_both():
     w.records["rec:cv_c"].stages = [(-1, "due", "cv_c")]      # its stages run out: the offer stands, and so may the no
     act = Act(id="no", actor=OTHER, verb="evade / defy", payload={"subject": "rec:cv_c"}, form=WROTE)
     w.step, w.frozen = Step.RESOLVE, False
+    _no_die(monkeypatch)
     out = d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))     # through the contest: a no to an offer is not drawn
     w.log.extend(out)
     d.act_of.update((e.id, act) for e in out)
@@ -58,3 +69,24 @@ def test_a_paper_read_by_post_is_refused_by_letter_and_closed_for_both():
     assert terms_in_hand(w, w.persons[OTHER]) == () and _noes(w) == []
     assert _accepts(w, d, pid) == ["commitment.made"]
     assert covenant_in_force(w, "rec:cv_c") == 0.0, "a refused paper bound"
+
+
+def test_the_same_offer_leans_to_yes_from_a_friend_and_to_no_from_someone_wronged_by_and_neither_is_drawn(monkeypatch):
+    """game-state (v19 REGARD). The question carries the offer's maker beside its paper and its terms; liking them raises the yes and lowers the no, and the yes takes no draw. CONTROL: the same
+    paper, the same reader, only what they think of its maker changed."""
+    scored = {}
+    for feel in (1, -1):
+        w, d = _world()
+        _move(w, OTHER, "R")
+        pid = _utter(w, d)
+        assert _draw(w, d, pid) == ["covenant.offered"]
+        p = w.persons[OTHER]
+        p.stance = [(DUKE, feel, 5)]
+        q = next(q for q in questions_for(w, p) if q.issuers)
+        assert dict(q.issuers)[pid] == dict(q.issuers)["rec:cv_c"] == (DUKE,)
+        picks = {c.verb: c for c in _formed(w, OTHER, q) if (c.verb, c.subject) in {("commit", pid), ("evade / defy", "rec:cv_c")}}
+        scored[feel] = {v: stance_term(p, c, w.fixtures) for v, c in picks.items()}
+    assert scored[1]["commit"] > 0 > scored[-1]["commit"] and scored[1]["evade / defy"] < 0 < scored[-1]["evade / defy"], scored
+    _no_die(monkeypatch)
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="yes", actor=OTHER, verb="commit", payload={"subject": pid}, form=WROTE)], contest_max_depth=w.fixtures.get("contest_max_depth"))
+    assert [e.kind for e in out] == ["commitment.made"] and [e.degree for e in out] == ["Success"], "a yes to an offer was left to a draw"
