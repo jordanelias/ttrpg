@@ -3717,3 +3717,4 @@ Their BUILDERS are forked above; re-running `build_key_graph.py` or `build_contr
 | `tests/valoria/test_subphase_truncation_counter.py` | `FORK:bb2393a1` | FORKED (2026-12-28, workplan v19 UNIT SIZE, `ED-MB-0190`: its subject, the bound on cascade sub-phases, is deleted: every contact of a tick is resolved together) |
 | `systems/mass_battle/sim/workbench/rout_cascade_sweep.py` | `FORK:bb2393a1` | FORKED (2026-12-28, workplan v19 UNIT SIZE, `ED-MB-0190`: its subject, `ROUT_CASCADE_FRAC`, is deleted: an army breaks by `Army.derive_rout`) |
 | `systems/mass_battle/sim/workbench/rout_cascade_sweep_results.json` | `FORK:bb2393a1` | FORKED (2026-12-28, workplan v19 UNIT SIZE, `ED-MB-0190`: the results of the sweep above) |
+| `modules/mass_battle/perimeter.py` | `FORK:718770b2b` | FORKED (2026-12-28, workplan v19 ARMS with UNIT SIZE, approved by Jordan: its one reader, the foot's flank order, now reads a side off the enemy unit's own front, `Unit._round_side_goal`) |

@@ -230,7 +230,8 @@ def test_every_ending_kind_is_reached_and_each_writes():
     command-line test. Falsifier: a kind whose draw leaves no Event, or one whose Event carries no phase. Game state: the module's `FieldOutcome` and the real fold's
     Events. Lane: season_loop; suite: mb."""
     from ..seam.ladder import field_degree
-    delegated = _Captured("storm", shrink=1.0)          # `auto`'s battle is `storm`'s: one march on the foe, no order, no window action; the scenario's own size
+    open_field = {"field_walls_dr": 0}                  # the walls off: an equal assault on full walls is always lost now; the old fixture reached a draw only because the walls did nothing
+    delegated = _Captured("storm", shrink=1.0, sweeps=open_field)   # `auto`'s battle is `storm`'s: one march on the foe, no order, no window action; the scenario's own size
     degrees, first = [], {}
     for s in range(60):
         degrees.append(field_degree(delegated.fight(s)))
@@ -240,11 +241,14 @@ def test_every_ending_kind_is_reached_and_each_writes():
     assert len(degrees) >= len(first) >= 2, f"battles read: {len(degrees)}"
     assert "Drawn" in first and ({"Won", "Lost"} & set(first)), f"kinds reached over {len(degrees)} draws: {sorted(first)}"
     for degree, draw in sorted(first.items()):
-        got = _Captured("storm", drawn_on=draw, shrink=1.0)
+        got = _Captured("storm", drawn_on=draw, shrink=1.0, sweeps=open_field)
         bands = [e for e in got.events if str(e.kind).startswith("field.")]
         assert len(bands) == 1 and str(bands[0].degree) == degree, f"{degree}: the fold wrote {[(str(e.kind), str(e.degree)) for e in bands]}"
         assert any(str(o.predicate).startswith(PHASE_SUMMARY_STEM) for o in bands[0].observed), f"{degree}: the band Event carries no phase"
         assert any(got.w.persons[c].body < b for c, b in got.before.items()), f"{degree}: the field wrote no fall in any body"
+    walled = _Captured("storm", shrink=1.0)             # what the walls are worth: the same assault with them on
+    lost = sum(field_degree(walled.fight(s)) == "Lost" for s in range(12))
+    assert lost >= 10, f"an equal assault on full walls was lost {lost} times in 12"
 
 
 @lru_cache(maxsize=None)
