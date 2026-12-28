@@ -990,11 +990,6 @@ def _holder_known_chances(w: World) -> dict:
     return chances
 
 
-def _heard_of_holder(w: World, pid: str, seat: str, holder: str, goals: list, homes: dict, draw, chances: dict) -> bool:
-    """HAS `pid` HEARD WHO HOLDS A SEAT A GOAL NAMES (B34.24, H-758): the one draw, `knows_holder:<seat>` on their own stream, read by both seedings; its holder always has."""
-    return pid == holder or draw(pid, f"knows_holder:{seat}").random() < chances[holder_known_class(w, pid, seat, holder, goals, homes)]
-
-
 def seed_seat_news(w: World) -> list:
     """THE REALM DOES NOT START BLIND (v12 B11.08, `08_FI_01` edit 6; A-32): FOR EACH SEAT HELD AT BUILD, EVERY PERSON THE `reach`
     CHANNEL CARRIES ITS OPENING TO HOLDS THE CLAIMS A WITNESS OF IT WOULD. The Event is the one WITNESS would deposit -- `tenure.opened`
@@ -1032,7 +1027,8 @@ def seed_seat_news(w: World) -> list:
         for pid in sorted(w.persons):
             if not CHANNEL_PREDICATES["reach"](w, e, pid):
                 continue
-            if seat in named and not _heard_of_holder(w, pid, seat, t.subject, named[seat], homes, draw, chances):
+            if seat in named and pid != t.subject and draw(pid, f"knows_holder:{seat}").random() >= chances[
+                    holder_known_class(w, pid, seat, t.subject, named[seat], homes)]:
                 continue
             for n, subject in enumerate(subjects):
                 cid = f"c_seat_{pid}_{seat}_{n}"
@@ -1139,11 +1135,8 @@ def seed_held_by(w: World) -> None:
     source = CHANNEL_CLAIM_SOURCE["reach"]
     homes = home_of_q(w)
     held = {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live and t.subject in w.persons}
-    named, chances, draw = goal_named_seats(w), _holder_known_chances(w), draw_factory(w.world_seed, lambda: w.tick)
     for seat in sorted(o for o in w.offices if o in held):
         for pid in sorted(w.persons):
-            if seat in named and not _heard_of_holder(w, pid, seat, held[seat], named[seat], homes, draw, chances):      # KNOW-054: the same draw
-                continue
             if purview_reaches(w, w.offices[seat], homes.get(pid)) or is_sworn_to(w, pid, seat):
                 cid = f"c_held_{pid}_{seat}"
                 w.persons[pid].ledger.append(Claim(cid, pid, seat, HELD_BY_PREDICATE, held[seat], when, source, conf, "own"))
