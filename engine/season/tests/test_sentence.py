@@ -53,6 +53,10 @@ def _decide(row, said, *, present=True, saw_kill=False):
     return w, d, out, {t.kind for t in w.tenures if t.subject == PARTY and t.live and t.kind in ("oblige", "detain", "ban")}
 
 
+def _claims_of_ruling(w, who):
+    return {c.subject for c in w.persons[who].ledger if c.predicate == "matter.determined"}
+
+
 def _orders(w):
     return [(rid, r) for rid, r in w.records.items() if r.kind == "dispensation"]
 
@@ -80,6 +84,7 @@ def test_custody_on_one_the_judge_is_not_with_is_a_warrant_and_not_a_prison():
     warrants = [r for _, r in _orders(w) if is_warrant("dispensation", r.subject_matter)]
     assert [r.subject_matter["terms"] for r in warrants] == [PARTY]
     assert not world_q.docketed(w, PARTY), "the matter is decided"
+    assert _claims_of_ruling(w, "p_low") >= {PARTY}, "a witness holds that the man was ruled on"
     held, _, _, edges = _decide("legal_trial", said)                       # CONTROL: the same man, with the judge
     assert edges == {"detain"} and not [r for _, r in _orders(held) if is_warrant("dispensation", r.subject_matter)]
 
