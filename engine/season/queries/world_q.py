@@ -9115,7 +9115,10 @@ def disputes_held(w: World, p: Person, held: Optional[tuple] = None) -> tuple:
         return ()
     homes = home_map(w)
     here = place_of(w, p.id, homes)
-    return tuple(r for r in held if here is not None and place_of(w, r, homes) == here and not challenge_stands(w, p.id, r))
+    fx = w.fixtures      # v19: a duel is over a wrong done to him or his (`own`); a case (`accusables_held`) may be over any wrong
+    return tuple(r for r in held if here is not None and place_of(w, r, homes) == here and not challenge_stands(w, p.id, r)
+                 and holds_dispute(p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
+                                   fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick), own=True))
 
 
 def accusables_held(w: World, p: Person) -> tuple:
@@ -10928,7 +10931,7 @@ class WorldReader:
                 return UNKNOWN
             return holds_dispute(p, subject, w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"),
                                  w.fixtures.get("deed_counterparty"), w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass"),
-                                 w.fixtures.get("kin_bond"), grievance_fade(w.fixtures, w.tick))
+                                 w.fixtures.get("kin_bond"), grievance_fade(w.fixtures, w.tick), own=True)
         if stem == "rank":
             # `21_RECONCILIATION.md` PHASE 2 step 9 / `03_PARAMETERS.md` §C.1 -- THE ORDINAL, NOT
             # A KIND CHECK. `rung_kinds` is an ORDERED roster (`person` first), so a rung's rank
