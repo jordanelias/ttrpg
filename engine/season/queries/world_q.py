@@ -4572,6 +4572,8 @@ def marching_host(w: World, actor: str, via: Optional[str]) -> list[str]:
     host = seat_people_at(w, via, origin) if w.rungs[origin].kind in SUBTREE_OCCUPATION_KINDS else standing_at(w, origin, faction)
     if actor in w.persons and origin not in ancestry(w, home_of(w).get(actor)):      # WAR-003: a ruler housed above the place he musters at goes with that host
         host = list(dict.fromkeys((actor, *host)))
+    if actor in w.persons and army_commander(w, faction, [actor])[0]:      # AN ARMY GOES WITH ITS COMMANDER, whichever seat of his he orders the march through
+        host = list(dict.fromkeys((actor, *host)))
     sitting = {p.id for p in _sitting(w)} - {actor}                     # a man before other walls is not carried off by a colleague's march
     return [p for p in host if p not in sitting and not held_in_place(w, p)]
 

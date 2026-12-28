@@ -27,3 +27,11 @@ def test_a_houses_claim_to_unheld_land_is_a_place_its_lords_may_march_on():
     assert ASKEHEIM not in world_q.fields_in_reach(w, p)
     w.propositions[world_q.claim_id(VARFELL, ASKEHEIM)] = Proposition(world_q.claim_id(VARFELL, ASKEHEIM), world_q.CLAIM_MOOD, VARFELL, "", ASKEHEIM, w.tick)
     assert ASKEHEIM in world_q.fields_in_reach(w, p)
+
+
+def test_a_commanders_army_goes_with_him_through_whichever_seat_he_marches():
+    """game-state. The duke commands Varfell's army; a march ordered through a seat of his with no people where he stands still sets out with him, and so has soldiers."""
+    w = build_realm(0)
+    other = "off_skald_chief"               # a seat of his house he does not sit in: its people are none of his host's own
+    host = world_q.marching_host(w, DUKE, other)
+    assert DUKE in host and world_q.may_march(w, VARFELL, host), (other, host)
