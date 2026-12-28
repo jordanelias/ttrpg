@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: workplan v19 SITES
+        added: 3
+        behaviour: >-
+          A building ordered from outside a town is known to its residents; a town eats from its common stores; a household's food stays its own.
       - batch: a store is sent from the seat (2026-12-28)
         added: 1
         behaviour: >-

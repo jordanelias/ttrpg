@@ -4740,10 +4740,19 @@
             "duel.yielded": "settlement",
             "card.spread": "territory",
             "card.spell": "territory",
+            "site.built": "settlement",
             "duty.lapsed": "realm",
             "from_strife": "settlement",
             "matter.docketed": "realm"
           }
+        },
+        "town_news": {
+          "source": "v19 SITES (proposals/2026-12-28-code-change-trace.md row 5.2): a smithy ordered from a distance was begun and unknown in its own town. [ASSUMPTION; medium; Jordan to correct]",
+          "open": false,
+          "note": "KINDS WHOSE NEWS BELONGS TO THE TOWN WHERE THE THING STANDS. Their `reach` (above) is measured from the Site the Event names, not from where its actor stood, and a resident who misses the notice draw still has it as news (`loop/witness.py`). Each must have a `witness_channels.event_reach` row.",
+          "values": [
+            "site.built"
+          ]
         },
         "matter_docketing_kinds": {
           "source": "S-R04.c3.01 (workplan v16 \u00a77.3 `R04.c3j/1`; coordinator ruling (ii-a), 2026-12-16)",

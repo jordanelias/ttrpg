@@ -2568,6 +2568,17 @@ def larder_input(w: World) -> LarderInput:
     return _larder_parts(w)[0]
 
 
+def common_stores(w: World, homes: dict) -> dict:
+    """SITES (v19; a hall or a granary feeds its town): `{town rung: (rung, ...)}`, the rungs under each town that hold stores and that nobody lives at or under -- a hall, a
+    granary. They are the town's to eat from, after its own store; a household's food stays its own. A person's rung is never one. Sorted by id."""
+    lived = {r for h in set(homes.values()) for r in ancestry(w, h)}
+    out: dict = {}
+    for rid, rung in w.rungs.items():
+        if rung.stores and rung.kind != "person" and rid not in lived and (town := settlement_at(w, rid)) is not None:
+            out.setdefault(town, []).append(rid)
+    return {town: tuple(sorted(rids)) for town, rids in out.items()}
+
+
 def _larder_parts(w: World) -> tuple:
     """`(LarderInput, chains)`: `larder_input`'s projection and, from the same `ancestry` walks, each
     COHORT home's whole chain uncut (`SubsistInput.chains`, IN-07 E2). It calls `home_of` once and walks
@@ -2584,10 +2595,11 @@ def _larder_parts(w: World) -> tuple:
     for pid in sorted(homes):
         person = w.persons[pid]
         eaters.append(Eater(pid, homes[pid], max(0, person.weight - abroad.get(pid, (0, None))[0]), person.is_cohort))
+    common = common_stores(w, homes)
     for home in sorted({h for pid, h in homes.items() if w.persons[pid].is_cohort}):
         chain = tuple(ancestry(w, home))
         ladder = []
-        for rid in chain:
+        for rid in (x for r in chain for x in (r, *(common.get(r, ())))):
             if rid not in w.rungs:
                 break
             ladder.append(rid)
@@ -2610,7 +2622,7 @@ def _larder_parts(w: World) -> tuple:
             if at is None:                                       # a home in no town: its ancestry is all it has
                 own.append((home, ladder))
                 continue
-            own.append((home, ladder[:at + 1]))
+            own.append((home, ladder[:at + 1 + len(common.get(ladder[at], ()))]))          # the town's own store, then its common ones
             lands = reach.get(ladder[at], ladder[at + 1:])         # a town the map does not hold has only the stores above it
             if lands is None:                                    # the town itself is cut off, from the stores above it too
                 continue

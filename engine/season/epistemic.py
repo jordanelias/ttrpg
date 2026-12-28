@@ -44,7 +44,7 @@ from typing import Optional
 
 from .data.rosters import FACTION_BY_PROP, HEAD_SEAT
 from .data.rosters import (
-    CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
+    TOWN_NEWS_KINDS, CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, TAKEN_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
@@ -727,7 +727,8 @@ def _ch_reach(w: "World", e, pid) -> bool:
     if reach is None:
         return False
     homes = w.places_on(e) or cache.home_index(w)
-    at, here = world_q.event_place(w, e, homes=homes) or _seat_place(w, e), world_q.place_of(w, pid, homes=homes)
+    built = town_news_site(w, e)
+    at, here = built.rung if built is not None else (world_q.event_place(w, e, homes=homes) or _seat_place(w, e)), world_q.place_of(w, pid, homes=homes)
     if here is None:
         return False
     if at is not None and _within(w, reach, at, here):
@@ -898,6 +899,18 @@ def _reach_of(w: "World", kind: str) -> Optional[str]:
     """The reach `kind` has for the `reach` channel: `EVENT_REACH`'s, else `STRIFE_REACH`'s while `Fixtures.strife_reach` is on (B51.12:
     a strife opener is told in the settlement where it happened). With the switch off a strife opener has no reach here, as before the row."""
     return EVENT_REACH.get(kind) or (STRIFE_REACH.get(kind) if w.fixtures.get("strife_reach") else None)
+
+
+def town_news_site(w: "World", e: "Event"):
+    """SITES: the Site a town-news Event (`rosters.yaml: town_news`) is about, or `None` for any other Event."""
+    if e.kind not in TOWN_NEWS_KINDS:
+        return None
+    return next((w.sites[s] for s in (getattr(c, "subject", None) for c in e.changes) if s in w.sites), None)
+
+
+def town_news(w: "World", e: "Event", pid: str) -> bool:
+    """SITES: IS `e` NEWS OF `pid`'S OWN TOWN? One who misses the notice draw of such an Event still has it, as news and not as something seen."""
+    return e.kind in TOWN_NEWS_KINDS and _ch_reach(w, e, pid)
 
 
 def realm_news(kind: str) -> bool:
