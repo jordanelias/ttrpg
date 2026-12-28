@@ -442,16 +442,20 @@ class GrievanceParts(NamedTuple):
 
 
 def strongest_wrong(p: Person, fx, tick: int, among) -> Optional[tuple]:
-    """AFTERMATH (v19): `(referent, ((subject, predicate, value), ...))`: whom, of the persons `among` (a quarrel is with a person), `p` holds the most against (`grievance_against`'s deed half), and the claims of it, its grounds (`dispute_grounds`) with
-    the sightings that name their doer; or `None`. Read at their death, for whoever takes up their quarrel."""
-    worst = max(((grievance_against(p, r, fx, tick).deeds, r) for r in sorted(k for k in _filed(p.ledger).deeds if k in among and k != p.id)), default=(0.0, None))
-    if worst[0] <= 0.0:
-        return None
-    grounds = set(dispute_grounds(p, worst[1], fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
-                                  fx.get("kin_bond"), grievance_fade(fx, tick)))
-    ground = [c for c in p.ledger if c.id in grounds]
-    seen = [c for c in p.ledger if c.subject == worst[1] and c.predicate.startswith("act.") and c.value in {g.subject for g in ground}]
-    return worst[1], tuple(dict.fromkeys((c.subject, c.predicate, c.value) for c in ground + seen))
+    """AFTERMATH (v19): `(referent, ((subject, predicate, value), ...))`: whom, of the persons `among` (a quarrel is with a person), `p` holds the most against (`grievance_against`'s deed half) on claims
+    they still hold, and those claims: the grounds (`dispute_grounds`) with the sighting or blow that names their doer (`deed_doer`'s); or `None`. Read at their death, for whoever takes up their quarrel."""
+    ranked = sorted(((grievance_against(p, r, fx, tick).deeds, r) for r in _filed(p.ledger).deeds if r in among and r != p.id), reverse=True)
+    for worth, r in ranked:
+        if worth <= 0.0:
+            break
+        grounds = set(dispute_grounds(p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
+                                      fx.get("kin_bond"), grievance_fade(fx, tick)))
+        ground = [c for c in p.ledger if c.id in grounds]
+        if ground:
+            at = {(c.subject, c.when, c.lap, c.chain) for c in ground}
+            named = [c for c in p.ledger if c.predicate in ("seen", HAND_PREDICATE) and (c.subject, c.when, c.lap, c.chain) in at]
+            return r, tuple(dict.fromkeys((c.subject, c.predicate, c.value) for c in ground + named))
+    return None
 
 
 def grievance_fade(fx, tick: int) -> tuple:

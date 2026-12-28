@@ -389,9 +389,10 @@ def test_a_lord_who_holds_word_that_their_town_is_taken_has_it_to_answer():
     """AFTERMATH (v19): the place is named to whoever it is owed to, and it is their occasion; a telling passed on is not."""
     w = _world()
     p = w.persons[DUKE]
-    p.ledger.append(Claim("c_told", DUKE, FAR, "field.unopposed", True, 0, "told_by", 100, "own", 5, chain=("p_x",)))
+    p.ledger.append(Claim("c_told", DUKE, FAR, "town.taken", True, 0, "told_by", 100, "own", 5, chain=("p_x",)))
+    p.ledger.append(Claim("c_seen", DUKE, NEAR, "field.unopposed", True, 0, "told_by", 100, "own", 5))
     assert world_q.towns_lost(w, p) == ()
-    p.ledger.append(Claim("c_owed", DUKE, FAR, "field.unopposed", True, 0, "told_by", 100, "own", 5))
+    p.ledger.append(Claim("c_owed", DUKE, FAR, "town.taken", True, 0, "told_by", 100, "own", 5))
     assert world_q.towns_lost(w, p) == (FAR,)
 
 
@@ -454,3 +455,45 @@ def test_an_heir_far_off_takes_up_the_quarrel_when_the_rider_reaches_them():
     w.tick, w.step = 1, Step.WITNESS
     d.witness(mint_token(w, WriteClass.INTERIOR), [])
     assert {"person.died", "record.forged"} <= heard(), (heard(), w.under_way)
+
+
+def test_word_that_found_its_reader_dead_and_that_no_one_wrote_goes_back_to_no_one():
+    """v19 AFTERMATH: a hunger death has no act behind it; its word to one since dead stops there."""
+    from ..loop.post import deliver
+    w = _world()
+    d = SeasonDriver(w)
+    w.tick, w.step = 1, Step.WITNESS
+    w.log.append(Event("ev", "person.died", [], [ROOT], 0, day=80))
+    w.under_way[:] = [Letter("ev", "p_gone", "document_key", (0, 80), (0, 86))]
+    assert deliver(d, mint_token(w, WriteClass.INTERIOR), 90).lapsed == [] and w.under_way == []
+
+
+def test_a_town_entered_by_an_enemy_is_told_to_its_lord():
+    """v19 AFTERMATH: through WITNESS: the holder of the town is told which town and has it to answer; the one who marched in has not."""
+    w = _world()
+    w.add_tenure(Tenure("t_town", DUKE, FAR, "hold", since=0))
+    d = SeasonDriver(w)
+    w.tick, w.step = 1, Step.WITNESS
+    w.acts.append(act := Act("m", "p_mid", "march", payload={"subject": FAR}))
+    w.log.append(e := Event("ev_m", "field.unopposed", [], ["m"], 1, day=5))
+    d.act_of["ev_m"] = act
+    d.witness(mint_token(w, WriteClass.INTERIOR), [e])
+    for _ in range(2):
+        w.tick += 1
+        w.step = Step.WITNESS
+        d.witness(mint_token(w, WriteClass.INTERIOR), [])
+        if world_q.towns_lost(w, w.persons[DUKE]):
+            break
+    assert world_q.towns_lost(w, w.persons[DUKE]) == (FAR,) and world_q.towns_lost(w, w.persons["p_mid"]) == ()
+
+
+def test_the_heir_of_a_killing_can_name_the_killer():
+    """v19 AFTERMATH: the inherited grounds carry the sighting that names the doer."""
+    from ..queries import person_q as PQ
+    p = _world().persons[DUKE]
+    p.pursuits = {"justice": 3.0}
+    p.ledger.append(Claim("c_dead", DUKE, WHO, "person.died", True, 0, "firsthand", 100, "own", 1))
+    p.ledger.append(Claim("c_hand", DUKE, WHO, PQ.HAND_PREDICATE, "p_mid", 0, "firsthand", 100, "own", 1))
+    p.stance.append((WHO, 2.0, 1.0))
+    got = PQ.strongest_wrong(p, SeasonDriver(_world()).w.fixtures, 0, {"p_mid", WHO})
+    assert got is not None and got[0] == "p_mid" and (WHO, PQ.HAND_PREDICATE, "p_mid") in got[1], got

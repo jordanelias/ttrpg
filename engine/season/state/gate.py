@@ -855,6 +855,23 @@ def claim_titles(w: "World", seat: str) -> tuple:
     return tuple(o for o, x in w.offices.items() if x.faction == off.faction and o != seat)
 
 
+def quarrel_heir_of(w: "World", dead: str, against: str, seats: tuple) -> Optional[str]:
+    """AFTERMATH (v19): THE ONE PERSON WHO TAKES UP `dead`'s QUARREL, read while the edges still stand: kin in `estate_heir_order` (`heir_of`'s ranking), else whoever holds a title that may claim one of
+    `seats`, ties by id; never `against`. [ASSUMPTION; medium; Jordan to correct: one heir, not every claimant.]"""
+    rank = {role: i for i, role in enumerate(ESTATE_HEIR_ORDER)}
+    titles = {title for seat in seats for title in claim_titles(w, seat)}
+    fit = []
+    for p in w.persons.values():
+        if p.id in (dead, against) or p.is_cohort:
+            continue
+        kin = [rank[t.payload] for t in p.tenures if t.kind == "kin" and t.object == dead and t.live and t.payload in rank]
+        if kin:
+            fit.append((0, min(kin), p.id))
+        elif any(t.kind == "hold" and t.live and t.object in titles for t in p.tenures):
+            fit.append((1, 0, p.id))
+    return min(fit)[2] if fit else None
+
+
 def heir_of(w: "World", dead: str, obj: str) -> Optional[str]:
     """WHO INHERITS `obj` FROM `dead` (B37p.03, CP-T10-07, AM-F-02): the first living person, by `rosters.yaml: estate_heir_order`, among those who
     OWN a `kin` edge naming `dead` that closed AT HIS DEATH (`World.remove_person`'s cascade, the tick `World.estates` records); ties by id.

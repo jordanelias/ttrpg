@@ -1402,7 +1402,11 @@ class World:
         bound = sorted({t.object for t in self.tenures if t.subject == who and t.kind in ("oblige", "tie", "knot") and t.live})
         from ..queries.person_q import strongest_wrong        # at the call: `queries/` imports this module
         quarrel = strongest_wrong(self.persons[who], self.fixtures, self.tick, self.persons)
-        if (estate or bound or quarrel) and who not in self.estates:
+        if quarrel is not None:
+            from .gate import quarrel_heir_of
+            heir = quarrel_heir_of(self, who, quarrel[0], tuple(o for o in estate if o in self.offices))
+            quarrel = None if heir is None else (heir, quarrel[1])
+        if (estate or bound or quarrel) and who not in self.estates:        # AFTERMATH: recorded for the ties or the quarrel alone, too
             self.estates[who] = {"tick": self.tick, "objects": tuple(estate), "bound": tuple(bound), "quarrel": quarrel}
         for t in list(self.tenures):
             if (t.subject == who or t.object == who) and t.live:

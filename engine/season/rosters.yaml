@@ -5814,7 +5814,7 @@ rosters:
     # PROMPTS/8 (v17 part 3 §6; change 17): PEACE OFFERED. `peace_offered` (`world_q.peace_offered`: a war of his own commit on which he holds an offer of peace, or has heard
     # one accepted) is answered by `release`, leaving his side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     peace_offered: {answered_by: [release]}
-    fallen:      {answered_by: [march, petition, covenant, migrate], steps: 6}     # v19 AFTERMATH: a town of theirs they have heard is taken
+    fallen:      {answered_by: [march, petition], steps: 6}     # v19 AFTERMATH: a town of theirs they have heard is taken
     bereaved:    {answered_by: [interview, surveil, forgive, challenge, petition], steps: 6}     # v19 AFTERMATH: who killed one who was something to them
 
   # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at

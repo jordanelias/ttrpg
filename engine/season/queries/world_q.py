@@ -72,7 +72,7 @@ from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
 from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
 from .person_q import heard_dead
-from ..data.rosters import TAKEN_KINDS
+from ..data.rosters import TOWN_TAKEN
 from .person_q import RELEASE_KIND
 from .person_q import own_station
 from .person_q import BOND_STEM, _index_sightings, deed_doer   # v19 AFTERMATH: `bereaved_by`
@@ -9525,9 +9525,9 @@ def petition_ignored_by(w: World, rid: str) -> Optional[str]:
 
 
 def towns_lost(w: World, p: Person) -> tuple:
-    """AFTERMATH (v19): THE TOWNS `p` HAS BEEN TOLD ARE TAKEN, RAZED OR ENTERED, this season or the last, by their own ledger: a claim of such a deed whose subject is a place, deposited to whoever
-    it is owed to (`epistemic.told_of`). A telling passed on is not theirs to answer. Stamped as the occasion `fallen`, which `march` and `petition` answer."""
-    return tuple(dict.fromkeys(c.subject for c in p.ledger if c.predicate in TAKEN_KINDS and c.subject in w.rungs and not c.chain and c.when >= w.tick - 1))
+    """AFTERMATH (v19): THE STANDING TOWNS `p` HAS BEEN TOLD ARE TAKEN FROM THEM OR ENTERED, this season or the last: their own `TOWN_TAKEN` claims, which only whoever it is owed to is given
+    (`epistemic.told_of`). A razed town is told and left nothing to act on. Stamped as the occasion `fallen`, which `march` and `petition` answer."""
+    return tuple(dict.fromkeys(c.subject for c in p.ledger if c.predicate == TOWN_TAKEN and c.subject in w.rungs and not c.chain and c.when >= w.tick - 1))
 
 
 def bereaved_by(w: World, p: Person) -> tuple:

@@ -764,7 +764,7 @@ def taken_place(w: "World", e) -> Optional[str]:
         return None
     act = causing_act(w, e)
     place = act.payload.get("subject") if act is not None and isinstance(act.payload, dict) else None
-    return place if place in w.rungs else None
+    return place if place in w.rungs or (e.kind == "rung.razed" and place is not None) else None      # a razed town is gone, and still named to its lord
 
 
 def told_of(w: "World", e) -> frozenset:
@@ -784,28 +784,20 @@ def told_of(w: "World", e) -> frozenset:
     elif e.kind in TAKEN_KINDS and (place := taken_place(w, e)) is not None:
         held = world_q.governing_hold(w, place)
         out = {t.subject for t in w.tenures if t.kind == "hold" and t.object == place and t.until == e.emitted_at} | ({held.subject} if held is not None else set())
-        dead = {causing_act(w, e).actor}
+        act = causing_act(w, e)
+        dead = {act.actor}
+        if e.kind in ("field.unopposed", "army.arrived") and act.via is not None and world_q.field_defender(w, act.via, place) is None:
+            out = set()      # a march by leave, or onto the marcher's own side, takes nothing
     else:
         return frozenset()
     return frozenset(p for p in out - dead if p in w.persons and not w.persons[p].is_cohort)
 
 
-def quarrel_heir(w: "World", e, told: frozenset) -> Optional[tuple]:
-    """AFTERMATH (v19; part 11 §2 step 5): `(heir, ((subject, predicate, value), ...))`: the one person who takes up the dead's strongest wrong: of those told of the death who hold a title that may
-    claim what the dead held, or are their kin, the first by id, never the one it is held against; `None` where the dead held no wrong or left no such person.
-    [ASSUMPTION; medium; Jordan to correct: one heir, not every claimant.]"""
+def quarrel_heir(w: "World", e) -> Optional[tuple]:
+    """AFTERMATH (v19; part 11 §2 step 5): `(heir, ((subject, predicate, value), ...))`: who takes up the dead's strongest wrong, as settled at the death (`World.remove_person`), or `None`."""
     if e.kind != PERSON_DIED:
         return None
-    for dead in (c.subject for c in e.changes if c.field == "exists" and c.subject):
-        entry = w.estates.get(dead) or {}
-        if (wrong := entry.get("quarrel")) is None:
-            continue
-        against, claims = wrong
-        titles = {title for seat in entry.get("objects", ()) if seat in w.offices for title in claim_titles(w, seat)}
-        heirs = sorted(p for p in told if p != against and any(t.kind == "hold" and t.live and t.object in titles or t.kind == "kin" and t.object == dead for t in w.persons[p].tenures))
-        if heirs:
-            return heirs[0], claims
-    return None
+    return next((got for c in e.changes if c.field == "exists" and c.subject and (got := (w.estates.get(c.subject) or {}).get("quarrel")) is not None), None)
 
 
 def _within(w: "World", reach: str, at: str, here: str) -> bool:
