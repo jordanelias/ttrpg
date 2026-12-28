@@ -1,6 +1,6 @@
 # Valoria workplan v19, part 8: the strife deck, and what makes events a story (amendment of 27 December)
 
-## Status: ADOPTED 2026-12-27 (`ED-WR-0116`; asked for in `ED-WR-0115`). One critic read it (verdict: adopt with thirteen changes, all made below). Section 4, era and regime, builds only through its cards in `_part10` (adopted, `ED-WR-0120`). Section 1.3 waits on the ruling on moves (`_part10`, CARD COUNT). Resolves nothing at runtime.
+## Status: ADOPTED 2026-12-27 (`ED-WR-0116`; asked for in `ED-WR-0115`). One critic read it (verdict: adopt with thirteen changes, all made below). Section 4, era and regime, builds only through its cards in `_part10` (adopted, `ED-WR-0120`). Troubles are counted and told from the strife study's moves (`ED-WR-0122`). Resolves nothing at runtime.
 
 Seven cards, six added to wave 3 and one to wave 4. Part 4 built the first called card (GATHERINGS) and said that
 no card makes an era or an arc cause anything. Jordan has since ruled that the strife deck is built out in full,
@@ -85,6 +85,12 @@ One table, read when asked and never stored: `queries/world_q.py::troubles`, whi
 completes it. "Line" is Jordan's *threshold*; the two other words are in 1.2. Every line is a guess until TROUBLES
 has counted how often it would be crossed.
 
+**The rule for every row** (`ED-WR-0122`). A trouble is a move of the strife study
+(`engine/season/harness/strife_moves.yaml`) not yet answered. Each row names the events that open it and the events
+that close it, and one event opens at most one kind. Kinds are counted, moves are not: no card is called by a single
+move or by how many moves there were. Only hardship from nature (hunger, dearth, sickness, torn ground), the
+division of faiths present at the start, and the Church's reach, which is a count, may open without a move.
+
 **Who is given the occasion** is always said by office and relation: "the holder" is whoever holds the office that
 may call a court or council over the place; "the sides" are the people, houses or towns the trouble is between.
 Every act named below is one a person can do today or one an adopted card builds; where the natural answer cannot
@@ -160,7 +166,9 @@ Thirty-two cards, thirty-one of them loaded, in one file, `deck/strife.yaml`, re
 **A card carries its kind, its level, the sentence people are told, and the question put to the gathering. It
 carries no acts, no date, no outcome and no name.** What answers a card is said in one place only, the rows of
 `rosters.yaml: occasion_answers`. Within a kind and level, which card is used may be drawn; the cards differ only
-in the sentence and the question.
+in the sentence and the question. The sentence names the trouble; when told, it may add the latest event of it that
+the hearer knows, in that event's own sentence (`telling.yaml`). The question and the occasions never change with
+the latest event (`ED-WR-0122`).
 
 | kind | at the line | where it is dense | the question put |
 |---|---|---|---|
@@ -189,7 +197,7 @@ reasons in 1.1.
 
 ### 1.4 Rules every called card keeps
 
-1. It is called by the trouble itself, never by paper about it.
+1. It is called by the trouble itself, never by paper about it, and never by a single move.
 2. It is written to the record once when the line is crossed, with a lower line for un-crossing so that a reading
    that hovers does not write every season. That event is the whole of the "count": nothing is stored beside it.
 3. One gathering at a time in a place. Where several lines are crossed: saturation before density before
@@ -225,13 +233,17 @@ reasons in 1.1.
   lists an era's conditions, kept to major troubles; `rosters.yaml: era_conditions` (the new kinds, none major);
   `harness/soak.py` (the count of crossings: a new reading there; today it grades only that a season's cost stays
   flat and that the mix of acts settles).
+- **From the moves** (`ED-WR-0122`). Each reader states its opening and closing events (1.1), and `riot.made` is
+  added to the move `OP` in `harness/strife_moves.yaml`.
 - **What it reuses, and adds nothing beside.** Pleas and cases keep their own readers (`::petition_ignored_by`,
   `::matters_awaiting`) and are *listed by* the table, so there is still one table and no second owner. The Church's
   reach is the existing count over the record (`::clock`), one number for the realm, read here as a column: the
   decision already taken that "a band is a line in the one trouble table". Nothing is stored.
 - **Waits for.** GATHERINGS (same function); STRAWS (it mends the reader of a broken grant); WAR'S HEIRS, RISING,
   ORDERS and TAKEN TOWN landed.
-- **Wrong if.** Any world's fingerprint moves; any era's list of conditions gains a word; a trouble is listed twice
+- **Wrong if.** In the twelve-season run, standing kinds only climb (closing events are missing); eight petitions
+  in one place count for more than one; a kind outside 1.1's exceptions opens with no event; or one event opens two
+  kinds. Also: any world's fingerprint moves; any era's list of conditions gains a word; a trouble is listed twice
   under two kinds (a risen town also under "an order refused"); the same hardship opens and closes every season; a
   post never filled calls a card; or a kind in 1.1 marked readable cannot be read after all, in which case it is
   moved to section 6 and said so.

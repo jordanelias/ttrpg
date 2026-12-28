@@ -42,6 +42,7 @@ def test_a_person_with_no_dispute_forms_no_challenge_and_one_with_it_does():
     w = P.tiny_world()
     assert not _challenges_on(w, A, B), "he holds no dispute against his man and still formed the challenge"
     p = w.persons[A]
+    p.ledger.append(Claim("c_offer_at", A, A, "fight.declared", True, w.tick, "firsthand", 100, "own"))     # it was done to him (part 11 §2 step 6: a challenge needs a wrong done to him or his)
     p.ledger.append(Claim("c_offer_deed", A, B, "fight.declared", True, w.tick, "firsthand", 100, "own"))
     p.pursuits = {"liberty": 1.0}              # the deed is judged against its doer (`test_b11a_duel_reach._grievance`)
     assert {c.subject for c in _challenges_on(w, A, B)} == {B}          # B28.06: one Candidate per stakes term, all on him
@@ -83,6 +84,7 @@ def _equipped(pid, w):
     claim held on a faction (`forge`'s own-ledger cell). A cohort is handed the same, so the cast person and the
     cohort differ only in being one."""
     p = w.persons[pid]
+    p.ledger.append(Claim(f"c_{pid}_at", pid, pid, "fight.declared", True, w.tick, "firsthand", 100, "own"))     # it was done to him (part 11 §2 step 6: a challenge needs a wrong done to him or his)
     p.ledger.append(Claim(f"c_{pid}_deed", pid, B, "fight.declared", True, w.tick, "firsthand", 100, "own"))
     p.ledger.append(Claim(f"c_{pid}_seat", pid, "Valorsmark", "faction.head", "x", w.tick, "firsthand", 100, "own"))
     p.pursuits = {"liberty": 1.0}

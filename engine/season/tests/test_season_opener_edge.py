@@ -105,7 +105,7 @@ def test_the_same_attack_after_a_witnessed_threat_carries_none():
 @pytest.fixture
 def _a_dispute_behind_the_challenge(monkeypatch):
     """`challenge` asks a dispute (`person_q.holds_dispute`, CR-87); this test's subject is the duel, not the dispute."""
-    monkeypatch.setattr(world_q, "holds_dispute", lambda p, referent, *read: True)
+    monkeypatch.setattr(world_q, "holds_dispute", lambda p, referent, *read, **kw: True)
 
 
 def test_no_edge_on_accept_or_resisted_arrest(_a_dispute_behind_the_challenge):

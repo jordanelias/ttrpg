@@ -18,6 +18,36 @@ lanes:
         added: 3
         behaviour: >-
           the chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing; a claim and a fight name the right doer
+      - batch: v19 COURT, a brought case is the office's duty (2026-12-28)
+        added: 1
+        behaviour: >-
+          a judge forms a ruling against a fellow officer only where the matter stands before them as a brought case (ED-SC-0105)
+      - batch: v19 COURT, the court's own docket (2026-12-28)
+        added: 1
+        behaviour: >-
+          a judge who stands at the court a case was filed with may call it without having been told; one away may not
+      - batch: v19 COURT close (2026-12-27)
+        added: 3
+        behaviour: >-
+          one listed by a court who has reached another land is still under it and may be warranted without word of it, and is ruled on only with that word; an accuser's own case file does not shield an untrue charge from being turned
+      - batch: v19 COURT part 4, the road is no refuge (2026-12-27)
+        added: 1
+        behaviour: >-
+          a person still on a road on the court's day is ruled on by the court of the place they left when its word reached them, and not when it did not
+      - batch: v19 COURT part 1, a ride is late only for a reason (2026-12-27)
+        added: 1
+        behaviour: >-
+          only a badly hurt traveller, or one crossing the land of a house at war with his own, arrives a leg late, and his own ledger says why
+      - batch: v19 COURT part 2, the court's day (2026-12-27)
+        added: 7
+        behaviour: >-
+          a court is called only where something waits, its list is who it calls, and a case opened after the call waits for the next; whoever brought a case is asked and speaks on the court's day before the ruling, and nowhere else;
+          a judge rules on the papers of one who was told and stayed away, not of one who had no word, and not alone; a judge who did not bring the case rules first; a judge calls a court over ground he judges
+      - batch: v19 COURT part 3, a court closes (2026-12-27)
+        added: 10
+        behaviour: >-
+          an adjourned matter keeps its case and gets a new day at which it is ruled on, and a council motion held over says so; a court whose list has emptied does not sit; an accused cites a paper about himself,
+          also where a pressing want heads his questions; a party citing a true paper is never turned by speaking, where an untrue claim or another man's matter still is
       - batch: v19 COURT NAMED (2026-12-27)
         added: 4
         behaviour: >-
@@ -27,6 +57,14 @@ lanes:
         added: 1
         behaviour: >-
           the offer taken whole on the development sheet stamps what decided each scene, as the automated chooser does; a meeting put off past the season keeps that note
+      - batch: v19 REGARD ANSWER (2026-12-27)
+        added: 1
+        behaviour: >-
+          the same offer leans to yes from a friend and to no from someone held against; neither answer is drawn
+      - batch: v19 DECLINE (2026-12-27)
+        added: 1
+        behaviour: >-
+          a paper read by post is refused by letter as one written piece; the maker is told; it asks no one again and never binds; a paper in hand is not refused this way
       - batch: v19 DELIVERED (2026-12-27)
         added: 3
         behaviour: >-
@@ -90,6 +128,10 @@ lanes:
           When the holder of a great seat dies, kin or else the house's own officers claim it and everything it held goes with it;
           a child waits on the widow regent; a king who abdicated does not claim again; a refused appointment is not news of a
           filled seat; and the news of an emptied seat reaches the realm (`tests/test_v19_succession.py`).
+      - batch: v19 FORGERY (2026-12-27)
+        added: 2
+        behaviour: >-
+          a forgery spends a written piece, not days, and is slipped to the person it is for without a meeting; with no written piece left nobody forges
       - batch: v19 SUCCESSION mends (2026-12-27)
         added: 3
         behaviour: >-
@@ -99,6 +141,14 @@ lanes:
         added: 1
         behaviour: >-
           The questions asked of everyone inside the step's one reading are the ones each is asked alone.
+      - batch: v19 WAITING (2026-12-27)
+        added: 1
+        behaviour: >-
+          A plea a person has put to a seated holder waits on them and stops their days once, whether or not any row of their offer answers it.
+      - batch: v19 DIVIDED TOWNS (2026-12-28)
+        added: 1
+        behaviour: >-
+          A town is divided between the faith's two creeds only where its townspeople stand on both sides; a creed a crowd does not hold is no stand against it.
   engine:
     base: 1017
     warrants: []
