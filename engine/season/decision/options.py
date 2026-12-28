@@ -22,7 +22,7 @@ from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import order_kinds
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
-from ..data.rosters import CLAIM_MOOD, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, claim_id
+from ..data.rosters import CLAIM_MOOD, HEAD_SEATS, claim_id
 from ..data.goals import goal as goal_of
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
@@ -67,7 +67,7 @@ from ..queries.person_q import (
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
 )
 from ..data.goals import org_faction         # B21d.05: a seat's faction (`_duty_exempt`), the one rule
-from ..state.gate import MUSTER_ACT
+from ..data.verbs import MUSTER_REMIT_ACTS
 from ..state.carriers import Act, Candidate, Claim, Person, Question, Record, View, bedridden, confined, fade_of, in_custody
 from ..trace_log import TRACE
 
@@ -1983,13 +1983,15 @@ def _aim_claims(p: Person, fx: "Fixtures") -> dict:
     where none is authored, a seat that musters), so the claim is the man's who may make war on it; an aim he is committed to has the rung for its place; he does not hold that rung; he holds no claim of that faction to it; and he has
     heard of his own faction (the utterance is about it). He is not in custody. His own edges, ledger and the goal table only. [ASSUMPTION; Jordan to correct]"""
     mine = [t.object for t in p.tenures if t.live and t.kind == "commit" and t.object in FACTION_BY_PROP]
-    if len(mine) != 1 or not any(c.subject == mine[0] for c in p.ledger) or in_custody(p.tenures):
+    if len(mine) != 1 or in_custody(p.tenures):
         return {}
     held = {t.object for t in p.tenures if t.live and t.kind == "hold"}       # an oath or a home is no holding
     named = {t.object for t in p.tenures if t.live}                           # a claim he uttered (`hold`) or joined (`commit`)
     faction = FACTION_BY_PROP[mine[0]]
     head = HEAD_SEAT.get(faction)
-    if not (head in held if head is not None else any(t.live and t.kind == "hold" and MUSTER_ACT in t.granted_acts and org_faction("seat", t.object) == faction for t in p.tenures)):
+    if not (head in held if head is not None else any(t.live and t.kind == "hold" and MUSTER_REMIT_ACTS & set(t.granted_acts) and org_faction("seat", t.object) == faction for t in p.tenures)):
+        return {}
+    if not any(c.subject == mine[0] for c in p.ledger):       # the dearer read, after the seat test that rejects nearly everyone
         return {}
     out: dict = {}
     for t in p.tenures:

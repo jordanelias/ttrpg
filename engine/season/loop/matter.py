@@ -106,12 +106,12 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
     return (Observation(rid, f"stores:{kind}", units),) + need
 
 
-def _need(w: "World", rid: str, kind: str, after: Optional[dict] = None) -> int:
+def _need(w: "World", rid: str, kind: str, after: Optional[dict] = None, draw: Optional[dict] = None) -> int:
     """v19 SUPPLY: what one season asks of `rid`'s store of `kind`. A town's is its residents' subsistence (`demanded`). A store above towns is asked for what the towns under it cannot
     cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`). `after` is a draw not yet written, `{rung: {kind: units}}`, laid over the stores."""
     if w.rungs[rid].kind == "settlement":
-        return world_q.demanded(w, rid).get(kind, 0)
-    need = sum(max(0, world_q.demanded(w, t).get(kind, 0) - {**(w.rungs[t].stores or {}), **(after or {}).get(t, {})}.get(kind, 0)) for t in descendants(w, rid) if t in w.rungs and w.rungs[t].kind == "settlement")
+        return world_q.demanded(w, rid, draw).get(kind, 0)
+    need = sum(max(0, world_q.demanded(w, t, draw).get(kind, 0) - {**(w.rungs[t].stores or {}), **(after or {}).get(t, {})}.get(kind, 0)) for t in descendants(w, rid) if t in w.rungs and w.rungs[t].kind == "settlement")
     units = sum(u for u, treasury in world_q.away(w).values() if treasury == rid)
     if units:
         need += units * dict(provision_input(w, units, rid, (), standing=True).ration).get(kind, 0)
@@ -1211,11 +1211,14 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # AN EMPTY STORE'S NEED IS KNOWN (ruled by the coordinator, v19): it rides the dearth report the ladder already makes, never a write of a store that did not change. Each store at or above a rung that reports,
     # holding nothing of the kind and asked for some, is named once with what is asked of it, so whoever governs it can levy for it.
     kind, told = w.fixtures.get("default_store_kind"), set()
+    draw = world_q.subsistence_draw(w) if short_seen else None
     for src in sorted(short_seen) if stock_mode != "off" else ():
         for rid in ancestry(w, src):
-            if rid in told or rid not in w.rungs or (w.rungs[rid].stores or {}).get(kind) or (need := _need(w, rid, kind, larder_after)) <= 0:
+            if rid in told or rid not in w.rungs or (w.rungs[rid].stores or {}).get(kind):
                 continue
-            told.add(rid)
+            told.add(rid)                       # asked once, whatever the answer
+            if (need := _need(w, rid, kind, larder_after, draw)) <= 0:
+                continue
             short_seen[src] = short_seen[src] + (Observation(rid, f"{NEED_PREDICATE}:{kind}", need),)
     unridden = {rid: seen for rid, seen in short_seen.items() if not larder_after.get(rid)}
     chain_of = dict(sub_in.chains)
