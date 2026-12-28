@@ -298,6 +298,14 @@ CONTEST_ROWS = roster_map("contest_marks", "rows")
 def _role(w: "World", e: "Event", act, role: str, actor: Optional[str]) -> Optional[str]:
     """The id the Event's act gives a `deed_touches` / `contest_marks` role, or `None` where it gives none. `actor` is the deposit's anchor (`deposit_anchor`: a
     covered act's alias); the rest are read off the act's operands, the edges the Event moved and the world's live holds."""
+    if role == "actor":
+        return actor
+    real = _named_role(w, e, act, role)
+    return actor if real == act.actor else real      # a covered actor is his alias in every role: the real name reaches no claim by way of an operand, an edge or a change
+
+
+def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
+    """`_role`'s readings of a role other than `actor`, in real ids."""
     pay = act.payload if isinstance(act.payload, dict) else {}
     subject = pay.get("subject")
 
@@ -307,16 +315,6 @@ def _role(w: "World", e: "Event", act, role: str, actor: Optional[str]) -> Optio
     def edges(kind):
         return (t for t in (edge_named(w, c.subject) for c in e.changes) if t is not None and t.kind == kind)
 
-    def shown(v):                                 # a covered actor is his alias in every role: the real name reaches no claim by way of an operand, an edge or a change
-        return actor if v == act.actor else v
-
-    if role == "actor":
-        return actor
-    return shown(_named_role(w, e, act, role, pay, subject, held, edges))
-
-
-def _named_role(w: "World", e: "Event", act, role: str, pay: dict, subject, held, edges) -> Optional[str]:
-    """`_role`'s readings of a role other than `actor`, in real ids."""
     if role in ("to", "subject"):
         return pay.get(role)
     if role == "of_subject":                      # the person named, else whoever holds the seat, the place or the paper named

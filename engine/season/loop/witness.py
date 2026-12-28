@@ -1303,7 +1303,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # claim.
             _deposit(p, c, e)
         # v19 OWN DEED: THE LOSER OF A CONTEST KEEPS WHO BEAT HIM (`rosters.yaml: contest_marks`), his alone; `person_q._split_deeds` reads it into his regard.
-        if lost and pid == (actor if lost[1] == deposit_anchor(w, e, hand_seen) else lost[1]):      # a covered loser knows he lost
+        if lost and pid == (actor if lost[1] == _anchor else lost[1]):      # a covered loser knows he lost
             c = Claim(H(w.world_seed, w.tick, pid, f"bested:{e.id}"), pid, lost[0], BESTED, True, w.tick, src, conf, "own", e.day, doer=doer, touched=pid)
             _deposit(p, _refract(c, p, channel, gain, prior_act, prior_weigh, cfx) if refracting else c, e)
         # B38.05: A CHANGE OF HOLDER REACHES EVERYONE THE EVENT'S DEPOSIT REACHES, AS A CLAIM. Each recipient of the deposit above also holds `(object, "held_by", the live holder after

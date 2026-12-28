@@ -286,6 +286,7 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
 # into the `memo` `score_terms` reads. TUPLES, because `_stance_arm` keys the same dict by subject id
 # (a string), so no subject can collide with one of these.
 _AXIS_W, _AIM = ("axis_w",), ("aim",)
+_FOES = ("foes",)        # v19 OWN DEED: `person_q.foes_declared(p)`, filled by `house_standing`
 _ANSWERING = ("answering",)     # set by `answer_request`: the candidate is another's act, not one he proposes
 _DUTY = ("duty",)       # B21d.05: `person_q.office_factions(p)`, filled by `duty_term` the first time it reads it in a deliberation
 
@@ -451,13 +452,15 @@ def house_standing(p: Person, to: str, memo: Optional[dict] = None) -> float:
     """WHERE `to` STANDS AGAINST `p`'s OWN HOUSE, AS `p`'s LEDGER HAS IT: `0` for himself and for one his claims give a faction he holds a seat of; `IN_ARMS_STANDING` for one
     declared against it (`person_q.foes_declared`); `STRANGER_STANDING` for anyone else, a person he can give no faction among them. `0` for a conferrer who holds no
     faction's seat. His own tenures and ledger only (AX-2)."""
-    mine = {faction_prop_id(f) for f in office_factions(p)}
-    if to == p.id or not mine:
-        return 0.0
     memo = {} if memo is None else memo
-    if ("foes",) not in memo:
-        memo[("foes",)] = foes_declared(p)
-    house, foes = house_named(p.ledger, to), memo[("foes",)]
+    if _DUTY not in memo:
+        memo[_DUTY] = office_factions(p)
+    if to == p.id or not memo[_DUTY]:
+        return 0.0
+    mine = {faction_prop_id(f) for f in memo[_DUTY]}
+    if _FOES not in memo:
+        memo[_FOES] = foes_declared(p)
+    house, foes = house_named(p.ledger, to), memo[_FOES]
     if to in foes or house in foes:
         return IN_ARMS_STANDING
     return 0.0 if house in mine else STRANGER_STANDING

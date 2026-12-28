@@ -234,7 +234,7 @@ def holds_mark(p: Person, referent: str) -> bool:
     if not lost:
         return False
     marks = forgiven_since(p, referent)
-    return any(all(f for key, f in marks if (c.when, c.lap) <= key) for c in lost)
+    return any(_mark_factor(c, marks) for c in lost)
 
 
 def _is_mark(row) -> bool:
@@ -344,13 +344,9 @@ def _split_deeds(p: Person, referent: str, scar_shift: float, sworn_bond: float,
             told += v
     lost = _filed(p.ledger).bested.get(referent)
     if lost:                    # v19 OWN DEED: a contest lost to `referent` leaves its mark (`rosters.yaml: contest_marks`), forgiven as any wrong is
-        mark = forgiven_since(p, referent)
+        marks = forgiven_since(p, referent)
         for c in lost:
-            factor = 1.0
-            for key, f in mark:
-                if (c.when, c.lap) <= key:
-                    factor *= f
-            judged += CONTEST_MARK * factor
+            judged += CONTEST_MARK * _mark_factor(c, marks)
     return judged, told
 
 
@@ -681,14 +677,16 @@ def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
     `world_q.proofs` read the bare claims: forgiving a seat-holder moves `regard`, not his `legitimacy` [ASSUMPTION; plan step 4 names two summing readers; revert: pass the mark there too]. Every other reader passes nothing and gets bare claims. [ASSUMPTION; medium: a signature change to a shared
     owner, its summing callers edited in the same commit; revert: a `Person.forgiven` dict.]"""
     for c in _filed(ledger).deeds.get(referent, ()):
-        if mark is _UNMARKED:
-            yield c
-        else:
-            factor = 1.0
-            for key, f in mark:
-                if (c.when, c.lap) <= key:
-                    factor *= f
-            yield c, factor
+        yield c if mark is _UNMARKED else (c, _mark_factor(c, mark))
+
+
+def _mark_factor(c, marks) -> float:
+    """What `marks` (`forgiven_since`) leave of a claim: the product of the factors of every mark at or after its `(when, lap)`."""
+    factor = 1.0
+    for key, f in marks:
+        if (c.when, c.lap) <= key:
+            factor *= f
+    return factor
 
 
 def deed_term(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, *, kin_bond: float = 0.0, impeach_gain: float = 0.0) -> float:
@@ -832,7 +830,6 @@ PERSON_SUBJECT_KINDS = frozenset(k for k in _verbs.DEED_KINDS
 # another class (a forging, a cover assumed, a site damaged) was done to off the same sightings. A wider key set only: no existing lookup changes.
 _KIND_STRATA = {k: frozenset(r.stratum for r in _verbs.VERB_TABLE.values() if k in r.emits)
                 for k in _verbs.DEED_KINDS | PAIRED_KINDS | PERSON_SUBJECT_KINDS}
-
 
 
 def _seen_index(ledger) -> tuple:
