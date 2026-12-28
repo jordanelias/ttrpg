@@ -157,7 +157,7 @@ def nearest_point(at, points):
 
 def looks_at(at, by, facing):
     """Whether a cell at `at` whose men look along `facing` has `by` in front of it: half a cell or more ahead, or within the octagon's front."""
-    ahead = ((by[0] - at[0]) * facing[0] + (by[1] - at[1]) * facing[1]) / (math.hypot(facing[0], facing[1]) or 1.0)
+    ahead = ((by[0] - at[0]) * facing[0] + (by[1] - at[1]) * facing[1]) / (fmath.hypot(facing[0], facing[1]) or 1.0)
     return ahead >= CELL_RADIUS - 1e-6 or octagon_angle(by, at, facing)[0] == 'GREEN'
 
 
