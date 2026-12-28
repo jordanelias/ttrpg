@@ -2198,6 +2198,11 @@ def without_material(w: World, rung_id: str, material: str) -> Optional[str]:
     return f"no {material} here, and no open road to any"
 
 
+def _holds_town_or_land(w: World, pid: str, town: str) -> bool:
+    """Is `pid` the holder of `town` or of the territory it lies in: whom `material_map` and `town_talk` tell what stands now, where anyone else gets only what is written."""
+    return any(h is not None and h.subject == pid for h in (hold_force(w, town), hold_force(w, enclosing_territory(w, town))))
+
+
 def material_map(w: World, pid: str) -> Optional[str]:
     """v19 MATERIALS: what the map says where `pid` stands -- his territory's fixed wood and iron levels, and `a smithy offers arms` where a sound one stands and iron can be
     had; `None` for a man in no town or no mapped territory. WHO READS WHAT (`04` §C.11, `AX-2`): the holder of the town or of its territory is told off the reading `build`
@@ -2209,8 +2214,7 @@ def material_map(w: World, pid: str) -> Optional[str]:
         return None
     words = [{"lots": f"lots of {m}", "some": f"{m} enough", "none": f"no {m} here"}[levels[m]] for m in MATERIALS]
     if any(x.kind == "smithy" and x.condition > 0 and settlement_at(w, x.rung) == town for x in w.sites.values()):
-        holds = any(h is not None and h.subject == pid for h in (hold_force(w, town), hold_force(w, land)))
-        if (without_material(w, town, "iron") is None) if holds else levels["iron"] != "none":
+        if (without_material(w, town, "iron") is None) if _holds_town_or_land(w, pid, town) else levels["iron"] != "none":
             words.append("a smithy offers arms")
     return "map: " + " · ".join(words)
 
@@ -2237,7 +2241,8 @@ def crowd_side(w: World, p: Person) -> Optional[str]:
     on what it has heard (`heard_for`), judged by ITS OWN CREED: how far it stands for each side a power's poles take (`person_q.conviction_stand`, so an intensity below the scale's
     midpoint stands AGAINST). It takes up the heard power its creed leans furthest toward, and drops one it has heard of that its creed leans against. A power that stands on no
     creed moves nobody. LIMITS: only a power's own creed is heard today, so nothing said AGAINST a power reaches this (ARGUMENT's questions can); a power's poles add, as
-    in `opinion_of`, so disliking the old faith alone can carry a crowd to the Church. Since a holder with no creed leans nobody, a crowd a creed has carried off cannot be argued back by its holder. [ASSUMPTION; medium; Jordan to correct]"""
+    in `opinion_of`, so disliking the old faith alone can carry a crowd to the Church. Since a holder with no creed leans nobody, a crowd a creed has carried off cannot be argued back by its holder. It holds
+    only while the claim does: one a full ledger drops (`person_q.held_longer`) returns the crowd to its row's side. [ASSUMPTION; medium; Jordan to correct]"""
     side = cohort_sides().get(p.id)
     leans = {f: ltr_sum(sign * conviction_stand(p, a) for a, sign in poles) for f, poles in heard_for(w, p)}
     for f in sorted(leans):
@@ -2253,8 +2258,9 @@ def backs(w: World, town: str) -> Optional[str]:
     for p in townspeople(w, town):
         side = crowd_side(w, p) or holder
         weight[side] = weight.get(side, 0) + p.weight
-    top = [f for f, n in weight.items() if n == max(weight.values())]
-    return top[0] if len(top) == 1 and top[0] is not None else holder
+    most = max(weight.values(), default=0)
+    top = [f for f, n in weight.items() if n == most]
+    return top[0] if len(top) == 1 else holder
 
 
 def town_talk(w: World, pid: str) -> Optional[str]:
@@ -2263,7 +2269,7 @@ def town_talk(w: World, pid: str) -> Optional[str]:
     town = home_settlement(w, pid)
     if town is None:
         return None
-    holds = any(h is not None and h.subject == pid for h in (hold_force(w, town), hold_force(w, enclosing_territory(w, town))))
+    holds = _holds_town_or_land(w, pid, town)
     holder = holder_faction_of(w, town)
     named = sorted({f for p in townspeople(w, town) if (f := crowd_side(w, p) if holds else cohort_sides().get(p.id)) is not None and f != holder})
     if not named:

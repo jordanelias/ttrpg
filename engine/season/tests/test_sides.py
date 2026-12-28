@@ -29,7 +29,7 @@ def test_a_crowd_that_backs_the_newcomer_is_not_counted_against_them(monkeypatch
     w = build_realm(0)
     town = "set_s_007"
     seat = next(o for o in w.offices if world_q.seat_faction(w, o) == ALTONIA)
-    newcomers = [p.id for p in w.persons.values() if not p.is_cohort and world_q.members(w, ALTONIA).count(p.id)][:3]
+    newcomers = [p for p in world_q.members(w, ALTONIA) if not w.persons[p].is_cohort][:3]
     assert len(newcomers) == 3
     monkeypatch.setattr(world_q, "occupies", lambda _w, _r, _f: True)
     monkeypatch.setattr(world_q, "mustered", lambda _w, _at, faction: newcomers if faction == ALTONIA else [])

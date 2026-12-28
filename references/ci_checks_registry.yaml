@@ -377,7 +377,7 @@ ci_checks:
     level: 5
     subject: game
     posture: harden
-    role: "Registries -> typed-JSON: engine/engine_params/season_registries.json must equal every registry a loader under engine/season/data/ passes to load_yaml (the tool's SOURCES: eight files named by engine/season/data/files.py), read with the loader's own parser (--check mode). The port reads those registries from it. cohorts, governance_spine, endings and venues/npcs, which harness code parses, are not carried."
+    role: "Registries -> typed-JSON: engine/engine_params/season_registries.json must equal every registry a loader under engine/season/data/ passes to load_yaml (the tool's SOURCES, each named by engine/season/data/files.py), read with the loader's own parser (--check mode). The port reads those registries from it. governance_spine, endings and venues/npcs, which harness code parses, are not carried."
     ci_job: ""
     notes: "WIRED locally (valoria_local.py --staged, blocking) and by tests/valoria/test_export_season_registries.py in the suite; the CI workflow line is Jordan's file (.github/CODEOWNERS owns /.github/workflows/): add `v python3 tools/export_season_registries.py --check` beside export_composition there. A batch that edits a registry this artifact copies re-runs --build in the same commit."
 
