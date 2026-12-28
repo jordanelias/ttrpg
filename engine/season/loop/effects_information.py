@@ -2223,7 +2223,8 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         return NO_CHANGE
     left = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.live and t.object in FACTION_BY_PROP and t.object != prop_id
             and not factions_compatible(FACTION_BY_PROP[prop_id], FACTION_BY_PROP[t.object])] if not older and prop_id in FACTION_BY_PROP else []
-    nt = _commit_edge(w, a.actor, prop_id, a.id, older[-1].degree if renewed else None if res is None else res.degree)
+    # v19 JOINING: a joining carries no band, as a membership the world was built with carries none: `world_q.head` takes the last graded word, so a banded one would make the newest member the head.
+    nt = _commit_edge(w, a.actor, prop_id, a.id, older[-1].degree if renewed else None if joined or res is None else res.degree)
 
     # HIS WORD GIVEN AGAIN, TO A COVENANT DRAFTED SINCE HE LAST GAVE IT (`world_q.covenant_asks`; the older word is no answer to it): the new edge takes the older one's place in one
     # write, so he holds one live word and has broken none. [ASSUMPTION; medium; Jordan to correct; revert: `if older: return NO_CHANGE`.]

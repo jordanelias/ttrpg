@@ -44,6 +44,7 @@ def test_a_joining_is_asked_of_somebody_who_may_admit_and_ends_the_old_pledge():
     assert "commitment.made" in kinds, kinds
     mine = {t.object for t in w.persons[who].tenures if t.kind == "commit" and t.live and t.object.startswith("fac_")}
     assert mine == {GUILDS}, (before, mine)
+    assert world_q.head(w, GUILDS) != who, "the newest member heads the house"
 
 
 def test_an_empty_seat_filled_with_someone_of_the_place_raises_them():
