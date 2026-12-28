@@ -39,7 +39,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
 from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.requires import ISSUER_SEAT_KEY
-from ..data.rosters import CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class
+from ..data.rosters import CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
@@ -56,6 +56,7 @@ from ..data.matrix import Step
 from ..queries.person_q import (crisis_weights, 
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
+    foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
     HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     content_said, terms_worth,                                        # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, WRIT_ANSWERED_KINDS,                         # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
@@ -285,6 +286,8 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
 # into the `memo` `score_terms` reads. TUPLES, because `_stance_arm` keys the same dict by subject id
 # (a string), so no subject can collide with one of these.
 _AXIS_W, _AIM = ("axis_w",), ("aim",)
+_FOES = ("foes",)        # v19 OWN DEED: `person_q.foes_declared(p)`, filled by `house_standing`
+_ANSWERING = ("answering",)     # set by `answer_request`: the candidate is another's act, not one he proposes
 _DUTY = ("duty",)       # B21d.05: `person_q.office_factions(p)`, filled by `duty_term` the first time it reads it in a deliberation
 
 
@@ -440,7 +443,30 @@ def admission_weight(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dic
     return factor
 
 
-def fit_term(p: Person, c: Candidate, fx: "Fixtures") -> float:
+#: v19 OWN DEED: WHAT A CONFEREE OUTSIDE THE CONFERRER'S HOUSE, AND ONE IN ARMS AGAINST IT, ARE HELD BACK BY beside his own people (0), on `fit`'s unit. It ranks and never
+#: bars: a player may still name either. [ASSUMPTION; Jordan to correct; revert: 0.0 and 0.0.]
+STRANGER_STANDING, IN_ARMS_STANDING = -2.0, -6.0   # [canonical: workplans/valoria_workplan_v19_part3.md §OWN DEED; both ASSUMPTION; Jordan to correct]
+
+
+def house_standing(p: Person, to: str, memo: Optional[dict] = None) -> float:
+    """WHERE `to` STANDS AGAINST `p`'s OWN HOUSE, AS `p`'s LEDGER HAS IT: `0` for himself and for one his claims give a faction he holds a seat of; `IN_ARMS_STANDING` for one
+    declared against it (`person_q.foes_declared`); `STRANGER_STANDING` for anyone else, a person he can give no faction among them. `0` for a conferrer who holds no
+    faction's seat. His own tenures and ledger only (AX-2)."""
+    memo = {} if memo is None else memo
+    if _DUTY not in memo:
+        memo[_DUTY] = office_factions(p)
+    if to == p.id or not memo[_DUTY]:
+        return 0.0
+    mine = {faction_prop_id(f) for f in memo[_DUTY]}
+    if _FOES not in memo:
+        memo[_FOES] = foes_declared(p)
+    house, foes = house_named(p.ledger, to), memo[_FOES]
+    if to in foes or house in foes:
+        return IN_ARMS_STANDING
+    return 0.0 if house in mine else STRANGER_STANDING
+
+
+def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> float:
     """THE CONFERRER'S VIEW OF A CANDIDATE, at `Fixtures.confer_fit_weight` (B04.22; `H-414`): `weight * (regard(p, to) +
     the skill his own ledger holds of `to`)`, over a row that SEATS a person -- the row's shape, never a verb name: a
     `referent_class` of `Office` with a `counterparty` of `to`, the candidate's `subject` being the seat. The skill is the
@@ -462,7 +488,9 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures") -> float:
     fit = 0.0 if to == p.id else regard(p, to, fx)
     capability = seat_capability(c.subject)
     skill = believed_capability(p, to, capability, *fade_of(p)) if capability else None
-    return weight * (fit + (0 if skill is None else float(skill)))
+    # Standing ranks the names he would himself put forward; on another's request `to` is the one asking him (`answer_request`), and no house is weighed.
+    standing = 0.0 if memo is not None and memo.get(_ANSWERING) else house_standing(p, to, memo)
+    return weight * (fit + (0 if skill is None else float(skill))) + standing
 
 
 def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
@@ -674,7 +702,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         if by_choice != 0.0:
             pursuit += by_choice
     stance = stance_term(p, c, fx, memo)
-    fit = fit_term(p, c, fx)
+    fit = fit_term(p, c, fx, memo)
     aim = aim_term(p, c, fx, memo, ask, q)
     duty = duty_term(p, c, fx, memo, ask, q)
     # B49.05: the factor a remembered refusal puts on every value-bearing term, read once per candidate and only where some term is non-zero (a ledger scan
@@ -790,6 +818,7 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures") -> str:
     slot = VERB_TABLE[act.verb].counterparty or "subject"
     asked[slot if slot in asked else "subject"] = act.actor
     c, memo = Candidate(act.verb, asked.pop("subject", None), asked), deliberation_memo(p, fx)
+    memo[_ANSWERING] = True
     terms = score_terms(p, c, fx, memo)
     gain, share = stance_scalers(fx)
     toward = (1.0 + gain) * share * _bounded(regard(p, act.actor, fx), fx.get("stance_clamp")) * admission_weight(p, c, fx, memo)       # as `score_terms` prices its own
