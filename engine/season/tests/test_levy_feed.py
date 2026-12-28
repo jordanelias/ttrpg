@@ -32,14 +32,16 @@ from engine.season.tests._dispatch_realm import realm_seating_dispatch as build_
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.manifest.registrar import MODULE_ENTRIES
 from engine.season.queries import world_q
+from engine.season.tests.test_cp_t09_declare import _war
 from engine.season.tests._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
 from engine.season.queries.inputs import ProvisionInput
 from engine.season.state.carriers import Act
 from engine.substrate import composition
 
-pytestmark = pytest.mark.flat_fold
+pytestmark = [pytest.mark.flat_fold, pytest.mark.usefixtures("before_the_walls")]
 from ._field_outcomes import field_outcome
 from ._march_road import comes_up
+from ._before_walls import before_the_walls, give_men  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
 # `build_realm(0)`'s fixture facts this file stands on (each re-asserted where it is used): the Crown's two
 # at `set_s_014` march through `off_spymaster` (rung `terr_T1`, the treasury `requisition` fills) on
@@ -128,6 +130,18 @@ def _world(on: bool, treasury_a=None, treasury_b=None, kinds=WHOLE_RATION):
     return w
 
 
+def _manned(w):
+    """WAR/4, A1: BOTH SIDES ARE SOLDIERS, AT THE WEIGHTS THIS FILE READS: a cohort of 2 sworn to the marching seat and one of 6 sworn to a Church seat at the target. Where a side has
+    a cohort its people of name add no troops, so the two sides field 2 and 6 as the persons did. AT WAR: in peace the entry is judged first and at some act ids is let in unfought."""
+    give_men(w, ACTOR, SEAT, weight=2)
+    give_men(w, "p_npc_013", "off_cardinal_prudence", weight=6, at=TARGET)
+    fx = w.fixtures
+    w.fixtures = fx.sweep("field_provisioning", False)      # the declaration is a premise, and the driver refuses the arm over empty treasuries (`undrawn`'s shape)
+    _war(w, SeasonDriver(w), "fac_valorsmark", DEFENDER)
+    w.fixtures = fx
+    return w
+
+
 def _recording(monkeypatch):
     """The real `mass_battle.resolve_field` entry, wrapped to record the troops the adapter handed it."""
     from engine.season.seam.wrappers import mass_battle as MB
@@ -164,7 +178,7 @@ def test_on_a_short_attacker_treasury_fields_fewer_than_its_weight_and_an_empty_
     treasury fields 0, which `resolve_field`'s `_MIN_TROOPS` lifts -- a floor, not a refusal (A16): the
     field still RESOLVES."""
     seen = _recording(monkeypatch)
-    w = _world(True, treasury_a={"grain": 2, "salt": 1})
+    w = _manned(_world(True, treasury_a={"grain": 2, "salt": 1}))
     r = _provider_field(w, _march_act())
     assert r["status"] == "RESOLVED" and r["unopposed"] is False, r
     (weights, kw), = seen
@@ -213,7 +227,7 @@ def test_the_field_eats_its_ration_from_the_treasury_only_when_on(on, monkeypatc
     """LF-3: the attacker's treasury (grain 4, salt 1: one whole ration's worth of salt) falls by exactly what
     its one fielded troop ate; the defender's empty treasury does not move. OFF, neither moves."""
     seen = _recording(monkeypatch)
-    w = _world(on, treasury_a={"grain": 4, "salt": 1})
+    w = _manned(_world(on, treasury_a={"grain": 4, "salt": 1}))
     before_b = dict(w.rungs[TREASURY_B].stores or {})
     events = _fold(w, _march_act())
     kinds = {e.kind for e in events}
@@ -253,13 +267,13 @@ def test_grain_only_treasury_fields_troops(monkeypatch):
     fielded the troop."""
     assert tuple(DEFAULT_FIXTURES.get("field_ration_kinds")) == ("grain",)
     seen = _recording(monkeypatch)
-    r = _provider_field(_world(True, treasury_a={"grain": 2}, kinds=None), _march_act())
+    r = _provider_field(_manned(_world(True, treasury_a={"grain": 2}, kinds=None)), _march_act())
     assert seen[-1][1] == {"troops_a": 1, "troops_b": 0}, seen
     assert r["provision"] == ((TREASURY_A, (("grain", 2),)), (TREASURY_B, ())), r["provision"]
-    w = _world(True, treasury_a={"grain": 2}, kinds=None)
+    w = _manned(_world(True, treasury_a={"grain": 2}, kinds=None))
     _fold(w, _march_act())
     assert w.rungs[TREASURY_A].stores == {}, w.rungs[TREASURY_A].stores
-    _provider_field(_world(True, treasury_a={"grain": 2}), _march_act("m_whole"))
+    _provider_field(_manned(_world(True, treasury_a={"grain": 2})), _march_act("m_whole"))
     assert seen[-1][1] == {"troops_a": 0, "troops_b": 0}, ("a grain-only treasury fielded troops at the whole ration", seen)
 
 
@@ -268,8 +282,8 @@ def test_empty_treasury_side_fields_fewer_than_a_full_one(monkeypatch):
     fields the whole of its weight 2, and the empty defender 0 where a full one fields its 6 -- so the fielded troops are bounded by the
     treasury and not by the weight alone."""
     seen = _recording(monkeypatch)
-    _provider_field(_world(True, kinds=None), _march_act("m_empty"))
-    _provider_field(_world(True, treasury_a={"grain": 100}, treasury_b={"grain": 100}, kinds=None), _march_act("m_full"))
+    _provider_field(_manned(_world(True, kinds=None)), _march_act("m_empty"))
+    _provider_field(_manned(_world(True, treasury_a={"grain": 100}, treasury_b={"grain": 100}, kinds=None)), _march_act("m_full"))
     (_, empty), (_, full) = seen
     assert empty == {"troops_a": 0, "troops_b": 0} and full == {"troops_a": 2, "troops_b": 6}, seen
 
@@ -279,7 +293,7 @@ def test_on_the_defenders_treasury_is_debited_by_its_own_fielded_troops(monkeypa
     defender's 6, and the fold debits exactly that ration from the defender's treasury -- to nothing. A debit
     dropping the defender's side (index 1 of the provision) leaves its stores untouched."""
     seen = _recording(monkeypatch)
-    w = _world(True, treasury_b={"grain": 6, "salt": 3})
+    w = _manned(_world(True, treasury_b={"grain": 6, "salt": 3}))
     assert dict(w.fixtures.get("subsistence_weight")) == {"grain": 2, "salt": 1}, (
         "the planted ration moved; re-derive this test's numbers")
     _fold(w, _march_act())
@@ -307,7 +321,7 @@ def test_on_a_won_march_with_movers_publishes_the_arrival_beside_a_debited_treas
     kind instead would put `field.won` in the fold's `earned` set and so DROP `army.arrived` from a `Won`
     whose army moved (`loop/resolve.py`: a non-empty `earned` publishes only those kinds)."""
     seen = _patch_won_recording(monkeypatch)
-    w = _world(True, treasury_a={"grain": 4, "salt": 1})
+    w = _manned(_world(True, treasury_a={"grain": 4, "salt": 1}))
     kinds = {e.kind for e in _fold(w, _march_act())}
     assert {"field.won", "army.arrived"} <= kinds, sorted(kinds)
     assert seen == [{"troops_a": 1, "troops_b": 0}], seen
@@ -320,12 +334,12 @@ def test_on_one_treasury_for_both_sides_is_never_eaten_twice(monkeypatch):
     the defender is provisioned on what is left (grain 3, salt 1: 1 troop, grain 2, salt 1). Provisioned
     on the whole store instead, the defender would field 3 and the store would go negative."""
     seen = _recording(monkeypatch)
-    w = _world(True, treasury_b={"grain": 7, "salt": 3})
+    w = _manned(_world(True, treasury_b={"grain": 7, "salt": 3}))
     w.offices[SEAT].rung = TREASURY_B
     r = _provider_field(w, _march_act("m_probe"))
     (side_a, consumed_a), (side_b, consumed_b) = r["provision"]
     assert side_a == side_b == TREASURY_B, r["provision"]
-    w = _world(True, treasury_b={"grain": 7, "salt": 3})
+    w = _manned(_world(True, treasury_b={"grain": 7, "salt": 3}))
     w.offices[SEAT].rung = TREASURY_B
     seen.clear()
     _fold(w, _march_act())
@@ -353,6 +367,8 @@ def test_a_second_levy_into_the_same_treasury_raises_the_next_fields_troops(monk
     one troop and the field eats it; levy 2 (grain 4) provisions two, and the next field fields two."""
     seen = _recording(monkeypatch)
     w = _world(True, treasury_a={"salt": 10}, treasury_b={"grain": 100, "salt": 100})   # B12b.24: the driver refuses the arm where no treasury holds one ration, and each march debits the defender's too, so the defender's holds enough for both marches, and the attacker's grain is what the levies fill
+    give_men(w, ACTOR, SEAT, weight=4)    # v19 TOWN WALLS: a cohort bled by the first field still has the two men the second levy provisions
+    _manned(w)
     w.fixtures = w.fixtures.sweep("escape_ob", {"field": -99.0, "stormed": -99.0})     # WOUNDS: nobody of the marchers is taken, so both levies field everyone
     w.fixtures = w.fixtures.sweep("march_cap_per_territory", 0)   # B21b.01: two marches into one territory in one tick; the cap off (control), this test is not about it
     w.rungs[LARDER].stores = {"grain": 20}

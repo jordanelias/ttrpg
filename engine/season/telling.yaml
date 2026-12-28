@@ -465,6 +465,8 @@ occasions:
   peace_offered: "peace had been offered"
   fallen: "a town of theirs had been taken"
   taker: "that one had wronged them by it"
+  muster: "there were men still to raise for a war"
+  siege: "a town of theirs was shut in and hungry"
 
 # The pursuit that spoke loudest for the act (`decision/choose.py::cared_for`; `engine/substrate/descriptors.py::PURSUITS`), each a clause after "because".
 pursuits:

@@ -136,6 +136,7 @@ SHORTFALL_PREDICATE = roster_map("shortfall_sourced_operands", "claim").get("pre
 STOCK_SOURCED_OPERANDS = tuple(roster("stock_sourced_operands", ordered=True))      # ordered: the row declares the pair in this order, and a frozenset iterates by hash seed (B12c.14 failed to import under any seed but 0)
 _check_operand_subset(frozenset(STOCK_SOURCED_OPERANDS), frozenset(REQUIRES_OPERANDS), "stock_sourced_operands")
 STOCK_PREDICATE = roster_map("stock_sourced_operands", "claim").get("predicate")
+NEED_PREDICATE = "need"    # v19 SUPPLY: `need:<kind>` beside `stores:<kind>` on the stock report (`loop/matter.py::_need`), read by `decision/options.py::_amount_of_share`
 # Telling workplan `T4` (`ED-IN-0282`). The operand names a person answers with SOMEBODY THEY KNOW,
 # one Candidate per known person (`decision/options.py::operand_bags`), and the claim shapes that
 # make a person known (`queries/person_q.py::known_persons`). The subset rule is the siblings' rule,

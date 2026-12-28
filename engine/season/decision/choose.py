@@ -39,7 +39,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
 from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.requires import ISSUER_SEAT_KEY
-from ..data.rosters import CHALLENGE_KIND, FORM_KEY, RUNG_KINDS, STANCE_MAX, collection_class
+from ..data.rosters import CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
@@ -202,7 +202,7 @@ def _sender_of(p: Person, seat: str, memo: Optional[dict]) -> str:
 
 def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> str:
     """The id `_stance_arm` regards for `c`, the one owner of that substitution: the subject, or at
-    `stance_polarity` `beneficiary` the person the act is done FOR, or the first holder of an Office subject, or the second side of a Record subject; on an answer to a writ, whoever
+    `stance_polarity` `beneficiary` the person the act is done FOR, or the first holder of an Office subject (or, for an act against a power, of its head seat), or the second side of a Record subject; on an answer to a writ, whoever
     the person's ledger names as holding the seat that sent it (`ISSUER_SEAT_KEY`, ED-FA-0059), else the seat.
     A `memo` caches the seat's named holders under `("holders", seat)`: they depend on `p`'s ledger and the seat alone, so a fan of candidates on one seat reads them once."""
     own = subject = c.subject or ""
@@ -229,6 +229,12 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     # names no other holder of reads the seat id, as before.
     if row.referent_class == "Office" and subject == own:
         subject = next((h for h in _holders_of(p, subject, memo) if h != p.id), subject)
+    # v19 WAR AND PEACE, first part (ED-FA-0121): an act done against a POWER (a war on it) is regarded toward whoever HIS ledger names as holding its head seat, other than himself; a power with no head seat,
+    # or one whose holder he has not heard of, reads the power's own id, as before.
+    head = HEAD_SEAT.get(FACTION_BY_PROP.get(own))
+    if head is not None and row.regard_sign == -1 and subject == own:
+        led_by = _sender_of(p, head, memo)            # his newest word on who holds the head seat, or the seat itself
+        subject = led_by if led_by != head else subject
     # v14 B49.06 (e): a Record subject on a row that declares `counterparty: to` (`accept`: the subject is the challenge, the second side is `to`, its challenger) is
     # regarded through that second side, as the Office subject above is through its holder; the sign below is the row's own. A candidate with no `to` reads the subject.
     if collection_class(row.referent_class) == "Record" and row.counterparty == "to" and subject == own:       # B25.15: `accept`'s class is `Record.challenge`, still a Record

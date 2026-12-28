@@ -1,0 +1,151 @@
+"""Workplan v19 TOWN WALLS, besieging: an army that outnumbers the men on the walls shuts the town in, and the siege ends one of three ways.
+
+Lane: the mass-battle suite (`references/season_test_suites.yaml`).
+"""
+from __future__ import annotations
+
+from engine.season.boot.chooser import chooser
+from engine.season.boot.realm import build_realm
+from engine.season.loop.driver import SeasonDriver
+from engine.season.queries import world_q
+from engine.season.queries.world_q import WAR_MOOD
+from engine.season.state.carriers import Act, Claim
+
+KING, KING_SEAT, DUKE_SEAT, CROWN = "p_npc_020", "off_king", "off_duke_valorsmark", "fac_valorsmark"
+DUCHESS, DUCHESS_SEAT, HAFENMARK = "p_npc_050", "off_duchess_hafenmark", "fac_hafenmark"
+HAF_TOWN, CROWN_TOWN = "set_s_016", "set_s_014"
+
+
+def _season(w, d, acts=None, holder=None):
+    """One season in which only `acts` (`{person: act}`, taken in the first stretch) and `holder`'s own choice to surrender happen. The kinds it logged."""
+    pick = chooser(w, only=holder, verbs=frozenset({"surrender"})) if holder else None
+
+    def choose(p, v, s, ask):
+        if d.lap == 0 and p.id in (acts or {}):
+            return [acts[p.id]]
+        return pick(p, v, s, ask) if p.id == holder else []
+    seen = len(w.log)
+    d.season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    return [e.kind for e in list(w.log)[seen:]]
+
+
+def _march(actor, seat, town, **payload):
+    return Act(f"m_{actor}", actor, "march", payload={"subject": town, **payload}, via=seat)
+
+
+def _world(seed=0):
+    w = build_realm(seed)
+    w.fixtures = w.fixtures.sweep("entry_draw", "off")          # a march onto another's land is never read as a visit
+    return w, SeasonDriver(w)
+
+
+def _besiege(w, d, actor, seat, town):
+    return _season(w, d, {actor: _march(actor, seat, town, posture="besiege")})
+
+
+def _field_factor(w, town):
+    """What the harvest's projection passes on for `town`'s own rung of a factor of 1."""
+    return dict(world_q.produce_input(w, w.fixtures.get("condition_scale"), ((town, 1.0),), ()).factor)[town]
+
+
+def test_a_town_shut_in_goes_hungry_and_its_holder_may_yield_after_a_season():
+    """game-state. The army outnumbers the walls: the town is cut off, reaps nothing from the fields outside and the walls are not worn. Nothing is asked of its holder until a season has passed; then, hungry, she
+    may give it up, and the siege is over."""
+    w, d = _world()
+    walls = [s.condition for s in world_q.garrison_sites(w, HAF_TOWN)]
+    assert _field_factor(w, HAF_TOWN) == 1.0
+    assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    assert _field_factor(w, HAF_TOWN) == 0
+    assert world_q._beyond_towns(w)[HAF_TOWN] is None and [s.condition for s in world_q.garrison_sites(w, HAF_TOWN)] == walls
+    assert world_q.hunger(w, HAF_TOWN)[0] == world_q.HUNGER_STARVING
+    w.tick -= 1                                                    # still the season it was pressed in
+    assert world_q.towns_to_yield(w, w.persons[DUCHESS]) == ()
+    w.tick += 1
+    assert "place.surrendered" in _season(w, d, holder=DUCHESS)
+    assert world_q.holder_faction_of(w, HAF_TOWN) == CROWN and world_q.besiegers(w) == []
+
+
+def test_an_army_that_does_not_outnumber_the_walls_shuts_nothing_in():
+    """game-state. The same march against more men on the walls than the army has is refused and no siege stands."""
+    w, d = _world()
+    for p in world_q.townsfolk(w, HAF_TOWN):
+        w.persons[p].weight = 30
+    got = _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    assert "march.refused" in got and "siege.pressed" not in got and world_q.besiegers(w) == []
+
+
+def test_a_colleagues_march_leaves_the_besieger_before_the_walls():
+    """game-state. A man sitting before the walls is not in the host another seat at his home musters, and is offered neither the town he already presses nor long work that would lift it."""
+    w, d = _world()
+    _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    assert [p.id for p in world_q.besiegers(w)] == [KING]
+    assert KING not in world_q.marching_host(w, "p_npc_036", "off_royal_marshal")
+    assert HAF_TOWN not in world_q.fields_in_reach(w, w.persons[KING])
+
+
+def test_peace_ends_a_siege_once_the_besieger_has_heard_of_it():
+    """game-state. The war ends by a peace: the besieger sits on until word of it reaches him, then lifts the siege, and the town keeps its holder."""
+    w, d = _world()
+    _season(w, d, {KING: Act("m_war", KING, "declare", payload={"subject": HAFENMARK}, via=KING_SEAT)})
+    assert world_q.at_war(w, CROWN, HAFENMARK)
+    w.rungs[w.offices[DUKE_SEAT].rung].stores["grain"] = 100000          # the besiegers are fed throughout: only the peace can send them home
+    _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    war = next(x for x in w.propositions.values() if x.mood == WAR_MOOD and {x.subject, x.value} == {CROWN, HAFENMARK})
+    given = [t for t in w.tenures if t.kind == "commit" and t.object == war.id and t.live]
+    for t in given:
+        t.until = w.tick
+    assert not world_q.at_war(w, CROWN, HAFENMARK)
+    _season(w, d)
+    assert [p.id for p in world_q.besiegers(w)] == [KING], "no word has reached him"
+    w.persons[KING].ledger.append(Claim("c_peace", KING, given[0].id, world_q.PEACE_ACCEPTED_KIND, True, w.tick, "told_by", 100, "own"))
+    assert "travel.turned_back" in _season(w, d)
+    assert world_q.besiegers(w) == [] and world_q.holder_faction_of(w, HAF_TOWN) == HAFENMARK
+
+
+def test_the_holders_relief_breaks_a_siege():
+    """game-state. The holder is offered the march on his own town though no war is declared, meets the besiegers, and winning lifts the siege."""
+    w, d = _world(seed=2)
+    assert "siege.pressed" in _besiege(w, d, DUCHESS, DUCHESS_SEAT, CROWN_TOWN)
+    assert CROWN_TOWN in world_q.fields_in_reach(w, w.persons[KING]) and world_q.field_defender(w, KING_SEAT, CROWN_TOWN) == HAFENMARK
+    assert "field.won" in _season(w, d, {KING: _march(KING, KING_SEAT, CROWN_TOWN)})
+    assert world_q.besiegers(w) == [] and world_q.holder_faction_of(w, CROWN_TOWN) == CROWN
+
+
+def test_a_besieger_his_treasury_cannot_feed_goes_home():
+    """game-state. With no grain in the march's treasury the siege is lifted at the next season's accounts, and the town keeps its holder. Control: the season before, it stood."""
+    w, d = _world()
+    w.rungs[w.offices[DUKE_SEAT].rung].stores["grain"] = 0
+    assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN) and world_q.besiegers(w)
+    assert "travel.turned_back" in _season(w, d)
+    assert world_q.besiegers(w) == [] and world_q.holder_faction_of(w, HAF_TOWN) == HAFENMARK
+
+
+def test_the_townsfolk_beside_an_army_at_home_are_cut_by_their_whole_loss(monkeypatch):
+    """game-state (TOWN WALLS). The holder's army is at home, raised elsewhere, and the town's people stand beside it with no unit row: their body is cut by their whole share of the loss, dead, hurt
+    and fled, as when they stand alone. THE FALSIFIER: cut by the dead alone, the hurt and fled are written nowhere."""
+    from engine.season.data.fixtures import REALM_FIXTURES
+    from engine.season.loop import effects_combat as EC
+    from engine.season.state.carriers import Tenure
+    w = build_realm(0, fixtures=REALM_FIXTURES.sweep("armies_at_build", "empty"))
+    w.fixtures, d = w.fixtures.sweep("entry_draw", "off"), SeasonDriver(w)
+    army = world_q._module_of_role(world_q.ARMY_ORDER)
+    for faction, cohorts, men in ((CROWN, ("cohort_set_s_001", "cohort_set_s_002"), 1900), (HAFENMARK, ("cohort_set_s_019", "cohort_set_s_020"), 500)):
+        rec = w.records[world_q.army_of(w, faction)]
+        new = army.form(rec.subject_matter, "l", "levy")
+        for c in cohorts:
+            new = army.assign(army.raised(new, c, "levy", men), "l", c, men)
+        rec.subject_matter = new
+    for t in w.persons[DUCHESS].tenures:
+        if t.kind == "contain" and t.live:
+            t.until = w.tick
+    w.add_tenure(Tenure("t_home", DUCHESS, HAF_TOWN, "contain", w.tick))
+    seen, real = [], EC._army_aftermath
+    monkeypatch.setattr(EC, "_army_aftermath", lambda *a: seen.append(a[2]) or real(*a))
+    town = world_q.townsfolk(w, HAF_TOWN)
+    before = {p: w.persons[p].body for p in town}
+    _season(w, d, {KING: _march(KING, DUKE_SEAT, HAF_TOWN)})
+    (outcome,) = seen
+    shares = {part.id: part.share for part in outcome.defender.parts}
+    scale = w.fixtures.get("condition_scale")
+    assert town and all(shares[p] < scale for p in town), "vacuous unless the townsfolk lost men"
+    assert {p: w.persons[p].body for p in town} == {p: max(1, before[p] * shares[p] // scale) for p in town}

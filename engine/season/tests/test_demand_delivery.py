@@ -48,6 +48,7 @@ import pytest
 
 from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
 
+from ._every_reason import every_reason
 from ..data.fixtures import DEFAULT_FIXTURES, X1_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..data.requires import (
@@ -598,6 +599,7 @@ def test_amount_shares_one_member_is_not_fanned(monkeypatch):
 def test_two_members_fan_two_candidates_differing_only_in_amount(monkeypatch):
     """TWO MEMBERS (`250`, `1000`): the one requisition becomes two, each carrying its share, differing only in `amount` (and the key that names the share): a quarter and
     the whole of the stock he holds a claim of, `max(1, stock x share // 1000)`. With no stock claim held the amount falls back to the fixtures' on both."""
+    every_reason(monkeypatch)          # v19 SUPPLY: these worlds give nobody a reason to levy
     from ..data.verbs import CHOICE_RANGES, act_key
     from .test_u7_remit import STOCK, _larder_world
     monkeypatch.setitem(CHOICE_RANGES, "amount_share", ("250", "1000"))
