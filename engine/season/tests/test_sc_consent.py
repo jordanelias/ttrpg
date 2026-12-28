@@ -22,7 +22,7 @@ from ..boot.realm import place_person, seed_seat_news
 from ..state.carriers import Act, Claim, Event, Office, Record, Tenure, View
 from ..decision import opening_set
 from .test_cr56_matter_stamped import _witnessed
-from .test_u7_remit import DUKE, JUDGE, OUTSIDER, _determine, _fold, _kinds, _open, _requisition, _world
+from .test_u7_remit import _waits, DUKE, JUDGE, OUTSIDER, _determine, _fold, _kinds, _open, _requisition, _world
 from .test_in45_carry import _carry
 from ._gov_fixtures import commit, give_by_hand, seat
 from ..data.matrix import WriteClass
@@ -155,6 +155,8 @@ def test_an_unlicensed_refusal_stamps_the_councils_tier_as_a_convene_referent():
     assert world_q.matters_awaiting(w, w.persons[DUKE]) == () and "D" not in _convenes(w)
     _witnessed(w, d, _give(w, d))
     assert any(c.predicate == "give.unlicensed" and c.subject == "S" for c in w.persons[DUKE].ledger)
+    assert world_q.matters_awaiting(w, w.persons[DUKE]) == ()          # v19 COURT: a council is called only where something waits
+    _waits(w)
     assert world_q.matters_awaiting(w, w.persons[DUKE]) == ("D",)
     assert "D" in _convenes(w)
     _count(w)

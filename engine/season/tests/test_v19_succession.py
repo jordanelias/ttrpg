@@ -181,7 +181,8 @@ def test_a_banned_kin_heir_shuts_nobody_out():
 @pytest.mark.parametrize("seat", [VARFELL, HAFENMARK])
 def test_an_officer_who_may_claim_a_head_seat_counts_its_holder_a_rival(seat):
     w = build_realm(0)
-    head, officer = _holder(w, seat), _sitters(w, G.claim_titles(w, seat))[0]
+    head = _holder(w, seat)
+    officer = next(x for x in _sitters(w, G.claim_titles(w, seat)) if x != head)      # v19 OFFICIALS: the head sits their own ground's lord office too, and is no officer of themself
     p = w.persons[officer]
     p.stance = [(head, -1.0, 5.0)]
     q = world_q.questions_for(w, p)[0]

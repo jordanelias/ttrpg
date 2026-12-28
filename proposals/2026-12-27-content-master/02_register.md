@@ -595,7 +595,7 @@ A death, a defeat, a fallen town: the lord is not told, kin do not hear, nobody 
 - **Notable** · breaks at: changes something · slices: bonds · building, M · tenet: royal order, government
 - **Stories.** S1 17; S2 34
 - **Found by.** coordination and verb papers (1); the audits and the story and play reviews (7); the harvest of every session's findings (5)
-- **Now.** MOTION (a ripe plot becomes a motion); murder by plot, approved 16 December, has no card.
+- **Now.** MOTION (a ripe plot becomes a motion); murder by plot is ruled out (`ED-IN-0412` C7, `ED-FA-0118`).
 - **Goes to.** leave to v19 card MOTION; what the plot is over is entry 92
 
 ### 46. Bodies people can belong to

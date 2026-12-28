@@ -40,6 +40,7 @@ from engine.season.loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from engine.season.seam.contest import Resolution
 from engine.season.queries.world_q import hold_force
 from engine.season.state.carriers import Act, Claim, Question, View
+from engine.season.tests._forgery_use import give_a_use
 from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
 
 pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
@@ -222,6 +223,7 @@ def test_14_destroy_record_is_formed_by_nobody_while_a_13_is_held():
     from engine.season.queries.world_q import questions_for
     w = P.tiny_world()
     rid = _petition_held_by(w, "p_low")
+    give_a_use(w, "p_low", "p_mid", "p_high")               # FORGERY: the control's `forge` needs a use
     assert hold_force(w, rid).subject == "p_low", "fixture: the holder must exist for this to mean anything"
     assert "destroy_record" not in w.fixtures.get("withheld_verbs"), "B26.10: the sink arm is shipped"
     qs = questions_for(w, w.persons["p_low"])

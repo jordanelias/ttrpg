@@ -130,7 +130,7 @@ def test_a_a_matter_death_of_a_two_seat_holder_emits_one_tenure_closed_naming_bo
     w = build_realm(0)
     pid = "p_npc_020"
     seats = sorted(t.object for t in w.seat_holds(pid))
-    assert seats == ["off_duke_valorsmark", "off_king"], f"fixture moved: {seats}"
+    assert seats == ["off_duke_valorsmark", "off_king", "off_lord_terr_T1"], f"fixture moved: {seats}"
     far = "p_npc_008"
     assert world_q.home_of(w)[far] != world_q.home_of(w)[pid], "fixture: the far person stands with him"
     # CONTROL (v12 B11.08: the realm starts with seat news, so he has heard of both seats as HELD): he holds no claim that either closed

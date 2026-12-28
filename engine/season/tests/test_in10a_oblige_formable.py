@@ -139,22 +139,21 @@ def test_in10a_a_conferrers_vacancy_is_a_seat_he_was_told_of():
     assert "off_reeve" in {c.subject for c in got if c.verb == "oblige"}
 
 
-def test_in10a_the_seat_holder_is_offered_his_own_seat_and_the_fold_refuses_it():
-    """The referent is a fact about what he was told, not a filter on what he may do: the duke told
-    of his own seat forms the Candidate and `_req_oblige` clause 3 refuses it (`duty.refused`)."""
+def test_in10a_the_seat_holder_is_not_offered_his_own_seat_and_the_fold_refuses_it():
+    """v19 OFFERS: no pledge to one's own post. The duke told of his own seat forms no `oblige` (before, he did and was refused); an act built by hand
+    is still refused by `_req_oblige` clause 3."""
     w, d = _world()
     _told(w, "p_high", SEAT)
     _of_its_faction(w, "p_high")
-    got = _oblige_formed(w, "p_high")
-    assert [c.subject for c in got] == [SEAT]
-    a = Act(id="ob_in10a_self", actor="p_high", verb="oblige", payload=_payload_of(got[0]))
+    assert _oblige_formed(w, "p_high") == []
+    a = Act(id="ob_in10a_self", actor="p_high", verb="oblige", payload={"subject": SEAT})
     out = d.resolve(mint_token(w, WriteClass.ACTS), [a],
                     contest_max_depth=w.fixtures.get("contest_max_depth"))
     assert [e.kind for e in out] == ["duty.own_seat"], [e.kind for e in out]      # B21.83: the `own_seat` clause's kind
 
 
 def test_in10a_a_precondition_refusal_closes_the_seat_for_the_season_and_a_lost_contest_does_not(monkeypatch):
-    """S-R03.01 through the DRIVER (the unit test hand-builds `_refused`): the duke offered his own seat every lap is refused `duty.own_seat`
+    """S-R03.01 through the DRIVER (the unit test hand-builds `_refused`): the duke swearing to his own seat every lap is refused `duty.own_seat`
     (no degree: a precondition) in lap 0 and the seat is closed to him for the rest of the season -- one refusal, not one per lap. THE CONTROLS:
     with the closure disabled the same chooser is refused every lap (the count can see a re-formation); and a refusal AT a band (a lost
     contest, `degree` set) is not recorded, so the same seat is offered and refused again."""
@@ -170,12 +169,11 @@ def test_in10a_a_precondition_refusal_closes_the_seat_for_the_season_and_a_lost_
         d = SeasonDriver(w)
         _told(w, "p_high", SEAT)
         _of_its_faction(w, "p_high")
-        got = _oblige_formed(w, "p_high")
         n = [0]
 
         def choose(p, v, s, ask_budget, auto):
             n[0] += 1
-            a = Act(id=f"ob_{n[0]}", actor=p.id, verb="oblige", payload=_payload_of(got[0]))
+            a = Act(id=f"ob_{n[0]}", actor=p.id, verb="oblige", payload={"subject": SEAT})      # built by hand: the offer no longer forms it
             return [Scene(f"sc_{n[0]}", p.id, [a])]
         # set on EVERY call (not only to disable it): a patch left from the control season would otherwise stay on for the band season,
         # which would then pass with the `degree is None` bar removed, because no closure would be running to be tested.

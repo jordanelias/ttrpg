@@ -13,6 +13,7 @@ from __future__ import annotations
 from engine.dice_engine import draw
 
 from engine.season.data.matrix import Step, WriteClass
+from engine.season.tests.test_cp_t09_declare import _war
 from engine.season.tests._dispatch_realm import realm_seating_dispatch as build_realm   # B21.03: the march seat holds `dispatch`
 from engine.season.boot.realm import COHORT_PREFIX
 from engine.season.tests._dispatch_realm import armyless_fixtures
@@ -29,6 +30,7 @@ from modules.mass_battle import armyrecord as A
 from modules.mass_battle.config import MIN_ARMY_TROOPS
 from modules.mass_battle.troop_types import recruitment as R
 import pytest
+from engine.season.tests._before_walls import before_the_walls, give_army  # noqa: F401 -- a march from before the town's people held its walls (v19 TOWN WALLS)
 from engine.season.tests._march_road import comes_up
 
 pytestmark = pytest.mark.flat_fold
@@ -188,8 +190,10 @@ def test_a_move_cannot_seat_a_person_at_a_territory():
     assert "travel.blocked" in to_terr and not world_q.standing_at(w, up, CROWN), to_terr
 
 
+@pytest.mark.usefixtures("before_the_walls")
 def test_an_army_parked_at_a_territory_can_march_on():
     w = build_realm(0, fixtures=armyless_fixtures())
+    give_army(w, ACTOR, SEAT)                      # WAR/4: the marshal commands an army with men in it, so he may set out, and set out again
     kinds = _fold(w, Act(id="m1", actor=ACTOR, verb="march", payload={"subject": UNDEFENDED}, via=SEAT))
     assert "army.arrived" in kinds and world_q.standing_at(w, UNDEFENDED, CROWN)
     nxt = Act(id="m2", actor=ACTOR, verb="march", payload={"subject": DEFENDED_TOWN}, via=SEAT)
@@ -214,6 +218,10 @@ def test_an_army_is_provisioned_by_the_cohorts_it_drew_from(monkeypatch):
     seen = []
     real = MB.provision_input
     monkeypatch.setattr(MB, "provision_input", lambda w_, weight, *a, **k: seen.append(weight) or real(w_, weight, *a, **k))
+    fx = w.fixtures
+    w.fixtures = fx.sweep("field_provisioning", False)      # the declaration is a premise, and the driver refuses the arm over empty treasuries
+    _war(w, SeasonDriver(w), CROWN, CHURCH)                 # at war: in peace the entry is judged first and may be let in unfought, and an unfought field bills nobody
+    w.fixtures = fx
     act = Act(id="mp", actor=ACTOR, verb="march", payload={"subject": DEFENDED_TOWN}, via=SEAT)
     w.acts.append(act)
     att = world_q.mustered(w, ORIGIN, CROWN)
@@ -223,6 +231,7 @@ def test_an_army_is_provisioned_by_the_cohorts_it_drew_from(monkeypatch):
 
 
 # ----------------------------------------------------------------------------------- M2 again: who bleeds, at home
+@pytest.mark.usefixtures("before_the_walls")
 def test_a_lost_army_costs_the_cohorts_at_home_their_bodies():
     """The people an army drew from bleed, wherever they live, and only they. A Crown army of spearmen takes the field
     against a Hafenmark levy raised from its ten cohorts and commanded by a member standing in the territory.
@@ -253,6 +262,7 @@ def test_a_lost_army_costs_the_cohorts_at_home_their_bodies():
         _fold(w, Act(id=f"ah{i}", actor=cmdr, verb="assign_troops",
                      payload={"subject": "hafen_army", "name": ("g", "g_2")[i % 2], "cohort": c, "count": R.under_arms_cap(2)}))
     before = {c: w.persons[c].body for c in cohorts + hafen}
+    _war(w, SeasonDriver(w), CROWN, HAFEN)         # at war: in peace the entry is judged first and may be let in unfought, and this test reads a fought field
     kinds = _fold(w, Act(id="mm", actor=ACTOR, verb="march", payload={"subject": UNDEFENDED}, via=SEAT))
     assert {"field.won", "field.lost"} & set(kinds), kinds
     after = {c: w.persons[c].body if c in w.persons else 0 for c in before}

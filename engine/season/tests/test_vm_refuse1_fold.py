@@ -16,6 +16,9 @@ from ..queries.world_q import garrison_sites
 from ..seam.contest import Resolution
 from ..state.carriers import Act
 from .test_in12_raze import ACTOR, SEAT, TOWN, _occupy
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 FOUGHT = {"fight", "accept", "capture", "march"}      # they leave for a scene before the fold and land on bands of their own, so the rule never asks them
 BANDS = ("Overwhelming", "Success", "Partial", "Failure")
@@ -65,6 +68,9 @@ def test_a_drawn_task_with_nothing_to_do_is_refused_on_a_lost_draw(verb, kind):
     """A commander with no unit to form is refused at Failure, admission having passed; CONTROL: the same man, army and lost draw, with waiting men to assign, fails."""
     w = build_realm(0)
     army = next(t for t in w.tenures if t.kind == "hold" and t.live and t.object in w.records and w.records[t.object].kind == "army")
+    rec = w.records[army.object]                      # plant men waiting on paper: ten more of the first unit's kind, from one of its cohorts
+    unit = rec.subject_matter["units"][0]
+    rec.subject_matter = {**rec.subject_matter, "trained": ((unit["assigned"][0][0], unit["troop_type"], 10),)}
     assert _fold(w, Act(id="f", actor=army.subject, verb=verb, payload={"subject": army.object}), "Failure") == [kind]
 
 

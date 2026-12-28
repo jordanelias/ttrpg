@@ -75,7 +75,11 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does.
     # REFUSE/4: and where that operand names a place, the man who keeps it and answered the offer (`bargained_with`).
     # So is one the row's cell asks to be WITH the doer (`VerbRow.with_operands`), whichever band the act came out at: `fight`, `tend` and `train` name no counterparty and are done to a man's face.
+    if act is None and e.kind == "body.changed":
+        return None                 # KNOW-017: a body that changes with no act behind it (healing, hunger, sickness) is nobody's covert deed: who stands there sees it
     pay = act.payload if act is not None and isinstance(act.payload, dict) else {}
+    if e.kind == "seize.resisted" and any(t.kind == "hold" and t.live and t.object == pay.get("subject") for t in w.persons[pid].tenures):
+        return None                 # KNOW-063: who held on to it knows it was tried
     aimed = act is not None and (pid in (counterparty_of(act.verb, pay), bargained_with(w, act, e)) or (row is not None and any(pay.get(o) == pid for o in row.with_operands())))
     if (act is not None and act.actor == pid) or aimed or gave_verdict(e, pid) or EP._location_closed(w, e, pid):
         return None

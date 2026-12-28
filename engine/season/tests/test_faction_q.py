@@ -208,6 +208,11 @@ def test_at_war_through_the_real_fold_utter_then_commit_then_release():
     # A seated Valorsmark member whose seat carries no `dispatch` (the Lord Treasurer), and an unseated one.
     treasurer = next(p for p in world_q.members(w, "fac_valorsmark") if p not in wagers and any(
         t.kind == "hold" and t.live and t.object in w.offices for t in w.persons[p].tenures))
+    # v19 OFFICIALS: every Valorsmark member holds a seat as built, so one (the Lord of T14) is unseated by hand
+    for t in w.persons["p_npc_083"].tenures:
+        if t.kind == "hold" and t.object in w.offices:
+            t.until = w.tick
+    w.discard_caches()
     unseated = next(p for p in world_q.members(w, "fac_valorsmark") if not any(
         t.kind == "hold" and t.live and t.object in w.offices for t in w.persons[p].tenures))
     assert len({declarer, second, treasurer, unseated}) == 4

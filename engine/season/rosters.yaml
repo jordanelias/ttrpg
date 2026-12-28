@@ -490,6 +490,13 @@ rosters:
       `(DocketItem, matter)` `emits:` names it is the gate's own check at the write). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the pass and the reach row.]
     values: [matter.docketed]
 
+  taken_kinds:
+    source: "v19 AFTERMATH (card; decision D4: town-fall news to its lord uses the same riders)"
+    note: >-
+      THE KINDS THAT TAKE, RAZE OR ENTER A PLACE (the act's `subject`): owed by name to whoever holds it, who is told which place (`epistemic.told_of`), and it is their occasion `fallen`
+      (`world_q.towns_lost`). [ASSUMPTION; medium; Jordan to correct: an unopposed entry counts.]
+    values: [rung.seized, rung.razed, field.unopposed, army.arrived, field.won]     # `field.won`: who held the ground is told they lost it
+
   unannounced_kinds:
     source: "v19 NEWS (decision D4)"
     note: >-
@@ -1444,23 +1451,18 @@ rosters:
     values: ["off", withdraw]     # quoted: bare `off` is YAML 1.1 False
 
   march_postures:
-    source: "CP-T04-06 (B10-12; AM-C-11 REPAIR). How a `march` meets an opposing side: `storm` fights the field (today); `besiege` sits before the walls and wears the garrison."
+    source: "CP-T04-06 (B10-12; AM-C-11 REPAIR). How a `march` meets an opposing side: `storm` fights the field; `besiege` shuts the town in and waits."
     note: >-
       THE POSTURE A `march` DECLARES, A PAYLOAD KEY (`posture`) ON `confer`'s `term` PRECEDENT, NOT A `requires_operands`
       MEMBER: the closed operand vocabulary stays closed. Read by `seam/wrappers/mass_battle.py::resolve`, which answers
       an opposed `besiege` as `Invested` (no battle, `field_degree_bands`) and an unopposed one as `Unopposed`, as a storm
-      would; `storm` is the default for an act that declares none. `loop/effects_combat.py::_eff_march` writes the wear on
-      the `Invested` band: `condition -= _fall(w, site)` DIRECTLY, for each garrison Site in the target's subtree, because
-      wear staged through `World.stage` at ENCOUNTER is never applied (`loop/encounter.py` has no `take_staged`; the
-      accumulator is RESOLVE-scoped).
-      ⚠ SHIPPED `[storm]`, AND A ONE-MEMBER ROSTER FANS NOTHING: `rosters.yaml: choice_sourced` ranges the posture, and
-      `decision/options.py::_fanned_choices` skips a key whose range has one member, so no `march` Candidate carries a
-      `posture` and every shipped season is what it was. `besiege` joins this list in its own declared-mover commit, whose
-      body must state that `restore` executed on a garrison Site in a natural run (seeds 0-2) after REM-22: until then
-      besiege-then-storm dominates storm, since the wear is permanent. `share` floors `n` at 1, so at a rung with one
-      person present a single besiege act zeroes the walls. [ASSUMPTION; medium; Jordan to correct; revert: delete the
-      roster, the `choice_sourced` line and the `Invested` band, and a march is a storm.]
-    values: [storm]
+      would; `storm` is the default for an act that declares none. `loop/effects_combat.py::_siege` shuts the town in
+      where the army outnumbers the men on the walls (no ratio above that), and writes only the commander's siege
+      (`Person.under_way`): no wall is worn. While it stands the town gets nothing from outside and eats its store; the
+      besiegers eat from their march's treasury and go home where it cannot feed them; a holder who has seen a season pass
+      with no help may surrender; a relief by the holder that wins breaks it. [ASSUMPTION; medium; Jordan to correct;
+      revert: drop `besiege`, and a march is a storm.]
+    values: [storm, besiege]
 
   questioning_levels:
     source: "B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10, R-19-11; rulings A-25): how hard a questioner presses."
@@ -2937,9 +2939,10 @@ rosters:
     # (an EMERGED faction), with no threshold, counter or stored entity; membership is the existing `commit`. Loaded by
     # `data/rosters.py::FACTION_CREED`, which refuses any key but these two and an optional third. B38.14 (`20_NARRATIVE_D` edit 1):
     # `poles: {<faction>: {<affiliation>: -1 | 1}}` -- the affiliation poles a faction's creed stands on (sign only, the `affiliation_engagement`
-    # cells' own rule), loaded and refused beside `head_seat`; `queries/world_q.py::engaged_poles` appends them to the goal pairs. This file
-    # writes no content: no faction carries one yet. [ASSUMPTION; medium; Jordan to correct; revert: drop the `poles` key, the goal pairs alone]
-    creed: {mood: OUGHT, predicate: "carries the creed of"}
+    # cells' own rule), loaded and refused beside `head_seat`; `queries/world_q.py::engaged_poles` appends them to the goal pairs.  [ASSUMPTION; medium; Jordan to correct; revert: drop the `poles` key, the goal pairs alone]
+    # v19 TWO STANDS: the Church stands publicly for Solmund's faith (the director's November stances), the Restoration for the old faith. [ASSUMPTION; the Restoration's, Jordan to correct; held back from ratification]
+    creed: {mood: OUGHT, predicate: "carries the creed of",
+            poles: {"Church of Solmund": {solmund_orthodoxy: 1}, "Restoration Movement": {einhir_restoration: 1}}}
 
   role_templates:
     source: "`systems/factions/reference/faction_canon_v30.md` §4 'Role Templates and Expected Convictions', per PP-686 §3.3.1 over the PP-684 13-Conviction taxonomy."
@@ -3684,6 +3687,22 @@ rosters:
       question that carries it.]
     values: [give]
 
+  paper_sourced:
+    source: >-
+      v19 HELD PAPERS (the coordinator, 2026-12-28): a holder who only knows what a paper says cannot use it.
+    note: >-
+      A PAPER ON THE MATTER IN HAND -- a verb named here forms also on each Record the person holds whose content, as he has read it, names in `terms` a person or matter
+      this question is about (`decision/options.py::_opening_set`): he may give it (show it) or tell of it. It adds the paper's id to the referents and nothing else; who
+      it goes to is the row's own fan of known persons, and R-WITH is the fan's. World-free (AX-2). ONE LOADER, `data/verbs.py::PAPER_SOURCED`. [ASSUMPTION; medium; Jordan to correct.]
+    values: [give, tell]
+
+  paper_sourced_kinds:
+    source: >-
+      v19 HELD PAPERS: the kinds of paper `paper_sourced` reaches.
+    note: >-
+      A charter, decree or covenant is a `dispensation`. A case file, a petition and an account move only by their own roads. [ASSUMPTION; medium; Jordan to correct.]
+    values: [dispensation]
+
   petition_carried:
     source: >-
       B28.04 (S1-D §1, "Exact edits, by owner" 4, 5; A-81, Folded line (4)): a held petition is carried to a named room by a draw. Before this line the
@@ -3780,7 +3799,7 @@ rosters:
       `decision/options.py::opening_set`, each need a function of the person's own claims and ties (`decision/options.py::OFFER_NEEDS`,
       which this roster must name or the load refuses). `kin_wrong`: a referent he is tied to by `kin` only where he holds a row against
       him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. `stocked`: not where his newest claims about the place he stands show every kind of food he has news of at zero (a fed patient is the fold's question). [ASSUMPTION; Jordan to correct; revert: empty `values`.]
-    values: {release: kin_wrong, tend: stocked}
+    values: {release: kin_wrong, tend: stocked, destroy_record: no_offer}
 
   held_document_declines:
     source: >-
@@ -3921,7 +3940,7 @@ rosters:
       WHICH VERBS FILE THE ITEMS THEY CITE -- a list of verbs. A listed verb's act may carry `cites` (held claim ids and Record ids) and `answers` (the filed stages it
       answers), and `loop/resolve.py::_admits` refuses it BEFORE THE DRAW when a cite is not held, is of a kind the matter's row does not admit, or contradicts an item already
       standing for the citer's own side, or an answer names no filed stage of the other side (`queries/world_q.py::filings`, the one reader); the verb's effect then writes the
-      case file's stages by the speech's own band (`queries/inputs.py`: `filed`, `excluded`, `answered`). ONE LOADER, `data/verbs.py::FILING_VERBS`, refused at import when a
+      case file's stages by the speech's own band (`queries/inputs.py`: `filed`, `answered`). ONE LOADER, `data/verbs.py::FILING_VERBS`, refused at import when a
       member names a verb the table lacks or one whose row writes no `Record.stages`. [ASSUMPTION; medium; Jordan to correct; revert: empty `values`, and no act is
       refused for its cites; the stage writes stay, filing nothing.]
     values: [speak]
@@ -3944,7 +3963,7 @@ rosters:
       THE PAYLOAD KEYS OF A SPOKEN ARMY COMMAND, a list. `data/verbs.py::act_key` and `opportunity_key` add a digest of them to an army verb's key, so a person may give several spoken commands a season
       (a levy of one cohort and a levy of another are two opportunities); an act that names none is the doctrine's step, ONCE A SEASON (MB R-17's disposition). One list for the six verbs: a key a
       verb does not read is refused by the module.
-    values: [cohort, troop_type, count, name, role, posture, target, standing_orders, post, officer, depth, width, strategy, commander_post, footing, doctrine]
+    values: [cohort, troop_type, count, name, role, posture, target, standing_orders, post, officer, depth, width, strategy, commander_post, footing, doctrine, from]
 
   army_asks:
     source: "B22.21, B22.25 (`14_VERBS_MILITARY_C` Edit 4, `_D` Edit 2; G-04 `audits/25_GROUNDING_ENGINE.md`)"
@@ -4269,6 +4288,11 @@ rosters:
       in place of its subject; a row with no such person reads the subject. Not shipped: `declared` is (B98.16 read it and withheld the flip).
     values: [legacy, regard, declared, beneficiary]
 
+  faith_creeds:
+    source: "ED-WR-0117 (3); workplan v19 part 10, DIVIDED TOWNS: the faith's two rival creeds, Solmund's and the Einhir's. [PROVISIONAL, the director to correct: the faith first]"
+    open: false
+    values: [solmund_orthodoxy, einhir_restoration]
+
   held_readings:
     source: >-
       B38.01 (`20_NARRATIVE_A_stands_for` edit 1, ED-WR-0056): which test of a stored affiliation intensity counts as HOLDING it.
@@ -4477,8 +4501,8 @@ rosters:
     note: >-
       BESIDE `bed_verbs` AND `journey_verbs`, WHAT A NAMED PERSON NEAR DEATH DOES NOT DO (a prisoner is not bound by this list): going and looking, taking by hand, work
       of the body and nursing. Everything a sick person does from a bed is left: speaking to who comes, writing, deciding, giving orders, making peace, pleading,
-      naming an heir. [ASSUMPTION; Jordan to correct]
-    values: [surveil, train, examine, survey, research, thread_read, seize, seize_place, arrest, interrogate, sabotage, raze, riot, work, craft, build, restore, tend, destroy_record, carry]
+      naming an heir. One thing done from a bed is barred all the same: forging (FORGERY). [ASSUMPTION; Jordan to correct]
+    values: [surveil, train, examine, survey, research, thread_read, seize, seize_place, arrest, interrogate, sabotage, raze, riot, work, craft, build, restore, tend, destroy_record, carry, forge]
 
   said_slants:
     source: >-
@@ -5037,7 +5061,6 @@ rosters:
       - {id: law,            carrier: "Record:decree",   brings: anyone,                cost: disclosure, bears_on: fact}
       - {id: treaty,         carrier: "Record:covenant", brings: party,                 cost: disclosure, bears_on: fact}
       - {id: rumour,         carrier: "Claim:hearsay",   brings: holder,                cost: low_weight, bears_on: fact}
-      - {id: state_of_realm, carrier: strife_reading,    brings: anyone_in_realm,       cost: none, bears_on: fact}
       - {id: confession,     carrier: "Record:confession", brings: bench_or_questioner, cost: none, bears_on: fact}
       # B25.17 (IS-B2-SC-07 step 1): a construal a party holds -- the Proposition a `construe` minted (`prop:<act id>`), cited by its id beside the writ that carries the terms. Its carrier
       # suffix is the VERB THAT MINTED IT (`world_q.minting_verb`), as a Record's is its kind: `data/rosters.py::PROPOSITION_MATTER` reads it, `world_q.matter_of_proposition` asks it.
@@ -5465,9 +5488,9 @@ rosters:
     note: >-
       THE KINDS an era may hold (`queries/world_q.py::Era.conditions`): since v17 S4 the kinds of `world_q.troubles` that stood at any point inside it,
       `hunger` excepted. `contested`, `civil_war`, `foreign_war`, `occupation`, `dearth` and `hunger` are each read by their own row of
-      `world_q.ERA_CONDITION_READERS`; `schism` has none yet. `troubled` is no trouble of `troubles`: only a person's marker reads it, from their ledger
+      `world_q.ERA_CONDITION_READERS`. `troubled` is no trouble of `troubles`: only a person's marker reads it, from their ledger
       (`person_q.era_known`). THE ERA ITSELF is cut by the peace rule and nothing else (`world_q._peace_cuts`): only a war ends a peace.
-    values: [troubled, contested, civil_war, foreign_war, occupation, schism, dearth, hunger]
+    values: [troubled, contested, civil_war, foreign_war, occupation, dearth, hunger]
 
   strand_link_rules:
     source: >-
@@ -5748,15 +5771,20 @@ rosters:
     larder:      {answered_by: [requisition], slot: subject, needs: none, steps: null}
     # `matter` (v18 JUSTICE/1): the tier where a matter waits undated that he may convene (`world_q.matters_awaiting`: a docketed cause, or an act of his refused for want of a council's count); `convene` answers it.
     # Precedent and worth: `field`'s (a circumstance already stamped that no row answered). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
-    matter:      {answered_by: [convene], steps: 6}
+    matter:      {answered_by: [convene], steps: 6, narrows: true}      # v19 COURT (D2): a court is called only where something waits, so `convene` FORMS only on such a tier
     # `party` (v18 JUSTICE/1): a man before his bench at a sitting (`world_q.parties_before`); `determine` answers it, at `field`'s worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     party:       {answered_by: [determine], steps: 6}
+    # v19 COURT (D2): a matter he brought, or that is about him, at a court of this stretch (`world_q.suits_before`); `speak` answers it, at the judge's worth. [ASSUMPTION; Jordan to correct; revert: delete the row and the `suit` term]
+    suit:        {answered_by: [speak], steps: 6}
+    # `siege`: a besieged town a seat of his may give up, after a season with no help, hungry (`world_q.towns_to_yield`); `surrender` FORMS only on these.
+    # [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `siege` term] Worth: `field`'s.
+    siege:       {answered_by: [surrender], narrows: true, steps: 6}
     # `uncounted` (v18 COUNCIL/1): a rung he was refused for want of a council's count and still lacks (`world_q.rungs_lacking`); `petition` answers it. Its own row because `complaint` asks a shortfall
     # claim, which a lord refused a levy does not hold. [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `uncounted` term]
     uncounted:   {answered_by: [petition]}
     # v19 AGREEMENTS (D5, `ED-SC-0102`), DELIVERED: A PAPER OF TERMS PUT IN HIS HAND OR BROUGHT BY THE POST (`world_q.terms_in_hand`, the term `terms_held`): `commit` answers its terms (his word), `destroy_record` the paper
     # itself (he tears it up: a refusal), and keeping it is neither -- a choice, never a forced yes. `give` is not named: a paper addressed to its holder is offered back to nobody. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
-    terms_held:  {answered_by: [commit, destroy_record], asking: true}
+    terms_held:  {answered_by: [commit, destroy_record, "evade / defy"], asking: true}      # v19 DECLINE: `evade / defy` is the no to one read by post (`person_q.REFUSING_ANSWERS`)
     # v19 AGREEMENTS: A PAPER HE DREW, STILL IN HIS HAND, ITS ADDRESSEE NOW IN HIS TOWN (`world_q.terms_to_hand`): `give` answers it, the ordinary `give` at the common worth; silent once handed
     # over. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     terms_to_hand: {answered_by: [give]}
@@ -5814,6 +5842,11 @@ rosters:
     # PROMPTS/8 (v17 part 3 §6; change 17): PEACE OFFERED. `peace_offered` (`world_q.peace_offered`: a war of his own commit on which he holds an offer of peace, or has heard
     # one accepted) is answered by `release`, leaving his side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     peace_offered: {answered_by: [release]}
+    fallen:      {answered_by: [march, petition], steps: 6}     # v19 AFTERMATH: a town of theirs they have heard is taken: go back for it, or carry it to their lord
+    taker:       {answered_by: [open_case, challenge, conspire], steps: 6}     # v19 AFTERMATH: who took a town of theirs, or killed one who was something to them: accuse, call out, plot against
+    # v19 ARMIES: an army he holds, at war and short of its footing (`world_q.armies_to_muster`); `recruit` answers it, at `field`'s worth. Not `order_unit`: a war footing draws every man under
+    # arms off his town's walls. [ASSUMPTION; Jordan to correct; revert: delete the row and the `muster` term]
+    muster:      {answered_by: [recruit], steps: 6}
 
   # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at
   # import against `record_kinds`' key lists), by `queries/world_q.py::papers_held` (the held papers `forge` forms on) and by `loop/effects_information.py::_eff_forge` (the key set to `to`).
@@ -6689,6 +6722,7 @@ tables:
         "deed:compliance.failed": 0.45   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its three twins] S1-B §2: a botched obedience is judged LIGHTLY, at half of `compliance.withheld`'s cell (the `evade / defy` row's, which `align_kind` reads for it); without a cell it would fall back to `comply`'s own and be judged as an obedience
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
+        "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
         "deed:citation.lapsed": 0.3   # R04.c3 B28.33 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its two twins] the party lets a court's summons lapse unanswered -- a defiance by omission, judged LIGHTLY against him: `deed:challenge.declined`'s 0.3, on the side of `evade / defy`'s cell; doer the party (`world_q.citation_lapsed_by`); without a cell it would read `open_case`'s own and judge him as the man who opened the case
         establish:      -0.7    # carried: founding an office adds a rung to the ladder that was not there
         revoke:         -0.7    # carried: an officeholder unmaking a subordinate's standing; rank exercised
@@ -6764,6 +6798,7 @@ tables:
         "deed:compliance.failed": 0.25   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
+        "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
         reconstruct:    -0.4    # carried: assembling what stands, not creating what is new
         confer:         -0.4    # carried: office and title pass down established forms of investiture
         open_case:      -0.4    # carried: a case runs the stage-and-terms template -- procedure by precedent
@@ -7116,6 +7151,7 @@ tables:
         "deed:compliance.failed": 0.35   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
+        "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
         construe:        0.7    # carried: calculated to serve the construer's aim
         exchange:        0.6    # carried: ledger-logic, no oath behind either side
         "deed:exchange.declined": 0.0   # REFUSE/4: `deed:plot.declined`'s reason -- an offer turned down moved nothing, and without a cell it would be judged as the bargain it failed to be [ASSUMPTION; medium; Jordan to correct]

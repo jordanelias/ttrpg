@@ -21,6 +21,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.substrate import composition
 
 from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
+from ..data.days import FIRST_DAY
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import WARRANT_MARK                     # v17 NOTICE/2: the mark `warrant`'s effect writes
@@ -28,7 +29,7 @@ from ..data.rosters import factions_compatible, LETTER_ANSWER_KEY      # v19 JOI
 from ..data.rosters import is_faction_proposition
 from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT      # v19 COURT NAMED: whose court a seat opens a case in
 from ..data.matrix import matrix_row
-from ..data.requires import HEARING_KEY, REQUIRES_OPERANDS, Observation
+from ..data.requires import BROUGHT_KEY, HEARING_KEY, REQUIRES_OPERANDS, Observation
 from ..data.rosters import (
     DEGREE_STEP, MATTERS, task_share,
     ACCOUNT_KIND, ACCOUNT_SAID_KEY, CASE_KIND, CHALLENGE_KIND, FORGEABLE_KINDS, FORGED_KEY, CHALLENGE_TERMS, CHALLENGER_KEY, GROUNDS_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
@@ -37,7 +38,7 @@ from ..data.rosters import (
 from ..gaps import Forbidden
 from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DEED_KINDS, DISPOSING_BANDS, SAID_KEY, TERMS_DRAFTED, VERB_TABLE
 from ..queries import faction_q
-from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
+from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
 from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, listed_wrong, lossy_copy, peace_letters, posted_claims
@@ -57,7 +58,10 @@ from ..queries.world_q import (
     challenge_stands,                                      # WAR/1: a second call-out of a man while the first is open
     is_citation,                                           # v16 R04.c3 B28.33: a citation's answer window, wound as a challenge's
     _word_answers, made_at, minting_verb,  # v19 AGREEMENTS
-    DOCKET_VENUE, ground_of, judging_set, lawful,  # v19 COURT NAMED
+    DOCKET_VENUE, bringer_of, ground_of, judging_set, lawful,  # v19 COURT NAMED
+    HELD_OVER_KIND, earliest_sitting, first_court_day,      # v19 COURT: a matter held over, and the court's new day
+    spoken_to,
+    refused_this_season,
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -531,7 +535,7 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     p, fx = w.persons.get(a.actor), w.fixtures
     content[GROUNDS_KEY] = [] if p is None else list(dispute_grounds(
         p, _operand(a, "subject"), fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
-        fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick)))     # B51.08: faded, as the `dispute` stem that admits it reads it
+        fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick), own=True))     # B51.08: faded, as the `dispute` stem that admits it reads it
     band = DEGREE_LABEL[Degree.SUCCESS] if res is None else res.degree
     return _mint_document(w, a, CHALLENGE_KIND, content, d.get("rung") or a.actor, earns=VERB_TABLE["challenge"].emits_at(band)[0])
 
@@ -761,17 +765,15 @@ def _opener_cites(w: "World", a: "Act", matter: str) -> tuple:
 
 
 def _filed_stages(w: "World", a: "Act", f, band) -> list:
-    """THE `filed` (OR `excluded`) STAGES OF ONE FILER'S ITEMS AT `band`: `(tick, "filed", side, rung, ref, weight x the band's share, origin, act)`, the ninth cell `True` at the top band (first heard); `excluded`
-    where the band's share is nothing. The one shape `_eff_speak` and `_opener_cites` write, so a cited claim is entered the same way by a speech and by the opening of a case."""
+    """THE `filed` STAGES OF ONE FILER'S ITEMS AT `band`: `(tick, "filed", side, rung, ref, weight x the band's share, origin, act)`, the ninth cell `True` at the top band (first heard); none
+    where the band's share is nothing: a turned speech files nothing and throws nothing out (v19 COURT). The one shape `_eff_speak` and `_opener_cites` write, so a cited claim is entered the same
+    way by a speech and by the opening of a case."""
     share = task_share(band)
     top = max(DEGREE_STEP, key=DEGREE_STEP.get)
     new = []
-    for it in f.items:
-        if not share:
-            new.append((w.tick, EXCLUDED_STAGE, f.side, it.ref, a.id))
-        else:
-            st = (w.tick, FILED_STAGE, f.side, it.rung, it.ref, it.weight * float(share), it.origin, a.id)
-            new.append(st + (True,) if band == top else st)
+    for it in f.items if share else ():
+        st = (w.tick, FILED_STAGE, f.side, it.rung, it.ref, it.weight * float(share), it.origin, a.id)
+        new.append(st + (True,) if band == top else st)
     return new
 
 
@@ -804,7 +806,7 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         cites the carriage (`loop/matter.py`'s `prior` is the last Event whose changes name the
         petition, which is this act's). THE CLOCK IS REPLACED, not appended: an appended list could
         repeat a `(due, label)` the filing wound on the same tick; the stages that are no clock (a
-        sitting's `filed`, `entered`, `struck`, `excluded`, `answered`, `adjourned`) are KEPT, after
+        sitting's `filed`, `entered`, `struck`, `answered`, `adjourned`) are KEPT, after
         the new clock. [ASSUMPTION; medium; Jordan to correct; revert: append the carriage's stages
         to the filing's.]
       * THE DOCKET ITEM -- `_docket_item(<terms>, <row>, <petition>, <date>)`: the matter is the petition's
@@ -863,7 +865,7 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             rec.stages = [*rec.stages, st]
         return Change((Subject.entity("records", pid),), decline)
     stages = _declared_stages(w, a)
-    # THE CLOCK IS RE-WOUND, THE FILE IS KEPT: a case file's `stages` also hold what a sitting wrote (`filed`, `entered`, `struck`, `excluded`, `answered`, `adjourned`: no clock,
+    # THE CLOCK IS RE-WOUND, THE FILE IS KEPT: a case file's `stages` also hold what a sitting wrote (`filed`, `entered`, `struck`, `answered`, `adjourned`: no clock,
     # `is_clock_stage`), and a petition carried again after a `determine` took its matter off the docket must not lose them. The clock first, the writes after in their order (as a filing
     # leaves them), so an index a later `answers` names stays where it was while the clock keeps its length.
     kept = [st for st in rec.stages if not is_clock_stage(st)]
@@ -945,11 +947,8 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     matter leaves it. That is what makes a second determination of one matter in one fold REFUSE
     (the docket conjunct reads 0), §27.1's scarcity on a docket as `requisition`'s is on a larder.
 
-    ONE DECLINE (`NO_CHANGE` -> `determine.refused` on the `write` clause), a NEGATION the grammar
-    cannot spell: the party already owes this seat a live `oblige` (one edge per person and seat --
-    `_req_oblige` clause 4's rule; a second would list him twice in `establishment_of`) -- since
-    SC-03a, a live edge OF THE DISPOSED KIND on this seat (a man already banned by this bench is not
-    banned twice), beside the two arrangement declines above. The second
+    v19 COURT: A RULING ON A MAN WHO ALREADY SERVES THE SEAT IS A RULING: the sentence's edge is opened beside his oath (or an earlier sentence), so it is recorded, told and closes the case
+    (`establishment_of` lists him once; a pardon closes every restraint the seat has on him). A decline
     this body carried -- the party is the actor, a judge binding himself -- was already DEAD: the
     `bench` conjunct's `may_determine` refuses it first (`determine.refused`, flattened at v9 SC-03b), and an act
     naming no subject dies at `party`, so the fold's `counterparty` clause (`loop/resolve.py::
@@ -979,10 +978,9 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     Nothing is appended where no item was entered or struck (every sitting at `sitting_exchanges` 0), where the item names no case file (a computed or calendar
     item: its list is on the Event alone), or at `Failure` (`_failed` writes the file's own `failed`/`dismissed` stages and returns before this body).
 
-    B24.38 (IS-B2-SC-08) -- AN ADJOURNMENT IS WRITTEN TOO: where the sitting's last move was the bench's `adjourn` (`world_q.adjourned_by`), ONE more stage `(ADJOURNED_STAGE, the bench member)` is
-    appended after the exchanges, on the same file and under the same act, where a later sitting of the matter can find it (no game reader of the stage yet, and no computed play reaches that sitting: a second hearing follows a Failure band, which writes nothing here). It is not on the Event's `exchange` list
-    (the Event's beats already end on the `adjourn`). ⚠ THE DISPOSAL IS NOT HELD BACK BY IT: an adjourned sitting still draws its close, and at a non-Failure band opens the edge and takes the
-    matter off the docket as any other; named, not decided (the bench's `adjourn` is reached by no computed sitting today: `proceed` gives a seat that decides without a side no turn).
+    v19 COURT (v17 M.B4, B24.38) -- AN ADJOURNED MATTER IS HELD OVER (`_held_over`): where the sitting's last move was the bench's `adjourn` (`world_q.adjourned_by`), or the room held a motion over (a
+    `Record` row at a band that mints nothing), NOTHING IS DISPOSED, the matter stays docketed and moves to the court's new day, and the act emits `matter.undetermined`, not a refusal. That holds at every band: a bench that adjourned
+    decided nothing, so nothing is counted against the matter. No computed sitting reaches the bench's `adjourn` today (`proceed` gives a seat that decides without a side no turn).
 
     ⚠ v9 SC-02 `22b` STEP 24 -- AND THE DETERMINER'S OWN PURSUITS, BY CONSEQUENCE (`19_PLAN.md` step 24,
     *"Conviction moves by consequence"*; the plan's `convictions` is `(Person, pursuits)` since
@@ -1006,6 +1004,10 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         return _voided(w, a, party)                   # B27.12 (VERD edit 3): a sitting whose bearing side has nothing left standing could not lawfully decide, at WHATEVER band the draw fell: no disposal, no failure counted
     if seat is not None and not hears_count(w, seat, party):
         return NO_CHANGE                              # v18 COUNCIL/2: a seat over no council of the land neither grants the count nor dismisses it
+    if isinstance(a.payload, dict) and a.payload.get(BROUGHT_KEY) and not spoken_to(w, party):
+        return NO_CHANGE                              # ED-SC-0105: only the brought case lets this judge rule a fellow officer, and it has not been spoken to
+    if isinstance(sat, Outcome) and (bench := adjourned_by(sat.beats)) is not None:
+        return _held_over(w, a, party, sat, bench)    # v19 COURT: the bench adjourned (v17 M.B4) -- no disposal
     if res is not None and res.degree not in DISPOSING_BANDS:
         return _failed(w, a, party, rows, res)       # B27.01 (ACQ edit 2, H-162 (c)): the band whose `writes:` opens no edge is branched on FIRST, before any disposal is built
     if seat is None or len(rows) > 1:
@@ -1015,7 +1017,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         return NO_CHANGE                  # a hand-planted item naming no row `open_case` admits, or a `consent` row (B24.31: no edge under the judge's act)
     # B27.02 (ARR edit 2): THE KIND IS THE BAND'S -- `kind_at` the margin's band; a hand-built call with no contest takes the row's `Success` entry (a scalar row's one kind, unchanged). A band-mapped row that
     # names none at this band opens nothing: the determination declines, as it does for any row it cannot dispose.
-    kind = kind_at(ARRANGEMENTS[row], res.degree if res is not None else None) if row is not None else UNDECLARED_DISPOSAL
+    kind = _verdict_kind(w, party, row, res.degree if res is not None else None)
     if kind is None:
         return NO_CHANGE
     # B27.11 (PRES §8 part 1, SC_C item 4; A-38): A ROW THAT `disposes_to: petition` OPENS ITS `oblige` ON THE SEAT THE DOCKETED PETITION'S `terms` NAME (`petition_seat`, read off the item's `DOCKET_PETITION`: the item
@@ -1039,14 +1041,13 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         # does not (Partial: the disposal table's `docket:adjourned`) declines, and the matter stays docketed. Declines where the petition
         # names no seat. The creating Act's seat (`world_q.issuing_seat`) is what `confer`'s confirmation reads: the receipt names the Record.
         seat = petitioned_seat(w, party, RECORD_DISPOSAL)
-        if seat is None or (res is not None and _MINTED not in VERB_TABLE[a.verb].writes_at(res.degree)):
+        if seat is None:
             return NO_CHANGE
+        if res is not None and _MINTED not in VERB_TABLE[a.verb].writes_at(res.degree):
+            return _held_over(w, a, party, sat, a.actor)          # v19 COURT: a motion the room held over says so, and is heard again
         made = _mint_document(w, a, RESOLUTION_KIND, {RESOLUTION_SEAT_KEY: seat, RECORD_CONTENT["addressee"]: party}, _seat_rung(w, a))
         if not made.subjects:                                       # `_mint_document` declines an id already taken
             return NO_CHANGE
-    elif any(t.kind == kind and t.subject == party and t.object == seat and t.live
-             for t in w.tenures):
-        return NO_CHANGE
     nt = _disposal(w, a, party, seat, kind, res.degree if res is not None else None, row) if made is None else None
     if nt is None and made is None:
         return NO_CHANGE
@@ -1065,7 +1066,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         # the band declares (`loop/resolve.py`), and `pursuit.moved` is declared on the moving bands
         # -- so a judge whose pursuits did not move (the `0` control arm) would publish a
         # move that did not happen. The pursuit subject alone earns `pursuit.moved`.
-        band_kind, = (k for k in VERB_TABLE[a.verb].emits_at(res.degree) if k not in (PURSUIT_MOVED, VOIDED_KIND))
+        band_kind = VERB_TABLE[a.verb].emits_at(res.degree)[0]
         subjects = (_named(band_kind),)
         if moved is not None:
             subjects += (Subject.entity("persons", a.actor, earns=PURSUIT_MOVED,
@@ -1073,10 +1074,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         # B24.14 -- THE SITTING IS WRITTEN ON THE CASE FILE: the exchange list (`queries/inputs.py::exchanges`, the value the Event's `ending` carries too) is
         # appended to the file the docket item names (`case_file_for`) as its own receipt, so the stages and the Event are one list. Nothing is appended -- and no
         # receipt is named -- where no beat entered or struck an item (every sitting at `sitting_exchanges` 0), or where the item has no case file.
-        out = res.result.get("proceeding") if isinstance(res.result, dict) else None
-        listed = tuple(exchanges(out.beats)) if isinstance(out, Outcome) else ()
-        bench = adjourned_by(out.beats) if isinstance(out, Outcome) else None            # B24.38: the bench member whose `adjourn` closed the sitting, if one did
-        listed += () if bench is None else ((ADJOURNED_STAGE, bench),)
+        listed = tuple(exchanges(sat.beats)) if isinstance(sat, Outcome) else ()
         case = case_file_for(w, party) if listed else None
         if case is not None:
             subjects += (Subject.entity("records", case, earns=band_kind, fields=("stages",)),)
@@ -1094,6 +1092,44 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
             w.records[case].stages = [*w.records[case].stages, *listed]
     opened = opening_event_of(w, case_file_for(w, party))          # B27.34: the determination cites the opening of its matter's case
     return Change(subjects, perform, causes=(opened,) if opened is not None else ())
+
+
+def _verdict_kind(w: "World", party: str, row: Optional[str], degree: Optional[str]) -> Optional[str]:
+    """v19 COURT: WHAT A VERDICT DOES, the one call `_eff_determine` asks -- the disposal kind the docketed `row` gives at the band (`kind_at`), `UNDECLARED_DISPOSAL` where the docket names no row,
+    `None` where the row names none at this band. The sentence (the workplan's SENTENCE card) is owned here; `w` and `party` are what it will read the charge by."""
+    return kind_at(ARRANGEMENTS[row], degree) if row is not None else UNDECLARED_DISPOSAL
+
+
+def _held_over(w: "World", a: "Act", party: str, sat: "Optional[Outcome]", by: str) -> Change:
+    """v19 COURT (v17 M.B4) -- THE ROOM HEARD THE MATTER AND PUT IT OFF: no edge, no paper, the matter stays on the docket. The case file takes the sitting's exchanges and one `(ADJOURNED_STAGE, by)`
+    stage, earning `matter.undetermined`; AND THE COURT IT WAS HEARD AT GETS A NEW DAY: a second Date of the same venue and seat, the first its judge has free that everyone called can reach
+    (`world_q.earliest_sitting`), listing this matter alone, which the docket item moves to. CALENDAR fires it as any called court. It names no `caller`, so it is none of the judge's five meetings, and it
+    costs no summons: word of the court it was adjourned from is word of it (`world_q.tells_of_sitting`). A matter dated to no court has no day to move and waits for another call.
+    [ASSUMPTION; Jordan to correct: the new day is the earliest lawful one; an adjournment is told by the Event and not by a second summons.]
+    Declines (`NO_CHANGE`) where the matter has no case file to write on."""
+    case = case_file_for(w, party)
+    if case is None:
+        return NO_CHANGE
+    stages = [*(exchanges(sat.beats) if sat is not None else ()), (ADJOURNED_STAGE, by)]
+    items = docketed(w, party)
+    was = next((i["date"] for i in items if i.get("date") in w.dates), None)
+    new = None
+    if was is not None:
+        old = w.dates[was]
+        called = tuple(dict.fromkeys(y for y in (*judging_set(w, old["venue"], party), a.actor, party, bringer_of(w, party)) if y is not None))      # this matter's own people, no other's
+        due = first_court_day(w, a.actor, earliest_sitting(w, a.actor, old["venue"], (w.tick, a.day or FIRST_DAY), called))
+        did = H(w.world_seed, w.tick, a.actor, f"adjourn:{was}:{a.id}")
+        # roster-exempt: MECHANISM -- a Date's own field names, the shape `_eff_convene` writes.
+        new = {"id": did, "venue": old["venue"], "holder": old["holder"], "due_at": due[0], "due_day": due[1], "called": called, "list": (party,),
+               "adjourned_from": (was, *old.get("adjourned_from", ()))}
+
+    def perform() -> None:
+        w.records[case].stages = [*w.records[case].stages, *stages]
+        if new is not None:
+            w.dates[new["id"]] = new
+            for item in items:
+                item["date"] = new["id"]
+    return Change((Subject.entity("records", case, earns=HELD_OVER_KIND, fields=("stages",)),), perform)
 
 
 def _failed(w: "World", a: "Act", party: str, rows: set, res: "Resolution") -> Change:
@@ -1131,8 +1167,8 @@ def _failed(w: "World", a: "Act", party: str, rows: set, res: "Resolution") -> C
 def _voided(w: "World", a: "Act", party: str) -> Change:
     """B27.12 (VERD R-19-07 (b), edit 3) -- A SITTING THAT COULD NOT DECIDE LEAVES A `voided` STAGE, THE HOST'S WRITE. `evidence.standing` found every item the bearing side filed struck origin-wide by an `Overwhelming`
     impeachment and said so (`Outcome.voided`, the one reader of that fact); the draw was already made, and it decides nothing here: NO TENURE OPENS, no failed ballot is counted (so the matter is not dismissed) and `consequence_pursuits` is not
-    called. One stage `(tick, "voided", "struck", act)` (`queries/inputs.py::VOIDED_STAGE`) is appended to the case file the docket item names, its receipt earning `matter.voided`, and the matter STAYS DOCKETED (the standing court re-hears it,
-    `world_q.sittings_before`). Declines (`NO_CHANGE`, `determine.refused` on the `write` clause) where the item names no case file the world still holds: a void with no file to be written on has nowhere to go, as a failure's has not."""
+    called. One stage `(tick, "voided", "struck", act)` (`queries/inputs.py::VOIDED_STAGE`) is appended to the case file the docket item names, its receipt earning `matter.voided`, and the matter STAYS DOCKETED (another sitting re-hears it: v19 COURT, once its court's
+    days are over it waits for a new call, `world_q.court_over`). Declines (`NO_CHANGE`, `determine.refused` on the `write` clause) where the item names no case file the world still holds: a void with no file to be written on has nowhere to go, as a failure's has not."""
     case = case_file_for(w, party)
     if case is None:
         return NO_CHANGE
@@ -1145,16 +1181,16 @@ def _voided(w: "World", a: "Act", party: str) -> Change:
 @effect_for("speak")
 def _eff_speak(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """B24.25 (EVID_B "Exact edits" 4 with ADM edit 3) -- THE CITING SPEECH FILES ITS ITEMS BY ITS OWN BAND, on the case file the docket item names (`world_q.case_file_of`). Writes
-    `(Record, stages)` at all four bands, `Failure` too, since `Failure` writes the `excluded` stage. No second roll: the band is the one the speech drew (`seam/ladder.py::degree_of`).
+    `(Record, stages)`; at `Failure` only an `answered` stage. No second roll: the band is the one the speech drew (`seam/ladder.py::degree_of`, floored by `world_q.speech_band`).
 
-        Failure        every cited item `(tick, "excluded", side, ref, act)` -- the room heard it said and the bench did not take it; no exhibit, so no `proofs` level (the told copy the
-                       told channel deposits is `witness.py`'s and fires at every band)
+        Failure        no cited item is written: none is filed and none thrown out, and it can be cited again (v19 COURT). The room still heard it said (the told copy the told channel deposits
+                       is `witness.py`'s and fires at every band). A party citing a true paper never draws this band (`world_q.speech_band`)
         Partial        `(tick, "filed", side, rung, ref, weight x its share, origin, act)`, the share the band's `task_fraction` (one half): entered contested
         Success        the same at its derived weight
         Overwhelming   the same at its derived weight, with the ninth cell `True`: first heard (`inputs.is_first`; B24.26 reads it)
 
     AN `answers` ACT also writes `(tick, "answered", target, band, impeached, act)` for each stage it names, at every band: the band is the target's `answered_band`, which the host reads when it builds
-    the exhibits (`sigma._exhibits_of`) and which `evidence.standing` acts on; the band decides the answer, and the answering speech's OWN items are entered or excluded by the same band (a failed answer
+    the exhibits (`sigma._exhibits_of`) and which `evidence.standing` acts on; the band decides the answer, and the answering speech's OWN items are entered, or not, by the same band (a failed answer
     does not enter the item it cited). What may be cited, what each weighs and what each answers is `world_q.filings`'s, read before the draw, so no refusal reaches here.
 
     Declines (`NO_CHANGE`) where the act cites and answers nothing (a hand-built act: a computed one always cites, OFFER/5) or the matter names no case file: `rosters.yaml: write_optional` lists the verb, so the fold
@@ -2212,6 +2248,8 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
             for t in older:
                 t.until = w.tick
         return Change(tuple(Subject.edge(t, "peace.accepted") for t in older), give_up)
+    if refused_this_season(w, a.actor, prop_id):      # v19 DECLINE: no yes to what he has just said no to (`commitment.refused`)
+        return NO_CHANGE
     if older and not (covenant_asks(w, a.actor, prop_id) or _paper_unanswered(w, a.actor, prop_id, older)):     # BONDS/2: a second live word to one thing changes nothing (`commitment.refused`)
         return NO_CHANGE
     # A MEMBERSHIP RENEWED IS NOT RE-GRADED (v19 AGREEMENTS): a word given again on a house's creed keeps the band of the word it replaces, so renewing moves neither who heads the house
