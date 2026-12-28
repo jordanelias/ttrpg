@@ -398,7 +398,7 @@ def test_a_witness_judge_is_offered_the_case_on_the_doer():
         for subject, _referents in _case_offers(w, pid):
             checked += 1
             assert subject != pid, f"{pid} is offered a case on himself"
-            assert person_q.holds_dispute(p, subject, w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"), w.fixtures.get("deed_counterparty"),
+            assert person_q.holds_dispute(p, subject, w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"),
                                           w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass"), w.fixtures.get("kin_bond")), f"{pid} is offered a case on {subject}, whom he holds no dispute with"
     assert checked >= 1
     for pid in (_CJ_KING, _CJ_WATCH, _CJ_COPYIST):

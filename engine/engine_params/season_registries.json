@@ -7356,14 +7356,6 @@
             "stance"
           ]
         },
-        "deed_counterparties": {
-          "source": "B10.20 (`U5a_CHAR_owed_amendments` \u00a74, amending `02_CHAR_relations_have_a_ground`; F-PES-CHAR-08): whether a deed done to a person is weighed by the judge's bond to the one it was done to.",
-          "note": "THE ARMS OF `Fixtures.deed_counterparty` (`H-474`), read by `queries/person_q.py::regard`. `paired_only` is the CONTROL (today: only a `PAIRED_KINDS` deed carries `_bond`, the judge's allegiance to the one it was done to); `person_subject` gives the factor too to an unpaired deed whose verb row takes a Person as its subject (`referent_class: Person`, read off the table by `person_q.PERSON_SUBJECT_KINDS`), the one acted on being read off the holder's `seen` claims (`person_q.deed_counterparty`). [ASSUMPTION: the roster's name and shape -- basis: `stance_polarities` is the tree's form for a swept string arm; Jordan to correct.]",
-          "values": [
-            "paired_only",
-            "person_subject"
-          ]
-        },
         "crisis_arms": {
           "source": "B10.13 (`16_PESSIMIST_CHAR_A` \"The resolution, decided\" 3; U1 F-43: the switch is `Fixtures.crisis_arm`, values `rule` and `drawn`): the two ways a crisis of faith comes out.",
           "note": "THE ARMS OF `Fixtures.crisis_arm` (`H-472`), read by `data/fixtures.py::load` (a shipped value outside this set is refused) and, from B10.15, by `loop/resolve.py::_conviction_crisis`. `rule` is the CONTROL (today's function: the branch is chosen by a rule over state the crisis already reads, nothing is rolled) and SHIPS until B98; `drawn` rolls one draw per scarring act and reads the band from `tables.crisis_bands`. [ASSUMPTION: the roster's name and shape -- basis: `stance_polarities` is the tree's form for a swept string arm; Jordan to correct.]",
@@ -7504,7 +7496,8 @@
           ],
           "never_news": {
             "stems": [
-              "exists"
+              "exists",
+              "bested"
             ],
             "kinds": [
               "conclusion.reached"
@@ -8371,6 +8364,193 @@
             "exchange.declined"
           ]
         },
+        "deed_touches": {
+          "source": "v19 OWN DEED (card; `proposals/2026-12-27-content-master/05_proposal.md` \u00a72; ED-WR-0121): a deed belongs to whoever did it and is judged by whom it was done to.",
+          "note": "BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`, `unseated`, `house`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH A POST GIVEN: no kind already weighed by its victim is one. `duty.declined`, `plot.declined` and every failed work that touches no one have no row. [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]",
+          "values": [
+            "tenure.opened",
+            "tenure.revoked",
+            "bond.formed",
+            "bond.refused",
+            "commitment.ended",
+            "tenure.closed",
+            "war.declared",
+            "body.tended",
+            "tend.failed",
+            "duel.yielded",
+            "exchange.declined",
+            "forgive.failed",
+            "stance.moved",
+            "watcher.seen",
+            "conclusion.reached",
+            "revocation.resisted",
+            "seize.resisted",
+            "raze.resisted",
+            "field.lost",
+            "march.declared",
+            "survey.failed"
+          ],
+          "rows": {
+            "tenure.opened": {
+              "by": "confer",
+              "doer": "actor",
+              "touched": "to",
+              "weigh": "kindness"
+            },
+            "body.tended": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "kindness"
+            },
+            "tenure.revoked": {
+              "doer": "actor",
+              "touched": "unseated",
+              "weigh": "harm"
+            },
+            "bond.refused": {
+              "doer": "to",
+              "touched": "actor",
+              "weigh": "harm"
+            },
+            "commitment.ended": {
+              "doer": "actor",
+              "touched": "house",
+              "weigh": "harm",
+              "patient": false
+            },
+            "tenure.closed": {
+              "by": "release",
+              "doer": "actor",
+              "touched": "lord",
+              "weigh": "none",
+              "patient": false
+            },
+            "bond.formed": {
+              "doer": "actor",
+              "touched": "to",
+              "weigh": "none",
+              "patient": false
+            },
+            "war.declared": {
+              "doer": "actor",
+              "touched": "war_target",
+              "weigh": "none",
+              "patient": false
+            },
+            "duel.yielded": {
+              "doer": "yielder",
+              "touched": "other_party",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
+            "tend.failed": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none",
+              "wrong": false
+            },
+            "exchange.declined": {
+              "doer": "actor",
+              "touched": "to",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
+            "forgive.failed": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none",
+              "wrong": false
+            },
+            "stance.moved": {
+              "by": "forgive",
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none",
+              "wrong": false
+            },
+            "watcher.seen": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none"
+            },
+            "conclusion.reached": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none",
+              "wrong": false
+            },
+            "revocation.resisted": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none"
+            },
+            "seize.resisted": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none"
+            },
+            "raze.resisted": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none"
+            },
+            "field.lost": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none"
+            },
+            "march.declared": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none"
+            },
+            "survey.failed": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none",
+              "wrong": false
+            }
+          }
+        },
+        "contest_marks": {
+          "source": "v19 OWN DEED card: losing an argument, a duel, a case or a vote leaves a mark on what the loser thinks of the winner.",
+          "note": "BY EVENT KIND: WHO WON AND WHO LOST (`epistemic._role`'s roles). The loser alone is deposited `(winner, bested, True)`, `touched` himself, and `person_q._split_deeds` adds `mark.steps` for each to his regard of the winner; forgiveness lessens it as it does any wrong. It is regard only: a mark is no wrong, so it grounds no dispute. A SITTING IS THE ONE VOTE THE GAME HAS (`determine`): convicted, the accused loses to whoever keeps the case file; dismissed, the keeper loses to the accused. [ASSUMPTION; Jordan to correct: the size, and that a yielded duel is the loser's (a wound already counts against the man who dealt it); revert: delete the row.]",
+          "values": [
+            "argument.won",
+            "argument.lost",
+            "duel.yielded",
+            "matter.determined",
+            "matter.dismissed"
+          ],
+          "mark": {
+            "steps": -0.5
+          },
+          "rows": {
+            "argument.won": {
+              "winner": "actor",
+              "loser": "to"
+            },
+            "argument.lost": {
+              "winner": "to",
+              "loser": "actor"
+            },
+            "duel.yielded": {
+              "winner": "other_party",
+              "loser": "yielder"
+            },
+            "matter.determined": {
+              "winner": "filer",
+              "loser": "subject",
+              "when": "restrained"
+            },
+            "matter.dismissed": {
+              "winner": "subject",
+              "loser": "filer"
+            }
+          }
+        },
         "counterparty_kinds": {
           "source": "B27.03 (SC_C edit 2, A-38): the deed kinds a sentence's Event emits, whose claim subject is the one the deed was done TO (the convicted, the prisoner) and whose doer is read off the `seen.who` pairing, as a several-row kind's is.",
           "cite": "B27.03",
@@ -8454,7 +8634,8 @@
               "place.surrendered",
               "order.marshaled",
               "siege.pressed",
-              "field.drawn"
+              "field.drawn",
+              "tenure.revoked"
             ],
             "concludes": [
               "army.arrived",
@@ -9929,6 +10110,7 @@
               "open_case": -0.5,
               "petition": -0.4,
               "deed:petition.ignored": -0.6,
+              "deed:tenure.revoked": -0.6,
               "surveil": 0.3,
               "destroy_record": 0.4,
               "convene": -0.4,
@@ -10088,6 +10270,7 @@
               "oblige": null,
               "petition": null,
               "deed:petition.ignored": -0.3,
+              "deed:tenure.revoked": -0.3,
               "release": null,
               "revoke": null,
               "speak": null,
@@ -10246,6 +10429,7 @@
               "establish": -0.3,
               "petition": 0.3,
               "deed:petition.ignored": -0.4,
+              "deed:tenure.revoked": -0.4,
               "accept": -0.3,
               "deed:person.died": -0.3,
               "deed:body.changed": -0.3,
@@ -15602,13 +15786,16 @@
           "writes_note": "B21.69: `Tenure.payload` is the grant a `keeps` act re-stamps to the acts kept (`loop/effects_governance.py::_eff_revoke`), the holder staying seated, nothing closed and no disposal charged. DEGREE-KEYED since B21.14 (edit 6): Overwhelming and Success unseat the holder and charge the ruled disposal (`Tenure.since`, the ban's opening; `disposal_note`); Partial unseats him WITHOUT it (`loop/effects_governance.py::_eff_revoke`: a Partial is an unseating short of a completed revocation, so the ruled cost is not charged) [ASSUMPTION; medium; Jordan to correct -- basis: R4 \u00a72 (BYZ_E conflict) takes BIND_C's Partial; revert: one clause in `_eff_revoke` and `Tenure.since` at Partial]; Failure writes nothing, so the holder keeps his seat.",
           "emits": {
             "Overwhelming": [
-              "tenure.closed"
+              "tenure.closed",
+              "tenure.revoked"
             ],
             "Success": [
-              "tenure.closed"
+              "tenure.closed",
+              "tenure.revoked"
             ],
             "Partial": [
-              "tenure.closed"
+              "tenure.closed",
+              "tenure.revoked"
             ],
             "Failure": [
               "revocation.resisted"
@@ -18389,7 +18576,7 @@
           "class": "MATTER/ACTS",
           "social": "false",
           "by": "stated in chain \u2014 \u00a715.3, the one declared seam, bounded by causation. \u26a0 AMENDED 2026-09-29 (plan position `17b`): the causation rule now admits the SECOND cause `04 \u00a7B.8`'s synthesis call licenses -- *'an actorless row may write `until` only where its cause is the existence change it also caused, OR the maturation of a term declared by the act that opened this Tenure'* -- so MATTER's MAT cell is reached by a death's cascade AND by a matured `Tenure.term` (`loop/matter.py`, gate basis `T-n`). One seam, two causes, both citing an author; `World.write`'s S15.3 pre-check takes `matured_term=` beside `caused_person_exists=`.",
-          "emits": "`tenure.closed` \u00b7 `duty.lapsed`"
+          "emits": "`tenure.closed` \u00b7 `duty.lapsed` \u00b7 `tenure.revoked`"
         }
       ],
       "retired": [

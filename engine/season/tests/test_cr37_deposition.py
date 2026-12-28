@@ -125,7 +125,7 @@ def test_carried_motion_and_concurrence_strip_the_throne_by_band():
         assert _holders(w, DUCHY) == [KING], (s, band)
         assert _bans_on(w, KING) == [], (s, band)
         if band in STRIPS:
-            assert kinds == ["tenure.closed"] and _holders(w, THRONE) == [], (s, kinds)
+            assert kinds == ["tenure.closed", "tenure.revoked"] and _holders(w, THRONE) == [], (s, kinds)
             got = _kinds(_fold(w, d, Act(id=f"sc{s}", actor=HEIR, verb="succeed", payload={"subject": THRONE})))
             assert "succession.refused" not in got, (s, got)
             if _holders(w, THRONE) == [HEIR]:
@@ -169,7 +169,7 @@ def test_deposition_refusals():
 
     def check(arm, kind):
         w, d, act = _arm("control")
-        assert _kinds(_fold(w, d, act)) == ["tenure.closed"] and _holders(w, THRONE) == []
+        assert _kinds(_fold(w, d, act)) == ["tenure.closed", "tenure.revoked"] and _holders(w, THRONE) == []
         w, d, act = _arm(arm)
         before = _holders(w, THRONE)
         assert _kinds(_fold(w, d, act)) == [kind], arm
