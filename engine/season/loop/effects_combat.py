@@ -37,7 +37,7 @@ from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, ar
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
-from ..state.carriers import Underway
+from ..state.carriers import Underway, subject_of
 from ..state.gate import (
     NO_CHANGE, PERSON_DIED, Change, Subject, death_subjects, may_determine, may_muster, own_kinds, seat_faction,
 )
