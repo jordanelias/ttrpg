@@ -9536,7 +9536,7 @@ def bereaved_by(w: World, p: Person) -> tuple:
     dead = [c for c in p.ledger if c.predicate == PERSON_DIED and c.value is True and c.when >= w.tick - 1]
     if not dead:
         return ()
-    bonds = {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)} | {t.object for t in p.tenures if t.live and t.kind in ("tie", "knot", "kin")}
+    bonds = {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)} | {t.object for t in p.tenures if t.kind in ("tie", "knot", "kin", "oblige") and (t.live or t.until >= w.tick - 1)}     # the death ended it: still what they were to each other
     felt = [c for c in dead if c.subject != p.id and (stance_toward(p, c.subject) or c.subject in bonds)]
     seen = _index_sightings(p.ledger)
     return tuple(dict.fromkeys(who for c in felt if (who := deed_doer(c, seen)) not in (None, p.id, c.subject) and who in w.persons))

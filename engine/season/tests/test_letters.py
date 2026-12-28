@@ -429,6 +429,9 @@ def test_who_killed_one_they_held_dear_is_a_thing_to_answer():
     w.persons["p_low"].stance.append((DUKE, 2.0, 1.0))
     assert world_q.bereaved_by(w, w.persons["p_low"]) == ("p_other",)
     assert world_q.bereaved_by(w, w.persons["p_mid"]) == ()
+    w.add_tenure(Tenure("t_sworn", "p_mid", DUKE, "oblige", since=0))
+    w.persons["p_mid"].tenures[-1].until = w.tick        # ended by the death
+    assert world_q.bereaved_by(w, w.persons["p_mid"]) == ("p_other",)
 
 
 def test_an_heir_far_off_takes_up_the_quarrel_when_the_rider_reaches_them():

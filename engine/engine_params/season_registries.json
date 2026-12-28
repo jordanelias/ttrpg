@@ -8517,7 +8517,9 @@
           "fallen": {
             "answered_by": [
               "march",
-              "petition"
+              "petition",
+              "covenant",
+              "migrate"
             ],
             "steps": 6
           },
