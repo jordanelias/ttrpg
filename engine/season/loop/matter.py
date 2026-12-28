@@ -1208,6 +1208,15 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # unreported, which is the control arm's note. WITNESS routes it to the rung's governors by `Observation.subject` (`world_q.governors_of`), no edit there.
     # B22.16: the standing ration, after the larder's own draw and before the yield; `produced_on` is what the yield is credited on.
     produced_on = tuple((rid, tuple(kinds.items())) for rid, kinds in sorted(larder_after.items())) if _standing_ration(w, token, larder_after, short_seen) else sub.larder_after
+    # AN EMPTY STORE'S NEED IS KNOWN (ruled by the coordinator, v19): it rides the dearth report the ladder already makes, never a write of a store that did not change. Each store at or above a rung that reports,
+    # holding nothing of the kind and asked for some, is named once with what is asked of it, beside what it holds, so whoever governs it can levy for it.
+    kind, told = w.fixtures.get("default_store_kind"), set()
+    for src in sorted(short_seen):
+        for rid in ancestry(w, src):
+            if rid in told or rid not in w.rungs or (w.rungs[rid].stores or {}).get(kind) or (need := _need(w, rid, kind)) <= 0:
+                continue
+            told.add(rid)
+            short_seen[src] = short_seen[src] + (Observation(rid, f"stores:{kind}", 0), Observation(rid, f"{NEED_PREDICATE}:{kind}", need))
     unridden = {rid: seen for rid, seen in short_seen.items() if not larder_after.get(rid)}
     chain_of = dict(sub_in.chains)
     home_of_row = {row.pid: row.home for row in sub.draw.rows}
