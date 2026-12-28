@@ -759,7 +759,7 @@ TIE_KINDS = frozenset(("tie", "knot", "succeed", "oblige", "kin"))
 
 
 def taken_place(w: "World", e) -> Optional[str]:
-    """The place a `TAKEN_KINDS` Event took, razed or entered (the act's `subject`, a rung), else `None`."""
+    """The place a `TAKEN_KINDS` Event took, razed, entered or besieged (the act's `subject`, a rung), else `None`."""
     if e.kind not in TAKEN_KINDS:
         return None
     act = causing_act(w, e)
@@ -784,14 +784,15 @@ def _lords_of(w: "World", place: str, at: int, taker: str, side: Optional[str] =
             land = {t.subject for t in held if t.object == rung}
         if (r := w.rungs.get(rung)) is not None and r.kind == "territory":
             judge = {t.subject for t in held if BENCH_BASIS in t.granted_acts and (seat := w.offices.get(t.object)) is not None and seat.scope_rung == rung
-                     and (side is None or seat.faction != side)}       # `petition_venue`'s reading of a court; the taker's own side judges nothing against them
+                     and (side is None or world_q.seat_faction(w, t.object) != side)}       # `petition_venue`'s reading of a court; the taker's own side judges nothing against them
         rung = next((t.object for t in w.tenures if t.kind == "contain" and t.subject == rung and t.until in (None, at)), None)
     return land | judge
 
 
 def told_of(w: "World", e) -> frozenset:
     """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
-    in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a town taken, razed or entered, whoever holds it. Empty for every other Event."""
+    in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a town taken, razed, entered or besieged, whoever holds it and who judges there (`_lords_of`). Empty
+    for every other Event."""
     if e.kind == PERSON_DIED:
         dead = _the_dead(w, e)
         gone = {o for d in dead for o in w.estates.get(d, {}).get("objects", ()) if o in w.offices}     # their own edges left with them; the estate keeps what they held
