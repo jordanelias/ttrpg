@@ -9393,6 +9393,13 @@ def disputes_held(w: World, p: Person, held: Optional[tuple] = None) -> tuple:
                                    fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick), own=True))
 
 
+def within_reach(w: World, p: Person, accused: tuple) -> tuple:
+    """THOSE OF `accused` WHOM A BENCH SEAT OF `p`'s CAN HEAR A CASE ABOUT (`scope_reaches`, `open_case`'s own `authority` conjunct): a case nobody in that seat may open is not offered (`hearings_before`'s
+    precedent: a seat that cannot hear a man is not offered his matter)."""
+    seats = bench_seats(w, p)
+    return tuple(d for d in accused if any(scope_reaches(w, s, place_of(w, d), d) for s in seats))
+
+
 def accusables_held(w: World, p: Person) -> tuple:
     """THE PERSONS `p` HOLDS A DISPUTE WITH, WHEREVER THEY STAND (B27.30, c_justice BS-1, the justice chain's J3 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
     `questions_for` and `open_case`'s `referent_class: Person`]), sorted by id: `disputes_held` before its beside-him filter (`disputes_held` composes on this), so a duel (a man beside him) and a case
@@ -10722,7 +10729,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     held_terms.append(("dispute", tuple((d, DISPUTANT_CLASS) for d in disputes_held(w, p, accused))))
     # B27.30 ([ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE MEN HE HOLDS A DISPUTE WITH, BESIDE HIM OR NOT (`accusables_held`), as `Accusable` --
     # `open_case` forms on them, a case being opened from afar. Empty for a man who holds no dispute, and then the output is byte-identical.
-    held_terms.append(("accusable", tuple((d, ACCUSABLE_CLASS) for d in accused)))
+    held_terms.append(("accusable", tuple((d, ACCUSABLE_CLASS) for d in within_reach(w, p, accused))))
     # B12c.06 (`14_VERBS_MATERIAL_A` §6; [ASSUMPTION; medium; Jordan to correct; revert: move `wounded_with` back into the `added` splice and `tend`'s `referent_class` to `Person`]): AND THE WOUNDED HE
     # MAY TEND (`wounded_with`: himself below his ceiling, and those beside him he BELIEVES hurt), as `Wounded` -- no collection, `Disputant`'s shape; `tend` alone declares it, so the
     # other `Person`-classed rows no longer form on a man only because he is hurt. Empty for a whole man who holds no belief of a wound beside him, and then the output is byte-identical.

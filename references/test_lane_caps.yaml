@@ -22,6 +22,10 @@ lanes:
         added: 3
         behaviour: >-
           the chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing; a claim and a fight name the right doer
+      - batch: v19 SENTENCE, no filing out of reach (2026-12-28)
+        added: 1
+        behaviour: >-
+          a case is offered only against a person the filer's bench can hear
       - batch: v19 SENTENCE, the bringer may speak (2026-12-28)
         added: 1
         behaviour: >-
