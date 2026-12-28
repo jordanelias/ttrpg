@@ -4,8 +4,10 @@ ED-1043 (the mass-battle god-file split): CP-T04-03's stop test (`unit_conceded`
 `orchestration` re-exports it (`from modules.mass_battle.battle_loop import run_battle`), so every caller and
 every `orchestration.run_battle` name resolves there. Nothing imports this module directly: it needs
 `orchestration` loaded, which loads it."""
+import math
+
 from engine.dice_engine import fmath
-from modules.mass_battle.geometry import TIE, nearest_point
+from modules.mass_battle.geometry import CELL_RADIUS, TIE, nearest_point
 from modules.mass_battle.hierarchy.units import unit_conceded
 from modules.mass_battle.percell import carry_fatigue
 
@@ -23,11 +25,82 @@ def _chase_pace(atom):
     return MB_CAVALRY_SPEED_MULT if is_mounted(atom.troop_type) else 1.0
 
 
-def _flee(runner):
-    """A broken unit asks for its tick's march toward its own rear, the way its rout facing looks; the step, in rows."""
-    flight = -runner.advance_dir * _chase_pace(runner)
-    runner.want(flight, 0)
-    return flight
+def _run(unit_a, unit_b, t):
+    """THE BROKEN RUN, once a tick, both sides read before either moves. Each man of a broken unit makes for the nearest free ground away from the enemy: straight to
+    his own rear, else the least turn from it that no body bars. His fellows run too and bar nobody, unless one of them has nowhere to go. One who touches an
+    enemy and has nowhere to go is TAKEN: he leaves the field at once, a prisoner. One barred only by his own side stands until they give way."""
+    from modules.mass_battle.orchestration import attribute_hp_loss, sync_col_grid, trace_event
+    fates = []
+    for army, foe in ((unit_a, unit_b), (unit_b, unit_a)):
+        for u in army.units:
+            if not (u.routed and u.present):
+                continue
+            pace = _chase_pace(u)
+            if not hasattr(u, '_node_pos'):
+                u.want(-u.advance_dir * pace, 0)
+                continue
+            foes = [p for x in foe.units if x.present and not x.routed for p in x.cells_float()]
+            bodies = [p for x in (*army.units, *foe.units) if x is not u and x.present for p in x.cells_float()]
+            fates.append((army, u, *_ways_out(u, pace, foes, bodies)))
+    for army, u, ways, taken in fates:
+        u.halted_cells = set()
+        u._node_pending_proposal = {c: (r, k, r + ways[c][0], k + ways[c][1]) for c, (r, k) in u.cell_positions().items() if c not in taken}
+        u._node_pending_target_centroid, u._node_pending_discipline = None, u.eff_discipline
+        if taken:
+            men, before = sum(u.cell_troops.get(c, 0.0) for c in taken), army.hp
+            for c in taken:
+                u.cell_troops[c] = 0.0
+                u._node_pos.pop(c, None)
+            u.taken |= taken
+            army.hp = max(0, army.hp - men)
+            attribute_hp_loss(army, before, army.hp, 'pursuit', t=t)
+            u.pursuit_lost += men
+            u.captured_men += men
+            u._captured_seen = getattr(u, '_captured_seen', 0.0) + men   # already prisoners: `captured_exits` draws no share of them
+            trace_event('taken', t=t, side=army.faction, unit=getattr(u, 'name', '?'), men=men)
+            sync_col_grid(army)
+            army.recalc_size()
+
+
+def _ways_out(u, pace, foes, bodies):
+    """`(step of each cell, the cells taken)` for the broken unit `u`: `_run`'s rule for one unit, from where everyone stands."""
+    pos, D = u.cell_positions(), 2.0 * CELL_RADIUS
+    mid, stuck, ways, taken = u.centroid(), set(), {}, set()
+
+    def way(c):
+        (r, k) = pos[c]
+        near = [(b[0] - r, b[1] - k) for b in (*bodies, *(pos[x] for x in stuck if x != c)) if abs(b[0] - r) < D + pace and abs(b[1] - k) < D + pace]
+        e = min(((r - f[0], k - f[1]) for f in foes), key=lambda q: q[0] * q[0] + q[1] * q[1], default=None)
+        tries = []
+        for turn in range(5):                                             # eighths of a circle off the straight way back
+            for a in ((turn, -turn) if 0 < turn < 4 else (turn,)):
+                x, y = -u.advance_dir * fmath.cos(a * math.pi / 4), fmath.sin(a * math.pi / 4)
+                off = 0.0 if e is None else x * e[0] + y * e[1]
+                if off >= -TIE:
+                    tries.append((turn, -round(off, 6), -round(x * (r - mid[0]) + y * (k - mid[1]), 6), x, y))
+        for _t, _o, _m, x, y in sorted(tries):
+            along = [(dr * x + dk * y, abs(dr * y - dk * x), fmath.hypot(dr - pace * x, dk - pace * y)) for dr, dk in near]
+            if all(f <= TIE or (end >= D - TIE and (f >= pace or aside >= D - TIE)) for f, aside, end in along):
+                return pace * x, pace * y
+        return None
+
+    grown = True
+    while grown:                                                          # a man with nowhere to go bars those behind him
+        grown = False
+        for c in pos:
+            if c not in stuck:
+                ways[c] = way(c)
+                if ways[c] is None:
+                    stuck.add(c)
+                    grown = True
+    for c in stuck:
+        ways[c] = (0.0, 0.0)
+        if any(fmath.hypot(pos[c][0] - f[0], pos[c][1] - f[1]) <= D + _TOUCH for f in foes):
+            taken.add(c)
+    return ways, taken
+
+
+_TOUCH = 0.1   # [JUSTIFIED: an assumption, fitted to nothing: a tenth of a pitch, `_SAME_UNIT_SLACK`'s measure; two bodies no further apart than this touch]
 
 
 def _follows(chaser, runner):
@@ -53,7 +126,7 @@ def chase_step(unit_a, unit_b, t, chasing):
       - ordered `enemy_broken: hold`: one Discipline draw against obstacle 1 on the one sampler, graded by `degree_from_net`, keyed on the field's key,
         bout, tick, army, unit slot and purpose `chase` (A-30), traced: Success or better holds and takes its next target, Partial holds but costs
         it a tick (`target_delay_ticks`), Failure pursues.
-    A CHASE IS A REAL MOVE (`ED-MB-0170`). Every tick a broken unit flees one tick's march toward its own rear, chased or not, and its chaser follows it, then
+    A CHASE IS A REAL MOVE (`ED-MB-0170`). Every tick a broken unit flees one tick's march (`_run`), chased or not, and its chaser follows it, then
     inflicts `pursuit_damage` on it (`pursuit_damage(..., target=)`; the men come off its army's hp and its own cells and are counted in its
     `pursuit_lost`). It ends when there is no fleeing enemy to follow (`_follows`: rallied, no men left, off the field, or faster than the chaser), and
     the chaser then picks its next target; a unit never stands over a body it is not chasing. `chasing` keeps every chase of the bout,
@@ -92,7 +165,7 @@ def chase_step(unit_a, unit_b, t, chasing):
                     continue
                 entry = chasing.setdefault((id(atom), id(broken)), [atom, broken, 0, side, slot])
             entry[2] += 1
-            atom.want(_flee(entry[1]), 0)
+            atom.want(-entry[1].advance_dir * _chase_pace(entry[1]), 0)   # the way the runner flees
             dmg = pursuit_damage(me, atom, foe, tick=t, target=entry[1])
             if dmg <= 0:
                 continue
@@ -102,10 +175,7 @@ def chase_step(unit_a, unit_b, t, chasing):
             apply_to_subunit(foe, broken, dmg)
             foe.recalc_size()
             broken.pursuit_lost += max(0.0, before - broken.cur_troops)
-    for army in (unit_a, unit_b):
-        for runner in army.units:
-            if runner.routed and runner.cur_troops > 0:
-                _flee(runner)   # chased or not: a broken unit does not stand in the way of those who broke it
+    _run(unit_a, unit_b, t)
 
 
 def _face_point(atom, foes):
@@ -267,7 +337,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         for army in (unit_a, unit_b):
             for atom in army.units:
                 atom._round = _way_round(atom, army.units)
-        faces_to = {id(atom): _face_point(atom, foe.units) for own, foe in ((unit_a, unit_b), (unit_b, unit_a)) for atom in own.units if atom.target_atom}   # which way each turns, read with the centroids: before anyone moves
+        faces_to = {id(atom): _face_point(atom, foe.units) for own, foe in ((unit_a, unit_b), (unit_b, unit_a)) for atom in own.units if atom.target_atom and atom.present}   # which way each turns, read with the centroids: before anyone moves
 
         # [Stage C] Escort / formation-relative positioning ("hold position in front of the marching
         # archers"). A screening subunit (escort_of set) has no enemy target yet, so it is not in
@@ -332,7 +402,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # [F5] The route clause is gated on the node path actually being active -- see _is_moving_atom's own
         # docstring.
         # A runner and its chaser have asked for their move already (`chase_step`, `Unit.want`): no ordinary march is laid over it.
-        moving_a, moving_b = ([atom for atom in army.units if _is_moving_atom(atom) and not hasattr(atom, '_node_pending_proposal')] for army in (unit_a, unit_b))
+        moving_a, moving_b = ([atom for atom in army.units if atom.present and _is_moving_atom(atom) and not hasattr(atom, '_node_pending_proposal')] for army in (unit_a, unit_b))
         for atom in moving_a:
             # per-subunit formation-hold: each subunit advances on its OWN Discipline
             # (single-subunit inherits -> == unit.discipline -> byte-exact)
@@ -441,10 +511,9 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                 # stays simultaneous — neither side's reflow sees the other mid-tick), rear cells step up
                 # to refill the leading ranks toward spawn density, depleting from the back. Re-sync the
                 # emergent column grid from the moved cell state. Gated OFF -> byte-exact (skipped entirely).
-                for _a in unit_a.units:
-                    _a.close_ranks()
-                for _a in unit_b.units:
-                    _a.close_ranks()
+                for _a in unit_a.units + unit_b.units:
+                    if not _a.routed:   # men in flight close no ranks
+                        _a.close_ranks()
                 sync_col_grid(unit_a)
                 sync_col_grid(unit_b)
             update_stamina(unit_a, pairs)   # Increment 3: drain engaged (depth-damped), rest others

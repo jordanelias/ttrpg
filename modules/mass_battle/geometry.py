@@ -258,7 +258,15 @@ def _oriented(su):
     """Oriented base pattern for a subunit, as a list of (orig_r, orig_c, or_r, or_c) tuples.
     Continuous path (su.troops set): footprint_for(shape, troops, concentration). Legacy path
     (troops None): oriented_pattern(shape, tier) — byte-exact. Orientation matches
-    oriented_pattern exactly. [Jordan directive — continuous footprint]"""
+    oriented_pattern exactly. [Jordan directive — continuous footprint] The cells TAKEN by the enemy (`Unit.taken`) have left the field and are no
+    longer in it."""
+    if getattr(su, 'taken', None):
+        return [x for x in _laid_out(su) if (x[0], x[1]) not in su.taken]
+    return _laid_out(su)
+
+
+def _laid_out(su):
+    """`_oriented` with every cell the unit was laid out in."""
     troops = getattr(su, 'troops', None)
     if troops is not None:
         pat = footprint_for(su.shape, troops, su.concentration, getattr(su, 'troop_type', None),

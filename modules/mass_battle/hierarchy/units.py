@@ -439,6 +439,7 @@ class Unit:
     conceded: bool = False    # CP-T04-03: set ONLY by a `retreat_at` order's behaviour dict (see `unit_conceded`, end of file)
     gave_ground: bool = False   # [B19.54] set ONLY by `orchestration.stand_apply` on a `gives_ground` stand draw; read by `massbattle` into `PartOutcome.gave_ground`
     pursuit_lost: float = 0.0   # [B19.58] the men this unit lost to a chase after its army routed; set ONLY by `orchestration.rout_exits`; read by `massbattle` into `PartOutcome.pursuit_loss`
+    taken: Set[Tuple[int, int]] = field(default_factory=set, repr=False)   # the cells of a broken unit the enemy took on the field (`battle_loop._run`): gone from it
     captured_men: float = 0.0   # [B19.60] of `pursuit_lost`, the men taken alive (the draw's share of them); set ONLY by `orchestration.captured_exits`; read by `massbattle` into `PartOutcome.captured`
     captured: Optional[float] = None   # [B19.60] set ONLY by an order's `captured: 0` ("no prisoners"): this unit, as a pursuer, takes none alive (`captured_exits`); None is the troop file's share
     # [ED-MB-0024, DG-2 §2.4 pocket exit] Set live during the yield movement pass when rearward motion is
@@ -1387,7 +1388,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             return self._looks
         self._looks = mid
         mine = self.front()
-        if -(mine[0] * nr + mine[1] * nc) < 0.9:                            # level, and not yet turned to it: it stands and turns
+        if -(mine[0] * nr + mine[1] * nc) < 0.9:   # [JUSTIFIED: an assumption, fitted to nothing: within some 25 degrees of square] level, and not yet turned to it: it stands and turns
             return (ar, ac)
         return mid
 
@@ -2418,6 +2419,7 @@ def turn_to_face_aggressors(unit_a, unit_b):
             for q, turn in was[id(atom)].items():
                 if abs(turn) > math.pi / 4 and q in atom._node_pos and atom.cell_troops.get(q, 0.0) > 0:
                     (fr, fc), (r, c) = _turned(atom.front(), turn), atom._node_pos[q]
+                    # [JUSTIFIED: geometry: the man next before him, one pitch ahead give or take half, aside by no more than half a man past his own]
                     if 0.5 < (r - p[0]) * fr + (c - p[1]) * fc < 1.5 and abs((c - p[1]) * fr - (r - p[0]) * fc) < 0.75:
                         want = turn
         if want == cur:
