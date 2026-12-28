@@ -33,8 +33,6 @@ from bisect import bisect_right
 from itertools import chain
 from typing import Any, Callable, NamedTuple, Optional
 
-from collections import Counter
-
 from engine.dice_engine import fmath
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.dice_engine.fmath import ltr_sum
@@ -46,9 +44,9 @@ from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
     CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
-    counterparty_of, prize_step, DELIVERY_SOURCED, PLEDGE_SOURCED, TERMS_DRAFTED,
+    counterparty_of, prize_step, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
-from ..data.instruments import INSTRUMENTS, PEACE_LETTER
+from ..data.instruments import PEACE_LETTER
 from ..data.rosters import FORM_KEY
 from ..gaps import Unspecified
 from ..data.matrix import Step
@@ -59,7 +57,6 @@ from ..queries.person_q import (crisis_weights,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     COMPLIANCE_DEFERRED, WRIT_ANSWERED_KINDS,                         # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
-    addressed_to, content_said, posted_claims,                        # v19 DECLINE: `settle_answers`' posted offers
 )
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
@@ -742,32 +739,21 @@ WAY_KEYS = (FORM_KEY, *CHOICE_RANGES)      # every closed choice a row is fanned
 ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if WRIT_ANSWERED_KINDS & set(row.emits) and row.draw_kinds)     # ORDERS/3: a reading (`construe`, no `draw` clause) never displaces obeying or defying
 
 
-def settle_answers(ranked: list, p: "Person | None" = None) -> list:
+def settle_answers(ranked: list) -> list:
     """ONE ANSWER PER WRIT (B43.11, ED-FA-0059): in a person's SAMPLED order, the first Candidate of `ANSWER_VERBS` on a writ stands and a later one on the same writ is dropped, so the
     drawn order decides which answer he gives, as it decides every other choice. A man answers an order once: `writs_addressed` nets a writ his ledger already holds an answer to, but both
     answers form in one deliberation, before either is witnessed, so without this he complied and defied the one writ in one scene (8 of 8 spine worlds at two seasons). It is applied
     by `release`, the one step both choosers share (`make_chooser`'s and the player's `development_space`), NOT inside `make_ranker`: the sheet still OFFERS both answers, and a player who takes both
     gets the one he named first, so `take_ranked` stays the automated chooser's control.
     A Candidate that is no answer, or names no writ, passes; a `Ranked` keeps its `decide` and `forgone_of`.
-    v19 DECLINE: A YES AND A NO TO ONE OFFER ARE ONE ANSWER. A paper of terms read by post is refused by its own id and accepted by its terms, so where `p` has one such paper on some terms, the
-    first of the two in his order stands (with several on the same terms, both stand: they may answer different papers).
 """
-    offers: dict = {}
-    for claim in () if p is None else posted_claims(p):
-        said = content_said(claim)
-        form = INSTRUMENTS.get(said.get(FORM_KEY))
-        if form is not None and form.made_by in TERMS_DRAFTED and addressed_to(said, p.id):
-            offers[claim.subject] = said.get("terms")
-    one = Counter(offers.values())
-    terms_of = {rid: terms for rid, terms in offers.items() if one[terms] == 1}
     seen: set = set()
     kept = []
     for c in ranked:
-        key = terms_of.get(c.subject, c.subject) if c.verb in ANSWER_VERBS else c.subject if c.verb in PLEDGE_SOURCED and c.subject in terms_of.values() else None
-        if key:
-            if key in seen:
+        if c.verb in ANSWER_VERBS and c.subject:
+            if c.subject in seen:
                 continue
-            seen.add(key)
+            seen.add(c.subject)
         kept.append(c)
     if len(kept) == len(ranked):
         return ranked
@@ -1470,7 +1456,7 @@ def release(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint, q: "Qu
     `pack_scenes` is read BY BARE NAME here, so a rebind of `decision.choose.pack_scenes` reaches both."""
     # §26.3: the PERSON triages: what is packed is his own choice of what to leave undone, taken against an allowance he ASKED for (`n_scenes`, `ask_budget()`'s
     # `Allowance`) -- not an engine truncating a tail. v17 M.C: he chooses what he will do in this stretch, and all of it is released.
-    return pack_scenes(p, settle_answers(ranked, p), n_scenes, fx, mint, occasion=q)      # B43.11: a writ is answered once, for either chooser
+    return pack_scenes(p, settle_answers(ranked), n_scenes, fx, mint, occasion=q)      # B43.11: a writ is answered once, for either chooser
 
 
 def _payload_of(c: "Candidate") -> Optional[dict]:

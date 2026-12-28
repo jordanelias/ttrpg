@@ -8313,6 +8313,12 @@ def offers_answered(w: World, act: "Act | None", e: Event) -> frozenset:
     return frozenset(m for m in made if m is not None and m != act.actor)
 
 
+def refused_this_season(w: World, pid: str, terms: str) -> bool:
+    """HAS `pid` SAID NO THIS SEASON TO A PAPER OF TERMS ON `terms` -- his own refusal's logged Event (`_answered_already`), before anyone has read it (v19 DECLINE): one offer has one answer,
+    so the fold takes no yes to what he has just turned down. A lost draw refused nothing."""
+    return any(pid in addressees_of(w.records[rid].subject_matter) and _answered_already(w, pid, rid) for rid in _covenants_on(w, terms))
+
+
 def covenant_asks(w: World, pid: str, terms: str) -> bool:
     """DOES A COVENANT ON `terms` STILL ASK `pid` FOR HIS WORD: one addressed to him, whose terms are no faction's creed and no war, that no live `commit` of his answers (`_word_answers`)?
     The fold's question where he holds an older word (`loop/effects_information.py::_eff_commit`): given again, it answers the paper."""

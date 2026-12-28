@@ -10,7 +10,6 @@ from ..queries.world_q import covenant_in_force, reach_query, terms_in_hand
 from ..seam.contest import Resolution
 from ..state.carriers import Act
 from ..data.matrix import Step
-from ..decision.choose import settle_answers
 from .test_in12_covenant import DUKE, OTHER, _accepts, _commits_formed, _draw, _move, _utter, _world, covenant_at_success, give_at_success  # noqa: F401
 from .test_in10_record_operands import _formed
 
@@ -38,9 +37,6 @@ def test_a_paper_read_by_post_is_refused_by_letter_and_closed_for_both():
     r = reach_query(w, w.persons[OTHER], {})("evade / defy", {"subject": "rec:cv_c"})
     assert (r.form, r.days, r.other) == (WROTE, 0, DUKE)
     w.records["rec:cv_c"].stages = [(-1, "due", "cv_c")]      # its stages run out: the offer stands, and so may the no
-    yes, no = _commits_formed(w, pid)[0], _noes(w)[0]
-    assert [c.verb for c in settle_answers([no, yes], w.persons[OTHER])] == ["evade / defy"], "one stretch, one answer to one offer"
-    assert [c.verb for c in settle_answers([yes, no], w.persons[OTHER])] == ["commit"]
     act = Act(id="no", actor=OTHER, verb="evade / defy", payload={"subject": "rec:cv_c"}, form=WROTE)
     w.step, w.frozen = Step.RESOLVE, False
     out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
@@ -48,6 +44,7 @@ def test_a_paper_read_by_post_is_refused_by_letter_and_closed_for_both():
     d.act_of.update((e.id, act) for e in out)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     assert [e.kind for e in out][0] == "compliance.withheld"
+    assert _accepts(w, d, pid) == ["commitment.refused"], "one season, one answer: no yes to what was just turned down"
     assert any(c.predicate == "compliance.withheld" and c.subject == "rec:cv_c" for c in w.persons[DUKE].ledger), "the maker was not told"
     w.tick += 1
     w.fixtures = w.fixtures.sweep("ledger_cap", 4)      # most of what each holds goes; the no to a standing paper is not what goes
