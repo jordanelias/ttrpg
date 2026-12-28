@@ -8159,7 +8159,8 @@
             },
             "matter.determined": {
               "winner": "filer",
-              "loser": "subject"
+              "loser": "subject",
+              "when": "restrained"
             },
             "matter.dismissed": {
               "winner": "subject",
