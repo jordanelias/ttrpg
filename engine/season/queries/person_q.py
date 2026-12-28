@@ -369,12 +369,13 @@ MARCH_ARRIVED, MARCH_FIELDS = "army.arrived", frozenset(("field.won", "field.uno
 
 def serious_wrong(p: Person, against: str, fx, tick: int) -> bool:
     """v19 DUELS (ED-SC-0106): has `against` done `p` or theirs a serious wrong that is unanswered? THE SINGLE WORST ONE, AS IT WAS DONE: one deed of `_deed_wrongs`' measure that
-    touched them or theirs (`_own_wrongs`), unfaded, at `Fixtures.serious_wrong`. Many small ones do not add up to it, and it does not wear off (fading goes on governing regard,
+    touched them or theirs (`_own_wrongs`), unfaded and undiscounted for doubt (the deed as done, to anyone who
+    holds a claim of it at all), at `Fixtures.serious_wrong`. A court's judgement answers nothing here yet: no claim says which wrong was judged. Many small ones do not add up to it, and it does not wear off (fading goes on governing regard,
     forgiveness and who bothers to call out); it is answered by being forgiven or fought over (the forgiveness mark, `forgiven_since`), and a grudge kept after the deed is
     forgotten is no one deed. Rounded so a wrong that comes to the line by addition reaches it. `tick` is taken for the readers' one shape."""
     worst = max((weight for _claims, weight in
                  _own_wrongs(p, against, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
-                             fx.get("confidence_default"), fx.get("kin_bond"))), default=0.0)
+                             1, fx.get("kin_bond"))), default=0.0)     # weighed at 1 for any confidence above 0: they believe it or do not, and doubt does not shrink it
     return round(worst, 6) >= fx.get("serious_wrong")
 
 

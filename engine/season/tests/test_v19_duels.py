@@ -33,6 +33,11 @@ def test_a_kinsman_killed_is_a_serious_wrong_a_duel_accepted_is_none_and_one_mar
     assert _reads(kin) == 1.5 and serious_wrong(kin, "p_q", FX, 0), _reads(kin)
     assert _reads(none) == 0.0, "a stranger's death is weighed by what he holds dear"
     assert serious_wrong(kin, "p_q", FX, 40) and grievance_against(kin, "p_q", FX, 40).deeds < 1.5, "felt less with the years, it is still a killing"
+    heard = Person("p_p")
+    heard.tenures.append(Tenure("h", "p_p", "p_brother", "kin", since=0))
+    _saw(heard, "person.died", "p_brother", "p_q")
+    heard.ledger[0].confidence = 40
+    assert serious_wrong(heard, "p_q", FX, 0) and _reads(heard) < 1.5, "doubted, it is felt less and is no less a killing"
     many = Person("p_p")
     many.pursuits = {"doctrine": 5}
     for n, kind in enumerate(("record.forged", "plot.laid", "exchange.made")):
