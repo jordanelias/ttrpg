@@ -2,7 +2,7 @@
 
 ## Status: ADOPTED 2026-12-27 (`ED-IN-0588`, Jordan: "yes to all"). One critic read it and its changes are made; the card GATHERINGS was added after. **Part 10, the cards for part 8's held section, was adopted the same day (`ED-WR-0120`), and part 11, the new battle, content, scenes and reasons (`ED-IN-0603`).** **Two additions were adopted the same day (`ED-WR-0116`, Jordan: "yes, adopt both"): `_part8`, the strife deck in full and what makes events a story, and `_part9`, which places the 35 gaps in the game's content.** Resolves nothing at runtime (CLAUDE.md §0.05).
 ## Lane: IN, covering all nine lanes. The one active plan for every lane; it replaced v17; the unmerged v18 (pull request 893) is material only.
-## Parts: this file · `_part2` rules, the first readings and the first wave · `_part3` the chains · `_part4` strife, the deck, battle and the seat · `_part5` long play, the nine, tidying and records · `_part6` where every known issue about the game went · `_part7` the same for tools, tidiness, records and what earlier plans left · `_part8` the strife deck, the tilt by scale, how it is shown, and every older card taken or refused · `_part9` where the game has no content, and the ten cards that fill it · `_part10` era, regime of truth and the called cards · `_part11` the new battle, the content amendments, what costs a scene, and what a person needs before acting against another.
+## Parts: this file · `_part2` rules, the first readings and the first wave · `_part3` the chains · `_part4` strife, the deck, battle and the seat · `_part5` long play, the nine, tidying and records · `_part6` where every known issue about the game went · `_part7` the same for tools, tidiness, records and what earlier plans left · `_part8` the strife deck, the tilt by scale, how it is shown, and every older card taken or refused · `_part9` where the game has no content, and the ten cards that fill it · `_part10` era, regime of truth and the called cards · `_part11` the new battle, the content amendments, what costs a scene, and what a person needs before acting against another · `_part12` nineteen towns and seven provinces.
 
 Written against `main` at `303638db`. Sources: the collected state (`evidence/2026-12-27-v19-basis/state/`), the forty-two decisions taken on Jordan's behalf and the critic's verdict on them
 (`evidence/2026-12-27-v19-basis/decisions/`; each decision's ledger row is listed in `ED-IN-0588`), and the strife and deck content
@@ -292,6 +292,7 @@ is added.
 | words and deck | HELD PAPERS | 3 | whoever holds a paper knows what it says | FIRST QUARRELS, WORDS, AGREEMENTS |
 | people | LADDERS | 3 | counts a person keeps of what they have heard, and something to do when one fills | WANTS, AFTERMATH |
 | land | SIDES | 3 | whom each town backs, read by those who ask, and never a membership | MATERIALS, OCCUPATION, TOWN WALLS |
+| land | PROVINCES (part 12) | 2 | **nineteen towns to hold, seven provinces, and a Count while a province is whole**; villages become places on a town's land | TOWN WALLS; TAKEN TOWN, ROAD AND HOME and RISING wait for its second part |
 
 ### Wave 3: strife, the deck, trade, battle, the seat
 
