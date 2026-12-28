@@ -2162,17 +2162,20 @@ def material_map(w: World, pid: str) -> Optional[str]:
     return "map: " + " · ".join(words)
 
 
-def creed_divide(w: World, town: str) -> float:
-    """v19 DIVIDED TOWNS (`ED-WR-0117` (3)): HOW DIVIDED `town` IS BETWEEN THE FAITH'S TWO CREEDS (`rosters.yaml: faith_creeds`), eight times the share of its townspeople (crowds of one descent, by
-    weight; never a named person or a guard) who stand for one alone times the share who stand for the other alone: 2 for an even split, 0 where all agree or no crowd lives there. To STAND FOR a creed is
-    `person_q.stands_for`'s `stands` reading (3 or more of 5); a creed a crowd does not store is not a stand against it, and a crowd that stands for both is on neither side. Derived on each call, stored nowhere."""
+def creed_shares(w: World, town: str) -> dict:
+    """v19 DIVIDED TOWNS (`ED-WR-0117` (3)): `{creed: share}` of `town`'s townspeople (crowds of one descent, by weight; never a named person or a guard) who stand for that one
+    of the faith's two creeds (`rosters.yaml: faith_creeds`) alone; `{}` where no crowd lives there. To STAND FOR a creed is `person_q.stands_for`'s `stands` reading (3 or more
+    of 5); a creed a crowd does not store is not a stand against it, and a crowd that stands for both is on neither side. Derived on each call, stored nowhere."""
     crowds = [p for pid, home in residence_of(w).items() if settlement_at(w, home) == town and (p := w.persons.get(pid)) is not None and p.is_cohort and p.heritage is not None]
     total = sum(p.weight for p in crowds)
-    if not total:
-        return 0.0
     sides = [(p.weight, FAITH_CREEDS.intersection(stands_for(p, "stands"))) for p in crowds]
-    first, second = (sum(n for n, stood in sides if stood == {creed}) / total for creed in FAITH_CREEDS)
-    return 8 * first * second
+    return {} if not total else {creed: sum(n for n, stood in sides if stood == {creed}) / total for creed in FAITH_CREEDS}
+
+
+def creed_divide(w: World, town: str) -> float:
+    """v19 DIVIDED TOWNS: HOW DIVIDED `town` IS BETWEEN THE TWO CREEDS, eight times one share times the other (`creed_shares`): 2 for an even split, 0 where all agree."""
+    shares = creed_shares(w, town)
+    return 8 * math.prod(shares.values()) if shares else 0.0
 
 
 def harvest_tick(w: World, tick: Optional[int] = None) -> Optional[int]:

@@ -18,3 +18,11 @@ def test_a_town_divides_only_where_its_townspeople_stand_on_both_sides():
     for p in crowds:
         p.conviction = {"solmund_orthodoxy": 4, "einhir_restoration": 4}                                           # all of both: they agree, so no split
     assert world_q.creed_divide(w, town) == 0.0
+    other = crowds[0]
+    for p in crowds:
+        p.conviction = {"solmund_orthodoxy": 4}
+    other.conviction, other.weight = {"einhir_restoration": 4}, 3 * sum(p.weight for p in crowds[1:])              # weight counts, not heads: three to one
+    assert world_q.creed_shares(w, town)["einhir_restoration"] == 0.75 and world_q.creed_divide(w, town) == 1.5
+    named = next(p for p in w.persons.values() if not p.is_cohort and world_q.settlement_at(w, world_q.residence_of(w).get(p.id)) == town)
+    named.conviction = {"einhir_restoration": 5}
+    assert world_q.creed_divide(w, town) == 1.5                                                                    # a named person's private creed is not counted
