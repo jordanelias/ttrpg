@@ -499,7 +499,7 @@ EXPECTED = {
     # predicted this breakage; I checked it against the wrapper, saw skip/xfail, and recorded the
     # finding as overturned. It was not. CHECK THE GATE THAT GATES THE THING, not a neighbour.
     # was 0194efcc72118de125ed176b6e6d22d1f56f54dc9c9a76337953b6854d59cf0c
-    'unit_field_mor0': '69ade629909a7949fca49e5716951776315ddf08c5d821cf7d979ebc5293ccb6',   # Re-pin 2026-12-26, approved by Jordan: each cell in contact rolls its blows (ED-MB-0167) and cells face their unit's way (ED-MB-0169); was 911a5975c510...; B06.99 re-pin (B06.04); was a400e6e522bf...; B05.99 re-pin (B05.03) was 674422667b3f...  # T0.mb B52.06: re-recorded once on python3.11 at PR #722; movers: PR #657 (2846ea9dc) and PR #715 (R09.mb PR 1, declared MOVER); was 00684ba5e632...
+    'unit_field_mor0': '44a564c35c991d886a0adb8e044edf24b4ea46a1e0c1ca18916d37867b72a722',   # Re-pin 2026-12-28, card UNIT SIZE (ED-MB-0190): both sides move, meet, strike and break together; was 69ade629909a...; Re-pin 2026-12-26, approved by Jordan: each cell in contact rolls its blows (ED-MB-0167) and cells face their unit's way (ED-MB-0169); was 911a5975c510...; B06.99 re-pin (B06.04); was a400e6e522bf...; B05.99 re-pin (B05.03) was 674422667b3f...  # T0.mb B52.06: re-recorded once on python3.11 at PR #722; movers: PR #657 (2846ea9dc) and PR #715 (R09.mb PR 1, declared MOVER); was 00684ba5e632...
     # [2026-07-04, re-recorded a second time] cell_field alone moved again after the adversarial-
     # review fixes above (pair_pool_contribution's cell_troops iteration bug; the sibling-morale-pull
     # reorder/snapshot fix) -- unit/cell/unit_field all re-confirmed BYTE-IDENTICAL to their
@@ -595,7 +595,7 @@ EXPECTED = {
     # Verified by direct execution (before/after): OLD digest [BYTE-EXACT FAIL] confirms the move (the
     # falsifier this row's own re-record discipline requires), NEW digest [BYTE-EXACT OK] below.
     # was 41a2e98485f31420d70e248238d93a24695684dde33a04791ffbd2697ecffecd
-    'cell_field_mor0': '191530403c30b2df4770a73fe212988ab4a1fd776339e19cd5881a96014a5697',   # Re-pin 2026-12-26, approved by Jordan: each cell in contact rolls its blows (ED-MB-0167) and cells face their unit's way (ED-MB-0169); was 560fb100cf11...; B06.99 re-pin (B06.04); was 70e11b9ba59c...; B05.99 re-pin (B05.03) was 36a330416919...  # T0.mb B52.06: re-recorded once on python3.11 at PR #722; movers: PR #657 (2846ea9dc) and PR #715 (R09.mb PR 1, declared MOVER); was c28b850909c2...
+    'cell_field_mor0': '173b64799ac124fb64fbd8f79a3743419a81081e5b5bf8468736023df97d13b1',   # Re-pin 2026-12-28, card UNIT SIZE (ED-MB-0190): both sides move, meet, strike and break together; was 191530403c30...; Re-pin 2026-12-26, approved by Jordan: each cell in contact rolls its blows (ED-MB-0167) and cells face their unit's way (ED-MB-0169); was 560fb100cf11...; B06.99 re-pin (B06.04); was 70e11b9ba59c...; B05.99 re-pin (B05.03) was 36a330416919...  # T0.mb B52.06: re-recorded once on python3.11 at PR #722; movers: PR #657 (2846ea9dc) and PR #715 (R09.mb PR 1, declared MOVER); was c28b850909c2...
     # ─── [ED-MB-0053 / plan-v2 §4a, 2026-07-29] THE FIFTH MODE — freshly recorded ───────────────
     # PER_CELL=1 + MB_CELL_MORALE=1 (grid). The other four all run at MB_CELL_MORALE=0, where the
     # three cell-morale maps are EMPTY, so they verify float-order over every per-cell map EXCEPT
@@ -673,7 +673,7 @@ EXPECTED = {
     # Re-pin 2026-12-27, approved by Jordan: an army is charged only for the men its cells gave (PR #941). The old value recorded a
     # miscount: of this mode's 240 trials one moves (`oblique`, seed 13), where side B's strength was 2.23 men below the men in its
     # cells; B's end strength reads 835.30, was 833.07, and the winner is unchanged.
-    'cell_legacy_mor1': 'f5300edc177a3f315dccdb866abab422c40fc1dfe5f7a23706d97843956b09d7',   # was dfdc219486f5...; Re-pin 2026-12-26, approved by Jordan: each cell in contact rolls its blows (ED-MB-0167) and cells face their unit's way (ED-MB-0169); was 7d47f3ebb88d...; B06.99 re-pin (B06.04); was 2d5673aeeec2...; B05.99 re-pin (B05.03) was 4196b47aaee1...  # T0.mb B52.06: re-recorded once on python3.11 at PR #722; movers: PR #657 (2846ea9dc) and PR #715 (R09.mb PR 1, declared MOVER); was d1d886e4ba54...
+    'cell_legacy_mor1': '443ba3a9ec12afbe78c88ee6079bff9e89a1d99ba2140daa7a62939be8cca56b',   # Re-pin 2026-12-28, card UNIT SIZE (ED-MB-0190): both sides move, meet, strike and break together; was f5300edc177a...; was dfdc219486f5...; Re-pin 2026-12-26, approved by Jordan: each cell in contact rolls its blows (ED-MB-0167) and cells face their unit's way (ED-MB-0169); was 7d47f3ebb88d...; B06.99 re-pin (B06.04); was 2d5673aeeec2...; B05.99 re-pin (B05.03) was 4196b47aaee1...  # T0.mb B52.06: re-recorded once on python3.11 at PR #722; movers: PR #657 (2846ea9dc) and PR #715 (R09.mb PR 1, declared MOVER); was d1d886e4ba54...
 }
 
 

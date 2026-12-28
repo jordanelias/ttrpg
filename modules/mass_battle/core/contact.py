@@ -548,6 +548,8 @@ def assign_targets(unit_a, unit_b):
     Priority: delay countdown > order_target_idx (direct by index) > target_condition.
     Conditions: 'nearest'(default) | 'weakest'(fewest remaining troops) | 'in_range:N'(hold until within N).
     Delay: target_delay_ticks=N holds the subunit N ticks before first activation (one-shot countdown)."""
+    at = {id(u): u.centroid() for army in (unit_a, unit_b) for u in army.units}   # nobody moves while the picks are made
+
     def _pick(atom, enemies):
         if STAND['arm'] == 'on':
             enemies = [e for e in enemies if not e.routed]       # [B19.59] a broken enemy is dropped before the pick: its victor takes its next target
@@ -557,10 +559,10 @@ def assign_targets(unit_a, unit_b):
             return None                                          # subunit holds this tick
         if atom.order_target_idx is not None and atom.order_target_idx < len(enemies):
             return enemies[atom.order_target_idx]               # direct: fixed index
-        cond, my = atom.target_condition or 'nearest', atom.centroid()
+        cond, my = atom.target_condition or 'nearest', at[id(atom)]
 
         def away(e):   # to a millionth: float drift picks no enemy
-            return round(fmath.hypot(my[0]-e.centroid()[0], my[1]-e.centroid()[1]), 6)
+            return round(fmath.hypot(my[0] - at[id(e)][0], my[1] - at[id(e)][1]), 6)
         if cond == 'nearest':
             return min(enemies, key=away)
         elif cond == 'weakest':
@@ -568,7 +570,7 @@ def assign_targets(unit_a, unit_b):
         elif cond.startswith('in_range:'):
             R = float(cond.split(':', 1)[1])
             nearest = min(enemies, key=away)
-            d = fmath.hypot(my[0]-nearest.centroid()[0], my[1]-nearest.centroid()[1])
+            d = fmath.hypot(my[0] - at[id(nearest)][0], my[1] - at[id(nearest)][1])
             return nearest if d <= R else None                   # hold until in range
         else:
             return min(enemies, key=away)

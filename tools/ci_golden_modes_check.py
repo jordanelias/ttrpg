@@ -34,6 +34,7 @@ Exit 0 iff both modes print [BYTE-EXACT OK].
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 # Primitives (repo root, lane roster, token estimate, ids, Status reader) are
 # owned by tools/ci_common.py — plan G7, ED-IN-0159 §8.3. See its module docstring;
@@ -148,8 +149,8 @@ def main(argv):
         name, _, value = args[i + 1].partition('=')
         perturb[name] = value
         del args[i:i + 2]
-    failures = 0
-    for mode, selectors in MODES.items():
+    def check(item):
+        mode, selectors = item
         env = dict(os.environ)
         # REPO ON PYTHONPATH (2026-08-24). `bat.py` is launched as a SCRIPT, so Python puts the
         # script's own directory on sys.path, not `cwd`. That was fine while the engine lived at
@@ -162,23 +163,23 @@ def main(argv):
         env.update(selectors)
         env.update(perturb)
         try:
-            # 300s/mode: the slowest observed single-mode run is ~150s on ordinary dev
-            # hardware (test_mass_battle_byte_exact.py's budget rationale); 2x300s fits
-            # the job's 12-minute ceiling with room for setup.
+            # A battle is fought to a result now (it broke at the first touch), so a mode takes about three times what it did. The modes
+            # run side by side, so the job takes as long as its longest.
             r = subprocess.run(['python3', BAT, '--check'], cwd=REPO, env=env,
-                               capture_output=True, text=True, timeout=300)
+                               capture_output=True, text=True, timeout=600)
         except subprocess.TimeoutExpired:
-            print(f"[FAIL] {mode}: timed out after 300s — treat as a gate failure, not a flake")
-            failures += 1
-            continue
+            print(f"[FAIL] {mode}: timed out after 600s — treat as a gate failure, not a flake")
+            return False
         # The mode assertion closes the one false-OK path (critic C1): a perturbation of
         # PER_CELL/FIELD_MOVEMENT would re-target bat.py's EXPECTED lookup and print
         # BYTE-EXACT OK against a DIFFERENT golden — ED-1089's exact shape. Requiring the
         # child to name the mode we asked for makes that impossible.
         ok = '[BYTE-EXACT OK]' in r.stdout and f'DIGEST {mode} ' in r.stdout
         print(f"[{'OK' if ok else 'FAIL'}] {mode}: {r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr.strip()[-200:]}")
-        if not ok:
-            failures += 1
+        return ok
+
+    with ThreadPoolExecutor(len(MODES)) as pool:
+        failures = list(pool.map(check, MODES.items())).count(False)
     if perturb:
         print(f"(ran with perturbation {perturb} — a FAIL above is the expected mutation result)")
     return 1 if failures else 0
