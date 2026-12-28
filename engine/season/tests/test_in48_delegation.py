@@ -98,7 +98,7 @@ def test_a_principal_cannot_revoke_a_same_rung_seat_on_the_shipped_bases():
         w.offices["off_gov"] = Office("off_gov", "Governor", "D", ["issue"], faction="Crown", conferral="appointed", revocation=basis)
         assert _confer(w, d, oid="off_gov", to="p_mid")[0] == ["tenure.opened"]
         assert may_revoke(w, KING, VIA, w.offices["off_gov"]), f"control: {basis} admits the governor"
-        assert _fold(w, d, _revoke(f"rv_gov_{basis}", KING, "off_gov", VIA))[0] == ["tenure.closed"]
+        assert _fold(w, d, _revoke(f"rv_gov_{basis}", KING, "off_gov", VIA))[0] == ["tenure.closed", "tenure.revoked"]
         assert _hold(w, "off_gov") is None
 
 
@@ -114,7 +114,7 @@ def test_a_principal_dismisses_his_regent_early():
     king_hold = _hold(w, VIA)
     assert may_revoke(w, KING, VIA, w.offices[REGENT_SEAT])
     kinds, opened = _fold(w, d, _revoke("rv_regent", KING, REGENT_SEAT, VIA))
-    assert kinds == ["tenure.closed"] and _hold(w, REGENT_SEAT) is None
+    assert kinds == ["tenure.closed", "tenure.revoked"] and _hold(w, REGENT_SEAT) is None
     assert opened == {(BAN_KIND, REGENT, VIA)}, opened
     assert _hold(w, VIA) is king_hold and king_hold.live, "the dismissal closed the principal's hold"
     # the refusals, each a seat declaring the value judged from the same King's seat
@@ -138,9 +138,9 @@ def test_a_rung_sibling_granting_revoke_also_dismisses_the_regent():
     w.add_tenure(Tenure("t_mar", "p_low", "off_marshal", "hold", 0))
     assert may_revoke(w, "p_other", "off_chancellor", w.offices[REGENT_SEAT]) and may_revoke(w, "p_low", "off_marshal", w.offices[REGENT_SEAT])
     kinds, _ = _fold(w, d, _revoke("rv_marshal", "p_low", REGENT_SEAT, "off_marshal"))
-    assert kinds != ["tenure.closed"] and _hold(w, REGENT_SEAT) is not None, "a seat without `revoke` in its grant dismissed him"
+    assert "tenure.closed" not in kinds and _hold(w, REGENT_SEAT) is not None, "a seat without `revoke` in its grant dismissed him"
     kinds, _ = _fold(w, d, _revoke("rv_chan", "p_other", REGENT_SEAT, "off_chancellor"))
-    assert kinds == ["tenure.closed"] and _hold(w, REGENT_SEAT) is None, kinds
+    assert kinds == ["tenure.closed", "tenure.revoked"] and _hold(w, REGENT_SEAT) is None, kinds
     # symmetric: the regent's seat over the principal's
     w, d = _regency()
     assert not may_revoke(w, REGENT, REGENT_SEAT, w.offices[VIA])                       # the principal's seat declares `_RUNG_ABOVE`
@@ -171,7 +171,7 @@ def test_the_regent_acts_via_his_seat_and_refuses_after_term_dismissal_and_relea
             w.tick = regent_hold.term.matures_at
             d.matter(mint_token(w, WriteClass.MATTER), [])
         elif end == "revoke":
-            assert _fold(w, d, _revoke("rv_end", KING, REGENT_SEAT, VIA))[0] == ["tenure.closed"]
+            assert _fold(w, d, _revoke("rv_end", KING, REGENT_SEAT, VIA))[0] == ["tenure.closed", "tenure.revoked"]
         else:
             assert _fold(w, d, Act(id="rel_end", actor=REGENT, verb="release", payload={"subject": REGENT_SEAT}))[0] == ["tenure.closed"]
         assert not regent_hold.live and _hold(w, REGENT_SEAT) is None, end
@@ -323,7 +323,7 @@ def test_in48_exit_seeded_season():
             while regent_hold.live:
                 d.season(_no_act, question=None)
         elif end == "revoke":
-            assert _fold(w, d, _revoke("rv_exit", _REALM_KING, _REALM_REGENT_SEAT, _REALM_VIA))[0] == ["tenure.closed"]
+            assert _fold(w, d, _revoke("rv_exit", _REALM_KING, _REALM_REGENT_SEAT, _REALM_VIA))[0] == ["tenure.closed", "tenure.revoked"]
         else:
             assert _fold(w, d, Act(id="rel_exit", actor=_REALM_REGENT, verb="release", payload={"subject": _REALM_REGENT_SEAT}))[0] == ["tenure.closed"]
         assert not regent_hold.live
