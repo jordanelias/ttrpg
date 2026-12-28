@@ -23,6 +23,13 @@ def _chase_pace(atom):
     return MB_CAVALRY_SPEED_MULT if is_mounted(atom.troop_type) else 1.0
 
 
+def _flee(runner):
+    """A broken unit asks for its tick's march toward its own rear, the way its rout facing looks; the step, in rows."""
+    flight = -runner.advance_dir * _chase_pace(runner)
+    runner.want(flight, 0)
+    return flight
+
+
 def _follows(chaser, runner):
     """Whether there is still a fleeing enemy for `chaser` to follow (`ED-MB-0170`): the runner is still routed, still has men, is still on the field
     and is no faster than its chaser."""
@@ -46,7 +53,7 @@ def chase_step(unit_a, unit_b, t, chasing):
       - ordered `enemy_broken: hold`: one Discipline draw against obstacle 1 on the one sampler, graded by `degree_from_net`, keyed on the field's key,
         bout, tick, army, unit slot and purpose `chase` (A-30), traced: Success or better holds and takes its next target, Partial holds but costs
         it a tick (`target_delay_ticks`), Failure pursues.
-    A CHASE IS A REAL MOVE (`ED-MB-0170`). Every tick it lasts the runner flees one tick's march toward its own rear and the chaser follows it, then
+    A CHASE IS A REAL MOVE (`ED-MB-0170`). Every tick a broken unit flees one tick's march toward its own rear, chased or not, and its chaser follows it, then
     inflicts `pursuit_damage` on it (`pursuit_damage(..., target=)`; the men come off its army's hp and its own cells and are counted in its
     `pursuit_lost`). It ends when there is no fleeing enemy to follow (`_follows`: rallied, no men left, off the field, or faster than the chaser), and
     the chaser then picks its next target; a unit never stands over a body it is not chasing. `chasing` keeps every chase of the bout,
@@ -85,9 +92,7 @@ def chase_step(unit_a, unit_b, t, chasing):
                     continue
                 entry = chasing.setdefault((id(atom), id(broken)), [atom, broken, 0, side, slot])
             entry[2] += 1
-            flight = -entry[1].advance_dir * _chase_pace(entry[1])   # toward the runner's own rear, the way its rout facing looks
-            entry[1].want(flight, 0)
-            atom.want(flight, 0)
+            atom.want(_flee(entry[1]), 0)
             dmg = pursuit_damage(me, atom, foe, tick=t, target=entry[1])
             if dmg <= 0:
                 continue
@@ -97,6 +102,10 @@ def chase_step(unit_a, unit_b, t, chasing):
             apply_to_subunit(foe, broken, dmg)
             foe.recalc_size()
             broken.pursuit_lost += max(0.0, before - broken.cur_troops)
+    for army in (unit_a, unit_b):
+        for runner in army.units:
+            if runner.routed and runner.cur_troops > 0:
+                _flee(runner)   # chased or not: a broken unit does not stand in the way of those who broke it
 
 
 def _face_point(atom, foes):
@@ -197,9 +206,9 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     chasing = {}   # [B19.59] the units that left the fight to chase a broken unit, for the rest of this bout (`chase_step`)
 
     def _in_fight(pairs):
-        """The contact pairs without any a chasing unit: it has left the fight (the list itself when none has)."""
+        """The contact pairs without any a chasing unit or a broken one: each has left the fight."""
         now = _chasing_now(chasing)
-        return [p for p in pairs if id(p["atom_a"]) not in now and id(p["atom_b"]) not in now] if now else pairs
+        return [p for p in pairs if not any(u.routed or id(u) in now for u in (p["atom_a"], p["atom_b"]))]
 
     def _note_breaks(side, army):
         """Name each unit of a STANDING army that is routed now and was not named before, in unit order. An army whose files gave way under it with no

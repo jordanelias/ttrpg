@@ -451,6 +451,7 @@ class Unit:
     # never executes for any existing Unit (byte-exact).
     orders: Tuple[Order, ...] = ()
     _round: Optional[tuple] = field(default=None, repr=False)   # this tick's way round friends in contact (`battle_loop._way_round`)
+    _looks: tuple = field(default=None, repr=False)      # where a body on its way round a side turns to (`_round_side_goal`), this tick alone
     _going_round: bool = field(default=False, repr=False)      # it has left its file to do so, and makes for its enemy
     _order_idx: int = 0
     # [27A-3, B19.04] The tick a late-carried order falls due (`check_orders`, 27A-4); declared beside `_order_idx` with the same
@@ -1380,7 +1381,28 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         side = -1.0 if ac < ecen_c else 1.0                     # left wing -> left flank, right wing -> right
         lateral = [f for f in faces if abs(f.normal[1]) >= abs(f.normal[0])]
         tgt = min(lateral or faces, key=lambda f: (f.normal[1] - side) ** 2)
-        return min(enemy_cells, key=lambda e: (e[0] - tgt.mid[0]) ** 2 + (e[1] - tgt.mid[1]) ** 2)
+        return self._round_side_goal(tgt)
+
+    def _round_side_goal(self, face):
+        """The order's own points for a body sent round a side, whose end is `face`: out past that end, on level with its middle, and there it turns to
+        it and only then closes. Read each tick from where both stand, so an enemy who moves is followed; in contact it presses on the middle."""
+        (mr, mc), (nr, nc), (tr, tc) = face.mid, face.normal, (-face.normal[1], face.normal[0])   # the end's middle, outward from it, along it
+        ar, ac = self._node_anchor
+        out, along = (ar - mr) * nr + (ac - mc) * nc, (ar - mr) * tr + (ac - mc) * tc
+        size = max(fmath.hypot(*rel) for rel in self._node_rel.values())
+        clear = size + 2.0                                                  # room to turn about without touching the end
+        if self.halted_cells:
+            return face.mid
+        if abs(along) > 1.0:
+            ahead = 0.0 if out >= clear - 1.0 else min(abs(along), 0.5 * fmath.hypot(face.b[0] - face.a[0], face.b[1] - face.a[1]) + clear)
+            ahead = ahead if along > 0 else -ahead                          # past the end first, then level with its middle
+            self._looks = (mr + clear * nr + ahead * tr, mc + clear * nc + ahead * tc)   # it marches the way it looks
+            return self._looks
+        self._looks = face.mid
+        fr, fc = self.front()
+        if -(fr * nr + fc * nc) < 0.9:                                      # level, and not yet turned to it: it stands and turns
+            return (ar, ac)
+        return face.mid
 
     def _envelop_wheel_goal(self, enemy_cells):
         """[ED-MB-0035, Jordan 2026-07-24 — the cavalry ORBITAL WHEEL]. A fast encircler MAINTAINS a field-
@@ -1642,6 +1664,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # such atoms (see its own comment) but pass target_centroid=None for them, so the gate below is widened to
         # match; every other caller passes a real (truthy) target_centroid.
         _has_route = self._route_idx < len(self.route)
+        self._looks = None
         if (target_centroid or _has_route) and step > 0:
             # [movement audit fix-plan step 7, ED-MB-0001] Maneuver goal resolution: an instruction-
             # driven goal (envelop/sweep) takes priority over the plain target_centroid steering.
@@ -1650,6 +1673,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             goal = self._resolve_maneuver_goal(enemy_cells)
             if goal is not None:
                 goal_r, goal_c = goal
+                face_to = self._looks or face_to   # a body on its way round a side faces as its order has it, not its nearest enemy
             elif self._round is not None:
                 goal_r, goal_c = self._round   # held up behind friends who fight: past the end of them (`battle_loop._way_round`)
             elif target_centroid:

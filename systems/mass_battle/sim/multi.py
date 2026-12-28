@@ -32,7 +32,7 @@ def reset_morale_between_battles(unit):
     boundary -- NOT within a single battle: between_turn_recovery handles the within-battle turn boundary,
     this handles the battle-to-battle boundary. A single-subunit unit reduces to the unit-level reset."""
     unit.set_morale(unit.morale_start)   # [ED-MB-0042 sweep] reaches inheriting units' cells
-    unit.routed = False
+    unit.routed = unit.rallied = False
     unit.disordered = False
     # ED-MB-0022: Feigned Retreat is a per-battle tactic; clear its transient flags at the battle
     # boundary so a feint/overextension does not leak into the next battle (inert when the toggle is OFF).
@@ -142,7 +142,8 @@ def run_multi_turn_battle(unit_a, unit_b, shape_a, shape_b, anchor_map,
             'ticks': r['turns'], 'phases': r['phases'],
         })
 
-        if unit_a.routed or unit_b.routed:
+        a_out, b_out = (u.routed or u.rallied for u in (unit_a, unit_b))   # a side that broke and rallied has left the field (`massbattle._run_and_grade`)
+        if a_out or b_out:
             break
 
         # Between-turn recovery
@@ -150,9 +151,9 @@ def run_multi_turn_battle(unit_a, unit_b, shape_a, shape_b, anchor_map,
         between_turn_recovery(unit_b)
 
     # Determine winner
-    if unit_a.routed and not unit_b.routed:
+    if a_out and not b_out:
         winner = 'B'
-    elif unit_b.routed and not unit_a.routed:
+    elif b_out and not a_out:
         winner = 'A'
     else:
         winner = 'draw'

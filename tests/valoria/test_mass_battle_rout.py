@@ -422,3 +422,23 @@ def test_a_chased_unit_runs_from_its_chaser_through_the_battles_own_tick():
     assert got['chased'] == [('A', 0)] and not levy.routed
     assert (runner.centroid()[0] - at[1]) * runner.advance_dir < -0.5, 'the runner did not run'
     assert (chaser.centroid()[0] - at[0]) * chaser.advance_dir > 0.5, 'the chaser did not follow'
+
+
+def test_a_broken_unit_nobody_chases_leaves_those_who_broke_it():
+    """Game state, lane mass_battle. A broken unit in contact with foot, who do not chase: in six ticks it is gone from them and neither holds the other.
+    Falsifier: it stands where it broke and its victors are halted on it (it was so for as long as the bouts lasted)."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.armies import build_army
+    from modules.mass_battle.battle_loop import run_battle
+    foot = build_army([{'shape': 'Line', 'tier': 3, 'troop_type': 'heavy_infantry', 'starting_position': (200, 190)}], 'A', 'A')
+    levy = build_army([{'shape': 'Line', 'tier': 3, 'troop_type': 'levy', 'starting_position': p} for p in ((198, 190), (150, 230), (150, 250))], 'B', 'B')
+    victor, runner = foot.units[0], levy.units[0]
+    with rngsource.using(draw.seeded(draw.H2('unchased', 0))):
+        run_battle(foot, levy, max_ticks=2)
+        assert victor.halted_cells and runner.halted_cells, 'the control: the two are in contact'
+        runner.routed, at = True, runner.centroid()[0]
+        got = run_battle(foot, levy, max_ticks=6)
+    assert got['chased'] == [] and not levy.routed
+    assert (runner.centroid()[0] - at) * runner.advance_dir < -3.0, 'the broken unit did not leave'
+    assert not victor.halted_cells, 'its victors are still held by it'
