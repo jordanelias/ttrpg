@@ -520,6 +520,7 @@ _OFFICES_DOC = _load_offices()
 # two rows (`off_king`, `off_duke_valorsmark`) -- `OFFICES_BY_HOLDER` below deliberately is not
 # that reader.
 OFFICES_SEATS = tuple(_OFFICES_DOC.get("seats") or ())
+DUCHY_RESERVE_SHARE = float(_OFFICES_DOC.get("duchy_reserve_share", 0.0))   # v19 OFFICIALS: `boot/realm.py::seed_stores`
 # The seats of a FOREIGN faction (`rosters.yaml: foreign_cast`), authored in the same row shape under their own key
 # so the realm's own seat count stands (v9 IN-36). `build_realm(foreign=True)` reads them beside `OFFICES_SEATS`
 # and `foreign=False` reads neither them nor any goal about them; `data/goals.py` knows both, as a goal row's
@@ -1784,6 +1785,8 @@ def check_event_reach(mapping: dict, rung_kinds, strata) -> dict:
 
 EVENT_REACH_ROWS = check_event_reach(roster_map("witness_channels", "event_reach"), RUNG_KINDS, STRATA)
 UNANNOUNCED_KINDS = frozenset(roster("unannounced_kinds"))
+TAKEN_KINDS = frozenset(roster("taken_kinds"))
+TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:
 # pursuit_roster`, exported behind a blocking `--check`). `roster("pursuits")` resolves to the same
 # set through `from_descriptor:` -- two routes, one owner; a third route carrying its own literal is
@@ -1794,6 +1797,12 @@ _refusing_poles()      # CR-21 (H-146): refuse a typo'd or malformed refusing po
 # IN-08 H10: the religious affiliations `Person.conviction` is keyed on, through the same pointer
 # (`from_descriptor: affiliation_roster`); its intensity bounds are the leaf's.
 AFFILIATIONS = roster("affiliations")
+#: v19 DIVIDED TOWNS: the faith's two rival creeds, the split `world_q.creed_divide` reads.
+FAITH_CREEDS = roster("faith_creeds")
+if len(FAITH_CREEDS) != 2 or not FAITH_CREEDS <= AFFILIATIONS:
+    raise Unspecified(f"rosters.yaml `faith_creeds` is {sorted(FAITH_CREEDS)}, not two `affiliations` members", "rosters.yaml -- faith_creeds",
+                      needs="exactly two members of the `affiliations` roster",
+                      law="v19 DIVIDED TOWNS -- a split is between two creeds a crowd can hold; a name no one holds would read every town as undivided")
 QUESTION_SOURCES = roster("question_sources", ordered=True)
 
 
@@ -2532,6 +2541,8 @@ ARRIVAL_ONLY_KINDS = roster("arrival_only_kinds")
 JOURNEY_VERBS = roster("journey_verbs")
 #: WOUNDS: what a person near death does not do, beside a journey (`decision/options.py::opening_set`).
 BED_VERBS = roster("bed_verbs")
+#: FORGERY: the operand a forged paper carries of the person it is to be handed to (`decision/options.py` forms it, `decision/choose.py::pack_scenes` hands it over).
+SHOWN_KEY = "show"
 #: WOUNDS: what takes a body, which a person near death does not do (`bed_verbs`' note; a prisoner is not bound by it).
 SICKBED_VERBS = roster("sickbed_verbs")
 #: B03.68 (`09_WR_threadwork_module` edit 3): THE THREAD OPERATIONS -- the closed set of the names of the workings a
@@ -3233,7 +3244,7 @@ def check_clock_kinds(kinds) -> None:
 
 
 def _load_occasion_answers(raw) -> dict:
-    """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps, narrows, cohorts_only}}`, the defaults applied (`slot` `subject`,
+    """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps, narrows, cohorts_only, asking}}`, the defaults applied (`slot` `subject`,
     `needs` `none`, `steps` `None`: the row carries no worth of its own; `narrows` `False`). Refused at load: a row that is no mapping, a key beyond `answered_by`/`slot`/
     `needs`/`steps`/`narrows`/`cohorts_only`, `answered_by:` that is not a non-empty list of names, `slot:` that is neither a string nor a non-empty list of strings (B51.15: stored as a tuple of keys, one or several), `needs:` outside `none`/`shortfall`, `steps:` that
     is not a finite number >= 0. Whether each verb is a row is `decision/choose.py`'s, and whether each key names a term `queries/world_q.py`'s (neither
@@ -3247,11 +3258,11 @@ def _load_occasion_answers(raw) -> dict:
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>, cohorts_only: <bool>}`",
                           law="v14 B48.02 (D-5) -- an occasion names the verbs that answer it; a row that names none answers nothing")
     for occasion, row in (raw or {}).items():
-        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows", "cohorts_only"} or "answered_by" not in row:
+        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows", "cohorts_only", "asking"} or "answered_by" not in row:
             bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ..., cohorts_only: ...}}`")
             continue
         vs, slot, needs, steps = row["answered_by"], row.get("slot", "subject"), row.get("needs", "none"), row.get("steps")
-        narrows, cohorts_only = row.get("narrows", False), row.get("cohorts_only", False)
+        narrows, cohorts_only, asking = row.get("narrows", False), row.get("cohorts_only", False), row.get("asking", False)
         if not (isinstance(vs, list) and vs and all(isinstance(v, str) for v in vs)):
             bad.append(f"{occasion!r}: `answered_by:` {vs!r} is not a list of verb names")
         elif not isinstance(slot, str):
@@ -3264,8 +3275,10 @@ def _load_occasion_answers(raw) -> dict:
             bad.append(f"{occasion!r}: `narrows:` {narrows!r} is not a boolean, or is true on a `slot:` other than `subject`")
         elif not isinstance(cohorts_only, bool) or (cohorts_only and slot != "subject"):
             bad.append(f"{occasion!r}: `cohorts_only:` {cohorts_only!r} is not a boolean, or is true on a `slot:` other than `subject`")
+        elif not isinstance(asking, bool):
+            bad.append(f"{occasion!r}: `asking:` {asking!r} is not a boolean")
         else:
-            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows, "cohorts_only": cohorts_only}
+            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows, "cohorts_only": cohorts_only, "asking": asking}
     if bad:
         raise Unspecified("`rosters.yaml: rosters.occasion_answers` refused: " + "; ".join(bad), "rosters.yaml -- rosters.occasion_answers",
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",

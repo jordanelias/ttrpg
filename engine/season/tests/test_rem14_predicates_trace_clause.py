@@ -27,6 +27,9 @@ from ..loop.sides import sides_of
 from ..state.carriers import Act, Office, Rung
 from ..trace_log import TRACE
 from ..state.world import World
+from ._before_walls import before_the_walls, give_men  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 
 @pytest.fixture(autouse=True)
@@ -123,7 +126,13 @@ def _case_convene_traces_both_of_its_refusals():
     w.rungs["r_person"] = Rung("r_person", "person")
     w.rungs["r_settle"] = Rung("r_settle", "settlement")
     mk = lambda subject: Act(id="c", actor="x", verb="convene", payload={"subject": subject})
-    ok, rows = _rows_of(lambda: _preds._req_convene(w, mk("r_settle")))
+    out, rows = _rows_of(lambda: _preds._req_convene(w, mk("r_settle")))
+    assert out is False and [_clause(r) for r in rows] == ["a convene with nothing waiting to be heard"], rows        # v19 COURT
+    real, _preds.waiting_matters = _preds.waiting_matters, lambda w_, venue: ["p_waits"]      # CONTROL: with something waiting it passes and traces nothing
+    try:
+        ok, rows = _rows_of(lambda: _preds._req_convene(w, mk("r_settle")))
+    finally:
+        _preds.waiting_matters = real
     assert ok is True and rows == [], rows
     out, rows = _rows_of(lambda: _preds._req_convene(w, mk("r_person")))
     assert out is False and [_clause(r) for r in rows] == [
@@ -137,6 +146,7 @@ def _case_march_at_a_non_marchable_target_traces_its_clause():
     """`sides_of`'s empty-claimants branch (answered later as `march.refused`). Control: a
     marchable settlement reaches the same function and traces nothing."""
     w = build_realm(0)
+    give_men(w, "p_npc_033", "off_spymaster")      # WAR/4: the control's host has men, or it is empty for want of soldiers and not of a marchable target
     a = Act(id="m1", actor="p_npc_033", verb="march", payload={"subject": "r_valoria"},
             via="off_spymaster")
     (sides, rows) = _rows_of(lambda: sides_of(w, a, "r_valoria", "a field"))

@@ -105,10 +105,10 @@ def _commanded_by_a_seat(w, pid, person):
 def test_d2_a_two_seat_lord_writes_to_a_seated_man_through_the_seat_that_commands_him():
     """B43.04 (H-615 part (1)): THE SEAT A WRIT IS FORMED THROUGH IS ONE THAT COMMANDS ITS ADDRESSEE. The built King of `build_realm(1)`
     holds `off_king` (the realm) and `off_duke_valorsmark` (the duchy), and the build tells him who sits in the seats he may dismiss
-    (`seed_command_knowledge`): `p_npc_008` (`off_parliamentary_clerk`) and `p_npc_009` (`off_lord_steward`), both on `terr_T1`, which the
-    Duke's seat may dismiss and the King's may not (`rung_above_same_faction`). His `issue` Candidates formed through `off_king` (`VIA`) name
-    neither man, those through `off_duke_valorsmark` name both, and each such pair is one the fold's command basis admits; the men sworn to
-    `off_king` are still offered through it (the sworn class is unchanged). RED with the filter reverted: the realm seat's writs name both men,
+    (`seed_command_knowledge`): `p_npc_035` (`off_guard_captain`), on `terr_T1`, sworn to nobody, whom the Duke's seat may dismiss and
+    the King's may not (`rung_above_same_faction`). His `issue` Candidates formed through `off_king` (`VIA`) do not
+    name him, those through `off_duke_valorsmark` do, and each such pair is one the fold's command basis admits; the men sworn to
+    `off_king` are still offered through it (the sworn class is unchanged). RED with the filter reverted: the realm seat's writs name him,
     and the fold refuses them at `clause:authority` (the seed-1 season's refused writs)."""
     w = build_realm(1)
     king = w.persons["p_npc_020"]
@@ -122,7 +122,8 @@ def test_d2_a_two_seat_lord_writes_to_a_seated_man_through_the_seat_that_command
                 pairs.add((c.operands.get("via"), c.operands["to"]))
     through = {s: {to for via, to in pairs if via == s} for s in ("off_king", "off_duke_valorsmark")}
     assert through["off_king"] and through["off_duke_valorsmark"], f"a seat formed no writ: the assertions below observe nothing {through}"
-    seated = {"p_npc_008", "p_npc_009"}
+    seated = {"p_npc_035"}     # v19 OFFICIALS: the steward and the clerk are sworn to him now, so the realm seat commands them
+    assert not any(t.kind == "oblige" and t.live and t.subject in seated and t.object == "off_king" for t in w.tenures)
     assert through["off_king"] & seated == set(), through["off_king"]
     assert seated <= through["off_duke_valorsmark"], through["off_duke_valorsmark"]
     assert all(world_q.commands(w, king.id, via, to) for via, to in pairs if to in seated), sorted(pairs)

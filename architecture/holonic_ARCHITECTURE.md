@@ -771,7 +771,7 @@ This is L3 completed. **Clause 3 is this document's addition and it closes a hol
 open.**
 
 > 1. A monotone counter exists **only per `(Person, axis)` where `axis` is on a closed registry.**
-> 2. **No resolver-side Query may aggregate per-person tallies across holders.**
+> 2. **No resolver-side Query may aggregate per-person tallies across holders.** Crowds may be counted by the creed they hold, a reading over crowd figures; nobody in play is told the count. ⚠ AMENDED 2026-12-28 (v19 part 10, DIVIDED TOWNS).
 > 3. ⊕ **An aggregate composes only over LIVE edges (`until == null`). Any Query monotone in the
 >    ENDED-edge set is a ratchet and is refused.**
 > 4. ONE EXCEPTION TO CLAUSE 2 (Jordan, J-4). `world_q.aggrieved_share(w, seat)` may compose, over

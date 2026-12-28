@@ -38,7 +38,7 @@ from .carriers import Office, Receipt, Tenure, in_custody
 # import-cycle instrument (`tests/valoria/test_import_cycle_game_state_npe.py`) reads a guarded
 # import as an edge like any other. The functions below take the `World` they are handed and name
 # its type as a string only.
-from .containment import ancestry, descendants, edges_all, edges_of, edges_to, ground_of, home_of, lives_in, parent_of
+from .containment import ancestry, descendants, edges_all, edges_of, edges_to, ground_of, home_of, home_of_one, lives_in, parent_of
 
 
 @dataclass(frozen=True)
@@ -855,6 +855,23 @@ def claim_titles(w: "World", seat: str) -> tuple:
     return tuple(o for o, x in w.offices.items() if x.faction == off.faction and o != seat)
 
 
+def quarrel_heir_of(w: "World", dead: str, against: str, seats: tuple) -> Optional[str]:
+    """AFTERMATH (v19): THE ONE PERSON WHO TAKES UP `dead`'s QUARREL, read while the edges still stand: kin in `estate_heir_order` (`heir_of`'s ranking), else whoever holds a title that may claim one of
+    `seats`, ties by id; never `against`. [ASSUMPTION; medium; Jordan to correct: one heir, not every claimant.]"""
+    rank = {role: i for i, role in enumerate(ESTATE_HEIR_ORDER)}
+    titles = {title for seat in seats for title in claim_titles(w, seat)}
+    fit = []
+    for p in w.persons.values():
+        if p.id in (dead, against) or p.is_cohort:
+            continue
+        kin = [rank[t.payload] for t in p.tenures if t.kind == "kin" and t.object == dead and t.live and t.payload in rank]
+        if kin:
+            fit.append((0, min(kin), p.id))
+        elif any(t.kind == "hold" and t.live and t.object in titles for t in p.tenures):
+            fit.append((1, 0, p.id))
+    return min(fit)[2] if fit else None
+
+
 def heir_of(w: "World", dead: str, obj: str) -> Optional[str]:
     """WHO INHERITS `obj` FROM `dead` (B37p.03, CP-T10-07, AM-F-02): the first living person, by `rosters.yaml: estate_heir_order`, among those who
     OWN a `kin` edge naming `dead` that closed AT HIS DEATH (`World.remove_person`'s cascade, the tick `World.estates` records); ties by id.
@@ -1121,6 +1138,15 @@ def provide_land_holder(reader: Callable) -> None:
     _land_holder = reader
 
 
+# WHOSE QUARREL THE DEAD LEAVE, HANDED IN (v19 AFTERMATH): `queries/person_q.py::strongest_wrong`, provided the same way by `queries/world_q.py`. Unprovided, a death records none.
+quarrel_reader: Optional[Callable] = None
+
+
+def provide_quarrel_reader(reader: Callable) -> None:
+    global quarrel_reader
+    quarrel_reader = reader
+
+
 def _church_reaches(w: "World", seat: Office, accused: Optional[str]) -> bool:
     """MAY THIS SEAT'S BENCH REACH `accused`, BY WHOSE LAND HE STANDS ON? Asks nothing of a seat of any authority but the church's, and nothing where
     no person is accused. Land nobody holds is in no faction's row, so it is not reached."""
@@ -1180,7 +1206,7 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
     """THE DETERMINATION BASIS, AS ONE PREDICATE: may `actor`, exercising
     `via`, open (or, for a restraint, close) a disposal edge on that seat that `party` owns -- bind
     `party` to the bench? (An `oblige` when no arrangement is declared; see `DISPOSABLE_KINDS`.)
-    `at`: where to take `party` to stand, for one who only asks which court his matter waits at while he is on a road (`petition_venue`), or who chooses now what to hear on the day he arrives (`hearings_before`); a judgment never gives it, and nobody is judged on a road (v17 M.D1).
+    `at`: where to take `party` to stand, for one who only asks which court his matter waits at while he is on a road (`petition_venue`), or who chooses now what to hear on the day he arrives (`hearings_before`); a judgment never gives it: away from a bench's ground, a man is judged only by a court of this season that listed him (v19 COURT).
 
     Four conjuncts, each the ONE owner of its rule (the fourth, v12 B24a.04, only where `row` -- the arrangement row the matter is docketed under, or the one
     the edge names (`Tenure.arranged_under`) -- is given; `None` is a computed matter, which docketed none):
@@ -1233,7 +1259,12 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
         return False
     if party is None or party == actor or party not in w.persons:
         return False
-    return seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) and sits_over(w, w.offices[via], at or home_of(w).get(party), party)
+    if not seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")):
+        return False
+    if sits_over(w, w.offices[via], at or home_of_one(w, party), party):
+        return True
+    # v19 COURT (CRT-064): a court of this season that listed them may rule them though they have left its ground (a Church seat's reach still asks whose land they stand on); that word of it reached them is the ruling's own precondition (`world_q._room_allows`)
+    return at is None and any(d.get("due_at") == w.tick and party in d.get("list", ()) and sits_over(w, w.offices[via], d.get("venue"), party) for d in w.dates.values())
 
 
 def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenure) -> bool:

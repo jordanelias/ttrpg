@@ -70,6 +70,8 @@ def due_day(date: dict) -> int:
 # last wrote to him, spend neither (R13, X5, X21). `SMALL`: a small thing said or asked. `SITTING`: done at a court somebody called. `ROAD`: a journey to another settlement, `days` its road (M.D1). `OWN`: his own business. These spend days alone.
 # `WORK` (M.D8): long work, more than one day's of something done at a place: it holds him there until its days are done (`state/carriers.py::Underway`).
 MET, WROTE, ORDER, REPLY, SMALL, SITTING, ROAD, OWN, WORK = "met", "wrote", "order", "reply", "small", "sitting", "road", "own", "work"
+# FORGERY: one of his five written pieces that stays in his hand (a forgery): counted with `WROTE`, sent to nobody, so no `LETTERS` member.
+DRAFT = "draft"
 LETTERS = (WROTE, ORDER, REPLY)                 # what is sent in writing
 
 
@@ -87,6 +89,7 @@ class Reach(NamedTuple):
     court: int = 0               # M.D6: the day of the court it is done at, where he has promised that court its days
     calls: bool = False          # it calls a court, which is one of his five meetings (M.D6) though the calling is written
     marches: bool = False       # it is an army's to somewhere else (M.D7): one of his five fights, and a road as well
+    shut: bool = False          # v19 COURT: it cannot be done now at all (a matter spoken to or ruled on away from its court), so it is not packed
 
     @property
     def leaves(self) -> bool:

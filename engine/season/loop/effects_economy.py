@@ -13,14 +13,14 @@ and the cross-file helpers this file's effects call (`_exercised_office`, `_obli
 from __future__ import annotations
 
 from ..data.verbs import VERB_TABLE          # v16 B38.84: `riot`'s band-keyed writes, read by `_eff_riot`
-from ..queries.world_q import ceiling, home_of, price_of, share, upkeep_of, works_for
+from ..queries.world_q import ceiling, home_of, price_of, share, upkeep_of, walls_between, works_for
 from ..state.carriers import Term
 from ..state.containment import descendants          # R01.motion/1 close: a riot at a seat wears a Site AT OR BENEATH its place (the built realm's seats sit on territories, its Sites on hearths and settlements)
 from ..state.gate import NO_CHANGE, Change, Subject, may_renew
 from ..trace_log import TRACE
 
 from .effects_shared import (_debit, _decline_amount, _exercised_office, _oblige_term, _operand, _scaled, _share, _shift, effect_for,
-                             whole_amount)
+                             short_of, whole_amount)
 
 
 @effect_for("work")
@@ -151,8 +151,8 @@ def _fall(w: "World", site, res: "Resolution | None" = None, *, ceil: bool = Fal
       * `× share`, the SAME commons `_rise` reads (`queries/world_q.py::share`): at a harbour forty stand
         at, one saboteur takes a fortieth of it. Multiply first, divide last, as `_rise` does.
       * `× f(degree)` (B12c.04) IS `rosters.yaml: task_fraction` read off `res.degree` through `effects_shared._share`, exactly as `_rise` reads it: one table,
-        no band named here. An act with no `res` -- `sabotage` folds flat until it joins `graded_tasks`, and `besiege`'s siege is no task and carries a `march`
-        band (`Invested`) that is not on the task ladder -- is taken whole (share 1), the identity it was.
+        no band named here. An act with no `res` -- `sabotage` folds flat until it joins `graded_tasks` -- is taken whole (share 1),
+        the identity it was.
 
     So one saboteur alone at a fabric brings it to 0 in one act, exactly as one hand alone raises it to
     its ceiling -- one formula, two signs (§0.06 S) [ASSUMPTION; medium; Jordan to correct; revert: a
@@ -275,6 +275,8 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     # would make an operand-less `transfer` a WELL-FORMED act about a granary nobody named (§0.05's
     # literal-in-a-body). Their two open values are fixtures with a register row and a sweep (`H-94`).
     # REFUSE/3: WHOSE STORE `from` IS was asked before this ran (`transfer`'s `keeps` conjunct, `world_q.keeps_store`), so no clause here.
+    if walls_between(w, _operand(a, "from"), _operand(a, "to")):
+        return short_of(a, "a siege's walls stand between the two stores")
     src = w.rungs.get(_operand(a, "from"))
     dst = w.rungs.get(_operand(a, "to"))
     kind, amount = _operand(a, "kind"), _operand(a, "amount")
@@ -337,6 +339,8 @@ def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     equal amounts it moves nothing, and at unequal ones it is a `transfer` of the difference
     wearing an exchange's name; and (B12c.16) a priced return that is 0 or that the other side cannot cover, and a band `exchange_terms` names no terms for. Whether each side's store
     covers its side is the precondition's (the row's two `scalar_threshold` conjuncts); `price_of` raises for a kind with no `price_base` row, which the load now refuses (every matter kind has one)."""
+    if walls_between(w, _operand(a, "from"), _operand(a, "to")):
+        return short_of(a, "a siege's walls stand between the two stores")
     src = w.rungs.get(_operand(a, "from"))
     dst = w.rungs.get(_operand(a, "to"))
     kind, amount = _operand(a, "kind"), _operand(a, "amount")
@@ -407,7 +411,8 @@ def _renewals(w: "World", a: "Act", src: str, dst: str, amount) -> list:
          should read `home_of` or `residence_of` (`hole_register.yaml` H-174), and whether it
          should still cite the larder as its reason once it does.
     Then it renews, of that seat's live `oblige` edges carrying a term whose subject is present at
-    the receiving rung, as many as the amount covers at `upkeep_of(seat)` apiece (`0`: all of them),
+    the receiving rung, those of as many OBLIGEES as the amount covers at `upkeep_of(seat)` apiece
+    (`0`: all of them; v19 COURT: a man may hold a sentence beside his oath, and is one man to pay),
     SOONEST-MATURING FIRST, ties by edge id -- the man about to lapse is paid first, and the order
     is a rule, not an accident of the store. Each new term runs `oblige_term` seasons ON FROM WHERE
     THE OLD ONE STOOD (so paying early buys the next term; it is not lost), and is `declared_by`
@@ -448,5 +453,6 @@ def _renewals(w: "World", a: "Act", src: str, dst: str, amount) -> list:
                   and t.term is not None and homes.get(t.subject) == dst),
                  key=lambda t: (t.term.matures_at, t.id))
     each = upkeep_of(w, seat.id)
-    covered = len(due) if each == 0 else min(len(due), amount // each)
-    return [(t, Term(t.term.matures_at + n, a.id)) for t in due[:covered]]
+    men = list(dict.fromkeys(t.subject for t in due))            # in the order their soonest edge matures
+    paid = set(men if each == 0 else men[:amount // each])
+    return [(t, Term(t.term.matures_at + n, a.id)) for t in due if t.subject in paid]

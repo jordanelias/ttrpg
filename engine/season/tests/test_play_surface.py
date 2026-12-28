@@ -766,7 +766,7 @@ def test_a_court_he_is_called_to_is_on_his_calendar_from_the_day_he_hears_and_st
 
 KING = "p_npc_020"
 #: One done at a meeting, one the rules turn away, one long work: the three picks of the scripted seat.
-CHOSEN = (("confer", "off_knight_of_the_peace"), ("surrender", "terr_T14"), ("research", "works_hearth_auerheim"))
+CHOSEN = (("confer", "off_knight_of_the_peace"), ("tie", "p_npc_052"), ("research", "works_hearth_auerheim"))
 
 
 class _Seat:
@@ -818,7 +818,7 @@ def test_a_scripted_seat_reads_what_became_of_all_three_picks(seat_run):
     fates = {(f["verb"], f["about"][0]): f for f in second["fates"]}
     ran, refused, waits = (fates[k] for k in CHOSEN)
     assert ran["fate"] == "ran" and ran["why"]["outcomes"], ran
-    assert refused["fate"] == "refused" and refused["why"]["outcomes"][0]["kind"] == "surrender.refused", refused
+    assert refused["fate"] == "refused" and refused["why"]["outcomes"][0]["kind"] == "tie.refused", refused
     assert waits["fate"] == "waited" and waits["why"]["reason"] == "under_way", waits
     told = [(f["verb"], f["about"][0]) for m in seat_run.deliberations()[1:] for f in m["fates"] if f["fate"] != "waited"]
     assert len(told) == len(set(told)), "a thing that is over is told once"
@@ -839,8 +839,25 @@ def test_the_account_and_the_sheet_are_data_with_keys(seat_run):
 def test_the_first_page_is_answers_then_folds_and_holds_every_row_once(seat_run):
     msg = seat_run.deliberations()[0]
     page = msg["page"]
-    shown = [*page["answers"], *(i for f in page["folds"] for i in f["rows"])]
-    assert sorted(shown) == [r["index"] for r in msg["offer"]["rows"]]
+    rows = msg["offer"]["rows"]
+    lines = [*page["answers"], *(l for f in page["folds"] for l in f["lines"])]
+    assert sorted(i for l in lines for i in l["rows"]) == [r["index"] for r in rows]
+    # v19 OFFERS: one line an act, its offices best odds first, what differs between them said; no pledge to his own post; a "cannot" only where no row is open
+    act = lambda i: (rows[i]["candidate"]["verb"], rows[i]["candidate"]["subject"], str(sorted((k, str(x)) for k, x in rows[i]["candidate"]["operands"].items() if k not in ("via", "issuer_seat", "effort") and not (k == "from" and "via" in rows[i]["candidate"]["operands"]))))
+    assert len({act(l["rows"][0]) for l in lines}) == len(lines) and all(len({act(i) for i in l["rows"]}) == 1 for l in lines)
+    several = [l for l in lines if len(l["rows"]) > 1]
+    assert several and all("via" in l["differs"] for l in several)
+    for l in several:
+        odds = [-1.0 if rows[i]["odds"] is None else rows[i]["odds"] for i in l["rows"]]
+        assert odds == sorted(odds, reverse=True)
+    mine = {t[1] for t in msg["situation"]["holdings"] if t[0] == "hold"}
+    assert mine and not [r for r in rows if r["candidate"]["verb"] == "oblige" and r["candidate"]["subject"] in mine]
+    seen = 0
+    for m in seat_run.deliberations():
+        open_on = {(r["candidate"]["verb"], r["candidate"]["subject"]) for r in m["offer"]["rows"]}
+        assert all((v, x) not in open_on and why for v, x, why in m["page"]["cannot"])
+        seen += len(m["page"]["cannot"])
+    assert seen
     assert len(page["answers"]) + len(page["folds"]) <= 60 < len(msg["offer"]["rows"])
     assert {f["by"] for f in page["folds"]} >= {"person", "place"}
 
@@ -867,9 +884,11 @@ def test_the_endings_a_run_seldom_shows_are_each_told_as_what_they_were(monkeypa
 
     acts = {a.id: a for a in (act("a1", "survey", "lost"), act("a2", "march", "shut"), act("a3", "comply", "order", **{PUT_OFF: True}))}
     log = [event("e1", "a1", "survey.failed", "Failure"), event("e2", "a2", "march.declared", "Declared"), event("e3", "a2", "march.refused"),
-           event("e4", "a3", "compliance.deferred"), event("e5", "e3", "claim.deposited", changes=[SimpleNamespace(subject="c1")])]
+           event("e4", "a3", "compliance.deferred"), event("e5", "e3", "claim.deposited", changes=[SimpleNamespace(subject="c1")]),
+           event("e5a", "e1", "claim.deposited", changes=[SimpleNamespace(subject="c2")])]
     w = SimpleNamespace(log=log, acts=acts, booked=[], records={}, dates={}, class_of=lambda x: None)
-    p = SimpleNamespace(id="me", under_way=None, ledger=[SimpleNamespace(id="c1", subject="shut", predicate="march.refused", value=True, when=0, lap=1, teller=None, doer=None)])
+    p = SimpleNamespace(id="me", under_way=None, ledger=[SimpleNamespace(id="c1", subject="shut", predicate="march.refused", value=True, when=0, lap=1, teller=None, doer=None),
+                                                   SimpleNamespace(id="c2", subject="lost", predicate="survey.failed", value=True, when=0, lap=1, teller=None, doer=None)])
     picks = tuple(PS.plan_key(a.verb, "lost" if a.id == "a1" else "shut" if a.id == "a2" else "order", a.payload) for a in acts.values())
     begun = PS.plan_key("found", "works", {"subject": "works"})
     kept = PS.noted(w, p, None, PS.Kept(picks=picks, watch=(*picks, begun)), (0, 1, 1))
@@ -877,6 +896,8 @@ def test_the_endings_a_run_seldom_shows_are_each_told_as_what_they_were(monkeypa
     assert got["survey"][0] == "ran" and got["survey"][1]["outcomes"] == ({"kind": "survey.failed", "degree": "Failure"},)
     assert got["march"][0] == "refused" and got["march"][1]["outcomes"] == ({"kind": "march.refused", "heard": (("shut", "march.refused", True),),
                                                                           "short": (None, "clause:nothing it could change", False)},)
+    deaf = PS.noted(w, SimpleNamespace(id="me", under_way=None, ledger=[]), None, PS.Kept(picks=picks), (0, 1, 1))
+    assert {r["verb"]: (r["fate"], r["why"]) for r in PS.fates(deaf)}["survey"] == ("ran", {"outcomes": ()})
     assert got["comply"] == ("waited", {"reason": "put_off"}) and "comply" not in {k[0] for k in kept.watch}
     assert got["found"] == ("gone", {"reason": "broken_off"})
 
@@ -902,3 +923,26 @@ def test_the_barriers_one_reading_asks_everyone_what_a_plain_reading_asks_them()
         assert w.kept, "nothing was read once: this compared two plain readings"
     assert w.kept is None
     assert any(q.referents for qs in plain.values() for q in qs)
+
+
+def test_what_is_put_to_him_waits_whether_or_not_a_row_answers_it():
+    """v19 WAITING (D8 a): a plea on his question waits on him and stops the days once, with or without a row that answers it; a writ on the question is not by itself a thing put to him."""
+    from ..harness import play_surface as PS
+    from .test_letters import DUKE, _world
+    w = _world()
+    p = w.persons[DUKE]
+    asked = PS.asked_of((SimpleNamespace(occasions=(("short_town", "petition_held"), ("some_writ", "writ"))),) * 2)
+    assert asked == (("petition_held", "short_town"),), asked
+    blank = SimpleNamespace(rows=())
+    early = PS.noted(w, p, blank, PS.Kept(), (0, 19, 36), asked)
+    assert early.asks == asked and (PS.ASKS, asked[0]) in PS.stop_reasons(p, early, None)
+    assert (PS.ASKS, asked[0]) not in PS.stop_reasons(p, early, early)
+    row = SimpleNamespace(candidate=SimpleNamespace(verb="transfer", subject="short_town"), reach=SimpleNamespace(form="met"))
+    assert PS.answers_him(row, asked) == asked[0]
+    # a reply owed about the same thing is no second entry, and does not hide the plea
+    reply = SimpleNamespace(candidate=SimpleNamespace(verb="tell", subject="short_town", operands={}), reach=SimpleNamespace(form="reply", other="p_low"))
+    assert PS.noted(w, p, SimpleNamespace(rows=()), early, (0, 37, 54), asked).asks == asked
+    # one paper and what it says are one thing
+    paper = {"the_paper": SimpleNamespace(subject_matter={"terms": "the_terms"})}
+    held = SimpleNamespace(occasions=(("the_terms", "terms_held"), ("the_paper", "terms_held")))
+    assert PS.asked_of((held,), paper) == (("terms_held", "the_terms"),)

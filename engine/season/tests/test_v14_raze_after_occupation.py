@@ -7,6 +7,10 @@ from __future__ import annotations
 from engine.season.boot.realm import build_realm
 
 from .test_in12_raze import SEAT, TOWN, _occupy, _raze
+import pytest
+from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 
 def _fold(w, band):
