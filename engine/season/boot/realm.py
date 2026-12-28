@@ -26,7 +26,7 @@ from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
 from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, holds_self_key, known_persons
-from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
+from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_province, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for, works_plans
@@ -744,7 +744,7 @@ def _temperament_of(w, place, who: str, pid: str, vector_of) -> dict:
     with no `cohorts.yaml: temperaments` row is refused, not left uniform. The one owner of that lookup for cohorts and guards."""
     if vector_of is None:
         return {}
-    terr = territory_id_of(enclosing_territory(w, place))
+    terr = territory_id_of(enclosing_province(w, place))
     if terr not in vector_of:
         raise Unspecified(
             f"{who} {pid!r} lives in the territory {terr!r}, which `cohorts.yaml: temperaments` has no row for",

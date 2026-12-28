@@ -199,7 +199,7 @@ def _broken_near(w: "World") -> tuple:
     `A-40`'s one reading of *who is beside a hole in the fabric*: the pull (`_lattice_strain`, B12a.63) and the break's draw (`_rupture_rows`, B12a.64)
     both read it here, so the two cannot disagree about which Sites are strained. A Site with no territory above it has no neighbour."""
     borders = adjacent_territories()
-    where = {sid: world_q.enclosing_territory(w, w.sites[sid].rung) for sid in sorted(w.sites)}
+    where = {sid: world_q.enclosing_province(w, w.sites[sid].rung) for sid in sorted(w.sites)}
     by_terr: dict = {}
     for sid, t in where.items():
         if t is not None:
@@ -220,7 +220,7 @@ def _lattice_strain(w: "World", scale: int) -> dict:
     id: the extra wear this season}`, which the wear loop below adds to the Site's kind's rate. ONE
     RULE, NO SOURCE AND NO SCALAR: ONLY A BROKEN SITE PULLS (A-40; `16_PESSIMIST_WR_B` edit 1). A Site
     with a BROKEN Site (condition 0, a hole in the fabric) in its own territory or a bordering one
-    (`world_q.enclosing_territory`, `data/geography.py::adjacent_territories`) loses
+    (`world_q.enclosing_province`, `data/geography.py::adjacent_territories`) loses
     `lattice_coupling / condition_scale` of its condition, the whole of it being the gap down to 0.
     Strain flows from what is broken, so it has a source and a direction and stops when the source is
     mended; ordinary uneven wear propagates nothing, and a realm with nothing broken couples nothing.
@@ -629,7 +629,7 @@ def _stores_above_two_seasons(w: "World", rid: str, seen: dict) -> bool:
 def _borders_broken_site(w: "World", rid: str, seen: dict) -> bool:
     """A territory next to one holding a broken Site, `_broken_near`'s reading of broken (`condition <= 0`, which a works not yet raised also reads)."""
     near = adjacent_territories().get(rid, frozenset())
-    return any(s.condition <= 0 and world_q.enclosing_territory(w, s.rung) in near for s in w.sites.values())
+    return any(s.condition <= 0 and world_q.enclosing_province(w, s.rung) in near for s in w.sites.values())
 
 
 def _coming_harvest(w: "World") -> int:
@@ -640,7 +640,7 @@ def _coming_harvest(w: "World") -> int:
 #: `data/tensions.py::CONDITIONS`, each read of the world. `None` is no condition.
 PLACE_CONDITIONS = {
     None: lambda w, rid, seen: True,
-    "not_poor_year": lambda w, rid, seen: world_q.season_spell(w, world_q.enclosing_territory(w, rid), _coming_harvest(w)) <= 0,      # the harvest a drought would reach
+    "not_poor_year": lambda w, rid, seen: world_q.season_spell(w, world_q.enclosing_province(w, rid), _coming_harvest(w)) <= 0,      # the harvest a drought would reach
     "stores_above_two_seasons": _stores_above_two_seasons,
     "hungry_and_lived_in": _hungry_and_lived_in,
     "borders_broken_site": _borders_broken_site,
@@ -832,7 +832,7 @@ def draw_cards(w: "World", token: Token) -> list:
         allowed: dict = {}                       # card id -> (card, the places it may fall this season)
         for card in sorted((c for c in deck if c.family == family and c.id not in resting), key=lambda c: c.id):
             places = [p for p in _places_for(w, card, seen)
-                      if used.get(world_q.enclosing_territory(w, p) or p, 0) < per_territory and (card.id, p) not in recent]
+                      if used.get(world_q.enclosing_province(w, p) or p, 0) < per_territory and (card.id, p) not in recent]
             if places:
                 allowed[card.id] = card, places
         if not allowed:
@@ -840,7 +840,7 @@ def draw_cards(w: "World", token: Token) -> list:
         cid = max(sorted(allowed), key=lambda c: keyed(c, f"card:{family}").random())
         card, places = allowed[cid]
         place = max(sorted(places), key=lambda p: keyed(p, f"card_place:{cid}").random())
-        ground = world_q.enclosing_territory(w, place) or place
+        ground = world_q.enclosing_province(w, place) or place
         used[ground] = used.get(ground, 0) + 1
         kind = (tensions_data.CARD_SPELL if card.spells else
                 tensions_data.CARD_SPREAD if card.scale == "territory" and card.learns == "place" else tensions_data.CARD_DRAWN)
@@ -1424,7 +1424,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             continue
         produced, credited = yielded[rid]
         prior_y = w.last_emission_of("yield.taken", rid)
-        ground = world_q.enclosing_territory(w, rid)
+        ground = world_q.enclosing_province(w, rid)
         # A harvest a drought made poorer says so: the card is a cause of the grown yield (`world_q.drought_on`).
         dry = world_q.drought_on(w, ground, w.tick) if ground and world_q.GROWN_KINDS & produced.keys() else None
         w.write("yield", token,

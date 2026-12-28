@@ -103,7 +103,7 @@ def natural_shocks(w) -> frozenset:
     low = {b for b, f in factors.items() if f == min(factors.values())} if len(set(factors.values())) > 1 else set()
     if not low:
         return frozenset()
-    seen = {(world_q.enclosing_territory(w, o.subject), e.emitted_at)
+    seen = {(world_q.enclosing_province(w, o.subject), e.emitted_at)
             for e in w.log for o in e.observed
             if str(o.predicate).partition(":")[0] == SHORTFALL_PREDICATE
             and o.subject in w.rungs and w.rungs[o.subject].kind == "settlement"}
