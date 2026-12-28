@@ -34,7 +34,7 @@ from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an accou
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE, WISH_STEM)
-from ..data.verbs import EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
+from ..data.verbs import CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
 from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
@@ -1776,6 +1776,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
             dc = Claim(H(w.world_seed, w.tick, pid, f"{tag}:{e.id}"), pid, challenged, kind, True, w.tick,
                        CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], held, "own", e.day, doer=pid if pid == challenged else None)
             _deposit(p, dc, e)
+            if kind == world_q.CHALLENGE_DECLINED_KIND:     # v19 DUELS (DUEL-009): and WHICH call-out is over, so another to the same man still stands
+                _deposit(p, replace(dc, id=H(w.world_seed, w.tick, pid, f"over:{e.id}:{rec.id}"), subject=rec.id, predicate=CHALLENGE_OVER), e)
     # ED-FA-0059: AN ORDER RUN OUT UNANSWERED IS WITHHELD IN THE EYES OF WHO GAVE IT (`world_q.order_ignored_by`) -- a claim in his ledger alone, so `person_q.suspicions` counts silence as it
     # counts an open refusal, and nobody else learns of it. Once per writ: he holds no such claim already. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
     for e in (x for x in events if x.kind == world_q.STAGE_MATURED_KIND):

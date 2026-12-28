@@ -48,7 +48,7 @@ from ..data.verbs import (
 )
 from ..data.verbs import QUANTITY_STEMS, WISH_STEM       # v17 NEWS/2: what an utterance at a need can wish
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND, PLEDGE_SOURCED   # v12 B25.14: the topic an interview carries; the asked question's fan
-from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06 step 4: what ends a held challenge's liveness (`holds_own_document`)
+from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_OVER   # B28.06 step 4: what ends a held challenge's liveness (`holds_own_document`)
 from ..gaps import Forbidden, Unspecified
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
@@ -1834,17 +1834,14 @@ def _challenge_answered(p: Person, read: Claim, said: dict, window: Optional[tup
     """IS THE HELD DOCUMENT `p` READ AS `read` (a `content:<kind>` claim) AN ANSWERED CHALLENGE, by his own ledger (`holds_own_document`'s B28.06
     step 4)? `False` for any other kind: only a challenge is answered.
 
-    LIMIT (Phase 3 review): a `challenge.declined` claim is about the challenged MAN, not the Record (the plan's deposit: doer the challenged), so declining one challenge
-    read after another's first read also reads a second open challenge to him as answered. One live challenge per pair is the usual case; a Record id on the claim would close it."""
+    Each claim read names the Record, so declining one man's challenge leaves another's standing (v19 DUELS, DUEL-009)."""
     if content_kind(read) != CHALLENGE_KIND:
         return False
-    to = set(addressees_of(said))
     first = min(c.when for c in p.ledger if c.subject == read.subject and content_kind(c) == CHALLENGE_KIND)
     if window is not None and window[0] > first + window[1]:
         return True
     # WAR/1: A CALL-OUT LAUGHED OFF (`challenge.failed`) IS CLOSED TO ITS HOLDER -- it reads declined to no one, so without this he would call out nobody again.
-    return any((c.subject == read.subject and (c.predicate in CHALLENGE_ANSWER_KINDS or c.predicate == "challenge.failed"))
-               or (c.predicate == CHALLENGE_DECLINED_KIND and c.subject in to and c.when > first) for c in p.ledger)
+    return any(c.subject == read.subject and (c.predicate in CHALLENGE_ANSWER_KINDS or c.predicate in ("challenge.failed", CHALLENGE_OVER)) for c in p.ledger)
 
 
 def _from_shortfall_claim(p: Person, q: "Question", name: str, subject=None):
