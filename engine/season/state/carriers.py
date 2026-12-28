@@ -765,7 +765,7 @@ class Scene:
     @property
     def met(self) -> int:
         """v17 M.C: the meetings it spends of the five its actor may start: one, however much is done in it, where any act of it is one (`Act.form`), else none."""
-        return int(any(a.form == MET for a in self.acts) and any(VERB_TABLE[a.verb].scene for a in self.acts))
+        return int(any(a.form == MET and VERB_TABLE[a.verb].scene for a in self.acts))
 
     @property
     def talk(self) -> int:

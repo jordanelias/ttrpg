@@ -246,8 +246,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # DECIDING A PERSON'S OPTIONS, which is L1. Over-budget is the CALLER'S defect.
         if met > b or wrote > b.wrote or talk > b.talks:
             raise Forbidden(
-                f"{p.id} returned {len(chosen)} scenes, {met} meetings and {wrote} written pieces, against a budget of "
-                f"{int(b)} and {b.wrote}", "S26.3",
+                f"{p.id} returned {len(chosen)} scenes, {met} of the five, {talk} small meetings and {wrote} written pieces, against a budget of "
+                f"{int(b)}, {b.talks} and {b.wrote}", "S26.3",
                 needs="`choose` is bounded by budget(person, view) -- the PERSON chooses what to leave undone",
                 law="S26.3, re-stated in scenes per Jordan's 2026-09-02 ruling -- at one scene NOBODY EVER CHOOSES WHAT TO LEAVE UNDONE; the budget exists to create triage. An engine that silently discards the tail has made the choice itself")
         # ⚠ A SEPARATE FAILURE, DELIBERATELY. `PLAN.md` `W17` item 3: the two propositions are
@@ -423,8 +423,8 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
         else:                               # nothing has happened but the asking, which took the day
             spent = sc.spends
             sc.acts, sc.days = [next(a for a in sc.acts if a.form == MET)], 1
-            for form, n in spent.items():
-                self._spent[sc.actor, form] -= n - sc.spends.get(form, 0)       # what was to be done beside the asking was not done
+            for form in {*spent, *sc.spends}:       # what was to be done beside the asking was not done, and without it a scene may be a small meeting again
+                self._spent[sc.actor, form] = self._spent.get((sc.actor, form), 0) - spent.get(form, 0) + sc.spends.get(form, 0)
         for a in sc.acts:
             a.day = sc.day
 

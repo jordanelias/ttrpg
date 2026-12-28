@@ -41,7 +41,7 @@ def test_a_duke_hears_four_in_a_day_and_a_man_with_no_office_one():
     w = _town()
     r, days = _call(w, DUKE, CALLERS)
     assert days == [1, 1, 1, 1, 2] and not r.events(APPROACH_DEFERRED)
-    assert (DUKE, "met") not in r.d._spent and r.left[DUKE, 0, 1] == 5, "his own five do not grow or shrink"
+    assert (DUKE, "talk") not in r.d._spent and r.left[DUKE, 0, 1] == 5, "his own five do not grow or shrink"
     w = _town("p_mid")
     _r, days = _call(w, "p_mid", ("p_low", "p_other", "p_c4"))
     assert days == [1, 2, 3]

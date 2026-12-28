@@ -170,7 +170,7 @@ rows:
     owner:     "params"
     grade:     "assumption"
     default:   "`5`; **swept 2·5·9 — the count verdict flips, which is the finding**"
-    site:      "Fixtures scene_budget, read by `loop/deliberate.py::deliberate` — the integer `budget` starts from, before the person's own modifiers (H-70). The count of rounds a season runs is a different fixture since 2026-12-24, `season_laps` (H-124)."
+    site:      "Fixtures small_meetings (v19 FREE WORDS, ED-SC-0104: the small meetings counted apart from the five, 5 -- Jordan to correct) and Fixtures scene_budget, read by `loop/deliberate.py::deliberate` — the integer `budget` starts from, before the person's own modifiers (H-70). The count of rounds a season runs is a different fixture since 2026-12-24, `season_laps` (H-124)."
     sweep:     [2, 5, 9]
     unblocks:  "DELIBERATE"
     cite:      "v17 M.C (R11): THE FIVE ARE THE MEETINGS AND FIGHTS A PERSON MAY START; a written piece spends another five (`written_budget`, H-2322) and everything else its days. | `A31` sweeps this and `season_laps` together, so its count still tracks the number. NAMED BY `W9` CHECK 3. The band `~5` is RULED (#353 §26.3) and Jordan ruled the UNIT on 2026-09-02 — 5 SCENES per character per season — so the integer is not open in the way the empty `site:` implied; what stays open is that a band is not an integer, and `A31` sweeps it because every count verdict moves with the integer chosen. The sweep `2 / 5 / 9` is V2's own, recovered from its `default` cell by `W0`'s transcription."

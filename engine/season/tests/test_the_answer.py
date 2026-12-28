@@ -134,7 +134,7 @@ def test_a_meeting_put_off_from_the_last_stretch_is_held_next_season_and_is_stat
     r = Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 18) if pid == B else []) if (w.tick, lap) == (0, 4) else []).season()
     b, = w.booked
     assert (b["season"], b["day"], b["asker"], b["asked"]) == (1, 1, A, B)
-    assert r.d._spent.get((A, "met"), 0) == 0
+    assert r.d._spent.get((A, "talk"), 0) == 0
     told = w.content_hash()
     back = decode(encode(w), w.fixtures).world
     assert canonical(back.booked) == canonical(w.booked), "it is saved with the world"
@@ -177,7 +177,7 @@ def test_a_promised_meeting_lapses_when_one_of_them_cannot_be_met_and_the_other_
         r.d.fall_due = between
         r.season()
         gone, = r.events(APPROACH_LAPSED)
-        assert gone.day == 19 and not w.booked and r.d._spent.get((A, "met"), 0) == 0, how
+        assert gone.day == 19 and not w.booked and r.d._spent.get((A, "talk"), 0) == 0, how
         assert [c.value for c in w.persons[B if missing == A else A].ledger if (c.subject, c.predicate) == (missing, APPROACH_LAPSED) and c.value is not True] == [why], how
 
 
@@ -347,3 +347,16 @@ def test_a_meeting_put_off_keeps_why_he_set_out_through_a_save(load):
     held, = [a for a in w.acts if a.verb == "tie" and w.acts.scene_of(a.id) is not None and w.acts.scene_of(a.id).asked.said == YES]
     sc = w.acts.scene_of(held.id)
     assert (sc.occasion, sc.forgone) == (why, (("tie", B, 1.0),))
+
+
+@pytest.mark.parametrize("said", [NO, LATER])
+def test_a_plot_joined_to_a_friendship_gives_its_scene_back_when_he_is_not_seen(said):
+    """v19 FREE WORDS: a plot joining a small meeting makes it a scene; refused or put off, what is left is the friendship, which spends a small meeting and no scene."""
+    w = _town()
+    plot = Act("a_plot", A, "conspire", payload={"subject": "p_high", "to": B})
+    r = Run(w, lambda pid, lap: [Scene("s_two", A, [_tie(A, B), plot])] if (pid, lap) == (A, 0) else [], lambda pid, act: said).season()
+    assert all(n >= 0 for n in r.d._spent.values()), r.d._spent
+    if said == NO:
+        assert r.d._spent.get((A, "met"), 0) == 0 == r.d._spent.get((A, "talk"), 0), r.d._spent      # not seen: neither is spent
+    else:
+        assert r.d._spent.get((A, "met"), 0) == 1, r.d._spent      # put to another day of this season, held then with its plot
