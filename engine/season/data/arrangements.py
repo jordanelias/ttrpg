@@ -52,7 +52,7 @@ from ..queries.inputs import SIDES   # the stdlib-only record leaf: it imports n
 from . import files
 from .rosters import (
     AUTHORITIES, DEGREE_BANDS, DEGREE_STEP, DIFFICULTY_LEVELS, DISPOSAL_WRITES, ERA_CONDITIONS, GROUNDS, ISSUE_RUNGS, LADDERS, MATTERS,
-    PROCEEDING_FAULTS, PROCEEDING_MOVES, REMIT_ACTS, TENURE_KINDS, in_tenths, is_number, load_yaml, roster,
+    PROCEEDING_FAULTS, PROCEEDING_MOVES, REMIT_ACTS, RESTRAINT_KINDS, TENURE_KINDS, in_tenths, is_number, load_yaml, roster,
 )
 
 
@@ -448,6 +448,25 @@ def kind_at(row: dict, band: str | None = None) -> str | None:
     band. The ONE reader of a kind by band; a caller that asks a row for one kind before any roll reads `row["disposes"]`."""
     band = band or "Success"                      # a hand-built call with no contest (`band` None) takes the row's `Success` entry; the literal lives here because no `loop/effects_*.py` may name a band (`test_task_draw.py::test_no_effect_names_a_band`)
     return row["disposes_by_band"].get(band) if row["disposes_by_band"] else row["disposes"]
+
+
+#: THE KINDS A SENTENCE MAY STAND IN FOR: a row disposing one of these gives a verdict on a person, where `yield`, `none`, `hold` and `Record` dispose of something else.
+_VERDICT_KINDS = RESTRAINT_KINDS | {"oblige"}
+#: THE ONE DISPOSAL WRITE THE FOLD PERFORMS ITSELF (v19 SENTENCE): a `Record` row's band listing it holds the matter over instead of disposing.
+_ADJOURNS = "docket:adjourned"
+
+
+def sentenced(row: dict, kind: str | None) -> dict:
+    """v19 SENTENCE -- THE ROW AS IT DISPOSES OF THIS CHARGE: a verdict's row with the sentence `kind` (`data/content.py::sentence_kind`) for what it disposes at every band; `row` itself where the
+    list gives no sentence (`None`, `"none"`) or the row gives no verdict on a person. What the fold opens, the card shows and the act is weighed by all read the row this returns."""
+    if kind not in _VERDICT_KINDS or not kinds_of(row) <= _VERDICT_KINDS:
+        return row
+    return {**row, "disposes": kind, "disposes_by_band": {}}
+
+
+def adjourns(kind: str, band: str) -> bool:
+    """Does the `disposal:` row of `kind` hold a matter over at `band`."""
+    return _ADJOURNS in DISPOSAL.get(kind, {}).get(band, ())
 
 
 def kinds_of(row: dict) -> frozenset:

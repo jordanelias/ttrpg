@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: v19 SENTENCE, the sentence fits the charge (2026-12-28)
+        added: 8
+        behaviour: >-
+          a verdict opens the sentence of the offence charged; custody on one the judge is not with is a warrant; a sentence of service orders the man and leaves them free to swear; the gravest wrong held is charged; an accepted challenge's wound is no wrong; a charge bears on its offence's tag; a church court is not named for a wrong it gives no sentence for; a plea ruled on waits on the judge no longer
       - batch: a store is sent from the seat (2026-12-28)
         added: 1
         behaviour: >-
@@ -50,6 +54,14 @@ lanes:
         added: 3
         behaviour: >-
           the chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing; a claim and a fight name the right doer
+      - batch: v19 SENTENCE, no filing out of reach (2026-12-28)
+        added: 1
+        behaviour: >-
+          a case is offered only against a person the filer's bench can hear
+      - batch: v19 SENTENCE, the bringer may speak (2026-12-28)
+        added: 1
+        behaviour: >-
+          whoever brought a case against a fellow officer may speak for it at its sitting (ED-SC-0105)
       - batch: v19 OFFICIALS (2026-12-27)
         added: 8
         behaviour: >-
