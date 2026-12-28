@@ -60,7 +60,7 @@ The text is `proposals/2026-12-27-content-master/05_proposal.md`; its order stan
 the neighbours are seen to keep or break (SENTENCE); then death, as an order somebody must carry out and may refuse
 (PENALTIES). No calendar of feasts, no sanctuary for now.
 
-**Not written or built:** a new strife card; a mechanism for martyrs, caste, honour, charity or debt; a ninth question
+**Not written or built** (new strife cards were ruled in on 28 December, `ED-WR-0123`, part 13)**:** a mechanism for martyrs, caste, honour, charity or debt; a ninth question
 before step 1's run has passed; LAWS' example "no rite outside a church" stands only with the act above.
 
 ---
