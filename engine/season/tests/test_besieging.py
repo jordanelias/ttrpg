@@ -53,6 +53,7 @@ def test_a_town_shut_in_goes_hungry_and_its_holder_may_yield_after_a_season():
     may give it up, and the siege is over."""
     w, d = _world()
     walls = [s.condition for s in world_q.garrison_sites(w, HAF_TOWN)]
+    w.rungs[w.offices[DUKE_SEAT].rung].stores["grain"] = 100000          # the besiegers are fed throughout: a hungry army goes home
     assert _field_factor(w, HAF_TOWN) == 1.0
     assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
     assert _field_factor(w, HAF_TOWN) == 0

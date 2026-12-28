@@ -1426,10 +1426,6 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
         # The debit is the module's (`SubsistOutcome.larder_after`: changed rungs only, each take
         # already capped at what was there); the write and its `observed=` are these.
         after = larder_after.get(rid)
-        # AN EMPTY STORE THAT IS NEEDED IS NEWS (v19; ruled by the coordinator): hunger is when a lord would ask, so a store holding nothing, that nothing else writes this season, is written at nothing and reports its need.
-        kind = w.fixtures.get("default_store_kind")
-        if not after and rid not in yielded and stock_mode != "off" and not (r.stores or {}).get(kind) and _need(w, rid, kind) > 0:
-            after = {kind: 0}
         if after:
             prior = w.last_emission_of("stores.changed", rid)
             # `observed=`: the shortfall this draw left at `rid` if it ran dry here (`19d`,
