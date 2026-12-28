@@ -2237,7 +2237,7 @@ def crowd_side(w: World, p: Person) -> Optional[str]:
     on what it has heard (`heard_for`), judged by ITS OWN CREED: how far it stands for each side a power's poles take (`person_q.conviction_stand`, so an intensity below the scale's
     midpoint stands AGAINST). It takes up the heard power its creed leans furthest toward, and drops one it has heard of that its creed leans against. A power that stands on no
     creed moves nobody. LIMITS: only a power's own creed is heard today, so nothing said AGAINST a power reaches this (ARGUMENT's questions can); a power's poles add, as
-    in `opinion_of`, so disliking the old faith alone can carry a crowd to the Church. [ASSUMPTION; medium; Jordan to correct]"""
+    in `opinion_of`, so disliking the old faith alone can carry a crowd to the Church. Since a holder with no creed leans nobody, a crowd a creed has carried off cannot be argued back by its holder. [ASSUMPTION; medium; Jordan to correct]"""
     side = cohort_sides().get(p.id)
     leans = {f: ltr_sum(sign * conviction_stand(p, a) for a, sign in poles) for f, poles in heard_for(w, p)}
     for f in sorted(leans):
