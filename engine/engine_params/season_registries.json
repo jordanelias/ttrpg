@@ -543,41 +543,29 @@
         },
         "oblige": {
           "Overwhelming": [
-            "tenure:oblige",
             "regard+",
             "precedent"
           ],
           "Success": [
-            "tenure:oblige",
             "regard+"
           ],
-          "Partial": [
-            "docket:adjourned"
-          ],
+          "Partial": [],
           "Failure": [
-            "grievance",
-            "docket:other_forum"
+            "grievance"
           ],
-          "impasse": [
-            "docket:other_forum"
-          ]
+          "impasse": []
         },
         "detain": {
           "Overwhelming": [
-            "tenure:detain",
             "office:contested",
             "precedent",
             "legitimacy+"
           ],
           "Success": [
-            "tenure:detain",
             "precedent",
             "legitimacy+"
           ],
-          "Partial": [
-            "tenure:oblige",
-            "docket:adjourned"
-          ],
+          "Partial": [],
           "Failure": [
             "record:acquittal",
             "precedent",
@@ -589,18 +577,13 @@
         },
         "ban": {
           "Overwhelming": [
-            "tenure:ban",
             "office:contested",
             "precedent"
           ],
           "Success": [
-            "tenure:ban",
             "legitimacy+"
           ],
-          "Partial": [
-            "tenure:oblige",
-            "docket:adjourned"
-          ],
+          "Partial": [],
           "Failure": [
             "record:acquittal",
             "legitimacy-"
@@ -611,24 +594,17 @@
         },
         "hold": {
           "Overwhelming": [
-            "tenure:hold",
             "regard+",
             "precedent"
           ],
           "Success": [
-            "tenure:hold",
             "regard+"
           ],
-          "Partial": [
-            "docket:adjourned"
-          ],
+          "Partial": [],
           "Failure": [
-            "grievance",
-            "docket:other_forum"
+            "grievance"
           ],
-          "impasse": [
-            "docket:other_forum"
-          ]
+          "impasse": []
         },
         "Record": {
           "Overwhelming": [
@@ -3116,6 +3092,68 @@
       ],
       "offences": [
         {
+          "id": "killing",
+          "events": [
+            "person.died"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "family"
+        },
+        {
+          "id": "laying_waste",
+          "events": [
+            "site.ravaged",
+            "rung.razed"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "community"
+        },
+        {
+          "id": "conspiracy",
+          "events": [
+            "plot.laid",
+            "plot.joined"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "stability"
+        },
+        {
+          "id": "unlawful_holding",
+          "events": [
+            "person.captured"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "liberty"
+        },
+        {
+          "id": "wounding",
+          "events": [
+            "body.changed"
+          ],
+          "church": "none",
+          "tag": "honour"
+        },
+        {
+          "id": "resisting_arrest",
+          "events": [
+            "arrest.resisted"
+          ],
+          "civil": "custody",
+          "church": "none",
+          "tag": "justice"
+        },
+        {
+          "id": "damaging_building",
+          "events": [
+            "site.damaged"
+          ],
+          "tag": "stewardship"
+        },
+        {
           "id": "forgery",
           "events": [
             "record.forged"
@@ -3134,70 +3172,10 @@
           "tag": "scholastics"
         },
         {
-          "id": "damaging_building",
-          "events": [
-            "site.damaged"
-          ],
-          "tag": "stewardship"
-        },
-        {
-          "id": "laying_waste",
-          "events": [
-            "site.ravaged",
-            "rung.razed"
-          ],
-          "civil": "custody",
-          "church": "ban",
-          "tag": "community"
-        },
-        {
-          "id": "killing",
-          "events": [
-            "person.died"
-          ],
-          "civil": "custody",
-          "church": "ban",
-          "tag": "family"
-        },
-        {
-          "id": "wounding",
-          "events": [
-            "body.changed"
-          ],
-          "tag": "honour"
-        },
-        {
-          "id": "unlawful_holding",
-          "events": [
-            "person.captured"
-          ],
-          "civil": "custody",
-          "church": "ban",
-          "tag": "liberty"
-        },
-        {
           "id": "defying_order",
           "events": [
             "compliance.withheld"
           ],
-          "church": "ban",
-          "tag": "stability"
-        },
-        {
-          "id": "resisting_arrest",
-          "events": [
-            "arrest.resisted"
-          ],
-          "civil": "custody",
-          "tag": "justice"
-        },
-        {
-          "id": "conspiracy",
-          "events": [
-            "plot.laid",
-            "plot.joined"
-          ],
-          "civil": "custody",
           "church": "ban",
           "tag": "stability"
         },
@@ -3207,6 +3185,7 @@
             "cover.assumed"
           ],
           "civil": "custody",
+          "church": "none",
           "tag": "reputation"
         }
       ]
@@ -6428,7 +6407,8 @@
           "values": {
             "dispensation": [
               "issue",
-              "dispatch"
+              "dispatch",
+              "determine"
             ]
           }
         },
@@ -7688,7 +7668,7 @@
         "disposal_writes": {
           "source": "V2 p2 \u00a7J -- the typed writes the fold performs on a sitting's outcome; `arrangements.yaml: disposal:` names them by id.",
           "cite": "B24p.03",
-          "note": "THE CLOSED SET OF A DISPOSAL ROW'S WRITES, one row each. A `disposal:` cell naming an id outside it is refused at load (`data/arrangements.py::_load_disposal`). `weight` is the one cell a write may carry: how much a claim written to a ledger counts (a yield 1, a hint 0.4: V2 p2 \u00a7J); a write with no `weight` carries none. Nothing performs a write until B24p.20 (the sitting) and B24p.22 (the witnesses' ledgers); a bounded write (regard, pursuits, standing, legitimacy, strife) is B27.28's and B33.51's, on B24p.04's fold table. [ASSUMPTION; Jordan to correct: each `weight` below -- basis: V2 p2 \u00a7J states 1 and 0.4 for a yield and a hint; the roster's spelling of each write (`regard-` for the questioned man's, the accuser's and the loser's regard alike, `office:contested` for V2's \"office contested\", `tenure:oblige` for the surety) is this item's reading of the table's prose.]",
+          "note": "THE CLOSED SET OF A DISPOSAL ROW'S WRITES, one row each. A `disposal:` cell naming an id outside it is refused at load (`data/arrangements.py::_load_disposal`). `weight` is the one cell a write may carry: how much a claim written to a ledger counts (a yield 1, a hint 0.4: V2 p2 \u00a7J); a write with no `weight` carries none. Nothing performs a write until B24p.20 (the sitting) and B24p.22 (the witnesses' ledgers); a bounded write (regard, pursuits, standing, legitimacy, strife) is B27.28's and B33.51's, on B24p.04's fold table. [ASSUMPTION; Jordan to correct: each `weight` below -- basis: V2 p2 \u00a7J states 1 and 0.4 for a yield and a hint; the roster's spelling of each write (`regard-` for the questioned man's, the accuser's and the loser's regard alike, `office:contested` for V2's \"office contested\") is this item's reading of the table's prose.] v19 SENTENCE: the Tenure a verdict opens is no write of this set (`arrangements.yaml: disposal`'s head).",
           "rows": [
             {
               "id": "pursuits+"
@@ -7715,18 +7695,6 @@
             },
             {
               "id": "record:confession"
-            },
-            {
-              "id": "tenure:oblige"
-            },
-            {
-              "id": "tenure:detain"
-            },
-            {
-              "id": "tenure:ban"
-            },
-            {
-              "id": "tenure:hold"
             },
             {
               "id": "office:contested"
@@ -7757,9 +7725,6 @@
             },
             {
               "id": "docket:adjourned"
-            },
-            {
-              "id": "docket:other_forum"
             }
           ]
         },
@@ -12361,7 +12326,8 @@
               "Tenure.since",
               "DocketItem.matter",
               "Tenure.degree",
-              "Record.stages"
+              "Record.stages",
+              "Record.exists"
             ],
             "Failure": [
               "Record.stages",

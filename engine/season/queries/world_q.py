@@ -37,7 +37,8 @@ from ..data import geography as geo_data                    # B12b.02: `route`'s
 from ..data.rosters import JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
-from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
+from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
+from ..data.content import sentence_kind      # v19 SENTENCE: the one reading of the offence list's sentences
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
 from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's authority, the key a holder's faction reaches a constitution by
 from ..data.requires import (SPELL_STEM, 
@@ -564,10 +565,44 @@ def something_new(w: World, a) -> bool:
 def docketed_row(w: World, subject: Optional[str]) -> Optional[dict]:
     """The `arrangements.yaml` row the act's matter (its `subject`) is docketed under, or `None`: nothing docketed, an item naming no row (every
     computed `open_case`, H-80), or more than one row on one matter (a hand-planted docket, which `_eff_determine` declines rather than choosing
-    between: absence refuses, never a guessed row). The one reader: the host's roll (`seam/wrappers/sigma.py`) and the speech that files an item (`filings`) both ask it."""
+    between: absence refuses, never a guessed row). The one reader: the host's roll (`seam/wrappers/sigma.py`) and the speech that files an item (`filings`) both ask it.
+    v19 SENTENCE: the row AS IT DISPOSES OF THE CHARGE (`sentenced_row`)."""
     rows = docketed_under(w, subject)
     (row,) = rows if len(rows) == 1 else (None,)
-    return ARRANGEMENTS.get(row) if isinstance(row, str) else None
+    return sentenced_row(w, subject, ARRANGEMENTS[row]) if row in ARRANGEMENTS else None
+
+
+def charged_offence(w: World, matter: Optional[str]) -> Optional[str]:
+    """v19 SENTENCE: THE OFFENCE `matter`'s CASE FILE CHARGES (`offences.yaml`'s id), or `None`: no file, or a file whose charge is no offence."""
+    filed = case_file_for(w, matter)
+    content = w.records[filed].subject_matter if filed is not None else None
+    return content.get("offence") if isinstance(content, dict) else None
+
+
+def sentenced_row(w: World, matter: Optional[str], row: dict) -> dict:
+    """v19 SENTENCE -- THE ONE OWNER OF WHAT A VERDICT ON `matter` DOES UNDER `row`: the row with the sentence a court of its authority gives the offence charged (`content.sentence_kind`,
+    `arrangements.sentenced`); the row itself where the list gives none. The fold (`_eff_determine`), the sitting's card and the weight of the act all read it."""
+    offence = charged_offence(w, matter)
+    return row if offence is None else sentenced(row, sentence_kind(offence, row["authority"]))
+
+
+#: The deeds a fought challenge or a field leaves that the offence list would otherwise charge.
+_WOUND_KIND, _DEATH_KINDS = "body.changed", frozenset({"body.changed", "person.died"})
+
+
+def excused_harms(w: World, matter: str) -> frozenset:
+    """v19 SENTENCE (CRT-017, CRT-045): THE HARMS `matter` DID THAT ARE NO WRONG -- a wound traded in a challenge they accepted or had accepted, and a death of a field they marched on -- as `(kind, subject, tick)`,
+    the key a claim of one carries. A harm of the same key done any other way (a fight, another act of theirs that season) stands. A killing in a challenge stays a wrong (the list exempts no duel from it).
+    [ASSUMPTION; medium; Jordan to correct: the key is the season's, so a brawl the same season between the same two as an accepted challenge is excused only if it left a claim no other act explains.]"""
+    lawful, wrong = set(), set()
+    for _i, e in w.log.of_kinds(_DEATH_KINDS):
+        act = causing_act(w, e)
+        parties = () if act is None else (act.actor, act.payload.get("to") if isinstance(act.payload, dict) else None)
+        if matter not in parties:
+            continue
+        keys = {(e.kind, s, e.emitted_at) for s in (*parties, *(c.subject for c in e.changes)) if s is not None}
+        (lawful if act.verb == "march" or (act.verb == "accept" and e.kind == _WOUND_KIND) else wrong).update(keys)
+    return frozenset(lawful - wrong)
 
 
 def admitted_kinds(fx, docketed: Optional[dict]) -> Optional[tuple]:
@@ -832,6 +867,7 @@ def undated_matters(w: World) -> list[dict]:
 FALLBACK_ROW = VERB_TABLE["determine"].proceeds[-1][1]
 LEVY_TAKEN = VERB_TABLE["requisition"].emits      # the Events that spend a council's leave (`leave_stands`)
 DETERMINED_KIND = "matter.determined"      # the Event a bench's determination emits (`verb_table.yaml: determine`), the one a venue's having heard a matter is read off
+DISMISSED_KIND = "matter.dismissed"        # and the Event of the failure that takes a matter off the docket
 HELD_OVER_KIND = "matter.undetermined"     # v19 COURT: the Event of a matter heard and not disposed of (`determine`: a failure that leaves it docketed, an adjournment, a motion held over)
 
 
@@ -9629,14 +9665,33 @@ def docketed_petitions(w: World) -> frozenset:
     return w.cache_at_barrier(f"docketed_petitions:{len(w.log)}", scan)
 
 
+def _ruled(w: World, rid: str) -> bool:
+    """v19 SENTENCE: HAS A BENCH RULED ON THE PLEA `rid` -- a docketing names it, no docket item holds it now, and its matter has been determined or dismissed (`determine`'s Event) no earlier than the season it was
+    made. Once ruled it waits on nobody (`_answered`). A plea that only lapsed was not ruled on. The rulings are read once a log length (`cache_at_barrier`), never once a person."""
+    if rid not in docketed_petitions(w) or any(d.get(DOCKET_PETITION) == rid and d.get("matter") is not None for d in w.docket):
+        return False
+    made = w.first_event_naming(rid)
+    if made is None:
+        return False
+
+    def scan() -> dict:
+        out: dict = {}
+        for _i, e in w.log.of_kinds((DETERMINED_KIND, DISMISSED_KIND)):
+            act = causing_act(w, e)
+            if act is not None and act.verb == "determine":
+                out[subject_of(act)] = e.emitted_at
+        return out
+    return w.cache_at_barrier(f"ruled:{len(w.log)}", scan).get(carried_matter(w, rid), -1) >= made.emitted_at
+
+
 def _answered(w: World, ledger, pid: str, terms, held) -> bool:
     """HAS `pid` ANSWERED A PETITION ON `terms` (v12 B25.05, `writs_addressed`' clause 3 shape): his own ledger holds a claim of his own doing (`Claim.doer`), about
     `terms`, of a kind a verb `rosters.yaml: occasion_answers.petition_held` names emits -- the roster row, the one owner of what answers it -- THAT WAS DEPOSITED
     AFTER THE PETITION'S (v12 B25.24: LOG ORDER, not the season: a relief made earlier in the season the petition was filed in is no answer to it). `held` is
     the petition's content claim(s) in his ledger. An answer of a later season is later; at the filing's season the two claims' `claim.deposited` Events are
     placed in the log (`_deposit_order`), and a claim the log holds no deposit of (planted) reads as after, as before this item.
-    v18 COUNCIL/2: a request for a council's count is answered by the council too (`_council_done`), whoever it was addressed to."""
-    if any(_council_done(w, c.subject) for c in held):
+    v18 COUNCIL/2: a request for a council's count is answered by the council too (`_council_done`), whoever it was addressed to; v19 SENTENCE: and any plea a bench has ruled on (`_ruled`)."""
+    if any(_council_done(w, c.subject) or _ruled(w, c.subject) for c in held):
         return True
     kinds = _petition_answer_kinds()
     since = min(c.when for c in held)

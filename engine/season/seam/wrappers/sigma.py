@@ -76,6 +76,7 @@ from engine.substrate import composition, descriptors
 
 from ...data.affiliations import AFFILIATION_CEILING
 from ...data.fixtures import CASE_FILE_ARM
+from ...data.content import offence_tag      # v19 SENTENCE: what a charge bears on
 from ...decision.decider import decides_for, make_decider
 from ...decision.options import containing_rung_of, treasury_of      # B12c.12: where the actor gives from, the two owners `_derive_operand` binds `from` by
 from ...data.arrangements import ARRANGEMENTS, CONTEXT, DISPOSAL, RITES, abridged, in_form
@@ -2674,6 +2675,8 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     sitting no act opened (a hand-built room), which brings none.
     """
     fx = w.fixtures
+    if _heard_on_docket(verb):
+        row = _world_q.sentenced_row(w, topic, row)      # v19 SENTENCE: the card's stake and outcomes are what the fold will open on this charge
     in_force = _world_q.constitution_in_force(w)
     era, regime = CONTEXT["ages"][AGE], CONTEXT["constitutions"][in_force]
     if not claimants:
@@ -2734,9 +2737,14 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     if aid is None and close == "exchange":
         sitting = sorted(_bench_of(w, venue, topic, row["authority"]), key=lambda x: (-_power(w, x, regime)[1], x))
         addressed = next((x for x in sitting if x != fid), None)
+    # v19 SENTENCE (v17 SIG-1): WHAT THE MATTER BEARS ON IS THE CHARGE'S OFFENCE'S TAG (`offences.yaml`), toward the accusation -- the bearer's side unless the accused is the bearer (`side_of`, the exhibits' own axis).
+    # A charge that is no offence, and a matter with no file, bear on nothing. [ASSUMPTION; Jordan to correct: a full weight of 1.]
+    bears: dict = {}
+    if _heard_on_docket(verb) and (tag := offence_tag(_world_q.charged_offence(w, topic))) is not None:
+        bears = {tag: 1.0 if _side_of(fid, subject, _world_q.asks_count(w, subject)) == "for" else -1.0}
     # the other party: where the rite gives the other side moves and the matter names nobody, the most opposed man on the floor (p4 §K D4)
     if aid is None and addressed is None and moves.get("against"):
-        stakes = {x: bearing(w.persons[x], {}, for_party=fid, against_party=None, edges=w.persons[x].tenures)
+        stakes = {x: bearing(w.persons[x], bears, for_party=fid, against_party=None, edges=w.persons[x].tenures)
                   for x in here if x != fid and x not in bench}
         opposed = [x for x, stake in stakes.items() if takes_side(stake) == "against"]
         if opposed:
@@ -2744,7 +2752,6 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
             watchers = [x for x in watchers if x != aid]
     if judge is not None and aid is None:      # nobody on the floor opposes the request, so there is nobody to concede it to
         rite = replace(rite, moves=tuple((side, tuple(m for m in ms if PROCEEDING_MOVES[m]["effect"] != "yield")) for side, ms in rite.moves))
-    bears: dict = {}                                          # [HOOK: what tags the matter bears on has no carrier; B27.05 owns it (C(B24p) UNDECIDED (5))]
     precedence = {x: _power(w, x, regime)[1] for x in bench}
     # who sits: the authority's seats, the presiding seat first; a conflicted non-party steps down where another can sit (a party who sits does not)
     seats, recused = sorted(bench, key=lambda x: (-precedence[x], x)), []

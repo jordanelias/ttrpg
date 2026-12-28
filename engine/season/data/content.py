@@ -9,12 +9,16 @@ from dataclasses import dataclass
 from typing import Optional
 
 from . import files
-from .rosters import load_yaml, require_member, roster
+from .rosters import BAN_KIND, DETAIN_KIND, load_yaml, require_member, roster
 from .verbs import EVENT_KINDS, VERB_TABLE
 from ..gaps import Forbidden, Unspecified
 
 OFFENCES_YAML, ORDER_KINDS_YAML = files.OFFENCES_YAML, files.ORDER_KINDS_YAML
-SENTENCES = ("custody", "ban")   # [JUSTIFIED: 13_content.md D1 -- the two sentences the game can perform today]
+SENTENCES = ("custody", "ban", "none")   # [JUSTIFIED: 13_content.md D1 -- the two sentences the game can perform today, and CN's "none": that court gives no sentence]
+#: THE TENURE KIND EACH SENTENCE OPENS (v19 SENTENCE); `none` opens none.
+SENTENCE_KINDS = {"custody": DETAIN_KIND, "ban": BAN_KIND, "none": "none"}
+#: WHICH OF A ROW'S TWO SENTENCES A COURT OF EACH `authorities` MEMBER GIVES; a court of any other (the parties' own) gives neither. [ASSUMPTION; Jordan to correct.]
+SENTENCE_SIDE = {"polity": "civil", "church": "church"}
 _LAW = "X1 -- the offence list and the order kinds are closed shapes; a misspelt key is refused, never skipped"
 
 
@@ -103,6 +107,23 @@ def _cached(name: str, read):
 
 def offences() -> tuple:
     return _cached("offences", lambda: parse_offences(load_yaml(OFFENCES_YAML.read_text(encoding="utf-8"))))
+
+
+def gravity(offence: str) -> int:
+    """WHERE `offence` STANDS IN `offences.yaml`, GRAVEST FIRST: the lower, the graver."""
+    return next(i for i, o in enumerate(offences()) if o.id == offence)
+
+
+def sentence_kind(offence, authority) -> Optional[str]:
+    """v19 SENTENCE: THE KIND A COURT OF `authority` OPENS FOR `offence` (`SENTENCE_KINDS`; `"none"`: it gives no sentence), or `None` where the list says nothing and the court's own row decides."""
+    row = next((o for o in offences() if o.id == offence), None)
+    side = SENTENCE_SIDE.get(authority)
+    return None if row is None or side is None else SENTENCE_KINDS.get(getattr(row, side))
+
+
+def offence_tag(offence) -> Optional[str]:
+    """v19 SENTENCE: THE PURSUIT A SITTING ABOUT `offence` BEARS ON (K06), or `None` for no offence or a row naming none."""
+    return next((o.tag for o in offences() if o.id == offence), None)
 
 
 def order_kinds() -> tuple:

@@ -450,6 +450,25 @@ def kind_at(row: dict, band: str | None = None) -> str | None:
     return row["disposes_by_band"].get(band) if row["disposes_by_band"] else row["disposes"]
 
 
+#: THE KINDS A SENTENCE MAY STAND IN FOR: a row disposing one of these gives a verdict on a person, where `yield`, `none`, `hold` and `Record` dispose of something else.
+_VERDICT_KINDS = frozenset({"oblige", "detain", "ban"})
+#: THE ONE DISPOSAL WRITE THE FOLD PERFORMS ITSELF (v19 SENTENCE): a band listing it holds the matter over instead of disposing.
+_ADJOURNS = "docket:adjourned"
+
+
+def sentenced(row: dict, kind: str | None) -> dict:
+    """v19 SENTENCE -- THE ROW AS IT DISPOSES OF THIS CHARGE: a verdict's row with the sentence `kind` (`data/content.py::sentence_kind`) for what it disposes at every band; `row` itself where the
+    list gives no sentence (`None`, `"none"`) or the row gives no verdict on a person. What the fold opens, the card shows and the act is weighed by all read the row this returns."""
+    if kind not in _VERDICT_KINDS or not kinds_of(row) <= _VERDICT_KINDS:
+        return row
+    return {**row, "disposes": kind, "disposes_by_band": {}}
+
+
+def adjourns(kind: str, band: str) -> bool:
+    """Does the `disposal:` row of `kind` hold a matter over at `band`."""
+    return _ADJOURNS in DISPOSAL.get(kind, {}).get(band, ())
+
+
 def kinds_of(row: dict) -> frozenset:
     """B27.02 -- EVERY KIND A ROW MAY DISPOSE: the map's values, or the one kind. What a gate or a guard that must admit any of them reads (`state/gate.py::DISPOSABLE_KINDS`, `_determinable`)."""
     return frozenset(row["disposes_by_band"].values()) if row["disposes_by_band"] else frozenset({row["disposes"]})

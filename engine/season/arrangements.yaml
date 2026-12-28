@@ -259,7 +259,8 @@ context:
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
 # B24p.03: DISPOSAL (V2 p2 §J) -- `(what a row disposes, band) -> typed writes`; the fold performs every one (B24p.20, B24p.22, B27.28,
-# B33.51). Keys are the `disposes` values (`none`, `yield`, `oblige`, `detain`, `ban`, and `Record`, which V2's `decree` row is keyed
+# B33.51). v19 SENTENCE (CRT-036): THE TENURE A VERDICT OPENS IS NOT WRITTEN HERE -- it is the row's `disposes` (or the charge's sentence, `offences.yaml`) at every
+# band that carries the matter, `data/arrangements.py::kind_at`'s one reading; this table is what else a verdict writes, and `docket:adjourned` (which the fold reads) holds a matter over instead. Keys are the `disposes` values (`none`, `yield`, `oblige`, `detain`, `ban`, and `Record`, which V2's `decree` row is keyed
 # by: the tree's `parliamentary_debate` and `council_of_state` dispose `Record`, and their `disposes:` lines stay as they were). Each key
 # states the four degree bands and `impasse` (no verdict); each write is a `rosters.yaml: disposal_writes` member. A claim's weight (a
 # yield 1, a hint 0.4) is a cell of its write there. [ASSUMPTION; Jordan to correct: one key for the decree's writes, and the roster
@@ -279,31 +280,31 @@ disposal:
     Failure:      ["regard-"]
     impasse:      ["regard-"]
   oblige:
-    Overwhelming: ["tenure:oblige", "regard+", "precedent"]
-    Success:      ["tenure:oblige", "regard+"]
-    Partial:      ["docket:adjourned"]
-    Failure:      ["grievance", "docket:other_forum"]
-    impasse:      ["docket:other_forum"]
+    Overwhelming: ["regard+", "precedent"]
+    Success:      ["regard+"]
+    Partial:      []
+    Failure:      ["grievance"]
+    impasse:      []
   detain:
-    Overwhelming: ["tenure:detain", "office:contested", "precedent", "legitimacy+"]
-    Success:      ["tenure:detain", "precedent", "legitimacy+"]
-    Partial:      ["tenure:oblige", "docket:adjourned"]
+    Overwhelming: ["office:contested", "precedent", "legitimacy+"]
+    Success:      ["precedent", "legitimacy+"]
+    Partial:      []
     Failure:      ["record:acquittal", "precedent", "regard-"]
     impasse:      ["docket:adjourned"]
   ban:
-    Overwhelming: ["tenure:ban", "office:contested", "precedent"]
-    Success:      ["tenure:ban", "legitimacy+"]
-    Partial:      ["tenure:oblige", "docket:adjourned"]
+    Overwhelming: ["office:contested", "precedent"]
+    Success:      ["legitimacy+"]
+    Partial:      []
     Failure:      ["record:acquittal", "legitimacy-"]
     impasse:      ["docket:adjourned"]
   # v11 CR-35 (B21c.02): a seat filled by a bench (`election`, `succession`). `oblige`'s writes with the seat-`hold` for the surety
   # [ASSUMPTION; medium; Jordan to correct; revert: no `hold` key and no hold-disposing row -- the loader refuses the one without the other].
   hold:
-    Overwhelming: ["tenure:hold", "regard+", "precedent"]
-    Success:      ["tenure:hold", "regard+"]
-    Partial:      ["docket:adjourned"]
-    Failure:      ["grievance", "docket:other_forum"]
-    impasse:      ["docket:other_forum"]
+    Overwhelming: ["regard+", "precedent"]
+    Success:      ["regard+"]
+    Partial:      []
+    Failure:      ["grievance"]
+    impasse:      []
   Record:
     Overwhelming: ["record:decree", "faction+", "precedent", "legitimacy+"]
     Success:      ["record:decree", "faction+"]

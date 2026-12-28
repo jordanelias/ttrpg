@@ -148,8 +148,9 @@ def test_step24_the_sweep_runs_and_zero_is_the_control():
         after = w.persons[DUKE].pursuits
         if point == 0:
             assert _kinds(out) == ["matter.determined"], _kinds(out)
-            assert [c.subject for c in out[0].changes] == [t.id for t in w.tenures
-                                                         if t.subject == PARTY and t.kind == "oblige"]
+            # v19 SENTENCE: the order a sentence of service carries rides the determination's Event, beside the edge
+            assert [c.subject for c in out[0].changes] == [t.id for t in w.tenures if t.subject == PARTY and t.kind == "oblige"] + [
+                rid for rid, r in w.records.items() if r.kind == "dispensation" and r.subject_matter["terms"] == PARTY]
             assert after == before
         dist.append(sum(abs(after[e] - before[e]) for e in before))
     assert dist[0] == 0 < dist[1] < dist[2], dist
