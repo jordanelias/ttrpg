@@ -43,7 +43,7 @@ from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's 
 from ..data.requires import (SPELL_STEM, 
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
-from ..data.rosters import (MATERIALS, territory_id_of,
+from ..data.rosters import (FAITH_CREEDS, MATERIALS, territory_id_of,
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
@@ -71,6 +71,7 @@ from .person_q import paper_read, peace_letters, posted_claims      # v17 PROMPT
 from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
 from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
+from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
 from .person_q import heard_dead
 from ..data.arrangements import determining_arrangement
 from .person_q import cited_said, held_cites      # v17 OFFER/5: what he could cite
@@ -2156,6 +2157,18 @@ def material_map(w: World, pid: str) -> Optional[str]:
         if (without_material(w, town, "iron") is None) if holds else levels["iron"] != "none":
             words.append("a smithy offers arms")
     return "map: " + " · ".join(words)
+
+
+def creed_divide(w: World, town: str) -> float:
+    """v19 DIVIDED TOWNS (`ED-WR-0117` (3)): HOW DIVIDED `town` IS BETWEEN THE FAITH'S TWO CREEDS (`rosters.yaml: faith_creeds`), eight times the share of its townspeople (crowds of one descent, by
+    weight; never a named person or a guard) who stand for one times the share who stand for the other: 2 for an even split, 0 where all agree or no crowd lives there. To STAND FOR a creed is
+    `person_q.stands_for`'s `stands` reading (3 or more of 5); a creed a crowd does not store is not a stand against it. Derived on each call, stored nowhere."""
+    crowds = [p for pid, home in residence_of(w).items() if settlement_at(w, home) == town and (p := w.persons.get(pid)) is not None and p.is_cohort and p.heritage is not None]
+    total = sum(p.weight for p in crowds)
+    if not total:
+        return 0.0
+    first, second = (sum(p.weight for p in crowds if creed in stands_for(p, "stands")) / total for creed in FAITH_CREEDS)
+    return 8 * first * second
 
 
 def harvest_tick(w: World, tick: Optional[int] = None) -> Optional[int]:

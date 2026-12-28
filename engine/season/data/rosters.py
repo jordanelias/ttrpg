@@ -1227,6 +1227,8 @@ SITE_KINDS = roster("site_kinds")
 #: v19 MATERIALS (ED-SE-0105): THE MATERIALS A WORKS MAY NEED AND THE LEVELS A TERRITORY MAY HOLD, and what each plan needs.
 MATERIALS = roster("materials")
 MATERIAL_LEVELS = roster("material_levels")
+#: v19 DIVIDED TOWNS: the faith's two rival creeds, the split `world_q.creed_divide` reads.
+FAITH_CREEDS = roster("faith_creeds")
 def _check_works_needs(needs: dict, plans: set, materials: set) -> dict:
     """A plan no roster carries, an empty list or a material no `materials` row holds is refused at load."""
     if set(needs) - plans or any(not wants or set(wants) - materials for wants in needs.values()):

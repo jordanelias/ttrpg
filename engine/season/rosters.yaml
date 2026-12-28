@@ -4285,6 +4285,11 @@ rosters:
       in place of its subject; a row with no such person reads the subject. Not shipped: `declared` is (B98.16 read it and withheld the flip).
     values: [legacy, regard, declared, beneficiary]
 
+  faith_creeds:
+    source: "ED-WR-0117 (3); workplan v19 part 10, DIVIDED TOWNS: the faith's two rival creeds, Solmund's and the Einhir's. [PROVISIONAL, the director to correct: the faith first]"
+    open: false
+    values: [solmund_orthodoxy, einhir_restoration]
+
   held_readings:
     source: >-
       B38.01 (`20_NARRATIVE_A_stands_for` edit 1, ED-WR-0056): which test of a stored affiliation intensity counts as HOLDING it.

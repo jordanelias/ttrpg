@@ -85,6 +85,10 @@ lanes:
         added: 1
         behaviour: >-
           The questions asked of everyone inside the step's one reading are the ones each is asked alone.
+      - batch: v19 DIVIDED TOWNS (2026-12-28)
+        added: 1
+        behaviour: >-
+          A town is divided between the faith's two creeds only where its townspeople stand on both sides; a creed a crowd does not hold is no stand against it.
   engine:
     base: 1017
     warrants: []
