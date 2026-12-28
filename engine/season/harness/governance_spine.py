@@ -494,6 +494,8 @@ def digest(w: World, since: int) -> list:
                 continue                    # a seat verb that moved only a writ or a commitment: no seat or oath moved
         elif not (e.kind in _SEAT_KINDS and any(t.object in w.offices for t in named)):
             continue
+        if e.kind == "tenure.revoked":
+            continue                        # the `tenure.closed` over the same write is the line
         opened = "closed" if e.kind == TENURE_CLOSED else "opened"
         if named:
             what = "; ".join(f"{who(t.subject)}: {t.kind} on {seat(t.object) if t.object in w.offices else t.object} {opened}" for t in named)

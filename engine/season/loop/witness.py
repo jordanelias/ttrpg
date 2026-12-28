@@ -241,7 +241,7 @@ def _told_items(w, e: Event, act, conf) -> tuple:
             words = said._replace(subject=pay.get("subject") or said.subject, **stated) if stated else said
             if pay.get("mood") == "OUGHT":
                 words = words._replace(predicate=_wish(words.predicate))
-            said = said if words == said else words._replace(chain=(), pairing=None)
+            said = said if words == said else words._replace(chain=(), pairing=None, touched=None)
         items.append(said)
     cites = pay.get(CITES_KEY) if isinstance(pay, dict) else None
     if isinstance(cites, (list, tuple)) and e.degree in _BAND_LABELS and KIND_VERB.get(e.kind) == act.verb:
@@ -1257,10 +1257,12 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if (e.id, _anchor) not in touches:          # a property of the Event, asked once however many witness it
                 touches[(e.id, _anchor)] = deed_touch(w, e, _act, _anchor), contest_mark(w, e, _act, _anchor)
             did, lost = touches[(e.id, _anchor)]
-            if masked:
-                did = None if did and _anchor in did[:2] else did
+            if masked:          # the withheld actor is named by neither half; the claim about the one it was done to still says it was done to him
+                did = None if did is None else (None if did[0] == _anchor else did[0], None if did[1] == _anchor else did[1], did[2], did[1])
                 lost = None if lost and _anchor in lost else lost
-            if did and did[0] not in subjects:
+            elif did:
+                did = (*did, did[1])
+            if did and did[0] is not None and did[1] is not None and did[0] not in subjects:
                 subjects = list(subjects) + [did[0]]
         for n, subj in enumerate(subjects):
             if ungraded and not (doer == pid and e.kind in WRIT_ANSWERED_KINDS) and _holds_live(w, p, subj, e.kind, True):      # ED-FA-0059: his own answer is kept though he saw another's
@@ -1275,7 +1277,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # sort BEFORE the deliberation that should see it -- Q2 dead inside the season.
             if e.id not in breach_conf:             # B28.09 (S1-B §3): the weight of a broken covenant rides the deposit's confidence, once per Event (the release that broke it is over, and the strength is read at its moment)
                 breach_conf[e.id] = _breach_confidence(w, e, conf)
-            touched = None if did is None else did[1] if subj == did[0] else subj if subj == did[1] and did[2] else None
+            touched = None if did is None else did[1] if subj == did[0] else subj if subj == did[3] and did[2] else None
             c = Claim(cid, pid, subj, e.kind, True, w.tick, src, breach_conf[e.id], "own", e.day,
                       doer=doer, touched=touched)
             if refracting:
@@ -1286,7 +1288,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # claim.
             _deposit(p, c, e)
         # v19 OWN DEED: THE LOSER OF A CONTEST KEEPS WHO BEAT HIM (`rosters.yaml: contest_marks`), his alone; `person_q._split_deeds` reads it into his regard.
-        if lost and pid == lost[1]:
+        if lost and pid == (actor if lost[1] == deposit_anchor(w, e, hand_seen) else lost[1]):      # a covered loser knows he lost
             c = Claim(H(w.world_seed, w.tick, pid, f"bested:{e.id}"), pid, lost[0], BESTED, True, w.tick, src, conf, "own", e.day, doer=doer, touched=pid)
             _deposit(p, _refract(c, p, channel, gain, prior_act, prior_weigh, cfx) if refracting else c, e)
         # B38.05: A CHANGE OF HOLDER REACHES EVERYONE THE EVENT'S DEPOSIT REACHES, AS A CLAIM. Each recipient of the deposit above also holds `(object, "held_by", the live holder after
@@ -1716,11 +1718,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if str(_said.predicate).partition(":")[0] in LEDGER_DERIVED_STEMS:
                 continue
             _chain = tuple(_said.chain)
-            if any(c.subject == _said.subject and c.predicate == _said.predicate and c.value == _said.value
+            if any(c.subject == _said.subject and c.predicate == _said.predicate and c.value == _said.value and c.touched == _said.touched
                    and (not c.chain or c.chain[0] == _chain[0]) for c in p.ledger):
                 continue
             ac = Claim(H(w.world_seed, w.tick, pid, f"account:{e.id}:{rec.id}"), pid, _said.subject, _said.predicate, _said.value, w.tick,
-                       "told_by", _said.confidence, "own", e.day, chain=_chain)
+                       "told_by", _said.confidence, "own", e.day, chain=_chain, touched=_said.touched)
             if refracting:
                 ac = _refract(ac, p, channel, gain, fx=cfx)
             if regime:

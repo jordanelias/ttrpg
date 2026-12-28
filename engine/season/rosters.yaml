@@ -5372,7 +5372,7 @@ rosters:
       argument.won:      {winner: actor, loser: to}
       argument.lost:     {winner: to, loser: actor}
       duel.yielded:      {winner: other_party, loser: yielder}
-      matter.determined: {winner: filer, loser: subject}
+      matter.determined: {winner: filer, loser: subject, when: restrained}
       matter.dismissed:  {winner: subject, loser: filer}
 
   counterparty_kinds:

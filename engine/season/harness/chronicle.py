@@ -1052,7 +1052,7 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             seen = seen_index.get(a.actor)
             if seen is None:
                 seen = seen_index[a.actor] = _seen_index(ledger)
-            return [f"after hearing that {words.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or '')}"]
+            return [f"after hearing that {words.claim(c.subject, c.predicate, c.value, deed_doer(c, seen) or '', c.touched)}"]
         if q.source == "need" and q.about in w.propositions:
             return [f"in pursuit of {words.proposition(q.about)}"]
         return []

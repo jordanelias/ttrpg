@@ -332,11 +332,13 @@ class Words:
             return f"something happened to {whom or 'someone'}"
         return template.format(who=who or SOMEONE, whom=whom or "something", to=to or "another")
 
-    def claim(self, subject, predicate, value, doer: str = "") -> str:
+    def claim(self, subject, predicate, value, doer: str = "", touched=None) -> str:
         """What a claim says, as a sentence: `subject` is what it is about, `predicate` an Event kind or a stem, `doer` the person the holder saw do it."""
         stem, _, rest = str(predicate).partition(":")
         whom = self.name(subject)
         who = self.name(doer) if doer else ""
+        if str(predicate) == "tenure.revoked" and touched is not None and touched != subject:
+            return self.fact(str(predicate), whom, "a post", self.name(touched))        # the claim about the one who dismissed
         if str(predicate) in self.t.sentences:
             if not who and subject in self.names and str(predicate) not in PAIRED_KINDS and str(predicate) not in self.t.unattributed and f"{predicate}@person" not in self.t.unattributed:
                 return self.fact(str(predicate), whom, "someone", "")       # an unpaired deed's claim is about the one who did it (H-192)
@@ -362,7 +364,7 @@ class Words:
     def said(self, said) -> str:
         """A `Said` (what a telling carried), with whom the teller saw do it where he paired one."""
         seen = getattr(said, "pairing", None)
-        return self.claim(said.subject, said.predicate, said.value, getattr(seen, "who", None) or "")
+        return self.claim(said.subject, said.predicate, said.value, getattr(seen, "who", None) or "", said.touched)
 
     def foe(self, act, event) -> str:
         """Who was fought, off what the battle wrote: an army of another faction, else a person of another faction who was hurt and is not sworn to the seat that marched;

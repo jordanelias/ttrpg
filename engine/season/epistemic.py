@@ -307,8 +307,16 @@ def _role(w: "World", e: "Event", act, role: str, actor: Optional[str]) -> Optio
     def edges(kind):
         return (t for t in (edge_named(w, c.subject) for c in e.changes) if t is not None and t.kind == kind)
 
+    def shown(v):                                 # a covered actor is his alias in every role: the real name reaches no claim by way of an operand, an edge or a change
+        return actor if v == act.actor else v
+
     if role == "actor":
         return actor
+    return shown(_named_role(w, e, act, role, pay, subject, held, edges))
+
+
+def _named_role(w: "World", e: "Event", act, role: str, pay: dict, subject, held, edges) -> Optional[str]:
+    """`_role`'s readings of a role other than `actor`, in real ids."""
     if role in ("to", "subject"):
         return pay.get(role)
     if role == "of_subject":                      # the person named, else whoever holds the seat, the place or the paper named
@@ -327,8 +335,10 @@ def _role(w: "World", e: "Event", act, role: str, actor: Optional[str]) -> Optio
         return changed[0] if changed else None
     if role == "other_party":                     # the party to a two-party fight who did not yield
         return next((x for x in (act.actor, subject, pay.get("to")) if x in w.persons and x not in changed), None)
-    if role == "filer":                           # who keeps the case file the sitting was written on
-        return next((h for c in e.changes if c.subject in w.records and (h := held(c.subject)) is not None), None)
+    if role == "filer":                           # who keeps the case file of the matter, whether or not this sitting wrote a stage on it
+        rec = world_q.case_file_for(w, subject)
+        files = ([rec] if rec is not None else []) + [c.subject for c in e.changes if c.subject in w.records]
+        return next((h for f in files if (h := held(f)) is not None), None)
     raise Unspecified(f"deed role {role!r} is not one `_role` reads", "rosters.yaml -- deed_touches", needs="a role of `epistemic._role`",
                       law="a role nothing resolves would read as a deed that touched nobody")
 
@@ -350,6 +360,8 @@ def contest_mark(w: "World", e: "Event", act, actor: Optional[str]) -> Optional[
     row = CONTEST_ROWS.get(e.kind)
     if row is None or act is None:
         return None
+    if row.get("when") == "restrained" and not any((t := edge_named(w, c.subject)) is not None and (t.kind in RESTRAINT_KINDS or t.imposed) for c in e.changes):
+        return None                               # a sitting that seated him, or granted him a resolution, has not beaten him
     winner, loser = _role(w, e, act, row["winner"], actor), _role(w, e, act, row["loser"], actor)
     return None if winner is None or loser is None or winner == loser else (winner, loser)
 

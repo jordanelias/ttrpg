@@ -1,6 +1,8 @@
 """OWN DEED (v19): a deed belongs to whoever did it, and is judged by whom it was done to. Hand-played acts in world 0 through the real RESOLVE and WITNESS."""
 from __future__ import annotations
 
+import dataclasses
+
 import pytest
 
 from ..boot.realm import build_realm
@@ -57,6 +59,11 @@ def test_a_dismissal_counts_against_the_giver_in_the_dismissed_mans_eyes(base):
     w, got = _play(base, KING, "revoke", "tenure.revoked", (SACKED,), via="off_duke_valorsmark", subject="off_royal_marshal")
     assert any(c.predicate == "tenure.revoked" and c.subject == KING and c.touched == SACKED for c in got[SACKED])
     assert _moved(base, w, SACKED, KING) < 0.0
+    # it is heavier for being done to HIM: the same claims read as done to a man he has no tie to (a bystander's reading) leave the King higher
+    man = w.persons[SACKED]
+    mine = PQ.regard(man, KING, w.fixtures)
+    man.ledger[:] = [dataclasses.replace(c, touched="p_nobody_he_knows") if c.touched == SACKED and c.subject == KING else c for c in man.ledger]
+    assert mine < PQ.regard(man, KING, w.fixtures)
 
 
 def test_a_post_given_is_the_givers_deed_and_is_weighed_by_whom_it_went_to(base):

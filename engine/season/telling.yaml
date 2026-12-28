@@ -544,6 +544,7 @@ unattributed:
   tenure.opened: "{whom} was taken up"
   tenure.closed: "{whom} fell vacant"
   tenure.revoked: "someone was dismissed from {whom}"
+  tenure.revoked@person: "{whom} was dismissed from a post"
   tenure.closed@person: "{whom} lost a place they held"
   tenure.opened@person: "{whom} took up a place"
   train.refused: "{whom} could not be trained with"
