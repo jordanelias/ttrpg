@@ -2336,7 +2336,7 @@ def _term_reason(p: Person, when: str, against: str, fx: "Fixtures", tick: int) 
     if when == "serious_wrong":
         return serious_wrong(p, against, fx, tick)
     if when == "hatred":
-        return serious_wrong(p, against, fx, tick) and _hates(p, against, fx)
+        return _hates(p, against, fx) and serious_wrong(p, against, fx, tick)     # the cheap stance read first
     raise ValueError(f"`rosters.yaml: challenge_terms` names the reason {when!r}, which nothing reads")
 
 

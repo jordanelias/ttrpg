@@ -56,7 +56,7 @@ from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
 from .queries import cache, world_q
-from .queries.person_q import GIVEN_UP_KINDS, RELEASE_KIND, DUTY_OATHS, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import DUEL_FOUGHT, GIVEN_UP_KINDS, RELEASE_KIND, DUTY_OATHS, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -778,9 +778,6 @@ def _lords_of(w: "World", place: str, at: int, taker: str) -> set:
             return out
         rung = next((t.object for t in w.tenures if t.kind == "contain" and t.subject == rung and t.until in (None, at)), None)
     return set()
-
-
-DUEL_FOUGHT = "duel.fought"
 
 
 def _close_to(w: "World", e, ids: set) -> set:

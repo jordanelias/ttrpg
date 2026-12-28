@@ -371,11 +371,9 @@ def serious_wrong(p: Person, against: str, fx, tick: int) -> bool:
     """v19 DUELS (ED-SC-0106): is the wrong `against` has done to `p` OR THEIRS grave enough to be fought over to blood or death? `grievance_against`'s `deeds`, over the deeds that
     touched them (`dispute_grounds`' reading: a stranger's wrong, however much they condemn it, is no serious wrong of theirs), at `Fixtures.serious_wrong`; rounded so a wrong that
     comes to the line by addition reaches it."""
-    mine = _theirs(p)
-    total = ltr_sum(weight for claims, weight in
-                    _deed_wrongs(p, against, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
-                                 fx.get("confidence_default"), fx.get("kin_bond"), *grievance_fade(fx, tick))
-                    if any((_touched(p, c) - {against}) & mine for c in claims))
+    total = ltr_sum(weight for _claims, weight in
+                    _own_wrongs(p, against, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
+                                fx.get("confidence_default"), fx.get("kin_bond"), *grievance_fade(fx, tick)))
     return round(total + kept_grudge(p, against), 6) >= fx.get("serious_wrong")
 
 
@@ -412,29 +410,42 @@ def dispute_grounds(p: Person, referent: str, scar_shift: float = 0.0, sworn_bon
     as a wrong (`_deed_wrongs`, the one walk, at its weigh), the triple's first claim in ledger order, so a deed told him twice is one ground. Empty
     exactly where `holds_dispute` is False at the same `fade` (B51.08: `grievance_fade(fx, tick)`, as `holds_dispute` takes it). `_eff_challenge`
     writes it into the challenge it mints (`grounds`). Person-side (AX-2)."""
-    mine = _theirs(p) if own else None      # `own`: only the deeds that touched him or his
-    return tuple(claims[0].id for claims, weight in
-                 _deed_wrongs(p, referent, scar_shift, sworn_bond, counterparty_arm, hold, mass, _CONTROL_CONFIDENCE, kin_bond, *fade)
-                 if weight > 0.0 and (mine is None or any((_touched(p, c) - {referent}) & mine for c in claims)))
+    walk = (p, referent, scar_shift, sworn_bond, counterparty_arm, hold, mass, _CONTROL_CONFIDENCE, kin_bond, *fade)
+    return tuple(claims[0].id for claims, weight in (_own_wrongs(*walk) if own else _deed_wrongs(*walk)) if weight > 0.0)
+
+
+def _own_wrongs(p: Person, referent: str, *rest):
+    """`_deed_wrongs`, kept to the deeds that touched `p` or theirs (`_theirs`, `_touched`)."""
+    mine = None
+    for claims, weight in _deed_wrongs(p, referent, *rest):
+        mine = _theirs(p) if mine is None else mine
+        filed = _filed(p.ledger)
+        if any((_touched(p, c, filed) - {referent}) & mine for c in claims):
+            yield claims, weight
+
+
+def _kin(p: Person) -> set:
+    """`p`'s kin: a live tie of theirs, or one their ledger names."""
+    return {t.object for t in p.tenures if t.live and t.kind == "kin"} | _filed(p.ledger).kin_and_sworn[0]
 
 
 def _theirs(p: Person) -> set:
     """`p` AND THEIRS (part 11 §2 step 6), as their own state names them: themself; what a live tie of theirs reaches (a seat or thing held, a house or cause committed to, a seat sworn to, a tie, a knot, kin);
     kin their ledger names; the holder of a seat they are sworn to; and, for a seat-holder, those they know to have sworn (`duty.taken`). Person-side (AX-2).
     [ASSUMPTION; medium; Jordan to correct: their house is the faction itself, not every man of it.]"""
-    mine = {p.id} | {t.object for t in p.tenures if t.live and (t.kind in GIVEN_UP_KINDS or t.kind == "kin")}
-    kin, sworn = _filed(p.ledger).kin_and_sworn
-    mine |= kin | {h for t in p.tenures if t.sworn and t.live for h in holders_named(p.ledger, t.object)}
+    mine = {p.id} | {t.object for t in p.tenures if t.live and t.kind in GIVEN_UP_KINDS}
+    _, sworn = _filed(p.ledger).kin_and_sworn
+    mine |= _kin(p) | {h for t in p.tenures if t.sworn and t.live for h in holders_named(p.ledger, t.object)}
     if any(t.kind == "hold" and t.live for t in p.tenures):
         mine |= sworn
     return mine
 
 
-def _touched(p: Person, c) -> set:
+def _touched(p: Person, c, filed=None) -> set:
     """WHOM OR WHAT THE DEED CLAIM `c` RECORDS IT TOUCHED, the doer among them: the subjects of the claims of its kind, day and telling (what was changed or given up; a paired deed's patient);
     the one the doer was seen to act on (`deed_counterparty`); `p`, where the deed was done to the claim's holder; and whom a paper so named is addressed to or about, where `p` holds what it says.
     A claim that records none of these touched nobody `p` can name. Person-side (AX-2)."""
-    filed = _filed(p.ledger)
+    filed = _filed(p.ledger) if filed is None else filed
     hit = set(filed.days.get((c.predicate, c.when, c.lap, c.chain), ()))
     who = deed_counterparty(c, filed.seen)
     if who is not None:
@@ -457,16 +468,16 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
     readers are the sum (`_deed_grievance`) and the grounds (`dispute_grounds`)."""
     groups: dict = {}
     factors: dict = {}
-    given = None            # NEWS (v19): the releases of a commitment that touch `p`, by their day and telling; read only if one is judged
+    given = filed = kin = None            # NEWS (v19): the releases of a commitment that touch `p`, by their day and telling; read only if one is judged
     for c, factor in attributed_deeds(p.ledger, referent, forgiven_since(p, referent)):
         if c.predicate == RELEASE_KIND:
             if given is None:
                 given = _released_touching(p)
             if all(who == c.subject for who in given.get((c.when, c.lap, c.chain), ())):
                 continue        # a commitment given up that was nothing to `p` is news of the man's character, no wrong done to them
-        if c.predicate in BODILY_HARM and (c.subject, c.when, c.lap, c.chain) in _filed(p.ledger).duels:
+        if c.predicate in BODILY_HARM and (c.subject, c.when, c.lap, c.chain) in (filed := filed or _filed(p.ledger)).duels:
             continue        # v19 DUELS: a wound or death taken in a duel the hurt person accepted is no wrong, and starts no next one
-        if c.predicate == MARCH_ARRIVED and (c.subject, c.when) in _filed(p.ledger).fields:
+        if c.predicate == MARCH_ARRIVED and (c.subject, c.when) in (filed := filed or _filed(p.ledger)).fields:
             continue        # v19 DUELS: one march is one wrong; the field it came to is that wrong
         groups.setdefault((c.subject, c.predicate, c.value), []).append(c)
         factors[id(c)] = factor
@@ -476,11 +487,10 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
     seen_of = functools.cache(lambda: _seen_index(p.ledger))
     held = {t.object for t in p.tenures if t.kind == "hold" and t.live}
     reader = LedgerReader(p.ledger, lambda c: min(1.0, present_confidence(c.confidence, c.when, tick, decay) / confidence_default))
-    kin = {t.object for t in p.tenures if t.live and t.kind == "kin"} | _filed(p.ledger).kin_and_sworn[0]
     for (subject, kind, _value), claims in groups.items():
         patient = p.id if kind in PAIRED_KINDS and subject in held else None
         wrong = max(max(0.0, 0.0 - deed_steps(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, patient=patient, kin_bond=kin_bond)) * factors[id(c)] for c in claims)
-        if kind in BODILY_HARM and (subject == p.id or subject in kin):
+        if kind in BODILY_HARM and (subject == p.id or subject in (kin := _kin(p) if kin is None else kin)):
             # v19 DUELS: a death or a wound done to them or their kin is a full step whatever they hold dear (a full one is `_bond` at full condemnation)
             wrong = max(wrong, _bond(p, subject, -1.0, sworn_bond, kin_bond) * max(factors[id(c)] for c in claims))
         if wrong:
