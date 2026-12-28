@@ -1425,6 +1425,24 @@ def _lean(axis_w: dict, kind: str) -> float:
     return ltr_sum(axis_w[ax] * _verbs.align_kind(kind, ax) for ax in _AXES)
 
 
+def terms_worth(p: Person, content, predicate) -> float:
+    """WHAT THE TERMS OF AN OFFER ARE WORTH TO `p` (v19 ASKED): what is given him less what is asked of him, each deed weighed by how they lean on it (`_lean`, the reading the draw made of a
+    sworn Proposition's `predicate`, kept here as it was). `content` is what they read of the paper; its form's clauses say the rest (`instruments.yaml`): ASKED, each `due` of the grantee's,
+    counted once however often it falls (by the year, rent made refusal the commoner answer to a lease); GIVEN, each deed the grantor forbears. A deed they lean toward weighs less to give; one they lean against is worth more to be spared.
+    What an `accord` asks, land bound, is no clause, so it reads here as all gift. `0.0` for a paper of no form. [ASSUMPTION; medium; Jordan to correct -- no amount is written into an instrument, so a clause counts and is priced neither by size nor by how often it falls; revert: return `0.0`.]"""
+    form = INSTRUMENTS.get((content or {}).get(FORM_KEY))
+    if form is None:
+        return 0.0
+    axes = projected_axes(p)
+
+    def weighs(kind: str) -> float:
+        return max(0.0, 1.0 - _lean(axes, kind))
+    asked = ltr_sum(weighs(c.kind) for c in form.due if c.by == "grantee")
+    given = ltr_sum(weighs(c.kind) for c in form.forbears if c.by == "grantor")
+    against = max(0.0, -_lean(axes, predicate)) if isinstance(predicate, str) else 0.0
+    return given - asked - against
+
+
 class RegardParts(NamedTuple):
     """THE ADDENDS OF `regard`, in its addition order (six): `stored` (his own stance rows), `judged` and `told` (`deeds_judged`'s first two halves, each
     at its own gain), `sentenced` (its third, B27.04, at `sentence_gain`: the sentences he holds of the referent) and `heritage` (the caste estimate).
