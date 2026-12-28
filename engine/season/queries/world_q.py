@@ -72,6 +72,8 @@ from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
 from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
 from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
+from .person_q import opinion_terms    # v19 SIDES: how a creed judges what is heard, `crowd_side`
+from ..data.verbs import WISH_STEM
 from .person_q import heard_dead
 from .person_q import RELEASE_KIND
 from .person_q import own_station
@@ -2216,25 +2218,54 @@ def townspeople(w: World, town: str) -> list:
     return [p for pid, home in residence_of(w).items() if settlement_at(w, home) == town and (p := w.persons.get(pid)) is not None and p.is_cohort and p.heritage is not None]
 
 
+def heard_for(w: World, p: Person) -> tuple:
+    """v19 SIDES: the powers `p` has been told the point of -- `(faction, the poles it stands on)` for each creed Proposition (`faction_props`) a claim told to him carries, the way a
+    won argument or a rally leaves it (`loop/witness.py::_argued_point`). What is heard today; ARGUMENT will add its questions here as more `(faction, poles)`."""
+    told = {(c.subject, c.predicate, c.value) for c in p.ledger if c.source == "told_by"}
+    out = []
+    for fid in sorted(faction_props(w)):
+        creed = w.propositions[fid]
+        if (creed.subject, f"{WISH_STEM}:{creed.predicate}", creed.value) in told:
+            out.append((fid, engaged_poles(FACTION_BY_PROP[fid], w.fixtures) if fid in FACTION_BY_PROP else ()))
+    return tuple(out)
+
+
+def crowd_side(w: World, p: Person, heard: Optional[tuple] = None) -> Optional[str]:
+    """v19 SIDES: WHOM THE CROWD `p` SIDES WITH -- a faction Proposition id, or `None` for whoever holds their ground. It starts from its row's `side:` (`cohort_sides`) and moves only
+    on what it has `heard` (`heard_for`), judged by ITS OWN CREED (`person_q.opinion_terms`' affiliation term over the poles): it takes up the heard power its creed leans furthest
+    toward, and drops one it has heard of that its creed leans against. A power that stands on no creed moves nobody. [ASSUMPTION; medium; Jordan to correct]"""
+    side = cohort_sides().get(p.id)
+    leans = {f: opinion_terms(p, {}, poles, (), w.fixtures)[1] for f, poles in (heard_for(w, p) if heard is None else heard)}
+    for f in sorted(leans):
+        if leans[f] > 0 and (side not in leans or leans[f] > leans[side]):
+            side = f
+    return None if side in leans and leans[side] < 0 else side
+
+
 def backs(w: World, town: str) -> Optional[str]:
-    """v19 SIDES: WHOM `town`'S PEOPLE BACK, a faction Proposition id or `None`. Each crowd backs its row's `side:` (`cohort_sides`), else whoever holds the ground
+    """v19 SIDES: WHOM `town`'S PEOPLE BACK, a faction Proposition id or `None`. Each crowd backs its own side (`crowd_side`), else whoever holds the ground
     (`holder_faction_of`); the heaviest wins, and a tie goes to the holder [ASSUMPTION; medium; Jordan to correct]. An opinion, never a membership; derived on each call."""
-    holder, sides, weight = holder_faction_of(w, town), cohort_sides(), {}
+    holder, weight = holder_faction_of(w, town), {}
     for p in townspeople(w, town):
-        side = sides.get(p.id, holder)
+        side = crowd_side(w, p) or holder
         weight[side] = weight.get(side, 0) + p.weight
     top = [f for f, n in weight.items() if n == max(weight.values())]
     return top[0] if len(top) == 1 and top[0] is not None else holder
 
 
 def town_talk(w: World, pid: str) -> Optional[str]:
-    """v19 SIDES: what is said in the town `pid` stands in about whom it backs, or `None` where no crowd there backs anyone but its holder (nothing to say)."""
+    """v19 SIDES: what is said in the town `pid` stands in about whom it backs, or `None` where no crowd there backs anyone but its holder (nothing to say). WHO READS WHAT
+    (`04` §C.11): the holder of the town or of its territory hears the crowds as they are now (`crowd_side`); anyone else only the sides the rows name."""
     town = home_settlement(w, pid)
-    named = sorted({f for p in townspeople(w, town) if (f := cohort_sides().get(p.id)) is not None}) if town is not None else []
+    if town is None:
+        return None
+    holds = any(h is not None and h.subject == pid for h in (hold_force(w, town), hold_force(w, enclosing_territory(w, town))))
+    named = sorted({f for p in townspeople(w, town) if (f := crowd_side(w, p) if holds else cohort_sides().get(p.id)) is not None and f != holder_faction_of(w, town)})
     if not named:
         return None
-    whole = backs(w, town)
-    return f"talk of the town: it backs {FACTION_BY_PROP[whole]}" if whole in named else "talk of the town: some here back " + ", ".join(FACTION_BY_PROP[f] for f in named)
+    if holds and backs(w, town) in named:
+        return f"talk of the town: it backs {FACTION_BY_PROP[backs(w, town)]}"
+    return "talk of the town: some here back " + ", ".join(FACTION_BY_PROP[f] for f in named)
 
 
 def creed_shares(w: World, town: str) -> dict:
@@ -4240,8 +4271,8 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
         # the rival is the most of them (`faction_props`, the one owner of what a faction is); a held town's rival is still the holder's alone.
         # THE TOWN'S OWN PEOPLE are on the town's side (decision A1): the cohorts that live in it and stand there, over and above the holder's members present; the seat's own faction's and sworn are not.
         here, residence = _subtree(w, rid), residence_of(w)
-        sides = cohort_sides()           # v19 SIDES: a crowd that backs the newcomer is not counted against them
-        crowd = [p for p in dict.fromkeys(_present_in(w, here)) if p in w.persons and w.persons[p].is_cohort and residence.get(p) in here and sides.get(p) != mine]
+        # v19 SIDES: a crowd that sides with the newcomer is not counted against them
+        crowd = [p for p in dict.fromkeys(_present_in(w, here)) if p in w.persons and w.persons[p].is_cohort and residence.get(p) in here and crowd_side(w, w.persons[p]) != mine]
 
         def rivals(at: str) -> int:
             sworn = set(seat_people_at(w, via, at))

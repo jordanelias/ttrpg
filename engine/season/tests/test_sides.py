@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from ..boot.realm import build_realm
 from ..data.rosters import faction_prop_id
+from ..data.verbs import WISH_STEM
 from ..queries import world_q
+from ..state.carriers import Claim
 
 ALTONIA, CROWN = faction_prop_id("Altonia"), faction_prop_id("Valorsmark")
 
@@ -17,7 +19,7 @@ def test_a_town_backs_its_holder_unless_its_people_outweigh_that_and_nobody_join
     assert world_q.backs(w, town) == ALTONIA
     assert altonian.id not in world_q.members(w, ALTONIA)                                                          # an opinion: the crowd is no member of the house it backs
     reader = next(p for p in w.persons if world_q.home_settlement(w, p) == town)
-    assert world_q.town_talk(w, reader) == "talk of the town: it backs Altonia"
+    assert world_q.town_talk(w, reader) == "talk of the town: some here back Altonia"
     monkeypatch.setattr(world_q, "cohort_sides", lambda: {})       # CONTROL: the sides removed
     assert world_q.backs(w, town) == CROWN and world_q.town_talk(w, reader) is None
 
@@ -35,3 +37,15 @@ def test_a_crowd_that_backs_the_newcomer_is_not_counted_against_them(monkeypatch
     assert world_q.occupying_faction(w, seat, town) == ALTONIA    # three against the one crowd of weight 2 that still stands with the Crown
     monkeypatch.setattr(world_q, "cohort_sides", lambda: {})
     assert world_q.occupying_faction(w, seat, town) is None        # CONTROL: both crowds, weight 4, outnumber them
+
+
+def test_a_crowd_moves_only_on_what_it_has_heard_and_judges_it_by_its_own_creed():
+    w = build_realm(0)
+    church, restoration = faction_prop_id("Church of Solmund"), faction_prop_id("Restoration Movement")
+    orthodox, old = w.persons["cohort_set_s_001"], w.persons["cohort_set_s_009_southern"]
+    assert (world_q.crowd_side(w, orthodox), world_q.crowd_side(w, old)) == (None, None)          # CONTROL: they have heard nothing, so nothing moves them
+    for p in (orthodox, old):
+        for fid in (church, restoration):                                                          # the same words to both: each power's creed, argued and heard
+            c = w.propositions[fid]
+            p.ledger.append(Claim(f"c_{p.id}_{fid}", p.id, c.subject, f"{WISH_STEM}:{c.predicate}", c.value, 0, "told_by", 100, "p_npc_001"))
+    assert (world_q.crowd_side(w, orthodox), world_q.crowd_side(w, old)) == (church, restoration)
