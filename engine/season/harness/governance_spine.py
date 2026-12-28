@@ -771,9 +771,9 @@ EXHIBITS = 3                                                          # `IS-B2` 
 def build_hearing(seed: int = 0, exhibits: tuple = (EXHIBITS, EXHIBITS)) -> World:
     """THE HEARING WORLD (HEAR_B edit 9, `IS-B2` §1.0): the spine (`build`), with the sitting's opening made by the game's own acts through the fold at tick 0, as `inquiry_world`'s
     premise is (`_open`: a refusal stops the build, naming the Event):
-      * a SITTING THAT FIRED -- the Mayor of `HEARING_VENUE` `convene`s it, and CALENDAR and WITNESS run once, so a Date is due and fired, a slot is formed on the docket and the
-        bench holds the claim that it fired (`world_q.sittings_before`);
-      * a CASE FILE and a DOCKET ITEM that names it (`DOCKET_CASE`) -- the Mayor `open_case`s `ACCUSED`, which fills the slot (a computed case: it is heard under the `default` rite), the case file carrying his charge (B25.09);
+      * a CASE FILE and a DOCKET ITEM that names it (`DOCKET_CASE`) -- the Mayor `open_case`s `ACCUSED` (a computed case: it is heard under the `default` rite), the case file carrying his charge (B25.09);
+      * a SITTING FOR IT -- the Mayor of `HEARING_VENUE` `convene`s it (v19 COURT: a court is called only where something waits), and CALENDAR and WITNESS run once, so the item takes the Date and
+        those it calls are told (`world_q.sittings_before`);
       * A BENCH -- the spine's own seats over the venue (each carries `determine` in the remit `remit_or_default` fills), and `ACCUSER`'s: a magistrate's seat scoped to the
         venue that may `determine`, so the accuser is a seat-holder who brings the matter and the presiding seat is another's (`sigma.proceeding_input`: the bearer is `for`);
       * TWO PARTIES holding `exhibits` Records each, `(accuser's, accused's)`, three apiece unless a caller asks for another hand (`create_record`, folded; FI is stubbed by
@@ -803,16 +803,19 @@ def build_hearing(seed: int = 0, exhibits: tuple = (EXHIBITS, EXHIBITS)) -> Worl
     w.fixtures = flat_fold_fixtures(w.fixtures)
     try:
         d = SeasonDriver(w)
-        _open(w, d, Act(id="hear:convene", actor=mayor, verb="convene", via=seat, payload={"subject": HEARING_VENUE, "when": w.tick}))
-        w.step = Step.CALENDAR
-        fired = d.calendar(mint_token(w, WriteClass.CALENDAR))                       # the Date is due this tick: it fires, and the bench is told
-        w.log.extend(fired)
-        d.witness(mint_token(w, WriteClass.INTERIOR), fired)
         # v12 B25.09 (S2C §1): AN OPENER CHARGES WHAT HE HOLDS (`open_case`'s named `charge` conjunct): the mayor holds that the accused exists (a firsthand `exists:Person`, as the scenarios'
         # `hear` plants one) and the opening act carries it as its `said`, `said_of`'s own read, so the case file he opens carries his charge.
         mp = w.persons[mayor]
         mp.ledger.append(Claim("hear:charge", mayor, ACCUSED, "exists:Person", 1, w.tick, "firsthand", 100, "own"))
         _open(w, d, Act(id="hear:case", actor=mayor, verb="open_case", via=seat, payload={"subject": ACCUSED, "said": said_of(mp.ledger, ACCUSED, w.fixtures, mp)}))
+        # v19 COURT (D2): a court is called only where something waits, so the case is opened first; the court lists it and the list is the summons.
+        _open(w, d, Act(id="hear:convene", actor=mayor, verb="convene", via=seat, payload={"subject": HEARING_VENUE, "when": HEARING_OPENS}))       # it sits in the season that is played
+        w.step = Step.CALENDAR
+        listed = d.calendar(mint_token(w, WriteClass.CALENDAR))                      # the court's list takes the item
+        w.log.extend(listed)
+        d.witness(mint_token(w, WriteClass.INTERIOR), listed)
+        did, = w.dates          # a hand-built act posts no letter, so the accused's word of the court is planted, as `hear:charge` is: nobody is ruled against who held none
+        w.persons[ACCUSED].ledger.append(Claim("hear:summons", ACCUSED, did, "date.scheduled", True, w.tick, "told_by", 100, "own"))
         for who, held in zip((ACCUSER, ACCUSED), exhibits):
             for n in range(held):
                 _open(w, d, Act(id=f"hear:file:{who}:{n}", actor=who, verb="create_record", payload={"kind": "text"}))
@@ -844,7 +847,8 @@ def sitting_events(w: World, matter: str) -> list:
 
 def hearing_ending(w: World, matter: str) -> str:
     """HOW THE LAST SITTING HELD ON `matter` ENDED: one of `HEARING_ENDINGS`, read off the log (its Event's beats, card and band) and nothing else; no sitting held is `lapsed`. In this order:
-      * `adjourned`       -- the sitting's last move was the bench's `adjourn` (`world_q.adjourned_by`; it ends `budget`, B24.06): the matter is put off to a later sitting;
+      * `adjourned`       -- the sitting's last move was the bench's `adjourn` (`world_q.adjourned_by`; it ends `budget`, B24.06), or (v19 COURT) a band that disposes emitted `matter.undetermined`, a motion
+                             held over (`world_q.HELD_OVER_KIND`): the matter is put off to a later sitting;
       * `agreed`/`parted` -- NOBODY DECIDES (`card.decided_by` empty: a consent room, where each party's own accept is the act): `agreed` where the sitting ended `yielded` (an accept is `ended
                              == "yielded"`), `parted` where it ended any other way. [No consent sitting is hosted until B28 (`_eff_determine`, B24.31), so neither is reached today.]
       * `dismissed`       -- the band is `Failure`: `matter.undetermined` (the failure left the matter docketed, `ballots` not yet reached) or `matter.dismissed` (it took it off), which `determine` emits at Failure since B27.01;
@@ -855,7 +859,7 @@ def hearing_ending(w: World, matter: str) -> str:
     if not held:
         return "lapsed"
     e = held[-1]
-    if world_q.adjourned_by(world_q.ending_beats(e)) is not None:
+    if world_q.adjourned_by(world_q.ending_beats(e)) is not None or (e.kind == world_q.HELD_OVER_KIND and e.degree != DEGREE_LABEL[Degree.FAILURE]):
         return "adjourned"
     if not world_q.ending_card(e).decided_by:
         return "agreed" if world_q.ending_sitting(e).ended == "yielded" else "parted"
@@ -871,7 +875,7 @@ def sitting_exchanges(w: World, matter: str) -> int:
 
 def sitting_writes(w: World, matter: str) -> Counter:
     """THE DURABLE WRITES THE MATTER'S EVENTS MADE since the opening (A-81: no ending leaves the stage bare), by kind: `stages` -- the case-file stages that are no clock's (an exchange, an
-    adjournment, a filed, excluded or answered item) on each case file an Event of the matter wrote; `tenures` -- Tenures opened or closed by them; `claims` -- `claim.deposited` Events caused by
+    adjournment, a filed or answered item) on each case file an Event of the matter wrote; `tenures` -- Tenures opened or closed by them; `claims` -- `claim.deposited` Events caused by
     them, the claims their witnesses were given. The Events are the sittings' own (`sitting_events`: the disposal Events of the `determine`s on `matter`), not every act that names it, so an
     ending's count is what its sitting wrote; `stages` reads the whole of each case file such an Event wrote, a sitting's filed items among them. A `determine`'s budget debit is not a write
     and is not counted. A reader: it changes nothing, and each cell reads 0 where nothing of its kind was written."""

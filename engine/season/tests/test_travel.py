@@ -149,12 +149,20 @@ def _asked(w, act):
     return [(e.kind, e.day) for e in w.log if act in e.causes]
 
 
-@pytest.mark.parametrize("band,day", [("Overwhelming", 8), ("Success", 8), ("Partial", 8), ("Failure", 15)])
-def test_a_lost_throw_arrives_a_leg_late_and_nobody_is_sent_home(monkeypatch, band, day):
+@pytest.mark.parametrize("band,hurt,enemy,day,why", [("Overwhelming", True, True, 8, None), ("Partial", True, True, 8, None), ("Failure", False, False, 8, None),
+                                                   ("Failure", True, False, 15, "wounded"), ("Failure", False, True, 15, "enemy land")])
+def test_only_the_badly_hurt_or_one_crossing_enemy_land_arrives_late_and_he_is_told_why(monkeypatch, band, hurt, enemy, day, why):
+    """v19 COURT: on an open road in good health he arrives on the day reckoned, whatever the throw."""
+    from ..loop import effects_migration as EM
     _band(monkeypatch, band)
     w = _world()
+    if hurt:
+        w.persons[WHO].body = w.persons[WHO].body_ceiling // 5      # still under the health line that limits meetings after MATTER mends him, and not so low he cannot ride
+    if enemy:                   # the road is another faction's, and at war with his
+        monkeypatch.setattr(EM, "enemy_on_road", lambda w, who, road, but: "p_foe")
     _drive(w, [(WHO, 1, _move(NEAR))])
     assert _events(w, *TRAVEL) == [("travel.set_out", 0, 1), ("travel.moved", 0, day)]
+    assert [c.value for c in w.persons[WHO].ledger if c.predicate == EM.LATE_STEM] == ([] if why is None else [why])
 
 
 def _raze(w, day, *rungs):

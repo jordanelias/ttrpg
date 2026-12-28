@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 512,
+  "count": 513,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -396,6 +396,7 @@
     "event.term.matured": "term reached its end",
     "event.term.renewed": "term renewed",
     "event.terms.construed": "terms reinterpreted",
+    "event.terms.declined": "terms turned down",
     "event.terms.distorted": "terms distorted",
     "event.thread_read.failed": "thread reading failed",
     "event.tie.refused": "tie refused",

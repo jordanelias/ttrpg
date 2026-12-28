@@ -34,7 +34,7 @@ from ..state.world import World
 
 KILLER, MATE, VICTIM = "p_killer", "p_killer_mate", "p_high"
 # Schoenland expects nothing (no template, no goal): its cosine and affiliation terms read 0, so the
-# regard term -- where allegiance enters -- is the whole opinion. The Church engages a pole (its heresy goal).
+# regard term -- where allegiance enters -- is the whole opinion. The Church engages two poles (its heresy goal's and its creed's).
 SCHOENLAND, CHURCH = "fac_schoenland", "fac_church_of_solmund"
 POLE = "einhir_restoration"
 
@@ -131,16 +131,17 @@ def test_a_hidden_hand_or_a_told_copy_raises_no_faction():
 
 def test_equal_but_for_the_engaged_pole_read_different_opinion():
     engaged = world_q.engaged_poles("Church of Solmund")
-    assert engaged and all(name == POLE for name, _ in engaged), engaged
+    sides = dict(engaged)
+    assert len(engaged) == 2 and sides == {POLE: -1, "solmund_orthodoxy": 1}, engaged     # its heresy goal's pole, and its creed's (v19 TWO STANDS)
+    assert world_q.engaged_poles("Restoration Movement") == ((POLE, 1),)                 # no goal of theirs engages one: the creed's alone
     base = {"pursuits": {"honour": 1.0}, "stance": []}
     w = _world({"h_devout": {**base, "conviction": {POLE: PQ.AFFILIATION_CEILING}},
                 "h_cold": {**base, "conviction": {POLE: 0}}}, killer_faction=CHURCH)
     hot, cold = w.persons["h_devout"], w.persons["h_cold"]
     o_hot, o_cold = world_q.opinion_of(w, hot, CHURCH), world_q.opinion_of(w, cold, CHURCH)
     assert o_hot != o_cold, (o_hot, o_cold)
-    # the whole difference is the affiliation term, at full intensity one full step of the ladder
-    sign = engaged[0][1]
-    assert abs((o_hot - o_cold) - sign * 1.0) < 1e-12, (o_hot, o_cold, sign)
+    # the whole difference is the affiliation term: one pole at full intensity, the whole of it whatever else the faction stands on (a sum, v19 TWO STANDS)
+    assert abs((o_hot - o_cold) - sides[POLE]) < 1e-12, (o_hot, o_cold, engaged)
 
 
 def test_the_engaged_side_is_the_goals_own_stance_where_authored():
@@ -168,7 +169,12 @@ def test_the_terms_are_their_owners_numbers():
     regarded = (KILLER,)
     cos, aff, reg = PQ.opinion_terms(p, expected, world_q.engaged_poles("Church of Solmund"), regarded, fx)
     assert cos == pursuit_cosine_axes(PQ.projected_axes(p, fx.get("scar_weight_shift")), to_axes(expected))
-    assert aff == -3 / PQ.AFFILIATION_CEILING
+    assert aff == -3 / PQ.AFFILIATION_CEILING                           # the sum over the Church's two poles; only the Einhir one is held
+    p.conviction = {POLE: 1, "solmund_orthodoxy": 5}
+    assert PQ.opinion_terms(p, expected, world_q.engaged_poles("Church of Solmund"), regarded, fx)[1] == (5 - 1) / PQ.AFFILIATION_CEILING    # two reasons add
+    p.conviction = {POLE: 0, "solmund_orthodoxy": 5}
+    assert PQ.opinion_terms(p, expected, ((POLE, 1), ("solmund_orthodoxy", 1)), regarded, fx)[1] == 1.0 and PQ.opinion_terms(p, expected, (("solmund_orthodoxy", 1),) * 2, regarded, fx)[1] == 1.0    # held within the term's range
+    p.conviction = {POLE: 3}
     assert reg == max(-1.0, min(1.0, PQ.regard(p, KILLER, fx) / STANCE_MAX))
     assert all(-1.0 <= t <= 1.0 for t in (cos, aff, reg))
     assert PQ.opinion(p, expected, world_q.engaged_poles("Church of Solmund"), regarded, fx) == cos + aff + reg

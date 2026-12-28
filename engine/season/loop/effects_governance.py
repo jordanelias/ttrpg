@@ -16,7 +16,7 @@ from dataclasses import replace
 from typing import Optional
 
 from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID
-from ..data.days import FIRST_DAY, day_after, first_free, season_days
+from ..data.days import FIRST_DAY, day_after, season_days
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
 from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
@@ -574,15 +574,15 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
 
     B27.12 (VERD edit 2, C-17 head 1) -- A SITTING THAT COULD NOT DECIDE IS MARKED BY THE NEXT CONVENING OF ITS VENUE. A `determine` refused at its `bench` or `quorum` conjunct writes nothing (a refusal emits,
     `04` §C.4), so the mark is this act's: for each such refusal `world_q.unvoided_refusals` names at `venue` (a matter still docketed at a Date of the venue, whose case file carries no stage for that refused
-    act), a `(tick, "voided", cause, refused act)` stage is appended to the case file, earning `matter.voided`, and the matter stays docketed (nothing here touches the docket: the standing court re-hears it,
-    `sittings_before`). The Date's own receipt earns `date.scheduled` BY NAME, so the one act is two kinds, each earned by what moved for it. A venue with no such refusal writes nothing more, and the act is as it was."""
+    act), a `(tick, "voided", cause, refused act)` stage is appended to the case file, earning `matter.voided`, and the matter stays docketed (nothing here touches the docket: a sitting hears it again, v19 COURT the
+    court this act calls where it lists the matter). The Date's own receipt earns `date.scheduled` BY NAME, so the one act is two kinds, each earned by what moved for it. A venue with no such refusal writes nothing more, and the act is as it was."""
     d = (a.payload or {}) if isinstance(a.payload, dict) else {}
     venue = d.get("subject")
     rig = d.get(RIG_KEY, 0)
     if isinstance(rig, bool) or not isinstance(rig, (int, float)) or rig not in RIG_LEVELS:
         return NO_CHANGE
     now, named = (w.tick, a.day or FIRST_DAY), d.get("when")
-    called = world_q.called_to(w, venue)
+    called, listed = world_q.called_to(w, venue), tuple(world_q.waiting_matters(w, venue))      # v19 COURT (D2): the list is drawn when the court is called, and is who it calls
     lawful = world_q.earliest_sitting(w, a.actor, venue, now, called)
     if d.get("day") is not None:
         due = day_after(w.fixtures, (int(named if named is not None else w.tick), FIRST_DAY), int(d["day"]) - FIRST_DAY)      # a day past the season's end is one of the next
@@ -591,7 +591,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     else:
         if any(not x.get("fired") and named in (None, x["due_at"]) and (x.get("caller"), x["venue"], x["holder"]) == (a.actor, venue, a.via) for x in w.dates.values()):
             return NO_CHANGE
-        due = first_free(w.fixtures, world_q.booked_days(w).get(a.actor, set()) | world_q.days_called(w, a.actor), max(lawful, (int(named), FIRST_DAY)) if named is not None else lawful, world_q.COURT_DAYS)
+        due = world_q.first_court_day(w, a.actor, max(lawful, (int(named), FIRST_DAY)) if named is not None else lawful)
         if named is not None and due[0] != int(named):
             return NO_CHANGE
     did = H(w.world_seed, w.tick, a.actor, f"convene:{a.via or '-'}:{venue or '-'}:{due[0]}.{due[1]}")
@@ -603,7 +603,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         # carrier this line constructs, the class `state/carriers.py::Rung._DECLARED` is exempted for.
         date = w.dates.setdefault(did, {"id": did, "venue": venue, "holder": a.via})
         date["due_at"], date["due_day"] = due
-        date["caller"], date["called"] = a.actor, tuple(dict.fromkeys([a.actor, *called]))
+        date["caller"], date["called"], date["list"] = a.actor, tuple(dict.fromkeys([a.actor, *called])), listed
         date["convening_attached"] = True
         if rig > 0:
             date[DOCKET_ARRANGER], date[RIG_KEY] = a.actor, float(rig)
