@@ -25,6 +25,7 @@ discipline test_mass_battle_maneuvers.py documents) so node/grid state never lea
 import math
 import os
 import sys
+from types import SimpleNamespace
 
 
 import pytest  # noqa: E402
@@ -89,29 +90,25 @@ def _cross_side_bodies(unit_a, unit_b):
 
 
 class _CommitProbe:
-    """Wraps separate_all_bodies, the end-of-tick guarantee: after each REAL call, records whether any two opposing
-    cell BODIES interpenetrate. The body is the circle (reach 0) -- the hard stop surface -- so two bodies may TOUCH
-    but never overlap. The reach bodies are NOT checked here: their overlap is the intended melee engagement
-    (contact fires across the closing gap), not a violation. (Movement itself, resolve_toi_and_commit, is only
-    approximately clear while a tick is in progress; this pass is what makes the end of every tick exact.)"""
+    """Wraps `resolve_toi_and_commit`, the step that settles every wanted move: after each REAL call, records whether any two opposing
+    cell BODIES interpenetrate (circles one pitch across; the REACH bodies may overlap: that is the engagement)."""
     def __init__(self):
         self.body_interpenetration = False
         self.commits = 0
-        self._real = _hu.separate_all_bodies
+        self._real = _hu.resolve_toi_and_commit
 
     def __enter__(self):
-        def wrapped(unit_a, unit_b):
-            moved = self._real(unit_a, unit_b)
+        def wrapped(atoms_a, atoms_b):
+            self._real(atoms_a, atoms_b)
             self.commits += 1
-            for ba, bb in _cross_side_bodies(unit_a, unit_b):
+            for ba, bb in _cross_side_bodies(SimpleNamespace(units=atoms_a), SimpleNamespace(units=atoms_b)):
                 if body_depth(cellbody_from(ba.cr, ba.cc, ba.heading), cellbody_from(bb.cr, bb.cc, bb.heading)) > _PENETRATION_TOL:
                     self.body_interpenetration = True
-            return moved
-        _orch.separate_all_bodies = wrapped
+        _orch.resolve_toi_and_commit = wrapped
         return self
 
     def __exit__(self, *exc):
-        _orch.separate_all_bodies = self._real
+        _orch.resolve_toi_and_commit = self._real
         return False
 
 
@@ -134,8 +131,8 @@ def test_head_on_contact_fires_at_reach_touch(field_path):
         b_cid = next(iter(b.units[0]._node_pos))
         a.units[0]._node_pos[a_cid] = (0.0, 0.0)
         b.units[0]._node_pos[b_cid] = (gap, 0.0)
-        a.units[0].cell_facing_vec[a_cid] = (1.0, 0.0)   # A faces +row toward B
-        b.units[0].cell_facing_vec[b_cid] = (-1.0, 0.0)  # B faces -row toward A
+        a.units[0]._facing = (1.0, 0.0)   # A faces +row toward B
+        b.units[0]._facing = (-1.0, 0.0)  # B faces -row toward A
         pairs = find_contacts(a, b)
         fired = len(pairs) > 0
         assert fired == want, f"gap={gap}: contact fired={fired}, expected {want}"
@@ -152,7 +149,7 @@ def test_head_on_no_interpenetration_no_stall(field_path):
     hp_a0, hp_b0 = a.hp, b.hp
     with rngsource.using(draw.seeded(draw.H2("test_body_contact_toi", 4242))), _CommitProbe() as probe:
         _orch.run_battle(a, b, max_ticks=18)
-    assert probe.commits > 0, "the end-of-tick pass never ran -> not on the field path"
+    assert probe.commits > 0, "no tick committed a move -> not on the field path"
     assert not probe.body_interpenetration, "opposing cell BODIES interpenetrated after a commit"
     # no stall: contact was reached and combat resolved -> at least one side lost troops.
     assert (a.hp < hp_a0) or (b.hp < hp_b0), "no casualties -> cells stalled short of contact"

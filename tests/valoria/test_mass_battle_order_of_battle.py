@@ -163,13 +163,13 @@ def test_a_mirror_deploys_as_a_reflection_about_the_field_centre():
     continuous centre: B's cells are A's with row i read as row BATTLEFIELD_SIZE - 1 - i, a line of odd width is centred exactly on the
     centre (an even width can only stand half a cell off it), and the units of a line stand the deploy gap apart. Two odd widths, the
     cases that rounding each unit's start on a half cell moved: one unit nine files wide (it stood a whole cell left of the centre) and
-    two of ten with a one-file gap (the second stood two files from the first)."""
+    two, of nine and of ten, shoulder to shoulder."""
     from modules.mass_battle.armies import DEPLOY_GAP
     from modules.mass_battle.config import BATTLEFIELD_SIZE
     centre = BATTLEFIELD_SIZE / 2                     # the continuous centre on the axis where cell i spans [i, i + 1)
     checked = 0
     for oob in (_oob(('wall', 'heavy_infantry', 900, {'width': 9, 'depth': 2})),
-                _oob(*((f'w{i}', 'heavy_infantry', 1000, {'width': 10, 'depth': 2}) for i in range(2)))):
+                _oob(*((f'w{i}', 'heavy_infantry', 100 * w, {'width': w, 'depth': 2}) for i, w in enumerate((9, 10))))):
         a = build_unit(oob, 'a', 'A', morale_start=5, foe=oob)
         b = build_unit(oob, 'b', 'B', morale_start=5, foe=oob)
         cells_a = sorted(c for u in a.units for c in u.cells())

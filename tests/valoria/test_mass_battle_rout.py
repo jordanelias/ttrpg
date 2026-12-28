@@ -363,11 +363,12 @@ def test_chase_casualties_are_the_contact_draw_under_the_pursuit_row(monkeypatch
 def test_a_chase_follows_a_fleeing_body_and_ends_when_it_is_gone():
     """`ED-MB-0170`: a unit that chases follows a body that flees; with that body gone it is free to chase another; a unit slower than the runner does
     not set out. Before the fix the chaser stood still and stayed bound to its first runner for the rest of the bout. Game state: the units' positions
-    after `chase_step`. Falsifier: a chaser that does not move, or one still bound to a runner with no men. Lane: mass_battle."""
+    after `chase_step` and the commit of the tick. Falsifier: a chaser that does not move, or one still bound to a runner with no men. Lane: mass_battle."""
     from engine.dice_engine import draw
     from modules.mass_battle import rngsource
     from modules.mass_battle.armies import build_army
     from modules.mass_battle.battle_loop import chase_step
+    from modules.mass_battle.hierarchy.units import resolve_toi_and_commit
 
     def army(faction, *specs):
         return build_army([dict({'shape': 'Line', 'tier': 3}, **s) for s in specs], faction, faction)
@@ -382,6 +383,7 @@ def test_a_chase_follows_a_fleeing_body_and_ends_when_it_is_gone():
         chaser.target_atom = runner   # what `run_battle` leaves for the chase site; it clears it again while the chase lasts
         chase_step(hunter, quarry, tick, chasing)
         chaser.target_atom = None
+        resolve_toi_and_commit(hunter.units, quarry.units)   # a chase asks for its move; the tick commits it with every other
         return chaser.centroid()[0] - before[0], runner.centroid()[0] - before[1]
 
     with rngsource.using(draw.seeded(draw.H2('ed_mb_0170', 0))):

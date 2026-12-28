@@ -556,21 +556,21 @@ def assign_targets(unit_a, unit_b):
             return None                                          # subunit holds this tick
         if atom.order_target_idx is not None and atom.order_target_idx < len(enemies):
             return enemies[atom.order_target_idx]               # direct: fixed index
-        cond = atom.target_condition or 'nearest'
+        cond, my = atom.target_condition or 'nearest', atom.centroid()
+
+        def away(e):   # to a millionth: float drift picks no enemy
+            return round(fmath.hypot(my[0]-e.centroid()[0], my[1]-e.centroid()[1]), 6)
         if cond == 'nearest':
-            my = atom.centroid()
-            return min(enemies, key=lambda e: fmath.hypot(my[0]-e.centroid()[0], my[1]-e.centroid()[1]))
+            return min(enemies, key=away)
         elif cond == 'weakest':
             return min(enemies, key=lambda e: sum(e.cell_troops.values()) if e.cell_troops else 0)
         elif cond.startswith('in_range:'):
             R = float(cond.split(':', 1)[1])
-            my = atom.centroid()
-            nearest = min(enemies, key=lambda e: fmath.hypot(my[0]-e.centroid()[0], my[1]-e.centroid()[1]))
+            nearest = min(enemies, key=away)
             d = fmath.hypot(my[0]-nearest.centroid()[0], my[1]-nearest.centroid()[1])
             return nearest if d <= R else None                   # hold until in range
         else:
-            my = atom.centroid()
-            return min(enemies, key=lambda e: fmath.hypot(my[0]-e.centroid()[0], my[1]-e.centroid()[1]))
+            return min(enemies, key=away)
     for atom in unit_a.units: atom.target_atom = _pick(atom, unit_b.units)
     for atom in unit_b.units: atom.target_atom = _pick(atom, unit_a.units)
 

@@ -1,11 +1,9 @@
 """No two bodies interpenetrate, at battle scale, whatever step writes a position.
 
 Jordan, 2026-11-01: "troops have geometry. they cannot overlap." The body is a circle one pitch across
-(geometry.CellBody). Two things keep it so: movement (hierarchy.units._separate_bodies, inside
-resolve_toi_and_commit: a cell slides along a body it presses on instead of entering it) and an end-of-tick
-guarantee over every body of both sides (hierarchy.units.separate_all_bodies), because position is also written by
-steps that know nothing of other bodies: the reshape of a Column or Arrowhead that loses its discipline (check_drift),
-the closing of ranks behind casualties, contention reverts, and the builder's deployment.
+(geometry.CellBody). Two things keep it so: movement (hierarchy.units._meet, inside
+resolve_toi_and_commit: every man of both sides goes until his own first collision, all settled together) and one pass over
+every body when a bout opens (hierarchy.units.separate_all_bodies), for the builder's deployment.
 
 THE CHECK RUNS THE BATTLE, not a fixture of two cells: armies of at least 5,000 troops a side from
 systems/mass_battle/sim/stress_scenarios.json (the harness's own scenarios, shipped flags), measured from the
@@ -16,7 +14,7 @@ switches both mechanisms off and requires the same instrument to SEE interpenetr
 vacuous.
 
 The harness records positions to `round_digits` places, so its overlap floor is 10**-round_digits per body; the
-tolerance below is twice that, and the in-engine pass keeps bodies apart to 1e-9.
+tolerance below is twice that.
 """
 import json
 import os
@@ -27,6 +25,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import pytest  # noqa: E402
 
 import engine.dice_engine  # noqa: E402,F401  (before `stress`, whose sys.path insert of the sim dir puts `sim/engine.py` ahead of the `engine` package)
+from modules.mass_battle.hierarchy.units import _SAME_UNIT_SLACK  # noqa: E402
 from systems.mass_battle.sim import stress  # noqa: E402
 
 SCENARIOS = ('S01_mirror_lines', 'S03_cannae_double_envelopment', 'S06_missile_against_foot', 'S07_season_path_mirror')
@@ -60,6 +59,8 @@ def _fight(params, field, sid, seed):
 
 def test_no_two_bodies_interpenetrate_and_the_armies_fight(params, loaded):
     tol = _tolerance(params)
+    # one turning unit's own men may stand a tenth into one another (Jordan, 2026-12-27); friends of two units and enemies never
+    allowed = {'same_sub': _SAME_UNIT_SLACK + tol, 'same_side': tol, 'cross': tol}
     battles = ticks = 0
     for sid in SCENARIOS:
         for seed in SEEDS:
@@ -67,7 +68,7 @@ def test_no_two_bodies_interpenetrate_and_the_armies_fight(params, loaded):
             battles += 1
             ticks += row['result']['turns']
             depth = row['max_depth']
-            assert max(depth.values()) <= tol, (sid, seed, depth)
+            assert set(depth) == set(allowed) and all(depth[k] <= allowed[k] for k in allowed), (sid, seed, depth)
             # the armies moved and fought: freezing them would also leave no overlap
             assert row['first_contact_tick'] is not None, (sid, seed, 'never reached contact')
             # liveness: someone took a hit, or the fight was decided (a body broken at flank contact at 100.0 hp leaves both lines unhurt)
@@ -77,16 +78,12 @@ def test_no_two_bodies_interpenetrate_and_the_armies_fight(params, loaded):
 
 
 def test_the_check_sees_overlap_when_the_mechanisms_are_off(params, loaded, monkeypatch):
-    """Mutation control: with movement separation reduced to the bare per-cell caps and the end-of-tick pass removed,
+    """Mutation control: with every man let through to where he wanted to go and the deployment's pass removed,
     the same instrument must read interpenetration, or the test above proves nothing."""
     import modules.mass_battle.hierarchy.units as hu
     import modules.mass_battle.orchestration as orch
 
-    def bare_caps(cells_a, cells_b, same_side):
-        return {id(e): (e.sr + e.best_t * (e.pr - e.sr), e.sc + e.best_t * (e.pc - e.sc))
-                for e in cells_a + cells_b if e.movable and e.cid not in e.atom.halted_cells}
-
-    monkeypatch.setattr(hu, '_separate_bodies', bare_caps)
+    monkeypatch.setattr(hu, '_meet', lambda cells_a, cells_b: {id(e): (e.pr, e.pc) for e in cells_a + cells_b})
     monkeypatch.setattr(orch, 'separate_all_bodies', lambda a, b: 0)
     worst = 0.0
     for sid in ('S01_mirror_lines', 'S06_missile_against_foot'):

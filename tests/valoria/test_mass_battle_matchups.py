@@ -172,13 +172,15 @@ def _loss(side, scale=_SCALE):
 def test_t6_charge_ordering():
     """Game-state, lane mass_battle, ~20 s. T-6 (calibration targets section 1): a horse charging frontally wins more fields against unbraced foot
     than against braced pole foot, and against that more than never; shaken foot is charged down more often than the same foot unshaken. Control:
-    the horse against itself wins and loses alike, inside the sampling band. n 400 per arm. Falsifier: a braced pike block the charge beats more
+    the horse against itself wins and loses alike, inside the sampling band. n 400 per arm, 160 of the control. Falsifier: a braced pike block the charge beats more
     often than it beats unbraced levy (T-6 inverted)."""
     levy, _l, _f = _arm(_oob(_HORSE), _oob(('levy', 400, None)))
     pike, _l, _f = _arm(_oob(_HORSE), _oob(('pike', 400, 'ShieldWall')))
     shaken, _l, _f = _arm(_oob(_HORSE), _oob(('spearmen', 400, None)), _SHAKEN)
     steady, _l, _f = _arm(_oob(_HORSE), _oob(('spearmen', 400, None)))
-    wins, losses, _f = _arm(_oob(_HORSE), _oob(_HORSE))
+    n_self = 160   # over all the season's bouts: one bout decides one such field in ten, too few to see a lean
+    wins, losses, _f = _arm(_oob(_HORSE), _oob(_HORSE), n=n_self, bouts=table.deployment()['max_bouts'])
+    assert wins + losses > n_self / 2, f'the control decided {wins + losses} of {n_self} fields'
     checked = 0
     for arm in (levy, pike, shaken):
         assert 0 <= arm <= _N
@@ -188,22 +190,24 @@ def test_t6_charge_ordering():
     assert checked >= 1200
     assert levy > pike > 0, f'T-6: unbraced {levy} > braced {pike} > 0'
     assert shaken > steady, f'T-6: shaken foot ({shaken}) is charged down more often than the same foot steady ({steady})'
-    band = 2.0 * math.sqrt(max(wins + losses - (wins - losses) ** 2 / _N, 1.0))     # two standard errors of the difference of two shares
+    band = 2.0 * math.sqrt(max(wins + losses - (wins - losses) ** 2 / n_self, 1.0))     # two standard errors of the difference of two shares
     assert abs(wins - losses) <= band, f'the control: horse against itself won {wins}, lost {losses}'
 
 
-def test_t6a_braced_pike_beats_a_frontal_charge_more_often_than_not():
-    """Game-state, lane mass_battle, ~15 s. T-6a: against a braced pike block the horse wins fewer than half its fields, and the horse's loss
-    is larger than the block's. Control: the same charge into unbraced pike (no brace) wins more often, so the brace is what the reading sees.
-    n 400 per arm. Falsifier: a braced block the charge beats more often than not."""
+def test_t6a_a_braced_front_throws_back_a_charge():
+    """Game-state, lane mass_battle. T-6a: against a braced pike block the horse wins fewer than half its fields and loses the larger share of
+    its men; and the brace is what does it, read on spearmen, whom horse does break when they stand unbraced (horse never beats pikes in front, braced or
+    not, so a brace shows nothing there). n 400 of pikes, 120 a spear arm over the season's bouts. Falsifier: a braced block the charge beats more
+    often than not, or a brace that saves nobody."""
     braced, _l, fields = _arm(_oob(_HORSE), _oob(('pike', 400, 'ShieldWall')))
-    bare, _l, _f = _arm(_oob(_HORSE), _oob(('pike', 400, None)))
     horse = sum(_loss(f.attacker) for f in fields) / len(fields)
     block = sum(_loss(f.defender) for f in fields) / len(fields)
-    print(f'\nB19.63 T-6a, n={_N}: horse wins {braced} v braced pike, {bare} v unbraced pike; mean loss horse {horse:.3f}, block {block:.3f}')
+    bouts = table.deployment()['max_bouts']
+    held, bare = (_arm(_oob(_HORSE), _oob(('spearmen', 400, role)), key='b1963a', n=120, bouts=bouts)[0] for role in ('ShieldWall', None))
+    print(f'\nB19.63 T-6a, n={_N}: horse wins {braced} v braced pike, mean loss horse {horse:.3f}, block {block:.3f}; of 120 v spearmen {held} braced, {bare} not')
     assert braced < _N / 2, f'the horse beat the braced block in {braced} of {_N}'
     assert horse > block, f'the horse lost {horse:.3f}, the block {block:.3f}'
-    assert braced < bare, f'the brace does nothing: {braced} braced v {bare} unbraced'
+    assert held < bare, f'the brace does nothing: {held} braced v {bare} unbraced, of 120'
 
 
 def test_t6c_a_horse_screen_helps_a_pike_block_under_bows():

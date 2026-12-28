@@ -1,5 +1,5 @@
 """The pair rule's gate (`16_PESSIMIST_MB_partition_and_the_pair_rule` gate rows 1-5; MBA-04's GATE, B19.12): a force's result does
-not depend on how many bodies its cells are grouped into, and no match-up is certain.
+not depend on how many bodies its cells are grouped into, numbers tell, and walls hold.
 
 Rows 1-4 fight hand-built armies through `run_battle` (the field's own loop; no side-wide multiplier to swamp a
 partition effect); row 5 goes through `resolve_field`, shipped configuration. Every loop asserts it counted (`checked >= n`), n 100
@@ -102,28 +102,52 @@ def test_partition_same_cells_inside_sampling_band(role):
     assert not bad, f'{role}: split rows outside the sampling band of their one-body row (footprint, one body, split, band): {rows}'
 
 
-def test_shape_one_rank_loses_more_than_wins():
-    """Row 2: a one-row line (six files by one) against a block of equal men (three by two) loses more often than it wins, and wins
-    some. Falsifier: the line wins at least as often as it loses, or never wins."""
+def test_shape_one_rank_loses_but_makes_the_block_pay():
+    """Row 2: a one-row line (six files by one) against a block of equal men (three by two) usually loses, and costs the block at least a third of
+    what it loses itself: its end men come round the block's ends, turn in and strike. Falsifier: the line wins at least as often as it
+    loses, or its end men stand idle and the block loses next to nothing."""
     checked = won = lost = 0
+    fell = [0.0, 0.0]
     for seed in range(N):
-        winner, _ua, _ub = _fight(lambda: [_body(A_ROW, 12, 1, 6, 1, 600)], lambda: [_body(B_ROW, 13, -1, 3, 2, 600)], seed, 'p2')
+        winner, ua, ub = _fight(lambda: [_body(A_ROW, 12, 1, 6, 1, 600)], lambda: [_body(B_ROW, 13, -1, 3, 2, 600)], seed, 'p2')
         won += winner == 'A'
         lost += winner == 'B'
+        fell = [fell[0] + ua.hp_max - ua.hp, fell[1] + ub.hp_max - ub.hp]
         checked += 1
     assert checked >= N
-    assert lost > won and won > 0, f'line against block: line won {won}, lost {lost} of {N}'
+    assert lost > won, f'line against block: line won {won}, lost {lost} of {N}'
+    assert fell[0] > 0 and 3 * fell[1] >= fell[0], f'the line lost {fell[0] / N:.0f} men a field and the block {fell[1] / N:.0f}'
 
 
-def test_size_two_to_one_smaller_wins_some():
-    """Row 3: one body each, 2:1 in men on the same footprint shape: the smaller side wins some fields and fewer than half."""
-    checked = small = 0
-    for seed in range(N):
-        winner, _ua, _ub = _fight(lambda: [_body(A_ROW, 12, 1, 4, 3, 1200)], lambda: [_body(B_ROW, 12, -1, 4, 3, 600)], seed, 'p3')
-        small += winner == 'B'
-        checked += 1
-    assert checked >= N
-    assert 0 < small < N / 2, f'2:1: the smaller side won {small} of {N}'
+def _fight_out(build_a, build_b, seed, tag):
+    """One field over all the bouts a season field is fought in, the armies rested between them as `massbattle` rests them: 'A', 'B' or 'draw'."""
+    from engine.substrate.troops import MAX_BOUTS
+    from modules.mass_battle.orchestration import between_turn_recovery
+    ua, ub = _army('A', build_a()), _army('B', build_b())
+    with rngsource.using(draw.seeded(draw.H2(f'test_mass_battle_partition|{tag}', seed))):
+        for _bout in range(MAX_BOUTS):
+            won = run_battle(ua, ub, max_ticks=18)['winner']
+            if won != 'draw' or ua.routed or ub.routed:
+                return won
+            between_turn_recovery(ua)
+            between_turn_recovery(ub)
+    return 'draw'
+
+
+def test_numbers_tell_and_better_men_tell_more():
+    """Row 3: one body of spearmen a side, two deep, on open ground, all else equal (Jordan, 2026-12-27: an army of twice the men almost never loses).
+    At five to four the smaller wins at least one field in ten, at three to two some, and at two to one the larger wins at least nine in ten. The
+    smaller side of plainly better men wins: 2,000 spearmen against 4,000 levy. Falsifier: any of the four; a bigger body of the same men that
+    loses to a smaller one is the first."""
+    line = lambda row, adv, files, troop=TROOP, n=1: [_body(row, 40 + i * files, adv, files, 2, 100 * files, troop) for i in range(n)]
+    won = {}
+    for files in (10, 12, 16):
+        got = [_fight_out(lambda: line(A_ROW, 1, files), lambda: line(B_ROW, -1, 8), seed, f'p3|{files}') for seed in range(N)]
+        won[files] = got.count('A'), got.count('B')
+    assert all(big > small for big, small in won.values()), f'(larger won, smaller won) of {N} by files against 8: {won}'
+    assert won[10][1] >= N / 10 and won[12][1] > 0 and won[16][0] >= 9 * N / 10, f'(larger won, smaller won) of {N} by files against 8: {won}'
+    better = [_fight_out(lambda: line(A_ROW, 1, 10, 'levy', 4), lambda: line(B_ROW, -1, 10, n=2), seed, 'p3|better') for seed in range(20)]
+    assert better.count('B') > 10, f'2,000 spearmen won {better.count("B")} of 20 against 4,000 levy'
 
 
 def test_flank_detachment_helps():
@@ -165,10 +189,10 @@ def _field(oob_a, oob_b, territory, fort_level, seed):
 _GEO = None
 
 
-def test_no_certain_matchup_through_resolve_field():
-    """Row 5, through `resolve_field`, shipped configuration (as shipped): 3,000 spearmen against 300 levy behind walls: the
-    defender loses somebody in most fields and the attacker's wins are neither 0 nor n; levy against levy on open ground: somebody is
-    hurt in most fields."""
+def test_walls_hold_back_three_to_one_and_not_ten():
+    """Row 5, through `resolve_field`, shipped configuration: 300 spearmen behind walls. 900 spearmen beat them less often than the same 300 on
+    open ground, and 3,000 usually beat them. Levy against levy on open ground: somebody is hurt in most fields. Falsifier: the walls change
+    nothing, or stop any number."""
     from engine.season.data.rosters import WON
     from engine.season.seam.ladder import field_degree
     from modules.mass_battle.orderofbattle import OrderOfBattle, UnitRow
@@ -178,23 +202,16 @@ def test_no_certain_matchup_through_resolve_field():
         return OrderOfBattle((UnitRow('body', troop_type, n),), 'line')
 
     walled = next(t for t in _walled_territories())
-    checked = hurt_def = wins = 0
-    for seed in range(N):
-        out = _field(oob('spearmen', 3000), oob('levy', 300), walled, 1.0, seed)
-        assert not isinstance(out, dict), f'the field was refused: {out}'
-        hurt_def += out.defender.share < 100
-        wins += field_degree(out) == WON
-        checked += 1
-    assert checked >= N
+    n, wins, hurt = 60, {}, 0
+    for name, men, where in (('open', 900, (None, 0.0)), ('walls', 900, (walled, 1.0)), ('ten to one', 3000, (walled, 1.0))):
+        fields = [_field(oob('spearmen', men), oob('spearmen', 300), *where, seed) for seed in range(n)]
+        assert not any(isinstance(out, dict) for out in fields), 'a field was refused'
+        wins[name] = sum(field_degree(out) == WON for out in fields)
     assert terrain.terrain_row_for_territory(walled, 1.0, geography=_GEO) == terrain.WALLS
-    assert hurt_def > N / 2, f'behind walls the levy lost nobody in {N - hurt_def} of {N} fields'
-    assert 0 < wins < N, f'3,000 spearmen against 300 levy behind walls: the attacker won {wins} of {N}'
-    checked = hurt = 0
+    assert wins['walls'] < wins['open'] and wins['ten to one'] > n / 2, f'the attacker won, of {n}: {wins}'
     for seed in range(N):
         out = _field(oob('levy', 300), oob('levy', 300), None, 0.0, seed)
         hurt += out.attacker.share < 100 or out.defender.share < 100
-        checked += 1
-    assert checked >= N
     assert hurt > N / 2, f'levy against levy on open ground: nobody hurt in {N - hurt} of {N} fields'
 
 

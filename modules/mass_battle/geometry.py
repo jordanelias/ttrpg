@@ -6,7 +6,7 @@ from engine.dice_engine import fmath
 from dataclasses import dataclass
 from modules.mass_battle.config import *
 
-__all__ = ['arrowhead_cells', 'line_cells', 'gapped_line_cells', 'column_cells', 'CELL_PATTERN_FN', 'footprint_for', 'oriented_pattern', 'octagon_angle', 'looks_at', '_support_along_vector', 'cell_speed', '_oriented', 'CELL_RADIUS', 'CellBody', 'cellbody_from', 'body_depth', 'reach_reaches', '_normalize_heading', '_rotate90', 'engaged_frontage', '_project_interval', '_merge_intervals', '_interval_union_length']
+__all__ = ['arrowhead_cells', 'line_cells', 'gapped_line_cells', 'column_cells', 'CELL_PATTERN_FN', 'footprint_for', 'oriented_pattern', 'octagon_angle', 'looks_at', 'nearest_point', '_support_along_vector', 'cell_speed', '_oriented', 'CELL_RADIUS', 'CellBody', 'cellbody_from', 'body_depth', 'reach_reaches', '_normalize_heading', '_rotate90', 'engaged_frontage', '_project_interval', '_merge_intervals', '_interval_union_length']
 
 # "The grid is nominal" (Jordan): the integer lattice lays out the starting formation and labels each cell `(orig_r, orig_c)`; after setup
 # no position, neighbour, contact, arc, exposure, range or speed is read through an integer. There is no cell snap: contact detection
@@ -146,6 +146,14 @@ def oriented_pattern(shape, tier, advance_dir):
 #   GREEN  |diff| < 45°  → 0 modifier   (attacker in defender's front arc)
 #   YELLOW 45° ≤ |diff| < 90° → -1D     (attacker at defender's flank)
 #   RED    |diff| ≥ 90° → -2D           (attacker in defender's rear 180°)
+
+def nearest_point(at, points):
+    """The point of `points` nearest `at`; where several are as near to a millionth, the middle of them: float drift picks no side."""
+    off = [((p[0] - at[0]) ** 2 + (p[1] - at[1]) ** 2, p) for p in points]
+    least = min(d for d, _p in off) + 1e-6
+    near = sorted(p for d, p in off if d <= least)
+    return near[0] if len(near) == 1 else (sum(p[0] for p in near) / len(near), sum(p[1] for p in near) / len(near))
+
 
 def looks_at(at, by, facing):
     """Whether a cell at `at` whose men look along `facing` has `by` in front of it: half a cell or more ahead, or within the octagon's front."""

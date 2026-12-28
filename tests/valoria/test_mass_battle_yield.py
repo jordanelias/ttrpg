@@ -163,7 +163,9 @@ def test_yield_facing_stays_locked_toward_engaged_enemy():
         # engagement geometry shifted (v2 Stage E's reach change surfaced it); the current-centroid reference
         # tests the actual intent (facing at the enemy, unlike a rout that turns its back).
         my = atk.centroid()
-        for (orig_r, orig_c), fv in atk.cell_facing_vec.items():
+        looks = {cid: atk.cell_heading(cid) for cid in atk.cell_positions()}
+        assert looks
+        for (orig_r, orig_c), fv in looks.items():
             tc = atk.target_atom.centroid()
             # the raw movement/anchor-relative facing vector should have a non-negative dot product
             # with the direction toward the target -- i.e. it points roughly AT the enemy, not away.

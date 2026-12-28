@@ -5,6 +5,7 @@ ED-1043 (the mass-battle god-file split): CP-T04-03's stop test (`unit_conceded`
 every `orchestration.run_battle` name resolves there. Nothing imports this module directly: it needs
 `orchestration` loaded, which loads it."""
 from engine.dice_engine import fmath
+from modules.mass_battle.geometry import nearest_point
 from modules.mass_battle.hierarchy.units import unit_conceded
 from modules.mass_battle.percell import carry_fatigue
 
@@ -104,7 +105,7 @@ def _face_point(atom, foes):
     ordered = atom.order_target_idx is not None or atom.target_condition not in (None, 'nearest')
     line = [p for x in ((atom.target_atom,) if ordered else foes) if not x.routed for p in x.cells()] or atom.target_atom.cells()
     mine, (r, c) = atom.cells(), atom.centroid()
-    near = [min(line, key=lambda q: (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2) for p in mine]
+    near = [nearest_point(p, line) for p in mine]
     return (r + sum(q[0] - p[0] for p, q in zip(mine, near)) / len(mine), c + sum(q[1] - p[1] for p, q in zip(mine, near)) / len(mine))
 
 
@@ -138,7 +139,7 @@ def _way_round(atom, friends):
     atom._going_round = True
     right, left = hi + half + 1.0, half + 1.0 - lo
     to = place(foe.centroid())[1]
-    y = right if right < left or (right == left and to >= 0) else -left
+    y = right if right < left - 1e-6 or (right <= left + 1e-6 and to >= -1e-6) else -left
     return (r - y * fc, c + y * fr)
 
 

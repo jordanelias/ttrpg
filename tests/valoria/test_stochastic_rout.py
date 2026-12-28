@@ -171,7 +171,7 @@ def test_a_drifted_body_keeps_its_cell_morale_on_the_live_ids():
             su.cell_troops[c] *= 0.9                             # a tenth lost: under every break-point
         for c in held[-3:]:
             su.cell_morale[c] = -1.0                             # broken, still holding men
-        s0, m0 = su.broken_cell_share(), su.eff_morale
+        m0 = su.eff_morale
 
         def start_weighted_bp(ids):
             return sum(su.cell_start_troops[c] * su.cell_breakpoint[c] for c in ids) / sum(su.cell_start_troops[c] for c in ids)
@@ -179,7 +179,7 @@ def test_a_drifted_body_keeps_its_cell_morale_on_the_live_ids():
         bp_broken0 = start_weighted_bp([c for c in held if su.cell_morale[c] <= 0.0])
         fighting0 = sum(t for c, t in su.cell_troops.items() if not su.cell_broken(c))
         total0 = su.troop_total()
-        assert 0.0 < s0 < 1.0
+        assert 0.0 < fighting0 < total0
 
         su.discipline = C.MIN_DISCIPLINE['Arrowhead'] - 1      # below the shape's floor: it drifts
         army.check_drift()
@@ -194,7 +194,6 @@ def test_a_drifted_body_keeps_its_cell_morale_on_the_live_ids():
         assert set(broken) == set(sorted(live)[len(live) - checked:]), "the broken men stand in the rearmost cells of the Line"
         for c in live:                                           # each group's break-point is its start-weighted mean, drawn nothing new
             assert su.cell_breakpoint[c] == pytest.approx(bp_broken0 if c in broken else bp_intact0, rel=1e-12, abs=0.0)
-        assert su.broken_cell_share() == pytest.approx(s0, rel=1e-12, abs=0.0)
         assert su.eff_morale == pytest.approx(m0, rel=1e-12, abs=0.0)
         assert sum(t for c, t in su.cell_troops.items() if not su.cell_broken(c)) == pytest.approx(fighting0, rel=1e-12, abs=0.0)
         assert su.troop_total() == pytest.approx(total0, rel=1e-12, abs=0.0)
@@ -236,6 +235,7 @@ def _body_and_struck(faces):
         at = body.mean_position(cells)
         enemy = unit(30, 20, 2, 2, -1)
         row, col = enemy.centroid()
+        enemy._facing = (-way[0], -way[1])                      # it looks at the side it strikes
         enemy.translate(at[0] + 2 * way[0] - row, at[1] + 2 * way[1] - col)
         contacts.append((enemy, cells, list(enemy.cell_troops)))
     return body, contacts

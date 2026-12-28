@@ -240,7 +240,7 @@ def test_a_unit_rows_ally_reaches_the_built_order_and_fires_it():
     of battle lacks, or its own, or a third element on another trigger, is refused at the boundary."""
     from modules.mass_battle.orderofbattle import OrderOfBattle, UnitRow, build_unit
     row = ('ally_at:1', {'stance': 'aggressive'}, 'right')
-    oob = OrderOfBattle((UnitRow('left', 'heavy_infantry', 120, standing_orders=(row,)), UnitRow('right', 'heavy_infantry', 120)))
+    oob = OrderOfBattle((UnitRow('left', 'heavy_infantry', 400, standing_orders=(row,)), UnitRow('right', 'heavy_infantry', 400)))   # four files each: shoulder to shoulder, four apart at their centres
     army = build_unit(oob, 'A-army', 'A', morale_start=6)
     left, right = army.units
     assert left.orders[0].waypoint_ref is right

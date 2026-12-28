@@ -252,12 +252,13 @@ def test_a_lost_army_costs_the_cohorts_at_home_their_bodies():
     for i, c in enumerate(hafen):
         _fold(w, Act(id=f"ah{i}", actor=cmdr, verb="assign_troops",
                      payload={"subject": "hafen_army", "name": ("g", "g_2")[i % 2], "cohort": c, "count": R.under_arms_cap(2)}))
-    before = {c: w.persons[c].body for c in cohorts + hafen}
+    before = {p: x.body for p, x in w.persons.items() if x.is_cohort}
     kinds = _fold(w, Act(id="mm", actor=ACTOR, verb="march", payload={"subject": UNDEFENDED}, via=SEAT))
     assert {"field.won", "field.lost"} & set(kinds), kinds
     after = {c: w.persons[c].body if c in w.persons else 0 for c in before}
     hurt = {c for c in before if after[c] < before[c]}
     assert hurt, ("nobody bled", kinds)
-    side = set(cohorts) if "field.lost" in kinds else set(hafen)
-    assert hurt == side, (kinds, sorted(hurt))
-    assert all(after[c] == before[c] for c in set(before) - side), "the winning army's cohorts were hurt"
+    beaten, victors = (cohorts, hafen) if "field.lost" in kinds else (hafen, cohorts)
+    assert set(beaten) <= hurt <= set(beaten) | set(victors), (kinds, sorted(hurt))      # a victor's cohorts may bleed too, each its own part (CR-24); nobody else's do
+    lost = [1 - sum(after[c] for c in side) / sum(before[c] for c in side) for side in (beaten, victors)]
+    assert lost[0] > lost[1], ("the winning army's cohorts bled the more", lost)

@@ -126,6 +126,7 @@ def _tired_after_six_ticks(face, seed):
     import importlib
     from modules.mass_battle import orchestration as orch, rngsource
     from modules.mass_battle.core import contact
+    from modules.mass_battle.hierarchy import units as _hu
     from modules.mass_battle.hierarchy.units import Army, Unit
     from modules.mass_battle.percell import update_stamina
     resolution = importlib.import_module('modules.mass_battle.resolution')
@@ -136,7 +137,7 @@ def _tired_after_six_ticks(face, seed):
     with rngsource.using(draw_seeded(seed)), resolution.tracing() as ev:
         ub, sub_b = body((25, 12), -1, 'B')
         for cid in list(sub_b.cell_troops):
-            sub_b.cell_facing_vec[cid] = face
+            sub_b.cell_turn[cid] = _hu._turn_between(sub_b.front(), face)
         ua, _ = body((22, 12), +1, 'A')
         pairs = contact.find_contacts(ua, ub)
         assert pairs, "no contact: the geometry is wrong"

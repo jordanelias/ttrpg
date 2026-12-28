@@ -171,6 +171,8 @@ def _nodes(det: dict, side: str) -> list:
     dflt = (-1.0, 0.0) if side == 'A' else (1.0, 0.0)
     out = []
     for si, s in enumerate(det[side.lower()]['subs']):
+        if sum(n[2] for n in s['nodes']) < 1.0:
+            continue   # no man left of it: no body (`Unit.present`)
         for n in s['nodes']:
             out.append((side, si, n[0], n[1], tuple(n[3]) if n[3] else dflt, n[2]))
     return out

@@ -98,7 +98,6 @@ FIELD_PINS = {
     # resolve_toi_and_commit, which only runs under FIELD_MOVEMENT). Pinned at its shipped default
     # for the same reason every Group C entry is: an ambient flip must produce a named red here,
     # not a mystery digest mismatch.
-    'MB_CELL_EXCLUSION': '1',
     # [A6, ED-MB-0067 Part A, 2026-09-26] Missile ammunition/resupply. Reclassified OUT of
     # tests/valoria/test_field_golden_pins.py's _KNOWN_INERT (round 1 shipped the feature flag
     # OFF, so it was genuinely inert at the time) and INTO this pin vector now that the default is

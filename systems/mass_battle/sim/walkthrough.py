@@ -70,14 +70,14 @@ def _snap_unit(u, d: int) -> dict:
         ids = [(o_r, o_c) for o_r, o_c, _a, _b in _oriented(s)]
         nodes = []
         for cid, (r, c) in zip(ids, s.cells_float()):
-            f = s.cell_facing_vec.get(cid, getattr(s, '_node_facing', None))
+            f = s.cell_heading(cid)
             nodes.append([round(r, d), round(c, d), round(s.cell_troops.get(cid, 0.0)),
-                          None if f is None else [round(f[0], d), round(f[1], d)]])
-        bf = getattr(s, '_node_facing', None)
+                          [round(f[0], d), round(f[1], d)]])
+        bf = s.front()
         subs.append({'type': s.troop_type, 'routed': bool(s.routed), 'broken': bool(s.disordered), 'stance': s.eff_stance,
                      'morale': round(s.eff_morale, d), 'discipline': s.eff_discipline,
                      'stamina': round(u.agg_stamina(), d),   # the army's column ledger: stamina is held per column, not per unit
-                     'body_facing': None if bf is None else [round(bf[0], d), round(bf[1], d)], 'nodes': nodes})
+                     'body_facing': [round(bf[0], d), round(bf[1], d)], 'nodes': nodes})
     return {'hp': round(u.hp, d), 'morale': round(u.morale, d), 'routed': bool(u.routed), 'subs': subs}
 
 

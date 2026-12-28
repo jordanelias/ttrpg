@@ -1510,7 +1510,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         no cross-module staleness risk from reading a bare MB_AMMO_ENABLED name bound at another module's import
         time."""
         ar, ac = self._node_anchor
-        nearest = min(enemy_cells, key=lambda e: (e[0] - ar) ** 2 + (e[1] - ac) ** 2)
+        nearest = nearest_point((ar, ac), enemy_cells)
         d = fmath.hypot(nearest[0] - ar, nearest[1] - ac)
         far_bound = (volley_range(self.troop_type, self.in_hand)[1] if self.unit_type == 'ranged' and self.eff_volleys > 0
                      else reach_for(self.troop_type, self.in_hand))
@@ -1532,7 +1532,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 self.pocketed = False
             return None
         ar, ac = self._node_anchor
-        nearest = min(enemy_cells, key=lambda e: (e[0] - ar) ** 2 + (e[1] - ac) ** 2)
+        nearest = nearest_point((ar, ac), enemy_cells)
         flee = (2 * ar - nearest[0], 2 * ac - nearest[1])  # reflect through anchor -> flee vector
         # [ED-MB-0024, DG-2 §2.4] Pocket detection: rearward motion structurally blocked -> the body has
         # nowhere left to give ground. Set live so the contact draw lifts the yield's `retreat` posture this tick
@@ -2087,7 +2087,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
     def check_cell_breaks(self):
         """[ED-MB-0041 phase 2b] A cell breaks at ITS OWN casualty break-point — the missing symmetry.
 
-        The BODY has gradual erosion PLUS a du Picq break-point short-circuit (`_stochastic_break`, 15-30%
+        The BODY has gradual erosion PLUS a du Picq break-point of its own (`core/state.py::_break_of_losses`, 15-30%
         casualties); a cell with gradual erosion only would have to be destroyed TWICE OVER to break (MORALE_PHASE_CAP=3
         against a 6.0 pool), so the body would always break first, after the event the cells were supposed to precede.
         This gives the cell the same mechanism at its own scale: each cell draws one break-point in the same
@@ -2189,8 +2189,8 @@ class _ToiCell:
 # Float tolerance on a distance between body centres. Two bodies one pitch apart are TANGENT, and the last ulp of
 # a position must not read as overlap; it is not a game magnitude and no body is allowed closer than this.
 _BODY_TOL = 1e-9  # [canonical: epsilon: float magnitude guard]
-_SEPARATE_PASSES = 400  # [CALIBRATED-DEBT: bound on the push-apart passes of the end-of-tick pass, where every body can move. Measured on the byte-exact battery it settles in 11 passes at the median and 38 at the worst, so the bound is a guard, not a cost]
-_SEPARATE_ROUNDS = 6  # [CALIBRATED-DEBT: how many times the end-of-tick pass rebuilds its candidate pairs after a push carries a cell toward bodies it was not near]
+_SEPARATE_PASSES = 400  # [CALIBRATED-DEBT: bound on the push-apart passes of the opening pass, where every body can move. Measured on the byte-exact battery it settles in 11 passes at the median and 38 at the worst, so the bound is a guard, not a cost]
+_SEPARATE_ROUNDS = 6  # [CALIBRATED-DEBT: how many times the opening pass rebuilds its candidate pairs after a push carries a cell toward bodies it was not near]
 
 
 def _pairs_within(pos, radius):
@@ -2286,7 +2286,8 @@ _SAME_UNIT_SLACK = 0.1   # a block that wheels draws its own neighbours a hair c
 
 def _meet(cells_a, cells_b):
     """From every wanted path together: each cell travels until its own first collision, settled in order of TIME alone. Two enemies that
-    meet both stop (a contact). Of two friends that meet, the one walking into the other waits. A cell stopped stays stopped for the tick, and is then
+    meet both stop (a contact). Of two friends that meet, the one walking into the other keeps his own path at the
+    pace the other leaves him, and waits where the other stands or comes on. A cell stopped stays stopped for the tick, and is then
     an obstacle to whoever is still walking (the chain). All collisions of one instant are judged on the velocities before that instant."""
     cells = cells_a + cells_b
     n_a, D, eps = len(cells_a), 2.0 * CELL_RADIUS, 1e-7
@@ -2329,7 +2330,7 @@ def _meet(cells_a, cells_b):
         now = min((x for x in due if x is not None), default=None)
         if now is None:
             break
-        halt, seen = set(), []
+        halt, slow, seen = set(), {}, []
         for k, x in enumerate(due):
             if x is None or x > now + eps:
                 continue
@@ -2337,15 +2338,20 @@ def _meet(cells_a, cells_b):
             i, j, _d, enemy = pairs[k]
             (ar, ac), (br, bc), (vr, vc), (wr, wc) = at(i, now), at(j, now), vel(i), vel(j)
             nr, nc = br - ar, bc - ac
-            if going[i] and (enemy or vr * nr + vc * nc > 1e-10):
-                halt.add(i)
-            if going[j] and (enemy or wr * nr + wc * nc < -1e-10):
-                halt.add(j)
+            p, q = vr * nr + vc * nc, -(wr * nr + wc * nc)   # how fast each walks toward the other
+            for k, mine, his in ((i, p, q), (j, q, p)):
+                if going[k] and (enemy or mine > 1e-10):
+                    if enemy or his > -1e-10:
+                        halt.add(k)
+                    else:
+                        slow[k] = min(slow.get(k, 1.0), -his / mine)
+        for k, f in slow.items():
+            s[k], v[k] = tuple(x - f * w * now for x, w in zip(at(k, now), v[k])), (f * v[k][0], f * v[k][1])
         for k in halt:
             stop[k], going[k] = now, False
-        for k in {m for h in halt for m in of[h]} | set(seen):
+        for k in {m for h in halt | set(slow) for m in of[h]} | set(seen):
             i, j, d, _e = pairs[k]
-            due[k] = meets(i, j, d, now) if halt and (going[i] or going[j]) else None
+            due[k] = meets(i, j, d, now) if (halt or slow) and (going[i] or going[j]) else None
     return {id(e): at(k, 1.0) for k, e in enumerate(cells)}
 
 

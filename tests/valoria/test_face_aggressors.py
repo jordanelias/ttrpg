@@ -49,7 +49,7 @@ def _setup(enemy_offsets, facing=(-1.0, 0.0)):
     sa, sb = a.units[0], b.units[0]
     a_cid = sorted(sa._node_pos)[0]
     sa._node_pos[a_cid] = (10.0, 10.0)
-    sa.cell_facing_vec[a_cid] = facing
+    sa.cell_turn[a_cid] = _hu._turn_between(sa.front(), facing)
     for cid, (dr, dc) in zip(sorted(sb._node_pos), enemy_offsets):
         sb._node_pos[cid] = (10.0 + dr, 10.0 + dc)
     return a, b, sa, a_cid
@@ -63,13 +63,13 @@ def _bearing_error(vec, target):
 def test_the_cell_turns_toward_an_aggressor_at_a_rate_not_instantly(field_path):
     a, b, sa, cid = _setup([(0.0, 1.0)])               # aggressor beside it: 90 degrees off a facing of -row
     assert sa.eff_discipline >= 5, "the 60-degree figure below assumes full discipline"
-    start = _bearing_error(sa.cell_facing_vec[cid], (0.0, 1.0))
+    start = _bearing_error(sa.cell_heading(cid), (0.0, 1.0))
     assert start == pytest.approx(90.0)
     assert _hu.turn_to_face_aggressors(a, b) >= 1
-    after_one = _bearing_error(sa.cell_facing_vec[cid], (0.0, 1.0))
+    after_one = _bearing_error(sa.cell_heading(cid), (0.0, 1.0))
     assert after_one == pytest.approx(90.0 - _hu.MB_FACING_SLEW_BASE, abs=1e-6), "one tick turns by the slew rate, no more"
     _hu.turn_to_face_aggressors(a, b)
-    assert _bearing_error(sa.cell_facing_vec[cid], (0.0, 1.0)) == pytest.approx(0.0, abs=1e-6)
+    assert _bearing_error(sa.cell_heading(cid), (0.0, 1.0)) == pytest.approx(0.0, abs=1e-6)
 
 
 def test_the_step_is_what_turns_the_cell(field_path, monkeypatch):
@@ -77,7 +77,7 @@ def test_the_step_is_what_turns_the_cell(field_path, monkeypatch):
     monkeypatch.setattr(_hu, 'MB_FACING_ATTENTION', False)
     a, b, sa, cid = _setup([(0.0, 1.0)])
     assert _hu.turn_to_face_aggressors(a, b) == 0
-    assert sa.cell_facing_vec[cid] == (-1.0, 0.0)
+    assert sa.cell_heading(cid) == pytest.approx((-1.0, 0.0))
 
 
 def test_a_cell_between_two_aggressors_faces_their_average(field_path):
@@ -85,19 +85,19 @@ def test_a_cell_between_two_aggressors_faces_their_average(field_path):
     for _ in range(3):
         _hu.turn_to_face_aggressors(a, b)
     avg = (-0.5, 1.0)                                                       # the mean of the two offsets
-    assert _bearing_error(sa.cell_facing_vec[cid], avg) == pytest.approx(0.0, abs=1e-6)
+    assert _bearing_error(sa.cell_heading(cid), avg) == pytest.approx(0.0, abs=1e-6)
 
 
 def test_a_cell_between_aggressors_on_opposite_sides_holds_its_facing(field_path):
     a, b, sa, cid = _setup([(0.0, 1.0), (0.0, -1.0)], facing=(-1.0, 0.0))
     _hu.turn_to_face_aggressors(a, b)      # the two B cells each turn toward A's cell; A's cell has balanced aggressors
-    assert sa.cell_facing_vec[cid] == (-1.0, 0.0)
+    assert sa.cell_heading(cid) == pytest.approx((-1.0, 0.0))
 
 
 def test_a_cell_does_not_turn_toward_an_aggressor_it_cannot_see(field_path):
     a, b, sa, cid = _setup([(1.0, 0.0)])               # directly behind a facing of -row: inside the rear blind arc
     _hu.turn_to_face_aggressors(a, b)
-    assert sa.cell_facing_vec[cid] == (-1.0, 0.0)
+    assert sa.cell_heading(cid) == pytest.approx((-1.0, 0.0))
 
 
 def test_a_body_on_hold_still_turns(field_path):
@@ -105,7 +105,7 @@ def test_a_body_on_hold_still_turns(field_path):
     sa.stance = 'hold'
     assert sa.eff_stance == 'hold'
     assert _hu.turn_to_face_aggressors(a, b) >= 1
-    assert _bearing_error(sa.cell_facing_vec[cid], (0.0, 1.0)) < 90.0
+    assert _bearing_error(sa.cell_heading(cid), (0.0, 1.0)) < 90.0
 
 
 def test_the_grid_oracle_is_untouched(field_path):

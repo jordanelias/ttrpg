@@ -17,7 +17,6 @@
    "MB_BRACE_ENABLED": true,
    "MB_BRACE_SETUP_DELAY": true,
    "MB_CELL_DAMAGE": true,
-   "MB_CELL_EXCLUSION": true,
    "MB_CELL_MORALE": true,
    "MB_CLOSE_RANKS": true,
    "MB_ENVELOP_DEPTH_RESIST": 0.3,
