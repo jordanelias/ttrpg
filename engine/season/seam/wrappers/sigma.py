@@ -117,7 +117,7 @@ from ...queries.inputs import (SIDE_SIGN, SIDES, Card, Choice, Input, Item, Marg
                                is_answered, is_filed, is_first, other_side)
 # The room's two resolver-side reads. The host READS them; the module composes the obstacle they move.
 from ...queries.faction_q import weight as faction_weight
-from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, guard_weight, hold_force, court_of, in_court, judging_set, ladder_distance, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of, stock_thirds_asked, hands_own_terms, declines_offer, declines_plea
+from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, guard_weight, hold_force, court_of, in_court, judging_set, ladder_distance, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of, stock_thirds_asked, hands_own_terms, declines_offer, accepts_offer
 from ...state.carriers import EFFORT, Said, effort_of
 from ...state.gate import BENCH_BASIS, OFFICE_AUTHORITIES, UNDECLARED_DISPOSAL, across_chains, seat_faction, seat_has_authority, sits_over
 from ...state.ids import draw_factory
@@ -2013,7 +2013,7 @@ def _rolled_as(w: Any, act: Any, owner: str = _PROVIDER) -> Optional[tuple]:
     payload = act.payload if isinstance(act.payload, dict) else {}
     contests = _contests_of(act, row)
     if contests:
-        if hands_own_terms(w, act) or declines_offer(w, act):      # undrawn (D5; v19 DECLINE): no dice to weigh
+        if hands_own_terms(w, act):      # the maker's own terms pass undrawn (D5): no dice to weigh
             return None
         prize = _prize_row("contest", contests[0])
         if prize is None or prize.get("provider") != owner:
@@ -2023,7 +2023,9 @@ def _rolled_as(w: Any, act: Any, owner: str = _PROVIDER) -> Optional[tuple]:
         if not parties:
             return None
         return parties, subject, (rung if prize.get("heard_by") else None), None, prize, seat_named_by(w, act, contests[0])
-    route = None if declines_plea(w, act) else graded_route(act.verb, w.fixtures)          # B07.01: the fold's own reading of the route (`task_draw_arm`)
+    if declines_offer(w, act) or accepts_offer(w, act):      # v19 DECLINE, REGARD: an offer's answer is not drawn
+        return None
+    route = graded_route(act.verb, w.fixtures)          # B07.01: the fold's own reading of the route (`task_draw_arm`)
     if route is not None and route.get("provider") == owner:
         subject = payload.get("subject")
         return [act.actor], subject, None, subject, None, None
@@ -2387,8 +2389,7 @@ def proceeding_dials(fx: Any) -> Any:
 
 #: `[HOOK]` THE CONTEXT'S CARRIERS (V2 p2 §A.3's rule: a layer with no carrier is a key of the context table read as its control
 #: until one exists). The constitution in force is read, not carried: `world_q.constitution_in_force` (B51.01), and the strife the era stands under is read at `Fixtures
-#: court_reads_strife` (B51.06, `world_q.strife_in_force`); `STRIFE` is its control and the row where no mapped condition stands. No tree field names an age of faith or
-#: trade (R-7: no emitter exists for `age_of_faith` or `mercantile`), so the age reads its plain row; `arrangements.yaml: context` holds the rest.
+#: court_reads_strife` (B51.06, `world_q.strife_in_force`); `STRIFE` is its control and the row where no mapped condition stands. `arrangements.yaml: context` holds the one age row and the rest.
 AGE, STRIFE = "plain", "peace"
 
 _SIX = ("focus", "reason", "attunement", "presence", "grace", "will")      # the six attributes a `Present` carries, by the module's names
@@ -2531,7 +2532,7 @@ def _items_of(w: Any, p: Any, ctx: _Sitting, side: Optional[str], act: Any = Non
     """The things he holds of the kinds the rite admits (V2 p2 §G), from his own edges and his own ledger: the `Record`s he holds (a kind a
     `matters` row names by its carrier, else `record`), the seats he holds (`title`), the oaths he swore, the claims he holds on the matter (by
     the kind of proof each is, `person_q.proof_kind`: a cell or a withheld confession is none and is no item), and, for a speaker, his own false word (`false_items`). `debt` (an oath owed to him is on
-    the debtor's side) and `precedent`, `confession` and `state_of_realm` (the case file and the strife reading) have no carrier he holds `[HOOK]`."""
+    the debtor's side) and `precedent` and `confession` (the case file) have no carrier he holds `[HOOK]`."""
     out = []
     for t in p.tenures:
         if not t.live:
@@ -2647,21 +2648,6 @@ def bench_reading(w: Any, viewer: str, sitting: str, seat: str, sign: int) -> in
     return composition.require(BENCH_READ_ROLE)(proceeding_dials(w.fixtures), attribute_midpoint() if attunement is None else attunement, sign, d)
 
 
-def _accuser(w: Any, matter: str) -> Optional[str]:
-    """B28.35: WHO ACCUSES THE DOCKETED `matter`, a person the world holds, else `None`: the `accuser` its case file names (`world_q.case_file_for`;
-    S-R04.c3.04: `open_case` writes the opener, so the file says whose charge it holds), else, for a carried petition (its own case file, which names
-    no accuser), the person who holds it (`hold_force`: the petitioner holds his petition, #453). A matter on no docket, or a file nobody holds, has none."""
-    filed = _world_q.case_file_for(w, matter)
-    if filed is None:
-        return None
-    said = w.records[filed].subject_matter
-    named = said.get("accuser") if isinstance(said, dict) else None
-    if named is None:
-        held = _world_q.hold_force(w, filed)
-        named = held.subject if held is not None else None
-    return named if named in w.persons else None
-
-
 def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[str], topic: Optional[str], effort: int, row: dict,
                      arranger: Optional[str] = None, rig: float = 0.0, form: str = "auto", state: Any = None,
                      seen: Optional[Mapping] = None, first_heard: bool = False, cited: tuple = (), answered_over: Optional[float] = None,
@@ -2714,11 +2700,12 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     if not _world_q.lawful(w, row, in_force):      # B51.02: the one owner of what a constitution forbids (a rite, a row); the refusal's text is unchanged
         _refuse("unlawful", f"{row['id']} is not lawful under {in_force}")
     strife = CONTEXT["strife"][(_world_q.strife_in_force(w) if fx.get("court_reads_strife") else None) or STRIFE]      # B51.06: the era's conditions, read once, after the refusals that need no era (`flows_in` replays the log); off, the constant
-    venue = place_of(w, topic) or place_of(w, fid)         # [ASSUMPTION; Jordan to correct: the matter's place, not the actor's (the seam's own rule is the act's venue: loop/sides.py); basis: B24p.13's builder reads the matter's venue]
+    heard = _world_q.sits_at(w, topic) if _heard_on_docket(verb) else None                     # v19 COURT: a matter on a court's list is heard at that court, and its public is whoever stands there, not the accused's own room
+    venue = heard or place_of(w, topic) or place_of(w, fid)         # [ASSUMPTION; Jordan to correct: the matter's place, not the actor's (the seam's own rule is the act's venue: loop/sides.py); basis: B24p.13's builder reads the matter's venue]
     floor = row["floor"] if regime["floor"] is None else regime["floor"]
     # B24.10, the engagement read (HEAR_B edit 6): until Batch B28 (`28_CORE_scene_access_A`) lands it, every attendee at the venue is present and free to
     # sit ("at its control the sitting assumes attendees free", NEG's Depends line); `presence` is that read, and B28's engagement filter composes here
-    here = [x for x in dict.fromkeys(presence(w, venue)) if x in w.persons] if venue is not None else []
+    here = _world_q.public_of(w, heard, topic) if heard else [] if venue is None else [x for x in dict.fromkeys(presence(w, venue)) if x in w.persons]
     watchers = [x for x in _watchers(w, here, floor, row["floor_basis"] if regime["floor"] is None else None) if x not in (fid, aid)]
     if form == "abridged" or (form == "auto" and effort <= 0 and not watchers):
         row = abridged(row) if row["close"] != "exchange" else row
@@ -2726,18 +2713,18 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     moves, close = dict(rite.moves), rite.close
     bench = _bench_of(w, venue, topic, row["authority"]) if close in ("bench", "declared") else []
     # B28.35 (ED-SC-0067): THE SELF-PLEA IS OPPOSED BY ITS ACCUSER. Where the subject is the bearer himself (`speak {subject: himself}`, the row's
-    # `subject_may_be_self`), the other party is his accuser (`_accuser`: whom the docketed matter's case file names, else who holds the carried
+    # `subject_may_be_self`), the other party is his accuser (`world_q.bringer_of`: whom the docketed matter's case file names, else who holds the carried
     # petition), else the presiding seat of the row's bench, who is then a party who also decides (V2 p2 §A.1; A-139: being a party is a stake).
     # He is seated as any other party is (`add`, below: a decider in an `exchange`), so his opposition is his Will plus his rank, as any
     # listener's (A-137), and his stake is a party's (`bearing`'s floor). `contest_input`'s rule stands: nobody opposes HIMSELF -- an accuser who
     # is the pleader, or a pleader who is the only seat, is passed over. A reader's believed odds read him as the ordinary man (`_Believed`) unless
-    # the reader is he. [ASSUMPTION; medium; Jordan to correct; revert: delete this block and `_accuser` -- the plea is then put to the presiding
+    # the reader is he. [ASSUMPTION; medium; Jordan to correct; revert: delete this block -- the plea is then put to the presiding
     # seat as the one addressed, no party (B24p.19); basis: B28.34's row (5), the accuser on `DocketItem.petition`, else the bench; an accuser
     # need not be at the venue]
     if judge is not None:
         bench = [judge]
     elif aid is None and subject is not None and (subject == fid or asked):
-        accuser = None if asked else _accuser(w, subject)
+        accuser = None if asked else _world_q.bringer_of(w, subject)
         aid = accuser if accuser is not None and accuser != fid else next(
             (x for x in sorted(_bench_of(w, venue, topic, row["authority"]), key=lambda x: (-_power(w, x, regime)[1], x)) if x != fid),
             subject if subject != fid else None)      # the one seat there is speaks on the request before him: to the man who asks

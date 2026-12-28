@@ -190,3 +190,19 @@ def test_a_failed_nomination_mints_nothing():
         assert _resolutions(w) == {} and not world_q.docketed(w, NOMINEE)
         assert _kinds(_fold(w, d, _confer(f"fc{s}"))) == ["confer.refused"]
     assert failed >= 1, "no seed read a Failure"
+
+
+def test_a_motion_the_room_holds_over_says_so_and_is_not_reported_refused():
+    """v19 COURT: a Partial on a row that mints a resolution puts the motion off. It emits `matter.undetermined`, not a refusal; the matter stays docketed, the file says who held it over, and nothing is minted."""
+    from ..data.matrix import Step, WriteClass
+    from ..loop.driver import mint_token
+    from ..queries.inputs import is_adjourned
+    from ..seam import Resolution
+
+    w, d = _court()
+    w.step = Step.RESOLVE
+    act = _determine("held")
+    w.acts.append(act)
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Partial", {}))
+    assert _kinds(out) == ["matter.undetermined"], _kinds(out)
+    assert world_q.docketed(w, NOMINEE) and _resolutions(w) == {} and [st for st in w.records[PETITION].stages if is_adjourned(st)] == [("adjourned", "p_high")]

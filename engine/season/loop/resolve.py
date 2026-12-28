@@ -51,7 +51,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, declines_offer, declines_plea, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, warrants_for
+from ..queries.world_q import CITES_CLAUSE, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -1674,7 +1674,7 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
     prize = _deferred_prize(w, contests)
     if prize is not None:
         return self._fold(w, token, a, Resolution(prize["declares"], {}))
-    if hands_own_terms(w, a) or declines_offer(w, a):      # the paper passes, and a no to an offer needs no nerve: neither is drawn
+    if hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
         return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     if contest_max_depth is None:
         raise Forbidden(
@@ -1750,7 +1750,7 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
         return _refuse_party_gap(self, w, a, r)
     if not isinstance(r, dict):
         return r
-    produced = self._fold(w, token, a, Resolution(degree_of(r, _target, w.fixtures), r))
+    produced = self._fold(w, token, a, Resolution(speech_band(w, a, degree_of(r, _target, w.fixtures)), r))      # v19 COURT: a party citing a true paper is not turned
     TRACE.decision(
         f"contest for {contests[0]!r} resolved", "S39/H-98",
         chose=f"read the degree off the scene and fold at it "
@@ -1777,6 +1777,8 @@ def _grade(self, w: "World", token: Token, a: Act, route: dict) -> list:
     ⚠ THE GENERATOR IS THE ACT'S OWN, `H(seed, tick, actor, "roll:<verb>:<act id>")` -- `_contest`'s
     shape with the verb where a prize would be (there is none), so adding a graded inquiry moves no
     other act's draw (`04 PART D row 35`)."""
+    if declines_offer(w, a) or accepts_offer(w, a):      # v19 DECLINE, REGARD: an offer's yes or no needs no luck, so neither is drawn
+        return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     _subject = a.payload.get("subject") if isinstance(a.payload, dict) else None
     # B07.05 (18-A item 3, A-30): a `form: task` route draws on `H(seed, tick, actor, "task:" + a.id)`; an inquiry keeps
     # `roll:<verb>:<act id>` (the three carried inquiries' draws do not move). [ASSUMPTION: `reconstruct`, armed but
@@ -2031,7 +2033,7 @@ def resolve(self, token: Token, acts: list[Act],
         # `contests` (`_contests_of`, hand-built acts only) takes the contest branch below and the route is unread.
         # B07.01 (18-A edit 6): `graded_route` -- a route carrying `armed_by: task_draw_arm` is taken only with the arm `on`;
         # `off` (the control) folds the act flat below, as before B07.
-        _route = None if put_off(a.payload) or declines_plea(w, a) else graded_route(a.verb, w.fixtures)      # v17 M.D5: there is nothing yet to do well or badly
+        _route = None if put_off(a.payload) else graded_route(a.verb, w.fixtures)      # v17 M.D5: there is nothing yet to do well or badly
         if _contests or _route:
             # ⚠⚠ §E2's ORDER: ELIGIBILITY AND `requires` BEFORE THE SEAM, NOT AFTER IT. `_fold`, which
             # owns that check, is the branch this one is the alternative to, so a contested act's

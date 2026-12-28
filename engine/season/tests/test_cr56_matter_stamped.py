@@ -31,9 +31,9 @@ from .test_u7_remit import DUKE, OUTSIDER, PARTY, SEAT, _act, _fold, _kinds, _op
 
 
 def _convene_at(w, d, venue, key="cv"):
-    out = _fold(w, d, _act(key, "convene", via=SEAT, subject=venue))
-    assert _kinds(out) == ["date.scheduled"], _kinds(out)
-    did, = [k for k, v in w.dates.items() if v.get("venue") == venue and not v.get("fired")]
+    """A Date nobody called, with no list: v19 COURT, a computed `convene` calls a court only where something waits (`test_courts.py`), and only a Date with no list opens a slot."""
+    did = f"d_{key}_{venue}"
+    w.dates[did] = {"id": did, "venue": venue, "holder": SEAT, "due_at": w.tick + 1, "fired": False}
     return did
 
 

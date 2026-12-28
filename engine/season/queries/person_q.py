@@ -1898,11 +1898,11 @@ def opinion_terms(p: Person, expected: dict, engaged: tuple, regarded: tuple, fx
         `scar_weight_shift`) against `to_axes(expected)`, the faction's expected pursuit map
         (`data/goals.py::expected`, IN-69's owner). Already a cosine. `None` -- a side with no
         direction -- reads `0.0`, the salience precedent.
-      * `affiliation` -- the mean, over the `(affiliation, sign)` pairs in `engaged` (the poles the
+      * `affiliation` -- the SUM, held within `[-1, +1]`, over the `(affiliation, sign)` pairs in `engaged` (the poles the
         faction's own goals engage, and the side each takes; the caller reads them), of
         `sign * intensity / AFFILIATION_CEILING`: `p`'s held intensity on that pole (a held 0 and an
         absent pole read alike, 0) over the spine's ceiling. `0.0` for no pole. A
-        MEAN, not a sum, so the term stays on `[-1, +1]` however many poles a faction engages.
+        SUM, not a mean (v19 TWO STANDS): a power that stands for one faith and against its rival gives an opponent two reasons, not half of each; the clamp keeps the term on its range.
       * `regard` -- the mean, over the referents in `regarded` (the faction's head and the doers `p`'s
         own ledger names who are live members of it; the caller reads them, and membership is world truth), of `clamp(regard(p, x, fx) / STANCE_MAX,
         -1, 1)` -- `regard`, the one owner, normalised exactly as `queries/person_q.py::teller_weight`
@@ -1915,8 +1915,7 @@ def opinion_terms(p: Person, expected: dict, engaged: tuple, regarded: tuple, fx
     hold, mass = (fx.get("scar_hold"), fx.get("scar_primary_mass")) if fx is not None else (_CONTROL_SCAR_HOLD, _CONTROL_SCAR_MASS)
     cosine = pursuit_cosine_axes(projected_axes(p, shift, hold=hold, mass=mass), to_axes(expected or {}))
     held = p.conviction or {}
-    aff = (ltr_sum(sign * held.get(name, 0) / AFFILIATION_CEILING for name, sign in engaged) / len(engaged)
-           if engaged else 0.0)
+    aff = max(-1.0, min(1.0, ltr_sum(sign * held.get(name, 0) / AFFILIATION_CEILING for name, sign in engaged)))
     reg = (ltr_sum(max(-1.0, min(1.0, regard(p, x, fx) / STANCE_MAX)) for x in regarded) / len(regarded)
            if regarded else 0.0)
     return (0.0 if cosine is None else cosine), aff, reg
@@ -3710,7 +3709,7 @@ def telling_hearers(claims, actor, fx) -> tuple:
 
 def belief_contradicts(p: Person, row: "VerbRow", subject: str, operands: dict,
                        via: "str | None" = None, weigh=None,
-                       actor: "str | None" = None, tick: int = 0, decay: int = 0, fades: bool = False) -> bool:
+                       actor: "str | None" = None, tick: int = 0, decay: int = 0, fades: bool = False, why: "list | None" = None) -> bool:
     """§F1 clause 4 -- is `requires(verb)` KNOWN-FALSE from `p`'s OWN claims?
 
     ⚠ THE ASYMMETRY IS THE WHOLE POINT AND MUST NOT BE SOFTENED TO "requires holds". This returns
@@ -3773,8 +3772,11 @@ def belief_contradicts(p: Person, row: "VerbRow", subject: str, operands: dict,
     `False` is the reading above, exactly."""
     if (row.requires or "").strip() in NO_PRECONDITION:
         return False
-    return evaluate(row.requires_typed, LedgerReader(p.ledger, weigh, tick=tick, decay=decay, fades=fades),
-                    binding_of(p.id if actor is None else actor, operands, via)).value is False
+    said = evaluate(row.requires_typed, LedgerReader(p.ledger, weigh, tick=tick, decay=decay, fades=fades),
+                    binding_of(p.id if actor is None else actor, operands, via))
+    if said.value is False and why is not None:      # v19 OFFERS: what stops it: the cell's named conjunct, else the read that decided
+        why.append(said.failed or (said.observed[-1].predicate if said.observed else None))
+    return said.value is False
 
 
 def belief_denies(p: Person, subject: str, stem: str, weigh=None, tick: int = 0, decay: int = 0, fades: bool = False) -> bool:
