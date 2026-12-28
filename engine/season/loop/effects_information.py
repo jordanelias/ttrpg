@@ -493,7 +493,8 @@ def _laughed_off(w: "World", a: "Act", who: str) -> "str | None":
     if reception(w, who, seen, a.actor) > reception(w, a.actor, seen, who):
         return "room"
     p = w.persons.get(a.actor)
-    if p is not None and _rank_gap_of(w, a.via, who) > 0 and not serious_wrong(p, who, w.fixtures, w.tick):
+    above = _rank_gap_of(w, None, who) > _rank_gap_of(w, None, a.actor)     # each man's highest seat (`via=None` reads that rank whole); a call-out names no seat of the challenger's
+    if p is not None and above and not serious_wrong(p, who, w.fixtures, w.tick):
         return "rank"
     return None
 

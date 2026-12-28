@@ -368,9 +368,15 @@ MARCH_ARRIVED, MARCH_FIELDS = "army.arrived", frozenset(("field.won", "field.uno
 
 
 def serious_wrong(p: Person, against: str, fx, tick: int) -> bool:
-    """v19 DUELS (ED-SC-0106): is the wrong `p` holds against `against` grave enough to be fought over to blood or death? The one measure, `grievance_against`'s `deeds`, at
-    `Fixtures.serious_wrong`; rounded so a wrong that comes to the line by addition reaches it."""
-    return round(grievance_against(p, against, fx, tick).deeds, 6) >= fx.get("serious_wrong")
+    """v19 DUELS (ED-SC-0106): is the wrong `against` has done to `p` OR THEIRS grave enough to be fought over to blood or death? `grievance_against`'s `deeds`, over the deeds that
+    touched them (`dispute_grounds`' reading: a stranger's wrong, however much they condemn it, is no serious wrong of theirs), at `Fixtures.serious_wrong`; rounded so a wrong that
+    comes to the line by addition reaches it."""
+    mine = _theirs(p)
+    total = ltr_sum(weight for claims, weight in
+                    _deed_wrongs(p, against, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
+                                 fx.get("confidence_default"), fx.get("kin_bond"), *grievance_fade(fx, tick))
+                    if any((_touched(p, c) - {against}) & mine for c in claims))
+    return round(total + kept_grudge(p, against), 6) >= fx.get("serious_wrong")
 
 
 RELEASE_KIND = "commitment.ended"           # `release`'s kind: a commitment let go (`data/verbs.py` holds its row)
@@ -458,7 +464,7 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
                 given = _released_touching(p)
             if all(who == c.subject for who in given.get((c.when, c.lap, c.chain), ())):
                 continue        # a commitment given up that was nothing to `p` is news of the man's character, no wrong done to them
-        if c.predicate in BODILY_HARM and (c.subject, c.when) in _filed(p.ledger).duels:
+        if c.predicate in BODILY_HARM and (c.subject, c.when, c.lap, c.chain) in _filed(p.ledger).duels:
             continue        # v19 DUELS: a wound or death taken in a duel the hurt person accepted is no wrong, and starts no next one
         if c.predicate == MARCH_ARRIVED and (c.subject, c.when) in _filed(p.ledger).fields:
             continue        # v19 DUELS: one march is one wrong; the field it came to is that wrong
@@ -825,8 +831,8 @@ class _Filed:
 
     @functools.cached_property
     def duels(self) -> set:
-        """`(person, season)` of each claim that they fought a duel they accepted."""
-        return {(c.subject, c.when) for c in self.claims if c.predicate == DUEL_FOUGHT and c.value is True}
+        """`(person, season, lap, telling)` of each claim that they fought a duel they accepted: the wound or death of that moment, and no other of that season."""
+        return {(c.subject, c.when, c.lap, c.chain) for c in self.claims if c.predicate == DUEL_FOUGHT and c.value is True}
 
     @functools.cached_property
     def fields(self) -> set:

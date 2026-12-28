@@ -35,7 +35,9 @@ def test_a_kinsman_killed_is_a_serious_wrong_a_duel_accepted_is_none_and_one_mar
     for p in (hurt, fought):
         _saw(p, "body.changed", "p_p", "p_q")
     fought.ledger.append(Claim("f", "p_p", "p_p", "duel.fought", True, 0, "firsthand", 100, "own"))
-    assert _reads(hurt) >= 1.5 and _reads(fought) == 0.0, (_reads(hurt), _reads(fought))
+    _saw(fought, "body.changed", "p_p", "p_r", 0)
+    fought.ledger[-2].lap = fought.ledger[-1].lap = 1
+    assert _reads(hurt) >= 1.5 and _reads(fought) == 0.0 and _reads(fought, "p_r") >= 1.5, (_reads(hurt), _reads(fought), _reads(fought, "p_r"))
 
     marched = Person("p_p")
     marched.pursuits = {"doctrine": 5}
@@ -51,13 +53,15 @@ def test_a_failed_call_out_is_laughed_off_only_for_a_reason_the_room_can_name(mo
     """game-state. The room on the challenged's side, or rank over a small wrong; over a serious one rank is not enough. CONTROL: with none of these it lands."""
     w, _ = _world()
     a = Act(id="x", actor=DUKE, verb="challenge", payload={"subject": OTHER})
-    gap, sides, grave = [0], [0.0], [False]
-    monkeypatch.setattr(effects_information, "_rank_gap_of", lambda *_: gap[0])
+    gap, sides, grave = {OTHER: 0, DUKE: 0}, [0.0], [False]
+    monkeypatch.setattr(effects_information, "_rank_gap_of", lambda w, via, who: gap[who])
     monkeypatch.setattr(effects_information, "reception", lambda w, target, seen, actor: sides[0] if target == OTHER else 0.0)
     monkeypatch.setattr(effects_information, "serious_wrong", lambda *_: grave[0])
     why = lambda: effects_information._laughed_off(w, a, OTHER)
     assert why() is None
-    gap[0] = 1
+    gap.update({OTHER: 1, DUKE: 1})
+    assert why() is None, "equals: the challenger's own seat counts"
+    gap[DUKE] = 0
     assert why() == "rank"
     grave[0] = True
     assert why() is None, "rank alone does not shield the great over a serious wrong"

@@ -780,9 +780,17 @@ def _lords_of(w: "World", place: str, at: int, taker: str) -> set:
     return set()
 
 
+DUEL_FOUGHT = "duel.fought"
+
+
 def told_of(w: "World", e) -> frozenset:
     """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
     in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a town taken, razed or entered, whoever holds it. Empty for every other Event."""
+    if e.kind == DUEL_FOUGHT:           # v19 DUELS: whoever a death would be owed to hears it was a duel accepted, so it is no wrong to them
+        fought = {c.subject for c in e.changes if c.subject}
+        return frozenset(t.subject for t in w.tenures if t.kind in TIE_KINDS and t.object in fought and t.subject in w.persons) | frozenset(
+            (hold.subject if (hold := world_q.hold_force(w, b)) else None) if b in w.offices else b
+            for d in fought for b in w.estates.get(d, {}).get("bound", ())) - {None}
     if e.kind == PERSON_DIED:
         dead = {c.subject for c in e.changes if c.field == "exists" and c.subject}
         gone = {o for d in dead for o in w.estates.get(d, {}).get("objects", ()) if o in w.offices}     # their own edges left with them; the estate keeps what they held
