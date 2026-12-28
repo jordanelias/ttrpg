@@ -56,7 +56,7 @@ from ..data.requires import (
     UNKNOWN, WORLD_ONLY_STEMS, binding_of, evaluate,
 )
 from ..data.verbs import NO_PRECONDITION, VERB_TABLE
-from ..data.rosters import (
+from ..data.rosters import (FORGED_KEY, 
     ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
@@ -3031,6 +3031,30 @@ def confided_outside(claims, said: "Said", hearer: str) -> bool:
     return any(isinstance(c.visibility, tuple) and hearer not in c.visibility
                and (c.subject, c.predicate, c.value, c.chain) == key
                for c in claims)
+
+
+def forgery_spent(p: Person) -> "Callable":
+    """`(paper, to) -> bool`: WOULD FORGING `paper` TO NAME `to` BE A FORGERY `p` KNOWS BETTER THAN TO MAKE, by his own ledger alone (AX-2).
+    True of a paper he knows is false (his own copy, or one found out: a held claim that `impeaches` it), so a forger who takes it for
+    genuine is offered it still; and of the lie he has already made -- a paper he himself forged says what `paper` says with `to` in the
+    forged key (`rosters.yaml: forged_key`). What he has forgotten binds him no longer. [ASSUMPTION; Jordan to correct: a told claim that a
+    paper is forged counts as knowing it.]"""
+    known = {c.subject for c in p.ledger if impeaches(c, c.subject)}
+    mine = {c.subject for c in p.ledger if c.doer == p.id and impeaches(c, c.subject)}
+    papers = {c.subject: (content_kind(c), content_said(c)) for c in p.ledger if content_kind(c) and c.value is not None}
+
+    def lie(kind, said, to=None):
+        key = FORGED_KEY.get(kind)
+        named = said.get(key) if to is None else to
+        return (kind, tuple(sorted((k, v) for k, v in said.items() if k != key)), tuple(named) if isinstance(named, (list, tuple)) else (named,))
+    made = {lie(*papers[r]) for r in mine if r in papers}
+
+    def spent(paper: str, to) -> bool:
+        if paper in known:
+            return True
+        held = papers.get(paper) if made else None
+        return held is not None and lie(*held, to) in made
+    return spent
 
 
 def content_said(c) -> "dict | None":

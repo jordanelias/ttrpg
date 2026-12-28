@@ -5,8 +5,8 @@ from ..data.days import DRAFT, SMALL
 from ..decision.choose import pack_scenes
 from ..decision.budget import Allowance
 from ..harness import probes as P
-from ..queries import world_q
-from ..state.carriers import Candidate
+from ..queries import person_q, world_q
+from ..state.carriers import Candidate, Claim
 
 
 def _packed(wrote):
@@ -29,3 +29,23 @@ def test_a_forgery_spends_a_written_piece_and_is_slipped_to_the_person_it_is_for
 
 def test_with_no_written_piece_left_nobody_forges():
     assert _packed(0)[0] == []
+
+
+def test_nobody_is_offered_a_paper_they_know_is_forged_nor_the_same_lie_twice():
+    """Read off the person's own ledger: their copy is known false; the lie they made of the original is spent; another name on it, and a
+    forgery someone else holds in good faith, are still open."""
+    w = P.tiny_world()
+    p, other = w.persons["p_low"], w.persons["p_mid"]
+
+    def held(person, i, subject, predicate, value, doer=None):
+        person.ledger.append(Claim(f"c{i}", person.id, subject, predicate, value, 0, "firsthand", 90, "own", doer=doer))
+    for i, (rid, named) in enumerate((("rec:true", "p_high"), ("rec:copy", "p_mid"))):
+        held(p, i, rid, "content:account", (("terms", named), ("said", ())))
+        held(other, i, rid, "content:account", (("terms", named), ("said", ())))
+    held(p, 9, "rec:copy", "record.forged", True, doer=p.id)
+    spent = person_q.forgery_spent(p)
+    assert spent("rec:copy", "p_high"), "their own copy"
+    assert spent("rec:true", "p_mid"), "the lie already made"
+    assert not spent("rec:true", "p_high2")
+    theirs = person_q.forgery_spent(other)
+    assert not theirs("rec:copy", "p_high") and not theirs("rec:true", "p_mid"), "who does not know is not told"
