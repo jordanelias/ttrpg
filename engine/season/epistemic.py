@@ -42,7 +42,7 @@ from dataclasses import dataclass, fields as _dc_fields
 from typing import Optional
 
 
-from .data.rosters import FACTION_BY_PROP, HEAD_SEAT
+from .data.rosters import FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, roster_map
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, FINDING_TERMS,
@@ -56,7 +56,7 @@ from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
 from .queries import cache, world_q
-from .queries.person_q import GIVEN_UP_KINDS, RELEASE_KIND, DUTY_OATHS, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import DEED_TOUCHES, GIVEN_UP_KINDS, RELEASE_KIND, DUTY_OATHS, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -287,6 +287,71 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
         hidden = None
     kept = [s for s in out if s is not None and s != hidden]
     return kept or ([anchor] if anchor is not None else [])
+
+
+# ---------------------------------------------------------------------------
+# v19 OWN DEED: WHO DID A DEED AND WHOM IT TOUCHED (`rosters.yaml: deed_touches`, `contest_marks`).
+# ---------------------------------------------------------------------------
+CONTEST_ROWS = roster_map("contest_marks", "rows")
+
+
+def _role(w: "World", e: "Event", act, role: str, actor: Optional[str]) -> Optional[str]:
+    """The id the Event's act gives a `deed_touches` / `contest_marks` role, or `None` where it gives none. `actor` is the deposit's anchor (`deposit_anchor`: a
+    covered act's alias); the rest are read off the act's operands, the edges the Event moved and the world's live holds."""
+    pay = act.payload if isinstance(act.payload, dict) else {}
+    subject = pay.get("subject")
+
+    def held(obj) -> Optional[str]:
+        return obj if obj in w.persons else next((t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == obj and t.subject in w.persons), None)
+
+    def edges(kind):
+        return (t for t in (edge_named(w, c.subject) for c in e.changes) if t is not None and t.kind == kind)
+
+    if role == "actor":
+        return actor
+    if role in ("to", "subject"):
+        return pay.get(role)
+    if role == "of_subject":                      # the person named, else whoever holds the seat, the place or the paper named
+        return held(subject)
+    if role == "unseated":                        # who lost the seat
+        return next((t.subject for t in edges("hold") if t.until is not None), None)
+    if role == "house":                           # the faction a released `commit` was to; a private pledge to a cause names nobody
+        return next((t.object for t in edges("commit") if is_faction_proposition(t.object)), None)
+    if role == "lord":                            # the one a released oath was sworn to: the seat's holder, else the seat
+        seat = next((t.object for t in edges("oblige")), None)
+        return None if seat is None else held(seat) or seat
+    if role == "war_target":
+        return next((w.propositions[c.subject].value for c in e.changes if c.subject in w.propositions), None)
+    changed = [c.subject for c in e.changes if c.subject in w.persons]
+    if role == "yielder":
+        return changed[0] if changed else None
+    if role == "other_party":                     # the party to a two-party fight who did not yield
+        return next((x for x in (act.actor, subject, pay.get("to")) if x in w.persons and x not in changed), None)
+    if role == "filer":                           # who keeps the case file the sitting was written on
+        return next((h for c in e.changes if c.subject in w.records and (h := held(c.subject)) is not None), None)
+    raise Unspecified(f"deed role {role!r} is not one `_role` reads", "rosters.yaml -- deed_touches", needs="a role of `epistemic._role`",
+                      law="a role nothing resolves would read as a deed that touched nobody")
+
+
+def deed_touch(w: "World", e: "Event", act, actor: Optional[str]) -> Optional[tuple]:
+    """`(doer, touched, patient)` for an Event whose kind `rosters.yaml: deed_touches` records, or `None` (no row, another verb, a role unresolved, or a man's own
+    deed on himself). `patient` says the claim about the touched one reads as done TO him."""
+    row = DEED_TOUCHES.get(e.kind)
+    if row is None or act is None or row.get("by") not in (None, act.verb):
+        return None
+    doer, touched = _role(w, e, act, row["doer"], actor), _role(w, e, act, row["touched"], actor)
+    if doer is None or touched is None or doer == touched:
+        return None
+    return doer, touched, row.get("patient", True)
+
+
+def contest_mark(w: "World", e: "Event", act, actor: Optional[str]) -> Optional[tuple]:
+    """`(winner, loser)` of a contest the Event records as lost (`rosters.yaml: contest_marks`), or `None`."""
+    row = CONTEST_ROWS.get(e.kind)
+    if row is None or act is None:
+        return None
+    winner, loser = _role(w, e, act, row["winner"], actor), _role(w, e, act, row["loser"], actor)
+    return None if winner is None or loser is None or winner == loser else (winner, loser)
 
 
 # ---------------------------------------------------------------------------

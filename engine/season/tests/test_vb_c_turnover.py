@@ -54,24 +54,24 @@ def test_c2_a_computed_revoke_reaches_the_roll():
     one naming no seat on either key is still refused."""
     w0, d0 = _gov_world()                       # B21.14: the computed act reaches the roll -- its Event carries a band
     band, kinds, _ = _resolved(w0, d0, Act(id="rv_roll", actor=KING, verb="revoke", payload={"subject": TARGET}, via=VIA))
-    assert band is not None and kinds in (["tenure.closed"], ["revocation.resisted"]), (band, kinds)
+    assert band is not None and kinds in (["tenure.closed", "tenure.revoked"], ["revocation.resisted"]), (band, kinds)
     w, d = _gov_world()
     assert _hold(w, TARGET) is not None, "fixture: the duke holds his seat"
     computed = Act(id="rv_computed", actor=KING, verb="revoke", payload={"subject": TARGET}, via=VIA)
     assert "office" not in computed.payload
     assert _preds._req_revoke(w, computed), "a computed revoke is refused at its precondition"
-    assert _fold(w, d, computed) == ["tenure.closed"]
+    assert _fold(w, d, computed) == ["tenure.closed", "tenure.revoked"]
     assert _hold(w, TARGET) is None, "the effect did not close the holder's hold"
 
     w2, d2 = _gov_world()
     handbuilt = Act(id="rv_hand", actor=KING, verb="revoke", payload={"office": TARGET}, via=VIA)
     assert _preds._req_revoke(w2, handbuilt)
-    assert _fold(w2, d2, handbuilt) == ["tenure.closed"] and _hold(w2, TARGET) is None
+    assert _fold(w2, d2, handbuilt) == ["tenure.closed", "tenure.revoked"] and _hold(w2, TARGET) is None
 
     w3, d3 = _gov_world()                       # `office` wins where both are present
     both = Act(id="rv_both", actor=KING, verb="revoke", payload={"office": TARGET, "subject": "off_nowhere"}, via=VIA)
     assert _preds.office_named_by(both) == TARGET
-    assert _fold(w3, d3, both) == ["tenure.closed"] and _hold(w3, TARGET) is None
+    assert _fold(w3, d3, both) == ["tenure.closed", "tenure.revoked"] and _hold(w3, TARGET) is None
 
     w4, _ = _gov_world()
     assert not _preds._req_revoke(w4, Act(id="rv_none", actor=KING, verb="revoke", payload={}, via=VIA))
@@ -161,7 +161,7 @@ def test_c3_confer_revoke_succeed_band_on_a_hand_built_world():
             assert _heard(w, d, out, body | {"p_high"}), "the withstood revocation is no remembered deed"
             assert TARGET in _forms(w, KING, "revoke"), "the Failed revocation does not re-form"   # his own ledger now names the seat
         else:
-            assert kinds == ["tenure.closed"] and _hold(w, TARGET) is None, (band, kinds)
+            assert kinds == ["tenure.closed", "tenure.revoked"] and _hold(w, TARGET) is None, (band, kinds)
             # the ruled disposal (`appointed` -> a ban) at O/S; a Partial unseats without it
             assert len(bans) == (0 if band == "Partial" else 1), (band, bans)
 

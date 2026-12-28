@@ -734,6 +734,7 @@ entries:
   event.tenure.closed: {canonical: "tenure ended", category: event_kind, enforce: warn}
   event.tenure.opened: {canonical: "tenure begun", category: event_kind, enforce: warn}
   event.tenure.payload_set: {canonical: "tenure terms set", category: event_kind, enforce: warn}
+  event.tenure.revoked: {canonical: "post taken away", category: event_kind, enforce: warn}
   event.term.matured: {canonical: "term reached its end", category: event_kind, enforce: warn}
   event.term.renewed: {canonical: "term renewed", category: event_kind, enforce: warn}
   event.terms.construed: {canonical: "terms reinterpreted", category: event_kind, enforce: warn}

@@ -7148,7 +7148,7 @@ def holds_against(w: World, p: Person, who: str) -> bool:
     """REFUSE/2: DOES `p` HOLD ANYTHING AGAINST `who` TO FORGIVE -- a stance row of his own (`held_against`) or a wrong (`holds_dispute`, at the World's fixtures). One owner,
     asked by `forgive`'s cell (`forgivable`) and by `_eff_forgive`."""
     fx = w.fixtures
-    return bool(held_against(p, who)) or holds_kept(p, who) or holds_dispute(p, who, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
+    return bool(held_against(p, who)) or holds_kept(p, who) or holds_dispute(p, who, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"),
                                                        fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick))     # B51.08: faded
 
 
@@ -9126,11 +9126,11 @@ def accusables_held(w: World, p: Person) -> tuple:
     if p.is_cohort:
         return ()
     shift, sworn, kin = w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"), w.fixtures.get("kin_bond")
-    arm, hold, mass = w.fixtures.get("deed_counterparty"), w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass")
+    hold, mass = w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass")
     fade = grievance_fade(w.fixtures, w.tick)         # B51.08: the deeds are read at the tick, faded, while `grievance_fades` is on
     named = (set(ledger_names(p.ledger)) | set(known_persons(p.ledger, p.id))) - {p.id}
     return tuple(r for r in sorted(named)
-                 if r in w.persons and not w.persons[r].is_cohort and holds_dispute(p, r, shift, sworn, arm, hold, mass, kin, fade))
+                 if r in w.persons and not w.persons[r].is_cohort and holds_dispute(p, r, shift, sworn, hold, mass, kin, fade))
 
 
 # --- B21b.18 (CP-T09-09, AM-F-17): A PLOT WITH BACKERS, AS AN OCCASION --------------------------------------------------------------------------------------------
@@ -10927,7 +10927,7 @@ class WorldReader:
             if p is None or arg != self._actor or subject not in w.persons:
                 return UNKNOWN
             return holds_dispute(p, subject, w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"),
-                                 w.fixtures.get("deed_counterparty"), w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass"),
+                                 w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass"),
                                  w.fixtures.get("kin_bond"), grievance_fade(w.fixtures, w.tick))
         if stem == "rank":
             # `21_RECONCILIATION.md` PHASE 2 step 9 / `03_PARAMETERS.md` §C.1 -- THE ORDINAL, NOT

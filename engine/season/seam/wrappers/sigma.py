@@ -611,7 +611,7 @@ def _when_consequence_held(w: Any, ctx: Any, hearer: Any, want: bool) -> bool:
     judge = copy.copy(hearer)
     judge.ledger = arguer.ledger
     fx = w.fixtures
-    return holds_dispute(judge, subject, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
+    return holds_dispute(judge, subject, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"),
                          fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick)) == want
 
 
@@ -1682,7 +1682,7 @@ def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tupl
     if p is None or referent is None:
         return 0.0, 0.0
     fx = w.fixtures
-    rest = (*(fx.get(k) for k in ("sworn_bond", "deed_counterparty", "scar_hold", "scar_primary_mass", "confidence_default", "kin_bond")), *grievance_fade(fx, w.tick))
+    rest = (*(fx.get(k) for k in ("sworn_bond", "scar_hold", "scar_primary_mass", "confidence_default", "kin_bond")), *grievance_fade(fx, w.tick))
     felt = -sum(float(row[1]) * float(row[2]) for row in held_against(p, referent))
     size = lambda shift: max(felt, _deed_grievance(p, referent, shift, *rest) + kept_grudge(p, referent))
     plain, shift = size(0.0), fx.get("scar_weight_shift")

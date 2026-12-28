@@ -407,7 +407,7 @@ class Words:
             other = (d.get("to") or about) if hurt == act.actor else act.actor    # whoever was not hurt did it
             whom, who = self.name(hurt or about), self.name(other)
             return f"{who} killed {whom}" if kind == "person.died" else self.fact(kind, who, whom, "")
-        if kind in ("tenure.opened", "tenure.closed") and d.get("to"):
+        if kind in ("tenure.opened", "tenure.closed", "tenure.revoked") and d.get("to"):
             to = self.name(d["to"])
         if kind == "order.given" and d.get("dest"):              # an errand: who is sent, where, and to do what
             return f"{who} ordered {whom} to go to {self.name(d['dest'])}" + (" and send grain there" if d.get("deed") else "")
@@ -421,7 +421,7 @@ class Words:
             plan = self.w.records[subject_of(act)].subject_matter
             if isinstance(plan, dict) and plan.get("plan"):
                 whom = f"a {str(plan['plan']).replace('_', ' ')} at {self.name(plan.get('at'))}"
-        if kind == "tenure.closed":                  # who lost it: the holder of the edge the act closed
+        if kind in ("tenure.closed", "tenure.revoked"):                  # who lost it: the holder of the edge the act closed
             held = self.tenures.get(hurt)
             to = self.name(held.subject) if held is not None else "its holder"
         return self.fact(kind, who, whom, to)
