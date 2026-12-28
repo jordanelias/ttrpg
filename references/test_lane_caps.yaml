@@ -200,6 +200,10 @@ lanes:
         added: 1
         behaviour: >-
           A town is divided between the faith's two creeds only where its townspeople stand on both sides; a creed a crowd does not hold is no stand against it.
+      - batch: v19 SIDES (2026-12-28)
+        added: 4
+        behaviour: >-
+          A town backs its holder unless its people's sides outweigh that; a crowd that backs a newcomer is not counted against them; a side is no membership; a crowd moves only on what it has heard, judged by its creed; it does not man the walls against the side it takes.
   engine:
     base: 1017
     warrants: []

@@ -50,6 +50,7 @@ if REPO not in sys.path:
 # `NPC_REGISTRY_YAML` is the cast's file, parsed by `data/cast.py` through `files.NPC_REGISTRY_YAML`.
 SOURCES = (
     'ARRANGEMENTS_YAML',
+    'COHORTS_YAML',
     'GEOGRAPHY_YAML',
     'GOALS_YAML',
     'INSTRUMENTS_YAML',

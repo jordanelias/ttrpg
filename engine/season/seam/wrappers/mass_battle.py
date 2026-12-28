@@ -470,6 +470,8 @@ def _defence(w: Any, claimants: list, via: Optional[str], rung: str, subject: Op
     # nobody holds the walls against his own side: the army's people, and the marching faction's members and the seat's sworn there, are not counted against it
     attacker = seat_faction(w, via) if via is not None else None
     theirs = {p for b in world_q.besiegers(w) for p in world_q.siege_host(w, b.under_way.act)} | set(claimants) | (set(world_q.members(w, attacker)) | set(world_q.seat_people_at(w, via, rung)) if attacker is not None else set())
+    if attacker is not None:        # v19 SIDES: a crowd that sides with the marching faction does not man the walls against it
+        theirs |= {p for p in world_q.townsfolk(w, rung) if world_q.crowd_side(w, w.persons[p]) == attacker}
     other = [p for p in world_q.defenders(w, rung, subject) if p not in theirs] if subject is not None else []
     if other and world_q.has_soldiers(w, attacker, claimants) and not world_q.has_soldiers(w, subject, other):
         return []

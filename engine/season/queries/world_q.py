@@ -43,7 +43,7 @@ from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's 
 from ..data.requires import (SPELL_STEM, 
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
-from ..data.rosters import (FAITH_CREEDS, MATERIALS, territory_id_of, FALSIFYING_KINDS,
+from ..data.rosters import (FAITH_CREEDS, cohort_sides, MATERIALS, territory_id_of, FALSIFYING_KINDS,
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
@@ -72,6 +72,8 @@ from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
 from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
 from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
+from .person_q import conviction_stand    # v19 SIDES: how a creed judges what is heard, `crowd_side`
+from ..data.verbs import WISH_STEM
 from .person_q import heard_dead
 from ..data.rosters import TOWN_TAKEN
 from .person_q import RELEASE_KIND
@@ -2196,6 +2198,11 @@ def without_material(w: World, rung_id: str, material: str) -> Optional[str]:
     return f"no {material} here, and no open road to any"
 
 
+def _holds_town_or_land(w: World, pid: str, town: str) -> bool:
+    """Is `pid` the holder of `town` or of the territory it lies in: whom `material_map` and `town_talk` tell what stands now, where anyone else gets only what is written."""
+    return any(h is not None and h.subject == pid for h in (hold_force(w, town), hold_force(w, enclosing_territory(w, town))))
+
+
 def material_map(w: World, pid: str) -> Optional[str]:
     """v19 MATERIALS: what the map says where `pid` stands -- his territory's fixed wood and iron levels, and `a smithy offers arms` where a sound one stands and iron can be
     had; `None` for a man in no town or no mapped territory. WHO READS WHAT (`04` §C.11, `AX-2`): the holder of the town or of its territory is told off the reading `build`
@@ -2207,17 +2214,77 @@ def material_map(w: World, pid: str) -> Optional[str]:
         return None
     words = [{"lots": f"lots of {m}", "some": f"{m} enough", "none": f"no {m} here"}[levels[m]] for m in MATERIALS]
     if any(x.kind == "smithy" and x.condition > 0 and settlement_at(w, x.rung) == town for x in w.sites.values()):
-        holds = any(h is not None and h.subject == pid for h in (hold_force(w, town), hold_force(w, enclosing_territory(w, town))))
-        if (without_material(w, town, "iron") is None) if holds else levels["iron"] != "none":
+        if (without_material(w, town, "iron") is None) if _holds_town_or_land(w, pid, town) else levels["iron"] != "none":
             words.append("a smithy offers arms")
     return "map: " + " · ".join(words)
+
+
+def townspeople(w: World, town: str) -> list:
+    """The crowds of one descent that live in `town`: never a named person, never a guard. The one reading of who its townspeople are."""
+    return [p for pid, home in residence_of(w).items() if settlement_at(w, home) == town and (p := w.persons.get(pid)) is not None and p.is_cohort and p.heritage is not None]
+
+
+def heard_for(w: World, p: Person) -> tuple:
+    """v19 SIDES: the powers `p` has been told the point of -- `(faction, the poles it stands on)` for each creed Proposition (`faction_props`) a claim told to him carries, the way a
+    won argument or a rally leaves it (`loop/witness.py::_argued_point`). What is heard today; ARGUMENT will add its questions here as more `(faction, poles)`."""
+    told = {(c.subject, c.predicate, c.value) for c in p.ledger if c.source == "told_by"}
+    out = []
+    for fid in sorted(faction_props(w)):
+        creed = w.propositions.get(fid)     # a rostered power this world did not seat has no creed to have heard
+        if creed is not None and (creed.subject, f"{WISH_STEM}:{creed.predicate}", creed.value) in told:
+            out.append((fid, engaged_poles(FACTION_BY_PROP[fid], w.fixtures) if fid in FACTION_BY_PROP else ()))
+    return tuple(out)
+
+
+def crowd_side(w: World, p: Person) -> Optional[str]:
+    """v19 SIDES: WHOM THE CROWD `p` SIDES WITH -- a faction Proposition id, or `None` for whoever holds their ground. It starts from its row's `side:` (`cohort_sides`) and moves only
+    on what it has heard (`heard_for`), judged by ITS OWN CREED: how far it stands for each side a power's poles take (`person_q.conviction_stand`, so an intensity below the scale's
+    midpoint stands AGAINST). It takes up the heard power its creed leans furthest toward, and drops one it has heard of that its creed leans against. A power that stands on no
+    creed moves nobody. LIMITS: only a power's own creed is heard today, so nothing said AGAINST a power reaches this (ARGUMENT's questions can); a power's poles add, as
+    in `opinion_of`, so disliking the old faith alone can carry a crowd to the Church. Since a holder with no creed leans nobody, a crowd a creed has carried off cannot be argued back by its holder. It holds
+    only while the claim does: one a full ledger drops (`person_q.held_longer`) returns the crowd to its row's side. [ASSUMPTION; medium; Jordan to correct]"""
+    side = cohort_sides().get(p.id)
+    leans = {f: ltr_sum(sign * conviction_stand(p, a) for a, sign in poles) for f, poles in heard_for(w, p)}
+    for f in sorted(leans):
+        if leans[f] > 0 and (side not in leans or leans[f] > leans[side]):
+            side = f
+    return None if side in leans and leans[side] < 0 else side
+
+
+def backs(w: World, town: str) -> Optional[str]:
+    """v19 SIDES: WHOM `town`'S PEOPLE BACK, a faction Proposition id or `None`. Each crowd backs its own side (`crowd_side`), else whoever holds the ground
+    (`holder_faction_of`); the heaviest wins, and a tie goes to the holder [ASSUMPTION; medium; Jordan to correct]. An opinion, never a membership; derived on each call."""
+    holder, weight = holder_faction_of(w, town), {}
+    for p in townspeople(w, town):
+        side = crowd_side(w, p) or holder
+        weight[side] = weight.get(side, 0) + p.weight
+    most = max(weight.values(), default=0)
+    top = [f for f, n in weight.items() if n == most]
+    return top[0] if len(top) == 1 else holder
+
+
+def town_talk(w: World, pid: str) -> Optional[str]:
+    """v19 SIDES: what is said in the town `pid` stands in about whom it backs, or `None` where no crowd there backs anyone but its holder (nothing to say). WHO READS WHAT
+    (`04` §C.11): the holder of the town or of its territory hears the crowds as they are now (`crowd_side`); anyone else only the sides the rows name."""
+    town = home_settlement(w, pid)
+    if town is None:
+        return None
+    holds = _holds_town_or_land(w, pid, town)
+    holder = holder_faction_of(w, town)
+    named = sorted({f for p in townspeople(w, town) if (f := crowd_side(w, p) if holds else cohort_sides().get(p.id)) is not None and f != holder})
+    if not named:
+        return None
+    backed = backs(w, town) if holds else None
+    if backed in named:
+        return f"talk of the town: it backs {FACTION_BY_PROP[backed]}"
+    return "talk of the town: some here back " + ", ".join(FACTION_BY_PROP[f] for f in named)
 
 
 def creed_shares(w: World, town: str) -> dict:
     """v19 DIVIDED TOWNS (`ED-WR-0117` (3)): `{creed: share}` of `town`'s townspeople (crowds of one descent, by weight; never a named person or a guard) who stand for that one
     of the faith's two creeds (`rosters.yaml: faith_creeds`) alone; `{}` where no crowd lives there. To STAND FOR a creed is `person_q.stands_for`'s `stands` reading (3 or more
     of 5); a creed a crowd does not store is not a stand against it, and a crowd that stands for both is on neither side. Derived on each call, stored nowhere."""
-    crowds = [p for pid, home in residence_of(w).items() if settlement_at(w, home) == town and (p := w.persons.get(pid)) is not None and p.is_cohort and p.heritage is not None]
+    crowds = townspeople(w, town)
     total = sum(p.weight for p in crowds)
     sides = [(p.weight, FAITH_CREEDS.intersection(stands_for(p, "stands"))) for p in crowds]
     return {} if not total else {creed: sum(n for n, stood in sides if stood == {creed}) / total for creed in FAITH_CREEDS}
@@ -4210,7 +4277,7 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     (`occupies`, B23.05; A-68, A-70). A held TOWN taken
     without a won field of its own this lap goes to the faction with strictly more heads (`Person.weight`) mustered there (CP-T09-04 (b), Pax Pamir's rule);
     after a won field the licence is unchanged; a territory's is `occupies` alone. BOTH SIDES ARE COUNTED IN MEN (A1): a person's weight as the troops the field reads it as (`under_arms_cap`), and a commander's army with him (`army_men`, which counts its absent men too: a stated limit).
-    The town's own people -- the cohorts that live in it and stand there -- count with whoever stands against the army. An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
+    The town's own people -- the cohorts that live in it and stand there -- count with whoever stands against the army, all but a crowd that sides with the newcomer (v19 SIDES, `crowd_side`). An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
     people there must be strictly more than EVERY other faction's `mustered` there (B21b.06, CP-T09-04 (a); HR-4's first residue: every mustered faction counts;
     its second, two armies arriving at one empty target, is a stated limit -- the licence goes to the one faction that outnumbers). B21b.04, the limit: "a won field" is a `field.won` in `w.log` within the last season's length of days whose causing
     `march` named the place (`_march_acts_lately`; an Event carries no payload, the act's `subject` is the field's rung), and the log takes a day's
@@ -4251,7 +4318,8 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
         # UNHELD town (`unheld`, B12a) has no holder's people to outnumber, so the seat's people there must outnumber EVERY other faction mustered there --
         # the rival is the most of them (`faction_props`, the one owner of what a faction is); a held town's rival is still the holder's alone.
         # THE TOWN'S SIDE IS WHO WOULD HOLD ITS WALLS (decision A1, `defenders`: the faction's people and guard present and the town's own), the seat's own faction's and sworn taken out.
-        crowd = townsfolk(w, rid)
+        # v19 SIDES: a crowd that sides with the newcomer is not counted against them.
+        crowd = [p for p in townsfolk(w, rid) if crowd_side(w, w.persons[p]) != mine]
 
         def rivals(at: str) -> int:
             sworn = set(seat_people_at(w, via, at))

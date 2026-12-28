@@ -1661,6 +1661,634 @@
         }
       ]
     },
+    "engine/season/cohorts.yaml": {
+      "cohorts": [
+        {
+          "rung": "set_s_001",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_002",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_003",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_004",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_005",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_006",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_007",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_007",
+          "weight": 2,
+          "label": "altonian",
+          "heritage": "altonian",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 1,
+            "altonian_civics": 4
+          },
+          "side": "Altonia"
+        },
+        {
+          "rung": "set_s_008",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_009",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_009",
+          "weight": 2,
+          "label": "southern",
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 4,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_010",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_010",
+          "weight": 2,
+          "label": "southern",
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 4,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_011",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_011",
+          "weight": 2,
+          "label": "southern",
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 4,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_012",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 5,
+            "altonian_civics": 1
+          },
+          "side": "Restoration Movement"
+        },
+        {
+          "rung": "set_s_012",
+          "weight": 2,
+          "label": "central",
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 2,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_013",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 5,
+            "altonian_civics": 1
+          },
+          "side": "Restoration Movement"
+        },
+        {
+          "rung": "set_s_013",
+          "weight": 2,
+          "label": "central",
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 2,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_014",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_015",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_016",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_017",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_018",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_019",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_020",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_021",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_022",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_023",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_024",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_025",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_026",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 3,
+            "altonian_civics": 1
+          },
+          "side": "Restoration Movement"
+        },
+        {
+          "rung": "set_s_026",
+          "weight": 2,
+          "label": "northern",
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_027",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 3,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_028",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_028",
+          "weight": 2,
+          "label": "southern",
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 3,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_029",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_029",
+          "weight": 2,
+          "label": "southern",
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 3,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_030",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_030",
+          "weight": 2,
+          "label": "southern",
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 3,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_031",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 4,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_031",
+          "weight": 2,
+          "label": "northern",
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_032",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 4,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_032",
+          "weight": 2,
+          "label": "northern",
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_033",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 4,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_033",
+          "weight": 2,
+          "label": "northern",
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_034",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 5,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_034",
+          "weight": 2,
+          "label": "northern",
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 2,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_035",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 5,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_036",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_037",
+          "weight": 2,
+          "heritage": "schoenlander",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        }
+      ],
+      "temperaments": [
+        {
+          "territory": "T1",
+          "alpha": 0.7,
+          "beta": 0.3
+        },
+        {
+          "territory": "T2",
+          "alpha": 0.3,
+          "beta": 0.7
+        },
+        {
+          "territory": "T3",
+          "alpha": 0.5,
+          "beta": 0.5
+        },
+        {
+          "territory": "T4",
+          "alpha": 0.3,
+          "beta": 0.7
+        },
+        {
+          "territory": "T5",
+          "alpha": 0.3,
+          "beta": 0.7
+        },
+        {
+          "territory": "T6",
+          "alpha": 0.9,
+          "beta": 0.1
+        },
+        {
+          "territory": "T7",
+          "alpha": 0.3,
+          "beta": 0.7
+        },
+        {
+          "territory": "T8",
+          "alpha": 0.7,
+          "beta": 0.3
+        },
+        {
+          "territory": "T9",
+          "alpha": 0.2,
+          "beta": 0.8
+        },
+        {
+          "territory": "T10",
+          "alpha": 0.5,
+          "beta": 0.5
+        },
+        {
+          "territory": "T11",
+          "alpha": 0.3,
+          "beta": 0.7
+        },
+        {
+          "territory": "T12",
+          "alpha": 0.5,
+          "beta": 0.5
+        },
+        {
+          "territory": "T13",
+          "alpha": 0.9,
+          "beta": 0.1
+        },
+        {
+          "territory": "T14",
+          "alpha": 0.5,
+          "beta": 0.5
+        },
+        {
+          "territory": "T16",
+          "alpha": 0.7,
+          "beta": 0.3
+        },
+        {
+          "territory": "T17",
+          "alpha": 0.5,
+          "beta": 0.5
+        }
+      ],
+      "guards": [
+        {
+          "seat": "off_king",
+          "weight": 4
+        },
+        {
+          "seat": "off_duchess_hafenmark",
+          "weight": 2
+        },
+        {
+          "seat": "off_duke_varfell",
+          "weight": 2
+        }
+      ]
+    },
     "engine/season/deck/grievance.yaml": {
       "cards": [
         {
