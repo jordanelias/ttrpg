@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from . import files
+from .instruments import INSTRUMENTS
 from .rosters import load_yaml, require_member, roster
 from .verbs import EVENT_KINDS, VERB_TABLE
 from ..gaps import Forbidden, Unspecified
@@ -107,6 +108,9 @@ def parse_asks(doc) -> tuple:
         acts, causes = _ids(row.get("acts"), f"{where}: acts"), _ids(row.get("causes"), f"{where}: causes")
         for verb in acts:
             require_member(verb, VERB_TABLE, f"{where}: {verb!r} is no verb", where, _LAW)
+        for key, known in (("form", INSTRUMENTS), ("deed", tuple(o.id for o in order_kinds()))):
+            if row.get(key) is not None:
+                require_member(row[key], known, f"{where}: `{key}:` {row[key]!r} is unknown", where, _LAW)
         if not acts:
             raise Unspecified(f"{where}: {row!r}", where, needs="an act the lord answers by", law=_LAW)
         out.append(Ask(row["id"], acts, causes, row.get("form"), row.get("deed")))
