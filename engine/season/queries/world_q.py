@@ -9885,7 +9885,7 @@ def supplanters(w: World, p: Person) -> tuple:
         seat = t.object
         if t.kind != "hold" or t.live or t.ran_out or seat in held or seat not in w.offices:      # a term that ran out is nobody's taking
             continue
-        if gave_up(p, seat):
+        if gave_up(p, seat, t.until):
             continue
         who = believed_holder(p, seat)
         if who is not None and who != p.id and who in w.persons and not believed_dead(p, who):

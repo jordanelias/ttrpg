@@ -139,6 +139,9 @@ def check() -> int:
         for where, c in (("concerns", row.get("concerns")), ("second", (row.get("second") or {}).get("concerns"))):
             if c and c not in w.rungs and f"p_{_slug(c)}" not in w.persons:
                 hard.append(f"{row.get('case')}: {where} {c!r}, who is not seated and no rung")
+        met = row.get("met")
+        if met and met not in w.rungs and met not in w.offices:
+            hard.append(f"{row.get('case')}: met {met!r} is no seat and no rung, so the want could never be won")
 
     by_case = {r["case"]: r for r in (on_disk.get("npcs") or [])}
     drift = []

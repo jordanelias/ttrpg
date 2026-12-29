@@ -446,8 +446,7 @@ _INST_CACHE = None
 
 def _mentions(candidate: str, text: str) -> bool:
     """Does `text` name `candidate` as a whole word? The one owner of this file's match rule
-    (`institution_of` uses it). A hyphenated title like
-    `Warden-Chief` is on the `TITLES` roster and does not word-match cleanly."""
+    (`institution_of` uses it)."""
     return re.search(r"\b" + re.escape(candidate) + r"\b", text) is not None
 
 
@@ -492,17 +491,6 @@ def institution_of(case: dict) -> str | None:
     return None
 
 
-
-
-# ⚠ TITLES ARE NOT NAMES (Jordan, 2026-09-13: *"inge baralta is Duchess baralta etc. so don't
-# confuse titles with names"*). The corpus refers to a person by title and surname -- "Duchess
-# Baralta", "the Warden-Chief" -- and almost never by the full name its own `name:` field carries,
-# so the matcher reads the surname with titles stripped.
-TITLES = ("Duchess", "Duke", "Baron", "Baroness", "Count", "Countess", "Bishop", "Archbishop",
-          "Abbot", "Abbess", "Prior", "Prioress", "Sir", "Dame", "Lord", "Lady", "King", "Queen",
-          "Prince", "Princess", "Captain", "Commander", "Warden", "Warden-Chief", "Inquisitor",
-          "Master", "Mistress", "Father", "Mother", "Brother", "Sister", "Chancellor", "Marshal",
-          "Steward", "Reeve", "Provost", "The", "the")
 
 
 # -- THE POPULATION SYNECDOCHES (`ED-IN-0255`) --------------------------------------------------

@@ -6603,7 +6603,8 @@ tables:
     # carries no cell on any axis. A verb row added to the table without either refuses at load,
     # naming the verb and the missing axes. Sparse is still lawful in the VALUES (a `null` reads
     # 0.0); what is no longer lawful is a verb nobody considered.
-    # v19 WANTS: EVERY ACT SAYS SOMETHING ABOUT A PERSON'S NATURE, so the set is empty; the 20 cells it held are marked [ASSUMPTION; Jordan to correct] below.
+    # v19 WANTS: EVERY VERB HAS LEFT THE SET, so it is empty; the cells drafted for them are marked [ASSUMPTION; Jordan to correct] below. `argue` alone is still `null`
+    # on every axis (the reason is at its `grandiose_humble` cell).
     uncelled: {}
     # `forgive` left `uncelled:` at B28.05 (v14 D-23): its cells are drafted on three axes (`selfish_selfless`, `grandiose_humble`,
     # `deontological_instrumental`) and considered null on four, so temperament decides whether a man lets a wrong go and the

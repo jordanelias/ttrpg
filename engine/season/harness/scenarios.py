@@ -544,7 +544,7 @@ def met_ambitions(w: World, pid: Optional[str]) -> list:
     if p is None:
         return []
     now = world_q.ambitions(w, p)
-    gave_way = [x.prop for x in w.fixtures.get("own_wants") if x.holder == pid and x.prop not in now      # a won first want leaves `ambitions` for the second
+    gave_way = [x.prop for x in w.fixtures.get("own_wants") if x.holder == pid and x.after is None and x.prop not in now      # a won first want leaves `ambitions` for the second; a second still waiting is not yet theirs
                 and any(t.kind == "commit" and t.live and t.object == x.prop for t in p.tenures)]
     return [a for a in (*now, *gave_way) if world_q.aim_state(w, p, w.propositions[a]) == "met" and not world_q.met_at_build(w, a)]
 

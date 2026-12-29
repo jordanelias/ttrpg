@@ -3596,9 +3596,10 @@ def believed_dead(p: Person, who: str) -> bool:
     return heard_dead(p.ledger, who, (0, 0))
 
 
-def gave_up(p: Person, seat: str) -> bool:
-    """WHETHER `p` BELIEVES THEY CLOSED THEIR OWN HOLD ON `seat` THEMSELVES: a claim of theirs that a hold on it closed, with them as its doer."""
-    return any(c.doer == p.id for k in HOLD_CLOSE_KINDS for c in _filed(p.ledger).cell(seat, k))
+def gave_up(p: Person, seat: str, since: int) -> bool:
+    """WHETHER `p` BELIEVES THEY CLOSED THEIR OWN HOLD ON `seat` THEMSELVES: a claim of theirs, from `since` (the tick that hold ended) or later, that a hold on it
+    closed, with them as its doer. An earlier one is another hold's close, such as the one by which they took the seat from whoever held it before."""
+    return any(c.doer == p.id and c.when >= since for k in HOLD_CLOSE_KINDS for c in _filed(p.ledger).cell(seat, k))
 
 
 def era_known(p: Person, head_seats: tuple, open_kinds: tuple = ()) -> tuple:
