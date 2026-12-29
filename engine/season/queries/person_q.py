@@ -383,13 +383,15 @@ MARCHES = MARCH_FIELDS | {MARCH_ARRIVED}
 
 def serious_wrong(p: Person, against: str, fx, tick: int) -> bool:
     """v19 DUELS (ED-SC-0106): has `against` done `p` or theirs a serious wrong that is unanswered? THE SINGLE WORST ONE, AS IT WAS DONE: one deed of `_deed_wrongs`' measure that
-    touched them or theirs (`_own_wrongs`), unfaded and undiscounted for doubt (the deed as done, to anyone who
+    was a death or a wound to them or their kin (`_own_wrongs`; nothing else is serious), unfaded and undiscounted for doubt (the deed as done, to anyone who
     holds a claim of it at all), at `Fixtures.serious_wrong`. A court's judgement answers nothing here yet: no claim says which wrong was judged. Many small ones do not add up to it, and it does not wear off (fading goes on governing regard,
     forgiveness and who bothers to call out); it is answered by being forgiven or fought over (the forgiveness mark, `forgiven_since`), and a grudge kept after the deed is
     forgotten is no one deed. Rounded so a wrong that comes to the line by addition reaches it. `tick` is taken for the readers' one shape."""
-    worst = max((weight for _claims, weight in
+    own = {p.id} | (_kin(p) if fx.get("kin_bond") else set())
+    worst = max((weight for claims, weight in
                  _own_wrongs(p, against, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
-                             1, fx.get("kin_bond"))), default=0.0)     # weighed at 1 for any confidence above 0: they believe it or do not, and doubt does not shrink it
+                             1, fx.get("kin_bond"))       # weighed at 1 for any confidence above 0: they believe it or do not, and doubt does not shrink it
+                 if claims[0].predicate in BODILY_HARM and claims[0].subject in own), default=0.0)
     return round(worst, 6) >= fx.get("serious_wrong")
 
 
@@ -431,20 +433,36 @@ def dispute_grounds(p: Person, referent: str, scar_shift: float = 0.0, sworn_bon
 
 
 def _own_wrongs(p: Person, referent: str, *rest):
-    """`_deed_wrongs`, kept to the deeds that touched `p` or theirs (`_theirs`, `_touched`)."""
+    """`_deed_wrongs`, KEPT TO THE CLAIMS THAT CAN THEMSELVES GROUND A FIGHT, so a wrong's weight, its forgiveness and its ground all come from claims that touched `p` or theirs: another deed of
+    the same kind that did not, answered or not, lends nothing."""
     mine = house = None
-    for claims, weight in _deed_wrongs(p, referent, *rest):
-        kind = claims[0].predicate
-        if kind not in CHALLENGE_WRONGS:        # a gift, a decree, a question: harms nobody (`rosters.yaml: challenge_wrongs`)
-            continue
-        if kind in MARCHES:                     # a field one of their own house won or came to is no wrong to them
-            house = officers_named(p, office_factions(p)) if house is None else house
-            if referent in house:
-                continue
-        mine = _theirs(p) if mine is None else mine
+
+    def touches(c) -> bool:
+        nonlocal mine, house
+        if c.predicate not in CHALLENGE_WRONGS:        # a gift, a decree, a question: harms nobody (`rosters.yaml: challenge_wrongs`)
+            return False
         filed = _filed(p.ledger)
-        if any((_touched(p, c, filed) - {referent}) & mine for c in claims):
-            yield claims, weight
+        if c.predicate in MARCHES:                     # a field one of their own house won or came to is no wrong to them
+            house = officers_named(p, _houses(p)) if house is None else house
+            if referent in house:
+                return False
+            if c.predicate == "field.won" and (c.subject, c.when) not in filed.arrivals:
+                return False                            # the Event names the beaten too: only who came to the place did the field
+        mine = _theirs(p) if mine is None else mine
+        return bool((_touched(p, c, filed) - {referent}) & mine)
+
+    yield from _deed_wrongs(p, referent, *rest, only=touches)
+
+
+def _houses(p: Person) -> frozenset:
+    """THE FACTIONS `p` IS OF: whose seat they hold, whose cause they are committed to, and whose seat they are sworn to (their own Tenures; AX-2)."""
+    mine = office_factions(p)
+    for t in p.tenures:
+        if t.live and t.kind == "commit" and t.object in FACTION_BY_PROP:
+            mine |= {FACTION_BY_PROP[t.object]}
+        elif t.live and t.sworn and (f := org_faction("seat", t.object)) is not None:
+            mine |= {f}
+    return mine
 
 
 def _kin(p: Person) -> set:
@@ -469,12 +487,14 @@ def _touched(p: Person, c, filed=None) -> set:
     the one the doer was seen to act on (`deed_counterparty`); `p`, where the deed was done to the claim's holder; and whom a paper so named is addressed to or about, where `p` holds what it says.
     A claim that records none of these touched nobody `p` can name. Person-side (AX-2)."""
     filed = _filed(p.ledger) if filed is None else filed
-    hit = set(filed.days.get((c.predicate, c.when, c.lap, c.chain), ()))
-    if c.touched is not None:      # OWN DEED: the claim says itself whom it touched
-        hit.add(c.touched)
-    who = deed_counterparty(c, filed.seen)
-    if who is not None:
-        hit.add(who)
+    if c.touched is not None:          # OWN DEED: the claim says itself whom it touched, and that alone
+        hit = {c.touched}
+    else:
+        # a paired deed's claim is about its patient; only a claim that names nobody is matched with the others of its day
+        hit = {c.subject} if c.predicate in PAIRED_KINDS else set(filed.days.get((c.predicate, c.when, c.lap, c.chain), ()))
+        who = deed_counterparty(c, filed.seen)
+        if who is not None:
+            hit.add(who)
     if done_to_holder(c):
         hit.add(p.id)
     for rid in hit & filed.papers.keys():
@@ -487,7 +507,7 @@ def _touched(p: Person, c, filed=None) -> set:
 
 
 def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float, hold: str, mass: float,
-                 confidence_default: float, kin_bond: float = 0.0, tick: int = 0, decay: int = 0):
+                 confidence_default: float, kin_bond: float = 0.0, tick: int = 0, decay: int = 0, only=None):
     """`_deed_grievance`'s walk (B28.38 split it out, unchanged): `(claims, wrong · support)` for each distinct deed triple whose wrong is above
     zero, in ledger order of its first claim, each claim's confidence read at `(tick, decay)` (B51.08, `_deed_grievance`'s docstring). Its two
     readers are the sum (`_deed_grievance`) and the grounds (`dispute_grounds`)."""
@@ -507,6 +527,8 @@ def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float,
             continue        # v19 DUELS: a wound or death taken in a duel the hurt person accepted is no wrong, and starts no next one
         if c.predicate == MARCH_ARRIVED and (c.subject, c.when) in (filed := filed or _filed(p.ledger)).fields:
             continue        # v19 DUELS: one march is one wrong; the field it came to is that wrong
+        if only is not None and not only(c):
+            continue
         groups.setdefault((c.subject, c.predicate, c.value), []).append(c)
         factors[id(c)] = factor
     if not groups:
@@ -918,6 +940,11 @@ class _Filed:
             if is_deed(c):
                 out.setdefault((c.predicate, c.when, c.lap, c.chain), set()).add(c.subject)
         return out
+
+    @functools.cached_property
+    def arrivals(self) -> set:
+        """`(marcher, season)` of each claim that they came to a place under arms."""
+        return {(c.subject, c.when) for c in self.claims if c.predicate == MARCH_ARRIVED and c.value is True}
 
     @functools.cached_property
     def duels(self) -> set:
