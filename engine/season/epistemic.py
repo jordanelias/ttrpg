@@ -1184,8 +1184,8 @@ def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
     a `claim_sources` member in this function's own body is the hardcoding this repo's rule already
     forbids -- reading the roster's position is the correct way to ask it."""
     if mode != "total" and arrived_paper(e):      # SITES: a sealed paper put in a man's hands is seen by him and nobody beside him
-        held = world_q.hold_force(w, e.changes[0].subject)
-        return [(p, "document_key") for p in everyone if held is not None and p == held.subject]
+        rec = w.records.get(e.changes[0].subject)       # to whom it arrived (its rung), whoever holds it by the time the day is witnessed
+        return [(p, "document_key") for p in everyone if rec is not None and p == rec.rung]
     live = live_channels(mode)
     if mode == "total":
         return [(pid, WITNESS_CHANNELS[0]) for pid in everyone]

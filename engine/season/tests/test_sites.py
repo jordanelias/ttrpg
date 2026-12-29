@@ -151,3 +151,17 @@ def test_a_late_ship_is_blamed_only_for_what_it_would_have_landed():
     assert Q.season_factor_of(w, Q.enclosing_province(w, harbour.rung), w.tick) == 0     # spring: the harbour lands no grain
     assert Q.hunger_cause(w, town, short("grain")) == Q.TOO_MANY_MOUTHS
     assert Q.hunger_cause(w, town, short("salt")) == Q.SHIP_MISSING          # salt comes in every season
+
+
+def test_grain_short_after_a_late_autumn_ship_is_still_the_ships_doing(monkeypatch):
+    monkeypatch.setattr(Q, "season_band_of", lambda *a: next(b for b in Q.SEASON_BAND_FACTORS if b != "bad"))     # no failed harvest to take the blame first
+    w = build_realm(0)
+    harbour = next(s for s in sorted(w.sites.values(), key=lambda s: s.id) if s.kind == "harbour" and s.condition > 0)
+    town = Q.settlement_at(w, harbour.rung)
+    for rung in w.rungs.values():
+        rung.stores = {}
+    w.tick = 2                                                              # autumn, when grain lands
+    _fall(w, "card_late_ship", harbour.rung)
+    w.tick = 4                                                              # the next spring
+    home = next(h for h in sorted(Q.home_of(w).values()) if Q.settlement_at(w, h) == town)
+    assert Q.hunger_cause(w, town, {"p": (home, {"grain": (1, 0, None)})}) == Q.SHIP_MISSING

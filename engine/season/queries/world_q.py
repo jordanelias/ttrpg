@@ -2560,7 +2560,7 @@ def larder_input(w: World) -> LarderInput:
 
       * `eaters` are every person `home_of` houses, in sorted id order, cohort or not -- the module
         applies the exemption and the carrier supplies `is_cohort` (`Person.is_cohort`, S9).
-      * a ladder is `ancestry(home)` cut at the first id that is not a rung (`ancestry` itself
+      * a ladder is `ancestry(home)`, each town followed by its common stores (`common_stores`), cut at the first id that is not a rung (`ancestry` itself
         returns `[id]` for an unknown id); one per cohort eater's home.
       * `stores` is each ladder rung's `Rung.stores` in its own order (`None` read as empty).
     No weights registered projects no eaters and calls no `home_of`, so the trace is MATTER's
@@ -2600,9 +2600,9 @@ def _larder_parts(w: World) -> tuple:
         eaters.append(Eater(pid, homes[pid], max(0, person.weight - abroad.get(pid, (0, None))[0]), person.is_cohort))
     common = common_stores(w, homes)
     for home in sorted({h for pid, h in homes.items() if w.persons[pid].is_cohort}):
-        chain = tuple(ancestry(w, home))
+        chain = tuple(x for r in ancestry(w, home) for x in (r, *common.get(r, ())))     # a town's common stores are on its chain: theirs running dry is the town's shortage
         ladder = []
-        for rid in (x for r in chain for x in (r, *common.get(r, ()))):
+        for rid in chain:
             if rid not in w.rungs:
                 break
             ladder.append(rid)
@@ -2713,12 +2713,21 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
                 lost[k] = lost.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, ground, at))
     if any(lost.get(k, 0) >= missing[k] for k in short):
         return HARVEST_FAILED
-    late, shut = landings_short(w), shut_rungs(w)
+    shut = shut_rungs(w)
     unlanded: dict = {}
-    for s in (w.sites[x] for x in late if w.sites[x].rung in fed_by):
-        for k, base in (SITE_YIELD.get(s.kind) or {}).items():
-            grown = 1 if k not in GROWN_KINDS else 0 if s.rung in shut else season_factor_of(w, enclosing_province(w, s.rung), w.tick)     # what `produce` would have brought in
-            unlanded[k] = unlanded.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * grown * late[s.id] / 1000     # [JUSTIFIED: the per-mille unit]
+    # A grown kind lands at the harvest, so it is a ship late THEN that leaves the town short now; anything else lands every season.
+    for tick, grown in ((w.tick, False), (at, True)):
+        late = {} if tick is None else landings_short(w, tick)
+        for x in late:
+            site = w.sites[x]
+            if site.rung not in fed_by:
+                continue
+            for k, base in (SITE_YIELD.get(site.kind) or {}).items():
+                if (k in GROWN_KINDS) is not grown:
+                    continue
+                factor = season_factor_of(w, enclosing_province(w, site.rung), tick) if grown else 1
+                factor = 0 if grown and site.rung in shut else factor      # what `produce` would have brought in
+                unlanded[k] = unlanded.get(k, 0) + base * max(0, site.condition) / scale * hands.get(site.rung, 1) * factor * late[x] / 1000     # [JUSTIFIED: the per-mille unit]
     return SHIP_MISSING if any(unlanded.get(k, 0) >= missing[k] for k in short) else TOO_MANY_MOUTHS
 
 
@@ -2791,11 +2800,13 @@ def _hunger_severity(w: World, larder: LarderInput, bodies: tuple) -> tuple:
     return tuple(out)
 
 
-def landings_short(w: World) -> dict:
-    """v19 SITES: `{harbour site id: per mille}` that brings in less THIS season -- read back off the season's card Events (AX-5: nothing about a card is stored)."""
-    out: dict = {}
+def landings_short(w: World, tick: Optional[int] = None) -> dict:
+    """v19 SITES: `{harbour site id: per mille}` that brings in less at `tick` (this season by default) -- read back off that season's card Events (AX-5: nothing about a card is stored)."""
+    tick, out = w.tick if tick is None else tick, {}
     for _, e in reversed(w.log.of_kinds(CARD_KINDS)):
-        if e.emitted_at != w.tick:
+        if e.emitted_at > tick:
+            continue
+        if e.emitted_at < tick:
             break
         for o in e.observed:
             for kind, args in getattr(card_of(o.predicate), "effects", ()):

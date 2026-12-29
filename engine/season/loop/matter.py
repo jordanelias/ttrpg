@@ -111,7 +111,9 @@ def _need(w: "World", rid: str, kind: str) -> int:
     cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`)."""
     if w.rungs[rid].kind == "settlement":
         return world_q.demanded(w, rid).get(kind, 0)
-    need = sum(max(0, world_q.demanded(w, t).get(kind, 0) - (w.rungs[t].stores or {}).get(kind, 0)) for t in descendants(w, rid) if t in w.rungs and w.rungs[t].kind == "settlement")
+    common = world_q.common_stores(w, world_q.home_of(w))
+    need = sum(max(0, world_q.demanded(w, t).get(kind, 0) - sum((w.rungs[r].stores or {}).get(kind, 0) for r in (t, *common.get(t, ())))) for t in descendants(w, rid)
+               if t in w.rungs and w.rungs[t].kind == "settlement")
     units = sum(u for u, treasury in world_q.away(w).values() if treasury == rid)
     if units:
         need += units * dict(provision_input(w, units, rid, (), standing=True).ration).get(kind, 0)
