@@ -565,6 +565,7 @@ entries:
   event.dispensation.ignored: {canonical: "a decree that carried no force", category: event_kind, enforce: warn}
   event.dispensation.issued: {canonical: "decree issued", category: event_kind, enforce: warn}
   event.docket.formed: {canonical: "docket formed", category: event_kind, enforce: warn}
+  event.duel.fought: {canonical: "duel fought", category: event_kind, enforce: warn}
   event.duel.yielded: {canonical: "duel yielded", category: event_kind, enforce: warn}
   event.duty.already: {canonical: "duty already taken", category: event_kind, enforce: warn}
   event.duty.bad_binds: {canonical: "not eligible for this duty", category: event_kind, enforce: warn}

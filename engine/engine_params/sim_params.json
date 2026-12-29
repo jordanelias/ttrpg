@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 630,
-    "uncited": 508,
+    "total": 631,
+    "uncited": 509,
     "of_which_assumption_grade": 7
   },
-  "count": 630,
+  "count": 631,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 68,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 330,
+    "engine.season.settings": 331,
     "engine.season.realm": 11
   },
   "params": [
@@ -6991,6 +6991,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-635`, swept None (control, revert) / 2.0 (the floor, SHIPPED) / 3.0 / +inf (total)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.serious_wrong",
+      "name": "serious_wrong",
+      "value": 1.5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },
