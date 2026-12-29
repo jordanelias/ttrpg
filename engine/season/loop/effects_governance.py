@@ -362,9 +362,9 @@ def _eff_release(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     is the second closer of a `commit` (its domain), so the vow-break stays witnessable here: WHOLE-ACT
     earning -- when any edge it closes is a `commit`, every edge earns every kind. A release that
     closes no `commit` names each edge earning `tenure.closed` only, exactly as before; one that
-    closes a `commit` names every edge it closes earning the row's whole `emits:` (`earns=None`),
+    closes a `commit` names every edge it closes earning both (`rung.ceded` is earned only by land actually handed back),
     because the fold unions only NAMED kinds
-    (`loop/resolve.py::_apply_write`) -- a `commit` edge earning `None` beside a `hold` edge
+    (`loop/resolve.py::_apply_write`) -- a `commit` edge earning nothing beside a `hold` edge
     earning `tenure.closed` would publish `tenure.closed` alone and drop the vow-break, and an
     utterer who committed to his own Proposition holds both edges on it."""
     subj = _operand(a, "subject")
@@ -373,13 +373,13 @@ def _eff_release(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
                  and t.kind in RELEASABLE_KINDS and t.live)]
     # Whole-act earning keyed on a tenure-kind literal: the data-driven form is a conditional-emission
     # column, which `04 §A.3` allows no seventh of; the same forced choice as `_fold`'s `CONFIDENCE_BROKEN`.
-    earns = None if any(t.kind == "commit" for t in edges) else TENURE_CLOSED
+    ended = (TENURE_CLOSED, "commitment.ended")
+    earns = ended if any(t.kind == "commit" for t in edges) else TENURE_CLOSED
     # v19 JOINING (ED-FA-0122): a house given up takes back its posts and its land in the same act
     houses = faction_props(w)
     laid, handed = house_left(w, a, [t.object for t in edges if t.kind == "commit" and t.object in houses])
     if not laid:
         return _closing(w, edges, earns)
-    ended = (TENURE_CLOSED, "commitment.ended")          # only a `commit` to a house gets here
 
     def perform() -> None:
         for t in (*edges, *laid):
