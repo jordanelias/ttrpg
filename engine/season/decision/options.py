@@ -19,7 +19,8 @@ from __future__ import annotations
 import itertools
 from typing import Any, Callable, Optional
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
-from ..data.content import order_kinds
+from ..data.content import asks, order_kinds
+from ..data.verbs import DOCKET_PETITION
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
@@ -60,7 +61,7 @@ from ..queries.person_q import (
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, HELD_BY_PREDICATE,
-    _judgement_factor, _judgement_rows,
+    _judgement_factor, _judgement_rows, listed_wrong,
     BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
@@ -1042,6 +1043,52 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             kept = tuple(dict.fromkeys(c.subject for c in records if c.subject in citable and _content_answer(c, "subject") == subject))      # B24.43: the Records he holds whose content names the matter
                             if cited_held or kept:
                                 out.append(Candidate(verb, subject, operands={**c_ops, CITES_KEY: tuple(c.id for c in cited_held) + kept, CITED_KEY: {c.id: cited_said(c) for c in cited_held}}))
+    pleas = [tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "plea_ask"]
+    if pleas and not cohort_only:
+        out.extend(_plea_answers(p, pleas, out, withheld))
+    return out
+
+
+def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> list:
+    """v19 PLEA: WHAT HE MAY DO ABOUT EACH PETITION PUT TO HIM (`world_q.open_asks`), every one naming the paper under `plea`, so only an answer to it is worth the occasion and only a chosen
+    answer grants anything (an act he would have done anyway does not). The no is a written `evade / defy` on the paper (v19 DECLINE's shape). A grant is the ask's act (`asks.yaml`): an
+    `issue` drawn to the petitioner over the town, a `dispatch` of each man he reads as commanded to mend it, or one of his own `march`, peace, discharge, case or removal on the matter, named
+    for the plea. Silence is neither. His own seats, ledger and the question's own stamps; no World."""
+    by_id, out = {a.id: a for a in asks()}, []
+
+    def may(verb: str) -> bool:
+        return verb not in withheld and person_side_eligible(p, VERB_TABLE[verb])
+
+    for rid, ask_id, ground, petitioner, seat, targets in pleas:
+        targets = tuple(t for t in targets.split(",") if t)
+        ask = by_id.get(ask_id)
+        if ask is None:
+            if may("evade / defy"):
+                out.append(Candidate("evade / defy", rid, {"subject": rid, "plea": rid}))
+            continue
+        mark = {"plea": rid, "ask": ask.id}
+        for verb in ask.acts:
+            if not may(verb):
+                continue
+            if verb == "issue" and petitioner and seat:
+                out.append(Candidate(verb, rid, {"subject": rid, "to": petitioner, "at": ground, FORM_KEY: ask.form, VIA: seat, **mark}))
+            elif verb == "dispatch" and seat:
+                out.extend(Candidate(verb, man, {"subject": man, "dest": dest, "deed": ask.deed, VIA: seat, **mark}) for man in sorted(commanded_read(p, seat) - {p.id}) for dest in targets or (ground,))
+            elif verb == "open_case":
+                # JUDGING A CASE ANOTHER BRINGS IS THE OFFICE'S DUTY (`ED-SC-0105`), so it asks no dispute of the judge's own: the charge is the newest listed wrong he holds against the man, the paper's among them
+                held = listed_wrong(p.ledger, ground)
+                if held is not None:
+                    out.append(Candidate(verb, ground, {"subject": ground, "said": held[0], DOCKET_PETITION: rid, **({VIA: seat} if seat else {}), **mark}))
+            elif verb == "discharge_troops":
+                out.extend(Candidate(verb, army, {"subject": army, **mark}) for army in targets)
+            else:
+                for c in formed:
+                    ops = c.operands or {}
+                    if c.verb != verb or "plea" in ops:
+                        continue
+                    if verb == "march" and c.subject not in targets or verb == "revoke" and ground not in holders_named(p.ledger, c.subject) or verb == "covenant" and ops.get(FORM_KEY) not in PEACE_FORMS:
+                        continue
+                    out.append(Candidate(verb, c.subject, {**ops, **mark}))
     return out
 
 

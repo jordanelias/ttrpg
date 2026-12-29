@@ -40,7 +40,7 @@ from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
-from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, listed_wrong, lossy_copy, peace_letters, posted_claims
+from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
 from ..queries.world_q import (
     covenant_asks,
     _warrant_custody_seat,
@@ -60,6 +60,7 @@ from ..queries.world_q import (
     HELD_OVER_KIND, earliest_sitting, first_court_day,      # v19 COURT: a matter held over, and the court's new day
     spoken_to,
     refused_this_season,
+    petition_asks,                                          # v19 PLEA
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -1419,8 +1420,22 @@ def _eff_petition(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
 
     v12 B25.05: the mint earns the row's FIRST kind (`petition.filed`) alone; `petition.ignored` is read at WITNESS (the row's `emits_note`). Who learns what it
     says -- the addressee too, H-299 -- is WITNESS's (`rosters.yaml: read_to_addressee`), never a deposit made here: an effect writes no ledger (`04` §A.2)."""
-    return _mint_document(w, a, "petition", _content_of(a, "petition"), _operand(a, "from"),
-                          earns=VERB_TABLE[a.verb].emits[0])
+    content = _content_of(a, "petition")
+    # v19 PLEA: AND WHY, AND WHAT IS ASKED -- read here off the World the petitioner lives in (the hunger's cause on record) and the addressee's own seats; written only where there is something to ask
+    filer = w.persons.get(a.actor)
+    to = next(iter(addressees_of(_addressed(content))), None)
+    if filer is not None and to is not None:
+        # AND, AGAINST A MAN, THE WRONG THE ASKER HOLDS (`person_q.listed_wrong`, the newest an offence lists), its chain closed with the asker as an account's is: told to whoever reads the paper, proved by nothing
+        # ONLY A WRONG ITS READER CAN CHARGE ON BEING TOLD: a deed claimed of both its ends (a killing, a taking) is charged by one who saw the hand (`charge_offence`), which no paper gives
+        held = None
+        if content.get("terms") in w.persons:
+            unseen = PAIRED_KINDS | PERSON_SUBJECT_KINDS
+            held = listed_wrong([c for c in filer.ledger if c.predicate not in unseen], content.get("terms"))
+        if held is not None:
+            content = {**content, ACCOUNT_SAID_KEY: held[0]._replace(chain=tuple(held[0].chain) + (a.actor,))._asdict()}
+        cause, wanted = petition_asks(w, content.get("terms"), to, filer, carried=held is not None)
+        content = {**content, **({"cause": cause} if cause else {}), **({"asks": list(wanted)} if wanted else {})}
+    return _mint_document(w, a, "petition", content, _operand(a, "from"), earns=VERB_TABLE[a.verb].emits[0])
 
 
 @effect_for("survey")
