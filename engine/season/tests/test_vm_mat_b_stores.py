@@ -66,9 +66,11 @@ def _formed(w, pid, referents, verb):
 
 def test_distinct_equal_operands_form_no_candidate(monkeypatch):
     import dataclasses
+    every_reason(monkeypatch)          # v19 TRADE: this world gives nobody a reason to trade
     w = P.tiny_world()
-    # B12c.14 made `exchange` a classed row that declares the column; the mechanism is tested on the row as it was (unclassed, no column), so the equal bag has a row to form on
-    monkeypatch.setitem(V.VERB_TABLE, "exchange", dataclasses.replace(V.VERB_TABLE["exchange"], referent_class="", distinct=(), stock_sourced=()))
+    w.persons["p_low"].ledger.append(Claim("c_distinct", "p_low", "Hh", "stores:grain", 5, 0, "firsthand", 100, "own"))      # a trade is offered only from a store believed stocked
+    # B12c.14 made `exchange` a classed row that declares the column; the mechanism is tested on the row unclassed, so the equal bag has a row to form on
+    monkeypatch.setitem(V.VERB_TABLE, "exchange", dataclasses.replace(V.VERB_TABLE["exchange"], referent_class="", distinct=()))
     # p_low's own rung is `Hh` (`from`); asked about `Hh`, `to` is `Hh` too: the bag's two operands are equal
     base = _formed(w, "p_low", ("Hh",), "exchange")
     assert base and all(c.operands["from"] == c.operands["to"] == "Hh" for c in base), "FALSIFIER's premise: the row without the column forms the equal bag"

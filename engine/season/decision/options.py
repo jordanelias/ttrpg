@@ -2187,16 +2187,6 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
                 return min([short] + [n for n in (_newest_stores(p, subject).get(kind), believed)
                                       if isinstance(n, int) and not isinstance(n, bool) and n > 0])
         return fx.get("default_transfer_amount")
-    # v9 IN-33 (H-58), restored at v10 REM-2B [ASSUMPTION; medium; Jordan to correct]: WHAT THE ACTOR
-    # RECEIVES IN RETURN -- `exchange`'s other side. The question names what the actor gives (`kind`/
-    # `amount`, above) and nothing about what comes back, so both are the third rule's: values the design
-    # states no number for, fixtures. `return_kind` is its own (`default_return_kind`); `return_amount` is
-    # the instrument's one unit of matter moved by an act (`default_transfer_amount`). No writ or
-    # shortfall claim answers either (their rosters do not list them). REVERT: delete both branches.
-    if name == "return_kind":
-        return fx.get("default_return_kind")
-    if name == "return_amount":
-        return fx.get("default_transfer_amount")
     return None
 
 
