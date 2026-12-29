@@ -10307,9 +10307,14 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
         return None
     k = {"ties": _ties(w, p), "writs": writs, "asking": asking, "owed": owed}
     best = None
+    mine = [c for c in p.ledger if c.doer == p.id and c.when >= w.tick - 1]      # what they have done themselves, this season or last
     for order, (name, read) in enumerate(_PRIVATE_CARDS):
-        allowed = OCCASION_ANSWERS.get(name, {}).get("tie", ())
+        row = OCCASION_ANSWERS.get(name, {})
+        allowed = row.get("tie", ())
+        answers = frozenset(kind for v in row.get("answered_by", ()) for kind in VERB_TABLE[v].emits) if allowed else frozenset()
         for tie, ids, classed in (read(w, p, k) if allowed else ()):
+            if any(c.predicate in answers and c.subject in ids for c in mine):      # answered, or tried: not asked of them again while they remember it
+                continue
             if tie in allowed and (best is None or (CARD_TIES.index(tie), order) < best[0]):
                 best = (CARD_TIES.index(tie), order), (name, tuple(dict.fromkeys(ids)), classed)
     return None if best is None else best[1]
