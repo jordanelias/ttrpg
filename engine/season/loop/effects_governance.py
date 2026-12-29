@@ -669,6 +669,8 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         if new := [g for g in grudged if g not in held]:
             w.persons[holder].stance = held + new
     marked = () if passed else (Subject.entity("dates", did, earns=failed),)
+    if any(g not in (w.persons[holder].stance or ()) for g in grudged):      # the holder's new grudge is a write of this act, and receipted
+        marked += (Subject.entity("persons", holder, earns=failed, fields=("stance",)),)
     return Change((*(mint.subjects if mint is not None else ()), *marked, *(Subject.edge(t, carried if passed else failed) for t in words)), close)
 
 
