@@ -308,7 +308,7 @@ def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) ->
         seat = seat_of(p, c)                                                                                          # and the seat the act is exercised through (`Act.via`)
         lines.append(f"   [{i}] " + " ".join(x for x in (c.verb, c.subject or "", said, f"through {seat}" if seat else "") if x)
                      + (f" · for {r.occasion}" if r.occasion else "") + f" · {terms}"
-                     + (f" · believes {r.odds:.2f}" if r.odds is not None else "") + f" · {r.reach.form}, {r.reach.days} days, spends {r.spends}"
+                     + (f" · believes {r.odds:.2f}" if r.odds is not None else "") + f" · {r.reach.form}, spends {r.spends}, {r.reach.days} days"
                      + (" · not now: only at its court, on its day" if r.reach.shut else ""))
     for x in off.withheld:
         lines.append(f"   withheld {x.verb} {x.subject if x.subject is not None else ''}".rstrip() + f" · unmet {x.unmet}")
