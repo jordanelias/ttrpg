@@ -5505,17 +5505,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.deed_counterparty",
-      "name": "deed_counterparty",
-      "value": "paired_only",
-      "kind": "other",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-474`, swept paired_only (control, SHIPPED) / person_subject (B98.10 read: flip withheld) / person_subject at regard_unit stance",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.temper_gain",
       "name": "temper_gain",
       "value": -0.5,
