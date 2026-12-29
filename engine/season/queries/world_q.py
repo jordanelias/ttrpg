@@ -37,7 +37,8 @@ from ..data import geography as geo_data                    # B12b.02: `route`'s
 from ..data.rosters import JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
-from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
+from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
+from ..data.content import sentence_kind      # v19 SENTENCE: the one reading of the offence list's sentences
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
 from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's authority, the key a holder's faction reaches a constitution by
 from ..data.requires import (SPELL_STEM, 
@@ -414,13 +415,9 @@ LAPSED_KIND = "matter.lapsed"       # the kind `loop/matter.py`'s lapse pass emi
 
 def _lapse_pairs(w: World) -> list:
     """EVERY `matter.lapsed` EVENT OF THE LOG with the docketing Event it cites (`causes[0]`: the `case.opened` or `petition.carried` that put the item there, `lapsing_items`), `[(lapsed, docketing or None)]`.
-    The log is the record of a lapse (the item is gone from the docket and no stage was written), so this is read from it; `[]` where nothing ever lapsed (the log's own filing by kind, and one pass over it only then)."""
+    The log is the record of a lapse (the item is gone from the docket and no stage was written), so this is read from it; `[]` where nothing ever lapsed (the log's own filing by kind and by id)."""
     lapsed = [e for _, e in w.log.of_kinds((LAPSED_KIND,))]
-    if not lapsed:
-        return []
-    wanted = {c for e in lapsed for c in e.causes}
-    by_id = {e.id: e for e in w.log if e.id in wanted}
-    return [(e, by_id.get(e.causes[0]) if e.causes else None) for e in lapsed]
+    return [(e, event_by_id(w, e.causes[0]) if e.causes else None) for e in lapsed]
 
 
 def _matters_of(w: World, subject) -> tuple:
@@ -571,10 +568,46 @@ def something_new(w: World, a) -> bool:
 def docketed_row(w: World, subject: Optional[str]) -> Optional[dict]:
     """The `arrangements.yaml` row the act's matter (its `subject`) is docketed under, or `None`: nothing docketed, an item naming no row (every
     computed `open_case`, H-80), or more than one row on one matter (a hand-planted docket, which `_eff_determine` declines rather than choosing
-    between: absence refuses, never a guessed row). The one reader: the host's roll (`seam/wrappers/sigma.py`) and the speech that files an item (`filings`) both ask it."""
+    between: absence refuses, never a guessed row). The one reader: the host's roll (`seam/wrappers/sigma.py`) and the speech that files an item (`filings`) both ask it.
+    v19 SENTENCE: the row AS IT DISPOSES OF THE CHARGE (`sentenced_row`)."""
     rows = docketed_under(w, subject)
     (row,) = rows if len(rows) == 1 else (None,)
-    return ARRANGEMENTS.get(row) if isinstance(row, str) else None
+    return sentenced_row(w, subject, ARRANGEMENTS[row]) if row in ARRANGEMENTS else None
+
+
+def charged_offence(w: World, matter: Optional[str]) -> Optional[str]:
+    """v19 SENTENCE: THE OFFENCE `matter`'s CASE FILE CHARGES (`offences.yaml`'s id), or `None`: no file, or a file whose charge is no offence."""
+    filed = case_file_for(w, matter)
+    content = w.records[filed].subject_matter if filed is not None else None
+    return content.get("offence") if isinstance(content, dict) else None
+
+
+def sentenced_row(w: World, matter: Optional[str], row: dict) -> dict:
+    """v19 SENTENCE -- THE ONE OWNER OF WHAT A VERDICT ON `matter` DOES UNDER `row`: the row with the sentence a court of its authority gives the offence charged (`content.sentence_kind`,
+    `arrangements.sentenced`); the row itself where the list gives none. The fold (`_eff_determine`), the sitting's card and the weight of the act all read it."""
+    offence = charged_offence(w, matter)
+    return row if offence is None else sentenced(row, sentence_kind(offence, row["authority"]))
+
+
+def excused_harms(w: World, matter: str) -> frozenset:
+    """v19 SENTENCE (CRT-017): THE WOUNDS OF A CHALLENGE `matter` ACCEPTED OR HAD ACCEPTED, which are no wrong, as `(kind, subject)` -- the pair a claim of one carries. A wound of the same one done by them any
+    other way stands, and so does any death. [ASSUMPTION; medium; Jordan to correct: with no season on the key (a claim told later carries the season it was heard), one who knows only of the duel may still
+    charge where a brawl of theirs with the same person also happened.] A battle's deaths need no excuse: the shipped casualty model records none against a marcher (CRT-045)."""
+    lawful, wrong = set(), set()
+    for _i, e in w.log.of_kinds((WOUND_KIND,)):
+        act = causing_act(w, e)
+        if act is None:
+            continue
+        said = act.payload if isinstance(act.payload, dict) else {}
+        parties = (act.actor, said.get("to"), said.get("subject"))
+        if matter not in parties:
+            continue
+        hurt = {c.subject for c in e.changes}
+        if act.verb == "accept":
+            lawful |= hurt | {s for s in parties if s is not None}
+        else:
+            wrong |= hurt
+    return frozenset((WOUND_KIND, s) for s in lawful - wrong)
 
 
 def admitted_kinds(fx, docketed: Optional[dict]) -> Optional[tuple]:
@@ -5596,6 +5629,8 @@ def commands(w: World, actor: Optional[str], via: Optional[str], person_id: str)
     seat = w.offices[via]
     if commands_a_seated(w, actor, via, person_id):         # (i) and (ii): B21.59 moved their one body to the gate (`may_levy` asks it too)
         return True
+    if any(t.subject == person_id and t.imposed for t in sworn_to(w, via)):
+        return True      # v19 SENTENCE (CRT-030): whom this seat's bench sentenced to serve it, it may order
     return not w.seat_holds(person_id) and purview_reaches(w, seat, place_of(w, person_id))
 
 
@@ -9743,6 +9778,13 @@ def disputes_held(w: World, p: Person, held: Optional[tuple] = None) -> tuple:
                                    fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick), own=True))
 
 
+def within_reach(w: World, p: Person, accused: tuple) -> tuple:
+    """THOSE OF `accused` WHOM A BENCH SEAT OF `p`'s CAN HEAR A CASE ABOUT (`scope_reaches`, `open_case`'s own `authority` conjunct): a case nobody in that seat may open is not offered (`hearings_before`'s
+    precedent: a seat that cannot hear a man is not offered his matter)."""
+    seats = bench_seats(w, p)
+    return tuple(d for d in accused if any(scope_reaches(w, s, place_of(w, d), d) for s in seats))
+
+
 def accusables_held(w: World, p: Person) -> tuple:
     """THE PERSONS `p` HOLDS A DISPUTE WITH, WHEREVER THEY STAND (B27.30, c_justice BS-1, the justice chain's J3 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
     `questions_for` and `open_case`'s `referent_class: Person`]), sorted by id: `disputes_held` before its beside-him filter (`disputes_held` composes on this), so a duel (a man beside him) and a case
@@ -10058,8 +10100,12 @@ def _petition_terms(said) -> Optional[str]:
 def _council_done(w: World, rid) -> bool:
     """v18 COUNCIL/2: HAS A COUNCIL DONE WITH THE REQUEST FOR A COUNT `rid` -- it was docketed and no docket item holds it now (granted, dismissed or lapsed), so it waits on no lord's answer (`_answered`)
     and the man who asked may ask again."""
-    return (_counted_rung(w, rid) and rid in docketed_petitions(w)
-            and not any(d.get(DOCKET_PETITION) == rid and d.get("matter") is not None for d in w.docket))
+    return _counted_rung(w, rid) and _left_docket(w, rid)
+
+
+def _left_docket(w: World, rid) -> bool:
+    """A docketing names the petition `rid` and no docket item holds it now."""
+    return rid in docketed_petitions(w) and not any(d.get(DOCKET_PETITION) == rid and d.get("matter") is not None for d in w.docket)
 
 
 def docketed_petitions(w: World) -> frozenset:
@@ -10076,10 +10122,19 @@ def docketed_petitions(w: World) -> frozenset:
     return w.cache_at_barrier(f"docketed_petitions:{len(w.log)}", scan)
 
 
+def _ruled(w: World, rid: str) -> bool:
+    """v19 SENTENCE: HAS A BENCH RULED ON THE PLEA `rid` -- it left the docket (`_left_docket`) and did not lapse there (a lapsed plea was not ruled on). Once ruled it waits on nobody
+    (`_answered`). The lapses are read once a log length (`cache_at_barrier`), never once a person."""
+    if not _left_docket(w, rid):
+        return False
+    lapsed = w.cache_at_barrier(f"lapsed_papers:{len(w.log)}", lambda: frozenset(_docketing_ref(w, e) for _lapse, e in _lapse_pairs(w)))
+    return rid not in lapsed
+
+
 def _answered(w: World, held) -> bool:
     """IS THE PETITION OF `held` (its content claims in a lord's ledger) ANSWERED: its matter ended (`plea_closed`: refused, or the ask answering its cause granted), or, for a request for a
-    council's count, the council done with it (`_council_done`, v18 COUNCIL/2), whoever it was addressed to."""
-    return any(_council_done(w, c.subject) or plea_closed(w, c.subject) for c in held)
+    council's count, the council done with it (`_council_done`, v18 COUNCIL/2), whoever it was addressed to; v19 SENTENCE: or a bench has ruled on it (`_ruled`)."""
+    return any(_council_done(w, c.subject) or plea_closed(w, c.subject) or _ruled(w, c.subject) for c in held)
 
 
 def pleas_held(w: World, p: Person) -> tuple:
@@ -11139,7 +11194,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     held_terms.append(("dispute", tuple((d, DISPUTANT_CLASS) for d in disputes_held(w, p, accused))))
     # B27.30 ([ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE MEN HE HOLDS A DISPUTE WITH, BESIDE HIM OR NOT (`accusables_held`), as `Accusable` --
     # `open_case` forms on them, a case being opened from afar. Empty for a man who holds no dispute, and then the output is byte-identical.
-    held_terms.append(("accusable", tuple((d, ACCUSABLE_CLASS) for d in accused)))
+    held_terms.append(("accusable", tuple((d, ACCUSABLE_CLASS) for d in within_reach(w, p, accused))))
     # B12c.06 (`14_VERBS_MATERIAL_A` §6; [ASSUMPTION; medium; Jordan to correct; revert: move `wounded_with` back into the `added` splice and `tend`'s `referent_class` to `Person`]): AND THE WOUNDED HE
     # MAY TEND (`wounded_with`: himself below his ceiling, and those beside him he BELIEVES hurt), as `Wounded` -- no collection, `Disputant`'s shape; `tend` alone declares it, so the
     # other `Person`-classed rows no longer form on a man only because he is hurt. Empty for a whole man who holds no belief of a wound beside him, and then the output is byte-identical.
@@ -11209,7 +11264,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # v19 AFTERMATH: WHAT CAN BE DONE ABOUT IT. A lost town is a ground to march on and a complaint to carry to one's lord; who took it, or killed one's own, is a man to accuse, call out or plot against.
     lost, wrongers = towns_lost(w, p), next(ids for n, ids in terms if n == "taker")
     held_terms.append(("fallen", tuple((r, c) for r in lost for c in (FIELD_CLASS, COMPLAINT_CLASS))))
-    held_terms.append(("taker", tuple((x, c) for x in wrongers for c in (ACCUSABLE_CLASS, DISPUTANT_CLASS, TARGET_CLASS))))
+    held_terms.append(("taker", (*((x, ACCUSABLE_CLASS) for x in within_reach(w, p, wrongers)), *((x, c) for x in wrongers for c in (DISPUTANT_CLASS, TARGET_CLASS)))))
     held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or towns_lost(w, p) else ()))
     # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and the `rosters.yaml: class_sourced` roster]): AND THE RUNGS HE HOLDS
     # (`holdings_of`, the one owner: every rung a live `hold` of his names; a man knows his own lands, so no ledger gate), as `Held` -- no collection, `Founder`'s shape;

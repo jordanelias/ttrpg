@@ -20,11 +20,11 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
 
 from ..data.days import stretch_days
 from ..data.matrix import MATRIX, Step
-from ..state.gate import TENURE_CLOSED, Token
+from ..state.gate import BENCH_BASIS, TENURE_CLOSED, Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import INSTRUMENTS
-from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY
+from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     PERSON_DIED, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
@@ -158,7 +158,7 @@ def _sent_terms(rec, verb) -> bool:
 def proclaimed(rec, verb) -> bool:
     """B21.18 (A-21): IS DOCUMENT `rec`, MADE BY `verb`, PROCLAIMED -- its kind and minting verb in `rosters.yaml:
     proclaimed`. `addressee_reads`' first branch, and the told branch's test (a telling of it carries its terms)."""
-    return verb in PROCLAIMED.get(rec.kind, ())
+    return verb in PROCLAIMED.get(rec.kind, ()) and not (verb == BENCH_BASIS and is_warrant(rec.kind, rec.subject_matter))      # v19 SENTENCE: a bench's warrant goes to the officer, not to the room
 
 
 def _told_content(act):

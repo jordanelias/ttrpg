@@ -42,7 +42,7 @@ from engine.substrate.descriptors import (
 from ..data import requires as _requires
 from ..data import verbs as _verbs
 from ..data import affiliations as _aff
-from ..data.content import offences                        # v17 CRT-1: the offence rows a charge is read against
+from ..data.content import gravity, offences              # v17 CRT-1: the offence rows a charge is read against; v19 SENTENCE: which is graver
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import PEACE_LETTER
@@ -1453,7 +1453,7 @@ def charge_offence(ledger, matter: str, said) -> tuple:
     (`exists:`, a cell, a `concluded:`), a confession (it names no offence of itself) and no charge at all name none and open as before. [ASSUMPTION; medium; Jordan to correct]
     A `PERSON_SUBJECT_KINDS` deed an offence lists (`person.captured`) is claimed about both its ends too, the captive as well as the captor, and is charged on the same terms: only where the holder saw
     `matter` do it (`_seen_doing`).
-    NOT ASKED YET: the rows' other conditions (laying waste only outside a declared war, unlawful holding only without a warrant, wounding not in an accepted challenge). TWO ROWS COMPUTED PLAY CAN HARDLY
+    NOT ASKED HERE: wounding not in an accepted challenge, which the fold asks of the World (`world_q.excused_harms`). NOT ASKED YET: laying waste only outside a declared war, unlawful holding only without a warrant. TWO ROWS COMPUTED PLAY CAN HARDLY
     CHARGE: `defying_order` (the `compliance.withheld` claim is about the writ, not the defier) and a wounding in which both men bled, to a bystander (one sighting lands on one of them, `deed_doer`'s limit)."""
     if not isinstance(said, Said) or not is_deed(said) or said.predicate.startswith(CONFESSION_FAMILY):
         return True, None
@@ -1480,14 +1480,15 @@ def _seen_doing(ledger, who: str, kind: str) -> bool:
     return any(not struck(end, when, lap) for subject, when, lap in ends if subject == who for end in struck(who, when, lap))
 
 
-def listed_wrong(ledger, matter: str) -> Optional[tuple]:
-    """v17 CRT-1: `(Said, offence id)` OF THE NEWEST LISTED WRONG the holder of `ledger` can lay at `matter` (`held_cites`, each asked `charge_offence`), or `None`. So an unlisted deed that happens to be
-    the first thing he would say does not hide a killing he also holds."""
-    found = [(c.when, c.lap, i, said, offence) for i, c in enumerate(held_cites(ledger, matter))
-             for said in (cited_said(c),) for _, offence in (charge_offence(ledger, matter, said),) if offence is not None]
+def listed_wrong(ledger, matter: str, excused: frozenset = frozenset(), untried: frozenset = frozenset()) -> Optional[tuple]:
+    """v17 CRT-1: `(Said, offence id)` OF THE GRAVEST LISTED WRONG the holder of `ledger` can lay at `matter` (`held_cites`, each asked `charge_offence`), the newest of that gravity, or `None`. So neither an
+    unlisted deed nor a petty one hides a killing they also hold (v19 SENTENCE, CRT-039: `content.gravity`, `offences.yaml`'s order). `excused`: the `(kind, subject)` of the harms that are no wrong
+    (`world_q.excused_harms`), which no claim of theirs charges; `untried`: the offences the asking court has no sentence for."""
+    found = [(-gravity(offence), c.when, c.lap, i, said, offence) for i, c in enumerate(held_cites(ledger, matter)) if (c.predicate, c.subject) not in excused
+             for said in (cited_said(c),) for _, offence in (charge_offence(ledger, matter, said),) if offence is not None and offence not in untried]
     if not found:
         return None
-    *_, said, offence = max(found, key=lambda x: x[:3])
+    *_, said, offence = max(found, key=lambda x: x[:4])
     return said, offence
 
 

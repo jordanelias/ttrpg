@@ -43,7 +43,7 @@ from typing import Optional
 
 
 from .data.matrix import MATRIX
-from .data.rosters import FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, roster_map
+from .data.rosters import FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, TAKEN_KINDS, BESIEGED_KINDS, PLACE_NEWS_KINDS, FINDING_TERMS,
@@ -98,6 +98,9 @@ def _public_edge_ends(w: "World", subject: str) -> tuple:
     t = edge_named(w, subject)
     if t is not None and (t.kind == "hold" or t.kind in RESTRAINT_KINDS or t.imposed):
         return (subject,) if t.subject == t.object else (t.subject, t.object)
+    rec = w.records.get(subject)
+    if rec is not None and is_warrant(rec.kind, rec.subject_matter) and (made := w.first_event_naming(subject)) is not None and made.kind == world_q.DETERMINED_KIND:
+        return (rec.subject_matter["terms"], subject)      # v19 SENTENCE: a warrant a bench draws up in place of a custody is done TO the man it names, as the sentence would have been
     if t is not None and t.obeyed:      # B28.03: an obedience is done ON A WRIT -- the man who obeyed and the order he obeyed, the two a `comply` named before it wrote an edge
         return (t.subject, t.payload[OBEYED_WRIT])
     return (subject,)

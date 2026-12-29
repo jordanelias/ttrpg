@@ -752,11 +752,24 @@ def _edges(w, kind, who=PARTY, seat=SEAT):
     return [t for t in w.tenures if t.kind == kind and t.subject == who and t.object == seat]
 
 
+def _judge_with(w, who=PARTY):
+    """v19 SENTENCE: the judge goes to where `who` stands -- custody on a man the judge is not with is a warrant and no edge, so a test about a custody puts them in one place."""
+    _move(w, DUKE, world_q.place_of(w, who))
+
+
+def _move(w, who, where):
+    edge, = [t for t in w.tenures if t.kind == "contain" and t.subject == who and t.live]
+    edge.object = where
+    w.discard_caches()
+
+
 def _sentenced(kind):
     """A world where `PARTY` is docketed under the row that disposes `kind` and then determined."""
     w, d = _world(**JUDGE)
     row = _row_disposing(kind)
     assert _kinds(_fold(w, d, _open("oc", arrangement=row, petition=_petition(w)))) == ["case.opened"]
+    if kind == DETAIN_KIND:
+        _judge_with(w)
     out = _fold(w, d, _determine("dt"))
     assert _kinds(out) == ["matter.determined"] and out[0].degree in OPENS, out   # the judge is still strong
     return w, d
@@ -1331,7 +1344,7 @@ def test_sc03b_determine_is_a_contested_row_keyed_on_the_four_ladder_bands():
     # does not, so a Partial on such a row mints nothing.
     # B27.01 (ACQ edits 1-2): `Failure` writes the case file's stage and the docket (the failed determination is counted and may dismiss), and no Tenure and no pursuit.
     assert row.writes_at("Failure") == ("Record.stages", "DocketItem.matter") and row.writes_at("Partial") == tuple(
-        p for p in row.writes_at("Success") if p not in ("Person.pursuits", "Record.exists"))
+        p for p in row.writes_at("Success") if p != "Person.pursuits")      # v19 SENTENCE: a Partial convicts, so it may draw the warrant or the order a sentence carries
     assert row.writes_at("Success")[-2:] == row.writes_at("Overwhelming")[-2:] == ("Person.pursuits", "Record.exists")
     assert "Tenure.degree" in row.writes_at("Success") and "Tenure.degree" in row.writes_at("Overwhelming")
     assert row.writes_at("Success")[0] == "Tenure.since"        # the opening is the first pair, the effect's
