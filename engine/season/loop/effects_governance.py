@@ -23,7 +23,7 @@ from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_nam
 from ..queries import world_q
 from .effects_shared import short_of
 from ..queries.inputs import VOIDED_STAGE
-from ..queries.world_q import BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals
+from ..queries.world_q import seat_faction, shut_to, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals
 from ..queries.world_q import hold_force, inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
 from ..state.carriers import Tenure, Term, subject_of
 from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claim_titles, claimable_seats, last_dead_holder, may_claim, regency_ends,
@@ -738,6 +738,8 @@ def _eff_requisition(w: "World", a: "Act", res: "Resolution | None" = None) -> C
         return NO_CHANGE
     if world_q.walls_between(w, src.id, dst.id):
         return short_of(a, "a siege's walls stand between the two stores")
+    if shut_to(w, _operand(a, "subject"), seat_faction(w, a.via)):      # v19 RISING: nothing is taken from a risen town
+        return short_of(a, "the town has risen and gives its lord nothing")
     # B07.02 (18-A edit 5): "the share of `amount` taken" is the band's (`_scaled`; no band, or a full one, takes it all). GOODS/2 (W5): rounded UP, so a half success on one measure takes the one.
     amount = _scaled(amount, res, ceil=True) if isinstance(amount, int) else amount
     if not whole_amount(amount):    # H-306: a requisition of 0 (a share of none, Failure's) is declined here

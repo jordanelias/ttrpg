@@ -184,6 +184,7 @@ sentences:
   dispensation.issued: "{who} issued an order concerning {whom}"
   docket.formed: "matters were listed to be heard at {whom}"
   duel.yielded: "{whom} yielded to {who}"
+  town.refused: "{who} would answer to their lord no longer"
   duty.already: "{who} already served {whom}"
   duty.bad_binds: "{who} could not be bound to {whom} on those terms"
   duty.banned: "{who} is barred from serving {whom}"

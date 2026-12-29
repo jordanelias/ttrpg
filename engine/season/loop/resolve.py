@@ -51,7 +51,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, pleas_answered, besiegers
+from ..queries.world_q import CITES_CLAUSE, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, pleas_answered, besiegers
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -1076,7 +1076,7 @@ def _fold(self, w: "World", token: Token, a: Act,
         _scar_witnesses(w, token, a, out, self._scar_tally)
     if _gives_way:
         out.extend(_act_events(self, w, a, (SCRUPLE_OVERRIDDEN,), None, None, verdict.observed, formed_by=formed))
-    return _answers_a_plea(self, w, a, out, changed, _degree, _lost, formed)
+    return _refuses_the_lord(self, w, a, _answers_a_plea(self, w, a, out, changed, _degree, _lost, formed), _degree, formed)
 
 
 def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, lost: bool, formed) -> list:
@@ -1094,6 +1094,15 @@ def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, 
     if d.get("ask") is None or REFUSED_PLEA in pleas_answered(w).get(rid, ()) or lost or (a.verb == "march" and degree not in (WON, UNOPPOSED)) or (not changed and degree == _FAILURE):     # a march grants when the field is taken: not declared, drawn, invested or lost
         return out
     return out + _act_events(self, w, a, (PLEA_GRANTED,), [], degree, (Observation(rid, PLEA_PREDICATE, d["ask"]),), formed_by=formed)      # no changes: the news is of the paper, not of whatever the granting act moved
+
+
+def _refuses_the_lord(self, w: "World", a: Act, out: list, degree, formed) -> list:
+    """v19 RISING: A TOWN'S OWN REFUSAL (`evade / defy` naming its petition under `rise`) is a `town.refused` beside it, observing the town -- what `world_q.risen` reads."""
+    d = a.payload if isinstance(a.payload, dict) else {}
+    town = grievance_unmet(w, a.actor, d.get("rise")) if isinstance(d.get("rise"), str) else None
+    if town is None:
+        return out
+    return out + _act_events(self, w, a, (TOWN_REFUSED,), [], degree, (Observation(town, ROSE_PREDICATE, d["rise"]),), formed_by=formed)
 
 
 def _heard(w: "World", a: Act) -> bool:

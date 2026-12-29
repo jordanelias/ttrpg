@@ -654,6 +654,7 @@ entries:
   event.petition.ignored: {canonical: "petition ignored", category: event_kind, enforce: warn}
   event.petition.refused: {canonical: "petition refused", category: event_kind, enforce: warn}
   event.place.surrendered: {canonical: "place surrendered", category: event_kind, enforce: warn}
+  event.plea.granted: {canonical: "plea granted", category: event_kind, enforce: warn}
   event.plot.joined: {canonical: "plot joined", category: event_kind, enforce: warn}
   event.plot.laid: {canonical: "plot laid", category: event_kind, enforce: warn}
   event.plot.declined: {canonical: "plot declined", category: event_kind, enforce: warn}
@@ -745,6 +746,7 @@ entries:
   event.train.refused: {canonical: "training refused", category: event_kind, enforce: warn}
   event.training.fruitless: {canonical: "training came to nothing", category: event_kind, enforce: warn}
   event.training.practised: {canonical: "training practised", category: event_kind, enforce: warn}
+  event.town.refused: {canonical: "a town refuses its lord", category: event_kind, enforce: warn}
   event.transfer.failed: {canonical: "transfer failed", category: event_kind, enforce: warn}
   event.transfer.made: {canonical: "transfer made", category: event_kind, enforce: warn}
   event.transfer.refused: {canonical: "transfer refused", category: event_kind, enforce: warn}

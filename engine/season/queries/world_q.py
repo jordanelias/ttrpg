@@ -156,7 +156,7 @@ from ..state.containment import kept_while_reading
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, ban_reaches, claim_titles, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over
+from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, ban_reaches, claim_titles, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -5526,6 +5526,8 @@ def commands(w: World, actor: Optional[str], via: Optional[str], person_id: str)
     if via not in w.offices:
         return False
     seat = w.offices[via]
+    if person_id in w.persons and shut_to(w, place_of(w, person_id), seat_faction(w, via)):      # v19 RISING: a risen town's people take no orders
+        return False
     if commands_a_seated(w, actor, via, person_id):         # (i) and (ii): B21.59 moved their one body to the gate (`may_levy` asks it too)
         return True
     return not w.seat_holds(person_id) and purview_reaches(w, seat, place_of(w, person_id))
@@ -9853,6 +9855,70 @@ def _standing_hunger(w: World, town: Optional[str]):
     return began
 
 
+#: v19 RISING: the Events a town rises by -- a won riot, or its own refusal of its lord -- and the observation that names the town on a refusal.
+TOWN_REFUSED, RIOT_MADE, ROSE_PREDICATE = "town.refused", "riot.made", "rose"
+
+
+@kept_while_reading
+def _risings(w: World, town: str):
+    """THE LAST EVENT BY WHICH `town` ROSE, or `None`, off the log."""
+    last = None
+    for _i, e in w.log.of_kinds((RIOT_MADE, TOWN_REFUSED)):
+        if e.kind == TOWN_REFUSED:
+            place = next((o.subject for o in e.observed if o.predicate == ROSE_PREDICATE), None)
+        else:
+            a = causing_act(w, e)
+            place = settlement_at(w, a.payload.get("subject")) if a is not None and isinstance(a.payload, dict) else None
+        if place == town:
+            last = e
+    return last
+
+
+def risen(w: World, town: Optional[str]) -> bool:
+    """IS `town` IN A RISING THAT HAS NOT ENDED (v19 RISING)? Read from the log, stored nowhere. It ends when what it rose over is granted (the ask answering the cause of a petition about the town,
+    answered since the rising) or has been gone two seasons (no hunger standing, the last `hunger.ended` two seasons old)."""
+    rose = _risings(w, town) if town is not None else None
+    if rose is None:
+        return False
+    granted = pleas_answered(w)
+    for rid, rec in w.records.items():
+        if rec.kind == PETITION_RECORD_KIND and settlement_at(w, _petition_terms(rec.subject_matter)) == town:
+            first = next(iter((rec.subject_matter or {}).get("asks") or ()), None)
+            if first in granted.get(rid, ()) and (made_at(w, rid) or 0) <= w.tick:
+                return False
+    if _standing_hunger(w, town) is not None:
+        return True
+    ended = [e.emitted_at for _i, e in w.log.of_kinds((HUNGER_ENDED,)) if e.observed[0].subject == town and e.emitted_at >= rose.emitted_at]
+    return not ended or w.tick - ended[-1] < 2
+
+
+def shut_to(w: World, rung: Optional[str], faction: Optional[str]) -> bool:
+    """ARE `rung`'S DOORS SHUT TO `faction`'S SEATS (v19 RISING): no soldiers raised there, nothing taken, its people given no orders. Its town has risen and no army of that faction stands in it."""
+    town = settlement_at(w, rung)
+    return faction is not None and risen(w, town) and army_commander(w, faction, mustered(w, town, faction))[1] is None
+
+
+provide_shut_reader(shut_to)
+
+
+def grievance_unmet(w: World, pid: str, rid: str) -> Optional[str]:
+    """THE TOWN `pid` MAY REFUSE ITS LORD OVER (v19 RISING, part 3), or `None`: `rid` is a petition of their own, about a place, refused or left a season unanswered, and that town has not risen."""
+    rec = w.records.get(rid)
+    if rec is None or rec.kind != PETITION_RECORD_KIND or issuer_of(w, rid) != pid or plea_closed(w, rid) and REFUSED_PLEA not in pleas_answered(w).get(rid, ()):
+        return None
+    terms = _petition_terms(rec.subject_matter)
+    town = settlement_at(w, terms) if terms in w.rungs and terms not in w.persons else None
+    if town is None or risen(w, town):
+        return None
+    left = (made := made_at(w, rid)) is not None and made < w.tick and petition_ignored_by(w, rid) is not None      # unanswered a season
+    return town if left or REFUSED_PLEA in pleas_answered(w).get(rid, ()) else None
+
+
+def petitions_unmet(w: World, p: Person) -> tuple:
+    """THE PETITIONS OF `p`'S OWN THAT WERE REFUSED OR LEFT UNANSWERED AND THEY MAY REFUSE THEIR LORD OVER (`grievance_unmet`), sorted: the occasion `petition_refused`."""
+    return tuple(sorted(rid for rid in {c.subject for c in p.ledger if c.subject in w.records} if grievance_unmet(w, p.id, rid) is not None))
+
+
 def has_asked_and_not_risen(w: World, p: Person, here: str) -> bool:
     """v19 OWN HUNGER (RISING, part 1): A CROWD ASKS BEFORE IT RIOTS, AND RISES ONCE FOR EACH HUNGER. Over the hunger now standing in its town (`hunger_since`): a petition
     of its own about `here` still unanswered (`petition_ignored_by`), or refused (v19 PLEA), has stood a season, and it has not risen since the hunger began, won, put down or
@@ -10225,7 +10291,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
-    "complaint", "governor", "petition_held", "plea_about", "plea_ask", "terms_held", "terms_to_hand", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
+    "complaint", "governor", "petition_held", "petition_refused", "plea_about", "plea_ask", "terms_held", "terms_to_hand", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
     "estate", "uprooted", "fallen", "taker",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
@@ -11021,6 +11087,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              # ADDRESSED TO HIM THAT HE HOLDS AND HAS NOT ANSWERED (`pleas_held`), each as its Record -- the occasion
              # `petition_held`, which the acts its asks name and a written no answer (v19 PLEA). `()` for a man who holds no petition.
              ("petition_held", pleas_held(w, p)),     # v19 PLEA: each petition by its paper, the occasion its answers name
+             ("petition_refused", petitions_unmet(w, p)),     # v19 RISING: a petition of their own that was refused or left unanswered
              ("terms_held", terms_asking := terms_in_hand(w, p)),     # v19 AGREEMENTS: a paper of terms in his hand, unanswered
              ("terms_to_hand", terms_to_hand(w, p)),     # v19 AGREEMENTS: a paper of terms he drew, its addressee now in his town
              # B37p.03 (CP-T10-07, AM-F-02; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]), APPENDED LAST: THE ESTATE OBJECTS OF A DEAD
@@ -11509,6 +11576,8 @@ class WorldReader:
             rec = w.records.get(subject)
             if arg != self._actor or arg not in w.persons or rec is None:
                 return UNKNOWN
+            if grievance_unmet(w, arg, subject) is not None:      # v19 RISING: their own refused or unanswered petition is also theirs to answer, by refusing
+                return True
             return (addressed_to(rec.subject_matter, arg) and subject not in answered_writs(w.persons[arg]) and not _answered_already(w, arg, subject)
                     and not (minting_verb(w, subject) in TERMS_DRAFTED and any(t.kind == "commit" and t.live and t.object == rec.subject_matter.get("terms") and _word_answers(w, t, made_at(w, subject), _made_day(w, subject)) for t in w.persons[arg].tenures)))
         if stem == "reads_otherwise":      # `data/requires.py::READS_OTHERWISE_STEM`, spelt out: the stem closure reads a reader's source for the literal (`test_wa_an_unknown_predicate_stem_refuses_at_load`)
@@ -11545,7 +11614,7 @@ class WorldReader:
             # that is no Record (`ID-5`). The person side never answers this (`WORLD_ONLY_STEMS`).
             rec = w.records.get(subject)
             # v19 DECLINE: an offer of terms does not lapse with its stages -- its word may still be given, so it may still be refused
-            return UNKNOWN if rec is None else (not rec.stages or a_stage_unmatured(w, rec) or is_offer(w, subject))
+            return UNKNOWN if rec is None else (not rec.stages or a_stage_unmatured(w, rec) or is_offer(w, subject) or rec.kind == PETITION_RECORD_KIND and grievance_unmet(w, issuer_of(w, subject), subject) is not None)
         if stem == "admitted":
             # B21.63 (`16_PESSIMIST_FA_B` edit 3): MAY THE ACTOR (`arg`) JOIN THE PROPOSITION `subject` -- `admitted_to`, the one owner.
             # UNKNOWN for a subject that is no Proposition or an actor who is no person (`ID-5`). The person side never answers this

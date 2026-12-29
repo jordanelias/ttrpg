@@ -1133,6 +1133,15 @@ CHURCH_REACH = frozenset(faction_prop_id(f) for f in roster("church_reach"))
 _land_holder: Optional[Callable] = None
 
 
+# WHETHER A RISEN TOWN'S DOORS ARE SHUT TO A FACTION, HANDED IN (v19 RISING): `queries/world_q.py::shut_to`, which this module may not import. Unprovided, no door is shut.
+_shut_reader: Optional[Callable] = None
+
+
+def provide_shut_reader(reader: Callable) -> None:
+    global _shut_reader
+    _shut_reader = reader
+
+
 def provide_land_holder(reader: Callable) -> None:
     global _land_holder
     _land_holder = reader
@@ -1502,6 +1511,8 @@ def may_levy(w: "World", actor: Optional[str], via: Optional[str], cohort: Optio
         return False
     p = w.persons.get(cohort) if cohort else None
     if p is None or not purview_reaches(w, w.offices[via], lives_in(p)):
+        return False
+    if _shut_reader is not None and _shut_reader(w, lives_in(p), faction):        # v19 RISING: a risen town raises no soldiers for its lord
         return False
     return not w.seat_holds(cohort) or commands_a_seated(w, actor, via, cohort)
 

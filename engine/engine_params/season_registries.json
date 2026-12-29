@@ -9052,6 +9052,12 @@
             "slot": "plea",
             "asking": true
           },
+          "petition_refused": {
+            "answered_by": [
+              "evade / defy"
+            ],
+            "slot": "rise"
+          },
           "errand": {
             "answered_by": [
               "dispatch"
@@ -15426,7 +15432,8 @@
           "emits": [
             "petition.filed",
             "petition.ignored",
-            "plea.granted"
+            "plea.granted",
+            "town.refused"
           ],
           "emits_note": "v12 B25.05 (v14 D-21 (e), H-57; c_famine BS-6 (c)): `petition.ignored` IS NO EVENT OF THE FOLD -- `_eff_petition` earns `petition.filed` alone (the mint's `earns`). It is READ, at WITNESS, off the `term.matured` Event of a petition's first stage (`loop/witness.py`): where its addressee holds what it says and has answered nothing (`queries/world_q.py::petition_ignored_by`), the petition's holder takes `(addressee, petition.ignored, True)` -- a deed of the addressee, so neglect is remembered without a fade. Declared here so it is a deed kind (`data/verbs.py::DEED_KINDS`) with this row as its one emitter; its own `deed:petition.ignored` cells (`rosters.yaml: tables.alignment`) judge it, not the petitioner's. [ASSUMPTION; content; Jordan to correct; revert: drop the kind, its cells and the WITNESS lines]",
           "emits_on_refusal": [
