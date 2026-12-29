@@ -40,7 +40,7 @@ from ..data.rosters import (
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
 # `H-66` sweep rebinds, and `align` reads it there.
 from ..data.verbs import (
-    PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, PAPER_KINDS, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
+    KEPT_CLASS, PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, PAPER_KINDS, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
     ARMY_ASKS, OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_FACTION_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_DRAFTED, TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
@@ -1959,6 +1959,15 @@ def _giving_store(p: Person, seat: Optional[str]) -> Optional[str]:
     return here if any(t.live and t.object == here and t.kind in ("hold", "reside") for t in p.tenures) else lives_in(p)
 
 
+def _trading_store(p: Person, seat: Optional[str], q, to, fx: "Fixtures") -> Optional[str]:
+    """v19: THE STORE A TRADE WITH `to` GIVES FROM: the person's own (`_giving_store`), or, where that has no reason to trade, the first town he keeps (`Kept`, stamped on the question) that has
+    one; else his own. A detained man keeps his home alone."""
+    own = _giving_store(p, seat)
+    if seat is not None or q is None or in_custody(p.tenures):
+        return own
+    return next((frm for frm in (own, *sorted(r for r, cls in q.classes if cls == KEPT_CLASS)) if _trade(p, frm, to, fx) is not None), own)
+
+
 def _spare(p: Person, place, kind: str) -> Optional[int]:
     """What `p` knows `place` holds of `kind` past what it needs (negative: how short it is); `None` where he has not heard both, or not since last season (`_known_want`'s rule)."""
     seen, _decay = fade_of(p)
@@ -2140,7 +2149,7 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
             return v
     # B12c.14: AND A CLASSED ROW THAT DECLARES `stock_sourced` READS `kind` AND `return_kind` OFF HIS CLAIMS ABOUT WHERE HE GIVES FROM AND THE PLACE HE TRADES WITH (`subject`, the referent rung).
     if stock_sourced and name in ("kind", "return_kind", "amount", "return_amount"):      # v19 TRADE: the four a trade's reason sizes
-        trade = _trade(p, _giving_store(p, seat), subject, fx)
+        trade = _trade(p, _trading_store(p, seat, q, subject, fx), subject, fx)
         return None if trade is None else trade[{"kind": 0, "return_kind": 1}.get(name, 2)]
     # What the act is ABOUT -- three cell-side names for the one thing the person was asked about
     # (`subject` answered above, before the document the question is about could re-aim it).
@@ -2155,7 +2164,7 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     if name == "from":
         if not (shortfall_sourced or stock_sourced):      # a `from` that moves no store (`petition`'s: the ground the plea rose from) is where he acts from
             return treasury_of(p, seat) if seat is not None else containing_rung_of(p)
-        src = _giving_store(p, seat)
+        src = _trading_store(p, seat, q, subject, fx) if stock_sourced else _giving_store(p, seat)
         kind = _derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced, stock_sourced)
         return src if src is not None and _newest_stores(p, src).get(kind, 0) > 0 else None      # v19 TRADE: offered only from a store he keeps and knows to hold it
     # Values the design states no number for. `H-94`, declared / defaulted / swept.

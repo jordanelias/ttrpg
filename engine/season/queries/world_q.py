@@ -90,7 +90,7 @@ from .person_q import DUTY_OATHS, DUTY_PROBATION, SOVEREIGN_FACTION, TIE_KIND, c
 from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, DOCKETED_CLASS, PARTY_CLASS, RESTRAINED_CLASS, RESTRAINED_REMIT_ACTS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS,
     ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS, HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET,
-    RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
+    RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS, KEPT_CLASS,
     FIELD_CLASS, FRONT_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WRIT_ANSWERS, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
     NEW_ITEMS_KEY, ACCUSABLE_CLASS, HELD_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS,
@@ -7610,7 +7610,12 @@ def keeps_store(w: World, actor: str, via: Optional[str], rung: str) -> bool:
     p, held = w.persons[actor], hold_force(w, rung)
     if rung == actor or lives_in(p) == rung:
         return True
-    return not in_custody(p.tenures) and ((held is not None and held.subject == actor) or (seat_hold(w, actor, via) is not None and purview_reaches(w, w.offices[via], rung)))
+    if in_custody(p.tenures):
+        return False
+    ground = w.rungs.get(rung)      # v19: the holder of a town's land keeps the town's store (ruled 29 December)
+    if ground is not None and ground.kind == HUNGER_KIND and (h := governing_hold(w, rung)) is not None and h.subject == actor:
+        return True
+    return (held is not None and held.subject == actor) or (seat_hold(w, actor, via) is not None and purview_reaches(w, w.offices[via], rung))
 
 
 def holds_against(w: World, p: Person, who: str) -> bool:
@@ -9455,6 +9460,13 @@ def _giving_rungs(w: World, p: Person, held: Optional[list] = None) -> set:
     return giving
 
 
+def towns_kept(w: World, p: Person) -> tuple:
+    """v19 (ruled, the coordinator, 29 December): WHOEVER HOLDS A TOWN OR ITS LAND TRADES FOR IT -- the settlements whose governing hold is `p`'s, sorted; `()` for a man who holds no rung."""
+    if not any(t.kind == "hold" and t.live and t.object in w.rungs for t in p.tenures):
+        return ()
+    return tuple(sorted(r for r, o in w.rungs.items() if o.kind == HUNGER_KIND and (h := governing_hold(w, r)) is not None and h.subject == p.id))
+
+
 def markets_known(w: World, p: Person) -> tuple:
     """THE RUNGS, OTHER THAN THE ONE HE WOULD GIVE FROM, ABOUT WHICH `p`'S NEWEST `stores:<kind>` CLAIM FOR SOME KIND IS POSITIVE (B12c.14, `14_VERBS_MATERIAL_B` §3, CR-49 [ASSUMPTION; medium; Jordan to
     correct; revert: drop the term in `questions_for` and `exchange`'s `referent_class` to `Rung`]), sorted, each once -- a place he has heard holds stores, so one he could trade with. HIS OWN LEDGER ONLY:
@@ -10144,7 +10156,7 @@ OCCASION_TERMS = (
     "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "peace_offered", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
-    "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
+    "fabric", "resented", "needy", "upkeep", "market", "kept", "settlement", "haven",
     "complaint", "governor", "petition_held", "terms_held", "terms_to_hand", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
@@ -11020,6 +11032,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # PLACES HE HAS HEARD OF BESIDE HIS OWN (`markets_known`), as `Market`, which `exchange` alone declares; AND THE PLACES HE HAS BEEN TOLD OF THAT ARE SETTLEMENTS (`settlements_named`), as `Settlement`, which `migrate`
     # alone declares. The `Rung` stamp above is kept, exactly as it was, so `move`, `march` and `convene` form as they did. Each is empty for a man who has heard of no such place, and then the output is byte-identical.
     held_terms.append(("market", tuple((r, MARKET_CLASS) for r in markets_known(w, p))))
+    held_terms.append(("kept", tuple((r, KEPT_CLASS) for r in towns_kept(w, p))))      # v19: the towns a holder trades for; no referent is added (`classed`)
     held_terms.append(("settlement", tuple((r, SETTLEMENT_CLASS) for r in settlements_named(w, p, told))))
     # S-R04.c6.01 part 2 (H-1347; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `move`'s `referent_class` to `Rung`]): AND EVERY PLACE STAMPED `Rung` ABOVE THAT A PERSON MAY BE PLACED AT BY
     # HIS OWN GOING (`havens_among`: the splice's rungs less the `arrival_only_kinds`), as `Haven`, which `move` alone declares -- so `move` is no longer formed on a territory it always declined. The `Rung`

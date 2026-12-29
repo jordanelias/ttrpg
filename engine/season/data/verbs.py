@@ -3490,6 +3490,7 @@ LARDER_CLASS = "Larder"
 # B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2): `Market` -- a rung he has heard holds stores, `exchange`'s class (`queries/world_q.py::markets_known`) -- and `Settlement` -- a place he has been
 # told of that is a settlement rung, `migrate`'s (`queries/world_q.py::settlements_named`). `Larder`'s shape: the same rung is also stamped `Rung`.
 MARKET_CLASS, SETTLEMENT_CLASS = "Market", "Settlement"
+KEPT_CLASS = "Kept"      # v19: a town the asker holds or governs, stamped so a trade may give from its store; no row declares it
 # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): `Paper` -- a paper of a forgeable kind he holds (`queries/world_q.py::papers_held`), `forge`'s class, `Market`'s shape: no collection, the Record is not also stamped `Record`.
 PAPER_CLASS = "Paper"
 # v12 B26.10 (`14_VERBS_MATERIAL_D` §5): `Damning` -- a paper he holds that names him (`queries/world_q.py::papers_damning`), `destroy_record`'s class, `Paper`'s shape.
@@ -3509,7 +3510,7 @@ FRONT_CLASS = "Front"
 # S-R04.c6.01 part 2 (H-1347): `Haven` -- a `Rung`-stamped place of a kind a person may be placed at by his own going (`queries/world_q.py::havens_among`: the `Rung` stamps less `rosters.yaml: arrival_only_kinds`),
 # `move`'s class; `Settlement`'s shape (the same rung is also stamped `Rung`), occasion-only.
 HAVEN_CLASS = "Haven"
-for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS, VANTAGE_CLASS, FIELD_CLASS, FRONT_CLASS, OCCUPIED_CLASS, HAVEN_CLASS):
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, KEPT_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS, VANTAGE_CLASS, FIELD_CLASS, FRONT_CLASS, OCCUPIED_CLASS, HAVEN_CLASS):
     if _cls not in REFERENT_CLASSES:
         raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                         needs="the material acts' class in the closed roster",

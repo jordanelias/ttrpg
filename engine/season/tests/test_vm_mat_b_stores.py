@@ -653,6 +653,16 @@ def test_exchange_between_unlike_settlements():
     assert w.rungs[S.HUNGRY].stores["grain"] - before[S.HUNGRY].get("grain", 0) == ops["amount"] == before[S.GRANARY]["grain"] - w.rungs[S.GRANARY].stores["grain"]
     assert w.rungs[S.GRANARY].stores["salt"] - before[S.GRANARY]["salt"] == before[S.HUNGRY]["salt"] - w.rungs[S.HUNGRY].stores["salt"] > 0
     assert {k: _total(w, k) for k in tot} == tot
+    # v19 (ruled): WHOEVER HOLDS A TOWN TRADES FOR IT, from that town's store, without standing there: the steward keeps the hungry town, and its want is his to answer from its own goods
+    w2 = S.build(seed=0, fixtures=X1)
+    st2 = w2.persons[S.STEWARD]
+    assert S.HUNGRY in world_q.towns_kept(w2, st2) and world_q.keeps_store(w2, S.STEWARD, None, S.HUNGRY)
+    for rung, kind, stock, need in ((S.HUNGRY, "grain", 40, 5), (S.HUNGRY, "salt", 0, 10), (S.GRANARY, "salt", 30, 2)):
+        _stock(st2, rung, kind, stock)
+        _need(st2, rung, kind, need)
+    (kept,) = _exchanges(w2, S.STEWARD, ((S.GRANARY, "Market"), (S.HUNGRY, "Kept")))
+    assert (kept.operands["from"], kept.operands["to"], kept.operands["kind"], kept.operands["return_kind"]) == (S.HUNGRY, S.GRANARY, "grain", "salt")
+    assert _exchanges(w2, S.STEWARD, ((S.GRANARY, "Market"),)) == [], "control: with no town stamped as kept he has only the store he stands on, which lacks nothing"
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------
