@@ -201,10 +201,10 @@ lanes:
         behaviour: >-
           A town is divided between the faith's two creeds only where its townspeople stand on both sides; a creed a crowd does not hold is no stand against it.
       - batch: v19 PLEA (2026-12-28)
-        added: 9
+        added: 13
         behaviour: >-
           A hungry town's petition says why it is hungry and what it asks; its lord grants (the paper named), refuses in writing or is silent, and the town holds which; a cause has its own ask, and a
-          seat that cannot grant is passed over; a broken harbour is told from too many mouths; a refused crowd may rise as an ignored one may; a petition is never both granted and refused; a lord is not asked to judge where the paper carries no wrong, and may open the case on the wrong it does carry; a plea of hunger falls when its town is fed; a lord heard to be held is pleaded past.
+          seat that cannot grant is passed over; a broken harbour is told from too many mouths; a refused crowd may rise as an ignored one may; a petition is never both granted and refused; a lord is not asked to judge where the paper carries no wrong, and may open the case on the wrong it does carry; a plea of hunger falls when its town is fed; a lord heard to be held is pleaded past; one offer of peace answers every plea for that road; a grant whose cause stands a season on does not close the matter; an owed written answer is packed before an unasked paper; a refused offer reaches the town.
   engine:
     base: 1017
     warrants: []

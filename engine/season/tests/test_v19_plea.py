@@ -1,20 +1,25 @@
 """v19 PLEA: a town says why it is hungry and what it asks; its lord grants, refuses or is silent; the town hears which."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from ..boot.realm import build_realm
 from ..data.content import asks
 from ..data.matrix import Step, WriteClass
 from ..data.requires import Observation
-from ..decision.choose import settle_answers
+from ..decision.choose import Ranked, owed_first, settle_answers
 from ..decision.options import opening_set
 from ..harness.play_surface import asked_of
+from ..loop import resolve as R
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as W
-from ..state.carriers import Act, Candidate, Claim, Event, View
+from ..state.carriers import Act, Candidate, Claim, Event, Question, View
 from ..queries.person_q import listed_wrong
 from ..state.ids import ROOT
+from ..data.days import WROTE
+from .test_in12_covenant import DUKE, OTHER, _draw, _move, _utter, _world, covenant_at_success, give_at_success  # noqa: F401
 
 PLEADERS = ("cohort_guard_off_duke_varfell", "cohort_guard_off_duchess_hafenmark", "cohort_guard_off_king")
 
@@ -215,3 +220,69 @@ def test_a_town_pleads_past_a_lord_it_has_heard_is_captive():
     assert W.governors_named(w, p)[0] != lord
     news("freed", "detention.ended", 2)
     assert W.governors_named(w, p)[0] == lord
+
+
+def test_one_offer_of_peace_answers_every_plea_for_that_road(monkeypatch):
+    """game-state. Two towns ask one lord to open the road; one offer to whoever cuts it is counted a grant for both. CONTROL: an offer to someone who cuts neither grants only the plea it names."""
+    for enemy, want in (("p_foe", {"pet0", "pet1"}), ("p_other_man", {"pet0"})):
+        w = build_realm(0)
+        d = SeasonDriver(w)
+        monkeypatch.setattr(W, "hunger_cause", lambda *a, **k: W.CUT_OFF)
+        lord = _plead(w, d, PLEADERS[0], "pet0")
+        p = w.persons[PLEADERS[0]]
+        here = W.containing_rung_of(p)
+        w._subsistence_shortfall["cohort_guard_off_duke_varfell"] = {"grain"}
+        assert _run(w, d, Act(id="second", actor=PLEADERS[0], verb="petition", payload={"record": "pet1", "subject": here, "to": lord, "from": here})) == ["petition.filed"]
+        assert {r for r in W.pleas_held(w, w.persons[lord])} == {"pet0", "pet1"}
+        monkeypatch.setattr(R, "road_enemies", lambda w_, town: ("p_foe",))
+        act = Act(id="peace", actor=lord, verb="covenant", payload={"subject": "s", "to": enemy, "form": "peace_letter", "plea": "pet0", "ask": "open_road"})
+        w.acts.append(act)
+        out = R._answers_a_plea(d, w, act, [], [object()], None, False, None)
+        assert {o.subject for e in out for o in e.observed} == want, (enemy, out)
+
+
+def test_a_grant_that_leaves_the_cause_standing_does_not_close_the_matter():
+    """game-state. A season after a grant, a town still hungry may ask again and its lord sees the plea once more. CONTROL: within the season the grant holds it closed."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    pid = PLEADERS[0]
+    lord = _plead(w, d, pid, "pet")
+    g = _answers(w, lord, "pet")["issue"]
+    assert "plea.granted" in _run(w, d, Act(id="grant", actor=lord, verb="issue", via=g.operands["via"], payload=dict(g.operands)))
+    w.log.append(_hunger_began(w, W.settlement_at(w, W.containing_rung_of(w.persons[pid]))))
+    w.tick += 1
+    assert not W.grant_failed(w, "pet") and "pet" not in W.pleas_held(w, w.persons[lord])
+    w.tick += 1
+    assert W.grant_failed(w, "pet") and "pet" in W.pleas_held(w, w.persons[lord])
+    assert "evade / defy" in _answers(w, lord, "pet")
+
+
+def test_a_written_answer_owed_is_packed_before_a_paper_nobody_asked_for():
+    """game-state. A lord with one written piece left answers the plea and not the unasked writ, though the writ is scored higher. CONTROL: with no plea on the question the order stands."""
+    w = build_realm(0)
+    p = w.persons["p_npc_052"]
+    unasked = Candidate("issue", "a_creed", {"to": "p_npc_036"})
+    owed = Candidate("issue", "pet", {"to": "c", "plea": "pet", "ask": "spare_year"})
+    ranked = Ranked([unasked, owed])
+    ranked.leans = lambda c: True
+    q = Question("q", "need", ("pet",), "pet", occasions=(("pet", "petition_held"),))
+    assert [c.subject for c in owed_first(p, ranked, 5, w.fixtures, q)] == ["pet", "a_creed"]
+    assert [c.subject for c in owed_first(p, ranked, 5, w.fixtures, replace(q, occasions=()))] == ["a_creed", "pet"]
+
+
+@pytest.mark.usefixtures("give_at_success", "covenant_at_success")
+def test_a_refused_offer_reaches_the_town_that_was_told_its_plea_was_granted():
+    """game-state. The offer that granted a town's plea is turned down by letter: the town hears it, as the maker does. CONTROL: a town whose plea that offer did not grant hears nothing."""
+    for granted in (True, False):
+        w, d = _world()
+        pid = _utter(w, d)
+        _move(w, OTHER, "R")
+        assert _run(w, d, Act(id="f", actor="p_low", verb="petition", payload={"record": "pet_t", "subject": "Hh", "to": DUKE, "from": "Hh"})) == ["petition.filed"]
+        assert _draw(w, d, pid) == ["covenant.offered"]
+        offer = w.records["rec:cv_c"]
+        if granted:
+            w.log.append(Event(id="ev_g", kind=W.PLEA_GRANTED, changes=[], causes=[w.first_event_naming(offer.id).causes[0]], emitted_at=w.tick,
+                               observed=(Observation("pet_t", W.PLEA_PREDICATE, "open_road"),)))
+        assert _run(w, d, Act(id="no", actor=OTHER, verb="evade / defy", payload={"subject": "rec:cv_c"}, form=WROTE))[0] == "terms.declined"
+        heard = any(c.predicate == "terms.declined" and c.subject == "rec:cv_c" for c in w.persons["p_low"].ledger)
+        assert heard is granted, (granted, heard)

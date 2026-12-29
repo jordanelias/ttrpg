@@ -2765,7 +2765,53 @@ def plea_closed(w: World, rid: str) -> bool:
     got = pleas_answered(w).get(rid, ())
     rec = w.records.get(rid)
     first = next(iter((rec.subject_matter or {}).get("asks") or ()), None) if rec is not None else None
-    return REFUSED_PLEA in got or (first in got if first is not None else bool(got)) or _fed_since(w, rid, rec) or first == JUDGE_ASK and _on_docket(w, rid)
+    granted = (first in got if first is not None else bool(got)) and not grant_failed(w, rid)
+    return REFUSED_PLEA in got or granted or _fed_since(w, rid, rec) or first == JUDGE_ASK and _on_docket(w, rid)
+
+
+#: [ASSUMPTION; Jordan to correct]: how many seasons after a grant its cause is looked at again: a whole season has passed
+_GRANT_GRACE = 2
+
+
+def granted_at(w: World) -> dict:
+    """`{petition: (the first season anything of it was granted, the acts that granted)}`, off the log's `plea.granted` Events."""
+    out: dict = {}
+    for _i, e in w.log.of_kinds((PLEA_GRANTED,)):
+        for o in e.observed:
+            if o.predicate == PLEA_PREDICATE:
+                tick, acts_ = out.get(o.subject, (e.emitted_at, ()))
+                out[o.subject] = (min(tick, e.emitted_at), (*acts_, e.causes[0]))
+    return out
+
+
+def grant_failed(w: World, rid: str) -> bool:
+    """WAS A HUNGER PLEA GRANTED AND ITS CAUSE STILL THERE A SEASON AFTER (Jordan's coordinator, 29 December)? Then the matter is not closed: the town may ask again, and the lord sees it."""
+    rec = w.records.get(rid)
+    if rec is None or not (rec.subject_matter or {}).get("cause"):
+        return False
+    at = granted_at(w).get(rid)
+    if at is None or w.tick < at[0] + _GRANT_GRACE:
+        return False
+    return _standing_hunger(w, settlement_at(w, _petition_terms(rec.subject_matter))) is not None or issuer_of(w, rid) in w._subsistence_shortfall
+
+
+def _offer_failed_for(w: World, town: str) -> bool:
+    """HAS AN OFFER OF PEACE ALREADY BEEN TRIED FOR `town`'S ROAD AND LEFT IT CUT: a plea of the town granted by a `covenant` whose cause stands a season after. The march is what is left."""
+    for rid, (_tick, acts_) in granted_at(w).items():
+        rec = w.records.get(rid)
+        if rec is not None and settlement_at(w, _petition_terms(rec.subject_matter)) == town and grant_failed(w, rid) \
+                and any(getattr(w.acts.get(a), "verb", None) == "covenant" for a in acts_):
+            return True
+    return False
+
+
+def road_enemies(w: World, town: str) -> tuple:
+    """WHOM A PEACE WOULD OPEN `town`'S ROAD WITH: the persons who hold a seat of a faction at war with the town's holder (`_beyond_towns`' reading of who cuts)."""
+    mine = holder_faction_of(w, town)
+    if mine is None:
+        return ()
+    foes = {f for f in faction_props(w) if f != mine and at_war(w, mine, f)}
+    return tuple(sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and seat_faction(w, t.object) in foes}))
 
 
 def _on_docket(w: World, rid: str) -> bool:
@@ -8835,7 +8881,10 @@ def offers_answered(w: World, act: "Act | None", e: Event) -> frozenset:
     if act.verb in WRIT_ANSWERS:      # v19 DECLINE: the no to a paper of terms, the draw of it lost included
         rid = (act.payload or {}).get("subject")
         maker = issuer_of(w, rid) if is_offer(w, rid) else None
-        return frozenset({maker} - {None, act.actor})
+        made = w.first_event_naming(rid) if maker is not None else None
+        offer = made.causes[0] if made is not None and made.causes else None      # v19 PLEA: and, where the offer granted pleas, the towns that asked hear it was turned down
+        towns = {issuer_of(w, r) for r, (_t, acts_) in granted_at(w).items() if offer in acts_}
+        return frozenset({maker, *towns} - {None, act.actor})
     if act.verb not in PLEDGE_SOURCED:
         return frozenset()
     terms, who = (act.payload or {}).get("subject"), w.persons.get(act.actor)
@@ -9896,7 +9945,7 @@ def unfiled_matters(w: World, p: Person, matters: tuple) -> tuple:
     lords, still = governors_named(w, p), {}
     def held_by(a):
         if a not in still:
-            still[a] = petitions_held(w, w.persons[a]) if a in w.persons else ()
+            still[a] = tuple(_petition_terms(w.records[r].subject_matter) for r in pleas_held(w, w.persons[a]) if not grant_failed(w, r)) if a in w.persons else ()
         return still[a]
     return tuple(m for m in matters
                  if (lord := petition_addressee(lords, m)) is None or (m, lord) not in filed or not (m in held_by(lord) or on_its_way(m, lord)))
@@ -10040,14 +10089,17 @@ def open_asks(w: World, p: Person) -> tuple:
         terms = _petition_terms(w.records[rid].subject_matter)
         ground = (settlement_at(w, terms) if terms in w.rungs and terms not in w.persons else None) or terms     # a person is a rung too: a man complained of is the matter, not his town
         filer = issuer_of(w, rid) or ""
-        no = () if got.get(rid) else ("",)      # the written no, until something of it has been granted
+        failed = grant_failed(w, rid)
+        done = () if failed else got.get(rid, ())
+        no = () if done else ("",)      # the written no, until something of it has been granted and held
         for ask_id in (*no, *(w.records[rid].subject_matter.get("asks") or ())):
-            if ask_id not in got.get(rid, ()):
+            if ask_id not in done:
                 acts_of = next((a.acts for a in asks() if a.id == ask_id), ())
                 seat = next((x for x in (granting_seat(w, p.id, v, filer, terms) for v in acts_of) if x), "")
                 targets = ()      # what an ask's act may be aimed at: the ground a march would open, the armies a discharge would send home
                 if "march" in acts_of and ground in w.rungs:
                     targets = tuple(r for r in ancestry(w, ground) if w.rungs[r].kind in (HUNGER_KIND, "territory"))
+                    targets += () if _offer_failed_for(w, ground) else road_enemies(w, ground)      # a peace goes to whoever cuts the road, until one has been tried and failed
                 elif "dispatch" in acts_of and ground in w.rungs:      # the broken harbour itself, which may lie in another town the hungry one draws on
                     fed_by = {ground, *(_beyond_towns(w).get(ground) or ())}
                     targets = tuple(sorted(s.rung for s in w.sites.values() if s.kind == _HARBOUR_KIND and s.condition < w.fixtures.get("condition_scale") and settlement_at(w, s.rung) in fed_by))

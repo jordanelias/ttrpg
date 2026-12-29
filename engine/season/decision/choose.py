@@ -1505,7 +1505,26 @@ def release(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint, q: "Qu
     `pack_scenes` is read BY BARE NAME here, so a rebind of `decision.choose.pack_scenes` reaches both."""
     # §26.3: the PERSON triages: what is packed is his own choice of what to leave undone, taken against an allowance he ASKED for (`n_scenes`, `ask_budget()`'s
     # `Allowance`) -- not an engine truncating a tail. v17 M.C: he chooses what he will do in this stretch, and all of it is released.
-    return pack_scenes(p, settle_answers(ranked), n_scenes, fx, mint, occasion=q)      # B43.11: a writ is answered once, for either chooser
+    return pack_scenes(p, owed_first(p, settle_answers(ranked), n_scenes, fx, q), n_scenes, fx, mint, occasion=q)      # B43.11: a writ is answered once, for either chooser
+
+
+def owed_first(p: Person, ranked: list, allow, fx: "Fixtures", q: "Question") -> list:
+    """A WRITTEN ANSWER OWED TO SOMEONE WHO ASKED IS PACKED BEFORE A PAPER NOBODY ASKED FOR, whatever the scores say between them (29 December; the written cap stands). Only the written
+    candidates trade places among themselves: each keeps the position the order gave the writing, the owed ones first. A player's own order (no `leans`) is left as they named it."""
+    asked = [(oid, row) for oid, name in (q.occasions if q is not None else ()) if (row := OCCASION_ANSWERS.get(name)) is not None and row["asking"]]
+    if not asked or getattr(ranked, "leans", None) is None:
+        return ranked
+    allow = Allowance.of(allow, fx)
+    written = [i for i, c in enumerate(ranked) if allow.reach(c.verb, _payload_of(c), seat_of(p, c)).form in (WROTE, DRAFT)]
+    owed = {i for i in written if any(c_verb in row["answered_by"] and oid == (c_sub if row["slot"] == "subject" else ops.get(row["slot"]))
+                                      for c_verb, c_sub, ops in ((ranked[i].verb, ranked[i].subject, ranked[i].operands or {}),) for oid, row in asked) and ranked.leans(ranked[i])}
+    if not owed:
+        return ranked
+    out = Ranked(ranked)
+    for slot, i in zip(written, [*(i for i in written if i in owed), *(i for i in written if i not in owed)]):
+        out[slot] = ranked[i]
+    out.decide, out.forgone_of, out.leans = ranked.decide, ranked.forgone_of, ranked.leans
+    return out
 
 
 def _payload_of(c: "Candidate") -> Optional[dict]:
