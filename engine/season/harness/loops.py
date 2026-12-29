@@ -518,6 +518,7 @@ def _exists_reads(kind: str, cells) -> tuple:
     """`exists:<kind>`, per `WorldReader.read`'s branches: an edge kind, a record kind, the docket,
     or one of `World`'s collections -- here, that kind's `exists` cell."""
     from ..queries.world_q import DOCKET_KIND, RECORD_KINDS, TENURE_KINDS
+    kind = kind.split("|")[0]      # v19 PLEA: `a|b` admits either at the fold; the loop read is the first's
     if kind in TENURE_KINDS:
         return (("Tenure.since", "+"), ("Tenure.until", "-"))
     if kind in RECORD_KINDS:

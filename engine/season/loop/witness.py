@@ -20,14 +20,14 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
 
 from ..data.days import stretch_days
 from ..data.matrix import MATRIX, Step
-from ..state.gate import TENURE_CLOSED, Token
+from ..state.gate import BENCH_BASIS, TENURE_CLOSED, Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import INSTRUMENTS
-from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY
+from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    PERSON_DIED, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    PERSON_DIED, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
@@ -52,7 +52,7 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QU
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, told_of, taken_place, quarrel_heir, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, _ended_entities, told_of, taken_place, quarrel_heir, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, contest_mark, deed_touch, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
@@ -158,7 +158,7 @@ def _sent_terms(rec, verb) -> bool:
 def proclaimed(rec, verb) -> bool:
     """B21.18 (A-21): IS DOCUMENT `rec`, MADE BY `verb`, PROCLAIMED -- its kind and minting verb in `rosters.yaml:
     proclaimed`. `addressee_reads`' first branch, and the told branch's test (a telling of it carries its terms)."""
-    return verb in PROCLAIMED.get(rec.kind, ())
+    return verb in PROCLAIMED.get(rec.kind, ()) and not (verb == BENCH_BASIS and is_warrant(rec.kind, rec.subject_matter))      # v19 SENTENCE: a bench's warrant goes to the officer, not to the room
 
 
 def _told_content(act):
@@ -408,41 +408,6 @@ def _credit(w, c: Claim, hearer: str, teller: str, regime_gain: float, ceiling: 
     # `k` is in [-1, 1] (the range check and `commensurate`), so `x` is never below 0 and only the ceiling clamps
     x = min(c.confidence * (1.0 + k), max(ceiling, c.confidence))
     return replace(c, confidence=int(x + 0.5))
-
-
-def _ended_entities(w, e: Event) -> list:
-    """B11.60 (`16_PESSIMIST_FI_C` edit 3, R-02): THE ENTITIES THE EVENT ENDED, as `(entity id, Kind)` -- what a witness of an
-    ending holds as `(entity, exists:<Kind>, 0)`, the cell the fold's `kind` conjunct asks (`data/requires.py::Existence`).
-
-    KEYED ON THE CELL WRITTEN AND THE WORLD'S ANSWER, NEVER ON AN EVENT KIND OR A VERB. A change names an entity cell when its
-    receipt's field is a write-matrix field, and it ENDED the entity when the gate read it so -- the receipt's `mode` is `delete`
-    (a whole-entity write that left the subject absent, `world._mode`), or its `delta`, `(before, after)` over the named
-    attributes (`world._delta`), reads the subject absent after the write -- or when the cell is `exists` itself (the cell MATTER's
-    death writes, whose Event carries a bare `set` receipt on it: `create` is `exists`'s other direction, `person.individuated`,
-    `record.created`) -- AND the subject is in no kind's store now (a town that paid for a building is named by `site.built` and stands, as a town). The second half is what tells `exists` set false from
-    `exists` set true. `fight` writes `Person.body` and `World.remove_person` pops him in the same `apply()`, so a killing names
-    `body`, not `exists`: a test of `field == "exists"` alone would see hunger's death and miss every blow. A write that leaves
-    its subject standing (a `body.changed`) ends nothing.
-
-    THE KIND comes from the write matrix by the field written: the kinds that have a row for it. `body` is Person's alone; `exists`
-    is six kinds' cell, and there the rows that DECLARE the Event's kind (`emits`) say which -- the matrix naming its own cell,
-    not a branch per kind. Not exactly one kind: nothing is deposited (an unknown is not a reading, the observation block's rule
-    below; the receipt carries no record kind to ask). `w._entity_stores` is the one list of what can cease to exist, which
-    `class_of` and the F3 gate share (a dead man's own same-id rung goes with him, `World.remove_person`, so he too is in none of them)."""
-    stores = dict(w._entity_stores())
-    out = []
-    for c in e.changes:
-        after = c.delta[1] if isinstance(c.delta, tuple) and len(c.delta) == 2 else None
-        if not c.subject or not (c.mode == "delete" or after == (False,) or (c.field == "exists" and c.mode != "create")):      # M.D2: a letter tells of a making whose maker's paper may be gone since
-            continue
-        kinds = {k for (k, f) in MATRIX if f == c.field}
-        if len(kinds) > 1:
-            kinds = {k for k in kinds if e.kind in MATRIX[(k, c.field)].emits}
-        if len(kinds) == 1:
-            (kind,) = kinds
-            if not any(c.subject in held for held in stores.values()):
-                out.append((c.subject, kind))
-    return out
 
 
 def _happened(act, e: Event):
@@ -1047,7 +1012,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if act is None or act.verb not in WRIT_ANSWERS or (e.degree is None and e.kind != COMPLIANCE_DEFERRED):
                 continue
             answered = (act.payload or {}).get("subject") if isinstance(act.payload, dict) else None
-            if world_q.minting_verb(w, answered) in TERMS_DRAFTED:     # v19 DECLINE: a no to an offer goes as a yes does, below, with the road's risk
+            if world_q.is_offer(w, answered):     # v19 DECLINE: a no to an offer goes as a yes does, below, with the road's risk
                 continue
             issuer = world_q.issuer_of(w, answered)
             if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
@@ -1102,7 +1067,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # AFTERMATH (v19): word come by rider brings what word at once does, to whom it was written when it set out (the world may have moved since): a death or a lost town is written only to those owed it
         by_name: dict = {}
         for pid, e, _ch in post.read:
-            if (e.kind == PERSON_DIED or e.kind in TAKEN_KINDS) and (pid, e.id) not in post.taken:
+            if (e.kind == PERSON_DIED or e.kind in PLACE_NEWS_KINDS) and (pid, e.id) not in post.taken:
                 by_name.setdefault(e.id, set()).add(pid)
         owed.update((eid, frozenset(names)) for eid, names in by_name.items() if eid not in owed)
         self.act_of.update((e.id, act) for e in late if e.id not in self.act_of and (act := causing_act(w, e)) is not None)          # a game resumed since it was written
@@ -1122,7 +1087,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             grounds = content.get(GROUNDS_KEY, ())
             if isinstance(grounds, (list, tuple)):
                 cited.update(x for x in grounds if isinstance(x, str))
-        elif r.kind in (CASE_KIND, ACCOUNT_KIND):
+        elif r.kind in (CASE_KIND, ACCOUNT_KIND, world_q.PETITION_RECORD_KIND):
             said = ([content.get("charge")] + [st[4] for st in r.stages if world_q.is_filed(st)] if r.kind == CASE_KIND
                     else [content.get(ACCOUNT_SAID_KEY)])
             for c in said:       # a paper's key may hold anything a forger wrote into it; only a claim's three cells protect one
@@ -1185,7 +1150,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     twin = {r.id: c.id for r in seen_events if r.kind == REVOKED_KIND for c in seen_events if c.kind == TENURE_CLOSED and c.causes == r.causes}
     reached = {(pid, e.id) for pid, e, _c in fan}
     doubled = {(pid, eid) for pid, eid in reached if eid in twin and (pid, twin[eid]) in reached}
-    taken_up = {e.id: got for _p, e, _c in fan if e.kind == PERSON_DIED and (got := quarrel_heir(w, e)) is not None}      # AFTERMATH (v19): read before the parallel map
+    taken_up = {e.id: got for e in {e.id: e for _p, e, _c in fan}.values() if (got := quarrel_heir(w, e))}      # AFTERMATH (v19): read before the parallel map
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:
@@ -1264,7 +1229,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
             subjects = released_as_heard(w, p, e, subjects)
             if subjects and pid in owed.get(e.id, ()) and (town := taken_place(w, e)) is not None:      # AFTERMATH (v19): whoever it is owed to is told WHICH town
                 subjects = list(dict.fromkeys((*subjects, town)))
-                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"taken:{e.id}"), pid, town, TOWN_TAKEN, getattr(causing_act(w, e), "actor", True), w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
+                if e.kind in TAKEN_KINDS:      # a siege is told, and nothing has been taken
+                    _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"taken:{e.id}"), pid, town, TOWN_TAKEN, getattr(causing_act(w, e), "actor", True), w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
         # v19 OWN DEED: WHOSE DEED IT IS AND WHOM IT TOUCHED ride the event-kind claim (`Claim.touched`); the doer is claimed beside what the Event changed. A half-notice that
         # withholds the actor withholds both where either is him.
         did = lost = None
@@ -1311,9 +1277,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # the Event, or None)` for each seat or rung a `hold` change of it opened or closed (`epistemic.hold_holder_news`), at the Event's own source, refraction and confidence -- so a told
         # succession is hearsay and can be disbelieved, and a person the Event's deposit does not reach (`fan`, the notice draw's Failure among them) keeps the holder he had until a claim lands
         # (`person_q.believed_holder`, AX-7). A governor reached by purview for a read (`only`) gets the reads alone.
-        if (got := taken_up.get(e.id)) is not None and got[0] == pid:        # AFTERMATH (v19): word of the death brings the dead's quarrel to whoever takes it up
-            for k, (about, what, value, touched) in enumerate(got[1]):
-                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"quarrel:{e.id}:{k}"), pid, about, what, value, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day, touched=touched), e)      # untraced: a chained blow names nobody
+        # AFTERMATH (v19): word of the death brings the dead's quarrel to whoever takes it up
+        for k, (about, what, value, touched) in enumerate(c for heir, claims in taken_up.get(e.id, ()) if heir == pid for c in claims):
+            _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"quarrel:{e.id}:{k}"), pid, about, what, value, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day, touched=touched), e)      # untraced: a chained blow names nobody
         if only is None:
             for n, (obj, holder) in enumerate(() if (pid, e.id) in doubled else held_news.get(e.id, ())):
                 hc = Claim(H(w.world_seed, w.tick, pid, f"held_by:{e.id}:{n}"), pid, obj, HELD_BY_PREDICATE, holder, w.tick, src, conf, "own", e.day, doer=doer)
@@ -1405,7 +1371,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # relative to no holder, and it is what anyone standing at the drained larder or holding it
         # saw. `none` is still the control and deposits nothing.
         if (obs_mode != "none" and e.observed
-                and (obs_mode == "total" or actor is None or pid == actor or e.kind == APPROACH_LAPSED)):      # v17 M.D3: either of the two learns who was missing, and why
+                and (obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED))):      # v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
             # B11.71: the reads this Event's row LOOKS AT (`observes:`), by stem -- `()` for every row that declares none.
             looks = frozenset(lk.read for lk in getattr(VERB_TABLE.get(getattr(self.act_of.get(e.id), "verb", None)), "observes", ()))
@@ -1414,6 +1380,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
             for o in e.observed:
                 if o.value is UNKNOWN or o.value is None:
                     continue
+                if pid != actor and e.kind in (world_q.PLEA_GRANTED, TERMS_DECLINED) and o.predicate != world_q.PLEA_PREDICATE and obs_mode != "total":
+                    continue      # v19 PLEA: of the answer's reads only the answer itself is his
                 if only is not None and o.subject not in only:
                     continue      # v9 IN-22: a read about a rung outside this governor's seat
                 # ⚠ AND A READ COMPUTED FROM THE LEDGER IS NEVER DEPOSITED INTO IT (see
@@ -1730,7 +1698,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # off the act store, through the told channel's guard (one origin is one witness), refraction and credit (the teller is the writer, the
         # chain's last hop). The writer himself, holding his own paper, learns nothing from it. Read as written: no second lossy copy.
         for holder, rec in ((newly_held.get(e.id) or {}) if only is None else {}).values():
-            _acct = rec.subject_matter.get(ACCOUNT_SAID_KEY) if holder == pid and rec.kind == ACCOUNT_KIND else None
+            # v19 PLEA: and a petition's addressee, reading it, is told the wrong it carries
+            _reads = holder == pid and rec.kind == ACCOUNT_KIND or rec.kind == world_q.PETITION_RECORD_KIND and addressee_reads(rec, pid, made_by.get(rec.id))
+            _acct = rec.subject_matter.get(ACCOUNT_SAID_KEY) if _reads else None
             if not isinstance(_acct, dict) or not _acct.get("chain") or _acct["chain"][-1] == pid:
                 continue
             _said = Said(**_acct)
