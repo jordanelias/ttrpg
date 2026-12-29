@@ -30,17 +30,15 @@ def test_a_town_asks_is_refused_and_refuses_and_its_lord_is_shut_out_until_they_
     kinds = _run(w, d, Act(id="rise", actor=pid, verb="evade / defy", payload=dict(mine.operands)))
     assert "town.refused" in kinds, kinds
     assert W.risen(w, town) and W.petitions_unmet(w, w.persons[pid]) == (), "one rising for a grievance"
-    assert not W.shut_to(w, town, faction), "while the lord's army stands in it the town obeys"
-    away = next(r for r in w.rungs if w.rungs[r].kind == W.HUNGER_KIND and r != town)
-    for t in w.persons[lord].tenures:
-        if t.kind == "contain" and t.live:
-            t.object = away
-    assert W.shut_to(w, town, faction), "and is risen again when they leave"
-
+    assert W.shut_to(w, town, faction), "the lord's army lives there: soldiers at home hold nothing against their own people"
     held = [c for c in w.persons if w.persons[c].is_cohort and W.settlement_at(w, W.containing_rung_of(w.persons[c])) == town]
     seats = [t.object for t in w.persons[lord].tenures if t.kind == "hold" and t.object in w.offices]
     assert held and not any(may_levy(w, lord, s, c, faction) for s in seats for c in held), "no soldiers are raised there"
     assert not any(W.commands(w, lord, s, c) for s in seats for c in held), "nor its people given orders"
+
+    w.acts.append(Act(id="m", actor=lord, verb="march", payload={"subject": town}))
+    w.log.append(Event(id="marched", kind="army.arrived", changes=[], causes=["m"], emitted_at=w.tick))
+    assert not W.shut_to(w, town, faction), "an army marched there holds it"
 
     ask = w.records["pet0"].subject_matter["asks"][0]
     w.log.append(Event(id="granted", kind="plea.granted", changes=[], causes=[ROOT], emitted_at=w.tick, observed=(Observation("pet0", W.PLEA_PREDICATE, ask),)))

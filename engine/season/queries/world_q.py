@@ -9893,16 +9893,30 @@ def risen(w: World, town: Optional[str]) -> bool:
 
 
 def soldiers_in(w: World, rung: Optional[str]) -> bool:
-    """DOES AN ARMY OF THE FACTION THAT HOLDS `rung` STAND IN ITS TOWN (v19 RISING)? Soldiers count against a riot and hold a risen town to its duty; walls do not."""
+    """DO SOLDIERS HOLD THE TOWN OF `rung` FOR ITS LORD (v19 RISING)? Only an army of the holder's faction MARCHED OR POSTED there by an act (`march`, `dispatch`) since its commander came to stand
+    where they stand: an army that is there because its commander lives there, or is garrisoned there as townspeople, holds nothing against its own people (the coordinator's ruling,
+    2026-12-29). Walls count for nothing."""
     town = settlement_at(w, rung)
     faction = holder_faction_of(w, town) if town is not None else None
-    return faction is not None and army_commander(w, faction, mustered(w, town, faction))[1] is not None
+    if faction is None:
+        return False
+    commander = army_commander(w, faction, mustered(w, town, faction))[1]
+    stood = next((t.since for t in w.persons[commander].tenures if t.kind == "contain" and t.live), None) if commander is not None else None
+    if stood is None:
+        return False
+    for _i, e in w.log.of_kinds((ARMY_ARRIVED_KIND, "travel.moved")):
+        act = causing_act(w, e) if e.emitted_at >= stood else None
+        if act is not None and act.verb in ("march", "dispatch") and isinstance(act.payload, dict):
+            there = act.payload.get("subject") if act.verb == "march" else act.payload.get("dest")
+            if settlement_at(w, there) == town and (act.actor == commander or act.payload.get("subject") == commander):
+                return True
+    return False
 
 
 def shut_to(w: World, rung: Optional[str], faction: Optional[str]) -> bool:
-    """ARE `rung`'S DOORS SHUT TO `faction`'S SEATS (v19 RISING): no soldiers raised there, nothing taken, its people given no orders. Its town has risen and no army of that faction stands in it."""
+    """ARE `rung`'S DOORS SHUT TO `faction`'S SEATS (v19 RISING): no soldiers raised there, nothing taken, its people given no orders. Its town has risen and no soldiers of that faction hold it (`soldiers_in`)."""
     town = settlement_at(w, rung)
-    return faction is not None and risen(w, town) and army_commander(w, faction, mustered(w, town, faction))[1] is None
+    return faction is not None and risen(w, town) and not (holder_faction_of(w, town) == faction and soldiers_in(w, town))
 
 
 provide_shut_reader(shut_to)
