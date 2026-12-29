@@ -738,6 +738,8 @@ def true_paper(w: World, ref) -> bool:
     a deed the world seeded with no Event reads as untrue]"""
     if not isinstance(ref, Said):
         return not any(e.kind in FALSIFYING_KINDS for _, e in w.log.naming((ref,)))
+    if ref.predicate == COMPLIANCE_WITHHELD and order_ignored_by(w, ref.subject) is not None:      # silence about an order leaves no Event of the kind
+        return True
     for _, e in w.log.of_kinds((ref.predicate,)):
         if any(c.subject == ref.subject for c in e.changes):
             return True
@@ -10179,7 +10181,7 @@ OCCASION_TERMS = (
     "party", "restrained", "accused",              # S-R04.c3.02, B32.24, B32.25 (below)
     "tried",                                       # ED-SC-0105: a matter before this bench as a brought case (`tried_before`)
     "suit",                                        # v19 COURT: a matter he brought, or that is about him, at a court of this stretch (`suits_before`)
-    "breach", "due", "errand_at", "mend_at",                   # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
+    "breach", "due", "errand_at", "case_at", "mend_at",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     "siege")                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
@@ -11143,6 +11145,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
                            + tuple((i, "citable") for m in brought for i in citable_to(w, p, m))
                            + tuple((m, "tried") for m in tried_before(w, p, hearings))
                            + tuple((ERRAND_SEP.join(row), "errand_at") for row in errand_rows)
+                           # v19 SENTENCE: THE SEATS OF HIS THAT CAN HEAR EACH MAN HE MAY CHARGE (`within_reach`'s reading, seat by seat), so a case is offered through no other
+                           + tuple((ERRAND_SEP.join((d, s.id)), "case_at") for d in dict.fromkeys((*accused, *wrongers)) for s in bench_seats(w, p) if scope_reaches(w, s, place_of(w, d), d))
                            + (tuple((rid, "mend_at") for rid in sorted(worn_known(w, p))) if errand_rows else ()), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
         out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS

@@ -18,7 +18,7 @@ from ..queries import world_q
 from ..data.requires import VIA
 from ..queries.person_q import held_cites, sentenced_deeds
 from ..seam.wrappers import sigma
-from ..state.carriers import Act, Claim, Event, Question, Rung, Said, Tenure, View
+from ..state.carriers import Act, Claim, Event, Office, Question, Rung, Said, Tenure, View
 from .test_u7_remit import DUKE, JUDGE, OPENS, PARTY, _act, _determine, _move, _fold, _kinds, _open, _world, _wronged
 
 VICTIM = "p_other"
@@ -238,3 +238,17 @@ def test_of_two_seats_only_the_one_whose_court_sentences_it_is_offered_the_case(
     q = Question("q:charge", "need", (PARTY,), PARTY, classes=((PARTY, "Accusable"),))
     seats = {c.operands.get(VIA) for c in opening_set(duke, View(duke.id, [], fx.get("view_k"), q), q, fx) if c.verb == "open_case"}
     assert seats == {"off_duke"}, seats
+
+
+def test_a_case_is_offered_only_through_a_seat_that_can_hear_the_accused():
+    """One holding two seats is offered the case through the one that can hear the man. CONTROL: with no reading of which can, through both."""
+    for stamped, expect in ((True, {"off_second"}), (False, {"off_duke", "off_second"})):
+        w, d = _world()
+        duke, fx = w.persons[DUKE], w.fixtures
+        _wronged(w, DUKE, PARTY)
+        w.offices["off_second"] = Office("off_second", "Second Duke", "D", ["determine"], faction="Valorsmark")
+        w.add_tenure(Tenure("t_second", DUKE, "off_second", "hold", since=0))
+        occasions = ((world_q.ERRAND_SEP.join((PARTY, "off_second")), "case_at"),) if stamped else ()
+        q = Question("q:charge", "need", (PARTY,), PARTY, classes=((PARTY, "Accusable"),), occasions=occasions)
+        seats = {c.operands.get("via") for c in opening_set(duke, View(duke.id, [], fx.get("view_k"), q), q, fx) if c.verb == "open_case"}
+        assert seats == expect, (stamped, seats)

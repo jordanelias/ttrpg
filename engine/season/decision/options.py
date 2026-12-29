@@ -316,9 +316,13 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     tried = frozenset(i for i, name in q.occasions if name == "tried") if q is not None else frozenset()      # ED-SC-0105 (`world_q.tried_before`)
     brought = frozenset(i for i, name in q.occasions if name == "suit" and i != p.id) if q is not None else frozenset()      # and the cases they brought to a court of this stretch (`suits_before`)
     errand_at: dict = {}                # v17 OFFER/4: (man, seat) -> the place his errand is for (`errand_at` stamps)
+    case_at: dict = {}                  # v19 SENTENCE: man -> the seats that can hear a case about him (`case_at` stamps)
     worn: set = set()                   # v19 FIELDS: the places he knows a harbour was damaged (`mend_at` stamps)
     for stamp, name in sorted(q.occasions):
-        if name == "errand_at":
+        if name == "case_at":
+            man, seat = stamp.split(ERRAND_SEP)
+            case_at.setdefault(man, set()).add(seat)
+        elif name == "errand_at":
             man, place, seat = stamp.split(ERRAND_SEP)
             errand_at.setdefault((man, seat), place)
         elif name == "mend_at":
@@ -788,6 +792,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             # v12 B11.08 (`08_FI_02` edit 5): A ROW WHOSE CELL CARRIES A `with` CONJUNCT ON `to` (`tell`, `lie`, `give`, `argue`, `accept`) OFFERS
             # ITS ACT TO THE PERSONS `Fixtures telling_hearers` names -- `known` (the control) or `seen_since_move`; every other fanned
             # row ranges over everybody he knows.
+            if charges and subject in case_at:      # v19 SENTENCE: through a seat that can hear him, of several
+                duty_seats = tuple(st for st in duty_seats if st in case_at[subject])
+                if not duty_seats:
+                    continue
             fanned = None
             if row.known_person_operands():
                 if _hears_by_presence(row):
