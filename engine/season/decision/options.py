@@ -2429,14 +2429,19 @@ def _newest_of(p: Person, rung, predicate: str):
 
 
 def _need_heard(p: Person, place, kind: str) -> Optional[tuple]:
-    """`(when, lap)` of the newest `need:<kind>` claim `p` holds about `place`, `None` where he holds none."""
-    return max(((c.when, c.lap) for c in p.ledger if c.subject == place and c.predicate == f"{NEED_PREDICATE}:{kind}"), default=None)
+    """THE `(when, lap)` A STORES FIGURE OR A LEVY MUST BE NO OLDER THAN TO COUNT AGAINST THE NEED `p` LAST HEARD OF `place`: `when` is the season he last heard it, `lap` that of the newest report of it that
+    season that nobody retold him (0 where he has it only by telling), so a need repeated to him later unsays no figure he already holds. `None` where he holds no `need:<kind>` claim."""
+    held = [c for c in p.ledger if c.subject == place and c.predicate == f"{NEED_PREDICATE}:{kind}"]
+    if not held:
+        return None
+    season = max(c.when for c in held)
+    return season, max((c.lap for c in held if c.when == season and not c.chain), default=0)
 
 
 def _known_want(p: Person, place, kind: str, seen: int) -> int:
     """How short `p` knows `place` to be of `kind`: what it is said to need past what it is said to hold, which is nothing where he has heard no figure as late as the need (an empty store's need comes without one). 0 where he has not heard the need this season
     (`seen`): last season's want may have been met, and an emptied store writes nothing, so its last report would otherwise stand for ever. 0 too where he has heard since of another's
-    levy into it: what it brought he was not told, so the want waits for the next report."""
+    levy touching it (the claim does not say which way the goods went): what it moved he was not told, so the want waits for the next report."""
     heard = _need_heard(p, place, kind)
     if heard is None or heard[0] < seen or any(c.subject == place and c.predicate == _LEVY_TAKEN and c.doer != p.id and (c.when, c.lap) >= heard for c in p.ledger):
         return 0

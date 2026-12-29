@@ -200,6 +200,9 @@ def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of(monkeypatch
     news(seat, "stores:grain", 10)
     news(S.GRANARY, "need:grain", 0)
     assert amounts() == {15, 30}, "30 short: a quarter and a half, the first share that covers it, and no more"
+    ledger.append(Claim("c_retold", S.REEVE, seat, "need:grain", 40, w.tick, "told_by", 100, "own", 5, chain=("another",)))
+    assert amounts() == {15, 30}, "the need retold later unsays no figure that came with the report"
+    ledger.pop()
     ledger.append(Claim("c_taken", S.REEVE, seat, "requisition.taken", True, w.tick, "firsthand", 100, "own", doer="another"))
     assert amounts() == set(), "another's levy into that store, heard since: the want waits for the next report"
     ledger.pop()

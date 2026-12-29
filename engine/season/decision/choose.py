@@ -1598,7 +1598,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         offer = (c.operands or {}).get(ISSUER_SEAT_KEY)
         chance = ("offer", offer[1]) if isinstance(offer, tuple) else opportunity_key(c.verb, c.subject, payload)      # v19 REGARD: a yes and a no to one offer are one answer, the first he packs
         errand = None       # a levy for one store's want is one errand, whichever town it falls on: a second is weighed once he has heard what the first brought in
-        if AMOUNT_SHARE_KEY in payload:
+        if payload and AMOUNT_SHARE_KEY in payload:
             errand = ("levy", next((t.seat_rung for t in p.tenures if t.live and t.kind == "hold" and t.object == seat), None), payload.get("kind"))
         if (chance is not None and chance in packed) or (errand is not None and errand in packed) or allow.done(c.verb, payload, seat):
             continue
