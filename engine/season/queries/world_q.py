@@ -2404,6 +2404,51 @@ def season_factor_of(w: World, territory: Optional[str] = None, tick: Optional[i
     return base * (1 if band is None else SEASON_BAND_FACTORS[band]) * season_term(w, "yield", tick) * scale
 
 
+def town_reading(w: World, rung_id: str) -> dict:
+    """v19 TRADE (ED-SE-0107): `{kind: (level, cause)}` for a settlement -- `level` is `"surplus"`, `"enough"` or `"short"`; `cause` is one line off what the world holds, and `""`
+    where the town is not short. SHORT: the next draw leaves its people unfed of the kind (`demanded` past `delivered`), or a material it cannot get (`without_material`). SURPLUS: a year's
+    food at home (`SEASONS_OF_YEAR` of need), or a territory with `lots` of a material. A Query: it writes nothing, and names no cause the world does not record."""
+    draw = subsistence_draw(w)
+    need, fed = demanded(w, rung_id, draw), delivered(w, rung_id, draw)
+    prov = enclosing_province(w, rung_id)
+    out: dict = {}
+    for kind in sorted(w.fixtures.get("subsistence_weight")):
+        stock, want = (w.rungs[rung_id].stores or {}).get(kind, 0), need.get(kind, 0)
+        if want - fed.get(kind, 0) > 0:
+            out[kind] = ("short", _short_cause(w, rung_id, prov, kind, draw))
+        else:
+            out[kind] = ("surplus" if stock >= len(SEASONS_OF_YEAR) * want and stock > 0 else "enough", "")
+    levels = geo_data.material_levels().get(territory_id_of(prov), {})
+    for material in MATERIALS:
+        why = without_material(w, rung_id, material)
+        out[material] = ("short", why) if why else ("surplus" if levels.get(material) == "lots" else "enough", "")
+    return out
+
+
+def _short_cause(w: World, rung_id: str, prov: Optional[str], kind: str, draw: dict) -> str:
+    """The first thing on record that bears on `rung_id` going without `kind`. `hunger_cause` owns why a town goes hungry (the road, the harvest); then what bears on this kind alone: the works that
+    yield it, a levy, an army, the ground; and failing those, what `hunger_cause` says."""
+    why = hunger_cause(w, rung_id, draw)
+    if why in (CUT_OFF, HARVEST_FAILED):
+        return why
+    under = {prov, *descendants(w, prov)} if prov is not None else {rung_id}
+    yielding = [x for x in w.sites.values() if x.rung in under and kind in (SITE_YIELD.get(x.kind) or {})]
+    worn = sorted(x.id for x in yielding if x.condition < w.fixtures.get("condition_scale"))
+    if worn:
+        return f"the {w.sites[worn[0]].kind} at {w.sites[worn[0]].rung} is damaged"
+    since = w.tick - len(SEASONS_OF_YEAR)
+    for _i, e in reversed(w.log.of_kinds(("requisition.taken",))):
+        act = causing_act(w, e)
+        if e.emitted_at > since and act is not None and subject_of(act) == rung_id and (act.payload or {}).get("kind") == kind:
+            return "it was levied"
+    seats = set(ancestry(w, rung_id))
+    if kind in field_ration(w) and any(treasury in seats for _units, treasury in away(w).values()):
+        return "an army abroad eats from the stores above it"
+    if not yielding:
+        return f"there is no ground for {kind} here"
+    return why or "nothing on record explains it"
+
+
 def _site_rungs(w: World) -> list:
     """Every rung some Site stands on that `w.rungs` holds, sorted: the rungs `settlements.produce` yields
     at (a rung with no Site yields nothing, and a Site's rung that is not in `w.rungs` was never iterated).
@@ -9573,7 +9618,9 @@ def places_wanting(w: World, p: Person) -> frozenset:
     newest: dict = {}
     for i, c in enumerate(p.ledger):
         stem, sep, kind = str(c.predicate).partition(":")
-        if sep and kind and stem in (SHORTFALL_PREDICATE, "stores") and c.subject in w.rungs:     # `f"{scalar}:{key}"` of the `stores` form (`decision/options.py::store_kind_of`'s stem)
+        if stem == STOCK_PREDICATE and kind != w.fixtures.get("default_store_kind"):      # v19 TRADE: salt is reported too, and a store empty of it is news of salt, not of a place going without
+            continue
+        if sep and kind and stem in (SHORTFALL_PREDICATE, STOCK_PREDICATE) and c.subject in w.rungs:     # `f"{scalar}:{key}"` of the `stores` form (`decision/options.py::store_kind_of`'s stem)
             key = (c.when, c.lap, i)
             if (c.subject, c.predicate) not in newest or key > newest[(c.subject, c.predicate)][0]:
                 newest[(c.subject, c.predicate)] = (key, stem, c.value)
@@ -9641,7 +9688,8 @@ def markets_known(w: World, p: Person) -> tuple:
     if not out:
         return ()
     giving = _giving_rungs(w, p)
-    return tuple(sorted(r for r in out if r not in giving and w.class_of(r) == "Rung"))
+    mine = lambda r: (h := governing_hold(w, r)) is not None and h.subject == p.id      # v19 TRADE: a place he keeps has nobody opposite to bargain with
+    return tuple(sorted(r for r in out if r not in giving and w.class_of(r) == "Rung" and not mine(r)))
 
 
 SETTLEMENT_KIND = "settlement"        # the highest rung kind a cohort may settle in (B12c.14); `HUNGER_KIND`'s own spelling, a second reading of the one roster member
