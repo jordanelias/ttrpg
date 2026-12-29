@@ -138,7 +138,7 @@ def grade(w: World, claimants: list[str], causes: list[str], route: dict, *,
             law="S43 -- a missing provider is a STARTUP FAILURE WITH A NAME IN IT; "
                 "`check_graded_tasks` refuses it at driver construction")
     out = _run(w, claimants, causes, None, verb=verb, subject=subject, rng=rng,
-               module_entry=route.get("module_entry"), effort=effort, act=act)
+               module_entry=route.get("module_entry"), effort=effort, via=getattr(act, "via", None), act=act)      # the seat acted through: the odds shown read it
     return _returned(out, f"the inquiry {verb!r}", f"inquiry {verb!r}")
 
 

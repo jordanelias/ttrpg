@@ -112,5 +112,5 @@ def test_recall_resisted_by_his_men():
     for i, man in enumerate(("p_low", "p_mid", "p_other")):
         w.add_tenure(Tenure(f"t_byz_sworn_{i}", man, "off_duke", "oblige", 0))
         w.persons[man].stance = [*(w.persons[man].stance or []), ("p_high", *MAX_REGARD)]
-    assert _fold(w, d, Act(id="byz_recall_pinned", actor=KING, verb="revoke", via=VIA, payload={"subject": "off_duke"})) == ["tenure.closed"]
+    assert _fold(w, d, Act(id="byz_recall_pinned", actor=KING, verb="revoke", via=VIA, payload={"subject": "off_duke"})) == ["tenure.closed", "tenure.revoked"]
     assert _hold(w, "off_duke") is None

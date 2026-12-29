@@ -117,7 +117,7 @@ from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds
 from .person_q import forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
-from .person_q import stands_for, held_against, holds_kept, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
+from .person_q import stands_for, held_against, holds_kept, holds_mark, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
 from .person_q import ABOUT_KEYS, aggrieved_toward, believed_holder   # B51.04: the one predicate of a person's own grievance, and the held_by reader
 # v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
 # v11 CR-35 (B21c.02): the seat a docketed election names is its petition's about-key (`petitioned_seat`).
@@ -2095,14 +2095,14 @@ def governors_of(w: World, rung_id: Optional[str]) -> list[str]:
 def cohorts_told_of(w: World, o) -> list[str]:
     """B11F1.10 (v14 D-20 (3), c_famine BS-5, CHOOSER-034; [ASSUMPTION; medium; Jordan to correct; revert: return `[]`) -- THE COHORTS OF THE SIBLING SETTLEMENTS WHO ARE TOLD A STOCKED LARDER'S REPORT:
     for an Observation `o` of `stores:<kind>` about a settlement that `requisitionable` (the one owner of the stocked test) reads stocked at the level it reports, every cohort (`Person.is_cohort`)
-    living under another settlement of the same territory (`enclosing_territory`), sorted; `[]` for any other read. `loop/witness.py`'s seat-purview deposit adds them to `governors_of`'s, so a
+    living under another settlement of the same territory (`enclosing_province`), sorted; `[]` for any other read. `loop/witness.py`'s seat-purview deposit adds them to `governors_of`'s, so a
     short cohort holds a claim about a stocked neighbour and `places_named` can name it. STOCKED ONLY, so a fed cohort is never told the short town and offered to settle in the famine (CHOOSER-034's
     inversion); a rung's own cohorts are in the fan as witnesses already. `requisitionable` reads the `default_store_kind`, so only that kind's report qualifies; once it does, the sibling cohorts are in the fan for EVERY Observation about that settlement on the Event (the deposit filters by subject), `held_by` of an arrival's report included."""
     stem, _sep, kind = str(o.predicate).partition(":")
     rung = w.rungs.get(o.subject)
     if stem != STOCK_PREDICATE or rung is None or rung.kind != SETTLEMENT_KIND or not requisitionable(w, o.subject, {kind: o.value}):
         return []                                          # the cheap tests first: this runs for every Observation of every actorless Event
-    terr = enclosing_territory(w, o.subject)
+    terr = enclosing_province(w, o.subject)
     if terr is None:
         return []
     return sorted(pid for pid, home in residence_of(w).items()
@@ -2185,13 +2185,13 @@ def without_material(w: World, rung_id: str, material: str) -> Optional[str]:
     `none` gets it from a territory with `lots` that an open road reaches (`_beyond_towns`: war cuts it); a works in no town is served by any town of its territory.
     A rung in no territory of the geography file (a duchy, the realm, a hand-built world) is not asked. One line a player can read."""
     levels = geo_data.material_levels()
-    here = territory_id_of(enclosing_territory(w, rung_id))
+    here = territory_id_of(enclosing_province(w, rung_id))
     if here not in levels or levels[here][material] != "none":
         return None
     town = settlement_at(w, rung_id)
-    towns = [town] if town is not None else _towns_of(w, enclosing_territory(w, rung_id))
+    towns = [town] if town is not None else _towns_of(w, enclosing_province(w, rung_id))
     reach = _beyond_towns(w)
-    if any(levels.get(territory_id_of(enclosing_territory(w, t)), {}).get(material) == "lots" for s in towns for t in (reach.get(s) or ()) if w.rungs[t].kind == HUNGER_KIND):
+    if any(levels.get(territory_id_of(enclosing_province(w, t)), {}).get(material) == "lots" for s in towns for t in (reach.get(s) or ()) if w.rungs[t].kind == HUNGER_KIND):
         return None
     return f"no {material} here, and no open road to any"
 
@@ -2201,13 +2201,13 @@ def material_map(w: World, pid: str) -> Optional[str]:
     had; `None` for a man in no town or no mapped territory. WHO READS WHAT (`04` §C.11, `AX-2`): the holder of the town or of its territory is told off the reading `build`
     asks (`without_material`, open roads and war, now); anyone else only off what the map itself holds, a territory's own iron."""
     town = home_settlement(w, pid)
-    land = None if town is None else enclosing_territory(w, town)
+    land = None if town is None else enclosing_province(w, town)
     levels = geo_data.material_levels().get(territory_id_of(land))
     if levels is None:
         return None
     words = [{"lots": f"lots of {m}", "some": f"{m} enough", "none": f"no {m} here"}[levels[m]] for m in MATERIALS]
     if any(x.kind == "smithy" and x.condition > 0 and settlement_at(w, x.rung) == town for x in w.sites.values()):
-        holds = any(h is not None and h.subject == pid for h in (hold_force(w, town), hold_force(w, land)))
+        holds = any(h is not None and h.subject == pid for h in (hold_force(w, town), hold_force(w, enclosing_territory(w, town))))
         if (without_material(w, town, "iron") is None) if holds else levels["iron"] != "none":
             words.append("a smithy offers arms")
     return "map: " + " · ".join(words)
@@ -2281,7 +2281,7 @@ def season_factor_of(w: World, territory: Optional[str] = None, tick: Optional[i
       * on EVERY return path the result is multiplied by the territory's scale (`territory_yield_scale_of`, B12b.45: a Tensions card's, 1.0 where none).
 
     Their season draws are independent (the key holds the territory); their spell term is shared when they
-    share a parent rung. `territory` is a `territory` rung's id (`enclosing_territory`'s answer); `None` is a
+    share a parent rung. `territory` is a `territory` rung's id (`enclosing_province`'s answer); `None` is a
     place that lies in none (a Site at the realm or a duchy) and keys the draw on `"world"`. `tick` (B21s.01) defaults to `w.tick`: given, it is the
     draw of that past season, recomputed from its key (the territory's scale is today's: the fixture is not time-keyed)."""
     base = w.fixtures.get("season_factor")
@@ -2374,7 +2374,7 @@ def labour_ratios(w: World) -> tuple:
 def season_factors_by_rung(w: World) -> tuple:
     """v10 CL-EVENTS (1): THE PER-RUNG FACTOR `ProduceInput.factor` carries -- `((rung, factor), ...)`,
     sorted by rung, one entry per rung a Site stands on (`_site_rungs`), each the `season_factor_of` of
-    that rung's `enclosing_territory` (`None` where it lies in none). MATTER reads it ONCE a season and
+    that rung's `enclosing_province` (`None` where it lies in none). MATTER reads it ONCE a season and
     hands it to `produce_input`; the port reads the per-rung factor from here, the same owner. Two rungs
     in one territory read one factor (the draw is keyed on the territory, so asking twice agrees); with
     `season_factor_draw` at `()` every rung reads one factor (the constant times the season's `yield`) and nothing is drawn -- and no
@@ -2389,7 +2389,7 @@ def season_factors_by_rung(w: World) -> tuple:
     by_territory: dict = {}
     out = []
     for rid in rungs:
-        territory = enclosing_territory(w, rid)
+        territory = enclosing_province(w, rid)
         if territory not in by_territory:
             by_territory[territory] = season_factor_of(w, territory)
         out.append((rid, by_territory[territory]))
@@ -2736,7 +2736,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
     hands, scale = dict(labour_ratios(w)), w.fixtures.get("condition_scale")
     lost: dict = {}
     for s in w.sites.values():
-        ground = enclosing_territory(w, s.rung) if s.rung in fed_by and at is not None else None
+        ground = enclosing_province(w, s.rung) if s.rung in fed_by and at is not None else None
         if ground is None or season_band_of(w, ground, at) != "bad":
             continue
         for k, base in (SITE_YIELD.get(s.kind) or {}).items():
@@ -3448,7 +3448,7 @@ def failed_harvest_at(w: World, rung_id: str) -> bool:
     if rung is None or rung.kind != HUNGER_KIND:
         raise InstrumentDefect(f"`failed_harvest_at` asked of {rung_id!r}, which is not a {HUNGER_KIND!r} rung")
     at = harvest_tick(w)
-    if at is None or season_band_of(w, enclosing_territory(w, rung_id), at) != "bad":
+    if at is None or season_band_of(w, enclosing_province(w, rung_id), at) != "bad":
         return False
     stores = [w.rungs[rid].stores or {} for rid in _subtree(w, rung_id) if rid in w.rungs]
     seasons = w.fixtures.get("dearth_store_seasons")
@@ -3616,7 +3616,7 @@ def marches_into(w: World, target: str, by: Optional[str] = None) -> Optional[tu
     """`(nth, cap)` -- THE MARCH CAP'S TWO READINGS FOR A MARCH ON `target` (B21b.01, IN-36 (a), A-103; the `march.nth` and `march.cap` stems, one owner).
     `nth` is how many marches the current `w.tick` has ADMITTED into `target`'s territory, with the one asked; `cap` is `Fixtures march_cap_per_territory`.
     A march is ADMITTED when the log holds its `march.declared` (`march`'s `Declared` kind, read off the row; RESOLVE's deferral fold emits it only past
-    `_admits`), and it lies in a territory by its act's `subject`, the target the act named, which counts against `enclosing_territory` (a settlement for the
+    `_admits`), and it lies in a territory by its act's `subject`, the target the act named, which counts against `enclosing_province` (a settlement for the
     territory that contains it, a territory for itself; a target with no territory above it is its own count). `0` or `None` is NO CAP and reads `(0, 0)`:
     nothing is counted and `0 <= 0` holds. `None` for a `target` that is no rung (the stems read UNKNOWN, `ID-5`).
     ⚠ THE LOG TAKES A DAY'S EVENTS AT THE DAY'S END (`loop/driver.py`), so two marches folded on ONE day both read `nth` 1: the cap binds across the season's days
@@ -3629,11 +3629,11 @@ def marches_into(w: World, target: str, by: Optional[str] = None) -> Optional[tu
         return (0, 0)
     if by in w.persons and marching(w.persons[by]) is not None:
         return (0, cap)                 # v17 M.D7: `by` asks it of the march he is on, admitted the day it was declared: nobody on a road declares another
-    here = enclosing_territory(w, target) or target
+    here = enclosing_province(w, target) or target
     # WAR-011: a march refused on the day it is given uses up nothing; one that marched and was turned away on arrival did use it
     refused = {(a.id, day) for a, _subj, day in _march_acts_this_tick(w, None, days=True)}
     n = sum(1 for a, subj, day in _march_acts_this_tick(w, DECLARED, days=True)
-            if (a.id, day) not in refused and subj in w.rungs and (enclosing_territory(w, subj) or subj) == here)
+            if (a.id, day) not in refused and subj in w.rungs and (enclosing_province(w, subj) or subj) == here)
     return (n + 1, cap)
 
 
@@ -4774,6 +4774,14 @@ def enclosing_territory(w: World, rung_id: Optional[str]) -> Optional[str]:
         if rung is not None and rung.kind == "territory":
             return r
     return None
+
+
+def enclosing_province(w: World, rung_id: Optional[str]) -> Optional[str]:
+    """v19 PROVINCES part 1: THE PROVINCE `rung_id` LIES IN -- the land that is ONE for wood and iron, the endowment of fields, borders, temperament, the season's weather and cards, word of
+    hunger between sister towns and the march limit. `enclosing_territory` is THE TOWN'S OWN LAND: what is held, seized, occupied, cut off in war or counted for victory. TODAY THE TWO ARE ONE RUNG
+    (a `territory`), so this is that walk; part 3 puts a `province` rung over the towns' territories and this reader climbs to it,
+    answering the land's own territory where no province lies over it (Himmelenger)."""
+    return enclosing_territory(w, rung_id)
 
 
 def _town(w: World, rung_id: Optional[str]) -> Optional[str]:
@@ -7610,7 +7618,7 @@ def holds_against(w: World, p: Person, who: str) -> bool:
     """REFUSE/2: DOES `p` HOLD ANYTHING AGAINST `who` TO FORGIVE -- a stance row of his own (`held_against`) or a wrong (`holds_dispute`, at the World's fixtures). One owner,
     asked by `forgive`'s cell (`forgivable`) and by `_eff_forgive`."""
     fx = w.fixtures
-    return bool(held_against(p, who)) or holds_kept(p, who) or holds_dispute(p, who, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
+    return bool(held_against(p, who)) or holds_kept(p, who) or holds_mark(p, who) or holds_dispute(p, who, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"),
                                                        fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick))     # B51.08: faded
 
 
@@ -9617,7 +9625,7 @@ def disputes_held(w: World, p: Person, held: Optional[tuple] = None) -> tuple:
     here = place_of(w, p.id, homes)
     fx = w.fixtures      # v19: a duel is over a wrong done to him or his (`own`); a case (`accusables_held`) may be over any wrong
     return tuple(r for r in held if here is not None and place_of(w, r, homes) == here and not challenge_stands(w, p.id, r)
-                 and holds_dispute(p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
+                 and holds_dispute(p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"),
                                    fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick), own=True))
 
 
@@ -9631,11 +9639,11 @@ def accusables_held(w: World, p: Person) -> tuple:
     if p.is_cohort:
         return ()
     shift, sworn, kin = w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"), w.fixtures.get("kin_bond")
-    arm, hold, mass = w.fixtures.get("deed_counterparty"), w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass")
+    hold, mass = w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass")
     fade = grievance_fade(w.fixtures, w.tick)         # B51.08: the deeds are read at the tick, faded, while `grievance_fades` is on
     named = (set(ledger_names(p.ledger)) | set(known_persons(p.ledger, p.id))) - {p.id}
     return tuple(r for r in sorted(named)
-                 if r in w.persons and not w.persons[r].is_cohort and holds_dispute(p, r, shift, sworn, arm, hold, mass, kin, fade))
+                 if r in w.persons and not w.persons[r].is_cohort and holds_dispute(p, r, shift, sworn, hold, mass, kin, fade))
 
 
 # --- B21b.18 (CP-T09-09, AM-F-17): A PLOT WITH BACKERS, AS AN OCCASION --------------------------------------------------------------------------------------------
@@ -11507,7 +11515,7 @@ class WorldReader:
             if p is None or arg != self._actor or subject not in w.persons:
                 return UNKNOWN
             return holds_dispute(p, subject, w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"),
-                                 w.fixtures.get("deed_counterparty"), w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass"),
+                                 w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass"),
                                  w.fixtures.get("kin_bond"), grievance_fade(w.fixtures, w.tick), own=True)
         if stem == "rank":
             # `21_RECONCILIATION.md` PHASE 2 step 9 / `03_PARAMETERS.md` §C.1 -- THE ORDINAL, NOT
