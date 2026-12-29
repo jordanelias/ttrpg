@@ -1155,6 +1155,8 @@ def _load_verb_table() -> dict:
                       shortfall_sourced=bool(r.get("shortfall_sourced")),
                       stock_sourced=tuple(r.get("stock_sourced") or ()))
         row = replace(row, observes=_build_looks(name, r.get("observes"), row))
+        if set(row.borrows) - set(row.emits):
+            raise SystemExit(f"verb_table.yaml: {name!r} `borrows:` {sorted(set(row.borrows) - set(row.emits))}, no kind its `emits:` holds.")
         # B10.11: THE `regard_sign:` COLUMN, A `regard_signs` MEMBER OR THE LOAD REFUSES (a `True` is no sign: it equals 1 in a set). An absent
         # cell is the declared default -- `-1` on a row done against its subject (`opposed_to_subject`), else `+1` -- the sign `_stance_arm` read before the column.
         if row.regard_sign is None:

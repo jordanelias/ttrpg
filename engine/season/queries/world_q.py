@@ -167,7 +167,7 @@ from ..state.gate import sworn_to
 from ..state.gate import commands_a_seated, may_admit, may_declare, may_levy, may_wage
 from ..state.gate import seat_hold          # M.B3: `under` asks that the giver sits in the seat
 # B21b.18 (CP-T09-09): a plot's shape and its one reader live in the gate (`may_recruit` asks it too); `plot_id`, `plot_held`, `plot_targets` below compose on them.
-from ..state.gate import PLOT_PREDICATE, REVOCATION_BASES, is_plot
+from ..state.gate import PLOT_PREDICATE, is_plot
 from ..state.ids import H, ROOT, draw_factory
 from ..state.ledgers import present_confidence
 from ..state.world import World, rung_kind_ascends
@@ -11270,7 +11270,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
         out[:1] = [replace(out[0], issuers=issuers)]
     # v19 MOTION: AND WHO IS ALREADY IN HIS PLOT (`Question.backers`; he asked them, so he knows), so the same invitation is not made again to one of them.
     if out and (plot := plot_held(w, p)) is not None:
-        out[:1] = [replace(out[0], backers=tuple(sorted(x for x, m in w.persons.items() if any(t.kind == "commit" and t.live and t.object == plot.id for t in m.tenures))))]
+        out[:1] = [replace(out[0], backers=tuple(plot_members(w, plot.id)))]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
     if out and owed:
         out[:1] = [replace(out[0], owed=owed)]

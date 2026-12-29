@@ -1057,7 +1057,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # Neither is drawn for: it was said to one by the other.
         for e in events:
             if e.kind in APPROACH_KINDS:
-                fan += [(pid, e, WITNESS_CHANNELS[0]) for pid in (self.act_of[e.id].actor, self._asked.pop(e.id)) if pid in w.persons]
+                fan += [(pid, e, WITNESS_CHANNELS[0]) for pid in dict.fromkeys((self.act_of[e.id].actor, self._asked.pop(e.id))) if pid in w.persons]      # v19 MOTION: a lapsed motion tells its own mover, once
     # v19 DELIVERED: AN ANSWER TO A PAPER OF TERMS REACHES THE MAN WHO DREW IT, as an answer to a writ does (B28.03, above): his word given or his no, or the draw of either lost (`world_q.offers_answered`).
     # Appended before the post, which holds back what is written. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
     if mode != "total":
