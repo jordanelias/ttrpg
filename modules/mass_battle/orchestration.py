@@ -1321,9 +1321,11 @@ def feigned_retreat_check(pursuer, rng=None):
 
 
 def _feint_baits(army):
-    """The units of `army` that declared the feint: those an applied order set `feign` on (`contact._apply_order` marks `_feigner`, whoever gave the order) and those
-    carrying a `lure` instruction. A stub army with no `units` has none."""
-    return [a for a in getattr(army, 'units', ()) if getattr(a, '_feigner', False) or any(k in _FEINT_KEYWORDS for k in getattr(a, 'instructions', ()))]
+    """The units of `army` whose feint is being settled: those that have turned back (`contact._apply_order` marks `_feigner`, whoever gave the order), or, where none is
+    marked (the workbench's rout exit, `multi.run_multi_unit_battle`), those carrying a `lure` instruction. A lure that still stands is no bait. A stub army with no `units` has none."""
+    units = getattr(army, 'units', ())
+    return ([a for a in units if getattr(a, '_feigner', False)]
+            or [a for a in units if any(k in _FEINT_KEYWORDS for k in getattr(a, 'instructions', ()))])
 
 
 def resolve_feigned_retreat(pursuer, feigning_unit, tick=0):

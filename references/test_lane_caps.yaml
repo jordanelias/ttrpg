@@ -208,7 +208,13 @@ lanes:
     warrants: []
   mass_battle:
     base: 423
-    warrants: []
+    warrants:
+      - batch: workplan v19 UNIT SIZE and ARMS, first part (2026-12-29)
+        added: 7
+        behaviour: >-
+          Bodies marching abreast reach a narrower enemy as a line; men sent round strike the side they are sent to and a guard keeps them off it; a storm is fought with one hand until there
+          is a breach; a broken man with nowhere to run is taken and one nobody chases leaves the field; an army breaks when more than half its men are in broken files and nobody fresh is left;
+          a charge the horse refused presses nobody.
   social_contest:
     base: 0
     warrants: []

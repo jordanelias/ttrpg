@@ -446,6 +446,12 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
                     # Non-Fast: freed attacker joins adjacent engagement
                     freed_units.append((victor, victor_side, pair_idx))
 
+        # A side that broke and rallied has left the field and is not chased: the one that stood is free to join the next pair.
+        for pair_idx in active_pairs:
+            ua, ub = side_a[pairings[pair_idx][0]], side_b[pairings[pair_idx][1]]
+            if ua.rallied != ub.rallied and not (ua.routed or ub.routed):
+                freed_units.append((ub, 'B', pair_idx) if ua.rallied else (ua, 'A', pair_idx))
+
         # ── Remove resolved pairs ──
         active_pairs = [p for p in active_pairs
                         if not any(u.routed or u.rallied for u in (side_a[pairings[p][0]], side_b[pairings[p][1]]))]

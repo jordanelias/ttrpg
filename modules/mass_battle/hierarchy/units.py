@@ -1644,8 +1644,8 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 _siblings = getattr(getattr(self, '_unit', None), 'units', None)
                 if self.escort_of is not None:
                     goal_c = target_centroid[1]
-                elif _siblings is not None and len(_siblings) > 1:
-                    goal_c = self._held_col
+                elif _siblings is not None and len(_siblings) > 1 and (self.halted_cells or abs(target_centroid[1] - ac) < abs(target_centroid[0] - ar)):
+                    goal_c = self._held_col   # until its enemy lies more to its side than ahead: then it goes for him, or it would stand level with him and never close
                 else:
                     goal_c = (face_to or target_centroid)[1]
                 goal_r = target_centroid[0]
