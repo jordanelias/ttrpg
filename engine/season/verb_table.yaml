@@ -76,12 +76,13 @@
 # THE AT-A-PLACE DAYS ARE [ASSUMPTION; Jordan to correct]: found, build, restore, surveil and research are inside the ruled model's ten to thirty;
 # destroy_record, sabotage, examine, thread_read and work are 1, outside it. Read first by the season in days (M.C).
 # =============================================================================================
+# v19 FREE WORDS (ED-SC-0104): `scene: true` -- doing it costs one of the five: force, a plot, pressing for a confession (calling a court costs one by `calls`, not by this mark). Any other meeting is a small one, counted apart.
 reach:
   covenant:         {how: either, days: 3, small: false}
   challenge:        {how: person, days: 1, small: true}
   tend:             {how: person, days: 1, small: false}
   interview:        {how: person, days: 1, small: true}
-  interrogate:      {how: person, days: 1, small: false}
+  interrogate:      {how: person, days: 1, small: false, scene: true}
   tie:              {how: person, days: 1, small: false}
   knot:             {how: person, days: 1, small: false}
   train:            {how: person, days: 1, small: true}
@@ -95,7 +96,7 @@ reach:
   oblige:           {how: either, days: 1, small: false}
   release:          {how: either, days: 1, small: false}
   retain:           {how: either, days: 1, small: false}
-  conspire:         {how: either, days: 1, small: false}
+  conspire:         {how: either, days: 1, small: false, scene: true}
   tell:             {how: either, days: 1, small: true}
   utter:            {how: either, days: 1, small: true}
   convene:          {how: writing, days: 0, small: false}
@@ -118,15 +119,15 @@ reach:
   discharge_troops: {how: writing, days: 0, small: false}
   order_unit:       {how: rule, days: 0, small: false}
   transfer:         {how: writing, days: 0, small: false}  # written only through an office: from one's own store it spends no written piece
-  arrest:           {how: force, days: 1, small: false}
-  fight:            {how: force, days: 1, small: false}
-  capture:          {how: force, days: 1, small: false}
-  accept:           {how: force, days: 1, small: false}
-  march:            {how: force, days: 3, small: false}
-  raze:             {how: force, days: 1, small: false}
-  riot:             {how: force, days: 1, small: false}
-  seize:            {how: force, days: 1, small: false}
-  seize_place:      {how: force, days: 1, small: false}
+  arrest:           {how: force, days: 1, small: false, scene: true}
+  fight:            {how: force, days: 1, small: false, scene: true}
+  capture:          {how: force, days: 1, small: false, scene: true}
+  accept:           {how: force, days: 1, small: false, scene: true}
+  march:            {how: force, days: 3, small: false, scene: true}
+  raze:             {how: force, days: 1, small: false, scene: true}
+  riot:             {how: force, days: 1, small: false, scene: true}
+  seize:            {how: force, days: 1, small: false, scene: true}
+  seize_place:      {how: force, days: 1, small: false, scene: true}
   carry:            {how: journey, days: road, small: false}
   migrate:          {how: journey, days: road, small: false}
   move:             {how: journey, days: road, small: false}

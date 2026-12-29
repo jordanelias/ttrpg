@@ -12444,7 +12444,8 @@
         "interrogate": {
           "how": "person",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "tie": {
           "how": "person",
@@ -12514,7 +12515,8 @@
         "conspire": {
           "how": "either",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "tell": {
           "how": "either",
@@ -12629,47 +12631,56 @@
         "arrest": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "fight": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "capture": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "accept": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "march": {
           "how": "force",
           "days": 3,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "raze": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "riot": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "seize": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "seize_place": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "carry": {
           "how": "journey",

@@ -41,7 +41,7 @@ def test_a_duke_hears_four_in_a_day_and_a_man_with_no_office_one():
     w = _town()
     r, days = _call(w, DUKE, CALLERS)
     assert days == [1, 1, 1, 1, 2] and not r.events(APPROACH_DEFERRED)
-    assert (DUKE, "met") not in r.d._spent and r.left[DUKE, 0, 1] == 5, "his own five do not grow or shrink"
+    assert (DUKE, "talk") not in r.d._spent and r.left[DUKE, 0, 1] == 5, "his own five do not grow or shrink"
     w = _town("p_mid")
     _r, days = _call(w, "p_mid", ("p_low", "p_other", "p_c4"))
     assert days == [1, 2, 3]
@@ -106,6 +106,6 @@ def test_a_day_promised_after_he_has_set_out_takes_no_second_caller():
     journey = Act("a_go", DUKE, "move", payload={"subject": "Hh"}, day=2, form="road")
     call = Act("a_call", "p_low", "tie", payload={"subject": DUKE, "to": DUKE}, day=4, form="met", scene="s_call")
     scenes = {"s_go": Scene("s_go", DUKE, [journey], day=2, days=1), "s_call": Scene("s_call", "p_low", [call], day=4, days=1)}
-    d._spent, d._busy = {("p_low", "met"): 1}, {DUKE: {1, 2, 4}, "p_low": {1, 2, 3, 4}}
+    d._spent, d._busy = {("p_low", "talk"): 1}, {DUKE: {1, 2, 4}, "p_low": {1, 2, 3, 4}}
     DEL._settle_approaches(d, scenes, {"s_go": (2,), "s_call": (4,)}, {"s_go"}, {pid: (w.persons[pid], None) for pid in w.persons}, world_q.booked_days(w), 18, lambda p, v, act: YES)
     assert scenes["s_call"].asked.said == LATER and scenes["s_call"].asked.when[1] > 18, scenes["s_call"].asked
