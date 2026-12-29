@@ -71,7 +71,7 @@ def test_heir_holds_both_titles_after_one_succeed():
             kinds = _resolve(w, d, Act(id=f"fa_diss_revoke_{seed}_{attempt}", actor=heir, verb="revoke", via=DUCHY,
                                        payload={"subject": MARSHAL}))
             assert "revoke.refused" not in kinds, kinds
-            if kinds == ["tenure.closed"]:
+            if kinds == ["tenure.closed", "tenure.revoked"]:
                 revoked += 1
                 assert _holder(w, MARSHAL) is None
                 break

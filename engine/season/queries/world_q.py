@@ -117,7 +117,7 @@ from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds
 from .person_q import forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
-from .person_q import stands_for, held_against, holds_kept, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
+from .person_q import stands_for, held_against, holds_kept, holds_mark, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
 from .person_q import ABOUT_KEYS, aggrieved_toward, believed_holder   # B51.04: the one predicate of a person's own grievance, and the held_by reader
 # v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
 # v11 CR-35 (B21c.02): the seat a docketed election names is its petition's about-key (`petitioned_seat`).
@@ -7572,7 +7572,7 @@ def holds_against(w: World, p: Person, who: str) -> bool:
     """REFUSE/2: DOES `p` HOLD ANYTHING AGAINST `who` TO FORGIVE -- a stance row of his own (`held_against`) or a wrong (`holds_dispute`, at the World's fixtures). One owner,
     asked by `forgive`'s cell (`forgivable`) and by `_eff_forgive`."""
     fx = w.fixtures
-    return bool(held_against(p, who)) or holds_kept(p, who) or holds_dispute(p, who, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
+    return bool(held_against(p, who)) or holds_kept(p, who) or holds_mark(p, who) or holds_dispute(p, who, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"),
                                                        fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick))     # B51.08: faded
 
 
@@ -8932,8 +8932,8 @@ def _due_place(rec, clause) -> Optional[str]:
 def _deed_done(w: World, pid, kind: str, target: str, lo: int, hi) -> bool:
     """IS THERE A MATCHING DEED (COL_A edit 5): an Event of `kind`, emitted in `[lo, hi)`, whose causing act's actor is `pid` and whose act names `target` among its
     operands (an act's place is one of its operands -- `transfer`'s `to`, a `found`'s `at` -- so no verb is named here)."""
-    for e in w.log:
-        if e.kind != kind or e.emitted_at < lo or (hi is not None and e.emitted_at >= hi):
+    for _i, e in w.log.of_kinds((kind,)):      # the log's index by kind: no pass over the Events of other kinds
+        if e.emitted_at < lo or (hi is not None and e.emitted_at >= hi):
             continue
         act = causing_act(w, e)
         if act is not None and act.actor == pid and target in (act.payload or {}).values():
@@ -9576,7 +9576,7 @@ def disputes_held(w: World, p: Person, held: Optional[tuple] = None) -> tuple:
     here = place_of(w, p.id, homes)
     fx = w.fixtures      # v19: a duel is over a wrong done to him or his (`own`); a case (`accusables_held`) may be over any wrong
     return tuple(r for r in held if here is not None and place_of(w, r, homes) == here and not challenge_stands(w, p.id, r)
-                 and holds_dispute(p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
+                 and holds_dispute(p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"),
                                    fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick), own=True))
 
 
@@ -9590,11 +9590,11 @@ def accusables_held(w: World, p: Person) -> tuple:
     if p.is_cohort:
         return ()
     shift, sworn, kin = w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"), w.fixtures.get("kin_bond")
-    arm, hold, mass = w.fixtures.get("deed_counterparty"), w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass")
+    hold, mass = w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass")
     fade = grievance_fade(w.fixtures, w.tick)         # B51.08: the deeds are read at the tick, faded, while `grievance_fades` is on
     named = (set(ledger_names(p.ledger)) | set(known_persons(p.ledger, p.id))) - {p.id}
     return tuple(r for r in sorted(named)
-                 if r in w.persons and not w.persons[r].is_cohort and holds_dispute(p, r, shift, sworn, arm, hold, mass, kin, fade))
+                 if r in w.persons and not w.persons[r].is_cohort and holds_dispute(p, r, shift, sworn, hold, mass, kin, fade))
 
 
 # --- B21b.18 (CP-T09-09, AM-F-17): A PLOT WITH BACKERS, AS AN OCCASION --------------------------------------------------------------------------------------------
@@ -11466,7 +11466,7 @@ class WorldReader:
             if p is None or arg != self._actor or subject not in w.persons:
                 return UNKNOWN
             return holds_dispute(p, subject, w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"),
-                                 w.fixtures.get("deed_counterparty"), w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass"),
+                                 w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass"),
                                  w.fixtures.get("kin_bond"), grievance_fade(w.fixtures, w.tick), own=True)
         if stem == "rank":
             # `21_RECONCILIATION.md` PHASE 2 step 9 / `03_PARAMETERS.md` §C.1 -- THE ORDINAL, NOT
