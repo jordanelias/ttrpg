@@ -66,6 +66,7 @@ def test_a_town_reads_each_need_as_a_level_and_a_shortage_names_its_cause_off_th
     # every cause past the road, the works and the harvest is read off the log: a levy on the town names itself
     monkeypatch.setattr(world_q, "demanded", lambda _w, _r, *a: {"grain": 10, "salt": 5})
     monkeypatch.setattr(world_q, "delivered", lambda _w, _r, *a: {"grain": 0, "salt": 0})
+    monkeypatch.setattr(world_q, "hunger_cause", lambda *a: None)      # the road and the harvest are `hunger_cause`'s, tested with it
     w = build_realm(0)
     levy = w.acts.append(Act(id="lv", actor=MASTER, verb="requisition", payload={"subject": "set_s_001", "kind": "grain", "amount": 1}))
     w.log.append(Event("e_lv", "requisition.taken", [], [levy.id], w.tick))

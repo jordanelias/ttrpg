@@ -191,7 +191,7 @@ def _stocked(p: Person, referent: str, fx: "Fixtures") -> bool:
     if referent == p.id and not p.is_cohort:
         return True
     here = containing_rung_of(p)
-    news = {k: v for k, v in (_newest_stores(p, here) if here is not None else {}).items() if k in fx.get("subsistence_weight")}
+    news = {k: v for k, v in (_newest_stores(p, here) if here is not None else {}).items() if k == fx.get("default_store_kind")}      # v19 TRADE: salt is reported too, and salt alone is not food
     return not news or any(v > 0 for v in news.values())
 
 
