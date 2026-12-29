@@ -201,3 +201,5 @@ Also: a unit giving ground stretches (front halts, rear walks: depth 3->10 cells
 - To Jordan: do lords carry their land to another house; does the ruling against unseen pressure cover troubles; almost nobody dies.
 
 - **"Regime of truth" (Jordan, relayed 29 December by the game-maps session; ED-WR-0117).** Foucault's sense only: how a society tells true from false and who may say so. Not who rules. Goes in the brief of every card of plan part 10 (PUBLIC WORD, NAMED, the era cards). In code: `world_q.regimes` (already to be deleted by ERA TURNS) and `harness/spans.py`'s `regime` spans, `storybar.py` E-07 and C13 mean "whose rule"; rename or delete with the same card.
+
+- **Harms nobody resents (measured 29 December).** Arrest, capture, razing, surrender, riot, a shirked levy and a broken confidence weigh 0 on every moral axis. Given to the OWN DEED session, a small branch between WANTS and REASONS; weights are drafts for Jordan to correct.
