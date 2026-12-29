@@ -6605,11 +6605,12 @@ tables:
     # carries no cell on any axis. A verb row added to the table without either refuses at load,
     # naming the verb and the missing axes. Sparse is still lawful in the VALUES (a `null` reads
     # 0.0); what is no longer lawful is a verb nobody considered.
-    uncelled:
-      # `forgive` left `uncelled:` at B28.05 (v14 D-23): its cells are drafted on three axes (`selfish_selfless`, `grandiose_humble`,
-      # `deontological_instrumental`) and considered null on four, so temperament decides whether a man lets a wrong go and the
-      # `pursuit_signatures` floor holds for `love` and `virtue`. Its old reason, for the revert: "v9 IN-12 step 13: NOT CELLED BY THE
-      # PRODUCER (`covenant`'s reason, above); #453 §9.4 gives the row no lean on any axis".
+    # v19 WANTS: EVERY ACT SAYS SOMETHING ABOUT A PERSON'S NATURE, so the set is empty; the 20 cells it held are marked [ASSUMPTION; Jordan to correct] below.
+    uncelled: {}
+    # `forgive` left `uncelled:` at B28.05 (v14 D-23): its cells are drafted on three axes (`selfish_selfless`, `grandiose_humble`,
+    # `deontological_instrumental`) and considered null on four, so temperament decides whether a man lets a wrong go and the
+    # `pursuit_signatures` floor holds for `love` and `virtue`. Its old reason, for the revert: "v9 IN-12 step 13: NOT CELLED BY THE
+    # PRODUCER (`covenant`'s reason, above); #453 §9.4 gives the row no lean on any axis".
     # B10.56 (`02_CHAR_choice_alignment` edit 1): AN OPTIONAL `choices:` BLOCK scores a CHOICE VALUE by alignment, and IT SHIPS ABSENT -- a
     # candidate's `choice_sourced` payload values (`marshal`'s `retreat_at`, `role`) then score as they always did. Its shape is
     # `choices: {<key>: {<value>: {<axis>: <cell>}}}`; no value is required to carry a cell. `data/verbs.py::_check_choice_cells` refuses a key

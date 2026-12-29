@@ -10445,7 +10445,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
             return (-1, 0.0) + tie if opening else (0, -math.inf) + tie
         held = held_by_id.get(q.about)
         own = held is not None and held.doer == p.id
-        if opening and held is not None and not own and p.id in about and (held.predicate in PAIRED_KINDS and held.subject == p.id or deed_valence(axis_w(), held) < 0):
+        if opening and held is not None and not own and (p.id in about or held.touched == p.id) and (held.predicate in PAIRED_KINDS and held.subject == p.id or deed_valence(axis_w(), held) < 0):      # `touched`: the claim says itself whom it was done to
             return (-1, 3.0) + tie
         # CR-10, arm D2 (A1-05): the own-act screen demotes a tier-0 echo and tiers 2 and 4 as ever, and
         # SPARES a tier-1 one -- a claim recording his own act on his own tenure's object or inside his

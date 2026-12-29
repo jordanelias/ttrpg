@@ -3,20 +3,20 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 630,
-    "uncited": 508,
+    "total": 633,
+    "uncited": 511,
     "of_which_assumption_grade": 7
   },
-  "count": 630,
+  "count": 633,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 68,
+    "engine.season": 69,
     "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 330,
+    "engine.season.settings": 332,
     "engine.season.realm": 11
   },
   "params": [
@@ -311,6 +311,20 @@
         1
       ],
       "kind": "vector",
+      "module": "engine.season",
+      "file": "engine/season/data/goals.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season._WANT_SIGNS",
+      "name": "_WANT_SIGNS",
+      "value": {
+        "for": 1,
+        "against": -1
+      },
+      "kind": "table",
       "module": "engine.season",
       "file": "engine/season/data/goals.py",
       "note": "",
@@ -3924,6 +3938,28 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-550`, `()` (control, SHIPPED) / the drawn card's goal rows",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.own_wants",
+      "name": "own_wants",
+      "value": [],
+      "kind": "vector",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2421`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.want_steps",
+      "name": "want_steps",
+      "value": 1.5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2421`",
       "citation": null,
       "citation_grade": null
     },

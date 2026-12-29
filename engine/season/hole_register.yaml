@@ -9921,28 +9921,15 @@ rows:
     source:    "workplan v19 part 3, WOUNDS"
   - id:        H-2421
     tier:      1
-    hole:      "WHOM OR WHAT EACH PERSON'S OWN WANT IS ABOUT, AND FOR OR AGAINST, IS A SESSION'S READING OF THE WRITTEN SENTENCE. Many sentences name nobody."
-    kind:      "CONTENT"
-    owner:     "Jordan: every `concerns`, `stance`, `second` and `met` cell of `npcs.yaml`"
+    hole:      "WHOM OR WHAT EACH PERSON'S OWN WANT IS ABOUT, FOR OR AGAINST, AND WHAT IT WEIGHS, ARE NOT GIVEN BY ANY DOCUMENT."
+    kind:      "UNSPECIFIED"
+    owner:     "Jordan: the rows of `npcs.yaml` and `Fixtures want_steps`"
     grade:     "assumption"
-    default:   "[ASSUMPTION; Jordan to correct] the rows as `npcs.yaml` holds them; `Fixtures own_wants` carries them into the world"
-    site:      "DEFAULT_FIXTURES `own_wants` and `met_at_build`, swept by `engine/season/boot/realm.py` build_realm off `engine/season/npcs.yaml` (`data/goals.py::wants_of_rows`, `queries/world_q.py::seed_met`); read by `world_q.ambitions`, `want_state`, `met_at_build`, `decision/choose.py::want_term`"
-    sweep:     ["own_wants () (the control: nobody holds a want of their own)", "the written rows (SHIPPED)"]
-    unblocks:  "a want that is about the person the sentence means"
-    cite:      "`engine/season/tests/test_wants.py`"
-    source:    "workplan v19 part 3, WANTS"
-
-  - id:        H-2422
-    tier:      1
-    hole:      "NO DOCUMENT GIVES WHAT A PERSON'S OWN WANT WEIGHS IN A CHOICE, ONLY ITS ORDER: above the call of office, below a wrong just done to the person."
-    kind:      "BALANCE"
-    owner:     "Jordan: `Fixtures want_steps`"
-    grade:     "assumption"
-    default:   "[ASSUMPTION; Jordan to correct] 1.5 valence steps on the occasion ladder"
-    site:      "DEFAULT_FIXTURES `want_steps`; `engine/season/decision/choose.py::want_term`"
-    sweep:     ["0 (control: the want weighs nothing)", "1.5 (SHIPPED)", "4.5"]
-    unblocks:  "a want showing in what a person does"
-    cite:      "`engine/season/tests/test_wants.py`"
+    default:   "[ASSUMPTION; Jordan to correct] (card `### WANTS`, workplan v19 part 3): the rows as `npcs.yaml` holds them; 1.5 valence steps"
+    site:      "DEFAULT_FIXTURES `own_wants`, `met_at_build`, `want_steps`: `engine/season/boot/realm.py` build_realm, `engine/season/queries/world_q.py` ambitions and want_state, `engine/season/decision/choose.py::want_term`"
+    sweep:     ["own_wants () and want_steps 0 (the control)", "the shipped rows and 1.5"]
+    unblocks:  "a want that is about the person the sentence means, and that shows in what they do"
+    cite:      "`engine/season/tests/test_wants.py`. Kept because corpus check R5 (`harness/corpus_run.py`) halts a case that reads a fixture no register `site:` names."
     source:    "workplan v19 part 3, WANTS"
 
 discharges:

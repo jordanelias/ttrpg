@@ -658,17 +658,16 @@ DEFAULT_FIXTURES = Fixtures(
     # `()` is the control and SHIPS: no card is drawn.
     # [JUSTIFIED: engine/season/hole_register.yaml H-550 -- `site: Fixtures tension_goals`; a drawn world-gen term, injected empty, the cards (`tensions.yaml`) carry the rows]
     tension_goals=(),                 # `H-550`, `()` (control, SHIPPED) / the drawn card's goal rows
-    # WANTS: EACH PERSON'S OWN WANT (`data/goals.py::Want`), written in `npcs.yaml` and injected by `build_realm`, as `tension_goals` is; `()` is the
-    # control (nobody holds a want of their own).
-    # [JUSTIFIED: engine/season/hole_register.yaml H-2421 -- `site: Fixtures own_wants`; content rows the world is built with, injected empty]
-    own_wants=(),                     # `H-2421`, `()` (control) / the rows `build_realm` reads off `npcs.yaml`
+    # WANTS (workplan v19 part 3, the card `### WANTS`): EACH PERSON'S OWN WANT (`data/goals.py::Want`), written in `npcs.yaml` and injected by `build_realm`, as
+    # `tension_goals` is; `()` is the control (nobody holds a want of their own). [ASSUMPTION; Jordan to correct: the rows, per the card]
+    own_wants=(),                     # `H-2421`
     # WANTS: what already made an aim met when the world was made (`world_q.seed_met`), so it is never "won". Read by the life scenario's ending.
-    # [JUSTIFIED: engine/season/hole_register.yaml H-2421 -- the build's own record, injected empty]
+    # [ASSUMPTION; Jordan to correct: per the card, an aim counts only if it became true in play]
     met_at_build=frozenset(),
-    # WANTS: WHAT A PERSON'S OWN WANT IS WORTH to an act toward whom or what it is about, on the occasion ladder (`decision/choose.py::want_term`):
-    # above the call of office, below a wrong just done to him.
-    # [JUSTIFIED: engine/season/hole_register.yaml H-2422 -- `site: Fixtures want_steps`; no document gives the number; [ASSUMPTION; Jordan to correct]]
-    want_steps=1.5,                   # `H-2422`, swept 0 (control) / 1.5 (SHIPPED) / 4.5
+    # WANTS: WHAT A PERSON'S OWN WANT IS WORTH to an act toward whom or what it is about, on the occasion ladder (`decision/choose.py::want_term`): above the
+    # call of office, below a wrong just done to them. No document gives the number. Swept 0 (control) / 1.5 (SHIPPED) / 4.5.
+    # [ASSUMPTION; Jordan to correct: the card `### WANTS` gives the order alone]
+    want_steps=1.5,                   # `H-2421`
     # ⚠ `W8` / `H-11`. #353 §10.4 makes `MatterKind` open and V2 gives the draw's SHAPE -- *from
     # the containing rung's stores, scaled by weight* -- and no weights. Registry row, not literal.
     subsistence_weight=SUBSISTENCE_WEIGHTS,

@@ -2551,9 +2551,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # -- WHO KNOWS WHOM AT THE START (CR-81, `ED-IN-0318`): last, once every person, seat and membership exists.
     # `acquaintances=False` is the control arm.
     if acquaintances:
-        # WANTS: AND NOBODY WANTS SOMETHING OF A PERSON THEY HAVE NEVER HEARD OF: each holder of a want knows whom it is about.
-        wanted = {(x.holder, x.about) for x in w.fixtures.get("own_wants") if x.about in w.persons}
-        w._acquaintances = seed_acquaintances(w, sorted({*acquaintance_pairs(w, seat_rows, w._office_census["authored"]), *wanted}))
+        w._acquaintances = seed_acquaintances(w, acquaintance_pairs(w, seat_rows, w._office_census["authored"]))
     # v12 B11.08 (`08_FI_01` edit 6; A-32): WHO HOLDS WHICH SEAT AS THE REALM HEARD IT, beside the acquaintances and after the last seat is seated.
     w._seat_news = seed_seat_news(w)
     # B38.04 (`20_NARRATIVE_C` edit 1): AND WHO HOLDS EACH SEAT AND RUNG, as a claim of his own that can go stale -- beside the seat news, after the last seat is seated.
@@ -2590,5 +2588,9 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     if arm != "off":
         from . import army_presets              # inside: it folds acts through the loop, which reads this module
         army_presets.written_armies(w) if arm == "mustered" else army_presets.install(w, organise=False)
+    # WANTS: AND NOBODY WANTS SOMETHING OF A PERSON THEY HAVE NEVER HEARD OF: a holder none of whose claims names whom the want is about is made to know them.
+    if acquaintances:
+        seed_acquaintances(w, sorted({(x.holder, x.about) for x in w.fixtures.get("own_wants") if x.about in w.persons
+                                      and not any(x.about in (c.subject, c.value) for c in w.persons[x.holder].ledger)}))
     w.fixtures = w.fixtures.sweep("met_at_build", seed_met(w))      # WANTS: after every hold and claim the world is made with
     return w

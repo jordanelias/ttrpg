@@ -35,7 +35,7 @@ def test_the_shipped_alignment_is_dense_and_every_verb_is_celled_or_declared_unc
     V._load_alignment(cells, uncelled)                       # raises if the rule is broken
     verbs_of = lambda row: {k for k in row if not k.startswith(V.DEED_PREFIX)}    # `deed:<kind>` keys are lawful (IN-18 G1)
     keyed = {v for row in cells.values() for v in verbs_of(row)}
-    assert set(uncelled) and set(uncelled) <= set(V.VERB_TABLE)
+    assert set(uncelled) <= set(V.VERB_TABLE)      # empty since v19 WANTS: every act says something
     assert keyed.isdisjoint(uncelled)
     assert keyed | set(uncelled) == set(V.VERB_TABLE), sorted(set(V.VERB_TABLE) - keyed - set(uncelled))
     assert set(cells) == set(PURSUIT_AXES)
@@ -59,7 +59,11 @@ def _check_a_verb_missing_a_cell_on_one_axis_and_not_declared_uncelled_refuses_n
 
 def _check_an_uncelled_verb_that_carries_a_cell_or_names_no_verb_refuses():
     cells, uncelled = _shipped()
-    verb = sorted(uncelled)[0]
+    verb = sorted(V.VERB_TABLE)[0]                              # no shipped verb is uncelled, so one is planted: declared, and its cells taken out
+    uncelled = dict(uncelled, **{verb: "planted"})
+    for row in cells.values():
+        del row[verb]
+    V._load_alignment(cells, uncelled)
     planted, _ = _shipped()                                     # `table()` copies on every call
     planted[sorted(PURSUIT_AXES)[0]][verb] = 0.1
     with pytest.raises(Forbidden, match=re.escape('is declared `uncelled:` and is celled on')):
