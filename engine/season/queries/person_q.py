@@ -903,6 +903,10 @@ class _Filed:
         for c in self.claims:
             if not is_deed(c):
                 continue
+            # A REFUSED ORDER IS THE REFUSER'S DEED (the claim's subject is the paper): filed for the one addressee of a paper whose content the holder has; a paper to several names nobody.
+            if c.predicate == COMPLIANCE_WITHHELD and (who := next((to for held in self.papers.get(c.subject, ()) if (to := sole_addressee(held))), None)) is not None:
+                out.setdefault(who, []).append(c)
+                continue
             # v19 OWN DEED: A CLAIM THAT RECORDS WHOM THE DEED TOUCHED (`Claim.touched`) SAYS WHOSE IT IS ITSELF: done TO its subject, it is nobody's deed of his; done by
             # its subject, it is filed for him -- his own to the one it was done to too (a friendship refused him), which the rule below would drop.
             if c.touched is not None:
@@ -1453,8 +1457,8 @@ def charge_offence(ledger, matter: str, said) -> tuple:
     (`exists:`, a cell, a `concluded:`), a confession (it names no offence of itself) and no charge at all name none and open as before. [ASSUMPTION; medium; Jordan to correct]
     A `PERSON_SUBJECT_KINDS` deed an offence lists (`person.captured`) is claimed about both its ends too, the captive as well as the captor, and is charged on the same terms: only where the holder saw
     `matter` do it (`_seen_doing`).
-    NOT ASKED HERE: wounding not in an accepted challenge, which the fold asks of the World (`world_q.excused_harms`). NOT ASKED YET: laying waste only outside a declared war, unlawful holding only without a warrant. TWO ROWS COMPUTED PLAY CAN HARDLY
-    CHARGE: `defying_order` (the `compliance.withheld` claim is about the writ, not the defier) and a wounding in which both men bled, to a bystander (one sighting lands on one of them, `deed_doer`'s limit)."""
+    NOT ASKED HERE: wounding not in an accepted challenge, which the fold asks of the World (`world_q.excused_harms`). NOT ASKED YET: laying waste only outside a declared war, unlawful holding only without a warrant. ONE ROW COMPUTED PLAY CAN HARDLY
+    CHARGE: a wounding in which both men bled, to a bystander (one sighting lands on one of them, `deed_doer`'s limit)."""
     if not isinstance(said, Said) or not is_deed(said) or said.predicate.startswith(CONFESSION_FAMILY):
         return True, None
     if said.predicate in PAIRED_KINDS and not any(c.predicate == said.predicate and c.subject == said.subject for c in attributed_deeds(ledger, matter)):
@@ -1511,8 +1515,9 @@ def held_cites(ledger, subject) -> tuple:
     a withheld confession) is never formed on. World-free; whether the matter's row admits the KIND is the fold's pre-draw refusal (`world_q.filings`), as it is for any act.
     ⚠ CARRIED (B25, H-666's neighbour): `cited_said` still builds the `Said` from the STORED confidence with no pairing, where `said_of` tells `reader.present(c)` and the pairing."""
     proven = [c for c in ledger if proof_kind(c) is not None and (c.touched is None or c.touched != c.subject)]     # what was done TO him is no testimony against him
-    paired = {id(c) for c in attributed_deeds(ledger, subject)} if any(c.predicate in PAIRED_KINDS for c in proven) else ()      # the doer test only where a paired kind stands to be asked
-    return tuple(c for c in proven if (id(c) in paired if c.predicate in PAIRED_KINDS else c.subject == subject))
+    by_hand = PAIRED_KINDS | {COMPLIANCE_WITHHELD}      # a paired deed and a refused order name their doer elsewhere than in their subject
+    theirs = {id(c) for c in attributed_deeds(ledger, subject)} if any(c.predicate in by_hand for c in proven) else ()      # the doer test only where one stands to be asked
+    return tuple(c for c in proven if (id(c) in theirs if c.predicate in by_hand else c.subject == subject))
 
 
 def deed_valence(axis_w: dict, c) -> float:
@@ -3263,6 +3268,12 @@ def answered_writs(p: "Person") -> set:
     return {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
 
 
+def sole_addressee(c) -> Optional[str]:
+    """THE ONE PERSON A HELD CONTENT CLAIM NAMES AS ITS PAPER'S ADDRESSEE, or `None` (no content claim, nobody, or several: a pairing never guesses). What pairs an answer about a paper to a person."""
+    to = addressees_of(content_said(c))
+    return to[0] if len(to) == 1 else None
+
+
 def suspicions(p: Person, admit=None) -> dict:
     """SUSPICION AS A FOLD (B21.23, `06_FA_decree_binds` edit 4; D5 ED-IN-0046, D6 ED-IN-0047, E11; ED-IN-0343 to ED-IN-0345 --
     a quantity that accumulates from events is a fold of them, not a stored value): `{other: suspicion}` for every person whose
@@ -3282,10 +3293,8 @@ def suspicions(p: Person, admit=None) -> dict:
     and World-free (AX-2), so the caller that holds a World supplies it; omitted, every answer counts."""
     made = {}
     for c in p.ledger:
-        if c.doer == p.id:
-            to = addressees_of(content_said(c))
-            if len(to) == 1:
-                made[c.subject] = to[0]
+        if c.doer == p.id and (to := sole_addressee(c)) is not None:
+            made[c.subject] = to
     if not made:
         return {}
     answered: dict = {}          # (writ, kind) -> the earliest season he holds the answer from

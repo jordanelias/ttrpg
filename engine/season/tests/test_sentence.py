@@ -13,6 +13,7 @@ from ..harness.probes import apparatus_receipt
 from ..loop.driver import mint_token
 from ..loop.effects_information import _court_for
 from ..queries import world_q
+from ..queries.person_q import held_cites
 from ..seam.wrappers import sigma
 from ..state.carriers import Act, Claim, Event, Question, Rung, Said, Tenure, View
 from .test_u7_remit import DUKE, JUDGE, OPENS, PARTY, _act, _determine, _move, _fold, _kinds, _open, _world, _wronged
@@ -171,3 +172,20 @@ def test_a_plea_the_judge_has_ruled_on_waits_on_him_no_longer():
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     assert not world_q.docketed(w, PARTY)
     assert world_q.petitions_held(w, w.persons[DUKE]) == ()
+
+
+def test_a_refused_order_is_the_refusers_wrong():
+    """The Duke holds a paper ordering `PARTY` and that it was refused: the case he is offered charges `PARTY` with defying it. CONTROL: holding the refusal without the paper he knows of no one who
+    refused, and is offered nothing."""
+    for has_paper, expect in ((True, {"compliance.withheld"}), (False, set())):
+        w, d = _world()
+        duke, fx = w.persons[DUKE], w.fixtures
+        duke.pursuits = {"stability": 1.0}      # one who holds a refusal against whoever made it
+        _holds(w, DUKE, "rec:order", "compliance.withheld")
+        if has_paper:
+            _holds(w, DUKE, "rec:order", "content:dispensation")
+            duke.ledger[-1].value = (("terms", PARTY), ("to", (PARTY,)))
+        assert [c.id for c in held_cites(duke.ledger, PARTY) if c.predicate == "compliance.withheld"] == ([duke.ledger[-2].id] if has_paper else [])
+        q = Question("q:charge", "need", (PARTY,), PARTY, classes=((PARTY, "Accusable"),))
+        said = [c.operands["said"].predicate for c in opening_set(duke, View(duke.id, [], fx.get("view_k"), q), q, fx) if c.verb == "open_case"]
+        assert set(said) == expect, (has_paper, said)
