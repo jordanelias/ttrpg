@@ -199,3 +199,5 @@ Also: a unit giving ground stretches (front halts, rear walks: depth 3->10 cells
 - Riders: "read it my own way" offered to people who agree, with ORDERS; journeys offered to prisoners, with ARREST; PUBLIC WORD: the teller's side is what the hearer's memory gives; ERA TURNS deletes the one-row table of ages.
 - Provisional: nobody leaves a house while holding its post or land. Stalled war (two seasons) prompts both leaders. Unpaid dues are a grievance after a season, never an offence. Serious wrong = one unanswered death or wound to self or kin, as done.
 - To Jordan: do lords carry their land to another house; does the ruling against unseen pressure cover troubles; almost nobody dies.
+
+- **"Regime of truth" (Jordan, relayed 29 December by the game-maps session; ED-WR-0117).** Foucault's sense only: how a society tells true from false and who may say so. Not who rules. Goes in the brief of every card of plan part 10 (PUBLIC WORD, NAMED, the era cards). In code: `world_q.regimes` (already to be deleted by ERA TURNS) and `harness/spans.py`'s `regime` spans, `storybar.py` E-07 and C13 mean "whose rule"; rename or delete with the same card.
