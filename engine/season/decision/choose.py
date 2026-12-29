@@ -498,9 +498,9 @@ def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional
     align(c.verb, axis) * odds_weight`, the pursuit term's own dot over the GOAL's pursuits instead of the person's, in the same
     axis order (`_AXES`), with the same believed-odds factor. The goal is the one `q` is about: it applies where `q.source` is `need`,
     `q.about` is a row of `goals.yaml` and `p` holds a LIVE `commit` to it; otherwise 0.0. A person's own want (`prop_<cid>`) and a
-    creed are not rows of `goals.yaml` and carry no `pursuits:`, so they read 0.0 -- a limit, until a want carries a lean.
+    creed are not rows of `goals.yaml` and carry no `pursuits:`, so their LEAN is 0.0; a want of their own weighs by `want_term` instead.
 
-    Exactly `0.0` at `aim_gain` 0, the CONTROL, and nothing is read there (the odds query is not asked). The gain is refused below 0:
+    The lean is exactly `0.0` at `aim_gain` 0, the CONTROL (the wants' control is `want_steps` 0), and nothing is read for it there (the odds query is not asked). The gain is refused below 0:
     a negative gain would score a goal's own business against the goal. `odds_weight` is asked only for a candidate the lean scores
     (`score_terms`' pursuit term does the same: the query scans the log)."""
     gain = fx.get("aim_gain")

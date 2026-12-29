@@ -6219,8 +6219,8 @@ def _aim_stands(w: World, p: Person, aim: str, held: list, at: Optional[int]) ->
         return True
     if want.after is not None:
         first = _goals.want(want.after, w.fixtures)
-        return first is None or want.after not in [t.object for t in p.tenures if t.kind == "commit" and t.live] or want_state(p, first) != "open"
-    return f"{aim}_2" not in held or want_state(p, want) == "open"
+        return want.after not in held or want_state(p, first) != "open"
+    return not any(getattr(_goals.want(o, w.fixtures), "after", None) == aim for o in held) or want_state(p, want) == "open"
 
 
 def want_state(p: Person, want) -> str:
@@ -6417,7 +6417,7 @@ def aim_state(w: World, p: Person, prop) -> str:
     """CP-T02-03 (B10-09; v10 AM-B-09, which narrowed the home to rung goals): `"met"` or `"open"` for the ambition
     `prop` (a Proposition, as `questions_for` reads it) -- whether it still has work. `"met"` only where the goal's
     object kind has a row in `rosters.yaml: goal_object_kinds.aim` (`rung` alone) and that kind's rule holds; EVERY
-    OTHER KIND, and every Proposition no goal names (a creed, a tie, a want), is `"open"`. There is no `"breached"`:
+    OTHER KIND, and every Proposition no goal names (a creed, a tie), is `"open"`; a person's own want reads `want_state`. There is no `"breached"`:
     a vacated seat reaches a person as `tenure.closed` (CP-T02-01), not as a state of the aim.
 
     `p` is the asker; the shipped rule reads the world, AND (v12 B11.08, `08_FI_01` edit 4) `"met"` ALSO NEEDS THE ASKER TO HAVE HEARD: the
@@ -10514,7 +10514,7 @@ _SOURCE_ORDER = {src: i for i, src in enumerate(QUESTION_SOURCES)}
 
 
 def attention_key(w: World, p: Person, ambs: Optional[list] = None,
-                  refs_of: Optional[dict] = None, sittings: Optional[list] = None, stakes: tuple = (), opening: bool = False) -> Callable[[Question], tuple]:
+                  refs_of: Optional[dict] = None, sittings: Optional[list] = None, stakes: tuple = (), own_wants: frozenset = frozenset()) -> Callable[[Question], tuple]:
     """THE ORDER `p` ANSWERS HIS QUESTIONS IN (v9 IN-57, RS-22: *"sorted by saliency to
     ambition/needs then office/tenure then then convictions"*) -- a sort key over `questions_for`'s
     output, built once per call. Five tiers, the first that holds:
@@ -10692,11 +10692,11 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         # WANTS: HIS OWN WANT OPENS HIS SEASON, UNLESS HE IS CALLED TO SOMETHING OR SOMETHING WAS JUST DONE TO HIM. The calls and the wrong stand in slot -1 above it
         # (0 summons, 1 a question put to him, 2 a matter docketed before his bench, 3 a wrong to himself, 4 the want). `opening`: his first deliberation of the season, and a want of
         # his own stands among the questions; otherwise the five tiers are as they were.
-        if opening and q.source == "need" and (x := _goals.want(q.about, w.fixtures)) is not None and x.holder == p.id:      # their own, not one taken up from another
+        if q.source == "need" and q.about in own_wants:
             return (-1, 4.0) + tie
         # v17 PROMPTS/2: A QUESTION PUT TO HIM COMES JUST BELOW A SITTING HE MUST JUDGE (the summons' `-inf`) and above every ambition (salience is in [-1, +1]).
         if q.source == ASKED_SOURCE:
-            return (-1, 1.0) + tie if opening else (0, -2.0) + tie
+            return (-1, 1.0) + tie if own_wants else (0, -2.0) + tie
         # Salience orders WITHIN tiers 0, 2 and 3, descending (second slot is ascending); across tiers the
         # first slot decides, so no salience lifts a question over another tier's.
         if q.source == "need":
@@ -10707,13 +10707,13 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         # v12 B25.26: A SUMMONS HEADS TIER 0 -- about a matter before a sitting whose bench he sits on, cited by the claim he heard it fire by
         # (`summoned`, off `sittings_before`); no echo screen, the firing being CALENDAR's and the summons the room's. REVERT: drop these two lines.
         if not summoned().get(q.about, frozenset()).isdisjoint(about):
-            return (-1, 0.0) + tie if opening else (0, -math.inf) + tie
+            return (-1, 0.0) + tie if own_wants else (0, -math.inf) + tie
         held = held_by_id.get(q.about)
         own = held is not None and held.doer == p.id
         docketed = lambda: held is not None and not own and held.predicate in DOCKETING_KINDS and any(m in about and m in w.persons and m != p.id and judges_over(m) for m in docketed_by(w, held))
-        if opening and docketed():                  # a matter before their bench is not passed over for a want, though it is about whom they want something of
+        if own_wants and docketed():                  # a matter before their bench is not passed over for a want, though it is about whom they want something of
             return (-1, 2.0) + tie
-        if opening and held is not None and not own and (p.id in about or held.touched == p.id) and (held.predicate in PAIRED_KINDS and held.subject == p.id or deed_valence(axis_w(), held) < 0):      # `touched`: the claim says itself whom it was done to
+        if own_wants and held is not None and not own and (p.id in about or held.touched == p.id) and (held.predicate in PAIRED_KINDS and held.subject == p.id or deed_valence(axis_w(), held) < 0):      # `touched`: the claim says itself whom it was done to
             return (-1, 3.0) + tie
         # CR-10, arm D2 (A1-05): the own-act screen demotes a tier-0 echo and tiers 2 and 4 as ever, and
         # SPARES a tier-1 one -- a claim recording his own act on his own tenure's object or inside his
@@ -11098,7 +11098,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # `flows` is passed) -- is the `flow_stake` term below AND the ids `attention_key` orders by (`flow_salience_gain`, shipped 0). `()` leaves both as they stood.
     flow_stake_ids = (flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ()) + (flow_stakes_within(w, p, flows) if flows is not None else ())
     order = attention_key(w, p, ambs, refs_of, sittings, flow_stake_ids,
-                         opening=since is None and any(q.source == "need" and getattr(_goals.want(q.about, w.fixtures), "holder", None) == p.id for q in out))
+                         own_wants=frozenset() if since is not None else frozenset(      # their own, not one taken up from another; the opening lap only
+                             q.about for q in out if q.source == "need" and getattr(_goals.want(q.about, w.fixtures), "holder", None) == p.id))
     out.sort(key=lambda q: (not q.mandatory, order(q)))
     # IN-53 (H-207, DECISION 2026-10-13 D1): A VACANT SEAT THE PERSON MAY FILL IS A STANDING
     # OCCASION, AND IT RIDES ON WHATEVER QUESTION HE ANSWERS. After the sort, so it displaces

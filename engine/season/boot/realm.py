@@ -1722,8 +1722,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     forty-three would be the confounded arm `CLAUDE.md` §0.1 pt 1 exists to refuse.
 
     `from_roster` reads `engine/season/npcs.yaml` for each person's institution, home and
-    the SUBJECT of their tie. That file is the AUTHORITY on those fields once it exists. Its `want` is not
-    read: what a person wants is their registry row's aim (the tie block, K10).
+    whom or what they want something of. That file is the AUTHORITY on those fields once it exists; the sentence of the want is their registry row's aim.
     `False` forces the derivation and is what `tools/export_npc_roster.py` calls to regenerate --
     the one caller that must not read the file it is about to write.
 
@@ -2195,7 +2194,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 w.persons[pid].stance.append((fid, *cast.loyalty_in_band(st)))
             else:
                 w.persons[pid].stance.append((prop.subject, st[0], st[1]))
-    # Reported by `census`, never read by the loop — the same treatment `_tie_census` gets.
+    # Reported by `census`, never read by the loop.
     w._unplaced_cast = unplaced
 
     # -- WHAT EACH FACTION HOLDS ------------------------------------------------
@@ -2248,7 +2247,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         lead_cid = cast.faction_leader(fac_name)
         if lead_cid and f"p_{_slug(lead_cid)}" in w.persons:
             w.add_tenure(Tenure(f"t_hold_{trid}", f"p_{_slug(lead_cid)}", trid, "hold", 0))
-    # Reported by `census`, never read by the loop — the same treatment `_tie_census` gets.
+    # Reported by `census`, never read by the loop.
     w._unheld_for_want_of_a_head = unheld_for_want_of_a_head
 
     # -- WHO GOVERNS: OFFICES AND TITLES ----------------------------------------
@@ -2518,8 +2517,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # authored rows read once here (`ED-WR-0011` option A -- no clock and no formula mints one).
     #
     # ⚠ LAST, AFTER THE WHOLE CASE-DERIVED CAST: every tie, membership, holding and office has
-    # been decided before a cohort exists, so none of them can land on one (the `roof`/`neighbour`
-    # tiers pool over `contain` edges, and would otherwise tie an NPC's want to a crowd), and
+    # been decided before a cohort exists, so none of them can land on one, and
     # `tools/export_npc_roster.py`'s derivation is untouched.
     # ⚠ AND AFTER THE DWELLINGS, because the ceiling reads `capacity`, which counts them.
     names = {settlement_rung_id(sid): str(s.get("name") or sid)

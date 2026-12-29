@@ -660,15 +660,18 @@ def wants_of_rows(rows: dict, id_of) -> list:
 
 def want(prop_id: str, fx) -> Optional["Want"]:
     """The `Want` of `prop_id` in the world whose `Fixtures` is `fx`, or `None` where the id is no person's own want."""
-    rows = fx.get("own_wants")
-    kept = _WANTS_BY_PROP.get(id(rows))
+    return _by_id(fx.get("own_wants"), "prop").get(prop_id)
+
+
+_INDEXES: dict = {}
+
+
+def _by_id(rows: tuple, key: str) -> dict:
+    """`{row.<key>: row}` of `rows`, built once per tuple: one slot per key, rebuilt when the tuple is another one."""
+    kept = _INDEXES.get(key)
     if kept is None or kept[0] is not rows:
-        _WANTS_BY_PROP.clear()
-        kept = _WANTS_BY_PROP[id(rows)] = (rows, {r.prop: r for r in rows})
-    return kept[1].get(prop_id)
-
-
-_WANTS_BY_PROP: dict = {}
+        kept = _INDEXES[key] = (rows, {getattr(r, key): r for r in rows})
+    return kept[1]
 
 
 def world_rows(fx=None) -> tuple:
@@ -683,7 +686,7 @@ def goal(goal_id: str, fx=None) -> Optional[Goal]:
     """The goal under `goal_id`: `goals.yaml`'s, else the drawn Tension's of the world whose `Fixtures` is `fx`
     (`Fixtures tension_goals`, B47.08: a reader that holds a World passes `w.fixtures`, a person-side one the `fx` it was handed), else a scenario
     world's (`plant`), or `None`."""
-    found = next((g for g in _rows() if g.id == goal_id), None)
+    found = _by_id(_rows(), "id").get(goal_id)      # asked of every live aim on every deliberation, so not a walk
     if found is None:
         found = next((g for g in _tension_rows(fx) if g.id == goal_id), None)
     return found if found is not None else _SCENARIO_ROWS.get(goal_id)
