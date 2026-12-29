@@ -109,6 +109,9 @@ DELIVERY_CHANNEL = "document_key"
 require_member(DELIVERY_CHANNEL, WITNESS_CHANNELS, f"delivery channel {DELIVERY_CHANNEL!r} is not a `witness_channels` member",
                "rosters.yaml -- witness_channels", law="v12 B25.05 -- a sent document's delivery takes a channel's source; a name the roster does not carry is unsourced")
 
+ORDER_ARRIVED = "travel.moved"     # ORDERS: the arrival an order `go` (and a `comply` that sends) is judged by, the Event `move` writes on the day he comes
+
+
 
 def addressee_reads(rec, pid: str, verb) -> bool:
     """B11 lane A: DOES WITNESS `pid` READ DOCUMENT `rec` WITHOUT HOLDING IT -- two branches over `verb`, the verb of the
@@ -1044,7 +1047,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         for e in events:
             act = self.act_of.get(e.id)
-            if act is None or act.verb not in WRIT_ANSWERS or (e.degree is None and e.kind != COMPLIANCE_DEFERRED):
+            if act is None or act.verb not in WRIT_ANSWERS or (e.degree is None and e.kind not in (COMPLIANCE_DEFERRED, ORDER_ARRIVED)):     # ORDERS: and the deed itself, seen: where he was sent, he came
                 continue
             answered = (act.payload or {}).get("subject") if isinstance(act.payload, dict) else None
             if world_q.minting_verb(w, answered) in TERMS_DRAFTED:     # v19 DECLINE: a no to an offer goes as a yes does, below, with the road's risk

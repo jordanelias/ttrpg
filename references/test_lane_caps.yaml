@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: v19 ORDERS (2026-12-29)
+        added: 1
+        behaviour: >-
+          the one who sends a man learns that he came, not only that he said he would
       - batch: v19 DECREES (2026-12-28)
         added: 1
         behaviour: >-

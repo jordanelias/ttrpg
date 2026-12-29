@@ -87,6 +87,18 @@ def test_a_complied_dispatch_sends_the_man_by_the_road():
     assert _kinds(again) == ["compliance.given"] and w.persons[MAN].under_way is None, "already there: answered, nothing to go to"
 
 
+def test_the_giver_learns_that_the_order_to_go_was_carried_out():
+    """ORDERS (first landing, `go`): obeyed is judged by the deed. The man's arrival reaches the one who sent him, as his answer does; before, the giver held only the word "I obey"."""
+    w, d = _world()
+    _dispatch(w, d, dest=TO)
+    _answer(w, d, "comply", "rec:d1")
+    def arrived_word():
+        return [c for c in w.persons[DUKE].ledger if c.subject == MAN and c.predicate == "travel.moved"]
+    assert not arrived_word(), "he has not arrived yet"
+    d.witness(mint_token(w, WriteClass.INTERIOR), roads_end(w, d))
+    assert _place(w, MAN) == TO and arrived_word(), [(c.subject, c.predicate) for c in w.persons[DUKE].ledger]
+
+
 def test_a_defied_dispatch_moves_nobody_and_is_read_by_the_issuer():
     """`evade / defy` is the other answer: the man stays, and the issuer's own ledger holds the withheld answer, which
     `person_q.suspicions` (the recall occasion's reading) counts. CONTROL: before the defiance the issuer's suspicion is zero."""
