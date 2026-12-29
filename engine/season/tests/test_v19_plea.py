@@ -8,17 +8,20 @@ import pytest
 from ..boot.realm import build_realm
 from ..data.content import asks
 from ..data.matrix import Step, WriteClass
+from ..data.verbs import NO_DEFIANCE, PURSUIT_PROJECTION
 from ..data.requires import Observation
-from ..decision.choose import Ranked, owed_first, settle_answers
+from ..decision.choose import TERM_NAMES, Ranked, deliberation_memo, owed_first, score_terms, settle_answers
 from ..decision.options import opening_set
 from ..harness.play_surface import asked_of
 from ..loop import resolve as R
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as W
 from ..state.carriers import Act, Candidate, Claim, Event, Question, View
-from ..queries.person_q import listed_wrong
+from ..queries.person_q import listed_wrong, pursuit_lean
 from ..state.ids import ROOT
 from ..data.days import WROTE
+from .test_fa_decree_binds import _issue
+from ._seat_at_success import writ_at_success  # noqa: F401
 from .test_in12_covenant import DUKE, OTHER, _draw, _move, _utter, _world, covenant_at_success, give_at_success  # noqa: F401
 
 PLEADERS = ("cohort_guard_off_duke_varfell", "cohort_guard_off_duchess_hafenmark", "cohort_guard_off_king")
@@ -286,3 +289,41 @@ def test_a_refused_offer_reaches_the_town_that_was_told_its_plea_was_granted():
         assert _run(w, d, Act(id="no", actor=OTHER, verb="evade / defy", payload={"subject": "rec:cv_c"}, form=WROTE))[0] == "terms.declined"
         heard = any(c.predicate == "terms.declined" and c.subject == "rec:cv_c" for c in w.persons["p_low"].ledger)
         assert heard is granted, (granted, heard)
+
+
+def _leaned(w, pid, q, c):
+    """The three terms that read a verb's leanings: `pursuit`, `aim`, `duty`."""
+    p = w.persons[pid]
+    t = dict(zip(TERM_NAMES, score_terms(p, c, w.fixtures, deliberation_memo(p, w.fixtures), None, q)))
+    return t["pursuit"], t["aim"], t["duty"]
+
+
+def test_a_lords_no_to_a_town_is_no_defiance():
+    """game-state. The town asks from beneath: the written no carries none of the leanings of disobeying. CONTROL: the same no unmarked does carry them."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    checked = 0
+    for i, pid in enumerate(PLEADERS):
+        lord = _plead(w, d, pid, f"pet{i}")
+        no = _answers(w, lord, f"pet{i}")["evade / defy"]
+        q = next(q for q in W.questions_for(w, w.persons[lord]))
+        assert _leaned(w, lord, q, no) == (0.0, 0.0, 0.0), _leaned(w, lord, q, no)
+        unmarked = Candidate(no.verb, no.subject, {k: v for k, v in no.operands.items() if k != NO_DEFIANCE})
+        checked += _leaned(w, lord, q, unmarked)[0] != 0.0
+    assert checked, "no lord here holds a pursuit that leans on defiance: the test sees nothing"
+
+
+@pytest.mark.usefixtures("writ_at_success")
+def test_a_no_to_one_who_stands_over_is_still_defiance():
+    """game-state. A writ from the Duke's seat to a person beneath it: the no carries the leanings it carried before."""
+    w, d = _world()
+    rec = _issue(w, d)
+    w.persons[OTHER].pursuits = {next(e for e in sorted(PURSUIT_PROJECTION) if pursuit_lean("evade / defy", e)): 1.0}
+    checked = 0
+    for q in W.questions_for(w, w.persons[OTHER]):
+        for c in opening_set(w.persons[OTHER], View(OTHER, [], w.fixtures.get("view_k"), q), q, w.fixtures):
+            if c.verb == "evade / defy" and c.subject == rec.id:
+                assert NO_DEFIANCE not in c.operands, c.operands
+                assert _leaned(w, OTHER, q, c)[0] != 0.0
+                checked += 1
+    assert checked

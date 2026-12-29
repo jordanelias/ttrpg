@@ -3701,6 +3701,17 @@ def align(verb: str, axis: str) -> float:
     return float(ALIGNMENT.get(axis, {}).get(verb, ALIGNMENT_DEFAULT_CELL))
 
 
+#: v19 PLEA (the coordinator's ruling, 29 December): the mark on a written no to one who does not stand over the person writing it (`person_q.stands_over`, set where the Candidate
+#: forms). It rides the act, so the chooser and WITNESS read one fact.
+NO_DEFIANCE = "no_defiance"
+
+
+def leans_as(verb: str, operands) -> str:
+    """WHOSE LEANINGS AN ACT CARRIES: its verb's, except a marked no, which carries none ("" has no cell anywhere). THE ONE PLACE a leaning is read for one act: every reader of
+    `align` or `elements_violated_by` that holds the act or the Candidate asks it here."""
+    return "" if (operands or {}).get(NO_DEFIANCE) else verb
+
+
 def align_choice(key: str, value, axis: str) -> float:
     """B10.56: the alignment of a CHOICE VALUE on an axis -- `align`'s reading for a `choice_sourced` payload key (`marshal`'s `retreat_at`
     `0.9`), the `choice:<key>=<value>` cell of `rosters.yaml: tables.alignment.choices`, else the table's `default_cell`. ⚠ IT READS

@@ -33,7 +33,7 @@ from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
 from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
-                          PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, social_roll_verbs)
+                          PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..decision.choose import occasion_of
 from ..loop.effects import EFFECTS
@@ -1253,8 +1253,9 @@ def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) 
                    law="§G -- declare it, default it, sweep it; an unknown arm silently reading off would make the sweep report the control twice")
     require_member(hold, SCAR_HOLDS, f"scar hold {hold!r} is not in the roster", "H-466",
                    law="§G -- declare it, default it, sweep it; an unknown arm silently reading `any` would make the sweep report the control twice")
-    violated = elements_violated_by(a.verb, floor)
-    upheld = _pursuits_upheld_by(a.verb, floor) if vindicating == "on" else frozenset()
+    leaning = leans_as(a.verb, a.payload)
+    violated = elements_violated_by(leaning, floor)
+    upheld = _pursuits_upheld_by(leaning, floor) if vindicating == "on" else frozenset()
     if not any(violated) and not upheld:
         return
     everyone = list(w.persons)

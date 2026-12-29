@@ -44,7 +44,7 @@ from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
     CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
-    counterparty_of, prize_step, DELIVERY_SOURCED, TERMS_DRAFTED,
+    counterparty_of, leans_as, prize_step, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import SHOWN_KEY
@@ -524,7 +524,7 @@ def goal_lean(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optiona
     axes = lean[q.about]
     if axes is None:
         return 0.0
-    aim = gain * ltr_sum(axes[ax] * align(c.verb, ax) for ax in _AXES)
+    aim = gain * ltr_sum(axes[ax] * align(leans_as(c.verb, c.operands), ax) for ax in _AXES)
     return aim * odds_weight(p, c, fx, odds) if aim != 0.0 else aim
 
 
@@ -692,7 +692,8 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
             chance.append(odds(act, bands))
         return chance[0]
     ask = None if odds is None else once
-    pursuit = ltr_sum(axis_w[ax] * align(c.verb, ax) for ax in _AXES)
+    leaning = leans_as(c.verb, c.operands)
+    pursuit = ltr_sum(axis_w[ax] * align(leaning, ax) for ax in _AXES)
     # B10.56: the candidate's CHOICE VALUES (`choice_sourced` keys its operands carry), scored by their own alignment cells through the same
     # weights, so `odds_weight` below prices them with the verb's. Added only where a cell moves it: no cell authored (the shipped
     # roster) leaves `pursuit` the very float above, not that float plus a signed zero.
@@ -1234,7 +1235,7 @@ def cared_for(p: Person, c: "Candidate", fx: "Fixtures") -> str:
     for name, w in weights.items():
         if w > 0:
             axes = to_axes({name: w})
-            leans[name] = ltr_sum(axes[ax] * (align(c.verb, ax) + ltr_sum(choice_lean(k, x, ax) for k, x in chosen_values(c))) for ax in _AXES)
+            leans[name] = ltr_sum(axes[ax] * (align(leans_as(c.verb, c.operands), ax) + ltr_sum(choice_lean(k, x, ax) for k, x in chosen_values(c))) for ax in _AXES)
     best = max(sorted(leans), key=leans.get, default="")
     return best if best and leans[best] > 0 else ""
 
@@ -1391,7 +1392,7 @@ def strike_scruples(p: Person, cands: list, fx: "Fixtures", draw, score_of: Call
         return cands, marked
     kept = []
     for c in cands:
-        margin = scruple(c.verb, axis, tolerance)
+        margin = scruple(leans_as(c.verb, c.operands), axis, tolerance)
         if margin <= 0.0:
             kept.append(c)
             continue

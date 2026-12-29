@@ -218,10 +218,10 @@ lanes:
           Backing an army never licenses burning the town; a marcher is offered and shown only sides heard.
           A town backs its holder unless its people's sides outweigh that; a crowd that backs a newcomer is not counted against them; a side is no membership; a crowd moves only on what it has heard, judged by its creed; it does not man the walls against the side it takes.
       - batch: v19 PLEA (2026-12-28)
-        added: 13
+        added: 15
         behaviour: >-
           A hungry town's petition says why it is hungry and what it asks; its lord grants (the paper named), refuses in writing or is silent, and the town holds which; a cause has its own ask, and a
-          seat that cannot grant is passed over; a broken harbour is told from too many mouths; a refused crowd may rise as an ignored one may; a petition is never both granted and refused; a lord is not asked to judge where the paper carries no wrong, and may open the case on the wrong it does carry; a plea of hunger falls when its town is fed; a lord heard to be held is pleaded past; one offer of peace answers every plea for that road; a grant whose cause stands a season on does not close the matter; an owed written answer is packed before an unasked paper; a refused offer reaches the town.
+          seat that cannot grant is passed over; a broken harbour is told from too many mouths; a refused crowd may rise as an ignored one may; a petition is never both granted and refused; a lord is not asked to judge where the paper carries no wrong, and may open the case on the wrong it does carry; a plea of hunger falls when its town is fed; a lord heard to be held is pleaded past; one offer of peace answers every plea for that road; a grant whose cause stands a season on does not close the matter; an owed written answer is packed before an unasked paper; a refused offer reaches the town; a written no to one who does not stand over carries none of defiance's leanings, and one to a superior still does.
   engine:
     base: 1017
     warrants: []

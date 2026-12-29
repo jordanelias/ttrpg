@@ -21,7 +21,7 @@ from typing import Any, Callable, Optional
 from ..data.content import gravity
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import asks, order_kinds
-from ..data.verbs import DOCKET_PETITION
+from ..data.verbs import DOCKET_PETITION, NO_DEFIANCE
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
@@ -64,7 +64,7 @@ from ..queries.person_q import (
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows, listed_wrong,
     BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
-    REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
+    REFUSING_ANSWERS, answered_writs, stands_over,                                                                          # v19 DECLINE
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
 )
 from ..data.goals import org_faction         # B21d.05: a seat's faction (`_duty_exempt`), the one rule
@@ -1002,6 +1002,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         cand_ops = {**cand_ops, TOPIC_OPERAND: _derive_operand(p, TOPIC_OPERAND, q, subject, fx)}
                     if subject in sent:
                         cand_ops = {**cand_ops, ISSUER_SEAT_KEY: sent[subject]}
+                        # v19 PLEA: a no to an offer from one who does not stand over him is no defiance. An order sent through a seat (a string here) is only ever written to one the seat
+                        # commands (`world_q.commands`), so whoever sent it stands over him; an offer names its maker (`(maker, paper, predicate)`)
+                        if verb in REFUSING_ANSWERS and isinstance(sent[subject], tuple) and not stands_over(p, sent[subject][0]):
+                            cand_ops = {**cand_ops, NO_DEFIANCE: True}
                     # `H-134`: the seat rides on the Candidate ONLY where it was chosen among several,
                     # under `VIA` -- not a cell operand, so `binding_of` drops it (the seat reaches the
                     # binding as `via=`), exactly as `said` is dropped; `pack_scenes` reads it onto
@@ -1065,9 +1069,10 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
     for rid, ask_id, ground, petitioner, seat, targets in pleas:
         targets = tuple(t for t in targets.split(",") if t)
         ask = by_id.get(ask_id)
+        no = {"subject": rid, "plea": rid, **({} if stands_over(p, petitioner) else {NO_DEFIANCE: True})}
         if ask is None:
             if may("evade / defy"):
-                out.append(Candidate("evade / defy", rid, {"subject": rid, "plea": rid}))
+                out.append(Candidate("evade / defy", rid, no))
             continue
         mark = {"plea": rid, "ask": ask.id}
         for verb in ask.acts:
