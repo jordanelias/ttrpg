@@ -219,7 +219,8 @@ def test_a_seat_is_offered_no_case_its_court_has_no_sentence_for():
         duke, fx = w.persons[DUKE], w.fixtures
         edge, = [t for t in duke.tenures if t.kind == "hold" and t.live]
         edge.object = "off_confessor"
-        duke.pursuits = {"stability": 1.0, "justice": 1.0}
+        duke.pursuits = {"stability": 1.0}
+        duke.pursuits["justice"] = 1.0       # a weighting of two, not a roster
         _holds(w, DUKE, PARTY, kind)
         q = Question("q:charge", "need", (PARTY,), PARTY, classes=((PARTY, "Accusable"),))
         said = [c.operands["said"].predicate for c in opening_set(duke, View(duke.id, [], fx.get("view_k"), q), q, fx) if c.verb == "open_case"]
@@ -233,7 +234,8 @@ def test_of_two_seats_only_the_one_whose_court_sentences_it_is_offered_the_case(
     duke, fx = w.persons[DUKE], w.fixtures
     edge, = [t for t in duke.tenures if t.kind == "hold" and t.live]
     duke.tenures.append(replace(edge, id=edge.id + ":church", object="off_confessor"))
-    duke.pursuits = {"stability": 1.0, "justice": 1.0}
+    duke.pursuits = {"stability": 1.0}
+    duke.pursuits["justice"] = 1.0
     _holds(w, DUKE, PARTY, "cover.assumed")
     q = Question("q:charge", "need", (PARTY,), PARTY, classes=((PARTY, "Accusable"),))
     seats = {c.operands.get(VIA) for c in opening_set(duke, View(duke.id, [], fx.get("view_k"), q), q, fx) if c.verb == "open_case"}
