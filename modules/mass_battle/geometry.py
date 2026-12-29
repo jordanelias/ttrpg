@@ -6,7 +6,7 @@ from engine.dice_engine import fmath
 from dataclasses import dataclass
 from modules.mass_battle.config import *
 
-__all__ = ['arrowhead_cells', 'line_cells', 'gapped_line_cells', 'column_cells', 'CELL_PATTERN_FN', 'footprint_for', 'oriented_pattern', 'octagon_angle', 'looks_at', 'nearest_point', 'TIE', '_support_along_vector', 'cell_speed', '_oriented', 'CELL_RADIUS', 'CellBody', 'cellbody_from', 'body_depth', 'reach_reaches', '_normalize_heading', '_rotate90', 'engaged_frontage', '_project_interval', '_merge_intervals', '_interval_union_length']
+__all__ = ['arrowhead_cells', 'line_cells', 'gapped_line_cells', 'column_cells', 'CELL_PATTERN_FN', 'footprint_for', 'oriented_pattern', 'octagon_angle', 'ahead_of', 'looks_at', 'nearest_point', 'TIE', '_support_along_vector', 'cell_speed', '_oriented', 'CELL_RADIUS', 'CellBody', 'cellbody_from', 'body_depth', 'reach_reaches', '_normalize_heading', '_rotate90', 'engaged_frontage', '_project_interval', '_merge_intervals', '_interval_union_length']
 
 # "The grid is nominal" (Jordan): the integer lattice lays out the starting formation and labels each cell `(orig_r, orig_c)`; after setup
 # no position, neighbour, contact, arc, exposure, range or speed is read through an integer. There is no cell snap: contact detection
@@ -158,10 +158,14 @@ def nearest_point(at, points):
     return near[0] if len(near) == 1 else (sum(p[0] for p in near) / len(near), sum(p[1] for p in near) / len(near))
 
 
+def ahead_of(at, by, facing):
+    """How far `by` lies ahead of `at` along `facing` (negative: behind)."""
+    return ((by[0] - at[0]) * facing[0] + (by[1] - at[1]) * facing[1]) / (fmath.hypot(facing[0], facing[1]) or 1.0)
+
+
 def looks_at(at, by, facing):
     """Whether a cell at `at` whose men look along `facing` has `by` in front of it: half a cell or more ahead, or within the octagon's front."""
-    ahead = ((by[0] - at[0]) * facing[0] + (by[1] - at[1]) * facing[1]) / (fmath.hypot(facing[0], facing[1]) or 1.0)
-    return ahead >= CELL_RADIUS - TIE or octagon_angle(by, at, facing)[0] == 'GREEN'
+    return ahead_of(at, by, facing) >= CELL_RADIUS - TIE or octagon_angle(by, at, facing)[0] == 'GREEN'
 
 
 def octagon_angle(attacker_pos, defender_pos, defender_facing_vec):

@@ -61,7 +61,7 @@ def _contact_axis(atom, pos, contact, enemy, enemy_cells):
 def ranks_behind(atom, engaged):
     """`{cell in contact: [(depth, men)]}`: the standing men behind each cell of `engaged` (every cell of `atom` in contact this tick), along the way
     that cell looks. A man backs one cell: who stands behind several of them is shared among them, so a second contact draws on the same men."""
-    pos, standing = atom.cell_positions(), {c: m for c, m in atom.cell_troops.items() if m > 0 and not atom.cell_broken(c)}
+    pos, standing = atom.cell_positions(), {c: atom.cell_troops[c] for c in atom.standing_cells()}
     front = [c for c in sorted(engaged) if c in pos and c in standing]
     out, looks = {c: [] for c in front}, {c: _normalize_heading(atom.cell_heading(c)) for c in front}
     for q, men in standing.items():
@@ -69,11 +69,9 @@ def ranks_behind(atom, engaged):
             continue
         backs, faces = [], atom.cell_heading(q)
         for c in front:
-            if not looks_at(pos[q], pos[c], faces):   # a man backs only whom he faces: the ranks behind a struck side help once they have turned too
-                continue
             (fr, fc), dr, dc = looks[c], pos[c][0] - pos[q][0], pos[c][1] - pos[q][1]
             depth = dr * fr + dc * fc
-            if depth >= BEHIND_LINE - TIE and abs(dc * fr - dr * fc) <= BEHIND_LINE + TIE:
+            if depth >= BEHIND_LINE - TIE and abs(dc * fr - dr * fc) <= BEHIND_LINE + TIE and looks_at(pos[q], pos[c], faces):   # a man backs only whom he faces: the ranks behind a struck side help once they have turned too
                 backs.append((c, depth))
         for c, depth in backs:
             out[c].append((depth, men / len(backs)))

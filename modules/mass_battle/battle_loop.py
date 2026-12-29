@@ -9,7 +9,7 @@ import math
 from engine.dice_engine import fmath
 from modules.mass_battle.core.state import judge_breaks
 from modules.mass_battle.geometry import CELL_RADIUS, TIE, nearest_point
-from modules.mass_battle.hierarchy.units import unit_conceded
+from modules.mass_battle.hierarchy.units import march_pace, unit_conceded
 from modules.mass_battle.percell import carry_fatigue
 
 
@@ -18,12 +18,6 @@ def _clash_drain():
     `MB_STAMINA_DRAIN`, "front-column stamina lost per clash it fights": the same quantity [ASSUMPTION: basis, that comment]). B31 re-points THIS line."""
     from modules.mass_battle.orchestration import MB_STAMINA_DRAIN
     return MB_STAMINA_DRAIN
-
-
-def _chase_pace(atom):
-    """Cells a tick a body covers when it runs or follows: foot one, horse `MB_CAVALRY_SPEED_MULT` times that (the one march pace, `ED-MB-0166` A5)."""
-    from modules.mass_battle.orchestration import MB_CAVALRY_SPEED_MULT, is_mounted
-    return MB_CAVALRY_SPEED_MULT if is_mounted(atom.troop_type) else 1.0
 
 
 def _run(unit_a, unit_b, t):
@@ -36,7 +30,7 @@ def _run(unit_a, unit_b, t):
         for u in army.units:
             if not (u.routed and u.present):
                 continue
-            pace = _chase_pace(u)
+            pace = march_pace(u)
             if not hasattr(u, '_node_pos'):
                 u.want(-u.advance_dir * pace, 0)
                 continue
@@ -46,9 +40,7 @@ def _run(unit_a, unit_b, t):
             ways, taken = _ways_out(u, pace, foes, bodies)
             fates.append((army, u, ways, taken, {c for c in taken if not _touched(u.cell_positions()[c], takers)}))
     for army, u, ways, taken, spared_none in fates:
-        u.halted_cells = set()
-        u._node_pending_proposal = {c: (r, k, r + ways[c][0], k + ways[c][1]) for c, (r, k) in u.cell_positions().items() if c not in taken}
-        u._node_pending_target_centroid, u._node_pending_discipline = None, u.eff_discipline
+        u.want_cells({c: w for c, w in ways.items() if c not in taken})
         if taken:
             men, before = sum(u.cell_troops.get(c, 0.0) for c in taken), army.hp
             alive = sum(u.cell_troops.get(c, 0.0) for c in taken if c not in spared_none)
@@ -71,9 +63,10 @@ def _ways_out(u, pace, foes, bodies):
     pos, D = u.cell_positions(), 2.0 * CELL_RADIUS
     mid, stuck, ways, taken = u.centroid(), set(), {}, set()
 
-    def way(c):
+    aim = {}   # {cell: his ways out, best first}: read off the enemy alone, so once
+
+    def ways_of(c):
         (r, k) = pos[c]
-        near = [(b[0] - r, b[1] - k) for b in (*bodies, *(pos[x] for x in stuck if x != c)) if abs(b[0] - r) < D + pace and abs(b[1] - k) < D + pace]
         e = min(((r - f[0], k - f[1]) for f in foes), key=lambda q: q[0] * q[0] + q[1] * q[1], default=None)
         tries = []
         for turn in range(5):                                             # eighths of a circle off the straight way back
@@ -83,7 +76,14 @@ def _ways_out(u, pace, foes, bodies):
                 if off >= -TIE:
                     # [canonical: epsilon: float noise is no preference between two ways]
                     tries.append((turn, -round(off, 6), -round(x * (r - mid[0]) + y * (k - mid[1]), 6), x, y))
-        for _t, _o, _m, x, y in sorted(tries):
+        return sorted(tries)
+
+    def way(c):
+        (r, k) = pos[c]
+        near = [(b[0] - r, b[1] - k) for b in (*bodies, *(pos[x] for x in stuck if x != c)) if abs(b[0] - r) < D + pace and abs(b[1] - k) < D + pace]
+        if c not in aim:
+            aim[c] = ways_of(c)
+        for _t, _o, _m, x, y in aim[c]:
             along = [(dr * x + dk * y, abs(dr * y - dk * x), fmath.hypot(dr - pace * x, dk - pace * y)) for dr, dk in near]
             if all(f <= TIE or (end >= D - TIE and (f >= pace or aside >= D - TIE)) for f, aside, end in along):
                 return pace * x, pace * y
@@ -115,7 +115,7 @@ def _touched(at, foes):
 def _follows(chaser, runner):
     """Whether there is still a fleeing enemy for `chaser` to follow (`ED-MB-0170`): the runner is still routed, still has men, is still on the field
     and is no faster than its chaser."""
-    if not runner.routed or runner.cur_troops <= 0 or _chase_pace(runner) > _chase_pace(chaser):
+    if not runner.routed or runner.cur_troops <= 0 or march_pace(runner) > march_pace(chaser):
         return False
     from modules.mass_battle.orchestration import BATTLEFIELD_SIZE
     row, col = runner.centroid()
@@ -174,7 +174,7 @@ def chase_step(unit_a, unit_b, t, chasing):
                     continue
                 entry = chasing.setdefault((id(atom), id(broken)), [atom, broken, 0, side, slot])
             entry[2] += 1
-            atom.want(-entry[1].advance_dir * _chase_pace(entry[1]), 0)   # the way the runner flees
+            atom.want(-entry[1].advance_dir * march_pace(entry[1]), 0)   # the way the runner flees
             dmg = pursuit_damage(me, atom, foe, tick=t, target=entry[1])
             if dmg <= 0:
                 continue
@@ -187,15 +187,16 @@ def chase_step(unit_a, unit_b, t, chasing):
     _run(unit_a, unit_b, t)
 
 
-def _face_point(atom, foes):
+def _face_point(atom, foes, at):
     """The point a unit is ordered to turn its front toward: the enemy LINE it is up against, not one unit in it. Each of its cells finds the nearest
     standing enemy; the mean of those bearings, laid off from the unit's own centroid. An order that names one enemy unit names the line.
-    A unit not yet fighting looks to the enemies who are free to strike it, if any are, before those its friends hold already."""
+    A unit not yet fighting looks to the enemies who are free to strike it, if any are, before those its friends hold already.
+    `at` is where every unit's cells stand, read once for all."""
     ordered = atom.order_target_idx is not None or atom.target_condition not in (None, 'nearest')
     standing = [atom.target_atom] if ordered else [x for x in foes if x.present and not x.routed]
     free = [] if atom.halted_cells else [x for x in standing if not x.halted_cells]
-    line = [p for x in free or standing for p in x.cells()] or atom.target_atom.cells()
-    mine, (r, c) = atom.cells(), atom.centroid()
+    line = [p for x in free or standing for p in at[id(x)]] or at[id(atom.target_atom)]
+    mine, (r, c) = at[id(atom)], atom.centroid()
     near = [nearest_point(p, line) for p in mine]
     return (r + sum(q[0] - p[0] for p, q in zip(mine, near)) / len(mine), c + sum(q[1] - p[1] for p, q in zip(mine, near)) / len(mine))
 
@@ -312,7 +313,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         for atom in unit_a.units + unit_b.units:
             if atom.target_atom:
                 cached_centroids[id(atom)] = atom.target_atom.centroid()
-        faces_to = {id(atom): _face_point(atom, foe.units) for own, foe in ((unit_a, unit_b), (unit_b, unit_a)) for atom in own.units if atom.target_atom and atom.present}   # which way each turns, read with the centroids: before anyone moves
+        at = {id(x): x.cells() for army in (unit_a, unit_b) for x in army.units}
+        faces_to = {id(atom): _face_point(atom, foe.units, at) for own, foe in ((unit_a, unit_b), (unit_b, unit_a)) for atom in own.units if atom.target_atom and atom.present}   # which way each turns, read with the centroids: before anyone moves
 
         # [Stage C] Escort / formation-relative positioning ("hold position in front of the marching
         # archers"). A screening subunit (escort_of set) has no enemy target yet, so it is not in

@@ -22,12 +22,6 @@ def _rout_resilience(atom):
     return 0.5 * disc + 0.5 * mor
 
 
-def _break_point(atom, of):
-    """[ED-MB-0031, Jordan 2026-07-23: routs at 15% (early) to 30% (upper).] One drawn break-point in the
-    [ROUT_ONSET_FRAC, ROUT_CAP_FRAC] casualty band, skewed by `_rout_resilience`, on a key of its own (`Unit.break_u`); `of` names what it is for."""
-    return ROUT_ONSET_FRAC + (ROUT_CAP_FRAC - ROUT_ONSET_FRAC) * atom.break_u(of) ** (1.0 / (0.5 + _rout_resilience(atom)))
-
-
 def _break_of_losses(atom):
     """Losses break a column and a unit (ED-MB-0031): each column of `atom` draws its own point once and all its cells
     give way when the share of its men lost crosses it; the unit draws its own and routs when its losses cross that."""
@@ -40,13 +34,13 @@ def _break_of_losses(atom):
             continue
         point = atom.column_breakpoint.get(col)
         if point is None:
-            point = atom.column_breakpoint[col] = _break_point(atom, f'column|{col}')
+            point = atom.column_breakpoint[col] = atom.break_point(f'column|{col}', _rout_resilience(atom))
         if 1.0 - live[col] / start[col] >= point:
             for cid in atom.cell_start_troops:
                 if cid[1] == col and atom.cell_troops.get(cid, 0.0) > 0 and not atom.cell_broken(cid):
                     atom.break_cell(cid)
     if atom.rout_breakpoint is None:
-        atom.rout_breakpoint = _break_point(atom, 'unit')
+        atom.rout_breakpoint = atom.break_point('unit', _rout_resilience(atom))
     return 1.0 - atom.cohesion >= atom.rout_breakpoint
 
 

@@ -108,26 +108,27 @@ __all__ = ['Unit', 'Army', 'Order', 'Officer', 'link_span', 'clamp_command', 'co
 # CELL_RADIUS (0.5, the body circle) is owned by geometry.py and arrives by the star import above.
 
 
-def _cell_heading(atom, cid):
-    """The heading a cell's body faces -- the SAME expression resolve_toi_and_commit._flat uses for its _ToiCell.facing,
-    so the contact predicate and the collision step build identical bodies for the same cell and position and agree
-    on the touch surface exactly. `Unit.cell_heading`: the unit's front, with the cell's own turn from it on the field path. NOT get_cell_facing: the MB_FACING_ROUT away-facing flip
-    is a targeting/reach-adjudication concern, deliberately NOT applied to the physical body (a fleeing body still
-    occupies its circle)."""
-    return atom.cell_heading(cid)
-
-
 def cell_bodies_for(atom, reach_front, floats=None):
     """One CellBody per cell of `atom`, aligned index-for-index with atom.cells_float() (both iterate _oriented(atom)
     order, so zip() pairs each float centre with its own body). The body is the circle of radius CELL_RADIUS; heading =
-    the cell's facing (_cell_heading); reach_front = the atom's melee reach, passed in by the caller (reach_for(troop_type))
+    the cell's facing (`Unit.cell_heading`, not `get_cell_facing`: a fleeing body still occupies its circle); reach_front = the atom's melee reach, passed in by the caller (reach_for(troop_type))
     so contact and collision feed the identical value. `floats` is `atom.cells_float()` when the caller holds it already.
     Pure/deterministic; no mutation of atom."""
     bodies = []
     for cid, (r, c) in zip(atom.cell_ids(), atom.cells_float() if floats is None else floats):
-        fv = _cell_heading(atom, cid)
+        fv = atom.cell_heading(cid)
         bodies.append(cellbody_from(float(r), float(c), (float(fv[0]), float(fv[1])), reach_front=reach_front))
     return bodies
+
+
+def _more_aside(at, point):
+    """Whether `point` lies more to the side of `at` than ahead of it or behind, on the field's own axes (armies are drawn up along its columns)."""
+    return abs(point[1] - at[1]) >= abs(point[0] - at[0])
+
+
+def march_pace(atom):
+    """Cells a tick a body covers: foot one, horse `MB_CAVALRY_SPEED_MULT` times that (the one march pace, `ED-MB-0166` A5)."""
+    return MB_CAVALRY_SPEED_MULT if is_mounted(atom.troop_type) else 1.0
 
 
 def _turned(v, a):
@@ -1353,7 +1354,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             if _my and (max(_my) < _emin or min(_my) > _emax):
                 _ar, _ac = self._node_anchor
                 _er, _ec = min(enemy_cells, key=lambda e: (e[0] - _ar) ** 2 + (e[1] - _ac) ** 2)
-                if abs(_ec - _ac) >= abs(_er - _ar):
+                if _more_aside((_ar, _ac), (_er, _ec)):
                     return _er, _ec
         return None
 
@@ -1644,7 +1645,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 _siblings = getattr(getattr(self, '_unit', None), 'units', None)
                 if self.escort_of is not None:
                     goal_c = target_centroid[1]
-                elif _siblings is not None and len(_siblings) > 1 and (self.halted_cells or abs(target_centroid[1] - ac) < abs(target_centroid[0] - ar)):
+                elif _siblings is not None and len(_siblings) > 1 and (self.halted_cells or not _more_aside((ar, ac), target_centroid)):
                     goal_c = self._held_col   # until its enemy lies more to its side than ahead: then it goes for him, or it would stand level with him and never close
                 else:
                     goal_c = (face_to or target_centroid)[1]
@@ -1754,17 +1755,15 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 # resolve_toi_and_commit for the exact continuous-collision solve and commit.
                 proposal[cid] = (cr, cc, nr, nc)
             else:
-                self._commit_cell_position(cid, nr, nc, target_centroid, discipline)
+                self._commit_cell_position(cid, nr, nc)
         if toi_deferred:
             self._node_pending_proposal = proposal
             self._node_pending_front = ordered
-            self._node_pending_target_centroid = target_centroid
-            self._node_pending_discipline = discipline
         else:
             self._node_anchor = (nar, nac)
             self.settle_front(ordered)
 
-    def _commit_cell_position(self, cid, nr, nc, target_centroid, discipline):
+    def _commit_cell_position(self, cid, nr, nc):
         """[TOI refactor, factored out of _node_advance] Write one cell's FINAL (post-standoff, if
         any) position; its unit's front is read off the positions afterwards (`settle_front`). Called either immediately (legacy /
         no-clamp paths, from _node_advance itself) or once per cell from resolve_toi_and_commit after
@@ -1804,9 +1803,12 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         chase and a flight stop at a body in the way like any march, and two chasers on one runner do not carry it twice as far."""
         if not hasattr(self, '_node_pos'):
             return self.translate(dr, dc)
+        self.want_cells(dict.fromkeys(self.cell_positions(), (dr, dc)))
+
+    def want_cells(self, steps):
+        """Each cell of `steps` (`{cell id: (dr, dc)}`) asks to go its own step this tick; one not named asks nothing."""
         self.halted_cells = set()
-        self._node_pending_proposal = {cid: (r, c, r + dr, c + dc) for cid, (r, c) in self.cell_positions().items()}
-        self._node_pending_target_centroid, self._node_pending_discipline = None, self.eff_discipline
+        self._node_pending_proposal = {cid: (r, c, r + steps[cid][0], c + steps[cid][1]) for cid, (r, c) in self.cell_positions().items() if cid in steps}
 
     def translate(self, dr, dc):
         """B20.09: the whole unit moved `(dr, dc)` as it stands, every cell by the same step, nothing else changed (its facing, its files, its troops and
@@ -2084,13 +2086,21 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 # skew toward the CAP as the body's discipline rises: a steadier body's cells hold
                 # longer before giving, mirroring _rout_resilience's treatment one scale up.
                 _d = max(0.0, min(1.0, self.eff_discipline / 6.0))  # [canonical: mass_battle_v30.md §B.2 — Discipline 1-6]
-                bp = ROUT_ONSET_FRAC + (ROUT_CAP_FRAC - ROUT_ONSET_FRAC) * (self.break_u(f'cell|{cid[0]},{cid[1]}') ** (1.0 / (0.5 + _d)))
+                bp = self.break_point(f'cell|{cid[0]},{cid[1]}', _d)
                 self.cell_breakpoint[cid] = bp
             lost = self.cell_felled.get(cid, 0.0) / start   # men FELLED, not men gone: a cell that passes men forward has not been cut down
             if lost >= bp:
                 self.break_cell(cid)   # body-wide paths still go through erode_morale
                 broke += 1
         return broke
+
+    def break_point(self, of, resilience):
+        """One break-point drawn in the [ROUT_ONSET_FRAC, ROUT_CAP_FRAC] casualty band, skewed toward its cap by `resilience` (0..1); `of` names what it is for."""
+        return ROUT_ONSET_FRAC + (ROUT_CAP_FRAC - ROUT_ONSET_FRAC) * self.break_u(of) ** (1.0 / (0.5 + resilience))
+
+    def standing_cells(self):
+        """The cells with men in them that have not broken."""
+        return [c for c, men in self.cell_troops.items() if men > 0 and not self.cell_broken(c)]
 
     def break_u(self, of):
         """The uniform behind one break-point of this unit (`of`: a cell, a column or the unit), on its own key, so it does not hang on which army is asked first."""
@@ -2136,7 +2146,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         """A unit is gone when it has no men left, or all its columns are (no cell with men still stands)."""
         if self.troop_total() <= 0:
             return True
-        return bool(self.cell_morale) and not any(men > 0 and not self.cell_broken(cid) for cid, men in self.cell_troops.items())
+        return bool(self.cell_morale) and not self.standing_cells()
 
     def get_cell_facing(self, orig_r, orig_c):
         """Return the facing vector for a cell. Defaults to advance_dir if never moved."""
@@ -2161,14 +2171,12 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
 
 
 class _ToiCell:
-    """[TOI refactor] One cell's position/reach/facing data for one tick's resolve. A plain named-attribute holder rather than a
-    positional tuple/list, so field access reads clearly (ea.reach, not ea[6])."""
-    __slots__ = ('atom', 'cid', 'sr', 'sc', 'pr', 'pc', 'reach', 'facing', 'movable')
+    """[TOI refactor] One cell's path for one tick's resolve: where it stands and where it wants to be."""
+    __slots__ = ('atom', 'cid', 'sr', 'sc', 'pr', 'pc', 'movable')
 
-    def __init__(self, atom, cid, sr, sc, pr, pc, reach, facing, movable):
+    def __init__(self, atom, cid, sr, sc, pr, pc, movable):
         self.atom = atom; self.cid = cid
         self.sr = sr; self.sc = sc; self.pr = pr; self.pc = pc
-        self.reach = reach; self.facing = facing
         self.movable = movable
 
 
@@ -2419,7 +2427,12 @@ def turn_to_face_aggressors(unit_a, unit_b):
         if items[i][2] != items[j][2]:
             near.setdefault(i, []).append(j)
             near.setdefault(j, []).append(i)
-    turned, was = 0, {id(it[0]): dict(it[0].cell_turn) for it in items}   # every man reads the others as the tick left them
+    # every man reads the others as the tick left them: `leaders`, the men of his unit who have turned off its front; `rate`, his unit's most a tick
+    turned, leaders, rate = 0, {}, {}
+    for atom in {id(it[0]): it[0] for it in items}.values():
+        leaders[id(atom)] = [(_turned(atom.front(), turn), atom._node_pos[q], turn) for q, turn in atom.cell_turn.items()
+                             if abs(turn) > math.pi / 4 and q in atom._node_pos and atom.cell_troops.get(q, 0.0) > 0]
+        rate[id(atom)] = atom.turn_rate(carry_factors_of(atom.troop_type, atom.in_hand)[1] * march_pace(atom))
     for i, (atom, cid, _side, p) in enumerate(items):
         want, js = 0.0, near.get(i)          # nobody near: back to the unit's front
         cur = atom.cell_turn.get(cid, 0.0)
@@ -2433,15 +2446,13 @@ def turn_to_face_aggressors(unit_a, unit_b):
                 continue
             want = _turn_between(atom.front(), (dr, dc))
         else:                                # behind a man who has turned off the front: he turns after him, rank after rank
-            for q, turn in was[id(atom)].items():
-                if abs(turn) > math.pi / 4 and q in atom._node_pos and atom.cell_troops.get(q, 0.0) > 0:
-                    (fr, fc), (r, c) = _turned(atom.front(), turn), atom._node_pos[q]
-                    # [JUSTIFIED: geometry: the man next before him, one pitch ahead give or take half, aside by no more than half a man past his own]
-                    if 0.5 < (r - p[0]) * fr + (c - p[1]) * fc < 1.5 and abs((c - p[1]) * fr - (r - p[0]) * fc) < 0.75:
-                        want = turn
+            for (fr, fc), (r, c), turn in leaders[id(atom)]:
+                # [JUSTIFIED: geometry: the man next before him, one pitch ahead give or take half, aside by no more than half a man past his own]
+                if 0.5 < (r - p[0]) * fr + (c - p[1]) * fc < 1.5 and abs((c - p[1]) * fr - (r - p[0]) * fc) < 0.75:
+                    want = turn
         if want == cur:
             continue
-        most = atom.turn_rate(carry_factors_of(atom.troop_type, atom.in_hand)[1] * (MB_CAVALRY_SPEED_MULT if is_mounted(atom.troop_type) else 1.0))
+        most = rate[id(atom)]
         by = _turn_between(look, _turned(atom.front(), want))
         atom.cell_turn[cid] = _turn_between(atom.front(), _turned(look, max(-most, min(most, by))))
         turned += 1
@@ -2467,18 +2478,15 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
         out = []
         for atom in atoms:
             prop = getattr(atom, '_node_pending_proposal', None)
-            reach = reach_for(atom.troop_type, atom.in_hand)
             if prop:
                 for cid, (sr, sc, pr, pc) in prop.items():
-                    facing = atom.cell_heading(cid)
-                    out.append(_ToiCell(atom, cid, sr, sc, pr, pc, reach, facing, movable=True))
+                    out.append(_ToiCell(atom, cid, sr, sc, pr, pc, movable=True))
             else:
                 # Static this tick (no target yet / reserve / delayed) -- current true position is a
                 # fixed obstacle for the other side; never capped or committed itself.
                 ids = [(o_r, o_c) for o_r, o_c, _, _ in _oriented(atom)]
                 for cid, (r, c) in zip(ids, atom.cells_float()):
-                    facing = atom.cell_heading(cid)
-                    out.append(_ToiCell(atom, cid, r, c, r, c, reach, facing, movable=False))
+                    out.append(_ToiCell(atom, cid, r, c, r, c, movable=False))
         return out
 
     cells_a = _flat(a for a in all_atoms_a if a.present)   # a unit with no men left is no body: it stops nobody
@@ -2489,15 +2497,12 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
             if not e.movable or e.cid in e.atom.halted_cells:
                 continue
             final_r, final_c = finals[id(e)]
-            e.atom._commit_cell_position(e.cid, final_r, final_c, e.atom._node_pending_target_centroid,
-                                          e.atom._node_pending_discipline)
+            e.atom._commit_cell_position(e.cid, final_r, final_c)
     for atom in list(all_atoms_a) + list(all_atoms_b):
         prop = getattr(atom, '_node_pending_proposal', None)
         if not prop:
             continue
         del atom._node_pending_proposal
-        del atom._node_pending_target_centroid
-        del atom._node_pending_discipline
     for atom in list(all_atoms_a) + list(all_atoms_b):   # both sides stand where they will fight: read every front off it
         if getattr(atom, '_node_pos', None):
             atom.settle_front(atom.__dict__.pop('_node_pending_front', atom.front()))
