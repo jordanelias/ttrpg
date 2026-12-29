@@ -207,25 +207,36 @@ def test_a_sworn_man_who_obeys_has_answered():
     assert "compliance.given" in said and "compliance.withheld" not in said, said
 
 
-def test_a_town_under_siege_calls_for_the_man_who_holds_its_army():
-    """ORDERS `muster`: the King, who has heard his duchess's town is besieged, is offered to order her (she holds Hafenmark's army) there; the paper says `muster`, she comes, and he learns it."""
+def test_a_town_under_siege_calls_his_commanders_to_muster():
+    """ORDERS `muster`: the King, who has heard a town of his is besieged, is offered to tell the commander of a house's army to muster: no place, no march. The paper says `muster`; the raising is offered to him;
+    when he raises men the King learns it."""
+    from ..data.matrix import Step
     from ..decision import opening_set
+    from ..seam.contest import Resolution
     from ..state.carriers import View
-    from .test_besieging import DUKE_SEAT, DUCHESS, HAF_TOWN, KING, KING_SEAT, _besiege, _world as war
+    from .test_besieging import CROWN_TOWN, DUCHESS, DUCHESS_SEAT, KING, KING_SEAT, _besiege, _world as war
+    MARSHAL = "p_npc_070"      # holds the Lowenritter's army; the King commands him
     w, d = war()
-    w.rungs[w.offices[DUKE_SEAT].rung].stores["grain"] = 100000          # the besiegers are fed
-    assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
-    king = w.persons[KING]
-    got = [c for q in world_q.questions_for(w, king) for c in opening_set(king, View(KING, [], w.fixtures.get("view_k"), q), q, w.fixtures)
-           if c.verb == "dispatch" and c.subject == DUCHESS]
-    assert any(c.operands.get("deed") == "muster" and c.operands.get("dest") == HAF_TOWN for c in got), [c.operands for c in got]
-    out = _resolve(w, d, Act(id="mu1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": DUCHESS, "dest": HAF_TOWN, "deed": "muster"}))
+    w.rungs[w.offices[DUCHESS_SEAT].rung].stores["grain"] = 100000          # the besiegers are fed
+    assert "siege.pressed" in _besiege(w, d, DUCHESS, DUCHESS_SEAT, CROWN_TOWN)
+    def offered(pid, verb):
+        p = w.persons[pid]
+        return [c for q in world_q.questions_for(w, p) for c in opening_set(p, View(pid, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == verb]
+    got = [c.operands for c in offered(KING, "dispatch") if c.subject == MARSHAL and c.operands.get("deed") == "muster"]
+    assert got and not any("dest" in o for o in got), got
+    _witnessed(w, d, _resolve(w, d, Act(id="mu1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": MARSHAL, "deed": "muster"})))
+    assert w.records["rec:mu1"].subject_matter["order"] == "muster" and w.records["rec:mu1"].subject_matter["at"] is None
+    _answer(w, d, "comply", "rec:mu1", who=MARSHAL)
+    raising = offered(MARSHAL, "recruit")
+    assert raising, "the raising is offered to him"
+    act = Act(id="mu2", actor=MARSHAL, verb="recruit", via=w.offices and next(t.object for t in w.persons[MARSHAL].tenures if t.kind == "hold" and t.live and t.object in w.offices), payload=dict(raising[0].operands))
+    w.step, w.frozen = Step.RESOLVE, False          # the levy is drawn: planted at Success, this file reads its plumbing
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
+    w.log.extend(out)
+    d.act_of.update({e.id: act for e in out})       # as `resolve` notes it for WITNESS
     _witnessed(w, d, out)
-    assert w.records["rec:mu1"].subject_matter["order"] == "muster"
-    _answer(w, d, "comply", "rec:mu1", who=DUCHESS)
-    d.witness(mint_token(w, WriteClass.INTERIOR), roads_end(w, d))
-    assert _place(w, DUCHESS) == HAF_TOWN and any(c.subject == DUCHESS and c.predicate == "travel.moved" for c in w.persons[KING].ledger)
-
+    assert [e.kind for e in out] == ["army.recruited"], [e.kind for e in out]
+    assert any(c.predicate == "army.recruited" for c in w.persons[KING].ledger), [(c.subject, c.predicate) for c in w.persons[KING].ledger][-6:]
 
 def test_a_sitting_he_has_heard_of_calls_for_his_man():
     """ORDERS `attend`: a court to come at a place in the seat's purview, that the Duke has heard of, is an errand for a man it has not called: the order names the venue and says `attend`."""

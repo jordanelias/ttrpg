@@ -80,9 +80,10 @@ _DISPOSAL_KINDS = frozenset(DISPOSAL_EVENTS.values())
 
 CITABLE_OCCASION = "citable"     # `world_q.OCCASION_TERMS`: the claims and papers a speech on the matter could file
 _ERRAND_VERBS = frozenset(OCCASION_ANSWERS.get("errand", {}).get("answered_by", ()))      # the verbs an errand is answered by (`rosters.yaml: occasion_answers`)
-_DUTY_ORDERS = ("muster", "attend")  # ORDERS: the deeds a `duty_at` stamp names -- the army's holder to a besieged town; a man to a sitting
+_MUSTER_ORDER = "muster"            # ORDERS: a commander told to call men together (`muster_at` stamps); no place, no march
+_DUTY_ORDERS = ("attend",)          # ORDERS: the deed a `duty_at` stamp names -- a man to a sitting
 _MEND_ORDER = "mend"               # v19 FIELDS: and for a place whose harbour he knows was damaged; the other three have no producer here
-if not {_MEND_ORDER, *_DUTY_ORDERS} <= {o.id for o in order_kinds()}:
+if not {_MEND_ORDER, _MUSTER_ORDER, *_DUTY_ORDERS} <= {o.id for o in order_kinds()}:
     raise Unspecified(f"`order_kinds.yaml` has no {_MEND_ORDER!r}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
 CHARGE_CONJUNCT = "charge"       # the `requires_typed` conjunct name (`verb_table.yaml`) whose `said` is the wrong he holds, not the newest thing about the man
 
@@ -323,7 +324,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             errand_at.setdefault((man, seat), place)
         elif name == "mend_at":
             worn.add(stamp)
-    errand_men = {man for man, _ in errand_at}
+    musters = {tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "muster_at"}      # ORDERS: (commander, seat)
+    errand_men = {man for man, _ in errand_at} | {man for man, _ in musters}
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
             continue
@@ -820,8 +822,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place in need that prompted it (the first by stamp order where the man has several)
                 # an errand's man is ordered only by the seat the errand is for, so no other seat of his sends him with no place
                 bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)), worn, duties)) for st, ops in bagged
-                          if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at]
-                bagged = [(st, ops) for st, ops in bagged if ops.get("dest")]     # ORDERS: an order says what it orders; one with no place and no deed is not drawn
+                          if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at or (ops.get("subject"), st) in musters]
+                bagged += [(st, {**ops, "deed": _MUSTER_ORDER}) for st, ops in bagged if (ops.get("subject"), st) in musters]
+                bagged = [(st, {k: v for k, v in ops.items() if k != "dest" or ops.get("deed") != _MUSTER_ORDER}) for st, ops in bagged if ops.get("dest") or ops.get("deed") == _MUSTER_ORDER]     # ORDERS: an order says what it orders; one with no place and no deed is not drawn
             if hearings and row.referent_class == PARTY_CLASS:      # HEAR/2: only through a seat that may hear him, and on the paper before it (`world_q.hearings_before`)
                 bagged = [(st, {**ops, HEARING_KEY: hearings[(subject, st)], **({BROUGHT_KEY: True} if relied else {})}) for st, ops in bagged if (subject, st) in hearings]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)

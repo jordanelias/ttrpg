@@ -62,7 +62,7 @@ def _eff_dispatch(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     delete this effect, and the order is the emission alone it was]."""
     d = a.payload if isinstance(a.payload, dict) else {}
     man = subject_of(a)
-    kind = {"order": d.get("deed") or "go"} if d.get("dest") else {}      # ORDERS: the order's kind, on the paper (`order_kinds.yaml`'s ids)
+    kind = {"order": d.get("deed") or "go"} if d.get("dest") or d.get("deed") else {}      # ORDERS: the order's kind, on the paper (`order_kinds.yaml`'s ids)
     return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, **kind}, _seat_rung(w, a))
 
 
