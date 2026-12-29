@@ -344,6 +344,8 @@ DEFAULT_FIXTURES = Fixtures(
     # v17 M.C: they are the MEETINGS AND FIGHTS he may start (R11).
     # [JUSTIFIED: engine/season/hole_register.yaml H-10 -- *the SCENE budget as an integer of the ruled band ~5*; #353 §26.3 gives the band, Jordan's 2026-09-02 ruling the unit, and a band is not an integer]
     scene_budget=5,
+    # [JUSTIFIED: engine/season/hole_register.yaml H-10 -- ED-SC-0104 (3): five small meetings a season, counted apart from the five; Jordan to correct]
+    small_meetings=5,                  # v19 FREE WORDS: meetings with nothing marked `scene` in them
     # v17 M.C: THE WRITTEN PIECES ONE PERSON MAY SEND IN A SEASON (Jordan, R1, R2: five). An order and the first reply to someone are not among them.
     # [JUSTIFIED: engine/season/hole_register.yaml H-2322 -- R2 gives five, and says it is a cap on paperwork, so it is injected and swept 2 / 5 (SHIPPED) / 9]
     written_budget=5,                  # `H-2322`, swept 2 / 5 (SHIPPED) / 9

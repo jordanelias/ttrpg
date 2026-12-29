@@ -37,14 +37,14 @@ from engine.dice_engine import fmath
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
-from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
+from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
     CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
-    counterparty_of, prize_step, DELIVERY_SOURCED, TERMS_DRAFTED,
+    counterparty_of, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import SHOWN_KEY
@@ -1535,7 +1535,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
 
     `allow` (`decision/budget.py::Allowance`) says what he may still do and how each act would reach. What a candidate costs is read off `data/days.py::Reach` and nowhere else:
 
-      * a MEETING OR FIGHT is one of the five he may start; what else he would do with the same person joins it, up to `interactions_per_scene` slots (R11, X1);
+      * a MEETING with something marked `scene` in it (a fight among them) is one of the five he may start, any other one of his five small ones (v19 FREE WORDS); what else he would do with the same person joins it, up to `interactions_per_scene` slots (R11, X1);
       * a WRITTEN PIECE is one of his five and takes no days; an order and a first reply spend neither (R13, X5, X21);
       * a JOURNEY takes the days of its road, runs on into the next season where it must, and is the last thing he does in the stretch, but for what he does at a court he rode to and will be at in time: what else is at its far end he does not know yet;
       * a SMALL THING said or asked joins a meeting with that person, or else A DAY ABOUT THE PLACE he is in, which holds as many as a meeting does, to whoever is there (M.D9);
@@ -1603,7 +1603,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             groups.setdefault(c.subject or "", []).append(c)
         ranked = [c for g in groups.values() for c in g]
 
-    left = {MET: int(allow), WROTE: allow.wrote}
+    left = allow.left()
     day, held, scenes, ordered, away = allow.day, allow.held, [], set(), allow.away
     joins: dict = {}                     # whom he meets, or the one sitting -> the scene that has it
     packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
@@ -1649,6 +1649,10 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if sc is not None and sc.beside and not r.beside:
             sc = None                    # what his work does not let him do is no part of a meeting beside it
         if sc is not None and sc.slots + need <= width:
+            # v19 FREE WORDS: a marked act joining a small meeting makes it a scene, if he has one left
+            turns = r.form == MET and VERB_TABLE[c.verb].scene and not any(VERB_TABLE[x.verb].scene for x in sc.lead)
+            if turns and left[MET] <= 0:
+                continue
             longer = max(0, r.days - sc.days)
             after = [x for x in scenes[scenes.index(sc) + 1:] if x.days]
             if longer and (sc.at + r.days - 1 > allow.end or any(
@@ -1656,6 +1660,9 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 continue                 # to stay on for it would push out what he ranked above it
             for x in after:
                 x.at += longer
+            if turns:
+                left[MET] -= 1
+                left[TALK] += 1
             sc.acts.append(act(c, r.form, None if sc.acts[0].form == SMALL else sc.lead[-1]))      # among people met in passing one thing hangs on no other
             sc.lead.append(c)
             sc.days += longer
@@ -1663,8 +1670,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             held += longer if held >= sc.at else 0
             packed.add(chance)
             continue
-        spends = WROTE if r.form == DRAFT else r.form
-        if spends in left and left[spends] <= 0 or r.calls and left[MET] <= 0:
+        spend = spends_form(r.form, c.verb)
+        if spend in left and left[spend] <= 0 or r.calls and left[MET] <= 0:
             continue
         if r.form == ORDER and leans is not None and (c.verb, c.subject) in ordered:
             continue
@@ -1695,8 +1702,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         packed.add(chance)
         if r.form == REPLY:
             answered.add((r.other, c.subject))
-        if spends in left:
-            left[spends] -= 1
+        if spend in left:
+            left[spend] -= 1
         if r.calls:
             left[MET] -= 1
         if r.form == ORDER:
