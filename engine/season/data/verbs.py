@@ -814,7 +814,7 @@ def _record_kinds_answered(row: "VerbRow") -> Optional[frozenset]:
     if row.requires_typed is None:
         return frozenset()
     req = row.requires_typed.requirement
-    return frozenset(c.kind for c in (req.clauses if isinstance(req, AllOf) else (req,))
+    return frozenset(c.kind.split("|")[0] for c in (req.clauses if isinstance(req, AllOf) else (req,))      # v19 PLEA: `a|b` admits either at the fold; the row forms on the first
                      if isinstance(c, Existence) and c.of == "subject")
 
 

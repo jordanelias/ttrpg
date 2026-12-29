@@ -464,7 +464,9 @@ def asked_of(questions: Sequence, records: Mapping = {}) -> tuple:
 def answers_him(r: Any, asked: Sequence = ()) -> Optional[tuple]:
     """What a row of an offer answers, as `Kept.asks` carries it: a thing put to him (`asked`, `asked_of`'s), an order or challenge addressed to him, or a first reply to whoever wrote. `None` where it answers nothing."""
     for name, oid in asked:
-        if r.candidate.subject == oid and r.candidate.verb in OCCASION_ANSWERS[name]["answered_by"]:
+        slot = OCCASION_ANSWERS[name].get("slot", "subject")     # v19 PLEA: an answer to a plea names the paper under `plea`, not as its subject
+        named = r.candidate.subject if slot == "subject" else (getattr(r.candidate, "operands", None) or {}).get(slot)
+        if named == oid and r.candidate.verb in OCCASION_ANSWERS[name]["answered_by"]:
             return name, oid
     if VERB_TABLE[r.candidate.verb].referent_class in ANSWERED_CLASSES:
         return "order", r.candidate.subject
