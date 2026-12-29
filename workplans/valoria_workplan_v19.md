@@ -514,6 +514,5 @@ after TROUBLES has counted the crossings); "more than half, and at least two" fo
 saturation; the band (60) at which the Church may take land; the worths in ANSWERS; the sentences and questions on
 the cards. Whose reversal would change the game most: that the Church's head may claim and take ground at that band
 (your ruling of 5 November, built as the Church's own choice); and the rule that a called card is never answered
-by rising or refusal alone, which is how "possible, never favoured" is kept. Not asked of you: whether a trouble
-should tilt people who have not heard of it. Your ruling of 8 November already allows it once it is measured, and
-STRIFE DECK builds it only if that measurement calls for it. Held and not designed: era and regime.
+by rising or refusal alone, which is how "possible, never favoured" is kept. Settled by you on
+28 December (`ED-WR-0124`): a trouble moves nobody who has not heard of it. Held and not designed: era and regime.
