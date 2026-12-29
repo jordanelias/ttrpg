@@ -2251,6 +2251,18 @@ def crowd_side(w: World, p: Person) -> Optional[str]:
     return None if side in leans and leans[side] < 0 else side
 
 
+def side_heard(w: World, pid: str) -> Callable:
+    """v19 SIDES: `crowd -> side` as far as `pid` has heard it, for what `pid` is OFFERED or SHOWN (the resolver reads `crowd_side`): what `town_talk` tells him where he stands --
+    nothing of a town he is not in, the sides the rows name there, and the crowds as they are now only where he holds the town or its territory."""
+    town = home_settlement(w, pid)
+
+    def side(crowd: Person) -> Optional[str]:
+        if town is None or home_settlement(w, crowd.id) != town:
+            return None
+        return crowd_side(w, crowd) if _holds_town_or_land(w, pid, town) else cohort_sides().get(crowd.id)
+    return side
+
+
 def backs(w: World, town: str) -> Optional[str]:
     """v19 SIDES: WHOM `town`'S PEOPLE BACK, a faction Proposition id or `None`. Each crowd backs its own side (`crowd_side`), else whoever holds the ground
     (`holder_faction_of`); the heaviest wins, and a tie goes to the holder [ASSUMPTION; medium; Jordan to correct]. An opinion, never a membership; derived on each call."""
@@ -4262,7 +4274,7 @@ def _march_acts_lately(w: World, band: str) -> tuple:
 
 
 @kept_while_reading
-def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Optional[str]:
+def occupying_faction(w: World, via: str, rid: str, unheld: bool = False, side_of: Optional[Callable] = None) -> Optional[str]:
     """THE LICENCE OF OCCUPATION (#453 §10.4 steps 8 and 11), the one reading `seize` (a Rung) and `raze` share:
     the faction of the exercised seat `via`, when it OCCUPIES the place `rid` (`world_q.occupies`, the one
     reading of that: soldiers who marched in, and a taken territory's settlements
@@ -4318,8 +4330,9 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
         # UNHELD town (`unheld`, B12a) has no holder's people to outnumber, so the seat's people there must outnumber EVERY other faction mustered there --
         # the rival is the most of them (`faction_props`, the one owner of what a faction is); a held town's rival is still the holder's alone.
         # THE TOWN'S SIDE IS WHO WOULD HOLD ITS WALLS (decision A1, `defenders`: the faction's people and guard present and the town's own), the seat's own faction's and sworn taken out.
-        # v19 SIDES: a crowd that sides with the newcomer is not counted against them.
-        crowd = [p for p in townsfolk(w, rid) if crowd_side(w, w.persons[p]) != mine]
+        # v19 SIDES: a crowd that sides with the newcomer is not counted against them (`side_of`: whose reading of its side; the truth unless a caller says).
+        side = side_of or (lambda p: crowd_side(w, p))
+        crowd = [p for p in townsfolk(w, rid) if side(w.persons[p]) != mine]
 
         def rivals(at: str) -> int:
             sworn = set(seat_people_at(w, via, at))
@@ -4343,14 +4356,14 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     return mine
 
 
-def place_seizable_by(w: World, via: str, rid: str) -> Optional[str]:
+def place_seizable_by(w: World, via: str, rid: str, side_of: Optional[Callable] = None) -> Optional[str]:
     """B23.04: THE LICENCE `seize_place` IS STAMPED (`places_occupied`), ADMITTED (`purview_or_occupation`'s occupation arm) AND RESISTED (its Partial band) ON:
     the occupying faction (`occupying_faction`, `unheld=True` as `_seize_rung` asks it) where the place carries NO hold of its own (a town held through its
     territory: there is no holder's `hold` for the gate's `seizure` to close) or the seat's purview reaches it (`may_seize`'s third conjunct alone; a territory
     always carries a hold). `None` otherwise. IT IS NARROWER THAN SUCCESS: it does not ask `may_seize`'s other conjuncts (the seat's grant carrying
     `SEIZURE_ACT`; a holder who is a person other than the actor) nor the actor's commitment to the seat's faction, so `_seize_rung` may still decline
     (`seize.refused`) a place this names -- one the actor already holds among them."""
-    mine = occupying_faction(w, via, rid, unheld=True)
+    mine = occupying_faction(w, via, rid, unheld=True, side_of=side_of)
     if mine is None or hold_force(w, rid) is None:
         return mine
     return mine if purview_reaches(w, w.offices[via], rid) else None
@@ -8150,12 +8163,13 @@ def may_ruin(w: World, via: str, rid: str) -> bool:
     """THE LICENCE `raze` ASKS, for formation (`towns_occupied`) and, from B22.31, for the effect: one owner (B22.30, `U5b_VERBS_military_physical_residue` §3, A-73). The seat's faction is
     `mustered` at `rid`, a `raze_target_kinds` kind, AND EITHER it occupies it (`occupying_faction`: another faction holds it) OR it holds it by a hold whose opening Event is a `rung.seized`
     caused by an act of a seat of that faction (`attribution.causing_act`: *what he took, while it is in his hand*). Once he confers the place onward, or it passes from him, the
-    holder arm closes for him: the hold he holds then was opened by another act. Resolver-side only (`04` §B.9)."""
+    holder arm closes for him: the hold he holds then was opened by another act. Resolver-side only (`04` §B.9).
+    v19 SIDES: a crowd's side never licenses this -- backing an army lets it in, and every crowd still resists the burning of its own town (`side_of` none)."""
     mine = seat_faction(w, via)
     if mine is None or rid not in w.rungs or w.rungs[rid].kind not in RAZE_TARGET_KINDS:
         return False
     if holder_faction_of(w, rid) != mine:                    # the cheap tests first; `mustered` is the dear one
-        return occupying_faction(w, via, rid) is not None and any(_marched_in(w).get(p, (None, None))[1] == mine for p in mustered(w, rid, mine))     # soldiers there to do it, not a member who lives there
+        return occupying_faction(w, via, rid, side_of=lambda _p: None) is not None and any(_marched_in(w).get(p, (None, None))[1] == mine for p in mustered(w, rid, mine))     # soldiers there to do it, not a member who lives there
     held = governing_hold(w, rid)
     if held is None:
         return False
@@ -8185,8 +8199,9 @@ def places_occupied(w: World, p: Person) -> tuple:
     seats = [t.object for t in w.seat_holds(p.id)]
     if not seats:
         return ()
+    side = side_heard(w, p.id)      # v19 SIDES: what he is offered turns only on what he has heard
     return tuple(sorted(r.id for r in w.rungs.values() if r.kind in MARCH_TARGET_KINDS
-                        and any(place_seizable_by(w, v, r.id) is not None for v in seats)))
+                        and any(place_seizable_by(w, v, r.id, side) is not None for v in seats)))
 
 
 def propositions_heard(w: World, p: Person) -> tuple:
