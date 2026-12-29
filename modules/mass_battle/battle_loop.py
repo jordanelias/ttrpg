@@ -189,9 +189,12 @@ def chase_step(unit_a, unit_b, t, chasing):
 
 def _face_point(atom, foes):
     """The point a unit is ordered to turn its front toward: the enemy LINE it is up against, not one unit in it. Each of its cells finds the nearest
-    standing enemy; the mean of those bearings, laid off from the unit's own centroid. An order that names one enemy unit names the line."""
+    standing enemy; the mean of those bearings, laid off from the unit's own centroid. An order that names one enemy unit names the line.
+    A unit not yet fighting looks to the enemies who are free to strike it, if any are, before those its friends hold already."""
     ordered = atom.order_target_idx is not None or atom.target_condition not in (None, 'nearest')
-    line = [p for x in ((atom.target_atom,) if ordered else foes) if not x.routed for p in x.cells()] or atom.target_atom.cells()
+    standing = [atom.target_atom] if ordered else [x for x in foes if x.present and not x.routed]
+    free = [] if atom.halted_cells else [x for x in standing if not x.halted_cells]
+    line = [p for x in free or standing for p in x.cells()] or atom.target_atom.cells()
     mine, (r, c) = atom.cells(), atom.centroid()
     near = [nearest_point(p, line) for p in mine]
     return (r + sum(q[0] - p[0] for p, q in zip(mine, near)) / len(mine), c + sum(q[1] - p[1] for p, q in zip(mine, near)) / len(mine))

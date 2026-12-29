@@ -270,19 +270,25 @@ def test_plate_hammers_and_light_foot_sent_round_a_side_each_decide_a_field(monk
     assert len(ridden) == 3 and min(w for w, _l, _s in ridden.values()) > n / 2, f'a role of the plate foot holds the horse: {ridden}'
 
 
-def test_men_sent_round_a_side_do_what_the_same_men_in_line_do_not():
+def test_men_sent_round_a_side_do_what_the_same_men_in_line_do_not(monkeypatch):
     """Game-state, lane mass_battle, ~15 s. 600 heavy foot and 300 light foot against 600 pikes who stand as wide as the heavy foot, so going round is the only way to their side. Sent round
     (`Flanker`), the light foot strike the pikes on the side in most fields and the field is won far oftener than with the same men left in line, who never reach it; a unit of light foot
-    standing at that side undoes it. n 40 an arm, the bouts the season fights. Falsifier: the order earns no more than the line, or a guard makes no difference."""
-    n, bouts = 40, table.deployment()['max_bouts']
+    standing at that side keeps them off it. n 40 an arm, the bouts the season fights. Falsifier: the order earns no more than the line, or a guard makes no difference."""
+    from modules.mass_battle import orchestration
+    n, bouts, face, struck = 40, table.deployment()['max_bouts'], orchestration._contact_face, set()
+    monkeypatch.setattr(orchestration, '_contact_face', lambda d, *x: (lambda f: (f != 'F' and struck.add(d.troop_type), f)[1])(face(d, *x)))
     pikes, guard = UnitRow('pike', 'pike', 600.0, width=6, depth=2), UnitRow('guard', 'light_infantry', 300.0)
 
     def fought(role, *foes):
         foe = OrderOfBattle(foes, drawn=tuple((u.name, u.name, u.troops) for u in foes))
-        won, lost, fields = _arm(_oob(('heavy_infantry', 600, None), ('light_infantry', 300, role)), foe, key='round', n=n, bouts=bouts)
-        return won, lost, sum(any(ph.flanked[1] for ph in f.report.phases) for f in fields)
+        won = lost = side = 0
+        for seed in range(n):
+            struck.clear()
+            band = field_degree(_field(_oob(('heavy_infantry', 600, None), ('light_infantry', 300, role)), foe, _EVEN, seed, 'round', bouts))
+            won, lost, side = won + (band == WON), lost + (band == LOST), side + ('pike' in struck)
+        return won, lost, side
     sent, in_line, met = fought('Flanker', pikes), fought(None, pikes), fought('Flanker', pikes, guard)
-    print(f'\n(won, lost, side struck) of {n}: sent round {sent}, in line {in_line}, sent round at a guarded side {met}')
+    print(f'\n(won, lost, the pikes struck on the side) of {n}: sent round {sent}, in line {in_line}, sent round at a guarded side {met}')
     assert sent[2] > n / 2 > in_line[2] and met[2] < sent[2] / 2
     assert sent[0] > in_line[0] + n / 4 and sent[0] > met[0]
 

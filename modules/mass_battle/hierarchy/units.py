@@ -1368,13 +1368,17 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         if not foes:
             return min(enemy_cells, key=lambda e: (e[0] - self._node_anchor[0]) ** 2 + (e[1] - self._node_anchor[1]) ** 2)
         side = -1.0 if self._node_anchor[1] < sum(c for _r, c in enemy_cells) / len(enemy_cells) else 1.0   # left wing -> left flank, right wing -> right
-        return self._round_side_goal(max(foes, key=lambda u: max(side * c for _r, c in u.cells())), side)
+        end = max(foes, key=lambda u: max(side * c for _r, c in u.cells()))
+        looks = [(u.cur_troops * u.front()[0], u.cur_troops * u.front()[1]) for u in foes if u is not end] or [end.front()]
+        fr, fc = fmath.ltr_sum(r for r, _c in looks), fmath.ltr_sum(c for _r, c in looks)
+        size = fmath.hypot(fr, fc)
+        return self._round_side_goal(end, side, (fr / size, fc / size) if size > TIE else end.front())
 
-    def _round_side_goal(self, foe, side):
+    def _round_side_goal(self, foe, side, front):
         """The order's own points for a body sent round a side, `foe` the unit that stands at that end of the enemy's line: out past it, on level with its
-        middle, and there it turns to it and only then closes. The side is read off the foe's own front and centre each tick, so an enemy who moves is
-        followed; in contact it presses on the middle of the side."""
-        (fr, fc), (er, ec) = foe.front(), foe.centroid()
+        middle, and there it turns to it and only then closes. The side is that of the enemy's LINE, read each tick off `front`, the way the units beside `foe` look (his own where he
+        stands alone), so an enemy who moves is followed and one who turns out of his line to meet it is met, not circled; in contact it presses on the middle of the side."""
+        (fr, fc), (er, ec) = front, foe.centroid()
         ar, ac = self._node_anchor
         way = fr * side if abs(fr) > 0.1 else (ac - ec) * fr - (ar - er) * fc   # [JUSTIFIED: an assumption, fitted to nothing: a foe within some 6 degrees of facing along the line has no outer end; the nearer]
         nr, nc = (-fc, fr) if way > 0 else (fc, -fr)                        # outward from that side, square to the foe's front
