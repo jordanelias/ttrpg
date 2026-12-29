@@ -104,7 +104,7 @@ from ..data.verbs import (
 from ..data.rosters import ERRAND_SEP           # v17 OFFER/4: the join of an errand's man and place
 from ..data.verbs import VANTAGE_CLASS            # B26.15 close: `surveil`'s class
 from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED          # B28.02: the rows a document is tendered by (`served`'s kinds); B28.09: the rows that draw up a covenant's terms
-from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND, CITATION_LAPSED_KIND   # B28.33: and what an unanswered citation reads as; B28.06: what answers a challenge, and what one unanswered reads as; moved to `data/verbs.py`, re-bound by name
+from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND, CHALLENGE_OVER, CITATION_LAPSED_KIND   # B28.33: and what an unanswered citation reads as; B28.06: what answers a challenge, and what one unanswered reads as; moved to `data/verbs.py`, re-bound by name
 from ..data.verbs import RESTIVE_CLASS             # v16 B38.84: the riot-place class the `restive` term stamps
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -7554,7 +7554,7 @@ def challenge_open(w: World, rec, pid: str) -> bool:
     (`answerable`) and by a second `challenge` (`challenge_stands`). Closed once its challenger is dead or has called him out anew (`_call_out_void`), once fought (`is_spent`), once his own ledger holds an answer of his (a duel that
     ended untouched spends nothing), or once the answer window has passed since it was served on him (`served_at` + `challenge_answer_ticks`). The season
     the window ends in stays open until the ripening is read: once his ledger holds his own `challenge.declined` of that season, later laps find it closed."""
-    if is_spent(rec) or _call_out_void(w, rec):
+    if is_spent(rec) or _call_out_void(w, rec) or rec.subject_matter.get("force") == DEGREE_LABEL[Degree.FAILURE]:     # v19 DUELS: laughed off, there is nothing to accept
         return False
     p = w.persons.get(pid)
     declared = VERB_TABLE["accept"].emits_at(DECLARED)     # an `accept` only declared may yet be refused at the fight, and then nothing was answered
@@ -7565,14 +7565,16 @@ def challenge_open(w: World, rec, pid: str) -> bool:
     if at is None:
         return True
     due = at + w.fixtures.get("challenge_answer_ticks")
-    return w.tick < due or (w.tick == due and not any(c.predicate == CHALLENGE_DECLINED_KIND and c.doer == pid and c.when == due for c in p.ledger))
+    return w.tick < due or (w.tick == due and not any(c.predicate == CHALLENGE_OVER and c.subject == rec.id for c in p.ledger))
 
 
 def challenge_stands(w: World, challenger: str, who) -> bool:
     """Has `challenger` a call-out of `who` still open (`challenge_open`), landed or laughed off? A second to the same man is refused while it is (`_eff_challenge`), and so not
     offered (`disputes_held`). One he never heard (either of them left before the lap was witnessed) stands for the answer window from the day it was spoken."""
     last = _call_outs(w, challenger, who)[-1:]
-    return any(challenge_open(w, r, who) and (served_at(w, r.id, who) is not None or w.tick <= (made_at(w, r.id) or 0) + w.fixtures.get("challenge_answer_ticks")) for r in last)
+    window = w.fixtures.get("challenge_answer_ticks")
+    return any((r.subject_matter.get("force") == DEGREE_LABEL[Degree.FAILURE] and w.tick <= (made_at(w, r.id) or 0) + window)     # laughed off: not to be tried again at once
+               or (challenge_open(w, r, who) and (served_at(w, r.id, who) is not None or w.tick <= (made_at(w, r.id) or 0) + window)) for r in last)
 
 
 def challenges_heard(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:

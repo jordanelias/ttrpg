@@ -50,7 +50,7 @@ from ..data.verbs import (
 )
 from ..data.verbs import QUANTITY_STEMS, WISH_STEM       # v17 NEWS/2: what an utterance at a need can wish
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND, PLEDGE_SOURCED   # v12 B25.14: the topic an interview carries; the asked question's fan
-from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06 step 4: what ends a held challenge's liveness (`holds_own_document`)
+from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_OVER   # B28.06 step 4: what ends a held challenge's liveness (`holds_own_document`)
 from ..gaps import Forbidden, Unspecified
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
@@ -63,7 +63,7 @@ from ..queries.person_q import (
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows, listed_wrong,
-    BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
+    BUILD_TIME_GRIEVANCE, grievance_against, serious_wrong, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
 )
@@ -1864,8 +1864,8 @@ def holds_own_document(p: Person, kind: str, window: Optional[tuple] = None) -> 
 
     B28.06 step 4 (*"a second challenge on the same `to` while one is LIVE"*): A HELD CHALLENGE IS LIVE UNTIL HIS OWN LEDGER SAYS IT
     WAS ANSWERED -- a claim on the Record of a kind that answers it (`CHALLENGE_ANSWER_KINDS`: the `accept`, his own or witnessed,
-    which a duel fought on it, and so a spent one, always carries), or a `challenge.declined` claim naming its addressee
-    (`addressees_of`) deposited after he first read the Record (WITNESS's decline, whose subject is the challenged, not the paper).
+    which a duel fought on it, and so a spent one, always carries), or a `challenge.over` claim on the Record
+    (WITNESS's decline, deposited beside `challenge.declined`, whose subject is the challenged, not the paper).
     An answered or declined challenge he still holds declines nothing, nor, with `window` `(this tick, the answer window)`, one he read longer ago than the window: a paper whose other
     party died, or never heard it spoken, is never answered nor declined. Read off his own ledger: World-free, as above."""
     held = _held_objects(p)
@@ -1884,17 +1884,14 @@ def _challenge_answered(p: Person, read: Claim, said: dict, window: Optional[tup
     """IS THE HELD DOCUMENT `p` READ AS `read` (a `content:<kind>` claim) AN ANSWERED CHALLENGE, by his own ledger (`holds_own_document`'s B28.06
     step 4)? `False` for any other kind: only a challenge is answered.
 
-    LIMIT (Phase 3 review): a `challenge.declined` claim is about the challenged MAN, not the Record (the plan's deposit: doer the challenged), so declining one challenge
-    read after another's first read also reads a second open challenge to him as answered. One live challenge per pair is the usual case; a Record id on the claim would close it."""
+    Each claim read names the Record, so declining one man's challenge leaves another's standing (v19 DUELS, DUEL-009)."""
     if content_kind(read) != CHALLENGE_KIND:
         return False
-    to = set(addressees_of(said))
     first = min(c.when for c in p.ledger if c.subject == read.subject and content_kind(c) == CHALLENGE_KIND)
     if window is not None and window[0] > first + window[1]:
         return True
     # WAR/1: A CALL-OUT LAUGHED OFF (`challenge.failed`) IS CLOSED TO ITS HOLDER -- it reads declined to no one, so without this he would call out nobody again.
-    return any((c.subject == read.subject and (c.predicate in CHALLENGE_ANSWER_KINDS or c.predicate == "challenge.failed"))
-               or (c.predicate == CHALLENGE_DECLINED_KIND and c.subject in to and c.when > first) for c in p.ledger)
+    return any(c.subject == read.subject and (c.predicate in CHALLENGE_ANSWER_KINDS or c.predicate in ("challenge.failed", CHALLENGE_OVER)) for c in p.ledger)
 
 
 def _from_shortfall_claim(p: Person, q: "Question", name: str, subject=None):
@@ -2386,11 +2383,10 @@ def _term_reason(p: Person, when: str, against: str, fx: "Fixtures", tick: int) 
     """WHETHER A CHALLENGER HAS THE REASON TO NAME A TERM (`rosters.yaml: challenge_terms: when`)."""
     if when == "any":
         return True
-    if when == "grave_wrong":
-        band = betrayal_band(fx)                      # `None` is the control: no wrong is grave
-        return band is not None and grievance_against(p, against, fx, tick).deeds >= band
+    if when == "serious_wrong":
+        return serious_wrong(p, against, fx, tick)
     if when == "hatred":
-        return _hates(p, against, fx)
+        return _hates(p, against, fx) and serious_wrong(p, against, fx, tick)     # the cheap stance read first
     raise ValueError(f"`rosters.yaml: challenge_terms` names the reason {when!r}, which nothing reads")
 
 

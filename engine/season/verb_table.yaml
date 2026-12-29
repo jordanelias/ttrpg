@@ -1558,9 +1558,9 @@ verbs:
       Overwhelming: ["challenge.issued", "challenge.declined"]
       Success:      ["challenge.issued", "challenge.declined"]
       Partial:      ["challenge.issued", "challenge.declined"]
-      Failure:      ["challenge.failed"]
+      Failure:      ["challenge.failed", "challenge.issued"]
     emits_note: "B28.06 (S1-D §3; C3-C7, D-48's precedent): `challenge.declined` IS NO EVENT OF THE FOLD -- `_eff_challenge` earns its band's first kind alone (`challenge.issued`, or `challenge.failed` at Failure; the mint's `earns`, `petition.ignored`'s shape). It is READ at WITNESS off a `term.matured` Event of the challenge's Record (`loop/witness.py`): where it was served on the challenged at least `Fixtures.challenge_answer_ticks` ago and he has not accepted it (`queries/world_q.py::challenge_declined_by`), every holder of a claim of the challenge takes `(the challenged, challenge.declined, True)`, its confidence scaled by the challenge's `force` (the band's ladder ordinal over the top band's). Declared here so the kind is a deed of this row (`data/verbs.py::DEED_KINDS`, `KIND_VERB`), judged at its `deed:` cells."
-    draw_note:   "B28.06 (S1-D §3; A-81): Failure's `challenge.failed` is the call-out LAUGHED OFF (S1-D's reason); WAR/1: it still stands and mints its Record, deposited to those present as any Event, and judged against the challenger at its own `deed:challenge.failed` cells. [ASSUMPTION: the kind -- S1-D names `challenge.refused`; that kind is this row's refusal (`emits_on_refusal`), and a refusal kind is no deed (`person_q.is_deed`), so its `deed:` cell would be read by nothing; the lost draw takes `forgive`'s `<verb>.failed` (B28.05). revert: `challenge.refused` here and no cell.]"
+    draw_note:   "B28.06 (S1-D §3; A-81): Failure's `challenge.failed` is the call-out LAUGHED OFF (S1-D's reason). v19 DUELS: only for a reason the room can name (`_laughed_off`); else a Failure lands as `challenge.issued` at `force: Partial`. A laughed-off one cannot be accepted, and still mints its Record, deposited to those present as any Event, and judged against the challenger at its own `deed:challenge.failed` cells. [ASSUMPTION: the kind -- S1-D names `challenge.refused`; that kind is this row's refusal (`emits_on_refusal`), and a refusal kind is no deed (`person_q.is_deed`), so its `deed:` cell would be read by nothing; the lost draw takes `forgive`'s `<verb>.failed` (B28.05). revert: `challenge.refused` here and no cell.]"
     emits_on_refusal: ["challenge.refused"]
     refusal_note: "FLAT: one kind for every failable clause (B28.06: still flat -- the cell's conjuncts are unnamed, and a contested row may key one kind; B08.02's `sequence` is a keyed row's clause). Refusal conditions: the challenged is no living person, or is not where the challenger is (the cell's two conjuncts), or -- for a hand-built act only, a computed one never being formed -- he is the challenger (the fold's `counterparty` clause), or the mint moved nothing (the write clause, v10 PC-10b)."
     grade:       "assumption"
@@ -1632,8 +1632,8 @@ verbs:
       Untouched:    []
     emits:
       Declared:    ["accept.declared"]
-      Felled:      ["person.died", "tenure.closed", "body.changed", "capability.raised"]
-      Wounded:     ["body.changed", "duel.yielded", "capability.raised"]
+      Felled:      ["person.died", "tenure.closed", "body.changed", "duel.fought", "capability.raised"]
+      Wounded:     ["body.changed", "duel.yielded", "duel.fought", "capability.raised"]
       Untouched:   ["contest.undecided"]
     emits_on_refusal: ["accept.refused"]
     grade:       "assumption"

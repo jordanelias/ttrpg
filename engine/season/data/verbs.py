@@ -2829,6 +2829,7 @@ if not CHALLENGE_ANSWER_KINDS:
 # B28.06: the kind a challenge nobody accepted is read as (`verb_table.yaml: challenge`'s `emits_note`), deposited by WITNESS (`loop/witness.py`) with the
 # challenged as its subject. Refused at import unless some verb row declares it, so it is a deed kind (`DEED_KINDS`), `PETITION_IGNORED_KIND`'s shape.
 CHALLENGE_DECLINED_KIND = "challenge.declined"
+CHALLENGE_OVER = "challenge.over"      # v19 DUELS: which call-out was let lapse, held by all who know of it (no Event kind, no deed)
 if not any(CHALLENGE_DECLINED_KIND in r.emits for r in VERB_TABLE.values()):
     raise Unspecified(f"no verb row declares {CHALLENGE_DECLINED_KIND!r}", "verb_table.yaml -- challenge", needs="the kind in `challenge`'s `emits:`",
                       law="B28.06 -- a decline read as a deed is a kind the table declares")
