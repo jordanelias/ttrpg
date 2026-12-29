@@ -1047,7 +1047,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if act is None or act.verb not in WRIT_ANSWERS or (e.degree is None and e.kind != COMPLIANCE_DEFERRED):
                 continue
             answered = (act.payload or {}).get("subject") if isinstance(act.payload, dict) else None
-            if world_q.minting_verb(w, answered) in TERMS_DRAFTED or (e.kind == TERMS_DECLINED and world_q.is_offer(w, answered)):     # v19 DECLINE: a no to an offer goes as a yes does, below, with the road's risk
+            if world_q.minting_verb(w, answered) in TERMS_DRAFTED or e.kind == TERMS_DECLINED:     # v19 DECLINE: a no to an offer goes as a yes does, below, with the road's risk
                 continue
             issuer = world_q.issuer_of(w, answered)
             if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:

@@ -648,7 +648,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # v17 OFFER/2: A ROW WHOSE CONJUNCT IS NAMED `charge` (`open_case`) CHARGES A WRONG: what he holds behind his dispute with the man, not the newest claim about him.
         charges = CHARGE_CONJUNCT in (getattr(row.requires_typed, "names", ()) or ())
         # v19 SENTENCE: NOR A CASE NO COURT OF HIS WOULD SENTENCE -- the offences every seat he would file through has no sentence for (a Church seat and a false identity).
-        hopeless = frozenset.intersection(*(untried(AUTHORITY_BY_FACTION.get(org_faction("seat", s))) for s in seats)) if charges and seats else frozenset()
+        unsentenced = {s: untried(AUTHORITY_BY_FACTION.get(org_faction("seat", s))) for s in seats} if charges else {}
+        hopeless = frozenset.intersection(*unsentenced.values()) if unsentenced else frozenset()
         asks = KIND_VERB.get(ASKED_KIND) == verb     # B25.14: the row whose band asks (`ASKED_KIND`, read off the table's derived map) carries its topic (below)
         opposes_subject = subject_is_opponent(row)
         cites_of = verb in FILING_VERBS and CITES_KEY in CHOICE_SOURCED.get(verb, ())      # B24.27: a filing verb whose choice line names `cites` forms a citing variant
@@ -983,7 +984,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 for said_rank, said in enumerate(saids):
                     # v19 SENTENCE: AND NOT THROUGH A SEAT, of several, whose court sentences neither this charge nor any other wrong he holds (the fold would file it unheard).
                     if charges and len(seats) > 1 and said is not None:
-                        none = untried(AUTHORITY_BY_FACTION.get(org_faction("seat", st)))
+                        none = unsentenced[st]
                         if charge_offence(p.ledger, subject, said)[1] in none and listed_wrong(p.ledger, subject, untried=none) is None:
                             continue
                     cand_ops = ops

@@ -167,7 +167,8 @@ def opinions_resting_on(p: Person, going) -> list:
     everyone he saw at that moment (a sighting pairs a deed to its hand by `(when, lap)`), and the holder a leaving `held_by` claim names. Sorted, never
     himself."""
     when = {(c.when, c.lap) for c in going}
-    seen, papers = _seen_index(p.ledger), _filed(p.ledger).papers
+    filed = _filed(p.ledger)
+    seen = filed.seen
     out: set = set()
     for c in p.ledger:
         if (c.when, c.lap) not in when:
@@ -175,7 +176,7 @@ def opinions_resting_on(p: Person, going) -> list:
         if is_deed(c):
             out.add(c.subject)
             out.add(deed_doer(c, seen))
-            out.add(order_refuser(c, papers))
+            out.add(order_refuser(c, filed))
         elif c.predicate == SEEN_PREDICATE:
             out.add(getattr(c.value, "who", None))
         elif c.predicate == BESTED:                  # v19 OWN DEED: the mark a forgotten defeat left is kept too
@@ -183,7 +184,7 @@ def opinions_resting_on(p: Person, going) -> list:
     for c in going:
         if c.predicate == HELD_BY_PREDICATE:
             out.add(c.value)
-        elif content_kind(c) is not None:        # a paper forgotten un-names whoever refused it
+        else:        # a paper forgotten un-names whoever refused it
             out.add(sole_addressee(c))
     return sorted(r for r in out if isinstance(r, str) and r != p.id)
 
@@ -908,7 +909,7 @@ class _Filed:
             if not is_deed(c):
                 continue
             # A REFUSED ORDER IS THE REFUSER'S DEED (the claim's subject is the paper): filed for the one addressee of a paper whose content the holder has; a paper to several names nobody.
-            if (who := order_refuser(c, self.papers)) is not None:
+            if (who := order_refuser(c, self)) is not None:
                 out.setdefault(who, []).append(c)
                 continue
             # v19 OWN DEED: A CLAIM THAT RECORDS WHOM THE DEED TOUCHED (`Claim.touched`) SAYS WHOSE IT IS ITSELF: done TO its subject, it is nobody's deed of his; done by
@@ -1252,8 +1253,8 @@ def _named_deeds(ledger, spec: dict, holder: str, against=()):
 def _deed_hands(ledger, holder: str, hit=None):
     """`(claim, doer or None)` FOR EACH DEED CLAIM OF THE HOLDER'S THAT RECORDS NO ACT OF HIS OWN (`Claim.doer`) and that `hit` selects (every one where `hit` is `None`), in ledger
     order: the one reading of WHO DID A HELD DEED that `_named_deeds` (a doer named) and `leads_held` (none named) split between them (v12 B26.18). A `PAIRED_KINDS` claim's doer is
-    `deed_doer`'s pairing, `None` where it names nobody; any other deed kind's is its subject (H-192). Own ledger only, World-free (AX-2)."""
-    seen = None
+    `deed_doer`'s pairing, `None` where it names nobody; any other deed kind's is its subject (H-192), or for a refused order its paper's one addressee. Own ledger only, World-free (AX-2)."""
+    filed = _filed(ledger)
     for c in ledger:
         if not is_deed(c) or c.doer == holder or (hit is not None and not hit(c)):
             continue
@@ -1262,11 +1263,9 @@ def _deed_hands(ledger, holder: str, hit=None):
                 yield c, c.subject
             continue
         if c.predicate in PAIRED_KINDS:
-            if seen is None:
-                seen = _seen_index(ledger)
-            yield c, deed_doer(c, seen)
+            yield c, deed_doer(c, filed.seen)
         else:
-            yield c, (c.predicate == COMPLIANCE_WITHHELD and order_refuser(c, _filed(ledger).papers)) or c.subject
+            yield c, order_refuser(c, filed) or c.subject
 
 
 def leads_held(ledger, holder: str) -> tuple:
@@ -3279,12 +3278,12 @@ def sole_addressee(c) -> Optional[str]:
     return to[0] if len(to) == 1 else None
 
 
-def order_refuser(c, papers: dict) -> Optional[str]:
-    """WHO REFUSED, where `c` is a claim that an order was refused: the one addressee of the paper it is about, as the content claims the holder has of it (`papers`) name them. `None` for any other
+def order_refuser(c, filed: "_Filed") -> Optional[str]:
+    """WHO REFUSED, where `c` is a claim that an order was refused: the one addressee of the paper it is about, as the content claims the holder has of it (`filed.papers`) name them. `None` for any other
     claim, for a paper they hold no content of, and where their readings of it disagree."""
     if c.predicate != COMPLIANCE_WITHHELD:
         return None
-    named = {to for held in papers.get(c.subject, ()) if (to := sole_addressee(held)) is not None}
+    named = {to for held in filed.papers.get(c.subject, ()) if (to := sole_addressee(held)) is not None}
     return named.pop() if len(named) == 1 else None
 
 
