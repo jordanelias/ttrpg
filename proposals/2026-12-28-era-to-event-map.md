@@ -24,7 +24,7 @@ flowchart TB
   E --> ST["STORY\nacts answering acts"]
   E --> AR["ARC\none life or place over years"]
   E --> SF["STRIFE\na trouble not yet answered"]
-  E --> RG["REGIME OF TRUTH\nwho decides what a thing is"]
+  E --> RG["REGIME OF TRUTH\nthe rules by which a claim counts as true"]
   E --> ER["ERA\nwhat the peninsula argues over"]
   ST -->|"prompts an answer"| P["a person deciding"]
   AR -->|"their own want weighs"| P
@@ -40,7 +40,7 @@ flowchart TB
 | story | what was this in answer to | seasons | no | prompt an answer | pay twice for one grudge |
 | arc | what is this life bending toward | years | no | weigh a person's own want | be built as a thing (13 September ruling) |
 | strife | what is unsettled here | seasons | no | give an occasion to holder and sides | choose or act for anyone |
-| regime of truth | what counts as true, and who may say | years, at one place or court | no | what is required, said, believed | add a hidden bonus to a roll. (A court's rules of proof do set how hard a case is, and what people think of a faction affects how hard they are to recruit.) |
+| regime of truth | what can count as true, how it is tested, and who may say | years, as far as it reaches | no | what is required, said, believed | add a hidden bonus to a roll. (A court's rules of proof do set how hard a case is, and what people think of a faction affects how hard they are to recruit.) |
 | era | which fundamental question is being fought | generations | no | what the chronicle keeps together; whether the game may end | add up private convictions; weigh unseen on a choice |
 
 "Smaller spans hold harder" (ruled 24 December) is the order of pull: something just done to me, then my
@@ -161,8 +161,12 @@ told and prompted under the same card. If the seat is empty, the next officer up
 
 ## 6. Regime of truth: what it does to a person
 
-The account's definition: a faction has a regime of truth only as far as its courts, schools, records or
-rites **bind people who never agreed to it**. One that merely believes has a creed.
+A regime of truth is Foucault's "general politics" of truth: which kinds of statement function as true; how
+true is told from false; how each is sanctioned; which ways of getting at truth are valued; who is charged
+with saying what counts. It is those rules and arrangements, not an institution and not a belief. The picture
+below shows only what it does to a person. The 27 December account adds a test for a faction's: it has one
+only as far as its courts, schools, records or rites **bind people who never agreed to it**. One that merely
+believes has a creed.
 
 ```mermaid
 flowchart TB
@@ -183,9 +187,9 @@ flowchart TB
   classDef account stroke-dasharray: 2 3
 ```
 
-Today the code calls "regime" the faction on the throne. The planned era card **deletes** that reader.
-After it, nothing anywhere reads "which regime of truth holds here": it exists only as its effects
-(courts, laws, names, whose word is weighed).
+Today the code calls "regime" the faction on the throne. The planned era card **deletes** that reader. A
+regime of truth needs no object of its own in the code: it is the courts' proofs, the laws, the names and
+whose word is weighed, taken together.
 
 One neighbour stays: which rules of proof apply still follows the faction on the throne. Under the Crown
 this changes nothing. Under a Church or guild ruler it would change every court. **Whether each court
@@ -273,7 +277,7 @@ is not**: nothing yet adds small changes into a larger reading.
    each institution to hold a stance. The cards measure only how townspeople divide, and whether something
    a crowd holds is forbidden (yes or no). Nor do they count what people do in public, the third thing you
    ruled the era is measured from.
-2. **No regime of truth exists as a thing that can be read.** See section 6.
+2. **Little reads the arrangements of truth together**, or lets use change them. See section 6.
 3. **One tenet of the three you named.** Caste and Einhir against Altonian order wait for your word on
    who opposes what and which crowds hold each side.
 4. **No card gives an era a name drawn from what it was about.** War and peace go, but the older names

@@ -13,7 +13,7 @@ that list, and a measurement of what moves a choice today. It has had one advers
 | scale | its one job | how it reaches a person |
 |---|---|---|
 | event | say what happened | they see it or hear it |
-| regime of truth | say what it **counts as** | a public act that names them: a charge, a finding, a proclamation, a speech |
+| regime of truth | settle what **can count as true**: how it is tested, and who may say | what is done to them and accepted from them under it: a charge, a finding, a proclamation, a speech |
 | strife | say what is **unsettled** and whose turn it is | an occasion (a card) |
 | story | say what it **answers** | a wrong or a kindness, owed by them or to them |
 | arc | say what it does to **one life** | their want, nearer or further |
@@ -22,7 +22,10 @@ that list, and a measurement of what moves a choice today. It has had one advers
 The measurement says feelings about people decide about half of a choice, circumstance a third, temper a
 tenth, aims a few in a hundred and office duty less than one. So a card alone gives a moment and no motive.
 
-**A regime of truth can supply the motive, but not as a word.** The game judges a deed by its kind, and does
+A regime of truth is the set of rules by which statements count as true (Foucault), not an institution and
+not a faction's line. It does not act; people act under it.
+
+**It can supply the motive, but not as a word.** The game judges a deed by its kind, and does
 not weigh who told it. Calling a rite "heresy" in the telling would change nothing. The name has to be a
 **public act** that somebody does to somebody: "the Church has charged your sister with heresy". That is a
 wrong done by a person to a person, which is what already moves people most.
@@ -32,7 +35,7 @@ wrong done by a person to a person, which is what already moves people most.
 ```mermaid
 flowchart TB
   A["an ACT, or hardship from nature"] --> E[("EVENT")]
-  E -->|"bears on a tenet?"| R["REGIME OF TRUTH: an institution answers in public\n(charge, finding, proclamation, speech)"]
+  E -->|"bears on a tenet?"| R["someone with standing answers in public, under a REGIME OF TRUTH\n(charge, finding, proclamation, speech)"]
   R --> E2[("its answer: also an EVENT")]
   E -->|"left unanswered"| S["STRIFE: a trouble stands"]
   E -->|"answers an earlier act"| ST["STORY"]
@@ -74,7 +77,8 @@ exist or are adopted.
 Two things must be true first, or it misfires. A name the hearer does not believe must count for less (today
 it counts in full). Two names for one deed must count as one deed (today they would add up).
 
-**A regime is only what binds people who never agreed to it**, and it binds only as far as its hearings and
+**A test for a faction's regime (from the 27 December account, not from Foucault or a ruling):** it has one
+only as far as it binds people who never agreed to it, and that reaches only as far as its hearings and
 orders reach. Today the Confessor can judge in person and order his Cardinals, but not the Inquisitor.
 
 ## 4. One event through every scale
@@ -87,7 +91,7 @@ sequenceDiagram
   participant B as The bench
   participant Ch as Chronicle
   H->>H: keeps the rite (EVENT)
-  C->>B: brings a charge of heresy (REGIME)
+  C->>B: brings a charge of heresy (under the Church's rules of truth)
   B->>H: a case (SUBJECTED)
   F->>H: declares it heritage (the rival name)
   B-->>C: unheard two seasons: the assize card (STRIFE)
@@ -103,7 +107,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TB
-  u5["ERA: the ruling side turns and holds"] -->|"meaning goes down: who has reason to tell"| d2["REGIME: what a deed counts as"]
+  u5["ERA: the ruling side turns and holds"] -->|"meaning goes down: who has reason to tell"| d2["REGIME OF TRUTH: what can count as true"]
   d2 --> d3["STRIFE: whose turn it is"] --> d4["STORY and ARC: why I act"] --> ev["EVENT"]
   ev -->|"change goes up: answered or not"| u3["unanswered, a trouble stands"]
   u3 --> u4["a ruling or a law changes a stance"]
@@ -148,7 +152,7 @@ divided on the faith at the start (10 of the 37 with crowds).
 | start of a world (16) | era and strife: the world opens mid-argument | one strain, one old quarrel |
 | strife (44) | strife | an occasion to the holder and the sides |
 | world (25) | event | a thing from outside that nobody chose |
-| office (13) | regime: what a post must answer | the moment only that seat meets |
+| office (13) | office: what a post must answer | the moment only that seat meets |
 | character (15) | story and arc: a position a person is in | such as two loyalties that cannot both be kept |
 
 Regime and era need **no cards of their own**.

@@ -623,7 +623,7 @@ same day. Your definitions govern; the code does not yet carry most of them.
 ```mermaid
 flowchart TB
   era["ERA<br/>the standing argument over a few fundamental tenets;<br/>decides which events count"]
-  regime["REGIMES OF TRUTH<br/>institutions and habits that settle what counts as true<br/>and who may say so; decide what an event is taken to be"]
+  regime["REGIMES OF TRUTH<br/>the rules by which claims count as true:<br/>how they are tested and who may say"]
   strife["STRIFE<br/>one trouble over one thing"]
   arc["ARC<br/>how one person or place is bent"]
   story["STORY<br/>acts answering acts, as someone tells it"]
