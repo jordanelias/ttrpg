@@ -37,6 +37,10 @@ lanes:
         behaviour: >-
           An army that outnumbers the walls shuts a town in, hungry, and its holder may yield after a season; one that does not is refused; the holder's won relief breaks the siege;
           a besieger its treasury cannot feed goes home; a colleague's march does not carry him off; a peace he has heard of ends it.
+      - batch: v19 RISING (2026-12-29)
+        added: 1
+        behaviour: >-
+          a refused town may refuse its lord, is shut to them while none of their soldiers stand in it, and is open again when what it asked is granted
       - batch: v19 HELD PAPERS (2026-12-27)
         added: 4
         behaviour: >-

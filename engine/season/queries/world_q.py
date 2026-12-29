@@ -9892,6 +9892,13 @@ def risen(w: World, town: Optional[str]) -> bool:
     return not ended or w.tick - ended[-1] < 2
 
 
+def soldiers_in(w: World, rung: Optional[str]) -> bool:
+    """DOES AN ARMY OF THE FACTION THAT HOLDS `rung` STAND IN ITS TOWN (v19 RISING)? Soldiers count against a riot and hold a risen town to its duty; walls do not."""
+    town = settlement_at(w, rung)
+    faction = holder_faction_of(w, town) if town is not None else None
+    return faction is not None and army_commander(w, faction, mustered(w, town, faction))[1] is not None
+
+
 def shut_to(w: World, rung: Optional[str], faction: Optional[str]) -> bool:
     """ARE `rung`'S DOORS SHUT TO `faction`'S SEATS (v19 RISING): no soldiers raised there, nothing taken, its people given no orders. Its town has risen and no army of that faction stands in it."""
     town = settlement_at(w, rung)

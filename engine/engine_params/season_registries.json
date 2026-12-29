@@ -16193,18 +16193,14 @@
           },
           "requires_typed_note": "B38.84 (B38.51 \u00a71, D4): the one conjunct. THE PRESENCE TEST IS THE STAMPER'S (`riot_place` reads where he stands), NOT A TYPED CONJUNCT: `present_at` is exact-rung presence and would refuse a hearth-homed cohort at its settlement, and the grammar has no stem for 'stands at or under this rung'. RESIDUAL: a hand-built act naming a foreign rung is admitted.",
           "writes": {
-            "Overwhelming": [
-              "Site.condition"
-            ],
-            "Success": [
-              "Site.condition"
-            ],
+            "Overwhelming": [],
+            "Success": [],
             "Partial": [],
             "Failure": [
               "Person.body"
             ]
           },
-          "writes_note": "B38.84 (`loop/effects_economy.py::_eff_riot`): Overwhelming and Success wear ONE Site at the subject rung or beneath it in the containment tree (the highest condition, ties by id; never a draw) by `_fall`, `sabotage`'s accumulator, staged and clamped once; Partial writes nothing; Failure lowers the rioter's own body to the next `band_floors.body` floor beneath it [ASSUMPTION; CALIBRATE]. A Success at a rung with no wearable Site, and a Failure by a body at or under the lowest floor, write nothing and are refused at the write (B38.51 STOPS-IF; reported, not special-cased).",
+          "writes_note": "v19 RISING: a riot won writes nothing -- the town has risen (`world_q.risen`, off `riot.made`); one put down lowers the rioter's own body to the next `band_floors.body` floor only where the holder's soldiers stand in the town.",
           "emits": {
             "Overwhelming": [
               "riot.made"

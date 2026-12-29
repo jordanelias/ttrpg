@@ -866,7 +866,7 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         here = place_of(w, claimants[0])
         counts.update(watch=0 if here is None else max(0, sum(1 for x in dict.fromkeys(presence(w, here)) if x in w.persons) - 1))
     if _rises_at_a_place(verb):                                                 # B38.84: a riot is made harder by the walls of the place it rises in (`garrison`)
-        counts.update(garrison=_world_q.fortification_of(w, subject) if subject in w.rungs else 0.0)
+        counts.update(garrison=float(_world_q.soldiers_in(w, subject)) if subject in w.rungs else 0.0)      # v19 RISING: soldiers, not walls
     if _carries_a_store(verb):                                                  # B12c.12: a store move is made harder by how far it is carried (OBS member 20)
         counts.update(distance=_carriage_of(w, actor, via, subject))
     if _takes_from_a_larder(verb):                                              # B12c.13: a requisition is made harder by how much of the larder it asks (OBS member 5)

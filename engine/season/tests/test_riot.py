@@ -20,6 +20,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..seam.wrappers.sigma import contest_input
 from .test_cr56_matter_stamped import _witnessed
+from ..loop import effects_economy
 from ..state.carriers import Act, Event, Office, Site, Tenure
 from ..state.ids import ROOT
 
@@ -68,8 +69,8 @@ def _fold(w, band, monkeypatch):
 
 def test_a_short_cohort_riots_at_its_town_and_each_band_writes_its_cell(monkeypatch):
     """Formation: the short populace forms `riot` on ONE place, the settlement its nearest seat sits at; fed, it forms none, and the steward (not short)
-    forms none. The fold, band by band: Overwhelming and Success lower exactly one Site (the highest) and emit `riot.made`; Partial writes nothing and emits `riot.made`;
-    Failure lowers the cohort's body to the next body floor beneath it and emits `riot.put_down`. Each band also moves the world's turmoil by exactly one."""
+    forms none. The fold, band by band: Overwhelming, Success and Partial write nothing and emit `riot.made` (v19 RISING: a won riot wears no building);
+    Failure, where soldiers stand, lowers the cohort's body to the next body floor beneath it and emits `riot.put_down`; with none there it hurts nobody. Each band also moves the world's turmoil by exactly one."""
     w = _town()
     assert world_q.riot_place(w, w.persons[S.POPULACE]) == S.HUNGRY
     assert {c.operands.get("subject", c.subject) for c in _riots(w, S.POPULACE)} == {S.HUNGRY}, "the cohort's riot does not form on the one place"
@@ -81,17 +82,19 @@ def test_a_short_cohort_riots_at_its_town_and_each_band_writes_its_cell(monkeypa
         before = {s: w.sites[s].condition for s, _k, _c in SITES}
         body = w.persons[S.POPULACE].body
         turmoil = world_q.clock(w, "turmoil")
+        monkeypatch.setattr(effects_economy, "soldiers_in", lambda *_: True)
         assert _fold(w, band, monkeypatch) == kinds, band
         moved = {s for s in before if w.sites[s].condition != before[s]}
-        if band in ("Overwhelming", "Success"):
-            assert moved == {"s_wall"} and w.sites["s_wall"].condition < before["s_wall"], (band, moved)
-        else:
-            assert moved == set(), (band, moved)
+        assert moved == set(), (band, moved)
         expect = max(f for f in floors if f < body) if band == "Failure" else body
         assert w.persons[S.POPULACE].body == expect, (band, w.persons[S.POPULACE].body)
         assert world_q.clock(w, "turmoil") == turmoil + 1, band
         checked += 1
     assert checked >= 4
+    w = _town()
+    monkeypatch.setattr(effects_economy, "soldiers_in", lambda *_: False)
+    body = w.persons[S.POPULACE].body
+    assert _fold(w, "Failure", monkeypatch) == ["riot.refused"] and w.persons[S.POPULACE].body == body, "put down by nobody, nobody is hurt"
     # v19 OWN HUNGER (RISING, part 1): it asks before it riots, rises once for each hunger, and a plea still standing into a new hunger counts after a season of it
     pop = lambda w: world_q.riot_place(w, w.persons[S.POPULACE])
     assert pop(_town()) == S.HUNGRY
@@ -111,9 +114,6 @@ def test_a_short_cohort_riots_at_its_town_and_each_band_writes_its_cell(monkeypa
         _fold(w, band, monkeypatch)
         assert pop(w) is None, band
     w = _town()
-    w.sites.clear()                                               # nothing to wear: the fold refuses it, and that was its try
-    assert _fold(w, "Success", monkeypatch) == ["riot.refused"] and pop(w) is None
-    w = _town()
     w.log.append(Event("e_fed", HUNGER_ENDED, [], [ROOT], emitted_at=w.tick, observed=(Observation(S.HUNGRY, "hunger", "fed"),)))
     assert pop(w) is None, "the hunger is over"
     w.tick += 1
@@ -131,34 +131,13 @@ def test_a_short_cohort_riots_at_its_town_and_each_band_writes_its_cell(monkeypa
     assert pop(w) == S.HUNGRY, "it rose over the last hunger and may over this one"
 
 
-def test_the_walls_of_the_place_weigh_on_the_riot(monkeypatch):
-    """`garrison`: the riot's obstacle lists `garrison_step x fortification_of(place)` at a walled town and nothing at an unwalled one, and nothing at `garrison_step` 0
-    (the control and the revert); `sabotage` (another row on a Site of the town) never lists it. A Success at a place with no Site is refused at the write (B38.51 STOPS-IF)."""
+def test_soldiers_in_the_place_weigh_on_the_riot_and_walls_do_not(monkeypatch):
+    """`garrison` (v19 RISING): the riot's obstacle lists `garrison_step` where soldiers of the holder stand and nothing where only walls do, and nothing at `garrison_step` 0 (the control and the
+    revert); `sabotage` never lists it."""
     raw = lambda w, verb="riot", subject=S.HUNGRY: dict((n, v * s) for n, v, s in contest_input(w, [S.POPULACE], verb=verb, subject=subject).obstacle_operands).get("garrison", 0.0)
     walled = _town()
-    assert world_q.fortification_of(walled, S.HUNGRY) > 0 and raw(walled) == world_q.fortification_of(walled, S.HUNGRY) * walled.fixtures.get("garrison_step") > 0
-    assert raw(_town(walled=False)) == 0.0 and raw(_town(fixtures=DEFAULT_FIXTURES.sweep("garrison_step", 0.0))) == 0.0
+    assert world_q.fortification_of(walled, S.HUNGRY) > 0 and raw(walled) == 0.0, "walls alone do not count"
+    monkeypatch.setattr(world_q, "soldiers_in", lambda *_: True)
+    assert raw(walled) == walled.fixtures.get("garrison_step") > 0
+    assert raw(_town(fixtures=DEFAULT_FIXTURES.sweep("garrison_step", 0.0))) == 0.0
     assert raw(walled, verb="sabotage", subject="s_wall") == 0.0
-    bare = _town()
-    bare.sites.clear()
-    assert _fold(bare, "Success", monkeypatch) == ["riot.refused"]
-
-
-def test_a_riot_under_a_governing_seat_wears_a_site_beneath_its_place(monkeypatch):
-    """The built realm's seats sit on territories and its Sites on the hearths and settlements beneath them (build_realm(0): 0 of 34 offices have a Site at their own
-    rung): a Success at the place wears the Site of a rung CONTAINED in it, not `riot.refused`. Control: with the same Site on a rung not contained in the place it is refused."""
-    from ..state.carriers import Tenure as _T
-    seen = 0
-    for contained in (True, False):
-        w = _town()
-        w.sites.clear()
-        w.sites["s_hearth"] = Site("s_hearth", "r_hearth", "dwelling", condition=500)
-        if contained:
-            w.add_tenure(_T("t_contain_hearth", "r_hearth", S.HUNGRY, "contain", 0))
-        kinds = _fold(w, "Success", monkeypatch)
-        if contained:
-            assert w.sites["s_hearth"].condition < 500 and "riot.made" in kinds, (w.sites["s_hearth"].condition, kinds)
-        else:
-            assert w.sites["s_hearth"].condition == 500 and "riot.refused" in kinds, (w.sites["s_hearth"].condition, kinds)
-        seen += 1
-    assert seen == 2
