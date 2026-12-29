@@ -111,7 +111,7 @@ def _need(w: "World", rid: str, kind: str, after: Optional[dict] = None, draw: O
     cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`). `after` is a draw not yet written, `{rung: {kind: units}}`, laid over the stores."""
     if w.rungs[rid].kind == "settlement":
         return world_q.demanded(w, rid, draw).get(kind, 0)
-    need = sum(max(0, world_q.demanded(w, t, draw).get(kind, 0) - {**(w.rungs[t].stores or {}), **(after or {}).get(t, {})}.get(kind, 0)) for t in descendants(w, rid) if t in w.rungs and w.rungs[t].kind == "settlement")
+    need = sum(max(0, world_q.demanded(w, t, draw).get(kind, 0) - (after or {}).get(t, {}).get(kind, (w.rungs[t].stores or {}).get(kind, 0))) for t in descendants(w, rid) if t in w.rungs and w.rungs[t].kind == "settlement")
     units = sum(u for u, treasury in world_q.away(w).values() if treasury == rid)
     if units:
         need += units * dict(provision_input(w, units, rid, (), standing=True).ration).get(kind, 0)
@@ -1211,7 +1211,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # AN EMPTY STORE'S NEED IS KNOWN (ruled by the coordinator, v19): it rides the dearth report the ladder already makes, never a write of a store that did not change. Each store at or above a rung that reports,
     # holding nothing of the kind and asked for some, is named once with what is asked of it, so whoever governs it can levy for it.
     kind, told = w.fixtures.get("default_store_kind"), set()
-    draw = world_q.subsistence_draw(w) if short_seen else None
+    draw = world_q._draw_dict(sub.draw) if short_seen else None
     for src in sorted(short_seen, key=lambda s: (s not in larder_after, s)) if stock_mode != "off" else ():          # a source that writes its larder surely reports: it carries a shared parent first
         for rid in ancestry(w, src):
             if rid in told or rid not in w.rungs or (w.rungs[rid].stores or {}).get(kind):

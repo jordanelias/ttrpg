@@ -2390,7 +2390,7 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", seat
     seen, decay = fade_of(p)
     reader = LedgerReader(p.ledger, ledger_weigh(p, fx, seen), tick=seen, decay=decay, fades=fx.get("grievance_fades"))
     seat = seat if seat is not None else exercised_seat(p, row)
-    treasury = next((t.seat_rung for t in p.tenures if t.kind == "hold" and t.live and t.object == seat), None)      # the store the levy pays into
+    treasury = treasury_of(p, seat)      # the store the levy pays into
     out, offered = [], {}
     for b in bags:
         share, rung, kind = b.get(AMOUNT_SHARE_KEY), b.get(giver) if giver else None, b.get("kind")
@@ -2408,9 +2408,8 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", seat
         if not want:
             continue
         # A LEVY ASKS FOR THE LEAST OF THE SHARE, THE WANT AND WHAT THE GIVER IS KNOWN TO SPARE (its stock past its own need), and no share past the first that covers that is offered.
-        at, need = _need_heard(p, rung, kind), _newest_of(p, rung, f"{NEED_PREDICATE}:{kind}")
-        stock = _newest_stores(p, rung, since=at).get(kind, None if at is None else 0)
-        limit = min(want, stock - need) if isinstance(need, int) and isinstance(stock, int) else want
+        own = _spare(p, rung, kind)
+        limit = want if own is None else min(want, own[1])
         for b in sorted(shares, key=lambda b: b["amount"]):
             if limit > 0:
                 out.append({**b, "amount": min(b["amount"], limit)})
@@ -2419,34 +2418,29 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", seat
     return out
 
 
-_LEVY_TAKEN = VERB_TABLE["requisition"].emits[0]     # what one who sees a levy made holds about the two stores it touched
-
-
-def _newest_of(p: Person, rung, predicate: str):
-    """The value of the newest claim `(rung, predicate)` in `p`'s own ledger, `None` where he holds none."""
-    held = [((c.when, c.lap, i), c.value) for i, c in enumerate(p.ledger) if c.subject == rung and c.predicate == predicate]
-    return max(held, key=lambda h: h[0])[1] if held else None
-
-
-def _need_heard(p: Person, place, kind: str) -> Optional[tuple]:
-    """THE `(when, lap)` A STORES FIGURE OR A LEVY MUST BE NO OLDER THAN TO COUNT AGAINST THE NEED `p` LAST HEARD OF `place`: `when` is the season he last heard it, `lap` that of the newest report of it that
-    season that nobody retold him (0 where he has it only by telling), so a need repeated to him later unsays no figure he already holds. `None` where he holds no `need:<kind>` claim."""
-    held = [c for c in p.ledger if c.subject == place and c.predicate == f"{NEED_PREDICATE}:{kind}"]
+def _spare(p: Person, place, kind: str) -> Optional[tuple]:
+    """WHAT `p`'S NEWEST NEWS SAYS `place` HOLDS OF `kind` PAST ITS NEED (negative: short by that), as `(season the need was heard, units)`; `None` where he holds no `need:<kind>` claim of it. A stores
+    figure counts only if it is no older than that season's report that nobody retold him (lap 0 where he has the need only by telling), so a need repeated to him later unsays no figure he already holds;
+    with none he holds nothing (an empty store's need comes without a figure)."""
+    held = [((c.when, c.lap, i), c) for i, c in enumerate(p.ledger) if c.subject == place and c.predicate == f"{NEED_PREDICATE}:{kind}"]
     if not held:
         return None
-    season = max(c.when for c in held)
-    return season, max((c.lap for c in held if c.when == season and not c.chain), default=0)
+    season, need = max(c.when for _k, c in held), max(held, key=lambda h: h[0])[1].value
+    since = season, max((c.lap for _k, c in held if c.when == season and not c.chain), default=0)
+    return since, _newest_stores(p, place, since=since).get(kind, 0) - need
 
 
 def _known_want(p: Person, place, kind: str, seen: int) -> int:
-    """How short `p` knows `place` to be of `kind`: what it is said to need past what it is said to hold, which is nothing where he has heard no figure as late as the need (an empty store's need comes without one). 0 where he has not heard the need this season
-    (`seen`): last season's want may have been met, and an emptied store writes nothing, so its last report would otherwise stand for ever. 0 too where he has heard since of another's
-    levy touching it (the claim does not say which way the goods went): what it moved he was not told, so the want waits for the next report."""
-    heard = _need_heard(p, place, kind)
-    if heard is None or heard[0] < seen or any(c.subject == place and c.predicate == _LEVY_TAKEN and c.doer != p.id and (c.when, c.lap) >= heard for c in p.ledger):
+    """How short `p` knows `place` to be of `kind` (`_spare`). 0 where he has not heard the need this season (`seen`): last season's want may have been met, and an emptied store writes nothing, so its last
+    report would otherwise stand for ever. 0 too where he has heard since of another's levy touching it (the claim does not say which way the goods went): what it moved he was not told, so the want
+    waits for the next report."""
+    heard = _spare(p, place, kind)
+    if heard is None or heard[0][0] < seen or any(c.subject == place and c.predicate == _LEVY_TAKEN and c.doer != p.id and (c.when, c.lap) >= heard[0] for c in p.ledger):
         return 0
-    need, stock = _newest_of(p, place, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, place, since=heard).get(kind, 0)
-    return max(0, need - stock) if isinstance(need, int) and isinstance(stock, int) else 0
+    return max(0, -heard[1])
+
+
+_LEVY_TAKEN = VERB_TABLE["requisition"].emits[0]     # what one who sees a levy made holds about the two stores it touched
 
 
 def _fanned_choices(row: "VerbRow", bags: list) -> list:

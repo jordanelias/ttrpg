@@ -70,7 +70,7 @@ from ..trace_log import TRACE
 # `make_chooser`'s score calls it; `options` never imports this module.
 # `seat_of` is `options.py`'s own G3 helper (`via=seat_of(...)`, below).
 from .budget import Allowance, days_taken, first_reply
-from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, refusal_tolerance, scruple, seat_of
+from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, refusal_tolerance, scruple, seat_of, treasury_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
 # B21d.05: the war context's one reader (`duty_term`'s waiver of the price of `accept`), under a public name here, as the two above.
@@ -1628,8 +1628,9 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         chance = ("offer", offer[1]) if isinstance(offer, tuple) else opportunity_key(c.verb, c.subject, payload)      # v19 REGARD: a yes and a no to one offer are one answer, the first he packs
         errand = None       # a levy for one store's want is one errand, whichever town it falls on: a second is weighed once he has heard what the first brought in
         if payload and AMOUNT_SHARE_KEY in payload:
-            errand = ("levy", next((t.seat_rung for t in p.tenures if t.live and t.kind == "hold" and t.object == seat), None), payload.get("kind"))
-        if (chance is not None and chance in packed) or (errand is not None and errand in packed) or allow.done(c.verb, payload, seat):
+            errand = ("levy", treasury_of(p, seat), payload.get("kind"))
+        keys = {chance, errand} - {None}
+        if keys & packed or allow.done(c.verb, payload, seat):
             continue
         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
         if r.shut:          # v19 COURT: not to be done this stretch (`world_q.reach_query`)
@@ -1660,7 +1661,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             sc.days += longer
             day += longer
             held += longer if held >= sc.at else 0
-            packed.update((chance, errand))
+            packed |= keys
             continue
         spends = WROTE if r.form == DRAFT else r.form
         if spends in left and left[spends] <= 0 or r.calls and left[MET] <= 0:
@@ -1691,7 +1692,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         sc = _Packed([a], [carried], days, c, at, bool(days) and held >= at)
         day, held = free, holds
         scenes.append(sc)
-        packed.update((chance, errand))
+        packed |= keys
         if r.form == REPLY:
             answered.add((r.other, c.subject))
         if spends in left:
