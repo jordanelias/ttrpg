@@ -4011,6 +4011,7 @@ _BODY_MEMBERS = _load_body_members()
 PARLIAMENT = "Court Parliament"      # `ED-IN-0353`: the realm has one
 
 
+@kept_while_reading
 def members_of(w: World, body: str) -> tuple:
     """WHO SITS IN `body` (v17 PAR-1; `ED-IN-0353`, "One parliament."), sorted by id: every living person with the live `hold` on a seat whose own rung is of
     the kind `rosters.yaml: office_bodies.members` names for `body` or a higher one. Derived from the seats on each call, never stored; a seat with no rung
@@ -9654,7 +9655,7 @@ MOTION_RECORD = "rec:motion:"       # a carried motion's `resolution` is `rec:mo
 
 def plot_members(w: World, plot: str) -> list:
     """THE PLOT'S LIVE MEMBERS, by id: who holds a live `commit` to it."""
-    return sorted({t.subject for t in edges_to(w, "commit", plot) if t.live and t.subject in w.persons})
+    return members(w, plot)
 
 
 def plot_joined(w: World, p: Person, target: Optional[str] = None) -> Optional[Proposition]:
@@ -9671,10 +9672,11 @@ def sworn_men(w: World, seat: str) -> list:
     return sorted({t.subject for t in sworn_to(w, seat) if t.sworn and t.subject in w.persons})
 
 
+@kept_while_reading
 def someone_may_strip(w: World, seat: str, holder: str) -> bool:
     """COULD ANYONE SEATED THEN STRIP THE POST: a basis may be declared that no living person holds (a duke's `rung_above_in_holdings` with nobody over the duchy), and a
     motion carried there would do nothing."""
-    return any(p != holder and "revoke" in t.granted_acts and may_revoke(w, p, t.object, w.offices[seat]) for p in w.persons for t in w.seat_holds(p))
+    return any(t.live and t.subject != holder and "revoke" in t.granted_acts and may_revoke(w, t.subject, t.object, w.offices[seat]) for t in edges_all(w, "hold"))
 
 
 def plot_ripe(w: World, plot: Proposition) -> bool:
@@ -9689,6 +9691,17 @@ def account_seat(w: World, holder: str) -> Optional[str]:
     return next((t.object for t in w.seat_holds(holder) if w.offices[t.object].revocation in CONCURRED_BASES), None)
 
 
+@kept_while_reading
+def unheard_petitioners(w: World) -> dict:
+    """v19 MOTION 3: `{maker: {addressee}}` of every petition made before this season that its addressee has left unanswered (`petition_ignored_by`): the records are read
+    once a reading, not once a member a holder."""
+    out: dict = {}
+    for rid, rec in w.records.items():
+        if rec.kind == PETITION_RECORD_KIND and (made := w.first_event_naming(rid)) is not None and made.emitted_at < w.tick and (deaf := petition_ignored_by(w, rid)):
+            out.setdefault(maker_of(w, rid), set()).add(deaf)
+    return out
+
+
 def wronged_or_unheard(w: World, p: Person, holder: str) -> bool:
     """v19 MOTION 3: HAS `holder` WRONGED `p` OR THEIRS (`holds_dispute(own=True)`, a challenge's own reading), OR LEFT A PETITION OF `p`'s UNANSWERED FOR A SEASON OR MORE
     (`petition_ignored_by`) [ASSUMPTION; Jordan to correct: the season is counted from the petition's making]."""
@@ -9696,8 +9709,7 @@ def wronged_or_unheard(w: World, p: Person, holder: str) -> bool:
     if holds_dispute(p, holder, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"),
                      fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick), own=True):
         return True
-    return any(rec.kind == PETITION_RECORD_KIND and maker_of(w, rid) == p.id and (made := w.first_event_naming(rid)) is not None
-               and made.emitted_at < w.tick and petition_ignored_by(w, rid) == holder for rid, rec in w.records.items())
+    return holder in unheard_petitioners(w).get(p.id, ())
 
 
 def may_call_to_account(w: World, p: Person, holder: str) -> bool:
@@ -9776,7 +9788,7 @@ def motion_record(w: World, seat: str, holder: str) -> Optional[str]:
 
 def motion_carried(w: World, seat: str) -> bool:
     """DOES A CARRIED MOTION STAND AGAINST WHOEVER HOLDS `seat` NOW."""
-    return any(t.kind == "hold" and t.object == seat and t.live and MOTION_RECORD + t.id in w.records for t in w.tenures)
+    return (t := hold_force(w, seat)) is not None and MOTION_RECORD + t.id in w.records
 
 
 def motions_to_act_on(w: World, p: Person, told: frozenset) -> tuple:
@@ -9815,9 +9827,9 @@ def plot_targets(w: World, p: Person) -> tuple:
     seated = {h for s in w.offices for h in holders_named(p.ledger, s)}
     return tuple(h for h in sorted(named & seated)
                  if h in w.persons and not w.persons[h].is_cohort and plot_joined(w, p, h) is None
-                 and any(h in holders_named(p.ledger, s) and someone_may_strip(w, s, h) and plot_id(p.id, s, h) not in w.propositions for s in w.offices)      # v19 MOTION: a post he believes theirs, that can be taken, not plotted for before
-                 and ((aim := target_seat(w, h)) is None or plot_id(p.id, aim, h) not in w.propositions)      # and `_eff_conspire` would lay one: the post it names is not plotted for yet
-                 and legitimacy(p, h, window, shift, hold, mass) < 0)
+                 and legitimacy(p, h, window, shift, hold, mass) < 0
+                 and any(h in holders_named(p.ledger, s) and someone_may_strip(w, s, h) for s in w.offices)      # v19 MOTION: a post he believes theirs, that can be taken,
+                 and ((aim := target_seat(w, h)) is None or plot_id(p.id, aim, h) not in w.propositions))      # and not plotted for before: the post `_eff_conspire` would name
 
 
 def complaints_held(w: World, p: Person) -> tuple:
