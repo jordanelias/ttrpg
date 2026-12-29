@@ -21,6 +21,7 @@ from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
 from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
 from ..queries import world_q
+from .effects_shared import short_of
 from ..queries.inputs import VOIDED_STAGE
 from ..queries.world_q import BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals
 from ..queries.world_q import hold_force, inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
@@ -437,7 +438,7 @@ def _eff_revoke(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         def narrow() -> None:
             for t, grant in cut:
                 w._grant_remit(t, force=True, acts=grant)
-        return Change(tuple(Subject.edge(t) for t, _ in cut), narrow)
+        return Change(tuple(Subject.edge(t, TENURE_CLOSED) for t, _ in cut), narrow)
     bans: list = []
     # B21.14 (BIND_C edit 6): A PARTIAL REVOCATION UNSEATS HIM WITHOUT THE DISPOSAL (`bans = []`) -- an unseating short of a completed
     # revocation, so the ruled cost is not charged [ASSUMPTION; medium; Jordan to correct -- basis: R4 §2 (BYZ_E conflict) takes
@@ -460,9 +461,11 @@ def _eff_revoke(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     # each closed hold names the row's kind, the ban `_UNTOLD`, which no column emits, so `loop/resolve.py::_fold` puts it on no
     # Event. The write still moves it and the gate still licenses it. So its receipt sits in no Event:
     # a reader of `Event.changes` sees the dismissal and not the ban.
-    return Change(tuple(Subject.edge(t, TENURE_CLOSED) for t in closed) + tuple(Subject.edge(b, _UNTOLD) for b in bans), perform)
+    return Change(tuple(Subject.edge(t, (TENURE_CLOSED, TENURE_REVOKED)) for t in closed) + tuple(Subject.edge(b, _UNTOLD) for b in bans), perform)
 
 
+#: v19 OWN DEED: A DISMISSAL'S OWN KIND, beside `tenure.closed` (which every closer of an edge shares and carries no value). A revocation that closes a hold earns both; one that only narrows a grant does not.
+TENURE_REVOKED = "tenure.revoked"
 #: ORDERS/1: the `Subject.earns` of an edge a write moves and no Event reports. A name no `emits:` column holds; never emitted.
 _UNTOLD = "unannounced"
 
@@ -733,6 +736,8 @@ def _eff_requisition(w: "World", a: "Act", res: "Resolution | None" = None) -> C
     kind, amount = _operand(a, "kind"), _operand(a, "amount")
     if src is None or dst is None:
         return NO_CHANGE
+    if world_q.walls_between(w, src.id, dst.id):
+        return short_of(a, "a siege's walls stand between the two stores")
     # B07.02 (18-A edit 5): "the share of `amount` taken" is the band's (`_scaled`; no band, or a full one, takes it all). GOODS/2 (W5): rounded UP, so a half success on one measure takes the one.
     amount = _scaled(amount, res, ceil=True) if isinstance(amount, int) else amount
     if not whole_amount(amount):    # H-306: a requisition of 0 (a share of none, Failure's) is declined here

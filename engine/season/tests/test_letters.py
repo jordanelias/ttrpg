@@ -348,3 +348,171 @@ def test_a_war_declared_from_abroad_is_heard_by_the_power_it_is_declared_on():
         w.log.append(e)
         heard.append(CHANNEL_PREDICATES["reach"](w, e, head))
     assert heard == [True, False], heard
+
+
+def test_a_death_is_told_by_rider_to_those_it_touches_and_to_no_one_else():
+    """AFTERMATH (v19): a man far off who is tied to the dead learns of the death when a rider could reach him; a stranger beside him does not (A-33: told, not announced)."""
+    from ..loop.matter import _die
+    w = _world(**{"p_mid": FAR, "p_high": HOME})
+    w.add_tenure(Tenure("t_tie", WHO, DUKE, "tie", since=0))
+    d = SeasonDriver(w)
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), DUKE)
+    out = list(w._emitted_by_write)
+    w.log.extend(out)
+    d.lap = 0
+    w.step = Step.WITNESS
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    for _ in range(3):
+        from ..loop.post import deliver
+        deliver(d, mint_token(w, WriteClass.INTERIOR), 90)
+    holds = {pid: any(c.subject == DUKE and c.predicate == "person.died" for c in w.persons[pid].ledger) for pid in (WHO, "p_mid")}
+    on_road = [x for x in w.under_way if x.to == WHO]
+    assert holds["p_mid"] is False and (holds[WHO] or on_road), (holds, w.under_way)
+
+
+def test_a_letter_that_found_its_reader_dead_says_so():
+    """CHO-054: the writer learns that the one they wrote to is dead, not only that the letter came back."""
+    w = _world()
+    from ..loop.post import deliver
+    d = SeasonDriver(w)
+    w.tick, w.step = 1, Step.WITNESS
+    w.acts.append(Act("pet", DUKE, "petition", payload={"subject": WHO}, day=80, form="wrote", sent_to=WHO))
+    w.log.append(e := Event("ev", "petition.filed", [], ["pet"], 0, day=80))
+    d.act_of["ev"] = w.acts.get("pet")
+    w.under_way[:] = [Letter("ev", "p_dead", "document_key", (0, 80), (0, 86))]
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert [(c.subject, c.value) for c in w.persons[DUKE].ledger if c.predicate == LETTER_LAPSED] == [("p_dead", "dead")]
+
+
+def test_a_lord_who_holds_word_that_their_town_is_taken_has_it_to_answer():
+    """AFTERMATH (v19): the place is named to whoever it is owed to, and it is their occasion; a telling passed on is not."""
+    w = _world()
+    p = w.persons[DUKE]
+    p.ledger.append(Claim("c_told", DUKE, FAR, "town.taken", True, 0, "told_by", 100, "own", 5, chain=("p_x",)))
+    p.ledger.append(Claim("c_seen", DUKE, NEAR, "field.unopposed", True, 0, "told_by", 100, "own", 5))
+    assert world_q.towns_lost(w, p) == ()
+    p.ledger.append(Claim("c_owed", DUKE, FAR, "town.taken", True, 0, "told_by", 100, "own", 5))
+    assert world_q.towns_lost(w, p) == (FAR,)
+
+
+def test_the_dead_s_own_lord_is_told_and_an_heir_takes_up_his_wrong():
+    """v19 AFTERMATH: whom he was bound to hears of the death though the bond ends with him; one kinsman takes up the wrong he held most."""
+    from .. import epistemic as EP
+    from ..loop.matter import _die
+    w = _world()
+    w.add_tenure(Tenure("t_bound", "p_mid", DUKE, "oblige", since=0))
+    w.add_tenure(Tenure("t_kin", "p_low", DUKE, "kin", since=0, payload="sibling"))
+    w.persons[DUKE].pursuits = {"doctrine": 5}      # `record.forged` runs against it (`test_cr88_duty_of_office::_judge`)
+    w.persons[DUKE].ledger.append(Claim("c_wrong", DUKE, "p_other", "record.forged", True, 0, "told_by", 100, "own", 1, chain=("p_x",)))
+    d = SeasonDriver(w)
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), DUKE)
+    out = list(w._emitted_by_write)
+    w.log.extend(out)
+    d.lap, w.step = 0, Step.WITNESS
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    died = next(e for e in out if e.kind == "person.died")
+    assert "p_mid" in EP.told_of(w, died)
+    w.estates[DUKE] = {"tick": 0, "objects": ("rec:gone",), "bound": (), "quarrel": None}      # a paper destroyed since the death is nobody's to inherit
+    assert world_q.estates_named(w, w.persons["p_low"]) == ()
+    assert [c for c in w.persons["p_low"].ledger if c.subject == "p_other" and c.predicate == "record.forged"], w.persons["p_low"].ledger
+
+
+def test_who_killed_one_they_held_dear_is_a_thing_to_answer():
+    """v19 AFTERMATH: a mourner whose own ledger names the killer has that person to answer; a stranger to the dead has not."""
+    from ..data.rosters import PERSON_DIED
+    from ..queries.person_q import HAND_PREDICATE
+    w = _world()
+    for pid in ("p_low", "p_mid"):
+        w.persons[pid].ledger.append(Claim(f"c_died_{pid}", pid, DUKE, PERSON_DIED, True, 0, "told_by", 100, "own", 5))
+        w.persons[pid].ledger.append(Claim(f"c_hand_{pid}", pid, DUKE, HAND_PREDICATE, "p_other", 0, "told_by", 100, "own", 5))
+    w.persons["p_low"].stance.append((DUKE, 2.0, 1.0))
+    assert world_q.bereaved_by(w, w.persons["p_low"]) == ("p_other",)
+    assert world_q.bereaved_by(w, w.persons["p_mid"]) == ()
+    w.add_tenure(Tenure("t_sworn", "p_mid", DUKE, "oblige", since=0))
+    w.persons["p_mid"].tenures[-1].until = w.tick        # ended by the death
+    assert world_q.bereaved_by(w, w.persons["p_mid"]) == ("p_other",)
+
+
+def test_an_heir_far_off_takes_up_the_quarrel_when_the_rider_reaches_them():
+    """v19 AFTERMATH: the word that comes later brings what the word at once brings."""
+    from ..loop.matter import _die
+    w = _world(**{"p_low": FAR})
+    w.fixtures = w.fixtures.sweep("days_per_leg_rider", 40)     # past this stretch
+    w.add_tenure(Tenure("t_kin", "p_low", DUKE, "kin", since=0, payload="sibling"))
+    w.persons[DUKE].pursuits = {"doctrine": 5}
+    w.persons[DUKE].ledger.append(Claim("c_wrong", DUKE, "p_other", "record.forged", True, 0, "told_by", 100, "own", 1, chain=("p_x",)))
+    d = SeasonDriver(w)
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), DUKE)
+    out = list(w._emitted_by_write)
+    w.log.extend(out)
+    d.lap, w.step = 0, Step.WITNESS
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    heard = lambda: {c.predicate for c in w.persons["p_low"].ledger if c.subject in (DUKE, "p_other")}
+    assert "record.forged" not in heard() and w.under_way, (heard(), w.under_way)
+    w.tick, w.step = 1, Step.WITNESS
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert {"person.died", "record.forged"} <= heard(), (heard(), w.under_way)
+
+
+def test_word_that_found_its_reader_dead_and_that_no_one_wrote_goes_back_to_no_one():
+    """v19 AFTERMATH: a hunger death has no act behind it; its word to one since dead stops there."""
+    from ..loop.post import deliver
+    w = _world()
+    d = SeasonDriver(w)
+    w.tick, w.step = 1, Step.WITNESS
+    w.log.append(Event("ev", "person.died", [], [ROOT], 0, day=80))
+    w.under_way[:] = [Letter("ev", "p_gone", "document_key", (0, 80), (0, 86))]
+    assert deliver(d, mint_token(w, WriteClass.INTERIOR), 90).lapsed == [] and w.under_way == []
+
+
+def test_a_town_entered_by_an_enemy_is_told_to_its_lord():
+    """v19 AFTERMATH: through WITNESS: the holder of the town is told which town and has it to answer; the one who marched in has not."""
+    w = _world()
+    w.add_tenure(Tenure("t_town", DUKE, FAR, "hold", since=0))
+    d = SeasonDriver(w)
+    w.tick, w.step = 1, Step.WITNESS
+    w.acts.append(act := Act("m", "p_mid", "march", payload={"subject": FAR}))
+    w.log.append(e := Event("ev_m", "field.unopposed", [], ["m"], 1, day=5))
+    d.act_of["ev_m"] = act
+    d.witness(mint_token(w, WriteClass.INTERIOR), [e])
+    for _ in range(2):
+        w.tick += 1
+        w.step = Step.WITNESS
+        d.witness(mint_token(w, WriteClass.INTERIOR), [])
+        if world_q.towns_lost(w, w.persons[DUKE]):
+            break
+    assert world_q.towns_lost(w, w.persons[DUKE]) == (FAR,) and world_q.towns_lost(w, w.persons["p_mid"]) == ()
+    assert world_q.takers_heard(w, w.persons[DUKE]) == ("p_mid",)
+    q = [q for q in world_q.questions_for(w, w.persons[DUKE]) if (FAR, "Field") in q.classes]
+    assert q and {(FAR, "Complaint"), ("p_mid", "Accusable")} <= set(q[0].classes), q
+
+
+def test_the_lord_of_the_land_is_owed_a_town_that_is_seized_or_razed():
+    """v19 AFTERMATH: a town has no hold of its own: its lord holds the land above, and is owed it though the taker now holds the town or the razing has closed its edge."""
+    from .. import epistemic as EP
+    w = _world()
+    w.add_tenure(Tenure("t_land", DUKE, "D", "hold", since=0))
+    w.add_tenure(Tenure("t_new", "p_mid", FAR, "hold", since=0))
+    for kind in ("rung.seized", "rung.razed"):
+        w.acts.append(Act(f"a_{kind}", "p_mid", "seize_place", payload={"subject": FAR}))
+        e = Event(f"ev_{kind}", kind, [], [f"a_{kind}"], 0, day=1)
+        w.log.append(e)
+        if kind == "rung.razed":
+            next(t for t in w.tenures if t.kind == "contain" and t.subject == FAR).until = 0
+            del w.rungs[FAR]
+        assert EP.told_of(w, e) == {DUKE}, kind
+
+
+def test_the_heir_of_a_killing_can_name_the_killer():
+    """v19 AFTERMATH: the inherited grounds carry the sighting that names the doer."""
+    from ..queries import person_q as PQ
+    p = _world().persons[DUKE]
+    p.pursuits = {"justice": 3.0}
+    p.ledger.append(Claim("c_dead", DUKE, WHO, "person.died", True, 0, "firsthand", 100, "own", 1))
+    p.ledger.append(Claim("c_hand", DUKE, WHO, PQ.HAND_PREDICATE, "p_mid", 0, "firsthand", 100, "own", 1))
+    p.stance.append((WHO, 2.0, 1.0))
+    got = PQ.strongest_wrong(p, SeasonDriver(_world()).w.fixtures, 0, {"p_mid", WHO})
+    assert got is not None and got[0] == "p_mid" and (WHO, PQ.HAND_PREDICATE, "p_mid", None) in got[1], got

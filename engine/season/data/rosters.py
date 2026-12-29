@@ -520,6 +520,7 @@ _OFFICES_DOC = _load_offices()
 # two rows (`off_king`, `off_duke_valorsmark`) -- `OFFICES_BY_HOLDER` below deliberately is not
 # that reader.
 OFFICES_SEATS = tuple(_OFFICES_DOC.get("seats") or ())
+DUCHY_RESERVE_SHARE = float(_OFFICES_DOC.get("duchy_reserve_share", 0.0))   # v19 OFFICIALS: `boot/realm.py::seed_stores`
 # The seats of a FOREIGN faction (`rosters.yaml: foreign_cast`), authored in the same row shape under their own key
 # so the realm's own seat count stands (v9 IN-36). `build_realm(foreign=True)` reads them beside `OFFICES_SEATS`
 # and `foreign=False` reads neither them nor any goal about them; `data/goals.py` knows both, as a goal row's
@@ -1784,6 +1785,8 @@ def check_event_reach(mapping: dict, rung_kinds, strata) -> dict:
 
 EVENT_REACH_ROWS = check_event_reach(roster_map("witness_channels", "event_reach"), RUNG_KINDS, STRATA)
 UNANNOUNCED_KINDS = frozenset(roster("unannounced_kinds"))
+TAKEN_KINDS = frozenset(roster("taken_kinds"))
+TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:
 # pursuit_roster`, exported behind a blocking `--check`). `roster("pursuits")` resolves to the same
 # set through `from_descriptor:` -- two routes, one owner; a third route carrying its own literal is
@@ -1876,7 +1879,7 @@ def collection_class(cls: str) -> str:
 #: closed set a `Question.classes` pair and a verb row's `referent_class:` column may name. A classed
 #: referent is a partition beside the plain `referents` (`rosters.yaml: referent_classes`' note).
 #: DECREES: a Proposition that says something to be done -- what ought to be, or a war to be waged -- which a person can be ordered to; `HOLDS` (a thing held to be so, news and outcomes among
-#: them) and a claim to a territory are none. Which moods those are is `queries/world_q.py::DEED_MOODS`.
+#: them), a claim to a territory and a faction's creed are none. Which those are is `queries/world_q.py::DEED_MOODS`.
 DEED_CLASS = "Proposition.Deed"
 REFERENT_CLASSES = roster("referent_classes") | frozenset(record_subclass(k) for k in RECORD_KINDS) | {DEED_CLASS}
 #: v10 REM-21 (AM-A-06's exclusion): THE CLASSES ONLY A STANDING OCCASION STAMPS -- held back from

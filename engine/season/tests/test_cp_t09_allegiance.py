@@ -136,6 +136,11 @@ def test_a_leaver_with_a_land_hold_is_offered_the_creed_utter():
                     if any(t.kind == "hold" and t.live and t.object in w.rungs and w.rungs[t.object].kind == "territory" for t in p.tenures)
                     and len(Q.own_factions(w, p)) == 1]
     assert land_holders, "fixture: no territory holder in the built realm"
+    # v19 OFFICIALS: every member holds a seat as built, so one (the Lord of T14) is left with neither seat nor land by hand
+    for t in w.persons["p_npc_083"].tenures:
+        if t.kind == "hold":
+            t.until = w.tick
+    w.discard_caches()
     landless = next(m for m in Q.members(w, OWN) if not any(t.kind == "hold" and t.live for t in w.persons[m].tenures))
     for pid in (land_holders[0], landless):
         for t in w.persons[pid].tenures:

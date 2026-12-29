@@ -49,7 +49,7 @@ import pytest
 from ..data.days import WORK
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
-from ..data.rosters import RECORD_CONTENT
+from ..data.rosters import FACTION_CREED, RECORD_CONTENT
 from ..data.verbs import VERB_TABLE, act_key
 from ..decision import assemble
 from ..decision.choose import pack_scenes
@@ -260,7 +260,8 @@ def test_a_decree_orders_only_what_ought_to_be():
     w, _ = _issue_world()
     for pid, mood, said in (("prop_ought", "OUGHT", "keeps the roads"), ("prop_war", "WAR", ""), ("prop_holds", "HOLDS", "news.untold")):
         w.propositions[pid] = Proposition(pid, mood, DUKE, said, True, 0)
-    q = world_q._stamped(Question("q:s", "claim_landed", ("x",), None), ("prop_ought", "prop_war", "prop_holds"), w)
+    w.propositions["prop_creed"] = Proposition("prop_creed", FACTION_CREED["mood"], DUKE, FACTION_CREED["predicate"], "Valorsmark", 0)     # a creed is belief, ordered of nobody
+    q = world_q._stamped(Question("q:s", "claim_landed", ("x",), None), ("prop_ought", "prop_war", "prop_holds", "prop_creed"), w)
     assert VERB_TABLE["issue"].referents_of(q) == ("prop_ought", "prop_war"), q.classes
 
 

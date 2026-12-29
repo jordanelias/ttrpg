@@ -13,8 +13,8 @@ row): the faction's leader mints the army, then gives the same six commands a pl
 is the verbs' own and a refusal is a refusal. THE PLAN is deterministic: it draws nothing. THE RESULT is not the plan's alone (B22.27): its commands are the army verbs, which are drawn
 on the commander's `command` (B22.21, B22.26), so each folded command lands as its band says, and the same plan gives the same army only at the same seed.
 
-⚠ THIS IS `Fixtures armies_at_build`'s `mustered` ARM (B22.23): `boot/realm.py::build_realm`'s last step calls it for `mustered`, and for `empty` with `organise=False` (the empty army each faction's first waging leader
-mints, to be raised by the commander's own acts). `mustered` ships, so every built realm calls it (`off`, the control, does not); any other caller (a test, a probe) gives the one line of its own.
+⚠ `Fixtures armies_at_build`: `mustered`, which ships, is `written_armies` below (v19 ARMIES), NOT this `install`. `empty` calls `install` with `organise=False` (the empty army each faction's first waging
+leader mints, to be raised by his own acts), and `install` whole is what a harness or a test uses to raise the planner's army through the verbs.
 
 ⚠ IT SPENDS NO PERSON'S BUDGET. The commands are folded directly, between seasons, as the hand-built acts the army verbs
 are (`loop/effects_army.py`), not offered through DELIBERATE. That is the difference from the menu's `callback`, which a
@@ -24,22 +24,39 @@ a realm with no barracks, range or stable raises levy alone, which holds a line 
 from __future__ import annotations
 
 import hashlib
+import math
+from fractions import Fraction
 from typing import Any, Iterable, Optional
 
 from engine.substrate import composition
 
-from ..data.rosters import ARMY_VERBS, FACTION_BY_PROP
+from ..data.rosters import ARMY_VERBS, FACTION_BY_PROP, SITE_KINDS
 from ..data.verbs import VERB_TABLE
 from ..decision.options import exercisable_seats
 from ..loop.driver import SeasonDriver
 from ..loop.effects_information import _army_mintable
 from ..queries import world_q
-from ..queries.inputs import ArmyPresetQuery
+from ..queries.inputs import ArmyCommand, ArmyPresetQuery
 from ..queries.world_q import faction_holding
 from ..state.carriers import Act
 from ..state.gate import may_levy
 
-__all__ = ["install", "plan_for", "act_for", "cohorts_raisable"]
+__all__ = ["install", "written_armies", "STARTING_ARMIES", "plan_for", "act_for", "cohorts_raisable"]
+
+
+#: v19 ARMIES: THE ARMY EACH POWER BEGINS WITH, written and not diced. `{faction: (the seat whose holder commands it, men, the land its people live on)}`; `None` is every cohort the faction
+#: may raise. A great power's is within the ruled field of 5,000 to 10,000 and under its peace strength (a quarter of its people under arms); a small power's is the least an army is, a
+#: thousand (ED-MB-0101), even where its land gives only half that at peace strength (the Church's one town). The Löwenritter hold no land and are filled from the people about their house,
+#: T1, which their Grand Master may levy. A faction not named (Altonia, Schoenland, Guilds, Restoration, Faction X) has no people in this world and no army. [ASSUMPTION; Jordan to correct]
+STARTING_ARMIES = {
+    "fac_valorsmark": ("off_king", 10000, None),  # [DECLARED-DIVERGENCE: a written size, Jordan to correct]
+    "fac_varfell": ("off_duke_varfell", 8000, None),  # [DECLARED-DIVERGENCE: a written size, Jordan to correct]
+    "fac_hafenmark": ("off_duchess_hafenmark", 5000, None),  # [DECLARED-DIVERGENCE: a written size, Jordan to correct]
+    "fac_church_of_solmund": ("off_senior_inquisitor", 1000, None),  # [DECLARED-DIVERGENCE: a written size, Jordan to correct]
+    "fac_löwenritter": ("off_grand_master", 1000, "terr_T1"),  # [DECLARED-DIVERGENCE: a written size, Jordan to correct]
+}
+#: The men a written unit holds, and no army is under three units (ED-MB-0101). [ASSUMPTION; Jordan to correct]
+UNIT_MEN = 2000  # [DECLARED-DIVERGENCE: a written unit size, Jordan to correct]
 
 
 #: The army verbs a SEAT licenses (`verb_table.yaml`: eligibility `remit:dispatch`, B21.59): the act names the seat it is exercised through.
@@ -121,6 +138,48 @@ def plan_for(w, who: str, doctrine: str = "balanced") -> tuple:
     return composition.require(world_q.ARMY_PRESET)(ArmyPresetQuery(
         world_q.faction_holding(w, who), cohorts_raisable(w, who), w.fixtures.get("condition_scale"),
         world_q.other_army_records(w, ""), doctrine))
+
+
+def written_armies(w) -> None:
+    """EACH POWER'S ARMY AS `STARTING_ARMIES` WRITES IT, every man in a unit (`armies_at_build: mustered`, `boot/realm.py::build_realm`'s last step). The seat's holder mints it through the fold with the
+    task draw off; the men, the units and their orders are the army module's own steps, with no band. A seat nobody holds (a capped realm) gets none."""
+    driver, module = SeasonDriver(w), composition.require(world_q.ARMY)
+    by_type = world_q._module_of_role(world_q.ARMY_ORDER).by_type
+    full = w.fixtures.get("condition_scale")
+    drawn, w.fixtures = w.fixtures, w.fixtures.sweep("task_draw_arm", "off")
+    try:
+        for faction, (seat, men, land) in STARTING_ARMIES.items():
+            held = world_q.hold_force(w, seat)
+            if faction not in w.propositions or held is None:
+                continue
+            _fold(w, driver, act_for(w, held.subject, "create_record"))
+            rid = world_q.army_of(w, faction)
+            if rid is None:
+                continue
+            # A WRITTEN ARMY WAS DRILLED BEFORE THE GAME BEGAN: its cohorts are read as having every training ground, so it takes the doctrine's shares; only what is raised from now on needs a
+            # Site standing. Held to the real Sites it would be levy, which never closes to contact. [ASSUMPTION; Jordan to correct]
+            drilled = {kind: full for kind in SITE_KINDS}
+            homes = world_q.residence_of(w)
+            cohorts = tuple((c, p.weight, drilled) for c, p in sorted(w.persons.items()) if p.is_cohort and p.weight > 1 and (
+                world_q.raisable_by(w, c, faction) if land is None else
+                land in world_q.ancestry(w, homes.get(c)) and not any(t.kind == "oblige" and t.live for t in p.tenures)))     # not a man sworn to a seat: a guard stays at his door
+            if not cohorts:
+                continue
+            enrolled = world_q.enrolled_men(w)                     # a man on an earlier army's roll is not raised twice
+            share = min(Fraction(1), Fraction(men, sum(world_q.free_men(w, c, enrolled) for c, _wt, _s in cohorts)))
+            rec = module(ArmyCommand({**w.records[rid].subject_matter, "footing": "war"}, "recruit",       # the step's war target is the whole of the cohorts, of which `share` is taken
+                                     {"cohorts": cohorts, "full": full, "others": world_q.other_army_records(w, rid), "share": share}))
+            totals = by_type(rec)
+            units = {t: math.ceil(n / UNIT_MEN) for t, n in totals.items()}
+            while units and sum(units.values()) < 3:
+                units[max(units, key=lambda t: totals[t] / units[t])] += 1
+            for t in sorted(units):
+                for i in range(units[t]):
+                    rec = module(ArmyCommand(rec, "form", {"name": f"{t}-{i + 1}", "troop_type": t}))
+            rec = module(ArmyCommand(module(ArmyCommand(rec, "assign", {})), "order", {}))
+            w.records[rid].subject_matter = {**rec, "footing": "peace"}
+    finally:
+        w.fixtures = drawn
 
 
 def install(w, factions: Optional[Iterable[str]] = None, strategy: str = "line", organise: bool = True, doctrine: str = "balanced") -> dict:

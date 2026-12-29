@@ -327,7 +327,7 @@ def test_drawn_up_apart_it_goes_by_post_and_his_word_on_what_he_read_binds():
     assert _said(w, OTHER) == _said(w, DUKE) and hold_force(w, "rec:cv_c").subject == DUKE
     assert terms_in_hand(w, w.persons[OTHER]) == tuple(sorted((pid, "rec:cv_c"))), "his word on the terms, a no on the paper"
     p = w.persons[OTHER]
-    assert not [c for q in questions_for(w, p) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "destroy_record"], "there is nothing of his to tear up"
+    assert not [c for q in questions_for(w, p) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "destroy_record"], "an offer is not torn up"
     assert covenant_in_force(w, "rec:cv_c") == 0.0, "read, not accepted"
     assert _commits_formed(w, pid)
     assert _accepts(w, d, pid) == ["commitment.made"]
@@ -440,7 +440,7 @@ def test_a_paper_in_his_hand_asks_him_once_and_stops_when_answered():
     assert terms_in_hand(w, w.persons[DUKE]) == ()
     p = w.persons[OTHER]
     offered = {(c.verb, c.subject) for q in questions_for(w, p) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures)}
-    assert {("commit", pid), ("destroy_record", "rec:cv_c")} <= offered, "giving his word or tearing it up: both are offered, so it is a choice"
+    assert {("commit", pid), ("evade / defy", "rec:cv_c")} <= offered and ("destroy_record", "rec:cv_c") not in offered, "giving his word or refusing: a choice, and the paper is not torn up"
     events = _accepts(w, d, pid)
     assert events == ["commitment.made"] and terms_in_hand(w, w.persons[OTHER]) == ()
 

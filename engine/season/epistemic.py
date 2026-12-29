@@ -42,21 +42,21 @@ from dataclasses import dataclass, fields as _dc_fields
 from typing import Optional
 
 
-from .data.rosters import FACTION_BY_PROP, HEAD_SEAT
+from .data.rosters import FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, roster_map
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
-    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, FINDING_TERMS,
+    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, TAKEN_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named
-from .state.gate import purview_reaches
+from .state.gate import claim_titles, purview_reaches
 from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .state.gate import TENURE_CLOSED
 from .queries import cache, world_q
-from .queries.person_q import GIVEN_UP_KINDS, RELEASE_KIND, DUTY_OATHS, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import DEED_TOUCHES, GIVEN_UP_KINDS, RELEASE_KIND, DUTY_OATHS, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -126,7 +126,7 @@ def hold_holder_news(w: "World", e: "Event", late: bool = False) -> tuple:
             continue
         if late:                    # v17 M.D2: read out of a letter, which says what was so when it was written: the man the Event seated, or, of a hold it ended and gave to nobody, nobody
             # the edge's own end, since a receipt names `until` for an edge opened too; one opened by this Event is read as it was seated, whenever it ended after
-            ended = t.until == e.emitted_at and (t.since != e.emitted_at or e.kind == TENURE_CLOSED)
+            ended = t.until == e.emitted_at and (t.since != e.emitted_at or e.kind in (TENURE_CLOSED, "tenure.revoked"))
             if ended and t.object in w.offices and (now := world_q.hold_force(w, t.object)) is not None and now.id != t.id \
                     and (made := w.first_event_naming(now.id)) is not None and made.causes[:1] == e.causes[:1]:
                 continue            # the same act seated another in it: the Event that seated them says who holds it
@@ -287,6 +287,83 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
         hidden = None
     kept = [s for s in out if s is not None and s != hidden]
     return kept or ([anchor] if anchor is not None else [])
+
+
+# ---------------------------------------------------------------------------
+# v19 OWN DEED: WHO DID A DEED AND WHOM IT TOUCHED (`rosters.yaml: deed_touches`, `contest_marks`).
+# ---------------------------------------------------------------------------
+CONTEST_ROWS = roster_map("contest_marks", "rows")
+
+
+def _role(w: "World", e: "Event", act, role: str, actor: Optional[str]) -> Optional[str]:
+    """The id the Event's act gives a `deed_touches` / `contest_marks` role, or `None` where it gives none. `actor` is the deposit's anchor (`deposit_anchor`: a
+    covered act's alias); the rest are read off the act's operands, the edges the Event moved and the world's live holds."""
+    if role == "actor":
+        return actor
+    real = _named_role(w, e, act, role)
+    return actor if real == act.actor else real      # a covered actor is his alias in every role: the real name reaches no claim by way of an operand, an edge or a change
+
+
+def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
+    """`_role`'s readings of a role other than `actor`, in real ids."""
+    pay = act.payload if isinstance(act.payload, dict) else {}
+    subject = pay.get("subject")
+
+    def held(obj) -> Optional[str]:
+        return obj if obj in w.persons else next((t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == obj and t.subject in w.persons), None)
+
+    def edges(kind):
+        return (t for t in (edge_named(w, c.subject) for c in e.changes) if t is not None and t.kind == kind)
+
+    if role in ("to", "subject"):
+        return pay.get(role)
+    if role == "of_subject":                      # the person named, else whoever holds the seat, the place or the paper named
+        return held(subject)
+    if role == "unseated":                        # who lost the seat
+        return next((t.subject for t in edges("hold") if t.until is not None), None)
+    if role == "house":                           # the faction a released `commit` was to; a private pledge to a cause names nobody
+        return next((t.object for t in edges("commit") if is_faction_proposition(t.object)), None)
+    if role == "lord":                            # the one a released oath was sworn to: the seat's holder, else the seat
+        seat = next((t.object for t in edges("oblige")), None)
+        return None if seat is None else held(seat) or seat
+    if role == "war_target":
+        return next((w.propositions[c.subject].value for c in e.changes if c.subject in w.propositions), None)
+    changed = [c.subject for c in e.changes if c.subject in w.persons]
+    if role == "yielder":
+        return changed[0] if changed else None
+    if role == "other_party":                     # the party to a two-party fight who did not yield
+        return next((x for x in (act.actor, subject, pay.get("to")) if x in w.persons and x not in changed), None)
+    if role == "filer":                           # who keeps the case file of the matter, whether or not this sitting wrote a stage on it
+        rec = world_q.case_file_for(w, subject)
+        # the verdict's own write has cleared the docket by now, so a conviction's file is read off the `case.opened` it cites
+        opened = (ev for c in e.causes if (ev := event_by_id(w, c)) is not None and ev.kind == "case.opened")
+        files = ([rec] if rec is not None else []) + [c.subject for ev in (e, *opened) for c in ev.changes if c.subject in w.records]
+        return next((h for f in files if (h := held(f)) is not None), None)
+    raise Unspecified(f"deed role {role!r} is not one `_role` reads", "rosters.yaml -- deed_touches", needs="a role of `epistemic._role`",
+                      law="a role nothing resolves would read as a deed that touched nobody")
+
+
+def deed_touch(w: "World", e: "Event", act, actor: Optional[str]) -> Optional[tuple]:
+    """`(doer, touched, patient)` for an Event whose kind `rosters.yaml: deed_touches` records, or `None` (no row, another verb, a role unresolved, or a man's own
+    deed on himself). `patient` says the claim about the touched one reads as done TO him."""
+    row = DEED_TOUCHES.get(e.kind)
+    if row is None or act is None or row.get("by") not in (None, act.verb):
+        return None
+    doer, touched = _role(w, e, act, row["doer"], actor), _role(w, e, act, row["touched"], actor)
+    if doer is None or touched is None or doer == touched:
+        return None
+    return doer, touched, row.get("patient", True)
+
+
+def contest_mark(w: "World", e: "Event", act, actor: Optional[str]) -> Optional[tuple]:
+    """`(winner, loser)` of a contest the Event records as lost (`rosters.yaml: contest_marks`), or `None`."""
+    row = CONTEST_ROWS.get(e.kind)
+    if row is None or act is None:
+        return None
+    if row.get("when") == "restrained" and not any((t := edge_named(w, c.subject)) is not None and (t.kind in RESTRAINT_KINDS or t.imposed) for c in e.changes):
+        return None                               # a sitting that seated him, or granted him a resolution, has not beaten him
+    winner, loser = _role(w, e, act, row["winner"], actor), _role(w, e, act, row["loser"], actor)
+    return None if winner is None or loser is None or winner == loser else (winner, loser)
 
 
 # ---------------------------------------------------------------------------
@@ -752,6 +829,64 @@ def declared_on(w: "World", e) -> Optional[tuple]:
     head = None if held is None else held.subject
     place = (world_q.place_of(w, head) if head is not None else None) or w.offices[seat].rung
     return None if place is None else (head, place)
+
+
+#: AFTERMATH (v19): the ties that make a death owed to somebody.
+TIE_KINDS = frozenset(("tie", "knot", "succeed", "oblige", "kin"))
+
+
+def taken_place(w: "World", e) -> Optional[str]:
+    """The place a `TAKEN_KINDS` Event took, razed or entered (the act's `subject`, a rung), else `None`."""
+    if e.kind not in TAKEN_KINDS:
+        return None
+    act = causing_act(w, e)
+    place = act.payload.get("subject") if act is not None and isinstance(act.payload, dict) else None
+    return place if place in w.rungs or (e.kind == "rung.razed" and place is not None) else None      # a razed town is gone, and still named to its lord
+
+
+def _lords_of(w: "World", place: str, at: int, taker: str) -> set:
+    """WHOSE `place` WAS when it was taken at tick `at`: the holders, `taker` aside, of the nearest rung above it (or itself) that has any -- a town has no hold of its own, and the lord of the land
+    governs it; edges the deed itself closed (a razing closes the town's own `contain`) still count."""
+    rung, seen = place, set()
+    while rung is not None and rung not in seen:
+        seen.add(rung)
+        out = {t.subject for t in w.tenures if t.kind == "hold" and t.object == rung and t.until in (None, at) and t.subject != taker}
+        if out:
+            return out
+        rung = next((t.object for t in w.tenures if t.kind == "contain" and t.subject == rung and t.until in (None, at)), None)
+    return set()
+
+
+def told_of(w: "World", e) -> frozenset:
+    """AFTERMATH (v19): the living persons an Event is owed to by name, whatever channel reaches them (A-33: a death is told, not announced): for `person.died`, whoever is tied, knotted or
+    in line to the dead, and whoever is sworn to them or to a seat their death emptied; for a town taken, razed or entered, whoever holds it. Empty for every other Event."""
+    if e.kind == PERSON_DIED:
+        dead = {c.subject for c in e.changes if c.field == "exists" and c.subject}
+        gone = {o for d in dead for o in w.estates.get(d, {}).get("objects", ()) if o in w.offices}     # their own edges left with them; the estate keeps what they held
+        out = {t.subject for t in w.tenures if t.kind in TIE_KINDS and t.object in dead | gone and t.until in (None, e.emitted_at)}
+        # and whoever holds a title that may claim a seat the death emptied
+        titles = {title for seat in gone for title in claim_titles(w, seat)}
+        out |= {h.subject for seat in titles if (h := world_q.hold_force(w, seat)) is not None}
+        # and whom the dead was bound to: the lord they were sworn to first, and their ties (the cascade recorded them)
+        for bound in (b for d in dead for b in w.estates.get(d, {}).get("bound", ())):
+            held = world_q.hold_force(w, bound) if bound in w.offices else None
+            out.add(held.subject if held is not None else bound)
+    elif e.kind in TAKEN_KINDS and (place := taken_place(w, e)) is not None:
+        act = causing_act(w, e)
+        dead = {act.actor}
+        out = _lords_of(w, place, e.emitted_at, act.actor)
+        if e.kind in ("field.unopposed", "army.arrived", "field.won") and act.via is not None and world_q.field_defender(w, act.via, place) is None:
+            out = set()      # a march by leave, or onto the marcher's own side (a relief too), takes nothing
+    else:
+        return frozenset()
+    return frozenset(p for p in out - dead if p in w.persons and not w.persons[p].is_cohort)
+
+
+def quarrel_heir(w: "World", e) -> Optional[tuple]:
+    """AFTERMATH (v19; part 11 §2 step 5): `(heir, ((subject, predicate, value), ...))`: who takes up the dead's strongest wrong, as settled at the death (`World.remove_person`), or `None`."""
+    if e.kind != PERSON_DIED:
+        return None
+    return next((got for c in e.changes if c.field == "exists" and c.subject and (got := (w.estates.get(c.subject) or {}).get("quarrel")) is not None), None)
 
 
 def _within(w: "World", reach: str, at: str, here: str) -> bool:
