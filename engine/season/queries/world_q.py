@@ -6849,7 +6849,7 @@ def vacancies(w: World, p: Person) -> tuple:
             continue
         if w.offices[o].conferral in CONFIRMED_BASES:
             if resolved is None:
-                resolved = {w.records[r].subject_matter.get(RESOLUTION_SEAT_KEY) for r in held_resolutions(w, p.id)}
+                resolved = {w.records[r].subject_matter.get(RESOLUTION_SEAT_KEY) for r in held_resolutions(w, p.id) if not r.startswith(MOTION_RECORD)}      # a motion's confirms nobody
             if o not in resolved:
                 continue
         if any(may_fill(w, p.id, s, w.offices[o]) for s in seats):
@@ -9734,7 +9734,7 @@ def motions_open(w: World, p: Person, now: tuple) -> tuple:
     if p.is_cohort:
         return ()
     held = sorted({t.subject for o in w.offices.values() if o.revocation in CONCURRED_BASES for t in edges_to(w, "hold", o.id) if t.live and t.subject in w.persons})
-    out = [h for h in held if motion_open(w, p, h, now) is not None]
+    out = [h for h in held if (m := motion_open(w, p, h, now)) is not None and w.offices[m[0]].revocation in CONCURRED_BASES]      # a plot's motion waits on `plot_ripe`, below
     for t in sorted(p.tenures, key=lambda t: str(t.object)):      # every live plot he is in, not only the first
         plot = w.propositions.get(t.object) if t.kind == "commit" and t.live else None
         if plot_live(w, plot) and plot.subject not in out and plot_ripe(w, plot) and motion_open(w, p, plot.subject, now) is not None:
@@ -9781,7 +9781,7 @@ def motion_carried(w: World, seat: str) -> bool:
 
 def motions_to_act_on(w: World, p: Person, told: frozenset) -> tuple:
     """THE CARRIED MOTIONS `p` HAS HEARD OF AND MAY ACT ON (`may_revoke` through a seat of his), as `(the holder, then the seat)`, `recalls`' shape. `told` is `ledger_names(p.ledger)`."""
-    mine = [t.object for t in w.seat_holds(p.id)]
+    mine = [t.object for t in w.seat_holds(p.id) if "revoke" in t.granted_acts]      # A-35: a cardinal sits on the rung and may strip nobody
     if not mine:
         return ()
     out = []
@@ -9816,6 +9816,7 @@ def plot_targets(w: World, p: Person) -> tuple:
     return tuple(h for h in sorted(named & seated)
                  if h in w.persons and not w.persons[h].is_cohort and plot_joined(w, p, h) is None
                  and any(h in holders_named(p.ledger, s) and someone_may_strip(w, s, h) and plot_id(p.id, s, h) not in w.propositions for s in w.offices)      # v19 MOTION: a post he believes theirs, that can be taken, not plotted for before
+                 and ((aim := target_seat(w, h)) is None or plot_id(p.id, aim, h) not in w.propositions)      # and `_eff_conspire` would lay one: the post it names is not plotted for yet
                  and legitimacy(p, h, window, shift, hold, mass) < 0)
 
 

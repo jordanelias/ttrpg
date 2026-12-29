@@ -21,7 +21,7 @@ from ..data.rosters import APPROACH_LAPSED, MOTION_LAPSED
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
 from ..state.carriers import Act, Asked, Event, Scene, in_custody
-from ..state.gate import Token
+from ..state.gate import CONCURRED_BASES, Token
 from ..state.ids import H, ROOT
 from ..trace_log import TRACE
 from .deliberate import id_on_day
@@ -269,7 +269,7 @@ def _motions(self, day: int) -> tuple:
         mover, holder = w.persons.get(d["caller"]), d["against"]
         count = None if mover is None else Act(H(w.world_seed, w.tick, mover.id, f"act:motion:{did}:count"), mover.id, "motion", payload={"subject": holder, world_q.MOTION_KEY: did}, day=day)
         if (count is None or in_custody(mover.tenures) or world_q.on_road(mover, count) or world_q.motion_record(w, d["seat"], holder) is None
-                or (d["motion"] in w.propositions and world_q.plot_joined(w, mover, holder) is None)):
+                or (d["motion"] in w.propositions and w.offices[d["seat"]].revocation not in CONCURRED_BASES and world_q.plot_joined(w, mover, holder) is None)):
             told = (d["caller"], *(world_q.plot_members(w, d["motion"]) if d["motion"] in w.propositions else ()))
             asking = w.acts.get(d["named_by"])
             for pid in dict.fromkeys(told):
