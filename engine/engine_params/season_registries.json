@@ -7312,14 +7312,12 @@
           ]
         },
         "card_ties": {
-          "source": "workplan v19 part 13 \u00a71: one private card at a time to a person, the nearest tie first: kin, friend, sworn lord, faith [the coordinator's; Jordan to correct]. `neighbour` (a town they live in or hold) and `bound` (the paper or word itself) come last.",
+          "source": "workplan v19 part 13 \u00a71: one private card at a time to a person, the nearest tie first: kin, friend, sworn lord, faith [the coordinator's; Jordan to correct]. No card rests on faith yet: nobody holds word of another's creed. `bound` (the paper or word itself) comes last.",
           "open": false,
           "values": [
             "kin",
             "friend",
             "sworn",
-            "faith",
-            "neighbour",
             "bound"
           ]
         },
@@ -8980,15 +8978,12 @@
               "comply",
               "evade / defy",
               "construe",
-              "tell",
-              "petition"
+              "tell"
             ],
             "tie": [
               "kin",
               "friend",
-              "sworn",
-              "faith",
-              "neighbour"
+              "sworn"
             ]
           },
           "secret_of_ours": {
@@ -9014,16 +9009,6 @@
             ],
             "tie": [
               "kin"
-            ]
-          },
-          "holding_kin": {
-            "answered_by": [
-              "pardon",
-              "determine",
-              "tell"
-            ],
-            "tie": [
-              "bound"
             ]
           },
           "two_offers": {

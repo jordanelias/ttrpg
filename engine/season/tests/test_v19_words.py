@@ -32,7 +32,7 @@ from .test_in10_record_operands import _hold_document
 from .test_instruments import _pay, _rented
 from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture)
 
-CARD_NAMES = ("two_oaths", "ordered_against", "secret_of_ours", "kin_held", "holding_kin", "two_offers", "plot_asked", "plot_heard", "word_due", "last_order")
+CARD_NAMES = ("two_oaths", "ordered_against", "secret_of_ours", "kin_held", "two_offers", "plot_asked", "plot_heard", "word_due", "last_order")
 
 #: An id as the world writes one: a minted hex id, or a kind prefix and an underscore.
 ID = re.compile(r"[0-9a-f]{12,}|\brec:|\b(?:p|set|b|q|off|terr|fac|prop|cohort|army|rec|t)_[a-z0-9_]+")
@@ -127,7 +127,9 @@ def _two_oaths():
 def _ordered_against():
     w, d = _order_world()
     w.add_tenure(Tenure("t_kin", "p_mid", "p_low", "kin", since=0))
-    _order(w, d)
+    _order(w, d, "warrant")                                  # an order to take her kinsman, handed to her
+    Q.hold_force(w, "rec:o1").until = w.tick
+    w.add_tenure(Tenure("t_paper", "p_mid", "rec:o1", "hold", since=w.tick))
     _hears(w, "p_mid", "p_low")
     return w, "p_mid", "p_other", lambda: setattr(next(t for t in w.persons["p_mid"].tenures if t.id == "t_kin"), "until", 0)
 
@@ -138,9 +140,9 @@ def _order_world():
     return w, d
 
 
-def _order(w, d):
-    out = _fold(w, d, _act("o1", "issue", DUKE, "off_duke", subject="p_low", to="p_mid"))
-    assert [e.kind for e in out] == ["dispensation.issued"], [e.kind for e in out]
+def _order(w, d, verb="issue", **more):
+    out = _fold(w, d, _act("o1", verb, DUKE, "off_duke", subject="p_low", to="p_mid", **more))
+    assert out[0].kind.endswith((".issued", ".given", ".ignored")), [e.kind for e in out]
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
 
 
@@ -161,20 +163,17 @@ def _taken():
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     w.add_tenure(Tenure("t_kin", "p_low", "p_mid", "kin", since=0))
     w.add_tenure(Tenure("t_kin2", "p_mid", "p_low", "kin", since=0))
-    w.persons["p_low"].stance.append((DUKE, -3, 3))
+    w.persons["p_low"].stance.append((WATCHMAN, -3, 3))     # against the man she saw take her kinsman
+    w.persons["p_low"].ledger += [Claim("c_held", "p_low", "off_duke", "tenure.opened", True, 0, "firsthand", 100, "own"),      # whom she may petition
+                                  Claim("c_held_by", "p_low", DUKE, "tenure.opened", True, 0, "firsthand", 100, "own")]
     _hears(w, "p_low", "p_other")
-    _hears(w, DUKE, "p_mid")
+    _hears(w, "p_low", DUKE)
     return w, d
 
 
 def _kin_held():
     w, _d = _taken()
     return w, "p_low", "p_king", lambda: setattr(next(t for t in w.persons["p_low"].tenures if t.id == "t_kin"), "until", 0)
-
-
-def _holding_kin():
-    w, _d = _taken()
-    return w, DUKE, "p_king", lambda: setattr(next(t for t in w.persons["p_mid"].tenures if t.id == "t_kin2"), "until", 0)
 
 
 def _two_offers():
@@ -233,7 +232,7 @@ def _last_order():
 
 @pytest.mark.parametrize("card", CARD_NAMES)
 def test_a_private_card_is_told_to_its_own_and_answered_two_ways(card, monkeypatch, writ_at_success):
-    builds = {"two_oaths": _two_oaths, "ordered_against": _ordered_against, "secret_of_ours": _secret_of_ours, "kin_held": _kin_held, "holding_kin": _holding_kin,
+    builds = {"two_oaths": _two_oaths, "ordered_against": _ordered_against, "secret_of_ours": _secret_of_ours, "kin_held": _kin_held,
               "two_offers": _two_offers, "plot_asked": _plot(True), "plot_heard": _plot(False), "word_due": _word_due(monkeypatch), "last_order": _last_order}
     w, who, stranger, cut = builds[card]()
     names, q = _told(w, who)
@@ -243,5 +242,42 @@ def test_a_private_card_is_told_to_its_own_and_answered_two_ways(card, monkeypat
     formed = opening_set(p, assemble(p, q, 12), q, w.fixtures)
     hits = {c.verb for c in formed if (h := occasion_of(p, c, q, w.fixtures)) and h[1] == card}
     assert len(hits) >= 2, (card, hits, sorted({c.verb for c in formed}))
+    assert card != "kin_held" or "petition" in hits, hits
     cut()
     assert card not in _told(w, who)[0], "called with the tie cut"
+
+
+def test_a_private_card_is_not_called_by_what_does_not_make_it(writ_at_success):
+    # C02: an errand, and a bare order naming a kinsman, are not orders against them
+    for verb in ("issue", "dispatch"):
+        w, d = _order_world()
+        w.add_tenure(Tenure("t_kin", "p_mid", "p_low", "kin", since=0))
+        _order(w, d, verb, **({"dest": "Hh"} if verb == "dispatch" else {}))
+        assert "ordered_against" not in _told(w, "p_mid")[0], verb
+    # C16: word of a death older than the order, and word that the giver took another man, do not remove the giver
+    w, d = _order_world()
+    w.tick = 2
+    _order(w, d)
+    w.persons["p_mid"].ledger.append(Claim("c_old", "p_mid", DUKE, "exists:Person", 0, 1, "firsthand", 100, "own"))
+    assert "last_order" not in _told(w, "p_mid")[0]
+    w, d = _order_world()
+    _order(w, d)
+    _warrant_to_watchman(w, d, names="p_low", key="w9")
+    out = _fold_at(w, d, "Success", _act("arr", "arrest", WATCHMAN, WATCH, subject="p_low"))
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    assert any(c.predicate == "arrest.made" for c in w.persons["p_mid"].ledger)
+    assert "last_order" not in _told(w, "p_mid")[0]
+    # C03: an old deed, or one already answered, is not told
+    for when, answered in ((-2, False), (0, True)):
+        w, who, _s, _cut = _secret_of_ours()
+        ledger = w.persons[who].ledger
+        ledger[:] = [c for c in ledger if c.id != "c_forged"]
+        ledger.append(Claim("c_forged", who, "p_low", "record.forged", True, when, "firsthand", 100, "own"))
+        if answered:
+            ledger.append(Claim("c_told", who, "p_low", "news.told", True, 0, "firsthand", 100, "own", 1, doer=who))
+        assert "secret_of_ours" not in _told(w, who)[0], (when, answered)
+    # C09: a paper no drafting verb made speaks for nobody
+    w, who, _a, _cut = _two_offers()
+    for act in [a for a in w.acts if a.id.startswith("made_rec_offer")]:
+        object.__setattr__(act, "verb", "forge")
+    assert "two_offers" not in _told(w, who)[0]
