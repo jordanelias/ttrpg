@@ -187,6 +187,11 @@ lanes:
         added: 1
         behaviour: >-
           The questions asked of everyone inside the step's one reading are the ones each is asked alone.
+      - batch: v19 OWN DEED (2026-12-28)
+        added: 6
+        behaviour: >-
+          A refused friendship, a dismissal, a post given to a friend or a foe, a lost argument, a house left and a war heard each
+          change what a person reads of another (`tests/test_own_deed.py`); one test of the retired `deed_counterparty` switch goes.
       - batch: v19 WAITING (2026-12-27)
         added: 1
         behaviour: >-

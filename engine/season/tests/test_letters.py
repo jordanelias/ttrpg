@@ -515,4 +515,4 @@ def test_the_heir_of_a_killing_can_name_the_killer():
     p.ledger.append(Claim("c_hand", DUKE, WHO, PQ.HAND_PREDICATE, "p_mid", 0, "firsthand", 100, "own", 1))
     p.stance.append((WHO, 2.0, 1.0))
     got = PQ.strongest_wrong(p, SeasonDriver(_world()).w.fixtures, 0, {"p_mid", WHO})
-    assert got is not None and got[0] == "p_mid" and (WHO, PQ.HAND_PREDICATE, "p_mid") in got[1], got
+    assert got is not None and got[0] == "p_mid" and (WHO, PQ.HAND_PREDICATE, "p_mid", None) in got[1], got

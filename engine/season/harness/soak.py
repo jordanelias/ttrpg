@@ -205,7 +205,7 @@ def _claim_row(c) -> dict:
     return {"id": c.id, "holder": c.holder, "subject": c.subject, "predicate": c.predicate,
             "value": c.value, "when": c.when, "source": c.source, "confidence": c.confidence,
             "visibility": c.visibility, "day": c.lap, "teller": c.teller,
-            "chain": list(c.chain), "doer": c.doer}
+            "chain": list(c.chain), "doer": c.doer, "touched": c.touched}
 
 
 def _person_row(p) -> dict:

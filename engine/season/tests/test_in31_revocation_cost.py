@@ -84,7 +84,7 @@ def test_in31_one_revoke_per_provenance_through_the_fold():
     for basis in ("appointed", "elected", "annex", None):
         w, d = _gov(basis)
         kinds, opened = _fold(w, d, _revoke(f"rv_{basis}"))
-        assert kinds == ["tenure.closed"], (basis, kinds)
+        assert kinds == ["tenure.closed", "tenure.revoked"], (basis, kinds)
         assert _hold(w, TARGET) is None, (basis, "the hold did not close")
         outcome[basis] = opened
     assert outcome["appointed"] == {(BAN_KIND, DUKE, VIA)}, outcome
@@ -107,7 +107,7 @@ def test_in31_an_unreadable_provenance_refuses_and_the_control_is_revoked():
     assert _hold(w, TARGET) is not None and not restrained(w, DUKE, BAN_KIND)
     w.offices[TARGET].conferral = "appointed"                      # CONTROL
     kinds, opened = _fold(w, d, _revoke("rv_ok"))
-    assert kinds == ["tenure.closed"] and opened == {(BAN_KIND, DUKE, VIA)}, (kinds, opened)
+    assert kinds == ["tenure.closed", "tenure.revoked"] and opened == {(BAN_KIND, DUKE, VIA)}, (kinds, opened)
 
 
 # 3 -- THE MAPPING IS TOTAL, REFUSED AT IMPORT ------------------------------------------------------------
@@ -230,7 +230,7 @@ def test_in31_a_self_revocation_closes_under_t_m_and_bans_nobody():
     w, d = _gov("appointed")
     w.add_tenure(Tenure("t_crown_high", DUKE, VIA, "hold", 0))     # the duke ALSO sits on the King's seat
     kinds, opened = _fold(w, d, _revoke("rv_self", actor=DUKE))
-    assert kinds == ["tenure.closed"] and opened == set(), (kinds, opened)
+    assert kinds == ["tenure.closed", "tenure.revoked"] and opened == set(), (kinds, opened)
     assert _hold(w, TARGET) is None and not restrained(w, DUKE, BAN_KIND)
 
 
@@ -242,13 +242,13 @@ def test_in31_a_man_already_banned_is_not_banned_twice():
     w, d = _gov("appointed")
     w.add_tenure(Tenure("t_prior_ban", DUKE, VIA, BAN_KIND, 0))
     kinds, opened = _fold(w, d, _revoke("rv_twice"))
-    assert kinds == ["tenure.closed"] and opened == set(), (kinds, opened)
+    assert kinds == ["tenure.closed", "tenure.revoked"] and opened == set(), (kinds, opened)
     assert _hold(w, TARGET) is None
     assert sum(1 for t in w.tenures if t.kind == BAN_KIND and t.subject == DUKE and t.live) == 1
     w, d = _gov("appointed")
     w.add_tenure(Tenure("t_prior_ban", DUKE, "off_mayor", BAN_KIND, 0))
     kinds, opened = _fold(w, d, _revoke("rv_out_of_reach"))
-    assert kinds == ["tenure.closed"] and opened == {(BAN_KIND, DUKE, VIA)}, (kinds, opened)
+    assert kinds == ["tenure.closed", "tenure.revoked"] and opened == {(BAN_KIND, DUKE, VIA)}, (kinds, opened)
 
 
 # 9 -- NOT A REVOCATION, NO COST -------------------------------------------------------------------------
@@ -273,7 +273,7 @@ def test_in31_ban_is_opened_by_determine_and_revoke_and_kind_verb_is_unmoved():
     assert set(V._derive_openers_from_effects()[BAN_KIND]) == {"determine", "revoke"}
     assert V.KIND_VERB.get("tenure.opened") == "confer", "a second `tenure.opened` emitter unpriced confer"
     # B21.14: `revoke` is drawn -- its emits and writes are degree-keyed; at the ruled O/S bands they are what they were
-    assert all(V.VERB_TABLE["revoke"].emits_at(b) == ("tenure.closed",) for b in ("Overwhelming", "Success"))
+    assert all(V.VERB_TABLE["revoke"].emits_at(b) == ("tenure.closed", "tenure.revoked") for b in ("Overwhelming", "Success"))
     assert all(V.VERB_TABLE["revoke"].writes_at(b) == ("Tenure.until", "Tenure.since", "Tenure.payload") for b in ("Overwhelming", "Success"))   # B21.69: + the `keeps` re-stamp
 
 
@@ -310,7 +310,7 @@ def _exit_run(place=True):
 
 def test_in31_the_exit_on_the_built_realm(monkeypatch):
     w, out = _exit_run()
-    assert all(kinds == ["tenure.closed"] for kinds, _ in out.values()), out
+    assert all(kinds == ["tenure.closed", "tenure.revoked"] for kinds, _ in out.values()), out
     assert out[_STEWARD][1] == {(BAN_KIND, "p_npc_009", "off_duke_valorsmark")}, out
     assert out[_VARFELL][1] == out[_HAFEN][1] == set(), out
     assert restrained(w, "p_npc_009", BAN_KIND)
