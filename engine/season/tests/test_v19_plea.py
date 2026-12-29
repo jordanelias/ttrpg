@@ -198,3 +198,20 @@ def test_a_plea_of_hunger_falls_when_its_town_is_fed():
     assert "pet" in W.pleas_held(w, w.persons[lord]), "the town still reads hungry"
     w.log.append(Event(id="ev_fed", kind=W.HUNGER_ENDED, changes=[], causes=["ev_hunger"], emitted_at=w.tick, observed=(Observation(town, "hunger", "fed"),)))
     assert "pet" not in W.pleas_held(w, w.persons[lord]) and not _answers(w, lord, "pet")
+
+
+def test_a_town_pleads_past_a_lord_it_has_heard_is_captive():
+    """game-state. News of a lord's arrest sends the plea to the lord above; news of their release sends it back. CONTROL: with no news, the nearest lord."""
+    w = build_realm(0)
+    p = w.persons[PLEADERS[0]]
+    named = W.governors_named(w, p)
+    lord = named[0]
+    assert len(named) > 1, "this town has no lord above to turn to"
+
+    def news(n, predicate, when):
+        p.ledger.append(Claim(f"c_{n}", p.id, lord, predicate, True, when, "told_by", 100, "own", chain=("p_npc_020",)))
+
+    news("taken", "arrest.made", 1)
+    assert W.governors_named(w, p)[0] != lord
+    news("freed", "detention.ended", 2)
+    assert W.governors_named(w, p)[0] == lord
