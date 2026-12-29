@@ -20,6 +20,8 @@ and `_model_modules()` derives that set from a recursive glob.
 
 from __future__ import annotations
 
+import itertools
+
 import functools
 import math
 from collections import namedtuple
@@ -5815,7 +5817,7 @@ def spoken_to(w: World, matter: str) -> bool:
         return False
     opened = (d["due_at"], due_day(d))
     kinds = tuple(k for v in sorted(FILING_VERBS) for k in VERB_TABLE[v].emits)
-    said = (*(e for _, e in w.log.of_kinds(kinds)), *(e for held in w.in_hand for e in held if e.kind in kinds))
+    said = itertools.chain((e for _, e in w.log.of_kinds(kinds)), (e for held in w.in_hand for e in held if e.kind in kinds))
     return any((a := w.acts.get(c)) is not None and a.verb in FILING_VERBS and subject_of(a) == matter and ((e.emitted_at, e.day or a.day or FIRST_DAY) >= opened) for e in said for c in e.causes)
 
 
@@ -8785,7 +8787,7 @@ def offers_answered(w: World, act: "Act | None", e: Event) -> frozenset:
         return frozenset()
     if act.verb in WRIT_ANSWERS:      # v19 DECLINE: the no to a paper of terms, the draw of it lost included
         rid = (act.payload or {}).get("subject")
-        maker = issuer_of(w, rid) if rid in w.records and minting_verb(w, rid) in TERMS_DRAFTED else None
+        maker = issuer_of(w, rid) if rid in w.records and (minting_verb(w, rid) in TERMS_DRAFTED or (e.kind == TERMS_DECLINED and is_offer(w, rid))) else None
         return frozenset({maker} - {None, act.actor})
     if act.verb not in PLEDGE_SOURCED:
         return frozenset()
@@ -10023,7 +10025,7 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
         return None
     to = addressees_of(rec.subject_matter)
     made = minting_verb(w, rid)
-    if len(to) != 1 or made not in PROCLAIMED[rec.kind]:
+    if len(to) != 1 or made not in PROCLAIMED[rec.kind] or is_offer(w, rid):     # silence about an offer defies nobody, as a no to it does not
         return None
     issuer, addressee = issuer_of(w, rid), to[0]
     q = w.persons.get(addressee)

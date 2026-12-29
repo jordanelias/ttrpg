@@ -44,7 +44,7 @@ from typing import Optional
 
 from .data.rosters import FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, is_warrant, roster_map
 from .data.rosters import (
-    CLAIM_SUBJECT_RULES, COUNTERPARTY_KINDS, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
+    CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, TAKEN_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
@@ -206,10 +206,7 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
             # rather than the Tenure's own id, so it is a related read on the same restriction
             # rather than the identical operation. A `commit`/sworn `oblige`/`succeed`/`tie`/`knot`
             # closure still deposits the Tenure's own opaque id -- the safe default, and correct: nobody has ruled those witnessable in this form (B27.03: a restraint and an imposed edge are expanded).
-            # A SEAT A BENCH GIVES IS NO SENTENCE: a determination's kind is read as done TO whoever it names (`counterparty_kinds`), so where it opens a `hold` the claim is about the seat alone and the
-            # elected is not thought less of; who holds it is told beside it (`hold_holder_news`).
-            t = edge_named(w, c.subject) if e.kind in COUNTERPARTY_KINDS else None
-            for s in (t.object,) if t is not None and t.kind == "hold" else _public_edge_ends(w, c.subject):
+            for s in _public_edge_ends(w, c.subject):
                 _add(s)
         # ⚠ **AND WHAT THE ACT NAMED.** An Event that wrote
         # nothing has an empty `changes[]`, so every claim deposited from one is minted about

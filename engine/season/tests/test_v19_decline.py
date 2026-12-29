@@ -15,7 +15,7 @@ from ..data.matrix import WriteClass
 from ..loop.driver import mint_token
 from ..decision.choose import _sample_order, pack_scenes, stance_term
 from ..queries.world_q import questions_for
-from ..queries.world_q import covenant_in_force, declines_offer, reach_query, terms_in_hand
+from ..queries.world_q import covenant_in_force, declines_offer, is_offer, reach_query, terms_in_hand
 from ..seam.contest import Resolution
 from ..state.carriers import Act, Record
 from ..data.matrix import Step
@@ -139,3 +139,4 @@ def test_a_no_to_a_grant_that_asks_nothing_defies_nobody():
         w.records["rec:g"] = Record("rec:g", "R", "dispensation", subject_matter={"terms": OTHER, "to": [OTHER], "at": None, "force": None, **({FORM_KEY: form} if form else {})})
         no = Act(id="no", actor=OTHER, verb="evade / defy", payload={"subject": "rec:g"})
         assert declines_offer(w, no) is offer, form
+        assert is_offer(w, "rec:g") is offer, form

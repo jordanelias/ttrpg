@@ -8,12 +8,12 @@ from ..data.arrangements import ARRANGEMENTS
 from ..data.matrix import WriteClass
 from ..decision.options import opening_set
 from ..data.rosters import is_warrant
-from ..epistemic import Seen, claim_subjects
+from ..epistemic import Seen
 from ..harness.probes import apparatus_receipt
 from ..loop.driver import mint_token
 from ..loop.effects_information import _court_for
 from ..queries import world_q
-from ..queries.person_q import held_cites
+from ..queries.person_q import held_cites, sentenced_deeds
 from ..seam.wrappers import sigma
 from ..state.carriers import Act, Claim, Event, Question, Rung, Said, Tenure, View
 from .test_u7_remit import DUKE, JUDGE, OPENS, PARTY, _act, _determine, _move, _fold, _kinds, _open, _world, _wronged
@@ -192,13 +192,15 @@ def test_a_refused_order_is_the_refusers_wrong():
 
 
 def test_a_seat_a_bench_gives_is_no_sentence():
-    """A determination that opens a `hold` is claimed about the seat and not the elected, so nobody holds a sentence of them. CONTROL: the same edge opened by a conferral names them."""
-    w, _ = _world()
-    w.add_tenure(Tenure("t_given", PARTY, "off_dicastery", "hold", since=0))
-    for kind, named in (("matter.determined", False), ("tenure.opened", True)):
-        e = Event(f"e_{kind}", kind, [apparatus_receipt(w, "t_given", "Tenure", "Office", "hold")], ["ROOT"], w.tick)
-        subjects = claim_subjects(w, e, "per_change", anchor=DUKE)
-        assert "off_dicastery" in subjects and (PARTY in subjects) is named, (kind, subjects)
+    """A determination that gives a seat is not held against the one given it. CONTROL: the same claim of a determination with no seat told beside it is a sentence."""
+    for given, held in ((True, 0.0), (False, -1.0)):
+        w, _ = _world()
+        duke = w.persons[DUKE]
+        _holds(w, DUKE, PARTY, "matter.determined")
+        if given:
+            _holds(w, DUKE, "off_dicastery", "held_by")
+            duke.ledger[-1].value = PARTY
+        assert sentenced_deeds(duke, PARTY) == held, given
 
 
 def test_a_seat_is_offered_no_case_its_court_has_no_sentence_for():
