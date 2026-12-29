@@ -205,3 +205,23 @@ def test_a_sworn_man_who_obeys_has_answered():
         _witnessed(w, d, d.matter(mint_token(w, WriteClass.MATTER), []))
     said = [c.predicate for c in w.persons[DUKE].ledger if c.subject == rec.id and c.predicate.startswith("compliance.")]
     assert "compliance.given" in said and "compliance.withheld" not in said, said
+
+
+def test_a_town_under_siege_calls_for_the_man_who_holds_its_army():
+    """ORDERS `muster`: the King, who has heard his duchess's town is besieged, is offered to order her (she holds Hafenmark's army) there; the paper says `muster`, she comes, and he learns it."""
+    from ..decision import opening_set
+    from ..state.carriers import View
+    from .test_besieging import DUKE_SEAT, DUCHESS, HAF_TOWN, KING, KING_SEAT, _besiege, _world as war
+    w, d = war()
+    w.rungs[w.offices[DUKE_SEAT].rung].stores["grain"] = 100000          # the besiegers are fed
+    assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
+    king = w.persons[KING]
+    got = [c for q in world_q.questions_for(w, king) for c in opening_set(king, View(KING, [], w.fixtures.get("view_k"), q), q, w.fixtures)
+           if c.verb == "dispatch" and c.subject == DUCHESS]
+    assert any(c.operands.get("deed") == "muster" and c.operands.get("dest") == HAF_TOWN for c in got), [c.operands for c in got]
+    out = _resolve(w, d, Act(id="mu1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": DUCHESS, "dest": HAF_TOWN, "deed": "muster"}))
+    _witnessed(w, d, out)
+    assert w.records["rec:mu1"].subject_matter["order"] == "muster"
+    _answer(w, d, "comply", "rec:mu1", who=DUCHESS)
+    d.witness(mint_token(w, WriteClass.INTERIOR), roads_end(w, d))
+    assert _place(w, DUCHESS) == HAF_TOWN and any(c.subject == DUCHESS and c.predicate == "travel.moved" for c in w.persons[KING].ledger)

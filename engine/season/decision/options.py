@@ -80,8 +80,9 @@ _DISPOSAL_KINDS = frozenset(DISPOSAL_EVENTS.values())
 
 CITABLE_OCCASION = "citable"     # `world_q.OCCASION_TERMS`: the claims and papers a speech on the matter could file
 _ERRAND_VERBS = frozenset(OCCASION_ANSWERS.get("errand", {}).get("answered_by", ()))      # the verbs an errand is answered by (`rosters.yaml: occasion_answers`)
+_MUSTER_ORDER = "muster"            # ORDERS: of the man who holds an army, to a town of the giver's under siege (`muster_at` stamps)
 _MEND_ORDER = "mend"               # v19 FIELDS: and for a place whose harbour he knows was damaged; the other three have no producer here
-if _MEND_ORDER not in {o.id for o in order_kinds()}:
+if not {_MEND_ORDER, _MUSTER_ORDER} <= {o.id for o in order_kinds()}:
     raise Unspecified(f"`order_kinds.yaml` has no {_MEND_ORDER!r}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
 CHARGE_CONJUNCT = "charge"       # the `requires_typed` conjunct name (`verb_table.yaml`) whose `said` is the wrong he holds, not the newest thing about the man
 
@@ -175,11 +176,11 @@ def _asked_again(p: Person, records: list) -> frozenset:
     return frozenset(out)
 
 
-def _errand_order(p: Person, ops: dict, place: "str | None", worn: frozenset) -> dict:
+def _errand_order(p: Person, ops: dict, place: "str | None", worn: frozenset, musters: frozenset = frozenset()) -> dict:
     """An errand's operands: the place, and the order's deed: to mend where he knows its harbour was damaged, else none (he is sent there). No order sends food to feed a town (ED-SE-0097)."""
     if place is None:
         return ops
-    deed = _MEND_ORDER if place in worn else None
+    deed = _MUSTER_ORDER if (ops.get("subject"), place) in musters else _MEND_ORDER if place in worn else None
     return {**ops, "dest": place, "deed": deed} if deed else {**ops, "dest": place}
 
 
@@ -313,7 +314,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     tried = frozenset(i for i, name in q.occasions if name == "tried") if q is not None else frozenset()      # ED-SC-0105 (`world_q.tried_before`)
     errand_at: dict = {}                # v17 OFFER/4: (man, seat) -> the place his errand is for (`errand_at` stamps)
     worn: set = set()                   # v19 FIELDS: the places he knows a harbour was damaged (`mend_at` stamps)
-    for stamp, name in sorted(q.occasions):
+    musters = {tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "muster_at"}      # ORDERS: (man, town)
+    for stamp, name in sorted(q.occasions, key=lambda o: (o[1] == "errand_at" and tuple(o[0].split(ERRAND_SEP)[:2]) not in musters, o)):      # a town under siege before any other need
         if name == "errand_at":
             man, place, seat = stamp.split(ERRAND_SEP)
             errand_at.setdefault((man, seat), place)
@@ -815,7 +817,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone]
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place in need that prompted it (the first by stamp order where the man has several)
                 # an errand's man is ordered only by the seat the errand is for, so no other seat of his sends him with no place
-                bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)), worn)) for st, ops in bagged
+                bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)), worn, musters)) for st, ops in bagged
                           if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at]
                 bagged = [(st, ops) for st, ops in bagged if ops.get("dest")]     # ORDERS: an order says what it orders; one with no place and no deed is not drawn
             if hearings and row.referent_class == PARTY_CLASS:      # HEAR/2: only through a seat that may hear him, and on the paper before it (`world_q.hearings_before`)

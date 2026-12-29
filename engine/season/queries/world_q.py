@@ -10114,7 +10114,7 @@ OCCASION_TERMS = (
     "party", "restrained", "accused",              # S-R04.c3.02, B32.24, B32.25 (below)
     "tried",                                       # ED-SC-0105: a matter before this bench as a brought case (`tried_before`)
     "suit",                                        # v19 COURT: a matter he brought, or that is about him, at a court of this stretch (`suits_before`)
-    "breach", "due", "errand_at", "mend_at",                   # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
+    "breach", "due", "errand_at", "mend_at", "muster_at",                   # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     "siege")                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
@@ -11080,7 +11080,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
                            + tuple((i, "citable") for m in brought for i in citable_to(w, p, m))
                            + tuple((m, "tried") for m in tried_before(w, p, hearings))
                            + tuple((ERRAND_SEP.join(row), "errand_at") for row in errand_rows)
-                           + (tuple((rid, "mend_at") for rid in sorted(worn_known(w, p))) if errand_rows else ()), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
+                           + (tuple((rid, "mend_at") for rid in sorted(worn_known(w, p))) if errand_rows else ())
+                           + tuple((ERRAND_SEP.join(row), "muster_at") for row in (musters_due(w, p) if errand_rows else ())), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
         out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
     # ARE ABOUT (`leads_named`), as the occasion `lead`, NAMED ONLY: no classed referent is added, so formation is untouched and only the occasion's worth reads it. Rides the question
@@ -13530,6 +13531,32 @@ def errands(w: World, p: Person) -> tuple:
     return tuple(dict.fromkeys(row[:2] for row in _errand_rows(w, p) if row[1]))
 
 
+def _muster_rows(w: World, p: Person, seats: list) -> list:
+    """ORDERS: `(commander, town, seat)` for each town a siege stands against and `p` has heard of (a claim of his about the town or the besieger), and each man who holds an army and whom the seat commands and he reads as
+    commanded, where the town is the seat's faction's or the army's and he is not there. Resolver-side and read-only."""
+    sieges = [(b, t) for b in besiegers(w) for t in towns_shut_by(w, subject_of(b.under_way.act))]
+    if not sieges:
+        return []
+    heard = {c.subject for c in p.ledger}
+    armies = [(h.subject, r.subject_matter.get("faction")) for r in sorted(w.records.values(), key=lambda r: r.id)
+              if r.kind == "army" and isinstance(r.subject_matter, dict) and (h := hold_force(w, r.id)) is not None]
+    out = []
+    for s in seats:
+        mine = commanded_read(p, s)
+        for man, faction in armies:
+            if man == p.id or man not in mine or not commands(w, p.id, s, man):
+                continue
+            out += [(man, town, s) for b, town in sieges if (town in heard or b.id in heard) and holder_faction_of(w, town) in (faction, seat_faction(w, s))
+                    and purview_reaches(w, w.offices[s], town) and place_of(w, man) != town and not arrival_only(w, town)]
+    return out
+
+
+def musters_due(w: World, p: Person) -> tuple:
+    """ORDERS: `(man, town)` for the errands that call a man's army (`_muster_rows`), for the order's deed."""
+    seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts]
+    return tuple((m, t) for m, t, _ in _muster_rows(w, p, seats))
+
+
 def _errand_rows(w: World, p: Person) -> tuple:
     """v17 OFFER/4: `((man, place, seat), ...)`, sorted, one seat a pair -- the man, the place in need that prompted the errand and the seat to order him by; a pair `p` has already ordered and, by his own ledger, not had answered drops out (`_orders_standing`).
     THE MEN `p` HAS AN ERRAND FOR (v16 S-R04.c2.01, `dispatch`'s occasion; `vacancies`' and `heirs_named`' shape), sorted, each once: for each seat of
@@ -13550,7 +13577,8 @@ def _errand_rows(w: World, p: Person) -> tuple:
         return ()
     hungry, worn = places_wanting(w, p), worn_known(w, p)
     needy = tuple(sorted({*places_in_need(w, p), *worn}))
-    if not needy:
+    muster = _muster_rows(w, p, seats)      # ORDERS: a town of his under siege calls for the man who holds its army
+    if not needy and not muster:
         return ()
     out: set = set()
     for s in seats:
@@ -13560,6 +13588,7 @@ def _errand_rows(w: World, p: Person) -> tuple:
         if places:
             men = [x for x in commanded_read(p, s) if x in w.persons and commands(w, p.id, s, x)]
             out.update((x, r, s) for x in men for r in places if place_of(w, x) != r)      # a man already there has nowhere to be sent
+    out.update(muster)
     standing = _orders_standing(w, p) if out else set()
     first: dict = {}          # ONE SEAT A PAIR: a holder of two seats that both reach and command would otherwise order the same man there twice
     for row in sorted(out):
