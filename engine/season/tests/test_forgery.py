@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from .. import decision
 from ..data.days import DRAFT, SMALL
+from ..decision import options
 from ..decision.choose import pack_scenes
 from ..decision.budget import Allowance
 from ..harness import probes as P
@@ -54,3 +55,12 @@ def test_a_forger_who_hands_the_copy_over_is_not_offered_the_same_lie_again():
     assert copies and world_q.hold_force(w, copies[0]).subject != "p_low", "control: the copy was handed on"
     w.discard_caches()
     assert (rid, "p_high") not in offered()
+    # and a copy that names its own maker is nothing they act on: neither its warrant nor its petition moves them once they know it for forged
+    for kind, said, read in (("dispensation", (("terms", "p_mid"), ("to", ("p_low",)), ("warrant", True)), lambda: options.addressed_terms(p, "dispensation", w.tick)),
+                             ("petition", (("terms", "p_mid"), ("to", ("p_low",))), lambda: world_q.petitions_held(w, p))):
+        w.records[f"rec:{kind}"] = w.records[rid]
+        p.ledger.append(Claim(f"c_{kind}", "p_low", f"rec:{kind}", f"content:{kind}", said, w.tick, "firsthand", 90, "own"))
+        assert read() == ("p_mid",), (kind, "control: taken for genuine")
+        p.ledger.append(Claim(f"f_{kind}", "p_low", f"rec:{kind}", "record.forged", True, w.tick, "firsthand", 90, "own", doer="p_low"))
+        w.discard_caches()
+        assert read() == (), kind

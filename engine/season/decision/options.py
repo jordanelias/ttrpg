@@ -56,7 +56,7 @@ from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   #
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, belief_denies, channel_remove,
-    _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
+    _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, doubted, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, HELD_BY_PREDICATE,
@@ -1773,7 +1773,8 @@ def addressed_terms(p: Person, kind: str, tick: int = 0, decay: int = 0) -> tupl
     test), answered through `record_sourced_operands`' `subject` key. The document may stay in its maker's hand: `loop/witness.py` deposits
     its content to an addressee who witnessed the making or was told. Person-side and World-free (AX-2); in the ledger's order, one per document."""
     out = []
-    for rid in dict.fromkeys(c.subject for c in p.ledger if content_kind(c) == kind):
+    false = doubted(p.ledger)          # a paper he knows is forged names nothing to him (his own forgery too)
+    for rid in dict.fromkeys(c.subject for c in p.ledger if content_kind(c) == kind and c.subject not in false):
         c = document_read(p, rid, tick, decay)
         if c is not None and content_kind(c) == kind and is_warrant(kind, content_said(c)) and addressed_to(content_said(c), p.id):
             t = _content_answer(c, "subject")
