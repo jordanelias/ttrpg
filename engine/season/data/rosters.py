@@ -17,6 +17,7 @@ beside `write_matrix.yaml`'s loader because `season.data.matrix` needs it and
 from __future__ import annotations
 
 import math as _math
+from functools import cache as _cache
 from dataclasses import MISSING as _MISSING, dataclass as _dataclass, fields as _fields
 from fractions import Fraction
 from typing import NamedTuple, Optional
@@ -626,6 +627,22 @@ def table(name: str) -> dict:
 
 
 _FACTION_PROP_PREFIX = "fac_"  # [JUSTIFIED: an id SPELLING, not a game value -- the faction half of the id relations `faction_prop_id` and `is_faction_id` own]
+
+
+COHORT_PREFIX = "cohort_"
+
+
+def cohort_id(rung: str, label: Optional[str] = None) -> str:
+    """A cohort's person id, `cohort_<rung>` or `cohort_<rung>_<label>`: the one owner of the spelling, minted by `boot/realm.py::seat_cohorts`, read by `cohort_sides`."""
+    return COHORT_PREFIX + rung + (f"_{label}" if label else "")
+
+
+@_cache
+def cohort_sides() -> dict:
+    """v19 SIDES: `{cohort person id: faction Proposition id}` for each `cohorts.yaml` row that names a `side:` -- the crowds whose people back someone other than whoever holds
+    their ground. An opinion, never a membership: nothing is minted from it. `boot/realm.py::_cohort_side` refuses a side that is no faction."""
+    rows = (load_yaml(files.COHORTS_YAML.read_text(encoding="utf-8")) or {}).get("cohorts") or []
+    return {cohort_id(r["rung"], r.get("label")): faction_prop_id(r["side"]) for r in rows if r.get("side")}
 
 
 def faction_prop_id(name: str) -> str:
@@ -1791,6 +1808,8 @@ if set(TOWN_NEWS_KINDS) - set(EVENT_REACH_ROWS):
                     needs="a `witness_channels.event_reach` row for each", law="SITES -- news with no reach reaches nobody")
 UNANNOUNCED_KINDS = frozenset(roster("unannounced_kinds"))
 TAKEN_KINDS = frozenset(roster("taken_kinds"))
+BESIEGED_KINDS = roster("besieged_kinds")
+PLACE_NEWS_KINDS = frozenset(TAKEN_KINDS) | frozenset(BESIEGED_KINDS)      # told by name, with the place
 TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:
 # pursuit_roster`, exported behind a blocking `--check`). `roster("pursuits")` resolves to the same

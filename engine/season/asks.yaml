@@ -1,0 +1,13 @@
+# WHAT A PETITION MAY ASK (v19 PLEA; `content/01_strife.md` section 5). The one owner of the list, read through `data/content.py::asks`.
+# A row: {id, acts: [<verb of verb_table.yaml the lord answers by>], causes: [<why a town is hungry>] or [] for an ask about a person,
+# form: <the instrument an `issue` draws>, deed: <the order a `dispatch` carries>}.
+# A petition carries the rows of its matter that its reader's seats can grant, in this order; the FIRST answers its cause, and granting it ends the matter. [ASSUMPTION; Jordan to correct: every row and the order]
+# The strife master's "confirm our right in writing", "give up the paper" and "release this prisoner" are not here: no petition has such a matter today, so the rows would never be asked. Nor is "let us elect our mayor" (JOINING).
+ids: [open_road, mend, send_home, spare_year, judge, dismiss]
+asks:
+  - {id: open_road, acts: [march, covenant], causes: ["cut off by war"], form: null, deed: null}
+  - {id: mend, acts: [dispatch], causes: ["a harbour broken"], form: null, deed: mend}
+  - {id: send_home, acts: [discharge_troops], causes: ["short of hands"], form: null, deed: null}
+  - {id: spare_year, acts: [issue], causes: ["short of hands", "the harvest failed", "the ship did not come", "more mouths than food"], form: immunity, deed: null}
+  - {id: judge, acts: [open_case], causes: [], form: null, deed: null}
+  - {id: dismiss, acts: [revoke], causes: [], form: null, deed: null}

@@ -446,3 +446,17 @@ def test_judging_a_brought_case_against_a_fellow_officer_is_the_offices_duty():
     brought = dataclasses.replace(heard, occasions=((B, "tried"),))
     assert _formed(a, heard, _fx(), "determine", B) == [], "control: the decline stands"
     assert _formed(a, brought, _fx(), "determine", B) == [("determine", B)]
+
+
+def test_whoever_brought_a_case_may_speak_for_it_against_a_fellow_officer():
+    """ED-SC-0105: the speech on a case they brought to a court of this stretch is no attack. CONTROL: the same speech with no such case is still declined."""
+    faction = _FACTIONS[0]
+    _w, a = _officer_and_head(faction)
+    q = _war_q(B)
+    brought = dataclasses.replace(q, occasions=((B, "suit"),))
+    def duty_declined(question) -> bool:
+        declined: list = []
+        O._opening_set(a, View(a.id, [], _fx().get("view_k"), question), question, _fx(), declined)
+        return ("speak", B, O.DUTY_UNMET) in declined
+    assert duty_declined(q), "control: the decline stands"
+    assert not duty_declined(brought)
