@@ -4,6 +4,8 @@ order to the man it binds and does not stop him swearing; a sentence of custody 
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
 from ..data.arrangements import ARRANGEMENTS
 from ..data.matrix import WriteClass
 from ..decision.options import opening_set
@@ -13,6 +15,7 @@ from ..harness.probes import apparatus_receipt
 from ..loop.driver import mint_token
 from ..loop.effects_information import _court_for
 from ..queries import world_q
+from ..data.requires import VIA
 from ..queries.person_q import held_cites, sentenced_deeds
 from ..seam.wrappers import sigma
 from ..state.carriers import Act, Claim, Event, Question, Rung, Said, Tenure, View
@@ -201,6 +204,11 @@ def test_a_seat_a_bench_gives_is_no_sentence():
             _holds(w, DUKE, "off_dicastery", "held_by")
             duke.ledger[-1].value = PARTY
         assert sentenced_deeds(duke, PARTY) == held, given
+    w, _ = _world()      # an arrest on a day a seat came to him is still held of him: no arrest gives a seat
+    _holds(w, DUKE, PARTY, "arrest.made")
+    _holds(w, DUKE, "off_dicastery", "held_by")
+    w.persons[DUKE].ledger[-1].value = PARTY
+    assert sentenced_deeds(w.persons[DUKE], PARTY) == -1.0
 
 
 def test_a_seat_is_offered_no_case_its_court_has_no_sentence_for():
@@ -216,3 +224,17 @@ def test_a_seat_is_offered_no_case_its_court_has_no_sentence_for():
         q = Question("q:charge", "need", (PARTY,), PARTY, classes=((PARTY, "Accusable"),))
         said = [c.operands["said"].predicate for c in opening_set(duke, View(duke.id, [], fx.get("view_k"), q), q, fx) if c.verb == "open_case"]
         assert bool(said) is offered, (kind, said)
+
+
+def test_of_two_seats_only_the_one_whose_court_sentences_it_is_offered_the_case():
+    """One who holds a civil seat and a Church seat holds a false identity: the case is offered through the civil seat alone."""
+    w, d = _world()
+    w.offices["off_confessor"] = w.offices["off_duke"]
+    duke, fx = w.persons[DUKE], w.fixtures
+    edge, = [t for t in duke.tenures if t.kind == "hold" and t.live]
+    duke.tenures.append(replace(edge, id=edge.id + ":church", object="off_confessor"))
+    duke.pursuits = {"stability": 1.0, "justice": 1.0}
+    _holds(w, DUKE, PARTY, "cover.assumed")
+    q = Question("q:charge", "need", (PARTY,), PARTY, classes=((PARTY, "Accusable"),))
+    seats = {c.operands.get(VIA) for c in opening_set(duke, View(duke.id, [], fx.get("view_k"), q), q, fx) if c.verb == "open_case"}
+    assert seats == {"off_duke"}, seats

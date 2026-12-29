@@ -59,7 +59,7 @@ from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, belief_denies, channel_remove,
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
-    held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
+    held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows,
     BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
@@ -981,6 +981,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         continue
                     conclusions = named_by
                 for said_rank, said in enumerate(saids):
+                    # v19 SENTENCE: AND NOT THROUGH A SEAT, of several, whose court sentences neither this charge nor any other wrong he holds (the fold would file it unheard).
+                    if charges and len(seats) > 1 and said is not None:
+                        none = untried(AUTHORITY_BY_FACTION.get(org_faction("seat", st)))
+                        if charge_offence(p.ledger, subject, said)[1] in none and listed_wrong(p.ledger, subject, untried=none) is None:
+                            continue
                     cand_ops = ops
                     if said is not None:
                         cand_ops = {**ops, "said": said}
