@@ -55,6 +55,7 @@ from ..gaps import Forbidden, Unspecified
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
 from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
+from ..state.containment import lives_in      # reads the person's own edges; `person_q` may not import `state/containment` (AX-2)
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, belief_denies, channel_remove,
@@ -192,7 +193,7 @@ def _stocked(p: Person, referent: str, fx: "Fixtures") -> bool:
     if referent == p.id and not p.is_cohort:
         return True
     here = containing_rung_of(p)
-    news = {k: v for k, v in (_newest_stores(p, here) if here is not None else {}).items() if k in fx.get("subsistence_weight")}
+    news = {k: v for k, v in (_newest_stores(p, here) if here is not None else {}).items() if k == fx.get("default_store_kind")}      # v19 TRADE: salt is reported too, and salt alone is not food
     return not news or any(v > 0 for v in news.values())
 
 
@@ -1993,28 +1994,44 @@ def _newest_stores(p: Person, rung) -> dict:
     return {k: v for k, (_key, v) in newest.items() if isinstance(v, int) and not isinstance(v, bool)}
 
 
-def _stock_kinds(p: Person, name: str, frm, to, fx: "Fixtures"):
-    """`kind` AND `return_kind` OF A TRADE, READ OFF HIS OWN `stores:` CLAIMS ABOUT ITS TWO PLACES (B12c.14, `14_VERBS_MATERIAL_B` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop `stock_sourced` from
-    the row, which reads both fixtures]): `kind` is the matter his newest claims about `frm` put highest (a positive quantity; the first kind by name among equals); `return_kind` is the matter his claims
-    about `to` put positive that his claims about `frm` put lowest (a kind he holds no claim about at `frm` counts 0; the larger stock at `to`, then the name, among equals), and never `kind` -- UNLESS his own newest `shortfall:<kind>` claim about `frm` names a kind other than `kind` (B12c.15, below), which comes first. Either falls
-    back to its fixture (`default_store_kind`, `default_return_kind`) when he holds no such claim, so a trader with no news offers and asks what the fixtures name. So a trader offers what his place has
-    and asks for what it lacks. `name` is the operand asked for."""
-    here, there = _newest_stores(p, frm), _newest_stores(p, to)
-    stocked = sorted((k for k, v in here.items() if v > 0), key=lambda k: (-here[k], k))
-    kind = stocked[0] if stocked else fx.get("default_store_kind")
-    if name == "kind":
-        return kind
-    # B12c.15 (`U5d_SE_owed_edits` §7, R-PES-SE-09): A KIND HIS OWN RUNG WAS SHORT OF AT THE LAST MATTER NAMES `return_kind` BEFORE THE `stores:` COMPARISON DOES. It is his own newest `shortfall:<kind>`
-    # claim about `frm` (`_from_shortfall_about`, B12c.12's reader: the larger shortfall, then ledger position, among the kinds one write recorded), never `World._subsistence_shortfall`, which is census-only.
-    # [ASSUMPTION; medium; Jordan to correct; revert: delete this branch, which leaves B12c.14's reading] The order is §7's "a kind its ladder was short of" being the more specific reading; the rung is `frm`,
-    # the one claim MATTER writes on a larder, so a person standing in a hearth under a short settlement holds none about his own rung and reads the stores. It is never `kind` (a kind traded for itself
-    # is declined), so then it falls through to the comparison below.
-    short = _from_shortfall_about(p, frm, "kind")
-    if short is not None and short != kind:
-        return short
-    wanted = sorted((k for k, v in there.items() if v > 0 and k != kind), key=lambda k: (here.get(k, 0), -there[k], k))
-    return wanted[0] if wanted else fx.get("default_return_kind")
+def _giving_store(p: Person, seat: Optional[str]) -> Optional[str]:
+    """v19 TRADE: THE STORE A PERSON CAN GIVE FROM: the treasury of the seat the act is exercised through; else where he stands if he lives there or holds it, else his home."""
+    if in_custody(p.tenures):      # a detained man keeps his home's store and no other (`world_q.keeps_store`)
+        return lives_in(p)
+    if seat is not None:
+        return treasury_of(p, seat)
+    here = containing_rung_of(p)
+    if here is None:      # nowhere, so nothing to give from
+        return None
+    return here if any(t.live and t.object == here and t.kind in ("hold", "reside") for t in p.tenures) else lives_in(p)
 
+
+def _spare(p: Person, place, kind: str) -> Optional[int]:
+    """What `p` knows `place` holds of `kind` past what it needs (negative: how short it is); `None` where he has not heard both, or not since last season (`_known_want`'s rule)."""
+    seen, _decay = fade_of(p)
+    if not any(c.subject == place and c.predicate == f"{NEED_PREDICATE}:{kind}" and c.when >= seen - 1 for c in p.ledger):
+        return None
+    need, stock = _newest_of(p, place, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, place).get(kind)
+    return stock - need if isinstance(need, int) and isinstance(stock, int) else None
+
+
+def _trade(p: Person, frm, to, fx: "Fixtures") -> Optional[tuple]:
+    """v19 TRADE: A TRADE IS MADE FOR A REASON OF HIS OWN -- `(kind, return_kind, amount)`, or `None`. He asks only for what his own store is known to be short of and the other is known to
+    hold past its need; he gives only what his own holds past its need (the most of it); the amount is the least of what is short, what he can spare and what they can.
+    [ASSUMPTION; medium; Jordan to correct]."""
+    if frm is None or to is None or any(t.kind == "hold" and t.live and t.object == to for t in p.tenures):      # a place he holds has no keeper to bargain with: `transfer` moves it
+        return None
+    kinds = sorted(fx.get("subsistence_weight"))
+    mine, theirs = ({k: _spare(p, place, k) for k in kinds} for place in (frm, to))
+    wanted = [(min(-mine[k], theirs[k]), k) for k in kinds if mine[k] is not None and mine[k] < 0 and theirs[k] is not None and theirs[k] > 0]
+    if not wanted:
+        return None
+    short, back = max(wanted)
+    given = [(mine[k], k) for k in kinds if k != back and mine[k] is not None and mine[k] > 0]
+    if not given:
+        return None
+    spare, kind = max(given)
+    return kind, back, min(short, spare)
 
 def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures",
                     seat: Optional[str] = None, held: Optional["Claim"] = None,
@@ -2026,8 +2043,8 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     so the three readers of the claim `q.about` names (the document, the shortfall,
     `store_kind_of`) answer nothing for it -- even when the same id is ALSO one of `q.referents`.
 
-    `stock_sourced` (B12c.14; `VerbRow.stock_sourced`) names the operands of a CLASSED row read off his `stores:` claims about `from` and `to` (`_stock_kinds`): `kind` and `return_kind`, which would
-    otherwise fall to the fixtures.
+    `stock_sourced` (B12c.14; `VerbRow.stock_sourced`) names the operands of a CLASSED row read off his `stores:` claims about `from` and `to` (`_trade`): `kind` and `return_kind`, and with them
+    the amounts, or no Candidate where he has no reason (v19 TRADE).
 
     `shortfall_sourced` (B12c.12; `VerbRow.shortfall_sourced`) is True for a CLASSED row that reads `kind` and `amount` off the newest shortfall claim about its referent
     (`_from_shortfall_about`), the readers of `q.about` below being silent for it.
@@ -2169,8 +2186,9 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
         if v is not None:
             return v
     # B12c.14: AND A CLASSED ROW THAT DECLARES `stock_sourced` READS `kind` AND `return_kind` OFF HIS CLAIMS ABOUT WHERE HE GIVES FROM AND THE PLACE HE TRADES WITH (`subject`, the referent rung).
-    if name in stock_sourced:
-        return _stock_kinds(p, name, treasury_of(p, seat) if seat is not None else containing_rung_of(p), subject, fx)
+    if stock_sourced and name in ("kind", "return_kind", "amount", "return_amount"):      # v19 TRADE: the four a trade's reason sizes
+        trade = _trade(p, _giving_store(p, seat), subject, fx)
+        return None if trade is None else trade[{"kind": 0, "return_kind": 1}.get(name, 2)]
     # What the act is ABOUT -- three cell-side names for the one thing the person was asked about
     # (`subject` answered above, before the document the question is about could re-aim it).
     if name == "to":
@@ -2182,11 +2200,11 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     # the document supplies. See `containing_rung_of`, and register row `H-94`. THROUGH A SEAT the
     # actor's position is the seat's, so `from` is its rung (`treasury_of`, `H-160` limit 1).
     if name == "from":
-        src = treasury_of(p, seat) if seat is not None else containing_rung_of(p)
-        # B11F1.09: A ROW THAT SOURCES ITS `kind` OFF A SHORTFALL GIVES ONLY FROM A RUNG HIS OWN LEDGER HOLDS A POSITIVE `stores:<kind>` CLAIM OF -- else no candidate, not one the fold refuses (`transfer.refused`, stores).
-        if shortfall_sourced and src is not None and _newest_stores(p, src).get(_derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced, stock_sourced), 0) <= 0:
-            return None
-        return src
+        if not (shortfall_sourced or stock_sourced):      # a `from` that moves no store (`petition`'s: the ground the plea rose from) is where he acts from
+            return treasury_of(p, seat) if seat is not None else containing_rung_of(p)
+        src = _giving_store(p, seat)
+        kind = _derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced, stock_sourced)
+        return src if src is not None and _newest_stores(p, src).get(kind, 0) > 0 else None      # v19 TRADE: offered only from a store he keeps and knows to hold it
     # Values the design states no number for. `H-94`, declared / defaulted / swept.
     if name == "kind":
         return (store_kind_of(p, q, subject) if on_referent else None) or fx.get("default_store_kind")
@@ -2450,7 +2468,7 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", seat
         offered.setdefault((rung, kind), []).append(b)
     for (rung, kind), shares in offered.items():
         # v19 SUPPLY: A LEVY IS FOR SOMETHING [ASSUMPTION; Jordan to correct]: what the store it pays into is known to lack (its hungry towns, its army). None known, no levy.
-        want = _known_want(p, treasury, kind, seen) if treasury != rung else 0
+        want = _known_want(p, treasury, kind) if treasury != rung else 0
         if not want:
             continue
         # THE SIZE FOLLOWS THE WANT, AND IS WEIGHED AGAINST THE GIVER'S NEED: no share past the first that covers it, and none that leaves the giver short of what it is known to need.
@@ -2469,13 +2487,10 @@ def _newest_of(p: Person, rung, predicate: str):
     return max(held, key=lambda h: h[0])[1] if held else None
 
 
-def _known_want(p: Person, place, kind: str, seen: int) -> int:
-    """How short `p` knows `place` to be of `kind`: what it is said to need past what it is said to hold. 0 where he has not heard both, or not since the season before `seen`: an
-    emptied store writes nothing, so its last report would otherwise stand for ever."""
-    if not any(c.subject == place and c.predicate == f"{NEED_PREDICATE}:{kind}" and c.when >= seen - 1 for c in p.ledger):
-        return 0
-    need, stock = _newest_of(p, place, f"{NEED_PREDICATE}:{kind}"), _newest_stores(p, place).get(kind)
-    return max(0, need - stock) if isinstance(need, int) and isinstance(stock, int) else 0
+def _known_want(p: Person, place, kind: str) -> int:
+    """How short `p` knows `place` to be of `kind` (`_spare`'s negative side); 0 where it is not, or he has not heard."""
+    spare = _spare(p, place, kind)
+    return max(0, -spare) if spare is not None else 0
 
 
 def _fanned_choices(row: "VerbRow", bags: list) -> list:

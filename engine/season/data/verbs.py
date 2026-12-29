@@ -306,7 +306,7 @@ class VerbRow:
     # binds both operands (`rosters.yaml: shortfall_sourced_operands`), or the column would read nothing.
     shortfall_sourced: bool = False
     # B12c.14 (`14_VERBS_MATERIAL_B` §3): THE OPERANDS A ROW READS OFF THE ASKER'S OWN `stores:<kind>` CLAIMS ABOUT ITS TWO PLACES -- `exchange`'s `[kind, return_kind]` (`rosters.yaml:
-    # stock_sourced_operands`; `decision/options.py::_stock_kinds`). `()` is the declared absence (every other row). The loader requires the pair, in the roster's order, bound by the row's typed cell.
+    # stock_sourced_operands`; `decision/options.py::_trade`). `()` is the declared absence (every other row). The loader requires the pair, in the roster's order, bound by the row's typed cell.
     stock_sourced: tuple = ()
     # M.B2 (v17 DAYS-DATA/1): HOW THE VERB REACHES, ITS DAYS, AND WHETHER IT IS A SMALL THING. Filled from `verb_table.yaml`'s own `reach:` block and never from the
     # verb's row (`_apply_reach`), which requires all three for every verb. `days` is a count, `road` (a journey takes its road) or `ordered` (the days of what was ordered).

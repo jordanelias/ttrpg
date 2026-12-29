@@ -232,6 +232,10 @@ lanes:
         behaviour: >-
           A hungry town's petition says why it is hungry and what it asks; its lord grants (the paper named), refuses in writing or is silent, and the town holds which; a cause has its own ask, and a
           seat that cannot grant is passed over; a broken harbour is told from too many mouths; a refused crowd may rise as an ignored one may; a petition is never both granted and refused; a lord is not asked to judge where the paper carries no wrong, and may open the case on the wrong it does carry; a plea of hunger falls when its town is fed.
+      - batch: v19 TRADE (2026-12-28)
+        added: 1
+        behaviour: >-
+          Each town reads surplus, enough or short for food, salt, wood and iron, and a shortage names only a cause the world holds.
   engine:
     base: 1017
     warrants: []
