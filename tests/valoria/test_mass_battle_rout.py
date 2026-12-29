@@ -471,6 +471,33 @@ def test_a_broken_man_with_nowhere_to_run_is_taken_and_one_behind_his_friends_wa
     assert (fate(True, True), fate(False, True), fate(True, False), fate(False, False)) == ('taken', 'stands', 'runs', 'runs')
     assert fate(True, True, quarter=False) == 'killed', 'an enemy ordered to take no prisoners took one'
 
+    # horse in line, friends at both hands, the next line two rows behind and the enemy touching: no room for a whole pace of three, room for one
+    from modules.mass_battle.battle_loop import _ways_out
+    from modules.mass_battle.hierarchy.units import Unit
+    horse = Unit.of_type('cavalry', 'Line', 3, (100, 100), troops=400, width=4, depth=2, advance_dir=1)
+    at = horse.cell_positions().values()
+    front, rear, left, right = max(r for r, _ in at), min(r for r, _ in at), min(c for _, c in at), max(c for _, c in at)
+    foes = [(front + 1.0, c) for _, c in at]
+    friends = [(r, c) for r in (front, rear) for k in range(6) for c in (left - 1 - k, right + 1 + k)]
+    ways, taken = _ways_out(horse, 3.0, foes, foes + friends + [(rear - 2.0, left - 6 + k) for k in range(16)])
+    assert len(ways) == 8 and not taken and all(w == pytest.approx((-1.0, 0.0)) for w in ways.values()), (ways, taken)
+
+
+def test_a_broken_unit_of_bowmen_shoots_nobody():
+    """Game state, lane mass_battle. Bowmen with their enemy in range fell somebody standing, and nobody once broken. Falsifier: men in flight go on shooting."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.armies import build_army
+    from modules.mass_battle.core.volley import volley_phase
+    lay = lambda t, row: [{'shape': 'Line', 'tier': 3, 'troop_type': t, 'starting_position': (row, 100)}]
+    bows, foe = build_army(lay('archers', 100), 'A', 'A'), build_army(lay('spearmen', 112), 'B', 'B')
+    felled = []
+    for broken in (False, True):
+        bows.units[0].routed = broken
+        with rngsource.using(draw.seeded(draw.H2('bowmen', 1))):
+            felled.append(volley_phase(bows, foe, 1)['loss_b'])
+    assert felled[0] > 0 and felled[1] == 0, felled
+
 
 def test_an_army_breaks_when_more_than_half_its_men_are_in_broken_files_and_nobody_fresh_is_left():
     """Game state, lane mass_battle. Three units of a thousand, the files of one, then of two of them broken. One: the army stands. Two, all having fought: it routs. Two, with the third not yet in the fight: it stands for
@@ -511,5 +538,5 @@ def test_a_charge_the_horse_refused_presses_nobody(monkeypatch):
                 orchestration.run_battle(a, b, max_ticks=1)
         monkeypatch.setattr(orchestration, 'resolve_engagements', real)
         assert met[-1], 'vacuous: they never touched'
-        return getattr(horse, '_fought', False), getattr(pikes, '_fought', False)
-    assert fought(True) == (True, True) and fought(False) == (False, False)
+        return getattr(horse, '_fought', False), getattr(pikes, '_fought', False), any(g.stamina < 100 for g in b.col_grid)
+    assert fought(True) == (True, True, True) and fought(False) == (False, False, False)

@@ -139,7 +139,7 @@ def volley_phase(unit_a, unit_b, tick=0):
 
     def fire(shooter_atom, shooter_unit, target_unit):
         """Pick nearest in-range target atom and draw the men its volley fells there (the module docstring's model)."""
-        if shooter_atom.unit_type != "ranged" or shooter_atom.reforming:      # no bow in hand, or the tick it is taken up
+        if shooter_atom.unit_type != "ranged" or shooter_atom.reforming or shooter_atom.routed or shooter_atom.disordered:   # no bow in hand, the tick it is taken up, or in flight
             return 0, None
         # [A6, ED-MB-0067 Part A -- squad-engagement synthesis, "Missile ammunition and resupply"]
         # Ammunition: a subunit out of volleys stops contributing missile output entirely -- there

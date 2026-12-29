@@ -223,48 +223,23 @@ th { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercas
 <section class="step">
   <header><div class="kicker">Step 5 · ranged fire</div><h2 id="v-h">Volley arithmetic</h2></header>
   <div class="text">
-    <p id="v-lead">Archers fire before anyone moves. Each ranged subunit picks the nearest enemy subunit 2 to 8 cells away and rolls its Power, less a Discipline penalty, as a d10 pool.</p>
+    <p id="v-lead">Archers fire before anyone moves. Each ranged unit picks the nearest enemy unit in range; the men who loose, the share of shafts that hit at that range and the share of hits that fell give an expected number felled, and one draw is made round it.</p>
     <div class="ledger" id="ledger-volley" role="table" aria-label="Worked volley arithmetic"></div>
   </div>
   <div class="text">
     <p id="v-check"></p>
-    <p>A volley needs a target 2 to 8 cells away, so archers stop firing at anything that has closed inside 2 cells. Ranged units pulled into melee take a penalty (<code>RANGED_MELEE_SIGMA</code>).</p>
-    <p class="note">The volley roller hands its dice to the same <code>roll_pool</code> melee uses, so both fire at TN 7 (Jordan, 2026-08-25: “TN7 always”). A volley floors at 0 net; a melee pool never drops below one die.</p>
+    <p>The ranges, hit shares and felling shares are <code>references/troops.yaml</code>’s <code>contact.missile</code>. A unit in contact or in flight does not shoot.</p>
   </div>
 </section>
 
 <!-- 6 ───────────────────────────── -->
 <section class="step">
   <header><div class="kicker">Step 6 · melee</div><h2 id="m-h">One exchange</h2></header>
-  <figure>
-    <svg viewBox="0 0 460 170" role="img" aria-label="Margin number line from minus 4 to plus 6 divided into Failure below 0, Partial 0 to 1, Success 1 to 3 and Overwhelming from 3. Side A's margin of minus 7.4 falls left of the scale; side B's of plus 7.4 falls right.">
-      <defs><marker id="ar6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
-      <g>
-        <rect x="30" y="34" width="160" height="40" fill="var(--field)"/>
-        <rect x="190" y="34" width="40" height="40" fill="var(--band)"/>
-        <rect x="230" y="34" width="80" height="40" fill="var(--field)"/>
-        <rect x="310" y="34" width="120" height="40" fill="var(--band)"/>
-        <g stroke="var(--fg)" stroke-width="1"><line x1="30" y1="34" x2="30" y2="84"/><line x1="190" y1="34" x2="190" y2="84"/><line x1="230" y1="34" x2="230" y2="84"/><line x1="310" y1="34" x2="310" y2="84"/><line x1="430" y1="34" x2="430" y2="84"/></g>
-        <text class="s-t" x="110" y="58" text-anchor="middle">Failure</text>
-        <text class="s-m" x="210" y="58" text-anchor="middle" style="font-size:10.5px">Partial</text>
-        <text class="s-t" x="270" y="58" text-anchor="middle">Success</text>
-        <text class="s-t" x="370" y="58" text-anchor="middle">Overwhelming</text>
-        <text class="s-num" x="110" y="102" text-anchor="middle">damage 0</text>
-        <text class="s-num" x="210" y="102" text-anchor="middle">1</text>
-        <text class="s-num" x="270" y="102" text-anchor="middle">P</text>
-        <text class="s-num" x="370" y="102" text-anchor="middle">1 + P</text>
-        <g class="s-mono" style="font-size:10.5px"><text x="30" y="124" text-anchor="middle">−4</text><text x="190" y="124" text-anchor="middle">0</text><text x="230" y="124" text-anchor="middle">1</text><text x="310" y="124" text-anchor="middle">3</text><text x="430" y="124" text-anchor="middle">6</text></g>
-        <text class="s-m" x="230" y="142" text-anchor="middle">margin = own net − opposing net (opposing floored at 1)</text>
-        <g id="margins"></g>
-      </g>
-    </svg>
-    <figcaption>The degree ladder. P is the attacking subunit’s Power; DR is subtracted from the damage value afterwards.</figcaption>
-  </figure>
   <div class="text">
-    <p id="m-lead">For every pair of units in contact, each side rolls a pool, adds a modifier, and compares nets. The two rolls are compared against each other, so a side can fail outright even with a decent roll.</p>
+    <p id="m-lead">In every contact each side’s men in reach strike the men in front of them. The chance of felling is measured from the duel, man for man, by arm, armour and skill (<code>references/mb_contact/duel_grid.json</code>).</p>
     <div class="ledger" id="ledger-melee" role="table" aria-label="Worked melee arithmetic"></div>
-    <p style="margin-top:12px">The modifier shift folds in flanking arcs, charge shock, morale, fatigue, encirclement and intent. Casualties scale with the <b>enemy’s</b> strength in contact, capped by frontage (the Lanchester linear law, <code>K_LINEAR</code> = 12). Surrounded bodies take more: ×1.5 from two sides, ×2.0 from three.</p>
-    <p class="note">Not traced: where each pool comes from. The trace records pools, not their derivation (<code>subunit_combat_pool</code>, <code>pair_pool_contribution</code>). [GAP: pool derivation not read]</p>
+    <p style="margin-top:12px">Exposure is how much of the struck side the blows find: the base, raised by a flank or rear blow and by being struck on several faces at once.</p>
+    <p class="note">Not traced: each man’s own chance of felling. The trace records the contact’s exposure and the men felled.</p>
   </div>
 </section>
 
@@ -300,7 +275,7 @@ th { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercas
   <div class="text">
     <p id="band-text"></p>
     <p id="band-text2"></p>
-    <p>A routed subunit deals no damage: its net is forced to 0.</p>
+    <p>A routed unit is in flight: it strikes nobody and shoots nobody.</p>
   </div>
 </section>
 
@@ -339,7 +314,7 @@ th { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercas
       <li><b>Constructed matchup.</b> The armies were built directly with <code>build_unit</code> and fought with <code>run_battle</code>, the engine path <code>resolve_field</code> uses. No season world was involved, so nothing here says how often a realm fields these armies.</li>
       <li><b>Rerun it.</b> <code>python systems/mass_battle/sim/walkthrough.py</code> prints the per-tick table behind steps 4 to 7; <code>--page</code> rebuilds this page from a new run, and any seed or role gives a different page.</li>
       <li id="sweep-li"></li>
-      <li><b>Not traced:</b> pool derivation (step 6), the last subunit to break, and the multi-unit path (<code>run_multi_unit_battle</code>: morale cascade, freed attackers, pursuit, feigned retreat), which this page does not follow.</li>
+      <li><b>Not traced:</b> each man’s own chance of felling (step 6), the last subunit to break, and the multi-unit path (<code>run_multi_unit_battle</code>: morale cascade, freed attackers, pursuit, feigned retreat), which this page does not follow.</li>
       <li><b>What is logged.</b> The engine’s own trace emits five event kinds (tick, volley, melee, casualty, positions). Facing, wheel, collision caps, orders and morale changes are not events; the page shows them as end-of-tick snapshots taken by the harness’s recorder. The octagon’s inputs were not traced end to end.</li>
       <li><b>Reference only.</b> Per the repo’s rule, this page explains the code; it is not a source of any value. The engine’s calibration constants carry CALIBRATED-DEBT tags in <code>config.py</code>.</li>
     </ul>
@@ -470,8 +445,8 @@ function render(t) {
     '<div class="bar"><span style="color:var(--b)">B</span><span class="tr"><span class="fl b" style="width:' + pb + '%"></span></span><span>' + Math.round(d.detail.b.hp) + '/' + maxB + ' · ' + pb.toFixed(1) + '%</span></div>';
   var v = '', m = '', c = '';
   d.ev.forEach(function (e) {
-    if (e[0] === 'v') v += '<li><span class="who-' + e[1].toLowerCase() + '">' + e[1] + '</span> volley at range ' + e[2] + ': pool ' + e[3] + ', net ' + e[4] + ' → ' + e[5] + ' × ' + e[6] + ' = ' + e[7] + ' Size</li>';
-    if (e[0] === 'm') m += '<li>pool <span class="who-a">A ' + e[1] + '</span> vs <span class="who-b">B ' + e[2] + '</span> · nets ' + e[3] + ' / ' + e[4] + ' · <span class="who-a">' + e[5] + '</span> / <span class="who-b">' + e[6] + '</span></li>';
+    if (e[0] === 'v') v += '<li><span class="who-' + e[1].toLowerCase() + '">' + e[1] + '</span> volley at range ' + e[2] + ': ' + e[3] + ' expected felled, ' + e[7] + ' felled</li>';
+    if (e[0] === 'm') m += '<li>exposure <span class="who-a">A ' + e[1] + '</span> / <span class="who-b">B ' + e[2] + '</span> · felled <span class="who-a">A ' + e[3] + '</span> / <span class="who-b">B ' + e[4] + '</span></li>';
     if (e[0] === 'c') c += '<li><span class="who-' + e[1].toLowerCase() + '">' + e[1] + '</span> −' + e[3].toFixed(1) + ' troops (' + e[2] + ')</li>';
   });
   var cn = contactsAt(t).map(function (k) {
@@ -515,14 +490,13 @@ function lost(all, faction, source) { var s = 0; all.forEach(function (e) { if (
   if (!f) { document.getElementById('v-h').textContent = 'Volley arithmetic'; document.getElementById('v-lead').textContent = 'No volley was fired in this run.'; document.getElementById('ledger-volley').hidden = true; document.getElementById('v-check').hidden = true; return; }
   var e = f.e, tgt = e[1] === 'A' ? 'B' : 'A';
   document.getElementById('v-h').textContent = 'Volley arithmetic, tick ' + f.t;
-  document.getElementById('v-lead').textContent = 'Archers fire before anyone moves. Each ranged subunit picks the nearest enemy subunit 2 to 8 cells away and rolls its Power, less a Discipline penalty, as a d10 pool. The first volley of this battle, ' + e[1] + '’s at range ' + e[2] + ':';
+  document.getElementById('v-lead').textContent = 'Archers fire before anyone moves. Each ranged unit picks the nearest enemy unit in range; the men who loose, the share of shafts that hit at that range and the share of hits that fell give an expected number felled, and one draw is made round it. The first volley of this battle, ' + e[1] + '’s at range ' + e[2] + ':';
   ledger('ledger-volley', [
-    ['pool', 'Power, less a Discipline penalty', e[3] + ' dice'],
-    ['net successes', 'd10 faces: 1 → −1, 2–6 → 0, 7–9 → +1, 10 → +2', e[4]],
-    ['armour, square law', 'minus target DR, × ' + CONST.k_square + ' × shooter Size', e[5]],
-    ['density', 'a dense target takes more from area fire', '× ' + e[6]],
-    ['Size lost', '', e[7]],
-    ['troops lost', '× ' + CONST.volley_scale + ' (<code>VOLLEY_LETHALITY_SCALE</code>)', Math.round(e[7] * CONST.volley_scale * 10) / 10, true]
+    ['expected felled', 'shafts × hit share × felling share', e[3]],
+    ['spread', 'variance of that number', e[4]],
+    ['the draw', 'standard normal', e[5]],
+    ['density', 'a dense target takes more from area fire (already in the first line)', '× ' + e[6]],
+    ['men felled', 'expected + draw × √variance, never below none', e[7], true]
   ]);
   var got = lost(f.all, tgt, 'volley');
   document.getElementById('v-check').textContent = 'The casualty record for that tick reads ' + tgt + ' −' + got.toFixed(1) + ' troops to volley, which includes this chain' + (f.all.filter(function (x) { return x[0] === 'v'; }).length > 1 ? ' and the other side’s fire that tick' : '') + '.';
@@ -530,33 +504,18 @@ function lost(all, faction, source) { var s = 0; all.forEach(function (e) { if (
 (function () {
   var f = firstEvent('m');
   if (!f) { document.getElementById('m-h').textContent = 'One exchange'; document.getElementById('m-lead').textContent = 'No melee exchange happened in this run.'; document.getElementById('ledger-melee').hidden = true; return; }
-  var e = f.e, an = e[3], bn = e[4], ma = an - Math.max(1, bn), mb = bn - Math.max(1, an);
+  var e = f.e;
   var con = contactsAt(f.t), d = TICKS[String(f.t)].detail;
   var who = con.length ? 'A ' + nm(d.a.subs[con[0][0]].type) + ' vs B ' + nm(d.b.subs[con[0][1]].type) : 'the first pair in contact';
   document.getElementById('m-h').textContent = 'One exchange, tick ' + f.t + ': first contact';
-  document.getElementById('m-lead').textContent = 'For every pair of units in contact, each side rolls a pool, adds a modifier, and compares nets. The first exchange of this battle, ' + who + ':';
+  document.getElementById('m-lead').textContent = 'In every contact each side’s men in reach strike the men in front of them, at the chance of felling measured from the duel, man for man. The first exchange of this battle, ' + who + ':';
   var dmgA = lost(f.all, 'A', 'melee'), dmgB = lost(f.all, 'B', 'melee');
   ledger('ledger-melee', [
-    ['pools', who, e[1] + ' vs ' + e[2]],
-    ['nets', 'd10 pool plus the modifier shift', an + ' / ' + bn],
-    ['degree', 'A: ' + an + ' − ' + Math.max(1, bn) + ' = ' + ma.toFixed(2) + ' · B: ' + bn + ' − ' + Math.max(1, an) + ' = ' + mb.toFixed(2), e[5] + ' / ' + e[6]],
-    ['damage to A', '12 × contact strength × (1 + P − DR) when B’s degree pays', dmgA.toFixed(1) + ' troops'],
-    ['damage to B', 'when A’s degree pays', dmgB.toFixed(1) + ' troops', true]
+    ['exposure', who, e[1] + ' / ' + e[2]],
+    ['felled in this contact', 'A / B', e[3] + ' / ' + e[4]],
+    ['A’s loss this tick', 'every contact', dmgA.toFixed(1) + ' troops'],
+    ['B’s loss this tick', 'every contact', dmgB.toFixed(1) + ' troops', true]
   ]);
-  /* the two margins on the ladder: x(m) = 30 + (m + 4) * 40 over -4..6, an arrow at the edge when off the scale */
-  var g = '';
-  [[ma, 'A', 'var(--a)', 20], [mb, 'B', 'var(--b)', 20]].forEach(function (z) {
-    var m = z[0], x = 30 + (Math.max(-4, Math.min(6, m)) + 4) * 40, off = m < -4 ? -1 : (m > 6 ? 1 : 0);
-    var label = z[1] + ' ' + (m >= 0 ? '+' : '−') + Math.abs(m).toFixed(1);
-    if (off) {
-      var x2 = x + off * 30, x1 = x + off * 4;
-      g += '<g color="' + z[2] + '"><line x1="' + x1 + '" y1="20" x2="' + x2 + '" y2="20" stroke="' + z[2] + '" stroke-width="2.2" marker-end="url(#ar6)"/></g>';
-      g += '<text x="' + (off < 0 ? x + 6 : x - 6) + '" y="24" fill="' + z[2] + '" font-family="var(--font-mono)" font-size="11" font-weight="500" text-anchor="' + (off < 0 ? 'start' : 'end') + '">' + label + '</text>';
-    } else {
-      g += '<circle cx="' + x + '" cy="20" r="5" fill="' + z[2] + '"/><text x="' + (x + 9) + '" y="24" fill="' + z[2] + '" font-family="var(--font-mono)" font-size="11" font-weight="500">' + label + '</text>';
-    }
-  });
-  document.getElementById('margins').innerHTML = g;
 })();
 
 /* step 7: attrition, from the data */

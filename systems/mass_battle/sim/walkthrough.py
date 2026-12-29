@@ -161,10 +161,10 @@ def fight(example: dict, seed: int, role=None) -> dict:
                                  round(sum(c['troops'] for c in cs)), 1 if s['routed'] else 0])
                 d[side] = {'hp': u['hp'], 'subs': subs, 'routed': u['routed'], 'morale': round(u['morale'], 2)}
         elif cat == 'volley':
-            ticks[t]['ev'].append(['v', e['shooter'][-1].upper(), round(e['d'], 1), e['pool'], e['net'],
-                                   e['net_dr'], e['dens'], e['loss']])
+            ticks[t]['ev'].append(['v', e['shooter'][-1].upper(), round(e['d'], 1), e['mu'], e['var'],
+                                   e['z'], e['dens'], e['loss']])
         elif cat == 'melee':
-            ticks[t]['ev'].append(['m', e['a_pool'], e['b_pool'], e['a_net'], e['b_net'], e['a_deg'], e['b_deg']])
+            ticks[t]['ev'].append(['m', e['exp_a'], e['exp_b'], e['cas_a'], e['cas_b']])
         elif cat == 'casualty':
             ticks[t]['ev'].append(['c', e['faction'], e['source'], round(e['delta'], 1)])
     ticks = {k: v for k, v in ticks.items() if 'a' in v}      # the tick the loop exits on has no positions
@@ -213,8 +213,7 @@ def build_page(run: dict, out: str, example: dict, seed: int, role=None) -> None
     armies = _summary(example)
     armies['seed'] = seed
     from modules.mass_battle import config as cfg
-    consts = {'volley_scale': cfg.VOLLEY_LETHALITY_SCALE, 'k_square': cfg.K_SQUARE,
-              'ticks_per_phase': cfg.TICKS_PER_PHASE, 'rout_onset': cfg.ROUT_ONSET_FRAC, 'rout_cap': cfg.ROUT_CAP_FRAC,
+    consts = {'ticks_per_phase': cfg.TICKS_PER_PHASE, 'rout_onset': cfg.ROUT_ONSET_FRAC, 'rout_cap': cfg.ROUT_CAP_FRAC,
               'rout_floor': cfg.UNIT_ROUT_FLOOR}
     data = {'ticks': {str(k): v for k, v in run['ticks'].items()}, 'hpmax': run['hpmax'], 'grade': run['grade'],
             'result': run['result'], 'sweep': sweep, 'armies': armies, 'consts': consts}

@@ -84,9 +84,10 @@ def _ways_out(u, pace, foes, bodies):
         if c not in aim:
             aim[c] = ways_of(c)
         for _t, _o, _m, x, y in aim[c]:
-            along = [(dr * x + dk * y, abs(dr * y - dk * x), fmath.hypot(dr - pace * x, dk - pace * y)) for dr, dk in near]
-            if all(f <= TIE or (end >= D - TIE and (f >= pace or aside >= D - TIE)) for f, aside, end in along):
-                return pace * x, pace * y
+            for step in ((pace, D) if pace > D else (pace,)):             # no room for a horse's whole pace: one man's width the same way
+                along = [(dr * x + dk * y, abs(dr * y - dk * x), fmath.hypot(dr - step * x, dk - step * y)) for dr, dk in near]
+                if all(f <= TIE or (end >= D - TIE and (f >= step or aside >= D - TIE)) for f, aside, end in along):
+                    return step * x, step * y
         return None
 
     grown = True
@@ -493,8 +494,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                         _a.close_ranks()
                 sync_col_grid(unit_a)
                 sync_col_grid(unit_b)
-            update_stamina(unit_a, pairs)   # Increment 3: drain engaged (depth-damped), rest others
-            update_stamina(unit_b, pairs)
+            update_stamina(unit_a, result["met"])   # Increment 3: drain engaged (depth-damped), rest others
+            update_stamina(unit_b, result["met"])
         # [ED-MB-0052 / C1] Attribution brackets the EXISTING assignment; the arithmetic below is
         # byte-identical to what it replaced. Melee and volley are separated by computing each
         # side's split from the same terms the assignment uses — no second derivation of either.

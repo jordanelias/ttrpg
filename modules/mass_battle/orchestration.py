@@ -335,8 +335,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None):
     t: current battle tick (None -> old instantaneous-brace behaviour; see resolution._brace_setup_ok),
     threaded to the charge's `situation_of` and `_charge_shock_sigma` reads. [ED-1095]
     B19.12 (MBA-04 step 2): each pair is resolved by the contact draw (`core/contact_draw.py::resolve_melee_pair`); there is no pool.
-    `pairs` is the whole tick's: the shares, faces, counts and fixers below are read over all of it."""
-    _cell_shares(pairs)
+    `pairs` is the whole tick's: the shares, faces, counts and fixers below are read over all of it but the contacts whose horse refused their charge."""
     _expire_charger_latches(unit_a, unit_b, pairs)
     fell_a, fell_b = [], []   # each contact's felled; summed exactly at the end, so the order the armies are listed in is not in the last digit
     cell_dmg_a, cell_dmg_b = {}, {}   # [ED-MB-0040] {id(atom): (atom, {abs_cell: dmg})}, MB_CELL_DAMAGE only
@@ -345,13 +344,6 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None):
     # cascade_morale_hit consumes). Set below in place of the old pre-combat delta-sigma penalty; consumed
     # by run_battle's per-tick loop (discipline-gated erosion) after damage commits, not here.
     shocked_a = shocked_b = False
-    eng_counts = count_engagements_per_atom(pairs)
-    # MULTI-SIDE = the set of DISTINCT octagon SIDES a subunit is struck from, aggregated over its contact
-    # pairs' real attacker-cell BEARINGS (front / left / right / rear, relative to the struck unit's front),
-    # not the arc-blind pair COUNT (`eng_counts`). Only computed under the octagon-damage flag (it drives
-    # the graded multi-side shock in the damage block).
-    _atom_sides = _compute_atom_sides(pairs) if MB_OCTAGON_DMG else {}
-    _front_fixers = _compute_front_fixers(pairs)   # atomized fixing force: see its own docstring
     _frozen, _after = {}, []
     # Every contact's charge, will check and stand rolls are worked out here, for all contacts, from one state; nothing is applied yet.
     for u in (unit_a, unit_b):
@@ -366,12 +358,21 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None):
             _closes = charge_closes(_c, p, t)
             _c.atk.cell_last_speed.update(_was)
         _frozen[id(p)] = (_r, _c, _closes)
+    met = [p for p in pairs if _frozen[id(p)][2]]   # a contact whose horse refused the charge is none: it lends no man, strikes no face, fixes nobody
+    _cell_shares(met)
+    eng_counts = count_engagements_per_atom(met)
+    # MULTI-SIDE = the set of DISTINCT octagon SIDES a subunit is struck from, aggregated over its contact
+    # pairs' real attacker-cell BEARINGS (front / left / right / rear, relative to the struck unit's front),
+    # not the arc-blind pair COUNT (`eng_counts`). Only computed under the octagon-damage flag (it drives
+    # the graded multi-side shock in the damage block).
+    _atom_sides = _compute_atom_sides(met) if MB_OCTAGON_DMG else {}
+    _front_fixers = _compute_front_fixers(met)   # atomized fixing force: see its own docstring
     if STAND['arm'] == 'on':
         stand_sites([_frozen[id(p)] for p in pairs], t, getattr(unit_a, '_bout', 0), _after)
     for _r, _c, _closes in _frozen.values():
         if not _closes:
             _after.append(lambda a=_c.atk: a.cell_last_speed.update({k: 0 for k in a.cell_last_speed}))
-    for p in pairs:
+    for p in met:
         atom_a, atom_b = p["atom_a"], p["atom_b"]
         # Per-cell octagon angle — per-cell raw vectors, not centroid-to-centroid
         # [canonical: Jordan design — octagon, GREEN<45°, YELLOW 45-90°, RED≥90°]
@@ -609,11 +610,9 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None):
         b_angle_mod = _per_cell_angle_mod(atom_b, list(set(p["b_cells"])),
                                            list(set(p["a_cells"])), atom_a, b_fixed_other)
         # [B19.63, MBA-06 step 2] A contact's first tick: the charge is read once (its situation and matchup row); a row that makes the charger
-        # draw its will check ends the tick here for a Failure (no contact, the charger halts), and the row's first-tick exposure and levels
+        # draw its will check has already dropped a Failure (`met`: no contact, the charger halts), and the row's first-tick exposure and levels
         # enter the contact draw below.
-        reads, charge, _closes = _frozen[id(p)]
-        if not _closes:
-            continue
+        charge = _frozen[id(p)][1]
         _pair_a, _pair_b, _sh_a, _sh_b = resolve_melee_pair(
             p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_mod, a_fixed_other, b_fixed_other, eng_counts, _atom_sides,
             _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t, first_tick=_first_tick(charge, p))
@@ -624,7 +623,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None):
         if _sh_b and not atom_a.routed: shocked_b = True
     dmg_a, dmg_b = math.fsum(fell_a), math.fsum(fell_b)
     cell_dmg_a, cell_dmg_b = ({k: (atom, {c: math.fsum(parts) for c, parts in cells.items()}) for k, (atom, cells) in store.items()} for store in (cell_dmg_a, cell_dmg_b))
-    return {"dmg_a": dmg_a, "dmg_b": dmg_b, "engagements": len(pairs), "met": [p for p in pairs if _frozen[id(p)][2]],   # `met`: without a charge its horse refused
+    return {"dmg_a": dmg_a, "dmg_b": dmg_b, "engagements": len(pairs), "met": met,
             "cell_dmg_a": cell_dmg_a, "cell_dmg_b": cell_dmg_b,
             "shocked_a": shocked_a, "shocked_b": shocked_b, "after": _after}
 

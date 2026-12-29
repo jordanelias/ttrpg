@@ -2782,7 +2782,7 @@ class Army:
         # Returns whether any unit lost its shape.
         drifted = False
         for a in self.units:
-            if a.eff_discipline < MIN_DISCIPLINE[a.shape] and a.shape != "Line":
+            if a.present and not a.routed and a.eff_discipline < MIN_DISCIPLINE[a.shape] and a.shape != "Line":   # men in flight or gone hold no shape to lose
                 a.shape, drifted = "Line", True
                 new_ids = a.cell_ids()
                 # [movement audit finding 1.5, ED-1096] The node-path position state (_node_pos/_node_rel, keyed by pattern
