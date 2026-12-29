@@ -5595,7 +5595,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
 
     def by_row(verb: str, payload: Any, via: Optional[str]) -> Reach:
         rid = payload.get("subject") if isinstance(payload, dict) else None
-        if verb in REFUSING_ANSWERS and rid in w.records and minting_verb(w, rid) in TERMS_DRAFTED:
+        if verb in REFUSING_ANSWERS and rid in w.records and is_offer(w, rid):
             return Reach(WROTE, 0, maker_of(w, rid), True)     # v19 DECLINE: a no to a paper read by post is one written piece, and takes no day
         if put_off(payload):
             return Reach(OWN, 0, None, True)        # v17 M.D5: word sent back takes no day
@@ -6970,11 +6970,20 @@ def accepts_offer(w: World, a: Act) -> bool:
     return a.verb in PLEDGE_SOURCED and who is not None and (terms in terms_in_hand(w, who) or terms in peace_offered(w, who))
 
 
+def is_offer(w: World, rid) -> bool:
+    """MAY THE PAPER `rid` BE TURNED DOWN WITHOUT DEFYING ANYONE: a paper of terms (a `terms_drafted` verb minted it), or a grant whose form asks nothing of the one it is made to (no `due` and no
+    `forbears` clause of the grantee: an immunity). A grant that asks something, and a bare writ, stay orders."""
+    if minting_verb(w, rid) in TERMS_DRAFTED:
+        return True
+    form = instrument_of(w, rid)
+    return form is not None and not any(c.by == "grantee" for c in (*form.due, *form.forbears))
+
+
 def declines_offer(w: World, a: Act) -> bool:
-    """IS `a` A NO TO A PAPER OF TERMS (v19 DECLINE): a refusing answer (`person_q.REFUSING_ANSWERS`) on a Record a `terms_drafted` verb minted. It is no defiance of an order: it takes no draw
+    """IS `a` A NO TO AN OFFER (v19 DECLINE): a refusing answer (`person_q.REFUSING_ANSWERS`) on a paper that `is_offer`. It is no defiance of an order: it takes no draw
     (there is no nerve to find, as for a maker's own hand-over) and reports `terms.declined`, never `compliance.withheld`. Read by `_grade`, the fold and the chooser's odds."""
     rid = a.payload.get("subject") if isinstance(a.payload, dict) else None
-    return a.verb in REFUSING_ANSWERS and rid in w.records and minting_verb(w, rid) in TERMS_DRAFTED
+    return a.verb in REFUSING_ANSWERS and rid in w.records and is_offer(w, rid)
 
 
 def hands_own_terms(w: World, a: Act) -> bool:
@@ -7026,7 +7035,7 @@ def recalls(w: World, p: Person) -> tuple:
         return ()
 
     def commanded(other, writ):
-        return commands(w, p.id, issuing_seat(w, writ), other) and minting_verb(w, writ) not in TERMS_DRAFTED     # v19 DECLINE: turning down an offer defies no order
+        return commands(w, p.id, issuing_seat(w, writ), other) and not is_offer(w, writ)     # v19 DECLINE: turning down an offer defies no order
     out = []
     for other, n in suspicions(p, commanded).items():
         if n < threshold or other not in w.persons:
