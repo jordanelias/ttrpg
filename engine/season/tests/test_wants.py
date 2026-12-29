@@ -65,6 +65,12 @@ def test_their_own_want_opens_the_season_and_not_every_turn_after():
         assert first[0].about == _wants(w, pid)[0] or first[0].mandatory, (p.name, first[0].id)      # only a question they may not pass over goes first
         later += bool(after) and after[0].about == _wants(w, pid)[0]
     assert held >= 40 and opened >= held // 2 and later < opened, (held, opened, later)
+    x = _first_of_two(w)
+    other = w.persons["p_npc_002"]                                # their own want let go, another's taken up
+    next(t for t in other.tenures if t.kind == "commit" and goals.want(t.object, w.fixtures)).until = w.tick
+    w.add_tenure(Tenure("t_taken_up", other.id, x.prop, "commit", w.tick))
+    w.discard_caches()
+    assert x.holder != other.id and world_q.questions_for(w, other)[0].about != x.prop, "a want taken up from another opened the season like their own"
 
 
 def test_a_want_for_and_a_want_against_weigh_one_act_opposite_ways():

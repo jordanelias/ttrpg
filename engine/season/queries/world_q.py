@@ -10693,7 +10693,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         # WANTS: HIS OWN WANT OPENS HIS SEASON, UNLESS HE IS CALLED TO SOMETHING OR SOMETHING WAS JUST DONE TO HIM. The calls and the wrong stand in slot -1 above it
         # (0 summons, 1 a question put to him, 2 a matter docketed before his bench, 3 a wrong to himself, 4 the want). `opening`: his first deliberation of the season, and a want of
         # his own stands among the questions; otherwise the five tiers are as they were.
-        if opening and q.source == "need" and _goals.want(q.about, w.fixtures) is not None:
+        if opening and q.source == "need" and (x := _goals.want(q.about, w.fixtures)) is not None and x.holder == p.id:      # their own, not one taken up from another
             return (-1, 4.0) + tie
         # v17 PROMPTS/2: A QUESTION PUT TO HIM COMES JUST BELOW A SITTING HE MUST JUDGE (the summons' `-inf`) and above every ambition (salience is in [-1, +1]).
         if q.source == ASKED_SOURCE:
@@ -11096,7 +11096,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # `flows` is passed) -- is the `flow_stake` term below AND the ids `attention_key` orders by (`flow_salience_gain`, shipped 0). `()` leaves both as they stood.
     flow_stake_ids = (flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ()) + (flow_stakes_within(w, p, flows) if flows is not None else ())
     order = attention_key(w, p, ambs, refs_of, sittings, flow_stake_ids,
-                         opening=since is None and any(q.source == "need" and _goals.want(q.about, w.fixtures) is not None for q in out))
+                         opening=since is None and any(q.source == "need" and getattr(_goals.want(q.about, w.fixtures), "holder", None) == p.id for q in out))
     out.sort(key=lambda q: (not q.mandatory, order(q)))
     # IN-53 (H-207, DECISION 2026-10-13 D1): A VACANT SEAT THE PERSON MAY FILL IS A STANDING
     # OCCASION, AND IT RIDES ON WHATEVER QUESTION HE ANSWERS. After the sort, so it displaces
