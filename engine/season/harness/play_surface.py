@@ -296,7 +296,7 @@ def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) ->
     built with. The offer rows are the sheet's own order (`make_ranker`'s, the picked question's occasions first when he picked a later one, B34.16), so `[i]` is the
     index a pick names."""
     p, s, off = seen_at(w, sheet, verbs)
-    lines = [f"   situation · body {s.body} · budget {s.budget} · holds {list(s.holdings)} · pursuits {dict(s.pursuits)} · stance {list(s.stance)}"]
+    lines = [f"   situation · body {s.body} · budget {s.budget} · small meetings {Allowance.of(sheet.budget, w.fixtures).talks} · holds {list(s.holdings)} · pursuits {dict(s.pursuits)} · stance {list(s.stance)}"]
     for a in s.asked:
         lines.append(f"   asked {a.question.id} · {a.question.source} · about {a.question.about}"
                      + (f" · his claim: {a.claim.predicate} = {str(a.claim.value)}" if a.claim is not None else "")
@@ -308,7 +308,7 @@ def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) ->
         seat = seat_of(p, c)                                                                                          # and the seat the act is exercised through (`Act.via`)
         lines.append(f"   [{i}] " + " ".join(x for x in (c.verb, c.subject or "", said, f"through {seat}" if seat else "") if x)
                      + (f" · for {r.occasion}" if r.occasion else "") + f" · {terms}"
-                     + (f" · believes {r.odds:.2f}" if r.odds is not None else "") + f" · {r.reach.form}, {r.reach.days} days"
+                     + (f" · believes {r.odds:.2f}" if r.odds is not None else "") + f" · {r.reach.form}, spends {r.spends}, {r.reach.days} days"
                      + (" · not now: only at its court, on its day" if r.reach.shut else ""))
     for x in off.withheld:
         lines.append(f"   withheld {x.verb} {x.subject if x.subject is not None else ''}".rstrip() + f" · unmet {x.unmet}")
@@ -753,7 +753,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     """Run `surface_trace(seed, seasons, seats, pick)` with the player on a pipe, one JSON line out and one back each time.
 
     WHERE THE DAYS STOP (v17 M.D10): at a stretch's opening with a reason (`stop_reasons`), or one he asked to be stopped at, `deliberation_message` goes out with `stretch` (which of how
-    many, and their days: a stretch is folded whole, so what he sends is answered at the next one at the soonest), `why`, `calendar`, `sent`, `kept`, the rows his kept picks match, in his order, `shut` (the towns of his that have refused him, `(town, asks, when)`, as far as he has heard: v19 RISING), `waiting` (what has been put to him and not answered, `(kind, id)` or `("reply", whom, matter)`: v19 WAITING), `spent` (the rows he has done well this season or was turned away from with no news since: not to be shown as new), `refused` (`[index, what was short]` for those of `spent` he was refused: shown in place of the chance), `fates`
+    many, and their days: a stretch is folded whole, so what he sends is answered at the next one at the soonest), `talks` (small meetings left), `why`, `calendar`, `sent`, `kept`, the rows his kept picks match, in his order, `shut` (the towns of his that have refused him, `(town, asks, when)`, as far as he has heard: v19 RISING), `waiting` (what has been put to him and not answered, `(kind, id)` or `("reply", whom, matter)`: v19 WAITING), `spent` (the rows he has done well this season or was turned away from with no news since: not to be shown as new), `refused` (`[index, what was short]` for those of `spent` he was refused: shown in place of the chance), `fates`
     (what became of what he chose, `noted`: each `ran`, `waited`, `refused` or `gone`, with why; a thing that is over is told once), `page` (`fold_page`), `account` (the claims of his not yet sent him) and `sheet`
     (his creation sheet). The reply is
     `{"pick": [row index, ...]}` in the order he would spend his budget (`[]` takes nothing and drops his plan; any other takes the place of what `kept` showed, and leaves what this offer did not hold); with no `pick` his plan stands. `"halt": true` beside it stops him at his next opening whatever happens.
@@ -826,7 +826,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         for f in kept.ended:                # told once in `fates`; kept here for the row
             said.update(((f["verb"], f["key"], f["about"]), o["short"]) for o in f["why"].get("outcomes", ()) if "short" in o)
         refused_rows = [[i, said[k]] for i in spent if (k := plan_key(off.rows[i].candidate.verb, off.rows[i].candidate.subject, off.rows[i].candidate.operands)) in said]
-        reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "spent": spent, "refused": wire(refused_rows), "why": wire(why), "calendar": wire(calendar_rows(p, kept)),
+        reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "talks": Allowance.of(sheet.budget, w.fixtures).talks, "spent": spent, "refused": wire(refused_rows), "why": wire(why), "calendar": wire(calendar_rows(p, kept)),
                      "sent": wire(sent_rows(p, kept)), "kept": mine, "fates": wire(fates(kept)), "page": fold_page(w, p, off, asked), "waiting": wire(kept.asks),
                      "shut": wire(world_q.shut_heard(w, w.persons[pid])),     # v19 RISING: the towns that will not answer him, and what each asked
                      "account": wire(news), "sheet": wire(creation_sheet((w.persons[pid],))[0])}, needs)

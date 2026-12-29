@@ -36,6 +36,7 @@ from ..data.rosters import CHALLENGE_TERMS
 from ..decision.options import holds_own_document
 from ..gaps import Forbidden
 from ..harness import probes as P
+from ..loop import effects_information
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.matter import _die
 from ..queries import world_q
@@ -162,7 +163,7 @@ def test_a_challenge_mints_a_record_whose_stakes_hold_the_term_and_whose_terms_h
     w, _ = _challenged("blood")
     rec = w.records["rec:ch0"]
     assert rec.kind == "challenge"
-    assert rec.subject_matter == {"terms": ACC, "to": [ACC], "stakes": "blood", "challenger": CHAL, "force": "Success",   # B28.06: the issue's band (`challenge_at_success`)
+    assert rec.subject_matter == {"terms": ACC, "to": [ACC], "stakes": "blood", "challenger": CHAL, "force": "Success", "laughed": None,   # B28.06: the issue's band (`challenge_at_success`)
                                   "grounds": []}            # B28.38: the dispute is answered by hand here (`_a_dispute_behind_every_challenge`), so no wrong grounds it
     assert world_q.stakes_of(w, rec.id) == "blood" != rec.subject_matter["terms"]     # the key split
     assert any(t.kind == "hold" and t.subject == CHAL and t.object == rec.id and t.live for t in w.tenures)
@@ -378,7 +379,8 @@ SPOKEN = "rec:ch0"
 def _spoken(band=Degree.SUCCESS, stakes=None, aid="ch0"):
     """`CHAL` calls `ACC` out to his face, at `band`: the real fold, then the real WITNESS, so `ACC` hears it."""
     w, d = _world()
-    out = _say(w, d, band, aid, stakes)
+    with mock.patch.object(effects_information, "_laughed_off", lambda *a: "room"):     # v19 DUELS: a failed call-out here has its reason; when it has none is `test_v19_duels.py`'s
+        out = _say(w, d, band, aid, stakes)
     return w, d, out
 
 
@@ -432,7 +434,7 @@ def test_a_laughed_off_challenge_stands_and_refusing_it_costs_nothing():
     w, d, out = _spoken(Degree.FAILURE)
     assert _kinds(out) == ["challenge.failed"]
     assert w.records[SPOKEN].subject_matter["force"] == DEGREE_LABEL[Degree.FAILURE]
-    assert world_q.challenges_heard(w, w.persons[ACC]) == (SPOKEN,), "a challenge spoken to his face did not stand"
+    assert world_q.challenges_heard(w, w.persons[ACC]) == (), "a call-out laughed off is not there to accept (v19 DUELS)"
     assert world_q.served_at(w, SPOKEN, ACC) == w.tick
     _next_season(w, d)
     assert _declined(w) == []
