@@ -665,28 +665,14 @@ def _borders_broken_site(w: "World", rid: str, seen: dict) -> bool:
 
 def _guest_from_sick(w: "World", rid: str, seen: dict) -> bool:
     """v19 SITES: somebody at home in `rid` stood, last season, in ANOTHER town where a sickness card had then fallen. The town and not the house; nobody travelling, nobody carries it."""
-    if "stood" not in seen:
+    if "carried" not in seen:
         then = w.tick - 1
-        sick = {world_q.settlement_at(w, o.subject) for e in w.log if e.emitted_at == then and e.kind in tensions_data.CARD_KINDS
-                for o in e.observed if (card := _card_of(o.predicate)) is not None and card.family == "sickness"} - {None}
-        stood: dict = {}
-        if sick:
-            for t in w.tenures:
-                if t.kind == "contain" and t.subject in w.persons and t.since <= then and (t.live or t.until >= then):
-                    stood.setdefault(t.subject, set()).add(world_q.settlement_at(w, t.object))
-        seen["stood"], seen["sick"] = stood, sick
-    if not seen["sick"]:
-        return False
-    if "homes" not in seen:
-        seen["homes"] = _at_home(w)
-    town = world_q.settlement_at(w, rid)
-    return any(seen["stood"].get(p, set()) & (seen["sick"] - {town}) for p, home in seen["homes"].items() if home == rid)
-
-
-def _card_of(predicate):
-    """The deck's card a `card:<id>` Observation names, or `None`."""
-    stem, _, cid = str(predicate).partition(":")
-    return next((c for c in tensions_data.deck() if c.id == cid), None) if stem == tensions_data.CARD_PREDICATE else None
+        sick = {world_q.settlement_at(w, o.subject) for _, e in w.log.of_kinds(tensions_data.CARD_KINDS) if e.emitted_at == then
+                for o in e.observed if (card := tensions_data.card_of(o.predicate)) is not None and card.family == "sickness"} - {None}
+        homes = _at_home(w) if sick else {}
+        seen["carried"] = {homes[t.subject] for t in w.tenures if t.kind == "contain" and t.subject in homes and t.since <= then and (t.live or t.until >= then)
+                           and world_q.settlement_at(w, t.object) in sick - {world_q.settlement_at(w, homes[t.subject])}}
+    return rid in seen["carried"]
 
 
 def _coming_harvest(w: "World") -> int:
@@ -736,12 +722,11 @@ def _recently_fallen(w: "World", seasons: int, rest: int) -> tuple:
             break
         if e.kind in tensions_data.CARD_KINDS:
             for o in e.observed:
-                stem, _, cid = str(o.predicate).partition(":")
-                if stem == tensions_data.CARD_PREDICATE:
+                if (card := tensions_data.card_of(o.predicate)) is not None:
                     if ago < seasons:
-                        pairs.add((cid, o.subject))
+                        pairs.add((card.id, o.subject))
                     if ago < rest:
-                        resting.add(cid)
+                        resting.add(card.id)
     return pairs, resting
 
 
@@ -867,9 +852,7 @@ def _card_paper_to(w: "World", token: Token, place: str, args: dict, cause: str)
     """v19 SITES (DEC-4): A SEALED INSTRUCTION REACHES THE SEAT'S HOLDER. One `dispensation`, addressed to nobody in the realm, lying with the holder and held by him; its
     `terms` are one of the card's, drawn. WITNESS deposits what it says to him who came to hold it, as for any paper. No court can judge it and nobody else learns of it."""
     seat = args["seat"]
-    holder = next((t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == seat and t.subject in w.persons), None)
-    if holder is None:
-        return []
+    holder = world_q.hold_force(w, seat).subject          # `_places_for` offered the seat's place only where it has one
     keyed = draw_factory(w.world_seed, lambda: w.tick)
     terms = max(args["terms"], key=lambda t: keyed(t, f"paper_terms:{seat}").random())
     rid = f"rec:{cause}"
@@ -878,7 +861,10 @@ def _card_paper_to(w: "World", token: Token, place: str, args: dict, cause: str)
     def arrive() -> None:
         w.records[rid] = record
         w.add_tenure(Tenure(f"t_{rid}_hold", holder, rid, "hold", w.tick))
-    w.write("record", token, arrive, record_kind="Record", fieldname="received", driver="Event", emits="record.created", subject=rid, causes=[cause])
+    # `actor` is he who takes it: the hold is his own edge (`04` §C.2, T-m), so no basis beyond the owner's is asked of the gate.
+    # ⚠ LAYER 1 AMBIGUITY, NAMED AND PICKED: `01_AXIOMS` AX-5 has a drawn card change "only a physical or outside fact, never [...] a tenure". The one edge here is the envoy's
+    # custody of a foreign power's own letter, read as an outside fact: no act is formed, and no seat or bond of the realm moves.
+    w.write("record", token, arrive, record_kind="Record", fieldname="received", driver="Event", emits="record.created", subject=rid, causes=[cause], actor=holder)
     return []
 
 
@@ -935,7 +921,7 @@ def draw_cards(w: "World", token: Token) -> list:
         fell = w._emitted_by_write[mark].id
         for effect, args in card.effects:
             if effect not in _READ_BACK:
-                crossings.extend(CARD_EFFECTS[effect](w, token, place, {**args, "seat": card.seat} if effect == "paper_to" else args, fell))
+                crossings.extend(CARD_EFFECTS[effect](w, token, place, {**args, "seat": card.seat}, fell))
         seen.clear()                                     # a later family's condition reads the world this one left
     return crossings
 

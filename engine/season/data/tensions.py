@@ -370,6 +370,12 @@ def load() -> tuple:
     return cards()
 
 
+def card_of(predicate) -> Optional[Card]:
+    """The deck's card a fallen card's Observation names (`card:<id>`), or `None` for any other predicate."""
+    stem, _, cid = str(predicate).partition(":")
+    return next((c for c in deck() if c.id == cid), None) if stem == CARD_PREDICATE else None
+
+
 @contextlib.contextmanager
 def deck_replaced(rows: tuple = ()):
     """`cards_replaced`'s twin for the whole deck: what `deck()` sees, swapped for the block and restored after."""

@@ -32,7 +32,7 @@ from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `
 from engine.dice_engine.fmath import ltr_sum
 
 from ..data.matrix import Step
-from ..data.tensions import CARD_KINDS, CARD_PREDICATE, CARD_SPELL, deck
+from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
@@ -2570,16 +2570,16 @@ def larder_input(w: World) -> LarderInput:
 
 def common_stores(w: World, homes: dict) -> dict:
     """SITES (v19; a hall or a granary feeds its town): `{town rung: (rung, ...)}`, the rungs under each town that hold stores, that nobody lives at or under and no person holds --
-    a hall, a granary. They are the town's to eat from, after its own store; a household's food stays its own, whether its people are at home (`homes`) or on the road
-    (`residence_of`), and so does a house someone holds and nobody lives in yet. A person's rung is never one. Sorted by id."""
-    lived = {r for h in {*homes.values(), *residence_of(w).values()} for r in ancestry(w, h)}
+    a hall, a granary. They are the town's to eat from, after its own store; a household's food stays its own, whether its people are at home or on the road
+    (`residence_of`; `homes`, where he stands, for a person of no fixed abode), and so does a house someone holds and nobody lives in yet. Someone standing in a hall
+    does not make it his. A person's rung is never one. Sorted by id."""
+    lived = {r for h in {**homes, **residence_of(w)}.values() for r in ancestry(w, h)}
     out: dict = {}
-    for rid, rung in w.rungs.items():
-        if (rung.stores and rung.kind != "person" and rid not in lived and (town := settlement_at(w, rid)) is not None
-
+    for rid, rung in sorted(w.rungs.items()):
+        if (rung.stores and rung.kind != "person" and rid not in lived and (town := settlement_at(w, rid)) not in (None, rid)
                 and ((h := hold_force(w, rid)) is None or h.subject not in w.persons)):
             out.setdefault(town, []).append(rid)
-    return {town: tuple(sorted(rids)) for town, rids in out.items()}
+    return out
 
 
 def _larder_parts(w: World) -> tuple:
@@ -2602,7 +2602,7 @@ def _larder_parts(w: World) -> tuple:
     for home in sorted({h for pid, h in homes.items() if w.persons[pid].is_cohort}):
         chain = tuple(ancestry(w, home))
         ladder = []
-        for rid in (x for r in chain for x in (r, *(common.get(r, ())))):
+        for rid in (x for r in chain for x in (r, *common.get(r, ()))):
             if rid not in w.rungs:
                 break
             ladder.append(rid)
@@ -2702,7 +2702,6 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
         if any(kept[k] >= missing[k] for k in short):
             return CUT_OFF
     at = harvest_tick(w)
-    shut = shut_rungs(w)
     hands, scale = dict(labour_ratios(w)), w.fixtures.get("condition_scale")
     lost: dict = {}
     for s in w.sites.values():
@@ -2714,7 +2713,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
                 lost[k] = lost.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, ground, at))
     if any(lost.get(k, 0) >= missing[k] for k in short):
         return HARVEST_FAILED
-    late = landings_short(w)
+    late, shut = landings_short(w), shut_rungs(w)
     unlanded: dict = {}
     for s in (w.sites[x] for x in late if w.sites[x].rung in fed_by):
         for k, base in (SITE_YIELD.get(s.kind) or {}).items():
@@ -2793,19 +2792,16 @@ def _hunger_severity(w: World, larder: LarderInput, bodies: tuple) -> tuple:
 
 
 def landings_short(w: World) -> dict:
-    """v19 SITES: `{harbour site id: per mille}` that brings in less THIS season -- read back off the season's `card.drawn` Events (AX-5: nothing about a card is stored)."""
-    cards = {c.id: args["per_mille"] for c in deck() for kind, args in c.effects if kind == "landings_short"}
+    """v19 SITES: `{harbour site id: per mille}` that brings in less THIS season -- read back off the season's card Events (AX-5: nothing about a card is stored)."""
     out: dict = {}
-    for e in reversed(w.log):
+    for _, e in reversed(w.log.of_kinds(CARD_KINDS)):
         if e.emitted_at != w.tick:
             break
-        if e.kind not in CARD_KINDS:
-            continue
         for o in e.observed:
-            stem, _, cid = str(o.predicate).partition(":")
-            if stem == CARD_PREDICATE and cid in cards:
-                here = {o.subject, *descendants(w, o.subject)}
-                out.update({s.id: cards[cid] for s in w.sites.values() if s.kind == "harbour" and s.rung in here})
+            for kind, args in getattr(card_of(o.predicate), "effects", ()):
+                if kind == "landings_short":
+                    here = _subtree(w, o.subject)
+                    out.update({s.id: args["per_mille"] for s in w.sites.values() if s.kind == "harbour" and s.rung in here})
     return out
 
 

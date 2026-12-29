@@ -44,8 +44,8 @@ from typing import Optional
 
 from .data.rosters import FACTION_BY_PROP, HEAD_SEAT, is_faction_proposition, roster_map
 from .data.rosters import (
-    TOWN_NEWS_KINDS, CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
-    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, TAKEN_KINDS, FINDING_TERMS,
+    CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
+    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, TOWN_NEWS_KINDS, UNANNOUNCED_KINDS, TAKEN_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
@@ -804,8 +804,7 @@ def _ch_reach(w: "World", e, pid) -> bool:
     if reach is None:
         return False
     homes = w.places_on(e) or cache.home_index(w)
-    built = town_news_site(w, e)
-    at, here = built.rung if built is not None else (world_q.event_place(w, e, homes=homes) or _seat_place(w, e)), world_q.place_of(w, pid, homes=homes)
+    at, here = _town_news_place(w, e) or world_q.event_place(w, e, homes=homes) or _seat_place(w, e), world_q.place_of(w, pid, homes=homes)
     if here is None:
         return False
     if at is not None and _within(w, reach, at, here):
@@ -978,11 +977,11 @@ def _reach_of(w: "World", kind: str) -> Optional[str]:
     return EVENT_REACH.get(kind) or (STRIFE_REACH.get(kind) if w.fixtures.get("strife_reach") else None)
 
 
-def town_news_site(w: "World", e: "Event"):
-    """SITES: the Site a town-news Event (`rosters.yaml: town_news`) is about, or `None` for any other Event."""
+def _town_news_place(w: "World", e: "Event") -> Optional[str]:
+    """SITES: the rung the Site a town-news Event (`rosters.yaml: town_news`) is about stands on, or `None` for any other Event."""
     if e.kind not in TOWN_NEWS_KINDS:
         return None
-    return next((w.sites[s] for s in (getattr(c, "subject", None) for c in e.changes) if s in w.sites), None)
+    return next((w.sites[c.subject].rung for c in e.changes if c.subject in w.sites), None)
 
 
 def town_news(w: "World", e: "Event", pid: str) -> bool:
@@ -1185,7 +1184,8 @@ def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
     a `claim_sources` member in this function's own body is the hardcoding this repo's rule already
     forbids -- reading the roster's position is the correct way to ask it."""
     if mode != "total" and arrived_paper(e):      # SITES: a sealed paper put in a man's hands is seen by him and nobody beside him
-        return [(p, "document_key") for p in everyone if (h := world_q.hold_force(w, e.changes[0].subject)) is not None and h.subject == p]
+        held = world_q.hold_force(w, e.changes[0].subject)
+        return [(p, "document_key") for p in everyone if held is not None and p == held.subject]
     live = live_channels(mode)
     if mode == "total":
         return [(pid, WITNESS_CHANNELS[0]) for pid in everyone]

@@ -48,6 +48,10 @@ def test_food_in_a_town_hall_feeds_the_town():
     w, town, hall, _ = _bare_town()
     w.rungs[hall].stores = {"grain": 5000, "salt": 5000}
     assert Q.hunger(w, town)[0] == "fed"
+    guest = next(t for t in w.tenures if t.kind == "contain" and t.live and t.subject in w.persons and Q.settlement_at(w, t.object) != town)
+    guest.until = 0
+    w.add_tenure(Tenure("t_guest", guest.subject, hall, "contain", 0))
+    assert Q.home_of(w)[guest.subject] == hall and Q.hunger(w, town)[0] == "fed"       # a guest in the hall does not make it his
 
 
 def test_a_household_keeps_its_own_food():
