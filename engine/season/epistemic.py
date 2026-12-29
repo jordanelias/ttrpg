@@ -1145,6 +1145,11 @@ def changes_only_held_claims(w: "World", e: "Event", held: frozenset, mode: str)
     return all(c.subject and c.subject in held for c in e.changes)
 
 
+def arrived_paper(e: "Event") -> bool:
+    """v19 SITES: is `e` a paper from outside the realm reaching its holder (`(Record, received)`, `loop/matter.py::_card_paper_to`)?"""
+    return any(getattr(c, "field", None) == "received" for c in e.changes)
+
+
 def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
     """Who witnesses this Event, under the fan-out mode `H-33` declares -- as `(person, channel)`
     pairs, ONE channel per person, in `everyone`'s order.
@@ -1179,6 +1184,8 @@ def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
     dispatching on the literal string `"firsthand"` here is also deliberate, not an omission: naming
     a `claim_sources` member in this function's own body is the hardcoding this repo's rule already
     forbids -- reading the roster's position is the correct way to ask it."""
+    if mode != "total" and arrived_paper(e):      # SITES: a sealed paper put in a man's hands is seen by him and nobody beside him
+        return [(p, "document_key") for p in everyone if (h := world_q.hold_force(w, e.changes[0].subject)) is not None and h.subject == p]
     live = live_channels(mode)
     if mode == "total":
         return [(pid, WITNESS_CHANNELS[0]) for pid in everyone]

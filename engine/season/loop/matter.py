@@ -35,7 +35,7 @@ from ..state.containment import ancestry, descendants, edges_to
 from ..seam.wrappers.combat import party_end
 from .effects_combat import body_observed
 from ..seam.wrappers.mass_battle import provision_input
-from ..state.carriers import Event, is_clock_stage, subject_of
+from ..state.carriers import Event, Record, Tenure, is_clock_stage, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, Change, Token, death_subjects, seat_faction
 from ..state.ids import H, ROOT, draw_factory
 from ..trace_log import TRACE
@@ -663,6 +663,32 @@ def _borders_broken_site(w: "World", rid: str, seen: dict) -> bool:
     return any(s.condition <= 0 and world_q.enclosing_province(w, s.rung) in near for s in w.sites.values())
 
 
+def _guest_from_sick(w: "World", rid: str, seen: dict) -> bool:
+    """v19 SITES: somebody at home in `rid` stood, last season, in ANOTHER town where a sickness card had then fallen. The town and not the house; nobody travelling, nobody carries it."""
+    if "stood" not in seen:
+        then = w.tick - 1
+        sick = {world_q.settlement_at(w, o.subject) for e in w.log if e.emitted_at == then and e.kind in tensions_data.CARD_KINDS
+                for o in e.observed if (card := _card_of(o.predicate)) is not None and card.family == "sickness"} - {None}
+        stood: dict = {}
+        if sick:
+            for t in w.tenures:
+                if t.kind == "contain" and t.subject in w.persons and t.since <= then and (t.live or t.until >= then):
+                    stood.setdefault(t.subject, set()).add(world_q.settlement_at(w, t.object))
+        seen["stood"], seen["sick"] = stood, sick
+    if not seen["sick"]:
+        return False
+    if "homes" not in seen:
+        seen["homes"] = _at_home(w)
+    town = world_q.settlement_at(w, rid)
+    return any(seen["stood"].get(p, set()) & (seen["sick"] - {town}) for p, home in seen["homes"].items() if home == rid)
+
+
+def _card_of(predicate):
+    """The deck's card a `card:<id>` Observation names, or `None`."""
+    stem, _, cid = str(predicate).partition(":")
+    return next((c for c in tensions_data.deck() if c.id == cid), None) if stem == tensions_data.CARD_PREDICATE else None
+
+
 def _coming_harvest(w: "World") -> int:
     """This season if it brings a harvest in, else the next that does."""
     return next((t for t in range(w.tick, w.tick + len(SEASONS_OF_YEAR)) if world_q.season_term(w, "yield", t) > 0), w.tick)
@@ -676,6 +702,8 @@ PLACE_CONDITIONS = {
     "hungry_and_lived_in": _hungry_and_lived_in,
     "borders_broken_site": _borders_broken_site,
     "seat_held_free": lambda w, rid, seen: True,     # `_places_for` offers a seat's place only where its holder is live and free
+    "spring": lambda w, rid, seen: SEASONS_OF_YEAR[world_q.season_of_year(w)] == "spring",
+    "guest_from_a_sick_place": _guest_from_sick,
 }
 if set(PLACE_FINDERS) | {tensions_data.SEAT_KIND} != set(tensions_data.PLACE_SCALES) or set(PLACE_CONDITIONS) - {None} != set(tensions_data.CONDITIONS):
     raise Unspecified("the draw's place finders or conditions are not the card loader's", "loop/matter.py", needs="one list of each")
@@ -832,9 +860,29 @@ def _card_garrison_loss(w: "World", token: Token, place: str, args: dict, cause:
     return []
 
 
-#: `data/tensions.py::PLACE_EFFECTS` (`set_spell` writes nothing: `world_q.season_spell` reads the `card.spell` Event back), each through the gate.
-CARD_EFFECTS = {"store_share": _card_store_share, "site_share": _card_site_share, "body_step": _card_body_step, "garrison_loss": _card_garrison_loss}
-if set(CARD_EFFECTS) != set(tensions_data.PLACE_EFFECTS) - {"set_spell"}:
+def _card_paper_to(w: "World", token: Token, place: str, args: dict, cause: str) -> list:
+    """v19 SITES (DEC-4): A SEALED INSTRUCTION REACHES THE SEAT'S HOLDER. One `dispensation`, addressed to nobody in the realm, lying with the holder and held by him; its
+    `terms` are one of the card's, drawn. WITNESS deposits what it says to him who came to hold it, as for any paper. No court can judge it and nobody else learns of it."""
+    seat = args["seat"]
+    holder = next((t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == seat and t.subject in w.persons), None)
+    if holder is None:
+        return []
+    keyed = draw_factory(w.world_seed, lambda: w.tick)
+    terms = max(args["terms"], key=lambda t: keyed(t, f"paper_terms:{seat}").random())
+    rid = f"rec:{cause}"
+    record = Record(rid, holder, "dispensation", subject_matter={"terms": terms, "to": [], "at": None, "force": None})
+
+    def arrive() -> None:
+        w.records[rid] = record
+        w.add_tenure(Tenure(f"t_{rid}_hold", holder, rid, "hold", w.tick))
+    w.write("record", token, arrive, record_kind="Record", fieldname="received", driver="Event", emits="record.created", subject=rid, causes=[cause])
+    return []
+
+
+#: `data/tensions.py::PLACE_EFFECTS` (`set_spell` and `landings_short` write nothing: `world_q.season_spell` and `world_q.landings_short` read the card's Event back), each through the gate.
+CARD_EFFECTS = {"store_share": _card_store_share, "site_share": _card_site_share, "body_step": _card_body_step, "garrison_loss": _card_garrison_loss, "paper_to": _card_paper_to}
+_READ_BACK = {"set_spell", "landings_short"}
+if set(CARD_EFFECTS) != set(tensions_data.PLACE_EFFECTS) - _READ_BACK:
     raise Unspecified("the draw's effects are not the card loader's", "loop/matter.py", needs="one list of effects")
 
 
@@ -883,7 +931,8 @@ def draw_cards(w: "World", token: Token) -> list:
                 observed=(Observation(place, f"{tensions_data.CARD_PREDICATE}:{card.id}", True if card.learns == "place" else None),))
         fell = w._emitted_by_write[mark].id
         for effect, args in card.effects:
-            crossings.extend(CARD_EFFECTS[effect](w, token, place, args, fell))
+            if effect not in _READ_BACK:
+                crossings.extend(CARD_EFFECTS[effect](w, token, place, {**args, "seat": card.seat} if effect == "paper_to" else args, fell))
         seen.clear()                                     # a later family's condition reads the world this one left
     return crossings
 

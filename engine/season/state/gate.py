@@ -1876,6 +1876,11 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
             and not any(o is not t and o.kind == "contain" and o.subject == t.subject and o.live
                         for o in w.tenures)):
         return FOUNDING
+    # v19 SITES (DEC-4): A PAPER FROM OUTSIDE THE REALM. A `hold` on a Record this same write brought into existence, by no actor, and the only live hold on it: nobody in
+    # the realm drew it up, so there is no seat or act to license it, and the birth is the licence, as above.
+    if (opened and actor is None and t.kind == "hold" and t.object in born and t.object in w.records
+            and not any(o is not t and o.kind == "hold" and o.object == t.object and o.live for o in w.tenures)):
+        return FOUNDING
     if (closed and actor is None and was.term is not None
             and was.term.matures_at <= w.tick):
         return T_N
@@ -2133,7 +2138,7 @@ def not_yours(refused: list, actor: Optional[str], via: Optional[str], record_ki
               f"opened for, or closed on, a person across the exercised seat's faction line, by a "
               f"holder granted `{CESSION_ACT}` whose seat's purview reaches the place), "
               f"{FOUNDING} (a `contain` opened for a thing this same write brought into "
-              f"existence, its only parent), or {CLAIM} (the actor's own `hold` opened on a vacant "
+              f"existence, its only parent; or, by no actor, a `hold` on a Record so born), or {CLAIM} (the actor's own `hold` opened on a vacant "
               f"seat whose `successions` title he ended in the same write, or still holds where the opening is termed)",
         law="04 §C.2 F3 / AX-4 clause 2 -- the owner is the value's ONLY writer, and a non-owner "
             "writes only under a declared basis. Per-verb eligibility enforced this by "

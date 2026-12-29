@@ -32,7 +32,7 @@ from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `
 from engine.dice_engine.fmath import ltr_sum
 
 from ..data.matrix import Step
-from ..data.tensions import CARD_SPELL
+from ..data.tensions import CARD_KINDS, CARD_PREDICATE, CARD_SPELL, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
@@ -2675,7 +2675,7 @@ def _beyond_towns(w: World) -> dict:
 
 #: Why a town goes hungry, `hunger_cause`'s three answers: food it cannot be reached by, a harvest that failed, or more mouths than the land in reach feeds.
 HUNGER_CAUSE = "hunger_cause"          # the predicate `hunger.began` carries it under
-CUT_OFF, HARVEST_FAILED, TOO_MANY_MOUTHS = "cut off by war", "the harvest failed", "more mouths than food"
+CUT_OFF, HARVEST_FAILED, SHIP_MISSING, TOO_MANY_MOUTHS = "cut off by war", "the harvest failed", "the ship did not come", "more mouths than food"
 
 
 def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = None) -> Optional[str]:
@@ -2708,7 +2708,14 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
         for k, base in (SITE_YIELD.get(s.kind) or {}).items():
             if k in GROWN_KINDS:
                 lost[k] = lost.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, ground, at))
-    return HARVEST_FAILED if any(lost.get(k, 0) >= missing[k] for k in short) else TOO_MANY_MOUTHS
+    if any(lost.get(k, 0) >= missing[k] for k in short):
+        return HARVEST_FAILED
+    late = landings_short(w)
+    unlanded: dict = {}
+    for s in (w.sites[x] for x in late if w.sites[x].rung in fed_by):
+        for k, base in (SITE_YIELD.get(s.kind) or {}).items():
+            unlanded[k] = unlanded.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * late[s.id] / 1000     # [JUSTIFIED: the per-mille unit]
+    return SHIP_MISSING if any(unlanded.get(k, 0) >= missing[k] for k in short) else TOO_MANY_MOUTHS
 
 
 def _larder_order(w: World, cohort_pids: list) -> tuple:
@@ -2780,6 +2787,23 @@ def _hunger_severity(w: World, larder: LarderInput, bodies: tuple) -> tuple:
     return tuple(out)
 
 
+def landings_short(w: World) -> dict:
+    """v19 SITES: `{harbour site id: per mille}` that brings in less THIS season -- read back off the season's `card.drawn` Events (AX-5: nothing about a card is stored)."""
+    cards = {c.id: args["per_mille"] for c in deck() for kind, args in c.effects if kind == "landings_short"}
+    out: dict = {}
+    for e in reversed(w.log):
+        if e.emitted_at != w.tick:
+            break
+        if e.kind not in CARD_KINDS:
+            continue
+        for o in e.observed:
+            stem, _, cid = str(o.predicate).partition(":")
+            if stem == CARD_PREDICATE and cid in cards:
+                here = {o.subject, *descendants(w, o.subject)}
+                out.update({s.id: cards[cid] for s in w.sites.values() if s.kind == "harbour" and s.rung in here})
+    return out
+
+
 def produce_input(w: World, scale, factor, larder_after: tuple, labour: tuple = ()) -> ProduceInput:
     """THE PROJECTION `settlements.produce` reads (v9 IN-07 E3): the `SITE_YIELD` table, every Site
     (sorted by id) with its kind, own `rung` and `condition`, and the stores as they stand of every
@@ -2790,13 +2814,13 @@ def produce_input(w: World, scale, factor, larder_after: tuple, labour: tuple = 
     draw of the season, v10 CL-EVENTS (1)), handed through, and so is `labour` (`labour_ratios`).
     A TOWN SHUT IN BY A SIEGE REAPS NOTHING GROWN: its fields lie outside the walls, so every rung under it reads a factor of 0 while the siege stands. Without it a town
     with a harvest of its own never goes hungry and no siege takes it. [ASSUMPTION; Jordan to correct; revert: hand `factor` through]
-    Read-only; it writes and traces nothing."""
-    shut = shut_rungs(w)
+    A HARBOUR A LATE SHIP LEFT SHORT (`landings_short`) reads that much lower this season, itself unharmed. Read-only; it writes and traces nothing."""
+    shut, short = shut_rungs(w), landings_short(w)
     factor = tuple((rid, 0 if rid in shut else f) for rid, f in factor)
     return ProduceInput(
         tuple((site_kind, tuple((bases or {}).items())) for site_kind, bases in SITE_YIELD.items()),
         scale, factor,
-        tuple((s.id, s.kind, s.rung, s.condition) for s in sorted(w.sites.values(), key=lambda x: x.id)),
+        tuple((s.id, s.kind, s.rung, s.condition * (1000 - short.get(s.id, 0)) // 1000) for s in sorted(w.sites.values(), key=lambda x: x.id)),     # [JUSTIFIED: 1000 is the per-mille unit `per_mille` is stated in]
         tuple((rid, tuple((w.rungs[rid].stores or {}).items())) for rid in _site_rungs(w)),
         larder_after, GROWN_KINDS, labour)
 
