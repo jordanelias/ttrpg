@@ -635,9 +635,9 @@ def _req_oblige(w: "World", a: "Act") -> Answer:
     if any(t.kind == "hold" for t in mine):
         # 3. the occupant is not his own seat's obligee
         return _refuse_at("own_seat", f"{a.actor} on {seat!r}")
-    if any(t.kind == "oblige" and not t.obeyed for t in mine):
-        # 4. one edge per (person, seat). B28.03: an obedience to the seat's writ (`Tenure.obeyed`) is no oath and does not bar his swearing one; a sentence bars it as
-        # before (`release` closes every live edge he holds on the seat, so two edges close together). [ASSUMPTION; medium; Jordan to correct; revert: `t.kind == "oblige"`.]
+    if any(t.sworn for t in mine):
+        # 4. one oath per (person, seat). B28.03: an obedience to the seat's writ (`Tenure.obeyed`) is no oath and does not bar his swearing one. v19 SENTENCE (CRT-113): NOR IS A SENTENCE A JOB: an edge a
+        # bench imposed (`Tenure.imposed`) does not bar it either. (`release` of the seat stays refused while a sentence stands, `_req_release`.) [ASSUMPTION; medium; Jordan to correct; revert: `t.kind == "oblige" and not t.obeyed`.]
         return _refuse_at("one_edge", f"{a.actor} on {seat!r}")
     if restrained(w, a.actor, BAN_KIND, at=off.rung):
         # 5. v9 SC-03a: a banned man serves no seat

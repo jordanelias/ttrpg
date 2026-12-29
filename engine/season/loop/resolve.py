@@ -20,7 +20,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
 from engine.substrate import composition
 from ..gaps import InstrumentDefect
-from ..data.rosters import (BED_VERBS, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
+from ..data.rosters import (BED_VERBS, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_ARMS, DECLARED, UNOPPOSED, WON, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
                             SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, RESTRAINT_KINDS, OCCASION_ANSWERS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND, collection_class,
                             require_member, require_use_site, task_share)
@@ -48,11 +48,11 @@ from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
-from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, conviction_after_crisis,
+from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, addressed_to, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, besiegers
+from ..queries.world_q import CITES_CLAUSE, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, pleas_answered, besiegers
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -1077,7 +1077,24 @@ def _fold(self, w: "World", token: Token, a: Act,
         _scar_witnesses(w, token, a, out, self._scar_tally)
     if _gives_way:
         out.extend(_act_events(self, w, a, (SCRUPLE_OVERRIDDEN,), None, None, verdict.observed, formed_by=formed))
-    return out
+    return _answers_a_plea(self, w, a, out, changed, _degree, _lost, formed)
+
+
+def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, lost: bool, formed) -> list:
+    """v19 PLEA: AN ANSWER TO A PETITION IS OBSERVED ON ITS OWN EVENT, `(petition, "plea", ask id or "refused")`, the one reading of what a lord answered (`world_q.pleas_answered`). A written no is the
+    refusing answer's own `terms.declined`; a grant is the named act (`payload`'s `plea` and `ask`) by the man addressed, unless it was tried and lost and wrote nothing, and is a `plea.granted` beside it."""
+    d = a.payload if isinstance(a.payload, dict) else {}
+    rid = d.get("plea")
+    rec = w.records.get(rid) if isinstance(rid, str) else None
+    if rec is None or rec.kind != PETITION_RECORD_KIND or not addressed_to(rec.subject_matter, a.actor):
+        return out
+    if declines_offer(w, a):
+        if pleas_answered(w).get(rid):      # something of it is already granted: a later no takes nothing back
+            return out
+        return [replace(e, observed=tuple(e.observed) + (Observation(rid, PLEA_PREDICATE, REFUSED_PLEA),)) if e.kind == TERMS_DECLINED else e for e in out]
+    if d.get("ask") is None or REFUSED_PLEA in pleas_answered(w).get(rid, ()) or lost or (a.verb == "march" and degree not in (WON, UNOPPOSED)) or (not changed and degree == _FAILURE):     # a march grants when the field is taken: not declared, drawn, invested or lost
+        return out
+    return out + _act_events(self, w, a, (PLEA_GRANTED,), [], degree, (Observation(rid, PLEA_PREDICATE, d["ask"]),), formed_by=formed)      # no changes: the news is of the paper, not of whatever the granting act moved
 
 
 def _heard(w: "World", a: Act) -> bool:
