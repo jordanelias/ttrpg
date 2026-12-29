@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 631,
-    "uncited": 509,
+    "total": 630,
+    "uncited": 508,
     "of_which_assumption_grade": 7
   },
-  "count": 631,
+  "count": 630,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 68,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 331,
+    "engine.season.settings": 330,
     "engine.season.realm": 11
   },
   "params": [
@@ -5512,17 +5512,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-470`, swept raw (control) / stance (SHIPPED, B49.01)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.deed_counterparty",
-      "name": "deed_counterparty",
-      "value": "paired_only",
-      "kind": "other",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-474`, swept paired_only (control, SHIPPED) / person_subject (B98.10 read: flip withheld) / person_subject at regard_unit stance",
       "citation": null,
       "citation_grade": null
     },

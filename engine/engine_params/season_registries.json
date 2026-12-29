@@ -524,41 +524,29 @@
         },
         "oblige": {
           "Overwhelming": [
-            "tenure:oblige",
             "regard+",
             "precedent"
           ],
           "Success": [
-            "tenure:oblige",
             "regard+"
           ],
-          "Partial": [
-            "docket:adjourned"
-          ],
+          "Partial": [],
           "Failure": [
-            "grievance",
-            "docket:other_forum"
+            "grievance"
           ],
-          "impasse": [
-            "docket:other_forum"
-          ]
+          "impasse": []
         },
         "detain": {
           "Overwhelming": [
-            "tenure:detain",
             "office:contested",
             "precedent",
             "legitimacy+"
           ],
           "Success": [
-            "tenure:detain",
             "precedent",
             "legitimacy+"
           ],
-          "Partial": [
-            "tenure:oblige",
-            "docket:adjourned"
-          ],
+          "Partial": [],
           "Failure": [
             "record:acquittal",
             "precedent",
@@ -570,18 +558,13 @@
         },
         "ban": {
           "Overwhelming": [
-            "tenure:ban",
             "office:contested",
             "precedent"
           ],
           "Success": [
-            "tenure:ban",
             "legitimacy+"
           ],
-          "Partial": [
-            "tenure:oblige",
-            "docket:adjourned"
-          ],
+          "Partial": [],
           "Failure": [
             "record:acquittal",
             "legitimacy-"
@@ -592,24 +575,17 @@
         },
         "hold": {
           "Overwhelming": [
-            "tenure:hold",
             "regard+",
             "precedent"
           ],
           "Success": [
-            "tenure:hold",
             "regard+"
           ],
-          "Partial": [
-            "docket:adjourned"
-          ],
+          "Partial": [],
           "Failure": [
-            "grievance",
-            "docket:other_forum"
+            "grievance"
           ],
-          "impasse": [
-            "docket:other_forum"
-          ]
+          "impasse": []
         },
         "Record": {
           "Overwhelming": [
@@ -943,6 +919,83 @@
           "admits": [],
           "disposes": "hold",
           "standard": "routine"
+        }
+      ]
+    },
+    "engine/season/asks.yaml": {
+      "ids": [
+        "open_road",
+        "mend",
+        "send_home",
+        "spare_year",
+        "judge",
+        "dismiss"
+      ],
+      "asks": [
+        {
+          "id": "open_road",
+          "acts": [
+            "march",
+            "covenant"
+          ],
+          "causes": [
+            "cut off by war"
+          ],
+          "form": null,
+          "deed": null
+        },
+        {
+          "id": "mend",
+          "acts": [
+            "dispatch"
+          ],
+          "causes": [
+            "a harbour broken"
+          ],
+          "form": null,
+          "deed": "mend"
+        },
+        {
+          "id": "send_home",
+          "acts": [
+            "discharge_troops"
+          ],
+          "causes": [
+            "short of hands"
+          ],
+          "form": null,
+          "deed": null
+        },
+        {
+          "id": "spare_year",
+          "acts": [
+            "issue"
+          ],
+          "causes": [
+            "short of hands",
+            "the harvest failed",
+            "more mouths than food"
+          ],
+          "form": "immunity",
+          "deed": null
+        },
+        {
+          "id": "judge",
+          "acts": [
+            "open_case"
+          ],
+          "causes": [],
+          "form": null,
+          "deed": null
+        },
+        {
+          "id": "dismiss",
+          "acts": [
+            "revoke"
+          ],
+          "causes": [],
+          "form": null,
+          "deed": null
         }
       ]
     },
@@ -1658,6 +1711,634 @@
           "predicate": "seminary_fire",
           "value": 222,
           "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-036 description; infill. [ASSUMPTION; Jordan to correct]"
+        }
+      ]
+    },
+    "engine/season/cohorts.yaml": {
+      "cohorts": [
+        {
+          "rung": "set_s_001",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_002",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_003",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_004",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_005",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_006",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_007",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_007",
+          "weight": 2,
+          "label": "altonian",
+          "heritage": "altonian",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 1,
+            "altonian_civics": 4
+          },
+          "side": "Altonia"
+        },
+        {
+          "rung": "set_s_008",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_009",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_009",
+          "weight": 2,
+          "label": "southern",
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 4,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_010",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_010",
+          "weight": 2,
+          "label": "southern",
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 4,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_011",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_011",
+          "weight": 2,
+          "label": "southern",
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 4,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_012",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 5,
+            "altonian_civics": 1
+          },
+          "side": "Restoration Movement"
+        },
+        {
+          "rung": "set_s_012",
+          "weight": 2,
+          "label": "central",
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 2,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_013",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 5,
+            "altonian_civics": 1
+          },
+          "side": "Restoration Movement"
+        },
+        {
+          "rung": "set_s_013",
+          "weight": 2,
+          "label": "central",
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 2,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_014",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_015",
+          "weight": 2,
+          "heritage": "central_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_016",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_017",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_018",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_019",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_020",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_021",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_022",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_023",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_024",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_025",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_026",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 3,
+            "altonian_civics": 1
+          },
+          "side": "Restoration Movement"
+        },
+        {
+          "rung": "set_s_026",
+          "weight": 2,
+          "label": "northern",
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_027",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 3,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_028",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_028",
+          "weight": 2,
+          "label": "southern",
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 3,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_029",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_029",
+          "weight": 2,
+          "label": "southern",
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 3,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_030",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 4,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_030",
+          "weight": 2,
+          "label": "southern",
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 3,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_031",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 4,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_031",
+          "weight": 2,
+          "label": "northern",
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_032",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 4,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_032",
+          "weight": 2,
+          "label": "northern",
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_033",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 4,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_033",
+          "weight": 2,
+          "label": "northern",
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 3,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_034",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 5,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_034",
+          "weight": 2,
+          "label": "northern",
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 2,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_035",
+          "weight": 2,
+          "heritage": "southern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 5,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_036",
+          "weight": 2,
+          "heritage": "northern_einhir",
+          "conviction": {
+            "solmund_orthodoxy": 5,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        },
+        {
+          "rung": "set_s_037",
+          "weight": 2,
+          "heritage": "schoenlander",
+          "conviction": {
+            "solmund_orthodoxy": 1,
+            "einhir_restoration": 1,
+            "altonian_civics": 1
+          }
+        }
+      ],
+      "temperaments": [
+        {
+          "territory": "T1",
+          "alpha": 0.7,
+          "beta": 0.3
+        },
+        {
+          "territory": "T2",
+          "alpha": 0.3,
+          "beta": 0.7
+        },
+        {
+          "territory": "T3",
+          "alpha": 0.5,
+          "beta": 0.5
+        },
+        {
+          "territory": "T4",
+          "alpha": 0.3,
+          "beta": 0.7
+        },
+        {
+          "territory": "T5",
+          "alpha": 0.3,
+          "beta": 0.7
+        },
+        {
+          "territory": "T6",
+          "alpha": 0.9,
+          "beta": 0.1
+        },
+        {
+          "territory": "T7",
+          "alpha": 0.3,
+          "beta": 0.7
+        },
+        {
+          "territory": "T8",
+          "alpha": 0.7,
+          "beta": 0.3
+        },
+        {
+          "territory": "T9",
+          "alpha": 0.2,
+          "beta": 0.8
+        },
+        {
+          "territory": "T10",
+          "alpha": 0.5,
+          "beta": 0.5
+        },
+        {
+          "territory": "T11",
+          "alpha": 0.3,
+          "beta": 0.7
+        },
+        {
+          "territory": "T12",
+          "alpha": 0.5,
+          "beta": 0.5
+        },
+        {
+          "territory": "T13",
+          "alpha": 0.9,
+          "beta": 0.1
+        },
+        {
+          "territory": "T14",
+          "alpha": 0.5,
+          "beta": 0.5
+        },
+        {
+          "territory": "T16",
+          "alpha": 0.7,
+          "beta": 0.3
+        },
+        {
+          "territory": "T17",
+          "alpha": 0.5,
+          "beta": 0.5
+        }
+      ],
+      "guards": [
+        {
+          "seat": "off_king",
+          "weight": 4
+        },
+        {
+          "seat": "off_duchess_hafenmark",
+          "weight": 2
+        },
+        {
+          "seat": "off_duke_varfell",
+          "weight": 2
         }
       ]
     },
@@ -3032,7 +3713,7 @@
           "in_person": false,
           "grantor_act": "issue",
           "offered_when": "rules_a_place",
-          "term": null,
+          "term": 4,
           "lapse": "reverts",
           "due": [],
           "forbears": [
@@ -3187,6 +3868,68 @@
       ],
       "offences": [
         {
+          "id": "killing",
+          "events": [
+            "person.died"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "family"
+        },
+        {
+          "id": "laying_waste",
+          "events": [
+            "site.ravaged",
+            "rung.razed"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "community"
+        },
+        {
+          "id": "conspiracy",
+          "events": [
+            "plot.laid",
+            "plot.joined"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "stability"
+        },
+        {
+          "id": "unlawful_holding",
+          "events": [
+            "person.captured"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "liberty"
+        },
+        {
+          "id": "wounding",
+          "events": [
+            "body.changed"
+          ],
+          "church": "none",
+          "tag": "honour"
+        },
+        {
+          "id": "resisting_arrest",
+          "events": [
+            "arrest.resisted"
+          ],
+          "civil": "custody",
+          "church": "none",
+          "tag": "justice"
+        },
+        {
+          "id": "damaging_building",
+          "events": [
+            "site.damaged"
+          ],
+          "tag": "stewardship"
+        },
+        {
           "id": "forgery",
           "events": [
             "record.forged"
@@ -3205,70 +3948,10 @@
           "tag": "scholastics"
         },
         {
-          "id": "damaging_building",
-          "events": [
-            "site.damaged"
-          ],
-          "tag": "stewardship"
-        },
-        {
-          "id": "laying_waste",
-          "events": [
-            "site.ravaged",
-            "rung.razed"
-          ],
-          "civil": "custody",
-          "church": "ban",
-          "tag": "community"
-        },
-        {
-          "id": "killing",
-          "events": [
-            "person.died"
-          ],
-          "civil": "custody",
-          "church": "ban",
-          "tag": "family"
-        },
-        {
-          "id": "wounding",
-          "events": [
-            "body.changed"
-          ],
-          "tag": "honour"
-        },
-        {
-          "id": "unlawful_holding",
-          "events": [
-            "person.captured"
-          ],
-          "civil": "custody",
-          "church": "ban",
-          "tag": "liberty"
-        },
-        {
           "id": "defying_order",
           "events": [
             "compliance.withheld"
           ],
-          "church": "ban",
-          "tag": "stability"
-        },
-        {
-          "id": "resisting_arrest",
-          "events": [
-            "arrest.resisted"
-          ],
-          "civil": "custody",
-          "tag": "justice"
-        },
-        {
-          "id": "conspiracy",
-          "events": [
-            "plot.laid",
-            "plot.joined"
-          ],
-          "civil": "custody",
           "church": "ban",
           "tag": "stability"
         },
@@ -3278,6 +3961,7 @@
             "cover.assumed"
           ],
           "civil": "custody",
+          "church": "none",
           "tag": "reputation"
         }
       ]
@@ -4658,6 +5342,11 @@
               "offence",
               "unheard"
             ],
+            "petition": [
+              "cause",
+              "asks",
+              "said"
+            ],
             "account": [
               "to"
             ]
@@ -4761,6 +5450,13 @@
             "field.unopposed",
             "army.arrived",
             "field.won"
+          ]
+        },
+        "besieged_kinds": {
+          "source": "v19 AFTERMATH, the coordinator's play (2026-12-28): a siege is told to the land's holder and the province's lord",
+          "note": "A SIEGE IS LAID AT A PLACE (the act's `subject`): owed by name as a taken town is (`epistemic.told_of`), and nothing has fallen, so no `town.taken` claim and no occasion.",
+          "values": [
+            "siege.pressed"
           ]
         },
         "unannounced_kinds": {
@@ -6821,7 +7517,8 @@
           "values": {
             "dispensation": [
               "issue",
-              "dispatch"
+              "dispatch",
+              "determine"
             ]
           }
         },
@@ -7386,14 +8083,6 @@
             "stance"
           ]
         },
-        "deed_counterparties": {
-          "source": "B10.20 (`U5a_CHAR_owed_amendments` \u00a74, amending `02_CHAR_relations_have_a_ground`; F-PES-CHAR-08): whether a deed done to a person is weighed by the judge's bond to the one it was done to.",
-          "note": "THE ARMS OF `Fixtures.deed_counterparty` (`H-474`), read by `queries/person_q.py::regard`. `paired_only` is the CONTROL (today: only a `PAIRED_KINDS` deed carries `_bond`, the judge's allegiance to the one it was done to); `person_subject` gives the factor too to an unpaired deed whose verb row takes a Person as its subject (`referent_class: Person`, read off the table by `person_q.PERSON_SUBJECT_KINDS`), the one acted on being read off the holder's `seen` claims (`person_q.deed_counterparty`). [ASSUMPTION: the roster's name and shape -- basis: `stance_polarities` is the tree's form for a swept string arm; Jordan to correct.]",
-          "values": [
-            "paired_only",
-            "person_subject"
-          ]
-        },
         "crisis_arms": {
           "source": "B10.13 (`16_PESSIMIST_CHAR_A` \"The resolution, decided\" 3; U1 F-43: the switch is `Fixtures.crisis_arm`, values `rule` and `drawn`): the two ways a crisis of faith comes out.",
           "note": "THE ARMS OF `Fixtures.crisis_arm` (`H-472`), read by `data/fixtures.py::load` (a shipped value outside this set is refused) and, from B10.15, by `loop/resolve.py::_conviction_crisis`. `rule` is the CONTROL (today's function: the branch is chosen by a rule over state the crisis already reads, nothing is rolled) and SHIPS until B98; `drawn` rolls one draw per scarring act and reads the band from `tables.crisis_bands`. [ASSUMPTION: the roster's name and shape -- basis: `stance_polarities` is the tree's form for a swept string arm; Jordan to correct.]",
@@ -7534,7 +8223,8 @@
           ],
           "never_news": {
             "stems": [
-              "exists"
+              "exists",
+              "bested"
             ],
             "kinds": [
               "conclusion.reached"
@@ -8110,7 +8800,7 @@
         "disposal_writes": {
           "source": "V2 p2 \u00a7J -- the typed writes the fold performs on a sitting's outcome; `arrangements.yaml: disposal:` names them by id.",
           "cite": "B24p.03",
-          "note": "THE CLOSED SET OF A DISPOSAL ROW'S WRITES, one row each. A `disposal:` cell naming an id outside it is refused at load (`data/arrangements.py::_load_disposal`). `weight` is the one cell a write may carry: how much a claim written to a ledger counts (a yield 1, a hint 0.4: V2 p2 \u00a7J); a write with no `weight` carries none. Nothing performs a write until B24p.20 (the sitting) and B24p.22 (the witnesses' ledgers); a bounded write (regard, pursuits, standing, legitimacy, strife) is B27.28's and B33.51's, on B24p.04's fold table. [ASSUMPTION; Jordan to correct: each `weight` below -- basis: V2 p2 \u00a7J states 1 and 0.4 for a yield and a hint; the roster's spelling of each write (`regard-` for the questioned man's, the accuser's and the loser's regard alike, `office:contested` for V2's \"office contested\", `tenure:oblige` for the surety) is this item's reading of the table's prose.]",
+          "note": "THE CLOSED SET OF A DISPOSAL ROW'S WRITES, one row each. A `disposal:` cell naming an id outside it is refused at load (`data/arrangements.py::_load_disposal`). `weight` is the one cell a write may carry: how much a claim written to a ledger counts (a yield 1, a hint 0.4: V2 p2 \u00a7J); a write with no `weight` carries none. Nothing performs a write until B24p.20 (the sitting) and B24p.22 (the witnesses' ledgers); a bounded write (regard, pursuits, standing, legitimacy, strife) is B27.28's and B33.51's, on B24p.04's fold table. [ASSUMPTION; Jordan to correct: each `weight` below -- basis: V2 p2 \u00a7J states 1 and 0.4 for a yield and a hint; the roster's spelling of each write (`regard-` for the questioned man's, the accuser's and the loser's regard alike, `office:contested` for V2's \"office contested\") is this item's reading of the table's prose.] v19 SENTENCE: the Tenure a verdict opens is no write of this set (`arrangements.yaml: disposal`'s head).",
           "rows": [
             {
               "id": "pursuits+"
@@ -8137,18 +8827,6 @@
             },
             {
               "id": "record:confession"
-            },
-            {
-              "id": "tenure:oblige"
-            },
-            {
-              "id": "tenure:detain"
-            },
-            {
-              "id": "tenure:ban"
-            },
-            {
-              "id": "tenure:hold"
             },
             {
               "id": "office:contested"
@@ -8179,9 +8857,6 @@
             },
             {
               "id": "docket:adjourned"
-            },
-            {
-              "id": "docket:other_forum"
             }
           ]
         },
@@ -8416,6 +9091,193 @@
             "exchange.declined"
           ]
         },
+        "deed_touches": {
+          "source": "v19 OWN DEED (card; `proposals/2026-12-27-content-master/05_proposal.md` \u00a72; ED-WR-0121): a deed belongs to whoever did it and is judged by whom it was done to.",
+          "note": "BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`, `unseated`, `house`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH A POST GIVEN: no kind already weighed by its victim is one. `duty.declined`, `plot.declined` and every failed work that touches no one have no row. [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]",
+          "values": [
+            "tenure.opened",
+            "tenure.revoked",
+            "bond.formed",
+            "bond.refused",
+            "commitment.ended",
+            "tenure.closed",
+            "war.declared",
+            "body.tended",
+            "tend.failed",
+            "duel.yielded",
+            "exchange.declined",
+            "forgive.failed",
+            "stance.moved",
+            "watcher.seen",
+            "conclusion.reached",
+            "revocation.resisted",
+            "seize.resisted",
+            "raze.resisted",
+            "field.lost",
+            "march.declared",
+            "survey.failed"
+          ],
+          "rows": {
+            "tenure.opened": {
+              "by": "confer",
+              "doer": "actor",
+              "touched": "to",
+              "weigh": "kindness"
+            },
+            "body.tended": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "kindness"
+            },
+            "tenure.revoked": {
+              "doer": "actor",
+              "touched": "unseated",
+              "weigh": "harm"
+            },
+            "bond.refused": {
+              "doer": "to",
+              "touched": "actor",
+              "weigh": "harm"
+            },
+            "commitment.ended": {
+              "doer": "actor",
+              "touched": "house",
+              "weigh": "harm",
+              "patient": false
+            },
+            "tenure.closed": {
+              "by": "release",
+              "doer": "actor",
+              "touched": "lord",
+              "weigh": "none",
+              "patient": false
+            },
+            "bond.formed": {
+              "doer": "actor",
+              "touched": "to",
+              "weigh": "none",
+              "patient": false
+            },
+            "war.declared": {
+              "doer": "actor",
+              "touched": "war_target",
+              "weigh": "none",
+              "patient": false
+            },
+            "duel.yielded": {
+              "doer": "yielder",
+              "touched": "other_party",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
+            "tend.failed": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none",
+              "wrong": false
+            },
+            "exchange.declined": {
+              "doer": "actor",
+              "touched": "to",
+              "weigh": "none",
+              "patient": false,
+              "wrong": false
+            },
+            "forgive.failed": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none",
+              "wrong": false
+            },
+            "stance.moved": {
+              "by": "forgive",
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none",
+              "wrong": false
+            },
+            "watcher.seen": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none"
+            },
+            "conclusion.reached": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none",
+              "wrong": false
+            },
+            "revocation.resisted": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none"
+            },
+            "seize.resisted": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none"
+            },
+            "raze.resisted": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none"
+            },
+            "field.lost": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none"
+            },
+            "march.declared": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none"
+            },
+            "survey.failed": {
+              "doer": "actor",
+              "touched": "of_subject",
+              "weigh": "none",
+              "wrong": false
+            }
+          }
+        },
+        "contest_marks": {
+          "source": "v19 OWN DEED card: losing an argument, a duel, a case or a vote leaves a mark on what the loser thinks of the winner.",
+          "note": "BY EVENT KIND: WHO WON AND WHO LOST (`epistemic._role`'s roles). The loser alone is deposited `(winner, bested, True)`, `touched` himself, and `person_q._split_deeds` adds `mark.steps` for each to his regard of the winner; forgiveness lessens it as it does any wrong. It is regard only: a mark is no wrong, so it grounds no dispute. A SITTING IS THE ONE VOTE THE GAME HAS (`determine`): convicted, the accused loses to whoever keeps the case file; dismissed, the keeper loses to the accused. [ASSUMPTION; Jordan to correct: the size, and that a yielded duel is the loser's (a wound already counts against the man who dealt it); revert: delete the row.]",
+          "values": [
+            "argument.won",
+            "argument.lost",
+            "duel.yielded",
+            "matter.determined",
+            "matter.dismissed"
+          ],
+          "mark": {
+            "steps": -0.5
+          },
+          "rows": {
+            "argument.won": {
+              "winner": "actor",
+              "loser": "to"
+            },
+            "argument.lost": {
+              "winner": "to",
+              "loser": "actor"
+            },
+            "duel.yielded": {
+              "winner": "other_party",
+              "loser": "yielder"
+            },
+            "matter.determined": {
+              "winner": "filer",
+              "loser": "subject",
+              "when": "restrained"
+            },
+            "matter.dismissed": {
+              "winner": "subject",
+              "loser": "filer"
+            }
+          }
+        },
         "counterparty_kinds": {
           "source": "B27.03 (SC_C edit 2, A-38): the deed kinds a sentence's Event emits, whose claim subject is the one the deed was done TO (the convicted, the prisoner) and whose doer is read off the `seen.who` pairing, as a several-row kind's is.",
           "cite": "B27.03",
@@ -8499,7 +9361,8 @@
               "place.surrendered",
               "order.marshaled",
               "siege.pressed",
-              "field.drawn"
+              "field.drawn",
+              "tenure.revoked"
             ],
             "concludes": [
               "army.arrived",
@@ -8691,7 +9554,8 @@
               "proposition.uttered"
             ],
             "Record.dispensation": [
-              "order.given"
+              "order.given",
+              "matter.determined"
             ],
             "Wounded": [
               "body.changed"
@@ -8787,9 +9651,16 @@
           },
           "petition_held": {
             "answered_by": [
-              "transfer",
-              "open_case"
+              "march",
+              "covenant",
+              "dispatch",
+              "discharge_troops",
+              "issue",
+              "open_case",
+              "revoke",
+              "evade / defy"
             ],
+            "slot": "plea",
             "asking": true
           },
           "errand": {
@@ -10071,6 +10942,7 @@
               "deed:compliance.failed": 0.45,
               "deed:compliance.deferred": 0.0,
               "deed:defiance.failed": 0.0,
+              "deed:plea.granted": 0.0,
               "deed:terms.declined": 0.0,
               "deed:citation.lapsed": 0.3,
               "establish": -0.7,
@@ -10086,6 +10958,7 @@
               "open_case": -0.5,
               "petition": -0.4,
               "deed:petition.ignored": -0.6,
+              "deed:tenure.revoked": -0.6,
               "surveil": 0.3,
               "destroy_record": 0.4,
               "convene": -0.4,
@@ -10145,6 +11018,7 @@
               "deed:compliance.failed": 0.25,
               "deed:compliance.deferred": 0.0,
               "deed:defiance.failed": 0.0,
+              "deed:plea.granted": 0.0,
               "deed:terms.declined": 0.0,
               "reconstruct": -0.4,
               "confer": -0.4,
@@ -10245,6 +11119,7 @@
               "oblige": null,
               "petition": null,
               "deed:petition.ignored": -0.3,
+              "deed:tenure.revoked": -0.3,
               "release": null,
               "revoke": null,
               "speak": null,
@@ -10403,6 +11278,7 @@
               "establish": -0.3,
               "petition": 0.3,
               "deed:petition.ignored": -0.4,
+              "deed:tenure.revoked": -0.4,
               "accept": -0.3,
               "deed:person.died": -0.3,
               "deed:body.changed": -0.3,
@@ -10471,6 +11347,7 @@
               "deed:compliance.failed": 0.35,
               "deed:compliance.deferred": 0.0,
               "deed:defiance.failed": 0.0,
+              "deed:plea.granted": 0.0,
               "deed:terms.declined": 0.0,
               "construe": 0.7,
               "exchange": 0.6,
@@ -12927,14 +13804,15 @@
               "Tenure.since",
               "DocketItem.matter",
               "Tenure.degree",
-              "Record.stages"
+              "Record.stages",
+              "Record.exists"
             ],
             "Failure": [
               "Record.stages",
               "DocketItem.matter"
             ]
           },
-          "resolution_note": "v11 CR-36 (B21c.04): `Record.exists` is declared on the two bands at which a row that `disposes: Record` (`parliamentary_debate`, `council_of_state`) MINTS a `resolution` into the determiner's hand (`_eff_determine`'s Record disposal site, through `_mint_document`; the band check reads this column). Check-only beside the edge on every other row, as `Record.stages` is; appended LAST so the first pair, against which every receipt is minted, stays `Tenure.since`. `Partial` does not declare it: the disposal table's `Record` row adjourns at Partial (`docket:adjourned`), so a Partial on such a row mints nothing and declines. [ASSUMPTION; medium; Jordan to correct; revert: drop the pair and the mint site.]",
+          "resolution_note": "v11 CR-36 (B21c.04): `Record.exists` is declared on the two bands at which a row that `disposes: Record` (`parliamentary_debate`, `council_of_state`) MINTS a `resolution` into the determiner's hand (`_eff_determine`'s Record disposal site, through `_mint_document`; the band check reads this column). Check-only beside the edge on every other row, as `Record.stages` is; appended LAST so the first pair, against which every receipt is minted, stays `Tenure.since`. `Partial` declares it too (v19 SENTENCE: the warrant or the order a sentence carries); a `Record` row still mints nothing there, the disposal table's `Record` row adjourning at Partial (`docket:adjourned`, `data/arrangements.py::adjourns`), and the matter is held over. [ASSUMPTION; medium; Jordan to correct; revert: drop the pair and the mint site.]",
           "pursuits_note": "v9 SC-02 `22b` step 24 (`proposals/2026-09-05-proceedings-subsystem/19_PLAN.md` step 24, *conviction moves by consequence*; the plan's `convictions` is `(Person, pursuits)` since `ED-IN-0261` item 1): `Overwhelming` and `Success` ALSO write the DETERMINER'S OWN `Person.pursuits`, check-only beside the edge (the same effect, `_eff_determine`, moves each held pursuit by `pursuit_shift x DEGREE_STEP[band] x pursuit_lean(determine, pursuit)`, `queries/person_q.py::consequence_pursuits`), earning `pursuit.moved` only when a pursuit moved. `Partial` (the held matter) moves nothing and so declares nothing. `Failure` (the plan: *moves the determiner AGAINST their own axis*) is NOT BUILT (`hole_register.yaml` H-221): `_failed` (B27.01) writes the Failure's own stages and calls no `consequence_pursuits`. [ASSUMPTION; medium; Jordan to correct; revert: drop `Person.pursuits` and `pursuit.moved` from both bands, `pursuit_shift = 0`.]",
           "writes_note": "v9 SC-03b: DEGREE-KEYED, on `04_VERBS.md` \u00a7B.2's row (design intent; the code decides). `Tenure.degree` is written (H-162): a CONTESTED act carries a degree (`loop/resolve.py::_fold`), an uncontested one does not. `loop/effects_information.py::_eff_determine` opens the kind the docketed arrangement `disposes:` (v9 SC-03a: `oblige`, `detain` or `ban`; an `oblige` when the docket names no row) owned by the party on the seat exercised, admitted at the gate under the `determination` basis (`state/gate.py::may_determine`), and sets the opened edge's `degree` to the band the contest decided (`Resolution.degree`). `Overwhelming`, `Success` and `Partial` declare the SAME three pairs: `Tenure.since` is the first (the opening, `21_RECONCILIATION.md:575`'s observable); `DocketItem.matter` and `Tenure.degree` are check-only (the same effect takes the matter off the docket and grades the edge it opened). `Partial` opens the disposal graded `Partial` (`proposals/2026-10-03-verb-coverage-and-gap-fill.md:2070`, the plan's SOURCE: *Partial convicts under the one `Partial` rule*; `arrest` reads it the same way, `:1588`). `04_VERBS.md` \u00a7B.2 writes `Partial: Tenure.degree` alone, which the gate makes unbuildable: THE GATE ADMITS A `Tenure.degree` WRITE ONLY ON AN EDGE THE WRITE OPENED (`determination` asks `opened` first, `state/gate.py`'s `determination` basis (`opened` asked first): authority to bind is not authority to re-grade, `test_19_determination_opens_only_a_disposed_kind_and_closes_only_a_restraint`), so a Partial that wrote only a degree has no edge to grade. The declared column therefore names what the one effect body does. [ASSUMPTION; medium; Jordan to correct; revert: `Partial: [Tenure.degree]`, which under-names the opening.] B24.14 (HEAR_B edit 7): `Record.stages` is declared on the three bands a sitting can write at -- a determination that entered or struck items appends them to the docket item's case file (`_eff_determine`, check-only beside the edge as `DocketItem.matter` is); it is written only then, and a `Partial` that opened the edge with no item listed leaves the file as it was. `Failure`: B27.01 (ACQ edits 1-3, PRES \u00a74): `Record.stages` and `DocketItem.matter` -- the bench did not carry the matter, nothing opens, no Tenure and no pursuit moves (`consequence_pursuits` is not called, H-221 stands); `_eff_determine` appends a `failed` stage `(tick, \"failed\", act, party)` to the case file the docket item names (`world_q.case_file_of`) and, where that is the file's `ballots`-th since its last `dismissed` stage (`arrangements.yaml` `ballots`, 1 where a row names none), a `dismissed` one and takes the matter off the docket as a disposal does (`matter: None`, the slot kept): `matter.undetermined` for a failure the file survives, `matter.dismissed` for the one that dismisses. Check-only beside `Record.stages` (the effect runs on the first pair): `DocketItem.matter`, written only by the dismissing failure.",
           "emits": {
@@ -13200,7 +14078,7 @@
               {
                 "form": "existence",
                 "of": "subject",
-                "kind": "dispensation"
+                "kind": "dispensation|petition"
               },
               {
                 "form": "own_ledger",
@@ -15272,7 +16150,8 @@
           ],
           "emits": [
             "petition.filed",
-            "petition.ignored"
+            "petition.ignored",
+            "plea.granted"
           ],
           "emits_note": "v12 B25.05 (v14 D-21 (e), H-57; c_famine BS-6 (c)): `petition.ignored` IS NO EVENT OF THE FOLD -- `_eff_petition` earns `petition.filed` alone (the mint's `earns`). It is READ, at WITNESS, off the `term.matured` Event of a petition's first stage (`loop/witness.py`): where its addressee holds what it says and has answered nothing (`queries/world_q.py::petition_ignored_by`), the petition's holder takes `(addressee, petition.ignored, True)` -- a deed of the addressee, so neglect is remembered without a fade. Declared here so it is a deed kind (`data/verbs.py::DEED_KINDS`) with this row as its one emitter; its own `deed:petition.ignored` cells (`rosters.yaml: tables.alignment`) judge it, not the petitioner's. [ASSUMPTION; content; Jordan to correct; revert: drop the kind, its cells and the WITNESS lines]",
           "emits_on_refusal": [
@@ -15758,13 +16637,16 @@
           "writes_note": "B21.69: `Tenure.payload` is the grant a `keeps` act re-stamps to the acts kept (`loop/effects_governance.py::_eff_revoke`), the holder staying seated, nothing closed and no disposal charged. DEGREE-KEYED since B21.14 (edit 6): Overwhelming and Success unseat the holder and charge the ruled disposal (`Tenure.since`, the ban's opening; `disposal_note`); Partial unseats him WITHOUT it (`loop/effects_governance.py::_eff_revoke`: a Partial is an unseating short of a completed revocation, so the ruled cost is not charged) [ASSUMPTION; medium; Jordan to correct -- basis: R4 \u00a72 (BYZ_E conflict) takes BIND_C's Partial; revert: one clause in `_eff_revoke` and `Tenure.since` at Partial]; Failure writes nothing, so the holder keeps his seat.",
           "emits": {
             "Overwhelming": [
-              "tenure.closed"
+              "tenure.closed",
+              "tenure.revoked"
             ],
             "Success": [
-              "tenure.closed"
+              "tenure.closed",
+              "tenure.revoked"
             ],
             "Partial": [
-              "tenure.closed"
+              "tenure.closed",
+              "tenure.revoked"
             ],
             "Failure": [
               "revocation.resisted"
@@ -18545,7 +19427,7 @@
           "class": "MATTER/ACTS",
           "social": "false",
           "by": "stated in chain \u2014 \u00a715.3, the one declared seam, bounded by causation. \u26a0 AMENDED 2026-09-29 (plan position `17b`): the causation rule now admits the SECOND cause `04 \u00a7B.8`'s synthesis call licenses -- *'an actorless row may write `until` only where its cause is the existence change it also caused, OR the maturation of a term declared by the act that opened this Tenure'* -- so MATTER's MAT cell is reached by a death's cascade AND by a matured `Tenure.term` (`loop/matter.py`, gate basis `T-n`). One seam, two causes, both citing an author; `World.write`'s S15.3 pre-check takes `matured_term=` beside `caused_person_exists=`.",
-          "emits": "`tenure.closed` \u00b7 `duty.lapsed`"
+          "emits": "`tenure.closed` \u00b7 `duty.lapsed` \u00b7 `tenure.revoked`"
         }
       ],
       "retired": [

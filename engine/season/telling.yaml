@@ -131,6 +131,7 @@ sentences:
   compliance.impossible: "{who} could not possibly carry out {whom}"
   compliance.withheld: "{who} refused {whom}"
   terms.declined: "{who} turned down {whom}"
+  plea.granted: "{who} granted a petition about {whom}"
   conceal.failed: "{who} tried to go unrecognised and failed"
   conceal.refused: "{who} could not take a false name"
   conclusion.reached: "{who} worked out what happened concerning {whom}"
@@ -352,6 +353,7 @@ sentences:
   tenure.closed: "{who} took {whom} away from {to}"
   tenure.opened: "{who} gave {whom} to {to}"
   tenure.payload_set: "{who} set what {whom} may do"
+  tenure.revoked: "{who} stripped {to} of {whom}"
   term.matured: "a term fell due on {whom}"
   term.renewed: "{who} renewed the term on {whom}"
   terms.construed: "{who} put their own reading on {whom}"
@@ -390,6 +392,7 @@ stems:
   stores: "{whom} has {value} in store"
   content: "{whom} is written down"
   exists: "{whom} exists"
+  plea: "the petition about {whom} was answered: {value}"
   absent: "{whom} is not where they were expected"
   present_at: "{whom} is at {value}"
   body: "{whom} is hurt"
@@ -400,6 +403,7 @@ stems:
   bond: "{whom} has a bond with someone"
   self: "{whom} knows something of themselves"
   ought: "it ought to be that {value}"
+  bested: "{whom} got the better of them"
   "*": "there is news of {whom}"
 
 # The forms an order or an offer of terms takes (`instruments.yaml`), and the words for a challenge's terms (`rosters.yaml: challenge_terms`).
@@ -522,6 +526,7 @@ weights:
   card.drawn: 50
   tenure.opened: 45
   tenure.closed: 45
+  tenure.revoked: 46
   commitment.ended: 46
   matter.determined: 45
   person.captured: 45
@@ -554,6 +559,8 @@ unattributed:
   body.changed: "{whom} grew weaker"
   tenure.opened: "{whom} was taken up"
   tenure.closed: "{whom} fell vacant"
+  tenure.revoked: "someone was dismissed from {whom}"
+  tenure.revoked@person: "{whom} was dismissed from a post"
   tenure.closed@person: "{whom} lost a place they held"
   tenure.opened@person: "{whom} took up a place"
   train.refused: "{whom} could not be trained with"
@@ -597,6 +604,7 @@ unattributed:
   compliance.given: "an order about {whom} was carried out"
   compliance.withheld: "an order about {whom} was refused"
   terms.declined: "terms concerning {whom} were turned down"
+  plea.granted: "a petition concerning {whom} was granted"
   dispensation.issued: "an order went out concerning {whom}"
   dispensation.ignored: "a badly drawn order concerning {whom} went out"
   duty.declined: "someone was turned down for {whom}"

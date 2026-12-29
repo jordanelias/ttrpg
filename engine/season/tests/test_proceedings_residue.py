@@ -33,7 +33,7 @@ from ..state.ids import draw_factory
 from .test_in10_record_operands import _resolve
 from .test_in12_step9 import ARGUER, HEARER, _argue, _argue_world, _kinds as _argue_kinds
 from .test_cr36_nomination import NOMINEE, PETITION, ROW as MOTION_ROW, _court, _determine as _motion
-from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _row_disposing, _fold, _kinds, _open, _ready, _wronged, _world as _world_ready          # noqa: F401  (the fixture and its acts)
+from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _judge_with, _row_disposing, _fold, _kinds, _open, _ready, _wronged, _world as _world_ready          # noqa: F401  (the fixture and its acts)
 
 pytestmark = [pytest.mark.flat_fold, pytest.mark.notice_off]
 
@@ -238,6 +238,7 @@ def test_a_petition_naming_a_seat_disposes_to_that_seat(monkeypatch):
     w.offices["off_named"] = Office("off_named", "Reeve", "S", [], faction="Valorsmark")
     w.records["pet"] = Record("pet", "Hh", "petition", subject_matter={"terms": "off_named", "to": DUKE, "from": "Hh"})
     assert _kinds(_fold(w, d, _open("oc", arrangement="served_detain", petition="pet"))) == ["case.opened"]
+    _judge_with(w)                                                        # v19 SENTENCE: custody is on a man the judge is with
     out = _fold(w, d, _determine("dt"))
     assert _kinds(out) == ["matter.determined"], _kinds(out)
     assert [t.object for t in w.tenures if t.kind == "detain" and t.subject == PARTY] == [SEAT]
@@ -397,7 +398,7 @@ def test_a_witness_judge_is_offered_the_case_on_the_doer():
         for subject, _referents in _case_offers(w, pid):
             checked += 1
             assert subject != pid, f"{pid} is offered a case on himself"
-            assert person_q.holds_dispute(p, subject, w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"), w.fixtures.get("deed_counterparty"),
+            assert person_q.holds_dispute(p, subject, w.fixtures.get("scar_weight_shift"), w.fixtures.get("sworn_bond"),
                                           w.fixtures.get("scar_hold"), w.fixtures.get("scar_primary_mass"), w.fixtures.get("kin_bond")), f"{pid} is offered a case on {subject}, whom he holds no dispute with"
     assert checked >= 1
     for pid in (_CJ_KING, _CJ_WATCH, _CJ_COPYIST):

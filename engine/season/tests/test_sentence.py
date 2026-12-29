@@ -1,0 +1,173 @@
+"""v19 SENTENCE: WHAT A VERDICT DOES FITS THE CHARGE, AND ONLY A WRONG IS CHARGED. The charge a case file names decides what a verdict opens (`offences.yaml`'s `civil`/`church` sentence, one reading:
+`queries/world_q.py::sentenced_row`); the gravest wrong a man holds is the one charged; a wound traded in an accepted challenge is no wrong; a sentence of service comes with an
+order to the man it binds and does not stop him swearing; a sentence of custody on a man the judge is not with makes him wanted and not held. Hand-built acts through the real fold, on U7-remit's world.
+"""
+from __future__ import annotations
+
+from ..data.arrangements import ARRANGEMENTS
+from ..data.matrix import WriteClass
+from ..decision.options import opening_set
+from ..data.rosters import is_warrant
+from ..epistemic import Seen
+from ..harness.probes import apparatus_receipt
+from ..loop.driver import mint_token
+from ..loop.effects_information import _court_for
+from ..queries import world_q
+from ..seam.wrappers import sigma
+from ..state.carriers import Act, Claim, Event, Question, Rung, Said, Tenure, View
+from .test_u7_remit import DUKE, JUDGE, OPENS, PARTY, _act, _determine, _move, _fold, _kinds, _open, _world, _wronged
+
+VICTIM = "p_other"
+SEEN_HAND = dict(stratum="contested_physical", who=PARTY)
+
+
+def _holds(w, holder, subject, kind, when=0):
+    w.persons[holder].ledger.append(Claim(f"c_{kind}_{subject}_{when}", holder, subject, kind, True, when, "firsthand", 100, "own"))
+
+
+def _saw_kill(w, holder, when=0):
+    """`holder` saw `PARTY` kill `VICTIM`."""
+    _holds(w, holder, VICTIM, "person.died", when)
+    w.persons[holder].ledger.append(Claim(f"c_seen_{when}", holder, VICTIM, "seen", Seen(**SEEN_HAND), when, "firsthand", 100, "own"))
+
+
+def _another_town(w):
+    """A second town of the Duke's duchy, so that a person can be on their ground and not with them."""
+    w.rungs["S2"] = Rung("S2", "settlement")
+    w.add_tenure(Tenure("t_s2", "S2", "D", "contain", since=0))
+    return "S2"
+
+
+def _decide(row, said, *, present=True):
+    """`PARTY` is charged `said` under `row` and the Duke rules; `present`: they stand with him. Returns the world and the live edges `PARTY` owns by kind."""
+    w, d = _world(**JUDGE)
+    _wronged(w, DUKE, PARTY)
+    _move(w, PARTY, world_q.place_of(w, DUKE))
+    opened = _fold(w, d, _open("oc", arrangement=row, said=said))
+    assert _kinds(opened) == ["case.opened"], _kinds(opened)
+    d.witness(mint_token(w, WriteClass.INTERIOR), opened)
+    if not present:
+        for item in world_q.docketed(w, PARTY):
+            item[world_q.DOCKET_VENUE] = "D"   # filed at the Duke's court, as a case opened in play is (`_court_for`)
+        _move(w, PARTY, _another_town(w))      # gone to another town of the duchy: still within the court, not with the judge
+    out = _fold(w, d, _determine("dt"))
+    ruled, = [e for e in out if e.kind == "matter.determined"]
+    assert ruled.degree in OPENS, ruled.degree
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return w, d, {t.kind for t in w.tenures if t.subject == PARTY and t.live and t.kind in ("oblige", "detain", "ban")}
+
+
+def _claims_of_ruling(w, who):
+    return {c.subject for c in w.persons[who].ledger if c.predicate == "matter.determined"}
+
+
+def _orders(w):
+    return [(rid, r) for rid, r in w.records.items() if r.kind == "dispensation"]
+
+
+def test_a_verdict_fits_the_charge():
+    """A tribunal bars by itself. On a forgery, which the civil list sends to custody, it holds instead; CONTROL: on a charge that is no offence it bars as the row says. And the card the room is shown names
+    the same kind the fold opens."""
+    forged, confessed = Said(PARTY, "record.forged", True, 100, ()), Said(PARTY, "confession.made", True, 100, ())
+    w, _, edges = _decide("tribunal", forged)
+    assert edges == {"detain"}
+    w2, _, control = _decide("tribunal", confessed)
+    assert control == {"ban"}
+    for row, said, stake in (("tribunal", forged, "detain"), ("tribunal", confessed, "ban")):
+        w, d = _world(**JUDGE)
+        _wronged(w, DUKE, PARTY)
+        _fold(w, d, _open("oc", arrangement=row, said=said))
+        _, card = sigma.proceeding_input(w, [DUKE, PARTY], verb="determine", subject=PARTY, topic=PARTY, effort=0, row=ARRANGEMENTS[row])
+        assert card.stake == stake, (said.predicate, card.stake)
+
+
+def test_custody_on_one_the_judge_is_not_with_is_a_warrant_and_not_a_prison():
+    said = Said(PARTY, "record.forged", True, 100, ())
+    w, _, edges = _decide("legal_trial", said, present=False)
+    assert edges == set(), edges
+    warrants = [r for _, r in _orders(w) if is_warrant("dispensation", r.subject_matter)]
+    assert [r.subject_matter["terms"] for r in warrants] == [PARTY]
+    assert not world_q.docketed(w, PARTY), "the matter is decided"
+    assert _claims_of_ruling(w, DUKE) >= {PARTY}, "a witness holds that the man was ruled on"
+    held, _, edges = _decide("legal_trial", said)                       # CONTROL: the same man, with the judge
+    assert edges == {"detain"} and not [r for _, r in _orders(held) if is_warrant("dispensation", r.subject_matter)]
+
+
+def test_a_sentence_of_service_orders_the_man_and_leaves_him_free_to_swear():
+    said = Said(PARTY, "record.forged", True, 100, ())
+    w, d, edges = _decide("arbitration", said, present=False)
+    assert edges == {"oblige"}
+    (rid, order), = [(i, r) for i, r in _orders(w) if r.subject_matter["terms"] == PARTY]      # the summons beside the case names the case
+    assert order.subject_matter["to"] == [PARTY] and world_q.order_destination(w, rid) == "S"      # the judge's town: the person lives in another of the duchy
+    assert rid in world_q.writs_addressed(w, w.persons[PARTY]), "they have the order to answer"
+    sworn = _fold(w, d, _act("ob", "oblige", via=None, actor=PARTY, subject="off_duke"))
+    assert len([t for t in w.tenures if t.kind == "oblige" and t.subject == PARTY and t.object == "off_duke" and t.live and t.sworn]) == 1, _kinds(sworn)
+    answered = _fold(w, d, _act("cm", "comply", via=None, actor=PARTY, subject=rid))
+    assert _kinds(answered)[0] in ("travel.ordered", "compliance.given", "compliance.failed"), _kinds(answered)
+
+
+def test_the_gravest_wrong_held_is_the_one_charged():
+    """The Duke holds a killing from an earlier season and a forgery newer than it: the case he is offered charges the killing. CONTROL: without the killing it charges the forgery."""
+    for killed, kind in ((True, "person.died"), (False, "record.forged")):
+        w, d = _world()
+        _wronged(w, DUKE, PARTY)
+        if killed:
+            _saw_kill(w, DUKE)
+        _holds(w, DUKE, PARTY, "record.forged", when=1)
+        duke, fx = w.persons[DUKE], w.fixtures
+        q = Question("q:charge", "need", (PARTY,), PARTY, classes=((PARTY, "Accusable"),))
+        said = [c.operands["said"].predicate for c in opening_set(duke, View(duke.id, [], fx.get("view_k"), q), q, fx) if c.verb == "open_case"]
+        assert said and set(said) == {kind}, (killed, said)
+
+
+def _harm(w, verb, kind, actor, subject, to=None):
+    """The log of a harm done by an act of `verb`, at tick 0: the act and the Event it caused."""
+    w.acts.append(Act(id=f"a_{verb}", actor=actor, verb=verb, payload={"to": to} if to else {}))
+    w.log.append(Event(f"e_{verb}", kind, [apparatus_receipt(w, subject, "body", "Person", "body")], [f"a_{verb}"], w.tick))
+
+
+def test_a_wound_of_an_accepted_challenge_is_no_wrong():
+    """A wound of an accepted challenge opens no case; the same wound of a fight does, and so does a death in a challenge."""
+    cases = (("body.changed", "accept", True), ("body.changed", "fight", False), ("person.died", "fight", False), ("person.died", "accept", False))
+    for kind, verb, excused in cases:
+        w, d = _world()
+        _holds(w, DUKE, VICTIM, kind)
+        w.persons[DUKE].ledger.append(Claim("c_seen", DUKE, VICTIM, "seen", Seen(**SEEN_HAND), 0, "firsthand", 100, "own"))
+        _harm(w, verb, kind, PARTY, VICTIM, to=VICTIM if verb == "accept" else None)
+        out = _kinds(_fold(w, d, _open("oc", said=Said(VICTIM, kind, True, 100, ()))))
+        assert out == (["case.refused"] if excused else ["case.opened"]), (kind, verb, out)
+
+
+def test_what_a_charge_bears_on_is_its_offences_tag():
+    """A judge who holds `justice` dear has that in the room of a forgery (`offences.yaml`'s tag); CONTROL: on a charge that is no offence nothing bears."""
+    for predicate, expect in (("record.forged", 1.0), ("confession.made", 0.0)):
+        w, d = _world()
+        _wronged(w, DUKE, PARTY)
+        _fold(w, d, _open("oc", said=Said(PARTY, predicate, True, 100, ())))
+        inp, _ = sigma.proceeding_input(w, [DUKE, PARTY], verb="determine", subject=PARTY, topic=PARTY, effort=0, row=ARRANGEMENTS["arbitration"])
+        judge, = [p for p in inp.room if p.id == DUKE]
+        assert [b for c, t, _, b in judge.holds if c == "want" and t == "justice"] == [expect], predicate
+
+
+def test_a_church_court_is_not_named_for_a_wrong_the_church_gives_no_sentence_for():
+    """Wounding has no Church sentence: a Church seat that would try it is told so and no court is named. CONTROL: on a forgery the reason, if any, is another."""
+    w, _ = _world()
+    w.offices["off_duke"].faction = "Church of Solmund"
+    none = "The church has no sentence for this."
+    assert _court_for(w, _open("oc", arrangement=None), PARTY, "wounding") == (None, None, none)
+    assert _court_for(w, _open("oc", arrangement=None), PARTY, "forgery")[2] != none
+
+
+def test_a_plea_the_judge_has_ruled_on_waits_on_him_no_longer():
+    """A complaint about a man is put to the Duke, docketed for him and ruled on. It waits on him until the ruling and not after, and it is off the docket."""
+    w, d = _world(**JUDGE)
+    _wronged(w, DUKE, PARTY)
+    sent = _fold(w, d, _act("pt", "petition", via=None, actor="p_low", subject=PARTY, to=DUKE, **{"from": "Hh"}))
+    d.witness(mint_token(w, WriteClass.INTERIOR), sent)
+    d.matter(mint_token(w, WriteClass.MATTER), [])
+    assert world_q.docketed(w, PARTY) and world_q.petitions_held(w, w.persons[DUKE]) == (PARTY,), _kinds(sent)
+    out = _fold(w, d, _determine("dt"))
+    assert "matter.determined" in _kinds(out) or "matter.dismissed" in _kinds(out), _kinds(out)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    assert not world_q.docketed(w, PARTY)
+    assert world_q.petitions_held(w, w.persons[DUKE]) == ()
