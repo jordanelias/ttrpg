@@ -7,11 +7,11 @@ from engine.season.data.rosters import roster
 from engine.season.data.verbs import EVENT_KINDS
 from engine.season.gaps import Unspecified
 
-# `13_content.md` D1: only `custody` and `ban`; an oath sentence is left off, so the court's default applies.
+# `13_content.md` D1: only `custody` and `ban`; an oath sentence is left off, so the court's default applies. v19 SENTENCE: CN's "none" is written `none`, so that court gives no sentence.
 SENTENCES = {"forgery": ("custody", "ban"), "destroying_record": ("custody", "ban"), "damaging_building": (None, None),
-             "laying_waste": ("custody", "ban"), "killing": ("custody", "ban"), "wounding": (None, None),
-             "unlawful_holding": ("custody", "ban"), "defying_order": (None, "ban"), "resisting_arrest": ("custody", None),
-             "conspiracy": ("custody", "ban"), "false_identity": ("custody", None)}
+             "laying_waste": ("custody", "ban"), "killing": ("custody", "ban"), "wounding": (None, "none"),
+             "unlawful_holding": ("custody", "ban"), "defying_order": (None, "ban"), "resisting_arrest": ("custody", "none"),
+             "conspiracy": ("custody", "ban"), "false_identity": ("custody", "none")}
 
 
 def test_every_agreed_offence_has_a_row_the_game_can_act_on():

@@ -296,6 +296,7 @@ rosters:
     optional:
       dispensation: [form, warrant]
       case:         [offence, unheard] # v19 COURT NAMED: `unheard`, the sentence saying why no court can hear it, written only then. v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
+      petition:     [cause, asks, said]     # v19 PLEA: why a town is hungry and what the paper asks (`asks.yaml` ids); `said`, the wrong the asker holds against a man complained of, as something told
       account:      [to]      # v17 NEWS/3: the person the account concerns, `said.subject` where that is a person and not its writer; `give` then forms to him
 
   rung_kinds:
@@ -495,7 +496,11 @@ rosters:
     note: >-
       THE KINDS THAT TAKE, RAZE OR ENTER A PLACE (the act's `subject`): owed by name to whoever holds it, who is told which place (`epistemic.told_of`), and it is their occasion `fallen`
       (`world_q.towns_lost`). [ASSUMPTION; medium; Jordan to correct: an unopposed entry counts.]
-    values: [rung.seized, rung.razed, field.unopposed, army.arrived, field.won]     # `field.won`: who held the ground is told they lost it
+    values: [rung.seized, rung.razed, field.unopposed, army.arrived, field.won]
+  besieged_kinds:
+    source: "v19 AFTERMATH, the coordinator's play (2026-12-28): a siege is told to the land's holder and the province's lord"
+    note: "A SIEGE IS LAID AT A PLACE (the act's `subject`): owed by name as a taken town is (`epistemic.told_of`), and nothing has fallen, so no `town.taken` claim and no occasion."
+    values: [siege.pressed]     # `field.won`: who held the ground is told they lost it
 
   unannounced_kinds:
     source: "v19 NEWS (decision D4)"
@@ -3353,7 +3358,7 @@ rosters:
       `loop/witness.py::proclaimed` (through `addressee_reads`, since B21.18). Refused at import as `read_to_addressee` is. [ASSUMPTION; medium;
       Jordan to correct; revert: `{}`, which restores the holder-and-addressee deposits alone.]
     values:
-      dispensation: [issue, dispatch]
+      dispensation: [issue, dispatch, determine]      # v19 SENTENCE: `determine`, the order a sentence of service carries (never the warrant it may draw: `witness.proclaimed`) (`loop/effects_information.py::_eff_determine`)
 
   record_sourced_operands:
     source: >-
@@ -5061,7 +5066,7 @@ rosters:
       B27.28's and B33.51's, on B24p.04's fold table.
       [ASSUMPTION; Jordan to correct: each `weight` below -- basis: V2 p2 §J states 1 and 0.4 for a yield and a hint; the roster's
       spelling of each write (`regard-` for the questioned man's, the accuser's and the loser's regard alike, `office:contested` for
-      V2's "office contested", `tenure:oblige` for the surety) is this item's reading of the table's prose.]
+      V2's "office contested") is this item's reading of the table's prose.] v19 SENTENCE: the Tenure a verdict opens is no write of this set (`arrangements.yaml: disposal`'s head).
     rows:
       - {id: "pursuits+"}
       - {id: "regard+"}
@@ -5071,10 +5076,6 @@ rosters:
       - {id: "claim:yielded", weight: 1.0}
       - {id: "claim:hinted", weight: 0.4}
       - {id: "record:confession"}
-      - {id: "tenure:oblige"}
-      - {id: "tenure:detain"}
-      - {id: "tenure:ban"}
-      - {id: "tenure:hold"}       # v11 CR-35 (B21c.02): the seat-`hold` an `election` or `succession` opens
       - {id: "office:contested"}
       - {id: "precedent"}
       - {id: "legitimacy+"}
@@ -5085,7 +5086,6 @@ rosters:
       - {id: "record:decree"}
       - {id: "record:defeated"}
       - {id: "docket:adjourned"}
-      - {id: "docket:other_forum"}
 
   module_kinds:
     source: "plan v8 `_part5` `### A-25` (`ED-IN-0284`, revised by `ED-IN-0285`) -- the seven headings of its roster paragraph."
@@ -5719,7 +5719,7 @@ rosters:
       # a place in need, a town complained of or a larder by its last `stores.changed` (a person complained of has none); an unfinished site by the `site.built` that began it;
       # a worn site by the last thing that wore it (`fabric_news.lowers`); a man under restraint by what put him there; a restive town as a town in need is.
       # [ASSUMPTION; medium; Jordan to correct; revert: delete the nine rows]
-      Record.dispensation: [order.given]
+      Record.dispensation: [order.given, matter.determined]
       Wounded:     [body.changed]
       Needy:       [stores.changed]
       Complaint:   [stores.changed]
@@ -5789,10 +5789,8 @@ rosters:
     holding:     {answered_by: [establish]}
     warrant:     {answered_by: [arrest]}     # Jordan, 2026-12-07: "warrant should be a thing" -- rostered over step 0's class (ii) reading of `warrants_heard`
     heir:        {answered_by: [succeed]}    # v14 B43.07: the seat he may claim and has heard empty (`heirs_named`: his own titles, his own ledger); `succeed`'s `subject` is the seat
-    # v12 B25.05 (v14 D-21 (d)): a petition addressed to him that he holds and has not answered (`queries/world_q.py::petitions_held`, his own ledger), its id the
-    # petition's terms. [ASSUMPTION; content; Jordan to correct: `transfer` grants a shortfall (its `subject` is the short rung), `open_case` an accusation (its
-    # `subject` the accused); `requisition` is NOT listed -- its `subject` is the rung taken FROM, so on the short town it is a levy on the petitioners, not relief.]
-    petition_held: {answered_by: [transfer, open_case], asking: true}      # v19 WAITING: `asking` marks a thing a person has put to him; it waits on him (`harness/play_surface.py::asked_of`)
+    # v12 B25.05, v19 PLEA: a petition addressed to him that he holds and has not answered (`queries/world_q.py::pleas_held`), by its paper; the acts are those `asks.yaml`'s rows name, and the written no (checked at import).
+    petition_held: {answered_by: [march, covenant, dispatch, discharge_troops, issue, open_case, revoke, "evade / defy"], slot: plea, asking: true}      # v19 PLEA: `slot: plea`, so only an answer naming the paper is worth it; `asking` marks a thing a person has put to him; it waits on him (`harness/play_surface.py::asked_of`)
     # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his granting `dispatch` may order, where his own ledger holds a place in that seat's purview in need
     # (`queries/world_q.py::errands`); `dispatch`'s `subject` is the man. [ASSUMPTION; Jordan to correct; revert: delete this row and the `errand` term.]
     errand:      {answered_by: [dispatch]}
@@ -6711,6 +6709,7 @@ tables:
         "deed:compliance.failed": 0.45   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its three twins] S1-B §2: a botched obedience is judged LIGHTLY, at half of `compliance.withheld`'s cell (the `evade / defy` row's, which `align_kind` reads for it); without a cell it would fall back to `comply`'s own and be judged as an obedience
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
+        "deed:plea.granted": 0.0   # v19 PLEA [ASSUMPTION; Jordan to correct]: granting a petition is judged by the act that grants it, not twice
         "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
         "deed:citation.lapsed": 0.3   # R04.c3 B28.33 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its two twins] the party lets a court's summons lapse unanswered -- a defiance by omission, judged LIGHTLY against him: `deed:challenge.declined`'s 0.3, on the side of `evade / defy`'s cell; doer the party (`world_q.citation_lapsed_by`); without a cell it would read `open_case`'s own and judge him as the man who opened the case
         establish:      -0.7    # carried: founding an office adds a rung to the ladder that was not there
@@ -6805,6 +6804,7 @@ tables:
         "deed:compliance.failed": 0.25   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
+        "deed:plea.granted": 0.0   # v19 PLEA [ASSUMPTION; Jordan to correct]: granting a petition is judged by the act that grants it, not twice
         "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
         reconstruct:    -0.4    # carried: assembling what stands, not creating what is new
         confer:         -0.4    # carried: office and title pass down established forms of investiture
@@ -7245,6 +7245,7 @@ tables:
         "deed:compliance.failed": 0.35   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
+        "deed:plea.granted": 0.0   # v19 PLEA [ASSUMPTION; Jordan to correct]: granting a petition is judged by the act that grants it, not twice
         "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
         construe:        0.7    # carried: calculated to serve the construer's aim
         exchange:        0.6    # carried: ledger-logic, no oath behind either side

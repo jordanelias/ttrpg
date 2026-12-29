@@ -654,6 +654,7 @@ entries:
   event.petition.ignored: {canonical: "petition ignored", category: event_kind, enforce: warn}
   event.petition.refused: {canonical: "petition refused", category: event_kind, enforce: warn}
   event.place.surrendered: {canonical: "place surrendered", category: event_kind, enforce: warn}
+  event.plea.granted: {canonical: "petition granted", category: event_kind, enforce: warn}
   event.plot.joined: {canonical: "plot joined", category: event_kind, enforce: warn}
   event.plot.laid: {canonical: "plot laid", category: event_kind, enforce: warn}
   event.plot.declined: {canonical: "plot declined", category: event_kind, enforce: warn}

@@ -376,6 +376,17 @@ def test_a_judge_at_the_court_may_call_it_for_a_case_filed_there_though_nobody_t
         assert bool(world_q.matters_awaiting(w, w.persons[OUTSIDER])) is offered, (stands, world_q.stored_court(w, PARTY))
 
 
+def test_a_case_is_offered_only_against_one_the_filers_seat_can_reach(monkeypatch):
+    """A filing nobody in that seat may make is not offered. CONTROL: the same man standing on the seat's ground is."""
+    w = _town(monkeypatch)
+    w.rungs["afar"] = Rung("afar", "settlement")      # under no ground of the Duke's
+    w.add_tenure(Tenure("t_afar", "afar", "K", "contain", since=0))
+    for stands, offered in ((VENUE, (PARTY,)), ("afar", ())):
+        _stands(w, PARTY, stands)
+        w.discard_caches()
+        assert world_q.within_reach(w, w.persons[DUKE], (PARTY,)) == offered, stands
+
+
 def test_a_judge_who_did_not_bring_the_case_rules_first(monkeypatch):
     w = _town(monkeypatch)          # the Duke brought it
     bench = lambda who, seat: world_q.WorldReader(w, who, via=seat).read(PARTY, f"sitting:{who}")
