@@ -5854,7 +5854,7 @@ rosters:
     two_offers:      {answered_by: [commit, give, tell], tie: [kin, friend, sworn, bound]}
     plot_asked:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}
     plot_heard:      {answered_by: [tell, interview], tie: [kin, friend, sworn, bound]}
-    word_due:        {answered_by: [tell, transfer, found, restore], tie: [kin, friend, sworn, bound]}
+    word_due:        {answered_by: [tell, transfer, restore], tie: [kin, friend, sworn, bound]}
     last_order:      {answered_by: [comply, "evade / defy", construe, tell, move], tie: [kin, friend, sworn, bound]}
 
   # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at

@@ -10109,16 +10109,18 @@ def _ties(w: World, p: Person) -> dict:
     return {x: tie for x, tie in sorted(out.items()) if x != p.id and x in w.persons}      # sorted: the pick never turns on hash order
 
 
+def _act_behind(w: World, c) -> Optional[Act]:
+    """THE ACT THAT CAUSED THE EVENT A CLAIM WAS DEPOSITED FROM, or `None`: what was done, to whom, as its holder saw or was told it."""
+    dep = w.last_emission_of("claim.deposited", c.id)
+    ev = event_by_id(w, dep) if dep is not None else None
+    heard = next((e for e in (event_by_id(w, k) for k in ev.causes) if e is not None), None) if ev is not None else None
+    return causing_act(w, heard) if heard is not None else None
+
+
 def _heard_acts(w: World, p: Person, kinds: tuple):
-    """`(claim, act)` for each claim of one of `kinds` in his ledger that an act caused: what was done, to whom, as he saw or was told it (`asked_questions`' read of the same chain)."""
+    """`(claim, act)` for each claim of one of `kinds` in his ledger that an act caused."""
     for c in p.ledger:
-        if c.predicate not in kinds:
-            continue
-        dep = w.last_emission_of("claim.deposited", c.id)
-        ev = event_by_id(w, dep) if dep is not None else None
-        heard = next((e for e in (event_by_id(w, k) for k in ev.causes) if e is not None), None) if ev is not None else None
-        act = causing_act(w, heard) if heard is not None else None
-        if act is not None and isinstance(act.payload, dict):
+        if c.predicate in kinds and (act := _act_behind(w, c)) is not None and isinstance(act.payload, dict):
             yield c, act
 
 
@@ -10135,6 +10137,11 @@ def _heard_taken(w: World, p: Person, who: str, since: tuple = (0, 0)) -> Option
     if not any(c.subject == who and c.predicate in _TAKEN_WORDS and (c.when, c.lap) >= since for c in p.ledger):
         return None
     return (next((a.actor for c, a in _heard_acts(w, p, tuple(_TAKING_VERBS)) if a.payload.get("subject") == who and a.verb == _TAKING_VERBS[c.predicate] and (c.when, c.lap) >= since), None),)
+
+
+def _nearest(ties: dict, *people) -> str:
+    """The nearest tie to any of `people`, else `bound`: the paper or word itself."""
+    return min((ties[x] for x in people if x in ties), key=CARD_TIES.index, default="bound")
 
 
 def _at_odds(w: World, p: Person, a: str, b: str, fa: Optional[str], fb: Optional[str]) -> tuple:
@@ -10173,7 +10180,7 @@ def _card_ordered_against(w, p, k):
         if not is_warrant(rec.kind, rec.subject_matter):
             continue
         aim = rec.subject_matter.get("terms")
-        if aim in k["ties"] and aim != p.id:
+        if aim in k["ties"]:
             out.append((k["ties"][aim], (rid, aim), ()))
     return out
 
@@ -10188,7 +10195,7 @@ def _card_secret_of_ours(w, p, k):
     for c, doer in _named_deeds(recent, {"kinds": sorted(COVERT_KINDS)}, p.id):
         heard[doer] = max((c.when, c.lap), heard.get(doer, (c.when, c.lap)))
     for doer, since in reversed(heard.items()):
-        if doer not in k["ties"] or doer not in w.persons:
+        if doer not in k["ties"]:
             continue
         if any(c.doer == p.id and c.subject == doer and c.predicate in answers and (c.when, c.lap) >= since for c in recent):
             continue
@@ -10201,7 +10208,7 @@ def _card_kin_held(w, p, k):
     """Kin he saw or heard taken, still held, by a man he is against. The captor is the one he saw do it; where the kin is, the word he holds."""
     out, mine = [], faction_holding(w, p.id)
     for man, tie in k["ties"].items():
-        if tie != "kin" or not any(t.kind == DETAIN_KIND and t.live for t in w.persons[man].tenures):
+        if tie != "kin":
             continue
         word = _heard_taken(w, p, man)
         if word is None:
@@ -10226,8 +10233,7 @@ def _card_two_offers(w, p, k):
     for i, (rx, tx, mx) in enumerate(offers):
         for ry, ty, my in offers[i + 1:]:
             if mx != my and _at_odds(w, p, mx, my, faction_holding(w, mx), faction_holding(w, my)):
-                ties = [k["ties"][m] for m in (mx, my) if m in k["ties"]]
-                out.append((min(ties, key=CARD_TIES.index) if ties else "bound", tuple(i for i in (rx, ry, tx, ty) if i), ()))
+                out.append((_nearest(k["ties"], mx, my), tuple(i for i in (rx, ry, tx, ty) if i), ()))
     return out
 
 
@@ -10246,8 +10252,7 @@ def _plots(w, p, k, asked: bool):
         if asked and (target == p.id or target not in w.persons):
             continue
         ids = (plotter, target) if asked else (plotter,)
-        ties = [k["ties"][m] for m in ids if m in k["ties"]]
-        out.append((min(ties, key=CARD_TIES.index) if ties else "bound", ids, ()))
+        out.append((_nearest(k["ties"], *ids), ids, ()))
     return out
 
 
@@ -10261,13 +10266,14 @@ def _card_plot_heard(w, p, k):
 
 def _card_word_due(w, p, k):
     out, mine = [], faction_holding(w, p.id)
+    hard = bool(k["owed"]) and (short_here(w, p) is not None or bool(_wars_known(w, p)))
     for rid, _clause, place in k["owed"]:
         sides = instrument_parties(w.records[rid].subject_matter, issuer_of(w, rid))
         for other in sides["grantee"] if p.id in sides["grantor"] else sides["grantor"]:
             if other == p.id or other not in w.persons:
                 continue
-            if short_here(w, p) is not None or _wars_known(w, p) or _at_odds(w, p, p.id, other, mine, faction_holding(w, other)):
-                out.append((k["ties"].get(other, "bound"), (other, place), ()))
+            if hard or _at_odds(w, p, p.id, other, mine, faction_holding(w, other)):
+                out.append((_nearest(k["ties"], other), (other, place), ()))
     return out
 
 
@@ -10280,7 +10286,7 @@ def _card_last_order(w, p, k):
         giver, since = maker_of(w, rid), (made_at(w, rid) or 0, _made_day(w, rid))
         if giver is None or giver == p.id or not (heard_dead(p.ledger, giver, since) or _heard_taken(w, p, giver, since)):
             continue
-        out.append((k["ties"].get(giver, "bound"), (rid, *home_when_away(w, p)), ()))
+        out.append((_nearest(k["ties"], giver), (rid, *home_when_away(w, p)), ()))
     return out
 
 
@@ -10332,7 +10338,7 @@ OCCASION_TERMS = (
     "tried",                                       # ED-SC-0105: a matter before this bench as a brought case (`tried_before`)
     "suit",                                        # v19 COURT: a matter he brought, or that is about him, at a court of this stretch (`suits_before`)
     "breach", "due", "errand_at", "mend_at",                   # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
-    "two_oaths", "ordered_against", "secret_of_ours", "kin_held", "two_offers", "plot_asked", "plot_heard", "word_due", "last_order",      # v19 PRIVATE CARDS (`private_card`)
+    *(name for name, _read in _PRIVATE_CARDS),      # v19 PRIVATE CARDS (`private_card`)
     "siege")                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
@@ -10724,10 +10730,7 @@ def asked_questions(w: World, p: Person) -> tuple:
         return out, frozenset()
     beside = set(telling_hearers(p.ledger, p.id, w.fixtures)) - _believed_gone(p.ledger)
     for c in asked:
-        dep = w.last_emission_of("claim.deposited", c.id)
-        dep_ev = event_by_id(w, dep) if dep is not None else None
-        heard = next((e for e in (event_by_id(w, k) for k in dep_ev.causes) if e is not None), None) if dep_ev is not None else None
-        act = causing_act(w, heard) if heard is not None else None
+        act = _act_behind(w, c)
         if act is None or act.actor == p.id:
             continue
         if act.actor not in beside or heard_dead(p.ledger, act.actor, (c.when, c.lap)):     # he has gone on, or found his asker gone, or heard he is dead: an answer is given to a man's face, so the question would only hold his attention
