@@ -192,6 +192,11 @@ lanes:
         behaviour: >-
           A meeting with nothing done by force, no court, plot or pressed question spends a small meeting and not one of the five scenes; a plot joined to a friendship, refused
           or put off, leaves the counts right (two cases).
+      - batch: v19 OWN DEED (2026-12-28)
+        added: 6
+        behaviour: >-
+          A refused friendship, a dismissal, a post given to a friend or a foe, a lost argument, a house left and a war heard each
+          change what a person reads of another (`tests/test_own_deed.py`); one test of the retired `deed_counterparty` switch goes.
       - batch: v19 WAITING (2026-12-27)
         added: 1
         behaviour: >-
