@@ -3,7 +3,11 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
+<<<<<<< HEAD
   "count": 515,
+=======
+  "count": 514,
+>>>>>>> origin/main
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -312,7 +316,11 @@
     "event.petition.ignored": "petition ignored",
     "event.petition.refused": "petition refused",
     "event.place.surrendered": "place surrendered",
+<<<<<<< HEAD
     "event.plea.granted": "plea granted",
+=======
+    "event.plea.granted": "petition granted",
+>>>>>>> origin/main
     "event.plot.declined": "plot declined",
     "event.plot.joined": "plot joined",
     "event.plot.laid": "plot laid",

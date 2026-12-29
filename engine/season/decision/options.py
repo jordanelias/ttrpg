@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import itertools
 from typing import Any, Callable, Optional
+from ..data.content import gravity
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import asks, order_kinds
 from ..data.verbs import DOCKET_PETITION
@@ -314,6 +315,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         wounded_out = floor is not None and p.body < floor
     hearings = {(man, seat): paper for man, seat, paper in q.hearings} if q is not None else {}      # HEAR/2
     tried = frozenset(i for i, name in q.occasions if name == "tried") if q is not None else frozenset()      # ED-SC-0105 (`world_q.tried_before`)
+    brought = frozenset(i for i, name in q.occasions if name == "suit" and i != p.id) if q is not None else frozenset()      # and the cases they brought to a court of this stretch (`suits_before`)
     errand_at: dict = {}                # v17 OFFER/4: (man, seat) -> the place his errand is for (`errand_at` stamps)
     worn: set = set()                   # v19 FIELDS: the places he knows a harbour was damaged (`mend_at` stamps)
     for stamp, name in sorted(q.occasions):
@@ -735,7 +737,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 if duty is None:
                     duty = officers_named(p, office_factions(p))
                 binds = duty.get(subject)
-                if binds and not _betrays(p, subject, fx, band, lifted):
+                if binds and not (verb in FILING_VERBS and subject in brought) and not _betrays(p, subject, fx, band, lifted):      # ED-SC-0105: whoever brought the case may speak for it, at that sitting
                     if row.referent_class == PARTY_CLASS and subject in tried:      # ED-SC-0105: judging a case brought before them is the office's own duty, through a seat that may hear it
                         duty_seats, relied = tuple(st for st in seats if (subject, st) in hearings), True
                     else:
@@ -947,8 +949,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             # `grounds` names the FIRST claim of each deed; the deed is charged by its newest telling, and the newest deed wins.
                             wronged = {(c.subject, c.predicate, c.value) for c in p.ledger if c.id in grounds}
                             # v17 CRT-1: ONLY A WRONG THE FOLD WILL TRY -- `charge_offence`, asked person-side of the same ledger, so no judge spends a scene on a charge refused as no offence.
-                            newest = max((c for c in p.ledger if (c.subject, c.predicate, c.value) in wronged and charge_offence(p.ledger, entity, cited_said(c))[0]),
-                                         key=lambda c: (c.when, c.lap), default=None)
+                            charged = [(c, offence) for c in p.ledger if (c.subject, c.predicate, c.value) in wronged
+                                       for admitted, offence in (charge_offence(p.ledger, entity, cited_said(c)),) if admitted]
+                            newest = max(charged, key=lambda x: (-gravity(x[1]), x[0].when, x[0].lap), default=(None,))[0]      # the gravest wrong held, newest of equals
                             # the `seen` claims pair a hand with a deed, and so does the holder's own `struck_by` (`person_q.deed_doer`)
                             heard = [c for c in p.ledger if c is newest or c.predicate == SEEN_PREDICATE or (c.predicate == HAND_PREDICATE and not c.chain)] if newest else ()
                         said_of_entity[key] = _told_first(p, hearer, said_set(

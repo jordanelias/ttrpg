@@ -37,13 +37,14 @@ from ..data import geography as geo_data                    # B12b.02: `route`'s
 from ..data.rosters import JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
-from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
+from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
+from ..data.content import sentence_kind      # v19 SENTENCE: the one reading of the offence list's sentences
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
 from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's authority, the key a holder's faction reaches a constitution by
 from ..data.requires import (SPELL_STEM, 
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
-from ..data.rosters import (FAITH_CREEDS, MATERIALS, territory_id_of, FALSIFYING_KINDS,
+from ..data.rosters import (FAITH_CREEDS, cohort_sides, MATERIALS, territory_id_of, FALSIFYING_KINDS,
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
@@ -74,6 +75,8 @@ from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
 from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
 from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
+from .person_q import conviction_stand    # v19 SIDES: how a creed judges what is heard, `crowd_side`
+from ..data.verbs import WISH_STEM
 from .person_q import heard_dead
 from ..data.rosters import TOWN_TAKEN
 from .person_q import RELEASE_KIND
@@ -412,13 +415,9 @@ LAPSED_KIND = "matter.lapsed"       # the kind `loop/matter.py`'s lapse pass emi
 
 def _lapse_pairs(w: World) -> list:
     """EVERY `matter.lapsed` EVENT OF THE LOG with the docketing Event it cites (`causes[0]`: the `case.opened` or `petition.carried` that put the item there, `lapsing_items`), `[(lapsed, docketing or None)]`.
-    The log is the record of a lapse (the item is gone from the docket and no stage was written), so this is read from it; `[]` where nothing ever lapsed (the log's own filing by kind, and one pass over it only then)."""
+    The log is the record of a lapse (the item is gone from the docket and no stage was written), so this is read from it; `[]` where nothing ever lapsed (the log's own filing by kind and by id)."""
     lapsed = [e for _, e in w.log.of_kinds((LAPSED_KIND,))]
-    if not lapsed:
-        return []
-    wanted = {c for e in lapsed for c in e.causes}
-    by_id = {e.id: e for e in w.log if e.id in wanted}
-    return [(e, by_id.get(e.causes[0]) if e.causes else None) for e in lapsed]
+    return [(e, event_by_id(w, e.causes[0]) if e.causes else None) for e in lapsed]
 
 
 def _matters_of(w: World, subject) -> tuple:
@@ -569,10 +568,46 @@ def something_new(w: World, a) -> bool:
 def docketed_row(w: World, subject: Optional[str]) -> Optional[dict]:
     """The `arrangements.yaml` row the act's matter (its `subject`) is docketed under, or `None`: nothing docketed, an item naming no row (every
     computed `open_case`, H-80), or more than one row on one matter (a hand-planted docket, which `_eff_determine` declines rather than choosing
-    between: absence refuses, never a guessed row). The one reader: the host's roll (`seam/wrappers/sigma.py`) and the speech that files an item (`filings`) both ask it."""
+    between: absence refuses, never a guessed row). The one reader: the host's roll (`seam/wrappers/sigma.py`) and the speech that files an item (`filings`) both ask it.
+    v19 SENTENCE: the row AS IT DISPOSES OF THE CHARGE (`sentenced_row`)."""
     rows = docketed_under(w, subject)
     (row,) = rows if len(rows) == 1 else (None,)
-    return ARRANGEMENTS.get(row) if isinstance(row, str) else None
+    return sentenced_row(w, subject, ARRANGEMENTS[row]) if row in ARRANGEMENTS else None
+
+
+def charged_offence(w: World, matter: Optional[str]) -> Optional[str]:
+    """v19 SENTENCE: THE OFFENCE `matter`'s CASE FILE CHARGES (`offences.yaml`'s id), or `None`: no file, or a file whose charge is no offence."""
+    filed = case_file_for(w, matter)
+    content = w.records[filed].subject_matter if filed is not None else None
+    return content.get("offence") if isinstance(content, dict) else None
+
+
+def sentenced_row(w: World, matter: Optional[str], row: dict) -> dict:
+    """v19 SENTENCE -- THE ONE OWNER OF WHAT A VERDICT ON `matter` DOES UNDER `row`: the row with the sentence a court of its authority gives the offence charged (`content.sentence_kind`,
+    `arrangements.sentenced`); the row itself where the list gives none. The fold (`_eff_determine`), the sitting's card and the weight of the act all read it."""
+    offence = charged_offence(w, matter)
+    return row if offence is None else sentenced(row, sentence_kind(offence, row["authority"]))
+
+
+def excused_harms(w: World, matter: str) -> frozenset:
+    """v19 SENTENCE (CRT-017): THE WOUNDS OF A CHALLENGE `matter` ACCEPTED OR HAD ACCEPTED, which are no wrong, as `(kind, subject)` -- the pair a claim of one carries. A wound of the same one done by them any
+    other way stands, and so does any death. [ASSUMPTION; medium; Jordan to correct: with no season on the key (a claim told later carries the season it was heard), one who knows only of the duel may still
+    charge where a brawl of theirs with the same person also happened.] A battle's deaths need no excuse: the shipped casualty model records none against a marcher (CRT-045)."""
+    lawful, wrong = set(), set()
+    for _i, e in w.log.of_kinds((WOUND_KIND,)):
+        act = causing_act(w, e)
+        if act is None:
+            continue
+        said = act.payload if isinstance(act.payload, dict) else {}
+        parties = (act.actor, said.get("to"), said.get("subject"))
+        if matter not in parties:
+            continue
+        hurt = {c.subject for c in e.changes}
+        if act.verb == "accept":
+            lawful |= hurt | {s for s in parties if s is not None}
+        else:
+            wrong |= hurt
+    return frozenset((WOUND_KIND, s) for s in lawful - wrong)
 
 
 def admitted_kinds(fx, docketed: Optional[dict]) -> Optional[tuple]:
@@ -2198,6 +2233,11 @@ def without_material(w: World, rung_id: str, material: str) -> Optional[str]:
     return f"no {material} here, and no open road to any"
 
 
+def _holds_town_or_land(w: World, pid: str, town: str) -> bool:
+    """Is `pid` the holder of `town` or of the territory it lies in: whom `material_map` and `town_talk` tell what stands now, where anyone else gets only what is written."""
+    return any(h is not None and h.subject == pid for h in (hold_force(w, town), hold_force(w, enclosing_territory(w, town))))
+
+
 def material_map(w: World, pid: str) -> Optional[str]:
     """v19 MATERIALS: what the map says where `pid` stands -- his territory's fixed wood and iron levels, and `a smithy offers arms` where a sound one stands and iron can be
     had; `None` for a man in no town or no mapped territory. WHO READS WHAT (`04` §C.11, `AX-2`): the holder of the town or of its territory is told off the reading `build`
@@ -2209,17 +2249,89 @@ def material_map(w: World, pid: str) -> Optional[str]:
         return None
     words = [{"lots": f"lots of {m}", "some": f"{m} enough", "none": f"no {m} here"}[levels[m]] for m in MATERIALS]
     if any(x.kind == "smithy" and x.condition > 0 and settlement_at(w, x.rung) == town for x in w.sites.values()):
-        holds = any(h is not None and h.subject == pid for h in (hold_force(w, town), hold_force(w, enclosing_territory(w, town))))
-        if (without_material(w, town, "iron") is None) if holds else levels["iron"] != "none":
+        if (without_material(w, town, "iron") is None) if _holds_town_or_land(w, pid, town) else levels["iron"] != "none":
             words.append("a smithy offers arms")
     return "map: " + " · ".join(words)
+
+
+def townspeople(w: World, town: str) -> list:
+    """The crowds of one descent that live in `town`: never a named person, never a guard. The one reading of who its townspeople are."""
+    return [p for pid, home in residence_of(w).items() if settlement_at(w, home) == town and (p := w.persons.get(pid)) is not None and p.is_cohort and p.heritage is not None]
+
+
+def heard_for(w: World, p: Person) -> tuple:
+    """v19 SIDES: the powers `p` has been told the point of -- `(faction, the poles it stands on)` for each creed Proposition (`faction_props`) a claim told to him carries, the way a
+    won argument or a rally leaves it (`loop/witness.py::_argued_point`). What is heard today; ARGUMENT will add its questions here as more `(faction, poles)`."""
+    told = {(c.subject, c.predicate, c.value) for c in p.ledger if c.source == "told_by"}
+    out = []
+    for fid in sorted(faction_props(w)):
+        creed = w.propositions.get(fid)     # a rostered power this world did not seat has no creed to have heard
+        if creed is not None and (creed.subject, f"{WISH_STEM}:{creed.predicate}", creed.value) in told:
+            out.append((fid, engaged_poles(FACTION_BY_PROP[fid], w.fixtures) if fid in FACTION_BY_PROP else ()))
+    return tuple(out)
+
+
+def crowd_side(w: World, p: Person) -> Optional[str]:
+    """v19 SIDES: WHOM THE CROWD `p` SIDES WITH -- a faction Proposition id, or `None` for whoever holds their ground. It starts from its row's `side:` (`cohort_sides`) and moves only
+    on what it has heard (`heard_for`), judged by ITS OWN CREED: how far it stands for each side a power's poles take (`person_q.conviction_stand`, so an intensity below the scale's
+    midpoint stands AGAINST). It takes up the heard power its creed leans furthest toward, and drops one it has heard of that its creed leans against. A power that stands on no
+    creed moves nobody. LIMITS: only a power's own creed is heard today, so nothing said AGAINST a power reaches this (ARGUMENT's questions can); a power's poles add, as
+    in `opinion_of`, so disliking the old faith alone can carry a crowd to the Church. Since a holder with no creed leans nobody, a crowd a creed has carried off cannot be argued back by its holder. It holds
+    only while the claim does: one a full ledger drops (`person_q.held_longer`) returns the crowd to its row's side. [ASSUMPTION; medium; Jordan to correct]"""
+    side = cohort_sides().get(p.id)
+    leans = {f: ltr_sum(sign * conviction_stand(p, a) for a, sign in poles) for f, poles in heard_for(w, p)}
+    for f in sorted(leans):
+        if leans[f] > 0 and (side not in leans or leans[f] > leans[side]):
+            side = f
+    return None if side in leans and leans[side] < 0 else side
+
+
+def side_heard(w: World, pid: str) -> Callable:
+    """v19 SIDES: `crowd -> side` as far as `pid` has heard it, for what `pid` is OFFERED or SHOWN (the resolver reads `crowd_side`): what `town_talk` tells him where he stands --
+    nothing of a town he is not in, the sides the rows name there, and the crowds as they are now only where he holds the town or its territory."""
+    town = home_settlement(w, pid)
+
+    def side(crowd: Person) -> Optional[str]:
+        if town is None or home_settlement(w, crowd.id) != town:
+            return None
+        return crowd_side(w, crowd) if _holds_town_or_land(w, pid, town) else cohort_sides().get(crowd.id)
+    return side
+
+
+def backs(w: World, town: str) -> Optional[str]:
+    """v19 SIDES: WHOM `town`'S PEOPLE BACK, a faction Proposition id or `None`. Each crowd backs its own side (`crowd_side`), else whoever holds the ground
+    (`holder_faction_of`); the heaviest wins, and a tie goes to the holder [ASSUMPTION; medium; Jordan to correct]. An opinion, never a membership; derived on each call."""
+    holder, weight = holder_faction_of(w, town), {}
+    for p in townspeople(w, town):
+        side = crowd_side(w, p) or holder
+        weight[side] = weight.get(side, 0) + p.weight
+    most = max(weight.values(), default=0)
+    top = [f for f, n in weight.items() if n == most]
+    return top[0] if len(top) == 1 else holder
+
+
+def town_talk(w: World, pid: str) -> Optional[str]:
+    """v19 SIDES: what is said in the town `pid` stands in about whom it backs, or `None` where no crowd there backs anyone but its holder (nothing to say). WHO READS WHAT
+    (`04` §C.11): the holder of the town or of its territory hears the crowds as they are now (`crowd_side`); anyone else only the sides the rows name."""
+    town = home_settlement(w, pid)
+    if town is None:
+        return None
+    holds = _holds_town_or_land(w, pid, town)
+    holder = holder_faction_of(w, town)
+    named = sorted({f for p in townspeople(w, town) if (f := crowd_side(w, p) if holds else cohort_sides().get(p.id)) is not None and f != holder})
+    if not named:
+        return None
+    backed = backs(w, town) if holds else None
+    if backed in named:
+        return f"talk of the town: it backs {FACTION_BY_PROP[backed]}"
+    return "talk of the town: some here back " + ", ".join(FACTION_BY_PROP[f] for f in named)
 
 
 def creed_shares(w: World, town: str) -> dict:
     """v19 DIVIDED TOWNS (`ED-WR-0117` (3)): `{creed: share}` of `town`'s townspeople (crowds of one descent, by weight; never a named person or a guard) who stand for that one
     of the faith's two creeds (`rosters.yaml: faith_creeds`) alone; `{}` where no crowd lives there. To STAND FOR a creed is `person_q.stands_for`'s `stands` reading (3 or more
     of 5); a creed a crowd does not store is not a stand against it, and a crowd that stands for both is on neither side. Derived on each call, stored nowhere."""
-    crowds = [p for pid, home in residence_of(w).items() if settlement_at(w, home) == town and (p := w.persons.get(pid)) is not None and p.is_cohort and p.heritage is not None]
+    crowds = townspeople(w, town)
     total = sum(p.weight for p in crowds)
     sides = [(p.weight, FAITH_CREEDS.intersection(stands_for(p, "stands"))) for p in crowds]
     return {} if not total else {creed: sum(n for n, stood in sides if stood == {creed}) / total for creed in FAITH_CREEDS}
@@ -4279,7 +4391,7 @@ def _march_acts_lately(w: World, band: str) -> tuple:
 
 
 @kept_while_reading
-def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Optional[str]:
+def occupying_faction(w: World, via: str, rid: str, unheld: bool = False, side_of: Optional[Callable] = None) -> Optional[str]:
     """THE LICENCE OF OCCUPATION (#453 §10.4 steps 8 and 11), the one reading `seize` (a Rung) and `raze` share:
     the faction of the exercised seat `via`, when it OCCUPIES the place `rid` (`world_q.occupies`, the one
     reading of that: soldiers who marched in, and a taken territory's settlements
@@ -4294,7 +4406,7 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     (`occupies`, B23.05; A-68, A-70). A held TOWN taken
     without a won field of its own this lap goes to the faction with strictly more heads (`Person.weight`) mustered there (CP-T09-04 (b), Pax Pamir's rule);
     after a won field the licence is unchanged; a territory's is `occupies` alone. BOTH SIDES ARE COUNTED IN MEN (A1): a person's weight as the troops the field reads it as (`under_arms_cap`), and a commander's army with him (`army_men`, which counts its absent men too: a stated limit).
-    The town's own people -- the cohorts that live in it and stand there -- count with whoever stands against the army. An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
+    The town's own people -- the cohorts that live in it and stand there -- count with whoever stands against the army, all but a crowd that sides with the newcomer (v19 SIDES, `crowd_side`). An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
     people there must be strictly more than EVERY other faction's `mustered` there (B21b.06, CP-T09-04 (a); HR-4's first residue: every mustered faction counts;
     its second, two armies arriving at one empty target, is a stated limit -- the licence goes to the one faction that outnumbers). B21b.04, the limit: "a won field" is a `field.won` in `w.log` within the last season's length of days whose causing
     `march` named the place (`_march_acts_lately`; an Event carries no payload, the act's `subject` is the field's rung), and the log takes a day's
@@ -4335,7 +4447,9 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
         # UNHELD town (`unheld`, B12a) has no holder's people to outnumber, so the seat's people there must outnumber EVERY other faction mustered there --
         # the rival is the most of them (`faction_props`, the one owner of what a faction is); a held town's rival is still the holder's alone.
         # THE TOWN'S SIDE IS WHO WOULD HOLD ITS WALLS (decision A1, `defenders`: the faction's people and guard present and the town's own), the seat's own faction's and sworn taken out.
-        crowd = townsfolk(w, rid)
+        # v19 SIDES: a crowd that sides with the newcomer is not counted against them (`side_of`: whose reading of its side; the truth unless a caller says).
+        side = side_of or (lambda p: crowd_side(w, p))
+        crowd = [p for p in townsfolk(w, rid) if side(w.persons[p]) != mine]
 
         def rivals(at: str) -> int:
             sworn = set(seat_people_at(w, via, at))
@@ -4359,14 +4473,14 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     return mine
 
 
-def place_seizable_by(w: World, via: str, rid: str) -> Optional[str]:
+def place_seizable_by(w: World, via: str, rid: str, side_of: Optional[Callable] = None) -> Optional[str]:
     """B23.04: THE LICENCE `seize_place` IS STAMPED (`places_occupied`), ADMITTED (`purview_or_occupation`'s occupation arm) AND RESISTED (its Partial band) ON:
     the occupying faction (`occupying_faction`, `unheld=True` as `_seize_rung` asks it) where the place carries NO hold of its own (a town held through its
     territory: there is no holder's `hold` for the gate's `seizure` to close) or the seat's purview reaches it (`may_seize`'s third conjunct alone; a territory
     always carries a hold). `None` otherwise. IT IS NARROWER THAN SUCCESS: it does not ask `may_seize`'s other conjuncts (the seat's grant carrying
     `SEIZURE_ACT`; a holder who is a person other than the actor) nor the actor's commitment to the seat's faction, so `_seize_rung` may still decline
     (`seize.refused`) a place this names -- one the actor already holds among them."""
-    mine = occupying_faction(w, via, rid, unheld=True)
+    mine = occupying_faction(w, via, rid, unheld=True, side_of=side_of)
     if mine is None or hold_force(w, rid) is None:
         return mine
     return mine if purview_reaches(w, w.offices[via], rid) else None
@@ -5530,6 +5644,8 @@ def commands(w: World, actor: Optional[str], via: Optional[str], person_id: str)
         return False
     if commands_a_seated(w, actor, via, person_id):         # (i) and (ii): B21.59 moved their one body to the gate (`may_levy` asks it too)
         return True
+    if any(t.subject == person_id and t.imposed for t in sworn_to(w, via)):
+        return True      # v19 SENTENCE (CRT-030): whom this seat's bench sentenced to serve it, it may order
     return not w.seat_holds(person_id) and purview_reaches(w, seat, place_of(w, person_id))
 
 
@@ -8182,12 +8298,13 @@ def may_ruin(w: World, via: str, rid: str) -> bool:
     """THE LICENCE `raze` ASKS, for formation (`towns_occupied`) and, from B22.31, for the effect: one owner (B22.30, `U5b_VERBS_military_physical_residue` §3, A-73). The seat's faction is
     `mustered` at `rid`, a `raze_target_kinds` kind, AND EITHER it occupies it (`occupying_faction`: another faction holds it) OR it holds it by a hold whose opening Event is a `rung.seized`
     caused by an act of a seat of that faction (`attribution.causing_act`: *what he took, while it is in his hand*). Once he confers the place onward, or it passes from him, the
-    holder arm closes for him: the hold he holds then was opened by another act. Resolver-side only (`04` §B.9)."""
+    holder arm closes for him: the hold he holds then was opened by another act. Resolver-side only (`04` §B.9).
+    v19 SIDES: a crowd's side never licenses this -- backing an army lets it in, and every crowd still resists the burning of its own town (`side_of` none)."""
     mine = seat_faction(w, via)
     if mine is None or rid not in w.rungs or w.rungs[rid].kind not in RAZE_TARGET_KINDS:
         return False
     if holder_faction_of(w, rid) != mine:                    # the cheap tests first; `mustered` is the dear one
-        return occupying_faction(w, via, rid) is not None and any(_marched_in(w).get(p, (None, None))[1] == mine for p in mustered(w, rid, mine))     # soldiers there to do it, not a member who lives there
+        return occupying_faction(w, via, rid, side_of=lambda _p: None) is not None and any(_marched_in(w).get(p, (None, None))[1] == mine for p in mustered(w, rid, mine))     # soldiers there to do it, not a member who lives there
     held = governing_hold(w, rid)
     if held is None:
         return False
@@ -8217,8 +8334,9 @@ def places_occupied(w: World, p: Person) -> tuple:
     seats = [t.object for t in w.seat_holds(p.id)]
     if not seats:
         return ()
+    side = side_heard(w, p.id)      # v19 SIDES: what he is offered turns only on what he has heard
     return tuple(sorted(r.id for r in w.rungs.values() if r.kind in MARCH_TARGET_KINDS
-                        and any(place_seizable_by(w, v, r.id) is not None for v in seats)))
+                        and any(place_seizable_by(w, v, r.id, side) is not None for v in seats)))
 
 
 def propositions_heard(w: World, p: Person) -> tuple:
@@ -9029,8 +9147,8 @@ def _due_place(rec, clause) -> Optional[str]:
 def _deed_done(w: World, pid, kind: str, target: str, lo: int, hi) -> bool:
     """IS THERE A MATCHING DEED (COL_A edit 5): an Event of `kind`, emitted in `[lo, hi)`, whose causing act's actor is `pid` and whose act names `target` among its
     operands (an act's place is one of its operands -- `transfer`'s `to`, a `found`'s `at` -- so no verb is named here)."""
-    for e in w.log:
-        if e.kind != kind or e.emitted_at < lo or (hi is not None and e.emitted_at >= hi):
+    for _i, e in w.log.of_kinds((kind,)):      # the log's index by kind: no pass over the Events of other kinds
+        if e.emitted_at < lo or (hi is not None and e.emitted_at >= hi):
             continue
         act = causing_act(w, e)
         if act is not None and act.actor == pid and target in (act.payload or {}).values():
@@ -9677,6 +9795,13 @@ def disputes_held(w: World, p: Person, held: Optional[tuple] = None) -> tuple:
                                    fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick), own=True))
 
 
+def within_reach(w: World, p: Person, accused: tuple) -> tuple:
+    """THOSE OF `accused` WHOM A BENCH SEAT OF `p`'s CAN HEAR A CASE ABOUT (`scope_reaches`, `open_case`'s own `authority` conjunct): a case nobody in that seat may open is not offered (`hearings_before`'s
+    precedent: a seat that cannot hear a man is not offered his matter)."""
+    seats = bench_seats(w, p)
+    return tuple(d for d in accused if any(scope_reaches(w, s, place_of(w, d), d) for s in seats))
+
+
 def accusables_held(w: World, p: Person) -> tuple:
     """THE PERSONS `p` HOLDS A DISPUTE WITH, WHEREVER THEY STAND (B27.30, c_justice BS-1, the justice chain's J3 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
     `questions_for` and `open_case`'s `referent_class: Person`]), sorted by id: `disputes_held` before its beside-him filter (`disputes_held` composes on this), so a duel (a man beside him) and a case
@@ -10092,8 +10217,12 @@ def _petition_terms(said) -> Optional[str]:
 def _council_done(w: World, rid) -> bool:
     """v18 COUNCIL/2: HAS A COUNCIL DONE WITH THE REQUEST FOR A COUNT `rid` -- it was docketed and no docket item holds it now (granted, dismissed or lapsed), so it waits on no lord's answer (`_answered`)
     and the man who asked may ask again."""
-    return (_counted_rung(w, rid) and rid in docketed_petitions(w)
-            and not any(d.get(DOCKET_PETITION) == rid and d.get("matter") is not None for d in w.docket))
+    return _counted_rung(w, rid) and _left_docket(w, rid)
+
+
+def _left_docket(w: World, rid) -> bool:
+    """A docketing names the petition `rid` and no docket item holds it now."""
+    return rid in docketed_petitions(w) and not any(d.get(DOCKET_PETITION) == rid and d.get("matter") is not None for d in w.docket)
 
 
 def docketed_petitions(w: World) -> frozenset:
@@ -10110,10 +10239,19 @@ def docketed_petitions(w: World) -> frozenset:
     return w.cache_at_barrier(f"docketed_petitions:{len(w.log)}", scan)
 
 
+def _ruled(w: World, rid: str) -> bool:
+    """v19 SENTENCE: HAS A BENCH RULED ON THE PLEA `rid` -- it left the docket (`_left_docket`) and did not lapse there (a lapsed plea was not ruled on). Once ruled it waits on nobody
+    (`_answered`). The lapses are read once a log length (`cache_at_barrier`), never once a person."""
+    if not _left_docket(w, rid):
+        return False
+    lapsed = w.cache_at_barrier(f"lapsed_papers:{len(w.log)}", lambda: frozenset(_docketing_ref(w, e) for _lapse, e in _lapse_pairs(w)))
+    return rid not in lapsed
+
+
 def _answered(w: World, held) -> bool:
     """IS THE PETITION OF `held` (its content claims in a lord's ledger) ANSWERED: its matter ended (`plea_closed`: refused, or the ask answering its cause granted), or, for a request for a
-    council's count, the council done with it (`_council_done`, v18 COUNCIL/2), whoever it was addressed to."""
-    return any(_council_done(w, c.subject) or plea_closed(w, c.subject) for c in held)
+    council's count, the council done with it (`_council_done`, v18 COUNCIL/2), whoever it was addressed to; v19 SENTENCE: or a bench has ruled on it (`_ruled`)."""
+    return any(_council_done(w, c.subject) or plea_closed(w, c.subject) or _ruled(w, c.subject) for c in held)
 
 
 def pleas_held(w: World, p: Person) -> tuple:
@@ -11174,7 +11312,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     held_terms.append(("dispute", tuple((d, DISPUTANT_CLASS) for d in disputes_held(w, p, accused))))
     # B27.30 ([ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE MEN HE HOLDS A DISPUTE WITH, BESIDE HIM OR NOT (`accusables_held`), as `Accusable` --
     # `open_case` forms on them, a case being opened from afar. Empty for a man who holds no dispute, and then the output is byte-identical.
-    held_terms.append(("accusable", tuple((d, ACCUSABLE_CLASS) for d in accused)))
+    held_terms.append(("accusable", tuple((d, ACCUSABLE_CLASS) for d in within_reach(w, p, accused))))
     # B12c.06 (`14_VERBS_MATERIAL_A` §6; [ASSUMPTION; medium; Jordan to correct; revert: move `wounded_with` back into the `added` splice and `tend`'s `referent_class` to `Person`]): AND THE WOUNDED HE
     # MAY TEND (`wounded_with`: himself below his ceiling, and those beside him he BELIEVES hurt), as `Wounded` -- no collection, `Disputant`'s shape; `tend` alone declares it, so the
     # other `Person`-classed rows no longer form on a man only because he is hurt. Empty for a whole man who holds no belief of a wound beside him, and then the output is byte-identical.
@@ -11244,7 +11382,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # v19 AFTERMATH: WHAT CAN BE DONE ABOUT IT. A lost town is a ground to march on and a complaint to carry to one's lord; who took it, or killed one's own, is a man to accuse, call out or plot against.
     lost, wrongers = towns_lost(w, p), next(ids for n, ids in terms if n == "taker")
     held_terms.append(("fallen", tuple((r, c) for r in lost for c in (FIELD_CLASS, COMPLAINT_CLASS))))
-    held_terms.append(("taker", tuple((x, c) for x in wrongers for c in (ACCUSABLE_CLASS, DISPUTANT_CLASS, TARGET_CLASS))))
+    held_terms.append(("taker", (*((x, ACCUSABLE_CLASS) for x in within_reach(w, p, wrongers)), *((x, c) for x in wrongers for c in (DISPUTANT_CLASS, TARGET_CLASS)))))
     held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or towns_lost(w, p) else ()))
     # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and the `rosters.yaml: class_sourced` roster]): AND THE RUNGS HE HOLDS
     # (`holdings_of`, the one owner: every rung a live `hold` of his names; a man knows his own lands, so no ledger gate), as `Held` -- no collection, `Founder`'s shape;

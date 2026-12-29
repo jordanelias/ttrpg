@@ -51,6 +51,7 @@ if REPO not in sys.path:
 SOURCES = (
     'ARRANGEMENTS_YAML',
     'ASKS_YAML',
+    'COHORTS_YAML',
     'GEOGRAPHY_YAML',
     'GOALS_YAML',
     'INSTRUMENTS_YAML',
