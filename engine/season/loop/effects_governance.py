@@ -451,7 +451,7 @@ def _eff_revoke(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         def narrow() -> None:
             for t, grant in cut:
                 w._grant_remit(t, force=True, acts=grant)
-        return Change(tuple(Subject.edge(t) for t, _ in cut), narrow)
+        return Change(tuple(Subject.edge(t, TENURE_CLOSED) for t, _ in cut), narrow)
     bans: list = []
     # B21.14 (BIND_C edit 6): A PARTIAL REVOCATION UNSEATS HIM WITHOUT THE DISPOSAL (`bans = []`) -- an unseating short of a completed
     # revocation, so the ruled cost is not charged [ASSUMPTION; medium; Jordan to correct -- basis: R4 §2 (BYZ_E conflict) takes
@@ -474,9 +474,11 @@ def _eff_revoke(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     # each closed hold names the row's kind, the ban `_UNTOLD`, which no column emits, so `loop/resolve.py::_fold` puts it on no
     # Event. The write still moves it and the gate still licenses it. So its receipt sits in no Event:
     # a reader of `Event.changes` sees the dismissal and not the ban.
-    return Change(tuple(Subject.edge(t, TENURE_CLOSED) for t in closed) + tuple(Subject.edge(b, _UNTOLD) for b in bans), perform)
+    return Change(tuple(Subject.edge(t, (TENURE_CLOSED, TENURE_REVOKED)) for t in closed) + tuple(Subject.edge(b, _UNTOLD) for b in bans), perform)
 
 
+#: v19 OWN DEED: A DISMISSAL'S OWN KIND, beside `tenure.closed` (which every closer of an edge shares and carries no value). A revocation that closes a hold earns both; one that only narrows a grant does not.
+TENURE_REVOKED = "tenure.revoked"
 #: ORDERS/1: the `Subject.earns` of an edge a write moves and no Event reports. A name no `emits:` column holds; never emitted.
 _UNTOLD = "unannounced"
 

@@ -4362,18 +4362,6 @@ rosters:
       [ASSUMPTION: the roster's name and shape -- basis: `scar_holds`, B10.07's two-arm string roster; Jordan to correct.]
     values: [raw, stance]
 
-  deed_counterparties:
-    source: >-
-      B10.20 (`U5a_CHAR_owed_amendments` §4, amending `02_CHAR_relations_have_a_ground`; F-PES-CHAR-08): whether a deed done to a person is weighed by
-      the judge's bond to the one it was done to.
-    note: >-
-      THE ARMS OF `Fixtures.deed_counterparty` (`H-474`), read by `queries/person_q.py::regard`. `paired_only` is the CONTROL (today: only a `PAIRED_KINDS`
-      deed carries `_bond`, the judge's allegiance to the one it was done to); `person_subject` gives the factor too to an unpaired deed whose verb row takes
-      a Person as its subject (`referent_class: Person`, read off the table by `person_q.PERSON_SUBJECT_KINDS`), the one acted on being read off the
-      holder's `seen` claims (`person_q.deed_counterparty`). [ASSUMPTION: the roster's name and shape -- basis: `stance_polarities` is the tree's form for
-      a swept string arm; Jordan to correct.]
-    values: [paired_only, person_subject]
-
   crisis_arms:
     source: >-
       B10.13 (`16_PESSIMIST_CHAR_A` "The resolution, decided" 3; U1 F-43: the switch is `Fixtures.crisis_arm`, values `rule` and `drawn`):
@@ -4528,7 +4516,7 @@ rosters:
     # stem (that something exists; that it is no more is news, unless the teller's own act read it). `kinds`: Event kinds named here. `refused`: every kind any row emits on refusal. `own_failed`: a kind only a
     # `Failure` band emits, when the claim is the teller's own deed. The last two are derived off `verb_table.yaml`, never spelt here.
     never_news:
-      stems: [exists]
+      stems: [exists, bested]     # v19 OWN DEED: who beat him is his own and no news
       kinds: [conclusion.reached]
       refused: true
       own_failed: true
@@ -5362,6 +5350,61 @@ rosters:
       (`data/verbs.py::_check_actor_deed_kinds`, refused at import). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, `data/rosters.py::ACTOR_DEED_KINDS`, its check and the exception in `claim_subjects`: the claim is about the accused]
     values: ["impeachment.failed", "duty.declined", "plot.declined", "exchange.declined"]    # BONDS/1 (W2): an oath or an invitation turned down is held against the one who asked, never the seat or the plot's target; REFUSE/4: so is an offer of goods, and its claim names who made it, not the town
 
+  deed_touches:
+    source: >-
+      v19 OWN DEED (card; `proposals/2026-12-27-content-master/05_proposal.md` §2; ED-WR-0121): a deed belongs to whoever did it and is judged by whom it was done to.
+    note: >-
+      BY EVENT KIND: WHO DID IT (`doer`) AND WHOM IT TOUCHED (`touched`), as roles `epistemic._role` reads off the act (`actor`, `to`, `subject`, `of_subject`,
+      `unseated`, `house`, `lord`, `war_target`, `yielder`, `other_party`). WITNESS stamps `Claim.touched` with them: the claim about the doer names whom he
+      touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a
+      row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is
+      his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH
+      A POST GIVEN: no kind already weighed by its victim is one. `duty.declined`, `plot.declined` and every failed work that touches no one have no row.
+      [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]
+    values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
+             duel.yielded, exchange.declined, forgive.failed, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
+             raze.resisted, field.lost, march.declared, survey.failed]
+    rows:
+      tenure.opened:       {by: confer, doer: actor, touched: to, weigh: kindness}
+      body.tended:         {doer: actor, touched: of_subject, weigh: kindness}
+      tenure.revoked:      {doer: actor, touched: unseated, weigh: harm}
+      bond.refused:        {doer: to, touched: actor, weigh: harm}
+      commitment.ended:    {doer: actor, touched: house, weigh: harm, patient: false}
+      tenure.closed:       {by: release, doer: actor, touched: lord, weigh: none, patient: false}
+      bond.formed:         {doer: actor, touched: to, weigh: none, patient: false}
+      war.declared:        {doer: actor, touched: war_target, weigh: none, patient: false}
+      duel.yielded:        {doer: yielder, touched: other_party, weigh: none, patient: false, wrong: false}
+      tend.failed:         {doer: actor, touched: of_subject, weigh: none, wrong: false}
+      exchange.declined:   {doer: actor, touched: to, weigh: none, patient: false, wrong: false}
+      forgive.failed:      {doer: actor, touched: of_subject, weigh: none, wrong: false}
+      stance.moved:        {by: forgive, doer: actor, touched: of_subject, weigh: none, wrong: false}
+      watcher.seen:        {doer: actor, touched: of_subject, weigh: none}
+      conclusion.reached:  {doer: actor, touched: of_subject, weigh: none, wrong: false}
+      revocation.resisted: {doer: actor, touched: of_subject, weigh: none}
+      seize.resisted:      {doer: actor, touched: of_subject, weigh: none}
+      raze.resisted:       {doer: actor, touched: of_subject, weigh: none}
+      field.lost:          {doer: actor, touched: of_subject, weigh: none}
+      march.declared:      {doer: actor, touched: of_subject, weigh: none}
+      survey.failed:       {doer: actor, touched: of_subject, weigh: none, wrong: false}
+
+  contest_marks:
+    source: >-
+      v19 OWN DEED card: losing an argument, a duel, a case or a vote leaves a mark on what the loser thinks of the winner.
+    note: >-
+      BY EVENT KIND: WHO WON AND WHO LOST (`epistemic._role`'s roles). The loser alone is deposited `(winner, bested, True)`, `touched` himself, and
+      `person_q._split_deeds` adds `mark.steps` for each to his regard of the winner; forgiveness lessens it as it does any wrong. It is regard only: a mark is no
+      wrong, so it grounds no dispute. A SITTING IS THE ONE VOTE THE GAME HAS (`determine`): convicted, the accused loses to whoever keeps the case file;
+      dismissed, the keeper loses to the accused. [ASSUMPTION; Jordan to correct: the size, and that a yielded duel is the loser's (a wound already counts
+      against the man who dealt it); revert: delete the row.]
+    values: [argument.won, argument.lost, duel.yielded, matter.determined, matter.dismissed]
+    mark: {steps: -0.5}
+    rows:
+      argument.won:      {winner: actor, loser: to}
+      argument.lost:     {winner: to, loser: actor}
+      duel.yielded:      {winner: other_party, loser: yielder}
+      matter.determined: {winner: filer, loser: subject, when: restrained}
+      matter.dismissed:  {winner: subject, loser: filer}
+
   counterparty_kinds:
     source: >-
       B27.03 (SC_C edit 2, A-38): the deed kinds a sentence's Event emits, whose claim subject is the one the deed was done TO (the convicted, the prisoner) and
@@ -5430,7 +5473,7 @@ rosters:
               plot.laid, plot.joined]    # B21s.04: the two plot kinds, the one of the eight emitted kinds `joins` takes (a mover; neither concludes, OP and SP end no case)
       never: [argument.lost, argument.won, commitment.ended, commitment.made, date.scheduled, duty.declined, duty.probation, duty.refused,
               duty.taken, duty.lapsed, news.told, order.given, residence.changed, stance.moved, travel.moved, travel.ordered,
-              war.declared, person.captured, person.taken, place.surrendered, order.marshaled, siege.pressed, field.drawn]
+              war.declared, person.captured, person.taken, place.surrendered, order.marshaled, siege.pressed, field.drawn, tenure.revoked]
               # B21s.04: the other six of the eight, read by the instrument and no strand's move. [ASSUMPTION; Jordan to correct; revert: move one to `joins`.] ⚠ `war.declared`, `place.surrendered`,
               # `person.captured`, `siege.pressed` and `field.drawn` map only to codes that end a case (OW and XA; SB; CA; WN), so `joins` would put each in `concludes` (`test_strife_kinds.py`'s derivation) and a declaration of war would end a strand, and the realm's era with it
       concludes: [army.arrived, petition.carried, covenant.offered, matter.determined, dispensation.issued,
@@ -6737,6 +6780,7 @@ tables:
         open_case:      -0.5    # carried: opening a case invokes the remit's institution over the matter
         petition:       -0.4    # carried: the channel a subordinate has; using it works the hierarchy
         "deed:petition.ignored": -0.6   # [ASSUMPTION; content; Jordan to correct; revert: delete this cell and its two twins] v12 B25.05 (v14 D-21 (e)): `petition` is the kind's one emitter, so without its own cell the neglect would be judged at the PETITIONER's alignment; the lord who leaves a held petition unanswered asserts his rank over the asker
+        "deed:tenure.revoked": -0.6   # v19 OWN DEED [ASSUMPTION; Jordan to correct; revert: delete this cell and its two twins]: a dismissal, judged as `petition.ignored` is -- what a superior does to the one under him; most of the cast reads it as a wrong
         surveil:         0.3    # carried: watching "without leave" is unauthorized by definition
         destroy_record:  0.4    # carried: defacing what an office's ruling produced
         convene:        -0.4    # derived: a `remit:convene` act that gathers a venue's rung -- the remit-act family `dispatch`/`issue` sit in
@@ -6901,6 +6945,7 @@ tables:
         oblige:         null
         petition:       null
         "deed:petition.ignored": -0.3   # [ASSUMPTION; content; Jordan to correct] as `hierarchical_equal`'s cell: the asker's matter is not heard at all, the opposite of impartial treatment
+        "deed:tenure.revoked": -0.3   # v19 OWN DEED [ASSUMPTION; Jordan to correct; revert: delete this cell and its two twins]: a dismissal, judged as `petition.ignored` is -- what a superior does to the one under him; most of the cast reads it as a wrong
         release:        null
         revoke:         null
         speak:          null
@@ -7072,6 +7117,7 @@ tables:
         establish:      -0.3    # derived: founding a new office-seat -- adding a seat to the world
         petition:        0.3    # derived: the channel a subordinate has
         "deed:petition.ignored": -0.4   # [ASSUMPTION; content; Jordan to correct] as `hierarchical_equal`'s cell: the lord above the asker, not answering him -- without this cell it would read `petition`'s humble +0.3
+        "deed:tenure.revoked": -0.4   # v19 OWN DEED [ASSUMPTION; Jordan to correct; revert: delete this cell and its two twins]: a dismissal, judged as `petition.ignored` is -- what a superior does to the one under him; most of the cast reads it as a wrong
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was -0.2
         # v9 IN-58 (RS-29: RATIFIED as authored cells; the numbers are authored here and revised in
         # the CELL-VALUE AND COSINE PASS) [ASSUMPTION; medium; Jordan to correct]. A `deed:<kind>`
