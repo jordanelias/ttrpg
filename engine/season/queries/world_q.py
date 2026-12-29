@@ -9928,10 +9928,12 @@ def petitions_held(w: World, p: Person) -> tuple:
     a content claim of kind `petition` (WITNESS's delivery, `rosters.yaml: read_to_addressee`) whose addressee list names him, on a Record that still exists,
     and no answer of his since he took it (`_answered`). A man who holds no claim of a petition is stamped nothing. Resolver-side and read-only."""
     out = set()
-    false = doubted(p.ledger)          # a petition he knows is forged asks nothing of him (his own forgery too)
+    false = None                       # a petition he knows is forged asks nothing of him (his own forgery too); read only where a petition is held
     for c in p.ledger:
-        terms = _petition_terms(content_said(c)) if content_kind(c) == PETITION_RECORD_KIND and c.subject not in false else None
-        if terms is not None and w.class_of(terms) is not None and c.subject in w.records and addressed_to(content_said(c), p.id) and not _answered(w, p.ledger, p.id, terms, [c]):   # R08.in/1: a matter the world no longer holds (a man who died since) is no referent
+        terms = _petition_terms(content_said(c)) if content_kind(c) == PETITION_RECORD_KIND else None
+        if terms is not None and false is None:
+            false = doubted(p.ledger)
+        if terms is not None and c.subject not in false and w.class_of(terms) is not None and c.subject in w.records and addressed_to(content_said(c), p.id) and not _answered(w, p.ledger, p.id, terms, [c]):   # R08.in/1: a matter the world no longer holds (a man who died since) is no referent
             out.add(terms)
     return tuple(sorted(out))
 

@@ -3168,7 +3168,7 @@ def confided_outside(claims, said: "Said", hearer: str) -> bool:
 def forgery_spent(p: Person) -> "Callable":
     """`(paper, to) -> bool`: HAS `p` ALREADY MADE THIS LIE -- does a paper they themselves forged say what `paper` says with `to` in the forged key (`rosters.yaml: forged_key`), by their
     own ledger alone (AX-2)? A paper they know to be forged is not asked here: it is never stamped `Paper` (`doubted`, `world_q.questions_for`). What they have forgotten binds them no longer."""
-    mine = {c.subject for c in p.ledger if c.doer == p.id and impeaches(c, c.subject)}
+    mine = doubted([c for c in p.ledger if c.doer == p.id])
     papers = {c.subject: (content_kind(c), content_said(c)) for c in p.ledger if content_kind(c) and c.value is not None}
 
     def lie(kind, said, to=None):

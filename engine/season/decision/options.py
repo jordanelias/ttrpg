@@ -859,10 +859,6 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     against = ops.get(row.counterparty)
                     if against == p.id:
                         continue
-                    if spent is None:
-                        spent = forgery_spent(p)
-                    if spent(subject, against):      # nor the lie on it they have made already
-                        continue
                     if shown_to is None:
                         if hearers is None:
                             hearers = telling_hearers(p.ledger, p.id, fx)
@@ -871,6 +867,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         shown_to = tuple(sorted((h for h in officers.intersection(hearers) if h not in (None, p.id) and h not in gone), key=lambda h: (-regard(p, h, fx), h)))
                     other = next((h for h in shown_to if h != against), None)
                     if other is None or regard(p, against, fx) >= 0:
+                        continue
+                    if spent is None:
+                        spent = forgery_spent(p)
+                    if spent(subject, against):      # nor the lie on it they have made already
                         continue
                     ops = {**ops, SHOWN_KEY: other}
                 # B21b.30: AND AN ACT DONE AGAINST ITS SUBJECT IS NOT ASKED OF THE SUBJECT AS ITS SECOND SIDE. A row whose `regard_sign` is `-1` and whose
@@ -1773,8 +1773,9 @@ def addressed_terms(p: Person, kind: str, tick: int = 0, decay: int = 0) -> tupl
     test), answered through `record_sourced_operands`' `subject` key. The document may stay in its maker's hand: `loop/witness.py` deposits
     its content to an addressee who witnessed the making or was told. Person-side and World-free (AX-2); in the ledger's order, one per document."""
     out = []
-    false = doubted(p.ledger)          # a paper he knows is forged names nothing to him (his own forgery too)
-    for rid in dict.fromkeys(c.subject for c in p.ledger if content_kind(c) == kind and c.subject not in false):
+    rids = dict.fromkeys(c.subject for c in p.ledger if content_kind(c) == kind)
+    false = doubted(p.ledger) if rids else ()     # a paper he knows is forged names nothing to him (his own forgery too)
+    for rid in (r for r in rids if r not in false):
         c = document_read(p, rid, tick, decay)
         if c is not None and content_kind(c) == kind and is_warrant(kind, content_said(c)) and addressed_to(content_said(c), p.id):
             t = _content_answer(c, "subject")
