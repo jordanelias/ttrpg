@@ -3573,6 +3573,19 @@ def believed_holder(p: Person, x: str, at: Optional[int] = None) -> Optional[str
     return None if best is None else best.value
 
 
+#: v19 PLEA: the news that a person was taken into custody, and the news that they were let go
+TAKING_NEWS, RELEASE_NEWS = frozenset(("arrest.made", "person.captured", "person.taken")), "detention.ended"
+
+
+def heard_captive(ledger, who: str) -> bool:
+    """DOES `ledger` SAY `who` IS HELD: the newest claim of a taking of them or of their release is a taking. A taking is claimed about the taker too, so one in a pass where the holder saw `who`
+    doing the deed is not theirs to suffer (`heard_dead`'s rule); news from afar shows no hand and is read as said. World-free."""
+    acting = _seen_index(ledger)[1]
+    news = [c for c in ledger if c.subject == who and (c.predicate == RELEASE_NEWS
+            or c.predicate in TAKING_NEWS and not any(a == who and st in _KIND_STRATA[c.predicate] for a, st in acting.get((c.when, c.lap), ())))]
+    return bool(news) and max(news, key=lambda c: (c.when, c.lap, c.predicate == RELEASE_NEWS)).predicate != RELEASE_NEWS
+
+
 def heard_dead(ledger, who: Optional[str], since: tuple) -> bool:
     """DOES `ledger` SAY `who` DIED, at `since` (a `(when, lap)`) or after: an `exists:Person` claim on him that reads false, or a `person.died` claim about him. A killing is claimed about the
     KILLER too (`deed_doer`), so the `person.died` claim alone does not say he is the one who died where the holder saw `who` strike in that pass, or where the same pass says somebody else is no more
