@@ -7,7 +7,7 @@ from engine.season.data.verbs import VERB_TABLE
 from engine.season.gaps import Unspecified
 
 # the deed each agreed kind names (`04_first_content.md` §3)
-DEEDS = {"carry_word": "tell", "send_grain": "transfer", "mend": "restore", "attend": "move", "muster": "march"}
+DEEDS = {"go": "move", "carry_word": "tell", "send_grain": "transfer", "mend": "restore", "attend": "move", "muster": "march"}
 
 
 def test_every_agreed_order_kind_names_a_deed_the_game_performs_and_one_addressee():

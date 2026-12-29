@@ -4477,6 +4477,7 @@
     },
     "engine/season/order_kinds.yaml": {
       "ids": [
+        "go",
         "carry_word",
         "send_grain",
         "mend",
@@ -4484,6 +4485,15 @@
         "muster"
       ],
       "order_kinds": [
+        {
+          "id": "go",
+          "deed": "move",
+          "args": [
+            "person",
+            "place"
+          ],
+          "obeyed": "travel.moved: the person arrives at the place"
+        },
         {
           "id": "carry_word",
           "deed": "tell",
@@ -4652,7 +4662,8 @@
           "optional": {
             "dispensation": [
               "form",
-              "warrant"
+              "warrant",
+              "order"
             ],
             "case": [
               "offence",

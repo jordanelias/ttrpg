@@ -95,6 +95,7 @@ def test_the_giver_learns_that_the_order_to_go_was_carried_out():
     def arrived_word():
         return [c for c in w.persons[DUKE].ledger if c.subject == MAN and c.predicate == "travel.moved"]
     assert not arrived_word(), "he has not arrived yet"
+    assert w.records["rec:d1"].subject_matter["order"] == "go"      # the paper says what it orders
     d.witness(mint_token(w, WriteClass.INTERIOR), roads_end(w, d))
     assert _place(w, MAN) == TO and arrived_word(), [(c.subject, c.predicate) for c in w.persons[DUKE].ledger]
 
