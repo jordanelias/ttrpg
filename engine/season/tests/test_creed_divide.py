@@ -1,6 +1,8 @@
 """v19 DIVIDED TOWNS: `world_q.creed_divide` on the built realm -- how a town splits between the faith's two creeds, read off its townspeople."""
 from __future__ import annotations
 
+import pytest
+
 from ..boot.realm import build_realm
 from ..queries import world_q
 
@@ -8,7 +10,8 @@ from ..queries import world_q
 def test_a_town_divides_only_where_its_townspeople_stand_on_both_sides():
     w = build_realm(0)
     figures = {t: world_q.creed_divide(w, t) for t, x in w.rungs.items() if x.kind == world_q.HUNGER_KIND}
-    assert sum(1 for f in figures.values() if f > 0) == 10 and all(f in (0.0, 2.0) for f in figures.values())     # even splits; a guard crowd dilutes none
+    # v19 PROVINCES: the ten divided entries of the map stand in five towns. Four split evenly (a guard crowd dilutes none); at S-026 the crowd of its place S-027, all of one creed, makes it two to one.
+    assert {t: f for t, f in figures.items() if f != 0.0} == {"set_s_009": 2.0, "set_s_028": 2.0, "set_s_031": 2.0, "set_s_033": 2.0, "set_s_026": pytest.approx(16 / 9)}
     town = "set_s_009"
     assert figures[town] == 2.0                                                                                    # divided before the creeds are moved, so each 0 below is the move's
     crowds = [p for p in w.persons.values() if p.is_cohort and p.heritage is not None and world_q.settlement_at(w, world_q.residence_of(w)[p.id]) == town]

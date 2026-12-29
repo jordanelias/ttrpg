@@ -148,9 +148,9 @@ def test_two_policies_end_in_different_bands(monkeypatch):
     monkeypatch.setitem(scenarios.SCENARIOS, "field", replace(row, build=manned))
     storm = FS.Policy("storm", march=lambda sight: "storm" if sight.season == 0 else None)
     besiege_then_storm = FS.Policy("besiege_then_storm", march=lambda sight: "besiege" if sight.season == 0 else "storm")
-    # seed 1 for the pair, one stretch a season (the mark above): the storm of season 0 fights a field and the siege of season 0 fights none, and both runs leave persons hurt. At seed 0 the duke who holds
-    # the town has marched off before the army comes up, so both runs open on one empty field.
-    a, b, c = FS.play(1, storm, seasons=1), FS.play(1, besiege_then_storm, seasons=2), FS.play(0, storm, seasons=1)
+    # seed 2 for the pair, one stretch a season (the mark above): the storm of season 0 fights a field and the siege of season 0 fights none, and both runs leave persons hurt. FIXTURE EDIT, NAMED
+    # (v19 PROVINCES): it was seed 1, where the army now does not outnumber the walls (the town is defended by its place's people too) and its siege is refused; at seed 2 it does and the siege is pressed.
+    a, b, c = FS.play(2, storm, seasons=1), FS.play(2, besiege_then_storm, seasons=2), FS.play(0, storm, seasons=1)
     assert a.bands and b.bands and c.bands, "each run drew a field or a siege"
     assert a.bands[0][1:] != b.bands[0][1:], f"season 0 is the policy's alone: storm and besiege drew the same band {a.bands[0]}"
     assert a.bands != b.bands, f"storm and besiege-then-storm ended in the same bands: {a.bands}"

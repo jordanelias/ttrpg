@@ -178,11 +178,17 @@ def test_in34_control_at_the_shipped_rates_nobody_dies_however_old():
     for pid in people:
         old.persons[pid].born = -4000
     assert old.fixtures.get("age_step") == 0 and old.fixtures.get("illness_rate") == 0
+    stocked = {r.id for r in old.rungs.values() if r.kind == world_q.HUNGER_KIND and (r.stores or {}).get("grain")}
     want = [(e.kind, e.id) for e in _matter(base)]
-    got = [(e.kind, e.id) for e in _matter(old)]
+    events = list(_matter(old))
+    got = [(e.kind, e.id) for e in events]
     # WHAT THE FLOOR OBSERVES: that MATTER ran over the realm (stores, weights and bodies across its towns), so `got == want` compares a barrier that did something and not two near-empty lists.
     # FIXTURE EDIT, NAMED (v19 MATERIALS): 100 before the mining towns lost their producing Sites (93 events at the change).
-    assert len(want) >= 80, f"MATTER emitted {len(want)} events on the realm; the comparison is thin"
+    # v19 PROVINCES: seventeen of the settlements are places that keep no store and hold no producing Site of their own (62 events at the change, 94 before), so the count is
+    # stated with its cover: MATTER reported the store of every town that had food in one.
+    assert len(want) >= 53, f"MATTER emitted {len(want)} events on the realm; the comparison is thin"
+    reported = {c.subject for e in events if e.kind == "stores.changed" for c in e.changes}
+    assert len(stocked) == 15 and stocked <= reported, sorted(stocked - reported)
     assert got == want, "the shipped rates moved MATTER's output"
     assert set(old.persons) == set(base.persons)
     assert not [e for e in got if e[0] == "person.died"]
