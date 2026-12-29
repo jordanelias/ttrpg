@@ -5808,13 +5808,15 @@ def tried_before(w: World, p: Person, hearings: tuple) -> tuple:
 
 
 def spoken_to(w: World, matter: str) -> bool:
-    """ED-SC-0105: has a speech on `matter` been made since the day its court opened (a row of `FILING_VERBS`, emitted and not refused)."""
+    """ED-SC-0105: has a speech on `matter` been made since the day its court opened (a row of `FILING_VERBS`, emitted and not refused). A speech of the court's own day is fought just before the
+    ruling and is not logged yet, so the step's own Events are read too (`World.in_hand`)."""
     d = next((w.dates[i["date"]] for i in docketed(w, matter) if "list" in w.dates.get(i.get("date"), {})), None)
     if d is None:
         return False
     opened = (d["due_at"], due_day(d))
     kinds = tuple(k for v in sorted(FILING_VERBS) for k in VERB_TABLE[v].emits)
-    return any((e.emitted_at, e.day or FIRST_DAY) >= opened and any((a := w.acts.get(c)) is not None and a.verb in FILING_VERBS and subject_of(a) == matter for c in e.causes) for _, e in w.log.of_kinds(kinds))
+    said = (*(e for _, e in w.log.of_kinds(kinds)), *(e for held in w.in_hand for e in held if e.kind in kinds))
+    return any((a := w.acts.get(c)) is not None and a.verb in FILING_VERBS and subject_of(a) == matter and ((e.emitted_at, e.day or a.day or FIRST_DAY) >= opened) for e in said for c in e.causes)
 
 
 def _heard_of_court(w: World, pid: str, did: str) -> bool:
