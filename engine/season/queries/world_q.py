@@ -10114,7 +10114,7 @@ OCCASION_TERMS = (
     "party", "restrained", "accused",              # S-R04.c3.02, B32.24, B32.25 (below)
     "tried",                                       # ED-SC-0105: a matter before this bench as a brought case (`tried_before`)
     "suit",                                        # v19 COURT: a matter he brought, or that is about him, at a court of this stretch (`suits_before`)
-    "breach", "due", "errand_at", "mend_at", "duty_at", "muster_at",                   # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
+    "breach", "due", "errand_at", "mend_at", "duty_at", "muster_at", "hold_at",                   # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     "siege")                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
@@ -10856,7 +10856,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     seats = seats_named(w, p, told)      # read once: the `seat` term and `faction_seat`'s source
     writs = writs_addressed(w, p)        # read once: the `writ` term and `Question.issuers`
     errand_rows = _errand_rows(w, p)
-    mustering = musters_due(w, p)      # ORDERS: commanders to be told to muster
+    mustering, holding = musters_due(w, p), holds_due(w, p)      # ORDERS: commanders to be told to muster; men in a besieged town to hold it
     terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
@@ -10903,7 +10903,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              ("estate", estates_named(w, p)),
              # v16 S-R04.c2.01 ([ASSUMPTION; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE MEN A SEAT OF HIS
              # GRANTING `dispatch` MAY ORDER, WHERE HIS OWN LEDGER HOLDS A PLACE IN ITS PURVIEW IN NEED (`errands`), as `Person` -- the occasion `errand`, which `dispatch` answers.
-             ("errand", tuple(dict.fromkeys((*(m for m, r, _ in errand_rows if r), *(m for m, _ in mustering))))),
+             ("errand", tuple(dict.fromkeys((*(m for m, r, _ in errand_rows if r), *(m for m, _ in mustering), *(m for m, _, _ in holding))))),
              # R08.in (S-R08.02 [ASSUMPTION; medium; Jordan to correct; revert: drop this term and the `faction_seat` row]), APPENDED LAST: THE SEATS HE WAS TOLD OF THAT ARE HIS OWN FACTION'S
              # (`faction_seats`), as the class `World.class_of` gives each -- `oblige` forms only on these (`narrows: true`); the id also rides the `seat` term, so `confer` and the rest are unchanged.
              ("faction_seat", faction_seats(w, p, seats)),
@@ -11070,7 +11070,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     brought = tuple(dict.fromkeys(m for _c, ms in suits.values() for m in ms))
     held_terms.append(("suit", tuple((m, MATTER_CLASS) for m in brought)))
     held = tuple(pc for _, pcs in held_terms for pc in pcs)
-    if added or held or ((errand_rows or mustering) and out):
+    if added or held or ((errand_rows or mustering or holding) and out):
         first = added[0] if added else held[0][0]
         head = out[0] if out else Question(f"q:need:{first}", "need", (), first)
         # ORDERS/2: AND, BESIDE A VACANCY, THE PERSONS HE KNOWS OF (OR IS) WHO MAY SIT AT ALL (`state/gate.py::may_sit`: a population holds no seat), named only,
@@ -11083,7 +11083,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
                            + tuple((ERRAND_SEP.join(row), "errand_at") for row in errand_rows)
                            + (tuple((rid, "mend_at") for rid in sorted(worn_known(w, p))) if errand_rows else ())
                            + tuple((ERRAND_SEP.join(row), "duty_at") for row in (duties_due(w, p) if errand_rows else ()))
-                           + tuple((ERRAND_SEP.join(row), "muster_at") for row in mustering), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
+                           + tuple((ERRAND_SEP.join(row), "muster_at") for row in mustering) + tuple((ERRAND_SEP.join(row), "hold_at") for row in holding), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
         out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
     # ARE ABOUT (`leads_named`), as the occasion `lead`, NAMED ONLY: no classed referent is added, so formation is untouched and only the occasion's worth reads it. Rides the question
@@ -13576,6 +13576,24 @@ def duties_due(w: World, p: Person) -> tuple:
     """ORDERS: `(man, place, "attend")` for the errands that call a man to a sitting (`_attend_rows`), for the order's deed."""
     seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts]
     return tuple((m, v, "attend") for m, v, _ in _attend_rows(w, p, seats))
+
+
+def holds_due(w: World, p: Person) -> tuple:
+    """ORDERS: `(man, town, seat)` for each man a seat of `p`'s commands who stands in a town in its purview that he has heard is under siege, and has no unanswered order to hold it. Resolver-side and read-only."""
+    heard = {c.subject for c in p.ledger}
+    sieged = {t for b in besiegers(w) for t in towns_shut_by(w, subject_of(b.under_way.act)) if t in heard or b.id in heard}
+    if not sieged:
+        return ()
+    answered = {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS}
+    standing = {(rec.subject_matter.get("to"), rec.subject_matter.get("at")) for rid, rec in w.records.items()
+                if rec.kind == "dispensation" and rec.subject_matter.get("order") == "hold" and rid not in answered and issuer_of(w, rid) == p.id}
+    out = []
+    for s in [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts]:
+        for man in commanded_read(p, s):
+            town = place_of(w, man) if man in w.persons else None
+            if man != p.id and town in sieged and commands(w, p.id, s, man) and purview_reaches(w, w.offices[s], town) and ((man,), town) not in standing and (man, town) not in standing:
+                out.append((man, town, s))
+    return tuple(sorted(out))
 
 
 def musters_due(w: World, p: Person) -> tuple:

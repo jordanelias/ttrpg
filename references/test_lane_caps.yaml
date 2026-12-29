@@ -10,9 +10,9 @@ lanes:
     base: 3848
     warrants:
       - batch: v19 ORDERS (2026-12-29)
-        added: 4
+        added: 5
         behaviour: >-
-          the one who sends a man learns that he came, not only that he said he would; a besieged town calls for the man who holds its army; a sitting heard of calls for a man
+          the one who sends a man learns that he came, not only that he said he would; a besieged town calls for the man who holds its army; a sitting heard of calls for a man; a man told to hold a besieged town is seen there a season on
       - batch: v19 DECREES (2026-12-28)
         added: 1
         behaviour: >-

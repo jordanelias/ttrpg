@@ -110,6 +110,7 @@ require_member(DELIVERY_CHANNEL, WITNESS_CHANNELS, f"delivery channel {DELIVERY_
                "rosters.yaml -- witness_channels", law="v12 B25.05 -- a sent document's delivery takes a channel's source; a name the roster does not carry is unsourced")
 
 ORDER_DEEDS = {"site.restored": "mend", "army.recruited": "muster"}       # ORDERS: the deeds an order is judged by, and its kind
+ORDER_HELD = "order.held"       # ORDERS: the claim of a `hold` obeyed, read a season on (no Event: nothing happened)
 ORDER_ARRIVED = "travel.moved"     # ORDERS: the arrival an order `go` (and a `comply` that sends) is judged by, the Event `move` writes on the day he comes
 
 
@@ -1832,6 +1833,16 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 continue
             _deposit(p, Claim(H(w.world_seed, w.tick, p.id, f"silent:{e.id}:{c.subject}"), p.id, c.subject, COMPLIANCE_WITHHELD, True, w.tick,
                               CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
+    # ORDERS `hold`: A SEASON ON, THE MAN TOLD TO HOLD A PLACE IS STILL SEEN THERE, and who sent him learns it. Once per writ. A man gone by then is told of by nothing here (lapse is the second landing).
+    for rid, rec in sorted(w.records.items()):
+        if rec.kind != "dispensation" or rec.subject_matter.get("order") != "hold" or (made := world_q.made_at(w, rid)) is None or made >= w.tick:
+            continue
+        issuer, man = world_q.issuer_of(w, rid), rec.subject_matter.get("to")
+        man = man[0] if isinstance(man, (list, tuple)) else man
+        p = w.persons.get(issuer)
+        if p is None or man not in w.persons or world_q.place_of(w, man) != rec.subject_matter.get("at") or any(x.subject == rid and x.predicate == ORDER_HELD for x in p.ledger):
+            continue
+        _deposit(p, Claim(H(w.world_seed, w.tick, p.id, f"held:{rid}"), p.id, rid, ORDER_HELD, True, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own"), w.first_event_naming(rid))
     w._in_parallel_map = False
     # v17 M.D2: A LETTER THAT FOUND NOBODY CAME BACK. Its writer learns of the one it was for that it lapsed, as one knows by a paper's business; of what became of him they are told only that he has died.
     for writer, e, sought, day in post.lapsed:

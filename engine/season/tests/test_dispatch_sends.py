@@ -238,6 +238,34 @@ def test_a_town_under_siege_calls_his_commanders_to_muster():
     assert [e.kind for e in out] == ["army.recruited"], [e.kind for e in out]
     assert any(c.predicate == "army.recruited" for c in w.persons[KING].ledger), [(c.subject, c.predicate) for c in w.persons[KING].ledger][-6:]
 
+def test_a_man_in_a_besieged_town_is_told_to_hold_it_and_a_season_on_is_seen_there():
+    """ORDERS `hold`: a commanded man already in a town the King has heard is besieged is offered the order to stay; a season on, still there, the King learns it; a man gone by then tells him nothing."""
+    from ..decision import opening_set
+    from ..state.carriers import View
+    from .test_besieging import CROWN_TOWN, DUCHESS, DUCHESS_SEAT, KING, KING_SEAT, _besiege, _world as war
+    MARSHAL = "p_npc_070"
+    w, d = war()
+    w.rungs[w.offices[DUCHESS_SEAT].rung].stores["grain"] = 100000
+    assert "siege.pressed" in _besiege(w, d, DUCHESS, DUCHESS_SEAT, CROWN_TOWN)
+    for t in w.persons[MARSHAL].tenures:
+        if t.live and t.kind in ("contain", "reside"):
+            t.object = CROWN_TOWN
+    w.discard_caches()
+    king = w.persons[KING]
+    assert (MARSHAL, CROWN_TOWN) in [r[:2] for r in world_q.holds_due(w, king)]
+    got = [c.operands for q in world_q.questions_for(w, king) for c in opening_set(king, View(KING, [], w.fixtures.get("view_k"), q), q, w.fixtures)
+           if c.verb == "dispatch" and c.subject == MARSHAL and c.operands.get("deed") == "hold"]
+    assert got and all(o["dest"] == CROWN_TOWN for o in got), got
+    _witnessed(w, d, _resolve(w, d, Act(id="ho1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": MARSHAL, "dest": CROWN_TOWN, "deed": "hold"})))
+    assert w.records["rec:ho1"].subject_matter["order"] == "hold"
+    held = lambda: any(c.subject == "rec:ho1" and c.predicate == "order.held" for c in w.persons[KING].ledger)
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert not held(), "the season it was given"
+    w.tick += 1
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert held()
+
+
 def test_a_sitting_he_has_heard_of_calls_for_his_man():
     """ORDERS `attend`: a court to come at a place in the seat's purview, that the Duke has heard of, is an errand for a man it has not called: the order names the venue and says `attend`."""
     from ..queries.world_q import SCHEDULED_KIND
