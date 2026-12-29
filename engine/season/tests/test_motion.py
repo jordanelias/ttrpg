@@ -141,7 +141,7 @@ def test_a_motion_carried_on_its_day_lets_the_superior_strip_the_post_with_no_dr
     assert heard == (HOLDER, SEAT), "the news never reached the man who may strip him"
     assert any(c.verb == "revoke" and c.subject == SEAT for q in Q.questions_for(w, w.persons[SUPERIOR]) for c in _formed(w, SUPERIOR, q))
     _, out = _fold(w, revoke("a_strip"))
-    assert drawn == ["a_control"] and [e.kind for e in out] == ["tenure.closed"] and Q.motion_record(w, SEAT, HOLDER) is None
+    assert drawn == ["a_control"] and [e.kind for e in out] == ["tenure.closed", "tenure.revoked"] and Q.motion_record(w, SEAT, HOLDER) is None
 
 
 def test_a_motion_outnumbered_by_the_sworn_fails_and_the_holder_knows_them():
@@ -242,7 +242,7 @@ def test_each_vote_is_a_named_deed_that_reaches_the_king_and_a_carried_motion_le
     heard = {c.subject for c in w.persons[king].ledger if c.predicate == "vote.for"}
     assert heard & voters, "who voted never reached the man it was against"
     assert any(c.verb == "revoke" and c.subject == CROWN for q in Q.questions_for(w, w.persons[confessor]) for c in _formed(w, confessor, q))
-    assert [e.kind for e in _strip(w, confessor, "a_strip")[1]] == ["tenure.closed"] and drawn == []
+    assert [e.kind for e in _strip(w, confessor, "a_strip")[1]] == ["tenure.closed", "tenure.revoked"] and drawn == []
     assert {t.object for t in w.seat_holds(king)} == seats - {CROWN} and seats - {CROWN} and king in w.persons
 
 

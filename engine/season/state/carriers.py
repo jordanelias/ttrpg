@@ -418,6 +418,10 @@ class Claim:
     # the holder's own id on his own act's deposits. KEYWORD-ONLY, default `None`: every other
     # construction (told copies, tests, fixtures) is untouched.
     doer: Optional[str] = field(default=None, kw_only=True)
+    # `touched` (v19 OWN DEED) -- WHOM THE DEED THIS CLAIM RECORDS TOUCHED (a person, a house, a seat), where `rosters.yaml: deed_touches` says the act touches
+    # someone; `None` otherwise. `subject` is whoever DID it, except where `touched == subject`: the claim then says it was done TO him and is nobody's deed of
+    # his. A claim of predicate `bested` (`contest_marks`) is the loser's own: `subject` won, `touched` lost. Stamped by WITNESS, carried by a telling. KEYWORD-ONLY.
+    touched: Optional[str] = field(default=None, kw_only=True)
 
     @property
     def teller(self) -> Optional[str]:
@@ -460,6 +464,7 @@ class Said(NamedTuple):
     confidence: int
     chain: tuple = ()
     pairing: Any = None
+    touched: Any = None      # v19 OWN DEED: `Claim.touched`, passed on with the deed it belongs to
 
 
 

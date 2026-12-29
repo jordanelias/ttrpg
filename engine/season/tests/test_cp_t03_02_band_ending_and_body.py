@@ -186,7 +186,7 @@ BYSTANDER = "p_other"      # `tiny_world`: at the hearth with both, so he witnes
 def _dispute(w, holder, referent) -> bool:
     fx = w.fixtures
     return PQ.holds_dispute(w.persons[holder], referent, fx.get("scar_weight_shift"), fx.get("sworn_bond"),
-                            fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"))
+                            fx.get("scar_hold"), fx.get("scar_primary_mass"))
 
 
 def test_a_blow_that_wrote_nothing_is_held_against_its_doer():

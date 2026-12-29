@@ -2389,9 +2389,9 @@ verbs:
       Failure:      []
     writes_note: "B21.69: `Tenure.payload` is the grant a `keeps` act re-stamps to the acts kept (`loop/effects_governance.py::_eff_revoke`), the holder staying seated, nothing closed and no disposal charged. DEGREE-KEYED since B21.14 (edit 6): Overwhelming and Success unseat the holder and charge the ruled disposal (`Tenure.since`, the ban's opening; `disposal_note`); Partial unseats him WITHOUT it (`loop/effects_governance.py::_eff_revoke`: a Partial is an unseating short of a completed revocation, so the ruled cost is not charged) [ASSUMPTION; medium; Jordan to correct -- basis: R4 §2 (BYZ_E conflict) takes BIND_C's Partial; revert: one clause in `_eff_revoke` and `Tenure.since` at Partial]; Failure writes nothing, so the holder keeps his seat."
     emits:
-      Overwhelming: ["tenure.closed"]
-      Success:      ["tenure.closed"]
-      Partial:      ["tenure.closed"]
+      Overwhelming: ["tenure.closed", "tenure.revoked"]
+      Success:      ["tenure.closed", "tenure.revoked"]
+      Partial:      ["tenure.closed", "tenure.revoked"]
       Failure:      ["revocation.resisted"]
     emits_note: "B21.14 (edit 6, edit 8a; A-81, C3-C11): `revocation.resisted` is the Failure band's kind, emitted by this row alone (`KIND_VERB`, derived): the holder withstood it. Deposited at WITNESS as any Event (`epistemic.py::_ch_reach` carries it: `event_reach: from_stratum`, the seat's body and the holder among them), so a withstood revocation is a remembered deed and a lasting grievance."
     emits_on_refusal:
