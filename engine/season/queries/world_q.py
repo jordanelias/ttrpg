@@ -9940,6 +9940,21 @@ def petitions_unmet(w: World, p: Person) -> tuple:
     return tuple(sorted(rid for rid in {c.subject for c in p.ledger if c.subject in w.records} if grievance_unmet(w, p.id, rid) is not None))
 
 
+def shut_heard(w: World, p: Person) -> tuple:
+    """WHAT A LORD SEES OF THE TOWNS THAT WILL NOT ANSWER HIM (v19 RISING): `(town, asks, when)` for each town of the faction he holds that he has HEARD rose (a claim of the petition it refused
+    him over, or of its riot) and is risen still; `asks` is what that petition asked, `()` where he has heard of the riot alone. Sorted by town."""
+    faction = faction_holding(w, p.id)
+    heard: dict = {}
+    for c in sorted((c for c in p.ledger if c.predicate in (TOWN_REFUSED, RIOT_MADE)), key=lambda c: (c.when, c.lap)):
+        rec = w.records.get(c.subject)
+        petition = rec is not None and rec.kind == PETITION_RECORD_KIND
+        town = settlement_at(w, _petition_terms(rec.subject_matter) if petition else c.subject)
+        if town is None or holder_faction_of(w, town) != faction or not risen(w, town):
+            continue
+        heard[town] = (town, tuple((rec.subject_matter or {}).get("asks") or ()) if petition else heard.get(town, (town, (), 0))[1], c.when)
+    return tuple(heard[t] for t in sorted(heard)) if faction is not None else ()
+
+
 def has_asked_and_not_risen(w: World, p: Person, here: str) -> bool:
     """v19 OWN HUNGER (RISING, part 1): A CROWD ASKS BEFORE IT RIOTS, AND RISES ONCE FOR EACH HUNGER. Over the hunger now standing in its town (`hunger_since`): a petition
     of its own about `here` still unanswered (`petition_ignored_by`), or refused (v19 PLEA), has stood a season, and it has not risen since the hunger began, won, put down or

@@ -30,6 +30,7 @@ def test_a_town_asks_is_refused_and_refuses_and_its_lord_is_shut_out_until_they_
     kinds = _run(w, d, Act(id="rise", actor=pid, verb="evade / defy", payload=dict(mine.operands)))
     assert "town.refused" in kinds, kinds
     assert W.risen(w, town) and W.petitions_unmet(w, w.persons[pid]) == (), "one rising for a grievance"
+    assert [(t, a[:1]) for t, a, _ in W.shut_heard(w, w.persons[lord])] == [(town, tuple(w.records["pet0"].subject_matter["asks"][:1]))], "the lord sees the town and what it asked"
     assert W.shut_to(w, town, faction), "the lord's army lives there: soldiers at home hold nothing against their own people"
     held = [c for c in w.persons if w.persons[c].is_cohort and W.settlement_at(w, W.containing_rung_of(w.persons[c])) == town]
     seats = [t.object for t in w.persons[lord].tenures if t.kind == "hold" and t.object in w.offices]

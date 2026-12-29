@@ -4822,6 +4822,9 @@
             "duel.yielded": "settlement",
             "card.spread": "territory",
             "card.spell": "territory",
+            "town.refused": "realm",
+            "riot.made": "realm",
+            "riot.put_down": "realm",
             "duty.lapsed": "realm",
             "from_strife": "settlement",
             "matter.docketed": "realm"
