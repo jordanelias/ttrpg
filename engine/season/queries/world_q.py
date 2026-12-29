@@ -8979,8 +8979,8 @@ def _due_place(rec, clause) -> Optional[str]:
 def _deed_done(w: World, pid, kind: str, target: str, lo: int, hi) -> bool:
     """IS THERE A MATCHING DEED (COL_A edit 5): an Event of `kind`, emitted in `[lo, hi)`, whose causing act's actor is `pid` and whose act names `target` among its
     operands (an act's place is one of its operands -- `transfer`'s `to`, a `found`'s `at` -- so no verb is named here)."""
-    for e in w.log:
-        if e.kind != kind or e.emitted_at < lo or (hi is not None and e.emitted_at >= hi):
+    for _i, e in w.log.of_kinds((kind,)):      # the log's index by kind: no pass over the Events of other kinds
+        if e.emitted_at < lo or (hi is not None and e.emitted_at >= hi):
             continue
         act = causing_act(w, e)
         if act is not None and act.actor == pid and target in (act.payload or {}).values():
