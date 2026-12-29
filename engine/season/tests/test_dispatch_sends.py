@@ -12,7 +12,7 @@ from ..data.matrix import WriteClass
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
-from ..state.carriers import Act, Tenure
+from ..state.carriers import Act, Claim, Tenure
 from ..state.gate import may_muster
 from ..harness.scenarios import roads_end
 from .test_in10_record_operands import _resolve
@@ -225,3 +225,24 @@ def test_a_town_under_siege_calls_for_the_man_who_holds_its_army():
     _answer(w, d, "comply", "rec:mu1", who=DUCHESS)
     d.witness(mint_token(w, WriteClass.INTERIOR), roads_end(w, d))
     assert _place(w, DUCHESS) == HAF_TOWN and any(c.subject == DUCHESS and c.predicate == "travel.moved" for c in w.persons[KING].ledger)
+
+
+def test_a_sitting_he_has_heard_of_calls_for_his_man():
+    """ORDERS `attend`: a court to come at a place in the seat's purview, that the Duke has heard of, is an errand for a man it has not called: the order names the venue and says `attend`."""
+    from ..queries.world_q import SCHEDULED_KIND
+    from ..decision import opening_set
+    from ..state.carriers import View
+    w, d = _world()
+    lord = w.persons[DUKE]
+    lord.ledger.append(Claim("c_oath_seen", DUKE, MAN, person_q.DUTY_TAKEN, True, 0, "firsthand", 100, "own"))
+    w.dates["court1"] = {"venue": TO, "due_at": w.tick + 1, "called": ()}
+    assert world_q.duties_due(w, lord) == (), "CONTROL: a court he has not heard of"
+    lord.ledger.append(Claim("c_court", DUKE, "court1", SCHEDULED_KIND, True, 0, "firsthand", 100, "own"))
+    assert (MAN, TO, "attend") in world_q.duties_due(w, lord)
+    q = world_q.questions_for(w, lord)[0]
+    got = [c.operands for c in opening_set(lord, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "dispatch" and c.subject == MAN]
+    assert got and all(o.get("deed") == "attend" and o.get("dest") == TO for o in got), got
+    w.dates["court1"]["called"] = (MAN,)
+    assert world_q.duties_due(w, lord) == (), "a man already called is not ordered"
+
+

@@ -10114,7 +10114,7 @@ OCCASION_TERMS = (
     "party", "restrained", "accused",              # S-R04.c3.02, B32.24, B32.25 (below)
     "tried",                                       # ED-SC-0105: a matter before this bench as a brought case (`tried_before`)
     "suit",                                        # v19 COURT: a matter he brought, or that is about him, at a court of this stretch (`suits_before`)
-    "breach", "due", "errand_at", "mend_at", "muster_at",                   # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
+    "breach", "due", "errand_at", "mend_at", "duty_at",                   # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     "siege")                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
@@ -11081,7 +11081,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
                            + tuple((m, "tried") for m in tried_before(w, p, hearings))
                            + tuple((ERRAND_SEP.join(row), "errand_at") for row in errand_rows)
                            + (tuple((rid, "mend_at") for rid in sorted(worn_known(w, p))) if errand_rows else ())
-                           + tuple((ERRAND_SEP.join(row), "muster_at") for row in (musters_due(w, p) if errand_rows else ())), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
+                           + tuple((ERRAND_SEP.join(row), "duty_at") for row in (duties_due(w, p) if errand_rows else ())), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
         out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
     # ARE ABOUT (`leads_named`), as the occasion `lead`, NAMED ONLY: no classed referent is added, so formation is untouched and only the occasion's worth reads it. Rides the question
@@ -13551,10 +13551,25 @@ def _muster_rows(w: World, p: Person, seats: list) -> list:
     return out
 
 
-def musters_due(w: World, p: Person) -> tuple:
-    """ORDERS: `(man, town)` for the errands that call a man's army (`_muster_rows`), for the order's deed."""
+def _attend_rows(w: World, p: Person, seats: list) -> list:
+    """ORDERS: `(man, venue, seat)` for each court or sitting to come that `p` has heard of, at a venue in a seat's purview, and each man the seat commands and he reads as commanded who is not there and has not been
+    called to it. Resolver-side and read-only."""
+    now = opening(w)
+    dates = [(did, d) for did, d in sorted(w.dates.items()) if d.get("venue") and not d.get("closed") and (d["due_at"], due_day(d)) >= now and any(tells_of_sitting(w, c, did) for c in p.ledger)]
+    if not dates:
+        return []
+    out = []
+    for s in seats:
+        men = [x for x in commanded_read(p, s) if x != p.id and x in w.persons and commands(w, p.id, s, x)]
+        out += [(x, d["venue"], s) for _, d in dates if purview_reaches(w, w.offices[s], d["venue"]) and not arrival_only(w, d["venue"])
+                for x in men if x not in d.get("called", ()) and place_of(w, x) != d["venue"]]
+    return out
+
+
+def duties_due(w: World, p: Person) -> tuple:
+    """ORDERS: `(man, place, deed)` for the errands that call a man's army or call him to a sitting (`_muster_rows`, `_attend_rows`), for the order's deed; a siege before a sitting."""
     seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts]
-    return tuple((m, t) for m, t, _ in _muster_rows(w, p, seats))
+    return tuple((m, t, "muster") for m, t, _ in _muster_rows(w, p, seats)) + tuple((m, v, "attend") for m, v, _ in _attend_rows(w, p, seats))
 
 
 def _errand_rows(w: World, p: Person) -> tuple:
@@ -13577,7 +13592,7 @@ def _errand_rows(w: World, p: Person) -> tuple:
         return ()
     hungry, worn = places_wanting(w, p), worn_known(w, p)
     needy = tuple(sorted({*places_in_need(w, p), *worn}))
-    muster = _muster_rows(w, p, seats)      # ORDERS: a town of his under siege calls for the man who holds its army
+    muster = _muster_rows(w, p, seats) + _attend_rows(w, p, seats)      # ORDERS: a town under siege calls for who holds its army; a sitting of his, for his men
     if not needy and not muster:
         return ()
     out: set = set()
