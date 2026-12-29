@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import itertools
 from typing import Any, Callable, Optional
-from ..data.content import gravity
+from ..data.content import gravity, untried
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import order_kinds
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
@@ -35,7 +35,7 @@ from ..data.requires import (
     NEED_PREDICATE, SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT,
+    AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
@@ -647,6 +647,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         utters = mints_what_it_says(row)     # B25.06: a row that mints what it says carries a mood (below)
         # v17 OFFER/2: A ROW WHOSE CONJUNCT IS NAMED `charge` (`open_case`) CHARGES A WRONG: what he holds behind his dispute with the man, not the newest claim about him.
         charges = CHARGE_CONJUNCT in (getattr(row.requires_typed, "names", ()) or ())
+        # v19 SENTENCE: NOR A CASE NO COURT OF HIS WOULD SENTENCE -- the offences every seat he would file through has no sentence for (a Church seat and a false identity).
+        hopeless = frozenset.intersection(*(untried(AUTHORITY_BY_FACTION.get(org_faction("seat", s))) for s in seats)) if charges and seats else frozenset()
         asks = KIND_VERB.get(ASKED_KIND) == verb     # B25.14: the row whose band asks (`ASKED_KIND`, read off the table's derived map) carries its topic (below)
         opposes_subject = subject_is_opponent(row)
         cites_of = verb in FILING_VERBS and CITES_KEY in CHOICE_SOURCED.get(verb, ())      # B24.27: a filing verb whose choice line names `cites` forms a citing variant
@@ -949,7 +951,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             wronged = {(c.subject, c.predicate, c.value) for c in p.ledger if c.id in grounds}
                             # v17 CRT-1: ONLY A WRONG THE FOLD WILL TRY -- `charge_offence`, asked person-side of the same ledger, so no judge spends a scene on a charge refused as no offence.
                             charged = [(c, offence) for c in p.ledger if (c.subject, c.predicate, c.value) in wronged
-                                       for admitted, offence in (charge_offence(p.ledger, entity, cited_said(c)),) if admitted]
+                                       for admitted, offence in (charge_offence(p.ledger, entity, cited_said(c)),) if admitted and offence not in hopeless]
                             newest = max(charged, key=lambda x: (-gravity(x[1]), x[0].when, x[0].lap), default=(None,))[0]      # the gravest wrong held, newest of equals
                             # the `seen` claims pair a hand with a deed, and so does the holder's own `struck_by` (`person_q.deed_doer`); a paper's content pairs a refusal of it with its addressee
                             heard = [c for c in p.ledger if c is newest or c.predicate == SEEN_PREDICATE or (c.predicate == HAND_PREDICATE and not c.chain)

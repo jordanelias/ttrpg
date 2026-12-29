@@ -199,3 +199,18 @@ def test_a_seat_a_bench_gives_is_no_sentence():
         e = Event(f"e_{kind}", kind, [apparatus_receipt(w, "t_given", "Tenure", "Office", "hold")], ["ROOT"], w.tick)
         subjects = claim_subjects(w, e, "per_change", anchor=DUKE)
         assert "off_dicastery" in subjects and (PARTY in subjects) is named, (kind, subjects)
+
+
+def test_a_seat_is_offered_no_case_its_court_has_no_sentence_for():
+    """A Church seat holding a false identity is offered no case on it: the list gives the church none. CONTROL: a forgery it does sentence is offered."""
+    for kind, offered in (("cover.assumed", False), ("record.forged", True)):
+        w, d = _world()
+        w.offices["off_confessor"] = w.offices["off_duke"]       # a seat the roster knows as the Church's: formation reads the roster, not the world
+        duke, fx = w.persons[DUKE], w.fixtures
+        edge, = [t for t in duke.tenures if t.kind == "hold" and t.live]
+        edge.object = "off_confessor"
+        duke.pursuits = {"stability": 1.0, "justice": 1.0}
+        _holds(w, DUKE, PARTY, kind)
+        q = Question("q:charge", "need", (PARTY,), PARTY, classes=((PARTY, "Accusable"),))
+        said = [c.operands["said"].predicate for c in opening_set(duke, View(duke.id, [], fx.get("view_k"), q), q, fx) if c.verb == "open_case"]
+        assert bool(said) is offered, (kind, said)
