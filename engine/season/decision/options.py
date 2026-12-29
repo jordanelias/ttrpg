@@ -80,10 +80,9 @@ _DISPOSAL_KINDS = frozenset(DISPOSAL_EVENTS.values())
 
 CITABLE_OCCASION = "citable"     # `world_q.OCCASION_TERMS`: the claims and papers a speech on the matter could file
 _ERRAND_VERBS = frozenset(OCCASION_ANSWERS.get("errand", {}).get("answered_by", ()))      # the verbs an errand is answered by (`rosters.yaml: occasion_answers`)
-_ERRAND_ORDER = "send_grain"       # v17 OFFER/4 (F11): the deed of an errand for a place known short of grain, a kind of `order_kinds.yaml`
 _MEND_ORDER = "mend"               # v19 FIELDS: and for a place whose harbour he knows was damaged; the other three have no producer here
-if not {_ERRAND_ORDER, _MEND_ORDER} <= {o.id for o in order_kinds()}:
-    raise Unspecified(f"`order_kinds.yaml` has no {_ERRAND_ORDER!r} or no {_MEND_ORDER!r}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
+if _MEND_ORDER not in {o.id for o in order_kinds()}:
+    raise Unspecified(f"`order_kinds.yaml` has no {_MEND_ORDER!r}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
 CHARGE_CONJUNCT = "charge"       # the `requires_typed` conjunct name (`verb_table.yaml`) whose `said` is the wrong he holds, not the newest thing about the man
 
 
@@ -177,11 +176,10 @@ def _asked_again(p: Person, records: list) -> frozenset:
 
 
 def _errand_order(p: Person, ops: dict, place: "str | None", worn: frozenset) -> dict:
-    """An errand's operands: the place, and the order's deed where what he knows the place to lack is grain, else to mend where he knows its harbour was damaged (another lack, or a man's home, names none)."""
+    """An errand's operands: the place, and the order's deed: to mend where he knows its harbour was damaged, else none (he is sent there). No order sends food to feed a town (ED-SE-0097)."""
     if place is None:
         return ops
-    short = _from_shortfall_about(p, place, "amount", only="grain") is not None or _newest_stores(p, place).get("grain") == 0
-    deed = _ERRAND_ORDER if short else _MEND_ORDER if place in worn else None
+    deed = _MEND_ORDER if place in worn else None
     return {**ops, "dest": place, "deed": deed} if deed else {**ops, "dest": place}
 
 

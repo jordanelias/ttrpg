@@ -4479,7 +4479,6 @@
       "ids": [
         "go",
         "carry_word",
-        "send_grain",
         "mend",
         "attend",
         "muster"
@@ -4503,17 +4502,6 @@
             "recipient"
           ],
           "obeyed": "news.told: the recipient holds the message"
-        },
-        {
-          "id": "send_grain",
-          "deed": "transfer",
-          "args": [
-            "person",
-            "from",
-            "to",
-            "amount"
-          ],
-          "obeyed": "the amount of grain that moved by transfer.made, from the one store to the other, reaches the amount asked"
         },
         {
           "id": "mend",

@@ -166,7 +166,7 @@ def test_a_need_he_has_heard_of_in_his_purview_is_the_errand_dispatch_answers():
     assert sent, "the errand's man is offered the order"
     assert all((occasion_of(duke, c, q, w.fixtures) or ())[:2] == (MAN, "errand") for c in sent), "the order answers the errand"
     assert all(c.operands.get("dest") == "Hh" for c in sent), "v17 OFFER/4: the order names the place in need"
-    assert all(c.operands.get("deed") == "send_grain" for c in sent), "and its deed"
+    assert all("deed" not in c.operands for c in sent), "a lack of grain sends him there, never a load of food (ED-SE-0097)"
     # ... and while that order stands unanswered the pair is not offered again; whoever complies is found there.
     salted = _world()[0]
     lord = salted.persons[DUKE]
@@ -176,7 +176,7 @@ def test_a_need_he_has_heard_of_in_his_purview_is_the_errand_dispatch_answers():
     salt = [c for c in opening_set(lord, View(DUKE, [], salted.fixtures.get("view_k"), sq), sq, salted.fixtures) if c.verb == "dispatch" and c.subject == MAN]
     assert salt and all(c.operands.get("dest") == "Hh" and "deed" not in c.operands for c in salt), "a lack of salt orders no grain"
     d = SeasonDriver(w)
-    _dispatch(w, d, **{k: sent[0].operands[k] for k in ("dest", "deed")})          # the offered order, as offered
+    _dispatch(w, d, dest=sent[0].operands["dest"])          # the offered order, as offered
     assert world_q.errands(w, duke) == (), "the same pair is not ordered twice while the first stands"
     def offered():
         return [c for q in world_q.questions_for(w, duke) for c in opening_set(duke, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "dispatch" and c.subject == MAN]
