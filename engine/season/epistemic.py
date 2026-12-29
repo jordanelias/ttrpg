@@ -47,7 +47,7 @@ from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, UNANNOUNCED_KINDS, TAKEN_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
-from .data.verbs import MOTION_FAILED_KIND, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
+from .data.verbs import MOTION_FAILED_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named
@@ -880,6 +880,9 @@ def told_of(w: "World", e) -> frozenset:
         out = _lords_of(w, place, e.emitted_at, act.actor)
         if e.kind in ("field.unopposed", "army.arrived", "field.won") and act.via is not None and world_q.field_defender(w, act.via, place) is None:
             out = set()      # a march by leave, or onto the marcher's own side (a relief too), takes nothing
+    elif e.kind in VOTE_KINDS:      # v19 MOTION: each vote is told to the one it was against, wherever they are
+        act, dead = causing_act(w, e), set()
+        out = {act.sent_to}
     else:
         return frozenset()
     return frozenset(p for p in out - dead if p in w.persons and not w.persons[p].is_cohort)

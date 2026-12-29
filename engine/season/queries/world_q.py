@@ -9729,7 +9729,8 @@ def motion_open(w: World, p: Person, holder: str, now: tuple) -> Optional[tuple]
     if p.is_cohort or motion_stands(w, holder, now) or any(motion_record(w, t.object, holder) in w.records for t in w.seat_holds(holder)) or any(
             d.get("caller") == p.id and d.get("failed") is not None and w.tick - d["failed"] <= 1 for d in w.dates.values()):
         return None
-    plot = plot_joined(w, p, holder)
+    live = sorted((q for t in p.tenures if t.kind == "commit" and t.live and plot_live(w, q := w.propositions.get(t.object)) and q.subject == holder), key=lambda q: q.id)
+    plot = next((q for q in live if plot_ripe(w, q)), live[0] if live else None)      # of several against one man, the one that outnumbers: the offer and the day name the same
     seat = account_seat(w, holder)
     if seat is not None and w.offices[seat].rung is not None and may_call_to_account(w, p, holder) and someone_may_strip(w, seat, holder):
         return seat, plot.id if plot else None
@@ -9806,6 +9807,20 @@ def motions_to_act_on(w: World, p: Person, told: frozenset) -> tuple:
     return tuple(out)
 
 
+def may_plot_against(w: World, p: Person, holder: str) -> bool:
+    """v19 MOTION: COULD `p` BE OFFERED A PLOT AGAINST `holder` -- their own plot's target, or, holding none, a man they are in no plot against, with a post `p` believes
+    theirs that can be taken, and the post `_eff_conspire` would name (`target_seat`) not plotted for before. The one owner, asked wherever `Target` is stamped."""
+    man = w.persons.get(holder)
+    if man is None or man.is_cohort or holder == p.id or p.is_cohort:
+        return False
+    mine = plot_held(w, p)
+    if mine is not None:
+        return mine.subject == holder
+    aim = target_seat(w, holder)
+    return (aim is not None and plot_joined(w, p, holder) is None and plot_id(p.id, aim, holder) not in w.propositions
+            and any(holder in holders_named(p.ledger, s) and someone_may_strip(w, s, holder) for s in w.offices))
+
+
 def plot_targets(w: World, p: Person) -> tuple:
     """THE SEAT-HOLDERS A PLOT OF `p`'S MAY BE AGAINST, as the occasion of a `conspire` (B21b.18; CP-T09-09's *'a question about a seat-holder H for whom p's own
     `legitimacy(p, H)` is below 0'*; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and `conspire`'s `referent_class`]), each once:
@@ -9826,10 +9841,7 @@ def plot_targets(w: World, p: Person) -> tuple:
     named = (set(ledger_names(p.ledger)) | set(known_persons(p.ledger, p.id))) - {p.id}
     seated = {h for s in w.offices for h in holders_named(p.ledger, s)}
     return tuple(h for h in sorted(named & seated)
-                 if h in w.persons and not w.persons[h].is_cohort and plot_joined(w, p, h) is None
-                 and legitimacy(p, h, window, shift, hold, mass) < 0
-                 and any(h in holders_named(p.ledger, s) and someone_may_strip(w, s, h) for s in w.offices)      # v19 MOTION: a post he believes theirs, that can be taken,
-                 and ((aim := target_seat(w, h)) is None or plot_id(p.id, aim, h) not in w.propositions))      # and not plotted for before: the post `_eff_conspire` would name
+                 if h in w.persons and legitimacy(p, h, window, shift, hold, mass) < 0 and may_plot_against(w, p, h))
 
 
 def complaints_held(w: World, p: Person) -> tuple:
@@ -11187,7 +11199,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # v19 AFTERMATH: WHAT CAN BE DONE ABOUT IT. A lost town is a ground to march on and a complaint to carry to one's lord; who took it, or killed one's own, is a man to accuse, call out or plot against.
     lost, wrongers = towns_lost(w, p), next(ids for n, ids in terms if n == "taker")
     held_terms.append(("fallen", tuple((r, c) for r in lost for c in (FIELD_CLASS, COMPLAINT_CLASS))))
-    held_terms.append(("taker", tuple((x, c) for x in wrongers for c in (ACCUSABLE_CLASS, DISPUTANT_CLASS, TARGET_CLASS))))
+    held_terms.append(("taker", tuple((x, c) for x in wrongers for c in (ACCUSABLE_CLASS, DISPUTANT_CLASS, TARGET_CLASS) if c != TARGET_CLASS or may_plot_against(w, p, x))))
     held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or towns_lost(w, p) else ()))
     # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and the `rosters.yaml: class_sourced` roster]): AND THE RUNGS HE HOLDS
     # (`holdings_of`, the one owner: every rung a live `hold` of his names; a man knows his own lands, so no ledger gate), as `Held` -- no collection, `Founder`'s shape;
