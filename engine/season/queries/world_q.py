@@ -10134,9 +10134,13 @@ def _heard_taken(w: World, p: Person, who: str, since: tuple = (0, 0)) -> Option
     held = w.persons.get(who)
     if held is None or not any(t.kind == DETAIN_KIND and t.live for t in held.tenures):
         return None
-    if not any(c.subject == who and c.predicate in _TAKEN_WORDS and (c.when, c.lap) >= since for c in p.ledger):
+    words = [(c, _act_behind(w, c)) for c in p.ledger if c.subject == who and c.predicate in _TAKEN_WORDS and (c.when, c.lap) >= since]
+    words = [(c, a) for c, a in words if a is None or a.actor != who]      # an arrest is claimed about the officer too: that one took, and was not taken
+    if not words:
         return None
-    return (next((a.actor for c, a in _heard_acts(w, p, tuple(_TAKING_VERBS)) if a.payload.get("subject") == who and a.verb == _TAKING_VERBS[c.predicate] and (c.when, c.lap) >= since), None),)
+    c, a = max(words, key=lambda x: (x[0].when, x[0].lap))                 # the newest word of it names the hand, or nobody
+    seen = a is not None and isinstance(a.payload, dict) and a.payload.get("subject") == who and a.verb == _TAKING_VERBS.get(c.predicate)
+    return (a.actor if seen else None,)
 
 
 def _nearest(ties: dict, *people) -> str:
@@ -10218,7 +10222,7 @@ def _card_kin_held(w, p, k):
         if captor is None or captor == p.id or captor not in w.persons:
             continue
         theirs = faction_holding(w, captor)
-        if not (regard(p, captor, w.fixtures) < 0 or (mine and theirs and mine != theirs and at_war(w, mine, theirs))):
+        if not (regard(p, captor, w.fixtures) < 0 or (mine and theirs != mine and theirs in _wars_known(w, p))):
             continue
         where = whereabouts_named(w, p, (man,))
         out.append(("kin", (man, *where),
@@ -10249,7 +10253,7 @@ def _plots(w, p, k, asked: bool):
         if any(t.kind == "commit" and t.live and t.object == plot.id for t in p.tenures):
             continue
         target = put_to_him.get(plotter)
-        if asked and (target == p.id or target not in w.persons):
+        if asked and (target == p.id or target not in w.persons or plot.subject != target):      # the plot standing now is the one put to him
             continue
         ids = (plotter, target) if asked else (plotter,)
         out.append((_nearest(k["ties"], *ids), ids, ()))
