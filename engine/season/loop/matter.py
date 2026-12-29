@@ -658,9 +658,9 @@ def _stores_above_two_seasons(w: "World", rid: str, seen: dict) -> bool:
 
 
 def _borders_broken_site(w: "World", rid: str, seen: dict) -> bool:
-    """A territory next to one holding a broken Site, `_broken_near`'s reading of broken (`condition <= 0`, which a works not yet raised also reads)."""
+    """A territory next to one with TORN GROUND: a Site of a ground that does harm (`GROUND_HARMS`, the Southernmost's). A works not yet raised is not torn ground."""
     near = adjacent_territories().get(world_q.enclosing_province(w, rid), frozenset())
-    return any(s.condition <= 0 and world_q.enclosing_province(w, s.rung) in near for s in w.sites.values())
+    return any(GROUND_HARMS.get(s.kind) and world_q.enclosing_province(w, s.rung) in near for s in w.sites.values())
 
 
 def _guest_from_sick(w: "World", rid: str, seen: dict) -> bool:
@@ -719,6 +719,9 @@ def _places_for(w: "World", card, seen: dict) -> list:
         places = PLACE_FINDERS[card.place_kind](w)
     if any(kind == "garrison_loss" for kind, _ in card.effects):          # only where there are heads to lose (two is the floor)
         places = [p for p in places if any(w.persons[m].weight > 2 for m in _guard_cohorts(w, p))]
+    for kind, args in card.effects:
+        if kind == "site_share":                                          # only where there is a standing fabric of that kind to lose
+            places = [p for p in places if any(s.condition > 0 for s in _sites_of(w, p, args["site"]))]
     return [p for p in places if PLACE_CONDITIONS[card.condition](w, p, seen)]
 
 

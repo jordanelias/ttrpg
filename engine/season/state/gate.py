@@ -1774,8 +1774,9 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
                   `add_tenure` enforcing strict ascent. CAUSATION-BOUND, the MIRROR OF `cascade`:
                   the cascade may close an edge through the death of what it names, and nothing
                   else; this may open the edge that places what was just born, and nothing else --
-                  not a second parent, not an edge from a thing that already existed, not any kind
-                  but `contain`. See the block at the clause for why it is a basis at all.
+                  not a second parent, not an edge from a thing that already existed. Besides
+                  `contain` it admits one thing: by no actor, the only `hold` on a Record born in
+                  this write (a paper from outside the realm). See the block at the clause.
 
     ⚠ JUDGED ON THE WORLD THE WRITE LEAVES. `World.write` asks this after `apply()`, so `T-o` and
     `conferral` read `seat_hold` -- is the actor seated in `via`? -- AFTER the effect ran. `04 §B.8`'s
@@ -1793,7 +1794,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     none of the other bases: `renewal` pushes an `oblige`'s term and
     opens nothing, `determination` opens only a kind some arrangement disposes
     (`DISPOSABLE_KINDS`: `oblige`, `detain`, `ban` -- never a `hold`), `warrant` opens a `detain`, and
-    `founding` admits only a `contain` for a newborn `Rung` --
+    `founding` admits a `contain` for a newborn `Rung`, and a `hold` on a newborn Record by no actor only --
     it is not the receiver's act, no seat is exercised (`give` is `own`-eligible, `via` is
     `None`), and nothing ceased to exist. So it has its own basis, CAUSATION-BOUND like the cascade
     rather than authority-bound like T-o: *a `hold` opened on an object that is NOT a seat, of the

@@ -112,3 +112,38 @@ def test_a_sealed_instruction_is_the_envoys_alone_to_know():
     paper = f"rec:{ROOT}"
     assert Q.hold_force(w, paper).subject == envoy
     assert [p for p in w.persons if any(c.subject == paper for c in w.persons[p].ledger)] == [envoy]
+
+
+def test_a_travellers_house_is_not_a_common_store():
+    w, _, _, home = _bare_town()
+    w.rungs[home].stores = {"grain": 10}
+    for t in w.tenures:
+        if t.kind == "contain" and t.live and t.object == home:
+            t.until = 0                                          # everyone of the house is on the road
+    assert home not in {r for rids in Q.common_stores(w, Q.home_of(w)).values() for r in rids}
+
+
+def test_the_wrong_crop_grows_beside_torn_ground_and_not_beside_a_building_begun():
+    w = build_realm(0)
+    card = next(c for c in tensions.deck() if c.id == "card_crop_wrong")
+    lands = lambda: {Q.enclosing_province(w, p) for p in matter._places_for(w, card, {})}
+    before = lands()
+    assert before == {"terr_T6"}
+    for s in w.sites.values():
+        if s.kind == "field":
+            s.condition = 0                                      # a ruin that is not torn ground
+    assert lands() <= before
+
+
+def test_a_late_ship_is_blamed_only_for_what_it_would_have_landed():
+    w = build_realm(0)
+    harbour = next(s for s in sorted(w.sites.values(), key=lambda s: s.id) if s.kind == "harbour" and s.condition > 0)
+    town = Q.settlement_at(w, harbour.rung)
+    for rung in w.rungs.values():
+        rung.stores = {}
+    _fall(w, "card_late_ship", harbour.rung)
+    home = next(h for h in sorted(Q.home_of(w).values()) if Q.settlement_at(w, h) == town)
+    short = lambda kind: {"p": (home, {kind: (1, 0, None)})}                 # one unit short
+    assert Q.season_factor_of(w, Q.enclosing_province(w, harbour.rung), w.tick) == 0     # spring: the harbour lands no grain
+    assert Q.hunger_cause(w, town, short("grain")) == Q.TOO_MANY_MOUTHS
+    assert Q.hunger_cause(w, town, short("salt")) == Q.SHIP_MISSING          # salt comes in every season

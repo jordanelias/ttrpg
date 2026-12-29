@@ -1578,7 +1578,7 @@ class World:
         `G3`. `actor` AND `via` ARE WHO IS WRITING AND THROUGH WHICH SEAT -- `04 §C.2`'s
         `gate.write(token, kind, field, id, change, actor?, via?)`. Both default to `None`, which
         is an ACTORLESS write (MATTER's clocks, WITNESS's deposits): it may still close a Tenure
-        through a death or a destruction the same write caused (`cascade`), and nothing else. The
+        through a death or a destruction the same write caused (`cascade`), open the hold on a Record it brought in (`founding`), and nothing else. The
         fold passes the act's `actor` and `via` (`loop/resolve.py::_apply_write`). What the gate
         does with them is F3 -- see the block around `apply()` below, and `state/gate.py`.
 

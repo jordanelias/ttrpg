@@ -2569,12 +2569,15 @@ def larder_input(w: World) -> LarderInput:
 
 
 def common_stores(w: World, homes: dict) -> dict:
-    """SITES (v19; a hall or a granary feeds its town): `{town rung: (rung, ...)}`, the rungs under each town that hold stores and that nobody lives at or under -- a hall, a
-    granary. They are the town's to eat from, after its own store; a household's food stays its own. A person's rung is never one. Sorted by id."""
-    lived = {r for h in set(homes.values()) for r in ancestry(w, h)}
+    """SITES (v19; a hall or a granary feeds its town): `{town rung: (rung, ...)}`, the rungs under each town that hold stores, that nobody lives at or under and no person holds --
+    a hall, a granary. They are the town's to eat from, after its own store; a household's food stays its own, whether its people are at home (`homes`) or on the road
+    (`residence_of`), and so does a house someone holds and nobody lives in yet. A person's rung is never one. Sorted by id."""
+    lived = {r for h in {*homes.values(), *residence_of(w).values()} for r in ancestry(w, h)}
     out: dict = {}
     for rid, rung in w.rungs.items():
-        if rung.stores and rung.kind != "person" and rid not in lived and (town := settlement_at(w, rid)) is not None:
+        if (rung.stores and rung.kind != "person" and rid not in lived and (town := settlement_at(w, rid)) is not None
+
+                and ((h := hold_force(w, rid)) is None or h.subject not in w.persons)):
             out.setdefault(town, []).append(rid)
     return {town: tuple(sorted(rids)) for town, rids in out.items()}
 
@@ -2673,7 +2676,7 @@ def _beyond_towns(w: World) -> dict:
     return out
 
 
-#: Why a town goes hungry, `hunger_cause`'s three answers: food it cannot be reached by, a harvest that failed, or more mouths than the land in reach feeds.
+#: Why a town goes hungry, `hunger_cause`'s four answers: food it cannot be reached by, a harvest that failed, a late ship, or more mouths than the land in reach feeds.
 HUNGER_CAUSE = "hunger_cause"          # the predicate `hunger.began` carries it under
 CUT_OFF, HARVEST_FAILED, SHIP_MISSING, TOO_MANY_MOUTHS = "cut off by war", "the harvest failed", "the ship did not come", "more mouths than food"
 
@@ -2681,7 +2684,7 @@ CUT_OFF, HARVEST_FAILED, SHIP_MISSING, TOO_MANY_MOUTHS = "cut off by war", "the 
 def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = None) -> Optional[str]:
     """WHY THE TOWN `rung_id` IS HUNGRY under `draw`, or `None` where it is not (ED-SE-0098: the player can see which). Each answer must cover what is missing in the land that feeds it, of a kind
     it is short of: `CUT_OFF` where the lords' stores and other towns' surplus over their own people's want that war keeps from it would (a town the map does not hold is never cut off); else
-    `HARVEST_FAILED` where what the last failed harvests lost there would; else `TOO_MANY_MOUTHS`. `reach` is a caller's own `_beyond_towns`. [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
+    `HARVEST_FAILED` where what the last failed harvests lost there would; else `SHIP_MISSING` where what a late ship did not land would; else `TOO_MANY_MOUTHS`. `reach` is a caller's own `_beyond_towns`. [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
     want, got = demanded(w, rung_id, draw), delivered(w, rung_id, draw)
     short = {k for k in want if want[k] > got.get(k, 0)}
     if not short:
@@ -2699,6 +2702,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
         if any(kept[k] >= missing[k] for k in short):
             return CUT_OFF
     at = harvest_tick(w)
+    shut = shut_rungs(w)
     hands, scale = dict(labour_ratios(w)), w.fixtures.get("condition_scale")
     lost: dict = {}
     for s in w.sites.values():
@@ -2714,7 +2718,8 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
     unlanded: dict = {}
     for s in (w.sites[x] for x in late if w.sites[x].rung in fed_by):
         for k, base in (SITE_YIELD.get(s.kind) or {}).items():
-            unlanded[k] = unlanded.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * late[s.id] / 1000     # [JUSTIFIED: the per-mille unit]
+            grown = 1 if k not in GROWN_KINDS else 0 if s.rung in shut else season_factor_of(w, enclosing_province(w, s.rung), w.tick)     # what `produce` would have brought in
+            unlanded[k] = unlanded.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * grown * late[s.id] / 1000     # [JUSTIFIED: the per-mille unit]
     return SHIP_MISSING if any(unlanded.get(k, 0) >= missing[k] for k in short) else TOO_MANY_MOUTHS
 
 

@@ -4870,9 +4870,9 @@
           }
         },
         "town_news": {
-          "source": "v19 SITES (proposals/2026-12-28-code-change-trace.md row 5.2): a smithy ordered from a distance was begun and unknown in its own town. [ASSUMPTION; medium; Jordan to correct]",
+          "source": "v19 SITES (code-change trace row 5.2): a smithy ordered from a distance was begun and unknown in its own town. [ASSUMPTION; medium; Jordan to correct]",
           "open": false,
-          "note": "KINDS WHOSE NEWS BELONGS TO THE TOWN WHERE THE THING STANDS. Their `reach` (above) is measured from the Site the Event names, not from where its actor stood, and a resident who misses the notice draw still has it as news (`loop/witness.py`). Each must have a `witness_channels.event_reach` row.",
+          "note": "KINDS WHOSE NEWS BELONGS TO THE TOWN WHERE THE THING STANDS. Their `reach` (above) is measured from the Site the Event names, not from where its actor stood, and a resident who misses the notice draw still has it as news (`loop/witness.py`). Each must have a `witness_channels.event_reach` row. A reach of `settlement` alone does not do it: the town's one resident failed the notice draw, and the reach was measured from the actor's place, not the building's.",
           "values": [
             "site.built"
           ]

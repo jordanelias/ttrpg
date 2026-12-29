@@ -210,7 +210,7 @@ def _share(cid, kind: str, left: dict) -> int:
     return v
 
 
-def _place_effect(cid, kind: str, left: dict) -> dict:
+def _place_effect(cid, kind: str, left: dict, place_kind: str) -> dict:
     """The keys of one `PLACE_EFFECTS` effect, popped from `left` and checked against their owners."""
     if kind == "body_step":
         return {}
@@ -228,8 +228,9 @@ def _place_effect(cid, kind: str, left: dict) -> dict:
             _refuse(Unspecified, cid, f"a `paper_to` effect's `terms:` is {terms!r}", "a list of office ids of `offices.yaml`")
         return {"terms": tuple(terms)}
     site = left.pop("site", None)          # `site_share`
-    if site not in ("harbour", "field"):
-        _refuse(Unspecified, cid, f"a `site_share` effect's `site:` is {site!r}", "`harbour` or `field`")
+    want = {"harbour_town": "harbour", "farming_territory": "field"}[place_kind]
+    if site != want:
+        _refuse(Unspecified, cid, f"a `site_share` effect's `site:` is {site!r} on a card that falls on {place_kind!r}", f"`{want}`")
     return {"site": site, "per_mille": _share(cid, kind, left)}
 
 
@@ -281,7 +282,7 @@ def _card(row, base: dict) -> Card:
                         f"the largest of `season_spell_draw` {list(terms)}: a drought is the poorest year")
             spells.append(spell)
         elif kind in PLACE_EFFECTS:
-            falls.append((kind, _place_effect(cid, kind, left)))
+            falls.append((kind, _place_effect(cid, kind, left, place_kind)))
         else:
             scales.append(_scale_effect(cid, left, seen))
         if left:
