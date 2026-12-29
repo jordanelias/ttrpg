@@ -109,6 +109,7 @@ DELIVERY_CHANNEL = "document_key"
 require_member(DELIVERY_CHANNEL, WITNESS_CHANNELS, f"delivery channel {DELIVERY_CHANNEL!r} is not a `witness_channels` member",
                "rosters.yaml -- witness_channels", law="v12 B25.05 -- a sent document's delivery takes a channel's source; a name the roster does not carry is unsourced")
 
+ORDER_MENDED = "site.restored"       # ORDERS: the deed an order `mend` is judged by
 ORDER_ARRIVED = "travel.moved"     # ORDERS: the arrival an order `go` (and a `comply` that sends) is judged by, the Event `move` writes on the day he comes
 
 
@@ -1056,6 +1057,19 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
                 admitted.add((issuer, e.id))
                 fan.append((issuer, e, DELIVERY_CHANNEL))
+        # ORDERS `mend`: A MAN ORDERED TO MEND A PLACE HAS MENDED IT, AND WHO SENT HIM SEES THE DEED, as with an arrival.
+        for e in events:
+            act = self.act_of.get(e.id)
+            if act is None or e.kind != ORDER_MENDED:
+                continue
+            site = w.sites.get((act.payload or {}).get("subject"))
+            for rid, rec in (() if site is None else sorted(w.records.items())):
+                content = rec.subject_matter if rec.kind == "dispensation" else {}
+                if content.get("order") == "mend" and content.get("at") == site.rung and addressed_to(content, act.actor):
+                    issuer = world_q.issuer_of(w, rid)
+                    if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
+                        admitted.add((issuer, e.id))
+                        fan.append((issuer, e, DELIVERY_CHANNEL))
         # v17 M.D3: WHAT BECAME OF GOING TO SEE SOMEONE IS HELD BY THE TWO OF THEM, whichever still lives, and by nobody else: a no, another day, or a day that came and could not be kept.
         # Neither is drawn for: it was said to one by the other.
         for e in events:

@@ -246,3 +246,25 @@ def test_a_sitting_he_has_heard_of_calls_for_his_man():
     assert world_q.duties_due(w, lord) == (), "a man already called is not ordered"
 
 
+
+
+def test_the_giver_learns_that_the_order_to_mend_was_carried_out():
+    """ORDERS `mend`: the man ordered to the place mends the work there, and the Event that says so reaches who sent him."""
+    from ..data.matrix import Step
+    from ..seam.contest import Resolution
+    from ..state.carriers import Site
+    w, d = _world()
+    w.sites["works_d"] = Site("works_d", "Hh", "harbour", condition=40)
+    _resolve(w, d, Act(id="m1", actor=DUKE, verb="dispatch", via=SEAT, payload={"subject": MAN, "dest": "Hh", "deed": "mend"}))
+    assert w.records["rec:m1"].subject_matter["order"] == "mend"
+    _witnessed(w, d, [e for e in w.log if e.kind == "order.given"])
+    _answer(w, d, "comply", "rec:m1")
+    d.witness(mint_token(w, WriteClass.INTERIOR), roads_end(w, d))
+    w.step, w.frozen = Step.RESOLVE, False          # the work is drawn: planted at Success, this file reads its plumbing
+    act = Act(id="m2", actor=MAN, verb="restore", payload={"subject": "works_d", "site": "works_d"})
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
+    w.log.extend(out)
+    d.act_of.update({e.id: act for e in out})       # as `resolve` notes it for WITNESS
+    _witnessed(w, d, out)
+    assert [e.kind for e in out] == ["site.restored"], [e.kind for e in out]
+    assert any(c.subject == "works_d" and c.predicate == "site.restored" for c in w.persons[DUKE].ledger), [(c.subject, c.predicate) for c in w.persons[DUKE].ledger]
