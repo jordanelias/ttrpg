@@ -10100,9 +10100,9 @@ def _ties(w: World, p: Person) -> dict:
     """`{person: tie}`, the nearest of `kin`, `friend` (his own `tie` or `knot`), `sworn` (the lord whose seat he is sworn to; for a seat-holder, those he knows swore)."""
     kin, followers = _filed(p.ledger).kin_and_sworn
     live = [t for t in p.tenures if t.live]
-    sworn = {h for t in live if t.kind == "oblige" and t.object in w.offices for h in holders_named(p.ledger, t.object)}
-    if any(t.kind == "hold" and t.object in w.offices for t in live):
-        sworn |= followers
+    sworn = {h for t in live if t.kind == "oblige" and t.object in w.offices if (h := believed_holder(p, t.object) or next(iter(holders_named(p.ledger, t.object)), None)) is not None}
+    mine = {t.object for t in live if t.kind == "hold" and t.object in w.offices}
+    sworn |= {x for x in followers if x in w.persons and any(t.kind == "oblige" and t.live and t.object in mine for t in w.persons[x].tenures)}      # still sworn to a seat of his
     out = {x: "sworn" for x in sworn}
     out.update({t.object: "friend" for t in live if t.kind in ("tie", "knot")})
     out.update({x: "kin" for x in kin | {t.object for t in live if t.kind == "kin"}})
@@ -10122,19 +10122,19 @@ def _heard_acts(w: World, p: Person, kinds: tuple):
             yield c, act
 
 
-#: What a man sees done when somebody is taken or let go, by the verb that does it and the kind it lands as.
-_TAKEN_KINDS = {VERB_TABLE["arrest"].emits[0]: "arrest", "person.captured": "capture"}
-_FREED_KIND, _FREEING_VERB = VERB_TABLE["pardon"].emits[0], "pardon"
+#: The kinds word of a taking comes as: an arrest, a capture at swords, a prisoner taken off a lost field.
+_TAKEN_WORDS = (VERB_TABLE["arrest"].emits[0], "person.captured", "person.taken")
+_TAKING_VERBS = {VERB_TABLE["arrest"].emits[0]: "arrest", "person.captured": "capture"}
 
 
-def _heard_taken(w: World, p: Person, who: str, since: tuple = (0, 0)) -> Optional[str]:
-    """WHO HE SAW OR HEARD TAKE `who` at `since` or after, `None` where he holds no such word or holds a later word that `who` was let go. The taken man is the ACT's subject, never
-    a claim's (a claim of an arrest is about the officer too)."""
-    last = None
-    for c, a in _heard_acts(w, p, (*_TAKEN_KINDS, _FREED_KIND)):
-        if a.payload.get("subject") == who and (c.when, c.lap) >= since and a.verb == _TAKEN_KINDS.get(c.predicate, _FREEING_VERB) and (last is None or (c.when, c.lap) >= last[0]):
-            last = (c.when, c.lap), c.predicate, a.actor
-    return None if last is None or last[1] == _FREED_KIND else last[2]
+def _heard_taken(w: World, p: Person, who: str, since: tuple = (0, 0)) -> Optional[tuple]:
+    """`(the taker he saw do it, or None,)` where `p` holds word, seen or told, that `who` was taken at `since` or after, and `who` is still held; else `None`. A man let go is held by no edge."""
+    held = w.persons.get(who)
+    if held is None or not any(t.kind == DETAIN_KIND and t.live for t in held.tenures):
+        return None
+    if not any(c.subject == who and c.predicate in _TAKEN_WORDS and (c.when, c.lap) >= since for c in p.ledger):
+        return None
+    return (next((a.actor for c, a in _heard_acts(w, p, tuple(_TAKING_VERBS)) if a.payload.get("subject") == who and a.verb == _TAKING_VERBS[c.predicate] and (c.when, c.lap) >= since), None),)
 
 
 def _at_odds(w: World, p: Person, a: str, b: str, fa: Optional[str], fb: Optional[str]) -> tuple:
@@ -10203,7 +10203,11 @@ def _card_kin_held(w, p, k):
     for man, tie in k["ties"].items():
         if tie != "kin" or not any(t.kind == DETAIN_KIND and t.live for t in w.persons[man].tenures):
             continue
-        captor = _heard_taken(w, p, man)
+        word = _heard_taken(w, p, man)
+        if word is None:
+            continue
+        seat = next(t.object for t in w.persons[man].tenures if t.kind == DETAIN_KIND and t.live)
+        captor = word[0] or believed_holder(p, seat)         # told of it, and not shown the hand: whoever he believes sits where the man is held
         if captor is None or captor == p.id or captor not in w.persons:
             continue
         theirs = faction_holding(w, captor)

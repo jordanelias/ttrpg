@@ -3263,7 +3263,7 @@ def _load_occasion_answers(raw) -> dict:
                           law="v14 B48.02 (D-5) -- an occasion names the verbs that answer it; a row that names none answers nothing")
     for occasion, row in (raw or {}).items():
         if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows", "cohorts_only", "asking", "tie"} or "answered_by" not in row:
-            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ..., cohorts_only: ...}}`")
+            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ..., cohorts_only: ..., tie: ...}}`")
             continue
         vs, slot, needs, steps = row["answered_by"], row.get("slot", "subject"), row.get("needs", "none"), row.get("steps")
         narrows, cohorts_only, asking = row.get("narrows", False), row.get("cohorts_only", False), row.get("asking", False)

@@ -289,3 +289,15 @@ def test_a_private_card_is_not_called_by_what_does_not_make_it(writ_at_success):
     for act in [a for a in w.acts if a.id.startswith("made_rec_offer")]:
         object.__setattr__(act, "verb", "forge")
     assert "two_offers" not in _told(w, who)[0]
+
+
+def test_word_of_a_prisoner_taken_off_a_field_or_told_at_second_hand_still_counts():
+    """v19 PRIVATE CARDS: a man held is heard taken however the word came; let go, he is not."""
+    from ..queries import world_q as Q
+    w, _d = _world()
+    p = w.persons["p_mid"]
+    p.ledger.append(Claim("c_t", "p_mid", "p_low", "person.taken", True, 0, "told_by", 100, "own", 1, chain=("p_x",)))
+    assert Q._heard_taken(w, p, "p_low") is None
+    w.add_tenure(Tenure("t_det", "p_low", WATCH, "detain", since=0))
+    assert Q._heard_taken(w, p, "p_low") == (None,)
+    assert Q._heard_taken(w, p, "p_low", since=(1, 0)) is None
