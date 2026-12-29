@@ -541,7 +541,12 @@ def met_ambitions(w: World, pid: Optional[str]) -> list:
     """The ids of the ambitions (`world_q.ambitions`) of `pid` that `world_q.aim_state` reads `met` for him, in the order he holds them; `[]` for a
     person the world no longer holds. A read of the world: it stores nothing."""
     p = w.persons.get(pid)
-    return [] if p is None else [a for a in world_q.ambitions(w, p) if world_q.aim_state(w, p, w.propositions[a]) == "met" and not world_q.met_at_build(w, a)]
+    if p is None:
+        return []
+    now = world_q.ambitions(w, p)
+    gave_way = [x.prop for x in w.fixtures.get("own_wants") if x.holder == pid and x.prop not in now      # a won first want leaves `ambitions` for the second
+                and any(t.kind == "commit" and t.live and t.object == x.prop for t in p.tenures)]
+    return [a for a in (*now, *gave_way) if world_q.aim_state(w, p, w.propositions[a]) == "met" and not world_q.met_at_build(w, a)]
 
 
 def life_ending(w: World, pid: Optional[str], seasons_left: int) -> Optional[str]:

@@ -621,14 +621,14 @@ def _tension_rows(fx) -> tuple:
 @dataclass(frozen=True)
 class Want:
     """ONE PERSON'S OWN WANT (`npcs.yaml`): `prop` its Proposition's id, `about` the person or rung, `sign` +1 for / -1 against, `after` the
-    id of the want it waits behind (a second want), `met` `(subject id, TypedRequires)` or `None`."""
+    id of the want it waits behind (a second want), `met` the seat or rung whose holding by `holder` is the want won, or `None`."""
     prop: str
     holder: str
     about: str
     sign: int
     text: str
     after: Optional[str] = None
-    met: Optional[tuple] = None
+    met: Optional[str] = None
 
 
 _WANT_SIGNS = {"for": 1, "against": -1}
@@ -651,9 +651,7 @@ def wants_of_rows(rows: dict, id_of) -> list:
         if not row or not row.get("concerns") or not aims:
             continue
         first = f"prop_{pid[2:]}"
-        met = row.get("met")
-        out.append(Want(first, pid, id_of(row["concerns"]), side(row, pid), aims[0], None,
-                        None if met is None else (met["subject"], _predicate(f"{pid}.met", met["predicate"]))))
+        out.append(Want(first, pid, id_of(row["concerns"]), side(row, pid), aims[0], None, row.get("met")))
         second = row.get("second")
         if second and len(aims) > 1:
             out.append(Want(f"{first}_2", pid, id_of(second["concerns"]), side(second, pid), aims[1], first))

@@ -3591,7 +3591,7 @@ def believed_dead(p: Person, who: str) -> bool:
     """WHETHER `p` HAS HEARD THAT `who` IS DEAD (`heard_dead`), asked through the filed ledger first, so a person nobody has been said to have lost
     costs two look-ups and no walk. World-free."""
     filed = _filed(p.ledger)
-    if not (filed.cell(who, KNOWN_PERSON_CLAIM.get("predicate")) or filed.cell(who, PERSON_DIED)):
+    if all(c.value for c in filed.cell(who, KNOWN_PERSON_CLAIM.get("predicate"))) and not filed.cell(who, PERSON_DIED):
         return False
     return heard_dead(p.ledger, who, (0, 0))
 

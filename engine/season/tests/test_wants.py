@@ -46,6 +46,13 @@ def test_a_want_lost_or_given_up_makes_way_for_the_second():
     lost = build_realm(0)
     _hears(lost.persons[p.id], x.about, "exists:Person", False)
     assert f"{x.prop}_2" in _wants(lost, p.id) and world_q.aim_state(lost, lost.persons[p.id], lost.propositions[x.prop]) != "open"
+    won = build_realm(0)
+    s = next(r for r in won.fixtures.get("own_wants") if r.met is not None and r.about in won.persons)
+    seeker = won.persons[s.holder]
+    _hears(seeker, s.met, "held_by", s.about, when=won.tick + 1)
+    assert world_q.want_state(seeker, s) == "open", "another's taking the seat is not their winning it"
+    _hears(seeker, s.met, "held_by", s.holder, when=won.tick + 2)
+    assert world_q.want_state(seeker, s) == "met"
     next(t for t in p.tenures if t.kind == "commit" and t.object == x.prop).until = w.tick      # released
     w.discard_caches()
     assert _wants(w, p.id) == [f"{x.prop}_2"]

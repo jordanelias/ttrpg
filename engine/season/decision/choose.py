@@ -521,7 +521,7 @@ def want_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optiona
     row = VERB_TABLE.get(c.verb)
     if row is None:
         return 0.0
-    if c.subject == want.about:
+    if want.about in (c.subject, stance_referent(p, c, fx, memo)):      # the one owner of whom an act is weighed toward
         toward = want.sign * row.regard_sign
     elif (c.operands or {}).get("to") == want.about:
         toward = want.sign

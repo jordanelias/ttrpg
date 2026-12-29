@@ -6215,7 +6215,7 @@ def _aim_stands(w: World, p: Person, aim: str, held: list, at: Optional[int]) ->
         return any(t.kind == "hold" and (t.live if at is None else t.since <= at and (t.until is None or at <= t.until)) and t.object in w.offices
                    and goal.org == (t.object if goal.org_kind == "seat" else w.offices[t.object].body) for t in p.tenures)
     want = _goals.want(aim, w.fixtures)
-    if want is None:
+    if want is None or at is not None:       # a past season: the edges as they stood, never judged on today's ledger
         return True
     if want.after is not None:
         first = _goals.want(want.after, w.fixtures)
@@ -6224,12 +6224,11 @@ def _aim_stands(w: World, p: Person, aim: str, held: list, at: Optional[int]) ->
 
 
 def want_state(p: Person, want) -> str:
-    """`"open"`, `"met"` or `"lost"` for a want of `p`'s own (`data/goals.py::Want`), ON WHAT `p` BELIEVES (their own ledger, AX-2). Met by the
-    row's `met:` cell read TRUE; and a death settles it: whom they are against is dead -- met; whom they are for is dead -- lost."""
+    """`"open"`, `"met"` or `"lost"` for a want of `p`'s own (`data/goals.py::Want`), ON WHAT `p` BELIEVES (their own ledger, AX-2). A want with a
+    `met:` seat or rung is met only when `p` believes its holder is whoever the want was written for; no death settles it. Any other is settled by
+    a death: whom they are against is dead -- met; whom they are for is dead -- lost."""
     if want.met is not None:
-        subject, cell = want.met
-        if evaluate(cell, LedgerReader(p.ledger), binding_of(p.id, {"subject": subject})).value is True:
-            return "met"
+        return "met" if believed_holder(p, want.met) == want.holder else "open"
     if believed_dead(p, want.about):
         return "met" if want.sign < 0 else "lost"
     return "open"
@@ -9884,7 +9883,7 @@ def supplanters(w: World, p: Person) -> tuple:
     out: dict = {}
     for t in p.tenures:
         seat = t.object
-        if t.kind != "hold" or t.live or seat in held or seat not in w.offices:
+        if t.kind != "hold" or t.live or t.ran_out or seat in held or seat not in w.offices:      # a term that ran out is nobody's taking
             continue
         if gave_up(p, seat):
             continue
@@ -10711,6 +10710,9 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
             return (-1, 0.0) + tie if opening else (0, -math.inf) + tie
         held = held_by_id.get(q.about)
         own = held is not None and held.doer == p.id
+        docketed = lambda: held is not None and not own and held.predicate in DOCKETING_KINDS and any(m in about and m in w.persons and m != p.id and judges_over(m) for m in docketed_by(w, held))
+        if opening and docketed():                  # a matter before their bench is not passed over for a want, though it is about whom they want something of
+            return (-1, 2.0) + tie
         if opening and held is not None and not own and (p.id in about or held.touched == p.id) and (held.predicate in PAIRED_KINDS and held.subject == p.id or deed_valence(axis_w(), held) < 0):      # `touched`: the claim says itself whom it was done to
             return (-1, 3.0) + tie
         # CR-10, arm D2 (A1-05): the own-act screen demotes a tier-0 echo and tiers 2 and 4 as ever, and
@@ -10725,8 +10727,8 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         # question about a docketing claim (`DOCKETING_KINDS`) whose docketed matter (`docketed_by`, never the claim's own subjects) is a person other than himself that a seat of his granting
         # `determine` sits over (`sits_over`); AFTER the aims test, so an ambition's tier 0 stands. `question_aggregation_rule` is `first`, so a docket question below tier 1 reaches nobody
         # and `determine` forms on no matter. It ranks before an unmet need in tier 1: a matter before his bench is answered ahead of his stewardship.
-        if held is not None and not own and held.predicate in DOCKETING_KINDS and any(m in about and m in w.persons and m != p.id and judges_over(m) for m in docketed_by(w, held)):
-            return (-1, 2.0) + tie if opening else (1, -math.inf) + tie
+        if docketed():
+            return (1, -math.inf) + tie
         if any(r in mine for r in about):
             return (1, -unmet_need(held)) + tie
         if own or held is None:

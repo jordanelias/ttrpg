@@ -15,9 +15,8 @@
 #   concerns     whom or what the first want is about: a case id, or a rung id
 #   stance       `for` or `against` that person or place
 #   second       the second want's `concerns` and `stance`; taken up when the first is met, lost or given up. Absent: none written
-#   met          what the holder must believe for the want to be met: `{subject: <id>, predicate: <requires_typed cell>}`. Absent: only a
+#   met          the seat or rung whose holding by this person is the want won (on what they believe); no death settles such a want. Absent: only a
 #                death settles it (an `against` want is met, a `for` want lost)
-#
 # [ASSUMPTION; Jordan to correct] EVERY `concerns`, `stance`, `second` AND `met` CELL BELOW is a session's reading of the written sentence.
 # Revert: the columns as `git log` holds them.
 
@@ -178,7 +177,7 @@ npcs:
   concerns: NPC-020
   stance: against
   second: {concerns: NPC-021, stance: against}
-  met: {subject: off_king, predicate: {form: relation, of: subject, relation: held_by}}
+  met: off_king
 - case: NPC-052
   name: Magnus Vaynard
   age_years: 61   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Duke
@@ -201,7 +200,7 @@ npcs:
   institution: null
   home: b_s_004_market
   concerns: NPC-032
-  stance: against
+  stance: for
   second: {concerns: NPC-020, stance: for}
 - case: NPC-032
   name: Lenneth Almqvist
@@ -364,7 +363,7 @@ npcs:
   home: b_s_009_inn
   concerns: r_valoria
   stance: against
-  met: {subject: r_valoria, predicate: {form: relation, of: subject, relation: held_by}}
+  met: r_valoria
 - case: NPC-090
   name: Stephanos Doukas
   age_years: 45   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Kommerkiarios

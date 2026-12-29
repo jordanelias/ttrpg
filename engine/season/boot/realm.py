@@ -1582,6 +1582,7 @@ def seed_goals(w: World, rows: tuple, authored: dict, cid_of: dict, partial: boo
             for pid in bound[g.id][1]:
                 reach[cur.derives_from].setdefault(pid, bound[g.id][0])
             cur = by_id[cur.derives_from]
+    quarrels = {r.id for r in w.fixtures.get("tension_goals")}
     for g, referents in minted:
         for pid, fac in reach[g.id].items():
             if pid in taken_off[g.id]:
@@ -1594,6 +1595,8 @@ def seed_goals(w: World, rows: tuple, authored: dict, cid_of: dict, partial: boo
             st = cast.stance_from_loyalty(cast.loyalty(r, fac)) if r else None
             if st is None:
                 continue                        # no template to be loyal to: no row (the creed's rule)
+            if g.id in quarrels:                # WANTS (WLD-011): a drawn quarrel's goal gives its holder its own side, however loyal they are [ASSUMPTION; Jordan to correct]
+                st = (1, max(st[1], 1))
             # v11 CR-87 (ED-IN-0335; `Fixtures loyalty_toward_creed`, H-256): A DISLOYAL MEMBER'S INVERTED ROW NAMES THE
             # GOAL'S PROPOSITION (the org's creed), never the persons it is about, and no lower than the member band --
             # the inversion is disaffection with the creed, not a grudge against its head. A loyal member's row is the
