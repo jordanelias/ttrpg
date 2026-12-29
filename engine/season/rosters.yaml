@@ -7119,7 +7119,7 @@ tables:
         challenge:      null
 
       grandiose_humble:
-        argue: -0.4    # WANTS (v19): every act says something about a person's nature [ASSUMPTION; Jordan to correct]
+        argue: null    # v19 WANTS: no cell yet. With one, every argument a person weighs is priced by its whole sitting (a season took 2.7 times as long); [ASSUMPTION; Jordan to correct]
         arrest: null
         covenant: null
         capture: null
