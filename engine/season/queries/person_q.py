@@ -392,6 +392,7 @@ def serious_wrong(p: Person, against: str, fx, tick: int) -> bool:
                  _own_wrongs(p, against, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"), fx.get("scar_primary_mass"),
                              1, fx.get("kin_bond"))       # weighed at 1 for any confidence above 0: they believe it or do not, and doubt does not shrink it
                  if claims[0].predicate in BODILY_HARM and claims[0].subject in own), default=0.0)
+    # [canonical: ED-SC-0106; the line is `Fixtures.serious_wrong`] the digits only clear floating-point dust from a sum
     return round(worst, 6) >= fx.get("serious_wrong")
 
 
