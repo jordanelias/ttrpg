@@ -8,7 +8,7 @@ from ..data.arrangements import ARRANGEMENTS
 from ..data.matrix import WriteClass
 from ..decision.options import opening_set
 from ..data.rosters import is_warrant
-from ..epistemic import Seen
+from ..epistemic import Seen, claim_subjects
 from ..harness.probes import apparatus_receipt
 from ..loop.driver import mint_token
 from ..loop.effects_information import _court_for
@@ -189,3 +189,13 @@ def test_a_refused_order_is_the_refusers_wrong():
         q = Question("q:charge", "need", (PARTY,), PARTY, classes=((PARTY, "Accusable"),))
         said = [c.operands["said"].predicate for c in opening_set(duke, View(duke.id, [], fx.get("view_k"), q), q, fx) if c.verb == "open_case"]
         assert set(said) == expect, (has_paper, said)
+
+
+def test_a_seat_a_bench_gives_is_no_sentence():
+    """A determination that opens a `hold` is claimed about the seat and not the elected, so nobody holds a sentence of them. CONTROL: the same edge opened by a conferral names them."""
+    w, _ = _world()
+    w.add_tenure(Tenure("t_given", PARTY, "off_dicastery", "hold", since=0))
+    for kind, named in (("matter.determined", False), ("tenure.opened", True)):
+        e = Event(f"e_{kind}", kind, [apparatus_receipt(w, "t_given", "Tenure", "Office", "hold")], ["ROOT"], w.tick)
+        subjects = claim_subjects(w, e, "per_change", anchor=DUKE)
+        assert "off_dicastery" in subjects and (PARTY in subjects) is named, (kind, subjects)
