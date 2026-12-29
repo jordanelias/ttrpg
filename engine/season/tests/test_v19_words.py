@@ -204,7 +204,7 @@ def _plot(asked):
             # the word as it reaches a third by telling: `tell` picks which of the teller's claims travels, so the told copy is planted
             w.persons[who].ledger.append(Claim("c_told_plot", who, PLOTTER, "plot.declined", True, w.tick, "told", 80, "own", chain=(MAN,)))
         _hears(w, who, PLOTTER)
-        _hears(w, who, MARK)
+        _hears(w, who, MARK)      # somebody to tell
         stranger = next(x for x, p in sorted(w.persons.items()) if not any(c.predicate.startswith("plot.") for c in p.ledger) and x != MARK)
         return w, who, stranger, lambda: [setattr(t, "until", 0) for t in w.persons[PLOTTER].tenures if t.kind == "commit"]
     return build
@@ -276,6 +276,14 @@ def test_a_private_card_is_not_called_by_what_does_not_make_it(writ_at_success):
         if answered:
             ledger.append(Claim("c_told", who, "p_low", "news.told", True, 0, "firsthand", 100, "own", 1, doer=who))
         assert "secret_of_ours" not in _told(w, who)[0], (when, answered)
+    # C03: a later deed by somebody else does not reopen an answered one
+    w, who, _s, _cut = _secret_of_ours()
+    w.persons[who].ledger += [Claim("c_told", who, "p_low", "news.told", True, 0, "firsthand", 100, "own", 1, doer=who),
+                              Claim("c_other_deed", who, "p_king", "record.forged", True, 0, "firsthand", 100, "own", 2)]
+    assert "secret_of_ours" not in _told(w, who)[0]
+    # C12: a man who only heard of a plot was not told whom it is aimed at
+    w, who, _s, _cut = _plot(False)()
+    assert Q.private_card(w, w.persons[who], (), (), ())[:2] == ("plot_heard", (PLOTTER,))
     # C09: a paper no drafting verb made speaks for nobody
     w, who, _a, _cut = _two_offers()
     for act in [a for a in w.acts if a.id.startswith("made_rec_offer")]:

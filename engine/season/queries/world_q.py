@@ -133,7 +133,7 @@ from ..data.pursuits import pursuit_cosine_axes, to_axes
 # v9 IN-67: `goal_referents` reads a goal's `object:` off the ONE loader and a `deed_doers` goal's
 # doers off the person-side family.
 from ..data import goals as _goals
-from .person_q import _KIND_STRATA, _filed, deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
+from .person_q import _KIND_STRATA, _filed, _named_deeds, deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOURCED
@@ -10184,10 +10184,12 @@ def _card_secret_of_ours(w, p, k):
     judges = any(t.kind == "hold" and t.live and t.object in w.offices and not DETAINEE_REMIT_ACTS.isdisjoint(t.granted_acts) for t in p.tenures)
     recent = [c for c in p.ledger if c.when >= w.tick - 1]
     answers = frozenset(kind for v in OCCASION_ANSWERS["secret_of_ours"]["answered_by"] for kind in VERB_TABLE[v].emits)
-    for doer in reversed(deed_doers(recent, {"kinds": sorted(COVERT_KINDS)}, p.id)):
+    heard: dict = {}                # doer -> when he last had word of a deed of theirs
+    for c, doer in _named_deeds(recent, {"kinds": sorted(COVERT_KINDS)}, p.id):
+        heard[doer] = max((c.when, c.lap), heard.get(doer, (c.when, c.lap)))
+    for doer, since in reversed(heard.items()):
         if doer not in k["ties"] or doer not in w.persons:
             continue
-        since = max((c.when, c.lap) for c in recent if c.predicate in COVERT_KINDS)
         if any(c.doer == p.id and c.subject == doer and c.predicate in answers and (c.when, c.lap) >= since for c in recent):
             continue
         classed = tuple((doer, c) for c in ((COMPLAINT_CLASS,) if unfiled_matters(w, p, (doer,)) else ()) + ((ACCUSABLE_CLASS,) if judges else ()))
@@ -10226,17 +10228,22 @@ def _card_two_offers(w, p, k):
 
 
 def _plots(w, p, k, asked: bool):
-    """The standing plots he knows of by a claim on the plotter and has not joined: `asked` where the act he was told of was made to him. Who is aimed at is the plot's own."""
-    put_to_him = {a.actor for _c, a in _heard_acts(w, p, VERB_TABLE["conspire"].emits) if a.verb == "conspire" and a.payload.get("to") == p.id}
+    """The standing plots he knows of by a claim on the plotter and has not joined: `asked` where the act he was told of was made to him, and then whom it is aimed at is what was put to him. One who only
+    heard holds no word of the target, so his card rests on the plotter alone."""
+    put_to_him = {a.actor: a.payload.get("subject") for _c, a in _heard_acts(w, p, VERB_TABLE["conspire"].emits) if a.verb == "conspire" and a.payload.get("to") == p.id}
     out = []
     for plotter in dict.fromkeys(c.subject for c in p.ledger if c.predicate in VERB_TABLE["conspire"].emits):
         plot = plot_held(w, w.persons[plotter]) if plotter in w.persons else None
-        if plot is None or plotter == p.id or plot.subject == p.id or plot.subject not in w.persons or (plotter in put_to_him) is not asked:
+        if plot is None or plotter == p.id or (plotter in put_to_him) is not asked:
             continue
         if any(t.kind == "commit" and t.live and t.object == plot.id for t in p.tenures):
             continue
-        ties = [k["ties"][m] for m in (plotter, plot.subject) if m in k["ties"]]
-        out.append((min(ties, key=CARD_TIES.index) if ties else "bound", (plotter, plot.subject), ()))
+        target = put_to_him.get(plotter)
+        if asked and (target == p.id or target not in w.persons):
+            continue
+        ids = (plotter, target) if asked else (plotter,)
+        ties = [k["ties"][m] for m in ids if m in k["ties"]]
+        out.append((min(ties, key=CARD_TIES.index) if ties else "bound", ids, ()))
     return out
 
 
