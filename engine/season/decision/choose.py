@@ -445,7 +445,7 @@ def admission_weight(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dic
 
 #: v19 OWN DEED: WHAT A CONFEREE OUTSIDE THE CONFERRER'S HOUSE, AND ONE IN ARMS AGAINST IT, ARE HELD BACK BY beside his own people (0), on `fit`'s unit. It ranks and never
 #: bars: a player may still name either. [ASSUMPTION; Jordan to correct; revert: 0.0 and 0.0.]
-STRANGER_STANDING, IN_ARMS_STANDING = -2.0, -6.0
+STRANGER_STANDING, IN_ARMS_STANDING = -2.0, -6.0   # [canonical: workplans/valoria_workplan_v19_part3.md §OWN DEED; both ASSUMPTION; Jordan to correct]
 
 
 def house_standing(p: Person, to: str, memo: Optional[dict] = None) -> float:
