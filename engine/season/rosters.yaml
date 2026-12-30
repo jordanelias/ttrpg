@@ -2242,8 +2242,8 @@ rosters:
       step; the one step prices both halves of the one quantity. revert: the two members, their `bound:` cells and
       `grievance_step`.]
       B38.84 adds `garrison` (host, last; the design B38.51 §1, ruling 3's default [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and
-      `garrison_step`]): the walls of the place a riot rises in -- `garrison_step x world_q.fortification_of(subject)` (the garrison Sites' condition in [0, 1]), read for
-      the row offered to `Restive` (`sigma.py::_rises_at_a_place`) and listed only where it weighs (an unwalled place, or `garrison_step` 0).
+      `garrison_step`]): the lord's soldiers in the town a riot rises in -- `garrison_step x world_q.soldiers_in(subject)` (0 or 1; walls count for nothing, v19 RISING), read for
+      the row offered to `Restive` (`sigma.py::_rises_at_a_place`) and listed only where it weighs (not where no soldiers stand, nor at `garrison_step` 0).
       B28.04 adds `backlog` (host, last; OBS §2 member 23, S1-D §1; the name is the source's): how full the docket of the room a petition is carried to already is --
       `backlog_step x` the count of matters before that room (`queries/world_q.py::venue_backlog`, the room `petition_venue` names), read for a row this roster's
       `petition_carried` names (`carry`; `sigma.py::_backlog_term`) and listed only where it weighs (`backlog_step`: control 0, shipped 0.5; a room with nothing before it).
@@ -2298,7 +2298,7 @@ rosters:
       unwelcome: host
       grievance: host
       scar: host
-      garrison: host      # B38.84 (B38.51 §1, ruling 3's default): the walls of the place a riot rises in, `garrison_step x world_q.fortification_of(subject)`, read for the row offered to `Restive` [ASSUMPTION; medium; Jordan to correct; revert: the member and this cell]
+      garrison: host      # B38.84 (B38.51 §1, ruling 3's default): the lord's soldiers in the town a riot rises in, `garrison_step x world_q.soldiers_in(subject)`, read for the row offered to `Restive` [ASSUMPTION; medium; Jordan to correct; revert: the member and this cell]
       backlog: host       # B28.04 (S1-D §1, OBS §2 member 23): the matters already before the room a petition is carried to, `backlog_step x world_q.venue_backlog`, read for the row `petition_carried` names (`sigma.py::_backlog_term`)
       violated: host      # B28.08 (S1-D §4, OBS §2 member 14): the Proposition's lean against his own pursuits, `unwelcome_step x` `sigma.py::_violated_of`, read for the row `pledge_sourced` names; B28.03: and for an obedience (`writ_answers`, opening an `oblige`), `_unwelcome_of` read of the writ's making against the complier (`sigma.py::_obeys_a_writ`)
       cross_pressure: host    # B28.08 (S1-D §4, OBS §2 member 15): `cross_pressure_step x` his live commits to contrary Propositions; counts nothing (no contrariness owner), never listed

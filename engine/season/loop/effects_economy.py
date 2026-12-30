@@ -15,7 +15,6 @@ from __future__ import annotations
 from ..data.verbs import VERB_TABLE          # v16 B38.84: `riot`'s band-keyed writes, read by `_eff_riot`
 from ..queries.world_q import seat_faction, shut_to, soldiers_in, ceiling, home_of, price_of, share, upkeep_of, walls_between, works_for
 from ..state.carriers import Term
-from ..state.containment import descendants          # R01.motion/1 close: a riot at a seat wears a Site AT OR BENEATH its place (the built realm's seats sit on territories, its Sites on hearths and settlements)
 from ..state.gate import NO_CHANGE, Change, Subject, may_renew
 from ..trace_log import TRACE
 

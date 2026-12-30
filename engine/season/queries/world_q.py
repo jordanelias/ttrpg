@@ -4306,7 +4306,7 @@ def barred_from_raising(w: World, faction: str, cohort_id: str) -> bool:
     return home in shut_rungs(w) or (theirs is not None and theirs != faction and at_war(w, faction, theirs))
 
 
-def levy_cohorts(w: World, person: str) -> tuple:
+def levy_cohorts(w: World, person: str, raising: bool = True) -> tuple:
     """B22.19: `((cohort id, weight, {site kind: best condition}), ...)`, in id order -- THE COHORTS `person` MAY LEVY FOR THE FACTION HE COMMITS TO, the fact the army module's `recruit_limit` needs about
     a place. A cohort is listed when the faction may raise it (`raisable_by`) AND a seat of his that grants the muster act may levy it (`state/gate.py::may_levy`, B21.59: the seat is the exercise, never the
     membership). The one owner: `army_state` and `boot/army_presets.py::cohorts_raisable` both read it."""
@@ -4317,7 +4317,7 @@ def levy_cohorts(w: World, person: str) -> tuple:
     seats = [t.object for t in w.persons[person].tenures if t.kind == "hold" and t.live and t.object in w.offices and MUSTER_ACT in t.granted_acts]
     return tuple((p.id, p.weight, training_sites(w, p.id))
                  for _id, p in sorted(w.persons.items())
-                 if p.is_cohort and p.weight > 1 and raisable_by(w, p.id, faction) and any(may_levy(w, person, s, p.id, faction) for s in seats))
+                 if p.is_cohort and p.weight > 1 and raisable_by(w, p.id, faction) and any(may_levy(w, person, s, p.id, faction, raising=raising) for s in seats))
 
 
 def at_war_anywhere(w: World, faction: str) -> bool:
@@ -5686,7 +5686,8 @@ def commands(w: World, actor: Optional[str], via: Optional[str], person_id: str,
         return False
     seat = w.offices[via]
     if person_id in w.persons and shut_to(w, home_of(w).get(person_id), seat_faction(w, via)) and not (      # v19 RISING: a risen town's people take no orders,
-            plea in w.records and w.records[plea].kind == PETITION_RECORD_KIND and issuer_of(w, plea) == person_id and addressed_to(w.records[plea].subject_matter, actor)):      # but the order that grants what they asked (`plea`) is never blocked
+            plea in w.records and w.records[plea].kind == PETITION_RECORD_KIND and addressed_to(w.records[plea].subject_matter, actor)
+            and (issuer_of(w, plea) == person_id or _petition_town(w, w.records[plea]) == settlement_at(w, home_of(w).get(person_id)))):      # but the order that grants what was asked (`plea`), to the petitioner or a man of that town, is never blocked
         return False
     if commands_a_seated(w, actor, via, person_id):         # (i) and (ii): B21.59 moved their one body to the gate (`may_levy` asks it too)
         return True
@@ -10097,14 +10098,16 @@ def soldiers_in(w: World, rung: Optional[str]) -> bool:
     if faction is None:
         return False
     commander = army_commander(w, faction, mustered(w, town, faction))[1]
-    stood = next((t.since for t in w.persons[commander].tenures if t.kind == "contain" and t.live), None) if commander is not None else None
-    if stood is None:
+    at = next((t for t in w.persons[commander].tenures if t.kind == "contain" and t.live), None) if commander is not None else None
+    if at is None:
         return False
+    stood = at.since
     for _i, e in w.log.of_kinds((ARMY_ARRIVED_KIND, "travel.moved")):
         act = causing_act(w, e) if e.emitted_at >= stood else None
         if act is not None and act.verb in ("march", "comply") and isinstance(act.payload, dict):      # posted: a `dispatch` moves nobody, the man's `comply` does
             there = act.payload.get("subject") if act.verb == "march" else order_destination(w, act.payload.get("subject"))
-            if settlement_at(w, there) == town and (act.actor == commander or act.payload.get("subject") == commander):
+            moved = act.verb == "march" and at.id == H(w.world_seed, stood, commander, f"leg:{act.id}")      # a march another seat ordered that carried the commander there
+            if settlement_at(w, there) == town and (moved or act.actor == commander or act.payload.get("subject") == commander):
                 return True
     return False
 
@@ -10124,6 +10127,11 @@ def grievance_unmet(w: World, pid: str, rid: str) -> Optional[str]:
     rec = w.records.get(rid)
     if rec is None or rec.kind != PETITION_RECORD_KIND or issuer_of(w, rid) != pid or plea_closed(w, rid) and REFUSED_PLEA not in pleas_answered(w).get(rid, ()):
         return None
+    got, first = set(pleas_answered(w).get(rid, ())), next(iter((rec.subject_matter or {}).get("asks") or ()), None)
+    if got - {REFUSED_PLEA} and (first is None or first in got):      # granted after all (the no taken back): nothing is left to refuse over
+        return None
+    if any(o.predicate == ROSE_PREDICATE and o.value == rid for _i, e in w.log.of_kinds((TOWN_REFUSED,)) for o in e.observed):      # one petition, one rising
+        return None
     town = _petition_town(w, rec) if pid in w.persons and w.persons[pid].is_cohort else None      # a town's people, not an officer's own request
     if town is None or risen(w, town) or _fed_since(w, rid, rec) and not _hungry_now(w, town):      # no rising over a hunger that is over, refused or not
         return None
@@ -10139,7 +10147,7 @@ def petitions_unmet(w: World, p: Person) -> tuple:
 def shut_heard(w: World, p: Person) -> tuple:
     """WHAT A LORD SEES OF THE TOWNS THAT WILL NOT ANSWER HIM (v19 RISING): `(town, asks, when)` for each town of the faction he holds that he has HEARD rose (a claim of the petition it refused
     him over, or of its riot) and is risen still; `asks` is what that petition asked, `()` where he has heard of the riot alone. Sorted by town."""
-    faction = faction_holding(w, p.id)
+    faction = faction_holding(w, p.id) if w.seat_holds(p.id) else None      # what a LORD sees: a man of the faction with no seat has no such page
     heard: dict = {}
     for c in sorted((c for c in p.ledger if c.predicate in (TOWN_REFUSED, RIOT_MADE)), key=lambda c: (c.when, c.lap)):
         rec = w.records.get(c.subject)

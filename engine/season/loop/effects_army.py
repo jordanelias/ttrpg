@@ -88,7 +88,7 @@ def _apply(w: "World", a: "Act", op: str, args: dict, kind: str, res: "Resolutio
 
 def _levied_through_seat(w: "World", a: "Act", faction: str, raising: bool = False) -> tuple:
     """The cohorts the doctrine's step may raise or send home for this act: those the actor's seat may levy (`world_q.levy_cohorts`) THROUGH THE SEAT THE ACT NAMES (`a.via`, `may_levy`)."""
-    return tuple(c for c in world_q.levy_cohorts(w, a.actor) if may_levy(w, a.actor, a.via, c[0], faction)
+    return tuple(c for c in world_q.levy_cohorts(w, a.actor, raising) if may_levy(w, a.actor, a.via, c[0], faction, raising=raising)
                  and not (raising and world_q.barred_from_raising(w, faction, c[0])))
 
 

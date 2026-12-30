@@ -866,7 +866,7 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     if _burns_a_paper(verb):                                                    # B26.10: a burning is made harder by who stands by (OBS member 22): the others present at his rung
         here = place_of(w, claimants[0])
         counts.update(watch=0 if here is None else max(0, sum(1 for x in dict.fromkeys(presence(w, here)) if x in w.persons) - 1))
-    if _rises_at_a_place(verb):                                                 # B38.84: a riot is made harder by the walls of the place it rises in (`garrison`)
+    if _rises_at_a_place(verb):                                                 # B38.84: a riot is made harder by the lord's soldiers in the town it rises in (`garrison`)
         counts.update(garrison=float(_world_q.soldiers_in(w, subject)) if subject in w.rungs else 0.0)      # v19 RISING: soldiers, not walls
     if _carries_a_store(verb):                                                  # B12c.12: a store move is made harder by how far it is carried (OBS member 20)
         counts.update(distance=_carriage_of(w, actor, via, subject))
@@ -1703,9 +1703,9 @@ def _scar_term(fx: Any, facts: dict) -> dict:
 
 
 def _garrison_term(fx: Any, facts: dict) -> dict:
-    """`garrison`: the walls of the place a riot rises in (v16 B38.84; B38.51 §1, ruling 3's default [ASSUMPTION; medium; Jordan to correct; revert: drop the member from
-    `rosters.yaml: obstacle_terms` and `garrison_step`]): `garrison_step x` `world_q.fortification_of` of the subject rung (`facts["garrison"]`, in [0, 1]; 0 where the builder
-    read none, `contest_input` reading it for the row offered to `Restive`, `_rises_at_a_place`). Not listed at an unwalled place or at `garrison_step` 0."""
+    """`garrison`: the lord's soldiers in the town a riot rises in (v19 RISING; walls count for nothing; v16 B38.84; B38.51 §1, ruling 3's default [ASSUMPTION; medium; Jordan to correct; revert: drop the member from
+    `rosters.yaml: obstacle_terms` and `garrison_step`]): `garrison_step x` `world_q.soldiers_in` of the subject rung (`facts["garrison"]`, 0 or 1; 0 where the builder
+    read none, `contest_input` reading it for the row offered to `Restive`, `_rises_at_a_place`). Not listed where no soldiers stand, or at `garrison_step` 0."""
     return _weighing("garrison", float(facts.get("garrison") or 0.0), fx.get("garrison_step"))
 
 
