@@ -219,6 +219,21 @@ def test_a_wronged_member_of_parliament_moves_against_the_king_with_no_plot():
     assert [e.kind for e in _move(w, members[1], king, "m2")[1]] == ["motion.refused"], "a second motion while one is named"
 
 
+def test_one_wronged_member_loses_to_the_kings_sworn_and_ten_carry():
+    """game-state. Against the throne those wronged or unheard are for and the King's sworn against; a member with neither grievance nor oath is counted for nobody."""
+    for wronged, ending in ((1, "motion.failed"), (10, "motion.carried")):
+        w, king, _confessor, members = _reign()
+        sworn = Q.sworn_men(w, CROWN)
+        free = [p for p in members if p not in sworn]
+        for who in free[:wronged]:
+            _wronged(w, who, king)
+        d, _ = _move(w, free[0], king)
+        _to_the_count(d, w)
+        votes = _motions(w)[0]["votes"]
+        assert [e.kind for e in w.log if e.kind.startswith("motion.")] == [ending], (wronged, votes)
+        assert {x for x, side in votes.items() if side == "against"} <= set(sworn) and {x for x, side in votes.items() if side == "for"} <= set(free[:wronged])
+
+
 def test_each_vote_is_a_named_deed_that_reaches_the_king_and_a_carried_motion_lets_the_confessor_strip_him(monkeypatch):
     drawn = []
     real = SeasonDriver._contest
@@ -229,10 +244,6 @@ def test_each_vote_is_a_named_deed_that_reaches_the_king_and_a_carried_motion_le
     for who in members:
         _wronged(w, who, king)
     seats = {t.object for t in w.seat_holds(king)}
-    for t in w.tenures:      # only the mover and the plot are for, and only coming counts: with his own sworn gone the lone mover carries
-        if t.kind == "oblige" and t.object == CROWN and t.live:
-            t.until = w.tick
-    w.discard_caches()
     d, _ = _move(w, members[0], king)
     _to_the_count(d, w)
     voters = set(_motions(w)[0]["votes"])

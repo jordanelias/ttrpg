@@ -10081,15 +10081,19 @@ def motion_present(w: World, pid: str, did: str) -> bool:
 
 
 def motion_side(w: World, pid: str, did: str) -> Optional[str]:
-    """v19 MOTION: HOW `pid` VOTES ON THE MOTION `did` BY COMING: "for", "against", or `None` (no vote). The one owner of a voter's side. The mover and the plot are for (on a seat
-    only Parliament can move against, whoever plots against the holder is in the plot); the holder's sworn are against; nobody else who is there has a vote."""
+    """v19 MOTION: HOW `pid` VOTES ON THE MOTION `did` BY COMING: "for", "against", or `None` (no vote). The one owner of a voter's side; the mover is for. On a post, the plot is for
+    and the holder's sworn against. On a seat only Parliament can move against, the sworn are against (by their oath, whatever else they hold), and every other member of Parliament
+    whom the record shows the holder has wronged or left unheard is for (`may_call_to_account`, the test that lets one move). Nobody else who is there has a vote."""
     d = w.dates[did]
     holder, seat = d["against"], d["seat"]
     if pid == holder:
         return None
-    if pid == d["caller"] or pid in plot_members(w, d["motion"]) or (w.offices[seat].revocation in CONCURRED_BASES and plot_joined(w, w.persons[pid], holder) is not None):
+    concurred = w.offices[seat].revocation in CONCURRED_BASES
+    if pid == d["caller"] or (not concurred and pid in plot_members(w, d["motion"])):
         return "for"
-    return "against" if pid in sworn_men(w, seat) else None
+    if pid in sworn_men(w, seat):
+        return "against"
+    return "for" if concurred and may_call_to_account(w, w.persons[pid], holder) else None
 
 
 def motion_record(w: World, seat: str, holder: str) -> Optional[str]:
