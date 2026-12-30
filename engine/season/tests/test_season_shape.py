@@ -2898,11 +2898,13 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
         "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "duel.fought", "vote.for", "vote.against",   # v19 MOTION: each side of a vote is judged by its own `deed:` cells; v19 DUELS: `duel.fought` is judged by nobody, its cells are 0.0
             "person.taken",          # WOUNDS: its three cells are 0.0: being taken is no deed of the one taken
+            "transfer.sent", "transfer.taken", "transfer.returned",   # v19 TRANSFER: 0.0, so one sending is one deed (the arrival)
             "tenure.revoked",        # OWN DEED: a dismissal, judged as `petition.ignored` is
             "terms.declined",        # v19 DECLINE: an offer turned down in writing is no defiance: its three cells are 0.0
             "plea.granted"}, (       # v19 PLEA: a lord's grant is judged by the act that grants it, not twice: its three cells are 0.0
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
+    assert [align_kind(k, "deontological_instrumental") for k in ("transfer.sent", "transfer.taken", "transfer.returned")] == [0.0] * 3
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
     assert 0.0 in _pm and set(_pm) <= {None, 0.0}, (
         f"the `deed:pursuit.moved` cells moved off 0.0 ({_pm}); the plan holds them there (IN-12 step 9)")

@@ -7379,6 +7379,9 @@ tables:
         "deed:forgive.failed": 0.0   # as `selfish_selfless`'s cell above: same reason, revert together
         march:           0.4    # reasoned: `fight`'s attempt, larger because the casualties land on many others -- defenders and one's own claimants -- for the outcome
         "deed:person.taken": 0.0   # WOUNDS [ASSUMPTION; Jordan to correct]: being taken is no deed of the one taken; without a cell it would read `march`'s
+        "deed:transfer.sent": 0.0   # v19 TRANSFER [ASSUMPTION; Jordan to correct]: one sending is one deed, the arrival (`transfer.made`); without a cell it would read `transfer`'s
+        "deed:transfer.taken": 0.0   # v19 TRANSFER [ASSUMPTION; Jordan to correct]: goods taken on the road are no second deed of the sender's
+        "deed:transfer.returned": 0.0   # v19 TRANSFER [ASSUMPTION; Jordan to correct]: goods come back are no second deed of the sender's
         declare:        0.3     # B21b.11 [ASSUMPTION; content, Jordan to correct]: a war opened as the means to an end, smaller than `march`'s 0.4 because no casualty is yet caused
         conspire:        0.5    # B21b.18 [ASSUMPTION; content, Jordan to correct]: men gathered as the means to a holder's fall -- `retain`'s 0.3, the outcome over a scruple, larger because the end is a man's seat
         "deed:plot.declined": 0.0

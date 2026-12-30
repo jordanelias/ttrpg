@@ -65,7 +65,7 @@ from collections import Counter
 
 from ..boot.realm import build_realm
 from ..data.verbs import VERB_TABLE
-from ..queries.world_q import (HUNGER_KIND, closed_uses, descendants, home_of as home_of_q, hunger, town_reading, subsistence_draw,
+from ..queries.world_q import (HUNGER_KIND, causing_act, closed_uses, descendants, home_of as home_of_q, hunger, town_reading, subsistence_draw,
                                uncontrolled)
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..state.world import World
@@ -83,26 +83,30 @@ def settlement_motion(w: World, draw: dict | None = None, bands: Counter | None 
     nothing and moves no hash (`aperture`'s CONTROL line and `test_aperture.py` observe it).
 
       * `stores_moved_between_settlements` -- units moved between two DIFFERENT settlement rungs by an act, summed by the act's
-        `amount`, over the Events of `MOTION_VERBS`' kinds. The pair is the Event's two `stores` receipts (giver first), so a
-        transfer to self (refused as a no-op: no such Event) and a move to or from a hearth or a territory add nothing.
-        A `requisition`'s count is the act's `amount` before the band's share.
+        `amount`, over the Events of `MOTION_VERBS`' kinds. The pair is the Event's two `stores` receipts (giver first); an
+        Event with one (goods set down after a road) takes its giver from the `from` of the act that sent them. A transfer to
+        self (refused as a no-op: no such Event) and a move to or from a hearth or a territory add nothing, and neither do
+        goods taken on the road or come back. A `requisition`'s count is the act's `amount` before the band's share.
       * `hunger_bands_standing` -- distinct hunger bands over the settlements at the end (the NEXT draw, `census`'s own reading);
       * `larder_draws_from_another_rung` -- cells of that draw whose source rung is not the eater's home;
       * `bands_crossed` -- `condition.band_crossed` Events in the log;
       * `settlements_empty` -- settlements whose own stores and those of every rung beneath hold nothing."""
     kinds = {VERB_TABLE[v].emits[0]: v for v in MOTION_VERBS}
-    acts = {a.id: a for a in w.acts}
     moved = 0
     for e in w.log:
         verb = kinds.get(e.kind)
         if verb is None:
             continue
+        a = causing_act(w, e)
+        if a is None or a.verb != verb or not isinstance(a.payload, dict):
+            continue
         pair = [c.subject for c in e.changes if c.field == "stores"]
+        if len(pair) == 1:
+            pair.insert(0, a.payload.get("from"))
         if len(pair) != 2 or pair[0] == pair[1] or any(
                 (r := w.rungs.get(p)) is None or r.kind != HUNGER_KIND for p in pair):
             continue
-        a = next((acts[c] for c in e.causes if c in acts and acts[c].verb == verb), None)
-        if a is not None and isinstance(a.payload, dict) and isinstance(a.payload.get("amount"), int):
+        if isinstance(a.payload.get("amount"), int):
             moved += a.payload["amount"]
     draw = subsistence_draw(w) if draw is None else draw
     if bands is None:

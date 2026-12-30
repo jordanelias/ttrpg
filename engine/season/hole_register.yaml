@@ -7846,7 +7846,7 @@ rows:
     owner:     "S-R04.c6.01 (R04.c6/2): the one reading of why `move` attempts fail, then one edit at the owner; the difficulty level or the pool default is content (D-19) and is Jordan's to correct"
     grade:     "measured"
     default:   "built at `routine`, no obstacle terms"
-    site:      "`engine/season/verb_table.yaml` rows `move`, `migrate` (`difficulty`); `engine/season/seam/wrappers/sigma.py` (`_read_social_roll`, `_carries_a_store`); `rosters.yaml: difficulty_levels`"
+    site:      "`engine/season/verb_table.yaml` rows `move`, `migrate` (`difficulty`); `engine/season/seam/wrappers/sigma.py` (`_read_social_roll`); `rosters.yaml: difficulty_levels`"
     sweep:     ["move from Hh to S, 200 acts, difficulty routine vs plain: bands", "aperture 2 --seeds 0 1 2: travel.moved and travel.turned_back counts"]
     unblocks:  "the `move` executed-share realm line of R04.c6; `travel.moved` as a witnessed Event"
     cite:      "B22.08 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part33.md#B22.08`); S-R04.c6.01; H-329."

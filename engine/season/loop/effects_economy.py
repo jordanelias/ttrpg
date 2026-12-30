@@ -259,7 +259,8 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     giver would still pass: a run can be right about the thing it looks at and wrong about the
     world.
 
-    G4 -- WHAT IT NAMES: BOTH RUNGS, giver first, each whole -- the two `(Rung, stores)` writes.
+    G4 -- WHAT IT NAMES: inside one town, BOTH RUNGS, giver first, each whole -- the two `(Rung, stores)` writes, `transfer.made`. Between towns the
+    sending names the giving rung alone (`transfer.sent`) and the arrival emits `transfer.made` (`deliveries`, v19 TRANSFER).
     Two no-ops are visible to the gate: a transfer of `amount` 0, and a transfer from a rung TO
     ITSELF (the decrement and the increment land on one store and cancel). Each moves nothing and
     is `transfer.refused`."""

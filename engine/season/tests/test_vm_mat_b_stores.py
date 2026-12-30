@@ -78,7 +78,7 @@ def test_distinct_equal_operands_form_no_candidate(monkeypatch):
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------
-# B12c.12 -- `transfer` TOWARD A PLACE IN NEED, DRAWN (`14_VERBS_MATERIAL_B` §2, §6 "transfer", "Conservation")
+# B12c.12 -- `transfer` TOWARD A PLACE IN NEED (`14_VERBS_MATERIAL_B` §2, §6 "transfer", "Conservation")
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 # The row is offered to `Needy` (`world_q.places_in_need`), `distinct: [from, to]`, reads `kind` and `amount` off the newest shortfall claim about its `to`
 # (`shortfall_sourced`). v19 TRANSFER: it rolls nothing; what may be sent arrives after the road's days.
@@ -456,7 +456,7 @@ def test_no_migrate_candidate_names_a_rung_above_the_settlement():
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 
 def _gives(w, who, frm, to, via=None):
-    """One grain given from `frm` to `to`, folded: the kinds, the last read, and whether it left the giving store (v19 TRANSFER: it lands at once inside one town, else after the road)."""
+    """One grain given from `frm` to `to`, folded: the kinds, the last read, and whether it left the giving store (v19 TRANSFER: it lands at once inside one town, and only leaves the giver otherwise)."""
     from ..data.matrix import Step, WriteClass
     from ..loop.driver import SeasonDriver, mint_token
     w.rungs[frm].stores["grain"] = 5
@@ -466,7 +466,7 @@ def _gives(w, who, frm, to, via=None):
     act = Act(id=f"g_{who}_{frm}_{to}_{via}", actor=who, verb="transfer", via=via, payload={"from": frm, "to": to, "kind": "grain", "amount": 1})
     out = SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
     moved = (w.rungs[frm].stores["grain"], w.rungs[to].stores["grain"])
-    assert moved in (was, (was[0] - 1, was[1] + 1), (was[0] - 1, was[1])), (was, moved)
+    assert moved in (was, (was[0] - 1, was[1] + (world_q.road_days(w, frm, to) == 0))), (was, moved)
     return [e.kind for e in out], str(out[0].observed[-1].predicate), moved != was
 
 
