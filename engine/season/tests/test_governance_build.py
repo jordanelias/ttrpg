@@ -2043,7 +2043,7 @@ def test_13d_iii_a_seat_may_not_list_its_own_holder_among_its_obligees(monkeypat
 
     real = OFFICES_SEATS
     withs = [r for r in real if r.get("obligees")]
-    assert [r["id"] for r in withs] == ["off_king", "off_confessor", "off_restoration_leader"], [r["id"] for r in withs]
+    assert [r["id"] for r in withs] == ["off_king", "off_confessor", "off_grand_master", "off_restoration_leader"], [r["id"] for r in withs]
     row = next(r for r in withs if r["id"] == "off_restoration_leader")
     assert row["holder"] not in row["obligees"], "the real row already lists its holder"
     rows = [dict(r, obligees=list(r["obligees"]) + [r["holder"]]) if r is row else r for r in real]
@@ -2268,7 +2268,7 @@ def test_13d_iii_an_authored_obligee_serves_the_seat_with_no_term(_realm13):
     act to declare one (`04 §B.8`'s `term?`, lawful null)."""
     w = _realm13
     withs = [r for r in _seat_rows() if r.get("obligees")]
-    assert [r["id"] for r in withs] == ["off_king", "off_confessor", "off_restoration_leader"], withs
+    assert [r["id"] for r in withs] == ["off_king", "off_confessor", "off_grand_master", "off_restoration_leader"], withs
     # CR-86 (ED-IN-0342): the King's three are the Grand Master and the two vassals (the Duchess, the Duke), in row order
     # B21b.02 (the guards ship on): the King's guard cohort holds a live `oblige` to his seat as well (`seat_guards`; ED-IN-0317)
     for row_id, sworn in (("off_king", ["p_npc_070", "p_npc_050", "p_npc_052", "p_npc_009", "p_npc_036", "p_npc_037", "p_npc_033", "p_npc_008", "cohort_guard_off_king"]), ("off_confessor", ["p_npc_038", "p_npc_013", "p_npc_040", "p_npc_039"]), ("off_restoration_leader", ["p_npc_041"])):
