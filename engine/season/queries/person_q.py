@@ -3862,6 +3862,16 @@ def believed_holder(p: Person, x: str, at: Optional[int] = None) -> Optional[str
     return None if best is None else best.value
 
 
+#: The kinds that say somebody was taken.
+TAKING_NEWS = frozenset(("arrest.made", "person.captured", "person.taken"))
+
+
+def heard_captive(ledger, who: str) -> bool:
+    """DOES `ledger` HOLD NEWS OF A TAKING THAT NAMES `who`? Each of these is claimed about the taker as well as the taken, so this says only that `who` may be held; whether they
+    are is the caller's to ask (`world_q.governors_named`, of the World). World-free."""
+    return any(c.subject == who and c.predicate in TAKING_NEWS for c in ledger)
+
+
 def heard_dead(ledger, who: Optional[str], since: tuple) -> bool:
     """DOES `ledger` SAY `who` DIED, at `since` (a `(when, lap)`) or after: an `exists:Person` claim on him that reads false, or a `person.died` claim about him. A killing is claimed about the
     KILLER too (`deed_doer`), so the `person.died` claim alone does not say he is the one who died where the holder saw `who` strike in that pass, or where the same pass says somebody else is no more

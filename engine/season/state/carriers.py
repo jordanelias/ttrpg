@@ -627,7 +627,7 @@ class Question:
     owed: tuple = ()
     works: tuple = ()
     occasions: tuple = ()
-    issuers: tuple = ()      # ED-FA-0059, v19 REGARD: `((writ id, seat id) or (paper or terms, (maker, paper, predicate)), ...)`, the seat that sent each writ he may answer; never hashed
+    issuers: tuple = ()      # ED-FA-0059, v19 REGARD: `((writ id, seat id) or (paper or terms, (maker, paper, predicate[, True where the maker could order him])), ...)`, the seat that sent each writ he may answer; never hashed
     card: tuple = ()         # v19 PRIVATE CARDS: the ids the person's one private card rests on; a row declaring no class forms on them too, and `attention_key` never reads them; never hashed
     backers: tuple = field(default=(), metadata={"unhashed": True})      # v19 MOTION: who is already in the plot he holds, so none is invited twice
     straws: tuple = ()       # v19 STRAWS: `((id, straw claim id, older wrong claim or plea id), ...)`, what tipped him and what it was piled on, read by the telling; never hashed
@@ -790,7 +790,7 @@ class Scene:
     @property
     def wrote(self) -> int:
         """v17 M.C: the written pieces it spends of his five: one per act that is one. An order and a first reply are none."""
-        return sum(1 for a in self.acts if spends_form(a.form, a.verb) == WROTE)     # FORGERY: a drafted paper is one of his five too
+        return sum(1 for a in self.acts if spends_form(a.form, a.verb) == WROTE and not (isinstance(a.payload, dict) and a.payload.get("plea")))     # v19 PLEA: an answer owed to a petition is counted apart, one a petition. FORGERY: a drafted paper is one of his five too
 
     @property
     def spends(self) -> dict:

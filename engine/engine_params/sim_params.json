@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 634,
-    "uncited": 512,
+    "total": 635,
+    "uncited": 513,
     "of_which_assumption_grade": 7
   },
-  "count": 634,
+  "count": 635,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 70,
+    "engine.season": 71,
     "mass_battle": 152,
     "characters": 5,
     "fieldwork": 15,
@@ -996,6 +996,17 @@
       "key": "engine.season._DEED_DOERS_SIDE",
       "name": "_DEED_DOERS_SIDE",
       "value": -1,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/world_q.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season._GRANT_GRACE",
+      "name": "_GRANT_GRACE",
+      "value": 2,
       "kind": "scalar",
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",

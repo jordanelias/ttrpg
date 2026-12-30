@@ -10397,6 +10397,7 @@
               "open_case",
               "pardon",
               "revoke",
+              "petition",
               "evade / defy"
             ],
             "slot": "plea",
