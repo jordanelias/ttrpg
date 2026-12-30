@@ -237,7 +237,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # v19 SUCCESSION (CRT-002): WHAT THE DEAD HOLDER HELD GOES WITH THE SEAT (lands, the title deed, the house's army), in the same write and for the same term.
     dead = {d for d in (last_dead_holder(w, s) for s in seats) if d is not None}
     opened += [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{s}"), a.actor, s, "hold", w.tick, term=term)      # v19 DEPUTIES: the dead duke's own lord seat
-               for d in sorted(dead) for s in carried_seats(w, d) if s not in seats and not restrained(w, a.actor, BAN_KIND, at=w.offices[s].rung)]
+               for d in sorted(dead) for s in carried_seats(w, d, seats) if s not in seats and not restrained(w, a.actor, BAN_KIND, at=w.offices[s].rung)]
     opened += [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{o}"), a.actor, o, "hold", w.tick, term=term)
                for o in sorted({o for d in dead for o in w.estates[d]["objects"]}) if (o in w.rungs or o in w.records) and hold_force(w, o) is None]     # a burned paper is in neither
     rivals = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in titles

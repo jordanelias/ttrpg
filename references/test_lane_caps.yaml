@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 DEPUTIES, the reader's mends (2026-12-30)
+        added: 2
+        behaviour: >-
+          a town is offered only from away, to one with none who is not barred; a dead queen who was duchess leaves each house its own town
       - batch: v19 DEPUTIES (2026-12-30)
         added: 1
         behaviour: >-
