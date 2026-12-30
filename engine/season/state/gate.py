@@ -1382,7 +1382,7 @@ def may_seize(w: "World", actor: Optional[str], via: Optional[str],
     object's place"* -- one rule, the object's place read the way the precondition's `purview` stem
     reads it, never a second purview walk. Whether the seat's faction OCCUPIES the rung is the
     effect's licence (`_eff_seize`), not this predicate's: the gate reads no query."""
-    if not _seat_grants(w, actor, via, SEIZURE_ACT):
+    if not (_seat_grants(w, actor, via, SEIZURE_ACT) or place is not None and _seat_grants(w, actor, via, MUSTER_ACT)):      # v19 SEIZURES: a PLACE is taken by soldiers too (ED-FA-0122); a paper is not
         return False
     if holder is None or holder == actor or holder not in w.persons:
         return False

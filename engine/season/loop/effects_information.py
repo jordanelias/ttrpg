@@ -47,7 +47,7 @@ from ..queries.world_q import (
     reception,
     covenant_asks,
     _warrant_custody_seat,
-    occupying_faction, place_seizable_by,
+    may_take_in_person, occupying_faction, place_seizable_by,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, army_read, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, carried_slot, carried_matter, petition_venue, FALLBACK_ROW, tie_live, warrants_for, works_for, works_target, WAR_MOOD, war_called,
@@ -1863,7 +1863,7 @@ def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
     one on a hearth), but at the effect it licenses on OCCUPATION, not on the warrant. No computed source
     of such a warrant has been measured -- a named residue, not a wiring gap in this effect."""
     mine = occupying_faction(w, a.via, rid, unheld=True)
-    if mine is None:
+    if mine is None or not may_take_in_person(w, a.via, a.actor, rid):
         return NO_CHANGE
     # The title written is the ACTOR'S OWN hold, and a hold coheres under the faction its holder is
     # committed to (`faction_holding`; `None` for no commit or two): an actor not committed to the seat's

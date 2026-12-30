@@ -4566,6 +4566,17 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False, side_o
     return mine
 
 
+def may_take_in_person(w: World, via: str, actor: str, rid: str) -> bool:
+    """MAY `actor`, THROUGH `via`, BE THE ONE WHO TAKES `rid` (v19 SIEGES AND SEIZURES)? Taking a town needs him there, or soldiers sworn to his seat (`establishment_of`) whom a march brought there. While the commander
+    who marched in on it for his side is still there, it is his to take and nobody else's. [ASSUMPTION; Jordan to correct: "soldiers of theirs" are the seat's sworn; the commander's claim lasts while he stays]"""
+    faction = seat_faction(w, via)
+    present = {p for p in _present_in(w, _subtree(w, rid)) if not held_in_place(w, p)}
+    commanders = {m.actor for band in (WON, UNOPPOSED) for m, place in _march_acts_lately(w, band) if place == rid and m.actor in present and seat_faction(w, m.via) == faction}
+    if commanders:
+        return actor in commanders
+    return actor in present or bool(_soldiers_at(w, rid, [p for p in establishment_of(w, via) if p in present], faction))
+
+
 def place_seizable_by(w: World, via: str, rid: str, side_of: Optional[Callable] = None) -> Optional[str]:
     """B23.04: THE LICENCE `seize_place` IS STAMPED (`places_occupied`), ADMITTED (`purview_or_occupation`'s occupation arm) AND RESISTED (its Partial band) ON:
     the occupying faction (`occupying_faction`, `unheld=True` as `_seize_rung` asks it) where the place carries NO hold of its own (a town held through its
@@ -8201,8 +8212,10 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     # A RELIEF: a town of his side that is shut in is a place he may march on, whatever he has been told of it [ASSUMPTION; Jordan to correct]
     out.update(town for b in besiegers(w) for town in towns_shut_by(w, subject_of(b.under_way.act))
                if holder_faction_of(w, town) in mine - {seat_faction(w, b.under_way.act.via)})
-    if p.id in {b.id for b in besiegers(w)}:      # he is not offered the siege he is already pressing
+    if p.id in {b.id for b in besiegers(w)}:
+        # v19 SIEGES: A SIEGE HOLDS HIM until he gives it up for a reason he could state: of the places he might march on, only a town of his own side that is shut in (the loop above), never his own siege again.
         own = subject_of(p.under_way.act)
+        out = {t for b in besiegers(w) for t in towns_shut_by(w, subject_of(b.under_way.act)) if holder_faction_of(w, t) in mine - {seat_faction(w, b.under_way.act.via)}}
         out -= {own, *towns_shut_by(w, own)}
     return tuple(sorted(out))
 
@@ -8429,7 +8442,7 @@ def places_occupied(w: World, p: Person) -> tuple:
         return ()
     side = side_heard(w, p.id)      # v19 SIDES: what he is offered turns only on what he has heard
     return tuple(sorted(r.id for r in w.rungs.values() if r.kind in MARCH_TARGET_KINDS
-                        and any(place_seizable_by(w, v, r.id, side) is not None for v in seats)))
+                        and any(place_seizable_by(w, v, r.id, side) is not None and may_take_in_person(w, v, p.id, r.id) for v in seats)))
 
 
 def propositions_heard(w: World, p: Person) -> tuple:
@@ -10335,19 +10348,22 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
 
 
 def towns_to_yield(w: World, p: Person) -> tuple:
-    """THE BESIEGED TOWNS `p` MAY THINK OF SURRENDERING: a town a seat of his granting `dispatch` reaches, of that seat's own faction, under a siege that has stood a season (no help came),
-    that is hungry now. [ASSUMPTION; Jordan to correct: a season, and hunger; a town still fed holds out] Resolver-side and read-only; an occasion, never an admission: `surrender` is chosen or not."""
+    """THE BESIEGED TOWNS `p` MAY THINK OF SURRENDERING: a town a seat of his granting `dispatch` reaches, of that seat's own faction, under a siege, that is hungry now -- and either the siege has stood a season
+    (no help came) or the town has no grain left at all. [ASSUMPTION; Jordan to correct: a town still fed holds out] Resolver-side and read-only; an occasion, never an admission: `surrender` is chosen or not."""
     seats = [o for o in (t.object for t in w.seat_holds(p.id) if "dispatch" in t.granted_acts) if o in w.offices]
     if not seats:
         return ()
-    out, draw = set(), None
+    out, draw, common = set(), None, None
     for b in besiegers(w):
-        if b.under_way.begun[0] >= w.tick:
-            continue
+        sat = b.under_way.begun[0] < w.tick
         for town in towns_shut_by(w, subject_of(b.under_way.act)):
             holder = holder_faction_of(w, town)
             if holder is None or holder == seat_faction(w, b.under_way.act.via):
                 continue
+            if not sat:     # within the season it may yield only once it has eaten its store: no grain in the town or its common stores
+                common = common_stores(w, home_of(w)) if common is None else common
+                if any((w.rungs[r].stores or {}).get(k, 0) for r in (town, *common.get(town, ())) for k in GROWN_KINDS):
+                    continue
             if any(seat_faction(w, o) == holder and purview_reaches(w, w.offices[o], town) for o in seats):
                 draw = subsistence_draw(w) if draw is None else draw
                 want, got = demanded(w, town, draw), delivered(w, town, draw)

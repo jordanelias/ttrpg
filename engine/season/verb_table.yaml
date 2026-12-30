@@ -2576,8 +2576,8 @@ verbs:
     stratum:     "contested_physical"
     contests:    "a task"
     contests_note: "B23.04 (MAT-D §6, A-66): the carrier of a seizure after a won march -- the field's fold writes no title; the aggressor may form this act (title), stay in occupation (no act), or withdraw. `a task`, `raze`'s shape: one draw, nobody opposite, the bands writing different cells. The draw is `H(world_seed, tick, actor, \"seize_place.task\")` (A-30)."
-    eligibility: ["remit:issue"]
-    eligibility_note: "B23.04: `seize`'s eligibility, unchanged (U5d-LAND 'Not decided here': which person on the winning side may seize is today's rule)."
+    eligibility: ["remit:issue", "remit:dispatch"]
+    eligibility_note: "v19 SIEGES AND SEIZURES (ED-FA-0122, on which the coordinator ruled: the test for who may take a town rests on soldiers of theirs being in it, not on holding a seat that may issue papers): a commander's seat takes too. Who may is then read off who is there (`world_q.may_take_in_person`)."
     beneficiary: "none"
     governing:   [attr.social.charisma]
     opposed_attribute: attr.spirit.will          # B23.04 [ASSUMPTION; medium; Jordan to correct]: `raze`'s and `seize`'s; nobody is opposite
