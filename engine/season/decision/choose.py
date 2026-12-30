@@ -35,7 +35,6 @@ from bisect import bisect_right
 from dataclasses import replace
 from itertools import chain
 from typing import Any, Callable, NamedTuple, Optional
-from dataclasses import replace
 
 from engine.dice_engine import fmath
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
@@ -696,7 +695,7 @@ def dealt(p: Person, q: Question, cands: list, fx: "Fixtures") -> Question:
     card = next((name for _i, name in q.occasions if OCCASION_ANSWERS.get(name, {}).get("tie")), None)     # a row with a `tie` is a card, and one is told at a time
     if card is None:
         return q
-    only = replace(q, occasions=tuple(o for o in q.occasions if o[1] == card))
+    only = replace(q, occasions=tuple(o for o in q.occasions if o[1] == card), card_done=())      # an answer already given this season is still open to them: the matter is theirs
     if len({c.verb for c in cands if occasion_of(p, c, only, fx) is not None}) >= 2:
         return q
     return replace(q, occasions=tuple(o for o in q.occasions if o[1] != card), card=(), told_to=(), card_done=())
@@ -1576,7 +1575,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
             v.question = q
             v.questions = tuple(q if x is asked else x for x in v.questions)
             if any(OCCASION_ANSWERS.get(name, {}).get("narrows") for _i, name in asked.occasions if (_i, name) not in q.occasions):
-                cands = walk(q)      # a card that narrowed what forms (`your_blessing`): without it the ordinary set is formed again, the one case
+                cands = walk(replace(q, card=asked.card))      # a card that narrowed what forms (`your_blessing`): without it the ordinary set is formed again, the one case
         if verbs is not None:
             cands = [c for c in cands if c.verb in verbs]
         # `U3`: the person's pursuits are weights over the FIFTEEN (`ED-IN-0261`), so they are projected into

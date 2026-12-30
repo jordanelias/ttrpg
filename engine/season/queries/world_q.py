@@ -2256,7 +2256,8 @@ def tithe_withheld(w: World) -> frozenset:
         rec = w.records.get((act.payload or {}).get("subject")) if act is not None else None
         if rec is not None and rec.subject_matter.get(FORM_KEY) == TITHE_FORM:
             said_no.add(act.actor)
-    return frozenset(said_no - {t.subject for t in words if t.live})
+    said_no -= {t.subject for t in words if t.live}
+    return frozenset(x for x in said_no if x in w.persons and not serves_church(w, x))      # the Church's own refuse it nothing
 
 
 def seat_over(w: World, head: Person, lord: str) -> Optional[str]:
@@ -13530,7 +13531,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     held_terms.append(("plea_about", tuple((s, w.class_of(s)) for m in petitions_held(w, p) if m in w.persons     # v19 PLEA: the seats he knows the man complained of to hold, so a removal can form
                                            for s in sorted(w.offices) if m in holders_named(p.ledger, s))))
     refusers = tithe_refusers(w, p)
-    held_terms.append(("tithe_refused", tuple((x, COMPLAINT_CLASS) for x in unfiled_matters(w, p, tuple(x for x, _over in refusers)))))     # v19 PARISH: the head carries a refused tithe to a lord over the refuser
+    held_terms.append(("tithe_refused", tuple((x, COMPLAINT_CLASS) for x, over in refusers if unfiled_matters(w, p, (x,), over))))     # v19 PARISH: the head carries a refused tithe to a lord over the refuser
     mine = short_here(w, p) if p.is_cohort else None
     held_terms.append(("own_hunger", ((mine, COMPLAINT_CLASS),) if mine in complaints else ()))      # v19 OWN HUNGER: silent while its plea on the town already stands (`unfiled_matters`)
     # v14 B51.04 (J-4, J-5; R-1, R-3; [ASSUMPTION; medium; Jordan to correct; revert: `aggrieved_threshold` `None`, which empties `aggrieved_at`; delete the `aggrieved` term, its
@@ -13573,7 +13574,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     held_terms.append(("restrained", tuple((x, RESTRAINED_CLASS) for x in restrained_on_seats(w, p))))
     shrines = shrines_held(w, p)     # v19 HOLY PLACES: a holder against the old faith may shut or pull down; any holder may mend a shut one (`restore`, which forms on `Worn`)
     held_terms.append(("shrine", tuple((s, SHRINE_CLASS) for s, _open in shrines) if shrines and conviction_stand(p, old_faith()) < 0 else ()))
-    held_terms.append(("fabric", tuple((s, WORN_CLASS) for s, is_open in shrines if not is_open)))
+    held_terms.append(("fabric", tuple((s, WORN_CLASS) for s, is_open in shrines if not is_open and w.sites[s].rung == place_of(w, p.id))))     # mending asks presence, as `fabric_known` reads it
     occasions = pulpit(w, p.id)      # v19 HOLY PLACES, PARISH: what a church's man has occasion to speak on, or its head to ask for
     held_terms.append(("pulpit", tuple((q, "Proposition") for q, _ids, spoken in occasions if spoken and q != TORN_PROP)))
     held_terms.append(("torn", tuple((q, "Proposition") for q, _ids, _s in occasions if q == TORN_PROP)))

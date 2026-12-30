@@ -893,7 +893,7 @@ seats:
     note:       "[NEW]. r2 03 §A.15 flags this as the weakest row: canon gives the movement no organ and no territory, so `body: null` is honest and the rung (T15 Askeheim, the one realm territory no faction holds) is authored. `revocation: null` follows from canon's own \"informal\"."
 
 # v19 PARISH: ONE PRIEST'S POST PER OLD MAP AREA WITH A CHURCH, ON ITS CHIEF TOWN'S LAND, built EMPTY: none appears unraised. The Church's head alone fills it (`state/gate.py::may_fill`) with somebody who lives in that
-# territory (`loop/predicates.py::_req_confer`). No remit: a priest speaks and tends, which are anybody's own acts that the post opens to them (`world_q.flock`). No `revocation:` -- the head's
+# area (`loop/predicates.py::_req_confer`). No remit: a priest speaks and tends, which are anybody's own acts that the post opens to them (`world_q.flock`). No `revocation:` -- the head's
 # power to strip a priest is not yet written. [ASSUMPTION; Jordan to correct: the post's name, that it grants nothing and that a priest is a local]
   - {id: off_priest_terr_T1, post: "Parish Priest", rung: {territory: "T1"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
   - {id: off_priest_terr_T2, post: "Parish Priest", rung: {territory: "T2"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}

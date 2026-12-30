@@ -74,8 +74,8 @@ def test_the_head_raises_only_a_local_to_a_priest_post():
     assert set(q.vacancies(w, w.persons[head])) >= set(posts)
     homes = q.residence_of(w)
     post, local = next((p, x) for p in posts for x in sorted(w.persons) if not w.persons[x].is_cohort and x != head
-                       and x in homes and w.offices[p].rung in q.ancestry(w, homes[x]))
-    stranger = next(x for x in sorted(w.persons) if not w.persons[x].is_cohort and x in homes and w.offices[post].rung not in q.ancestry(w, homes[x]))
+                       and x in homes and q.area_rung(w, homes[x]) == q.area_rung(w, w.offices[p].rung))
+    stranger = next(x for x in sorted(w.persons) if not w.persons[x].is_cohort and x in homes and q.area_rung(w, homes[x]) != q.area_rung(w, w.offices[post].rung))
     out = _fold(w, d, Act("c0", head, "confer", payload={"subject": post, "to": stranger}, via=_HEAD))
     assert [e.kind for e in out] == ["confer.bad_conferee"]
     _fold(w, d, Act("c1", head, "confer", payload={"subject": post, "to": local}, via=_HEAD))

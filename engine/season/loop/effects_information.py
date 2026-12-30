@@ -1435,10 +1435,13 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     hearer, arguer = w.persons.get(_operand(a, "to")), w.persons.get(a.actor)
     if res is None or hearer is None or arguer is None:
         return NO_CHANGE
-    preached = _sermon(w, a, res, hearer)     # v19 HOLY PLACES
     held = res.result if isinstance(res.result, dict) else {}
     out = held.get("proceeding")
-    if isinstance(out, Outcome) and getattr(held.get("card"), "close", None) == "hearers" and held.get("read"):   # a yield that decided is the act's band, not a draw
+    rally = isinstance(out, Outcome) and getattr(held.get("card"), "close", None) == "hearers" and held.get("read")     # a yield that decided is the act's band, not a draw
+    # v19 HOLY PLACES: a sermon reads the preached crowd's own verdict, never the room's mean
+    own = next((degree_of(dict(net=m.net, ob=m.ob, settled_margin=m.net - m.ob)) for who, m in out.verdicts if who == hearer.id), None) if rally else res.degree
+    preached = _sermon(w, a, own, hearer)
+    if rally:
         moves = {}
         for who, m in out.verdicts:
             heard = w.persons.get(who)
@@ -1478,7 +1481,8 @@ def _argued_subjects(a: "Act", res, moved: tuple, converted: "Optional[str]") ->
     out = [Subject.entity("persons", who, earns=kinds, fields=("pursuits",)) for who in moved if who != converted]
     if converted is not None:
         fields = ("pursuits", "conviction") if converted in moved else ("conviction",)
-        out.append(Subject.entity("persons", converted, earns=(*kinds, FAITH_MOVED), fields=fields))
+        won = kinds if converted in moved else tuple(k for k in kinds if k != "pursuit.moved")
+        out.append(Subject.entity("persons", converted, earns=(*won, FAITH_MOVED), fields=fields))
     return tuple(out)
 
 
@@ -1486,19 +1490,19 @@ _SUCCESS, _OVERWHELMING = DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.OVER
 FAITH_MOVED = "faith.moved"     # v19 HOLY PLACES: a sermon moved a crowd's faith (`argue`'s own kind)
 
 
-def _sermon(w: "World", a: "Act", res, hearer) -> "Optional[dict]":
+def _sermon(w: "World", a: "Act", degree, hearer) -> "Optional[dict]":
     """v19 HOLY PLACES: A SERMON MOVES PART OF A TOWN ONE STEP. The crowd's new `conviction`, or `None`. It is a sermon when the argument is won (above Partial), its subject is the
     CHURCH's creed, and the hearer is a crowd of the speaker's own flock. One point of one affiliation: the Church's faith rises until the crowd stands for it; after that the old faith
     falls, unless its shrine in the town stands open. Never a whole town at once: a town with one crowd is not moved, and a town is moved at most once a season.
     [ASSUMPTION; Jordan to correct: each of the three limits]"""
     pay = getattr(a, "payload", None)
-    if res.degree not in (_OVERWHELMING, _SUCCESS) or not isinstance(pay, dict) or pay.get("subject") != church_faction():
+    if degree not in (_OVERWHELMING, _SUCCESS) or not isinstance(pay, dict) or pay.get("subject") != church_faction():
         return None
     crowds = flock(w, a.actor)
     if hearer.id not in crowds:
         return None
     town = home_settlement(w, a.actor)      # the speaker's own town: `flock` is its townspeople
-    if len(crowds) < 2 or (w.tick, town) in w._faith_moved or _preached_this_season(w, crowds):
+    if len(crowds) < 2 or (w.tick, town) in w._faith_moved:
         return None
     faith, old = church_creed(), old_faith()
     held = dict(hearer.conviction or {})
@@ -1509,11 +1513,6 @@ def _sermon(w: "World", a: "Act", res, hearer) -> "Optional[dict]":
     else:
         return None
     return held
-
-
-def _preached_this_season(w: "World", crowds: tuple) -> bool:
-    """Has any of `crowds` had its faith moved on an earlier day of this season -- read off the log's `faith.moved` Events alone."""
-    return any(e.emitted_at == w.tick and any(c.subject in crowds for c in e.changes) for _i, e in w.log.of_kinds((FAITH_MOVED,)))
 
 
 def _argued(w: "World", hearer, arguer, degree, topic, pending: "Optional[dict]" = None) -> "tuple[Optional[Person], Optional[dict]]":
