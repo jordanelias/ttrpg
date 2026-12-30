@@ -469,7 +469,8 @@ def test_24f_drain_guard_a_cohort_draws_stock_on_the_built_realm_and_matter_is_c
         return call
 
     monkeypatch.setattr(matter_step, "_step_call", recording)
-    held_before = sum(sum((r.stores or {}).values()) for r in w.rungs.values())
+    matter = lambda: sum(n for r in w.rungs.values() for k, n in (r.stores or {}).items() if k != "coin")      # coin is earned and paid out (v19 MONEY), not matter drawn or grown
+    held_before = matter()
 
     with tensions.deck_replaced(()):          # no card falls: granary rot is the deck's write, not the draw this conserves
         evs = _matter(w)
@@ -488,7 +489,7 @@ def test_24f_drain_guard_a_cohort_draws_stock_on_the_built_realm_and_matter_is_c
     took = {c.subject for e in evs if e.kind == "yield.taken" for c in e.changes}
     assert took, "no rung produced in the second barrier; the conservation check would be partial"
     produced = sum(sum((getattr(w.rungs[r], "yield") or {}).values()) for r in took)
-    held_after = sum(sum((r.stores or {}).values()) for r in w.rungs.values())
+    held_after = matter()
     assert held_after == held_before - sum(drawing.values()) + produced, (
         f"matter is not conserved across the draw: {held_before} held, {sum(drawing.values())} "
         f"drawn, {produced} produced, {held_after} held after")

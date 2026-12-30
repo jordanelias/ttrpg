@@ -10,7 +10,7 @@ A NAMED DEPARTURE: `04` F.18 says a payment at MATTER would be a fourth clock an
 from __future__ import annotations
 
 from ..data.requires import Observation
-from ..data.rosters import FACTION_BY_PROP, FACTION_CREED, RUNG_KINDS, church_faction
+from ..data.rosters import FACTION_BY_PROP, FACTION_CREED, RUNG_KINDS, church_faction, faction_prop_id
 from ..queries import world_q
 from ..state.carriers import Event
 from ..state.ids import H, ROOT
@@ -21,9 +21,8 @@ PURSE_CHANGED = "purse.changed"
 
 
 def house_rung(w, faction: str):
-    """THE RUNG A HOUSE KEEPS ITS PURSE AT: the widest one a seat held by one of its members sits at (ties by id); `None` for a house that holds no seat with a place."""
-    seats = [o.rung for o in w.offices.values() if o.rung in w.rungs
-             and any(t.live and world_q.faction_holding(w, t.subject) == faction for t in world_q.edges_to(w, "hold", o.id))]
+    """THE RUNG A HOUSE KEEPS ITS PURSE AT: the widest one a seat of its own sits at (ties by id); `None` for a house with no seat that has a place."""
+    seats = [o.rung for o in w.offices.values() if o.rung in w.rungs and o.faction and faction_prop_id(o.faction) == faction]      # the seat's own house, held or vacant: a death moves no purse
     return max(seats, key=lambda r: (RUNG_KINDS.index(w.rungs[r].kind), r), default=None)
 
 
@@ -34,14 +33,14 @@ def ruling_houses(w) -> set:
 
 def payer_of(w, commander, faction: str, ruling: set) -> str:
     """WHOSE PURSE KEEPS AN ARMY OF `faction`: its own where the house governs a town (`ruling`); a house that governs none (the Löwenritter) is kept by the house whose office its commander is
-    sworn to (a live `oblige`), and by itself once the oath is broken."""
+    sworn to (a live oath, `Tenure.sworn`), and by itself once the oath is broken."""
     if faction in ruling:
         return faction
     person = w.persons.get(commander)
     for t in (person.tenures if person is not None else ()):
-        if t.live and t.kind == "oblige" and t.object in w.offices:
+        if t.live and t.sworn and t.object in w.offices:
             for held in world_q.edges_to(w, "hold", t.object):
-                other = world_q.faction_holding(w, held.subject)
+                other = world_q.faction_holding(w, held.subject) if held.live else None
                 if other is not None:
                     return other
     return faction

@@ -167,9 +167,9 @@ def test_inv7_the_kinds_matter_logs_directly_are_a_declared_column_in_the_derive
     declare it; it is the `logged_kinds` column (`rosters.yaml`), and the derived roster holds it. A
     drifted or malformed column refuses the load naming the row (PLANTED); dropping the column from the
     derivation leaves the kind outside `EVENT_KINDS` (the defect the B-P layer pass found)."""
-    assert set(LOGGED_KINDS.values()) == {"standing.band_crossed", "hunger.began", "hunger.ended", "dearth.began", "dearth.ended"}
+    assert set(LOGGED_KINDS.values()) == {"standing.band_crossed", "hunger.began", "hunger.ended", "dearth.began", "dearth.ended", "army.unpaid"}
     assert set(LOGGED_KINDS.values()) <= EVENT_KINDS
-    with pytest.raises(SystemExit, match=r"`logged_kinds` keys \['dearth_began', 'dearth_ended', 'hunger_began', 'hunger_ended', 'standing_crossed', 'x'\]"):
+    with pytest.raises(SystemExit, match=r"`logged_kinds` keys \['army_unpaid', 'dearth_began', 'dearth_ended', 'hunger_began', 'hunger_ended', 'standing_crossed', 'x'\]"):
         _rosters.check_logged_kinds({**LOGGED_KINDS, "x": "a.b"})
     with pytest.raises(SystemExit, match=r"malformed kind\(s\) for \['standing_crossed'\]"):
         _rosters.check_logged_kinds({"standing_crossed": "standingcrossed"})

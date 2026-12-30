@@ -32,11 +32,23 @@ def test_a_town_earns_what_its_people_eat_the_house_takes_half_and_walked_food_i
     towns = sorted(r for r, g in w.rungs.items() if g.kind == world_q.HUNGER_KIND and world_q.holder_faction_of(w, r) == "fac_varfell")
     buyer, seller = towns[0], towns[1]
     lord = M.house_rung(w, world_q.holder_faction_of(w, buyer))
+    w.rungs[buyer].stores = {**(w.rungs[buyer].stores or {}), M.COIN: 1000}
     before = {r: _coin(w, r) for r in (buyer, seller, lord)}
     w.fixtures = w.fixtures.sweep("keep_per_hundred", 0).sweep("tithe_per_mille", 0)
     M.money(w, mint_token(w, WriteClass.MATTER), _sub((buyer, 100, seller)))
     assert _coin(w, lord) - before[lord] == 50
-    assert _coin(w, seller) - before[seller] == 50 and _coin(w, buyer) == before[buyer]
+    assert _coin(w, seller) - before[seller] == 100 and _coin(w, buyer) - before[buyer] == 50 - 100      # earns 100, pays half to the lord, then a coin a unit walked
+
+
+def test_the_church_takes_a_tenth_in_proportion_to_the_townspeople_of_its_creed():
+    w = _world()
+    town = next(r for r, g in sorted(w.rungs.items()) if g.kind == world_q.HUNGER_KIND and world_q.holder_faction_of(w, r) == "fac_varfell"
+                and world_q.creed_shares(w, r).get("solmund_orthodoxy"))
+    chapter = M.house_rung(w, "fac_church_of_solmund")
+    before = _coin(w, chapter)
+    w.fixtures = w.fixtures.sweep("keep_per_hundred", 0)
+    M.money(w, mint_token(w, WriteClass.MATTER), _sub((town, 1000, town)))
+    assert _coin(w, chapter) - before == int(1000 * world_q.creed_shares(w, town)["solmund_orthodoxy"] * 100) // 1000 > 0
 
 
 def test_men_a_house_cannot_pay_are_named_and_the_second_season_their_units_go_home():

@@ -113,12 +113,12 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
     return out
 
 
-def _need(w: "World", rid: str, kind: str) -> int:
+def _need(w: "World", rid: str, kind: str, draw=None) -> int:
     """v19 SUPPLY: what one season asks of `rid`'s store of `kind`. A town's is its residents' subsistence (`demanded`). A store above towns is asked for what the towns under it cannot
     cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`)."""
     if w.rungs[rid].kind in world_q.SETTLING_KINDS:      # a hearth, a community and a town are asked for what their own people eat
-        return world_q.demanded(w, rid).get(kind, 0)
-    need = sum(max(0, world_q.demanded(w, t).get(kind, 0) - (w.rungs[t].stores or {}).get(kind, 0)) for t in descendants(w, rid) if t in w.rungs and w.rungs[t].kind == "settlement")
+        return world_q.demanded(w, rid, draw).get(kind, 0)
+    need = sum(max(0, world_q.demanded(w, t, draw).get(kind, 0) - (w.rungs[t].stores or {}).get(kind, 0)) for t in descendants(w, rid) if t in w.rungs and w.rungs[t].kind == "settlement")
     units = sum(u for u, treasury in world_q.away(w).values() if treasury == rid)
     if units:
         need += units * dict(provision_input(w, units, rid, (), standing=True).ration).get(kind, 0)

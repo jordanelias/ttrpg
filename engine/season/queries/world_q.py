@@ -4628,8 +4628,9 @@ def army_read(w: World, rec) -> tuple:
 
 def unpaid_seasons(w: World, rid: str, tick: int) -> dict:
     """v19 MONEY: `{unit: seasons running it had gone unpaid}` of the army `rid` as the season `tick` named them (`loop/money.py`'s `army.unpaid`); `{}` where all were paid."""
-    return {o.predicate[len(UNPAID_STEM):]: o.value for _i, e in w.log.of_kinds((ARMY_UNPAID,)) if e.emitted_at == tick
-            for o in e.observed if o.subject == rid}
+    since = {kind: max((i for i, e in w.log.naming((rid,)) if e.kind == kind), default=-1) for kind in ("army.formed", "army.recruited")}      # a name formed, or men raised, since then start their own count
+    return {name: o.value for i, e in w.log.of_kinds((ARMY_UNPAID,)) if e.emitted_at == tick
+            for o in e.observed if o.subject == rid and i > since["army.recruited" if (name := o.predicate[len(UNPAID_STEM):]) == UNASSIGNED else "army.formed"]}
 
 
 def _unpaid_gone(w: World, rec, record: dict) -> dict:
