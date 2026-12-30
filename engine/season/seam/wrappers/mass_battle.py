@@ -922,14 +922,20 @@ def believed_estimate(w: Any, believer: Any, act: Any, claimants: list, bands: A
     """THIS PROVIDER'S CASE FOR `sigma.believed_chance` (B20.13; `U5b_MB_residue` §5): the believer's chance that the field `act` marches on lands in ANY of
     `bands`, the sum of `field_estimate(believed=)`'s shares over them -- the one resolver sampled on his own claims of the defenders (`believed_field`), no
     closed form and no table. A `besiege` on a place he believes is defended fights no battle: it is `Invested` and nothing else, as `resolve` deals it. `None` for another's act,
-    for a person who lacks a claim of the defenders' strength or of the walls ("cannot say": the chooser prices that as it priced it before, a prior and not a certainty), for a
-    refusal, and for a band `march` does not end in. READ-ONLY: a private stream and no season draw."""
+    for a person who lacks a claim of the defenders' strength or of the walls, or for a refused estimate ("cannot say": the chooser prices that as it priced it before, a prior and not a certainty;
+    but a storm on another's whole walls answers 0, below), and for a band `march` does not end in. READ-ONLY: a private stream and no season draw."""
     if not claimants or target is None or believer.id != act.actor or not bands or any(b not in (*ESTIMATE_BANDS, INVESTED) for b in bands):
         return None
     held = believed_field(w, believer, target)
-    if held is None:
-        return None
-    if isinstance(act.payload, dict) and act.payload.get(MARCH_POSTURE_KEY, STORM) == BESIEGE and held["strength"] >= 1:
-        return float(INVESTED in bands)
-    got = field_estimate(w, act.actor, act.via, target, believed=held)
-    return sum(got[b] for b in dict.fromkeys(bands) if b != INVESTED) if got["status"] == "ESTIMATED" else None   # the bands in the order asked, once each: a set sums in hash-seed order
+    storm = not isinstance(act.payload, dict) or act.payload.get(MARCH_POSTURE_KEY, STORM) == STORM
+    if held is not None:
+        if not storm and held["strength"] >= 1:
+            return float(INVESTED in bands)
+        got = field_estimate(w, act.actor, act.via, target, believed=held)
+        if got["status"] == "ESTIMATED":
+            return sum(got[b] for b in dict.fromkeys(bands) if b != INVESTED)   # the bands in the order asked, once each: a set sums in hash-seed order
+    # NO ESTIMATE, AND A STORM ON ANOTHER'S WHOLE WALLS: the walls are there for anyone to see, so a commander who can say nothing of who holds them sees no chance in storming them
+    # (a siege stays unpriced). A man who believes wrongly still storms. [ASSUMPTION; Jordan to correct; revert: return None]
+    if storm and world_q.fortification_of(w, target) >= 1 and world_q.holder_faction_of(w, target) != seat_faction(w, act.via):
+        return 0.0
+    return None

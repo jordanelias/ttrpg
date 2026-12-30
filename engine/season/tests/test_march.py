@@ -1557,23 +1557,32 @@ def _chance(w, bands=("Won",)):
 
 
 def test_no_claim_no_estimate():
-    """A believer who holds no claim of the defenders' strength gets `None` ("cannot say"), never the world's figure: not for the field's
-    bands, not with a claim of another place's strength, not with a claim of the walls alone, and not for another's act or a band the field's
-    ladder does not carry. CONTROL: the same world with the strength claim told reads a figure (so the `None`s are the absence of the claim,
-    not of the reading)."""
+    """A believer with no estimate never gets the world's figure. Storming another's whole walls he then sees no chance (0): with no claim at all, a claim
+    of another place's strength, the walls alone, or a headcount and no word of the walls; a siege of the same place stays unpriced (`None`, "cannot say").
+    CONTROLS: with the walls down, and with the town his own, a storm is unpriced too; a belief of the strength and walls reads a figure, a wrong one
+    included; another's act and an empty band list are `None`."""
     from engine.season.seam.wrappers import sigma
+    siege = Act(id="m_siege", actor=_BELIEVER, verb="march", payload={"subject": _TARGET, "posture": "besiege"}, via=_SEAT)
     w = _small_field(0, samples=2)
-    assert _chance(w) is None and _chance(w, ("Won", "Lost", "Drawn", "Unopposed")) is None
-    assert _chance(_told(_small_field(0, 2), strength=_truth(w), subject="set_s_014")) is None
-    assert _chance(_told(_small_field(0, 2), walls=0.5)) is None
-    assert _chance(_told(_small_field(0, 2), strength=_truth(w), walls=None)) is None          # a headcount and no word of the walls
+    assert _chance(w) == 0.0 and _chance(w, ("Won", "Lost", "Drawn", "Unopposed")) == 0.0
+    assert sigma.believed_chance(w, w.persons[_BELIEVER], siege, ("Invested",)) is None
+    assert _chance(_told(_small_field(0, 2), strength=_truth(w), subject="set_s_014")) == 0.0
+    assert _chance(_told(_small_field(0, 2), walls=0.5)) == 0.0
+    assert _chance(_told(_small_field(0, 2), strength=_truth(w), walls=None)) == 0.0          # a headcount and no word of the walls
+    down = _small_field(0, 2)
+    for site in world_q.garrison_sites(down, _TARGET):
+        site.condition = 0
+    assert world_q.fortification_of(down, _TARGET) == 0 and _chance(down) is None
+    own = _march_act(_BELIEVER, "set_s_014", _SEAT, "b2013own")
+    assert world_q.holder_faction_of(w, "set_s_014") == CROWN and world_q.fortification_of(w, "set_s_014") >= 1
+    assert sigma.believed_chance(w, w.persons[_BELIEVER], own, ("Won",)) is None
+    assert _chance(_told(_small_field(0, 2), strength=1, walls=0.0)) > 0, "a man who believes wrongly still storms"
     told = _told(_small_field(0, 2), strength=_truth(w))
     assert _chance(told) is not None
     other = _march_act("p_npc_013", _TARGET, "off_cardinal_prudence", "b2013o")
     assert sigma.believed_chance(told, told.persons[_BELIEVER], other, ("Won",)) is None          # another's act
     assert sigma.believed_chance(told, told.persons[_BELIEVER], _march_act(_BELIEVER, _TARGET, _SEAT), ()) is None
     assert _chance(told, ("Won", "Invested")) == _chance(told)                                     # a storm is never `Invested`
-    siege = Act(id="m_siege", actor=_BELIEVER, verb="march", payload={"subject": _TARGET, "posture": "besiege"}, via=_SEAT)
     assert [sigma.believed_chance(told, told.persons[_BELIEVER], siege, b) for b in (("Invested",), ("Won", "Lost"))] == [1.0, 0.0]
 
 
@@ -1590,7 +1599,7 @@ def test_a_defence_is_seen_by_who_stands_there_goes_stale_and_can_be_lied_about(
         return [c.value for c in w.persons[pid].ledger if c.subject == _TARGET and c.predicate == PQ.STRENGTH_CLAIM]
     defender = next(pid for pid, town, _, _ in world_q.defences_seen(w) if town == _TARGET)      # a person of name standing there
     d.witness(mint_token(w, WriteClass.INTERIOR), [])
-    assert said(_BELIEVER) == [] and _chance(w) is None, "a commander elsewhere sees nothing"
+    assert said(_BELIEVER) == [] and _chance(w) == 0.0, "a commander elsewhere sees nothing, and sees no chance in the walls"
     first, = said(defender)
     assert [c.value for c in w.persons[defender].ledger if c.subject == _TARGET and c.predicate == PQ.WALLS_CLAIM] == [1.0], "a walled town is seen whole"
     def every_play(walls):
