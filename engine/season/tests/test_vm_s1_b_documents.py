@@ -326,8 +326,8 @@ def test_an_order_whose_making_the_complier_condemns_is_less_wanted():
         memo = C.deliberation_memo(p, w.fixtures)
         return C.score_terms(p, Candidate(verb, ORDER), w.fixtures, memo, None, None)[0]
 
-    assert pull(OBEY, "terms.distorted") < pull(OBEY, "dispensation.issued"), "an order whose making they condemn was as wanted as any"
-    assert pull(DEFY, "terms.distorted") == pull(DEFY, "dispensation.issued"), "a defiance was weighed by the obedience's dislike"
+    assert pull(OBEY, "plot.laid") < pull(OBEY, "dispensation.issued"), "an order whose making they condemn was as wanted as any"
+    assert pull(DEFY, "plot.laid") == pull(DEFY, "dispensation.issued"), "a defiance was weighed by the obedience's dislike"
 
 
 # ======================================================================================
