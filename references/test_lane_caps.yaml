@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: v19 complaints, a ruling only through a seat that may hear (2026-12-30)
+        added: 1
+        behaviour: >-
+          one with two judging seats is offered a ruling only through the seat the matter is listed for them under
       - batch: v19 complaints, the small version (2026-12-30)
         added: 1
         behaviour: >-

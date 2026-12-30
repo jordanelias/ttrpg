@@ -656,6 +656,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # v19 SENTENCE: NOR A CASE NO COURT OF HIS WOULD SENTENCE -- the offences every seat he would file through has no sentence for (a Church seat and a false identity).
         unsentenced = {s: untried(AUTHORITY_BY_FACTION.get(org_faction("seat", s))) for s in seats} if charges else {}
         hopeless = frozenset.intersection(*unsentenced.values()) if unsentenced else frozenset()
+        bench_stems = row.requires_typed.stems() if row.requires_typed else ()
         asks = KIND_VERB.get(ASKED_KIND) == verb     # B25.14: the row whose band asks (`ASKED_KIND`, read off the table's derived map) carries its topic (below)
         opposes_subject = subject_is_opponent(row)
         cites_of = verb in FILING_VERBS and CITES_KEY in CHOICE_SOURCED.get(verb, ())      # B24.27: a filing verb whose choice line names `cites` forms a citing variant
@@ -794,6 +795,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             # v12 B11.08 (`08_FI_02` edit 5): A ROW WHOSE CELL CARRIES A `with` CONJUNCT ON `to` (`tell`, `lie`, `give`, `argue`, `accept`) OFFERS
             # ITS ACT TO THE PERSONS `Fixtures telling_hearers` names -- `known` (the control) or `seen_since_move`; every other fanned
             # row ranges over everybody he knows.
+            # v19 COURT: A RULING IS OFFERED ONLY THROUGH A SEAT THAT MAY HEAR THE MATTER (`q.hearings`, `world_q.hearings_before`): a lord's other seat is refused at the door.
+            if hearings and BENCH_STEM in bench_stems:
+                duty_seats = tuple(st for st in duty_seats if (subject, st) in hearings)
+                if not duty_seats:
+                    continue
             if charges and subject in case_at:      # v19 SENTENCE: through a seat that can hear him, of several
                 duty_seats = tuple(st for st in duty_seats if st in case_at[subject])
                 if not duty_seats:
@@ -1544,6 +1550,9 @@ def exercised_seat(p: Person, row: "Optional[VerbRow]") -> Optional[str]:
     itself, and inventing a seat for it here would be a second answer."""
     seats = exercisable_seats(p, row)
     return seats[0] if seats else None
+
+
+BENCH_STEM = "bench"      # the `requires` stem `determine` asks of the seat exercised
 
 
 def exercisable_seats(p: Person, row: "Optional[VerbRow]") -> tuple:
