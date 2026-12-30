@@ -81,8 +81,7 @@ from engine.season.data import rosters as R
 from engine.season.data.verbs import VERB_TABLE
 from engine.season.harness import probes as P
 from engine.season.harness.arc import shuffled_causes
-from engine.season.state.carriers import Act, Event, Office, Person, Rung
-from engine.season.state.containment import ancestry
+from engine.season.state.carriers import Act, Event, Office
 from engine.season.state.ids import ROOT
 from engine.season.tests import test_cr104_influence_rung as C104
 from engine.season.tests.test_strife_flows import _petition
@@ -229,29 +228,6 @@ def test_cr97_arm_6_the_emergence_row_reads_exactly_the_holders_of_head_seats_wi
     assert H.emergence_row(w) == []
 
 
-def test_cr97_arm_7_the_field_dose_is_bounded_by_the_capacity_of_the_kinds_in_a_persons_ancestry():
-    w = _world()
-    k = 4
-    for i in range(k):
-        for side in "ab":
-            sid = f"S_{side}{i}"
-            w.rungs[sid] = Rung(sid, "settlement")
-            w.add_tenure(Tenure(f"t_k_{side}{i}", sid, "D", "contain", 0))
-        _put(w, f"k{i}", "field.lost", [f"S_a{i}", f"S_b{i}"], actor=DOERS[i], verb="fight", tick=i + 1)
-    fl = W.flows_in(w, H.terminal_for(w))
-    assert len(fl.strands) == k and all(w.rungs[s.rung].kind == "duchy" for s in fl.strands)
-    seen = 0
-    for pid in ("p_low", "p_mid"):                                                       # each lives at a hearth under the settlement under the duchy
-        d = H.field_dose(w, fl, pid)
-        kinds = {w.rungs[r].kind for r in ancestry(w, pid) if r in w.rungs}
-        cap = sum(W.flow_capacity(kd) for kd in kinds)
-        assert d["open_within"] == k and d["presented_within"] <= W.flow_capacity("duchy") < k, d
-        assert d["presented_within"] <= cap
-        assert set(d["stamp"]) <= {x for s in fl.strands for x in s.referents | s.parties}
-        seen += 1
-    assert seen == 2
-
-
 def test_cr97_arm_8_the_shuffled_membership_control_keeps_strand_sizes_and_the_matched_holder_control_matches_on_acts_and_verbs():
     w = _lines_world()
     strands = W.flows_in(w, H.terminal_for(w)).strands
@@ -265,13 +241,13 @@ def test_cr97_arm_8_the_shuffled_membership_control_keeps_strand_sizes_and_the_m
     assert H.matched_holders({"p_e"}, acts) == {}                                       # nobody else acts in that mix: no match is claimed
 
 
-def test_cr97_the_block_prints_columns_a_to_h_and_the_spread_and_writes_nothing():
+def test_cr97_the_block_prints_columns_a_to_f_and_h_and_the_spread_and_writes_nothing():
     w = _lines_world()
     before = (w.content_hash(), len(w.log))
     nums = {}
     text = "\n".join(H.strands_block(w, 0, numbers=nums))
     for col in ("(a) PLOT POINTS", "(a') CLOSURE CLASS", "(b) CHAINS", "(c) OFFICE INFLUENCE", "(d) REFERENT BREADTH", "(e) DISSEMINATION",
-                "(f) PRESENCE", "(g) THE FIELD", "(h) EMERGENCE", "CONTROLS"):
+                "(f) PRESENCE", "(h) EMERGENCE", "CONTROLS"):
         assert col in text, col
     assert (w.content_hash(), len(w.log)) == before                                    # CONTROL: the reading writes nothing
     assert nums["strands"] == 3 and nums["plot_share"] == 1.0
