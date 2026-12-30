@@ -10064,7 +10064,7 @@ def risen(w: World, town: Optional[str]) -> bool:
     if _standing_hunger(w, town) is not None:
         return True
     ended = [e.emitted_at for _i, e in w.log.of_kinds((HUNGER_ENDED,)) if e.observed[0].subject == town and e.emitted_at >= rose.emitted_at]
-    return not ended or w.tick - ended[-1] < 2
+    return w.tick - (ended[-1] if ended else rose.emitted_at) < 2      # a town with no hunger on the log since it rose: its cause has been gone since then
 
 
 def soldiers_in(w: World, rung: Optional[str]) -> bool:
@@ -10104,7 +10104,7 @@ def grievance_unmet(w: World, pid: str, rid: str) -> Optional[str]:
         return None
     terms = _petition_terms(rec.subject_matter)
     town = settlement_at(w, terms) if terms in w.rungs and terms not in w.persons else None
-    if town is None or risen(w, town):
+    if town is None or risen(w, town) or _fed_since(w, rid, rec):      # no rising over a hunger that is over, refused or not
         return None
     left = (made := made_at(w, rid)) is not None and made < w.tick and petition_ignored_by(w, rid) is not None      # unanswered a season
     return town if left or REFUSED_PLEA in pleas_answered(w).get(rid, ()) else None

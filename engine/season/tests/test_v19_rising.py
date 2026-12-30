@@ -41,6 +41,11 @@ def test_a_town_asks_is_refused_and_refuses_and_its_lord_is_shut_out_until_they_
     w.log.append(Event(id="marched", kind="army.arrived", changes=[], causes=["m"], emitted_at=w.tick))
     assert not W.shut_to(w, town, faction), "an army marched there holds it"
 
+    hunger, now = W._standing_hunger(w, town), w.tick
+    w.tick = now + 2
+    assert W.risen(w, town) == (hunger is not None), "with its cause gone two seasons the rising is over"
+    w.tick = now
+
     ask = w.records["pet0"].subject_matter["asks"][0]
     w.log.append(Event(id="granted", kind="plea.granted", changes=[], causes=[ROOT], emitted_at=w.tick, observed=(Observation("pet0", W.PLEA_PREDICATE, ask),)))
     assert not W.risen(w, town), "granting what it asked ends the rising"
