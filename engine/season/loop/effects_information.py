@@ -1199,7 +1199,7 @@ def _held_over(w: "World", a: "Act", party: str, sat: "Optional[Outcome]", by: s
         did = H(w.world_seed, w.tick, a.actor, f"adjourn:{was}:{a.id}")
         # roster-exempt: MECHANISM -- a Date's own field names, the shape `_eff_convene` writes.
         new = {"id": did, "venue": old["venue"], "holder": old["holder"], "due_at": due[0], "due_day": due[1], "called": called, "list": (party,),
-               "adjourned_from": (was, *old.get("adjourned_from", ()))}
+               "adjourned_from": (was, *old.get("adjourned_from", ())), **{k: old[k] for k in ("card", "trouble") if k in old}}
 
     def perform() -> None:
         w.records[case].stages = [*w.records[case].stages, *stages]

@@ -332,6 +332,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         elif name == "mend_at":
             worn.add(stamp)
     errand_men = {man for man, _ in errand_at}
+    call_through = dict(i.split(ERRAND_SEP) for i, name in q.occasions if name == "gathering_seat") if q is not None else {}     # v19 GATHERINGS: place -> the seat that may call on its card
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
             continue
@@ -805,6 +806,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 duty_seats = tuple(st for st in duty_seats if (subject, st) in hearings)
                 if not duty_seats:
                     continue
+            if subject in call_through and "Date.due_at" in row.writes and call_through[subject] in duty_seats:      # v19 GATHERINGS: called through the seat the card looks to, of several
+                duty_seats = (call_through[subject],)
             if charges and subject in case_at:      # v19 SENTENCE: through a seat that can hear him, of several
                 duty_seats = tuple(st for st in duty_seats if st in case_at[subject])
                 if not duty_seats:

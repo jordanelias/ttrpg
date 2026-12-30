@@ -32,7 +32,7 @@ from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `
 from engine.dice_engine.fmath import ltr_sum
 
 from ..data.matrix import Step
-from ..data.tensions import CARD_CALLED, CARD_KINDS, CARD_SPELL, card_of
+from ..data.tensions import CARD_CALLED, CARD_KINDS, CARD_SPELL, TROUBLE_PREDICATE, card_of
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import AMENDS_KEY, JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
@@ -6195,7 +6195,9 @@ def undrawn(w: World, item: dict, now: Optional[tuple] = None) -> bool:
 
 
 def list_waits(w: World, did: str, lapsing: set) -> bool:
-    """v19 COURT: is any matter still on the court `did` -- a docket item dated to it that names a person."""
+    """v19 COURT: is any matter still on the court `did` -- a docket item dated to it that names a person. v19 GATHERINGS: or, for a gathering, the trouble of its card, while it stands."""
+    if (card := w.dates[did].get("card")) is not None and any(c.event == card for c in _open_memo(w)[0]):
+        return True
     return any(d.get("date") == did and _is_person_id(w, d.get("matter")) and id(d) not in lapsing for d in w.docket)      # `lapsing`: MATTER runs after CALENDAR and takes these
 
 
@@ -6212,12 +6214,12 @@ def _unlisted_items(w: World) -> list[dict]:
     return [d for d in w.docket if _is_person_id(w, d.get("matter")) and d["matter"] not in listed and undrawn(w, d)]
 
 
-def called_to(w: World, venue: Optional[str]) -> list[str]:
+def called_to(w: World, venue: Optional[str], card: "Optional[CalledCard]" = None) -> list[str]:
     """Whom a court at `venue` calls (v19 COURT, D2: the list is the summons): its bench, each person whose matter waits to be heard there (`waiting_matters`), and whoever brought it (`bringer_of`).
-    An elected matter's bench is its electorate (`judging_set`)."""
+    An elected matter's bench is its electorate (`judging_set`). `card`: the court is a gathering on it, and whoever brought the place's plea about its trouble is called too (`card_askers`)."""
     waiting = waiting_matters(w, venue)
     electors = [x for m in waiting if petitioned_seat(w, m) is not None for x in judging_set(w, venue, m)]
-    return list(dict.fromkeys([*judging_set(w, venue), *electors, *waiting, *(b for m in waiting if (b := bringer_of(w, m)) is not None)]))
+    return list(dict.fromkeys([*judging_set(w, venue), *electors, *waiting, *(b for m in waiting if (b := bringer_of(w, m)) is not None), *(card_askers(w, card) if card else ())]))
 
 
 def tried_before(w: World, p: Person, hearings: tuple) -> tuple:
@@ -11398,6 +11400,7 @@ OCCASION_TERMS = (
     "restive",        # v16 B38.84: the one place a man short where he stands may rise at (`riot_place`), as `Restive`
     "citable",                                     # v17 OFFER/5: the claims and papers a speech on the matter before him could file (`citable_to`)
     "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
+    "gathering_call", "gathering_plea", "gathering_chair", "gathering_case", "gathering_town", "gathering_mend", "gathering_yield", "gathering_ask", "gathering_seat",   # v19 GATHERINGS: `gathering_stamps`
     "occupation", "withdrawal", "held",            # B23.04, S-R04.c4.05, B23.17 (below)
     "party", "restrained", "accused",              # S-R04.c3.02, B32.24, B32.25 (below)
     "tried",                                       # ED-SC-0105: a matter before this bench as a brought case (`tried_before`)
@@ -12316,6 +12319,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # PETITION ABOUT (`complaints_held`: a shortfall where he stands, the doer of a covert deed he holds), as `Complaint` -- `petition` forms on them -- and, only
     # beside one, THE SEAT-HOLDERS HIS LEDGER NAMES OVER WHERE HE STANDS (`governors_named`), as `Governor` -- `petition`'s `to` fans over them. Empty for a man
     # with no complaint, and then the output is byte-identical.
+    gathered = gathering_stamps(w, p)     # v19 GATHERINGS: stamped last, below, ahead of what it takes the place of
     complaints = complaints_held(w, p)
     held_terms.append(("complaint", tuple((x, COMPLAINT_CLASS) for x in complaints)))
     held_terms.append(("uncounted", tuple((x, COMPLAINT_CLASS) for x in (rungs_lacking(w, p) if complaints else ()) if x in complaints)))      # v18 COUNCIL/1: of those, the levies refused for want of a count, by the reason that answers them
@@ -12340,7 +12344,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     strawed_at = straws + asked_again + (((rising, *straws[0][1:]),) if rising is not None else ())
     held_terms.append(("last_straw", (*((x, COMPLAINT_CLASS) for x, _s, _o in straws if x in w.persons), *((x, TARGET_CLASS) for x, _s, _o in straws if x in w.persons and may_plot_against(w, p, x)), *((m, COMPLAINT_CLASS) for m, _s, _o in asked_again),
                                       *(((rising, RESTIVE_CLASS),) if rising is not None else ()))))
-    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or straws or towns_lost(w, p) or (card and any(cls == COMPLAINT_CLASS for _i, cls in card[2])) else ()))
+    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or straws or towns_lost(w, p) or (card and any(cls == COMPLAINT_CLASS for _i, cls in card[2])) or any(cls == COMPLAINT_CLASS for _i, cls in gathered[1]) else ()))
     # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and the `rosters.yaml: class_sourced` roster]): AND THE RUNGS HE HOLDS
     # (`holdings_of`, the one owner: every rung a live `hold` of his names; a man knows his own lands, so no ledger gate), as `Held` -- no collection, `Founder`'s shape;
     # no row declares it, and `decision/options.py::opening_set` offers the unclassed `give` on it, so a holder may give a place he holds. Not `Rung`: every `Rung` row
@@ -12405,7 +12409,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         head = out[0] if out else Question(f"q:need:{first}", "need", (), first)
         # ORDERS/2: AND, BESIDE A VACANCY, THE PERSONS HE KNOWS OF (OR IS) WHO MAY SIT AT ALL (`state/gate.py::may_sit`: a population holds no seat), named only,
         # under the same occasion (one the world no longer holds stays, as in `_persons_named`, until he learns they are gone) -- the conferee `confer`'s `to` is to range over. No class pair, so nothing forms on them; `occasion_answers` matches `vacancy` on the seat slot alone.
-        sitters = tuple((i, "vacancy") for i in (*known_persons(p.ledger, p.id), p.id, *_commission_addressees(p)) if i not in gone and (w.class_of(i) is None or may_sit(w, i))) if any(n == "vacancy" and ids for n, ids in terms) else ()
+        sitters = tuple((i, "vacancy") for i in (*known_persons(p.ledger, p.id), p.id, *_commission_addressees(p)) if i not in gone and (w.class_of(i) is None or may_sit(w, i))) if any(n == "vacancy" and ids for n, ids in terms) or any(n == "gathering_chair" for _i, n in gathered[0]) else ()
         stamped = _stamped(head, added, w, held,
                            tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs) + sitters
                            + tuple((i, "citable") for m in brought for i in citable_to(w, p, m))
@@ -12455,6 +12459,12 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     if card:
         pairs = tuple((i, card[0]) for i in (*card[1], *(i for i, _c in card[2])))
         out[0] = replace(out[0], occasions=tuple(dict.fromkeys(pairs + out[0].occasions)))
+    called, classed, drop = gathered
+    if called:
+        if not out:
+            out.append(Question(f"q:need:{called[0][0]}", "need", (), called[0][0]))
+        out[0] = _stamped(out[0], (), w, classed=tuple(classed))
+        out[0] = replace(out[0], occasions=tuple(dict.fromkeys(tuple(called) + tuple(x for x in out[0].occasions if x not in drop))))      # first: `occasion_of` takes the first that fits
     return out
 
 
@@ -14766,13 +14776,169 @@ def cards_unclosed(w: World) -> list:
     return list(out.values())
 
 
+def _open_memo(w: World) -> tuple:
+    """`(cards standing open, {card: its seat})`, kept while the world has not moved (`troubles`' own cache shape); read and never built inside a parallel map."""
+    stamp = (w.tick, len(w.log), len(w.writes), w.tenure_extent())
+    kept = (w.barrier_cache_get("open_cards") or []) if w.in_parallel_map else w.cache_at_barrier("open_cards", list)
+    if kept and kept[0] == stamp:
+        return kept[1], kept[2]
+    cards = cards_unclosed(w)
+    if cards:
+        standing = {t[:3] for t in every_trouble(w, kinds={c.kind for c in cards}) if t.closed_season is None}
+        cards = [c for c in cards if (c.kind, c.place, c.sides) in standing]
+    seats: dict = {}
+    if not w.in_parallel_map:
+        kept[:] = (stamp, cards, seats)
+    return cards, seats
+
+
 def open_cards(w: World) -> list:
     """THE CARDS STANDING OPEN: called, not closed, and whose trouble still stands (one that ended since the last MATTER is not open)."""
-    cards = cards_unclosed(w)
-    if not cards:
+    return list(_open_memo(w)[0])
+
+
+# -- v19 GATHERINGS (S3): WHO MUST ANSWER A CARD, WHO HAS HEARD IT, THE GATHERING CALLED ON IT, AND WHAT IT PUTS BEFORE WHOM ------------------------------
+def card_seat(w: World, c: CalledCard) -> tuple:
+    """`(seat, holder)`, THE ONE SEAT THAT MUST ANSWER THE CARD, of the seats over its place, nearest first: for a hunger the first that may convene; for an occupied town the first its own side
+    holds; for an empty chair one that may fill it, else the seat above; for a plea the seat of whoever left it lying; for a waiting case a bench over it. `seat` is `None` where the holder
+    has no seat that may call a court there (a plea's deaf holder still has the plea), `(None, None)` where nobody is looked to."""
+    memo = _open_memo(w)[1]
+    if c in memo:
+        return memo[c]
+    held = [(s, t) for s in seats_over(w, c.place)
+            if (t := hold_force(w, s)) is not None and t.subject in w.persons and not in_custody(w.persons[t.subject].tenures)]
+    calls = [(s, t) for s, t in held if not CONVENING_REMIT_ACTS.isdisjoint(t.granted_acts) and scope_reaches(w, w.offices[s], c.place)]
+    if c.kind == "occupation":
+        side = holder_faction_of(w, c.place)
+        calls = [(s, t) for s, t in calls if seat_faction(w, s) == side]
+    elif c.kind == "empty_chair" and c.sides[0] in w.offices:
+        chair = w.offices[c.sides[0]]
+        fill = [(s, t) for s, t in held if s != chair.id and "confer" in t.granted_acts and may_fill(w, t.subject, s, chair)]
+        calls = [x for x in calls if x in fill] or fill or [(s, t) for s, t in calls if s != chair.id]
+    elif c.kind == "plea_unanswered":
+        calls = [(s, t) for s, t in calls if t.subject == c.sides[0]]
+    elif c.kind == "case_waiting":
+        calls = [(s, t) for s, t in calls if BENCH_BASIS in t.granted_acts and t.subject != c.sides[0] and sits_over(w, w.offices[s], c.place, c.sides[0])]
+    seat, holder = (calls[0][0], calls[0][1].subject) if calls else (None, None)
+    if seat is not None and (CONVENING_REMIT_ACTS.isdisjoint(calls[0][1].granted_acts) or not scope_reaches(w, w.offices[seat], c.place)):
+        seat = None
+    if holder is None and c.kind == "plea_unanswered" and c.sides[0] in w.persons:
+        holder = c.sides[0]
+    if not w.in_parallel_map:
+        memo[c] = seat, holder
+    return seat, holder
+
+
+def card_heard(w: World, p: Person, c: CalledCard) -> bool:
+    """HAS `p` HEARD THE CARD: their own claim of its trouble, at its place and between its sides, since it was told."""
+    since = w.log.by_id(c.event).emitted_at
+    return any(x.subject == c.place and x.predicate == f"{TROUBLE_PREDICATE}:{c.kind}" and x.value == c.sides and x.when >= since for x in p.ledger)
+
+
+def gathering_card(w: World, actor: str, venue: Optional[str]) -> Optional[CalledCard]:
+    """THE CARD `actor` MAY CALL A GATHERING ON AT `venue`, or `None`: they hold the seat that must answer it, have heard it, no gathering was called on it, and none sits or is to sit in that
+    place on another."""
+    p = w.persons.get(actor)
+    c = next((c for c in _open_memo(w)[0] if c.place == venue), None)
+    if p is None or c is None:
+        return None
+    seat, holder = card_seat(w, c)
+    if seat is None or holder != actor or not card_heard(w, p, c):
+        return None
+    if any("card" in d and (d["card"] == c.event or d["venue"] == venue and not court_over(w, did)) for did, d in w.dates.items()):
+        return None
+    return c
+
+
+def _about_card(w: World, c_kind: str, place: str, sides: tuple, rid: str) -> bool:
+    """Is the paper `rid` a petition about the trouble: from or on its place, and for an unanswered plea one the deaf holder has left lying."""
+    rec = w.records.get(rid)
+    if rec is None or rec.kind != PETITION_RECORD_KIND or (asker := issuer_of(w, rid)) not in w.persons:
+        return False
+    if c_kind == "plea_unanswered" and petition_ignored_by(w, rid) != sides[0]:
+        return False
+    return (_petition_town(w, rec) or home_settlement(w, asker)) == place
+
+
+def card_askers(w: World, c: CalledCard) -> list:
+    """WHOEVER BROUGHT THE PLACE'S PLEA ABOUT THE TROUBLE, still unanswered, each once; for a waiting case its party and whoever brought it."""
+    if c.kind == "case_waiting":
+        return [x for x in (c.sides[0], bringer_of(w, c.sides[0])) if x in w.persons]
+    if c.kind == "empty_chair":
         return []
-    standing = {t[:3] for t in every_trouble(w, kinds={c.kind for c in cards}) if t.closed_season is None}
-    return [c for c in cards if (c.kind, c.place, c.sides) in standing]
+    got = pleas_answered(w)
+    return list(dict.fromkeys(issuer_of(w, rid) for rid in w.records if _about_card(w, c.kind, c.place, c.sides, rid) and not got.get(rid)))
+
+
+def gathering_of(w: World, actor: str, thing: str, name: str) -> Optional[str]:
+    """THE EVENT OF THE GATHERING AN ACT ANSWERS, for an act on `thing` prompted by the occasion `name`: the card itself for the call, else the latest court on a card `actor` was called to
+    that concerns `thing` -- its `date.scheduled` (an adjourned court keeps its first). `None` where no gathering was called."""
+    if name == "gathering_call":
+        return next((c.event for c in _open_memo(w)[0] if c.place == thing), None)
+    mine = [(d["due_at"], due_day(d), did, d) for did, d in w.dates.items()
+            if "card" in d and actor in d["called"] and d["due_at"] <= w.tick and (thing == d["trouble"][1] or thing in d["trouble"][2] or _about_card(w, *d["trouble"], thing))]
+    if not mine:
+        return None
+    _t, _day, did, d = max(mine, key=lambda x: x[:3])
+    return w.last_emission_of(SCHEDULED_KIND, (d.get("adjourned_from") or (did,))[-1], written=True)
+
+
+def gathering_stamps(w: World, p: Person) -> tuple:
+    """WHAT THE OPEN CARDS PUT ON `p`'s QUESTION: `(named, classed, drop)`, `(id, occasion)` pairs, `(id, class)` pairs, and the occasions they take the place of (one matter, one occasion).
+    The holder who has heard: to call the gathering, and on a plea card its papers at a higher worth. While a gathering they were called to sits: the holder the card's question, by acts that
+    exist; whoever brought the plea, to ask."""
+    named: list = []
+    classed: list = []
+    drop: set = set()
+    cards = _open_memo(w)[0]
+    if not cards:
+        return named, classed, drop
+    coming = None
+    for c in cards:
+        seat, holder = card_seat(w, c)
+        mine = holder == p.id and card_heard(w, p, c)
+        pleas = [r for r in pleas_held(w, p) if _about_card(w, c.kind, c.place, c.sides, r)] if mine else []
+        if mine:
+            if seat is not None and gathering_card(w, p.id, c.place) == c:
+                named.append((c.place, "gathering_call"))
+                named.append((ERRAND_SEP.join((c.place, seat)), "gathering_seat"))      # the seat the call goes through (`decision/options.py`)
+                classed.append((c.place, w.class_of(c.place)))
+                drop.add((c.place, "matter"))
+                if c.kind == "case_waiting":
+                    drop.update((r, "matter") for r in matters_awaiting(w, p) if c.sides[0] in waiting_matters(w, r))
+            if c.kind == "plea_unanswered":
+                for r in pleas:
+                    named.append((r, "gathering_plea"))
+                    drop.add((r, "petition_held"))
+        if not any(d.get("card") == c.event and p.id in d["called"] for d in w.dates.values()):
+            continue
+        if coming is None:
+            after = next_opening(w.fixtures, opening(w))
+            coming = {did for did, when in courts_of(w, p) if when < after}
+        if not any(w.dates[did].get("card") == c.event for did in coming):
+            continue
+        if holder == p.id:
+            if c.kind == "empty_chair" and c.sides[0] in w.offices:
+                named.append((c.sides[0], "gathering_chair"))
+                classed.append((c.sides[0], w.class_of(c.sides[0])))
+                drop.add((c.sides[0], "vacancy"))
+            elif c.kind == "case_waiting":
+                named.append((c.sides[0], "gathering_case"))
+                drop.add((c.sides[0], "party"))
+            for r in pleas:
+                named.append((r, "gathering_plea"))
+                classed.append((r, RECORD_CLASS))
+                drop.add((r, "petition_held"))
+            if c.kind in ("hunger", "occupation"):
+                named += [(c.place, "gathering_town"), (c.place, "gathering_mend")]
+                classed.append((c.place, COMPLAINT_CLASS))
+                if c.place in towns_to_yield(w, p):
+                    named.append((c.place, "gathering_yield"))
+                    classed.append((c.place, w.class_of(c.place)))
+        elif p.id in card_askers(w, c) and c.kind != "case_waiting":
+            named.append((c.place, "gathering_ask"))
+            classed.append((c.place, COMPLAINT_CLASS))
+    return named, classed, drop
 
 
 def _powers_between(w: World, t: Trouble) -> frozenset:

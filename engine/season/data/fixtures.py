@@ -2372,6 +2372,8 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct] for the second; `queries/world_q.py::_peace_cuts` reads both.
     era_war_seasons=2,                # [JUSTIFIED: Jordan's R29, "a war lasting two seasons ends an era of peace"; hole_register.yaml H-2281]
     era_quiet_seasons=2,              # [JUSTIFIED: hole_register.yaml H-2282, v17 S4 -- no document gives it; the card drafts two]
+    # v19 GATHERINGS: how many called cards may stand open in the realm at once (`loop/matter.py::_trouble_cards`), so that gatherings are not everywhere.
+    cards_open_limit=8,                # [JUSTIFIED: the coordinator's start of 8, a guess, to be set from the count of open cards -- ASSUMPTION; Jordan to correct]
     # v16 B38.84 (B38.51 §1, ruling 3's default). WHAT THE LORD'S SOLDIERS IN A TOWN WEIGH AGAINST A RIOT IN IT (v19 RISING; walls count for nothing), in obstacle: the term `garrison` is `garrison_step x world_q.soldiers_in` of the
     # subject rung (0 or 1; `sigma.py::_garrison_term`, read for the row offered to `Restive`). DRAFTED AT 1.0, NOT SHIPPED AT 0 (CLAUDE.md §0.2: nothing ships inert): a town with
     # soldiers in it adds one unit of obstacle, one without none. [ASSUMPTION; medium; CALIBRATE; Jordan to correct; revert: 0, which unlists the term]

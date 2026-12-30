@@ -52,7 +52,7 @@ from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
-from ..queries.world_q import CITES_CLAUSE, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, pleas_answered, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant
+from ..queries.world_q import CITES_CLAUSE, gathering_of, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, pleas_answered, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant
 from ..state.containment import ground_of, home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -393,9 +393,14 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     # is the one matcher (the act's subject, or the slot its `occasion_answers` row names). An id the question is itself ABOUT keeps the
     # question's Event below; a thing with no opening Event in the log (a standing want) is prompted by nothing.
     person = w.persons.get(a.actor)
-    if occ is not None and person is not None and w.fixtures.get("standing_occasion_cause"):     # off: the question's Event, as before
+    answered = None
+    if occ is not None and person is not None:
         answered = occasion_of(person, SimpleNamespace(verb=a.verb, subject=subject_of(a),
                                                        operands=a.payload if isinstance(a.payload, dict) else {}), occ, w.fixtures)
+    # v19 GATHERINGS: AN ACT THAT ANSWERS A CARD'S OCCASION CITES THE GATHERING CALLED ON IT (the call cites the card): it is the gathering's decision by that and nothing else.
+    if answered is not None and answered[1].startswith("gathering_") and (gathered := gathering_of(w, a.actor, answered[0], answered[1])) is not None:
+        return [gathered]
+    if w.fixtures.get("standing_occasion_cause"):     # off: the question's Event, as before
         if answered is not None and answered[0] not in occ.asked_about():
             return _opening_of(w, a, occ, answered[0], answered[1])
     # Batch B-I close (F1): AN ACT ON A CLASSED REFERENT ANSWERS THE STANDING OCCASION, NOT THE

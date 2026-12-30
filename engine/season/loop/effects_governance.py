@@ -587,7 +587,8 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if isinstance(rig, bool) or not isinstance(rig, (int, float)) or rig not in RIG_LEVELS:
         return NO_CHANGE
     now, named = (w.tick, a.day or FIRST_DAY), d.get("when")
-    called, listed = world_q.called_to(w, venue), tuple(world_q.waiting_matters(w, venue))      # v19 COURT (D2): the list is drawn when the court is called, and is who it calls
+    card = world_q.gathering_card(w, a.actor, venue)      # v19 GATHERINGS: a court called on a card hears its trouble, and calls who brought the plea about it
+    called, listed = world_q.called_to(w, venue, card), tuple(world_q.waiting_matters(w, venue))      # v19 COURT (D2): the list is drawn when the court is called, and is who it calls
     lawful = world_q.earliest_sitting(w, a.actor, venue, now, called)
     if d.get("day") is not None:
         due = day_after(w.fixtures, (int(named if named is not None else w.tick), FIRST_DAY), int(d["day"]) - FIRST_DAY)      # a day past the season's end is one of the next
@@ -610,6 +611,8 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         date["due_at"], date["due_day"] = due
         date["caller"], date["called"], date["list"] = a.actor, tuple(dict.fromkeys([a.actor, *called])), listed
         date["convening_attached"] = True
+        if card is not None:
+            date["card"], date["trouble"] = card.event, (card.kind, card.place, card.sides)
         if rig > 0:
             date[DOCKET_ARRANGER], date[RIG_KEY] = a.actor, float(rig)
         for file, cause, refused in unmarked:

@@ -6,7 +6,7 @@ from ..data.days import stretch_days
 from ..data.matrix import WriteClass
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as W
-from ..state.carriers import Act
+from ..state.carriers import Act, Scene
 from .test_march import _fold_one
 from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture: these tests are about the card, not the claim's draw)
 
@@ -78,3 +78,55 @@ def test_the_card_is_news_that_people_come_to_hold():
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     heard = [c for p in w.persons.values() for c in holds(p)]
     assert len(heard) > len(w.persons) // 2 and {(c.subject, c.value) for c in heard} == {(w.offices[FIRST].rung, (FIRST,))}
+
+
+def _emptied(seed=0):
+    """A realm with one empty chair told of and not yet carried: `(world, driver, card, seat, holder, what MATTER hands to WITNESS)`."""
+    w = build_realm(seed)
+    d = SeasonDriver(w)
+    _lay_down(w, FIRST)
+    out = _matter(w, d)
+    w.tick -= 1
+    (card,) = W.open_cards(w)
+    seat, holder = W.card_seat(w, card)
+    return w, d, card, seat, holder, out
+
+
+def _occasions(w, pid):
+    return {(i, n) for q in W.questions_for(w, w.persons[pid]) for i, n in q.occasions}
+
+
+def _carry(w, d, events):
+    d.witness(mint_token(w, WriteClass.INTERIOR), events)
+
+
+def test_only_the_holder_who_has_heard_is_given_the_call_and_the_court_sits_with_no_persons_matter():
+    w, d, card, seat, holder, out = _emptied()
+    assert seat is not None and W.gathering_card(w, holder, card.place) is None, "premise: somebody is looked to, and has not heard"
+    assert (card.place, "gathering_call") not in _occasions(w, holder)
+    _do(w, "convene", holder, via=seat, payload={"subject": card.place})
+    assert not W.waiting_matters(w, card.place) and not w.dates, "with nothing heard and nobody's matter waiting, no court is called"
+    _carry(w, d, out)
+    assert (card.place, "gathering_call") in _occasions(w, holder)
+    assert all((card.place, "gathering_call") not in _occasions(w, x) for x in list(w.persons)[:40] if x != holder)
+    _do(w, "convene", holder, via=seat, payload={"subject": card.place})
+    (did,) = w.dates
+    assert w.dates[did]["card"] == card.event and W.list_waits(w, did, set()), "the trouble is what the court has before it"
+    assert W.gathering_card(w, holder, card.place) is None, "no second sitting for the same matter"
+
+
+def test_an_act_that_answers_at_the_gathering_cites_it():
+    w, d, card, seat, holder, out = _emptied()
+    _carry(w, d, out)
+    before = len(w.log)
+    _do(w, "convene", holder, via=seat, payload={"subject": card.place})
+    called = [e for e in list(w.log)[before:] if e.kind == W.SCHEDULED_KIND]
+    (did,) = w.dates
+    w.tick = w.dates[did]["due_at"]
+    w.dates[did]["due_day"] = 1          # the court's own stretch, by hand: no season is run
+    _carry(w, d, called)
+    chair = card.sides[0]
+    (q,) = [q for q in W.questions_for(w, w.persons[holder]) if (chair, "gathering_chair") in q.occasions]
+    act = Act("a_answer", holder, "confer", via=seat, payload={"subject": chair, "to": holder}, scene="s_answer")
+    w.acts.add_scene(Scene("s_answer", holder, [act], occasion=q))
+    assert d._occasion_ids(w, act) == [called[0].id]

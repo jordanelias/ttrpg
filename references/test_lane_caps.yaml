@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 gatherings, the gathering (2026-12-30)
+        added: 2
+        behaviour: >-
+          only the holder who has heard a card is given the call, and the court they call sits with no person's matter waiting; an act that answers at it cites the gathering
       - batch: v19 gatherings, the card is played (2026-12-30)
         added: 2
         behaviour: >-

@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 123,
-    "total": 633,
-    "uncited": 510,
+    "total": 634,
+    "uncited": 511,
     "of_which_assumption_grade": 7
   },
-  "count": 633,
+  "count": 634,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 69,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 332,
+    "engine.season.settings": 333,
     "engine.season.realm": 11
   },
   "params": [
@@ -7156,6 +7156,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "[JUSTIFIED: hole_register.yaml H-2282, v17 S4 -- no document gives it; the card drafts two]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.cards_open_limit",
+      "name": "cards_open_limit",
+      "value": 8,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: the coordinator's start of 8, a guess, to be set from the count of open cards -- ASSUMPTION; Jordan to correct]",
       "citation": null,
       "citation_grade": null
     },

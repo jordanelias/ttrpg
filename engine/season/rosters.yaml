@@ -5998,6 +5998,18 @@ rosters:
     # PROMPTS/8 (v17 part 3 §6; change 17): PEACE OFFERED. `peace_offered` (`world_q.peace_offered`: a war of his own commit on which he holds an offer of peace, or has heard
     # one accepted) is answered by `release`, leaving his side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     peace_offered: {answered_by: [release]}
+    # v19 GATHERINGS (S3; `world_q.gathering_stamps`): the occasions a called card gives. `gathering_call` is the holder's, to call the court (`convene`); the others are the card's question while
+    # that court sits, answered by acts that already exist, and an act so answered cites the gathering. Each takes the place of the occasion that was about the same matter (one matter, one
+    # occasion). A row that narrows its verbs elsewhere is `narrows: true`, so nobody else's `convene`, `confer` or `surrender` widens. [ASSUMPTION; medium; Jordan to correct: steps 8, above
+    # `matter`'s 6 and the common 4.5; revert: delete the rows, the `gathering_*` terms and their `telling.yaml` lines]
+    gathering_call:  {answered_by: [convene], steps: 8, narrows: true}
+    gathering_chair: {answered_by: [confer, succeed], steps: 8, narrows: true}
+    gathering_case:  {answered_by: [determine], steps: 8, narrows: true}
+    gathering_plea:  {answered_by: [march, covenant, dispatch, discharge_troops, issue, open_case, pardon, revoke, "evade / defy"], slot: plea, steps: 8, asking: true}
+    gathering_town:  {answered_by: [petition], steps: 8}
+    gathering_mend:  {answered_by: [dispatch], slot: dest, steps: 8}
+    gathering_yield: {answered_by: [surrender], steps: 8, narrows: true}
+    gathering_ask:   {answered_by: [petition], steps: 8}
     fallen:      {answered_by: [march, petition], steps: 6}     # v19 AFTERMATH: a town of theirs they have heard is taken: go back for it, or carry it to their lord
     taker:       {answered_by: [open_case, challenge, conspire], steps: 6}     # v19 AFTERMATH: who took a town of theirs, or killed one who was something to them: accuse, call out, plot against
     # v19 ARMIES: an army he holds, at war and short of its footing (`world_q.armies_to_muster`); `recruit` answers it, at `field`'s worth. Not `order_unit`: a war footing draws every man under

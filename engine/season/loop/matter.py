@@ -466,7 +466,7 @@ def _trouble_cards(w: "World", token: Token) -> None:
     `CARD_CALLED` Event at its place, caused by the Event that opened it, whose Observations name the place, the kind, the sides and, where its time runs out, the season. It is a gate write, so it
     reaches WITNESS and travels as news of the realm does; it changes nothing and decides nothing. A trouble is its kind, place and sides (`harness/troubles.py`): while it stands it is not told again,
     and when it no longer stands `CARD_CLOSED` is logged (not witnessed), so a later passing is a new one. ONE CARD IS OPEN IN A PLACE AT A TIME: the largest place first, then the longest standing;
-    what waits is told when the open one closes, if it still stands."""
+    what waits is told when the open one closes, if it still stands. NO MORE THAN `Fixtures cards_open_limit` stand open in the realm, taken in the same order."""
     cards = tensions_data.called()
     rows = [t for t in world_q.every_trouble(w, w.tick, kinds=cards) if t.closed_season is None and t.place in w.rungs]
     standing = {t[:3] for t in rows}
@@ -482,6 +482,8 @@ def _trouble_cards(w: "World", token: Token) -> None:
         w.log.append(ev)
         TRACE.event(ev.id, ev.kind, ev.causes)
     for t in sorted((t for t in rows if world_q.past_line(t, w.tick)), key=lambda t: (-RUNG_KINDS.index(w.rungs[t.place].kind), t.opened_season, w.log.positions[t.opened])):
+        if len(told) >= w.fixtures.get("cards_open_limit"):
+            break
         if t[:3] in told or t.place in busy:
             continue
         told.add(t[:3])

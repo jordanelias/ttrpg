@@ -13,6 +13,10 @@ closed and counts the troubles that passed their line (`rosters.yaml: trouble_ki
 It also prints, for each season of each world, how many troubles that play a card passed their line, and in how many STRIFES (`world_q.strife_of`: troubles over one root) they were; and, over all the
 seasons, how many strifes of each deck there were, and the most troubles one gathered.
 
+And what the cards led to (v19 GATHERINGS), for each world: cards called, gatherings called on one, the DECISIONS made at one (an act by whoever is looked to that cites the gathering; of those, the refusals to
+somebody who asked), each by kind; and, FOR THE CONTROL, the acts of the same verbs, by the same holders, about the same troubles, per season a card stood open, whether or not a gathering was called. Who is
+looked to is read here the same way on every tree (every holder of a seat over the place that may convene, and a person the trouble names), so the control runs on a tree without the gathering.
+
     python -m engine.season.harness.troubles <seasons> <seed> [seed ...]
 """
 from __future__ import annotations
@@ -23,7 +27,9 @@ from concurrent.futures import ProcessPoolExecutor
 from typing import NamedTuple, Optional
 
 from ..boot.realm import build_realm
-from ..data.rosters import TROUBLE_KINDS
+from ..data import tensions as tensions_data
+from ..data.rosters import CARD_CLOSED, TROUBLE_KINDS
+from ..data.verbs import CONVENING_REMIT_ACTS
 from ..queries import world_q
 from . import populated
 
@@ -63,14 +69,92 @@ def read(w, now: int, stood: set) -> tuple:
     return rows, list(dict.fromkeys(new)), standing, Counter((k, level_of(w, k, place)) for k, place, _ in standing)
 
 
+#: THE VERBS THAT ANSWER A CARD'S QUESTION (`rosters.yaml: occasion_answers`, the `gathering_*` rows), written out so the control reads the same on a tree without those rows.
+ANSWERS = ("confer", "succeed", "determine", "evade / defy", "march", "covenant", "dispatch", "discharge_troops", "issue", "open_case", "pardon", "revoke", "petition", "surrender")
+_REFUSED = (".refused", ".unauthorized", ".unlicensed")
+
+
+def looked_to(w, c) -> set:
+    held = (world_q.hold_force(w, s) for s in world_q.seats_over(w, c.place))
+    return {t.subject for t in held if t is not None and not CONVENING_REMIT_ACTS.isdisjoint(t.granted_acts)} | {x for x in c.sides if x in w.persons and c.kind == "plea_unanswered"}
+
+
+def about(w, a, c) -> bool:
+    """Is the act `a` about the trouble of the card `c`: it names its place or a side of it, or a petition from or on its place."""
+    d = a.payload if isinstance(a.payload, dict) else {}
+    named = {x for x in (d.get("subject"), d.get("plea"), d.get("dest"), d.get("at")) if isinstance(x, str)}
+    if named & {c.place, *c.sides}:
+        return True
+    return any(r.kind == "petition" and world_q._petition_town(w, r) == c.place for r in (w.records.get(x) for x in named) if r is not None)
+
+
+def answers_of(w, now: int, cards: list) -> list:
+    """`[(card, act, cites the gathering, is a refusal to an asker)]`: the answering acts folded in the season `now`, by whoever is looked to, about each of `cards`."""
+    events: dict = defaultdict(list)
+    for e in w.log:
+        if e.emitted_at == now and e.causes and (a := w.acts.get(e.causes[0])) is not None and a.verb in ANSWERS:
+            events[a.id].append(e)
+    out = []
+    for c in cards:
+        holders, dates = looked_to(w, c), [d for d in w.dates.values() if d.get("card") == c.event]
+        gathered = {w.last_emission_of(world_q.SCHEDULED_KIND, (d.get("adjourned_from") or (d["id"],))[-1], written=True) for d in dates}
+        asked = {x for d in dates for x in d["called"]}
+        for aid, es in events.items():
+            a = w.acts.get(aid)
+            if a.actor not in holders or not about(w, a, c) or all(e.kind.endswith(_REFUSED) for e in es):
+                continue
+            cites = any(gathered & set(e.causes) for e in es)
+            paper = w.records.get((a.payload or {}).get("subject")) if a.verb == "evade / defy" else None
+            out.append((c, a, cites, paper is not None and paper.kind == "petition" and world_q.issuer_of(w, (a.payload or {}).get("subject")) in asked))
+    return out
+
+
+def cards_of(w, now: int, tally: dict) -> None:
+    """Add the season `now` to `tally`: the cards that stood open in it (told by then, not closed before it), and what answered them."""
+    closed = {e.causes[0]: e.emitted_at for _i, e in w.log.of_kinds((CARD_CLOSED,))}
+    live = []
+    for _i, e in w.log.of_kinds((tensions_data.CARD_CALLED,)):
+        if e.emitted_at <= now and closed.get(e.id, now) >= now:
+            o = e.observed[0]
+            live.append(world_q.CalledCard(o.predicate.partition(":")[2], o.subject, o.value, e.id))
+    for c in live:
+        row = tally.setdefault(c.event, {"kind": c.kind, "seasons": 0, "gathered": False, "acts": Counter(), "cited": Counter(), "refusals": 0})
+        row["seasons"] += 1
+        row["gathered"] = row["gathered"] or any(d.get("card") == c.event for d in w.dates.values())
+    for c, a, cites, refusal in answers_of(w, now, live):
+        tally[c.event]["acts"][a.verb] += 1
+        if cites:
+            tally[c.event]["cited"][a.verb] += 1
+            tally[c.event]["refusals"] += refusal
+
+
+def card_lines(seed: int, tally: dict) -> list:
+    out = []
+    rows = list(tally.values())
+    out.append(f"cards called, world {seed}: {len(rows)} " + ", ".join(f"{k} {n}" for k, n in Counter(r["kind"] for r in rows).most_common()))
+    got = [r for r in rows if r["gathered"]]
+    out.append(f"gatherings, world {seed}: {len(got)} " + ", ".join(f"{k} {n}" for k, n in Counter(r["kind"] for r in got).most_common()))
+    cited, by_kind = sum((r["cited"] for r in rows), Counter()), Counter()
+    for r in rows:
+        by_kind[r["kind"]] += sum(r["cited"].values())
+    out.append(f"decisions, world {seed}: {sum(cited.values())} (refusals to an asker {sum(r['refusals'] for r in rows)}); by kind " + ", ".join(f"{k} {n}" for k, n in by_kind.most_common() if n)
+               + "; by act " + ", ".join(f"{k} {n}" for k, n in cited.most_common()))
+    for label, part in (("gathered", [r for r in tally.values() if r["gathered"]]), ("not gathered", [r for r in tally.values() if not r["gathered"]]), ("all", list(tally.values()))):
+        acts, seasons = sum((r["acts"] for r in part), Counter()), sum(r["seasons"] for r in part)
+        out.append(f"control, world {seed}, {label}: {sum(acts.values())} answering acts in {seasons} card-seasons" + (f" ({sum(acts.values()) / seasons:.2f})" if seasons else "")
+                   + " " + ", ".join(f"{k} {n}" for k, n in acts.most_common()))
+    return out
+
+
 def run(seed: int, seasons: int) -> dict:
     """One world: `{passed: [Passed], open: {(kind, level): most at once}}`."""
-    w, found, stood, most = build_realm(seed), [], set(), Counter()
+    w, found, stood, most, tally = build_realm(seed), [], set(), Counter(), {}
 
     def after(w) -> None:
         nonlocal stood
         now = w.tick - 1
         rows, new, stood, count = read(w, now, stood)
+        cards_of(w, now, tally)
         most.update({k: n - most[k] for k, n in count.items() if n > most[k]})
         knows: dict = {}
         for t in new:
@@ -84,7 +168,7 @@ def run(seed: int, seasons: int) -> dict:
     for t, over, lord, heard, now, level, rows, strife in found:
         late = heard or (lord in w.persons and any(x[:2] == t[:2] for x, _ in world_q.troubles_known(w, w.persons[lord], [r for r in rows if r == t or "of" in TROUBLE_KINDS[t.kind].line or t.kind == world_q.FAILING_PLACE], now)))
         out.append(Passed(t.kind, t.place, level, t.sides, now, over, lord is not None, heard, late, strife))
-    return {"passed": out, "open": most}
+    return {"passed": out, "open": most, "cards": tally}
 
 
 def measure(seasons: int, seeds: tuple) -> dict:
@@ -116,6 +200,7 @@ def report(worlds: dict, seasons: int) -> str:
     over = Counter((p.kind, p.over) for g in worlds.values() for p in g["passed"] if p.over is not None)
     out += ["", "what they are over: " + "; ".join(f"{k} over {o} {n}" for (k, o), n in over.most_common())]
     for seed, g in worlds.items():
+        out += card_lines(seed, g.get("cards", {}))
         cards = [p for p in g["passed"] if TROUBLE_KINDS[p.kind].card is not None]
         out.append(f"cards a season, world {seed}: " + " ".join(f"{sum(p.season == n for p in cards)} in {len({p.strife for p in cards if p.season == n})}" for n in range(seasons)))
         strifes = Counter(p.strife for p in g["passed"])
