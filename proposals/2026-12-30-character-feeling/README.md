@@ -3,16 +3,18 @@
 ## Status: PROPOSED, held for Jordan's word. Resolves nothing at runtime.
 
 Jordan's question: how should a character actually *feel* about what to do, given who they are, their family and friends, their
-ambitions, their house, their office and where they live; and what, then, are pursuits, ethics and stances?
+ambitions, their house, their office and where they live; what, then, are pursuits, ethics and stances; and how do a house and its people shape each other?
 
 | read | for |
 |---|---|
-| `03_design.md` | the answer: what a person feels, eight hard choices, the words, five changes, what a trial of them showed, and two questions for Jordan |
-| `01_premise_check.md` | what the running game does today, measured |
+| `00_FOR_JORDAN.md` | one page: six people before and after, the cost, and two questions |
+| `03_design.md` | the person: what they feel, eight hard choices, the words, four changes and what a trial of them showed |
+| `05_factions.md` | the house: what it is to its people, when it has acted, the season's reckoning, four changes and a trial |
+| `01_premise_check.md`, `04_factions_premise_check.md` | what the running game does today, measured |
 | `02_evaluation.md` | why, and how it meets the plan (v19) and the rulings |
 
 **In four lines.** Today people act on liking and on flat prompts; family, a sworn oath and home do nothing, and a murder costs less than
 paperwork. The design weighs an act by what it does to whom, and how much they are one's own. A principle becomes a line that
-is dear to cross. What one does against one's own is carried. The lists of pursuits stay as they are.
+usually holds. A house pulls on its people through those same feelings, and is reckoned once a season by what they did. The list of pursuits stays as it is.
 
 Game measured: commit `6b1ea9f3`, seeds 0, 1 and 2. The probes and the trial were run outside the repository and are not kept.

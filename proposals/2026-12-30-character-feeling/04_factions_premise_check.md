@@ -1,7 +1,10 @@
 # Premise check: is a faction anything to the people in it?
 
-*Being written. The premises and predictions below were set down on 2026-12-30 before the readers' accounts of the faction code
-were opened. Some faction code had been met while studying the person, and is not a clean slate.*
+**Verdict: the premise half holds.** Houses are recognisably different, and a deed done through an office can be traced to its house. But a house is almost nothing to its own people when they choose, it never
+gains or loses heart, and nobody outside it comes to think anything of it, whatever it does.
+
+Status: PROPOSED, held for Jordan's word. The game measured is commit `6b1ea9f3`, worlds 0, 1 and 2. The premises and predictions were set down on 30 December 2026 before the readers' accounts of the
+faction code were opened; some of that code had been met while studying the person. "House" means any faction: a royal family, a church, an order, a guild, a movement.
 
 ## The premises
 
@@ -29,3 +32,25 @@ were opened. Some faction code had been met while studying the person, and is no
 | 6a | tells apart | the record distinguishes a duke's private quarrel from the duke's army |
 | 6b | falls on the house | people wronged by the house's act think worse of the *house*, not only the man |
 | 6c | outlasts | when the man dies the enmity remains |
+
+## What was found
+
+| # | link | what the game did | verdict |
+|---|---|---|---|
+| 1a | distinct | The mix of things people do differs between houses 1.6 times as much as when the same people are shuffled among houses at random; none of 400 shuffles in any world came close (one season) | holds |
+| 1b | because of the house | Taking away the house's aims changes 4% of first acts; taking away feeling for one's own and other houses, 15% in season one and 8% in season two. Much of the difference in 1a is therefore the people, posts and places a house has | faintly |
+| 2a | head dies | The aims are written once and stand | holds, because nothing can move them |
+| 2b | body turns | No deed of anyone's can change what a house wants, or how much | **missing** |
+| 3a, 3b | momentum | The word names nothing in the running game. In old documents it means other things: a charge in battle, a player's dice, the Church's yearly gain | **missing** |
+| 4a | creed presses | Two houses have a public creed (the Church, the Restoration). It colours what people think of the house. No act is ruled out by being "not what ours do" | faintly |
+| 4b | members press | A house's creed is fixed when the world is made | **missing** |
+| 5a | expected | An office-holder feels the house's aim at 0.02 to 0.4 where a liking speaks at 1 | barely |
+| 5b | falling short | Nothing follows, unless an order was refused | **missing** |
+| 6a | tells apart | Yes. Every act done by right of a post records the post, and the post its house. Losses record the army; stores record where they came from | holds |
+| 6b | falls on the house | War, and claims to land, name the house. Grievance falls on the person. After two seasons in three worlds, everyone's feeling toward every house not their own was still exactly nothing | **missing** |
+| 6c | outlasts | A war does, and a claim. A grudge dies with the man | half |
+
+**By house, on 30 December.** *Valorsmark*: 11 named people, 9 of them or theirs sworn to the King's seat, six territories. *The Church*: 7 people, 51 sites of its own, and an army held by an inquisitor, not its head. *Hafenmark*: 4 people, four territories. *Varfell*: 5, four
+territories. *The Löwenritter*: 4, an army, no land. *The Restoration*: 4, no land, no army, three crowds that lean its way. *The Guilds*: 4, and no head by design. *Altonia*: 3. *Schoenland*: 1.
+
+**What the game does have**, and this decides the size of the remedy: a complete record of every event, never trimmed; a reader that already sorts those events, season by season, into deeds *by* a house and *against* one; and nothing in play that asks it.
