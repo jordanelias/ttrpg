@@ -72,8 +72,10 @@ def test_told_claims_per_news_told_at_least_one():
 
 def test_fewer_tellings_are_refused():
     """In each world. It was refused PER ADMITTED telling, over worlds 0 and 1 together: over worlds 0 to 5 that ratio rises (0.22 to 0.34), since far fewer are told at all, so it was those two worlds' luck."""
-    refused = {s: (reading(s, False)["refused"], reading(s, True)["refused"]) for s in SEEDS}
-    assert all(control > arms > 0 for control, arms in refused.values()), refused
+    read = {s: (reading(s, False), reading(s, True)) for s in SEEDS}
+    assert all(arms["news_told"] + arms["news_untold"] > 0 for _, arms in read.values()), "nobody told anybody anything: the claim observes nothing"
+    refused = {s: (control["refused"], arms["refused"]) for s, (control, arms) in read.items()}
+    assert all(control > arms for control, arms in refused.values()), refused
 
 
 def test_unshared_never_passes_on_a_transport_kind():
