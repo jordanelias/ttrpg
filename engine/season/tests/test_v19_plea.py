@@ -24,7 +24,7 @@ from ..state.ids import ROOT
 from ..data.days import WROTE
 from .test_fa_decree_binds import _issue
 from ._seat_at_success import writ_at_success  # noqa: F401
-from .test_in12_covenant import DUKE, OTHER, _draw, _move, _utter, _world, covenant_at_success, give_at_success  # noqa: F401
+from .test_in12_covenant import DUKE, OTHER, _draw, _move, _utter, _world, give_at_success  # noqa: F401
 
 PLEADERS = ("cohort_guard_off_duke_varfell", "cohort_guard_off_duchess_hafenmark", "cohort_guard_off_king")
 
