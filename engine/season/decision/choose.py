@@ -1598,8 +1598,11 @@ def owed_first(p: Person, ranked: list, allow, fx: "Fixtures", q: "Question") ->
     candidates trade places among themselves: each keeps the position the order gave the writing, the owed ones first. A player's own order (no `leans`) is left as they named it."""
     if q is None or getattr(ranked, "leans", None) is None:
         return ranked
-    asked = replace(q, occasions=tuple((i, n) for i, n in q.occasions if OCCASION_ANSWERS.get(n, {}).get("asking")))      # only what a person has put to them
-    owes = [i for i, c in enumerate(ranked) if asked.occasions and occasion_of(p, c, asked, fx) and ranked.leans(c)]
+    put_to = tuple((i, n) for i, n in q.occasions if OCCASION_ANSWERS.get(n, {}).get("asking"))      # only what a person has put to them
+    if not put_to:
+        return ranked
+    asked = replace(q, occasions=put_to)
+    owes = [i for i, c in enumerate(ranked) if occasion_of(p, c, asked, fx) and ranked.leans(c)]
     if not owes:
         return ranked
     allow = Allowance.of(allow, fx)
