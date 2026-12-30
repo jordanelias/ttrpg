@@ -28,6 +28,8 @@ than a regex firing on a common word. Every source cited is in the PR #337 -> no
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 
 from .. import decision
 from ..queries import world_q
@@ -2904,3 +2906,16 @@ def p42():
             "onto its subject and both halves became true at once with no signature changed. "
             "That is PLAN §3.3's smaller amendment; V2 §F3 took the larger one and made `budget` "
             "a second World-taking function, which `:634` forbids")
+
+
+@contextmanager
+def war_at_will():
+    """A WAR WITH NO ROAD TO IT, for a scene or a probe whose question is the war itself: inside, every declaration `gate.may_declare` admits opens a war, for nothing named. In play a head needs a
+    reason, a demand and the King first (`world_q.war_stage`, v19 WAR AND PEACE)."""
+    was = world_q.war_stage, world_q.war_aim
+    world_q.war_stage = lambda w, p, own, target: None if own == target or world_q.at_war(w, own, target) else world_q.WAR_OPEN
+    world_q.war_aim = lambda w, p, own, target: None
+    try:
+        yield
+    finally:
+        world_q.war_stage, world_q.war_aim = was

@@ -197,7 +197,8 @@ def _war(w, d, faction, foe):
     pid = _seated(w, faction)
     seat = next(t.object for t in w.persons[pid].tenures if t.kind == "hold" and t.live and t.object in w.offices
                 and gate.MUSTER_ACT in t.granted_acts and gate.seat_faction(w, t.object) == faction)
-    assert [e.kind for e in _fold(w, d, Act("a_decl_war", pid, "declare", payload={"subject": foe}, via=seat))] == ["war.declared"]
+    with P.war_at_will():
+        assert [e.kind for e in _fold(w, d, Act("a_decl_war", pid, "declare", payload={"subject": foe}, via=seat))] == ["war.declared"]
     return pid, next(x.id for x in w.propositions.values() if x.mood == Q.WAR_MOOD)
 
 
