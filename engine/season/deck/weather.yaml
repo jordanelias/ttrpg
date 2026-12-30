@@ -29,3 +29,12 @@ cards:
     learns: place
     effects:
       - {kind: site_share, site: harbour, per_mille: 200}
+  - id: card_river_low_fields
+    family: weather
+    text: the river takes the low fields, and a fifth of the good ground lies under silt until hands mend it
+    source: "content/02_cards.md 2.3 (the basis of v19): one field loses a fifth of its condition [ASSUMPTION; Jordan to correct]"
+    scale: territory
+    where: {kind: farming_territory, condition: spring}
+    learns: place
+    effects:
+      - {kind: site_share, site: field, per_mille: 200}

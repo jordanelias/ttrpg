@@ -105,7 +105,7 @@ def test_each_cause_of_hunger_has_its_own_ask_and_a_crowd_goes_to_a_seat_that_ca
     here, lord = W.containing_rung_of(p), W.governors_named(w, p)[0]
     w._subsistence_shortfall[pid] = {"grain"}
     want = {W.CUT_OFF: ("open_road",), W.HARBOUR_BROKEN: ("mend",), W.SHORT_OF_HANDS: ("send_home", "spare_year"),
-            W.HARVEST_FAILED: ("spare_year",), W.TOO_MANY_MOUTHS: ("spare_year",)}
+            W.HARVEST_FAILED: ("spare_year",), W.TOO_MANY_MOUTHS: ("spare_year",), W.SHIP_MISSING: ("spare_year",)}
     assert set(want) == W.HUNGER_CAUSES == {c for a in asks() for c in a.causes}
     for cause, wanted in want.items():
         monkeypatch.setattr(W, "hunger_cause", lambda *a, _c=cause, **k: _c)
