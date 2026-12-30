@@ -65,7 +65,7 @@ from ..queries.world_q import (
     spoken_to,
     in_the_same_town, maker_of, residence_of, settlement_at,
     refused_this_season,
-    petition_asks,                                          # v19 PLEA
+    petition_asks, pleads_for,                                          # v19 PLEA
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -1498,7 +1498,7 @@ def _eff_petition(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         # AND, AGAINST A MAN, THE WRONG THE ASKER HOLDS (`person_q.listed_wrong`, the newest an offence lists), its chain closed with the asker as an account's is: told to whoever reads the paper, proved by nothing
         # ONLY A WRONG ITS READER CAN CHARGE ON BEING TOLD: a deed claimed of both its ends (a killing, a taking) is charged by one who saw the hand (`charge_offence`), which no paper gives
         held = None
-        if content.get("terms") in w.persons:
+        if content.get("terms") in w.persons and not pleads_for(w, filer, content.get("terms")):      # v19 STRAWS: a friend's plea carries no complaint of the friend
             unseen = PAIRED_KINDS | PERSON_SUBJECT_KINDS
             held = listed_wrong([c for c in filer.ledger if c.predicate not in unseen], content.get("terms"))
         if held is not None:

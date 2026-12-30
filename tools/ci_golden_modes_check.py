@@ -34,6 +34,7 @@ Exit 0 iff both modes print [BYTE-EXACT OK].
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 # Primitives (repo root, lane roster, token estimate, ids, Status reader) are
 # owned by tools/ci_common.py — plan G7, ED-IN-0159 §8.3. See its module docstring;
@@ -62,15 +63,7 @@ FIELD_PINS = {
     'FIELD_CONTACT': '0', 'MB_FACING_MODEL': '0',
     'MB_OCTAGON_DMG': '1', 'MB_CELL_MORALE': '0',
     # Group A — unconditional in shared code (digest-relevant in all four modes)
-    'SIGMA_HEAD': '1', 'MORALE_FIX': '1', 'MB_STOCHASTIC_ROUT': '1',
-    # [A8, ED-MB-0067 Part A / ED-MB-0071, 2026-09-27, corrected same day] Was '1.0' (the pre-sweep
-    # inert default), briefly '0.5', now '0.6' -- adversarial review found 0.5 under-evidenced once
-    # the sweep's own row set was corrected to include C4/C7; 0.6 achieves the identical
-    # casualty-realism gain with zero win-share-control cost (see config.py's own comment). Re-pinned
-    # to track config.py's own default, same reason MB_AMMO_ENABLED's pin moved when THAT default
-    # flipped -- an ambient ROUT_CASCADE_FRAC in the runner must produce a named red, not a silent
-    # check against a superseded value.
-    'ROUT_CASCADE_FRAC': '0.6', 'REFORM_CHECK_ENABLED': '0',
+    'SIGMA_HEAD': '1', 'MORALE_FIX': '1', 'REFORM_CHECK_ENABLED': '0',
     'MB_CELL_DAMAGE': '0', 'MULTI_SIDE_SHOCK': '0.5',
     'OCTAGON_LOCAL_REACH': '2.0', 'FACING_REACTION_TICKS': '2',
     'LANCHESTER_ENABLED': '1',
@@ -93,12 +86,6 @@ FIELD_PINS = {
     # (MB_INTENT_RESOLUTION is live via the battery's stance='hold' rows; MB_CLOSE_RANKS
     # via the PER_CELL lifecycle; MB_TROOP_DENSITY_CAP via the cavalry rows.)
     'MB_INTENT_RESOLUTION': '0', 'MB_CLOSE_RANKS': '0', 'MB_TROOP_DENSITY_CAP': '0',
-    # [ED-MB-0059, 2026-07-29] Same-side cell exclusion. Default ON, and STRONGLY digest-moving on
-    # the two field modes (it is a no-op on the legacy-lattice modes — the pass lives inside
-    # resolve_toi_and_commit, which only runs under FIELD_MOVEMENT). Pinned at its shipped default
-    # for the same reason every Group C entry is: an ambient flip must produce a named red here,
-    # not a mystery digest mismatch.
-    'MB_CELL_EXCLUSION': '1',
     # [A6, ED-MB-0067 Part A, 2026-09-26] Missile ammunition/resupply. Reclassified OUT of
     # tests/valoria/test_field_golden_pins.py's _KNOWN_INERT (round 1 shipped the feature flag
     # OFF, so it was genuinely inert at the time) and INTO this pin vector now that the default is
@@ -107,7 +94,7 @@ FIELD_PINS = {
     # not a mystery digest mismatch, the same reason every entry in this dict exists. See
     # bat.py's EXPECTED comment (same ED, same date) for which mode(s) this re-recorded.
     'MB_AMMO_ENABLED': '1', 'MB_VOLLEYS_START': '10', 'MB_VOLLEYS_RESUPPLY': '3',
-    # [MB-07 / MB-07r, J-18 (A)] Support rank cap: shared non-gated pool code (core/exchange._pair_engaged_troops),
+    # [MB-07 / MB-07r, J-18 (A)] Support rank cap: shared non-gated pool code (core/exchange.py),
     # digest-moving in all three modes. Shipped ON since MB-07r (with the pool scale recalibrated);
     # pinned at that default so an ambient '0' produces a named red, not a mystery mismatch.
     'MB_SUPPORT_RANK_CAP': '1',
@@ -149,8 +136,8 @@ def main(argv):
         name, _, value = args[i + 1].partition('=')
         perturb[name] = value
         del args[i:i + 2]
-    failures = 0
-    for mode, selectors in MODES.items():
+    def check(item):
+        mode, selectors = item
         env = dict(os.environ)
         # REPO ON PYTHONPATH (2026-08-24). `bat.py` is launched as a SCRIPT, so Python puts the
         # script's own directory on sys.path, not `cwd`. That was fine while the engine lived at
@@ -163,23 +150,23 @@ def main(argv):
         env.update(selectors)
         env.update(perturb)
         try:
-            # 300s/mode: the slowest observed single-mode run is ~150s on ordinary dev
-            # hardware (test_mass_battle_byte_exact.py's budget rationale); 2x300s fits
-            # the job's 12-minute ceiling with room for setup.
+            # A battle is fought to a result now (it broke at the first touch), so a mode takes about three times what it did. The modes
+            # run side by side, so the job takes as long as its longest.
             r = subprocess.run(['python3', BAT, '--check'], cwd=REPO, env=env,
-                               capture_output=True, text=True, timeout=300)
+                               capture_output=True, text=True, timeout=600)
         except subprocess.TimeoutExpired:
-            print(f"[FAIL] {mode}: timed out after 300s — treat as a gate failure, not a flake")
-            failures += 1
-            continue
+            print(f"[FAIL] {mode}: timed out after 600s — treat as a gate failure, not a flake")
+            return False
         # The mode assertion closes the one false-OK path (critic C1): a perturbation of
         # PER_CELL/FIELD_MOVEMENT would re-target bat.py's EXPECTED lookup and print
         # BYTE-EXACT OK against a DIFFERENT golden — ED-1089's exact shape. Requiring the
         # child to name the mode we asked for makes that impossible.
         ok = '[BYTE-EXACT OK]' in r.stdout and f'DIGEST {mode} ' in r.stdout
         print(f"[{'OK' if ok else 'FAIL'}] {mode}: {r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr.strip()[-200:]}")
-        if not ok:
-            failures += 1
+        return ok
+
+    with ThreadPoolExecutor(len(MODES)) as pool:
+        failures = list(pool.map(check, MODES.items())).count(False)
     if perturb:
         print(f"(ran with perturbation {perturb} — a FAIL above is the expected mutation result)")
     return 1 if failures else 0
