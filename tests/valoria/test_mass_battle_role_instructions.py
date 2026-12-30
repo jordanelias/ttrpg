@@ -55,18 +55,29 @@ def _fight(role, seed):
         return advance, density
 
 
-def test_shieldwall_and_push_differ_in_density_and_advance(field_path, wired):
-    """#445 U-3. ShieldWall = brace + hold, Push = push: the hold stance stands, the aggressive
-    stance closes faster and presses — so the two must differ in BOTH advance and density."""
-    checked = 0
-    for s in _SEEDS:
-        wall_adv, wall_den = _fight('ShieldWall', s)
-        push_adv, push_den = _fight('Push', s)
-        assert abs(wall_adv) < 1e-3, f"seed {s}: a ShieldWall holds its ground, moved {wall_adv}"  # a body pressed by the enemy is separated by float noise (3e-5 of a pitch), not advanced
-        assert push_adv > wall_adv, f"seed {s}: Push advanced {push_adv}, ShieldWall {wall_adv}"
-        assert push_den != wall_den, f"seed {s}: same density {push_den} under both roles"
-        checked += 1
-    assert checked == len(_SEEDS)
+def test_shieldwall_and_push_differ_in_ground_loss_and_strength(field_path, wired):
+    """#445 U-3. ShieldWall = brace + hold, Push = push: a shield wall holds its ground, loses fewer men and keeps its strength; a unit told to push gains ground, loses more and tires.
+    600 heavy foot in the role against 600 with no orders, the same seeds. Falsifier: the two orders read the same on any of the three."""
+    from modules.mass_battle.hierarchy.units import Army, Unit
+
+    def ends(role, seed):
+        """`(rows gained, share of men lost, mean stamina left)` of the 600 after one bout."""
+        body = lambda row, way, **k: Unit.of_type('heavy_infantry', 'Line', 2, (row, 100), troops=600.0, width=6, depth=2, advance_dir=way, **k)
+        army = lambda name, unit: Army(name=name, faction=name, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[unit], dr=1)
+        spec = C.ROLE_SPEC[role]
+        ours = body(106, -1, role=role, instructions=tuple(spec['instructions']))
+        a, start = army('A', ours), ours.centroid()[0]
+        with rngsource.using(draw.seeded(draw.H2("test_mass_battle_role_instructions", seed))):
+            _orch.run_battle(a, army('B', body(100, 1)), max_ticks=18)
+        return start - ours.centroid()[0], 1.0 - ours.cur_troops / 600.0, sum(b.stamina for b in a.col_grid) / len(a.col_grid)
+    seeds = range(20)
+    wall, push = ([ends(role, s) for s in seeds] for role in ('ShieldWall', 'Push'))
+    mean = lambda rows, k: sum(r[k] for r in rows) / len(rows)
+    print([[round(mean(x, k), 3) for k in range(3)] for x in (wall, push)])
+    assert all(abs(r[0]) < 1e-3 for r in wall), "a shield wall holds its ground"      # a body pressed by the enemy is separated by float noise, not advanced
+    assert all(r[0] > 0.0 for r in push), "a unit told to push gains ground"
+    assert mean(wall, 1) < mean(push, 1), "a shield wall loses fewer men"
+    assert mean(wall, 2) > mean(push, 2), "a shield wall keeps its strength"
 
 
 def test_unwired_reproduces_the_label_only_roles(field_path, unwired):
