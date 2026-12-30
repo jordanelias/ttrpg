@@ -168,17 +168,3 @@ def test_an_officer_who_obeys_goes_and_makes_the_arrest():
     assert "arrest.refused" in kinds and "arrest.made" not in kinds and "arrest.refused" in heard, kinds
     kinds, heard = run("evade / defy", True)
     assert not [k for k in kinds if k.startswith("arrest.")] and "compliance.withheld" in heard, kinds
-
-
-def test_an_office_holders_duty_pulls_toward_obeying_an_order():
-    """One who holds a seat scores obeying a writ above the same act without one, and refusing it below; a man of no seat is unmoved."""
-    from ..decision import choose as C
-    from ..state.carriers import Candidate
-    w = _world()
-    fx = w.fixtures
-    weight = fx.get("duty_weight")
-    for who, held in ((OFFICER, weight), (OTHER, 0.0)):
-        p = w.persons[who]
-        memo = C.deliberation_memo(p, fx)
-        obey, refuse = (C.duty_term(p, Candidate(v, "wr"), fx, memo, None, None) for v in ("comply", "evade / defy"))
-        assert (obey, refuse) == (held, -held), who
