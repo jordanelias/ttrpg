@@ -331,7 +331,7 @@ def lose(record: dict, name: str, losses, tick: int = 0, last_field=None, fought
     row = _with_absent({**sf, 'assigned': assigned}, tuple(absent))
     if last_field is not None:
         row['last_field'] = tuple(last_field)
-    return _replace_sf(record, i, _drilled(row, int(tick)) if fought and _strength(row) else row)      # a battle fought counts as a season's drill (`ED-IN-0627`)
+    return _replace_sf(record, i, _drilled(row, int(tick)) if fought and _strength(row) and row.get('drill', 0) < 0 else row)      # a battle makes raw men soldiers, and no more: only drill trains them
 
 
 def _take(sf: dict, cohort: str, kind: str, count, tick=None, through=None) -> tuple:

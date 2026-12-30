@@ -177,8 +177,8 @@ fatigue:
   carry_laps: 0
 
 # DRILL (`ED-IN-0627`; `proposals/2026-12-30-places-and-orders/02_what_lords_order.md` section 5). A unit's `drill` is a whole number added to the discipline of its kind, never below 1 (`orderofbattle._spec_for`, the one reader): `lowest` raw, 0 as
-# raised, `highest` trained. A newly formed unit starts at `lowest`; a kind already at discipline 1, the levy, at 0, for it can go no lower. A season's drill, or a battle fought, adds one step (`armyrecord.drill`), once a season however many of
-# either; when one man in `new_one_in` is new since then, it drops one. [ASSUMPTION; Jordan to correct: one step a season even where the unit both drilled and fought; the figures; revert: `lowest` and `highest` 0]
+# raised, `highest` trained. A newly formed unit starts at `lowest`; a kind already at discipline 1, the levy, at 0, for it can go no lower. A season's drill adds one step (`armyrecord.drill`), and a battle fought lifts a raw unit to 0 and no further, one step a
+# season however many of either; when one man in `new_one_in` is new since then, it drops one. [ASSUMPTION; Jordan to correct: one step a season even where the unit both drilled and fought; a battle trains nobody past 0, for otherwise nearly every unit was trained within a year; the figures; revert: `lowest` and `highest` 0]
 drill:
   lowest: -1
   highest: 1

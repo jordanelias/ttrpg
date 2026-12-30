@@ -533,7 +533,7 @@ def test_a_units_drill_is_added_to_its_kinds_discipline_floor_one():
 
 
 def test_a_season_or_a_battle_drills_a_unit_a_step_and_new_men_cost_it_one():
-    """`ED-IN-0627`, on the record: heavy foot start raw and levy as raised; a season's drill adds a step, one a season, up to trained; a battle fought counts as one; when a third of the unit is new since its last
+    """`ED-IN-0627`, on the record: heavy foot start raw and levy as raised; a season's drill adds a step, one a season, up to trained; a battle fought lifts raw men one step and nobody past `as raised`; when a third of the unit is new since its last
     drill, whether they came at once or a few at a time, it drops a step, never below where its kind starts; the dead cost it nothing. THE FALSIFIER: a second step in one season, or new men who cost nothing."""
     def unit(kind, men=300):
         return A.assign(A.form(A.raised(A.new('f'), 'c1', kind, 1000), 'u', kind), 'u', 'c1', men)
@@ -546,7 +546,8 @@ def test_a_season_or_a_battle_drills_a_unit_a_step_and_new_men_cost_it_one():
     assert [at(r) for r in seasons] == [-1, 0, 0, 1, 1], 'one step a season, up to trained'
     fought = A.lose(foot, 'u', (('c1', 100, 0, 0, 0),), 1, None, True)
     assert at(fought) == 0 and at(A.drill(fought, 'u', 1)) == 0, 'the battle was that season\'s drill'
-    assert at(A.lose(seasons[-1], 'u', (('c1', 100, 0, 0, 0),), 4)) == 1, 'the dead cost it nothing'
+    assert at(A.lose(fought, 'u', (('c1', 50, 0, 0, 0),), 2, None, True)) == 0, 'a battle trains nobody'
+    assert at(A.lose(seasons[-1], 'u', (('c1', 100, 0, 0, 0),), 4, None, True)) == 1, 'the dead cost it nothing'
     trained = seasons[-1]                                                                           # 300 men
     assert at(A.assign(trained, 'u', 'c1', 100)) == 1 and at(A.assign(trained, 'u', 'c1', 150)) == 0          # 100 of 400; 150 of 450
     assert at(A.assign(A.assign(trained, 'u', 'c1', 75), 'u', 'c1', 75)) == 0, 'a few at a time are as new'
