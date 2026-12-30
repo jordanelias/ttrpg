@@ -7,7 +7,7 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 3837
+    base: 3835
     warrants:
       - batch: v19 DEPUTIES, the reader's mends (2026-12-30)
         added: 2
@@ -51,6 +51,10 @@ lanes:
         added: 2
         behaviour: >-
           a telling the person talked about counts against the teller offers them an answer and a meeting with the teller; praise and a bystander are not prompted
+      - batch: v19 TRANSFER (2026-12-30)
+        added: 2
+        behaviour: >-
+          goods pay the season they were sent in, though they arrive in the next; a payer reads a due as met once goods set out, and owed again on hearing they were lost
       - batch: v19 small offices (2026-12-30)
         added: 2
         behaviour: >-

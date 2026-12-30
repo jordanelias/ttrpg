@@ -1525,17 +1525,6 @@ def made_id(rec, plan: str) -> str:
     return f"{plan}:{rec.id}"
 
 
-def ladder_distance(w: World, a: Optional[str], b: Optional[str]) -> int:
-    """THE COUNT OF `contain` EDGES ON THE LADDER PATH FROM RUNG `a` TO RUNG `b` (B12c.12, OBS member 20's raw; U5c C-21): up from `a` to the lowest rung holding both, and down to
-    `b`. 0 for the same rung and where either is no rung (the term then weighs nothing). Two rungs on no common ladder are as far as their two walks to their roots, the longest
-    path the two trees give them. The walk is `containment.ancestry`, the one owner of the chain; it traces nothing."""
-    if a is None or b is None or a == b or a not in w.rungs or b not in w.rungs:
-        return 0
-    up_a, up_b = ancestry(w, a), ancestry(w, b)
-    pos = {r: i for i, r in enumerate(up_a)}
-    return next((pos[r] + j for j, r in enumerate(up_b) if r in pos), len(up_a) + len(up_b) - 2)
-
-
 def works_for(w: World, at: Optional[str], plan: Optional[str]) -> list:
     """EVERY LIVE WORKS PLANNING A `plan` AT `at` -- the one owner of *which works names this*.
 
@@ -6192,10 +6181,10 @@ def public_of(w: World, court: str, matter: str) -> list[str]:
     return [x for x in w.persons if settlement_at(w, place_of(w, x)) in towns]
 
 
-def enemy_on_road(w: World, pid: str, road, but: tuple) -> Optional[str]:
+def enemy_on_road(w: World, pid: str, road, but: tuple, else_of: Optional[str] = None) -> Optional[str]:
     """THE FIRST PERSON HOLDING A PLACE ON `road` WHOSE FACTION IS AT WAR WITH `pid`'s, passing over `but`; `None` on a road with no such holder. Asked of a letter's road (`loop/witness.py::letter_taker`, NOTICE/4)
-    and of a ride's (`loop/effects_migration.py::_delay_reason`, D7)."""
-    ours = faction_of(w, pid)
+    and of a ride's (`loop/effects_migration.py::_delay_reason`, D7). `else_of`: whose side the road is read from where `pid` has none (goods whose sender has died)."""
+    ours = faction_of(w, pid) or else_of
     for place in road:
         held = governing_hold(w, place)
         holder = held.subject if held is not None else None
@@ -9554,16 +9543,27 @@ def _due_place(rec, clause) -> Optional[str]:
     return next(iter(sorted(instrument_ground(clause.to, rec.subject_matter))), None)
 
 
+#: v19 TRANSFER: what became of goods sent that did not reach where they were sent.
+GOODS_LOST_KINDS = frozenset({"transfer.taken", "transfer.returned"})
+
+
 def _deed_done(w: World, pid, kind: str, target: str, lo: int, hi) -> bool:
     """IS THERE A MATCHING DEED (COL_A edit 5): an Event of `kind`, emitted in `[lo, hi)`, whose causing act's actor is `pid` and whose act names `target` among its
-    operands (an act's place is one of its operands -- `transfer`'s `to`, a `found`'s `at` -- so no verb is named here)."""
-    for _i, e in w.log.of_kinds((kind,)):      # the log's index by kind: no pass over the Events of other kinds
-        if e.emitted_at < lo or (hi is not None and e.emitted_at >= hi):
-            continue
-        act = causing_act(w, e)
-        if act is not None and act.actor == pid and target in (act.payload or {}).values():
+    operands (an act's place is one of its operands -- `transfer`'s `to`, a `found`'s `at` -- so no verb is named here).
+
+    v19 TRANSFER: GOODS SENT ARE THE DEED, TO THEIR SENDER, FROM THE DAY THEY SET OUT (`transfer.sent`), and in that season; they cease to be only once the sender has heard they
+    were taken or turned back (`GOODS_LOST_KINDS`, on their own ledger). Whoever is owed reads their own ledger, which holds nothing until the goods arrive."""
+    mine = lambda e: (act := causing_act(w, e)) is not None and act.actor == pid and target in (act.payload or {}).values()
+    within = lambda t: t >= lo and (hi is None or t < hi)
+    sent = {}
+    if kind == "transfer.made":
+        heard = [c for c in w.persons[pid].ledger if c.predicate in GOODS_LOST_KINDS] if pid in w.persons else []
+        lost = {e.causes[0] for _i, e in w.log.of_kinds(tuple(sorted(GOODS_LOST_KINDS)))
+                if any(c.predicate == e.kind and c.when >= e.emitted_at and any(x.subject == c.subject for x in e.changes) for c in heard)}
+        sent = {e.id: e for _i, e in w.log.of_kinds(("transfer.sent",))}
+        if any(within(e.emitted_at) and e.id not in lost and mine(e) for e in sent.values()):
             return True
-    return False
+    return any(within(e.emitted_at) and not (e.causes and e.causes[0] in sent) and mine(e) for _i, e in w.log.of_kinds((kind,)))      # the log's index by kind: no pass over other kinds
 
 
 def _due_class(w: World, kind: str, target: str) -> Optional[str]:

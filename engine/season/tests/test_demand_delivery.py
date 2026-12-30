@@ -49,6 +49,7 @@ import pytest
 from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
 
 from ._every_reason import every_reason
+from ..harness.flat_fold import goods_arrive_at_once
 from ..data.fixtures import DEFAULT_FIXTURES, X1_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..data.requires import (
@@ -77,8 +78,7 @@ def _no_spoilage(monkeypatch):
     """This file isolates a mechanic that expects the stock it set: grain does not spoil here (`rosters.yaml: store_spoil`'s control, rate 0; B12c premise check shipped grain at 5)."""
     from engine.season.data import rosters
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
-    from engine.season.loop import resolve as _resolve_mod      # `transfer` is a drawn row (B12c.12): this file reads what a claim-sourced transfer carries and conserves, not the draw, so a Success is planted
-    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+    goods_arrive_at_once(monkeypatch)      # this file reads what a claim-sourced transfer carries and conserves, not the road
     # B11F1.09: a `transfer` forms only from a rung his own ledger holds a positive `stores:<kind>` claim of, and MATTER's season report (`stock_report`, shipped `season`) is what deposits it into the seat over
     # a larder; so this file runs at the shipped arm and no longer pins the control `crossing` (which deposits one only on a crossing)
 
