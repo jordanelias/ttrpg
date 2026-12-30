@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 123,
-    "total": 632,
-    "uncited": 509,
+    "total": 633,
+    "uncited": 510,
     "of_which_assumption_grade": 7
   },
-  "count": 632,
+  "count": 633,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 68,
+    "engine.season": 69,
     "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
@@ -953,6 +953,17 @@
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
       "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.NO_CARDS",
+      "name": "NO_CARDS",
+      "value": -1,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/world_q.py",
+      "note": "v19 ROADS: a season before any, so `road_days(tick=NO_CARDS)` is the road with no card on it",
       "citation": null,
       "citation_grade": null
     },
