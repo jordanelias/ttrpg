@@ -58,12 +58,12 @@ Three worlds were run for eight seasons each. They changed the design in seven p
 6. **Putting a strife before people moved some of them; being bound to it did not, yet.** Asked about a nearby hunger or occupation, 32 people went from one act on it in a season to sixteen, eleven of them in one world. Strangers asked the same did as much. It also reached two or three times as many
    people as the plan allows, so who counts as near has been narrowed since, and not yet counted again. A tie carries no
    weight in choice today. Another session, on how people feel and choose, is designing one, and this part of the proposal should not be merged until it has been tried with that.
-7. **A town does turn against its lord, now and then.** Nine times in the three worlds, most of a town's crowds held a wrong against the same lord; never more than two towns at once. So your ruling that people's own states may set off a strife (J-4) can be kept as it stands.
+7. **A town turning against its lord was seen once.** An earlier form of this page said nine times. Eight of those were the lord's own guards, who are stored as a crowd and stand where their lord stands. Among townspeople it happened once in three worlds. It can be read; its line is not yet set.
 
 ## 4. The honest doubt
 
 The strife study says its nine kinds are filing labels, hard to tell apart by what happens inside them. So the decks may help a player to understand and still change nothing in events.
-`33_build_order.md`, section 4, sets out the run that would show it, including cards dealt to decks at random, and says beforehand what would be cut. It was put to one critic, whose thirteen findings are applied. The two parts on offices and on towns turning against a lord were added after, and are with the critic now.
+`33_build_order.md`, section 4, sets out the run that would show it, including cards dealt to decks at random, and says beforehand what would be cut. It was put to one critic, whose thirteen findings are applied. The two parts on offices and on towns turning against a lord were added after, and have been to the critic; its findings, and Jordan's three later rulings (`00_BRIEF.md`, 8 to 10), are being worked in. **Pages 30 to 33 do not have them yet.**
 
 ## 5. For Jordan
 

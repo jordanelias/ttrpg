@@ -20,7 +20,16 @@
 7. "Interrogate each deck for game state candidates to be used for calculating thresholds. Ensure you look at all rungs of
    play as well as all faction capabilities and settlement logistics"
 
-Ledger row: `ED-WR-0126` (on pull request 1027 until it merges). Rulings 1 to 6 are settled: do not ask them again.
+The next three came later the same day, relayed by the coordinating session:
+
+8. On whether decks that only help a player understand are worth having: "Easier to follow = more legible narrative."
+9. "We can use the categories that gauge events and indicate likelihoods of what kind of strifes are developing"
+10. "Strife needs to be biasing what possibilities are available and possibly even gating it. Strife should have an URGENCY
+    associated to it--characters with seats are typically compelled to handle it as fast and as well as possible lest their own
+    positions let alone their faction be jeopardized"
+
+Ledger row: `ED-WR-0126` holds 1 to 7. A row for 8 to 10 is owed; its wording is in the pull request. They are settled: do not ask
+them again. Ruling 10 overrules any line in these files that says no option is ever taken away.
 
 ## 2. Two deliverables
 
