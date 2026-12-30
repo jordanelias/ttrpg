@@ -173,27 +173,6 @@ def test_one_taken_on_the_road_is_read_by_its_taker_when_it_reaches_him_and_by_n
     assert not got.news and not (again.read or again.news or again.lapsed) and w.under_way == [], "one letter, one reader, once: it is not on its way to him it was for as well"
 
 
-def test_an_offer_written_to_a_town_is_answered_by_the_man_who_kept_it_that_day_and_known_to_him_when_it_comes():
-    """REFUSE/4 with the post: the offer of day 10 to `FAR`'s stores, two legs off. Another takes the town before the stretch is told of: the answer was not his."""
-    from ..loop.post import send
-    from ..loop.sides import bargained_with
-    w = _world()
-    held = Tenure("t_far", WHO, FAR, "hold", since=0)
-    w.add_tenure(held)
-    d = SeasonDriver(w)
-    act = w.acts.append(Act("ex", DUKE, "exchange", payload={"subject": HOME, "to": FAR}, day=10, form="wrote", sent_to=FAR))
-    e = Event("ev", "exchange.declined", [], ["ex"], 0, degree="Failure", day=10)
-    d.act_of["ev"] = act
-    d.keep_day(10)
-    held.subject = STAYS
-    assert (bargained_with(w, act, e), bargained_with(w, act)) == (WHO, STAYS)
-    w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
-    assert send(d, token, [(WHO, e, "document_key")], {}, "document_key") == []
-    assert sorted((x.to, x.until) for x in w.under_way) == sorted([(WHO, (0, 16)), (DUKE, (0, 22))]), "the keeper has it where it was read, the writer after the road back"
-    w.rungs.pop(FAR)
-    assert bargained_with(w, act, e) == WHO, "razed since, and it was still his answer"
-
-
 def test_a_petition_still_on_the_road_is_not_raised_again():
     from ..boot.realm import seed_seat_news
     w = _world()
@@ -290,8 +269,8 @@ def test_what_came_of_a_contested_letter_reaches_its_writer_after_the_road_there
     from ..loop.post import send
     w = _world()
     d = SeasonDriver(w)
-    act = w.acts.append(Act("ex", DUKE, "exchange", payload={"subject": HOME, "to": WHO}, day=10, form="wrote", sent_to=WHO))
-    e = Event("ev", "exchange.declined", [], ["ex"], 0, degree="Failure", day=10)
+    act = w.acts.append(Act("ex", DUKE, "give", payload={"subject": HOME, "to": WHO}, day=10, form="wrote", sent_to=WHO))
+    e = Event("ev", "give.declined", [], ["ex"], 0, degree="Failure", day=10)
     d.act_of["ev"] = act
     w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
     assert send(d, token, [(DUKE, e, "co_located")], {}, "document_key") == []

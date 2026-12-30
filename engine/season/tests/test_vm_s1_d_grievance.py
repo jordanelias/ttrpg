@@ -76,7 +76,7 @@ from .test_in10_record_operands import _resolve
 from .test_in12_covenant import DUKE, OTHER, _world
 
 WRONG = "record.forged"                       # a deed a man of `doctrine` condemns (`test_cr88_duty_of_office._WRONGS`)
-MORE_WRONGS = ("plot.laid", "exchange.made", "conceal.failed")      # three more he condemns: one deed told again is one wrong, so four wrongs are four deeds
+MORE_WRONGS = ("plot.laid", "requisition.taken", "conceal.failed")      # three more he condemns: one deed told again is one wrong, so four wrongs are four deeds
 BANDS = {d: DEGREE_LABEL[d] for d in (Degree.OVERWHELMING, Degree.SUCCESS, Degree.PARTIAL, Degree.FAILURE)}
 ENDING = {BANDS[Degree.OVERWHELMING], BANDS[Degree.SUCCESS]}
 

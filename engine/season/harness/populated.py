@@ -74,7 +74,7 @@ from . import probes as P
 
 #: The verbs whose act moves stores from one rung to another. THE KIND EACH EMITS IS READ OFF THE ROW (`VERB_TABLE[v].emits[0]`,
 #: the kind whose Event names the two rungs it wrote, giver first), never typed: `transfer`'s second kind, `term.renewed`, names edges.
-MOTION_VERBS = ("transfer", "requisition", "exchange")
+MOTION_VERBS = ("transfer", "requisition")
 BAND_CROSSED = "condition.band_crossed"
 
 
@@ -85,7 +85,7 @@ def settlement_motion(w: World, draw: dict | None = None, bands: Counter | None 
       * `stores_moved_between_settlements` -- units moved between two DIFFERENT settlement rungs by an act, summed by the act's
         `amount`, over the Events of `MOTION_VERBS`' kinds. The pair is the Event's two `stores` receipts (giver first), so a
         transfer to self (refused as a no-op: no such Event) and a move to or from a hearth or a territory add nothing.
-        An `exchange`'s count is its `amount` (the outgoing side), a `requisition`'s the act's `amount` before the band's share.
+        A `requisition`'s count is the act's `amount` before the band's share.
       * `hunger_bands_standing` -- distinct hunger bands over the settlements at the end (the NEXT draw, `census`'s own reading);
       * `larder_draws_from_another_rung` -- cells of that draw whose source rung is not the eater's home;
       * `bands_crossed` -- `condition.band_crossed` Events in the log;

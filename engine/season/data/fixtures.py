@@ -114,12 +114,6 @@ def _load_matter_tables() -> tuple:
             "rosters.yaml", needs="add the kind to `site_kinds`, or drop the row",
             law="S42.2.1 -- a table keyed past its own roster answers for a kind nobody declared")
     mk = set(roster("matter_kinds"))
-    priced = set(roster_map("price_base", "bases"))
-    if priced != mk:                       # B12c premise check: both directions, as the tables above (an unpriced kind made `price_of` raise out of `_eff_exchange`)
-        raise Forbidden(
-            f"price_base and matter_kinds disagree: unpriced {sorted(mk - priced)}, priced but no kind {sorted(priced - mk)}", "rosters.yaml",
-            needs="a `price_base` row for every matter kind and none for a kind no roster carries",
-            law="S42.2.1 -- a table keyed past or short of its own roster answers for a kind nobody declared, or raises for one")
     for sk, produced in yields.items():
         if set(produced) - mk:
             raise Forbidden(
@@ -723,14 +717,6 @@ DEFAULT_FIXTURES = Fixtures(
     # `stores >= 0` admits every giver: a run at this point shows how much of the transfer
     # behaviour rests on the default rather than on the world.
     default_transfer_amount=1,         # `H-94`, swept 0 / 1 / 3
-    # v9 IN-33 (`H-58`), restored at v10 REM-2B [ASSUMPTION; medium; Jordan to correct]. THE MATTER KIND AN
-    # `exchange` RECEIVES IN RETURN (`return_kind`). The design names an exchange's two sides and supplies no
-    # kind for the second, so it is `default_store_kind`'s shape: declare, default, sweep.
-    # `return_amount` takes `default_transfer_amount` above (one unit back per default unit given),
-    # so no second new fixture. `salt` because it is a STOCKED kind other than `kind`'s default
-    # (`rosters.yaml: site_yield`: harbours yield grain and salt). ARMS: `salt` (shipped) · `coin` (THE CONTROL: registered, produced by no site and held by no
-    # rung, so the second side reads 0 and every exchange refuses). REVERT: delete this fixture with IN-33.
-    default_return_kind="salt",        # `H-58`, swept salt / coin
     # v10 CR-23 / `H-243` (M17 taken (a), [ASSUMPTION; medium; Jordan to correct; revert: `off`]): WHEN A
     # LARDER'S STOCK REACHES THE SEATS OVER IT. MATTER's last actorless `stores` write to a rung in the
     # barrier carries `(rung, "stores:<default_store_kind>", units after)` -- at `crossing` only when
@@ -2203,11 +2189,6 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1267 -- site: Fixtures divergence_step, graded `assumption`; S1-B names the member and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
     divergence_step=0.5,              # `H-1267`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
-    # v17 REFUSE/4 (VD 07, `exchange`). HOW MUCH AN UNFAIR ASK WEIGHS AGAINST A BARGAIN, in obstacle: the term `unfair` is `unfair_step x` the share of what the trader asks that his goods do not pay for at
-    # the other place's own prices (`sigma.py::_unfair_of`, in [0, 1)). `1.0` ships: asking for something in return for nothing is one whole step. `0` is THE CONTROL (never listed).
-    # [ASSUMPTION; content; Jordan to correct; revert: 0.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-2371 -- site: Fixtures unfair_step, graded `assumption`; the card names the price and no weight, so it ships at 1 and is swept 0 / 0.5 / 1 / 2]
-    unfair_step=1.0,                  # `H-2371`, swept 0 (control) / 0.5 / 1 (SHIPPED) / 2
     # v19 MONEY (`loop/money.py`). The coin a town earns, per mille of the units its people eat, the coin a season that keeps a hundred men, the seasons of its armies' keep a ruling house starts with, the
     # Church's tithe of a town's earnings in proportion to its creed, and the ruling house's share of what is left. Each is the coordinator's trial figure, to be re-run. [ASSUMPTION; Jordan to correct.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2391 -- site: Fixtures coin_per_mille_eaten, graded `assumption`]
@@ -2229,19 +2210,6 @@ DEFAULT_FIXTURES = Fixtures(
     # stage of the challenge's Record, and WITNESS deposits `challenge.declined` to every holder of a claim of it. A whole number of ticks >= 1. [ASSUMPTION -- UNDECIDED (U-4); medium; Jordan to correct; revert: no reader, and an unaccepted challenge stands forever.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1324 -- site: Fixtures challenge_answer_ticks, graded `assumption`; S1-D names the fixture and U-4 leaves it undecided, so it is injected at 1 and swept 1 / 2 / 3]
     challenge_answer_ticks=1,         # `H-1324`, swept 1 (SHIPPED) / 2 / 3
-    # B12c.14 (`14_VERBS_MATERIAL_B` §3, CR-49). THE TERMS OF AN EXCHANGE BY BAND: per-mille of par (B12c.16: the other side's prices' `a2`; B12c.14 read `return_amount`) the actor receives for his `amount`, rounded up, at least 1 and never more than the other side holds
-    # (`loop/effects_economy.py::_eff_exchange`). It scales the RATE of return, a different quantity from `task_fraction`'s share of an amount, so it is the row's own content table and no second share table.
-    # `1000` at every winning band is par and THE CONTROL (the swept arm); Failure is the other holder's no (`exchange.declined`, REFUSE/4), so it carries no terms. Shipped at the source's
-    # `{Overwhelming 1500, Success 1000, Partial 500}`: a band that wins big gets half again, a poor one half. When CP-T08-05 gives a price, par is that price and this table scales it.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `1000` at all three bands.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-556 -- site: Fixtures exchange_terms, graded `assumption`; the source proposes {Overwhelming 1500, Success 1000, Partial 500} and no document derives it, so it is injected at the proposal and swept against par 1000/1000/1000]
-    exchange_terms={"Overwhelming": 1500, "Success": 1000, "Partial": 500},   # `H-556`, swept 1000/1000/1000 (the control) / the proposal / each band off par
-    # B12c.16 (CP-T08-05 item 2, AM-E-16). HOW MANY SEASONS OF A PLACE'S PEOPLE'S WANT COUNT AS ITS NEED in `world_q.price_of` (`price_base x (demanded x price_horizon + 1) // (stock + 1)`): a whole, non-negative
-    # number. `1` is SHIPPED (one season's want; the B12c premise check): a place's prices rise with the mouths under it. `0` is the control: the need term is 1, so a place's prices differ only by its
-    # stocks, and are NOT par (`price_base x 1 // (stock + 1)` still moves with the stock); 2 is a sweep arm.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-558 -- site: Fixtures price_horizon, graded `assumption`; the card names the dial and no value, so it is injected and swept 0 / 1 / 2; shipped 1 on the B12c premise check's reading: at 0 the formula `price_base x 1 // (stock + 1)` still moves with stock, so the card's 'par barter' control is not par, and a price below `price_base` at every stock is no price]
-    price_horizon=1,                  # `H-558`, swept 0 (control: a price that only falls with stock) / 1 (SHIPPED: one season's want) / 2
     # B12c.18 (CP-T08-08 as AM-E-19 repairs it). HOW MANY SEASONS BEFORE AN OBLIGEE'S TERM LAPSES A SEAT-HOLDER STARTS TO PAY HIS UPKEEP: a holder whose own ledger holds a `duty.taken` claim for a man sworn to a seat of his, whose
     # claimed season plus `oblige_term` falls within this many seasons of his newest claim and for whom he holds no later `term.renewed` claim, is asked the payment (`world_q.upkeep_due`: a `transfer` through the seat, from its rung, to where the
     # man stands, for obligees x upkeep of the kind `default_store_kind`), and the oath's news reaches the holder of the seat it names (`epistemic._ch_post_remit`). `None` is the CONTROL and is SHIPPED: no question, no widened deposit, and every

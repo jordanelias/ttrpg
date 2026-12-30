@@ -26,7 +26,7 @@ from ..state.carriers import Claim, Office, Person, Site, Tenure, interior_of
 from .test_cr88_duty_of_office import _FACTIONS, _news, _seat, _seats
 from ..data.rosters import HEAD_SEAT
 
-_WRONGS = ("record.forged", "exchange.made", "transfer.made")     # the deed kinds `test_cr88_duty_of_office.py` plants (each scores against `doctrine`)
+_WRONGS = ("record.forged", "requisition.taken", "transfer.made")     # the deed kinds `test_cr88_duty_of_office.py` plants (each scores against `doctrine`)
 _ON, _OFF = DEFAULT_FIXTURES.sweep("grievance_fades", True), DEFAULT_FIXTURES.sweep("grievance_fades", False)
 
 

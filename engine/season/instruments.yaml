@@ -246,7 +246,6 @@ forms:
     due:
       - {by: grantee, kind: record.given, every: year, to: grantor_rung}      # his books sent up yearly
     forbears:
-      - {by: grantee, kind: exchange.made, over: grant_ground}                # no trade on his own account
       - {by: grantee, kind: duty.taken,    over: grant_ground}                # no local oath
     grade:       assumption
     source:      "15_INSTITUTIONS_VENICE.md §1.7 (the rector's commission), §2.4 (the branch manager's contract)"
