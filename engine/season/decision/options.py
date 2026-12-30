@@ -39,18 +39,15 @@ from ..data.requires import (
     NEED_PREDICATE, SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT,
-    FACTION_BY_PROP, refusable, refusing_pole, require_member,
+    AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, SUCCESSIONS, HEAD_SEAT,
+    FACTION_BY_PROP, require_member,
 )
-# `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
-# `H-66` sweep rebinds, and `align` reads it there.
 from ..data.verbs import (
     PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, PAPER_KINDS, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
     ARMY_ASKS, OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_FACTION_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_DRAFTED, TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
     TARGET_CLASS,       # v19 MOTION: the invitation of a plot (`Question.backers`)
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
-    align,
 )
 from ..data.verbs import QUANTITY_STEMS, WISH_STEM       # v17 NEWS/2: what an utterance at a need can wish
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND, PLEDGE_SOURCED   # v12 B25.14: the topic an interview carries; the asked question's fan
@@ -64,7 +61,7 @@ from ..queries.person_q import stores_said
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, belief_denies, channel_remove,
-    _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, doubted, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
+    _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, dissents, doubted, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, HELD_BY_PREDICATE,
@@ -371,7 +368,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         own_stems = set(row.requires_typed.stems()) if row.requires_typed is not None else set()     # every stem the cell asks
         own_read = bool(OWN_STATE_STEMS & own_stems)
         own_only = own_read and own_stems <= SENSITIVITY_STEMS
-        # B10.24: THE DEONTOLOGICAL GATE IS NOT HERE. It moved to `choose.make_ranker`, after scoring and before the sample, so the
+        # A person's own lines (`Person.lines`) are not asked here but in `choose.make_ranker`, after scoring and before the sample, so the
         # struck candidate's score is known and the Scene can keep what was given up (`Scene.forgone`).
         # v9 IN-12 step 10 (`rosters.yaml: held_document_declines`): A VERB A PERSON DOES NOT FORM WHILE HE
         # HOLDS A DOCUMENT OF A NAMED KIND ABOUT HIMSELF -- `conceal` while he holds a cover (#453 §9.3's
@@ -1342,7 +1339,7 @@ def _enmity_context(p: Person, q: Question, r: str, records: list, memo: dict) -
 # (`data/verbs.py::VIOLENT_VERBS`: `fight`, `capture`), off the table, no kind listed. NARROWED from "any opponent-rule
 # row" [ASSUMPTION; medium; Jordan to correct; revert: drop the `VIOLENT_VERBS` test]: `speak` is an opponent-rule
 # row too, and its `pursuit.moved` would make a hard word a licence to fight.
-_OPPONENT_DEED_KINDS = frozenset(k for v in VIOLENT_OPPONENT_VERBS for k in VERB_TABLE[v].emits if k in PAIRED_KINDS)
+_OPPONENT_DEED_KINDS = frozenset(k for v in VIOLENT_OPPONENT_VERBS for k in VERB_TABLE[v].deeds if k in PAIRED_KINDS)
 # The strata those rows act at: a doer is an attacker only if seen acting at one of them (a kind `train` also emits is no blow).
 _OPPONENT_STRATA = frozenset(VERB_TABLE[v].stratum for v in VIOLENT_OPPONENT_VERBS)
 
@@ -1404,18 +1401,11 @@ def _check_context_terms(terms: dict) -> dict:
 _check_context_terms(CONTEXT_TERMS)
 
 
-# ⚠ `project` LIVES HERE, NOT IN `choose.py`, BECAUSE OF AN IMPORT CYCLE: `opening_set` calls it
-# (`ED-IN-0261`'s refusal gate, `H-146`) and `choose.py` imports this module at top level, so
-# importing it from `choose` inside a function body would be a `choose <-> options` cycle hidden
-# from an instrument, not removed (`tests/valoria/test_import_cycle_game_state_npe.py`). It is
-# defined ONCE, here, and `choose.py` imports it back -- the edge runs one way only.
-#
-# `align` lives in `data/verbs.py` beside `ALIGNMENT`, so the `H-66` rebind is `data.verbs.ALIGNMENT`
-# and reaches `choose`'s score and this module's `refuses` gate through the one function.
+# `project` is defined ONCE, here, and `choose.py` imports it: that module imports this one, never the reverse.
 # `project`'s stated single owner is `data/pursuits.to_axes`; it is not moved here.
 
 
-def project(p: Person, scar_shift: float = 0.0, manner: bool = True, **scar_read) -> dict:
+def project(p: Person, scar_shift: float = 0.0, **scar_read) -> dict:
     """A person's fifteen pursuit weights, in the seven-axis basis. `U3` / R-06a.
 
     ⚠⚠ **§F2's `conviction[axis]` IS COMPUTED, NOT LOOKED UP.** V2 §F2 spells
@@ -1445,76 +1435,11 @@ def project(p: Person, scar_shift: float = 0.0, manner: bool = True, **scar_read
     ⚠ `scar_shift` is IN-08 H9's crisis reader (`Fixtures.scar_weight_shift`, `H-187`): the weights
     `to_axes` projects are `person_q.crisis_weights(p, scar_shift)` -- a pursuit whose scar count has
     reached threshold 2 gives weight to the others. `0`, the shipped control, hands `to_axes` the
-    person's own `pursuits` untouched. Only `choose`'s score passes it; `refusal_tolerance` (dormant)
-    reads the unshifted weight. `scar_read` is `hold=` and `mass=` (`Fixtures.scar_hold`, `scar_primary_mass`; `person_q.crisis_weights`'s): a reader that holds the
-    fixtures passes both, so the shifted weights keep the shift among a person's primaries at `scar_hold: primary`, as the writer scars them (B10.07).
-
-    ⚠ `manner` (B10.58) IS `person_q.projected_axes`'s: `False` projects his pursuits WITHOUT his stored manner offset, and `refusal_tolerance` alone asks it (M37)."""
-    return projected_axes(p, scar_shift, manner, **scar_read)
+    person's own `pursuits` untouched. `scar_read` is `hold=` and `mass=` (`Fixtures.scar_hold`, `scar_primary_mass`; `person_q.crisis_weights`'s): a reader that holds the
+    fixtures passes both, so the shifted weights keep the shift among a person's primaries at `scar_hold: primary`, as the writer scars them (B10.07)."""
+    return projected_axes(p, scar_shift, **scar_read)
 
 
-def refusal_tolerance(p: Person, axis: Optional[str]) -> Optional[float]:
-    """`ED-IN-0261`'s deontological gate, the PERSON half: their SHARE of the gating axis in the
-    projected vector, `project(p)[axis] / ‖project(p)‖` (0.0 for a zero vector), which IS the
-    threshold (Jordan: *"the weighting is a threshold for certain actions"*). A share lies on ±1 as
-    an alignment cell does, so the two are compared on one scale; the raw weight's size moves with
-    how many pursuits the registry authors and is not. Read through `data.pursuits.to_axes`
-    (`project`), the norm in `_AXES` order (`person_q.decisiveness`).
-    `None` when `refusal_axis` is unset -- the control arm, under which `choose.make_ranker` strikes
-    nothing. The axis is whatever `Fixtures` names, checked against the live roster, never a
-    literal here.
-
-    ⚠ RUNS `project(p)` TWICE MORE FOR THE SAME PERSON `choose()` PROJECTS FOR `score` (`decisiveness`
-    is the second), AND THIS IS KNOWN AND DEFERRED, NOT MISSED. Dormant today -- `refusal_axis` ships unset, and this
-    line short-circuits above before `project` is ever called. The ranker holds the shifted projection in its memo,
-    but this reads the unshifted weight (the `scar_shift` note above); threading one through is worth doing WITH `H6`,
-    when the gate ships live and the cost stops being theoretical, not as a speculative widening now."""
-    if axis is None:
-        return None
-    require_member(axis, PURSUIT_AXES, f"refusal axis {axis!r} is not on the pursuit_axes roster",
-                   "H-146", law="ED-IN-0261 -- the gate reads a ROSTERED axis; an unrostered one "
-                                "would raise `Unspecified` rather than project to a real weight")
-    refusing_pole(axis)       # CR-21: an armed axis the roster authors no pole for refuses HERE, not at an engaged verb
-    refusable(axis)           # B10.21: nor an armed axis with a pole and no authored list of refusable verbs: it refuses at arming, not at the first verb `scruple` is asked of
-    # B10.58 / M37: NO MANNER AXIS FEEDS THE GATE. The armed axis can be one a person holds a stored offset on, so both the weight and the length are read from his pursuits alone.
-    reach = decisiveness(p, manner=False)   # the vector's length, `_AXES` order (`person_q.decisiveness`, the one owner of the norm)
-    return project(p, manner=False)[axis] / reach if reach else 0.0
-
-
-def scruple(verb: str, axis: str, tolerance: float) -> float:
-    """HOW FAR `verb`'s cell on `axis` sits PAST `tolerance` toward the refused pole (B10.23): a margin, not a boolean, so a large
-    scruple is an act far past what he allows himself and a small one is near it. `0.0` where the cell does not lie past it, where
-    the axis does not engage the verb (a zero cell, including the sparse default) and for a verb outside `refusable(axis)`.
-
-    The refused pole is `data.rosters.refusing_pole(axis)`'s sign, as `refuses` has always read it: the cell is past the tolerance
-    where `sign * (cell - tolerance) < 0`, and the margin is that gap, `-sign * (cell - tolerance)`. `tolerance` is on the cells' ±1
-    scale (`refusal_tolerance`). Reads `data.verbs.align`, the one `choose`'s score reads too."""
-    if verb not in refusable(axis):
-        return 0.0
-    a = align(verb, axis)
-    return max(0.0, -refusing_pole(axis) * (a - tolerance)) if a else 0.0
-
-
-def refuses(verb: str, axis: str, tolerance: float) -> bool:
-    """Does a person whose weight on `axis` is `tolerance` refuse `verb`? It is `scruple(...) > 0`. The PERSON-SIDE refusal
-    `score` cannot express: it ranks, and at `choice_temperature` 0.1 a good enough outcome
-    outranks any finite penalty (`ED-IN-0261`).
-
-    WHICH POLE REFUSES IS DATA (CR-21, H-146's repair): `data.rosters.refusing_pole(axis)` reads it
-    from `rosters.yaml: pursuit_axes.refusing_pole` -- `-1`, the NEG pole, for `deontological` on
-    `deontological/instrumental` (ED-IN-0261). A verb is refused when its alignment sits further toward
-    the OPPOSITE pole than the person's own weight: `sign * (cell - weight) < 0`, which for `-1` is
-    `cell > weight`. An axis with no authored pole raises, so the gate cannot invert or
-    default silently. Only a verb the axis ENGAGES can be refused -- a zero cell, including the sparse
-    default, is not one of the *"certain actions"* the ruling gates; the scar's
-    `person_q.elements_violated_by` reads engagement the same way.
-
-    ONLY A LISTED VERB CAN BE REFUSED (B10.21): `data.rosters.refusable(axis)` is the closed set of *certain actions*
-    (`rosters.yaml: pursuit_axes.refusable`); a verb outside it is never refused, whatever its cell.
-
-    Reads `data.verbs.align`, the one `choose`'s score reads too, so a rebind of
-    `data.verbs.ALIGNMENT` moves the gate and the ranking together."""
-    return scruple(verb, axis, tolerance) > 0.0
 
 
 def person_side_eligible(p: Person, row: "VerbRow") -> bool:

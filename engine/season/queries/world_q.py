@@ -10770,7 +10770,7 @@ def has_asked_and_not_risen(w: World, p: Person, here: str) -> bool:
     if since is None:
         return False
     asked = False
-    riots = (*VERB_TABLE["riot"].emits, *VERB_TABLE["riot"].emits_on_refusal)      # a rising the fold refused (nothing left to lose or wear) was still its one try
+    riots = (*VERB_TABLE["riot"].deeds, *VERB_TABLE["riot"].emits_on_refusal)      # a rising the fold refused (nothing left to lose or wear) was still its one try
     for _i, e in w.log.of_kinds((VERB_TABLE["petition"].emits[0], *riots)):
         if e.kind in riots and e.emitted_at < since:
             continue
@@ -11455,7 +11455,7 @@ def _card_secret_of_ours(w, p, k):
     out = []
     judges = any(t.kind == "hold" and t.live and t.object in w.offices and not DETAINEE_REMIT_ACTS.isdisjoint(t.granted_acts) for t in p.tenures)
     recent = [c for c in p.ledger if c.when >= w.tick - 1]
-    answers = frozenset(kind for v in OCCASION_ANSWERS["secret_of_ours"]["answered_by"] for kind in VERB_TABLE[v].emits)
+    answers = frozenset(kind for v in OCCASION_ANSWERS["secret_of_ours"]["answered_by"] for kind in VERB_TABLE[v].deeds)
     heard: dict = {}                # doer -> when he last had word of a deed of theirs
     for c, doer in _named_deeds(recent, {"kinds": sorted(COVERT_KINDS)}, p.id):
         heard[doer] = max((c.when, c.lap), heard.get(doer, (c.when, c.lap)))
@@ -11554,9 +11554,9 @@ def _card_two_offers(w, p, k):
 def _plots(w, p, k, asked: bool):
     """The standing plots he knows of by a claim on the plotter and has not joined: `asked` where the act he was told of was made to him, and then whom it is aimed at is what was put to him. One who only
     heard holds no word of the target, so his card rests on the plotter alone."""
-    put_to_him = {a.actor: a.payload.get("subject") for _c, a in _heard_acts(w, p, VERB_TABLE["conspire"].emits) if a.verb == "conspire" and a.payload.get("to") == p.id}
+    put_to_him = {a.actor: a.payload.get("subject") for _c, a in _heard_acts(w, p, VERB_TABLE["conspire"].deeds) if a.verb == "conspire" and a.payload.get("to") == p.id}
     out = []
-    for plotter in dict.fromkeys(c.subject for c in p.ledger if c.predicate in VERB_TABLE["conspire"].emits):
+    for plotter in dict.fromkeys(c.subject for c in p.ledger if c.predicate in VERB_TABLE["conspire"].deeds):
         plot = plot_held(w, w.persons[plotter]) if plotter in w.persons else None
         if plot is None or plotter == p.id or (plotter in put_to_him) is not asked:
             continue
@@ -11621,7 +11621,7 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
     for order, (name, read) in enumerate(_PRIVATE_CARDS):
         row = OCCASION_ANSWERS.get(name, {})
         allowed = row.get("tie", ())
-        answers = frozenset(kind for v in row.get("answered_by", ()) for kind in VERB_TABLE[v].emits) if allowed else frozenset()
+        answers = frozenset(kind for v in row.get("answered_by", ()) for kind in VERB_TABLE[v].deeds) if allowed else frozenset()
         for tie, ids, classed in (read(w, p, k) if allowed else ()):
             if any(c.predicate in answers and c.subject in ids for c in mine):      # answered, or tried: not asked of them again while they remember it
                 continue

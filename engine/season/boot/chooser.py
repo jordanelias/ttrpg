@@ -39,13 +39,11 @@ def chooser(w, only=None, verbs=None, draw_seed=None, watch=None):
     ⚠ IT DOES NOT TAKE A ROSTER, and it cannot: `opening_set` computes from the verb table now.
     A probe that wants a verb in the set must put the verb in `verb_table.yaml`."""
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
-    inner = make_chooser(w.fixtures, mint, verbs=verbs,
-                         draw=draw_factory(w.world_seed if draw_seed is None else draw_seed,
-                                           lambda: w.tick),
-                         watch=watch)
+    draw = draw_factory(w.world_seed if draw_seed is None else draw_seed, lambda: w.tick)
+    inner = make_chooser(w.fixtures, mint, verbs=verbs, draw=draw, watch=watch)
     def choose(p, v, s, ask_budget):
         return inner(p, v, s, ask_budget) if (only is None or p.id == only) else []
-    choose.answer = lambda p, v, act: answer_request(p, v, act, w.fixtures)
+    choose.answer = lambda p, v, act: answer_request(p, v, act, w.fixtures, draw)
     return choose
 
 

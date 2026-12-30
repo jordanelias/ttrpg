@@ -5839,17 +5839,6 @@
           "forbidden": [
             "exposure"
           ],
-          "refusing_pole": {
-            "deontological_instrumental": -1
-          },
-          "refusable": {
-            "deontological_instrumental": [
-              "forge",
-              "lie",
-              "evade / defy",
-              "construe"
-            ]
-          },
           "note": "\u26a0\u26a0 **SEVEN BIPOLAR AXES (`ED-IN-0261`).** Convictions (now pursuits) and axes are different index sets: the roster above holds the fifteen pursuits, this row holds the seven axes, and `tables.pursuit_projection` is the 15\u00d77 between them. V2 \u00a7F2's `conviction[axis]` is computed rather than looked up -- `\u03a3_conv conviction[conv] \u00b7 projection[conv][axis]`. \u26a0 `exposure` IS FORBIDDEN AS A BARE AXIS NAME and the loader RAISES on it \u2014 #353 `:1897` names \"The Exposure collision \u2014 three senses of one word, including a need scalar and a per-person tally\". Spell the sense you mean. \u26a0\u26a0 **THERE IS NO `values:` LIST, AND THAT IS THE REPAIR (ED-IN-0230).** A literal copy here could disagree in silence with `engine/substrate/keys.py::AXES` (nothing under `engine/season/` read it), so a fifth axis in one place would leave the other scoring on four. \u26a0 **`from_descriptor:` IS THE `conviction_roster` PRECEDENT.** The roster lives in `references/descriptor_registry.yaml` with `engine/substrate/descriptors.py` as the one code-side reader, so a fifth axis or a rename is ONE edit -- `axis_roster.names`.",
           "from_descriptor": "axis_roster"
         },
@@ -15409,7 +15398,7 @@
               "scruple.overridden"
             ]
           },
-          "emits_note": "`tell`'s kinds and no other (CR-27), save `scruple.overridden` (B10.24: kept only where the fold finds the act's own candidate at a positive margin on its Scene's `forgone`, `loop/resolve.py::_scruple_overridden`; declared on every row `rosters.yaml: pursuit_axes.refusable` lists): a hearer's deposit is `loop/witness.py`'s `news.told` branch reading the `said` the act carries, so a false value rides the one channel a true one does. \u26a0 A KIND TWO ROWS EMIT HAS NO `KIND_VERB` (`data/verbs.py::_derive_kind_verb`) AND SO JOINS `PAIRED_KINDS`: `news.told`, `news.untold` and `confidence.broken` are now paired kinds (`tell.refused` is a refusal kind, so no deed). None carries an authored `deed:<kind>` cell, so `_lean` reads 0 for each and no judgement moves under the shipped `declared` alignment; under `uniform`/`sign_only`, and in `attributed_deeds`' membership, the three kinds now count only for a `seen`-paired doer; the pairing's other readers are what the realm hash records.",
+          "emits_note": "`tell`'s kinds and no other (CR-27), save `scruple.overridden` (B10.24: kept only where the act crosses a line of its doer's own, `loop/resolve.py::_scruple_overridden`; declared on every row a person's `lines` may name): a hearer's deposit is `loop/witness.py`'s `news.told` branch reading the `said` the act carries, so a false value rides the one channel a true one does. \u26a0 A KIND TWO ROWS EMIT HAS NO `KIND_VERB` (`data/verbs.py::_derive_kind_verb`) AND SO JOINS `PAIRED_KINDS`: `news.told`, `news.untold` and `confidence.broken` are now paired kinds (`tell.refused` is a refusal kind, so no deed). None carries an authored `deed:<kind>` cell, so `_lean` reads 0 for each and no judgement moves under the shipped `declared` alignment; under `uniform`/`sign_only`, and in `attributed_deeds`' membership, the three kinds now count only for a `seen`-paired doer; the pairing's other readers are what the realm hash records.",
           "emits_on_refusal": {
             "holds": [
               "tell.refused"
@@ -16068,7 +16057,8 @@
           "writes_source_note": "combat_seam.resolve -> wound_state[EACH PARTY]: felled | wounds. EACH PARTY -- the actor and the subject -- is written by HIS OWN band (`seam/ladder.py::party_degree`, read per party in `_eff_kill`), and the act's band, the token these cells key on, is the WORST over both (`combat_degree`): a felled attacker makes the fight `Felled` though his target stands (CP-T03-00, `-08` AM-C-01). Each party's band lands on that party only: reading the loser's band onto the subject would delete a standing TARGET when the ACTOR is felled. `health_remaining`/`health_full` are read for the MAGNITUDE (`wound_harm_model`, `H-123`), not for the band. The per-party `felled` is the combat module's AFTER the mortal-wound draw (14_VERBS_PHYSICAL_A A3; B15.07, `modules/combat/fight.py::mortal_wound`, mapped by `seam/wrappers/combat.py::_wound_state`): a felling is not a death with certainty (standing rule, 2026-11-12).",
           "emits": {
             "Declared": [
-              "fight.declared"
+              "fight.declared",
+              "scruple.overridden"
             ],
             "Felled": [
               "person.died",
@@ -16171,7 +16161,8 @@
           "writes_note": "CP-T03-09: `loop/effects_combat.py::_eff_capture` -- `_eff_kill`'s wounds for each party by his own band, and, when the scene's `surrender` names the SUBJECT as the one who yielded, ONE `detain` EDGE, captive -> THE SEAT THAT ISSUED THE WARRANT the actor holds or has heard of where its seat could close the custody (`world_q.warrants_for`; B29.02), else THE NEAREST SEAT AT OR ABOVE THE EXERCISED ONE (`Act.via`) whose holder could close it (WAR/5; `world_q.custody_seat`, which the cell's `holdable` asks before the fight), opened where `may_warrant` and `_may_close_custody` both hold (`arrest`'s pair of tests, so an admitted act is never killed at the gate and a custody nothing could close is never opened). The captive stays in `w.persons`; a yield by the ACTOR opens nothing. The gate's `warrant` basis is unchanged.",
           "emits": {
             "Declared": [
-              "capture.declared"
+              "capture.declared",
+              "scruple.overridden"
             ],
             "Felled": [
               "person.died",
@@ -16378,7 +16369,8 @@
           },
           "emits": {
             "Declared": [
-              "accept.declared"
+              "accept.declared",
+              "scruple.overridden"
             ],
             "Felled": [
               "person.died",
@@ -16564,7 +16556,8 @@
           "writes_grade_note": "M4 (`ED-IN-0279` clause (a)), Jordan's ruling on the second open clause: a loss writes \"casualties only, decrease in morale, and a grudge token\" -- nothing else, and nothing specified for the winner. `Won`/`Lost` here are the ATTACKER's own outcome (`seam/ladder.py::field_degree`), so `_eff_march` reads which SIDE actually lost from `resolution.result`'s `parties` and writes there -- the defenders on `Won`, the attacker's own claimants on `Lost`. CR-24 (`field_winner_casualties`, `H-360`, shipped `engine`): the winners take their own engine casualties on `body` only, each at his own side's or subunit's survivor ratio -- no stance row, no morale hit, and a winner is not a loser (`touched`); `off` is the field as it was. `Declared` writes nothing at RESOLVE, whose own deferral fold it is (`loop/resolve.py::_contest`); at ENCOUNTER the same day the host sets out, and each who goes has his `Person.under_way` written and his `contain` closed (v17 M.D7, `loop/encounter.py::_march_off`; `write_matrix.yaml`), which no band here lists. \u26a0 SINCE v9 IN-13 an unopposed march, which has no losing side to write on, writes the ARRIVAL (`writes_note`), as `Won` does beside its casualties. v9 IN-52: the ration debit on `Won`/`Lost` (`writes_provision_note`) is not a loss effect: both sides of a fought field eat (LF-2/LF-3, delegated-ruled, `_part5` section J.2), and the sentences above govern casualties, morale and the grudge token: nothing specified for the winner, and CR-24 gives the winner a `body` casualty only. B17.01 (A-67, A-68, A-70, A-80, A-81): `Drawn` is the band of a field in which both sides are out (routed or conceded) or neither is (`seam/ladder.py::field_degree`): every band names its durable write, and `Drawn`'s is each side's `body`, scaled by its own side's (or own subunit's) share exactly as a winner's is (`field_casualty_model`), the ration debit as on `Won` and `Lost`, and `field.drawn` told to those present. No stance row is written (nobody lost), nobody is relocated (each army stands at its station: the aggressor where the march began, the defender at its own base, so there is no journey to write), and the fatigue half of A-69 is `27_MB_E`'s write (B22).",
           "emits": {
             "Declared": [
-              "march.declared"
+              "march.declared",
+              "scruple.overridden"
             ],
             "Won": [
               "field.won",
@@ -17294,7 +17287,7 @@
               "scruple.overridden"
             ]
           },
-          "emits_note": "B25.16 (S2B \u00a72; A-81: `construal.failed` is a witnessed deed): `terms.construed` where the reading takes (Overwhelming, Success, Partial) and `construal.credited` beside it at Overwhelming; `terms.distorted` keeps its name and moves to Partial, where the witnesses hold the reading as a twist of the terms; `construal.failed` at Failure, which mints nothing. `scruple.overridden` on every band (B10.24, `tell`'s shape: declared on every row `rosters.yaml: pursuit_axes.refusable` lists, and the loader refuses a refusable row that emits it in no band; kept only where the fold finds the act's scruple overridden, `loop/resolve.py::_scruple_overridden`). [ASSUMPTION; medium; Jordan to correct; revert: `emits: [terms.distorted, scruple.overridden]`.]",
+          "emits_note": "B25.16 (S2B \u00a72; A-81: `construal.failed` is a witnessed deed): `terms.construed` where the reading takes (Overwhelming, Success, Partial) and `construal.credited` beside it at Overwhelming; `terms.distorted` keeps its name and moves to Partial, where the witnesses hold the reading as a twist of the terms; `construal.failed` at Failure, which mints nothing. `scruple.overridden` on every band (B10.24: kept only where the act crosses a line of its doer's own, `loop/resolve.py::_scruple_overridden`; declared on every row a person's `lines` may name). [ASSUMPTION; medium; Jordan to correct; revert: `emits: [terms.distorted, scruple.overridden]`.]",
           "emits_on_refusal": [
             "construal.impossible"
           ],
@@ -17600,18 +17593,22 @@
           "emits": {
             "Overwhelming": [
               "plot.laid",
-              "plot.joined"
+              "plot.joined",
+              "scruple.overridden"
             ],
             "Success": [
               "plot.laid",
-              "plot.joined"
+              "plot.joined",
+              "scruple.overridden"
             ],
             "Partial": [
               "plot.laid",
-              "plot.joined"
+              "plot.joined",
+              "scruple.overridden"
             ],
             "Failure": [
-              "plot.declined"
+              "plot.declined",
+              "scruple.overridden"
             ]
           },
           "emits_note": "B21b.18 (AM-F-17: *'Lost emits `plot.refused`'*; the Won kinds `plot.laid` and `plot.joined` are the producer's [ASSUMPTION; medium; Jordan to correct; revert: one Won kind]): THREE NEW KINDS, each emitted by this row alone (`data/verbs.py::KIND_VERB`), so a witnessed plot is judged at this row's alignment cells. `_eff_conspire` earns the one its write made (`Subject(earns=)`), so the two Won kinds are never both on one act. `social`, so none reaches beyond the places the act is done (`event_reach` carries `binding_decision` kinds and the unrest kinds only): a plot is exposed by being witnessed (`conceal` does not hide `who` from those present), and a declined invitation (`plot.declined`) is remembered about the one who made it, at no judgement (BONDS/1).",
@@ -17840,17 +17837,21 @@
           "writes_note": "v9 IN-12 step 9 (#453 \u00a79.3, K-09): `loop/effects_economy.py::_eff_sabotage` LOWERS THE SITE BY `_rise`'s MIRROR THROUGH THE SAME ACCUMULATOR (`_fall`): the footroom to the scale's floor (the condition itself) shared among those standing at the fabric (`queries/world_q.py::share`), staged NEGATIVE on `(Site, condition)` and clamped ONCE at 0 by `resolve()` (S27.3). A fabric already at 0 stages nothing and is `sabotage.refused` (`NoOpReceipt`); one that a `restore` in the same fold cancels is refused after the fact, `work`'s G4 shape. LOWERS, NEVER ENDS: ending a Site is `raze`'s (IN-12 step 11). `work`'s declared delta is restricted to >= 0 in the same commit, so each verb owns one sign (K-09).",
           "emits": {
             "Overwhelming": [
-              "site.damaged"
+              "site.damaged",
+              "scruple.overridden"
             ],
             "Success": [
-              "site.damaged"
+              "site.damaged",
+              "scruple.overridden"
             ],
             "Partial": [
               "site.damaged",
-              "sabotage.seen"
+              "sabotage.seen",
+              "scruple.overridden"
             ],
             "Failure": [
-              "sabotage.seen"
+              "sabotage.seen",
+              "scruple.overridden"
             ]
           },
           "referent_class": "Resented",
@@ -17937,17 +17938,21 @@
           "emits": {
             "Overwhelming": [
               "rung.razed",
-              "site.razed"
+              "site.razed",
+              "scruple.overridden"
             ],
             "Success": [
               "rung.razed",
-              "site.razed"
+              "site.razed",
+              "scruple.overridden"
             ],
             "Partial": [
-              "site.ravaged"
+              "site.ravaged",
+              "scruple.overridden"
             ],
             "Failure": [
-              "raze.resisted"
+              "raze.resisted",
+              "scruple.overridden"
             ]
           },
           "emits_note": "B22.31: `rung.razed` is #453 \u00a79.2's kind for the Rung half; `site.razed` (new, `write_matrix.yaml` `(Site, exists)` emits cell) is the Site half; `site.ravaged` is raze's own (not `sabotage`'s `site.damaged`: a kind two rows emit maps to no verb, and `covert_kinds` reads `site.damaged` as sabotage's deed); `raze.resisted` is the town's: a lost draw, written nothing. Not `rung.seized` -- a taking keeps the place and a razing ends it.",
@@ -18014,16 +18019,20 @@
           "writes_note": "v19 RISING: a riot won writes nothing -- the town has risen (`world_q.risen`, off `riot.made`); one put down lowers the rioter's own body to the next `band_floors.body` floor only where the holder's soldiers stand in the town.",
           "emits": {
             "Overwhelming": [
-              "riot.made"
+              "riot.made",
+              "scruple.overridden"
             ],
             "Success": [
-              "riot.made"
+              "riot.made",
+              "scruple.overridden"
             ],
             "Partial": [
-              "riot.made"
+              "riot.made",
+              "scruple.overridden"
             ],
             "Failure": [
-              "riot.put_down"
+              "riot.put_down",
+              "scruple.overridden"
             ]
           },
           "emits_note": "B38.84 (B38.51 \u00a71, \u00a73): two NEW kinds, emitted by this row alone (`data/verbs.py::KIND_VERB`, derived). `riot.made` is a dominance kind (`rosters.yaml: standing_routes.kinds.dominance`, so `person_q.UNREST_KINDS`), opens a strife strand and feeds `turmoil` +1; `riot.put_down` feeds `turmoil` +1 and is the rioter's own deed, not the holder's (A-81).",
@@ -18083,17 +18092,21 @@
           "emits": {
             "Overwhelming": [
               "record.seized",
-              "rung.seized"
+              "rung.seized",
+              "scruple.overridden"
             ],
             "Success": [
               "record.seized",
-              "rung.seized"
+              "rung.seized",
+              "scruple.overridden"
             ],
             "Partial": [
-              "seize.resisted"
+              "seize.resisted",
+              "scruple.overridden"
             ],
             "Failure": [
-              "seize.resisted"
+              "seize.resisted",
+              "scruple.overridden"
             ]
           },
           "emits_note": "v12 B26.11: keyed by band (above); each taking band carries both halves' kinds, `give`'s shape (B28.02), and each subject earns its own. v9 IN-13: `rung.seized` (#453 \u00a79.1's own kind) for the Rung half -- each half's subjects earn their own kind (`Subject.earns`), so a taken Record never publishes a taken town. \u26a0 A NEW KIND, NOT `record.given` OR `tenure.closed`: `give` is consensual and `seize` is not, and a reader that asks whether a Record changed hands by consent must not read a taking. It is an act exercised through a seat (`Act.via`), so `_ch_post_remit` hands it to the obligees standing at that seat (`epistemic.py`: the seat is read off the causing act, never a broadcast by kind); `chronicle` keys on `binding_decision` rows and this row is `uncontested_material`.",
@@ -20228,6 +20241,15 @@
           "class": "\u2014",
           "social": "n/a",
           "by": "B10.58 (A-108, `IS-B2-CHAR-07`): `{axis: float}` over `rosters.yaml: manner_offset_axes`, each within `+-Fixtures.manner_offset_bound`, seated at world build from the cast row's `manner:` (`data/cast.py::manner_offset_of`, `boot/realm.py::build_realm`) and written NOWHERE in play: no step, so the gate refuses any write (`traits`' shape). Empty where unauthored. Read once, by `queries/person_q.py::projected_axes`",
+          "emits": "\u2014"
+        },
+        {
+          "kind": "Person",
+          "field": "lines",
+          "steps": [],
+          "class": "\u2014",
+          "social": "n/a",
+          "by": "`ED-IN-0606` D: a tuple of `verb_table.yaml` verbs the person will not do, seated at world build from their `npcs.yaml` row's `lines:` (`boot/realm.py::_authored_lines`) and written NOWHERE in play: no step, so the gate refuses any write (`traits`' shape). Empty where unauthored. Read by `decision/choose.py::strike_scruples`",
           "emits": "\u2014"
         },
         {

@@ -125,4 +125,4 @@ def test_accept_carries_fights_bands_and_two_cells_more():
     assert {b: set(k) - fought.get(b, set()) for b, k in ae.items() if b != "Declared"} == {b: set(k) for b, k in fe.items() if b != "Declared"}
     assert all("duel.fought" in ae[b] and "duel.fought" not in fe[b] for b in fought)
     assert "duel.yielded" in ae["Wounded"] and "duel.yielded" in fe["Wounded"]
-    assert (fe["Declared"], ae["Declared"]) == (["fight.declared"], ["accept.declared"])
+    assert (fe["Declared"], ae["Declared"]) == (["fight.declared", "scruple.overridden"], ["accept.declared", "scruple.overridden"])

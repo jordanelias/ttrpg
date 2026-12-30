@@ -2601,30 +2601,25 @@ def _scar_shifted(p: Person, shift: float, hold: str = _CONTROL_SCAR_HOLD, mass:
     return out
 
 
-def projected_axes(p: Person, shift: float = 0.0, manner: bool = True, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> dict:
+def projected_axes(p: Person, shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> dict:
     """`p`'s pursuits projected to the axes, `to_axes(crisis_weights(p, shift))`, plus his own stored manner offset on each axis he holds one
     (B10.58, A-108; `Person.manner_offset`): person-side (AX-2). THE ONE READER OF THE OFFSET. An axis he holds none on is exactly his pursuits'
     projection (nothing is added, so a person with no offset projects as he did before the offset existed).
 
-    ⚠ `manner=False` IS THE PROJECTION FROM HIS PURSUITS ALONE, AND THE REFUSAL GATE'S ONE ASK (`decision/options.py::refusal_tolerance`): M37 --
-    no manner axis feeds the gate (`proposals/2026-10-24-character-layers-v2.md` section 11.5), and the armed axis, `deontological_instrumental`, is one
-    of the three the offset sits on. Every other reader takes the default and gets the offset.
-
     `hold` and `mass` are `Fixtures.scar_hold` and `scar_primary_mass` (B10.07): a reader that holds the fixtures passes both, so the weights it reads are shifted among the
     elements the writer (`loop/resolve.py::_scar_witnesses`) scars; a hand-built read with none gets the fixtures' control."""
     axes = to_axes(crisis_weights(p, shift, hold, mass))
-    if manner:
-        for axis, offset in p.manner_offset.items():
-            axes[axis] += offset
+    for axis, offset in p.manner_offset.items():
+        axes[axis] += offset
     return axes
 
 
-def decisiveness(p: PersonInterior, shift: float = 0.0, manner: bool = True, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> float:
-    """HOW FIRMLY `p`'s PURSUITS POINT ONE WAY: the length of `projected_axes(p, shift, manner)`. The draw in
+def decisiveness(p: PersonInterior, shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> float:
+    """HOW FIRMLY `p`'s PURSUITS POINT ONE WAY: the length of `projected_axes(p, shift)`. The draw in
     `decision/choose.py::_sample_order` is read against score margins, which scale with this, so it is
     the person's decisiveness at a given `choice_temperature`. Person-side (AX-2); stores nothing.
     Summed in `_AXES` order by `ltr_sum`, the order of `pursuit_cosine_axes`'s norm."""
-    v = projected_axes(p, shift, manner, hold, mass)
+    v = projected_axes(p, shift, hold, mass)
     return math.sqrt(ltr_sum(v[a] ** 2 for a in _AXES))
 
 
@@ -3902,7 +3897,7 @@ def _era_conditions_known(open_kinds: tuple) -> tuple:
 
 def _emitted_by(verbs) -> frozenset:
     """THE EVENT KINDS THE VERB ROWS `verbs` EMIT -- `data/verbs.py`'s own column, read, never spelt."""
-    return frozenset(k for v in verbs for k in _verbs.VERB_TABLE[v].emits)
+    return frozenset(k for v in verbs for k in _verbs.VERB_TABLE[v].deeds)
 
 
 def _kinds_of_tenure(kind: str) -> tuple:

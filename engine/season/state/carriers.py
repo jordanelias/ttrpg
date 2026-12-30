@@ -731,12 +731,11 @@ class Scene:
     `interactions_per_scene` things done in one meeting spend one (R11, X1).
 
     A LAYER 1 DEPARTURE, NAMED HERE (B10.24; B4's third disposition; `04` not edited): `forgone`, `((verb, subject, margin), ...)`,
-    the candidates his scruple (`decision/options.py::scruple`) struck that he ranked above what he did -- the struck candidates whose
-    score exceeded the one that leads this Scene -- and, once a strike can be a draw, the candidates it left standing at a positive
-    margin that this Scene carries. It is the chooser's record of what was given up, NOT a belief the person holds about himself.
+    the candidates the person's own `lines` struck (`decision/choose.py::strike_scruples`) that he ranked above what he did -- the struck
+    candidates whose score exceeded the one that leads this Scene -- and what this Scene carries that crosses one of them. It is the chooser's record of what was given up, NOT a belief the person holds about himself.
     `choose.pack_scenes` stamps it from the ranker; its one reader is the fold (`loop/resolve.py::_scruple_overridden`), which
     emits `scruple.overridden` where the act's own `(verb, subject)` stands in it at a positive margin. `()` is a Scene whose
-    deliberation struck nothing (the gate unarmed, the shipped control) or that no chooser ranked."""
+    deliberation struck nothing or that no chooser ranked."""
     id: str
     actor: str
     acts: list = field(default_factory=list)
@@ -753,7 +752,7 @@ class Scene:
     day: int = 0           # v17 M.C: the first day it takes (`data/days.py`), given at DELIBERATE's release; 0 before it
     days: int = 0          # v17 M.C: how many days it takes, 0 for what is written
     asked: Optional[Asked] = None      # v17 M.D3: whose day it asked for and what they said; `None` where nobody was asked. Kept here for the fold, which carries the answer out
-    forgone: tuple = ()    # `((verb, subject, margin), ...)`: what his scruple struck that he ranked above his lead act; the docstring names it
+    forgone: tuple = ()    # `((verb, subject, margin), ...)`: what the person's own lines struck that he ranked above his lead act, and any it crosses; the docstring names it
 
     @property
     def slots(self) -> int:
@@ -1083,8 +1082,11 @@ class Person:
     # B10.58 (A-108): A PERSON'S OWN MANNER OFFSET -- `{axis: float}` over `rosters.yaml: manner_offset_axes`, how far his way of going about things sits from what
     # his pursuits alone would make it, on that axis (each within `+-Fixtures.manner_offset_bound`). Filled ONCE at world build from a cast row's `manner:`
     # (`data/cast.py::manner_offset_of`), written at build only (`write_matrix.yaml`'s `Person.manner_offset` row has no step), and EMPTY where unauthored: an axis nobody
-    # holds is absent, never 0.0. ONE READER: `queries/person_q.py::projected_axes` adds it to the projected axis; the refusal gate asks for the projection without it.
+    # holds is absent, never 0.0. ONE READER: `queries/person_q.py::projected_axes` adds it to the projected axis.
     manner_offset: Mapping[str, float] = field(default_factory=dict)
+    # `ED-IN-0606` D: WHAT THIS PERSON WILL NOT DO, the verbs of their `npcs.yaml` row's `lines:`. Filled ONCE at world build (`boot/realm.py::_authored_lines`) and written nowhere in
+    # play (`write_matrix.yaml`'s row has no step); empty for most. Read by `decision/choose.py::strike_scruples` and shown on the player's sheet.
+    lines: tuple = ()
     # v17 M.D8, M.D1: what he is in the middle of (`Underway`), across the season's end: long work, written by `loop/effects_shared.py::set_under_way` (`queries/world_q.py::at_work` reads whether it still holds
     # him), or a journey, written by the act that begins it and by `loop/calendar.py::arrivals`, which ends it.
     under_way: Optional[Underway] = None
@@ -1161,6 +1163,7 @@ class PersonInterior:
     tick: int = 0
     claim_decay: int = 0
     remembered: Mapping = field(default_factory=lambda: MappingProxyType({}))     # `Person.remembered`, read-only (`kept_opinion`)
+    lines: tuple = ()     # `Person.lines`
 
     @property
     def is_cohort(self) -> bool:
@@ -1181,7 +1184,7 @@ def interior_of(p: Person, tick: int, claim_decay: int) -> PersonInterior:
         p.id, p.name, frozen(p.capability), frozen(p.pursuits), frozen(p.conviction), frozen(p.scar),
         frozen(p.attributes), frozen(p.manner_offset),
         p.body, p.thread_sensitivity, tuple(p.stance), tuple(p.tenures), tuple(p.ledger),
-        p.weight, p.heritage, tick, claim_decay, frozen(p.remembered))
+        p.weight, p.heritage, tick, claim_decay, frozen(p.remembered), p.lines)
 
 
 def fade_of(p) -> tuple:

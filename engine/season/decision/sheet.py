@@ -140,7 +140,7 @@ def seat(rows: Sequence[CreationRow], person_id: Optional[str], space: Callable[
 
 @dataclass(frozen=True)
 class DevelopmentSheet:
-    """What the player sees for his person at one deliberation. `candidates` is `make_ranker`'s order --
+    """What the player sees for his person at one deliberation. `candidates` is `make_ranker`'s order, then the `held` --
     the shipped policy's ranking over his own candidate set -- shown, never imposed; `budget` is his
     season remainder (`ask_budget()`). The own-field copies are the inputs `make_chooser` admits
     (`pursuits`, `stance`, `conviction`, `scar`) plus `body` and `capability`, and (B04.13) `attributes`, `thread_sensitivity`, `heritage` and `tenures` (his live edges as
@@ -171,6 +171,8 @@ class DevelopmentSheet:
     terms: tuple = ()            # v19 PAGE: the `score_terms` of each candidate, as that ranking summed them; `offer` reads them here and does not rank again
     withheld: tuple = ()         # v19 PAGE: what that walk declined on his own state, `(verb, subject, unmet)`
     ruled_out: tuple = ()        # v19 OFFERS: what it ruled out on what he believes, `(verb, subject, the clause that stops it)`
+    lines: tuple = ()            # `ED-IN-0606` D: the acts that are lines of theirs (`Person.lines`); nothing is ever left off `candidates` for one
+    held: int = 0                # how many of `candidates`, the last, a line of theirs struck: what they would not do of themselves
 
 
 def holdings_pairs(tenures: Sequence[Any]) -> tuple:
@@ -219,8 +221,11 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
         watched.clear()
         declined.clear()
         ruled.clear()
-        cands = road_to_court(rank(p, _asked_on(v, q) if at > 0 else v), getattr(n, "court", None))
-        terms_of = {id(c): t for c, t in zip(*watched[-1])} if watched else {}
+        ranked = road_to_court(rank(p, _asked_on(v, q) if at > 0 else v), getattr(n, "court", None))
+        # `ED-IN-0606` D: what the person's own lines struck from their order is offered all the same, last, and may be chosen
+        held = ranked.held
+        cands = [*ranked, *(c for c, _ in held)]
+        terms_of = {id(c): t for c, t in (*(zip(*watched[-1]) if watched else ()), *held)}
         sheet = DevelopmentSheet(p.id, v, q, tuple(copy.deepcopy(c) for c in cands), n, frozen(p.capability),
                                  frozen(recognised(p, p.pursuits)), tuple(p.stance), frozen(p.conviction),
                                  frozen(p.scar), p.body, frozen(p.attributes), p.thread_sensitivity, p.heritage,
@@ -228,27 +233,28 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
                                  decisiveness(p, fx.get("scar_weight_shift"), hold=fx.get("scar_hold"), mass=fx.get("scar_primary_mass")), at,
                                  tuple(tuple(terms_of.get(id(c)) or (0.0,) * len(TERM_NAMES)) for c in cands),
                                  tuple(d for d in declined if verbs is None or d[0] in verbs),
-                                 tuple(d for d in ruled if verbs is None or d[0] in verbs))
+                                 tuple(d for d in ruled if verbs is None or d[0] in verbs), p.lines, len(held))
         chosen = [int(i) for i in pick(sheet)]
         if len(set(chosen)) != len(chosen) or any(not 0 <= i < len(cands) for i in chosen):
             raise Forbidden(f"{p.id}'s pick {chosen} is not a selection from the {len(cands)} candidates "
                             f"his opening set formed", "IN-47 rule 1", law=_LAW)
-        # v17 M.C: to take the offer whole, in its order, is to let the shipped policy decide, so it IS the ranker's order, with all it carries (`Ranked`: `leans`, and `decide`, which
+        # v17 M.C: to take the ranking whole, in its order (`take_ranked`: every row but what a line of theirs held), is to let the shipped policy decide, so it IS the ranker's order, with all it carries (`Ranked`: `leans`, and `decide`, which
         # `World.booked` carries over a season's end). Anything he picks out himself is what he means to do and is asked nothing; it keeps only what the ranker's strike kept
-        # (`Ranked.forgone_of`, B10.24), so a Scene it packs names what his scruple struck as the automated chooser's does, and `decide` stays off (a pick is no sampled order).
-        if chosen == list(range(len(cands))):
-            picked = cands
+        # (`Ranked.forgone_of`, B10.24), so a Scene it packs names what their own lines struck, and what it crosses, as the automated chooser's does, and `decide` stays off (a pick is no
+        # sampled order).
+        if chosen == list(range(len(ranked))):
+            picked = ranked
         else:
             picked = Ranked(cands[i] for i in chosen)
-            picked.forgone_of = getattr(cands, "forgone_of", None)
+            picked.forgone_of = ranked.forgone_of
         return release(p, picked, n, fx, mint, q)
     return space
 
 
 def take_ranked(sheet: DevelopmentSheet) -> range:
     """The pick that takes the shipped ranking whole -- the development space's CONTROL: seated with it,
-    the player's person decides exactly as `make_chooser` would (same scenes, same `content_hash`)."""
-    return range(len(sheet.candidates))
+    the player's person decides exactly as `make_chooser` would (same scenes, same `content_hash`): what a line of theirs holds is not in it."""
+    return range(len(sheet.candidates) - sheet.held)
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -321,6 +327,7 @@ class OfferRow:
     odds: Optional[float]
     reach: Reach
     spends: str = ""            # v19 FREE WORDS: which of his counts beginning it spends (`data/verbs.py::spends_form`; a court, one of the five)
+    line: bool = False          # `ED-IN-0606` D: a line of theirs (`Person.lines`); doing it crosses it
 
     def value(self, which: str) -> Value:
         """The `pursuit` or `stance` term of this row as the player met it, for `person_q.explain` (the index is `choose.TERM_NAMES`', its one owner)."""
@@ -351,7 +358,7 @@ def offer(p: PersonInterior, sheet: DevelopmentSheet, reach: Callable[..., Reach
     asked = tuple(v.questions)
     reaches = [reach(c.verb, _payload_of(c), seat_of(p, c)) for c in sheet.candidates]
     rows = tuple(OfferRow(copy.deepcopy(c), _occasion_of(asked, c.subject), tuple(t),
-                          None if odds is None else chance_well(p, c, odds), r, MET if r.calls else spends_form(r.form, c.verb))
+                          None if odds is None else chance_well(p, c, odds), r, MET if r.calls else spends_form(r.form, c.verb), c.verb in sheet.lines)
                  for c, t, r in zip(sheet.candidates, sheet.terms, reaches, strict=True))
     return Offer(rows, tuple(WithheldRow(*d) for d in dict.fromkeys(sheet.withheld)), tuple(WithheldRow(*d) for d in dict.fromkeys(sheet.ruled_out)))
 
