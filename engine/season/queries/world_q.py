@@ -2994,6 +2994,10 @@ def grant_failed(w: World, rid: str) -> bool:
     at = granted_at(w).get(rid)
     if at is None or w.tick < at[0] + _GRANT_GRACE:
         return False
+    said, made = rec.subject_matter, made_at(w, rid) or 0
+    if any(other != rid and r.kind == PETITION_RECORD_KIND and (made_at(w, other) or 0) > made and issuer_of(w, other) == issuer_of(w, rid)
+           and _petition_terms(r.subject_matter) == _petition_terms(said) and r.subject_matter.get("to") == said.get("to") for other, r in w.records.items()):
+        return False      # the newest paper on a matter speaks for it: an older one does not reopen beside it
     town = plea_town(w, rid)
     began = _standing_hunger(w, town)
     if began is None:
@@ -3002,7 +3006,13 @@ def grant_failed(w: World, rid: str) -> bool:
     elif began.emitted_at > at[0]:       # a hunger that began after the grant is its own matter
         return False
     now = hunger_cause(w, town, subsistence_draw(w)) if town is not None else None
-    return now is None or now == rec.subject_matter["cause"]
+    if now is None:
+        return began is None      # nobody short now, though the log has not yet written the end of it
+
+    def first_ask(cause: str) -> Optional[str]:      # causes that call for the same thing are the same matter
+        return next((a.id for a in asks() if cause in a.causes), None)
+
+    return first_ask(now) == first_ask(rec.subject_matter["cause"])
 
 
 def _offer_failed_for(w: World, town: str) -> bool:
@@ -3014,14 +3024,15 @@ def _offer_failed_for(w: World, town: str) -> bool:
 
 
 def road_enemies(w: World, town: str) -> tuple:
-    """WHOM A PEACE WOULD OPEN `town`'S ROAD WITH: the persons who hold a seat of a faction at war with the town's holder (`_beyond_towns`' reading of who cuts)."""
+    """WHOM A PEACE WOULD OPEN `town`'S ROAD WITH, AND OVER WHAT: `(person, war)` for each who wages a live war against the town's holder (a seat that may wage it,
+    `gate.may_wage`, and a live `commit` of theirs on it). Anyone else has nothing to give up."""
     mine = holder_faction_of(w, town)
     if mine is None:
         return ()
-    foes = {f for f in faction_props(w) if f != mine and at_war(w, mine, f)}
-    if not foes:
+    wars = {f: war.id for f in faction_props(w) if f != mine and (war := war_between(w, mine, f)) is not None}
+    if not wars:
         return ()
-    return tuple(sorted({t.subject for t in edges_all(w, "hold") if t.kind == "hold" and t.live and t.object in w.offices and seat_faction(w, t.object) in foes}))
+    return tuple(sorted({(t.subject, war) for t in edges_all(w, "commit") if t.live for f, war in wars.items() if t.object == war and may_wage(w, t.subject, f)}))
 
 
 def _on_docket(w: World, rid: str) -> bool:
@@ -10359,7 +10370,7 @@ def petitions_held(w: World, p: Person) -> tuple:
 
 
 def open_asks(w: World, p: Person) -> tuple:
-    """`((petition, ask id or "", ground, petitioner, seat), ...)` for each petition he holds unanswered (v19 PLEA): one row with no ask (the written no) and one for each ask not yet granted, the answers
+    """`((petition, ask id or "", ground, petitioner, seat, targets, "1" where the petitioner could order them), ...)` for each petition they hold unanswered (v19 PLEA): one row with no ask (the written no) and one for each ask not yet granted, the answers
     `decision/options.py::_plea_answers` offers him. The ground is the town the matter lies in, else the matter itself."""
     got, out = pleas_answered(w), []
     for rid in pleas_held(w, p):
@@ -10376,7 +10387,7 @@ def open_asks(w: World, p: Person) -> tuple:
                 targets = ()      # what an ask's act may be aimed at: the ground a march would open, the armies a discharge would send home
                 if "march" in acts_of and ground in w.rungs:
                     targets = tuple(r for r in ancestry(w, ground) if w.rungs[r].kind in (HUNGER_KIND, "territory"))
-                    targets += () if _offer_failed_for(w, ground) else road_enemies(w, ground)      # a peace goes to whoever cuts the road, until one has been tried and failed
+                    targets += () if _offer_failed_for(w, ground) else tuple(dict.fromkeys(x for pair in road_enemies(w, ground) for x in pair))      # a peace goes to whoever cuts the road, until one has been tried and failed
                 elif "dispatch" in acts_of and ground in w.rungs:      # the broken harbour itself, which may lie in another town the hungry one draws on
                     fed_by = {ground, *(_beyond_towns(w).get(ground) or ())}
                     targets = tuple(sorted(s.rung for s in w.sites.values() if s.kind == _HARBOUR_KIND and s.condition < w.fixtures.get("condition_scale") and settlement_at(w, s.rung) in fed_by))
@@ -11584,7 +11595,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # paper of terms is regarded through its maker and not its seat. The entry is `(maker, paper, predicate of its terms)`, so that a yes (on the terms) and a no (on the paper) are known for one answer
     # (`decision/choose.py::pack_scenes`); of several offers on the same terms the newest speaks. A forged paper names nobody.
     # v19 PLEA: a fourth element stands only where the maker could have ordered him (`could_order`), for whether a no to them is defiance
-    makers = tuple((i, (maker, rid, getattr(w.propositions.get(w.records[rid].subject_matter.get("terms")), "predicate", None), *((True,) if could_order(w, maker, p.id) else ()))) for rid in sorted((r for r in {*terms_asking, *writs} if r in w.records), key=lambda r: (made_at(w, r) or 0, _made_day(w, r), r))
+    makers = tuple((i, (maker, rid, getattr(w.propositions.get(w.records[rid].subject_matter.get("terms")), "predicate", None), *((True,) if could_order(w, maker, p.id) else ()))) for rid in sorted((r for r in {*terms_asking, *(x for x in writs if x in w.records and w.records[x].subject_matter.get(FORM_KEY) not in PEACE_FORMS)} if r in w.records), key=lambda r: (made_at(w, r) or 0, _made_day(w, r), r))
                    if minting_verb(w, rid) in TERMS_DRAFTED and (maker := issuer_of(w, rid)) is not None for i in (rid, w.records[rid].subject_matter.get("terms")))
     if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None) + makers):
         out[:1] = [replace(out[0], issuers=issuers)]

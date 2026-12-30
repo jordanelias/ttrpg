@@ -816,6 +816,10 @@ def settle_answers(ranked: list) -> list:
 """
     seen: set = set()
     sides: dict = {}         # v19 PLEA: a petition is granted or refused, never both: the first drawn side stands (further grants of other asks are the same side)
+    offers: dict = {}        # (war, addressee) -> the pleas that one offer of peace answers
+    for c in ranked:
+        if c.verb == "covenant" and (c.operands or {}).get("plea") is not None:
+            offers.setdefault((c.subject, c.operands.get("to")), []).append(c.operands["plea"])
     kept = []
     for c in ranked:
         plea = (c.operands or {}).get("plea")
@@ -827,6 +831,10 @@ def settle_answers(ranked: list) -> list:
             if once in seen:
                 continue
             seen.add(once)
+        if plea is not None and c.verb == "covenant":      # it grants every plea for that road, so none of them is also refused or offered again
+            for other in offers[(c.subject, c.operands.get("to"))]:
+                sides.setdefault(other, False)
+                seen.add(("peace", other))
         kept.append(c)
     if len(kept) == len(ranked):
         return ranked

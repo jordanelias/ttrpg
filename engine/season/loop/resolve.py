@@ -1104,7 +1104,7 @@ def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, 
 
     def opens(r: str) -> bool:      # a peace grants only when it goes to whoever cuts that town's road
         town = plea_town(w, r)
-        return town is not None and d.get("to") in road_enemies(w, town)
+        return town is not None and (d.get("to"), d.get("subject")) in road_enemies(w, town)
 
     if ask is None or REFUSED_PLEA in pleas_answered(w).get(rid, ()) or lost or (a.verb == "march" and degree not in (WON, UNOPPOSED)) or (not changed and degree == _FAILURE) or (peace and not opens(rid)):     # a march grants when the field is taken: not declared, drawn, invested or lost
         return out

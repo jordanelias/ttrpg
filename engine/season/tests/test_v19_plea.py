@@ -238,7 +238,7 @@ def test_one_offer_of_peace_answers_every_plea_for_that_road(monkeypatch):
         w._subsistence_shortfall["cohort_guard_off_duke_varfell"] = {"grain"}
         assert _run(w, d, Act(id="second", actor=PLEADERS[0], verb="petition", payload={"record": "pet1", "subject": here, "to": lord, "from": here})) == ["petition.filed"]
         assert {r for r in W.pleas_held(w, w.persons[lord])} == {"pet0", "pet1"}
-        monkeypatch.setattr(R, "road_enemies", lambda w_, town: ("p_foe",))
+        monkeypatch.setattr(R, "road_enemies", lambda w_, town: (("p_foe", "s"),))
         act = Act(id="peace", actor=lord, verb="covenant", payload={"subject": "s", "to": enemy, "form": "peace_letter", "plea": "pet0", "ask": "open_road"})
         w.acts.append(act)
         out = R._answers_a_plea(d, w, act, [], [object()], None, False, None)
@@ -248,7 +248,7 @@ def test_one_offer_of_peace_answers_every_plea_for_that_road(monkeypatch):
             assert W.offers_answered(w, act, granted) == {W.issuer_of(w, "pet0"), W.issuer_of(w, "pet1")} - {None, lord}
 
 
-def test_a_grant_that_leaves_the_cause_standing_does_not_close_the_matter():
+def test_a_grant_that_leaves_the_cause_standing_does_not_close_the_matter(monkeypatch):
     """game-state. A season after a grant, a town still hungry may ask again and its lord sees the plea once more. CONTROL: within the season the grant holds it closed."""
     w = build_realm(0)
     d = SeasonDriver(w)
@@ -257,6 +257,7 @@ def test_a_grant_that_leaves_the_cause_standing_does_not_close_the_matter():
     g = _answers(w, lord, "pet")["issue"]
     assert "plea.granted" in _run(w, d, Act(id="grant", actor=lord, verb="issue", via=g.operands["via"], payload=dict(g.operands)))
     w.log.append(_hunger_began(w, W.settlement_at(w, W.containing_rung_of(w.persons[pid]))))
+    monkeypatch.setattr(W, "hunger_cause", lambda *a, **k: w.records["pet"].subject_matter["cause"])      # the draw still reads the town short of the same thing
     w.tick += 1
     assert not W.grant_failed(w, "pet") and "pet" not in W.pleas_held(w, w.persons[lord])
     w.tick += 1
@@ -270,6 +271,8 @@ def test_a_written_answer_owed_is_packed_before_a_paper_nobody_asked_for():
     """game-state. A lord with one written piece left answers the plea and not the unasked writ, though the writ is scored higher. CONTROL: with no plea on the question the order stands."""
     letters = [Candidate("covenant", "s", {"to": to, "plea": "pet", "ask": "open_road"}) for to in ("p_foe", "p_other_foe")]
     assert len(settle_answers(Ranked(letters))) == 1, "one offer of peace a plea"
+    road = [Candidate("covenant", "s", {"to": "p_foe", "plea": "pet", "ask": "open_road"}), Candidate("evade / defy", "pet2", {"plea": "pet2"}), Candidate("covenant", "s", {"to": "p_foe", "plea": "pet2", "ask": "open_road"})]
+    assert [c.operands["plea"] for c in settle_answers(Ranked(road))] == ["pet"], "the offer that grants the second plea leaves it neither refused nor offered again"
     w = build_realm(0)
     p = w.persons["p_npc_052"]
     unasked = Candidate("issue", "a_creed", {"to": "p_npc_036"})
