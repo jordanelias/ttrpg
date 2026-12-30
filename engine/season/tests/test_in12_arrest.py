@@ -61,7 +61,6 @@ from ..decision.options import seat_of
 from ..harness import probes as P
 from ..loop import resolve as R
 from ..loop.driver import SeasonDriver, mint_token
-from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from ..seam.contest import Resolution
 from ..queries import world_q
 from ..state.attribution import event_by_id
@@ -100,9 +99,8 @@ def _world(**fx):
 
 
 def _fold(w, d, *acts):
-    with commits_at():                                   # B28.08: `commit` is drawn; a planted commit is plumbing here, so it folds at Success
-        out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts),
-                        contest_max_depth=w.fixtures.get("contest_max_depth"))
+    out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts),
+                    contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)
     return out
 
@@ -556,8 +554,7 @@ def _fold_scenes(w, d, scenes):
     for s in scenes:
         for a in s.acts:
             a.scene = s.id
-    with commits_at():                                   # B28.08: `commit` is drawn; a planted commit is plumbing here, so it folds at Success
-        out = d.resolve(mint_token(w, WriteClass.ACTS), [a for s in scenes for a in s.acts], w.fixtures.get("contest_max_depth"), scenes={s.id: s for s in scenes})
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [a for s in scenes for a in s.acts], w.fixtures.get("contest_max_depth"), scenes={s.id: s for s in scenes})
     w.log.extend(out)
     return out
 

@@ -19,10 +19,10 @@ from ..queries.world_q import covenant_in_force, declines_offer, is_offer, reach
 from ..seam.contest import Resolution
 from ..state.carriers import Act, Record
 from ..data.matrix import Step
-from .test_in12_covenant import DUKE, OTHER, _accepts, _commits_formed, _draw, _move, _utter, _world, covenant_at_success, give_at_success  # noqa: F401
+from .test_in12_covenant import DUKE, OTHER, _accepts, _commits_formed, _draw, _move, _utter, _world, give_at_success  # noqa: F401
 from .test_in10_record_operands import _formed
 
-pytestmark = pytest.mark.usefixtures("give_at_success", "covenant_at_success")
+pytestmark = pytest.mark.usefixtures("give_at_success")
 
 
 def _no_die(monkeypatch):
@@ -96,7 +96,7 @@ def test_the_same_offer_leans_to_yes_from_a_friend_and_to_no_from_someone_wronge
     assert scored[1]["commit"] > 0 > scored[-1]["commit"] and scored[1]["evade / defy"] < 0 < scored[-1]["evade / defy"], scored
     _no_die(monkeypatch)
     out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="yes", actor=OTHER, verb="commit", payload={"subject": pid}, form=WROTE)], contest_max_depth=w.fixtures.get("contest_max_depth"))
-    assert [e.kind for e in out] == ["commitment.made"] and [e.degree for e in out] == ["Success"], "a yes to an offer was left to a draw"
+    assert [e.kind for e in out] == ["commitment.made"] and [e.degree for e in out] == [None], "a yes to an offer was left to a draw"
 
 
 def test_from_the_same_maker_a_dear_ask_is_refused_more_often_than_a_cheap_one():

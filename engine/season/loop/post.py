@@ -21,7 +21,7 @@ from ..data.verbs import SCHEDULED_KIND, VERB_TABLE, WRIT_ANSWERS
 from ..data.rosters import RECORD_CONTENT, WITNESS_CHANNELS
 from ..epistemic import _public_edge_ends, _seat_place, declared_on, realm_news
 from ..queries import world_q
-from ..queries.person_q import COMPLIANCE_DEFERRED, addressees_of
+from ..queries.person_q import addressees_of
 from ..state.attribution import causing_act
 from ..state.carriers import Letter, subject_of
 from ..state.containment import ancestry
@@ -67,7 +67,7 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
             continue
         act, docs = self.act_of.get(e.id), papers.get(e.id, ())
         realm = realm_news(e.kind)
-        answers = act is not None and act.verb in WRIT_ANSWERS and (e.degree is not None or e.kind == COMPLIANCE_DEFERRED)
+        answers = act is not None and act.verb in WRIT_ANSWERS and world_q.answers_a_writ(act.verb, e)
         offered = world_q.offers_answered(w, act, e)     # v19 DELIVERED: a word on a paper of terms goes back to who drew it
         if act is None or not (act.form in LETTERS or answers or any(p for _rec, p in docs)):     # a proclaimed paper goes to whom it names, news or no news
             about[e.id] = (act, set(), True, set(), None) if realm else None

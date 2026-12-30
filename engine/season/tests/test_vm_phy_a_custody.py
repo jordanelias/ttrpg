@@ -23,7 +23,6 @@ import pytest
 
 from .test_in12_arrest import _stand
 from ..data.rosters import CHALLENGE_KIND, CHALLENGE_TERMS
-from ._seat_at_success import challenge_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from ..decision import assemble
 from ..decision import options as O
 from ..harness import probes as P
@@ -99,7 +98,7 @@ def _accepts_formed(w, pid):
 
 
 @pytest.mark.shipped_pin   # P15: a measured seed set (B49.05 moved seeds 14 and 23 off the chain), void until B99; `_reads_pin` does not see it
-def test_accept_forms_on_a_heard_challenge(monkeypatch, challenge_at_success):   # B28.06: the issue's fold, not its draw (`_seat_at_success.py`)
+def test_accept_forms_on_a_heard_challenge(monkeypatch):
     """The audit §4.7 gate. Planted failure: `challenges_heard` returning `()` alone turns this red (see the next test,
     which plays it). Control: the challenged's opening set holds `accept` with the stamp and none without it."""
     checked = complete = controlled = 0
