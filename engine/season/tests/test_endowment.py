@@ -122,6 +122,9 @@ def test_uniform_mints_todays_site_ids(tmp_path, monkeypatch):
     added = {f"s_{_slug(sid)}_{b['slug']}_{kind}" for sid, block in blocks.items() for b in block.get("buildings") or []
              for kind in ["dwelling", *([b["site"]["kind"]] if "site" in b else [])]}
     dropped = {f"s_{_slug(sid)}_{slug}_dwelling" for sid, block in blocks.items() for slug in block.get("drop") or []}
+    # v19 HOLY PLACES: a town whose shrine a fragment writes is given no other, so without the fragments it gets one the shipped world has not
+    dropped |= {f"s_set_{_slug(sid)}_shrine" for sid, block in blocks.items() for b in block.get("buildings") or [] if (b.get("site") or {}).get("kind") == "shrine"}
+    assert any(i.endswith("_shrine") for i in dropped)
     monkeypatch.setattr(boot_realm, "VENUES_DIR", tmp_path)
     w = build_realm(0, wound=False, fixtures=UNIFORM)
     ids = sorted(w.sites)
@@ -129,7 +132,8 @@ def test_uniform_mints_todays_site_ids(tmp_path, monkeypatch):
     assert set(shipped.sites) == (set(ids) - dropped) | added
     # FIXTURE EDIT, NAMED (v19 MATERIALS): the stored digest is unchanged; the one `seam` each peopled settlement no longer gets is added back before it is taken, so it shows nothing else moved.
     assert not [i for i in ids if i.endswith("_seam")]
-    before = sorted([*ids, *(f"s_{_slug(sid)}_seam" for sid in _peopled())])
+    # and v19 HOLY PLACES: the shrines a town's crowd brings are taken out of it, for the same reason
+    before = sorted([*(i for i in ids if w.sites[i].kind != "shrine"), *(f"s_{_slug(sid)}_seam" for sid in _peopled())])
     assert (len(before), hashlib.md5("\n".join(before).encode()).hexdigest()) == (UNIFORM_SITE_COUNT, UNIFORM_SITE_DIGEST)
     checked = 0
     for sid in _peopled():
