@@ -34,7 +34,7 @@ from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an accou
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE, WISH_STEM)
-from ..data.verbs import CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
+from ..data.verbs import CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
 from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
@@ -986,33 +986,16 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     if (reader, e.id) not in admitted:
                         admitted.add((reader, e.id))
                         fan.append((reader, e, DELIVERY_CHANNEL))
-    # B28.08 (S1-D §4; A-81, the Folded line (4); `rosters.yaml: pledge_sourced`): A REFUSED PLEDGE REACHES THE PERSON THE PROPOSITION NAMES, WHERE HE IS PRESENT. The lost draw of a verb that gives
-    # one's word to a Proposition (`commitment.failed`) is a deed done in a room, and the man the Proposition's `value` names -- the asker, whose terms these were -- who stands in it learns he
-    # was refused whether or not the notice draw let him see it (the draw drops a bystander who failed it from the fan; this puts him back, as a witness of the room). A person the fan
-    # already admitted is skipped, and one who is not present is not reached (`co_located` is the channel and the predicate: no telling is invented). Appended after the fan and the
-    # addressee's delivery, so every earlier deposit lands as before, and not under `total`, where everyone is in the fan already. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
-    if mode != "total":
-        admitted = {(pid, e.id) for pid, e, _ch in fan}
-        co_located = WITNESS_CHANNELS[0]
-        for e in events:
-            act = self.act_of.get(e.id)
-            if act is None or act.verb not in PLEDGE_SOURCED or e.kind not in VERB_TABLE[act.verb].draw_kinds:
-                continue
-            prop = w.propositions.get((act.payload or {}).get("subject"))
-            named = prop.value if prop is not None else None
-            if isinstance(named, str) and named in w.persons and named != act.actor and (named, e.id) not in admitted and CHANNEL_PREDICATES[co_located](w, e, named):
-                admitted.add((named, e.id))
-                fan.append((named, e, co_located))
     # B28.03 (S1-B §2; v16 R04.c3: "the distant issuer's ledger holds the answer"; `rosters.yaml: writ_answers`): AN ANSWER TO A WRIT REACHES THE MAN WHO ISSUED IT, WHEREVER HE
     # STANDS. Every Event an act of a verb listed there emits at a band -- the answer (`compliance.given`, `compliance.withheld`) and the lost draw (`compliance.failed`, `defiance.failed`),
     # never a precondition refusal, which answers nothing -- joins the fan for the writ's maker (`world_q.issuer_of`) through `DELIVERY_CHANNEL` (`document_key`: he knows it by the
-    # business of his own paper). A person the fan already admitted is skipped. Appended after the pledge block, so every earlier deposit lands as before; not under `total`, where
+    # business of his own paper). A person the fan already admitted is skipped. Appended last, so every earlier deposit lands as before; not under `total`, where
     # everyone is in the fan already. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
     if mode != "total":
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         for e in events:
             act = self.act_of.get(e.id)
-            if act is None or act.verb not in WRIT_ANSWERS or (e.degree is None and e.kind != COMPLIANCE_DEFERRED):
+            if act is None or act.verb not in WRIT_ANSWERS or (e.degree is None and e.kind != COMPLIANCE_DEFERRED and e.kind not in VERB_TABLE[act.verb].emits):
                 continue
             answered = (act.payload or {}).get("subject") if isinstance(act.payload, dict) else None
             if world_q.is_offer(w, answered):     # v19 DECLINE: a no to an offer goes as a yes does, below, with the road's risk

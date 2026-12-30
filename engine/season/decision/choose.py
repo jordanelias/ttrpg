@@ -53,7 +53,7 @@ from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (crisis_weights, 
+from ..queries.person_q import (crisis_weights, wrong_size,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
@@ -702,6 +702,9 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         if by_choice != 0.0:
             pursuit += by_choice
     stance = stance_term(p, c, fx, memo)
+    row = VERB_TABLE.get(c.verb)
+    if row is not None and row.weighs_wrong and c.subject:      # v19 ROLLS: a bigger wrong is chosen to be let go the less often
+        stance -= fx.get("wrong_cost_step") * wrong_size(p, c.subject, fx, fade_of(p)[0])
     fit = fit_term(p, c, fx, memo)
     aim = aim_term(p, c, fx, memo, ask, q)
     duty = duty_term(p, c, fx, memo, ask, q)

@@ -468,7 +468,6 @@ entries:
   event.army.formed: {canonical: "unit formed", category: event_kind, enforce: warn}
   event.army.ordered: {canonical: "unit ordered", category: event_kind, enforce: warn}
   event.army.recruited: {canonical: "troops recruited", category: event_kind, enforce: warn}
-  event.assign.balked: {canonical: "assignment balked", category: event_kind, enforce: warn}
   event.dearth.began: {canonical: "dearth began", category: event_kind, enforce: warn}
   event.dearth.ended: {canonical: "dearth ended", category: event_kind, enforce: warn}
   event.hunger.began: {canonical: "hunger began", category: event_kind, enforce: warn}
@@ -477,9 +476,6 @@ entries:
   event.motion.failed: {canonical: "motion failed", category: event_kind, enforce: warn}
   event.motion.lapsed: {canonical: "motion not counted", category: event_kind, enforce: warn}
   event.motion.refused: {canonical: "motion refused", category: event_kind, enforce: warn}
-  event.order.unheeded: {canonical: "order unheeded", category: event_kind, enforce: warn}
-  event.unit.balked: {canonical: "disbanding balked", category: event_kind, enforce: warn}
-  event.unit.unformed: {canonical: "unit not formed", category: event_kind, enforce: warn}
   event.arrest.made: {canonical: "arrest made", category: event_kind, enforce: warn}
   event.arrest.refused: {canonical: "arrest refused", category: event_kind, enforce: warn}
   event.arrest.resisted: {canonical: "arrest resisted", category: event_kind, enforce: warn}
@@ -508,7 +504,6 @@ entries:
   event.claim.deposited: {canonical: "claim recorded", category: event_kind, enforce: warn}
   event.coherence.changed: {canonical: "coherence changed", category: event_kind, enforce: warn}
   event.commitment.ended: {canonical: "commitment ended", category: event_kind, enforce: warn}
-  event.commitment.failed: {canonical: "could not keep a word", category: event_kind, enforce: warn}
   event.commitment.made: {canonical: "commitment made", category: event_kind, enforce: warn}
   event.peace.accepted: {canonical: "peace accepted", category: event_kind, enforce: warn}
   event.commitment.refused: {canonical: "commitment refused", category: event_kind, enforce: warn}
@@ -543,13 +538,10 @@ entries:
   event.confession.partial: {canonical: "partial confession", category: event_kind, enforce: warn}
   event.confession.withheld: {canonical: "confession withheld", category: event_kind, enforce: warn}
   event.confidence.broken: {canonical: "confidence broken", category: event_kind, enforce: warn}
-  event.construal.credited: {canonical: "reinterpretation accepted", category: event_kind, enforce: warn}
-  event.construal.failed: {canonical: "reinterpretation failed", category: event_kind, enforce: warn}
   event.construal.impossible: {canonical: "reinterpretation not possible", category: event_kind, enforce: warn}
   event.contest.undecided: {canonical: "fight undecided", category: event_kind, enforce: warn}
   event.convene.refused: {canonical: "sitting refused", category: event_kind, enforce: warn}
   event.conviction.moved: {canonical: "conviction shifted", category: event_kind, enforce: warn}
-  event.covenant.failed: {canonical: "covenant not drawn up", category: event_kind, enforce: warn}
   event.covenant.offered: {canonical: "covenant offered", category: event_kind, enforce: warn}
   event.covenant.refused: {canonical: "covenant refused", category: event_kind, enforce: warn}
   event.cover.assumed: {canonical: "cover assumed", category: event_kind, enforce: warn}
@@ -565,7 +557,6 @@ entries:
   event.disband_unit.refused: {canonical: "disbanding refused", category: event_kind, enforce: warn}
   event.discharge_troops.refused: {canonical: "discharge refused", category: event_kind, enforce: warn}
   event.discharge_troops.unauthorized: {canonical: "discharge without authority", category: event_kind, enforce: warn}
-  event.discharge.balked: {canonical: "discharge balked", category: event_kind, enforce: warn}
   event.dispatch.refused: {canonical: "errand refused", category: event_kind, enforce: warn}
   event.dispensation.ignored: {canonical: "a decree that carried no force", category: event_kind, enforce: warn}
   event.dispensation.issued: {canonical: "decree issued", category: event_kind, enforce: warn}
@@ -605,7 +596,6 @@ entries:
   event.finding.none: {canonical: "nothing found", category: event_kind, enforce: warn}
   event.forge.failed: {canonical: "forgery failed", category: event_kind, enforce: warn}
   event.forge.refused: {canonical: "forgery refused", category: event_kind, enforce: warn}
-  event.forgive.failed: {canonical: "could not forgive", category: event_kind, enforce: warn}
   event.forgive.refused: {canonical: "forgiveness refused", category: event_kind, enforce: warn}
   event.form_unit.refused: {canonical: "forming a unit refused", category: event_kind, enforce: warn}
   event.found.failed: {canonical: "founding fell short", category: event_kind, enforce: warn}
@@ -623,7 +613,6 @@ entries:
   event.issue.refused: {canonical: "decree refused", category: event_kind, enforce: warn}
   event.march.declared: {canonical: "march begun", category: event_kind, enforce: warn}
   event.march.refused: {canonical: "march refused", category: event_kind, enforce: warn}
-  event.marshal.failed: {canonical: "standing order failed", category: event_kind, enforce: warn}
   event.marshal.refused: {canonical: "standing order refused", category: event_kind, enforce: warn}
   event.marshal.unauthorized: {canonical: "standing order without authority", category: event_kind, enforce: warn}
   event.matter.advanced: {canonical: "matter advanced", category: event_kind, enforce: warn}
@@ -748,7 +737,6 @@ entries:
   event.term.matured: {canonical: "term reached its end", category: event_kind, enforce: warn}
   event.term.renewed: {canonical: "term renewed", category: event_kind, enforce: warn}
   event.terms.construed: {canonical: "terms reinterpreted", category: event_kind, enforce: warn}
-  event.terms.distorted: {canonical: "terms distorted", category: event_kind, enforce: warn}
   event.thread_read.failed: {canonical: "thread reading failed", category: event_kind, enforce: warn}
   event.tie.refused: {canonical: "tie refused", category: event_kind, enforce: warn}
   event.train.refused: {canonical: "training refused", category: event_kind, enforce: warn}

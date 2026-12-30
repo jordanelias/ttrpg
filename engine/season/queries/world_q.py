@@ -365,7 +365,7 @@ HOLDS_MOOD = "HOLDS"   # the mood of a reading a person holds to be so (S2B §2:
 def writ_terms(w: World, writ) -> Optional[Proposition]:
     """v12 B25.16 (S2B §2, step 1): THE PROPOSITION A WRIT'S TERMS NAME -- the id under its kind's about-key (`person_q.ABOUT_KEYS`, the one owner: `terms` for a
     dispensation) where it is a Proposition the world holds; `None` for no Record, a kind with no about-key, or terms that name anything else (a place, a person).
-    Read by `construal` and by the `clarity` member of the obstacle (`seam/wrappers/sigma.py::_clarity_of`)."""
+    Read by `construal`."""
     rec = w.records.get(writ) if isinstance(writ, str) else None
     content = getattr(rec, "subject_matter", None)
     tid = content.get(ABOUT_KEYS.get(rec.kind)) if isinstance(content, dict) else None
@@ -393,7 +393,7 @@ def maker_of(w: World, rid) -> Optional[str]:
 
 def issuer_of(w: World, rid) -> Optional[str]:
     """v12 B25.16 (OBS §2 member 25): THE PERSON WHO MADE THE RECORD `rid` -- the actor of the Act that caused its creating Event (`_creating_act`, `issuing_seat`'s read),
-    or `None` (a hand-planted Record, an Event no act caused). The issuer a construer may hold above himself (`seam/wrappers/sigma.py::_deference_of`)."""
+    or `None` (a hand-planted Record, an Event no act caused)."""
     actor = maker_of(w, rid)
     return actor if actor in w.persons else None
 
@@ -7583,7 +7583,7 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
 TENDER_KINDS = frozenset(k for v in DELIVERY_SOURCED for k in VERB_TABLE[v].emits)
 #: WAR/1: WHAT THE CHALLENGED HEARS WHEN HE IS CALLED OUT TO HIS FACE -- the call-out made (`challenge.issued`) or laughed off (`challenge.failed`),
 #: the first kind of each of those bands of the row. A firsthand claim of either on the challenge's Record serves it (`served_at`).
-CHALLENGE_SPOKEN_KINDS = frozenset(VERB_TABLE["challenge"].emits_at(DEGREE_LABEL[d])[0] for d in (Degree.SUCCESS, Degree.FAILURE))
+CHALLENGE_SPOKEN_KINDS = frozenset(VERB_TABLE["challenge"].emits[:2])     # issued, or laughed off
 
 
 def served(w: World, rid, pid) -> bool:
@@ -9112,7 +9112,7 @@ def offers_answered(w: World, act: "Act | None", e: Event) -> frozenset:
     rid = act.payload.get("plea") if isinstance(act.payload, dict) else None
     if e.kind in (PLEA_GRANTED, TERMS_DECLINED) and rid in w.records:     # v19 PLEA: a lord's yes and no go back to the town that asked
         return frozenset({issuer_of(w, rid)} - {None, act.actor})
-    if e.degree is None:
+    if e.degree is None and e.kind not in VERB_TABLE[act.verb].emits:      # a precondition refusal answers nothing
         return frozenset()
     if act.verb in WRIT_ANSWERS:      # v19 DECLINE: the no to a paper of terms, the draw of it lost included
         rid = (act.payload or {}).get("subject")
@@ -12743,7 +12743,8 @@ CONCLUDING_KINDS = STRIFE_KINDS["concludes"]
 # B38.60 (`09_WR_B_draws_not_thresholds` edit 4): the drawn degrees a closing move may conclude its strand on. `concludes` kinds are only ELIGIBLE: an
 # Event of one concludes a strand when the roll that resolved it (`Event.degree`) was a Success or an Overwhelming; a Partial leaves the strand open (a
 # contested settlement, which a later act may reopen), a Failure is no terminal move, and a kind whose verb resolves with no roll (`degree` `None`)
-# concludes nothing and is the verb owner's to make roll.
+# concludes nothing and is the verb owner's to make roll. EXCEPT `covenant.offered` (v19 ROLLS: drawing one up is not rolled): its eligibility is
+# `concludes_when_eligible`'s, a covenant in force.
 CONCLUDING_DEGREES = (DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.OVERWHELMING])
 COVENANT_OFFERED_KIND = "covenant.offered"
 
@@ -13393,7 +13394,7 @@ def _world_strands(w: World, rd: _StrifeReading, terminal: Optional[Callable] = 
         content_opens = bool(prior)
         opening = opens or content_opens
         m = Move(e.id, i, e.kind, a.actor if a is not None else None, refs, None, opening,
-                 bool(term(e, a)) and not opening and e.degree in CONCLUDING_DEGREES and concludes_when_eligible(w, e))
+                 bool(term(e, a)) and not opening and (e.degree in CONCLUDING_DEGREES or e.kind == COVENANT_OFFERED_KIND) and concludes_when_eligible(w, e))
         s0 = _attach(rd, live, m, rule)
         if s0 is None:
             if prior is not None:

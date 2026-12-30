@@ -63,7 +63,7 @@ def test_a_better_teacher_raises_more_often():
 
 
 def test_a_new_rank_widens_the_next_pool():
-    """(iv) A learner who gained a rank in `argue` from a lesson rolls a pool one larger in his next `argue` (`pool.faculty`: a first rank adds a die); and a lesson that only PRACTISED (Partial) leaves
+    """(iv) A learner who gained a rank in `inquiry` from a lesson rolls a pool one larger in his next `examine` (`pool.faculty`: a first rank adds a die); and a lesson that only PRACTISED (Partial) leaves
     him readier -- the Event `training.practised` is a good result `practice` counts, in the skill carried, for the learner, once its season has closed. GAME-STATE, lane in_season.
     FALSIFIER: `training.practised` left out of `practice`'s kinds -> the Partial learner's pool after the season closes equals his pool before."""
     seen_up = seen_partial = 0
@@ -72,16 +72,16 @@ def test_a_new_rank_widens_the_next_pool():
         w.tick = n % 7
         w.fixtures = w.fixtures.sweep("practice_step", 1)   # one good result per die (shipped 2), so ONE practised lesson is read in the pool
         pupil = w.persons["p_other"]
-        before = faculty(w, pupil, KIND_VERB)
+        before = faculty(w, pupil, "examine")
         d = SeasonDriver(w)
-        (e,) = step(w, d, Act(id=f"tr_{n}", actor="p_low", verb="train", payload={"subject": "p_other", "kind": KIND}))
+        (e,) = step(w, d, Act(id=f"tr_{n}", actor="p_low", verb="train", payload={"subject": "p_other", "kind": "inquiry"}))
         if e.degree in UPPER:
             seen_up += 1
-            assert faculty(w, pupil, KIND_VERB) == before + 1, (n, before, faculty(w, pupil, KIND_VERB))
+            assert faculty(w, pupil, "examine") == before + 1, (n, before, faculty(w, pupil, "examine"))
         elif e.degree == "Partial":
             seen_partial += 1
             w.tick += 1                                   # the lesson's season has closed: `practice` reads the closed past
-            assert faculty(w, pupil, KIND_VERB) > before, (n, before, faculty(w, pupil, KIND_VERB))
+            assert faculty(w, pupil, "examine") > before, (n, before, faculty(w, pupil, "examine"))
     assert seen_up and seen_partial, (seen_up, seen_partial)
 
 

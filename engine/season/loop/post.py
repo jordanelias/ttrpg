@@ -71,7 +71,7 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
             continue
         act, docs = self.act_of.get(e.id), papers.get(e.id, ())
         realm = realm_news(e.kind)
-        answers = act is not None and act.verb in WRIT_ANSWERS and (e.degree is not None or e.kind == COMPLIANCE_DEFERRED)
+        answers = act is not None and act.verb in WRIT_ANSWERS and (e.degree is not None or e.kind == COMPLIANCE_DEFERRED or e.kind in VERB_TABLE[act.verb].emits)
         offered = world_q.offers_answered(w, act, e)     # v19 DELIVERED: a word on a paper of terms goes back to who drew it
         if act is None or not (act.form in LETTERS or answers or any(p for _rec, p in docs)):     # a proclaimed paper goes to whom it names, news or no news
             about[e.id] = (act, set(), True, set(), None) if realm else None

@@ -9,6 +9,8 @@ The fourth bond effect (a won first invitation opens both commits) is in `test_c
 """
 from __future__ import annotations
 
+from ..queries.person_q import wrong_size
+
 import dataclasses
 
 from engine.season.data.matrix import Step, WriteClass
@@ -173,7 +175,7 @@ def test_a_wrong_is_counted_once_and_deeds_he_approves_are_no_part_of_it():
     def size(kinds, felt=0.0):
         man.ledger = [Claim(f"c_{n}", "p_mid", "p_high", k, True, w.tick, "firsthand", 100, "own") for n, k in enumerate(kinds)]
         man.stance = rows + ([("p_high", -1.0, felt)] if felt else [])
-        return sigma._grievance_of(w, "p_mid", "p_high")[0]
+        return wrong_size(man, "p_high", w.fixtures.sweep("scar_weight_shift", 0.0), w.tick)
     one = size(["record.forged"])
     assert one > 0 and size([APPROVED]) == 0.0, "fixture: a deed he condemns and one he approves"
     assert size(["record.forged"] * 2) == size(["record.forged", APPROVED]) == size(["record.forged"], one / 2) == one

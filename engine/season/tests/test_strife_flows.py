@@ -1952,7 +1952,6 @@ def test_a_terminal_kind_with_no_degree_concludes_nothing():
 def test_a_covenant_offer_concludes_its_strand_only_while_both_parties_hold_their_word():
     """B38.60's eligibility clause, through the real covenant fold (drafted at Success) and the real `commit`: an opener on the terms' Proposition, then the offer. The strand reads concluded only while
     `covenant_in_force` is above 0 -- both parties committed; one uncommitted, or a party who has since released, leaves it open, the offer recorded as a move."""
-    from engine.season.tests._commit_helpers import covenants_at
     from engine.season.tests.test_in10_record_operands import _resolve
     from engine.season.tests.test_in12_covenant import DUKE, OTHER, _covenant, _utter, _world as covenant_world
     from engine.season.tests.test_vm_s1_b_documents import SUCCESS, _give_word
@@ -1967,8 +1966,7 @@ def test_a_covenant_offer_concludes_its_strand_only_while_both_parties_hold_thei
         w, d = covenant_world()
         pid = _utter(w, d)
         w.log.append(Event("o1", "rung.seized", [P.apparatus_receipt(w, pid, "set", "Event", "exists")], [ROOT], 99, "Success"))
-        with covenants_at(SUCCESS):
-            _resolve(w, d, _covenant(pid))
+        _resolve(w, d, _covenant(pid))
         W.hold_force(w, "rec:cv_c").until = w.tick      # the paper handed to the other side (v19 AGREEMENTS: nobody is bound by one never in his hands)
         w.add_tenure(Tenure("t_paper", OTHER, "rec:cv_c", "hold", since=w.tick))
         for p in who:

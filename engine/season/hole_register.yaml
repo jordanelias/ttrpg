@@ -8025,15 +8025,15 @@ rows:
 
   - id:        H-955
     tier:      1
-    hole:      "SIX B25 DIALS SHIP AS ASSUMED VALUES, NOT MEASURED ONES. `dissent_step` 0.25 (`utter`'s obstacle member: one step per hearer present whom the speaker's own ledger holds as believing the contrary) and `establishment_step` (the seat's crowd: one step per five men sworn; shipped 0 at B25.04 and moved off 0 at B25.25 under Jordan's ruling of 2026-12-07) are swept values nobody has calibrated: at the realm's two seasons no utterer has a present hearer who told him a contrary value, so the `dissent_step` sweep over 0, 0.25, 0.5 and 1.0 read identical hashes (the term reads nothing in play); `utter_content` is the arm of the mint, shipped `on`, its control `off` reproducing the parent's mint only."
+    hole:      "FOUR B25 DIALS SHIP AS ASSUMED VALUES, NOT MEASURED ONES. `dissent_step` 0.25 (`utter`'s obstacle member: one step per hearer present whom the speaker's own ledger holds as believing the contrary) and `establishment_step` (the seat's crowd: one step per five men sworn; shipped 0 at B25.04 and moved off 0 at B25.25 under Jordan's ruling of 2026-12-07) are swept values nobody has calibrated: at the realm's two seasons no utterer has a present hearer who told him a contrary value, so the `dissent_step` sweep over 0, 0.25, 0.5 and 1.0 read identical hashes (the term reads nothing in play); `utter_content` is the arm of the mint, shipped `on`, its control `off` reproducing the parent's mint only."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the values (content, D-19); B98.46 reads the horizon"
     grade:     "assumption"
-    default:   "dissent_step 0.25, establishment_step 0.5, utter_content on, tie_gain 0.5, clarity_step 0.25, deference_step 0.25 [ASSUMPTION; medium; Jordan to correct; revert: dissent_step 0, establishment_step 0, utter_content off, tie_gain 0, clarity_step 0, deference_step 0]"
-    site:      "Fixtures dissent_step, read by `seam/wrappers/sigma.py::_dissent_term`; Fixtures establishment_step, read by `seam/wrappers/sigma.py::_establishment_term`; Fixtures utter_content, read by `loop/effects_information.py::_eff_utter`; Fixtures tie_gain, read by `queries/person_q.py::teller_weight`; Fixtures clarity_step, read by `seam/wrappers/sigma.py::_clarity_term`; Fixtures deference_step, read by `seam/wrappers/sigma.py::_deference_term`"
-    sweep:     ["dissent_step 0 (the control)", "dissent_step 0.25 (SHIPPED)", "dissent_step 0.5", "dissent_step 1.0", "establishment_step 0 (the control, B25.04)", "establishment_step 0.5 (SHIPPED, B25.25)", "establishment_step 1.0 and 2.0 (B25.25)", "utter_content off (the mint's control)", "utter_content on (SHIPPED)", "tie_gain 0 (the control, B25.20)", "tie_gain 0.5 (SHIPPED)", "tie_gain 1.0", "clarity_step 0 (the control, B25.16)", "clarity_step 0.25 (SHIPPED)", "clarity_step 0.5", "clarity_step 1.0", "deference_step 0 (the control, B25.16)", "deference_step 0.25 (SHIPPED)", "deference_step 0.5", "deference_step 1.0"]
-    unblocks:  "B98.46's horizon read of the six dials (`dissent_step`, `establishment_step`, `tie_gain`, `clarity_step`, `deference_step`, `utter_content`)"
-    cite:      "`workplans/valoria_master_workplan_v12_part30_cont.md` (expunged at `c11937c4a`) B25.04, B25.06, B25.16 and B25.25 (the sweeps and readings are in the item commits and beside each fixture); OBS members 13, 24, 25 and 26 (`proposals/U5c_SC_one_obstacle_form.md`)."
+    default:   "dissent_step 0.25, establishment_step 0.5, utter_content on, tie_gain 0.5 [ASSUMPTION; medium; Jordan to correct; revert: dissent_step 0, establishment_step 0, utter_content off, tie_gain 0]"
+    site:      "Fixtures dissent_step, read by `seam/wrappers/sigma.py::_dissent_term`; Fixtures establishment_step, read by `seam/wrappers/sigma.py::_establishment_term`; Fixtures utter_content, read by `loop/effects_information.py::_eff_utter`; Fixtures tie_gain, read by `queries/person_q.py::teller_weight`"
+    sweep:     ["dissent_step 0 (the control)", "dissent_step 0.25 (SHIPPED)", "dissent_step 0.5", "dissent_step 1.0", "establishment_step 0 (the control, B25.04)", "establishment_step 0.5 (SHIPPED, B25.25)", "establishment_step 1.0 and 2.0 (B25.25)", "utter_content off (the mint's control)", "utter_content on (SHIPPED)", "tie_gain 0 (the control, B25.20)", "tie_gain 0.5 (SHIPPED)", "tie_gain 1.0"]
+    unblocks:  "B98.46's horizon read of the four dials (`dissent_step`, `establishment_step`, `tie_gain`, `utter_content`)"
+    cite:      "`workplans/valoria_master_workplan_v12_part30_cont.md` (expunged at `c11937c4a`) B25.04, B25.06, B25.16 and B25.25 (the sweeps and readings are in the item commits and beside each fixture); OBS members 13 and 26 (`proposals/U5c_SC_one_obstacle_form.md`)."
     source:    "workplan v12 B25.04, B25.06 (the dials' register row, which the fixture-site check requires)"
 
   - id:        H-952
@@ -9028,29 +9028,17 @@ rows:
 
   - id:        H-1262
     tier:      1
-    hole:      "HOW HARD A WRONG IS TO LET GO. `Fixtures.grievance_step`, the obstacle one unit of the size of what a forgiver holds against the referent (the larger of his grudge and the wrongs his ledger holds, `person_q._deed_grievance`, unscarred: a grudge and its deeds are one wrong, and a deed told twice is one deed) is worth in the term `grievance`, and one unit of what his scars add to that size in the term `scar` (OBS §2 members 16, 17; S1-D §2, `forgive`'s draw). S1-D names the members and the fixture and no value, so it ships at the largest step of its sweep at which the heaviest grudge seen in play fails no more than 80 % at the smallest pool that met it, 0.5 (control 0). ED-SC-0097 (Jordan, 2026-12-26): 'yes, forgive small wrongs more often than not'."
+    hole:      "HOW MUCH A WRONG WEIGHS AGAINST CHOOSING TO LET IT GO. `Fixtures.wrong_cost_step`, the score one stance step of the wrong a person holds against the subject takes off an act whose verb row `weighs_wrong` (`forgive`). No document gives a value. ED-SC-0097: small wrongs are forgiven more often than not; a bigger wrong is the harder to let go. v19 ROLLS (ED-IN-0615) removed the draw this row used to size (`grievance_step`, an obstacle term)."
     kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.grievance_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_grievance_term` and `::_scar_term`, the `grievance` and `scar` members of `OBSTACLE_TERMS`"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.wrong_cost_step` the one home. READER: `engine/season/decision/choose.py::score_terms`, the size read by `queries/person_q.py::wrong_size`"
     grade:     "assumption"
-    default:   "0.5 -- SHIPPED, the largest swept step at which the heaviest grudge seen in play (4.0) fails no more than 80 % at pool 7 [ASSUMPTION; content; Jordan to correct; revert: 0, the control]: a forgiveness of a larger grudge draws against a larger obstacle"
-    site:      "Fixtures grievance_step, read by `seam/wrappers/sigma.py::_grievance_term` and `::_scar_term` once per social-roll record of a row `rosters.yaml: own_stance_declines` names; at 0, or with no raw carried, the members are unlisted"
-    sweep:     ["0 (the control)", "0.25", "0.5 (SHIPPED)", "1"]
-    unblocks:  "a great wrong being harder to forgive than a small one (S1-D's falsifier: a band distribution that does not move when `grievance` moves)"
-    cite:      "B28.05; S1-D §2. CONTROL: at 0 no roll's `Margin.terms` lists `grievance` or `scar`. v16 R04.c3 B98.58 READING (20 seeds, step 0 / 0.5 / 1 / 2, the source's planted world, three wrongs held): `forgive` Failure 14 / 19 / 19 / 19, differing at 6 seeds; Failure share 0.70 at the control, 0.85 at 0.25, 0.90 at 0.5 with one wrong held: the 80 % bound fails at every step above 0. LAND/2 (v17): a forgiveness reads no `rank_gap` (`sigma.py::_rank_gap_term`), which alone had left every attempt failing 0.66 to 0.90 at step 0. ED-SC-0097 SHIPS 0.5, with the row `plain` and no opposition from the one forgiven (`sigma.py::contest_input`): at `routine`, opposed at his untrained score (2, worth 0.8), a wrong of no size failed 0.64 at pool 8, so no step could meet the ruling. READING (seeds 0 to 7, four seasons, `PYTHONHASHSEED=0`, python 3.11; forgiven = any band but Failure), before (0.25, `routine`, opposed) -> after: wrongs under one stance step 4 of 16 -> 14 of 17 forgiven (8 of the 14 in part), mean P(Failure) 0.58 -> 0.33; wrongs of 2.0 and 4.0, 4 of 12 -> 6 of 12, mean P(Failure) 0.72 -> 0.62. The heaviest, 4.0, fails 0.70 at pool 8 and 0.78 at pool 7: the 80 % bound holds of every attempt seen. SMALL means under one stance step [ASSUMPTION; Jordan to correct]: nothing met in play lay between 0.53 and 2.0. LIMITS: the bound is read with nobody hostile (the forgiven man's dislike of the forgiver still weighs through `regard`; not listed in any attempt read); and a second deed of the same kind by the same man is the same wrong (`_deed_grievance`'s own limit), so a repeat offender is as easy to forgive; and a person's own BELIEVED odds (`believed_input`) read neither `grievance` nor `scar`, so he thinks a great wrong as easy to let go as a small one (no choice reads it: the act contests nothing). The earlier readings in this row were taken with the grudge and its deeds summed, a deed counted as often as it was held. [ASSUMPTION; medium; Jordan to correct: the bound or the step; revert: 0]."
-    source:    "workplan v12 B28.05 (track R04.c3's H block, slot 2: H-1262)"
+    default:   "0.05 -- SHIPPED [ASSUMPTION; Jordan to correct; revert: 0, the control]: a small wrong (0.5 step) costs the choice 0.025, the heaviest grudge seen in play (4.0) 0.2, against a choice temperature of 0.1"
+    site:      "Fixtures wrong_cost_step, read by `decision/choose.py::score_terms` for a candidate whose row `weighs_wrong`; at 0 the size of the wrong moves no choice"
+    sweep:     ["0 (the control)", "0.05 (SHIPPED)", "0.1"]
+    unblocks:  "a great wrong being harder to forgive than a small one now that forgiving rolls no die"
+    cite:      "ED-IN-0615, ED-SC-0097; B28.05 (S1-D §2) for the size of a wrong"
+    source:    "v19 ROLLS"
 
-  - id:        H-1263
-    tier:      1
-    hole:      "HOW MUCH OF A WRONG A FORGIVENESS LEAVES, BY BAND. `Fixtures.forgive_factor_by_band`, the factor the forgiveness mark carries (`loop/effects_combat.py::_eff_forgive`): the deeds of the forgiven held before the mark count at it (`person_q.forgiven_since`, `attributed_deeds`' `mark`) and each row held against him is kept at it (0 removes it). S1-D proposes `{Overwhelming 0, Success 0, Partial 0.5}` and no document derives it."
-    kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.forgive_factor_by_band` the one home. READER: `engine/season/loop/effects_combat.py::_eff_forgive`"
-    grade:     "assumption"
-    default:   "{Overwhelming 0, Success 0, Partial 0.5} -- SHIPPED, the source's proposal [ASSUMPTION; medium; Jordan to correct; revert: 0 at every band, the control]"
-    site:      "Fixtures forgive_factor_by_band, read once per drawn `forgive` at a winning band by `loop/effects_combat.py::_eff_forgive`; a band it names no factor for declines (`forgive.refused`); Failure folds to `forgive.failed` before the effect"
-    sweep:     ["Partial 0 (the control: every forgiveness whole)", "Partial 0.5 (SHIPPED)", "Partial 1 (a Partial forgives nothing)"]
-    unblocks:  "a grudging forgiveness that leaves half the wrong standing (S1-D's gate: after Partial the judged sum halves)"
-    cite:      "B28.05; S1-D §2. CONTROL: at 0 every winning band leaves the dispute ended and the rows against him gone."
-    source:    "workplan v12 B28.05 (track R04.c3's H block, slot 3: H-1263)"
   - id:        H-1324
     tier:      1
     hole:      "HOW LONG A SERVED CHALLENGE STANDS OPEN BEFORE IT READS AS DECLINED. `Fixtures.challenge_answer_ticks`, the ticks (seasons) after a challenge's service (`queries/world_q.py::served_at`) by which no `accept` naming it reads as declined (`world_q.challenge_declined_by`, asked by WITNESS when MATTER ripens a stage of the challenge's Record). S1-D names the fixture; U-4 leaves its value undecided."
@@ -9090,19 +9078,6 @@ rows:
     cite:      "B28.04; S1-D §1. CONTROL: at 0 no roll's `Margin.terms` lists `backlog`. v16 R04.c3 B98.58 READING (20 seeds, step 0 / 0.5 / 1 / 2, the source's planted world, three matters before the room): `carry` Failure 8 / 11 / 13 / 20, differing at 0 / 6 / 12 / 12 seeds, top share 0.40 / 0.55 / 0.65 / 1.00; with no matter before the room every step reads the control. 0.5 is the smallest value passing the rule: KEPT."
     source:    "workplan v12 B28.04 (track R04.c3's H block, slot 4: H-1264)"
 
-  - id:        H-1265
-    tier:      1
-    hole:      "HOW MUCH A CONTRARY PLEDGE WEIGHS AGAINST A NEW ONE. `Fixtures.cross_pressure_step`, the obstacle one live commit to a Proposition contrary to the one he gives his word to is worth in the term `cross_pressure` (OBS §2 member 15; S1-D §4, `commit`'s draw). S1-D names the member and the fixture and no value, so it ships at the middle of its sweep, 0.5 (control 0). THE TERM COUNTS NOTHING TODAY: no owner of 'two Propositions are contrary' exists (`BLOCKED: a carrier is owed -- SC: the test that two Propositions are contrary`, `V12_STRUCTURE_part2.md` §5.7, DEP-NOCARRIER), and none is invented here, so the step has no count to weigh."
-    kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.cross_pressure_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_cross_pressure_term`, the `cross_pressure` member of `OBSTACLE_TERMS`; its count, `facts[\"cross_pressure\"]`, is read by NO host function until SC authors the contrariness test"
-    grade:     "assumption"
-    default:   "0.5 -- SHIPPED, the middle of the sweep [ASSUMPTION; medium; Jordan to correct; revert: 0, the control]: a pledge given against his other pledges draws against a larger obstacle, once a contrariness test exists to count them"
-    site:      "Fixtures cross_pressure_step, read by `seam/wrappers/sigma.py::_cross_pressure_term` once per social-roll record of a row `rosters.yaml: pledge_sourced` names; at 0, or with no count read (every world today), the member is unlisted"
-    sweep:     ["0 (the control)", "0.25", "0.5 (SHIPPED)", "1"]
-    unblocks:  "a man's other pledges making a new one harder to give (S1-D's falsifier names `violated`, the member that does read)"
-    cite:      "B28.08; S1-D §4. CONTROL: at 0 no roll's `Margin.terms` lists `cross_pressure` -- and at every step today, for want of a count. v16 R04.c3 B98.58: no value passes the rule's second clause (the count reads none), so the step is unread; KEPT at 0.5 as B98.46 kept `watch_step` with no raw yet (D2)."
-    source:    "workplan v12 B28.08 (track R04.c3's H block: H-1265)"
-
   - id:        H-1266
     tier:      1
     hole:      "HOW STRONG A COMMITMENT IS BY THE BAND IT WAS GIVEN AT. `Fixtures.degree_weight`, the weight per band of a `commit` edge's `Tenure.degree` (S1-D §4): `{Overwhelming 1.5, Success 1.0, Partial 0.5}`, read by `queries/world_q.py::commit_weight`, which `faction_q.weight` multiplies each member's weight by; `argue`'s `commitment` term (S1-C, B28.10) and `covenant_in_force` (S1-B, B28.09) read the same. A `commit` with `degree` `None` (a seeded edge) weighs 1.0."
@@ -9115,19 +9090,6 @@ rows:
     unblocks:  "a commitment given at a high band counting for more in a faction's weight than one given grudgingly (S1-D's falsifier: every commit Tenure at one degree)"
     cite:      "B28.08; S1-D §4. CONTROL: at every band 1.0, `faction_q.weight` reads the sum of `Person.weight` alone."
     source:    "workplan v12 B28.08 (track R04.c3's H block: H-1266)"
-
-  - id:        H-1267
-    tier:      1
-    hole:      "HOW MUCH THE TERMS OF A COVENANT LEANING AGAINST THE MAN THEY BIND WEIGH AGAINST ITS DRAWING-UP. `Fixtures.divergence_step`, the obstacle one unit of that lean is worth in the term `divergence` (OBS §2 member 18; S1-B §3, `covenant`'s draw). S1-B names the member and the fixture and no value, so it ships at the middle of its sweep, 0.5 (control 0). The lean is the hostile half of the counterparty's own valuation of the Proposition's predicate read as a deed kind (`seam/wrappers/sigma.py::_divergence_of`): the source reads the MAKER's belief of it, and no reader of one man's belief of another's pursuits exists."
-    kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.divergence_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_divergence_term`, the `divergence` member of `OBSTACLE_TERMS`"
-    grade:     "assumption"
-    default:   "0.5 -- SHIPPED, the middle of the sweep [ASSUMPTION; medium; Jordan to correct; revert: 0, the control]: terms that go against the man they bind are the harder to draw up"
-    site:      "Fixtures divergence_step, read by `seam/wrappers/sigma.py::_divergence_term` once per social-roll record of a row `rosters.yaml: terms_drafted` names; at 0 the member is unlisted"
-    sweep:     ["0 (the control)", "0.25", "0.5 (SHIPPED)", "1"]
-    unblocks:  "a covenant whose terms the counterparty condemns failing to be drawn up more often (S1-B's falsifier)"
-    cite:      "B28.09; S1-B §3. CONTROL: at 0 no roll's `Margin.terms` lists `divergence`. v16 R04.c3 B98.58 READING (20 seeds, step 0 / 0.5 / 1 / 2, the source's planted world, a predicate the counterparty condemns): `covenant` Failure 7 / 13 / 17 / 20, differing at 9 / 13 / 13 seeds, top share 0.35 / 0.65 / 0.85 / 1.00. 0.5 is the smallest value passing the rule: KEPT."
-    source:    "workplan v12 B28.09 (track R04.c3's H block: H-1267)"
 
   - id:        H-1481
     tier:      1

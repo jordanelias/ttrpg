@@ -592,6 +592,18 @@ def grievance_fade(fx, tick: int) -> tuple:
     return (tick, fx.claim_decay()) if fx is not None and fx.get("grievance_fades") else (0, 0)
 
 
+def wrong_size(p: Person, referent: str, fx, tick: int) -> float:
+    """HOW LARGE A WRONG `p` HOLDS AGAINST `referent`, in stance steps (B28.05, S1-D §2; v19 ROLLS: read by the choice of an act whose row `weighs_wrong`): the larger of the
+    grudge he keeps (`held_against`: `-valence x weight`) and the wrongs his own ledger holds (`_deed_grievance` and `kept_grudge`; each deed counts once however often it was
+    told, one he approves lessens none, a deed forgiven weighs at its factor). A GRUDGE AND THE DEEDS THAT MADE IT ARE ONE WRONG, never a sum. Where his scars sharpen it
+    (`Fixtures.scar_weight_shift`) the sharper reading stands."""
+    rest = (*(fx.get(k) for k in ("sworn_bond", "scar_hold", "scar_primary_mass", "confidence_default", "kin_bond")), *grievance_fade(fx, tick))
+    felt = -sum(float(row[1]) * float(row[2]) for row in held_against(p, referent))
+    size = lambda shift: max(felt, _deed_grievance(p, referent, shift, *rest) + kept_grudge(p, referent))
+    plain, shift = size(0.0), fx.get("scar_weight_shift")
+    return max(plain, size(shift)) if shift else plain
+
+
 def grievance_against(p: Person, q: str, fx=None, tick: Optional[int] = None) -> GrievanceParts:
     """THE BETRAYAL READING (B21d.05, CR-88 (2); ED-IN-0322, ED-IN-0335): the wrongs `p` holds `q` did him, computed when read and stored nowhere.
 
