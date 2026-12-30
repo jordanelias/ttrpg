@@ -34,8 +34,8 @@ reversible); **[our choice]** (no source, no ruling); or a source S1-S6.
 1. **One Parliament** [owner ruled, ED-IN-0353], at Valorsplatz.
 2. **The land sits.** Each town of the three duchies carries one vote: 18, as 8, 5 and 5 [owner ruled, ED-SE-0112 and today's words]. The vote goes with the
    town [S1 ch. 20]. Its voter is the lesser noble seated in the town's lord post. Where the King, Duke or Duchess holds the town themselves, somebody
-   they name votes for it, not they in person [owner ruled, ED-IN-0612: "lesser nobles or royal appointees"]. Granting a town gives away a vote, and
-   taking a town takes its vote.
+   they name votes for it, not they in person [owner ruled, ED-IN-0612: "lesser nobles or royal appointees"]. Granting a town gives away a vote.
+   Taking a town by force does not take its vote: the house with title keeps it until title passes [owner ruled, ED-SE-0115].
 3. **Who does not vote.** The royal family, court officers, Löwenritter, guildsmen, the clerk and churchmen, unless one holds a town. Hafenmark's burghers vote through
    the commune's elected Banneret, who holds a town. Himmelenger lies outside the duchies [owner ruled, ED-SE-0112], so the Church has no vote; it must agree
    before a king is unseated [delegated, ED-FA-0119].
@@ -45,6 +45,7 @@ reversible); **[our choice]** (no source, no ruling); or a source S1-S6.
    there. A voter who has heard of it and is not a prisoner answers, in person or by envoy [S6]; one who has not heard, or is held, casts nothing; business
    goes ahead without them [S2 cl. 14]. The King presides; where the King is a party, the highest-ranking member who is not [delegated, ED-FA-0119].
 6. **Only Parliament can:**
+   - recognize a house's claim to a town it took by force and has held for five years [owner ruled, ED-SE-0115, ED-SE-0116];
    - give leave to levy grain on land not one's own, a vassal's included [delegated, ED-WR-0107, ED-WR-0119; S2, S3];
    - give leave to give land away (the engine asks this today, through the same test as the levy);
    - empty a post of the realm, by a count of its voters [S4];
@@ -84,7 +85,7 @@ from the split).
 
 Unseating, built map: the King has no vote; six voters are sworn to him (Duchess, Duke, four officer-lords) and vote against unless he has wronged them; seven
 are free. He falls only if the free turn almost as one or he has wronged his own sworn; then the Church decides. No house always wins and each completes a
-majority, until one house holds more than half the towns: that is conquest showing in Parliament.
+majority, until one house has title to more than half the towns: conquest shows in Parliament only once it is recognized (ED-SE-0115, ED-SE-0116).
 ## 6. The smallest set of code changes (each names its owner in `engine/season/`)
 1. `queries/world_q.py::members_of` and `rosters.yaml: office_bodies.members`: one voter per town, read from the `off_lord_*` posts, falling back to
    `governing_hold` (who holds a place; alone it returns only the three heads). Deleted: the rank rule and its loader `_load_body_members`.
