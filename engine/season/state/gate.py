@@ -30,7 +30,7 @@ from ..data.geography import area_of, town_lands
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import (
-    AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
+    AUTHORITY_BY_FACTION, BAN_KIND, territory_rung_id, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
     ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -1517,7 +1517,7 @@ def commands_a_seated(w: "World", actor: Optional[str], via: Optional[str], pers
 def _same_area(w: "World", seat_rung: Optional[str], home: Optional[str]) -> bool:
     """ED-SE-0112: levies reach as far as they did. A seat on a territory reaches the people of the other towns of its old area."""
     area = area_of(seat_rung)
-    return area is not None and any(area_of(r) == area for r in ancestry(w, home) if home is not None)
+    return area is not None and seat_rung == territory_rung_id(area) and any(area_of(r) == area for r in ancestry(w, home) if home is not None)
 
 
 def may_levy(w: "World", actor: Optional[str], via: Optional[str], cohort: Optional[str], faction: Optional[str], raising: bool = True) -> bool:

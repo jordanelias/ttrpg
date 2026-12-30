@@ -4149,7 +4149,7 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
         if not isinstance(content, dict) or content.get(FORM_KEY) in PEACE_FORMS:      # a peace offers to end a war: the oaths on its terms are the war's
             continue
         terms = w.propositions.get(content.get("terms"))
-        if terms is None or not ({terms.subject, terms.value} & {faction, rung}):
+        if terms is None or not ({terms.subject, terms.value} & {faction, rung, march_place(w, rung), hold_rung(w, rung)}):
             continue
         maker = _creating_act(w, rid)
         if getattr(maker, "verb", None) != "covenant":
@@ -5061,7 +5061,8 @@ def area_rung(w: World, rung_id: Optional[str]) -> Optional[str]:
     """The territory rung that stands for the OLD AREA `rung_id`'s land is in (the chief town's, whose code is the area's: `data/geography.py::area_of`), which borders and a
     card's scale are keyed on; `None` where it lies in no territory."""
     land = enclosing_territory(w, rung_id)
-    return None if land is None else territory_rung_id(geo_data.area_of(land))
+    area = geo_data.area_of(land)
+    return land if area is None else territory_rung_id(area)
 
 
 def march_place(w: World, rung_id: str) -> str:
@@ -5169,7 +5170,7 @@ def host_stands(w: World, rung_id: str, faction: str) -> bool:
 def enemy_stands(w: World, rung_id: str) -> bool:
     """Is there a host on `rung_id` (`host_stands`) of a faction that does not hold it?"""
     holder = holder_faction_of(w, rung_id)
-    return any(f != holder and host_stands(w, rung_id, f) for f in sorted(faction_props(w)))
+    return any(f != holder and host_stands(w, rung_id, f) and _not_by_leave_or_trespass(w, rung_id, f) for f in sorted(faction_props(w)))
 
 
 def _war_territories(w: World, kinds: tuple) -> frozenset:
@@ -5364,7 +5365,11 @@ def holder_faction_of(w: World, rung_id: str) -> Optional[str]:
 def _occupies_land(w: World, via: str, land: str) -> bool:
     """Does the seat's faction occupy the town whose land `land` is? Occupation licenses taking that land (ED-SE-0112: a town and its land are one hold)."""
     town, faction = geo_data.town_lands().get(land), seat_faction(w, via)
-    return town in w.rungs and faction is not None and occupies(w, town, faction)
+    if town not in w.rungs or faction is None:
+        return False
+    if occupies(w, town, faction):
+        return True
+    return bool(_soldiers_at(w, town, seat_people_at(w, via, town), faction)) and _not_by_leave_or_trespass(w, town, faction)   # the seat's sworn are presence too
 
 
 provide_occupier(_occupies_land)

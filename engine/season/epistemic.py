@@ -143,6 +143,9 @@ def hold_holder_news(w: "World", e: "Event", late: bool = False) -> tuple:
         if t.object in w.offices or (rung is not None and rung.kind != "person"):
             h = world_q.hold_force(w, t.object) if t.object in w.offices else world_q.governing_hold(w, t.object)   # a rung's belief is its GOVERNING holder, as `seed_held_by` seeds it
             news[t.object] = None if h is None else h.subject
+    for place, holder in tuple(news.items()):          # ED-SE-0112: a town and its land are one hold, so news of the land is news of the town
+        if place in w.rungs and (town := world_q.march_place(w, place)) != place:
+            news.setdefault(town, holder)
     return tuple(news.items())
 
 

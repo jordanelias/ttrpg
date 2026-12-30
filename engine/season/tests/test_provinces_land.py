@@ -15,6 +15,7 @@ from engine.season.state import gate
 from engine.season.state.carriers import Act, Tenure
 
 from .test_in12_raze import ACTOR, SEAT, TOWN, _occupy
+from .test_march import _brought
 
 VALORSMARK, HAFENMARK = "fac_valorsmark", "fac_hafenmark"
 P_VALORSPLATZ = "prov_P1"          # Valorsplatz (T1), Königsbrück (T18), Ehrenfeld (T14)
@@ -74,8 +75,10 @@ def test_a_town_is_marched_on_and_taken_with_its_land_on_one_hold():
     land = world_q.enclosing_territory(w, TOWN)
     assert world_q.is_field_kind(w, TOWN) and not world_q.is_field_kind(w, land) and world_q.march_place(w, land) == TOWN
     w.step, w.frozen = Step.RESOLVE, False          # a PLANTED band: the row is drawn, and this asks where the hold is written
-    SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), Act(id="take", actor=ACTOR, verb="seize_place", payload={"subject": TOWN}, via=SEAT), Resolution("Success", {}))
+    took = SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), Act(id="take", actor=ACTOR, verb="seize_place", payload={"subject": TOWN}, via=SEAT), Resolution("Success", {}))
+    w.log.extend(took)
     assert _hold(w, land).subject == ACTOR
+    assert (TOWN, ACTOR) in [n for e in took for n in epistemic.hold_holder_news(w, e)], "who saw it taken still names the old lord of the town"
     assert not [t for t in w.tenures if t.kind == "hold" and t.live and t.object == TOWN]
 
 
@@ -86,3 +89,27 @@ def test_only_a_host_as_large_as_a_unit_shuts_a_town(monkeypatch):
     assert world_q._beyond_towns(w)[TOWN] is None
     monkeypatch.setattr(world_q, "host_men", lambda *_a: 79)
     assert world_q._beyond_towns(w)[TOWN] is not None
+
+
+def test_a_split_towns_seat_levies_no_further_than_its_own_land():
+    """game-state."""
+    w = build_realm(0)
+    assert gate._same_area(w, "terr_T1", "set_s_003") and not gate._same_area(w, "terr_T18", "set_s_001")
+
+
+def test_a_host_there_by_leave_keeps_no_field_open(monkeypatch):
+    """game-state. ED-SE-0113 (c): an ENEMY force."""
+    w = _occupy(build_realm(0))
+    land = world_q.enclosing_territory(w, TOWN)
+    assert world_q.enemy_stands(w, land)
+    monkeypatch.setattr(world_q, "_not_by_leave_or_trespass", lambda *_a: False)
+    assert not world_q.enemy_stands(w, land)
+
+
+def test_an_army_on_a_land_still_holds_a_town_that_is_marched_on_apart():
+    """game-state. The held-through limb of `occupies`: live where a town and its land are still two march targets (the foreign town)."""
+    w = build_realm(0)
+    assert world_q.governing_hold(w, "set_alt_1").object == "terr_ALT" and not world_q.occupies(w, "set_alt_1", HAFENMARK)
+    man = next(p for p in world_q.members(w, HAFENMARK) if not w.persons[p].is_cohort)
+    _brought(w, [man], "terr_ALT", "t_alt")
+    assert world_q.occupies(w, "set_alt_1", HAFENMARK) and not world_q.mustered(w, "set_alt_1", HAFENMARK)
