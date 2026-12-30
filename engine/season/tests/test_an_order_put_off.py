@@ -18,13 +18,12 @@ from ..queries.person_q import COMPLIANCE_DEFERRED, WRIT_ANSWERED_KINDS
 from ..state.carriers import PUT_OFF, Act, Candidate, Claim, Person, Tenure
 from ..state.ids import draw_factory
 from ._commit_helpers import answers_at
-from ._seat_at_success import writ_at_success  # noqa: F401  (fixtures)
 from .test_fa_decree_binds import COMPLY, DEFY, DUKE, OTHER, _issue, _mature_all, _withheld_claims, _world
 from .test_in12_covenant import SEAT
 from .test_in10_record_operands import _resolve
 from .test_in53_vacancy_need import _formed
 
-pytestmark = [pytest.mark.usefixtures("writ_at_success"), pytest.mark.notice_off]
+pytestmark = [pytest.mark.notice_off]
 ME = "p_me"
 
 

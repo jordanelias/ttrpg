@@ -132,10 +132,10 @@ def test_from_the_same_maker_a_dear_ask_is_refused_more_often_than_a_cheap_one()
     assert terms_in_hand(w, w.persons[OTHER]) == tuple(sorted((pid, "rec:cv_d")))
 
 
-def test_a_no_to_a_grant_that_asks_nothing_defies_nobody():
-    """game-state. An immunity asks nothing of the one it is made to, so turning it down is no defiance; a march grant asks its garrison kept and a bare decree is an order. CONTROL: the two differ in the paper's form."""
+def test_a_no_to_a_grant_defies_nobody_and_a_bare_order_does():
+    """game-state. A grant of any form is offered, so turning it down is no defiance, whether it asks nothing (an immunity) or something (a march); a bare decree is an order. CONTROL: the two differ in the paper's form."""
     w, _ = _world()
-    for form, offer in (("immunity", True), ("march", False), (None, False)):
+    for form, offer in (("immunity", True), ("march", True), (None, False)):
         w.records["rec:g"] = Record("rec:g", "R", "dispensation", subject_matter={"terms": OTHER, "to": [OTHER], "at": None, "force": None, **({FORM_KEY: form} if form else {})})
         no = Act(id="no", actor=OTHER, verb="evade / defy", payload={"subject": "rec:g"})
         assert declines_offer(w, no) is offer, form

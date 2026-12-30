@@ -115,20 +115,13 @@ def test_a_defied_writ_met_by_a_revoke_and_a_conferral_closes_the_loop():
     assert checked == 24 and closed >= 1, (checked, closed)
 
 
-def test_the_recall_opening_writes_a_writ_at_all_four_bands_and_the_addressee_is_offered_his_answers():
-    """B21.56's D3 arm on `recall`, dice seeds 0 to 39 (the opening only, no season): the Sovereign's `issue` reaches all four bands, and at every band, Failure
-    included, the man it is addressed to is offered the writ to answer (`world_q.writs_addressed`, A-21). NOT READ HERE: that the answer's composed obstacle carries
-    `force` (owed edit 10 of the source, not built: `comply`, `evade / defy` and `construe` do not read it)."""
-    bands, checked = set(), 0
-    for seed in range(40):
-        w = G.build(seed)
-        duke = G.default_player(w)
-        G.situation(w, "recall", duke)
-        band = next(e.degree for e in w.log if e.kind in G._MADE["issue"])
-        assert WRIT in world_q.writs_addressed(w, w.persons[duke]), (seed, band)
-        bands.add(band)
-        checked += 1
-    assert checked >= 40 and bands == set(DEGREE_LABEL.values()), bands
+def test_the_recall_opening_writes_a_writ_and_the_addressee_is_offered_his_answers():
+    """`recall`'s opening only, no season: the Sovereign's `issue` writes the order without a die (v19 ROLLS), and the man it is addressed to is offered it to answer (`world_q.writs_addressed`, A-21)."""
+    w = G.build(0)
+    duke = G.default_player(w)
+    G.situation(w, "recall", duke)
+    made = next(e for e in w.log if e.kind in G._MADE["issue"])
+    assert made.degree is None and WRIT in world_q.writs_addressed(w, w.persons[duke]), made
 
 
 @pytest.mark.stretches(2)

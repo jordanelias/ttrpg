@@ -1802,6 +1802,20 @@ def terms_worth(p: Person, content, predicate) -> float:
     return given - asked - against
 
 
+def offer_unwanted(p: Person, to: str, form_id: str, fx=None) -> float:
+    """HOW FAR AN OFFER `p` IS WEIGHING FALLS SHORT OF ONE WORTH MAKING (grants as offers), in clauses: how little he expects `to` to want it, and 1 more where it gains him nothing. WANTED is read
+    off what he holds: what `to` would be given less what they would be asked, every deed weighed as a STRANGER's (1.0: he does not hold their pursuits), plus his regard for them, which is
+    what he has to go on of theirs for him; only a shortfall counts. GAIN: a covenant gains their word, any form gains what it asks of them; a grant that asks nothing gains nothing.
+    `0.0` for a paper of no form. [ASSUMPTION; Jordan to correct]"""
+    form = INSTRUMENTS.get(form_id)
+    if form is None:
+        return 0.0
+    asked = sum(1 for c in form.due if c.by == "grantee")
+    given = sum(1 for c in form.forbears if c.by == "grantor")
+    short = max(0.0, -(regard(p, to, fx) + given - asked))
+    return short + (0.0 if asked or form.made_by == "covenant" else 1.0)
+
+
 def word_against(p: Person, predicate, offer) -> float:
     """HOW FAR `p` LEANS AGAINST THE PROPOSITION HE WOULD GIVE HIS WORD TO (B28.08, S1-D §4; v19 ROLLS: read by the choice of an act whose row `weighs_lean`): the hostile half
     of `_lean` on its `predicate` read as a deed kind, by his own projected pursuits; `0.0` for a predicate that is no deed kind or one he leans toward. `offer` is the

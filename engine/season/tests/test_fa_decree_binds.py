@@ -33,9 +33,8 @@ from .test_in10_record_operands import _resolve
 from ._seat_at_success import give_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
 from .test_in12_covenant import DUKE, OTHER, SEAT, _covenant, _utter, _world
 from .test_in53_vacancy_need import _formed
-from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture; its reason is in its module)
 
-pytestmark = [pytest.mark.usefixtures("writ_at_success"), pytest.mark.notice_off]   # B21.56: the decree's reach and answers are the fold's; the draw is D3's test
+pytestmark = [pytest.mark.notice_off]   # B21.56: the decree's reach and answers are the fold's; the draw is D3's test
 
 _CONTENT = RECORD_CONTENT["predicate"]
 BYSTANDERS = ("p_low", "p_mid", "p_other")      # neither the issuer, nor the writ's addressee (`OTHER`)
@@ -534,21 +533,6 @@ def test_an_order_heard_and_ignored_counts_once_as_withheld():
     assert len(_withheld_claims(w, rec.id)) == 1, _withheld_claims(w, rec.id)
     assert person_q.suspicions(w.persons[DUKE]).get(OTHER) == 1
     assert not [c for pid in BYSTANDERS for c in w.persons[pid].ledger if c.subject == rec.id and c.predicate == "compliance.withheld"], "it stays private"
-
-
-def test_three_seasons_of_failed_defiance_leave_the_giver_suspecting_three_times():
-    """ORDERS/3(a). A defiance that fails leaves the order standing and unanswered, so at its last stage it counts as silence, one season each.
-    FALSIFIER: the lost try read as an answer (suspicion 0). CONTROL: `test_an_order_never_delivered_..._counts_no_silence` (an obedience counts none)."""
-    from ..queries import person_q
-    w, d = _world()
-    for i in range(3):
-        rec = _issue(w, d, key=f"fa_is{i}")
-        with answers_at("Failure"):
-            out = _resolve(w, d, Act(id=f"fa_defy{i}", actor=OTHER, verb=DEFY, payload={"subject": rec.id}))
-        assert [e.kind for e in out] == ["defiance.failed"], [e.kind for e in out]
-        d.witness(mint_token(w, WriteClass.INTERIOR), out)
-        _mature_all(w, d, rec)
-    assert person_q.suspicions(w.persons[DUKE]).get(OTHER) == 3
 
 
 def test_an_order_never_delivered_leaves_nothing_and_an_answered_one_counts_no_silence():

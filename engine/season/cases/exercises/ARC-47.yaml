@@ -73,7 +73,6 @@ beats:
 - id: b1                          # status: seed [ASSUMPTION; drafted for Jordan's correction]
   any_of:                         # status: seed [ASSUMPTION; drafted for Jordan's correction]
   - {kind: dispensation.issued, actor: p_npc_070}
-  - {kind: dispensation.ignored, actor: p_npc_070}
   - {kind: petition.filed, actor: p_npc_070}
   - {kind: petition.ignored, actor: p_npc_070}
   window: {from: 0, to: 1}        # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the first two seasons

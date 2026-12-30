@@ -43,10 +43,9 @@ from ..state.carriers import DETERMINED_BY, Act, Claim, Office, Tenure
 from .test_in10_record_operands import _hold_document
 import pytest
 
-from ._seat_at_success import writ_at_success  # noqa: F401,E402  (the fixture; its reason is in its module)
 
 # B21.56: the writ a test plants is folded at Success (its admission and mint are read here, not `issue`'s draw, D3's test)
-pytestmark = [pytest.mark.flat_fold, pytest.mark.usefixtures("writ_at_success")]
+pytestmark = [pytest.mark.flat_fold]
 
 COURT, SEAT, DUKE = "S", "off_duke", "p_high"
 MOVER = "p_mid"                                  # seatless, sworn to nobody, at `Hh`

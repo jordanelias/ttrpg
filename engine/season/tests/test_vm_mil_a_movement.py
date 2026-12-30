@@ -71,9 +71,12 @@ def test_move_forms_on_no_arrival_only_rung_and_march_still_forms_on_one():
     assert V.VERB_TABLE["march"].referent_class == "Field"
     field = dataclasses.replace(q, classes=q.classes + tuple((r, "Field") for r in arrival))
     assert {c.subject for c in forms(field, "march")} >= set(arrival), "march no longer forms on a territory stamped `Field`"
-    seen, _persons, _records, arrival_ids = _moves(0)
-    assert len(seen) > 0 and arrival_ids, "no move reached its effect at seed 0"
-    assert [m for m in seen if m[2] in arrival_ids] == [], "a move to an arrival-only rung reached the effect"
+    reached = 0
+    for seed in (0, 1, 2):      # one stretch of one world forms few moves (v19 ROLLS: none at seed 0), so three are read
+        seen, _persons, _records, arrival_ids = _moves(seed)
+        reached += len(seen)
+        assert arrival_ids and [m for m in seen if m[2] in arrival_ids] == [], (seed, "a move to an arrival-only rung reached the effect")
+    assert reached > 0, "no move reached its effect"
 
 
 def test_moves_go_to_another_rung_and_none_to_the_same():

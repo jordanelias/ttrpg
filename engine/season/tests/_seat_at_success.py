@@ -7,12 +7,6 @@ is folded at Success through the real `_fold` (its own `_admits`, the gate, the 
 helpers (`test_cr25_computed_establish._act`). Every other contest is drawn as shipped. A test whose question is the draw
 (`test_vb_c_turnover.py::test_c3_confer_revoke_succeed_band_on_a_hand_built_world`, the realm pins) must NOT use this. Name the
 fixture at the site; the reason is here.
-
-B21.56 (BIND_D commit D3): `issue` contests `a standing` against its executor, and the band is written into the writ (`force`) and
-picks its kind (`dispensation.ignored` at Failure). A test whose question is the writ's fold -- its clauses, the mint, the content,
-who comes to hold or read it -- and not the draw asks for `writ_at_success`: every `issue` is folded at Success through the real
-`_fold`. Keyed on the VERB, not the prize: `a standing` is also `tell`'s and `arrest`'s, which stay drawn. The draw's own test is
-`test_vb_d_orders.py::test_d3_a_writ_is_minted_at_every_band_with_its_force`, which must NOT use it.
 """
 import pytest
 
@@ -37,27 +31,10 @@ def seat_at_success(monkeypatch):
     monkeypatch.setattr(SeasonDriver, "_contest", at_success)
 
 
-WRIT = "issue"
-assert VERB_TABLE[WRIT].contests, WRIT
-
-
-@pytest.fixture
-def writ_at_success(monkeypatch):
-    drawn = SeasonDriver._contest
-
-    def at_success(self, w, token, a, contests, contest_max_depth, host=None):
-        if a.verb == WRIT:
-            return self._fold(w, token, a, Resolution(DEGREE_LABEL[Degree.SUCCESS], {}))
-        return drawn(self, w, token, a, contests, contest_max_depth, host)
-
-    monkeypatch.setattr(SeasonDriver, "_contest", at_success)
-
-
 # B28.02 (S1-B §1): `give` contests `a standing` against its receiver, so the seam's draw decides whether the hand-over takes (a Failure writes nothing and
 # emits the declined tender). A test whose question is the hand-over's FOLD -- its clauses, the gate's `handover`, the effect, what it emits and who comes to
 # hold or read the paper -- and not the draw asks for `give_at_success`: every `give` is folded at Success through the real `_fold`, whether it reaches the fold
-# through the seam (`_contest`) or a test folds it by hand with no band (`_fold(w, token, act)`, which a band-keyed row refuses). Keyed on the VERB, as
-# `writ_at_success` is. The draw's own tests are `test_vm_s1_b_documents.py`, which must NOT use it.
+# through the seam (`_contest`) or a test folds it by hand with no band (`_fold(w, token, act)`, which a band-keyed row refuses). Keyed on the VERB. The draw's own tests are `test_vm_s1_b_documents.py`, which must NOT use it.
 GIVE = "give"
 assert VERB_TABLE[GIVE].contests, GIVE
 

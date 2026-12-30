@@ -35,7 +35,7 @@ from ..decision.options import opening_set
 from ..queries import world_q
 from ..state.carriers import Act, Claim, Proposition, Tenure, Term, View
 from ..state.ids import H
-from ._seat_at_success import seat_at_success, writ_at_success  # noqa: F401  (the fixtures; their reason is in their module)
+from ._seat_at_success import seat_at_success  # noqa: F401  (the fixtures; their reason is in their module)
 from .test_u7_remit import DUKE, PARTY, SEAT, _act as _u7_act, _fold, _world
 from .test_in61_heir_hears_vacancy import _holder, _one_season
 from .test_in12_arrest import _fold_at
@@ -464,7 +464,6 @@ def _confirming_issues(w, pid):
     return formed, {pair for q in qs for pair in q.classes}
 
 
-@pytest.mark.usefixtures("writ_at_success")
 def test_an_heir_is_asked_about_the_writs_of_the_seat_he_took(monkeypatch):
     """B21.66 G (1)-(3): the predecessor's writ is listed for the man who now holds its issuing seat and heard it; `questions_for` stamps the
     Proposition it orders and the existing `issue` row forms on it, to the man his ledger reads as sworn. CONTROLS: the predecessor, who holds
@@ -489,7 +488,6 @@ def test_an_heir_is_asked_about_the_writs_of_the_seat_he_took(monkeypatch):
     assert world_q.writs_inherited(w, heir) == (), "a man who gave up the seat is still asked about its writs"
 
 
-@pytest.mark.usefixtures("writ_at_success")
 def test_an_heir_who_heard_of_no_writ_is_asked_about_none():
     """B21.66 G: the occasion is his LEDGER's, not the world's. The same seat, the same writ in the store, an heir whose ledger holds no
     claim of it: nothing listed, nothing stamped, no `issue` formed. CONTROL: a seat that changes hands with no writ issued through it
@@ -506,7 +504,6 @@ def test_an_heir_who_heard_of_no_writ_is_asked_about_none():
     assert world_q.inherited_terms(w2, w2.persons[HEIR_OF_DUCHY]) == ()
 
 
-@pytest.mark.usefixtures("writ_at_success")
 def test_a_confirmed_writ_is_his_and_an_unconfirmed_one_has_no_holder():
     """B21.66 G (3): the writ is not passed on (`04` §C.2): before he acts he holds no `hold` on it. His `issue` of the same terms is the
     confirmation -- a NEW Record, issued through the seat by his own act, his to hold -- and the predecessor's writ stays the

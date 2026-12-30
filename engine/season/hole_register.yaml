@@ -9039,6 +9039,19 @@ rows:
     cite:      "ED-IN-0615, ED-SC-0097; B28.05 (S1-D §2) for the size of a wrong"
     source:    "v19 ROLLS"
 
+  - id:        H-1263
+    tier:      1
+    hole:      "HOW MUCH AN OFFER UNLIKELY TO BE WANTED, OR GAINING ITS MAKER NOTHING, WEIGHS AGAINST DRAWING IT UP."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.want_cost_step`. READER: `engine/season/decision/choose.py::score_terms`"
+    grade:     "assumption"
+    default:   "0.1 a clause"
+    site:      "Fixtures want_cost_step"
+    sweep:     ["0 (control)", "0.1 (SHIPPED)", "0.2"]
+    unblocks:  "offers made to those who would take them"
+    cite:      "[ASSUMPTION; Jordan to correct]"
+    source:    "workplan v19, grants as offers"
+
   - id:        H-1265
     tier:      1
     hole:      "HOW MUCH LEANING AGAINST A PROPOSITION WEIGHS AGAINST GIVING ONE'S WORD TO IT. `Fixtures.lean_cost_step`, the score one unit of hostile lean on the Proposition's predicate takes off an act whose verb row `weighs_lean` (`commit`). No document gives a value. v19 ROLLS (ED-IN-0615) removed the draw on which the lean raised the obstacle."

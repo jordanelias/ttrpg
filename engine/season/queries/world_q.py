@@ -7524,19 +7524,18 @@ def accepts_offer(w: World, a: Act) -> bool:
     """IS `a` A YES TO AN OFFER THAT STANDS BEFORE THE ACTOR (v19 REGARD): a `pledge_sourced` verb on terms that ask him (`terms_in_hand`, the one owner of *what asks him*) or a war on which a
     peace is offered him (`peace_offered`). Nobody needs luck to say yes to what is offered: it takes no draw, as a no takes none. Read by `_grade` and the chooser's odds."""
     terms, who = (a.payload.get("subject") if isinstance(a.payload, dict) else None), w.persons.get(a.actor)
+    if a.verb in WRIT_ANSWERS - REFUSING_ANSWERS and instrument_of(w, terms) is not None:      # grants as offers: `comply` on a grant made to him
+        return a.verb == "comply" and who is not None and a.actor in addressees_of(w.records[terms].subject_matter)
     return a.verb in PLEDGE_SOURCED and who is not None and (terms in terms_in_hand(w, who) or terms in peace_offered(w, who))
 
 
 def is_offer(w: World, rid) -> bool:
-    """MAY THE PAPER `rid` BE TURNED DOWN WITHOUT DEFYING ANYONE (v19 DECLINE; v19 PLEA): a paper of terms (a `terms_drafted` verb minted it), a petition (a lord's "no" takes the same shape), or a
-    grant whose form asks nothing of the one it is made to (no `due` and no `forbears` clause of the grantee: an immunity). A grant that asks something, and a bare writ, stay orders."""
+    """MAY THE PAPER `rid` BE TURNED DOWN WITHOUT DEFYING ANYONE (v19 DECLINE; v19 PLEA; grants as offers): a paper of terms (a `terms_drafted` verb minted it), a petition (a lord's "no" takes the same shape), or
+    any instrument with a form, a grant made by `issue` included: it is offered, and taken or not. A bare writ, one with no form (a `dispatch` among them), stays an order."""
     rec = w.records.get(rid) if isinstance(rid, str) else None
     if rec is None:
         return False
-    if rec.kind == PETITION_RECORD_KIND or minting_verb(w, rid) in TERMS_DRAFTED:
-        return True
-    form = instrument_of(w, rid)
-    return form is not None and not any(c.by == "grantee" for c in (*form.due, *form.forbears))
+    return rec.kind == PETITION_RECORD_KIND or minting_verb(w, rid) in TERMS_DRAFTED or instrument_of(w, rid) is not None
 
 
 def declines_offer(w: World, a: Act) -> bool:
@@ -12712,6 +12711,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # (`decision/choose.py::pack_scenes`); of several offers on the same terms the newest speaks. A forged paper names nobody.
     makers = tuple((i, (maker, rid, getattr(w.propositions.get(w.records[rid].subject_matter.get("terms")), "predicate", None))) for rid in sorted((r for r in terms_asking if r in w.records), key=lambda r: (made_at(w, r) or 0, _made_day(w, r), r))
                    if minting_verb(w, rid) in TERMS_DRAFTED and (maker := issuer_of(w, rid)) is not None for i in (rid, w.records[rid].subject_matter.get("terms")))
+    # GRANTS AS OFFERS: AND THE MAKER OF EACH GRANT HE MAY ANSWER, so what it offers and asks is weighed by the one reader covenants use (`person_q.terms_worth`). Filed under the paper alone: its
+    # `terms` is no word of his to give.
+    makers += tuple((rid, (maker, rid, None)) for rid in writs
+                    if instrument_of(w, rid) is not None and minting_verb(w, rid) not in TERMS_DRAFTED and (maker := issuer_of(w, rid)) is not None)
     if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None) + makers):
         out[:1] = [replace(out[0], issuers=issuers)]
     # v19 MOTION: AND WHO IS ALREADY IN HIS PLOT (`Question.backers`; he asked them, so he knows), so the same invitation is not made again to one of them.
@@ -12729,7 +12732,13 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         pairs = tuple((i, card[0]) for i in (*card[1], *(i for i, _c in card[2])))
         out[0] = replace(out[0], occasions=tuple(dict.fromkeys(pairs + out[0].occasions)))
     # v19 ROLLS: AND WHAT EACH PROPOSITION ASKED ABOUT SAYS (`Question.sworn`), so a word against his own lean weighs in the choice of it.
-    return [replace(q, sworn=said) if (said := tuple((i, w.propositions[i].predicate) for i in dict.fromkeys((*q.referents, *(i for i, _ in q.classes))) if i in w.propositions)) else q for q in out]
+    # AND WHAT THE TERMS OF EACH WRIT SAY, so obeying a deed leaned against weighs as giving one's word to it does.
+    def says(i):
+        rec = w.records.get(i)
+        t = rec.subject_matter.get("terms") if rec is not None and rec.kind == "dispensation" else i
+        return w.propositions[t].predicate if t in w.propositions else None
+
+    return [replace(q, sworn=said) if (said := tuple((i, p_) for i in dict.fromkeys((*q.referents, *(i for i, _ in q.classes))) if (p_ := says(i)) is not None)) else q for q in out]
 
 
 def occasioned_by(w: "World", q: Optional["Question"]) -> list:

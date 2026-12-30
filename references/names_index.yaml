@@ -512,9 +512,7 @@ entries:
   event.peace.accepted: {canonical: "peace accepted", category: event_kind, enforce: warn}
   event.commitment.refused: {canonical: "commitment refused", category: event_kind, enforce: warn}
   event.compliance.deferred: {canonical: "decree put off", category: event_kind, enforce: warn}
-  event.compliance.failed: {canonical: "obedience botched", category: event_kind, enforce: warn}
   event.compliance.given: {canonical: "decree obeyed", category: event_kind, enforce: warn}
-  event.defiance.failed: {canonical: "defiance that failed", category: event_kind, enforce: warn}
   event.compliance.impossible: {canonical: "no decree to obey or defy", category: event_kind, enforce: warn}
   event.compliance.withheld: {canonical: "decree defied", category: event_kind, enforce: warn}
   event.terms.declined: {canonical: "terms turned down", category: event_kind, enforce: warn}
@@ -562,7 +560,6 @@ entries:
   event.discharge_troops.refused: {canonical: "discharge refused", category: event_kind, enforce: warn}
   event.discharge_troops.unauthorized: {canonical: "discharge without authority", category: event_kind, enforce: warn}
   event.dispatch.refused: {canonical: "errand refused", category: event_kind, enforce: warn}
-  event.dispensation.ignored: {canonical: "a decree that carried no force", category: event_kind, enforce: warn}
   event.dispensation.issued: {canonical: "decree issued", category: event_kind, enforce: warn}
   event.docket.formed: {canonical: "docket formed", category: event_kind, enforce: warn}
   event.duel.fought: {canonical: "duel fought", category: event_kind, enforce: warn}
@@ -642,7 +639,6 @@ entries:
   event.vote.against: {canonical: "voted against", category: event_kind, enforce: warn}
   event.vote.for: {canonical: "voted for", category: event_kind, enforce: warn}
   event.warrant.issued: {canonical: "warrant issued", category: event_kind, enforce: warn}
-  event.warrant.ignored: {canonical: "warrant ignored", category: event_kind, enforce: warn}
   event.warrant.refused: {canonical: "warrant refused", category: event_kind, enforce: warn}
   event.watcher.seen: {canonical: "watcher seen", category: event_kind, enforce: warn}
   event.person.captured: {canonical: "taken captive", category: event_kind, enforce: warn}

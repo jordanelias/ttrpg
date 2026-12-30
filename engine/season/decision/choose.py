@@ -53,13 +53,13 @@ from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (crisis_weights, wrong_size, word_against,
+from ..queries.person_q import (crisis_weights, wrong_size, word_against, offer_unwanted,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
     HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
-    COMPLIANCE_DEFERRED, WRIT_ANSWERED_KINDS,                         # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
+    COMPLIANCE_DEFERRED, COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD,           # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
@@ -743,6 +743,8 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     row = VERB_TABLE.get(c.verb)
     if row is not None and row.weighs_wrong and c.subject:      # v19 ROLLS: a bigger wrong is chosen to be let go the less often
         stance -= fx.get("wrong_cost_step") * wrong_size(p, c.subject, fx, fade_of(p)[0])
+    if row is not None and row.weighs_want and (to := (c.operands or {}).get("to")):      # grants as offers: nobody draws up what he does not think they would take
+        stance -= fx.get("want_cost_step") * offer_unwanted(p, to, c.operands.get(FORM_KEY), fx)
     if row is not None and row.weighs_lean and q is not None:      # v19 ROLLS: nor is a word given as readily to what he leans against
         stance -= fx.get("lean_cost_step") * word_against(p, dict(q.sworn).get(c.subject), (c.operands or {}).get(ISSUER_SEAT_KEY))
     fit = fit_term(p, c, fx, memo)
@@ -822,8 +824,8 @@ def lead_with_drawn_ways(ranked: list, appeal: Callable, p: Person, fx: "Fixture
 WAY_KEYS = (FORM_KEY, *CHOICE_RANGES)      # every closed choice a row is fanned over, so a new one is drawn without being listed here
 
 
-#: B43.11 (ED-FA-0059): THE VERBS THAT ANSWER A WRIT, derived off the rows (the verbs whose `emits` holds a kind of `WRIT_ANSWERED_KINDS`: `comply` and `evade / defy`), never spelt.
-ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if WRIT_ANSWERED_KINDS & set(row.emits) and row.draw_kinds)     # ORDERS/3: a reading (`construe`, no `draw` clause) never displaces obeying or defying
+#: B43.11 (ED-FA-0059): THE VERBS THAT ANSWER A WRIT, derived off the rows (the verbs that emit an order given or withheld: `comply` and `evade / defy`), never spelt.
+ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if {COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD} & set(row.emits))     # ORDERS/3: a reading (`construe`, which emits neither) never displaces obeying or defying
 
 
 def settle_answers(ranked: list) -> list:

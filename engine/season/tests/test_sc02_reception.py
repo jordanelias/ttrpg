@@ -263,10 +263,10 @@ def test_sc02_17_only_a_prize_a_room_hears_reads_the_room(monkeypatch):
         seen[kw.get("verb")] = built[0]
         return built
     monkeypatch.setattr(sigma, "_read_social_roll", spy)
-    for prize, verb in ((PRIZE, "issue"), ("a standing", "arrest")):       # B24.10: both still on the single roll (`speak`, `tell`, `determine` proceed; was `determine`)
+    for prize, verb in ((PRIZE, "retain"), ("a standing", "arrest")):       # B24.10: both still on the single roll (`speak`, `tell`, `determine` proceed; was `determine`)
         sigma.resolve(w, [SPEAKER, PARTY], ["root"], prize, verb=verb, subject=PARTY,
                       rng=draw.seeded(draw.H2("test_sc02_reception", 0)), rung="Hh")
-    assert seen["issue"].reception > 0.0
+    assert seen["retain"].reception > 0.0
     assert seen["arrest"].reception == 0.0 and seen["arrest"].reception_gain == 0.0, seen["arrest"]
 
 
