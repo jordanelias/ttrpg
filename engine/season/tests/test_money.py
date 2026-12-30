@@ -12,7 +12,9 @@ from ..state.world import Step, WriteClass
 
 
 def _world():
+    """The realm with a coin a unit eaten, so the sums below read off the units."""
     w = build_realm(0)
+    w.fixtures = w.fixtures.sweep("coin_per_mille_eaten", 1000)
     w.step = Step.MATTER
     return w
 

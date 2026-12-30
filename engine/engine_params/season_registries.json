@@ -5845,7 +5845,6 @@
             "Needy",
             "Larder",
             "Market",
-            "Kept",
             "Settlement",
             "Haven",
             "Field",
@@ -5886,7 +5885,6 @@
             "Needy",
             "Larder",
             "Market",
-            "Kept",
             "Settlement",
             "Haven",
             "Field",
@@ -9924,12 +9922,6 @@
             "answered_by": [
               "dispatch"
             ]
-          },
-          "market": {
-            "answered_by": [
-              "exchange"
-            ],
-            "slot": "to"
           },
           "faction_seat": {
             "answered_by": [

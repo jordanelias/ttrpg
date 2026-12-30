@@ -40,7 +40,6 @@ from ..state.carriers import Event, Record, Tenure, is_clock_stage, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, Change, Token, death_subjects, seat_faction
 from ..state.ids import H, ROOT, draw_factory
 from .money import money
-from .need import stores_need
 from ..trace_log import TRACE
 from engine.substrate import composition
 
@@ -111,8 +110,22 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
             units -= -(-units * rate // PER_MILLE)
         out += (Observation(rid, f"stores:{kind}", units),)
         if last:
-            out += (Observation(rid, f"{NEED_PREDICATE}:{kind}", stores_need(w, rid, kind)),)
+            out += (Observation(rid, f"{NEED_PREDICATE}:{kind}", _need(w, rid, kind)),)
     return out
+
+
+def _need(w: "World", rid: str, kind: str) -> int:
+    """v19 SUPPLY: what one season asks of `rid`'s store of `kind`. A town's is its residents' subsistence (`demanded`). A store above towns is asked for what the towns under it cannot
+    cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`)."""
+    if w.rungs[rid].kind in world_q.SETTLING_KINDS:      # a hearth, a community and a town are asked for what their own people eat
+        return world_q.demanded(w, rid).get(kind, 0)
+    common = world_q.common_stores(w, world_q.home_of(w))
+    need = sum(max(0, world_q.demanded(w, t).get(kind, 0) - sum((w.rungs[r].stores or {}).get(kind, 0) for r in (t, *common.get(t, ())))) for t in descendants(w, rid)
+               if t in w.rungs and w.rungs[t].kind == "settlement")
+    units = sum(u for u, treasury in world_q.away(w).values() if treasury == rid)
+    if units:
+        need += units * dict(provision_input(w, units, rid, (), standing=True).ration).get(kind, 0)
+    return need
 
 
 # [JUSTIFIED: engine/season/hole_register.yaml H-553 -- a unit, not a game value: the denominator of "per-mille", in which `rosters.yaml: store_spoil` states its rates]

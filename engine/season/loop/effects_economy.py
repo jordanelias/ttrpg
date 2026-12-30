@@ -13,34 +13,13 @@ and the cross-file helpers this file's effects call (`_exercised_office`, `_obli
 from __future__ import annotations
 
 from ..data.verbs import VERB_TABLE          # v16 B38.84: `riot`'s band-keyed writes, read by `_eff_riot`
-from .need import stores_need
-from ..queries.world_q import at_war, ceiling, governing_hold, holds_against, holder_faction_of, home_of, price_of, seat_faction, share, shut_to, soldiers_in, subsistence_draw, upkeep_of, walls_between, works_for
+from ..queries.world_q import seat_faction, shut_to, soldiers_in, ceiling, home_of, price_of, share, upkeep_of, walls_between, works_for
 from ..state.carriers import Term
 from ..state.gate import NO_CHANGE, Change, Subject, may_renew
 from ..trace_log import TRACE
 
 from .effects_shared import (_debit, _decline_amount, _exercised_office, _oblige_term, _operand, _scaled, _share, _shift, effect_for,
                              short_of, whole_amount)
-
-
-def both_gain(w: "World", a: "Act", draw=None) -> bool:
-    """v19 TRADE: IS `a` AN EXCHANGE BOTH SIDES PLAINLY GAIN BY, so that agreeing is no contest? Each side holds more than it needs of what it gives and less than it needs of what it gets,
-    and the keeper of the other place has nothing against the trader: no war between the houses that hold the two places and no stance of his against him. Read off the world by the fold,
-    never by a chooser. [ASSUMPTION; Jordan to correct.]"""
-    if a.verb != "exchange":
-        return False
-    src, dst = (w.rungs.get(_operand(a, side)) for side in ("from", "to"))
-    kind, back = _operand(a, "kind"), _operand(a, "return_kind")
-    if src is None or dst is None:
-        return False
-    draw = draw or subsistence_draw(w)      # one projection of the larder draw for every need asked
-    spare = lambda place, k: (place.stores or {}).get(k, 0) - stores_need(w, place.id, k, draw)      # the need the offer was made on (the stock report's)
-    if not (spare(src, kind) > 0 and spare(src, back) < 0 and spare(dst, back) > 0 and spare(dst, kind) < 0):
-        return False
-    held = governing_hold(w, dst.id)
-    keeper = w.persons.get(held.subject) if held is not None else None
-    ours, theirs = holder_faction_of(w, src.id), holder_faction_of(w, dst.id)
-    return keeper is not None and keeper.id != a.actor and not holds_against(w, keeper, a.actor) and not (ours and theirs and ours != theirs and at_war(w, ours, theirs))
 
 
 @effect_for("work")
@@ -369,10 +348,6 @@ def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     # REFUSE/4: GOODS WORTH LESS THAN ONE UNIT OF WHAT IS ASKED ARE AN UNFAIR OFFER, NOT AN IMPOSSIBLE ONE: the holder opposite has been asked and rolled against it (`unfair`), so where he agrees he
     # parts with one unit. Goods the place prices at nothing, or a kind it is glutted with, still settle nothing. [ASSUMPTION; medium; Jordan to correct; revert: the bare floor, 0 declined]
     par = max(1, amount * price_given // price_asked) if price_given and price_asked else 0
-    draw = subsistence_draw(w)
-    agreed = both_gain(w, a, draw)      # a town gives away nothing it needs: what both gain by is at most what the other holds past its own need
-    spare = (dst.stores or {}).get(back, 0) - stores_need(w, dst.id, back, draw) if agreed else 0
-    par = min(par, spare) if agreed else par
     if par == 0 or par > (dst.stores or {}).get(back, 0):
         TRACE.decision(f"exchange of {amount} {kind!r} for {back!r} at {dst.id!r}: its prices ({price_given} for {kind!r}, {price_asked} for {back!r}) give {par}, which is 0 or more than it holds",
                        "B12c.16", chose="change nothing, so the fold emits the refusal", alternatives=["return `return_amount` regardless of the place's prices"])
@@ -389,7 +364,6 @@ def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
             return NO_CHANGE
         # [JUSTIFIED: engine/season/hole_register.yaml H-556 -- 1000 is the per-mille unit `exchange_terms` is stated in (a unit, not a tuned value)]
         back_amount = min((dst.stores or {}).get(back, 0), max(1, -((-back_amount * terms) // 1000)))
-        back_amount = min(back_amount, spare) if agreed else back_amount
         if not whole_amount(back_amount):
             return _decline_amount("exchange's return_amount at the band's terms", back_amount)
 

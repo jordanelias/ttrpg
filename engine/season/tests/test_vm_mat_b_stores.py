@@ -66,11 +66,9 @@ def _formed(w, pid, referents, verb):
 
 def test_distinct_equal_operands_form_no_candidate(monkeypatch):
     import dataclasses
-    every_reason(monkeypatch)          # v19 TRADE: this world gives nobody a reason to trade
     w = P.tiny_world()
-    w.persons["p_low"].ledger.append(Claim("c_distinct", "p_low", "Hh", "stores:grain", 5, 0, "firsthand", 100, "own"))      # a trade is offered only from a store believed stocked
-    # B12c.14 made `exchange` a classed row that declares the column; the mechanism is tested on the row unclassed, so the equal bag has a row to form on
-    monkeypatch.setitem(V.VERB_TABLE, "exchange", dataclasses.replace(V.VERB_TABLE["exchange"], referent_class="", distinct=()))
+    # B12c.14 made `exchange` a classed row that declares the column; the mechanism is tested on the row as it was (unclassed, no column), so the equal bag has a row to form on
+    monkeypatch.setitem(V.VERB_TABLE, "exchange", dataclasses.replace(V.VERB_TABLE["exchange"], referent_class="", distinct=(), stock_sourced=()))
     # p_low's own rung is `Hh` (`from`); asked about `Hh`, `to` is `Hh` too: the bag's two operands are equal
     base = _formed(w, "p_low", ("Hh",), "exchange")
     assert base and all(c.operands["from"] == c.operands["to"] == "Hh" for c in base), "FALSIFIER's premise: the row without the column forms the equal bag"
@@ -460,7 +458,7 @@ def _not_his(w, who, rung):
 
 def _exchanges_after(w, st):
     """The trade the news below would raise, asked while `st` still holds the hungry town."""
-    for rung, kind, stock, need in ((S.GRANARY, "salt", 50, 10), (S.GRANARY, "grain", 10, 30), (S.HUNGRY, "grain", 40, 5), (S.HUNGRY, "salt", 0, 20)):
+    for rung, kind, stock, need in ((S.GRANARY, "salt", 50, 10), (S.GRANARY, "grain", 10, 30), (S.HUNGRY, "grain", 40, 5)):
         _stock(st, rung, kind, stock)
         _need(st, rung, kind, need)
     return _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
@@ -510,7 +508,7 @@ def test_exchange_forms_on_a_market_and_reads_kinds_off_his_claims():
     assert _exchanges_after(w, st) == [], "control: a place he holds has no keeper to bargain with"
     _not_his(w, S.STEWARD, S.HUNGRY)
     st.ledger.clear()
-    for rung, kind, stock, need in ((S.GRANARY, "salt", 50, 10), (S.GRANARY, "grain", 10, 30), (S.HUNGRY, "grain", 40, 5), (S.HUNGRY, "salt", 0, 20)):
+    for rung, kind, stock, need in ((S.GRANARY, "salt", 50, 10), (S.GRANARY, "grain", 10, 30), (S.HUNGRY, "grain", 40, 5)):
         _stock(st, rung, kind, stock)
         _need(st, rung, kind, need)
     got = _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
@@ -524,18 +522,17 @@ def test_exchange_forms_on_a_market_and_reads_kinds_off_his_claims():
 
 
 def test_a_trade_forms_only_where_one_side_wants_and_the_other_can_spare():
-    """v19 TRADE: each missing half of the reason forms nothing (nothing wanted at home; nothing spare to give; theirs not past its need, or not short of what is given); with all it forms once."""
-    def offered(grain_home, salt_home, grain_there, salt_there=0):
+    """v19 TRADE: each missing half of the reason forms nothing (nothing wanted at home; nothing spare to give; theirs not past its need); with all three it forms once."""
+    def offered(grain_home, salt_home, grain_there):
         w = S.build(seed=0, fixtures=X1)
         _not_his(w, S.STEWARD, S.HUNGRY)
-        for rung, kind, stock, need in ((S.GRANARY, "grain", grain_home, 30), (S.GRANARY, "salt", salt_home, 10), (S.HUNGRY, "grain", grain_there, 5), (S.HUNGRY, "salt", salt_there, 20)):
+        for rung, kind, stock, need in ((S.GRANARY, "grain", grain_home, 30), (S.GRANARY, "salt", salt_home, 10), (S.HUNGRY, "grain", grain_there, 5)):
             _stock(w.persons[S.STEWARD], rung, kind, stock)
             _need(w.persons[S.STEWARD], rung, kind, need)
         return len(_exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),)))
     assert offered(40, 50, 40) == 0, "home is not short: nothing is wanted"
     assert offered(10, 10, 40) == 0, "nothing spare to give for it"
     assert offered(10, 50, 5) == 0, "theirs holds nothing past its need"
-    assert offered(10, 50, 40, salt_there=25) == 0, "theirs is not short of what would be given: only the asker would gain"
     assert offered(10, 50, 40) == 1
 
 
@@ -643,7 +640,7 @@ def test_exchange_between_unlike_settlements():
     w.rungs[S.HUNGRY].stores = {"grain": 9, "salt": 12}    # B12c.16: a town holding none of the grain offered prices it past all its salt (`price_of`), so it holds some
     _not_his(w, S.STEWARD, S.HUNGRY)
     st = w.persons[S.STEWARD]
-    for rung, kind, stock, need in ((S.GRANARY, "grain", 60, 57), (S.GRANARY, "salt", 5, 20), (S.HUNGRY, "salt", 12, 2), (S.HUNGRY, "grain", 9, 30)):
+    for rung, kind, stock, need in ((S.GRANARY, "grain", 60, 57), (S.GRANARY, "salt", 5, 20), (S.HUNGRY, "salt", 12, 2)):
         _stock(st, rung, kind, stock)
         _need(st, rung, kind, need)
     (cand,) = _exchanges(w, S.STEWARD, ((S.HUNGRY, "Market"),))
@@ -656,16 +653,6 @@ def test_exchange_between_unlike_settlements():
     assert w.rungs[S.HUNGRY].stores["grain"] - before[S.HUNGRY].get("grain", 0) == ops["amount"] == before[S.GRANARY]["grain"] - w.rungs[S.GRANARY].stores["grain"]
     assert w.rungs[S.GRANARY].stores["salt"] - before[S.GRANARY]["salt"] == before[S.HUNGRY]["salt"] - w.rungs[S.HUNGRY].stores["salt"] > 0
     assert {k: _total(w, k) for k in tot} == tot
-    # v19 (ruled): WHOEVER HOLDS A TOWN TRADES FOR IT, from that town's store, without standing there: the steward keeps the hungry town, and its want is his to answer from its own goods
-    w2 = S.build(seed=0, fixtures=X1)
-    st2 = w2.persons[S.STEWARD]
-    assert S.HUNGRY in world_q.towns_kept(w2, st2) and world_q.keeps_store(w2, S.STEWARD, None, S.HUNGRY)
-    for rung, kind, stock, need in ((S.HUNGRY, "grain", 40, 5), (S.HUNGRY, "salt", 0, 10), (S.GRANARY, "salt", 30, 2), (S.GRANARY, "grain", 0, 10)):
-        _stock(st2, rung, kind, stock)
-        _need(st2, rung, kind, need)
-    (kept,) = _exchanges(w2, S.STEWARD, ((S.GRANARY, "Market"), (S.HUNGRY, "Kept")))
-    assert (kept.operands["from"], kept.operands["to"], kept.operands["kind"], kept.operands["return_kind"]) == (S.HUNGRY, S.GRANARY, "grain", "salt")
-    assert _exchanges(w2, S.STEWARD, ((S.GRANARY, "Market"),)) == [], "control: with no town stamped as kept he has only the store he stands on, which lacks nothing"
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -678,7 +665,7 @@ def test_a_short_town_asks_for_what_it_lacks():
     about the OTHER town and none about his own store's want, forms none."""
     w = S.build(seed=0, fixtures=_NO_COHORT_RESTRICTION)
     pop = w.persons[S.POPULACE]
-    for rung, kind, stock, need in ((S.HUNGRY, "salt", 30, 5), (S.HUNGRY, "grain", 0, 20), (S.GRANARY, "grain", 6, 0), (S.GRANARY, "salt", 0, 8)):
+    for rung, kind, stock, need in ((S.HUNGRY, "salt", 30, 5), (S.HUNGRY, "grain", 0, 20), (S.GRANARY, "grain", 6, 0)):
         _stock(pop, rung, kind, stock, when=5)
         _need(pop, rung, kind, need)
     got = _exchanges(w, S.POPULACE, ((S.GRANARY, "Market"),))

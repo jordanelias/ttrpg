@@ -12,7 +12,7 @@ lanes:
       - batch: v19 MONEY (2026-12-30)
         added: 4
         behaviour: >-
-          what a town earns and who gets it, the tithe, who keeps a sworn army, unpaid units leaving and the news reaching their commander, and a trade both gain by being agreed
+          what a town earns and who gets it, the tithe, who keeps a sworn army, unpaid units leaving and the news reaching their commander
         caller: engine/season/tests/test_money.py
       - batch: v19 complaints, a ruling only through a seat that may hear (2026-12-30)
         added: 1

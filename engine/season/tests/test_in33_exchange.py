@@ -5,7 +5,7 @@ The row's cell is W3's own -- *both sides' stores cover their side of the exchan
 `scalar_threshold` conjuncts: `stores(from, kind) >= amount` (the actor's side, `transfer`'s cell)
 and `stores(to, return_kind) >= return_amount` (the other side). `loop/effects_economy.py::
 _eff_exchange` moves both sides with `_shift`. The person derives `return_kind` from his own `stores:` claims
-(B12c.14, `stock_sourced`; since v19 TRADE the reason `_trade` reads, stubbed here by `every_reason`) and `return_amount` from
+(B12c.14, `stock_sourced`; the fixture `default_return_kind` where he holds none) and `return_amount` from
 `default_transfer_amount` (`decision/options.py::_derive_operand`; DECISION at `hole_register.yaml` H-58). Since
 B12c.14 the row forms on a `Market`-classed referent alone, so the formation helper below stamps one.
 
@@ -34,7 +34,6 @@ from engine.season.tests._every_reason import every_reason
 from engine.season.harness import probes as P
 from engine.season.loop.effects import EFFECTS
 from engine.season.loop.driver import SeasonDriver, mint_token
-from engine.season.seam.contest import contest
 from engine.season.seam.contest import Resolution
 from engine.season.state.carriers import Act, Claim, Question, Tenure, View
 from engine.season.state.gate import NO_CHANGE
@@ -170,9 +169,27 @@ def test_in33_c_a_candidate_carries_what_comes_back_from_the_fixtures(monkeypatc
     assert got, "no `exchange` formed on a rung referent"
     for c in got:
         assert c.operands["to"] == "S" and c.operands["from"] == "Hh", c.operands
-        assert c.operands["return_kind"] == "salt"
+        assert c.operands["return_kind"] == w.fixtures.get("default_return_kind")
         assert c.operands["return_amount"] == w.fixtures.get("default_transfer_amount")
         assert c.operands["return_kind"] != c.operands["kind"], c.operands
+
+
+def test_in33_c_the_two_new_operands_follow_their_fixtures_not_a_literal(monkeypatch):
+    """H-58's declared sweep: `default_return_kind` (salt / coin) and `return_amount`, which reads
+    `default_transfer_amount` (H-94, 0 / 1 / 3). The test above compares to the SHIPPED fixtures, which a
+    literal in `_derive_operand` equal to the shipped value would also satisfy; swept fixtures do not."""
+    every_reason(monkeypatch)          # v19 TRADE: these worlds give nobody a reason to trade
+    checked = 0
+    for kind in ("arms_dagger", "coin"):
+        w = P.tiny_world(DEFAULT_FIXTURES.sweep("default_return_kind", kind)
+                         .sweep("default_transfer_amount", 3))
+        got = [c for c in _formed(w, "p_low", ("S",)) if c.verb == VERB]
+        assert got, kind
+        for c in got:
+            assert c.operands["return_kind"] == kind, (kind, c.operands)
+            assert c.operands["return_amount"] == 3, (kind, c.operands)
+            checked += 1
+    assert checked >= 2, checked
 
 
 def test_in33_c_a_question_naming_a_stores_claim_binds_no_kind_and_a_market_reads_the_ledger(monkeypatch):
@@ -182,7 +199,7 @@ def test_in33_c_a_question_naming_a_stores_claim_binds_no_kind_and_a_market_read
     every_reason(monkeypatch)          # v19 TRADE: these worlds give nobody a reason to trade
     w = P.tiny_world()
     p = w.persons["p_low"]
-    back = "salt"
+    back = w.fixtures.get("default_return_kind")
     c = Claim(id="c_in33", holder="p_low", subject="S", predicate=f"stores:{back}", value=5,
               when=0, source="seen", confidence=1, visibility="own")
     p.ledger.append(c)
@@ -444,19 +461,3 @@ def test_refuse4_a_swap_that_could_not_be_struck_carries_no_band():
         except (AssertionError, pytest.fail.Exception) as e:
             failures.append(f"{(band,)!r}: {e}")
     assert not failures, "\n".join(failures)
-
-
-def test_a_trade_both_gain_by_is_agreed_without_a_roll_and_a_grievance_brings_the_roll_back(monkeypatch):
-    """v19 TRADE: each side holds past its need what it gives and is short of what it gets, so the keeper agrees; with a stance against the trader he is asked as before."""
-    monkeypatch.setattr("engine.season.loop.effects_economy.stores_need", lambda w, place, kind, draw=None: 5)
-    for grudge in (False, True):
-        w, d = _market()
-        w.rungs["Hh"].stores, w.rungs["S"].stores = {"grain": 20}, {"salt": 6}      # one unit past what it needs
-        if grudge:
-            w.persons[LORD].stance = [*w.persons[LORD].stance, ("p_low", -2.0, 1.0)]
-        rolled = []
-        monkeypatch.setattr("engine.season.loop.resolve.contest", lambda *a, _real=contest, **k: rolled.append(1) or _real(*a, **k))
-        _, out = _offer(w, d, amount=2, return_amount=2)
-        assert bool(rolled) is grudge, (grudge, rolled)
-        if not grudge:
-            assert [e.kind for e in out] == [MADE] and (w.rungs["Hh"].stores["salt"], w.rungs["S"].stores["salt"]) == (1, 5), (out, w.rungs["S"].stores)

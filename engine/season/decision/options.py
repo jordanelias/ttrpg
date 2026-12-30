@@ -42,7 +42,7 @@ from ..data.rosters import (
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
 # `H-66` sweep rebinds, and `align` reads it there.
 from ..data.verbs import (
-    KEPT_CLASS, PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, PAPER_KINDS, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
+    PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, PAPER_KINDS, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
     ARMY_ASKS, OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_FACTION_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_DRAFTED, TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
     TARGET_CLASS,       # v19 MOTION: the invitation of a plot (`Question.backers`)
@@ -2045,15 +2045,6 @@ def _giving_store(p: Person, seat: Optional[str]) -> Optional[str]:
     return here if any(t.live and t.object == here and t.kind in ("hold", "reside") for t in p.tenures) else lives_in(p)
 
 
-def _trading_store(p: Person, seat: Optional[str], q, to, fx: "Fixtures") -> Optional[str]:
-    """v19: THE STORE A TRADE WITH `to` GIVES FROM: the person's own (`_giving_store`), or, where that has no reason to trade, the first town he keeps (`Kept`, stamped on the question) that has
-    one; else his own. A detained man keeps his home alone."""
-    own = _giving_store(p, seat)
-    if seat is not None or q is None or in_custody(p.tenures):
-        return own
-    return next((frm for frm in (own, *sorted(r for r, cls in q.classes if cls == KEPT_CLASS)) if _trade(p, frm, to, fx) is not None), own)
-
-
 def _spare(p: Person, place, kind: str) -> Optional[int]:
     """What `p` knows `place` holds of `kind` past what it needs (negative: how short it is); `None` where he has not heard both, or not since last season (`_known_want`'s rule)."""
     seen, _decay = fade_of(p)
@@ -2065,7 +2056,7 @@ def _spare(p: Person, place, kind: str) -> Optional[int]:
 
 def _trade(p: Person, frm, to, fx: "Fixtures") -> Optional[tuple]:
     """v19 TRADE: A TRADE IS MADE FOR A REASON OF HIS OWN -- `(kind, return_kind, amount)`, or `None`. He asks only for what his own store is known to be short of and the other is known to
-    hold past its need; he gives only what his own holds past its need and the other is known to be short of (the most of it), so both gain; the amount is the least of what is short, what he can spare and what they can.
+    hold past its need; he gives only what his own holds past its need (the most of it); the amount is the least of what is short, what he can spare and what they can.
     [ASSUMPTION; medium; Jordan to correct]."""
     if frm is None or to is None or any(t.kind == "hold" and t.live and t.object == to for t in p.tenures):      # a place he holds has no keeper to bargain with: `transfer` moves it
         return None
@@ -2075,7 +2066,7 @@ def _trade(p: Person, frm, to, fx: "Fixtures") -> Optional[tuple]:
     if not wanted:
         return None
     short, back = max(wanted)
-    given = [(mine[k], k) for k in kinds if k != back and mine[k] is not None and mine[k] > 0 and theirs[k] is not None and theirs[k] < 0]      # to a keeper who gains by it too
+    given = [(mine[k], k) for k in kinds if k != back and mine[k] is not None and mine[k] > 0]
     if not given:
         return None
     spare, kind = max(given)
@@ -2235,7 +2226,7 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
             return v
     # B12c.14: AND A CLASSED ROW THAT DECLARES `stock_sourced` READS `kind` AND `return_kind` OFF HIS CLAIMS ABOUT WHERE HE GIVES FROM AND THE PLACE HE TRADES WITH (`subject`, the referent rung).
     if stock_sourced and name in ("kind", "return_kind", "amount", "return_amount"):      # v19 TRADE: the four a trade's reason sizes
-        trade = _trade(p, _trading_store(p, seat, q, subject, fx), subject, fx)
+        trade = _trade(p, _giving_store(p, seat), subject, fx)
         return None if trade is None else trade[{"kind": 0, "return_kind": 1}.get(name, 2)]
     # What the act is ABOUT -- three cell-side names for the one thing the person was asked about
     # (`subject` answered above, before the document the question is about could re-aim it).
@@ -2250,7 +2241,7 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     if name == "from":
         if not (shortfall_sourced or stock_sourced):      # a `from` that moves no store (`petition`'s: the ground the plea rose from) is where he acts from
             return treasury_of(p, seat) if seat is not None else containing_rung_of(p)
-        src = _trading_store(p, seat, q, subject, fx) if stock_sourced else _giving_store(p, seat)
+        src = _giving_store(p, seat)
         kind = _derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced, stock_sourced)
         return src if src is not None and _newest_stores(p, src).get(kind, 0) > 0 else None      # v19 TRADE: offered only from a store he keeps and knows to hold it
     # Values the design states no number for. `H-94`, declared / defaulted / swept.
@@ -2272,6 +2263,16 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
                                         fades=fx.get("grievance_fades")).read(subject, f"{STOCK_PREDICATE}:{kind}")
                 return min([short] + [n for n in (_newest_stores(p, subject).get(kind), believed)
                                       if isinstance(n, int) and not isinstance(n, bool) and n > 0])
+        return fx.get("default_transfer_amount")
+    # v9 IN-33 (H-58), restored at v10 REM-2B [ASSUMPTION; medium; Jordan to correct]: WHAT THE ACTOR
+    # RECEIVES IN RETURN -- `exchange`'s other side. The question names what the actor gives (`kind`/
+    # `amount`, above) and nothing about what comes back, so both are the third rule's: values the design
+    # states no number for, fixtures. `return_kind` is its own (`default_return_kind`); `return_amount` is
+    # the instrument's one unit of matter moved by an act (`default_transfer_amount`). No writ or
+    # shortfall claim answers either (their rosters do not list them). REVERT: delete both branches.
+    if name == "return_kind":
+        return fx.get("default_return_kind")
+    if name == "return_amount":
         return fx.get("default_transfer_amount")
     return None
 
