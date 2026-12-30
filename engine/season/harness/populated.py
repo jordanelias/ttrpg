@@ -140,7 +140,7 @@ def census(w: World) -> dict:
     cohorts = [p for p in w.persons.values() if p.is_cohort]
     return {"rungs": dict(kinds), "persons": len(w.persons), "sites": len(w.sites),
             "cohorts": len(cohorts), "cohort_weight": sum(p.weight for p in cohorts),
-            "ties": getattr(w, "_tie_census", {}), "propositions": len(w.propositions),
+            "wants": len(w.fixtures.get("own_wants")), "propositions": len(w.propositions),
             # v9 IN-68: what `seed_goals` minted, a report and never read by the loop. `orientation`
             # rows are loaded and counted and mint nothing; `dropped` is the cap's.
             **{(k if k == "goals" else f"goal_{k}"): getattr(w, "_goal_census", {}).get(k, 0)

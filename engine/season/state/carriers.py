@@ -216,6 +216,13 @@ class Tenure:
         p = self.payload
         return p.get("post") if isinstance(p, dict) else None
 
+    @property
+    def places(self) -> tuple:
+        """THE PLACES THIS EDGE BRINGS HOME TO ITS HOLDER (ED-IN-0606): the quarter and town a `reside` lies in, or the land they `hold` or whose title they hold, and its towns, as they stood when it opened.
+        `World._name_places` is the one writer. It rides on the edge as `seat_rung` does, so a person knows their own town and charge with no `World` (`AX-2`)."""
+        p = self.payload
+        return p.get("places", ()) if isinstance(p, dict) else ()
+
 
 
 

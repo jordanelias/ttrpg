@@ -632,6 +632,11 @@ _FACTION_PROP_PREFIX = "fac_"  # [JUSTIFIED: an id SPELLING, not a game value --
 COHORT_PREFIX = "cohort_"
 
 
+def crowd_of(town: str, x: str) -> bool:
+    """Is `x` a crowd that lives in `town` (`cohort_id`'s spelling, read back)?"""
+    return x == cohort_id(town) or x.startswith(cohort_id(town) + "_")
+
+
 def cohort_id(rung: str, label: Optional[str] = None) -> str:
     """A cohort's person id, `cohort_<rung>` or `cohort_<rung>_<label>`: the one owner of the spelling, minted by `boot/realm.py::seat_cohorts`, read by `cohort_sides`."""
     return COHORT_PREFIX + rung + (f"_{label}" if label else "")
@@ -1140,7 +1145,7 @@ def check_logged_kinds(mapping: dict) -> dict:
     logged_kinds`): the keys are a closed set (the ones `loop/matter.py` reads) and
     each value a `<noun>.<verb>` kind, or the load refuses naming the row. A function, so a test can plant
     a drifted mapping."""
-    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "card_closed"))
+    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended", "card_closed", "army_unpaid"))
     bad = sorted(k for k, v in mapping.items() if not is_event_kind(v))
     if set(mapping) != wanted or bad:
         raise SystemExit(
@@ -1155,6 +1160,7 @@ LOGGED_KINDS = check_logged_kinds(roster_map("logged_kinds", "values"))
 STANDING_CROSSED = LOGGED_KINDS["standing_crossed"]
 HUNGER_BEGAN, HUNGER_ENDED, DEARTH_BEGAN, DEARTH_ENDED = (LOGGED_KINDS[_k] for _k in ("hunger_began", "hunger_ended", "dearth_began", "dearth_ended"))
 CARD_CLOSED = LOGGED_KINDS["card_closed"]
+ARMY_UNPAID = LOGGED_KINDS["army_unpaid"]
 RUNG_KINDS = roster("rung_kinds", ordered=True)
 # v12 B24a.01 (CR-58): THE RUNG KINDS WHOSE CESSION OR REQUISITION NEEDS A COUNCIL'S COUNT (`rosters.yaml: consent_acts`), read by the one stem
 # `consent` (`queries/world_q.py::consented`). Refused at import for a kind that is no `rung_kinds` member: it would gate nothing, forever.
@@ -1813,7 +1819,13 @@ TAKEN_KINDS = frozenset(roster("taken_kinds"))
 CAPTIVE_KINDS = frozenset(roster("captive_kinds"))
 BESIEGED_KINDS = roster("besieged_kinds")
 PLACE_NEWS_KINDS = frozenset(TAKEN_KINDS) | frozenset(BESIEGED_KINDS)      # told by name, with the place
+OFFERED_ONCE = frozenset(roster("offered_once"))            # v19 WANTS: the verbs whose offer is not made twice
 CHALLENGE_WRONGS = frozenset(roster("challenge_wrongs"))     # v19 DUELS: the deeds that harm as done
+OWN_WORTH = roster_map("own_worth", "values")      # ED-IN-0606: how much a person is one's own, by what makes them so
+HARM_GRADES = roster_map("harm_grades", "values")  # ED-IN-0606: how grave a harm each kind of deed is
+RELIEF_ACTS = roster("relief_acts")                # ED-IN-0606: the acts of war that can save a place
+ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
+PLOT_PREDICATE = "plot"        # a plot's predicate and its id begin with it (`state/gate.py::is_plot`, `queries/world_q.py::plot_id`)
 TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:
 # pursuit_roster`, exported behind a blocking `--check`). `roster("pursuits")` resolves to the same
@@ -2748,9 +2760,8 @@ for _body in CONCURRING_BODIES:
                    "rosters.yaml -- concurring_bodies", law="v11 CR-37 -- a concurring body is a body a seat can belong to",
                    needs="a member of `office_bodies.faction`")
 ROLE_TEMPLATE_OF = roster_map("role_templates", "by_faction")
-#: `{faction name: {territory: {code}, settlement: {code}}}` -- the factions whose persons and
-#: places exist only in a world built with `build_realm(foreign=True)` (v9 IN-36). A member of `FACTIONS` in
-#: both arms; absent from the control arm's world. Read by `boot/realm.py`, nothing else.
+#: `{faction name: {territory: {code}}}` -- the factions whose persons exist only in a world built with `build_realm(foreign=True)`
+#: (v9 IN-36), and the one place beyond the border each stands in. A member of `FACTIONS` in both arms; absent from the control arm's world.
 FOREIGN_CAST = roster_map("foreign_cast", "by_faction")
 if not FOREIGN_CAST:
     raise Unspecified(
@@ -2760,27 +2771,15 @@ if not FOREIGN_CAST:
 for _f, _place in FOREIGN_CAST.items():
     # Checked at load, `_load_rosters`' reason: a row naming no faction, or a place with no code, would seat
     # nobody in `foreign=True` and read as a quiet empire (a roster declared and never read).
-    if _f not in FACTIONS or not isinstance(_place, dict) or not all(
-            isinstance((_place.get(k) or {}).get("code"), str) for k in ("territory", "settlement")):
+    if _f not in FACTIONS or not isinstance(_place, dict) or set(_place) != {"territory"} \
+            or not isinstance((_place.get("territory") or {}).get("code"), str):
         raise Unspecified(
-            f"rosters.yaml `foreign_cast` row {_f!r} is not a `factions` member with a territory and a "
-            f"settlement, each {{code}}", "rosters.yaml -- foreign_cast",
-            needs="a faction named in `names_index.yaml` (`token_class: faction`) and both places",
-            law="v9 IN-36 -- a foreign faction is a faction first; its places are what `foreign=True` mints")
-    # B12b.20 (`07_SE_arc_needs` (c)): the settlement entry's one optional key, `stores:` -- what the foreign settlement is built holding
-    # (`{matter kind: positive whole number}`). Checked at load: a misspelt key or kind would seed nothing and read as an empty larder.
-    _settlement = _place["settlement"]
-    _kinds = roster("matter_kinds")
-    if set(_settlement) - {"code", "stores"} or ("stores" in _settlement and (
-            not isinstance(_settlement["stores"], dict) or not _settlement["stores"] or any(
-                k not in _kinds or isinstance(n, bool) or not isinstance(n, int) or n < 1
-                for k, n in _settlement["stores"].items()))):
-        raise Unspecified(
-            f"rosters.yaml `foreign_cast` row {_f!r}'s settlement holds a key other than `code` and `stores`, or a `stores` that is not a "
-            f"non-empty mapping of `matter_kinds` members to positive whole numbers", "rosters.yaml -- foreign_cast",
-            needs="`settlement: {code, stores?}`, `stores` naming registered matter kinds and amounts of at least 1",
-            law="B12b.20 -- a foreign settlement may hold stores; a seed names only kinds that are registered")
+            f"rosters.yaml `foreign_cast` row {_f!r} is not a `factions` member with one `territory: {{code}}`",
+            "rosters.yaml -- foreign_cast", needs="a faction named in `names_index.yaml` (`token_class: faction`) and its one place",
+            law="ED-IN-0609 -- a foreign faction has no town here; its people stand in the one place beyond the border")
 del _f, _place
+#: The rungs that lie beyond the border (ED-IN-0609), read by `queries/world_q.py::beyond_border` alone.
+BEYOND_BORDER = frozenset(territory_rung_id(place["territory"]["code"]) for place in FOREIGN_CAST.values())
 # A foreign seat for a faction `foreign_cast` does not name is dropped by `build_realm` without a sound, and its
 # goal rows would be seeded with no committer: the quiet empire, one key over.
 _orphan_seats = [row.get("id") if isinstance(row, dict) else row for row in FOREIGN_SEATS

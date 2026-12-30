@@ -32,7 +32,7 @@ def reset_morale_between_battles(unit):
     boundary -- NOT within a single battle: between_turn_recovery handles the within-battle turn boundary,
     this handles the battle-to-battle boundary. A single-subunit unit reduces to the unit-level reset."""
     unit.set_morale(unit.morale_start)   # [ED-MB-0042 sweep] reaches inheriting units' cells
-    unit.routed = False
+    unit.routed = unit.rallied = False
     unit.disordered = False
     # ED-MB-0022: Feigned Retreat is a per-battle tactic; clear its transient flags at the battle
     # boundary so a feint/overextension does not leak into the next battle (inert when the toggle is OFF).
@@ -47,11 +47,13 @@ def reset_morale_between_battles(unit):
             atom.set_morale(atom.eff_morale_start)  # own Morale -> nominal start [ED-MB-0042 sweep: via set_morale so the cells reset too]
         atom.routed = False
         atom.disordered = False
-        # Clear the cached stochastic-rout break-point (ED-MB-0031) and re-base the casualty denominator to this
-        # battle's starting strength: a rout is a per-BATTLE will-to-fight collapse, and a subunit that ended the
-        # prior battle past its drawn break-point would otherwise auto-rout on phase 1 of every later battle.
-        # (Only consumed under MB_STOCHASTIC_ROUT; between-battle only -> single-battle goldens inert.)
-        atom._rout_breakpoint = None
+        # Clear each cell's count of men felled and the breaks already spread, and re-base the casualty denominator to this
+        # battle's starting strength: a rout is a per-BATTLE will-to-fight collapse, and a subunit that ended the prior battle
+        # past its cells' break-points would otherwise auto-rout on phase 1 of every later battle.
+        atom.cell_felled = {}
+        atom.column_breakpoint, atom.rout_breakpoint = {}, None
+        atom.cell_start_troops = {c: atom.cell_troops.get(c, 0.0) for c in atom.cell_start_troops}
+        atom.panic_seen = frozenset()
         atom._start_troops = atom.cur_troops
         # [ED-MB-0024, DG-2] pocketed is a live per-tick yield signal — clear it at the battle boundary
         # (a fresh battle re-derives it during the yield movement pass; inert when MB_YIELD_POCKET is off).
@@ -140,7 +142,8 @@ def run_multi_turn_battle(unit_a, unit_b, shape_a, shape_b, anchor_map,
             'ticks': r['turns'], 'phases': r['phases'],
         })
 
-        if unit_a.routed or unit_b.routed:
+        a_out, b_out = (u.routed or u.rallied for u in (unit_a, unit_b))   # a side that broke and rallied has left the field (`massbattle._run_and_grade`)
+        if a_out or b_out:
             break
 
         # Between-turn recovery
@@ -148,9 +151,9 @@ def run_multi_turn_battle(unit_a, unit_b, shape_a, shape_b, anchor_map,
         between_turn_recovery(unit_b)
 
     # Determine winner
-    if unit_a.routed and not unit_b.routed:
+    if a_out and not b_out:
         winner = 'B'
-    elif unit_b.routed and not unit_a.routed:
+    elif b_out and not a_out:
         winner = 'A'
     else:
         winner = 'draw'
@@ -294,7 +297,7 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
         for pair_idx in list(active_pairs):
             a_idx, b_idx = pairings[pair_idx]
             ua, ub = side_a[a_idx], side_b[b_idx]
-            if ua.routed or ub.routed:
+            if ua.routed or ub.routed or ua.rallied or ub.rallied:   # a rallied side has left the field
                 continue
 
             # Reset positions for this turn's engagement
@@ -443,10 +446,15 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
                     # Non-Fast: freed attacker joins adjacent engagement
                     freed_units.append((victor, victor_side, pair_idx))
 
+        # A side that broke and rallied has left the field and is not chased: the one that stood is free to join the next pair.
+        for pair_idx in active_pairs:
+            ua, ub = side_a[pairings[pair_idx][0]], side_b[pairings[pair_idx][1]]
+            if ua.rallied != ub.rallied and not (ua.routed or ub.routed):
+                freed_units.append((ub, 'B', pair_idx) if ua.rallied else (ua, 'A', pair_idx))
+
         # ── Remove resolved pairs ──
         active_pairs = [p for p in active_pairs
-                        if not (side_a[pairings[p][0]].routed or
-                                side_b[pairings[p][1]].routed)]
+                        if not any(u.routed or u.rallied for u in (side_a[pairings[p][0]], side_b[pairings[p][1]]))]
 
         # ── Log state ──
         turn_log['active_pairs'] = len(active_pairs)
@@ -463,8 +471,8 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
         # [canonical: §A.12 — pursuit continues until recall or routing unit destroyed]
         # Battle ends when: both sides fully routed, OR no activity remains
         # (no active pairs, no pursuit, no freed attackers with targets)
-        a_all_routed = all(u.routed for u in side_a)
-        b_all_routed = all(u.routed for u in side_b)
+        a_all_routed = all(u.routed or u.rallied for u in side_a)
+        b_all_routed = all(u.routed or u.rallied for u in side_b)
         if a_all_routed and b_all_routed:
             break  # mutual rout — no one left to pursue
         if not active_pairs and not pursuing_units and not reserve_pairs:
@@ -478,8 +486,8 @@ def run_multi_unit_battle(side_a, side_b, pairings, shapes_a, shapes_b,
                 between_turn_recovery(u)
 
     # ── Determine winner ──
-    a_surviving = sum(1 for u in side_a if not u.routed)
-    b_surviving = sum(1 for u in side_b if not u.routed)
+    a_surviving = sum(1 for u in side_a if not (u.routed or u.rallied))
+    b_surviving = sum(1 for u in side_b if not (u.routed or u.rallied))
     if a_surviving > b_surviving:
         winner = 'A'
     elif b_surviving > a_surviving:

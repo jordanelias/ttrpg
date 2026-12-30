@@ -10139,7 +10139,7 @@ def test_the_populated_world_is_not_everybody_in_one_room():
     # the count identity is false while the INVARIANT IT STOOD FOR IS UNCHANGED. The invariant is
     # asserted directly below, which is stronger than the count ever was: a count identity would
     # have passed had two people shared a want and a third had none.
-    wants = {k: p for k, p in w.propositions.items() if k.startswith("prop_")}
+    wants = {k: p for k, p in w.propositions.items() if k.startswith("prop_") and not k.endswith("_2")}      # v19 WANTS: a second want waits behind the first
     factions_held = {k: p for k, p in w.propositions.items() if k.startswith("fac_")}
     assert len(wants) == n_cast, (
         f"{len(wants)} want-propositions for {n_cast} persons. A person with no live "
@@ -10192,7 +10192,7 @@ def test_the_populated_world_is_not_everybody_in_one_room():
         g = _goals_data.goal(t.object)
         for ref in goal_referents(w, w.persons[t.subject], oughts[t.object]):
             asked += 1
-            if ref not in w.persons and not (g is not None and g.object["kind"] == "rung" and ref in w.rungs):
+            if ref not in w.persons and not ((g is not None and g.object["kind"] == "rung" or t.object.startswith("prop_")) and ref in w.rungs):      # v19 WANTS: a person's own want may be about a place
                 bad.append((t.object, ref))
     assert asked >= n_cast and not bad, (
         f"{len(bad)} question referent(s) are neither a person nor a rung goal's rung: {bad[:4]}. Q4 emits "
