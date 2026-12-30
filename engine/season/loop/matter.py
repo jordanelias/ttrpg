@@ -548,7 +548,7 @@ def _standing_ration(w: "World", token: Token, larder_after: dict, short_seen: d
     `shortfall:<kind>` Observation exactly as a drained larder's does (`short_seen`). Nothing else is written: the occupied settlement is read nowhere. Returns whether any treasury
     was debited, so the yield is credited on the stores as this left them.
 
-    PEACE ENDS A SIEGE (ruled by the coordinator, v19): a besieger who has heard that a peace ended the war between him and the town's holder lifts it and is home; the town keeps its holder and its stores. Until word comes he sits on,
+    PEACE ENDS A SIEGE (ruled by the coordinator, v19): a besieger who has heard that a peace ended the war between him and the town's holder lifts it and is home; the town keeps its holder and its stores. So does a commander still on the road to it. Until word comes he sits, or marches, on,
     and that is nobody's breach. [ASSUMPTION; Jordan to correct: he lifts it as soon as he has heard, so no besieger stays on past the news]
 
     A BESIEGER ITS MARCH'S TREASURY CANNOT FEED GOES HOME: where a treasury fed fewer than its units, each siege whose march it fed is lifted, its commander no longer in the middle of it (he stands where he set out from
@@ -577,10 +577,11 @@ def _standing_ration(w: "World", token: Token, larder_after: dict, short_seen: d
                 post[k] = post.get(k, 0) - n
             larder_after[treasury] = post
             debited = True
-    for p in world_q.besiegers(w):
+    sitting = world_q.besiegers(w)
+    for p in (*sitting, *(q for _i, q in sorted(w.persons.items()) if world_q.marching(q) is not None)):
         act = p.under_way.act
         held_by = world_q.holder_faction_of(w, subject_of(act))
-        if world_q.seat_treasury(w, act.via) in starved or world_q.peace_heard(w, p, seat_faction(w, act.via), held_by):
+        if (p in sitting and world_q.seat_treasury(w, act.via) in starved) or world_q.peace_heard(w, p, seat_faction(w, act.via), held_by):
             w._ended.append((p.id, p.under_way))
             w.write("under_way", token, lambda p=p: setattr(p, "under_way", None), record_kind="Person", fieldname="under_way",
                     driver="Event", emits="travel.turned_back", subject=p.id, causes=[act.id])

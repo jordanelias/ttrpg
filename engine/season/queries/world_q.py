@@ -4906,14 +4906,15 @@ def shut_rungs(w: World) -> set:
 
 
 def peace_heard(w: World, p: Person, mine: Optional[str], theirs: Optional[str]) -> bool:
-    """v19: has `p` HEARD that a peace ended a war between the factions `mine` and `theirs`, and is no war between them on now? His own ledger's `peace.accepted` claim, which names the `commit` given up
-    and so its war; a siege begun in no war is ended by no peace."""
+    """v19: has `p` HEARD that a peace ended a war between the factions `mine` and `theirs`, and is no war between them on now? His own ledger's `peace.accepted` claim, which names the `commit` given up,
+    or the peace itself, and so its war; a siege begun in no war is ended by no peace."""
     if mine is None or theirs is None or at_war(w, mine, theirs):
         return False
     given_up = {c.subject for c in p.ledger if c.predicate == PEACE_ACCEPTED_KIND}
     if not given_up:
         return False
-    wars = (w.propositions.get(t.object) for t in w.tenures if t.id in given_up)
+    wars = (*(w.propositions.get(t.object) for t in w.tenures if t.id in given_up),
+            *(w.propositions.get(x[2]) for r in sorted(given_up) if r in w.records for x in w.records[r].stages if x[1] == ACCEPTED_STAGE))      # or the paper it was made on
     return any(x is not None and x.mood == WAR_MOOD and {x.subject, x.value} == {mine, theirs} for x in wars)
 
 
@@ -9118,9 +9119,9 @@ def _war_waged(w: World, p: Proposition) -> bool:
         return False
     opened = {c.subject for c in w.first_event_naming(p.id).changes}     # WAR/1 (v18): what the declaration wrote, the declarer's commit among it
     return (any(t.kind == "commit" and t.object == p.id and t.live
-                and ((t.id in opened and may_wage(w, t.subject, p.subject))     # WAR/1: the declarer's own seat, membership or not
-                     or (t.subject in members(w, p.subject) and may_wage(w, t.subject, p.subject))     # B21.62: the declarer's own party's seat
-                     or (t.subject in members(w, p.value) and may_wage(w, t.subject, p.value)))
+                and ((t.id in opened and may_wage(w, t.subject, p.subject, captive_too=True))     # WAR/1: the declarer's own seat, membership or not
+                     or (t.subject in members(w, p.subject) and may_wage(w, t.subject, p.subject, captive_too=True))     # B21.62: the declarer's own party's seat
+                     or (t.subject in members(w, p.value) and may_wage(w, t.subject, p.value, captive_too=True)))
                 for t in w.tenures)
             or _war_inherited(w, p))
 
@@ -9148,7 +9149,7 @@ def _war_inherited(w: World, p: Proposition) -> bool:
     a sitter gave up is not inherited (`_war_seat_replay`)."""
     act = _creating_act(w, p.id)
     seat = hold_force(w, act.via) if act.via in w.offices else None
-    if seat is None or seat.subject == act.actor or MUSTER_ACT not in seat.granted_acts or not may_wage(w, seat.subject, p.subject):
+    if seat is None or seat.subject == act.actor or MUSTER_ACT not in seat.granted_acts or not may_wage(w, seat.subject, p.subject, captive_too=True):
         return False
     return _war_seat_replay(w, p)[1] is None
 

@@ -1439,16 +1439,17 @@ def may_muster(w: "World", actor: Optional[str], via: Optional[str],
     return is_sworn_to(w, subject, via)
 
 
-def may_wage(w: "World", person: Optional[str], faction: Optional[str]) -> bool:
+def may_wage(w: "World", person: Optional[str], faction: Optional[str], captive_too: bool = False) -> bool:
     """DOES `person` HOLD A SEAT OF `faction` WHOSE GRANT CARRIES `MUSTER_ACT`? (B21.58, `06_FA_war_lives_in_seats_B`
     edit 1; A-20.) `faction` is the Proposition id; `seat_faction` is the one owner of seat -> faction id. A war lives in
     the seats that wage it: `world_q.at_war` asks this of the subject of each live `commit` to a WAR Proposition, so a
     commit by a man who sits in no such seat (an unseated member, a treasurer, a holder detained by `_seat_grants`'s
     custody clause) keeps no war alive. It adds no rule: both conjuncts are `may_muster`'s first two, and the faction
-    read is `seat_faction`'s. `False` for a missing person or faction, or a person with no live `hold`."""
+    read is `seat_faction`'s. `False` for a missing person or faction, or a person with no live `hold`.
+    `captive_too` (v19 WAR AND PEACE): asked of a war already declared, which is waged by a post and does not end the day its holder is taken; custody is then not asked."""
     if not person or not faction or person not in w.persons:
         return False
-    return any(_seat_grants(w, person, t.object, MUSTER_ACT) and seat_faction(w, t.object) == faction
+    return any((MUSTER_ACT in t.granted_acts if captive_too else _seat_grants(w, person, t.object, MUSTER_ACT)) and seat_faction(w, t.object) == faction
                for t in w.persons[person].tenures if t.kind == "hold" and t.live)
 
 

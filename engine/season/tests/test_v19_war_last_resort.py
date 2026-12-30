@@ -153,3 +153,16 @@ def test_a_war_whose_aim_is_had_marches_nowhere_and_asks_for_its_end():
     w.add_tenure(Tenure("t_won", DUKE, demand.value, "hold", since=w.tick))
     assert Q.holder_faction_of(w, demand.value) == VAR
     assert Q.war_fields(w, duke) == () and Q.quarrels(w, duke)[2] == (war.id,) == Q.quarrels(w, w.persons[DUCHESS])[2]
+
+
+@pytest.mark.usefixtures("before_the_walls")
+def test_taking_the_declarer_does_not_end_the_war():
+    """The Duchess declared, and is taken. The war stands, both sides now have reason to end it, and she may still accept a peace for her house."""
+    w = _seized()
+    _declare(w, DUCHESS, HAF, CROWN)
+    (war,) = _wars(w)
+    assert not Q.quarrels(w, w.persons[KING])[2], "control: nothing asks for an end yet"
+    w.add_tenure(Tenure("t_taken", DUCHESS, SEATS[VAR], "detain", since=w.tick))
+    assert Q.at_war(w, HAF, CROWN), "the war ended the day she was captured"
+    assert Q.quarrels(w, w.persons[KING])[2] == (war.id,)
+    assert _peace(w, war.id, KING, DUCHESS, CROWN) == (["covenant.offered"], ["peace.accepted"]) and not Q.at_war(w, HAF, CROWN)
