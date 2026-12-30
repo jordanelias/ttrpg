@@ -65,6 +65,10 @@ lanes:
         added: 2
         behaviour: >-
           a named day that cannot be counted is learned by the mover and by everyone in the plot; the new kind `motion.lapsed` is one more case of the per-kind sweep
+      - batch: v19 MOTION, coming is the vote (2026-12-30)
+        added: 1
+        behaviour: >-
+          one who lives where a sitting is can stay away, and then has no vote
       - batch: v19 MOTION (2026-12-28)
         added: 4
         behaviour: >-
