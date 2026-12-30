@@ -461,4 +461,7 @@ def test_seeding_with_no_arms_changes_nothing_and_seeding_arms_moves_the_hash(mo
     n = seed_arms(base, {"settlement": {"t_plate": 2}})
     assert n > 0 and base.content_hash() != build_realm(0).content_hash(), "a party that holds arms is a hash mover"
     seeded = [r for r in base.rungs.values() if (r.stores or {}).get("t_plate")]
-    assert len(seeded) == n and all(r.kind == "settlement" and r.stores["t_plate"] == 2 for r in seeded)
+    from ..data.geography import geography                      # v19 PROVINCES: a place folded into a town is a `community`, and keeps the arms it was given as a settlement
+    from ..data.rosters import settlement_rung_id
+    keepers = {r.id for r in base.rungs.values() if r.kind == "settlement"} | {settlement_rung_id(sid) for sid in geography()["settlements"]}
+    assert len(seeded) == n and {r.id for r in seeded} == keepers and all(r.stores["t_plate"] == 2 for r in seeded)

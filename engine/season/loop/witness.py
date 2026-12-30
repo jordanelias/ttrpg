@@ -27,7 +27,7 @@ from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    PERSON_DIED, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
@@ -35,7 +35,7 @@ from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the 
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE, WISH_STEM)
 from ..data.verbs import CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
-from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QUESTIONING_KEY
+from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
 # in `queries/person_q.py` (B11.21, D-74: `ledger_weigh` and `refracted_confidence` moved there; this step imports nothing from `decision/`);
@@ -52,7 +52,7 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QU
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, _ended_entities, told_of, taken_place, quarrel_heir, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, _ended_entities, told_of, taken_place, quarrel_heir, realm_news, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, contest_mark, deed_touch, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
@@ -68,6 +68,7 @@ from .post import BY_NEWS, Post, deliver, road_of, send
 from .resolve import _milli
 from .sides import bargained_with
 from ..seam.wrappers.sigma import bench_reading, topic_of
+from .effects_migration import LATE_STEM
 from .effects_information import FORCE_KEY        # B28.06: a challenge's `force`, the writ's key (`_eff_issue`, `_eff_challenge`)
 _ORDINAL_OF = {label: DEGREE_ORDINAL[d] for d, label in DEGREE_LABEL.items()}   # B28.06: a band's label -> its ladder ordinal (the ladder owner's two maps, joined)
 
@@ -786,7 +787,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
                 drawn.append((pid, e, ch))
-            elif realm_news(e.kind):            # NEWS (v19): who missed the deed still hears it in their town, as news and not as something seen
+            elif realm_news(e.kind) or town_news(w, e, pid):            # NEWS (v19), SITES: who missed the deed still hears it in their town, as news and not as something seen
                 del noticed[(pid, e.id)]
                 notice_trail.pop((pid, e.id), None)
                 missed_deed.add((pid, e.id))
@@ -915,8 +916,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
                if rec.kind in READ_TO_ADDRESSEE or rec.kind in PROCLAIMED}
     # v19 AGREEMENTS: THE MAKING OF A PAPER OF TERMS, `(Event id, Record id)` -- where it passed into another's hand that same day (a covenant drawn up with the other side in the
     # room), its maker, the Event's actor, reads it below first hand as if he held it, so he knows what he wrote and can notice it broken. No later hand-over, no bystander.
+    # THE SAME FOR A FORGER (a row whose `how` is `drafting`): the copy is slipped on the day it is made, and without this he never learns which lie he has told.
+    drafting = {eid for eid in newly_held if getattr(VERB_TABLE.get(getattr(self.act_of.get(eid), "verb", None)), "how", None) == "drafting"}
     drafted = {(eid, rid) for eid, held_by in newly_held.items() for rid, (_h, rec) in held_by.items()
-               if made_by.get(rid) in TERMS_DRAFTED and w.first_event_naming(rid).id == eid}
+               if (made_by.get(rid) in TERMS_DRAFTED or eid in drafting) and w.first_event_naming(rid).id == eid}
     # v9 IN-22 (#457 `CARRY-SHORTFALL`, `H-160` limit 2): AN ACTORLESS EVENT'S READS REACH THE SEATS
     # WHOSE PURVIEW CONTAINS WHAT WAS READ. MATTER's larder pass is the one actorless writer of
     # `observed` (`loop/matter.py`, `19d`): a drained larder's `(rung, "shortfall:<kind>", units)`.
@@ -1022,7 +1025,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # Neither is drawn for: it was said to one by the other.
         for e in events:
             if e.kind in APPROACH_KINDS:
-                fan += [(pid, e, WITNESS_CHANNELS[0]) for pid in (self.act_of[e.id].actor, self._asked.pop(e.id)) if pid in w.persons]
+                other = self._asked.pop(e.id)      # v19 MOTION: a lapsed motion is one Event a person told, the mover's own among them, so each hears it once
+                both = (other,) if e.kind == MOTION_LAPSED else (self.act_of[e.id].actor, other)
+                fan += [(pid, e, WITNESS_CHANNELS[0]) for pid in dict.fromkeys(both) if pid in w.persons]
     # v19 DELIVERED: AN ANSWER TO A PAPER OF TERMS REACHES THE MAN WHO DREW IT, as an answer to a writ does (B28.03, above): his word given or his no, or the draw of either lost (`world_q.offers_answered`).
     # Appended before the post, which holds back what is written. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
     if mode != "total":
@@ -1067,7 +1072,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # AFTERMATH (v19): word come by rider brings what word at once does, to whom it was written when it set out (the world may have moved since): a death or a lost town is written only to those owed it
         by_name: dict = {}
         for pid, e, _ch in post.read:
-            if (e.kind == PERSON_DIED or e.kind in PLACE_NEWS_KINDS) and (pid, e.id) not in post.taken:
+            if (e.kind == PERSON_DIED or e.kind in PLACE_NEWS_KINDS | CAPTIVE_KINDS) and (pid, e.id) not in post.taken:
                 by_name.setdefault(e.id, set()).add(pid)
         owed.update((eid, frozenset(names)) for eid, names in by_name.items() if eid not in owed)
         self.act_of.update((e.id, act) for e in late if e.id not in self.act_of and (act := causing_act(w, e)) is not None)          # a game resumed since it was written
@@ -1370,14 +1375,15 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # `observed` (`loop/matter.py`, `19d`). What it records is a named rung's shortfall,
         # relative to no holder, and it is what anyone standing at the drained larder or holding it
         # saw. `none` is still the control and deposits nothing.
-        if (obs_mode != "none" and e.observed
-                and (obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED))):      # v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
+        reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED)      # v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
+        reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all)] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
+        if reads:
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
             # B11.71: the reads this Event's row LOOKS AT (`observes:`), by stem -- `()` for every row that declares none.
             looks = frozenset(lk.read for lk in getattr(VERB_TABLE.get(getattr(self.act_of.get(e.id), "verb", None)), "observes", ()))
             # `e.observed`, NOT `getattr(e, "observed", ())`: a default here would swallow the one
             # case worth failing on, an object that is not an Event reaching this barrier.
-            for o in e.observed:
+            for o in reads:
                 if o.value is UNKNOWN or o.value is None:
                     continue
                 if pid != actor and e.kind in (world_q.PLEA_GRANTED, TERMS_DECLINED) and o.predicate != world_q.PLEA_PREDICATE and obs_mode != "total":

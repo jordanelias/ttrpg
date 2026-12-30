@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import itertools
 from typing import Any, Callable, Optional
-from ..data.content import gravity
+from ..data.content import gravity, untried
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import asks, order_kinds
 from ..data.verbs import DOCKET_PETITION
@@ -36,7 +36,7 @@ from ..data.requires import (
     NEED_PREDICATE, SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT,
+    AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
@@ -45,6 +45,7 @@ from ..data.verbs import (
     PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, PAPER_KINDS, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
     ARMY_ASKS, OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_FACTION_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_DRAFTED, TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
+    TARGET_CLASS,       # v19 MOTION: the invitation of a plot (`Question.backers`)
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
     align,
 )
@@ -59,9 +60,9 @@ from ..state.containment import lives_in      # reads the person's own edges; `p
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, belief_denies, channel_remove,
-    _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
+    _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, doubted, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
-    held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
+    held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows, listed_wrong,
     BUILD_TIME_GRIEVANCE, grievance_against, serious_wrong, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
@@ -279,6 +280,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     people: Optional[tuple] = None
     sought: Optional[frozenset] = None  # whom he looked for and never saw, that finding stale (OFFER/1), for the same rows
     shown_to: Optional[tuple] = None    # FORGERY: whom a forged paper could be handed to, read once
+    spent = None                        # FORGERY: `person_q.forgery_spent`, read once
     hearers: Optional[tuple] = None     # B11.08, B11.69: `telling_hearers`, for a row whose cell has a `with` conjunct (on `to`: the fan; on `subject`: the referent)
     records: Optional[list] = None
     held: Optional[frozenset] = None
@@ -318,9 +320,13 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     tried = frozenset(i for i, name in q.occasions if name == "tried") if q is not None else frozenset()      # ED-SC-0105 (`world_q.tried_before`)
     brought = frozenset(i for i, name in q.occasions if name == "suit" and i != p.id) if q is not None else frozenset()      # and the cases they brought to a court of this stretch (`suits_before`)
     errand_at: dict = {}                # v17 OFFER/4: (man, seat) -> the place his errand is for (`errand_at` stamps)
+    case_at: dict = {}                  # v19 SENTENCE: man -> the seats that can hear a case about him (`case_at` stamps)
     worn: set = set()                   # v19 FIELDS: the places he knows a harbour was damaged (`mend_at` stamps)
     for stamp, name in sorted(q.occasions):
-        if name == "errand_at":
+        if name == "case_at":
+            man, seat = stamp.split(ERRAND_SEP)
+            case_at.setdefault(man, set()).add(seat)
+        elif name == "errand_at":
             man, place, seat = stamp.split(ERRAND_SEP)
             errand_at.setdefault((man, seat), place)
         elif name == "mend_at":
@@ -392,8 +398,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 said = tuple(t for t in dict.fromkeys(said) if t is not None and t not in refs)
                 if said and row.referent_class == "Proposition":      # FORGERY: a forged paper's `terms` name a person (`forged_key`): no word is given to a person
                     # v19 OFFICIALS: nor on anything the question classes as something else (a petition's matter is often a town)
-                    people = frozenset((*known_persons(p.ledger, p.id), *(i for i, k in q.classes if k != row.referent_class)))
-                    said = tuple(t for t in said if t != p.id and t not in people)
+                    spoken_for = frozenset((*known_persons(p.ledger, p.id), *(i for i, k in q.classes if k != row.referent_class)))      # its own name: `people` is the walk's ordered known persons
+                    said = tuple(t for t in said if t != p.id and t not in spoken_for)
                 refs = tuple(refs) + said
         # B10.72 (`rosters.yaml: held_edge_sourced`): A VERB THAT FORMS ALSO ON THE OBJECT OF A LIVE EDGE HE HOLDS -- `release` on a
         # `commit` of his own, which no question is about (the `need` question names the seat's holder). His own live Tenures, no
@@ -649,6 +655,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         utters = mints_what_it_says(row)     # B25.06: a row that mints what it says carries a mood (below)
         # v17 OFFER/2: A ROW WHOSE CONJUNCT IS NAMED `charge` (`open_case`) CHARGES A WRONG: what he holds behind his dispute with the man, not the newest claim about him.
         charges = CHARGE_CONJUNCT in (getattr(row.requires_typed, "names", ()) or ())
+        # v19 SENTENCE: NOR A CASE NO COURT OF HIS WOULD SENTENCE -- the offences every seat he would file through has no sentence for (a Church seat and a false identity).
+        unsentenced = {s: untried(AUTHORITY_BY_FACTION.get(org_faction("seat", s))) for s in seats} if charges else {}
+        hopeless = frozenset.intersection(*unsentenced.values()) if unsentenced else frozenset()
+        bench_stems = row.requires_typed.stems() if row.requires_typed else ()
         asks = KIND_VERB.get(ASKED_KIND) == verb     # B25.14: the row whose band asks (`ASKED_KIND`, read off the table's derived map) carries its topic (below)
         opposes_subject = subject_is_opponent(row)
         cites_of = verb in FILING_VERBS and CITES_KEY in CHOICE_SOURCED.get(verb, ())      # B24.27: a filing verb whose choice line names `cites` forms a citing variant
@@ -787,6 +797,15 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             # v12 B11.08 (`08_FI_02` edit 5): A ROW WHOSE CELL CARRIES A `with` CONJUNCT ON `to` (`tell`, `lie`, `give`, `argue`, `accept`) OFFERS
             # ITS ACT TO THE PERSONS `Fixtures telling_hearers` names -- `known` (the control) or `seen_since_move`; every other fanned
             # row ranges over everybody he knows.
+            # v19 COURT: A RULING IS OFFERED ONLY THROUGH A SEAT THAT MAY HEAR THE MATTER (`q.hearings`, `world_q.hearings_before`): a lord's other seat is refused at the door.
+            if hearings and BENCH_STEM in bench_stems:
+                duty_seats = tuple(st for st in duty_seats if (subject, st) in hearings)
+                if not duty_seats:
+                    continue
+            if charges and subject in case_at:      # v19 SENTENCE: through a seat that can hear him, of several
+                duty_seats = tuple(st for st in duty_seats if st in case_at[subject])
+                if not duty_seats:
+                    continue
             fanned = None
             if row.known_person_operands():
                 if _hears_by_presence(row):
@@ -819,6 +838,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
             if gone and _hears_by_presence(row):     # OFFER/1: nor an act asking its `to` to be with him, on a man he has found absent, whoever put him there (the question, a paper, the fan)
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone]
+            if q.backers and row.referent_class == TARGET_CLASS:     # v19 MOTION: a plot's invitation does not ask a man already in
+                bagged = [(st, ops) for st, ops in bagged if ops.get(row.counterparty) not in q.backers]
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place in need that prompted it (the first by stamp order where the man has several)
                 # an errand's man is ordered only by the seat the errand is for, so no other seat of his sends him with no place
                 bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)), worn)) for st, ops in bagged
@@ -870,6 +891,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         shown_to = tuple(sorted((h for h in officers.intersection(hearers) if h not in (None, p.id) and h not in gone), key=lambda h: (-regard(p, h, fx), h)))
                     other = next((h for h in shown_to if h != against), None)
                     if other is None or regard(p, against, fx) >= 0:
+                        continue
+                    if spent is None:
+                        spent = forgery_spent(p)
+                    if spent(subject, against):      # nor the lie on it they have made already
                         continue
                     ops = {**ops, SHOWN_KEY: other}
                 # B21b.30: AND AN ACT DONE AGAINST ITS SUBJECT IS NOT ASKED OF THE SUBJECT AS ITS SECOND SIDE. A row whose `regard_sign` is `-1` and whose
@@ -951,10 +976,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             wronged = {(c.subject, c.predicate, c.value) for c in p.ledger if c.id in grounds}
                             # v17 CRT-1: ONLY A WRONG THE FOLD WILL TRY -- `charge_offence`, asked person-side of the same ledger, so no judge spends a scene on a charge refused as no offence.
                             charged = [(c, offence) for c in p.ledger if (c.subject, c.predicate, c.value) in wronged
-                                       for admitted, offence in (charge_offence(p.ledger, entity, cited_said(c)),) if admitted]
+                                       for admitted, offence in (charge_offence(p.ledger, entity, cited_said(c)),) if admitted and offence not in hopeless]
                             newest = max(charged, key=lambda x: (-gravity(x[1]), x[0].when, x[0].lap), default=(None,))[0]      # the gravest wrong held, newest of equals
-                            # the `seen` claims pair a hand with a deed, and so does the holder's own `struck_by` (`person_q.deed_doer`)
-                            heard = [c for c in p.ledger if c is newest or c.predicate == SEEN_PREDICATE or (c.predicate == HAND_PREDICATE and not c.chain)] if newest else ()
+                            # the `seen` claims pair a hand with a deed, and so does the holder's own `struck_by` (`person_q.deed_doer`); a paper's content pairs a refusal of it with its addressee
+                            heard = [c for c in p.ledger if c is newest or c.predicate == SEEN_PREDICATE or (c.predicate == HAND_PREDICATE and not c.chain)
+                                     or (c.subject == newest.subject and content_kind(c) is not None)] if newest else ()
                         said_of_entity[key] = _told_first(p, hearer, said_set(
                             heard, entity, fx, p, pick=lie_said_of if verb in LIE_VERBS else said_of, tick=tick, weigh=weigh,
                             choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), lambda pool: said_set(
@@ -980,6 +1006,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         continue
                     conclusions = named_by
                 for said_rank, said in enumerate(saids):
+                    # v19 SENTENCE: AND NOT THROUGH A SEAT, of several, whose court sentences neither this charge nor any other wrong he holds (the fold would file it unheard).
+                    if charges and len(seats) > 1 and said is not None:
+                        none = unsentenced[st]
+                        if charge_offence(p.ledger, subject, said)[1] in none and listed_wrong(p.ledger, subject, untried=none) is None:
+                            continue
                     cand_ops = ops
                     if said is not None:
                         cand_ops = {**ops, "said": said}
@@ -1050,6 +1081,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     pleas = [tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "plea_ask"]
     if pleas and not cohort_only:
         out.extend(_plea_answers(p, pleas, out, withheld))
+    # v19 RISING: REFUSING THE LORD IS OFFERED ON A PETITION OF THEIR OWN THAT WAS REFUSED OR LEFT UNANSWERED (`world_q.petitions_unmet`), to a crowd as to a person of name
+    out.extend(Candidate("evade / defy", rid, {"subject": rid, "rise": rid}) for rid, name in q.occasions
+               if name == "petition_refused" and "evade / defy" not in withheld and person_side_eligible(p, VERB_TABLE["evade / defy"]))
     return out
 
 
@@ -1529,6 +1563,9 @@ def exercised_seat(p: Person, row: "Optional[VerbRow]") -> Optional[str]:
     return seats[0] if seats else None
 
 
+BENCH_STEM = "bench"      # the `requires` stem `determine` asks of the seat exercised
+
+
 def exercisable_seats(p: Person, row: "Optional[VerbRow]") -> tuple:
     """EVERY SEAT THE ACT OF `row` CAN BE EXERCISED THROUGH, in the person's own Tenure order -- the
     live `hold`s granting the act of the `remit:` alternative that admitted the verb
@@ -1819,7 +1856,9 @@ def addressed_terms(p: Person, kind: str, tick: int = 0, decay: int = 0) -> tupl
     test), answered through `record_sourced_operands`' `subject` key. The document may stay in its maker's hand: `loop/witness.py` deposits
     its content to an addressee who witnessed the making or was told. Person-side and World-free (AX-2); in the ledger's order, one per document."""
     out = []
-    for rid in dict.fromkeys(c.subject for c in p.ledger if content_kind(c) == kind):
+    rids = dict.fromkeys(c.subject for c in p.ledger if content_kind(c) == kind)
+    false = doubted(p.ledger) if rids else ()     # a paper he knows is forged names nothing to him (his own forgery too)
+    for rid in (r for r in rids if r not in false):
         c = document_read(p, rid, tick, decay)
         if c is not None and content_kind(c) == kind and is_warrant(kind, content_said(c)) and addressed_to(content_said(c), p.id):
             t = _content_answer(c, "subject")

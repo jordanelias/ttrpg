@@ -5,6 +5,8 @@ Lane: the mass-battle suite (`references/season_test_suites.yaml`).
 from __future__ import annotations
 
 from engine.season.boot.realm import build_realm
+from engine.season.data.geography import geography
+from engine.season.data.rosters import settlement_rung_id
 from engine.season.loop.sides import sides_of
 from engine.season.queries import world_q
 from engine.season.seam.wrappers import mass_battle
@@ -22,10 +24,19 @@ def _host(w, actor, seat, town=TOWN):
 
 
 def test_every_held_town_is_defended():
-    """game-state. A town nobody of name is home in is defended by the people who live in it. Control: with its people gone it is not."""
+    """game-state. A town nobody of name is home in is defended by the people who live in it. Control: with its people gone it is not.
+    v19 PROVINCES: the map's thirty-six held entries were each a settlement; seventeen are now places on a town's land, and each one's own people are among its town's defenders."""
     w = build_realm(0)
     held = [r.id for r in w.rungs.values() if r.kind == "settlement" and world_q.holder_faction_of(w, r.id)]
-    assert len(held) > 30 and [t for t in held if not world_q.defenders(w, t, world_q.holder_faction_of(w, t))] == []
+    entries = [r for r in map(settlement_rung_id, geography()["settlements"]) if world_q.holder_faction_of(w, r)]
+    towns = {world_q.settlement_at(w, r) for r in entries}
+    assert len(entries) == 36 and len(towns) == 19 and towns == set(held) - {"set_alt_1"}          # the twentieth is the Altonian town, on no map entry
+    assert len(held) == 20 and [t for t in held if not world_q.defenders(w, t, world_q.holder_faction_of(w, t))] == []
+    lives = world_q.residence_of(w)
+    for r in entries:
+        town = world_q.settlement_at(w, r)
+        folk = {p for p, home in lives.items() if w.persons[p].is_cohort and r in world_q.ancestry(w, home)}
+        assert folk and folk <= set(world_q.defenders(w, town, world_q.holder_faction_of(w, town))), r
     assert world_q.mustered(w, TOWN, "fac_hafenmark") == []
     for p in world_q.townsfolk(w, TOWN):
         w.persons[p].weight = 1                        # no longer a cohort

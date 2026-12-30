@@ -114,6 +114,7 @@ suites:
     - governance_build
     - governance_spine_play
     - officials
+    - motion
     - v19_plea
     - grant_reduction
     - in09_dispensation_answer
@@ -236,6 +237,7 @@ suites:
     - vm_mat_b_stores
     - vm_mat_c_works
     - works_founding
+    - sites
   wr:
     - held_papers
     - dth1_failed_harvest
