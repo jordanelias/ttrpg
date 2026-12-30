@@ -30,7 +30,6 @@ from .test_cp_t09_conspire import MAN, OTHER, PLOTTER, TARGET as MARK, _bring, _
 from .test_cp_t09_declare import OWN, TARGET, _declare, _declarer
 from .test_in10_record_operands import _hold_document
 from .test_instruments import _pay, _rented
-from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture)
 
 CARD_NAMES = ("two_oaths", "ordered_against", "secret_of_ours", "kin_held", "two_offers", "plot_asked", "plot_heard", "word_due", "last_order")
 
@@ -49,7 +48,7 @@ def test_a_played_season_is_told_in_sentences_that_name_no_id_and_leave_no_blank
         assert "  " not in x.strip() and " ," not in x and "{" not in x, x            # no blank where a name should be
 
 
-def test_an_arrest_is_prompted_by_the_writing_of_its_warrant(writ_at_success):
+def test_an_arrest_is_prompted_by_the_writing_of_its_warrant():
     w, d = _world()
     rid = _warrant_to_watchman(w, d)
     wrote = next(e.id for e in w.log if e.kind == "dispensation.issued")
@@ -231,7 +230,7 @@ def _last_order():
 
 
 @pytest.mark.parametrize("card", CARD_NAMES)
-def test_a_private_card_is_told_to_its_own_and_answered_two_ways(card, monkeypatch, writ_at_success):
+def test_a_private_card_is_told_to_its_own_and_answered_two_ways(card, monkeypatch):
     builds = {"two_oaths": _two_oaths, "ordered_against": _ordered_against, "secret_of_ours": _secret_of_ours, "kin_held": _kin_held,
               "two_offers": _two_offers, "plot_asked": _plot(True), "plot_heard": _plot(False), "word_due": _word_due(monkeypatch), "last_order": _last_order}
     w, who, stranger, cut = builds[card]()
@@ -247,7 +246,7 @@ def test_a_private_card_is_told_to_its_own_and_answered_two_ways(card, monkeypat
     assert card not in _told(w, who)[0], "called with the tie cut"
 
 
-def test_a_private_card_is_not_called_by_what_does_not_make_it(writ_at_success):
+def test_a_private_card_is_not_called_by_what_does_not_make_it():
     # C02: an errand, and a bare order naming a kinsman, are not orders against them
     for verb in ("issue", "dispatch"):
         w, d = _order_world()
@@ -303,7 +302,7 @@ def test_word_of_a_prisoner_taken_off_a_field_or_told_at_second_hand_still_count
     assert Q._heard_taken(w, p, "p_low", since=(1, 0)) is None
 
 
-def test_a_close_friend_held_is_one_s_own_and_a_lord_is_not(writ_at_success):
+def test_a_close_friend_held_is_one_s_own_and_a_lord_is_not():
     """v19 PRIVATE CARDS: the prisoner card is for kin or one tied to, never a mere sworn lord."""
     w, _d = _taken()
     mine = [t for t in w.persons["p_low"].tenures if t.object == "p_mid"]

@@ -61,7 +61,7 @@ from ..queries import world_q
 from ..state.carriers import Act, Claim, Question, Record, Tenure
 from ..state.ids import H
 
-from ._seat_at_success import seat_at_success, writ_at_success  # noqa: F401  (the fixtures; their reason is in their module)
+from ._seat_at_success import seat_at_success  # noqa: F401  (the fixtures; their reason is in their module)
 from .test_fi_referents import hears_of
 from .test_g3_not_yours import _gov_world as _gov_world_unheard, _hold
 
@@ -255,7 +255,6 @@ def test_in10_issue_fans_over_known_persons_so_terms_and_executor_separate():
         assert not [c for c in _formed(w2, DUKE, q) if c.verb == "issue"]
 
 
-@pytest.mark.usefixtures("writ_at_success")   # B21.56: the clauses and the mint, not the draw (D3's test)
 def test_in10_a_fanned_issue_folds_through_its_seat_to_a_writ_whose_terms_is_not_its_executor():
     w, d = _issue_world()
     duke = w.persons[DUKE]
@@ -277,7 +276,6 @@ def test_in10_a_fanned_issue_folds_through_its_seat_to_a_writ_whose_terms_is_not
     assert rec.subject_matter["terms"] == PROP and rec.subject_matter["to"] == ["p_mid"], rec
 
 
-@pytest.mark.usefixtures("writ_at_success")   # B21.56: the clauses and the mint, not the draw (D3's test)
 def test_in10_the_terms_conjunct_refuses_a_writ_whose_issuer_holds_nothing_on_it():
     w, d = _issue_world()
     unknown = Act(id="is_unknown", actor=DUKE, verb="issue", via=SEAT,

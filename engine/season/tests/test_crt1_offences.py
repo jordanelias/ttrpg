@@ -14,7 +14,6 @@ from ..epistemic import Seen
 from ..loop.driver import mint_token
 from ..queries import person_q, world_q
 from ..state.carriers import Claim, Question, Said, View
-from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .test_u7_remit import DUKE, PARTY, _fold, _kinds, _open, _world, _wronged
 
 VICTIM = "p_other"
@@ -99,7 +98,6 @@ def test_the_offence_charged_is_the_one_the_deed_is():
     assert not failures, failures
 
 
-@pytest.mark.usefixtures("writ_at_success")
 def test_resisting_an_arrest_is_charged_on_the_one_who_resisted():
     """A failed arrest writes nothing, so its claim is about the act's subject, the one who resisted (`epistemic.claim_subjects`), and never the officer. Folded and witnessed for real: whoever saw it can
     charge the prisoner with `resisting_arrest`, and no ledger holds the claim about the officer. FALSIFIER: the tree before, which refused every charge on it."""

@@ -152,7 +152,7 @@ forms:
     made_by:     issue
     in_person:   false
     grantor_act: issue
-    offered_when: rules_a_place
+    offered_when: never        # nothing for it to act on until trade is built (v19 grants)
     term:        null
     lapse:       reverts
     due:
@@ -167,7 +167,7 @@ forms:
     made_by:     issue
     in_person:   false
     grantor_act: issue
-    offered_when: rules_a_place
+    offered_when: never        # nothing for it to act on until trade is built (v19 grants)
     term:        null
     lapse:       reverts
     due:

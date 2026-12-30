@@ -177,7 +177,6 @@ sentences:
   discharge_troops.refused: "{who} could not send home the men of {whom}"
   discharge_troops.unauthorized: "{who} had no right to send home the men of {whom}"
   dispatch.refused: "{who} could not send {whom} on the errand"
-  dispensation.ignored: "{who} drew up an order concerning {whom} badly, and it carries little weight"
   dispensation.issued: "{who} issued an order concerning {whom}"
   docket.formed: "matters were listed to be heard at {whom}"
   duel.fought: "{who} fought a duel"
@@ -376,7 +375,6 @@ sentences:
   utter.refused: "{who} could not speak out about {whom}"
   utterance.empty: "{who} spoke and said nothing about {whom}"
   war.declared: "{who} declared war on {whom}"
-  warrant.ignored: "{who}'s warrant for {whom} was ignored"
   warrant.issued: "{who} issued a warrant for {whom}"
   warrant.refused: "{who} could not issue a warrant for {whom}"
   watcher.seen: "{who} was caught watching {whom}"
@@ -624,7 +622,6 @@ unattributed:
   terms.declined: "terms concerning {whom} were turned down"
   plea.granted: "a petition concerning {whom} was granted"
   dispensation.issued: "an order went out concerning {whom}"
-  dispensation.ignored: "a badly drawn order concerning {whom} went out"
   duty.declined: "someone was turned down for {whom}"
   duty.taken: "someone entered service at {whom}"
   give.refused: "a gift to {whom} could not be made"
@@ -655,7 +652,6 @@ unattributed:
   travel.moved: "{whom} arrived"
   travel.set_out: "{whom} set out on the road"
   warrant.issued: "a warrant went out for {whom}"
-  warrant.ignored: "a warrant for {whom} was ignored"
 
 # How many of a season's events are told, its largest first.
 per_season: 12

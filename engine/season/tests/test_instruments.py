@@ -28,7 +28,6 @@ from ..queries import person_q, world_q
 from ..seam.contest import Resolution
 from ..state.carriers import Act, Claim, Event, Question, Tenure
 from ._every_reason import every_reason
-from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .test_in10_record_operands import _acts, _content_claim, _formed, _hold_document, _knows, _reads_sworn, _resolve
 from .test_peace import ENEMY, _declared_and_heard
 
@@ -81,7 +80,6 @@ def _issue_forms(w, q):
     return sorted((c.operands.get("form") or "") for c in _formed(w, DUKE, q) if c.verb == "issue" and c.operands.get("to") == "p_mid")
 
 
-@pytest.mark.usefixtures("writ_at_success")   # the fan, the mint and the write refusal, not the draw
 def test_issue_offers_each_granted_form_and_no_blank_decree(monkeypatch):
     every_reason(monkeypatch)
     w, d, q = _issue_world()

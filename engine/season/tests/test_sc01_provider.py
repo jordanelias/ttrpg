@@ -54,7 +54,6 @@ from ..seam.wrappers import sigma
 from ..state.carriers import Act, Claim
 from engine.substrate import composition
 from .test_sc01_speak import _docket
-from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture `test_a_social_roll_event_carries_its_margin_ending` names)
 from .test_u7_remit import _fold, _world
 
 PROVIDER = "social_contest"
@@ -366,7 +365,6 @@ def _the_act_own_roll(w, act, call):
     return sigma.resolve(w, call["claimants"], call["causes"], call["prize"], **kw)
 
 
-@pytest.mark.usefixtures("writ_at_success")
 def test_a_social_roll_event_carries_its_margin_ending(monkeypatch):
     from ..data.rosters import MARGIN_ENDING
     assert "levels" in MARGIN_ENDING and MARGIN_ENDING[-1] == "leverage", MARGIN_ENDING

@@ -562,7 +562,6 @@ entries:
   event.discharge_troops.refused: {canonical: "discharge refused", category: event_kind, enforce: warn}
   event.discharge_troops.unauthorized: {canonical: "discharge without authority", category: event_kind, enforce: warn}
   event.dispatch.refused: {canonical: "errand refused", category: event_kind, enforce: warn}
-  event.dispensation.ignored: {canonical: "a decree that carried no force", category: event_kind, enforce: warn}
   event.dispensation.issued: {canonical: "decree issued", category: event_kind, enforce: warn}
   event.docket.formed: {canonical: "docket formed", category: event_kind, enforce: warn}
   event.duel.fought: {canonical: "duel fought", category: event_kind, enforce: warn}
@@ -642,7 +641,6 @@ entries:
   event.vote.against: {canonical: "voted against", category: event_kind, enforce: warn}
   event.vote.for: {canonical: "voted for", category: event_kind, enforce: warn}
   event.warrant.issued: {canonical: "warrant issued", category: event_kind, enforce: warn}
-  event.warrant.ignored: {canonical: "warrant ignored", category: event_kind, enforce: warn}
   event.warrant.refused: {canonical: "warrant refused", category: event_kind, enforce: warn}
   event.watcher.seen: {canonical: "watcher seen", category: event_kind, enforce: warn}
   event.person.captured: {canonical: "taken captive", category: event_kind, enforce: warn}

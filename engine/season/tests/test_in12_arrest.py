@@ -67,11 +67,9 @@ from ..state.attribution import event_by_id
 from ..state.carriers import Act, Claim, Office, Question, Sensation, Tenure
 from .test_in10_record_operands import _acts, _formed, _hold_document
 from .test_u7_remit import JUDGE
-from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture; its reason is in its module)
 
 import pytest  # noqa: E402
 
-pytestmark = pytest.mark.usefixtures("writ_at_success")   # B21.56: a warrant is issued at Success here; `issue`'s draw is D3's test
 
 SEAT, DUKE = "off_duke", "p_high"
 WATCH, WATCHMAN = "off_watch", "p_other"       # a second seat granting `dispatch` only, at `S`

@@ -26,13 +26,13 @@ import pytest
 from ..harness import probes as P
 from ..loop.driver import resolvable_verbs
 from ..queries import world_q
-from ._seat_at_success import seat_at_success, writ_at_success  # noqa: F401  (the fixtures; their reason is in their module)
+from ._seat_at_success import seat_at_success  # noqa: F401  (the fixtures; their reason is in their module)
 from .test_fa_decree_binds import _issue_scene
 from .test_g3_not_yours import _gov_world
 from .test_in12_covenant import OTHER
 from .test_in53_vacancy_need import _heard_world
 
-pytestmark = pytest.mark.usefixtures("seat_at_success", "writ_at_success")   # the fold of a seat and of a writ is not the question here: the choice is
+pytestmark = pytest.mark.usefixtures("seat_at_success")   # the fold of a seat is not the question here: the choice is
 
 KING, SEAT = "p_king", "off_reeve"
 STEPS = 8.0
