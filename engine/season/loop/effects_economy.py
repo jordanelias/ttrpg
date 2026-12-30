@@ -320,15 +320,15 @@ def on_the_road(w: "World") -> list:
 
 
 def deliveries(w: "World", now: tuple) -> list:
-    """`[(the `transfer.sent` Event, its Act, the Change)]` for goods due by `now` (`(season, day)`). They are held while a wall stands between the two stores or the road is shut; an enemy
+    """`[(the `transfer.sent` Event, its Act, the Change)]` for goods due by `now` (`(season, day)`). They are held while a wall stands around where they are going or the road is shut; an enemy
     holding a town the road goes through keeps them (`world_q.enemy_on_road`, the letters' rule without its draw); goods for a place that is gone go back to the store they left."""
     out = []
     for sent, a, due in on_the_road(w):
         frm, to, kind, amount = (_operand(a, k) for k in ("from", "to", "kind", "amount"))
-        if due is None or due > now or carriage_days(w, frm, to, tick=sent.emitted_at) is None or walls_between(w, frm, to):
+        if due is None or due > now or carriage_days(w, frm, to, tick=sent.emitted_at) is None or walls_between(w, None, to):      # a wall around where they are going; one behind them holds nothing
             continue
         path = (world_q.route(w, frm, to) or ((), 0.0))[0][1:-1]
-        taker = world_q.enemy_on_road(w, a.actor, path, (a.actor,))
+        taker = world_q.enemy_on_road(w, a.actor, path, (a.actor,), world_q.holder_faction_of(w, frm))
         end, earns = (next(r for r in path if (h := world_q.governing_hold(w, r)) is not None and h.subject == taker), "transfer.taken") if taker else (to if to in w.rungs else frm, "transfer.made")
         if end in w.rungs:
             out.append((sent, a, Change((Subject.entity("rungs", end, earns),), lambda end=end, kind=kind, amount=amount: _land(w.rungs[end], kind, amount))))

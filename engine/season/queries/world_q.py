@@ -6053,10 +6053,10 @@ def public_of(w: World, court: str, matter: str) -> list[str]:
     return [x for x in w.persons if settlement_at(w, place_of(w, x)) in towns]
 
 
-def enemy_on_road(w: World, pid: str, road, but: tuple) -> Optional[str]:
+def enemy_on_road(w: World, pid: str, road, but: tuple, else_of: Optional[str] = None) -> Optional[str]:
     """THE FIRST PERSON HOLDING A PLACE ON `road` WHOSE FACTION IS AT WAR WITH `pid`'s, passing over `but`; `None` on a road with no such holder. Asked of a letter's road (`loop/witness.py::letter_taker`, NOTICE/4)
-    and of a ride's (`loop/effects_migration.py::_delay_reason`, D7)."""
-    ours = faction_of(w, pid)
+    and of a ride's (`loop/effects_migration.py::_delay_reason`, D7). `else_of`: whose side the road is read from where `pid` has none (goods whose sender has died)."""
+    ours = faction_of(w, pid) or else_of
     for place in road:
         held = governing_hold(w, place)
         holder = held.subject if held is not None else None
@@ -9313,8 +9313,10 @@ def _due_place(rec, clause) -> Optional[str]:
 def _deed_done(w: World, pid, kind: str, target: str, lo: int, hi) -> bool:
     """IS THERE A MATCHING DEED (COL_A edit 5): an Event of `kind`, emitted in `[lo, hi)`, whose causing act's actor is `pid` and whose act names `target` among its
     operands (an act's place is one of its operands -- `transfer`'s `to`, a `found`'s `at` -- so no verb is named here)."""
+    sent = {e.id: e.emitted_at for _i, e in w.log.of_kinds(("transfer.sent",))}      # v19 TRANSFER: goods pay the season they were sent in
     for _i, e in w.log.of_kinds((kind,)):      # the log's index by kind: no pass over the Events of other kinds
-        if e.emitted_at < lo or (hi is not None and e.emitted_at >= hi):
+        at = sent.get(e.causes[0], e.emitted_at) if e.causes else e.emitted_at
+        if at < lo or (hi is not None and at >= hi):
             continue
         act = causing_act(w, e)
         if act is not None and act.actor == pid and target in (act.payload or {}).values():

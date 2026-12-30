@@ -143,10 +143,18 @@ def test_an_enemy_holding_a_town_on_the_road_keeps_the_goods(monkeypatch):
     lair = "set_lair"
     w.rungs[lair] = Rung(id=lair, kind="settlement", stores={})
     monkeypatch.setattr(world_q, "route", lambda w, a, b: ((a, lair, b), 2.0))
-    monkeypatch.setattr(world_q, "enemy_on_road", lambda w, pid, road, but: "p_foe" if list(road) == [lair] else None)
+    monkeypatch.setattr(world_q, "enemy_on_road", lambda w, pid, road, but, else_of=None: "p_foe" if list(road) == [lair] else None)
     monkeypatch.setattr(world_q, "governing_hold", lambda w, r: Tenure(id="t_foe", subject="p_foe", kind="hold", object=r, since=0) if r == lair else None)
     assert [e.kind for e in _a_season_on(w, d)] == ["transfer.taken"]
     assert (_grain(w, lair), _grain(w, S.HUNGRY)) == (15, 5)
+
+
+def test_goods_sent_this_season_and_arriving_the_next_pay_this_season(monkeypatch):
+    w, d, _out = _send()
+    sent_in = w.tick
+    _a_season_on(w, d)
+    assert world_q._deed_done(w, S.STEWARD, "transfer.made", S.HUNGRY, sent_in, sent_in + 1)
+    assert not world_q._deed_done(w, S.STEWARD, "transfer.made", S.HUNGRY, sent_in + 1, sent_in + 2)
 
 
 def test_a_shut_road_holds_the_goods_until_it_opens_and_refuses_a_new_sending(monkeypatch):
