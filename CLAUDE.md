@@ -11,7 +11,7 @@ the one owner, and `project.godot` and the CI pin in that repo are owed a move t
 
 **This file holds rules only, and POINTERS, never figures** (§1). Reasoning and history live in
 `CLAUDE_RATIONALE.md` — reference, never binding, not required reading; the story goes there, the rule
-here. Open it when a rule here looks arbitrary and you are about to change it. **The cap is 649 lines
+here. Open it when a rule here looks arbitrary and you are about to change it. **The cap is 662 lines
 (`wc -l CLAUDE.md`), and that number is the cap.** Past it, cut something; if the rules genuinely no longer fit, raise the cap in
 the same commit and say what you added. **(RULED)** marks a rule as Jordan's, not agent-revisable; it covers the heading or point it sits on, not what is under it.
 
@@ -411,6 +411,19 @@ removed is at its fork ref; every old path resolves through `references/restruct
   in-file `## Version: vN.N`, and the `v40` generation marker. **Only `CURRENT.md` and a head's
   `## Status:` line can tell you what is current** (`_v30` is nominally current, yet the live combat
   head is `modules/combat/`, with no suffix).
+- **"Regime of truth" is Foucault's term; use it in his sense (RULED, Jordan, 2026-12-27, `ED-WR-0117`).** It
+  is a society's "general politics" of truth: the types of discourse it takes in and makes function as true; the
+  mechanisms and instances that tell true statements from false; how each is sanctioned; the techniques and
+  procedures valued for obtaining truth; the status of those charged with saying what counts as true. "Truth"
+  here is "the ensemble of rules according to which true and false are separated and specific effects of power
+  attached to the true", not the set of true things, and it is bound in a circle with the power that produces it
+  (Foucault, "The political function of the intellectual", *Radical Philosophy* 17, 1977, 13–14). **It is not**
+  the government, a group who agree, a creed, ideology, propaganda, a narrative or a score, and it is not an
+  actor: people and institutions charge, find and proclaim UNDER it. Changing minds does not change it; changing
+  how truth is produced and tested does. The traits he gives of modern societies' truth (science, universities,
+  media) are not Valoria's. **The game's rulings go further:** several regimes contend inside one era, a faction
+  can hold one, and people are subjected and subjectified through it. **Before using the term, check** that the
+  sentence is about what can count as true, how that is tested and who may say, not about who believes what.
 - **ID systems.** `PP-NNN` patches (`registers/patch_register_active.yaml`), `ED-NNN` editorial items
   (`registers/editorial_ledger.jsonl`), `LB-NN` workplan lane-blocks.
   `references/id_reservations.yaml` is the allocation source of truth — read `next_free`, allocate, bump,

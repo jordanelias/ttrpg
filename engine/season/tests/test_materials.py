@@ -11,7 +11,7 @@ from ..boot.realm import VENUES, build_realm
 from ..loop.driver import SeasonDriver, mint_token
 from ..data.matrix import WriteClass
 from ..queries import world_q
-from ..state.carriers import Act, Tenure
+from ..state.carriers import Act, Event, Tenure
 from .test_works_founding import plant_band
 
 pytestmark = pytest.mark.flat_fold
@@ -52,3 +52,25 @@ def test_a_territory_without_iron_builds_by_an_open_road_and_not_when_it_is_cut(
     assert ("set_s_001", "lacks:iron") in why                                                       # the refusal says which material
     assert _build_smithy(monkeypatch, "S-007", ("terr_T17",))[:2] == (["site.built"], True)              # CONTROL: iron at home asks no road
     assert _build_smithy(monkeypatch, "S-001", ("terr_T17",), kept="S-007")[:2] == (["build.refused"], False)    # iron is asked where the smithy goes up, not where the works is kept
+
+
+def test_a_town_reads_each_need_as_a_level_and_a_shortage_names_its_cause_off_the_world(monkeypatch):
+    """v19 TRADE (ED-SE-0107): surplus, enough or short for food, salt, wood and iron, the cause one the world holds. A war on the iron's territory turns `enough` into `short`, saying the road."""
+    w = build_realm(0)
+    before = world_q.town_reading(w, "set_s_001")
+    assert set(before) == {"grain", "salt", "wood", "iron"} and before["iron"] == ("enough", "")
+    assert all((level == "short") == bool(why) for level, why in before.values())
+    monkeypatch.setattr(world_q, "_war_territories", lambda _w, _kinds: {"terr_T17"})
+    assert world_q.town_reading(w, "set_s_001")["iron"] == ("short", "no iron here, and no open road to any")
+    monkeypatch.undo()
+    # every cause past the road, the works and the harvest is read off the log: a levy on the town names itself
+    monkeypatch.setattr(world_q, "demanded", lambda _w, _r, *a: {"grain": 10, "salt": 5})
+    monkeypatch.setattr(world_q, "delivered", lambda _w, _r, *a: {"grain": 0, "salt": 0})
+    monkeypatch.setattr(world_q, "hunger_cause", lambda *a: None)      # the road and the harvest are `hunger_cause`'s, tested with it
+    w = build_realm(0)
+    levy = w.acts.append(Act(id="lv", actor=MASTER, verb="requisition", payload={"subject": "set_s_001", "kind": "grain", "amount": 1}))
+    w.log.append(Event("e_lv", "requisition.taken", [], [levy.id], w.tick))
+    for s in w.sites.values():
+        s.condition = w.fixtures.get("condition_scale")
+    assert world_q.town_reading(w, "set_s_001")["grain"] == ("short", "it was levied")
+    assert world_q.town_reading(w, "set_s_001")["salt"][1] != "it was levied", "a grain levy explains no salt shortage"
