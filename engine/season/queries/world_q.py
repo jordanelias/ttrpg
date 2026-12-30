@@ -54,7 +54,7 @@ from ..data.rosters import (FAITH_CREEDS, cohort_sides, MATERIALS, territory_id_
     FACTION_CREED, faction_prop_id, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
-    roster, roster_map, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, STRAWS, COVERT_KINDS,
+    roster, roster_map, CONSENT_RUNG_KINDS, factions_compatible, SERVES, OCCASION_ANSWERS, STRAWS, COVERT_KINDS,
     task_share, NEWCOMER_PREFIX,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
@@ -6036,7 +6036,11 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             return r._replace(shut=True)
         # v19 DEPUTIES: NO TOWN IS OFFERED TO ONE BARRED FROM IT, NOR TO ONE WHO ALREADY SITS AS LORD OF A TOWN. [ASSUMPTION: world-read, as `governors_named` reads what a seat may truly do]
         off = w.offices.get(payload.get("subject")) if verb == "confer" and isinstance(payload, dict) else None
-        if off is not None and lord_seat(w, off) and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or (to != p.id and holds_a_town(w, to))):      # one may always take their own town back
+        if off is not None and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or sits_for_a_rival(w, to, off)      # nor any seat to one barred or sworn to a rival's post
+                                or (lord_seat(w, off) and to != p.id and holds_a_town(w, to))):      # one may always take their own town back
+            return r._replace(shut=True)
+        sworn = w.offices.get(payload.get("subject")) if verb == "oblige" and isinstance(payload, dict) else None
+        if sworn is not None and stands_over(w, p.id, sworn):      # no oath is offered to one the swearer's own seat already stands over
             return r._replace(shut=True)
         # v17 M.D9 (X8), NEWS (v19): who holds an office above the speaker's is reached only as a caller. `utter` addresses nobody: whom it is of is not spoken to.
         if r.form != SMALL or not (VERB_TABLE[verb].counterparty or VERB_TABLE[verb].how == "person"):
@@ -7435,6 +7439,23 @@ def vacancies(w: World, p: Person) -> tuple:
         if off is not None and lord_seat(w, off) and (here is None or off.rung not in ancestry(w, here)) and any(s != t.object and may_fill(w, p.id, s, off) for s in seats):
             out.append(t.object)
     return tuple(out)
+
+
+def sits_for_a_rival(w: World, person: str, off) -> bool:
+    """DOES `person` HOLD A POST OF A HOUSE THAT `off`'s IS NOT ONE WITH (ED-FA-0117: whoever holds a post for another house lays it down first)? Two posts of one house may stand, as may those of
+    houses one may belong to together (`factions_compatible`) or where one serves the other (`factions.serves`). A post of no house bars nothing."""
+    if not off.faction or person not in w.persons:
+        return False
+    theirs = (w.offices[t.object].faction for t in w.seat_holds(person) if t.object in w.offices and t.object != off.id)
+    return any(f and not factions_compatible(f, off.faction) and SERVES.get(f) != off.faction and SERVES.get(off.faction) != f for f in theirs)
+
+
+def stands_over(w: World, person: str, off) -> bool:
+    """DOES A SEAT `person` HOLDS ALREADY STAND OVER `off`: does `off`'s ground lie inside theirs, and below it?"""
+    if not off.rung:
+        return False
+    return any(s.rung and s.rung != off.rung and off.rung in descendants(w, s.rung)
+               for s in (w.offices[t.object] for t in w.seat_holds(person) if t.object in w.offices))
 
 
 def peace_offered(w: World, p: Person) -> tuple:

@@ -122,6 +122,10 @@ lanes:
         behaviour: >-
           what a person has weighs against another house's offer, and a second post ranks below somebody raised for this one;
           a house is joined by asking somebody who may admit, and a person raised to an empty post thinks well of whoever raised them; a post left empty is told to whoever may fill it (`tests/test_v19_joining.py`)
+      - batch: v19 JOINING, the premise-check faults (2026-12-30)
+        added: 1
+        behaviour: >-
+          no post is given to one holding a rival house's, and a lord swears to nobody their own seat stands over (`tests/test_v19_joining.py`)
       - batch: a store is sent from the seat (2026-12-28)
         added: 1
         behaviour: >-

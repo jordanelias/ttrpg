@@ -144,3 +144,17 @@ def test_what_a_person_has_weighs_against_an_offer_and_a_second_post_loses_to_a_
     p = w.persons[king]
     fit = lambda to: fit_term(p, SimpleNamespace(verb="confer", subject="off_spymaster", operands={"to": to}), fx, deliberation_memo(p, fx))
     assert fit(king) < fit("p_of_off_spymaster"), "who holds a post already beats a stranger to a second"
+
+
+def test_no_post_crosses_to_a_rivals_man_and_no_oath_goes_downward():
+    """ED-FA-0117 holds for an appointment as for a joining; and a great lord swears to nobody their own seat stands over."""
+    w = build_realm(0)
+    SeasonDriver(w)
+    holder = lambda o: world_q.hold_force(w, o).subject
+    duke = holder("off_duke_varfell")
+    crown_post = w.offices["off_guard_captain"]
+    assert world_q.sits_for_a_rival(w, duke, crown_post)                 # a Varfell post, and a Crown one asked
+    assert not world_q.sits_for_a_rival(w, duke, w.offices["off_lord_terr_T4"])      # two posts of one house may stand
+    under = next(w.offices[o] for o in sorted(w.offices) if o.startswith("off_lord_terr_") and w.offices[o].faction == "Varfell")
+    assert world_q.stands_over(w, duke, under)
+    assert not world_q.stands_over(w, holder(under.id), w.offices["off_duke_varfell"])

@@ -33,6 +33,7 @@ from ..queries.world_q import confirming_resolutions
 from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate, asked again by `_eff_succeed`
 from ..queries.world_q import WorldReader         # v17 COURTS/2: the one reading of `with`, asked by `_req_interrogate`
 from ..queries.world_q import waiting_matters     # v19 COURT: what `_req_convene` asks
+from ..queries.world_q import sits_for_a_rival, stands_over      # ED-FA-0117 on an appointment; no oath downward
 from ..data.rosters import CASUS_GROUNDS     # the trace's list of the grounds asked; which holds is `casus_ground`'s
 from ..state.carriers import Office, operand_of, subject_of
 from ..trace_log import TRACE
@@ -190,7 +191,7 @@ def _req_confer(w: "World", a: "Act") -> Answer:
     # B21.61 (`16_PESSIMIST_FA_B` edit 2, A-105): NO SELF-CONFERRAL ACROSS CHAINS OF SEATS. A conferrer seating HIMSELF on a seat of another
     # faction than the seat he exercises is refused (`Office.faction`, the resolved faction); inside one chain it is admitted as before, and a
     # conferral on another person across chains is priced, not refused (`rosters.yaml: obstacle_terms`' `cross_chain`).
-    if conferee == a.actor and across_chains(w, a.via, obj):
+    if sits_for_a_rival(w, conferee, off) or (conferee == a.actor and across_chains(w, a.via, obj)):      # ED-FA-0117 holds for an appointment as for a joining
         return _refuse_at("self_across_chains", f"{a.actor} via {a.via!r} on {obj!r}",
                           "a confer on himself of a seat of another chain of seats")
     if waits_on_claim(w, off):
@@ -624,8 +625,8 @@ def _req_oblige(w: "World", a: "Act") -> Answer:
         # 2. ARCH F.17: the seat's `binds` admits the joiner
         return _refuse_at("binds", f"{a.actor} on {seat!r}")
     mine = [t for t in w.tenures if t.subject == a.actor and t.object == seat and t.live]
-    if any(t.kind == "hold" for t in mine):
-        # 3. the occupant is not his own seat's obligee
+    if any(t.kind == "hold" for t in mine) or stands_over(w, a.actor, off):
+        # 3. the occupant is not his own seat's obligee, nor is one whose own seat already stands over it (a great lord swears to none of his underlings)
         return _refuse_at("own_seat", f"{a.actor} on {seat!r}")
     if any(t.sworn for t in mine):
         # 4. one oath per (person, seat). B28.03: an obedience to the seat's writ (`Tenure.obeyed`) is no oath and does not bar his swearing one. v19 SENTENCE (CRT-113): NOR IS A SENTENCE A JOB: an edge a

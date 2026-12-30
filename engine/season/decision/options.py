@@ -38,7 +38,7 @@ from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
     NEED_PREDICATE, SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
-from ..data.rosters import (
+from ..data.rosters import (COHORT_PREFIX, 
     AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT, NEWCOMER_PREFIX, PERSON_DEMANDED,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
@@ -2421,9 +2421,12 @@ def _war_other_side(o: _Offer, subject, to) -> bool:
 
 def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
     """HOMAGE IS OFFERED to someone who stands lower and holds no seat of the maker's faction. v19 AGREEMENTS: NOR ON A HOUSE TO SOMEONE THE MAKER'S OWN LEDGER GIVES ANOTHER
-    (`faction_named`: joining takes an admission, which homage is not), and only by one of the house -- without the maker's own word the paper is never in force."""
-    if subject in FACTION_BY_PROP and (faction_named(o.p.ledger, to) not in (None, subject)
-                                       or not any(t.kind == "commit" and t.live and t.object == subject for t in o.p.tenures)):
+    (`faction_named`: joining takes an admission, which homage is not), and only by one of the house -- without the maker's own word the paper is never in force.
+    HOMAGE IS A PERSON'S, ON THE MAKER'S HOUSE: what a vassal owes and is owed is to it, so no other matter is its terms, and no company swears."""
+    if (subject not in FACTION_BY_PROP or faction_named(o.p.ledger, to) not in (None, subject)
+            or not any(t.kind == "commit" and t.live and t.object == subject for t in o.p.tenures)):
+        return False
+    if to is not None and to.startswith(COHORT_PREFIX):
         return False
     return to is not None and to not in o.ours and named_station(o.p.ledger, to) < own_station(o.p)
 
