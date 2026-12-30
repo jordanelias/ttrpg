@@ -496,7 +496,11 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
     # v19 JOINING: WHO ALREADY HOLDS A POST DOES NOT BEAT A STRANGER FOR A SECOND (the coordinator, 2026-12-30): ranked below one; somebody known and without a post may still beat one.
     if to.startswith(NEWCOMER_PREFIX) or not _holds_a_post(p, to, c.subject):
         return value
-    return min(value, STRANGER_STANDING) - VALENCE_STEP
+    return min(value, 0.0) - _BEHIND_A_STRANGER     # below a stranger and no lower, so the post is still offered to them where nobody else takes it
+
+
+#: v19 JOINING: how far behind a stranger somebody with a post stands for a second: enough to order them, too little to stop the offer.
+_BEHIND_A_STRANGER = 0.001
 
 
 def _holds_a_post(p: Person, who: str, besides: str) -> bool:
