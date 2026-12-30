@@ -1836,26 +1836,16 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         _index_anchor(w, anchors, sid, rid)
         w.add_tenure(Tenure(f"t_{rid}_in", rid, settlement_rung_id(town) if town else territory_rung_id(s["territory"]), "contain", 0))
 
-    # -- THE FOREIGN FACTIONS' PLACES (v9 IN-36; `foreign=True` only) ----------------------------------
-    # A ROOT territory with no `contain` edge into `r_valoria` -- T16's own shape (above), so it is outside
-    # `descendants(realm)`, outside `endings_reached`'s victory selector (every territory under a `realm` rung)
-    # and outside `census`'s `uncontrolled_in_realm`. It is a `territory`, NEVER a `realm`: a foreign realm rung
-    # would join both of those silently. THAT ABSENCE IS THE BORDER; crossing it is a `march`'s arrival leg
-    # (`loop/effects_migration.py::_relocate`), not a path authored here. One settlement under the root is where
-    # the faction's persons live. No quarter, building, site or garrison: nothing here is marched on, and the
-    # persons are named individuals who do not eat from a larder (`ED-IN-0255`).
+    # -- THE PLACE BEYOND THE BORDER (v9 IN-36; `foreign=True` only) ------------------------------------
+    # A ROOT `territory` with no `contain` edge into `r_valoria` (T16's shape, above), so it is outside `descendants(realm)`, `endings_reached`'s
+    # victory selector and `census`'s `uncontrolled_in_realm`. ED-IN-0609: no settlement, no hold, no Site; the faction's persons stand in it, and
+    # `world_q.beyond_border` is what keeps it from being marched on or held.
     foreign_home: dict = {}
     for fac_name, place in sorted((FOREIGN_CAST if foreign else {}).items()):
-        trid, srid = territory_rung_id(place["territory"]["code"]), settlement_rung_id(place['settlement']['code'])
+        trid = territory_rung_id(place["territory"]["code"])
         w.rungs[trid] = Rung(trid, "territory")
         _index_anchor(w, anchors, place["territory"]["code"], trid)
-        w.rungs[srid] = Rung(srid, "settlement")
-        _index_anchor(w, anchors, place["settlement"]["code"], srid)
-        w.add_tenure(Tenure(f"t_{srid}_in", srid, trid, "contain", 0))
-        # B12b.20: the settlement entry's optional `stores:` is the foreign rung's builder seed (shipped absent: no write, no hash move).
-        if place["settlement"].get("stores"):
-            w.rungs[srid].stores = dict(place["settlement"]["stores"])
-        foreign_home[fac_name] = (trid, srid)
+        foreign_home[fac_name] = trid
     # A faction named in `foreign_cast` that this world did not build does not exist in it: no Proposition, no
     # member, no seat, no goal. `absent` is that set, and every site below that reads `FACTIONS` filters by it.
     absent = frozenset(FOREIGN_CAST) - frozenset(foreign_home)
@@ -2016,14 +2006,14 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         if home is None:
             home = commons[n_common % len(commons)][1]
             n_common += 1
-        # v9 IN-36: a person of a faction this world seated FOREIGN lives at that faction's settlement, over
+        # v9 IN-36: a person of a faction this world seated FOREIGN lives in that faction's place, over
         # `npcs.yaml`'s home (the roster's home is the realm's derivation, which seats NPC-011 at Lowenskyst's
         # barracks and the two others in Feldmark's commons -- the empire's persons are not in the realm).
         # `foreign_home` is empty unless `foreign=True`, so the control arm reads no faction here.
         if foreign_home:
             fac_here = cast.faction_of(cast.row(cid) or {})[0]
             if fac_here in foreign_home:
-                home = foreign_home[fac_here][1]
+                home = foreign_home[fac_here]
         # They LIVE where they are -- the `reside` edge a `move` leaves behind and
         # only a `migrate` re-homes (`loop/effects.py::_eff_migrate`); `place_person` mints it beside the
         # first `contain`, so `world_q.residence_of` reads one edge and never falls back.
@@ -2258,13 +2248,6 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
             unheld_for_want_of_a_head.append((territory_rung_id(tid), held_by))
             continue
         w.add_tenure(Tenure(f"t_hold_{territory_rung_id(tid)}", lead_pid, territory_rung_id(tid), "hold", 0))
-    # v9 IN-36: and a foreign faction holds its own root territory, by its head -- the same `hold` a realm
-    # territory's holder has, so `holder_faction_of` reads the empire's settlement as the empire's (a `march`
-    # INTO it is opposed, and a seat there can `seize` what it holds). No head, no hold: the silence shows.
-    for fac_name, (trid, _srid) in sorted(foreign_home.items()):
-        lead_cid = cast.faction_leader(fac_name)
-        if lead_cid and f"p_{_slug(lead_cid)}" in w.persons:
-            w.add_tenure(Tenure(f"t_hold_{trid}", f"p_{_slug(lead_cid)}", trid, "hold", 0))
     # Reported by `census`, never read by the loop.
     w._unheld_for_want_of_a_head = unheld_for_want_of_a_head
 

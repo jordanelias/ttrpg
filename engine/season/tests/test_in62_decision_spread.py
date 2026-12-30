@@ -243,7 +243,7 @@ def season_pairs():
 
     def order_spy(ranked, score, p, fx, draw):
         by_id = dict(pending)
-        pending.clear()
+        pending[:] = [x for x in pending if x[0] not in {id(c) for c in ranked}]        # what a line of theirs struck is ordered apart from the rest (ED-IN-0606 D), so a deliberation orders twice
         for c in ranked:
             pairs.append((score(c), by_id[id(c)]))
         return real_order(ranked, score, p, fx, draw)

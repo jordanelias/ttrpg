@@ -669,7 +669,7 @@ DEFAULT_FIXTURES = Fixtures(
     # WANTS: WHAT A PERSON'S OWN WANT IS WORTH to an act toward whom or what it is about, on the occasion ladder (`decision/choose.py::want_term`): above the
     # call of office, below a wrong just done to them. No document gives the number. Swept 0 (control) / 1.5 (SHIPPED) / 4.5.
     # [ASSUMPTION; Jordan to correct: the card `### WANTS` gives the order alone]
-    want_steps=1.5,                   # `H-2421`
+    want_steps=1.5,                   # `H-2421` # [CALIBRATED-DEBT: H-2421, no document gives the number; Jordan to correct]
     # ⚠ `W8` / `H-11`. #353 §10.4 makes `MatterKind` open and V2 gives the draw's SHAPE -- *from
     # the containing rung's stores, scaled by weight* -- and no weights. Registry row, not literal.
     subsistence_weight=SUBSISTENCE_WEIGHTS,
@@ -2297,6 +2297,10 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: betrayal_band None, duty_weight 0.0]
     # [JUSTIFIED: engine/season/hole_register.yaml H-635 -- the floor of the band, 2.0, is the design's ("more than his build-time state can carry"); injected and swept None / 2.0 / 3.0 / +inf]
     betrayal_band=2.0,                # `H-635`, swept None (control, revert) / 2.0 (the floor, SHIPPED) / 3.0 / +inf (total)
+    # v19 small offices (ED-IN-0335 (2), "still its head"): THE HIGHER BAR FOR ONE'S OWN HEAD. A grievance that lifts the duty toward a fellow officer does not yet lift it toward whoever the holder's ledger names on
+    # the faction's head seat. [ASSUMPTION; medium; Jordan to correct; revert: `None`, one bar for every officer.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-635 -- a point of that row's sweep of the band]
+    betrayal_band_head=3.0,
     # [JUSTIFIED: v19 DUELS, ED-SC-0106 (a duel to blood needs a serious wrong); the line is the coordinator's from a reading in play, Jordan to correct]. Not `betrayal_band`: that is what
     # breaks a duty to one's own side, more than a grudge and a rival creed can carry; this is what a person may be bled for. Read against the single worst unanswered wrong, unfaded (`person_q.serious_wrong`): only a death or a wound to oneself or kin is serious, whatever else weighs as much.
     serious_wrong=1.5,                # [JUSTIFIED: ED-SC-0106 -- the line above, Jordan to correct]

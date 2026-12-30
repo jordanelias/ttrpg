@@ -17,6 +17,7 @@ from engine.season.data.verbs import VERB_TABLE
 from engine.season.decision import choose as CH
 from engine.season.data.matrix import WriteClass
 from engine.season.loop.driver import SeasonDriver, mint_token
+from engine.season.queries import person_q as PQ
 from engine.season.queries import world_q as Q
 from engine.season.state.carriers import Act, Candidate, Claim, Tenure
 
@@ -24,6 +25,7 @@ from ._gov_fixtures import see as _saw
 from .test_in53_vacancy_need import _formed
 
 PLOTTER, TARGET, TARGET_SEAT, MAN, OTHER = "p_npc_052", "p_npc_071", "off_legal_advisor_hm", "p_npc_002", "p_npc_005"
+UNASKED = "p_npc_036"      # one more the plotter could ask
 DUCHESS = "p_npc_050"      # the Duke of Varfell's built-in grudge; nobody living may strip her post, so v19 MOTION offers no plot against her
 
 
@@ -211,15 +213,24 @@ def test_a_plotter_is_never_offered_his_target_as_a_backer(monkeypatch):
 
 
 def test_one_who_turned_a_plot_down_is_not_asked_into_it_again():
-    """ED-IN-0606: once the invited person has said no, the plotter, who holds that no in their own ledger, is not offered them again. The control: the same plotter, before the no, is."""
+    """ED-IN-0606: once the invited person has said no, the plotter, who holds that no in their own ledger, is not offered them again for that plot, and is still offered another they have not asked. The
+    control: the same plotter, before the no, is offered both. A no given before their present plot began binds nobody."""
     def asked(w):
         return {c.operands.get("to") for q in Q.questions_for(w, w.persons[PLOTTER]) for c in _formed(w, PLOTTER, q) if c.verb == "conspire"}
     for n in range(40):
         w = _laid()
-        _saw(w, PLOTTER, MAN, w.tick)
+        for who in (MAN, UNASKED):
+            _saw(w, PLOTTER, who, w.tick)
         d, out = _conspire(w, f"a_rec_{n}")
         if out[0].kind == "plot.declined":
             break
-    assert out[0].kind == "plot.declined" and MAN in asked(w), "control failed -- no refusal, or they were not offered to begin with"
+    assert out[0].kind == "plot.declined" and {MAN, UNASKED} <= asked(w), "control failed -- no refusal, or they were not offered to begin with"
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
-    assert MAN not in asked(w)
+    assert MAN not in (now := asked(w)) and UNASKED in now
+    p = w.persons[PLOTTER]
+    plot = next(t for t in p.tenures if t.kind == "commit" and t.live and t.object == Q.plot_held(w, p).id)
+    assert PQ.turned_down(p, ("plot.declined",)) == {MAN}
+    plot.since = w.tick + 1
+    assert PQ.turned_down(p, ("plot.declined",)) == frozenset()          # their present plot began after it
+    plot.since, plot.until = w.tick, w.tick + 1
+    assert PQ.turned_down(p, ("plot.declined",)) == frozenset()          # the plot it answered has ended

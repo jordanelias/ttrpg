@@ -62,6 +62,19 @@ def test_war_on_ones_own_town_is_shunned_unless_it_saves_the_town_and_surrender_
         assert _stance(w, _saw(duchess, (duke, "siege.pressed", town)), verb, town) > 0          # to march on a town another power besieges is to relieve it
         assert _stance(w, _saw(duchess, (officer, "siege.pressed", town)), verb, town) < 0
     assert _stance(w, _saw(duchess, (duke, "siege.pressed", town)), "surrender", town) < 0
+    assert _stance(w, _saw(duchess, (duke, "siege.pressed", "terr_T17")), "march", town) > 0          # laid on the land they hold the town by, and named so
+    assert _stance(w, _saw(duchess, (duke, "siege.pressed", "terr_T10")), "march", town) < 0          # another land of theirs is not this town
+    long_ago = _saw(duchess, (duke, "siege.pressed", town))
+    long_ago.ledger.append(Claim("c_late", duchess.id, duke, "duel.fought", True, w.fixtures.get("estimate_window_seasons"), "firsthand", 100, "own"))
+    assert _stance(w, long_ago, "march", town) < 0          # a siege out of memory's window calls nobody to its relief
+
+
+def test_a_town_of_ones_own_that_was_taken_is_marched_on_to_win_it_back(realm):
+    w, by = realm
+    kolbrun, duke, home = by["Kolbrun Thale"], by["Magnus Vaynard"].id, "set_s_014"
+    told = copy.copy(kolbrun)
+    told.ledger = [*kolbrun.ledger, Claim("c_fell", kolbrun.id, home, "town.taken", duke, 0, "firsthand", 100, "own")]
+    assert _stance(w, told, "march", home) > 0 > _stance(w, kolbrun, "march", home)
 
 
 def test_love_of_ones_town_is_a_weight_and_no_bar_to_marching_on_it(realm):

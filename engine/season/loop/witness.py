@@ -27,7 +27,7 @@ from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
@@ -1630,7 +1630,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 _origin = _held.chain[0] if _held.chain else _act.actor
                 if not any(c.subject == _held.subject and c.predicate == _held.predicate
                            and c.value == _told_val and c.touched == _held.touched
-                           and (not c.chain or c.chain[0] == _origin) for c in p.ledger):
+                           and (not c.chain or c.chain[0] == _origin)
+                           and not (c.predicate in BESIEGED_KINDS and c.when < w.tick) for c in p.ledger):      # an old siege's word does not stand for a new one
                     # ⚠ NO SECOND DEDUP SET HERE: `World.write` applies synchronously
                     # (`world.py:408`), so a deposit made earlier in this barrier is ALREADY in
                     # `p.ledger` and the exact-triple guard above catches it. A set mirroring

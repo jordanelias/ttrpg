@@ -201,6 +201,7 @@ def test_one_claim_opens_every_vacant_seat_that_names_the_title_and_closes_the_t
     kinds = _act(w, d, heir, "succeed", "both", subject=THRONE)
     assert "succession.refused" not in kinds, kinds
     assert _holder(w, THRONE) == heir and _holder(w, DUCHY) == heir, "one claim did not open both seats"
+    assert _holder(w, "off_lord_terr_T1") == heir, "v19 DEPUTIES: the dead King's own town did not go with the claim"
     assert not _live_hold(w, heir, TITLE), "the title was not closed by the claim"
     opened = [t for t in w.tenures if t.kind == "hold" and t.subject == heir and t.since == w.tick
               and t.object in (THRONE, DUCHY)]
@@ -545,7 +546,7 @@ def _at_failure(monkeypatch):
 
 def test_a_landed_claim_leaves_the_other_title_holders_a_grudge(seat_at_success):
     """B32.33 (v14 D-26; c_succ BS-6 (a)): the throne vacated, the heir's claim lands; every OTHER living holder of a `successions` title of the
-    throne holds one grudge row `(heir, -1.0, field_grudge_weight)` and his regard of the heir is below 0. CONTROL: before the claim nobody holds
+    throne holds one grudge row `(heir, -1.0, field_grudge_weight)` and his regard of the heir, less what kinship holds up, is below 0. CONTROL: before the claim nobody holds
     one; the King (alive, titleless once he released) and every untitled seat-holder get none; the winner none on himself."""
     w, d, king, heir = _realm()
     _vacate_by_release(w, d, king)
