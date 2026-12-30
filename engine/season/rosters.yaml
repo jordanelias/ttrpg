@@ -5795,6 +5795,8 @@ rosters:
     # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his granting `dispatch` may order, where his own ledger holds a place in that seat's purview in need
     # (`queries/world_q.py::errands`); `dispatch`'s `subject` is the man. [ASSUMPTION; Jordan to correct; revert: delete this row and the `errand` term.]
     errand:      {answered_by: [dispatch]}
+    # v19 (Jordan's holder trade): a market he has heard of answers `exchange`; the Candidate forms only where his own store is short and that one has spare (`options._trade`). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    market:      {answered_by: [exchange], slot: to}
     # R08.in/1 (S-R08.02, S-R08.03, B51.17; ED-IN-0482): each row is `[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`.
     # `faction_seat`: the seats he was told of that belong to a faction he is in (`world_q.faction_seats`); `oblige` FORMS only on these (`narrows: true`), not on every seat his ledger names (H-493).
     faction_seat: {answered_by: [oblige], narrows: true, steps: 0}   # steps 0: the row narrows `oblige` and adds no worth to it (the slate repair must not lift the verb it thins)

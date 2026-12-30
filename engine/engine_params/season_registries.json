@@ -8970,6 +8970,12 @@
               "dispatch"
             ]
           },
+          "market": {
+            "answered_by": [
+              "exchange"
+            ],
+            "slot": "to"
+          },
           "faction_seat": {
             "answered_by": [
               "oblige"
