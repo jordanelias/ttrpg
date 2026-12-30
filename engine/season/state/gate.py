@@ -911,6 +911,11 @@ def lord_seat(w: "World", off: Office) -> bool:
     return off.post == "Lord" and off.rung in w.rungs and w.rungs[off.rung].kind == "territory"
 
 
+def holds_a_town(w: "World", pid: Optional[str]) -> bool:
+    """DOES `pid` ALREADY SIT AS THE LORD OF A TOWN? v19 DEPUTIES: such a person is given no other town's seat to keep."""
+    return any(t.kind == "hold" and t.live and t.subject == pid and t.object in w.offices and lord_seat(w, w.offices[t.object]) for t in w.tenures)
+
+
 def carried_seats(w: "World", dead: str) -> tuple:
     """v19 DEPUTIES: THE LORD SEATS THAT GO WITH `dead`'s HEAD SEAT: those they died holding, still empty. A seat they had handed to a deputy is the deputy's and goes nowhere.
     [ASSUMPTION; medium; Jordan to correct]"""

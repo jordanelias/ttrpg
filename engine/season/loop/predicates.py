@@ -44,7 +44,7 @@ from ..trace_log import TRACE
 # `has_conferral_basis` still reaches both preconditions that call it by that name.
 from ..state.gate import (  # noqa: F401 -- `REVOCATION_RULES`, `in_holdings`, `seated_on_the_rung_above` re-exported
     CONCURRED_BASES, CONFIRMED_BASES, REVOCATION_RULES, across_chains, has_conferral_basis, has_filler, has_revocation_disposal, in_holdings,
-    may_claim, may_fill, may_revoke, waits_on_claim, may_sit, may_wage, purview_reaches, seat_hold, seated_on_the_rung_above, scope_reaches)
+    may_claim, may_fill, may_revoke, waits_on_claim, holds_a_town, lord_seat, may_sit, may_wage, purview_reaches, seat_hold, seated_on_the_rung_above, scope_reaches)
 
 
 # A `requires:` predicate. The table states preconditions in PROSE, which the fold cannot read --
@@ -213,6 +213,8 @@ def _req_confer(w: "World", a: "Act") -> Answer:
     # H-133 (B21b.23): EVERY live holder of the seat, the set `_eff_confer` closes (a seat has one live `hold` in every built world, so for one holder this reads
     # as before; the refusal names the holder it refused on).
     holders = [t.subject for t in tenures if t.kind == "hold" and t.object == obj and t.live]
+    if a.actor in holders and conferee != a.actor and lord_seat(w, off) and holds_a_town(w, conferee):
+        return _refuse_at("held", f"{a.actor} to {conferee!r} on {obj!r}", "a hand-over to one who already sits as lord of a town")      # v19 DEPUTIES
     if not holders or conferee in holders:
         # B-I close, Phase 3 F1: conferring a seat on its own holder changes nothing but closes and
         # reopens his edge

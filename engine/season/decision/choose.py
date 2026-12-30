@@ -1644,7 +1644,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 continue                      # v19 small offices: of his own motion he offers no post to one in arms against his house; a player may name them
             if to == p.id and any(t.kind == "hold" and t.live and t.object == c.subject for t in p.tenures):
                 continue                      # v19 DEPUTIES: handing a seat they hold to themselves is nothing
-        if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
+        town_to = (c.operands or {}).get("to") if leans is not None and c.verb in SEAT_CONTESTS and SEAT_ROW_BY_ID.get(c.subject, {}).get("post") == "Lord" else None
+        if (chance is not None and chance in packed) or (town_to and ("town", town_to) in packed) or allow.done(c.verb, payload, seat):      # v19 DEPUTIES: one town to one person
             continue
         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
         if r.shut:          # v19 COURT: not to be done this stretch (`world_q.reach_query`)
@@ -1683,6 +1684,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             day += longer
             held += longer if held >= sc.at else 0
             packed.add(chance)
+            if town_to:
+                packed.add(("town", town_to))
             continue
         spend = spends_form(r.form, c.verb)
         if spend in left and left[spend] <= 0 or r.calls and left[MET] <= 0:
@@ -1714,6 +1717,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         day, held = free, holds
         scenes.append(sc)
         packed.add(chance)
+        if town_to:
+            packed.add(("town", town_to))
         if r.form == REPLY:
             answered.add((r.other, c.subject))
         if spend in left:

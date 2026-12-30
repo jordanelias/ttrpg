@@ -38,8 +38,11 @@ def test_a_dead_commanders_army_goes_to_whoever_is_given_the_post():
 def test_a_duke_hands_a_town_to_a_deputy_and_takes_it_back():
     """game-state (DEPUTIES). A holder passes on the lord seat they hold themselves; the duchy seat stays theirs; the same seat takes it back."""
     w = build_realm(0)
-    duke, deputy, seat = "p_npc_050", "p_npc_071", "off_lord_terr_T8"
-    assert world_q.hold_force(w, seat).subject == duke
+    duke, deputy, seat = "p_npc_050", "p_npc_008", "off_lord_terr_T8"
+    assert world_q.hold_force(w, seat).subject == duke and not gate.holds_a_town(w, deputy)
+    w.log.extend(SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [Act("dep_second", duke, "confer", payload={"subject": seat, "to": "p_npc_071"}, via="off_duchess_hafenmark")],
+                                         contest_max_depth=w.fixtures.get("contest_max_depth")))
+    assert world_q.hold_force(w, seat).subject == duke, "one who already sits as lord of a town was handed another"
     for verb, payload in (("confer", {"subject": seat, "to": deputy}), ("revoke", {"subject": seat})):
         for x in range(8):                       # both are drawn
             if (world_q.hold_force(w, seat) is None) == (verb == "revoke") and (verb == "revoke" or world_q.hold_force(w, seat).subject == deputy):
