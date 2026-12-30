@@ -739,7 +739,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 if duty is None:
                     duty = officers_named(p, office_factions(p))
                 binds = duty.get(subject)
-                if binds and not (verb in FILING_VERBS and subject in brought) and not _betrays(p, subject, fx, band, lifted):      # ED-SC-0105: whoever brought the case may speak for it, at that sitting
+                bar = band
+                if binds and (head := fx.get("betrayal_band_head")) is not None and any(subject in holders_named(p.ledger, HEAD_SEAT[f]) for f in binds if f in HEAD_SEAT):
+                    bar = max(band, head)
+                if binds and not (verb in FILING_VERBS and subject in brought) and not _betrays(p, subject, fx, bar, lifted):      # ED-SC-0105: whoever brought the case may speak for it, at that sitting
                     if row.referent_class == PARTY_CLASS and subject in tried:      # ED-SC-0105: judging a case brought before them is the office's own duty, through a seat that may hear it
                         duty_seats, relied = tuple(st for st in seats if (subject, st) in hearings), True
                     else:
