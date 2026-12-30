@@ -293,6 +293,13 @@ rows:
     by:      "B10.58 (A-108, `IS-B2-CHAR-07`): `{axis: float}` over `rosters.yaml: manner_offset_axes`, each within `+-Fixtures.manner_offset_bound`, seated at world build from the cast row's `manner:` (`data/cast.py::manner_offset_of`, `boot/realm.py::build_realm`) and written NOWHERE in play: no step, so the gate refuses any write (`traits`' shape). Empty where unauthored. Read once, by `queries/person_q.py::projected_axes`"
     emits:   "—"
   - kind:    "Person"
+    field:   "lines"
+    steps:   []
+    class:   "—"
+    social:  "n/a"
+    by:      "`ED-IN-0606` D: a tuple of `verb_table.yaml` verbs the person will not do, seated at world build from their `npcs.yaml` row's `lines:` (`boot/realm.py::_authored_lines`) and written NOWHERE in play: no step, so the gate refuses any write (`traits`' shape). Empty where unauthored. Read by `decision/choose.py::strike_scruples`"
+    emits:   "—"
+  - kind:    "Person"
     field:   "conviction"
     steps:   [RES, ENC]
     class:   "ACTS"

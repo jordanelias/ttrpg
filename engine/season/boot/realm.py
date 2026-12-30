@@ -26,15 +26,15 @@ from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
 from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
-from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_province, governing_hold,
+from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (COHORT_PREFIX, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (COHORT_PREFIX, SCRUPLE_OVERRIDDEN, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
-                            remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
-from ..data.geography import geography, place_rungs, ruins, town_of
+                            remit_or_default, roster as site_roster, settlement_rung_id, slug, province_rung_id, territory_rung_id, title_domain)
+from ..data.geography import area_of, geography, place_rungs, provinces, ruins, territories, town_of
 from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
 from ..loop.effects_information import _addressed
@@ -346,13 +346,12 @@ _slug = slug  # an id fragment, `data/rosters.py::slug`'s: one owner, since `set
 # `offices.yaml` never spells a rung id, so a `build_realm` rename cannot rot the file (`CLAUDE.md`
 # §5's hand-transcription hazard, one layer earlier). A seat's `rung:` is a FORM -- a one-entry
 # mapping `{<rung kind>: <key>}` -- and there is ONE resolver over all of them. The forms in use are
-#     {realm: true} · {duchy: "<faction>"} · {territory: "<code>"} · {settlement: "<code>"}
+#     {realm: true} · {duchy: "<faction>"} · {province: "<code>"} · {territory: "<code>"} · {settlement: "<code>"}
 #     · {hearth: "<geography code>:<building slug>"} (v10 IN-45: `venues.yaml: planned_works`' `at:`)
 # and the resolver does not know that: it asks the INDEX `build_realm` fills as it mints each rung
 # (`_index_anchor`, at the mint sites, where the key is already in hand) for exactly one rung of
 # exactly that kind. It names no rung kind and no seat, so another form is a line at one more mint
-# site and a row, never a branch here -- and it is why a rung kind with no minted rung (`province`,
-# which `build_realm` deliberately never builds: a province is a QUERY) refuses instead of
+# site and a row, never a branch here -- and it is why a rung kind with no minted rung refuses instead of
 # resolving to something near it.
 # ---------------------------------------------------------------------------
 
@@ -604,7 +603,7 @@ def temperament_rows(text: str | None = None) -> list | None:
 
     Refused here, without a world: a block with no row, a field the file does not declare
     (`TEMPERAMENT_FIELDS`), an `alpha` or `beta` that is not a number in `[0, 1]` (`bool` refused: YAML's
-    `yes` is not 1), a territory that is no row of the geography file's `provinces:`, and the same territory
+    `yes` is not 1), a territory that is no row of the geography file's `areas:`, and the same territory
     twice. What needs the built world (every cohort's territory has a row) is `seat_cohorts`'s."""
     if text is None:
         text = files.COHORTS_YAML.read_text(encoding="utf-8")
@@ -616,7 +615,7 @@ def temperament_rows(text: str | None = None) -> list | None:
             "`cohorts.yaml: temperaments` declares no list of rows", "engine/season/cohorts.yaml",
             needs="one `{territory, alpha, beta}` row per territory holding a cohort, or no block at all",
             law="SE-06 -- an empty block would read as a configured realm and configure nothing")
-    provinces = set(geography()["provinces"])
+    provinces = set(geography()["areas"])
     seen: set = set()
     for n, row in enumerate(block):
         if not isinstance(row, dict) or set(row) != TEMPERAMENT_FIELDS:
@@ -635,7 +634,7 @@ def temperament_rows(text: str | None = None) -> list | None:
                 f"`cohorts.yaml: temperaments` row {n} names the territory {row['territory']!r}, "
                 f"{'twice' if isinstance(row['territory'], str) and row['territory'] in seen else 'which the geography file does not carry'}",
                 "engine/season/cohorts.yaml",
-                needs="one row per geography `provinces:` territory",
+                needs="one row per geography `areas:` area",
                 law="SE-06 -- one temperament per territory; a second would be two answers to one question")
         seen.add(row["territory"])
     return block
@@ -657,6 +656,17 @@ def _authored_age(row: dict) -> "int | None":
         raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} has age_years {years!r}", "R04.c2d B37.08",
                         law="HAP_A edit 1 -- an age is authored as a non-negative whole number of years")
     return years
+
+
+def _authored_lines(row: dict) -> tuple:
+    """`npcs.yaml`'s `lines` for one roster row, `()` where it authors none. Refused here, naming the row: what is not a list of distinct verbs of the table, and a
+    verb whose row cannot emit `scruple.overridden` (crossing that line would leave no Event)."""
+    lines = row.get("lines", ())
+    if not isinstance(lines, (list, tuple)) or len(set(map(str, lines))) != len(lines) or any(
+            v not in VERB_TABLE or SCRUPLE_OVERRIDDEN not in VERB_TABLE[v].emits for v in map(str, lines)):
+        raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} has lines {lines!r}", "ED-IN-0606",
+                        law=f"ED-IN-0606 D -- a line is an act of `verb_table.yaml` whose `emits:` names `{SCRUPLE_OVERRIDDEN}`, listed once")
+    return tuple(lines)
 
 
 def place_person(w: World, pid: str, name: str, rung: str, *, home: str | None = None, weight: int = 1,
@@ -685,7 +695,7 @@ def _temperament_of(w, place, who: str, pid: str, vector_of) -> dict:
     with no `cohorts.yaml: temperaments` row is refused, not left uniform. The one owner of that lookup for cohorts and guards."""
     if vector_of is None:
         return {}
-    terr = territory_id_of(enclosing_province(w, place))
+    terr = area_of(enclosing_territory(w, place))
     if terr not in vector_of:
         raise Unspecified(
             f"{who} {pid!r} lives in the territory {terr!r}, which `cohorts.yaml: temperaments` has no row for",
@@ -726,7 +736,7 @@ def seat_cohorts(w: World, rows: list, names: dict | None = None, temperaments: 
       * A CLASH WITH AN EXISTING PERSON ID REFUSES, rather than overwriting a cast member.
 
     `temperaments` is `temperament_rows()`'s output, or `None` for a uniform cohort. When given, EVERY
-    cohort's territory (the rung that CONTAINS its settlement, `territory_id_of`) must have a row, else
+    cohort's territory (the old area of the rung that CONTAINS its settlement, `geography.area_of`) must have a row, else
     `Unspecified` names the territory and the cohort: a block that covered some cohorts would leave the rest
     uniform and read as complete.
 
@@ -828,7 +838,7 @@ def _seat_id(row, cid: str) -> str:
 # THE LOWEST RUNG KIND WHOSE TITLED SEAT IS "HIGH STATUS" (CR-81, `ED-IN-0318` source (2)). A seat is high
 # status when its `offices.yaml` row's `post` is a TITLE (`title_domain`) and that title governs a rung kind
 # ranking at or above this one in `rung_kinds`: today the King and Queen (`realm`) and the Dukes and Duchess
-# (`duchy`). Province ranks between them and is never a built rung (a query, `world_q.provinces_of`).
+# (`duchy`). A province ranks between them: it is a built rung (`geography.provinces`) that carries no hold and no title (`world_q.provinces_of` says who has it whole).
 # [ASSUMPTION; medium; Jordan to correct; revert: delete the build step] the duchy seats are the high-status
 # set with the throne and its consort (Jordan's example: "Duke Duchess king queen").
 HIGH_STATUS_FLOOR = "duchy"
@@ -1662,7 +1672,7 @@ def with_tension(fixtures, tension):
 def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 goals: bool = True, goals_complete: bool = True, foreign: bool = True,
                 guards: bool = True, acquaintances: bool = True, cast_attributes: bool = True,
-                fixtures=None, wound: bool = False, tensions: bool = True, seed_holders: bool = True) -> World:
+                fixtures=None, wound: bool = True, tensions: bool = True, seed_holders: bool = True) -> World:
     """The whole map, its buildings, and one person per season loop.
 
     `seed_holders` (B38.04, `20_NARRATIVE_C` edit 1) seeds who holds each seat and rung as the person's own `held_by` claims (`seed_held_by`): every person whose
@@ -1672,7 +1682,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
 
     `wound` (B12a.07) mints the Calamity's source: the one Site `valoria_geography_v30.yaml` T15's `wound:` row names
     (`kind`, `condition`), on `terr_T15`, its id built as the producing Sites' are (`s_` + the place's key + `_` + kind).
-    `False` (the default) is the CONTROL ARM: no row is read and the realm is byte-identical to the build without it.
+    It ships on (v19 TORN GROUND); `False` is the CONTROL ARM: no row is read and the realm is byte-identical to the build without it.
     [ASSUMPTION; medium; Jordan to correct; revert: delete the row] The row's kind, `harbour`, is a kind the roster holds.
 
     `tensions` (B12b.45, CL-EVENTS commit (3)) draws ONE card of `tensions.yaml` (`draw_tension`: equally likely, keyed on the world seed) and applies it at the
@@ -1759,24 +1769,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     anchors: dict = {}
     _index_anchor(w, anchors, True, realm)
 
-    # ⚠⚠ **THE TIER THESE 17 ROWS BELONG TO IS `territory`, NOT `province`.**
-    # `systems/settlements/reference/scale_hierarchy_v1.md` — **Status: RATIFIED, direct Jordan
-    # ruling 2026-07-13** — states the ladder verbatim:
-    #
-    #     "People in one place comprise settlements comprise territories comprise provinces
-    #      comprise duchies comprise country."
-    #
-    # A TERRITORY IS THE FIXED UNIT HOLDING MULTIPLE SETTLEMENTS, which is exactly what each of
-    # geography's 17 rows is (`settlements: [S-001, ...]`). Its `provinces:` key is the label the
-    # ruling superseded; the `T` PREFIX ON EVERY ID IS RIGHT.
-    #
-    # ⚠⚠ **AND A PROVINCE IS NOT A RUNG AT ALL.** §2: *"Provinces are only formed if the same
-    # faction holds the constituent territories … a province is an emergent aggregation that exists
-    # only while its constituent territories share a common faction holder."* So it is a QUERY, never
-    # a rung this builds — `queries/world_q.provinces_of`. That is the §22 shape: an aggregate that
-    # cannot go stale because there is nothing to initialise. `contain_ascends` permits
-    # `territory -> duchy` directly (the parent need only be strictly above), so the ladder
-    # skipping a conditional tier is legal by construction.
+    # ED-SE-0112: A TERRITORY IS ONE TOWN AND ITS LAND, and a PROVINCE is a fixed list of towns, built as a rung over their territories (`geography.provinces`).
+    # A town in no province (Himmelenger, a ruin's land) sits directly under its duchy or the realm. No hold is ever written on a province.
     #
     # **THREE DUCHIES, NOT TWO.** The ruling carries PP-726's duchy tier unchanged: *"3 duchies,
     # unchanged ownership: Almud/Valorsmark, Baralta/Hafenmark, Vaynard/Varfell."* The Crown's duchy
@@ -1797,13 +1791,22 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         duchy_of[fac_name] = did
         _index_anchor(w, anchors, fac_name, did)
 
-    for tid, terr in geo["provinces"].items():          # geography's stale key; the rows are territories
+    over: dict = {}                                      # territory code -> the province rung over it
+    lands = territories()                                # (territory code, old area code, name)
+    area_by_code = {code: area for code, area, _name in lands}
+    for pid, (_name, codes) in provinces().items():
+        rid = province_rung_id(pid)
+        w.rungs[rid] = Rung(rid, "province")
+        _index_anchor(w, anchors, pid, rid)
+        w.add_tenure(Tenure(f"t_{rid}_in", rid, duchy_of.get(cast.resolve_faction(geo["areas"][area_by_code[codes[0]]].get("faction")), realm), "contain", 0))
+        over.update(dict.fromkeys(codes, rid))
+    for tid, area, _name in lands:
         rid = territory_rung_id(tid)                    # one owner: data/rosters.py
         w.rungs[rid] = Rung(rid, "territory")
         _index_anchor(w, anchors, tid, rid)
         # CR-86: the geography's `faction: Crown` is Valorsmark's alias; `resolve_faction` is the one owner of
         # alias -> canonical, so the Crown's territories still hang off its duchy. `Uncontrolled` -> "".
-        holder = cast.resolve_faction(terr.get("faction")) or ""
+        holder = cast.resolve_faction(geo["areas"][area].get("faction")) or ""
         # ⚠ A FOREIGN TERRITORY GETS NO PARENT, AND THAT IS THE POINT RATHER THAN A GAP. Schoenland
         # is on the faction roster and is FOREIGN — `rosters.yaml` records it as not
         # player-eligible, holding its territory and granting or refusing Altonian naval passage —
@@ -1814,7 +1817,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
             continue
         # The Church holds one territory and is not a duchy; an unheld territory has no duchy
         # either. Both hang off the realm, which the ladder permits.
-        w.add_tenure(Tenure(f"t_{rid}_in", rid, duchy_of.get(holder, realm), "contain", 0))
+        w.add_tenure(Tenure(f"t_{rid}_in", rid, over.get(tid) or duchy_of.get(holder, realm), "contain", 0))
     for sid, s in geo["settlements"].items():
         rid, town = settlement_rung_id(sid), s.get("place_of")
         w.rungs[rid] = Rung(rid, "community" if town else "settlement")      # v19 PROVINCES: a place is a community on its town (`geography.town_of`)
@@ -1875,7 +1878,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # every settlement once the table has the row.)
     for sid in geo["settlements"]:                              # SIT-1 (b): a ruin is given its ground here and nothing else
         minted: dict = {}
-        for k in endowment_for(w.fixtures, sid, geo["settlements"][sid]["territory"]):
+        for k in endowment_for(w.fixtures, sid, area_of(territory_rung_id(geo["settlements"][sid]["territory"]))):
             minted[k] = minted.get(k, 0) + 1
             s_id = f"s_{_slug(sid)}_{k}" if minted[k] == 1 else f"s_{_slug(sid)}_{k}_{minted[k]}"
             w.sites[s_id] = Site(s_id, settlement_rung_id(sid), k,
@@ -1943,8 +1946,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # -- the wound (B12a.07; `wound=True` only) ---------------------------------------------------
     # One Site per province whose geography row carries a `wound:` (Askeheim, T15, at shipped content). Off, nothing here runs.
     if wound:
-        for code in sorted(c for c, p in geo["provinces"].items() if "wound" in p):       # the rows the geography file authors; none is named here
-            row = geo["provinces"][code]["wound"]
+        for code in sorted(c for c, p in geo["areas"].items() if "wound" in p):       # the rows the geography file authors; none is named here
+            row = geo["areas"][code]["wound"]
             s_id = f"s_{_slug(code)}_{row['kind']}"
             w.sites[s_id] = Site(s_id, territory_rung_id(code), row["kind"], condition=row["condition"])
 
@@ -2003,7 +2006,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         # only a `migrate` re-homes (`loop/effects.py::_eff_migrate`); `place_person` mints it beside the
         # first `contain`, so `world_q.residence_of` reads one edge and never falls back.
         years = _authored_age(row) if row else None
-        place_person(w, pid, str(case.get("name") or cid), home, **({} if years is None else {"born": age_years_to_born(years)}))
+        place_person(w, pid, str(case.get("name") or cid), home, lines=_authored_lines(row or {}), **({} if years is None else {"born": age_years_to_born(years)}))
         # ⚠⚠ AUTHORED, NOT DRAWN — AND THE DRAW REMAINS AS THE NAMED FALLBACK.
         # `references/npc_registry.yaml` carries a weighted conviction vector for each of these
         # people, cited to canon, using only canonical names; a `blake2b(seed, case_id, pid)` draw
@@ -2223,8 +2226,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # would put a person canon does not name in charge of a territory. Counted, not swallowed: the
     # census reports it below.
     unheld_for_want_of_a_head: list = []
-    for tid, terr in geo["provinces"].items():
-        held_by = cast.resolve_faction(terr.get("faction"))
+    for tid, area, _name in territories():
+        held_by = cast.resolve_faction(geo["areas"][area].get("faction"))
         if held_by is None:
             continue
         lead_cid = cast.faction_leader(held_by)

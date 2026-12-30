@@ -72,12 +72,12 @@ def test_a_second_march_into_one_territory_in_one_season_is_refused():
         assert _cap_reads(events_off) == {"march.nth": 0, "march.cap": 0}, (off, _cap_reads(events_off))
 
 
-def test_a_march_on_a_settlement_counts_against_its_territory():
+def test_a_march_on_a_settlement_counts_against_its_province():
     w = _realm()
-    assert world_q.ancestry(w, "set_s_001")[1] == world_q.ancestry(w, "set_s_003")[1] == "terr_T1"
+    assert world_q.enclosing_province(w, "set_s_001") == world_q.enclosing_province(w, "set_s_003") == "prov_P1"
     first, _ = _march(w, SPY, "set_s_001", "m_cap_1")
     assert "march.declared" in first, first
-    # a sibling settlement of the same territory: refused
+    # a sibling town of the same province: refused
     sibling, events = _march(w, CARDINAL, "set_s_003", "m_cap_2")
     assert sibling == ["march.refused"] and _cap_reads(events)["march.nth"] == 2, (sibling, _cap_reads(events))
     # the territory's own rung is the same count (a march on the territory is a march into it)

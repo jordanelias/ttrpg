@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 634,
-    "uncited": 512,
+    "total": 633,
+    "uncited": 511,
     "of_which_assumption_grade": 7
   },
-  "count": 634,
+  "count": 633,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 70,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 335,
+    "engine.season.settings": 334,
     "engine.season.realm": 11
   },
   "params": [
@@ -4236,11 +4236,11 @@
     {
       "key": "engine.season.settings.lattice_coupling",
       "name": "lattice_coupling",
-      "value": 0,
+      "value": 50,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-235`, swept 0 (control, SHIPPED) / 250 / 500",
+      "note": "`H-235`, swept 0 (control) / 250 / 500; SHIPPED 50 (v19 TORN GROUND; [ASSUMPTION; Jordan to correct]: at 250 the fields lose 6 to 35 percent in a year",
       "citation": null,
       "citation_grade": null
     },
@@ -4659,13 +4659,13 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.scruple_temperature",
-      "name": "scruple_temperature",
-      "value": 0.0,
+      "key": "engine.season.settings.line_holds",
+      "name": "line_holds",
+      "value": 0.9,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-475`, swept 0 (control, SHIPPED) / 0.1 / 0.2 (the arm B10.32 read and did not ship) / 0.4",
+      "note": "`H-475`, ruled",
       "citation": null,
       "citation_grade": null
     },
@@ -6649,17 +6649,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.distance_step",
-      "name": "distance_step",
-      "value": 0.5,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-555`, swept 0 (control) / 0.5 (SHIPPED, B98.46: the source's proposal) / 1 (test_vm_mat_b_stores' variation line over seeds 0 to 19 flipped between 0.5 and 1 across merges of main: widened to seeds 0 to 39, where 0.5 and 1 both pass)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.unwelcome_step",
       "name": "unwelcome_step",
       "value": 0.5,
@@ -7260,7 +7249,7 @@
     {
       "key": "engine.season.realm.wound",
       "name": "wound",
-      "value": false,
+      "value": true,
       "kind": "scalar",
       "module": "engine.season.realm",
       "file": "engine/season/boot/realm.py",

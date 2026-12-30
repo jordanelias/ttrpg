@@ -217,7 +217,7 @@ cohorts:
 # no row is refused at seating (`Unspecified`), never left uniform.
 #
 # FIELDS
-#   territory  a geography `provinces:` id (T1..T17), the territory that CONTAINS the cohort's settlement.
+#   territory  a geography `areas:` id (T1..T17), the old area that CONTAINS the cohort's settlement.
 #   alpha      the outcomes weight, a number in [0, 1].
 #   beta       the conduct weight, a number in [0, 1].
 temperaments:

@@ -143,7 +143,8 @@ def _march_off(self, w, token: Token, a: Act, contests: list) -> Optional[list]:
     goes = _not_yet_under(w, dict.fromkeys((a.actor, *who)), target, a.actor, a.via)        # whoever orders a march goes with it, sworn to its faction or not
     if a.actor not in goes:
         return None
-    days = army_days(w, march_origin(w, a.actor), target)
+    origin_town = march_origin(w, a.actor)
+    days = army_days(w, origin_town, target)
     if days is None:
         return _refuse_party_gap(self, w, a, "party_gap")
     if not days:
@@ -154,7 +155,7 @@ def _march_off(self, w, token: Token, a: Act, contests: list) -> Optional[list]:
             set_under_way(w, token, p, replace(p.under_way, until=min(p.under_way.until, (w.tick, self.day))))
             set_under_way(w, token, p, None)
         w.write("under_way", token, None, record_kind="Person", fieldname="under_way", driver="Act", actor=pid,
-                change=Change((Subject.entity("persons", pid),), lambda pid=pid: _set_out(w, a, pid, target, days)))
+                change=Change((Subject.entity("persons", pid),), lambda pid=pid: _set_out(w, a, pid, target, days, mustered=origin_town)))
     return []
 
 
@@ -165,7 +166,8 @@ def _fight_for_it(self, w, token: Token, a: Act, contest_max_depth: Optional[int
     army = [p for p in w.persons.values() if (on := marching(p)) is not None and on.id == a.id]
     begun, target = army[0].under_way.begun, subject_of(a)
     origin = next((p for p in army if p.id == a.actor), army[0]).under_way.origin
-    _days, x, y = min(army_roads(w, origin, target, tick=begun[0]), default=(0, origin, target))
+    road_from = army[0].under_way.mustered or origin      # v19 ROADS: the road it took starts where it mustered, not at the seat its commander stood at
+    _days, x, y = min(army_roads(w, road_from, target, tick=begun[0]), default=(0, road_from, target))
     late = tuple(o for p in army for o in late_by(w, p.id, x, y, begun[0]))       # v19 ROADS: what made the road long, told to each of them with the news of this day
     for p in army:
         u = p.under_way

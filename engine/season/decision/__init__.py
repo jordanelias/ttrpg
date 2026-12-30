@@ -9,9 +9,7 @@ budget.   NO World in scope."*
 
     questions.py   assemble · aggregate_questions · view_ids
     options.py     THE `opening_set` MEMBER -- opening_set and its operand machinery,
-                   person_side_eligible, standing_of, and `project`
-                   (which the `H-146` refusal gate calls; defined here so `options` never
-                   imports `choose`)
+                   person_side_eligible, standing_of, and `project` (`choose` imports it)
 
 `budget`, `opening_set` and `assemble` are the `decision/` members `04:133` names.
     choose.py      make_chooser · pack_scenes · make_ranker · release · answer_request · settle_requests
@@ -36,7 +34,7 @@ ALL -- THAT IS THE WHOLE OF THE REBIND CONTRACT.** Each is read BY BARE NAME ins
 module's globals. So a test or a sweep arm that wants to substitute one must name the module the
 reader lives in:
 
-    data.verbs.ALIGNMENT                   (align reads it -- choose's score and the H-146 gate)
+    data.verbs.ALIGNMENT                   (align reads it -- choose's score)
     decision.choose.pack_scenes            (make_chooser calls it)
     decision.options.belief_contradicts    (opening_set reads it)
 

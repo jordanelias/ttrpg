@@ -33,7 +33,7 @@ position `20-iv`, `H-150`).** Jordan's ruling (planning round 2) fixed garrison 
 `condition` field, and `queries/world_q.py::fortification_of` reads it. `resolve()` reads three facts
 about the fight off the world and hands them on as plain values -- it decides none of what they do:
   * the TERRITORY the target sits in, `_territory_of` below: the nearest `territory`-kind rung up
-    the target's ancestry, turned back into its geography row by `data/rosters.territory_id_of`
+    the target's ancestry, turned back into its old-area row by `data/geography.area_of`
     (the one owner of that id relation, which `boot/realm.py` mints through);
   * its FORTIFICATION, `world_q.fortification_of` at the target;
   * each side's MORALE source, `_side_stance` below;
@@ -74,7 +74,8 @@ from engine.dice_engine.sigma_leverage import even_line, levels_to_net_sigma, op
 from ...manifest.providers import provider
 from ...data.days import day_from
 from ...data.geography import geography
-from ...data.rosters import SUBTREE_OCCUPATION_KINDS, require_use_site, territory_id_of
+from ...data.rosters import SUBTREE_OCCUPATION_KINDS, require_use_site
+from ...data.geography import area_of
 from ...data import rosters
 from ...data.rosters import BESIEGE, DRAWN, LOST, MARCH_POSTURE_KEY, ORDER_RETREAT_KEY, STORM, UNOPPOSED, WON, require_member
 from ...decision.decider import TERM_NAMES, decides_for, make_decider
@@ -116,10 +117,10 @@ def _territory_of(w: Any, rung: str) -> Optional[str]:
     """The geography territory id of the territory `rung` sits in, or `None`.
 
     The nearest `territory`-kind rung at or above `rung` (`world_q.enclosing_territory`, the one
-    owner of that walk, over `world_q.ancestry`), read back to its geography row by
-    `territory_id_of`. `None` -- no territory above, or one no geography row minted (a corpus
+    owner of that walk, over `world_q.ancestry`), read back to its old-area row by
+    `data/geography.area_of`. `None` -- no territory above, or one no geography row minted (a corpus
     fixture's) -- is `terrain_row_for_territory`'s no-modifier case, not a refusal."""
-    return territory_id_of(world_q.enclosing_territory(w, rung))
+    return area_of(world_q.enclosing_territory(w, rung))
 
 
 def _side_stance(w: Any, pids: list) -> float:
