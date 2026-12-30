@@ -14,9 +14,9 @@ differs from the plan's (part 8, section 1.1) or the card list's.
 | card | home | also | stage | what plays it |
 |---|---|---|---|---|
 | The lean year | A | C | signs | **changed**: at harvest, a town without a year's food in reach (A5). New sentence; it speaks of a province and not the realm |
-| The empty granary | A | | opening | **changed**: hunger begins with over half the need unmet, and no longer after two seasons (A1) |
+| The empty granary | A | | opening | **changed**: hunger begins with over half the need unmet, or has stood two seasons with less (A1, A2) |
 | Whose granary is full | A | C | contest | hungry a season with another's full store in reach (A6). Its own card, played by that state; before, a second sentence |
-| Bread at the gate | A | G | contest | **changed**: hungry two seasons and nothing sent (A2) |
+| Bread at the gate | A | G | opening | the same; either card is used, as the plan has it |
 | The hungry province | A | D | contest | **changed**: two towns of a province, or three under one holder (A3) |
 | The realm goes short | A | | contest | **changed**: a sixth of the towns (A4) |
 | The fever town | A | I | opening | **changed**: when the sickness falls (A7) |
@@ -24,7 +24,7 @@ differs from the plan's (part 8, section 1.1) or the card list's.
 | The spreading ruin | A | F | opening | waits for TORN GROUND (A9) |
 | The vacant chair | B | D, E, H | opening | a seat empty one season (B2) |
 | Seats unfilled | B | D | contest | more than half a province's seats (B5) |
-| Two claimants | B | D | contest | the second claim (B3) |
+| Two claimants | B | D | contest | **changed**: a second claim refused because another was quicker, or a holder put out who still lives (B3). The present reader can never find two claims |
 | By blood or by deed | B | | contest | a sentence of *Two claimants* |
 | A child in the chair | B | | opening | a child seated and no regent, one season (B4) |
 | The uneven levy | C | A, G | signs | **changed**: played by the burden itself (C1, C2), and no longer only by its refusal |
@@ -35,7 +35,7 @@ differs from the plan's (part 8, section 1.1) or the card list's.
 | The province unheard | D | | contest | most of a province (D3) |
 | The assize | D | F, I | settling | a case waiting two seasons (D4) |
 | The circuit | D | | settling | many such cases |
-| The writ defied | D | C, E, H, I | contest | **changed**: counted by the seat that is refused (D5); a town's refusal of a due (C3) |
+| The writ defied | D | C, E, H, I | contest | **changed**: more of a seat's orders refused than obeyed over a year (D5); a town's refusal of a due (C3) |
 | The charter broken | D | C, G | opening | waits for STRAWS (D6) |
 | The oath given back | D | B, E, H | opening | a seated officer ends an oath upward (D7) |
 | Blood between two houses | D | B | contest | a killing unanswered two seasons (D8) |
@@ -45,7 +45,7 @@ differs from the plan's (part 8, section 1.1) or the card list's.
 | A province held | E | | contest | most of a province (E3) |
 | The town not given up | E | D | opening | a town taken, its former holder living (E4) |
 | The council of war | E | F, H | contest | **changed**: two fields lost by one side in a year (E5) |
-| Terms sought | E | any that has come to war | settling | **changed**: no fighting between them for two seasons (E6) |
+| Terms sought | E | any that has come to war | settling | **changed**: no fighting for two seasons in a war that was fought (E6) |
 | The prisoners of the war | E | B | settling | a peace, and people still held a season after (E7) |
 | The Church asks for ground | F | D | opening | **changed**: its asking, unanswered a season (F3), and no longer a mark on the Church's influence |
 | The Church takes ground | F | E | contest | **changed**: its taking (F2). From 60 its head may claim and take, as ruled |
@@ -57,8 +57,8 @@ differs from the plan's (part 8, section 1.1) or the card list's.
 | The long muster | H | C | opening | **changed**: two seasons fed short abroad (H1); a season unpaid, when MONEY lands (H2) |
 | The company will not march | H | D, E | contest | waits for ORDERS (H3) |
 
-**New: *The banned*** (home I, opening): three of one town, or of one descent, sentenced by one court in a year; or an officer of the realm under a Church sentence.
-**Borrowed: *The holder is failing***, an office card already on the list, is deck B's *signs*.
+**New: *The banned*** (home I, opening; it waits, for no court in the runs came near it): three of one town, or of one descent, sentenced by one court in a year; or an officer of the realm under a Church sentence.
+**Borrowed: *The holder is failing***, an office card already on the list, is deck B's *signs*. *The heir comes of age* and *It went to someone else*, also on the list, are played by its states too.
 
 The nine decks by home: A 9, B 5, C 2, D 11, E 7, F 3, G 4, H 2, I 1 and the new one.
 **C and H stay at two each on purpose.** They wanted states more than cards. Both now have their own opening, and MONEY brings the rest.
@@ -86,7 +86,7 @@ The nine decks by home: A 9, B 5, C 2, D 11, E 7, F 3, G 4, H 2, I 1 and the new
 | 1.2: threshold, density, saturation | **changed**: all three are now lines of a state (*stood*, *many*, *many kinds*). Their numbers stand, but for hunger's |
 | 1.2: saturation of the whole realm calls no card | kept |
 | 1.3: 32 cards; a card has no acts, dates, outcome or name | kept; a card gains its stage |
-| 1.4, rules 1 to 8 | kept |
+| 1.4, rules 1 to 8 | kept. A trouble plays one card, and never a graver one for being ignored |
 | TROUBLES, STRIFE DECK, DENSITY | changed; line by line in `33_build_order.md` |
 | CLOSINGS, CHRONICLE | kept |
 | RETELLING | kept; two arms added |
@@ -95,7 +95,7 @@ The nine decks by home: A 9, B 5, C 2, D 11, E 7, F 3, G 4, H 2, I 1 and the new
 | part 4, STRAWS | kept. The first draft's added straw (hearing that others under the same lord have asked or refused) is worth its one line |
 | part 4, GATHERINGS | kept |
 | part 3, RISING | kept. It gives G1, C3 and D1 their states |
-| part 10, CARD COUNT | kept whole |
+| part 10, CARD COUNT | kept whole, its rule that a trouble is on one card included |
 | part 10, DISPUTATION | **changed**: one kind still; it opens on an event, and its deck is I where a law forbids what the town holds |
 | part 11, "no new strife card" | already superseded (`ED-WR-0123`) |
 | part 13, order and owners | kept |
@@ -168,5 +168,7 @@ The nine decks by home: A 9, B 5, C 2, D 11, E 7, F 3, G 4, H 2, I 1 and the new
 | a lasting penalty on a town put down | history's commonest ending leaves no trace, so no later strife can grow from it | a decision of Jordan's: `ED-WR-0123` leaves it open |
 | bondage, caste in law | deck G can tell of rank by birth only | nothing plans it |
 | new kin | after two deaths a house has nobody | nothing plans it |
+| a pact between lords or houses, broken | the commonest bond in play can be broken with nobody told | PACTS (part 9) |
+| a chair filled the season it fell empty, with nobody ousted or refused | told as news; no card | WANTS, for those who hoped for it |
 | exile kept or broken by neighbours | the natural second card of deck I | ruled in (`ED-WR-0121`), not built |
 | a card for a lord who dismisses officer after officer (D11) | a purge shows only as empty chairs | one sentence, if wanted |

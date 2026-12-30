@@ -20,7 +20,7 @@ deck adds is this: it knows which states are its own, which cards follow in kind
 | 3. The world hears | riders, letters, talk; nobody is moved before they have heard | |
 | 4. Those concerned are asked | the lord looked to, and each side: the card's own question | |
 | 5. Those near are drawn in | kin, friends, the sworn, those who live there: one part each | which parts, and which acts |
-| 6. What they do makes new states | a plea unanswered, a town risen, an oath given back | while the strife is open, its further cards wait one season less |
+| 6. What they do makes new states | a plea unanswered, a town risen, an oath given back | while the strife is open, a new trouble over it waits one season less |
 | 7. It ends | the matter is settled, answered, or gone, and people hear so | which endings are its own |
 
 Nothing in it chooses for anyone, writes an outcome, changes the odds of anything, or adds strifes into one figure.
@@ -53,8 +53,8 @@ It takes one thing away: the plan's separate rules for density and for three tro
 
 | shape | says | example |
 |---|---|---|
-| **happened** | one clear event | a second person claims the chair |
-| **stood** | a trouble has been open so many seasons, or so many since anything last happened in it | hungry two seasons and nothing sent; no fighting for two seasons |
+| **happened** | one clear event | a second person claims the chair; a town's stores fail |
+| **stood** | a trouble has been open so many seasons, or so many since anything last happened in it | a chair empty a season; no fighting for two seasons |
 | **many** | the same thing so many times, over a place and its parts, within a stretch of seasons; or three different kinds in one place | levied twice in a year; more than half a province's towns |
 
 **A slow state keeps its history as two events.** Where something moves by degrees, the game writes one event as it passes its line and one as it
@@ -64,7 +64,7 @@ No trend, tally or number is stored. The same few lines of code that do it for h
 **Deeds count on the day; slow states at the season's turn.** A figure belonging to a faction may be such a slow state. By Jordan's ruling of 30 December it changes
 at a season's end, and another session defines it (proposed, on `claude/character-feeling`). Three of its readings are held in reserve in `30_deck_states.md`; no line rests on one yet.
 
-**No line may be a date.** One that is passed in the same season in every world is struck out (`30_deck_states.md`, section 1, has five such).
+**No line may be a date.** One that is passed at the same place or seat, in the same season, in every world is struck out (`30_deck_states.md`, section 1, shows such lines).
 
 ---
 
@@ -89,7 +89,8 @@ where it stands alone. The sentence says so. Where the record does not say what 
 *Ended* is every trouble in it closed. If the first trouble closes while another stands, the one left is a strife of its own, in its own deck: after
 the harvest, a bread riot unforgiven becomes a quarrel of governance, and nobody had to write that step.
 
-**An open strife's further cards come one season sooner.** A state that is over an open strife waits one season less before its card is played (never less than the event itself).
+**A new trouble over an open strife is played one season sooner.** It waits one season less before its card comes (never less than the event itself). This is only for a *different* trouble. The same hunger or the same empty chair
+never plays a second card for having lasted, which would be the automatic graver card the plan refuses.
 A plea that has lain a year is ordinary; a plea about the empty chair that has lain a season is part of the story. This is the framework's
 bias towards strife cohering. It changes when something is *put before* people. It does not make the state come about, and it gives no card its successor.
 It is ours and not the study's.
@@ -120,6 +121,8 @@ A person has **one part, in one strife, at a time**: the nearest. It is chosen i
    what it is part of ("…while the chair is disputed").
 2. **Otherwise the plain part**: ask on their behalf, offer terms between them, **and one act that is the deck's own**.
 
+These added acts are only **three** in all: *send*, *speak at a hearing*, *argue*. What truly differs from deck to deck is the list of cards.
+
 | deck | its private and office cards | the act it adds for those near |
 |---|---|---|
 | A hunger | *One store, two hungers*; *You have the holder's ear* | send what you have |
@@ -134,8 +137,12 @@ A person has **one part, in one strife, at a time**: the nearest. It is chosen i
 | any | *Two oaths*; *You are asked to join them* | |
 
 No act that presses a quarrel is among the plain parts, so they cannot lean towards revolt (J-6). Refusing, joining, plotting and leaving stay exactly as open as they were.
-**Cards of the whole realm draw nobody near**: a quarter to a third of named people belong to a house at war, and telling them all is the old mistake.
+**Sworn** means sworn to the very seat the card looks to, and not to any seat its holder has.
+**A card of a whole province, or of the realm, draws in those near the towns it counts**, and not everyone under it: in a dearth, those whose home is a hungry town and those sworn to its lord; in a war, those whose home is where it is being
+fought. Belonging to a house at war is not enough: a quarter to a third of named people do. While such a card stands, the towns it counts play no new card of that kind (the plan's rule); cards already played stand.
 **Crowds get nothing new**: hunger, a wrong, being uprooted and a refused plea already prompt them.
+
+**Offices.** A seat is asked in two ways: as the one looked to, by the plan's own rule, and by the thirteen office cards, every one of which is now a part in some deck. This design adds no third way. Whether that is lean enough for offices is for Jordan to say.
 
 ### 5.3 What "a lean" is, and what it is not
 
@@ -163,10 +170,14 @@ the common worth, answered by asking, sending, offering terms and telling. (A st
 
 **Three things follow.**
 
-1. **Putting a strife before someone does move them.** From one act to sixteen, or to fifty-four.
+1. **Putting a strife before people moves some of them.** From one act to sixteen, telling left out. By world that is 3, 2 and 11, one play of each and no replays, so it is a sign and not a measure.
+   Seven of the sixteen were attempts to send something, all in one world, and no more was delivered for them.
 2. **The tie does nothing yet.** People with no tie answered as readily, or more. Those near by oath are mostly officers, each with well over a hundred other prompts, and in the present code a
    prompt weighs the same for everyone. So today the tie decides *who is asked and what they are told of it*. Whether it moves them more waits on the other session's worth for it. **If it still does nothing then, the near row should be cut.**
 3. **Telling is left out of the plain part.** It was more than two thirds of the answers and added no other act. Jordan has ruled that letters and gossip serve the story and are not the story (`ED-WR-0118`).
+
+**It reached too many.** The plan allows a row to prompt one named person in ten. This stand-in reached 8 of 45, 13 of 46 and 11 of 46: 18 to 28 in 100. All but 3 were near by oath or kin. It did not ask who had heard, which makes it too wide, and it left out
+friends and most decks, which makes it too narrow. *Sworn* has been narrowed since, in section 5.2; the new number has not been taken.
 
 Riots were too few to read: in one world, one with nothing put before anybody, two and one in its two arms for those near, none in the arms for strangers; none in the other two worlds. No town was fed the sooner. Offering terms was never once chosen.
 
@@ -209,15 +220,16 @@ Varfell, Grand Master Lisbeth Ehrenwall of the Order. *An illustration of the fr
 
 | season | what people do, or what befalls them | state | card | who is told, and offered what | stage |
 |---|---|---|---|---|---|
-| 1 | The King sickens. No grown heir is named | B1, **happened** | *The holder is failing* | in private: the King, his family, those sworn to the seat | signs |
+| 1 | The King sickens. His named heir is a child | B1, **happened** | *The holder is failing* | in private: the King, his family, those sworn to the throne | signs |
 | 3 | He dies, and nobody claims | the chair is empty | none yet | the death is news; those with a title are already prompted | signs |
 | 4 | Still nobody | B2, **stood one season: the slow card** | *The vacant chair* | looked to: Torben, the Queen, Elske. Near: the sworn. The Marshal, who holds an order of the dead King's, is told *The last order*; others may ask the Queen to act, or offer terms | opening |
-| 4 | Elske claims; the Queen claims as regent | B3, **happened: the single event** | *Two claimants*, that day | looked to: whoever may hear it, and both claimants (yield, press, agree, go to law). Near: the Confessor has *Your blessing on a claim*; others may speak at the hearing | contest |
+| 4 | Elske claims, and takes the seat. The Queen, who would have governed for Torben, claims too late and is refused | B3, **happened: the single event** | *Two claimants*, that day | looked to: whoever may hear it, and both women (yield, press, agree, go to law). Near: the Confessor has *Your blessing on a claim*; others may speak at the hearing, once one is called | contest |
 | 5 | Duke Magnus ends his oath to the throne and keeps Varfell | D7, over the disputed chair | *The oath given back*, as a succession card | the page: "has turned to a broken oath" | contest |
-| 6 | The claims are heard; one is judged good, the other yields | closed | none | those who knew are told who sits | the succession ends. The broken oath still stands, and is now a strife of governance |
+| 6 | The Queen yields, on terms that name Torben heir | closed | none | those who knew are told who sits, and on what terms | the succession ends. The broken oath still stands, and is now a strife of governance |
 
-**The quiet road, which happened.** In world 0 of our runs the Grand Master died in the fourth season and her seat was claimed the same season. No card would have been played, and nothing would have leaned against that.
-**The slow road, which also happened.** In the same world the Chief Parliamentary Clerk's post stood empty six seasons and nobody was told. There B2 would have played its card.
+**The other death, which happened.** In world 0 of our runs the Grand Master died in the fourth season. Her seat was claimed the same season, and one other claim was refused. If that refusal was for lateness, *Two claimants* would have been played; had nobody else claimed,
+no public card would have been, and nothing would have leaned against so quiet a road.
+**The slow road, which also happened.** The lordship of Rendstad stood empty six seasons in world 1, and the Chief Parliamentary Clerk's post as long in world 0. Nobody was told. There B2 would have played its card.
 **Two things this does not plan again:** claiming, regency and estates (built), and telling those who may fill a post (branch `claude/v19-joining`).
 
 ---

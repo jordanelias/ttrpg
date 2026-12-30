@@ -20,10 +20,13 @@
 The game keeps nine kinds of strife as nine **decks**. For each it knows which states of the world to watch, which cards belong, who has a part in such a quarrel, and what each might do about it.
 
 When a watched state passes its line, a **card** is played. It is one event, at one place, and it is news. Those who hear of it and whom it concerns are asked what they will do. Those close to them,
-or living there, are drawn in with one part each. What they do makes new states, and those may play further cards of the same strife, a season sooner than they would by themselves. It ends when the matter is settled,
+or living there, are drawn in with one part each. What they do makes new troubles, and a trouble that grows out of an open strife plays its card a season sooner than it would by itself. It ends when the matter is settled,
 answered or gone.
 
-Several strifes can be open at once. They may share a card, and one may grow out of another. They are never added into a score. The player is always told which state it was: "two seasons without grain, and nothing sent".
+Several strifes can be open at once. They may share a card, and one may grow out of another. They are never added into a score. The player is always told which state it was. For instance:
+
+> **Hunger · Halvarshelm · since spring · contest.** Two seasons without grain, and nothing sent. The Duchess's own barns are full.
+> The Duchess is looked to. You are sworn to her: you might ask on the town's behalf, or send what you have.
 
 Nothing is decided for anyone. No chance or obstacle changes. No option is taken away.
 
@@ -31,17 +34,17 @@ Nothing is decided for anyone. No chance or obstacle changes. No option is taken
 
 | deck | its warning | what opens it | what makes it worse | what the game cannot tell yet |
 |---|---|---|---|---|
-| **A. Subsistence and environment** | the harvest is in, and a town has not a year's food within reach | a town has nothing to eat; a fever falls | two seasons hungry and nothing sent; the next barn full; several of one lord's towns hungry; one town in six | soldiers eating a town bare |
-| **B. Succession** | the holder is failing, and no grown heir is named | the chair has stood empty a season; a child sits in it with nobody to govern | a second person claims it; most of a province's seats stand empty | new heirs: no children are born to the great houses |
+| **A. Subsistence and environment** | the harvest is in, and a town has not a year's food within reach | a town has nothing to eat; a fever falls | the next barn full; several of one lord's towns hungry; one town in six | soldiers eating a town bare |
+| **B. Succession** | the holder is failing; the heir is grown | the chair has stood empty a season; a child sits in it with nobody to govern | a second person claims it, or the holder put out of it still lives; most of a province's seats stand empty | a chair filled at once and quietly is only news; no children are born to the great houses |
 | **C. Taxes and money** | they took from us twice this year, and not from the next town | the same | the town will not give; most of the province will not | pay, tithe and coin (being built); debt |
-| **D. Governance and lost rights** | | an officer gives back their oath and keeps the ground; a charter is ended by its giver (waits) | a town's plea unanswered; nobody does what this seat orders; a killing between houses unanswered; three troubles in one place | |
-| **E. Foreign rule and conquest** | | another lord's soldiers sit in the town a season; a town is taken and never given up | most of a province held; two fields lost in a year. *Towards an end:* no fighting for two seasons; prisoners still held after a peace | the insult: what soldiers do to the town they hold |
+| **D. Governance and lost rights** | | an officer gives back their oath and keeps the ground; a charter is ended by its giver (waits) | a town's plea unanswered; a seat whose orders are more refused than obeyed; a killing between houses unanswered; three troubles in one place | |
+| **E. Foreign rule and conquest** | | another lord's soldiers sit in the town a season; a town is taken and never given up | most of a province held; two fields lost in a year. *Towards an end:* no fighting for two seasons in a war that was fought; prisoners still held after a peace | the insult: what soldiers do to the town they hold |
 | **F. Religion** | | the Church asks for ground; a town of two faiths, and now something has been done (waits) | the Church takes ground | |
 | **G. Rank and bondage** | | those held lower asked, and were not answered | the town has risen; the province has risen | bondage, and any change of rank |
 | **H. Mutiny and unpaid armies** | | two seasons abroad and fed short; a season without pay (waits) | ordered out, they stayed (waits) | |
-| **I. Persecution** | | three of one town sentenced by one court in a year; the law forbids what most of the town holds (waits) | they go on doing what is forbidden (waits) | exile, and neighbours who shelter the exiled |
+| **I. Persecution** | | **nothing yet**: three of one town sentenced by one court in a year (waits: no court came near it); the law forbids what most of the town holds (waits) | they go on doing what is forbidden (waits) | exile, and neighbours who shelter the exiled |
 
-*Waits* means a card the plan has already adopted must land first. "Three troubles in one place" belongs to every deck.
+*Waits* means something must land or happen first, mostly a card the plan has already adopted. **35 states can be watched now; 15 wait.** "Three troubles in one place" belongs to every deck.
 
 ## 3. What the runs showed
 
@@ -50,15 +53,16 @@ Three worlds were run for eight seasons each. They changed the design in six pla
 1. **Hunger is where the grain is, not how much.** The realm never held less than about five seasons' food, while up to nine towns in thirty-seven starved, each time because war had cut the road. So the realm's stores set off nothing.
 2. **The Church's influence rises like a calendar**: almost the same in every world, whatever anyone did. It can no longer be what plays the Church's cards.
 3. **Wars open in the first season and almost never close.** "Two seasons at war" would have played every war's card at once. What plays now is a war gone quiet.
-4. **Succession has almost nothing to work on.** In 24 seasons one head of a house died. More deaths, as you ruled on 30 December, matter more to this deck than any card.
-5. **Orders are refused by the dozen.** What counts now is a seat whose orders several people refuse.
-6. **Putting a strife before people moves them; being bound to it does not, yet.** Asked about a nearby hunger or occupation, 32 people went from one act on it in a season to sixteen. Strangers asked the same did as much. A tie carries no
+4. **At the top, succession has little to work on.** In 24 seasons one head of a house died. Lower down it does: one province's lordship stood empty six seasons and nobody was told. More deaths, as you ruled on 30 December, matter more to this deck than any card.
+5. **Orders are refused by the dozen.** What counts now is a seat whose orders are more refused than obeyed.
+6. **Putting a strife before people moved some of them; being bound to it did not, yet.** Asked about a nearby hunger or occupation, 32 people went from one act on it in a season to sixteen, eleven of them in one world. Strangers asked the same did as much. It also reached two or three times as many
+   people as the plan allows, so who counts as near has been narrowed since, and not yet counted again. A tie carries no
    weight in choice today. Another session, on how people feel and choose, is designing one, and this part of the proposal should not be merged until it has been tried with that.
 
 ## 4. The honest doubt
 
 The strife study says its nine kinds are filing labels, hard to tell apart by what happens inside them. So the decks may help a player to understand and still change nothing in events.
-`33_build_order.md`, section 4, sets out the run that would show it, including cards dealt to decks at random, and says beforehand what would be cut.
+`33_build_order.md`, section 4, sets out the run that would show it, including cards dealt to decks at random, and says beforehand what would be cut. It was put to one critic, whose thirteen findings are applied.
 
 ## 5. For Jordan
 
@@ -69,8 +73,11 @@ It narrows your ruling of 7 December (J-4).
 
 - A burden repeated plays a card before anybody refuses it, and so does a court's third sentence on one town. A single new burden still plays nothing.
 - The Church's cards are played by what the Church does. From 60 its head may still claim land and take it.
-- One new card, *The banned*.
-- An open strife's further cards come one season sooner.
-- Every number marked *guess*.
+- One new card, *The banned*, for the deck that had none. It cannot be played yet.
+- A trouble that grows out of an open strife plays its card one season sooner.
+- Those near a strife are offered three things at most: ask on somebody's behalf, offer terms, and one more (send what you have, speak at the hearing if one is called, or argue it in the open).
+- **Offices get no lean beyond the plan's.** They are asked as the ones who must answer, and by the thirteen office cards already on the list. You named offices in your ruling; if you want more, say so.
+- At most eight cards open in the realm at once, where the plan had three. A guess.
+- The other numbers nobody has counted yet: levied twice in a year; one town in six hungry; three sentences in a year; two seasons without fighting. The plan counts them before any is fixed.
 
 **Not in this proposal:** any game code; any change to the plan, the ledgers or `CLAUDE.md`. The lines they would take are in the pull request.
