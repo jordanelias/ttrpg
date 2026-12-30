@@ -10068,10 +10068,16 @@ def risen(w: World, town: Optional[str]) -> bool:
             first = next(iter((rec.subject_matter or {}).get("asks") or ()), None)
             if first in granted.get(rid, ()) and (made_at(w, rid) or 0) <= w.tick:
                 return False
-    if _hungry_now(w, town):
-        return True
-    ended = [e.emitted_at for _i, e in w.log.of_kinds((HUNGER_ENDED,)) if e.observed[0].subject == town and e.emitted_at >= rose.emitted_at]
-    return w.tick - (ended[-1] if ended else rose.emitted_at) < 2      # fed now, and no ending logged since it rose: the two seasons run from the rising
+    mine = [(e.kind, e.emitted_at) for _i, e in w.log.of_kinds((HUNGER_BEGAN, HUNGER_ENDED)) if e.observed[0].subject == town]
+    before = [kind for kind, at in mine if at < rose.emitted_at]
+    gone = None if before and before[-1] == HUNGER_BEGAN else rose.emitted_at      # since when the town has had no hunger on the log
+    for kind, at in mine:
+        if at < rose.emitted_at:
+            continue
+        if kind == HUNGER_BEGAN and gone is not None and at - gone >= 2:
+            return False      # it was over before this hunger: a new one needs a new rising
+        gone = at if kind == HUNGER_ENDED else None
+    return _hungry_now(w, town) or w.tick - (rose.emitted_at if gone is None else gone) < 2      # fed now with no ending logged: the two seasons run from the rising
 
 
 def soldiers_in(w: World, rung: Optional[str]) -> bool:
@@ -10096,9 +10102,10 @@ def soldiers_in(w: World, rung: Optional[str]) -> bool:
 
 
 def shut_to(w: World, rung: Optional[str], faction: Optional[str]) -> bool:
-    """ARE `rung`'S DOORS SHUT TO `faction`'S SEATS (v19 RISING): no soldiers raised there, nothing taken, its people given no orders. Its town has risen and no soldiers of that faction hold it (`soldiers_in`)."""
+    """ARE `rung`'S DOORS SHUT TO `faction`'S SEATS (v19 RISING): no soldiers raised there, nothing taken, its people given no orders. `faction` is the town's lord, the town has risen and no
+    soldiers of theirs hold it (`soldiers_in`). A rising is against the lord: no other faction is shut out by it."""
     town = settlement_at(w, rung)
-    return faction is not None and risen(w, town) and not (holder_faction_of(w, town) == faction and soldiers_in(w, town))
+    return faction is not None and holder_faction_of(w, town) == faction and risen(w, town) and not soldiers_in(w, town)
 
 
 provide_shut_reader(shut_to)

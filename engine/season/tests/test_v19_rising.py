@@ -57,7 +57,17 @@ def test_a_town_asks_is_refused_and_refuses_and_its_lord_is_shut_out_until_they_
         if stores:
             w.rungs[r].stores.update(stores)
     w.discard_caches()
-    w.tick = now
+    # fed for two seasons, then hungry again: that rising is over, and the new hunger does not revive it
+    w.log.append(Event(id="fed", kind="hunger.ended", changes=[], causes=[ROOT], emitted_at=now, observed=(Observation(town, "hunger", "fed"),)))
+    w.log.append(Event(id="again", kind="hunger.began", changes=[], causes=[ROOT], emitted_at=now + 4, observed=(Observation(town, "hunger", "starving"),)))
+    w.tick = now + 4
+    assert not W.risen(w, town), "a later hunger is not the old rising"
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    lord = _plead(w, d, pid, "pet0")
+    _run(w, d, Act(id="no", actor=lord, verb="evade / defy", payload=dict(_answers(w, lord, "pet0")["evade / defy"].operands)))
+    _run(w, d, Act(id="rise", actor=pid, verb="evade / defy", payload=dict(_answers_rise(w, pid).operands)))
+    assert W.shut_to(w, town, faction) and not W.shut_to(w, town, next(f for f in (W.faction_holding(w, p) for p in w.persons) if f not in (None, faction))), "no other faction is shut out"
 
     ask = w.records["pet0"].subject_matter["asks"][0]
     w.log.append(Event(id="granted", kind="plea.granted", changes=[], causes=[ROOT], emitted_at=w.tick, observed=(Observation("pet0", W.PLEA_PREDICATE, ask),)))
