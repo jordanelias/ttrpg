@@ -48,6 +48,11 @@ people and the town are the game's; the siege is invented):
 The Church against the Restoration is standing ground, as you ruled today. Religion and persecution read how sharp it has become (arrests,
 holy places struck, a revival gaining a town), never whether it exists. Only the first can be read today.
 
+**The six axes you set out** say what people are divided over, always. The decks say what trouble has broken out now. A card names the axis it runs
+along where it has one, so a hunger here and an arrest there can be read as one story. The table is in `31_`, section 5.1. What has no card today:
+Einhir politics against Altonian influence; Valoria against Altonia; the Wardens. The old faith against the Church has cards, and all of them still
+wait. The realm against the Church's power has two, its asking for ground and its taking; its bid to rule has none. Nothing here fills these gaps.
+
 ## 3. What the runs showed, with corrections
 
 - **Leaving a strife alone costs a lord nothing today**, in seven decks of nine: 36 hungers and no seat lost to one; 353 pleas, 46 granted.

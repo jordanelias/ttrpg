@@ -36,7 +36,7 @@ Card names in capitals are cards of the adopted plan, `workplans/valoria_workpla
 | card | the change |
 |---|---|
 | **TROUBLES** | Each kind's row gains its deck, its line, its card and its clock. Its three separate readings (a place's troubles, the share of a place's parts, the kinds in one place) become one count over a place and a stretch of seasons. One new reading: what a trouble is over. New rows: a levy repeated (C1); a town hungry beside another's full store (A6); a province short at harvest (A5); a seat whose orders are more refused than obeyed (D5); a claim refused for lateness, or an ousted holder who lives (B3); two fields lost (E5); a war gone quiet (E6); soldiers fed short (H1); a court's sentences (I3); a town turned against its lord (D13), read over its townspeople only. Its twelve-season count prints every line, **and whether it was passed in the same season in every world**, in which case the line is struck |
-| **STRIFE DECK** | A card gains its six clauses (`31_framework.md`, section 5) and a mark where it is a warning card. *Under another's banner* is played when soldiers arrive, and *The vacant chair* when the chair empties. The callers marked *changed* in `32_cards_and_earlier_documents.md` replace the plan's. Two new cards, *The banned* and *The town turns*. A side's offer goes to the holder and the sides only; "their home and kin" passes to DECKS |
+| **STRIFE DECK** | A card gains its clauses (`31_framework.md`, section 5) and a mark where it is a warning card. *Under another's banner* is played when soldiers arrive, and *The vacant chair* when the chair empties. The callers marked *changed* in `32_cards_and_earlier_documents.md` replace the plan's. Two new cards, *The banned* and *The town turns*. A side's offer goes to the holder and the sides only; "their home and kin" passes to DECKS |
 | **the hardship events** in `loop/matter.py` | The code that writes hunger's beginning and end reads a short list of slow states instead of hunger alone; *a town turned* is one of them |
 | **DENSITY** | Its two rules become lines of the *many* shape. **Its own bar, "more than three cards open in the realm in an ordinary season", cannot hold with nine decks**: in eight worlds 132 occupations and 102 hungers began (gauge count, item 8), about four new cards a season from those two kinds alone. The bar is set from TROUBLES' count; eight open in the realm is a guess. If it is passed, the province cards' lines come down first, so that more towns fold into one |
 | **ANSWERS** | Its three orders are the feeling design's to price. This design adds no weight of its own |
@@ -62,7 +62,7 @@ placed elsewhere and is no prerequisite here. A hunger's urgency presses its cau
 |---|---|---|---|
 | 1 | PRIVATE CARDS | nothing | the ties are named there |
 | 2 | TROUBLES, with decks, lines, clocks, *over* and the count. **Its count comes before any line is fixed** | PLEA | |
-| 3 | GATHERINGS, then STRIFE DECK's first kinds, each card with its six clauses: hunger (A1, A3, A4, A6), the failing holder, the empty and the disputed seat (B1 to B3, B5, B6), pleas and cases (D1 to D5), a town entered and a province held (E1, E3), quiet wars and lost fields (E5, E6), the repeated levy (C1, C2), the oath given back and blood between houses (D7, D8), the town turned (D13) | TROUBLES | |
+| 3 | GATHERINGS, then STRIFE DECK's first kinds, each card with its clauses: hunger (A1, A3, A4, A6), the failing holder, the empty and the disputed seat (B1 to B3, B5, B6), pleas and cases (D1 to D5), a town entered and a province held (E1, E3), quiet wars and lost fields (E5, E6), the repeated levy (C1, C2), the oath given back and blood between houses (D7, D8), the town turned (D13) | TROUBLES | |
 | 4 | **DECKS, telling only**: the nine rows, the card's full sentence, the two gauges, the entry on the page | 3, WORDS | it moves nothing, so it can be judged by the legibility test alone |
 | 5 | **the legibility test** (section 4) | 4 | the main test; it needs no new run of the game |
 | 6 | the feeling design's changes A and C | theirs | a tie must have a worth before anything that leans on one is judged |
@@ -116,7 +116,7 @@ marked only for troubles whose telling does not print the cause; where the sente
 | the sentence with its deck is no better than the sentence alone | the clauses carry the understanding and the nine names add nothing to it | the deck's name leaves the telling. The decks stay only as what groups the signs and the rows. It comes back to Jordan as that |
 | a deck at random does as well as the right deck | the name is decoration | the same |
 | readers given deck names are sure of a cause the record does not hold more often than readers of the sentence alone | the names mislead | the same, and sooner |
-| the sentence alone is no better than cards alone | the six clauses do not help either | undecided; not merged (RETELLING's rule) |
+| the sentence alone is no better than cards alone | the clauses do not help either | undecided; not merged (RETELLING's rule) |
 | the gauge arm does no better on "what might come next" | the gauges do not help a reader foresee | a gauge is shown only to the lords it warns |
 | in a new set of worlds "likely" is followed no oftener than "quiet" | that gauge does not hold | that deck loses the word "likely" and shows signs only |
 

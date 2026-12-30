@@ -172,7 +172,8 @@ have heard it (`ED-WR-0124`). It says, each clause read from the record:
 3. **what that seat stands to lose**, only where a road carries it (6.2), or that it stands to lose nothing;
 4. **by when**: the season a clock runs out, or nothing where there is no clock;
 5. **what would help**, and how far;
-6. **who gains** while it lasts, where the record shows it. They are named and no more (section 8).
+6. **who gains** while it lasts, where the record shows it. They are named and no more (section 8);
+7. **the axis it runs along**, where it has one (5.1).
 
 **It is played when the thing happens.** A town entered by soldiers plays *Under another's banner* on their arrival: 9 of 16 takings came in the
 season the soldiers arrived (page `40_`, counted). An empty chair plays *The vacant chair* at once: the first valid claim takes it within the season
@@ -183,6 +184,38 @@ It does not need one. The card gave the season the clock runs out, and whoever h
 
 **A warning card** is a card of something that has not yet opened a strife: *The holder is failing*, *The lean year*, *The uneven levy*, *The town
 turns*. It is the deck's reading made public where no count supports a likelihood.
+
+### 5.1 The axes: what people are divided over
+
+Jordan set out six axes of conflict on 30 December (`ED-IN-0607`, on `main`). **An axis says what people are divided over, always. A deck says what trouble has
+broken out now.** So an axis never plays a card, has no line and is never "likely". A card names the axis or axes it runs along, where it has one:
+"this is the Church against the old faith". That is what lets a reader join a hunger here and an arrest there into one story.
+
+The axis is worked out when asked, from who the sides are: their house, whether one acts from a Church seat, their faith, their descent. Nothing
+is stored and no axis is counted or summed. **Most cards have none**, and then the card says nothing: a bad harvest is over no axis. A hunger caused by a siege takes the axis of the war.
+
+The main ones only. **Bold** can be played now or once the plan's readings land; *italic* waits for something not yet built.
+
+| deck | 1. the old faith against the Church | 2. Einhir politics against Altonian influence | 3. southern Einhir, northern Einhir, Altonians | 4. Valoria against Altonia | 5. the three houses for the throne | 6. the realm against the Church's power |
+|---|---|---|---|---|---|---|
+| A hunger | | | | | **a siege in their wars** | |
+| B succession | | | | | **the empty or disputed throne** | |
+| C dues | | | *a levy that falls on the southern Einhir and spares others* | | | *the tithe refused* |
+| D governance | | | | | **an oath given back; blood between houses** | |
+| E foreign rule | | | | | **a town held or taken; fields lost; a war gone quiet** | **the Church's own soldiers in a town** |
+| F religion | *a town of two faiths* | | | | | **the Church asks for ground, or takes it** |
+| G rank | | | **the plea of those held lower** | | | |
+| H soldiers | | | | | **an army of theirs fed short** | |
+| I persecution | *the banned; the forbidden rite; the ruling nobody keeps* | | | | | |
+
+**What is missing, said plainly.**
+- **Axis 1** has its cards and none can be played today: all wait. The southern **Wardens**, whom the ruling calls a direct threat to the Church, have no card, though one of them, Edeyja, is in the cast.
+- **Axis 2** has no card and no deck. The Restoration can plead and declare, and nothing marks Altonian influence as a thing to be rid of.
+- **Axis 3** has one card, for the southern Einhir. Nothing speaks of Altonians as a people among the Einhir.
+- **Axis 4** has no card. Altonia's wars are declared on paper with nobody sent, and its sealed letter is a secret by design (`30_deck_states.md`, deck E). *Terms sought* leaves out wars never fought.
+- **Axis 6** has two cards, the Church's asking and its taking. Its bid to rule, which the ruling says begins to grow, has none.
+
+These gaps are named here and not filled: filling them is content, and wants its own word from Jordan. Whether a card can always tell faith and descent from the record was not checked.
 
 ---
 
@@ -505,6 +538,7 @@ whoever may fill a chair loses nothing by leaving it empty, and the design says 
 | `ED-IN-0352`, ruling 3 | **Kept** for every draw, obstacle and chance: none is touched. **Overruled in one place by ruling 10, if it is built:** the closing of 7.2 takes marches off one holder's table for a time |
 | `ED-IN-0606` (feeling and choosing) | **Relied on.** It prices ties, the stake and the danger. This page makes no table of any |
 | Jordan's rulings of 11 and 12 October (who may be stripped; `offices.yaml`, header) | **Kept.** A duke, the King and the Church's princes cannot be removed by the superior's question. What they stand to lose is in 6.2 |
+| `ED-IN-0607`, the six axes | **Used**: a card names the axis it runs along; two axes have no card (5.1) |
 | Jordan, 30 December, on the Church and the Restoration | **Kept**: a standing opposition; the decks read how sharp it is (section 4) |
 | `ED-SE-0097`, `0098`, `0109` (how a town is fed; what a hungry town asks) | **Kept.** Nobody sends grain; hunger's remedy is its cause |
 | J-4 | **Kept**: *The town turns*, below |
@@ -563,7 +597,7 @@ and change nothing in events. That is acceptable (ruling 8), and the main test i
 | a word on an act's outcome | 1: what it takes from the doer (body, liberty, post, land) | `verb_table.yaml` |
 | a reader widened | 1: the superior's question | `world_q.py::recalls` |
 | new cards | 2: *The town turns*; *The banned* (waits) | |
-| worked out when asked, never stored | 7: a person's own reading of troubles; what a trouble is over; which way a hungry town is cut off; the reading of the two gauges; the deadline; the seat; the stake | |
+| worked out when asked, never stored | 8: the axis; a person's own reading of troubles; what a trouble is over; which way a hungry town is cut off; the reading of the two gauges; the deadline; the seat; the stake | |
 
 **After it, each only if it passes its test** (rulings 4 and 5 ask for them):
 
