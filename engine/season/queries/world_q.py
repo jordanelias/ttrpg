@@ -73,7 +73,7 @@ from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit
 from .person_q import doubted, paper_read, peace_letters, posted_claims, REFUSING_ANSWERS, answered_writs      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
-from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
+from .person_q import present_persons     # whether a man asked a question still believes his asker beside him (`asked_questions`)
 from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands for, `creed_divide`
 from .person_q import conviction_stand    # v19 SIDES: how a creed judges what is heard, `crowd_side`
 from ..data.verbs import WISH_STEM
@@ -11730,7 +11730,7 @@ def asked_questions(w: World, p: Person) -> tuple:
     asked = [c for c in p.ledger if c.predicate == ASKED_KIND and c.subject == p.id and c.when >= w.tick - 1 and not c.chain and c.doer != p.id]
     if not asked:
         return out, frozenset()
-    beside = set(telling_hearers(p.ledger, p.id, w.fixtures)) - _believed_gone(p.ledger)
+    beside = set(present_persons(p.ledger, p.id)) - _believed_gone(p.ledger)
     for c in asked:
         act = _act_behind(w, c)
         if act is None or act.actor == p.id:

@@ -4,7 +4,7 @@ Lane: the engine's formation (`decision/options.py::opening_set`), hand-built wo
 
   * the `with` conjunct is read by conjunct, never by verb (`VerbRow.with_operands`): a row asking its `to` to be with the actor (`argue`) forms no
     act to a person his OWN ledger does not place with him, and a row asking its `subject` to be (`train`) forms none on him, under the arm
-    `telling_hearers: seen_since_move`; the control arm `known` forms both (no bag dropped); a firsthand sighting places him there again;
+    the actor's own firsthand sighting since their last move places him there again;
   * `covenant` is classed `Proposition` (`argue`'s and `commit`'s class): it forms on the Proposition he has heard and on no person.
 The realm readings (`aperture 2 s`, the hash) are commit-body readings, never assertions here.
 """
@@ -38,18 +38,14 @@ def _sighting(w, pid, who, cid="c_saw"):
 
 
 def test_a_person_placed_elsewhere_forms_no_argue_to_him():
-    w, _ = _world(telling_hearers="seen_since_move")
+    w, _ = _world()
     _utter_witnessed(w, PRESENT)
     _know(w, PRESENT, ABSENT)                       # he knows ABSENT exists; no firsthand sighting places him here
     assert _argues_to(w, PRESENT, ABSENT) == []
-    control, _ = _world(telling_hearers="known")    # the control arm: every known person is offered, no bag dropped
-    _utter_witnessed(control, PRESENT)
-    _know(control, PRESENT, ABSENT)
-    assert _argues_to(control, PRESENT, ABSENT), "the control forms no argue: the planted failure above cannot see a removal"
 
 
 def test_a_person_placed_with_him_forms_it():
-    w, _ = _world(telling_hearers="seen_since_move")
+    w, _ = _world()
     _utter_witnessed(w, PRESENT)
     _know(w, PRESENT, ABSENT)
     assert _argues_to(w, PRESENT, ABSENT) == []
@@ -58,16 +54,12 @@ def test_a_person_placed_with_him_forms_it():
 
 
 def test_a_row_asking_its_subject_to_be_with_him_forms_on_nobody_he_believes_elsewhere():
-    w, _ = _world(telling_hearers="seen_since_move")
+    w, _ = _world()
     _know(w, PRESENT, ABSENT)
     # `train`'s, `tend`'s, `fight`'s ... cell is `with` of `subject`: the question carries ABSENT as a referent through `exists:Person`
-    control, _ = _world(telling_hearers="known")
-    _know(control, PRESENT, ABSENT)
-    seen_by_control = _on_subject(control, PRESENT, ABSENT)
-    assert seen_by_control, "the control arm forms nothing on him: the arm under test cannot show a removal"
     assert _on_subject(w, PRESENT, ABSENT) == []
     _sighting(w, PRESENT, ABSENT)
-    assert {c.verb for c in _on_subject(w, PRESENT, ABSENT)} == {c.verb for c in seen_by_control}
+    assert _on_subject(w, PRESENT, ABSENT), "a sighting forms nothing on him: the refusal above cannot see a removal"
 
 
 def test_covenant_forms_only_on_a_proposition(monkeypatch):
@@ -98,7 +90,7 @@ def _moved(w, pid):
 
 def test_offer1_a_person_only_heard_of_and_found_absent_is_not_approached():
     """W3, change 1: a person only heard of is tried once; after a `with` refusal left an `absent` claim, no act asking him to be there forms, until the actor travels."""
-    w, _ = _world(telling_hearers="seen_since_move")
+    w, _ = _world()
     _heard_of(w, PRESENT, ABSENT)
     assert _on_subject(w, PRESENT, ABSENT), "never sighted and never found absent: he may still be tried once (`04` C.3)"
     _found_absent(w, PRESENT, ABSENT, when=w.tick)
@@ -110,7 +102,7 @@ def test_offer1_a_person_only_heard_of_and_found_absent_is_not_approached():
 def test_offer1_a_man_sought_and_not_found_may_be_looked_for_again_after_a_journey():
     """What a refused `with` really leaves its actor is two claims, the absence and that the person exists: the second makes him a known person nobody has seen, who was then never sought again. CONTROL: a man
     known and never looked for is still not approached until he is seen (B11.69)."""
-    w, _ = _world(telling_hearers="seen_since_move")
+    w, _ = _world()
     _know(w, PRESENT, ABSENT)
     assert _on_subject(w, PRESENT, ABSENT) == [], "control failed -- a man known and unseen was approached"
     _found_absent(w, PRESENT, ABSENT, when=w.tick)
@@ -135,7 +127,7 @@ def test_offer1_a_man_sought_and_not_found_may_be_looked_for_again_after_a_journ
 def test_offer1_no_act_asks_to_be_with_a_man_found_absent_whoever_named_him():
     """`retain` binds `to` off its question and a telling's `to` can come off the man who asked: neither goes through the list of those believed present. CONTROL: before the absence both form."""
     from engine.season.data.verbs import ASKER_CLASS
-    w, _ = _world(telling_hearers="seen_since_move")
+    w, _ = _world()
     _utter_witnessed(w, PRESENT)
     _know(w, PRESENT, ABSENT)
     q = Question("q_asked", "asked", (HEARD,), None, classes=((ABSENT, ASKER_CLASS),))
@@ -148,7 +140,7 @@ def test_offer1_no_act_asks_to_be_with_a_man_found_absent_whoever_named_him():
 def test_a_question_put_to_him_does_not_stop_his_other_dealings():
     """Only the verbs that answer a question go to the man who asked it. An envoy who has been asked something still hands his paper to its addressee, and argues with whom he likes."""
     from engine.season.data.verbs import ASKER_CLASS
-    w, _ = _world(telling_hearers="seen_since_move")
+    w, _ = _world()
     _utter_witnessed(w, PRESENT)
     _sighting(w, PRESENT, ABSENT)
     q = Question("q_asked", "asked", (HEARD,), None, classes=(("p_asker", ASKER_CLASS), (HEARD, "Proposition")))
@@ -224,7 +216,7 @@ def test_offer1_a_requisition_never_asks_more_than_he_believes_the_store_holds(m
 
 def test_offer1_a_paper_is_not_tendered_to_an_addressee_found_absent():
     """A refused `give` never reads the addressee's existence, so he stays unknown and the absence is the only thing stopping a retry."""
-    w, _ = _world(telling_hearers="seen_since_move")
+    w, _ = _world()
     w.records["rec_p"] = Record("rec_p", "S", "petition", subject_matter={"terms": "S", "to": [ABSENT], "from": PRESENT})
     w.add_tenure(Tenure("t_rec_p", PRESENT, "rec_p", "hold", since=0))
     p = w.persons[PRESENT]
@@ -256,7 +248,7 @@ def test_offer6_no_tend_where_his_own_news_says_the_store_is_empty():
 
 def test_offer6_a_telling_prefers_what_the_hearer_was_not_seen_to_witness():
     """v17 OFFER/6: with two claims about one subject, a hearer seen beside the teller when one landed is told the other."""
-    w, _ = _world(telling_hearers="seen_since_move")
+    w, _ = _world()
     _sighting(w, PRESENT, ABSENT)
     ledger = w.persons[PRESENT].ledger
     ledger.append(Claim("c_both", PRESENT, HEARD, "record.forged", True, 0, "firsthand", 100, "own"))
@@ -268,7 +260,7 @@ def test_offer6_a_telling_prefers_what_the_hearer_was_not_seen_to_witness():
 
 def test_offer6_that_somebody_exists_never_leads_a_telling():
     """Both saw the one deed; what is left is that the subject exists, which is no news: the deed is still what is told."""
-    w, _ = _world(telling_hearers="seen_since_move")
+    w, _ = _world()
     _sighting(w, PRESENT, ABSENT)
     ledger = w.persons[PRESENT].ledger
     ledger.append(Claim("c_both", PRESENT, HEARD, "record.forged", True, 0, "firsthand", 100, "own"))

@@ -29,6 +29,7 @@ from pathlib import Path
 import pytest
 
 from ._every_reason import every_reason
+from ._gov_fixtures import sees_whom_they_know
 from ..harness.flat_fold import flat_fold, flat_fold_fixtures
 from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .. import decision
@@ -6862,7 +6863,6 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
     can observe the failure it excludes."""
     empty = LedgerReader([])
     w0 = P.tiny_world()
-    w0.fixtures = w0.fixtures.sweep("telling_hearers", "known")  # B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
     p0 = w0.persons["p_low"]
     subj = "a_subject_nobody_has_a_claim_about"
     # v12 B25.05: `petition`'s `to` ranges over the question's `Governor` stamp (`counterparty_class:`), so the question carries one -- a seat-holder is a
@@ -6873,6 +6873,7 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
     # operands knows one. The verdicts below are read off `empty`, a reader over NO claims, so the
     # arm still observes an empty ledger.
     p0.ledger.append(Claim("c_wa_knows", p0.id, "p_mid", "exists:Person", 1, 0, "firsthand", 100, "own"))
+    sees_whom_they_know(w0)
     # B21.55: `issue` forms only on a person he reads as commanded (`commanded_read`: a seat he holds, an untold `duty.taken` claim on the man), so the
     # derivation of the operands sits him in a seat and reads `p_mid` as sworn (the verdicts are still read off `empty`, so the ledger arm is unchanged).
     # v12 B32.05: and the seat's GRANT carries `issue` (`Tenure.granted_acts`): a covenant always names a form, offered only where the exercised seat's grant carries
@@ -6911,7 +6912,8 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
 
     # AND THE CONSEQUENCE, WHICH IS THE HALF THAT MATTERS TO THE GAME: the Candidates still form.
     w = P.tiny_world()
-    w.fixtures = w.fixtures.sweep("said_choices", 1).sweep("telling_hearers", "known")  # R07.fi B98.17 ships `said_choices` 2: one candidate per hearer is the control reading; B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
+    w.fixtures = w.fixtures.sweep("said_choices", 1)
+    sees_whom_they_know(w)
     p = w.persons["p_low"]
     assert not p.ledger, "the fixture person now holds claims; this arm needs an empty ledger"
     q = Question("q:wa_asym", "need", ("Hh",))
@@ -10694,12 +10696,13 @@ def _t4_person(knows=(), holds=("Hh",)):
     """`tiny_world`'s `p_low`, holding a claim on each of `holds` and an `exists:Person` reading of
     each of `knows` -- the `existence` deposit's shape, one of `known_persons`' three sources."""
     w = P.tiny_world()
-    w.fixtures = w.fixtures.sweep("said_choices", 1).sweep("telling_hearers", "known")  # R07.fi B98.17 ships `said_choices` 2: one candidate per hearer is the control reading; B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
+    w.fixtures = w.fixtures.sweep("said_choices", 1)
     p = w.persons["p_low"]
     for i, s in enumerate(holds):
         p.ledger.append(Claim(f"c_h{i}", p.id, s, "stores:grain", 8, 0, "firsthand", 37, "own"))
     for i, k in enumerate(knows):
         p.ledger.append(Claim(f"c_k{i}", p.id, k, "exists:Person", 1, 0, "firsthand", 100, "own"))
+    sees_whom_they_know(w)
     return w, p
 
 

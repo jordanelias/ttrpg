@@ -16,6 +16,7 @@ import pytest
 from engine.substrate.descriptors import PURSUITS
 
 
+from ._gov_fixtures import sees_whom_they_know
 from ..data import arrangements as A
 from ..data import verbs as V
 from ..data.matrix import WriteClass
@@ -272,7 +273,7 @@ def _twins(skill):
     """`_argue_world`'s arguer and a deep copy of him under another id, the pair identical in every number (pursuits set to one vector on both, the arguer's ledger carrying the hearer as a known
     person so `argue` forms: `telling_hearers` `known`), the twin alone holding `skill` in the `argue` skill when it is not `None`. Returns the world and the proposition."""
     w, _d, pid, _ = _argue_world()
-    w.fixtures = w.fixtures.sweep("telling_hearers", "known")
+    sees_whom_they_know(w)
     a = w.persons[ARGUER]
     a.pursuits = {n: 1.0 for n in PURSUITS}                  # roster-exempt: TEST FIXTURE pursuits, one vector, so only the skill score can part the pair
     a.ledger.append(Claim(f"c_k_{HEARER}", a.id, HEARER, "exists:Person", 1, 0, "firsthand", 100, "own"))

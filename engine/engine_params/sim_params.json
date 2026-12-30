@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 123,
-    "total": 636,
-    "uncited": 513,
+    "total": 635,
+    "uncited": 512,
     "of_which_assumption_grade": 7
   },
-  "count": 636,
+  "count": 635,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 70,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 334,
+    "engine.season.settings": 333,
     "engine.season.realm": 11
   },
   "params": [
@@ -4996,17 +4996,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-758`, swept 1.0 everywhere (revert) / shipped / half the shipped",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.telling_hearers",
-      "name": "telling_hearers",
-      "value": "seen_since_move",
-      "kind": "other",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "B49.04 [ASSUMPTION; content; Jordan to correct; revert: known]; B11.08, swept known (control) / seen_since_move (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },
