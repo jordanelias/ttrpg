@@ -364,7 +364,7 @@ def _word(w, who, actor, verb, kind, payload):
 def _one_charged():
     w = build_realm(0)
     seat, lord = "off_duke_varfell", _holder(w, "off_duke_varfell")
-    a, other = _unseated(w, 2)
+    a, other = [x for x in _unseated(w, 12) if Q.faction_holding(w, x) is None][:2]          # of no house: one of the lord's own house is `whose_court`'s too
     _sworn(w, a, seat, lord)
     _hears(w, lord, a)
     _hears(w, lord, other)
