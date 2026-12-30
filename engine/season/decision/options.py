@@ -45,6 +45,7 @@ from ..data.verbs import (
     PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, PAPER_KINDS, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
     ARMY_ASKS, OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_FACTION_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_DRAFTED, TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
+    TARGET_CLASS,       # v19 MOTION: the invitation of a plot (`Question.backers`)
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
     align,
 )
@@ -837,6 +838,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
             if gone and _hears_by_presence(row):     # OFFER/1: nor an act asking its `to` to be with him, on a man he has found absent, whoever put him there (the question, a paper, the fan)
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone]
+            if q.backers and row.referent_class == TARGET_CLASS:     # v19 MOTION: a plot's invitation does not ask a man already in
+                bagged = [(st, ops) for st, ops in bagged if ops.get(row.counterparty) not in q.backers]
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place in need that prompted it (the first by stamp order where the man has several)
                 # an errand's man is ordered only by the seat the errand is for, so no other seat of his sends him with no place
                 bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)), worn)) for st, ops in bagged

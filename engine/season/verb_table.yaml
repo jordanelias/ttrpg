@@ -110,6 +110,7 @@ reach:
   open_case:        {how: writing, days: 0, small: false}
   pardon:           {how: writing, days: 0, small: false}
   petition:         {how: writing, days: 0, small: false}
+  motion:           {how: writing, days: 0, small: false}
   revoke:           {how: writing, days: 0, small: false}
   succeed:          {how: writing, days: 0, small: false}
   recruit:          {how: writing, days: 0, small: false}
@@ -334,6 +335,7 @@ verbs:
     writes:      ["Tenure.since", "Tenure.until"]
     writes_note: "B28.08 (S1-D §4): the actor's own `commit` edge opens at the three bands that take, its `Tenure.degree` the band (`loop/effects_information.py::_eff_commit`; the band is the strength of his word, `Fixtures.degree_weight`, read by `queries/world_q.py::commit_weight`), and nothing at the lost draw. The row's flat `writes:` and `emits:` stand: the band rides the edge, not a keyed write (VRES §1 item 4). BONDS/4 (v17, change 17): an answer to a `peace` paper held by its addressee opens nothing and closes his own live `commit`s to that war (`Tenure.until`, `peace.accepted`); a word given again to a later covenant closes the older one in the same write (`commitment.made`)."
     emits:       ["commitment.made", "peace.accepted", "commitment.ended", "tenure.closed", "rung.ceded"]
+    borrows:     ["commitment.ended", "rung.ceded"]     # v19 JOINING: a house left by joining another is given up as `release` gives it up; the land is `give`'s kind
     emits_on_refusal:
       write:       ["commitment.refused"]
       counterparty: ["commitment.refused"]
@@ -2157,9 +2159,10 @@ verbs:
     domain:      [hold, commit, oblige, succeed, tie, knot, kin]
     writes:      ["Tenure.until", "Tenure.since"]
     emits:       ["tenure.closed", "commitment.ended", "rung.ceded"]
+    borrows:     ["rung.ceded"]     # v19 JOINING: `give`'s kind, earned by land handed back
     emits_on_refusal: ["release.refused"]
     grade:       "ruled"
-    emits_note:  "v9 IN-11 (#453 §10.4 step 2, R-3 (b) adopted): `repudiate` IS CUT and its row deleted -- it was a second closer of one edge, since `commit` is in this row's `domain:` -- so the vow-break is witnessed HERE: `_eff_release` earns `commitment.ended` when an edge it closes is a `commit` -- WHOLE-ACT earning: when any closed edge is a `commit`, every edge it closes earns `tenure.closed` and `commitment.ended` -- and `tenure.closed` alone otherwise (`rung.ceded` is earned only by land handed back). ⚠ THE VOW-BREAK IS NOT UNPRICED: `commitment.ended` is this row's deed (`data/verbs.py::KIND_OWNERS`; a joining also emits it for the house left), so `data/verbs.py::KIND_VERB` maps it to `release` and a witnessed vow-break is judged (`queries/person_q.py::deed_valence` -> `align_kind`) at `release`'s own alignment cells -- see `rosters.yaml: tables.alignment` -- until a `deed:commitment.ended` cell is authored (the IN-11 entry, `workplans/valoria_master_workplan_v9_part5.md` `### IN-11` WHAT: its pricing becomes a `deed:` cell, IN-08). None is authored here."
+    emits_note:  "v9 IN-11 (#453 §10.4 step 2, R-3 (b) adopted): `repudiate` IS CUT and its row deleted -- it was a second closer of one edge, since `commit` is in this row's `domain:` -- so the vow-break is witnessed HERE: `_eff_release` earns `commitment.ended` when an edge it closes is a `commit` -- WHOLE-ACT earning: when any closed edge is a `commit`, every edge it closes earns `tenure.closed` and `commitment.ended` -- and `tenure.closed` alone otherwise (`rung.ceded` is earned only by land handed back). ⚠ THE VOW-BREAK IS NOT UNPRICED: `commitment.ended` is this row's deed (a joining also emits it for the house left, on `borrows:`), so `data/verbs.py::KIND_VERB` maps it to `release` and a witnessed vow-break is judged (`queries/person_q.py::deed_valence` -> `align_kind`) at `release`'s own alignment cells -- see `rosters.yaml: tables.alignment` -- until a `deed:commitment.ended` cell is authored (the IN-11 entry, `workplans/valoria_master_workplan_v9_part5.md` `### IN-11` WHAT: its pricing becomes a `deed:` cell, IN-08). None is authored here."
     requires_typed_note: "⚠ `none` WITH A REASON, AND THE REASON IS THE GRAMMAR, NOT NEGLECT — the third admissible ground (`data/verbs.py`: *an operand the closed `requires_operands` roster has no name for*), reached from the other side: the cell this row needs is a DISJUNCTION OVER KINDS and the grammar has none. `data/requires.py:542` carries `all` and no `any`, and §F.24a form 1 `existence` takes ONE `kind:`, so the six releasable kinds cannot be spelled: `all` of them would mean *a live edge of every kind at once*, which is the opposite requirement, and `existence` of one kind would silently narrow the verb to that kind. Adding an `any` combinator is a GRAMMAR CHANGE — `REQUIRES_STEMS` is closed and refuses an unknown stem at load — and `04 §A.3` row 14 asks for a verb, not a new form. So this row takes `revoke`'s route: a prose `requires:` read by a registered predicate, with the domain declared above and asserted at load. ⚠ IF AN `any` COMBINATOR IS EVER RULED, THIS CELL IS THE FIRST THING TO TYPE."
     domain_note: "⚠ THE `domain:` COLUMN EXISTS FOR THIS ROW AND IS CHECKED AT LOAD — `04_CODE_ARCHITECTURE.md` PART D row 15: *`release` generic; the loader asserts its domain equals `tenure_kinds \\ {contain}` (invariant 6, as corrected for F4)*. It is DECLARED here rather than derived so the assertion has content: `data/verbs.py` compares this list against `rosters.yaml: tenure_kinds` minus `contain`, so adding an eighth tenure kind and forgetting its closer FAILS THE LOAD instead of shipping an open-without-close. A derived domain would make the check compare the roster to itself, which is `CLAUDE.md` §0.1 pt 2 — an assertion that cannot observe the failure it excludes."
     requires_note: "PROSE + A REGISTERED PREDICATE, LIKE `revoke`, AND NOT `requires_typed` (the reason is `requires_typed_note`'s): `_req_release` reads the same roster the loader asserts against. VB-A: formed only on a referent the actor is tied to by a live edge of a kind in `domain:` (`rosters.yaml: own_edge_declines`); the predicate stays the fold's check, and since A-37 it also refuses an edge a bench's `determine` opened (`rosters.yaml: own_edge_declines: disposal`)."
@@ -2329,6 +2332,27 @@ verbs:
     grade:       "assumption"
     grade_note:  "an argued addition (CP-T09-09, AM-F-17; `FA §3.3` S7): the matrix rows `(Tenure, since)` and `(Proposition, exists)` are the tree's; the row, its `Target` class and the three kinds are B21b.18's. Its seven alignment cells are content: [ASSUMPTION; content, Jordan's to correct]."
     source:      "v12 B21b.18 (`workplans/valoria_master_workplan_v12_part21_cont.md`), on CP-T09-09 (`proposals/2026-10-23-subsystem-completion/2026-10-23-subsystem-completion-09-factions-war-diplomacy.md`), AM-F-17"
+  - verb:        "motion"
+    public:      true
+    stratum:     "binding_decision"
+    stratum_note: "v19 MOTION: a motion is a decision put to a body, so its news goes to the realm (`rosters.yaml: event_reach`), and with a failed one the plotters' names."
+    eligibility: ["own"]
+    beneficiary: "actor"
+    regard_sign: -1
+    brute:       "own"
+    brute_note:  "v19 MOTION: it is counted on a named day, never rolled."
+    referent_class: Ripe
+    referent_class_note: "v19 MOTION: a holder the asker may bring a motion against (`queries/world_q.py::motions_open`): the target of their ripe plot, or whoever holds a seat only Parliament can move against who has wronged or not heard them."
+    requires:    "the actor may bring a motion against the man named (a live plot, or a member of Parliament he has wronged or not heard) and none is still to be counted; to count it, its day is today"
+    requires_typed: none
+    requires_typed_note: "v19 MOTION: the grammar has no cell for a commit to a plot, nor for a Date still to be counted; `loop/predicates.py::_req_motion` owns it."
+    writes:      ["Date.due_at", "ConveningCondition.attached", "Record.exists", "Tenure.since", "Tenure.until", "Person.stance"]
+    writes_note: "v19 MOTION (`loop/effects_governance.py::_eff_motion`): bringing it writes the Date; counting it writes the carried `resolution` and its maker's hold, ends each member's word to the plot, and on a failure the holder's grudges."
+    emits:       ["date.scheduled", "motion.carried", "motion.failed", "vote.for", "vote.against"]
+    borrows:     ["date.scheduled"]
+    emits_on_refusal: ["motion.refused"]
+    grade:       "assumption"
+    source:      "v19 MOTION part 2"
   - verb:        "revoke"
     public:      false
     stratum:     "binding_decision"

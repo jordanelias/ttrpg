@@ -3740,7 +3740,7 @@ def _era_conditions_known(open_kinds: tuple) -> tuple:
 def _emitted_by(verbs) -> frozenset:
     """THE EVENT KINDS THE VERB ROWS `verbs` EMIT -- `data/verbs.py`'s own column, read, never spelt. A kind another row owns (`data/verbs.py::KIND_OWNERS`) says of a tie
     only what its owner's row says, so a second emitter adds nothing."""
-    return frozenset(k for v in verbs for k in _verbs.VERB_TABLE[v].emits if _verbs.KIND_OWNERS.get(k, v) == v)
+    return frozenset(k for v in verbs for k in _verbs.VERB_TABLE[v].emits if k not in _verbs.VERB_TABLE[v].borrows)
 
 
 def _kinds_of_tenure(kind: str) -> tuple:
