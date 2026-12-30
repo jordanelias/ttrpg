@@ -658,7 +658,7 @@ def forget(w, token, p, cap: int, cited) -> None:
     a deed is forgotten). Which leaves first is `held_longer`'s rank, then S20/S34's key; `regard` of each person and faction the leaving claims
     bear on, and the wrong held against them, are read before and after, and the difference is folded into `Person.remembered`."""
     fx, decay = w.fixtures, w.fixtures.claim_decay()
-    rank = held_longer(p, cited, w.tick)
+    rank = held_longer(p, cited, w.tick, world_q.wars_heard_over(w, p))
     going = ledgers.evict_over_cap(list(p.ledger), cap, w.tick, decay, rank)
     referents = [r for r in opinions_resting_on(p, going) if r in w.persons or r in FACTION_BY_PROP]
     rest = tuple(fx.get(k) for k in ("scar_weight_shift", "sworn_bond", "scar_hold", "scar_primary_mass",

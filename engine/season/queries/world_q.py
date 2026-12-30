@@ -4910,12 +4910,16 @@ def peace_heard(w: World, p: Person, mine: Optional[str], theirs: Optional[str])
     or the peace itself, and so its war; a siege begun in no war is ended by no peace."""
     if mine is None or theirs is None or at_war(w, mine, theirs):
         return False
+    return any(x is not None and x.mood == WAR_MOOD and {x.subject, x.value} == {mine, theirs} for x in map(w.propositions.get, wars_heard_over(w, p)))
+
+
+def wars_heard_over(w: World, p: Person) -> frozenset:
+    """The wars that are over and that `p` HAS HEARD A PEACE OF: each `peace.accepted` claim of theirs names a `commit` given up, or the paper it was made on."""
     given_up = {c.subject for c in p.ledger if c.predicate == PEACE_ACCEPTED_KIND}
     if not given_up:
-        return False
-    wars = (*(w.propositions.get(t.object) for t in w.tenures if t.id in given_up),
-            *(w.propositions.get(x[2]) for r in sorted(given_up) if r in w.records for x in w.records[r].stages if x[1] == ACCEPTED_STAGE))      # or the paper it was made on
-    return any(x is not None and x.mood == WAR_MOOD and {x.subject, x.value} == {mine, theirs} for x in wars)
+        return frozenset()
+    told = {*(t.object for t in w.tenures if t.id in given_up), *(x[2] for r in given_up if r in w.records for x in w.records[r].stages if x[1] == ACCEPTED_STAGE)}
+    return frozenset(x for x in told if x in w.propositions and not _war_waged(w, w.propositions[x]))      # one who gave up their own part ended nothing for the rest
 
 
 def walls_between(w: World, a: Optional[str], b: Optional[str]) -> bool:

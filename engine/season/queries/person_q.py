@@ -141,16 +141,13 @@ def tied_to(p: Person) -> set:
             | {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)})
 
 
-#: The kinds that say two powers are at odds, or no longer are.
-WAR_WORD = frozenset(("war.declared", "demand.made", "peace.accepted"))
-
-
-def held_longer(p: Person, cited, tick: int) -> "Callable":
+def held_longer(p: Person, cited, tick: int, over=frozenset()) -> "Callable":
     """`evict_over_cap`'s rank over `p`'s ledger: 0 for an earlier season's claim that touches nobody he is tied to; 1 for one that does, and
     for this season's (news is not dropped the day it arrives, or nobody could pass it on); 2 for what a paper or a case rests on (`cited`:
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
-    sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, a demand or a peace (`WAR_WORD`) and of who
-    leads a power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either could not offer terms. [ASSUMPTION; Jordan to correct: these ranks.]"""
+    sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, until its peace is
+    known (`over`: the wars the holder has heard are over), and for the newest word of who leads each power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either
+    could not offer terms. A leader or a war that is past is forgotten like anything else. [ASSUMPTION; Jordan to correct: these ranks.]"""
     tied = tied_to(p)
 
     def is_cited(c) -> bool:
@@ -158,12 +155,19 @@ def held_longer(p: Person, cited, tick: int) -> "Callable":
     moments = {(c.subject, c.when, c.lap) for c in p.ledger if is_cited(c)}
     newest = {who: key for who, (key, _mark) in _filed(p.ledger).heritages.items()}
     seating = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS
-    seated = {(c.predicate, c.when, c.lap) for c in p.ledger if c.subject in HEAD_SEATS and c.predicate in seating}
-    leaders = {c.subject for c in p.ledger if (c.predicate, c.when, c.lap) in seated} | {c.value for c in p.ledger if c.predicate == HELD_BY_PREDICATE and c.subject in HEAD_SEATS}
+    last: dict = {}                       # `{head seat: when its newest change of hands was heard of}`
+    for c in p.ledger:
+        if c.subject in HEAD_SEATS and c.predicate in seating:
+            last[c.subject] = max(last.get(c.subject, (c.when, c.lap)), (c.when, c.lap))
+    changed = set(last.values())
+    held = {id(c): c.value for s in HEAD_SEATS if (c := believed_holder_claim(p, s)) is not None}
+    leaders = {c.subject for c in p.ledger if c.predicate in seating and (c.when, c.lap) in changed} | set(held.values())
+    past = {(c.when, c.lap, c.chain) for c in p.ledger if c.predicate == WAR_DECLARED_KIND and c.subject in over}
 
     def rank(c) -> int:
-        if c.predicate in WAR_WORD or (c.predicate, c.when, c.lap) in seated or (c.predicate == HELD_BY_PREDICATE and c.subject in HEAD_SEATS) \
-                or (c.subject in leaders and c.predicate == KNOWN_PERSON_CLAIM.get("predicate")):
+        if c.predicate == WAR_DECLARED_KIND and (c.when, c.lap, c.chain) not in past:
+            return 2
+        if id(c) in held or (c.predicate in seating and (c.when, c.lap) in changed) or (c.subject in leaders and c.predicate in (KNOWN_PERSON_CLAIM.get("predicate"), PERSON_DIED)):
             return 2
         if is_cited(c) or (c.predicate in (SEEN_PREDICATE, HAND_PREDICATE) and (c.subject, c.when, c.lap) in moments):
             return 2

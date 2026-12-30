@@ -13,7 +13,7 @@ from ..harness.probes import apparatus_receipt
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import forget
 from ..queries import world_q as Q
-from ..queries.person_q import stands_for
+from ..queries.person_q import held_longer, stands_for, thought_to_hold
 from ..state.carriers import Act, Claim, Event, Proposition, Tenure
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 from .test_cp_t09_declare import _fold
@@ -207,8 +207,9 @@ def test_a_peace_calls_the_army_home_and_staying_a_season_breaks_it():
 
 
 @pytest.mark.usefixtures("before_the_walls")
-def test_a_head_never_forgets_a_war_and_offers_only_its_peace():
-    """The King heard war declared on him; then a flood of small news fills his memory. He still knows the war and who leads the other side, and what he may draw up about it is a peace, to her."""
+def test_a_head_does_not_forget_a_war_until_its_peace_and_offers_nothing_else():
+    """The King heard war declared on him; then a flood of small news fills his memory. He still knows the war and who leads the other side, and what he may draw up about it is a peace, to her.
+    Once its peace is known to him the war is forgotten like any old news, and so is a leader who has been followed by another."""
     w = _seized()
     king = w.persons[KING]
     d = SeasonDriver(w)
@@ -223,6 +224,14 @@ def test_a_head_never_forgets_a_war_and_offers_only_its_peace():
     assert len(king.ledger) == 300 and sum(c in king.ledger for c in news) < 300, "premise: his memory is full and something had to go"
     made = {(c.operands["form"], c.operands["to"]) for q in Q.questions_for(w, king) for c in _formed(w, KING, q) if c.verb == "covenant" and c.subject == war.id}
     assert made == {("peace", DUCHESS), ("peace_letter", DUCHESS)}, "to the head of the other side, and to no other leader"
+    rank = lambda pred, subj: {held_longer(king, frozenset(), w.tick, Q.wars_heard_over(w, king))(c) for c in king.ledger if c.predicate == pred and c.subject == subj}
+    assert rank("war.declared", war.id) == {2} and rank("tenure.opened", DUCHY_SEAT) == {2}
+    assert _peace(w, war.id, DUCHESS, KING, HAF)[1] == ["peace.accepted"]
+    king.ledger.append(Claim("c_peace", KING, Q._peaces(w)[war.id][1], Q.PEACE_ACCEPTED_KIND, True, w.tick, "told_by", 100, "own"))
+    heir = "p_npc_051"
+    king.ledger.extend(Claim(f"c_heir_{x}", KING, x, "tenure.opened", True, w.tick, "told_by", 100, "own", 3) for x in (DUCHY_SEAT, heir))
+    assert 2 not in rank("war.declared", war.id) and thought_to_hold(king, DUCHY_SEAT) == heir
+    assert rank("tenure.opened", heir) == {2} and 2 not in rank("tenure.opened", DUCHESS)
 
 
 @pytest.mark.usefixtures("before_the_walls")
