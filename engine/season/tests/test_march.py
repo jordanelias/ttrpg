@@ -52,6 +52,7 @@ import random
 from dataclasses import replace
 from types import SimpleNamespace
 
+from engine.season.seam.wrappers import mass_battle as MB
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.data.requires import Observation
 from engine.season.data.rosters import faction_prop_id
@@ -1592,7 +1593,11 @@ def test_a_defence_is_seen_by_who_stands_there_goes_stale_and_can_be_lied_about(
     assert said(_BELIEVER) == [] and _chance(w) is None, "a commander elsewhere sees nothing"
     first, = said(defender)
     assert [c.value for c in w.persons[defender].ledger if c.subject == _TARGET and c.predicate == PQ.WALLS_CLAIM] == [1.0], "a walled town is seen whole"
-    bare, walled = (_chance(_told(_small_field(0, 40), strength=2, walls=x), ("Lost",)) for x in (0.0, 1.0))      # walls he has seen make a defeat likelier
+    def every_play(walls):
+        w = _told(_small_field(0, 40), strength=2, walls=walls)
+        w.fixtures = w.fixtures.sweep("believed_field_first", 40)
+        return _chance(w, ("Lost",))
+    bare, walled = every_play(0.0), every_play(1.0)      # walls he has seen make a defeat likelier
     asked = _told(_small_field(0, 2), strength=2)
     once = _chance(asked, ("Lost",))
     assert len(asked.field_estimates) == 1 and _chance(asked, ("Lost",)) == once and len(asked.field_estimates) == 1, "the same field is not fought twice over"
@@ -1612,6 +1617,14 @@ def test_a_defence_is_seen_by_who_stands_there_goes_stale_and_can_be_lied_about(
     claim = [c for c in w.persons[defender].ledger if c.subject == _TARGET and c.predicate == PQ.STRENGTH_CLAIM][-1]
     lies = {x.value for x in PQ.lie_said_of([claim], _TARGET, DEFAULT_FIXTURES, w.persons[defender])}
     assert lies and all(v != claim.value for v in lies) and any(v not in (0, 1) for v in lies), lies
+    # ten plays alike and no more are played; a field that goes both ways within the first of them is played out, and reads as it always did
+    def shares(strength, first):
+        w = _told(_small_field(0, 40), strength=strength, walls=0.5)
+        w.fixtures = w.fixtures.sweep("believed_field_first", first)
+        g = MB.field_estimate(w, _BELIEVER, _SEAT, _TARGET, believed=MB.believed_field(w, w.persons[_BELIEVER], _TARGET))
+        return {k: g[k] for k in ("samples", "Won", "Lost", "Drawn")}
+    assert shares(1, 10)["samples"] == 10 and shares(1, 10)["Won"] == shares(1, 40)["Won"] == 1.0
+    assert shares(2, 30) == shares(2, 40) and shares(2, 40)["samples"] == 40
 
 
 def test_an_unchosen_estimate_leaves_the_hash():

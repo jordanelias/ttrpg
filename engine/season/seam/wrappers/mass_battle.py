@@ -833,7 +833,7 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     headcount line of `strength` troops (never provisioned: he knows nothing of their larder), no order of battle, no standing order, no commander and
     no stance (he holds no claim of them), behind `walls` (no claim of walls reads none). The attacker is his own side as the fold builds it, and the
     place's terrain is the geography's. A mapping without a `strength` is a person who knows nothing: `PARTY-GAP`, no estimate. The count is
-    `believed_field_samples` (a belief is not a measurement; the display's `estimate_samples` stays the display's) and the stream is keyed
+    `believed_field_samples`, or `believed_field_first` where those all end alike (a belief is not a measurement; the display's `estimate_samples` stays the display's) and the stream is keyed
     `(world_seed, tick, actor, "estimate.field")` (A-30). THE AQ-X1 RULE STANDS AS RESTATED: no NPC reads the WORLD's odds -- the world's defenders,
     walls and orders are not read on this arm -- and any person may reckon on what he believes. NO CLOSED FORM (A-1; MGR §8): the shares are the one resolver
     sampled. A commander's estimate is kept (`World.field_estimates`) under its stream's key and everything it was made from, so asking again is answered and any change is sampled afresh.
@@ -873,7 +873,8 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     fed = _fed(w, inp, (world_q.seat_treasury(w, via), theirs))
     troops = (fed[0].troops, fed[1].troops if believed is None else strength)
     rng = rng_of(w, actor, "estimate" if believed is None else "estimate.field")
-    made_from = None if believed is None else (rng.key, n, repr(inp), troops)      # a commander's own estimate: the same dice on the same field is the same answer
+    first = n if believed is None else samples_of(w, "believed_field_first")      # alike through the first of them, the rest are not played
+    made_from = None if believed is None else (rng.key, n, first, repr(inp), troops)      # a commander's own estimate: the same dice on the same field is the same answer
     if made_from is not None and (kept := w.field_estimates.get(made_from)) is not None:
         return dict(kept)
     tally = dict.fromkeys(ESTIMATE_BANDS, 0)
@@ -881,6 +882,9 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     squad_duel = nested_entry("combat.round", 1, w.fixtures) if squad_inp is not None else None      # once, as `resolve` builds it
     squad_entry = composition.require(_SQUAD_ROLE) if squad_inp is not None else None
     for i in range(n):
+        if i == first and max(tally.values()) == first:
+            n = first
+            break
         # B30.05 (A-30): a squad field is the same entry sampled, each sample on a draw keyed from the estimate's private stream and its index, so no two samples are one field.
         got = (entry.fn(inp, rng, troops_a=troops[0], troops_b=troops[1]) if squad_inp is None
                else squad_entry(squad_inp, seeded(H2(rng.key, f"squad.sample|{i}")), duel=squad_duel))

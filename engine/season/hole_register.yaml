@@ -9595,7 +9595,7 @@ rows:
     owner:     "`seam/wrappers/_estimate.py::samples_of`, asked by `seam/wrappers/mass_battle.py` for the believer's call"
     grade:     "assumption"
     default:   "40 -- SHIPPED: a belief is not a measurement, and a field costs more than a fight; the display's `estimate_samples` stays the display's. Any whole number >= 1; anything else raises in the reader."
-    site:      "Fixtures believed_field_samples, read by `engine/season/seam/wrappers/_estimate.py::samples_of` through `seam/wrappers/mass_battle.py`"
+    site:      "Fixtures believed_field_samples and believed_field_first, read by `engine/season/seam/wrappers/_estimate.py::samples_of` through `seam/wrappers/mass_battle.py`"
     sweep:     [20, 40, 400]
     unblocks:  "none: a row for a setting already built"
     cite:      "[ASSUMPTION; Jordan to correct]: the value and sweep B20.13 states in `data/fixtures.py`"
