@@ -13544,8 +13544,8 @@ def _muster_rows(w: World, p: Person, seats: list) -> list:
     armies = [(h.subject, r.subject_matter.get("faction")) for r in sorted(w.records.values(), key=lambda r: r.id)
               if r.kind == "army" and isinstance(r.subject_matter, dict) and (h := hold_force(w, r.id)) is not None]
     answered = {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS}
-    standing = {content.get("to") for rid, rec in w.records.items() if rec.kind == "dispensation" and (content := rec.subject_matter).get("order") == "muster" and rid not in answered and issuer_of(w, rid) == p.id}
-    standing = {x[0] if isinstance(x, (list, tuple)) and x else x for x in standing}
+    standing = {man for rid, rec in w.records.items() if rec.kind == "dispensation" and rec.subject_matter.get("order") == "muster" and rid not in answered and issuer_of(w, rid) == p.id
+                for man in addressees_of(rec.subject_matter)}
     out = []
     for s in seats:
         mine = commanded_read(p, s)
@@ -13585,13 +13585,13 @@ def holds_due(w: World, p: Person) -> tuple:
     if not sieged:
         return ()
     answered = {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS}
-    standing = {(rec.subject_matter.get("to"), rec.subject_matter.get("at")) for rid, rec in w.records.items()
-                if rec.kind == "dispensation" and rec.subject_matter.get("order") == "hold" and rid not in answered and issuer_of(w, rid) == p.id}
+    standing = {(man, rec.subject_matter.get("at")) for rid, rec in w.records.items() if rec.kind == "dispensation" and rec.subject_matter.get("order") == "hold" and rid not in answered and issuer_of(w, rid) == p.id
+                for man in addressees_of(rec.subject_matter)}
     out = []
     for s in [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts]:
         for man in commanded_read(p, s):
             town = place_of(w, man) if man in w.persons else None
-            if man != p.id and town in sieged and commands(w, p.id, s, man) and purview_reaches(w, w.offices[s], town) and ((man,), town) not in standing and (man, town) not in standing:
+            if man != p.id and town in sieged and commands(w, p.id, s, man) and purview_reaches(w, w.offices[s], town) and (man, town) not in standing:
                 out.append((man, town, s))
     return tuple(sorted(out))
 

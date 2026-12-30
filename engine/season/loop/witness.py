@@ -1837,8 +1837,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
     for rid, rec in sorted(w.records.items()):
         if rec.kind != "dispensation" or rec.subject_matter.get("order") != "hold" or (made := world_q.made_at(w, rid)) is None or made >= w.tick:
             continue
-        issuer, man = world_q.issuer_of(w, rid), rec.subject_matter.get("to")
-        man = man[0] if isinstance(man, (list, tuple)) else man
+        issuer, to = world_q.issuer_of(w, rid), addressees_of(rec.subject_matter)
+        man = to[0] if to else None
         p = w.persons.get(issuer)
         if p is None or man not in w.persons or world_q.place_of(w, man) != rec.subject_matter.get("at") or any(x.subject == rid and x.predicate == ORDER_HELD for x in p.ledger):
             continue

@@ -4481,9 +4481,19 @@
         "carry_word",
         "mend",
         "attend",
-        "muster"
+        "muster",
+        "hold"
       ],
       "order_kinds": [
+        {
+          "id": "hold",
+          "deed": "move",
+          "args": [
+            "person",
+            "place"
+          ],
+          "obeyed": "a season on, the person is still at the place"
+        },
         {
           "id": "go",
           "deed": "move",

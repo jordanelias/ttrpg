@@ -226,6 +226,7 @@ def test_a_town_under_siege_calls_his_commanders_to_muster():
     assert got and not any("dest" in o for o in got), got
     _witnessed(w, d, _resolve(w, d, Act(id="mu1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": MARSHAL, "deed": "muster"})))
     assert w.records["rec:mu1"].subject_matter["order"] == "muster" and w.records["rec:mu1"].subject_matter["at"] is None
+    assert world_q.musters_due(w, w.persons[KING]) is not None and MARSHAL not in {m for m, _ in world_q.musters_due(w, w.persons[KING])}, "not told twice while the order stands"
     _answer(w, d, "comply", "rec:mu1", who=MARSHAL)
     raising = offered(MARSHAL, "recruit")
     assert raising, "the raising is offered to him"
@@ -258,6 +259,7 @@ def test_a_man_in_a_besieged_town_is_told_to_hold_it_and_a_season_on_is_seen_the
     assert got and all(o["dest"] == CROWN_TOWN for o in got), got
     _witnessed(w, d, _resolve(w, d, Act(id="ho1", actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": MARSHAL, "dest": CROWN_TOWN, "deed": "hold"})))
     assert w.records["rec:ho1"].subject_matter["order"] == "hold"
+    assert MARSHAL not in {r[0] for r in world_q.holds_due(w, w.persons[KING])}, "not told twice while the order stands"
     held = lambda: any(c.subject == "rec:ho1" and c.predicate == "order.held" for c in w.persons[KING].ledger)
     d.witness(mint_token(w, WriteClass.INTERIOR), [])
     assert not held(), "the season it was given"
