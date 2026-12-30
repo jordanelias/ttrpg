@@ -6928,19 +6928,50 @@ def _borders(w: World, own: str, target: str) -> tuple:
     return tuple(r for r, f in ground.items() if f == target and w.rungs[r].kind == HUNGER_KIND and enclosing_territory(w, r) in near)
 
 
-def war_aim(w: World, p: Person, own: str, target: str) -> Optional[str]:
-    """WHAT `p`, HEAD OF `own`, WOULD GO TO WAR WITH `target` FOR (ED-FA-0112, 0121; ED-SE-0114), a place or a person, or `None`, no reason. In this order: a place taken from them;
+DEMAND_REASONS = ("taken", "wrong", "claim", "people", "grain", "near")     # why a thing is asked for, the demand's own `predicate`; `telling.yaml: demands` says each
+
+
+def _town_wanted(w: World, p: Person, own: str, target: str) -> Optional[tuple]:
+    """`(town, why)`: WHICH TOWN OF `target`'S `p`, HEAD OF `own`, WANTS, or `None`. In this order: one `own` has claimed; and, of the towns on the border, one whose people side with `own` or stand for a
+    creed `p` stands for and `target`'s head does not; one `p` has heard has grain, while a place of `own` goes without; else the nearest to where `p` sits. LIMIT: grain is the one want read, the only good a place is
+    said to go without (`places_wanting`). [ASSUMPTION; Jordan to correct: the order]"""
+    claimed = next((c.value for c in w.propositions.values() if c.mood == CLAIM_MOOD and c.subject == own and _aim_stands(w, c.value, target) and c.value in w.rungs), None)
+    if claimed is not None:
+        return claimed, "claim"
+    towns = _borders(w, own, target)
+    ruler = w.persons.get(head(w, target))
+    faith = FAITH_CREEDS.intersection(stands_for(p, "stands")) - frozenset(stands_for(ruler, "stands") if ruler is not None else ())
+    ours = {t: sum(c.weight for c in townspeople(w, t) if crowd_side(w, c) == own or faith.intersection(stands_for(c, "stands"))) for t in towns}
+    if any(ours.values()):
+        return max(towns, key=ours.get), "people"
+    food = f"{STOCK_PREDICATE}:{w.fixtures.get('default_store_kind')}"
+    if any(holder_faction_of(w, r) == own for r in places_wanting(w, p)):
+        held = {c.subject: c.value for c in p.ledger if c.predicate == food and c.subject in towns and isinstance(c.value, int)}      # the newest word of each
+        if any(held.values()):
+            return max(held, key=held.get), "grain"
+    seat = w.offices[HEAD_SEAT[FACTION_BY_PROP[own]]].rung if FACTION_BY_PROP[own] in HEAD_SEAT else place_of(w, p.id)
+    return (min(towns, key=lambda t: (days if (days := road_days(w, seat, t)) is not None else math.inf, t)), "near") if towns else None
+
+
+def war_ground(w: World, p: Person, own: str, target: str) -> Optional[tuple]:
+    """`(what, why)`: WHAT `p`, HEAD OF `own`, WOULD GO TO WAR WITH `target` FOR (ED-FA-0112, 0121; ED-SE-0114), a place or a person, and the `DEMAND_REASONS` word for it; or `None`, no reason. In this order: a place taken from them;
     what they have already demanded; whoever of `target` took from them or killed one of theirs (`takers_heard`, `bereaved_by`: their own ledger); and,
-    where they bear its leader the ill will that is a ground to march (`Fixtures.march_grievance_regard`), a town on their border. Ill will alone names nothing. NOT READ: an ambition about a place, which says neither to take it nor to keep it. [ASSUMPTION; Jordan to correct: the order, and the first border town by id]"""
+    where they bear its leader the ill will that is a ground to march (`Fixtures.march_grievance_regard`), a town (`_town_wanted`). Ill will alone names nothing. NOT READ: an ambition about a place, which says neither to take it nor to keep it. [ASSUMPTION; Jordan to correct: the order]"""
     if (lost := _taken_from(w, own, target)) is not None:
-        return lost
+        return lost, "taken"
     if (asked := demand_standing(w, own, target)) is not None:
-        return asked.value
+        return asked.value, asked.predicate
     wronged = next((x for x in (*takers_heard(w, p), *bereaved_by(w, p)) if _aim_stands(w, x, target)), None)
     if wronged is not None:
-        return wronged
+        return wronged, "wrong"
     leader, floor = thought_to_hold(p, HEAD_SEAT.get(FACTION_BY_PROP[target], "")), w.fixtures.get("march_grievance_regard")
-    return next(iter(_borders(w, own, target)), None) if None not in (leader, floor) and regard(p, leader, w.fixtures) < floor else None
+    return _town_wanted(w, p, own, target) if None not in (leader, floor) and regard(p, leader, w.fixtures) < floor else None
+
+
+def war_aim(w: World, p: Person, own: str, target: str) -> Optional[str]:
+    """What `war_ground` names, or `None`."""
+    ground = war_ground(w, p, own, target)
+    return None if ground is None else ground[0]
 
 
 def _king_apart(w: World, own: str, target: str) -> Optional[str]:

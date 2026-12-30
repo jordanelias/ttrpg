@@ -437,6 +437,15 @@ stakes:
   blood: "to first blood"
   "*": "on the terms of a duel"
 
+# What one power demanded of another, by why (`queries/world_q.py::DEMAND_REASONS`).
+demands:
+  taken: "demanded that {whom} give back {what}, which had been taken from them"
+  wrong: "demanded that {whom} answer for the wrongs of {what}"
+  claim: "demanded {what} of {whom}, claiming it as theirs"
+  people: "demanded {what} of {whom}, for their own people there"
+  grain: "demanded {what} of {whom}, for its grain"
+  near: "demanded {what} of {whom}, the nearest town to their own"
+
 # What spoke for the act chosen (`decision/choose.py::spoke`), each a clause after "because".
 reasons:
   pursuit: "it served what they care about"

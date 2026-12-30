@@ -10,10 +10,11 @@ lanes:
     base: 3838
     warrants:
       - batch: v19 WAR AND PEACE, war as a last resort (2026-12-30)
-        added: 6
+        added: 7
         behaviour: >-
           a town demanded may be given up and ends the quarrel; a march on the other's town breaks a peace for whoever saw it; taking the declarer does not end the war; a peace calls an
-          army home, and one still there a season later has broken it; a head does not forget a war and offers its peace to the other side's head alone; nobody is at war with themselves
+          army home, and one still there a season later has broken it; a head does not forget a war and offers its peace to the other side's head alone; nobody is at war with themselves; the town a head asks for is one
+          they have claimed, or where their own people live, or that has the grain they lack, or the nearest, and the demand says which
       - batch: v19 strife decks, the troubles read and what cuts a town off (2026-12-30)
         added: 4
         behaviour: >-

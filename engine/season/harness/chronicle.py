@@ -253,13 +253,14 @@ class Telling(NamedTuple):
     reasons: dict
     occasions: dict
     pursuits: dict
+    demands: dict              # v19 WAR AND PEACE: what a power asked of another, by its reason
     weights: dict
     with_the: dict
     per_season: int
 
 
 #: The sections of `telling.yaml` beyond `meta`, `era_names` and `story_names`, each a mapping, and the keys each must hold.
-SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "stakes", "reasons", "occasions", "pursuits", "weights", "with_the")
+SENTENCE_SECTIONS = ("sentences", "unattributed", "stems", "forms", "stakes", "reasons", "occasions", "pursuits", "demands", "weights", "with_the")
 
 
 def era_template(t: Telling, standing: str, condition: str, regard: str) -> Optional[str]:
@@ -331,14 +332,14 @@ def load_telling(text: Optional[str] = None) -> Telling:
                         "sentences", "one sentence for each Event kind (`data/verbs.py::EVENT_KINDS`)")
     if len(set(told.values())) != len(told):
         _refuse_telling("two Event kinds share a sentence", "sentences", "a sentence of its own for each kind")
-    for name, fields in (("sentences", SENTENCE_FIELDS), ("unattributed", SENTENCE_FIELDS), ("stems", ("whom", "value")), ("forms", ("to", "about"))):
+    for name, fields in (("sentences", SENTENCE_FIELDS), ("unattributed", SENTENCE_FIELDS), ("stems", ("whom", "value")), ("forms", ("to", "about")), ("demands", ("whom", "what"))):
         for key, text in doc[name].items():
             if not isinstance(text, str) or not text or set(_field_names(text)) - set(fields):
                 _refuse_telling(f"`{name}` row {key!r} is {text!r}", name, f"a sentence over {list(fields)}")
     strays = sorted({*(k.partition("@")[0] for k in doc["unattributed"]), *(k for k in doc["weights"] if k != "capital")} - set(EVENT_KINDS))
-    strays += sorted(set(doc["reasons"]) ^ {n for n in CHOOSE.TERM_NAMES if n != "occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS))
+    strays += sorted(set(doc["reasons"]) ^ {n for n in CHOOSE.TERM_NAMES if n != "occasion"}) + sorted(set(doc["occasions"]) ^ set(OCCASION_ANSWERS)) + sorted(set(doc["pursuits"]) ^ set(PURSUITS)) + sorted(set(doc["demands"]) ^ set(world_q.DEMAND_REASONS))
     if strays:
-        _refuse_telling(f"`unattributed`, `weights`, `reasons`, `occasions` or `pursuits` miss or hold {strays}", "tables", "an Event kind, a term of the score, an occasion or a pursuit")
+        _refuse_telling(f"`unattributed`, `weights`, `reasons`, `occasions`, `pursuits` or `demands` miss or hold {strays}", "tables", "an Event kind, a term of the score, an occasion or a pursuit")
     for name in ("stems", "forms", "stakes"):
         if "*" not in doc[name]:
             _refuse_telling(f"`{name}` has no `*` row", name, "a row for what no other row names")

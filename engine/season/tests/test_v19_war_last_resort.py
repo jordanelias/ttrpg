@@ -8,10 +8,12 @@ from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
 from ..data.rosters import HEAD_SEAT, SEEN_PREDICATE
 from ..epistemic import Seen
+from ..harness import chronicle as CH
 from ..harness.probes import apparatus_receipt
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import forget
 from ..queries import world_q as Q
+from ..queries.person_q import stands_for
 from ..state.carriers import Act, Claim, Event, Proposition, Tenure
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 from .test_cp_t09_declare import _fold
@@ -234,3 +236,32 @@ def test_whoever_comes_to_head_both_sides_is_at_war_with_neither():
     w.add_tenure(Tenure("t_crown", DUCHESS, SEATS[CROWN], "hold", since=w.tick))
     assert Q.head(w, CROWN) == DUCHESS == Q.head(w, HAF)
     assert not Q.at_war(w, HAF, CROWN) and Q.quarrels(w, w.persons[DUCHESS]) == ((), (), ())
+
+
+def test_the_town_a_head_asks_for_says_why_they_want_it():
+    """With nothing else to say, the town nearest to their own seat; with word of grain there and hunger at home, that one; one whose people share their faith against its ruler's; one they have claimed. The demand carries
+    the reason and the chronicle says it."""
+    w = build_realm(0)
+    duke, crown = w.persons[DUKE], Q._borders(w, VAR, CROWN)
+    towns = Q._borders(w, VAR, HAF)
+    assert len(towns) > 1 and len(crown) > 1, "premise: there is a choice to make"
+    near, why = Q._town_wanted(w, duke, VAR, HAF)
+    seat = w.offices[SEATS[VAR]].rung
+    assert why == "near" and Q.road_days(w, seat, near) == min(Q.road_days(w, seat, t) for t in towns)
+    rich, home = next(t for t in towns if t != near), next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == VAR)
+    duke.ledger.append(Claim("c_rich", DUKE, rich, "stores:grain", 400, w.tick, "told_by", 100, "own"))
+    assert Q._town_wanted(w, duke, VAR, HAF)[1] == "near", "control: nobody at home goes without"
+    duke.ledger.append(Claim("c_want", DUKE, home, "shortfall:grain", 5, w.tick, "told_by", 100, "own"))
+    assert Q._town_wanted(w, duke, VAR, HAF) == (rich, "grain")
+    town, why = Q._town_wanted(w, duke, VAR, CROWN)
+    assert why == "people" and any("einhir_restoration" in stands_for(c, "stands") for c in Q.townspeople(w, town))
+    other = next(t for t in crown if t != town)
+    w.propositions["claim:x"] = Proposition("claim:x", Q.CLAIM_MOOD, VAR, "claims", other, w.tick)
+    assert Q._town_wanted(w, duke, VAR, CROWN) == (other, "claim")
+    _hates(w, DUKE, DUCHESS)
+    act = Act("a_ask", DUKE, "declare", payload={"subject": HAF}, via=SEATS[VAR])
+    assert [e.kind for e in _fold(w, SeasonDriver(w), act)] == ["demand.made"]
+    demand = Q.demand_standing(w, VAR, HAF)
+    assert (demand.value, demand.predicate) == (rich, "grain") and Q.war_ground(w, duke, VAR, HAF) == (rich, "grain")
+    said = CH.Words(w, CH.telling(), {DUKE: "Ada"}).act(act, "demand.made")
+    assert said.startswith("Ada demanded ") and said.endswith(", for its grain"), said

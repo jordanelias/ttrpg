@@ -2233,10 +2233,10 @@ def _eff_declare(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if stage not in (world_q.WAR_ASK, world_q.WAR_OPEN):
         return NO_CHANGE
     war, asked = VERB_TABLE[a.verb].emits
-    aim = world_q.war_aim(w, w.persons[a.actor], own, target)
+    aim, why = world_q.war_ground(w, w.persons[a.actor], own, target)
     if stage == world_q.WAR_ASK:      # v19 WAR AND PEACE: they say what they want of the other power, before everyone, and wait
         did = f"demand:{a.id}"
-        demand, kept = _mint_utterance(w, a.actor, did, world_q.DEMAND_MOOD, own, "yield" if aim in w.rungs else "amends", aim)
+        demand, kept = _mint_utterance(w, a.actor, did, world_q.DEMAND_MOOD, own, why, aim)
 
         def ask() -> None:
             w.propositions[did] = demand
