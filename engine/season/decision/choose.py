@@ -490,7 +490,8 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
     capability = seat_capability(c.subject)
     skill = believed_capability(p, to, capability, *fade_of(p)) if capability else None
     # Standing ranks the names he would himself put forward; on another's request `to` is the one asking him (`answer_request`), and no house is weighed.
-    standing = 0.0 if memo is not None and memo.get(_ANSWERING) else house_standing(p, to, memo)
+    # v19 JOINING: whoever is raised for the seat will be the raiser's own, so is weighed as no stranger to their house.
+    standing = 0.0 if (memo is not None and memo.get(_ANSWERING)) or to.startswith(NEWCOMER_PREFIX) else house_standing(p, to, memo)
     value = weight * (fit + (0 if skill is None else float(skill))) + standing
     # v19 JOINING: WHO ALREADY HOLDS A POST DOES NOT BEAT A STRANGER FOR A SECOND (the coordinator, 2026-12-30): ranked below one; somebody known and without a post may still beat one.
     if to.startswith(NEWCOMER_PREFIX) or not _holds_a_post(p, to, c.subject):
@@ -1639,6 +1640,14 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         verb, = DELIVERY_SOURCED
         paper = f"rec:{a.id}"
         return act(Candidate(verb, paper, {"subject": paper, "to": to}), SMALL if drafting else form, None)
+
+    # v19 JOINING: SOMEBODY IS RAISED FOR A SEAT OR IT IS OFFERED TO THOSE KNOWN, not both in one stretch, or whoever is here takes it before the one raised for it has arrived.
+    raising = lambda c: str((c.operands or {}).get("to")).startswith(NEWCOMER_PREFIX)
+    first: dict = {}
+    for c in ranked:
+        if c.verb == "confer":
+            first.setdefault(c.subject, raising(c))
+    ranked = [c for c in ranked if c.verb != "confer" or raising(c) == first[c.subject]]
 
     if rule == "by_subject":
         groups: dict = {}                # first appearance in the ranked list, never the subject's ID: a name is not a rank

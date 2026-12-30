@@ -5859,6 +5859,8 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         if put_off(payload):
             return Reach(OWN, 0, None, True)        # v17 M.D5: word sent back takes no day
         row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
+        if verb == "confer" and other not in w.persons and str(other).startswith(NEWCOMER_PREFIX):
+            return reach_of(verb, other=other, via=via)     # v19 JOINING: nobody is there to be written to; raising somebody is done where the appointer stands, as appointing anyone is
         to = _bound_for(w, p, verb, payload)
         if to is not None and (days := road_days(w, stands, to)) != 0:
             return Reach(OWN, 0, other) if days is None else Reach(ROAD, days, other)       # a blocked road: he is refused at no cost, and does what else he would
