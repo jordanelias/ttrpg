@@ -12222,142 +12222,6 @@
                   "at": "ci_ascendant"
                 }
               ]
-            },
-            "turmoil": {
-              "range": [
-                0,
-                10
-              ],
-              "start": 0,
-              "season_cap": null,
-              "feeders": [
-                {
-                  "kind": "rung.seized",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                },
-                {
-                  "kind": "field.won",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                },
-                {
-                  "kind": "field.lost",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                },
-                {
-                  "kind": "rung.razed",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                },
-                {
-                  "kind": "person.died",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                },
-                {
-                  "kind": "arrest.resisted",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                },
-                {
-                  "kind": "march.declared",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                },
-                {
-                  "kind": "matter.undetermined",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                },
-                {
-                  "kind": "matter.dismissed",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                },
-                {
-                  "kind": "contest.undecided",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                },
-                {
-                  "kind": "convene.refused",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                },
-                {
-                  "kind": "matter.determined",
-                  "sign": -1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                },
-                {
-                  "kind": "succession.claimed",
-                  "sign": -1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                },
-                {
-                  "kind": "compliance.withheld",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                },
-                {
-                  "kind": "riot.made",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                },
-                {
-                  "kind": "riot.put_down",
-                  "sign": 1,
-                  "weight": 1,
-                  "actor_faction": "any",
-                  "against": "any"
-                }
-              ],
-              "bands": [
-                {
-                  "name": "tension",
-                  "at": "turmoil_tension"
-                },
-                {
-                  "name": "crisis",
-                  "at": "turmoil_crisis"
-                },
-                {
-                  "name": "collapse",
-                  "at": "turmoil_collapse"
-                }
-              ]
             }
           }
         }
@@ -14549,7 +14413,7 @@
               "matter.voided"
             ]
           },
-          "emits_note": "v9 SC-03b: \u00a7B.2's emissions, keyed on the ladder's own four names (`speak`'s shape). `matter.undetermined` is the Failure band's kind, and since v19 COURT that of a matter adjourned or held over at any band: the room heard the matter and did not dispose of it, which a witness reads differently from a refusal (`determine.refused`: the act never reached the contest). B27.01 (ACQ edit 1, PRES \u00a74.2): EACH FAILURE KIND IS EARNED BY ITS OWN RECEIPT, the pattern `_eff_pardon` uses for `_RESTRAINT_ENDED`: a `failed` stage that is not the file's `ballots`-th earns `matter.undetermined`; the failure that dismisses the matter (the `dismissed` stage and the docket write) earns `matter.dismissed` ALONE, so one determination is one Event. `matter.undetermined` keeps its readers (`loop/witness.py`'s keyed-kinds comment, the `deed:matter.undetermined` alignment cell, the `undeposited_kinds` note in `rosters.yaml`), and `matter.dismissed` is read where it was (`rosters.yaml` turmoil's feeder).",
+          "emits_note": "v9 SC-03b: \u00a7B.2's emissions, keyed on the ladder's own four names (`speak`'s shape). `matter.undetermined` is the Failure band's kind, and since v19 COURT that of a matter adjourned or held over at any band: the room heard the matter and did not dispose of it, which a witness reads differently from a refusal (`determine.refused`: the act never reached the contest). B27.01 (ACQ edit 1, PRES \u00a74.2): EACH FAILURE KIND IS EARNED BY ITS OWN RECEIPT, the pattern `_eff_pardon` uses for `_RESTRAINT_ENDED`: a `failed` stage that is not the file's `ballots`-th earns `matter.undetermined`; the failure that dismisses the matter (the `dismissed` stage and the docket write) earns `matter.dismissed` ALONE, so one determination is one Event. `matter.undetermined` keeps its readers (`loop/witness.py`'s keyed-kinds comment, the `deed:matter.undetermined` alignment cell, the `undeposited_kinds` note in `rosters.yaml`), and `matter.dismissed` stays an Event a reader may ask for.",
           "emits_on_refusal": {
             "eligibility": [
               "determine.refused"
@@ -17686,7 +17550,7 @@
               "riot.put_down"
             ]
           },
-          "emits_note": "B38.84 (B38.51 \u00a71, \u00a73): two NEW kinds, emitted by this row alone (`data/verbs.py::KIND_VERB`, derived). `riot.made` is a dominance kind (`rosters.yaml: standing_routes.kinds.dominance`, so `person_q.UNREST_KINDS`), opens a strife strand and feeds `turmoil` +1; `riot.put_down` feeds `turmoil` +1 and is the rioter's own deed, not the holder's (A-81).",
+          "emits_note": "B38.84 (B38.51 \u00a71, \u00a73): two NEW kinds, emitted by this row alone (`data/verbs.py::KIND_VERB`, derived). `riot.made` is a dominance kind (`rosters.yaml: standing_routes.kinds.dominance`, so `person_q.UNREST_KINDS`) and opens a strife strand; `riot.put_down` is the rioter's own deed, not the holder's (A-81).",
           "emits_on_refusal": [
             "riot.refused"
           ],

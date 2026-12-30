@@ -2276,20 +2276,6 @@ DEFAULT_FIXTURES = Fixtures(
     ci_dominant=65,                   # `H-633`
     # [JUSTIFIED: engine/season/hole_register.yaml H-633 -- the archived band (ci_political_v30.md §2.1, CI 80 Church Ascendant)]
     ci_ascendant=80,                  # `H-633`
-    # [JUSTIFIED: engine/season/hole_register.yaml H-633 -- the archived Turmoil band (peninsular_strain_v30.md §4.3, Strain 3 Tension)]
-    turmoil_tension=3,                # `H-633`
-    # [JUSTIFIED: engine/season/hole_register.yaml H-633 -- the archived band (peninsular_strain_v30.md §4.3, Strain 7 Crisis)]
-    turmoil_crisis=7,                 # `H-633`
-    # [JUSTIFIED: engine/season/hole_register.yaml H-633 -- the archived band (peninsular_strain_v30.md §4.3, Strain 9 Collapse)]
-    turmoil_collapse=9,               # `H-633`
-    # v12 B21d.03 (CR-89 commit (2); ED-IN-0341): THE BREAKING POINT'S COUNT -- a person believes the realm's order broken when his believed Turmoil is
-    # at or above `turmoil_crisis` and at least `breakdown_sittings` of the last `breakdown_window` sittings he knows of disposed of nothing
-    # (`queries/person_q.py::believed_breakdown`). Nothing reads it at B21d.03 (B21d.06's trigger, shipped off, is the first), so these move no run.
-    # [ASSUMPTION; medium; Jordan to correct; revert: Turmoil alone]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-634 -- the source's "2 of the last 3" (CR-89), injected and swept]
-    breakdown_sittings=2,             # `H-634`, swept 1 / 2 (the source's, SHIPPED) / 3
-    # [JUSTIFIED: engine/season/hole_register.yaml H-634 -- the source's window, "the last 3" (CR-89)]
-    breakdown_window=3,               # `H-634`
     # v12 B21d.05 (CR-88; ED-IN-0335, ED-IN-0347; `proposals/v12_B21d_duty_of_office.md` §2, §4, §6): THE DUTY OF OFFICE. `betrayal_band`: a holder of
     # a seat of faction F forms no opponent-rule verb on a man his own ledger names on a seat of F unless `person_q.grievance_against(p, him).total`
     # exceeds it (`decision/options.py::betrayal_band`, refused below 2.0, the most a build-time grudge and a rival creed can read). `None` is the

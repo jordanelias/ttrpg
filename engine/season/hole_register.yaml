@@ -7594,29 +7594,16 @@ rows:
 
   - id:        H-633
     tier:      1
-    hole:      "THE TWO CLOCKS' VALUES ARE THE ARCHIVED ONES, NOT MEASURED. Church Influence 0-100, start 28, season cap +/-5; Turmoil 0-10, start 0, uncapped; every feeder weight 1 per Event; the bands CI 40 assertive, 55 reach, 60 mass seizure, 65 dominant, 80 ascendant and Turmoil 3 tension, 7 crisis, 9 collapse. The feeder rows read WIDER than the source's table where its clauses (through a seat, at a venue, on realm soil, by a non-member) have no column in the feeder shape, and `against` is read off the Event's changes (`world_q.clock_events`); the source's peace row is not carried (its kind is UNVERIFIED there). Nothing reads a clock or a band at B21d.02, so no run moves."
+    hole:      "THE CHURCH INFLUENCE CLOCK'S VALUES ARE THE ARCHIVED ONES, NOT MEASURED. Church Influence 0-100, start 28, season cap +/-5; every feeder weight 1 per Event; the bands CI 40 assertive, 55 reach, 60 mass seizure, 65 dominant, 80 ascendant. The feeder rows read WIDER than the source's table where its clauses (through a seat, at a venue, on realm soil, by a non-member) have no column in the feeder shape, and `against` is read off the Event's changes (`world_q.clock_events`); the source's peace row is not carried (its kind is UNVERIFIED there). Nothing reads a clock or a band at B21d.02, so no run moves."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the values (content, D-19: listed in the PR body, not B98's); B21d.06 to B21d.09 build and flip the band triggers on CR-90's reading"
     grade:     "assumption"
     default:   "the archived values above [ASSUMPTION; medium; Jordan to correct; revert: per-kind weights from the archived tables (CR-89), and for a band the archived threshold it names]"
-    site:      "`engine/season/rosters.yaml: tables.clocks` (range, start, season_cap, feeders' weight) and `engine/season/data/fixtures.py::Fixtures` ci_assertive, ci_reach, ci_mass_seizure, ci_dominant, ci_ascendant, turmoil_tension, turmoil_crisis, turmoil_collapse; folded by `queries/clock.py::clock_fold`"
+    site:      "`engine/season/rosters.yaml: tables.clocks` (range, start, season_cap, feeders' weight) and `engine/season/data/fixtures.py::Fixtures` ci_assertive, ci_reach, ci_mass_seizure, ci_dominant, ci_ascendant; folded by `queries/clock.py::clock_fold`"
     sweep:     ["every feeder weight 0 (the control: each clock at its start)", "every feeder weight 1 (SHIPPED)", "every feeder weight 2"]
-    unblocks:  "B21d.03 (breakdown reads believed Turmoil at the crisis band), B21d.04 (CR-90's instrument reads each band's first crossing), B21d.06 (each band's trigger)"
+    unblocks:  "B21d.04 (CR-90's instrument reads each band's first crossing), B21d.06 (each band's trigger)"
     cite:      "CR-89 commit (1) (`proposals/2026-11-05-unified-design-and-build-plan.md` Part 3 (b)); ED-IN-0343, ED-IN-0345; archived: ci_political_v30.md §2.1, §2.3, §2.4; victory_v30.md:678; peninsular_strain_v30.md §4.3. CONTROL: `engine/season/tests/test_cr89_clocks.py::test_every_weight_zero_reproduces_the_start_values`."
     source:    "workplan v12 B21d.02 (B21d's H block slot 1)"
-
-  - id:        H-634
-    tier:      1
-    hole:      "BREAKDOWN IS A CONJUNCTION WITH THE SOURCE'S COUNT, NOT MEASURED: believed Turmoil at or above the crisis band AND at least 2 of the last 3 sittings of the named arrangement the person knows of disposed of nothing. A sitting is one act a proceeding resolved (every Event it emits carries the proceeding's head, `Event.ending`); it disposes of nothing when none of its Events is `determine`'s disposal kind (`data/verbs.py::DISPOSAL_EVENTS`, `matter.determined`). A refusal before any sitting (`determine.refused` at the `quorum` clause, Fixture `bench_quorum`; `convene.refused`) carries no proceeding and is not counted, a narrowing of the source's `convene.refused` at `bench_quorum`. Nothing reads breakdown at B21d.03, so no run moves."
-    kind:      "NUMBER"
-    owner:     "Jordan, who corrects the count, the window and the conjunction (content, D-19: listed in the PR body); B21d.06 builds the trigger that reads it, B21d.08 flips it"
-    grade:     "assumption"
-    default:   "breakdown_sittings 2, breakdown_window 3, the conjunction with Turmoil [ASSUMPTION; medium; Jordan to correct; revert: Turmoil alone]"
-    site:      "`engine/season/data/fixtures.py::Fixtures` breakdown_sittings, breakdown_window; read by `queries/person_q.py::believed_breakdown` (over `believed_sittings_failed` and `believed_clock`); counted by `queries/clock.py::sittings_failed_of`"
-    sweep:     ["breakdown_sittings 1", "breakdown_sittings 2 (SHIPPED)", "breakdown_sittings 3", "Turmoil alone (the revert)"]
-    unblocks:  "B21d.04 (CR-90's instrument reads the first breakdown), B21d.06 and B21d.08 (Turmoil at crisis with breakdown occasions a vassal head's war)"
-    cite:      "CR-89 commit (2) (`proposals/2026-11-05-unified-design-and-build-plan.md` Part 3 (b), `:132-133`); ED-IN-0341. FALSIFIER: `engine/season/tests/test_cr89_clocks.py::test_three_planted_sittings_that_dispose_nothing_read_three_and_one_determination_makes_two`; `::test_breakdown_needs_both_believed_turmoil_and_failed_sittings`."
-    source:    "workplan v12 B21d.03 (B21d's H block slot 2)"
 
   - id:        H-635
     tier:      1
@@ -8703,19 +8690,6 @@ rows:
     unblocks:  "B51.16's feeders, B51.11's gathering (persons holding a strand and a flow of stakes in their own town), B51.21 (`arrest.made` is a member of `strife_kinds.opens`, so it is carried here and adds no row)"
     cite:      "MEASURED at the item's build (seed 0; the reading is in its commit body). The design measured 6 to 9 openers per four-season run leaving 0 to 1 persons holding a strand (v14 part 4's B51.12 SOURCE, carried; the control arm re-measured here)."
     source:    "workplan v16 B51.12 (v14 B51.12; R01.motion's H block, slot 3)"
-
-  - id:        H-1144
-    tier:      1
-    hole:      "WHETHER AN OPEN REFUSAL OF A STANDING ORDER FEEDS THE BELIEVED-TROUBLE CLOCK -- the `compliance.withheld` row of `rosters.yaml: tables.clocks.turmoil.feeders` (v16 B51.16; parity rule 5, Jordan's M2: 'ensure that there isn't a specific bias for revolt and uprising, just that it's possible'). The clock counted `arrest.resisted` and both outcomes of a field but not the refusal `evade / defy` emits, so the one refusal a built realm produces (2 to 5 a run at seeds 0-2, four seasons) read as nothing while its sibling counted: a construction lean away from the disorder it names. The row counts it +1, whoever refuses; `compliance.given`, `requisition.taken` and every other uncontested lawful act stay 0. THREE ROWS THE CARD ASKS FOR ARE NOT ADDED: `arrest.made` (+1), `detention.ended` (-1) and `ban.ended` (-1) have no input in a built realm (0 events of each at seeds 0-2, four seasons; the `arrest` row forms 0 at the realm lines until S-R04.c3.02's warrant row, and `pardon` has nothing to close), so each would ship a row nothing can feed. They are three one-line rows to append when the warrant row makes an arrest form; `arrest.made` is carried by B51.12's reach row already (B51.21)."
-    kind:      "RULING"
-    owner:     "`engine/season/rosters.yaml: tables.clocks.turmoil.feeders` the one home; `queries/clock.py::clock_fold` the one fold. READER: `queries/world_q.py::clock` (the true clock) and `queries/person_q.py::believed_clock` (what a person holds a claim of), read by `harness/clocks.py`"
-    grade:     "assumption"
-    default:   "`compliance.withheld` +1, weight 1, any actor, against any (`[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`); the reading moves where a refusal happened, no play does: both consumers of a band ship off, so every hash is what it was"
-    site:      "rosters.yaml tables.clocks.turmoil.feeders, folded by `clock_fold` for each Event of a feeder kind an act caused"
-    sweep:     [0, 1, 2]   # the row's `weight`: 0 is the control and the revert (the row reads as absent), 1 SHIPPED, 2 a refusal that counts double
-    unblocks:  "a Turmoil band reached by refusals alone (B51.15's defiance occasion was deleted at S-R01's close)"
-    cite:      "MEASURED at the item's build (seed 0, two seasons: the true clock 2 -> 4 and the hash equal, readings in its commit body). B98.42 / H-636: the two turmoil switches read byte-identical to off at seeds 0-2 because no war or violence fed the clock in a built realm."
-    source:    "workplan v16 B51.16 (v14 B51.16; R01.motion's H block, slot 4)"
 
   - id:        H-1145
     tier:      1

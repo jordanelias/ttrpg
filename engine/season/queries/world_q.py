@@ -58,7 +58,7 @@ from ..data.rosters import (FAITH_CREEDS, cohort_sides, MATERIALS, territory_id_
     task_share,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
-from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
+from .clock import ClockEvent, clock_fold  # B21d.02: the one fold, and an Event as it reads one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
 from ..data.rosters import APPROACH_LAPSED, FABRIC_NEWS, is_season_count
 from ..data.rosters import CHALLENGER_KEY           # PREMISE-CHECK: a dead challenger's call-out is closed
@@ -4373,7 +4373,7 @@ def parliament_sits(w: World) -> bool:
     for e in reversed(w.log):
         if e.emitted_at <= since:
             break
-        if e.kind != _DETERMINATION:
+        if e.kind != DISPOSAL_EVENTS["determine"]:
             continue
         off = w.offices.get(getattr(causing_act(w, e), "via", None))
         venue = getattr(off, "scope_rung", None)
@@ -7128,33 +7128,6 @@ def _by_claim(w: World, read: dict) -> dict:
                 for c in e.changes:
                     out[c.subject] = read[src]
     return out
-
-
-# v12 B21d.03 (CR-89 commit (2); ED-IN-0341): THE BREAKING POINT, read world-side. A SITTING is one act a proceeding resolved: the proceeding is written
-# on EVERY Event the act emits (`loop/resolve.py::_proceeding_ending`, B24p.20), its head naming the arrangement (`ending_arrangement`), so its Events are
-# the ones whose first cause is that act. It DISPOSES OF NOTHING when none of them is the determination, the kind `determine`'s disposal earns
-# (`data/verbs.py::DISPOSAL_EVENTS`): `matter.undetermined` (the Failure band), a refusal after the sitting, an adjournment. A refusal BEFORE any sitting
-# (`determine.refused` at the `quorum` clause, the Fixture `bench_quorum`; `convene.refused`) carries no proceeding and is no sitting.
-_DETERMINATION = DISPOSAL_EVENTS["determine"]
-
-
-def sitting_events(w: World, events) -> list:
-    """`events` (Events of `w.log`) AS THE BREAKING POINT READS THEM: one `queries/clock.py::SittingEvent` per Event a proceeding wrote (its ending has
-    a head), in their order; every other Event is left out. Read-only."""
-    TRACE.query("sitting_events", "resolver")
-    out = []
-    for e in events:
-        row = ending_arrangement(e)
-        if row is not None and e.causes:
-            out.append(SittingEvent(e.id, e.causes[0], e.emitted_at, e.kind, row, e.kind == _DETERMINATION))
-    return out
-
-
-def sitting_events_by_claim(w: World) -> dict:
-    """`{claim id: SittingEvent}` -- for each claim WITNESS deposited from an Event a proceeding wrote, that Event as `sitting_events` reads it
-    (`_by_claim`). Built once for a reader of many persons (`person_q.believed_sittings_failed`'s `of_claim`). Read-only."""
-    TRACE.query("sitting_events_by_claim", "resolver")
-    return _by_claim(w, {se.event: se for se in sitting_events(w, w.log)})
 
 
 def events_by_claim(w: World) -> dict:

@@ -130,7 +130,7 @@ from typing import Optional
 from ..data import tensions
 from ..data.matrix import WriteClass
 from ..data.days import WORK, stretch_days
-from ..data.rosters import (DRAWN, FIELD_CASUALTY_MODELS, LOST, OCCASION_ANSWERS, RECORD_CLASS, WON, band_reached,
+from ..data.rosters import (DRAWN, FIELD_CASUALTY_MODELS, LOST, OCCASION_ANSWERS, RECORD_CLASS, WON,
                             collection_class)
 from ..data.verbs import VERB_TABLE, opportunity_key
 from ..decision import choose as CH
@@ -345,7 +345,6 @@ PLACEBO_VERB = 'tend'
 assert all(v in VERB_TABLE for v in (*RESIST_VERBS, *VOICE_VERBS, PLACEBO_VERB)), 'a parity verb left the verb table'
 #: [ASSUMPTION; medium; Jordan to correct; revert: no band] the drafted bands of the item, printed beside the readings and never asserted.
 BAND_LITTLE_OPENERS, BAND_PARTY_SHARE, BAND_SEAT_SHARE = 2, 0.25, 0.25
-TURMOIL_CLOCK, TURMOIL_BAND = 'turmoil', 'crisis'
 
 
 @contextlib.contextmanager
@@ -413,15 +412,12 @@ def _holders(w) -> dict:
 
 
 def r_strife(r: Run) -> dict:
-    """Strife rate: opener Events (`world_q.OPENING_KINDS`) by kind, and the persons who believe the `turmoil` clock at `crisis`."""
+    """Strife rate: opener Events (`world_q.OPENING_KINDS`) by kind."""
     w = r.w
     by_kind = collections.Counter(e.kind for e in w.log if e.kind in world_q.OPENING_KINDS)
-    of_claim = world_q.clock_events_by_claim(w)
-    believers = sum(band_reached(person_q.believed_clock(p, TURMOIL_CLOCK, of_claim), TURMOIL_CLOCK, TURMOIL_BAND, w.fixtures) for p in w.persons.values())
     out = {f'strife.opener.{k}': n for k, n in sorted(by_kind.items())}
     out.update({'strife.openers': sum(by_kind.values()), 'strife.opener_kinds': len(by_kind),
-                'strife.openers_per_season': sum(by_kind.values()) / r.seasons,
-                'strife.crisis_believers_share': believers / len(w.persons) if w.persons else 0.0})
+                'strife.openers_per_season': sum(by_kind.values()) / r.seasons})
     return out
 
 
@@ -515,9 +511,7 @@ def bands(f: dict) -> list:
         ('no strand with two parties', f['strands.two_party'] == 0)) if hit]
     much = [why for why, hit in (
         (f'more than {BAND_PARTY_SHARE:.0%} of persons party to a strand', f['parties.share'] > BAND_PARTY_SHARE),
-        (f'more than {BAND_SEAT_SHARE:.0%} of seats changed holder', f['seats.rate'] > BAND_SEAT_SHARE),
-        (f'the median person believes {TURMOIL_CLOCK} at {TURMOIL_BAND} and no head seat changed',
-         f['strife.crisis_believers_share'] >= 0.5 and not f['seats.head_changed'])) if hit]
+        (f'more than {BAND_SEAT_SHARE:.0%} of seats changed holder', f['seats.rate'] > BAND_SEAT_SHARE)) if hit]
     return [f"too little strife: {'; '.join(little)}" if little else 'not too little', f"too much: {'; '.join(much)}" if much else 'not too much']
 
 

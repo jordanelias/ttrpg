@@ -5206,7 +5206,7 @@ rosters:
       `person_q.stability`'s deed half counts nothing.]
     values: [dominance, prestige]
     kinds:
-      dominance: [person.died, body.changed, field.won, rung.seized, record.seized, requisition.taken, requisition.resisted, riot.made]   # B38.84 (B38.51 §3; `requisition.resisted`'s precedent): a riot made reaches the settlement through `from_unrest`'s reach and feeds the turmoil clock; it is NOT a `stability` sign (`person_q.stability` counts claims about a person's own rung, and a riot's claims land on the rioter, the worn Site or the seat's rung) [ASSUMPTION; medium; Jordan to correct; revert: delete the member]
+      dominance: [person.died, body.changed, field.won, rung.seized, record.seized, requisition.taken, requisition.resisted, riot.made]   # B38.84 (B38.51 §3; `requisition.resisted`'s precedent): a riot made reaches the settlement through `from_unrest`'s reach; it is NOT a `stability` sign (`person_q.stability` counts claims about a person's own rung, and a riot's claims land on the rioter, the worn Site or the seat's rung) [ASSUMPTION; medium; Jordan to correct; revert: delete the member]
 
   # ── v9 FI-02 + FI-03 (`SM-3`, `ED-FI-0002`): THE INQUIRY ROLE AND WHAT A FINDING UNCOVERS ─────────
   inquiry_modules:
@@ -7440,29 +7440,4 @@ tables:
           - {name: mass_seizure,  at: ci_mass_seizure}
           - {name: dominant,      at: ci_dominant}
           - {name: ascendant,     at: ci_ascendant}
-      turmoil:
-        range: [0, 10]
-        start: 0
-        season_cap: null
-        feeders:
-          - {kind: rung.seized,         sign: +1, weight: 1, actor_faction: any, against: any}
-          - {kind: field.won,           sign: +1, weight: 1, actor_faction: any, against: any}
-          - {kind: field.lost,          sign: +1, weight: 1, actor_faction: any, against: any}
-          - {kind: rung.razed,          sign: +1, weight: 1, actor_faction: any, against: any}
-          - {kind: person.died,         sign: +1, weight: 1, actor_faction: any, against: any}
-          - {kind: arrest.resisted,     sign: +1, weight: 1, actor_faction: any, against: any}
-          - {kind: march.declared,      sign: +1, weight: 1, actor_faction: any, against: any}
-          - {kind: matter.undetermined, sign: +1, weight: 1, actor_faction: any, against: any}
-          - {kind: matter.dismissed,    sign: +1, weight: 1, actor_faction: any, against: any}   # B27.01: a failed determination that dismisses the matter is a hearing that disposed of nothing, as `matter.undetermined` is -- the kind the Failure band earned before `ballots` split it, so turmoil reads what it read
-          - {kind: contest.undecided,   sign: +1, weight: 1, actor_faction: any, against: any}
-          - {kind: convene.refused,     sign: +1, weight: 1, actor_faction: any, against: any}
-          - {kind: matter.determined,   sign: -1, weight: 1, actor_faction: any, against: any}
-          - {kind: succession.claimed,  sign: -1, weight: 1, actor_faction: any, against: any}
-          - {kind: compliance.withheld, sign: +1, weight: 1, actor_faction: any, against: any}   # [JUSTIFIED: hole_register.yaml H-1144, v16 B51.16 (parity rule 5, M2): an open refusal of a standing order counts +1 as `arrest.resisted` does, whoever refuses; `compliance.given` (an uncontested lawful act) stays 0. The kind the `evade / defy` row emits (2 to 5 a run at seeds 0-2); [ASSUMPTION; medium; Jordan to correct; revert: delete this row]]
-          - {kind: riot.made,           sign: +1, weight: 1, actor_faction: any, against: any}   # B38.84 (B38.51 §3; ED-WR-0024): both outcomes of a contest of force count, as `field.won` sits beside `field.lost` [ASSUMPTION; medium; Jordan to correct; revert: delete this row and the next]
-          - {kind: riot.put_down,       sign: +1, weight: 1, actor_faction: any, against: any}   # B38.84: the riot put down, the rioters' own deed (A-81)
-        bands:
-          - {name: tension,  at: turmoil_tension}
-          - {name: crisis,   at: turmoil_crisis}
-          - {name: collapse, at: turmoil_collapse}
 

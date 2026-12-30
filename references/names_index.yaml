@@ -192,15 +192,6 @@ entries:
     category: clock
     token_class: clock_full
     enforce: warn
-  # Peninsular Strain (ED-744) replaced Public Instability (ED-163); the clock is now Turmoil.
-  # A name, not a mechanism.
-  clock.turmoil:
-    canonical: Turmoil
-    aliases: []
-    legacy: ["Peninsular Strain", "Public Instability", "Political Instability"]
-    category: clock
-    token_class: clock_full
-    enforce: warn
   # Parliament Integrity 0-20 (ED-376), the `PI >= n` rows of the victory tables. A name, not a
   # mechanism.
   clock.parliament_integrity:
