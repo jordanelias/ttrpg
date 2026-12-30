@@ -1,8 +1,8 @@
 # Something to aim at: the house ambitions that named nothing
 
-## Status: APPROVED by Jordan, 2026-12-30, with three corrections. Not yet in the game: it goes in with the houses' reckoning.
+## Status: APPROVED by Jordan, 2026-12-30, with four corrections. Not yet in the game: it goes in with the houses' reckoning.
 
-The words: "Yes go ahead", then "except Varfell is overturn the caste system against southern Einhir, and it has implict connection with restoration movement", "Crown is also keep realm united" and "Church is keep Solmund". So 1 to 7 and 9 stand as drafted, 8 is rewritten, 10 is the Duchess's right to her own seat, and 11 and 12 are new, below. How each correction is worked out is the coordinating session's reading, for Jordan to correct.
+The words: "Yes go ahead", then "except Varfell is overturn the caste system against southern Einhir, and it has implict connection with restoration movement", "Crown is also keep realm united", "Church is keep Solmund", and, correcting how that last was read, "Church wants to spread strict orthodoxy and stamp out anything other than it, so it is entirely against anything Einhir restoration". So 1 to 7 and 9 stand as drafted, 8 is rewritten, 10 is the Duchess's right to her own seat, and 11 and 12 are new, below. How each correction is worked out is the coordinating session's reading, for Jordan to correct.
 
 You approved giving eleven ambitions something to aim at (`ED-IN-0606`). Rows 1 to 10 each name one post, person or place that the game already has. Once one does, what people do to that post, person or town can be seen to serve the ambition or hurt it. The new wordings are invented. No deed here has been tried in play.
 
@@ -33,11 +33,13 @@ For a town, *serving* means sending it goods, building or mending there; *hurtin
 | | ambition | served by | hurt by | no such deed in the game yet |
 |---|---|---|---|---|
 | **11** | **Crown, a second ambition beside 7:** *The Crown keeps the realm united* | forgiving a wrong; pardoning; swearing to the King; granting a just plea; making peace | one house of the realm declaring war on another; a sworn lord breaking with the King; the Crown ignoring a plea or stripping of a post a lord who had not broken faith first | a duchy or town leaving the realm; a third person reconciling two lords (one can only forgive for oneself) |
-| **12** | **Church, in place of "Solmundan Orthodoxy across the peninsula":** *The Church keeps the peninsula in the faith of Solmund* | tending the hurt and sending alms; building and mending holy places; arguing for the faith | a holy place sacked or damaged; a priest killed or seized; leaving the Church; heresy and blasphemy, once that deed exists (another session is building it) | preaching; an open turning from the faith by someone who holds no place in the Church |
+| **12** | **Church, the ambition it has, now with an aim:** *The Church spreads the strict orthodoxy of Solmund across the peninsula and stamps out every other belief* | arguing for the faith; building and mending holy places; suppressing, seizing or condemning heresy and the old Einhir ways, once the heresy deed exists (another session is building it) | **whatever serves an ambition of the Restoration (rows 2, 3 and 4)**; another faith gaining ground; a holy place sacked or damaged; a priest killed or seized; leaving the Church | teaching and preaching; winning a person to the faith; another faith gaining ground, unless a person's belief is seen to move |
 
 *Crown.* Answering treason does not hurt unity; forgiving the traitor serves it more than any other pardon. Unity must be able to pull the King toward mercy to a wayward duke as well as toward force, and the King can hurt it himself by wronging his own lords. Both follow from the list: forgiving and pardoning serve it, and nothing in it rewards marching. *(expected; a hand case will show it before it goes in)*
 
-*Church.* Believers may differ on what keeping Solmund asks of them: one tends the sick, another mends a chapel, a third argues. The list says what counts, not which a person must do.
+*Church.* The row says "whatever serves the Restoration" once, and does not repeat the Restoration's three lists, so if those change this follows. Because Varfell's new ambition shares Stillhelm with the Restoration, the Church is against that too, by the same rule. This is what the *house* wants. A single priest may still weigh it against their own conscience, as anybody does.
+
+One consequence to know about: a churchman who sends food to hungry Stillhelm hurts his own Church's ambition, because feeding the town serves the Restoration's. That is what "entirely against" says. It will make a hard choice for a kind priest.
 
 ## One rule to settle in the building
 
