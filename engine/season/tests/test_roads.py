@@ -15,7 +15,6 @@ from engine.season.state.carriers import Act, Underway
 
 KINDS = ("traveller", "rider", "army")
 _TOWN = {sid: rung for rung, sid in settlement_by_rung(geography()).items()}
-FIRST, SECOND = _TOWN["S-001"], _TOWN["S-002"]
 
 
 def _card(cid: str):
