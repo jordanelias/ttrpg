@@ -1150,7 +1150,7 @@ def bench_seats(w: World, p: Person) -> tuple:
 
 def accused_before(w: World, p: Person) -> tuple:
     """S-R04.c3.02 (B27.32) -- THE ACCUSED A LIVE DOCKET ITEM NAMES BEFORE A BENCH OF `p`'S: each person `docket_question` reaches for him (a matter whose docketing his own ledger holds a claim of, the one admission) that
-    is a living person other than himself and lies in the place a seat he holds live granting `determine` sits over (`sits_over`, `determine`'s own reach), in docket order, each once. Stamped by `questions_for` as `Docketed`,
+    is a living person other than himself and lies in the place a seat he holds live granting `determine` sits over (`sits_over`, `determine`'s own reach), in docket order, each once. ARREST: never the sovereign (the holder of `realm_head_seat`) [ASSUMPTION; Jordan to correct: the sovereign is wanted by no bench], and never one already in custody. Stamped by `questions_for` as `Docketed`,
     the class only `warrant` declares. `()` for a man in custody, a man who sits no bench, and one whose ledger holds no docketing."""
     if in_custody(p.tenures):
         return ()
@@ -1159,7 +1159,10 @@ def accused_before(w: World, p: Person) -> tuple:
         return ()
     found = {m for _, ms in _docketed_in_ledger(w, p) for m in ms}
     live = (d["matter"] for d in w.docket if d.get("matter") is not None)
+    head = realm_head_seat(w)
+    crowned = None if head is None else hold_force(w, head)
     return tuple(m for m in dict.fromkeys(live) if m in found and m != p.id and m in w.persons and not asks_count(w, m)      # v18: a man asking for a count is accused of nothing
+                 and (crowned is None or m != crowned.subject) and not restrained(w, m, DETAIN_KIND)
                  and any(sits_over(w, seat, place_of(w, m), m) for seat in benches))
 
 

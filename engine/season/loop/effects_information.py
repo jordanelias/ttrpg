@@ -42,7 +42,7 @@ from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, D
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
 from ..seam.wrappers.sigma import _rank_gap_of, _witnesses_of
-from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
+from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
 from ..queries.world_q import (
     reception,
     covenant_asks,
@@ -1356,17 +1356,18 @@ def _eff_interview(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
 
 
 def _founded_confession(w: "World", prisoner: str, case: str) -> bool:
-    """S-R04.c3.05 (H-310) -- DOES THE PRISONER HOLD, IN HIS OWN LEDGER, A CLAIM OF THE DEED HE IS CHARGED WITH? A confession reads the confessor's OWN claim of his deed: the charge the file carries (the `Said` the
-    opener copied out of his ledger, `charge`; B25.09) names a deed of the accused (`(prisoner, <deed kind>)`), and the confession is founded only where the prisoner's own ledger holds a claim of that deed about
-    himself, as the doer of it (`person_q.attributed_deeds` over his own ledger: the one reading of whose deed a claim is). A file whose charge names no deed (a hand-built file with none, a petition's charge, a
-    kind that is no deed) is founded as it was, so nothing that carried no charge changes. Without his claim the interrogation draws and writes nothing: no confession of a deed he did not do, and none he
-    does not remember. [ASSUMPTION; medium; Jordan to correct; revert: return True, and a confession is graded by the dice alone, H-310's measure]"""
+    """S-R04.c3.05 (H-310) -- DID THE PRISONER DO THE DEED HE IS CHARGED WITH, BY HIS OWN LEDGER? A confession reads the confessor's OWN claim of his own act (`Claim.doer`, stamped on what he did and on nothing he
+    saw or was told): the charge the file carries (the `Said` the opener copied out of his ledger, `charge`; B25.09) names a deed (`<deed kind>`, its value), and the confession is founded only where the prisoner
+    holds that deed as his own doing -- about the man the charge names, where it names another. ARREST: a deed he merely heard of, or saw another do, is confessed by nobody, and a charge about a third person is
+    asked the same as one about himself. A file whose charge names no deed (a hand-built file with none, a petition's charge, a kind that is no deed) is founded as it was. Without his claim the interrogation
+    draws and writes nothing. [ASSUMPTION; medium; Jordan to correct; revert: return True, and a confession is graded by the dice alone, H-310's measure]"""
     rec = w.records.get(case)
     charge = rec.subject_matter.get("charge") if rec is not None and isinstance(rec.subject_matter, dict) else None
     p = w.persons.get(prisoner)
-    if p is None or not isinstance(charge, dict) or charge.get("subject") != prisoner or charge.get("predicate") not in DEED_KINDS:
+    if p is None or not isinstance(charge, dict) or charge.get("predicate") not in DEED_KINDS:
         return True
-    return any(c.predicate == charge["predicate"] and c.value == charge.get("value") for c in attributed_deeds(p.ledger, prisoner))
+    whom = charge.get("subject")
+    return any(c.doer == prisoner and c.predicate == charge["predicate"] and c.value == charge.get("value") and whom in (prisoner, c.subject) for c in p.ledger)
 
 
 @effect_for("argue")

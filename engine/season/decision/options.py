@@ -310,6 +310,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     wounded_out = False
     floors_body = fx.get("band_floors")["body"]
     abed = bedridden(p, floors_body)                                     # WOUNDS: a named person near death keeps to their bed
+    held_fast = in_custody(p.tenures)                                    # ARREST: a prisoner is offered `CUSTODY_VERBS` and nothing else
+    arresters: Optional[frozenset] = None                                # ARREST: whom his ledger names on a seat that may arrest, read once, for a warrant
     unfit = confined(p, floors_body)                                     # ... and neither they nor a prisoner march, fight or duel
     if fx.get("body_band_offers"):
         floor = ((fx.get("band_floors") or {}).get("body") or {}).get("withdrawal_only")
@@ -342,7 +344,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             continue
         # v16 B51.10 (R-12, R-27; `Fixtures body_band_offers`): AT OR UNDER THE LOWEST BODY BAND A PERSON IS NOT OFFERED A CONTEST HE WOULD START -- a row contested against its subject. His own `p.body`
         # against `band_floors.body.withdrawal_only` (`loop/matter.py`'s label); no World read. Off (the control) the whole table is offered.
-        if (wounded_out and row.contested_against_subject()) or (abed and (verb in JOURNEY_VERBS or verb in SICKBED_VERBS)) or (unfit and verb in BED_VERBS):
+        if (held_fast and verb not in CUSTODY_VERBS) or (wounded_out and row.contested_against_subject()) or (abed and (verb in JOURNEY_VERBS or verb in SICKBED_VERBS)) or (unfit and verb in BED_VERBS):
             continue
         # v9 PC-06 K-3 (`H-85`): A ROW WHOSE CELL ASKS THE ACTOR'S OWN STATE FORMS ONLY WHERE HIS OWN
         # STATE ADMITS IT -- `thread_read`'s Thread Sensitivity gate, read off the cell's stems
@@ -842,6 +844,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                           if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at]
             if hearings and row.referent_class == PARTY_CLASS:      # HEAR/2: only through a seat that may hear him, and on the paper before it (`world_q.hearings_before`)
                 bagged = [(st, {**ops, HEARING_KEY: hearings[(subject, st)], **({BROUGHT_KEY: True} if relied else {})}) for st, ops in bagged if (subject, st) in hearings]
+            if verb == _WARRANT_ROW:        # ARREST: a warrant goes to someone who can arrest -- never the person wanted, the sovereign or the issuer (who is no `to` of his own bag)
+                if arresters is None:
+                    arresters = _named_on(p, _ARREST_SEATS) - _named_on(p, HEAD_SEATS[:1]) - {p.id}
+                bagged = [(st, ops) for st, ops in bagged if ops.get("to") in arresters and ops.get("to") != subject]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
             tested = None                   # the binding his own state and his ledger were last asked of: the forms and choices a bag fans into bind the same operands, and the answer is one
@@ -1227,6 +1233,14 @@ VIOLENT_OPPONENT_VERBS = frozenset(v for v in VIOLENT_VERBS if subject_is_oppone
 # `opening_set` call) and the question he answers -- never a World (AX-2). `rosters.yaml: violence_contexts`
 # names which of them admit a verb; this mapping is the closed set of names (a fact of code: the readers).
 _WARRANT_KINDS = frozenset(WARRANT_SOURCED.values())
+#: ARREST: the row that draws a warrant up (read off its kind), and the rostered seats whose row grants what `arrest`'s row asks -- the law of the realm, no world read.
+#: [ASSUMPTION; Jordan to correct: a seat founded in play is not yet known to arrest anybody]
+_WARRANT_ROW = KIND_VERB.get("warrant.issued")
+_ARREST_SEATS = tuple(sorted(s for s, seat_row in SEAT_ROW_BY_ID.items()
+                             if {e.partition(":")[2] for e in VERB_TABLE["arrest"].eligibility} & set(seat_row.get("remit_acts") or ())))
+#: ARREST: ALL A PRISONER IS STILL OFFERED -- what is said to whoever comes, and what is settled in their own mind. No court, writ, office, work or road.
+#: [ASSUMPTION; Jordan to correct: which acts custody leaves a person]
+CUSTODY_VERBS = frozenset({"tell", "lie", "forgive", "construe"})
 VIOLENCE_CONTEXT_READERS: dict = {}
 
 
@@ -1237,6 +1251,15 @@ def _context(name: str):
         VIOLENCE_CONTEXT_READERS[name] = fn
         return fn
     return register
+
+
+def _named_on(p: Person, seats) -> frozenset:
+    """ARREST: whom `p`'s own ledger names on any of `seats`: what he saw or was told of an appointment (`holders_named`), the holders he knew from the start (the `hold` claims
+    `commanded_read` reads) and who he believes holds one now (`believed_holder`). World-free."""
+    seats = frozenset(seats)
+    named = {c.value for c in p.ledger if c.predicate == "hold" and c.subject in seats and isinstance(c.value, str)}
+    named.update(h for s in seats for h in (*holders_named(p.ledger, s), believed_holder(p, s)) if h is not None)
+    return frozenset(named)
 
 
 @_context("war")
