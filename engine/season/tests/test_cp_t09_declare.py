@@ -407,6 +407,12 @@ def test_the_declarer_has_fields_in_his_own_war():
     war = next(x.id for x in w.propositions.values() if x.mood == Q.WAR_MOOD and {x.subject, x.value} == {var, crown})
     foe.ledger.append(Claim("c_news", foe.id, war, "war.declared", True, w.tick, "told", 80, "own"))
     assert Q.war_fields(w, foe), "told of the war, they are offered no march in it"
+    heir = next(p for p in sorted(Q.members(w, var)) if p != duke and not any(t.kind == "hold" and t.live for t in w.persons[p].tenures))
+    for t in [t for t in w.persons[duke].tenures if t.kind == "hold" and t.live and t.object in w.offices and gate.MUSTER_ACT in t.granted_acts]:
+        t.until = w.tick                                                    # the declaring seat passes to someone nobody has told of the war
+        w.add_tenure(Tenure(f"t_heir_{t.object}", heir, t.object, "hold", w.tick, payload=t.payload))
+    w.discard_caches()
+    assert Q.war_fields(w, w.persons[heir]) == tuple(towns), "the heir of the seat the war was declared through is offered no march in it"
     reached = tuple(towns[0] for t in w2.persons[duke].tenures if t.kind == "hold" and t.live and t.object in w2.offices
                     and gate.MUSTER_ACT in t.granted_acts and gate.purview_reaches(w2, w2.offices[t.object], towns[0]))
     assert Q.war_fields(w2, w2.persons[duke]) == tuple(dict.fromkeys(reached)), "the claim branch's targets moved off the claimed rung its purview reaches"

@@ -143,7 +143,8 @@ def test_tell_forms_for_persons_it_formed_for_none():
     on, off = _seeing_those_they_know(build_realm(0)), _seeing_those_they_know(build_realm(0, acquaintances=False))
     # B21b.02: the guards' oaths give the King, the Duchess and the Duke a `duty.taken` claim each, 2 -> 4 (the test's own derivation)
     # v19 OFFICIALS: the cardinals are sworn to the Confessor, so he too is told of men sworn to him, 4 -> 5
-    assert _tell_formers(off) == len(_oath_knowers(off)) == 5, (_tell_formers(off), sorted(_oath_knowers(off)))
+    # v19 small offices: the Riskbreakers are sworn to the Grand Master, who is told of them, 5 -> 6
+    assert _tell_formers(off) == len(_oath_knowers(off)) == 6, (_tell_formers(off), sorted(_oath_knowers(off)))
     assert _tell_formers(on) == 42
 
 
@@ -155,7 +156,7 @@ def test_control_the_step_off_is_the_parent_realm_and_no_base_claim_is_pushed_ou
     for s, (on, off) in worlds.items():
         assert on.content_hash() != off.content_hash(), s
         cap = on.fixtures.get("ledger_cap")
-        added = set(on._acquaintances)
+        added = set(on._acquaintances) | set(on._want_acquaintances)      # v19 WANTS: its own step, in the arm that takes CR-81's
         for pid, p in on.persons.items():
             # the oath step (B21.55 repair, `seed_command_knowledge`) runs in both arms and registers the same
             # `c_acq_<knower>_<sworn>` ids in the on arm's `_acquaintances`: a claim the control also holds is not the

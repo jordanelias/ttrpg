@@ -65,7 +65,7 @@ def test_cr21_a_deontological_witness_of_a_vow_break_reads_less_regard_with_the_
 
 def test_cr21_the_loader_refuses_restore_or_thread_read_celled_and_also_uncelled():
     shipped_cells = table("alignment")
-    uncelled = dict(table_meta("alignment")["uncelled"])
+    uncelled = dict(table_meta("alignment")["uncelled"] or {})
     checked = 0
     for verb in ("restore", "thread_read"):
         planted = copy.deepcopy(shipped_cells)

@@ -552,7 +552,7 @@ accusation goes to a court.**
 - **Owns.** `venues.yaml: planned_works`; `loop/effects_information.py::_eff_create_record` as it draws a plan;
   `loop/effects_founding.py` (the raze effect and founding again); `loop/effects_migration.py::_eff_migrate` and
   `queries/world_q.py::has_room` (where the uprooted go).
-- **Waits for.** TRADE (same track); FIELDS.
+- **Waits for.** TRADE (same track); FIELDS. Its plan-drawing part goes first and alone, as PLANS (part 14, `ED-SE-0117`).
 - **Wrong if.** Every town builds the same thing; or a razed town is never lived in again within five years (B7,
   reading 4).
 - **Rests on.** D12 line 6 as corrected (ruling A-55; nothing asks for repair unless its condition changes

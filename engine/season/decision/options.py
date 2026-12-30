@@ -27,6 +27,9 @@ from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it
 from ..data.rosters import HEAD_SEATS
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
+from ..data.rosters import OFFERED_ONCE
+from ..queries.person_q import offers_made, turned_down
 from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY, territory_rung_id
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.instruments import INSTRUMENTS, OFFERED_WHEN, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
@@ -57,6 +60,7 @@ from ..gaps import Forbidden, Unspecified
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
 from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..state.containment import lives_in      # reads the person's own edges; `person_q` may not import `state/containment` (AX-2)
+from ..queries.person_q import stores_said
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, posted_claims, belief_contradicts, belief_denies, channel_remove,
@@ -653,6 +657,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # `reconstruct` share the form unnamed and carry nothing (telling workplan, "From Batch 1").
         ledger_of = row.requires_typed.named_own_ledger_operands() if row.requires_typed else ()
         utters = mints_what_it_says(row)     # B25.06: a row that mints what it says carries a mood (below)
+        refusers = turned_down(p, row.emits_by_degree.get(DEGREE_LABEL[Degree.FAILURE], ())) if verb in OFFERED_ONCE and row.counterparty else ()
         # v17 OFFER/2: A ROW WHOSE CONJUNCT IS NAMED `charge` (`open_case`) CHARGES A WRONG: what he holds behind his dispute with the man, not the newest claim about him.
         charges = CHARGE_CONJUNCT in (getattr(row.requires_typed, "names", ()) or ())
         # v19 SENTENCE: NOR A CASE NO COURT OF HIS WOULD SENTENCE -- the offences every seat he would file through has no sentence for (a Church seat and a false identity).
@@ -741,14 +746,17 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             # keeps only the seats that exempt the act -- a seat of F that outranks him, down its chain (`_duty_exempt`); none, and the candidate is
             # declined and shown with its reason (B34.02's shape). An act done as himself (`seats` empty) is never exempt. His own Tenures and ledger,
             # no World; it NARROWS and widens nothing. `band` None (the control) reads nothing.
-            # B22.13 close: ONLY AN ACT HIS LIKING PUSHES AWAY FROM (the row's own `regard_sign` -1): a row contested against its subject that
+            # B22.13 close: NOT AN ACT HIS LIKING PULLS TOWARD (the row's own `regard_sign` 1): a row contested against its subject that
             # authors `+1` (`train`: the subject is the one taught) is done FOR the officer, not against him.
             duty_seats, relied = seats, False
-            if band is not None and opposes_subject and row.regard_sign == -1:
+            if band is not None and opposes_subject and row.regard_sign != 1:
                 if duty is None:
                     duty = officers_named(p, office_factions(p))
                 binds = duty.get(subject)
-                if binds and not (verb in FILING_VERBS and subject in brought) and not _betrays(p, subject, fx, band, lifted):      # ED-SC-0105: whoever brought the case may speak for it, at that sitting
+                bar = band
+                if binds and (head := fx.get("betrayal_band_head")) is not None and any(subject in holders_named(p.ledger, HEAD_SEAT[f]) for f in binds if f in HEAD_SEAT):
+                    bar = max(band, head)
+                if binds and not (verb in FILING_VERBS and subject in brought) and not _betrays(p, subject, fx, bar, lifted):      # ED-SC-0105: whoever brought the case may speak for it, at that sitting
                     if row.referent_class == PARTY_CLASS and subject in tried:      # ED-SC-0105: judging a case brought before them is the office's own duty, through a seat that may hear it
                         duty_seats, relied = tuple(st for st in seats if (subject, st) in hearings), True
                     else:
@@ -904,6 +912,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # their subject by design and author no `-1`.
                 if (row.regard_sign == -1 and row.counterparty not in (None, "subject") and subject is not None
                         and ops.get(row.counterparty) == subject):
+                    continue
+                # ED-IN-0606: nor is one who has said no asked again (`rosters.yaml: offered_once`)
+                if refusers and ops.get(row.counterparty) in refusers:
                     continue
                 # B10.59: WHAT HE CAN READ OFF HIMSELF, ASKED OF THIS CANDIDATE'S OWN BINDING (the K-3 branch above says why).
                 # B10.64, B10.65: `believes=True` -- the PERSON'S answer for a key in `SELF_BELIEVED` is his own `self:<key>` claim (read by `weigh`, so a claim he was told is
@@ -2023,14 +2034,7 @@ def _from_shortfall_about(p: Person, rung, name: str, only: Optional[str] = None
 def _newest_stores(p: Person, rung) -> dict:
     """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, per kind: `{kind: units}` from the newest claim `(rung, "stores:<kind>", units)` for each kind, by `(when, lap, ledger position)` (`world_q.places_in_need`'s
     rule, and its caveat: position is not arrival order). A value that is no whole number is left out (the claim says nothing a quantity can be read off). Person-side: his ledger and nothing else."""
-    newest: dict = {}
-    for i, c in enumerate(p.ledger):
-        stem, sep, kind = str(c.predicate).partition(":")
-        if c.subject == rung and sep and kind and stem == STOCK_PREDICATE:
-            key = (c.when, c.lap, i)
-            if kind not in newest or key > newest[kind][0]:
-                newest[kind] = (key, c.value)
-    return {k: v for k, (_key, v) in newest.items() if isinstance(v, int) and not isinstance(v, bool)}
+    return {k: v for k, v in stores_said(p, rung).items() if isinstance(v, int) and not isinstance(v, bool)}
 
 
 def _giving_store(p: Person, seat: Optional[str]) -> Optional[str]:
@@ -2463,7 +2467,11 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
     granted = frozenset(a for t in p.tenures if t.kind == "hold" and t.live and t.object == seat for a in t.granted_acts) if seat else frozenset()
     forms = forms_made_by(row.verb, granted)
     offer = _Offer(p, granted)
-    return [{**b, FORM_KEY: f} for b in bags for f in forms if FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))]
+    # v19 WANTS: AN OFFER ALREADY MADE IS NOT MADE AGAIN to the same person on the same terms in the same form, answered or not (`rosters.yaml: offered_once`); it may be
+    # again once the maker no longer holds their claim of it. [ASSUMPTION; Jordan to correct; revert: empty the roster]
+    made = offers_made(p) if row.verb in OFFERED_ONCE else frozenset()
+    return [{**b, FORM_KEY: f} for b in bags for f in forms if FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))
+            and (f, b.get("subject"), b.get("to")) not in made]
 
 
 def _stores_giver(row: "VerbRow") -> Optional[str]:

@@ -154,6 +154,7 @@ def test_d2_no_writ_or_order_to_a_person_the_seat_does_not_command():
     assert all(_commanded_by_a_seat(w, "p_npc_020", a) for _, a in king)
 
     w2 = build_realm(1)
+    w2.fixtures = w2.fixtures.sweep("own_wants", ())     # v19 WANTS: the man he commands heads his season again, not whom he wants something of
     kat = _orders(w2, "p_npc_089", [("p_npc_011", "duty.taken")])
     assert ("dispatch", "p_npc_011") in kat, "the order to the man the Katepano commands did not form"
     assert all(_commanded_by_a_seat(w2, "p_npc_089", a) for _, a in kat)

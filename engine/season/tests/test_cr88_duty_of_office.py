@@ -238,7 +238,9 @@ def test_three_planted_deeds_by_the_king_from_three_origins_lift_the_decline():
     a.pursuits = dict(p.pursuits)
     for n, kind in enumerate(_WRONGS):
         _told(a, n, kind, f"p_teller_{n}", doer=B)
-    assert _formed(a, _war_q(B), _fx(band=2.0), "fight", B), "three distinct wrongs past the band lift the decline"
+    # v19 small offices: B is the house's head, so the officers' band lifts it only with the head bar off; at the shipped head bar the same three wrongs do not (ED-IN-0335, "still its head").
+    assert not _formed(a, _war_q(B), _fx(band=2.0), "fight", B), "toward the head the officers' band is not enough"
+    assert _formed(a, _war_q(B), _fx(band=2.0).sweep("betrayal_band_head", None), "fight", B), "three distinct wrongs past the band lift the decline"
 
 
 def test_one_origin_three_times_does_not_lift_it():
