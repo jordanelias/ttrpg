@@ -241,7 +241,7 @@ def test_a_won_field_is_read_for_ninety_days_and_not_for_a_season():
 
 # -- TWO ARMIES ON ONE ROAD (v18 DAYS/1) ------------------------------------------------------------------------------------------------------------------------------------
 
-HEAD, HIS_SEAT, HIS_TOWN, CAPITAL = "p_npc_089", "off_katepano", "set_s_014", "set_s_001"
+HEAD, HIS_SEAT, HIS_TOWN, CAPITAL = "p_npc_089", "off_katepano", "set_s_004", "set_s_001"     # as far apart as before, in two provinces (one march a season into each)
 
 
 def _facing(declarer, foe, second_day=1):
