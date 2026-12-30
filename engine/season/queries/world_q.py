@@ -6116,9 +6116,33 @@ def _heard_of_court(w: World, pid: str, did: str) -> bool:
     return w.dates[did].get("caller") == pid or (p is not None and any(tells_of_sitting(w, c, did) for c in p.ledger))
 
 
+def _late_by_cards(w: World, pid: str, did: str, court: str) -> bool:
+    """v19 ROADS: WOULD `pid` HAVE BEEN AT THE SITTING `did` BUT FOR THE SEASON'S ROAD CARDS? One on the way is asked of the road they are on; one who has not left, of the road from where they
+    stand, leaving at the first opening after word reached them."""
+    p, d = w.persons[pid], w.dates[did]
+    u, when = p.under_way, (d["due_at"], due_day(d))
+    if u is not None and u.place is None:
+        march = u.act.verb == "march"
+        to = subject_of(u.act) if march else u.to
+        town = settlement_at(w, to)
+        if court not in ancestry(w, to) and (town is None or town != settlement_at(w, court)):
+            return False
+        road = functools.partial(army_days, w, u.origin, to) if march else functools.partial(road_days, w, u.origin, to)
+        real, calm = road(tick=u.begun[0]), road(tick=NO_CARDS)
+        return real is not None and calm is not None and real > calm and u.until > when and day_after(w.fixtures, u.until, calm - real) <= when
+    at, told = place_of(w, pid), min(((c.when, c.lap) for c in p.ledger if tells_of_sitting(w, c, did)), default=None)
+    if at is None or told is None or in_court(w, pid, court):
+        return False
+    real, calm = (min((n for t in _towns_of(w, court) if (n := road_days(w, at, t, tick=tick)) is not None), default=None) for tick in (when[0], NO_CARDS))
+    if real is None or calm is None or real <= calm:
+        return False
+    leaves = next_opening(w.fixtures, told)
+    return day_after(w.fixtures, leaves, calm) <= when < day_after(w.fixtures, leaves, real)
+
+
 def _room_allows(w: World, judge: str, matter: str) -> bool:
     """v19 COURT: WHAT THE ROOM ASKS BEFORE `judge` MAY RULE ON `matter`, beside his seat and his presence -- asked by `determine`'s `sitting` conjunct and by no warrant or pardon:
-      * one on the way to the court whom the season's road cards alone make late for it is waited for (v19 ROADS);
+      * one whom the season's road cards alone make late for it, on the way or still at home, is waited for (v19 ROADS, `_late_by_cards`);
       * where the matter is on a called court's list, word of that court reached the man it is about (`_heard_of_court`); told and staying away, he is ruled on the papers. A date nobody called asks nothing;
       * and of whoever brought it: standing there, or holding word of it;
       * a second person stands where the court sits -- another judge of its bench, the man it is about, or whoever brought it (A-139: a judge alone decides nothing);
@@ -6130,11 +6154,8 @@ def _room_allows(w: World, judge: str, matter: str) -> bool:
     if did is not None and w.dates[did].get("adjourned_from") and not w.dates[did].get("fired"):
         return False      # v19 COURT: an adjourned matter is not ruled on before its new day comes
     court, bringer = court_of(w, matter), bringer_of(w, matter)
-    u = w.persons[matter].under_way if did is not None and matter in w.persons else None
-    if u is not None and u.place is None and u.to is not None and (court in ancestry(w, u.to) or settlement_at(w, u.to) == settlement_at(w, court)):
-        real, calm = road_days(w, u.origin, u.to, tick=u.begun[0]), road_days(w, u.origin, u.to, tick=NO_CARDS)
-        if real is not None and calm is not None and real > calm and day_after(w.fixtures, u.until, calm - real) <= (w.dates[did]["due_at"], due_day(w.dates[did])):
-            return False      # v19 ROADS: coming, and late for the sitting by the season's cards alone: the court waits [ASSUMPTION; Jordan to correct]
+    if did is not None and matter in w.persons and _late_by_cards(w, matter, did, court):
+        return False      # v19 ROADS: late for the sitting by the season's cards alone: the court waits [ASSUMPTION; Jordan to correct]
     if did is not None and bringer not in (None, judge) and not (in_court(w, bringer, court) or _heard_of_court(w, bringer, did)):
         return False
     row = (docketed_row(w, matter) or {}).get("id")

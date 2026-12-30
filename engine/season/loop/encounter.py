@@ -173,7 +173,7 @@ def _fight_for_it(self, w, token: Token, a: Act, contest_max_depth: Optional[int
     if not produced:                            # asked again before a blow is struck: his seat may have been lost to him since the day he set out
         ok, kinds, verdict = self._admits(w, a, row)
         produced = self._contest(w, token, a, _contests_of(a, row), contest_max_depth, host) if ok else _act_events(self, w, a, kinds, observed=verdict.observed if verdict else ())
-    if late and produced:                       # put first, since a refusal's last read is the one that decided it
+    if late and produced and (produced[0].observed or produced[0].kind != "act.ineligible"):       # put first, since a refusal's last read is the one that decided it, and a refusal with none shows none
         produced[0] = replace(produced[0], observed=late + tuple(produced[0].observed))
     for e in produced:
         self.act_of[e.id] = a
