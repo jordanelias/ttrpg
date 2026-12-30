@@ -234,7 +234,7 @@ def _result(out) -> tuple:
 
 def test_every_ending_kind_is_reached_and_each_writes():
     """IS-MB-01's first test, read at the battle (A-3's end states `won`, `lost`, `drawn`) and not the scenario: the delegated battle -- no standing order, no window
-    action: what `auto` fights while no unplayed commander acts (B20.19 ships no cell) -- at the scenario's own size, on draws 0-59 (it stops at the first draw that
+    action: what `auto` fights while no unplayed commander acts (B20.19 ships no cell) -- at the scenario's own size, on draws 0-199 (it stops at the first draw that
     completes the three kinds), reaches `drawn` and at least one of `won` and `lost` (`assert` on the count of battles read), and for each kind reached a real march folded with the field drawn on that stream leaves its band Event, with
     the phases it cost and a fall in somebody's body (A-81: every end state leaves a durable write).
     Why not the scenario's own kinds: under `auto` the played seat takes the chooser's ranking whole and the ranking never marches on the foe (60 seeds, one season each,
@@ -245,7 +245,7 @@ def test_every_ending_kind_is_reached_and_each_writes():
     open_field = {"field_walls_dr": 0}                  # the walls off: an equal assault on full walls is always lost now; the old fixture reached a draw only because the walls did nothing
     delegated = _Captured("storm", shrink=1.0, sweeps=open_field)   # `auto`'s battle is `storm`'s: one march on the foe, no order, no window action; the scenario's own size
     degrees, first = [], {}
-    for s in range(60):
+    for s in range(200):      # draws are about 4 in 100 here (11 in 300, read 2026-12-30; `ED-MB-0191` asks for about 1 in 20): if this ever needs most of the 200, draws have grown rarer, so read the rate again
         degrees.append(field_degree(delegated.fight(s)))
         first.setdefault(degrees[-1], s)
         if len(first) == 3:
