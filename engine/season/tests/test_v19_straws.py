@@ -434,7 +434,7 @@ def test_a_friends_plea_for_pardon_is_no_charge_to_docket():
     assert w.records["pet_f"].subject_matter["asks"] == ["pardon"] and w.records["pet_f"].subject_matter["to"] == [lord]
     n = len(w.log)
     d.matter(mint_token(w, WriteClass.MATTER), [])
-    assert not [e for e in w.log[n:] if e.kind == "matter.docketed" and e.subject == "pet_f"] and not W.docket_holds(w, man, "pet_f"), "the friend's plea does not try the man"
+    assert not [e for e in w.log[n:] if e.kind == "matter.docketed" and e.subject == "pet_f"] and not W.docketed(w, man), "the friend's plea does not try the man"
 
 
 def test_word_about_the_one_who_did_it_touches_no_town_and_recruiting_is_no_straw(monkeypatch):

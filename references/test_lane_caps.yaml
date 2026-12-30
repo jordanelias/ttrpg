@@ -7,7 +7,7 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 4104
+    base: 4090
     warrants:
       - batch: v19 WAR AND PEACE, war as a last resort (2026-12-30)
         added: 11
@@ -30,6 +30,19 @@ lanes:
         behaviour: >-
           a warrant is offered only to one who can arrest; the sovereign and the held are not wanted; a prisoner is offered only what custody leaves and does nothing in company they chose before; a deed is confessed only by its doer; an officer who obeys arrests, and one who evades does not;
           a warrant takes its officer to where its issuer last knew the person to be; an officer learns where the person went only from somebody who knows and does not favour them, and follows them there; the one wanted chooses to go or resist, and only resisting is contested; a telling is said before its hearer goes; a writ answer must be formed on a writ
+      - batch: v19 DEBATE (2026-12-30)
+        added: 2
+        behaviour: >-
+          Parliament's question is argued before it is counted: what is said brings over a voter sworn to the holder and never one the holder has wronged; one side alone still speaks, and where neither can
+          the count is what the voters brought
+        caller: engine/season/tests/test_parliament_members.py
+      - batch: v19 PARLIAMENT (2026-12-30)
+        added: 12
+        behaviour: >-
+          One vote a town of the duchies and nobody else sits; the vote goes with the town, granted, vacated or taken; a head names who votes by one paper, the newest counts and nothing is drawn, and one
+          who names nobody loses the votes and is told; only one with a voice brings a motion; a voter answers by party, then a wrong, then regard, an oath only weighing; the day counts a question without its
+          mover, and only those who heard and are free; a carried count empties a post of the realm, a tie does not, nor does any motion fewer than three people came to; leave to levy another's land is that count and never the asker's paper. The base falls by
+          the fourteen tests of the petition-and-docket road for leave and of the old roll, which went with them.
       - batch: v19 TRANSFER, returned goods land once (2026-12-30)
         added: 1
         behaviour: >-

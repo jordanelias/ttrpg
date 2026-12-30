@@ -187,6 +187,7 @@ def test_cr25_holdings_to_found_on_the_realm_offers_the_dukes_their_territories(
     assert len(shipped) == 4 and all(any(t in str(h) for t in ("terr_T18", "terr_T19", "terr_T20", "terr_T21")) for h in shipped), shipped     # the towns with no lord of their own
     from ..boot import realm as boot_realm
     monkeypatch.setattr(boot_realm, "OFFICES_SEATS", tuple(r for r in boot_realm.OFFICES_SEATS if not r["id"].startswith("off_lord_terr")))
+    monkeypatch.setattr(boot_realm, "mint_planned_works", lambda *_a, **_k: [])      # v19 PARLIAMENT: one work's master is a lord these rows seat
     w = build_realm(0)
     found = offers(w)
     found = {k: v for k, v in found.items() if v}

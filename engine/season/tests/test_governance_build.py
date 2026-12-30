@@ -1642,8 +1642,8 @@ def test_13d_i_the_revocation_basis_is_a_rostered_value_and_gates_the_rule():
         seen.append(_may_revoke(w, "c_king", "off_duke"))
         assert seen[-1] is expected, (basis, seen[-1])
     assert seen == [False, False, True], seen
-    # B21b.25 added the third; RE-RECORDED AT v11 CR-37 (B21c.05): the fourth, the throne's (`test_cr37_deposition.py` runs the route); B23.02: the fifth, `holder_of_rung`
-    assert set(REVOCATION_BASES) == {_RUNG_ABOVE, "rung_above_in_holdings", "same_rung_same_faction", "joint_concurrence", "holder_of_rung"}, sorted(REVOCATION_BASES)
+    # B21b.25 added the third; RE-RECORDED AT v11 CR-37 (B21c.05): the fourth, the throne's (`test_cr37_deposition.py` runs the route); B23.02: the fifth, `holder_of_rung`; v19 PARLIAMENT: the sixth, `parliament` (`test_parliament_members.py`)
+    assert set(REVOCATION_BASES) == {_RUNG_ABOVE, "rung_above_in_holdings", "same_rung_same_faction", "joint_concurrence", "holder_of_rung", "parliament"}, sorted(REVOCATION_BASES)
     with pytest.raises(Unspecified):
         Office("off_x", "Reeve", "S", [], faction="Crown", revocation="purview")
     assert Office("off_y", "Reeve", "S", [], faction="Crown", revocation=_RUNG_ABOVE).revocation
@@ -2242,7 +2242,7 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
     rows = {r["id"]: r for r in (*_seat_rows(), *FOREIGN_SEATS)}
     minted = w._office_census["minted"]
     # ED-IN-0310: the Altonian seats (`offices.yaml: foreign_seats`) are minted from their rows too; the six realm rows are unchanged.
-    assert set(minted) - foreign_ids == {"off_duke_valorsmark", "off_lord_steward", "off_cardinal_fortitude",
+    assert set(minted) - foreign_ids == {"off_duke_valorsmark", "off_lord_steward", "off_lord_treasurer", "off_cardinal_fortitude",
                                           "off_cardinal_temperance", "off_senior_inquisitor",
                                           "off_restoration_leader", "off_warden_chief",
                                           "off_knight_of_the_peace", "off_investigator", "off_riskbreaker_commander"} | {f"off_lord_terr_T{n}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 17)}, minted   # SEA-3: built empty
@@ -2258,7 +2258,7 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
         assert [t.subject for t in holds] == ([] if row["holder"] is None else [f"p_{row['holder'].lower().replace('-', '_')}"]), rid   # SEA-3: an empty seat has no hold
         assert all(h.granted_acts == tuple(off.remit_acts) for h in holds), rid
         checked += 1
-    assert checked == 26     # ED-IN-0611: the Warden-Chief; v19 OFFICIALS: + the 14 lord seats; 6 -> 8 at ED-IN-0310 (the two Altonian rows); 8 -> 11 at SEA-3 (the three empty Order seats)
+    assert checked == 27     # ED-IN-0611: the Warden-Chief; v19 PARLIAMENT: + the Lord Treasurer's, whose holder's registry row names another seat; v19 OFFICIALS: + the 14 lord seats; 6 -> 8 at ED-IN-0310 (the two Altonian rows); 8 -> 11 at SEA-3 (the three empty Order seats)
 
 
 def test_13d_iii_an_authored_obligee_serves_the_seat_with_no_term(_realm13):

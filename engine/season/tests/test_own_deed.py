@@ -56,7 +56,7 @@ def test_a_refused_friendship_does_not_raise_the_refuser_in_the_askers_eyes(base
 
 
 def test_a_dismissal_counts_against_the_giver_in_the_dismissed_mans_eyes(base):
-    w, got = _play(base, KING, "revoke", "tenure.revoked", (SACKED,), via="off_duke_valorsmark", subject="off_royal_marshal")
+    w, got = _play(base, KING, "revoke", "tenure.revoked", (SACKED,), via="off_duke_valorsmark", subject="off_lord_terr_T5")
     assert any(c.predicate == "tenure.revoked" and c.subject == KING and c.touched == SACKED for c in got[SACKED])
     assert _moved(base, w, SACKED, KING) < 0.0
     # it is heavier for being done to HIM: the same claims read as done to a man he has no tie to (a bystander's reading) leave the King higher

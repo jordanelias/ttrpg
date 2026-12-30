@@ -22,20 +22,17 @@ from ..queries.world_q import questions_for
 from ..queries.person_q import said_of
 from ..state.carriers import Act, Claim, Event, Proposition
 from ..state.gate import seat_faction
-from ..boot.realm import seed_seat_news
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
 from ..loop import resolve as R
 from ..state.carriers import Office, Question, Tenure, Term
-from .test_sc_consent import DUKE as COUNT_DUKE, OWNER, PETITION, RECEIVER, _witnessed as _count_witnessed, _world as _count_world
-from .test_u7_remit import JUDGE
 from .test_in12_arrest import DUKE, PRISONER, WATCH, WATCHMAN, _act, _fold, _fold_at, _warrant_to_watchman, _world
 from ._gov_fixtures import see
 from .test_cp_t09_conspire import MAN, OTHER, PLOTTER, TARGET as MARK, _bring, _conspire, _laid
 from .test_cp_t09_declare import OWN, TARGET, _declare, _declarer
 from .test_in10_record_operands import _hold_document
 from .test_instruments import _pay, _rented
-from ._seat_at_success import give_at_success, writ_at_success  # noqa: F401  (the fixtures)
+from ._seat_at_success import writ_at_success  # noqa: F401  (the fixtures)
 
 CARD_NAMES = ("two_oaths", "ordered_against", "secret_of_ours", "kin_held", "two_offers", "plot_asked", "plot_heard", "word_due", "last_order")
 
@@ -567,21 +564,6 @@ def test_the_judge_who_opened_a_case_is_not_told_of_their_own_court():
     accused = _holder(w, "off_duke_varfell")
     assert _play(w, d, Act("c1", king, "open_case", via="off_king", payload={"subject": accused})) == ["case.opened"]
     assert "whose_court" not in _all_cards(w, king)
-
-
-@pytest.mark.usefixtures("give_at_success")
-def test_a_request_for_a_councils_count_charges_nobody():                                  # fault 2
-    w, d = _count_world(**JUDGE)
-    w.add_tenure(Tenure("hold_S_owner", OWNER, "S", "hold", since=0))
-    seed_seat_news(w)
-    _count_witnessed(w, d, _fold(w, d, Act(id="cede", actor=OWNER, verb="give", payload={"subject": "S", "to": RECEIVER})))
-    _count_witnessed(w, d, _fold(w, d, Act(id="file", actor=OWNER, verb="petition", payload={"record": PETITION, "subject": "S", "to": COUNT_DUKE, "from": "S"})))
-    w.add_tenure(Tenure("t_oath", OWNER, "off_duke", "oblige", since=0))
-    w.persons[COUNT_DUKE].ledger.append(Claim("c_oath", COUNT_DUKE, OWNER, "duty.taken", True, 0, "firsthand", 100, "own"))      # the oath's own claim, as `seed_command_knowledge` writes it
-    w.tick += 1
-    d.witness(mint_token(w, WriteClass.INTERIOR), d.matter(mint_token(w, WriteClass.MATTER), []))
-    assert Q.asks_count(w, OWNER) and any(OWNER in ms for _c, ms in Q._docketed_in_ledger(w, w.persons[COUNT_DUKE])), "the request is on the docket and the Duke has heard it"
-    assert _card(w, COUNT_DUKE) != "one_charged"
 
 
 def test_an_order_makes_the_deed_the_leaders_own():                                       # fault 3

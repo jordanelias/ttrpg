@@ -294,7 +294,8 @@ rosters:
     # that is already the kind's, a kind that is no member, and `form` on any kind but `dispensation`. SYN_A's `amounts` and `recites` (and `resolution`'s `recites`) are NOT
     # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
     optional:
-      dispensation: [form, warrant, amends]      # `amends`: the order an upheld complaint gives, obeyed by being where it says
+      dispensation: [form, warrant, amends, names_vote]      # `amends`: the order an upheld complaint gives, obeyed by being where it says
+      # `names_vote` (v19 PARLIAMENT): the paper names who casts a town's vote and orders nothing; without it a paper about a town is an order
       case:         [offence, unheard] # v19 COURT NAMED: `unheard`, the sentence saying why no court can hear it, written only then. v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
       petition:     [cause, asks, said]     # v19 PLEA: why a town is hungry and what the paper asks (`asks.yaml` ids); `said`, the wrong the asker holds against a man complained of, as something told
       account:      [to]      # v17 NEWS/3: the person the account concerns, `said.subject` where that is a person and not its writer; `give` then forms to him
@@ -949,7 +950,7 @@ rosters:
       B38.84 (the design B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): `Restive` -- THE ONE PLACE A
       PERSON SHORT WHERE HE STANDS MAY RISE AT (`queries/world_q.py::riot_place`; `data/verbs.py::RESTIVE_CLASS`), what `riot` is formed on. Occasion-only and no collection: one stamp
       per (person, place), never the fan-out a `Rung` class would form over every rung a question carries.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe]
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe, Unvoiced]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -981,7 +982,7 @@ rosters:
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13) and `Settlement` (B12c.14).
       `Restive` (B38.84) too: only the `restive` term stamps it. `Front` (B23.13) is a member as `Field` and `Occupied` are (B22.29, B22.30): only `fronts_known` stamps it [ASSUMPTION: basis the sibling classes; revert: leave it out of the roster].
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe, Unvoiced]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -1861,7 +1862,7 @@ rosters:
       # `utter` left this class at B25.06 (S2B §1, U-6): whether the room believes a word is drawn (`contests: "a standing"`), and a row is exactly one class.
       # `oblige` left this class at B25.04 (S2B §4, U-6): swearing to a seat is drawn (`contests: "a standing"`), and a row is exactly one class.
       transfer:         {why: "v19 TRANSFER: what may be sent arrives, taking the road's days; only what is on the road holds it or takes it, and nothing is rolled"}
-      motion:           {why: "v19 MOTION: a day is named and later counted; who is for it is who turns up, and nothing is rolled"}
+      motion:           {why: "v19 MOTION: a day is named and later counted; nothing is rolled"}
       convene:          {why: "a sitting is scheduled; what it decides is its members' acts [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       dispatch:         {why: "an order is sent; its addressee's compliance is his act [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       declare:          {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write; a declaration opens a war and moves no one's body, holding or stores (B21b.11) [ASSUMPTION: the producer's sentence]"}
@@ -2021,6 +2022,8 @@ rosters:
       approach_lapsed: "approach.lapsed"
       # v19 MOTION: a named day came and nothing could be counted; the mover and the plot learn it, as two learn a meeting lapsed.
       motion_lapsed: "motion.lapsed"
+      # v19 PARLIAMENT: a question was counted without the votes of towns whose holder had named nobody to cast them; that holder alone is told.
+      vote_uncast: "vote.uncast"
 
   logged_kinds:
     source: >-
@@ -3054,14 +3057,6 @@ rosters:
       ⚠ SCALE IS NOT HERE. An office's scale is the rung it is seated at (`rung_kinds`), which the
       case's `scale.is` already carries. A body does not fix a rung: `Praefectures` administer
       regions and `Ministries` serve the realm, but the SEAT is where the person sits.
-    # ⚠ WHO SITS IN A BODY, WHERE THE BODY IS NOT ONE SEAT'S ORGAN (v17 PAR-1, I01). Derived from the seats, never a list of names: `ED-IN-0353` rules "One
-    # parliament." and no more; who sits is that row's assumption. Read by `queries/world_q.py::members_of`; a body with no row here refuses there.
-    # [ASSUMPTION; Jordan to correct: a member is the live holder of any seat on a rung of `territory` kind or above, whatever the seat's faction, so Church,
-    # Order, Risk Breaker and Restoration Movement seats on such ground sit too. So does the Chief Parliamentary Clerk, whose seat is at territory rank, though
-    # `engine/season/cases/exercises/NPC-008.yaml` reads him as not a member (a clerk is no service aristocrat); the rank rule is followed. The other half of `ED-IN-0353`'s assumption, holders of a recorded service deed, is not built:
-    # nothing records such a deed. Revert: delete the `members:` map, `members_of` and its call in `petition_venue`.]
-    members:
-      "Court Parliament": {seat_rung_at_least: territory}
     # ⚠ MEMBERSHIP LIVES IN `faction:`, NOT IN A `values:` LIST — the `titles` precedent (§8),
     # which also carries its membership in its mapping. A body with no faction is not a body.
     faction:
@@ -3445,6 +3440,29 @@ rosters:
     mark:
       dispensation: warrant
 
+  motion_quorum:
+    source: "The coordinator's condition on v19 PARLIAMENT (2026-12-30): a motion two people came to decides nothing. The number: three make a body, the old Roman rule for a college (Digest 50.16.85)."
+    open: false
+    note: >-
+      HOW MANY PEOPLE MUST CAST A VOTE FOR A MOTION TO CARRY (`loop/effects_governance.py::_eff_motion`), in Parliament and in any other count alike: people, not the towns they vote for. Under it the
+      motion fails, whichever way they voted. [ASSUMPTION; Jordan to correct: three, and one number for every body]
+    values: {voters: 3}
+
+  no_named_vote_seats:
+    source: "ED-IN-0612, Jordan 2026-12-30: \"an inquisitor, the spymaster, the guard captain, two Riskbreakers, guild officers and the roll's own clerk. no to these.\""
+    open: false
+    note: >-
+      SEATS WHOSE HOLDER CASTS NO VOTE WHEN A KING, DUKE OR DUCHESS NAMES THEM FOR A TOWN (`queries/world_q.py::town_votes`). A town such a person holds by their own lordship is not reached.
+    values: [off_senior_inquisitor, off_spymaster, off_guard_captain, off_riskbreaker_covert, off_riskbreaker_doctrine, off_guild_comptroller, off_guild_leader, off_parliamentary_clerk]
+
+  parliament_sitting:
+    source: "ED-IN-0612 (Jordan, 2026-12-30), the approved proposal's one fixed day a year that nobody calls; the day itself is the coordinator's builder's."
+    open: false
+    note: >-
+      THE DAY OF THE YEAR PARLIAMENT COUNTS EVERY WAITING QUESTION (`queries/world_q.py::next_sitting`): `season`, a `seasons_of_year` member, and `day`, a day of it.
+      [ASSUMPTION; Jordan to correct: the middle of summer, when the roads are open and before the harvest a levy would take; the Good Parliament of 1376 sat from April to July]
+    values: {season: summer, day: 45}
+
   consent_acts:
     source: >-
       v12 B24a.01 (CR-58; workplan v12 part 28 UNDECIDED (4) names this row the data owner, `warrant_sourced`'s shape). The discriminator of
@@ -3455,8 +3473,8 @@ rosters:
       READ BY ONE STEM, `consent` (`data/requires.py`, a `relation` asked of the act's `subject` and the actor; `queries/world_q.py::consented`):
       a row's cell carries the conjunct `licence` where the act is consent-gated (`give`, `requisition`), the conjunct is vacuously held for a
       subject that is no rung of a listed kind (a handed Record, a seat), and a stem is blind to the verb, so the list says which OBJECTS and the
-      cell says which ACTS (v19 LEVY: `requisition` asks none on land the seat's lord holds -- a sworn vassal's land is the vassal's and asks the count; an officer can be licensed for no other, `queries/world_q.py::consented`). A refusal on it is `<verb>.unlicensed` (`verb_table.yaml`), the claim `world_q.matters_awaiting` reads to offer the
-      owner the tier of the council that could license it. THE LIST IS CONTENT (Jordan's, P11): the row is drafted for his correction, and an
+      cell says which ACTS (v19 LEVY: `requisition` asks none on land the seat's lord holds -- a sworn vassal's land is the vassal's and asks the count; an officer can be licensed for no other, `queries/world_q.py::consented`). A refusal on it is `<verb>.unlicensed` (`verb_table.yaml`), the claim `world_q.leave_open` reads to offer them a
+      `motion` for Parliament's leave (v19 PARLIAMENT). THE LIST IS CONTENT (Jordan's, P11): the row is drafted for his correction, and an
       empty list reproduces the pre-item world (every act unlicensed-free). [ASSUMPTION; medium; Jordan to correct; revert: `rung_kinds: []`.]
     rung_kinds: [settlement, territory, province, duchy, realm]
 
@@ -4061,14 +4079,15 @@ rosters:
       its plain referents, so the held rung is offered beside them rather than through the row's class partition.
       `held_edge_sourced`' shape.
     note: >-
-      WHICH UNCLASSED VERBS FORM, BESIDE THEIR OWN REFERENTS, ON EACH REFERENT HIS QUESTION STAMPS WITH THE NAMED CLASS --
+      WHICH VERBS FORM, BESIDE THEIR OWN REFERENTS, ON EACH REFERENT HIS QUESTION STAMPS WITH THE NAMED CLASS --
       `verb: referent class`. Read in `decision/options.py::opening_set`, off the stamp, World-free. ONE LOADER,
       `data/verbs.py::CLASS_SOURCED`, refused at import when a line names a verb the table lacks, a verb whose row declares
-      a class of its own (it would read the class through its own column or not at all), or a class `referent_classes`
+      that very class (it reads it through its own column), or a class `referent_classes`
       does not carry. [ASSUMPTION; medium; Jordan to correct; revert: drop the line, the `Held` stamp in
       `queries/world_q.py::questions_for`, and `give` forms on its plain referents only.]
     values:
       give: Held
+      issue: Unvoiced     # v19 PARLIAMENT: a head's paper naming who votes for a town they hold; beside the Propositions the row is classed on
 
   violence_contexts:
     source: >-
@@ -4772,7 +4791,7 @@ rosters:
     source: "JORDAN, ED-IN-0256 ruling (3), 2026-09-18, VERBATIM: *\"rung above of same faction\"* -- WHO MAY STRIP A SEAT. Plan position `13d-i`; closes the `is_title` branch (`H-109`)."
     open: false
     note: >-
-      ⚠ FIVE VALUES. `rung_above_in_holdings` (JORDAN, 2026-10-12: *"it's not ONLY based on hierarchy of rungs,
+      `rung_above_in_holdings` (JORDAN, 2026-10-12: *"it's not ONLY based on hierarchy of rungs,
       but also where it is placed in holdings"*): the seat's rung is one of the revoker's HOLDINGS and the
       revoker sits on the rung directly above; a seat whose rung nobody holds is stripped by nobody, its
       holder resigns. `rung_above_same_faction`, the one value ED-IN-0256 ruled: the holder of a seat on the rung DIRECTLY ABOVE the
@@ -4797,7 +4816,9 @@ rosters:
       such a seat too: any actor who holds its rung and sits in a seat whose grant carries `revoke` may strip it. No shipped row declares it (the
       three T1 council rows it was first given were returned to `rung_above_same_faction`). [ASSUMPTION; medium; Jordan to correct; revert: drop the
       member and its rule.]
-    values: [rung_above_same_faction, rung_above_in_holdings, same_rung_same_faction, joint_concurrence, holder_of_rung]
+      v19 PARLIAMENT (`ED-IN-0612`): `parliament` -- a post of the realm, emptied by Parliament's count alone (`loop/effects_governance.py::_eff_motion`) and stripped by no seat; the four posts
+      `offices.yaml` marks declare it. [ASSUMPTION; Jordan to correct; revert: drop the member, the four rows back to `rung_above_same_faction`]
+    values: [rung_above_same_faction, rung_above_in_holdings, same_rung_same_faction, joint_concurrence, holder_of_rung, parliament]
 
   concurring_bodies:
     source: "v11 CR-37 (B21c.05; `FORK:ce4117176:workplans/valoria_master_workplan_v12_part25.md` B21c.05 step 2): canon's concurring body in a deposition, the Holy See."
@@ -5841,7 +5862,7 @@ rosters:
     works:       {answered_by: [found, build, work], steps: 6}      # the ONE repair round: at 4.5 `found` ranked 121st to 134th of ~1,000 (seed 1, probe) and was never reached; at 6 it is attempted 2 / 1 / 2
     # `larder` (B51.17): a stocked larder in the purview of a seat he holds whose grant carries `issue` (`world_q.larders_in_purview`, the `larder` term; `larders_to_requisition` the class `requisition` forms on); `requisition` answers it. No dearth tie: `needs: none`.
     larder:      {answered_by: [requisition], slot: subject, needs: none, steps: null}
-    # `matter` (v18 JUSTICE/1): the tier where a matter waits undated that he may convene (`world_q.matters_awaiting`: a docketed cause, or an act of his refused for want of a council's count); `convene` answers it.
+    # `matter` (v18 JUSTICE/1): the tier where a matter waits undated that he may convene (`world_q.matters_awaiting`: a docketed cause); `convene` answers it.
     # Precedent and worth: `field`'s (a circumstance already stamped that no row answered). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     matter:      {answered_by: [convene], steps: 6, narrows: true}      # v19 COURT (D2): a court is called only where something waits, so `convene` FORMS only on such a tier
     # `party` (v18 JUSTICE/1): a man before his bench at a sitting (`world_q.parties_before`); `determine` answers it, at `field`'s worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
@@ -5851,15 +5872,12 @@ rosters:
     # `siege`: a besieged town a seat of his may give up, hungry, after a season with no help or once neither it nor its common stores hold grain (`world_q.towns_to_yield`); `surrender` FORMS only on these.
     # [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `siege` term] Worth: `field`'s.
     siege:       {answered_by: [surrender], narrows: true, steps: 6}
-    # `uncounted` (v18 COUNCIL/1): a rung he was refused for want of a council's count and still lacks (`world_q.rungs_lacking`); `petition` answers it. Its own row because `complaint` asks a shortfall
-    # claim, which a lord refused a levy does not hold. [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `uncounted` term]
     # v19 TORN GROUND: two prompts, each at the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the rows and their terms]
     instructed:       {answered_by: [tell, conceal]}
     ruin:             {answered_by: [examine, tell]}
     ruin_preached:    {answered_by: [utter]}      # named to one who holds a Church office
     dearth:           {answered_by: [transfer, petition]}
     dearth_leave:     {answered_by: [migrate], cohorts_only: true}    # `questions_for` names it to no cohort: the common people do not move before they are hungry (Jordan, 2026-12-24)
-    uncounted:   {answered_by: [petition]}
     # v19 AGREEMENTS (D5, `ED-SC-0102`), DELIVERED: A PAPER OF TERMS PUT IN HIS HAND OR BROUGHT BY THE POST (`world_q.terms_in_hand`, the term `terms_held`): `commit` answers its terms (his word), `destroy_record` the paper
     # itself (he tears it up: a refusal), and keeping it is neither -- a choice, never a forced yes. `give` is not named: a paper addressed to its holder is offered back to nobody. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     terms_held:  {answered_by: [commit, destroy_record, "evade / defy"], asking: true}      # v19 DECLINE: `evade / defy` is the no to one read by post (`person_q.REFUSING_ANSWERS`)
@@ -5932,8 +5950,10 @@ rosters:
     supplanted:  {answered_by: [petition, conspire, challenge], steps: 0}      # it brings the act and the taker to mind; the grievance is the harm's own (`harm_grades`' `tenure.revoked`), weighed once
     # v19 MOTION: A MOTION CARRIED AGAINST A HOLDER HE MAY STRIP (`world_q.motions_to_act_on`): `revoke` answers it, undrawn. [ASSUMPTION; Jordan to correct; revert: delete the row]
     carried:     {answered_by: [revoke]}
-    # v19 MOTION: HE MAY BRING A MOTION AGAINST A HOLDER (`Ripe`, `world_q.motions_open`): `motion` answers it.
+    # v19 MOTION: HE MAY BRING A MOTION AGAINST A HOLDER, OR ASK PARLIAMENT'S LEAVE FOR AN ACT ON LAND (`Ripe`, `world_q.motions_open`): `motion` answers it.
     ripe:        {answered_by: [motion]}
+    # v19 PARLIAMENT: a town they hold whose vote they have named to nobody they trust (`world_q.towns_unvoiced`); `issue`, a paper naming who votes for it, answers it. [ASSUMPTION; Jordan to correct: the common worth]
+    unvoiced:    {answered_by: [issue]}
     # PROMPTS/8 (v17 part 3 §6; change 17): PEACE OFFERED. `peace_offered` (`world_q.peace_offered`: a war of his own commit on which he holds an offer of peace, or has heard
     # one accepted) is answered by `release`, leaving his side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     # v19 WAR AND PEACE: `commit` too, the yes a head gives for their power; at `field`'s worth, so peace weighs with a head what the next march does. [ASSUMPTION; Jordan to correct]

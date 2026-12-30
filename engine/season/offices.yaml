@@ -516,7 +516,7 @@ seats:
     faction:    null
     remit_acts: [issue, convene, dispatch]
     conferral:  appointed
-    revocation: rung_above_same_faction
+    revocation: parliament   # v19 PARLIAMENT (ED-IN-0612): a post of the realm, emptied by Parliament's count alone
     holder:     "NPC-036"
     obligees:   []
     source:     "systems/factions/reference/faction_politics_v30.md:194"
@@ -525,12 +525,12 @@ seats:
   - id:         off_lord_treasurer
     post:       "Lord Treasurer"
     rung:       {territory: "T1"}
-    body:       "Inner Circle"
-    faction:    null
+    body:       null      # v19 PARLIAMENT: the realm's officer, not of the King's own circle
+    faction:    "Valorsmark"
     remit_acts: [issue]
     conferral:  appointed
-    revocation: rung_above_same_faction
-    holder:     "NPC-037"
+    revocation: parliament   # v19 PARLIAMENT (ED-IN-0612): a post of the realm, emptied by Parliament's count alone
+    holder:     "NPC-071"   # v19 PARLIAMENT: the Duchess's of the four realm posts, Torvi Heljason; Annalie Reichard held it before [ASSUMPTION; Jordan to correct]
     obligees:   []
     source:     "systems/factions/reference/faction_politics_v30.md:195"
     note:       "[LIVE]. draft row 2."
@@ -558,7 +558,7 @@ seats:
     # `confer` [ASSUMPTION; medium; Jordan to correct; revert: appointed]. The nominating bench is that row's `judging_set`: at a realm venue
     # the King alone -- the Widow Regent's hold carries no `determine` (B21.16; proposals/v12_B21c_court_parliament_bench.md).
     conferral:  nominated
-    revocation: rung_above_same_faction
+    revocation: parliament   # v19 PARLIAMENT (ED-IN-0612): a post of the realm, emptied by Parliament's count alone
     holder:     "NPC-008"
     obligees:   []
     source:     "cases/exercises/NPC-008.yaml (authored office overlay)"
@@ -584,8 +584,8 @@ seats:
     faction:    "Valorsmark"
     remit_acts: [issue]
     conferral:  appointed
-    revocation: rung_above_same_faction
-    holder:     "NPC-009"
+    revocation: parliament   # v19 PARLIAMENT (ED-IN-0612): a post of the realm, emptied by Parliament's count alone
+    holder:     "NPC-073"   # v19 PARLIAMENT: the Duke's of the four realm posts, Björn Holdar; Gerik Strand held it before [ASSUMPTION; Jordan to correct]
     obligees:   []
     source:     "faction_canon_v30.md -- Crown \"Member NPCs\""
     note:       "[NEW]. draft row; its own note: \"Not one of the five §1.1d Inner Circle NPCs\" -- so no body."

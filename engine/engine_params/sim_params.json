@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 630,
-    "uncited": 508,
+    "total": 629,
+    "uncited": 507,
     "of_which_assumption_grade": 7
   },
-  "count": 630,
+  "count": 629,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 72,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 329,
+    "engine.season.settings": 328,
     "engine.season.realm": 11
   },
   "params": [
@@ -4633,17 +4633,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1302`, run at -5.0 (SHIPPED) and None (control); -2.0 declared, not run",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.parliament_reading",
-      "name": "parliament_reading",
-      "value": "bench",
-      "kind": "other",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "A-76 (B), bench (SHIPPED) / body (H-90 unbuilt: reads the bench)",
       "citation": null,
       "citation_grade": null
     },

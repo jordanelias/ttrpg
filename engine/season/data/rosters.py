@@ -748,6 +748,10 @@ for _k in RECORD_KINDS:
 if FORM_KEY not in RECORD_KIND_OPTIONAL.get(FORM_KIND, ()):
     raise Unspecified(f"`record_kinds.optional.{FORM_KIND}` lacks {FORM_KEY!r}, which `_mint_dispensation` writes (B32.05)", "rosters.yaml -- record_kinds.optional",
                       needs=f"`{FORM_KIND}: [{FORM_KEY}]`", law="v12 B32.03 -- the form a writ or covenant names is written into its content")
+NAMES_VOTE_KEY = "names_vote"      # v19 PARLIAMENT: the mark that tells a paper naming a town's voter from an order about the town
+if NAMES_VOTE_KEY not in RECORD_KIND_OPTIONAL.get(FORM_KIND, ()):
+    raise Unspecified(f"`record_kinds.optional.{FORM_KIND}` lacks {NAMES_VOTE_KEY!r}", "rosters.yaml -- record_kinds.optional", needs=f"`{FORM_KIND}: [{NAMES_VOTE_KEY}]`",
+                      law="ED-IN-0612 -- a head names who votes for a town")
 # v17 NOTICE/2 (change 7): WHICH CONTENT KEY MARKS A RECORD OF A KIND AS A WARRANT (`rosters.yaml: warrant_sourced.mark`), written by `_eff_warrant` alone.
 WARRANT_MARK = dict(roster_map("warrant_sourced", "mark"))
 for _k, _m in WARRANT_MARK.items():
@@ -1049,7 +1053,7 @@ def is_event_kind(k) -> bool:
 
 _FOLD_KEY_INELIGIBLE = "ineligible"
 _FOLD_KEY_REFUSED = "refused"
-_FOLD_KEYS_APPROACH = ("approach_refused", "approach_deferred", "approach_lapsed", "motion_lapsed")      # v17 M.D3
+_FOLD_KEYS_APPROACH = ("approach_refused", "approach_deferred", "approach_lapsed", "motion_lapsed", "vote_uncast")      # v17 M.D3
 
 
 def check_fold_kinds(mapping: dict) -> dict:
@@ -1079,7 +1083,7 @@ def check_fold_kinds(mapping: dict) -> dict:
 FOLD_KINDS = check_fold_kinds(roster_map("fold_kinds", "values"))
 FOLD_INELIGIBLE = FOLD_KINDS[_FOLD_KEY_INELIGIBLE]
 FOLD_REFUSED = FOLD_KINDS[_FOLD_KEY_REFUSED]
-APPROACH_REFUSED, APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED = APPROACH_KINDS = tuple(FOLD_KINDS[k] for k in _FOLD_KEYS_APPROACH)
+APPROACH_REFUSED, APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST = APPROACH_KINDS = tuple(FOLD_KINDS[k] for k in _FOLD_KEYS_APPROACH)
 
 
 def check_logged_kinds(mapping: dict) -> dict:
@@ -1114,6 +1118,15 @@ for _k in CONSENT_RUNG_KINDS:
             law="v12 B24a.01 -- a consent row names a kind of rung the world holds")
 HUNGER_BANDS = roster("hunger_bands", ordered=True)
 SEASONS_OF_YEAR = roster("seasons_of_year", ordered=True)   # ED-IN-0332: its length IS the year
+MOTION_QUORUM = roster_map("motion_quorum", "values")["voters"]      # v19 PARLIAMENT: how many people must cast a vote for a motion to carry (`loop/effects_governance.py::_eff_motion`)
+if not isinstance(MOTION_QUORUM, int) or MOTION_QUORUM < 1:
+    raise Unspecified(f"`motion_quorum.voters` is {MOTION_QUORUM!r}", "rosters.yaml -- motion_quorum", needs="a whole number of people, one or more", law="v19 PARLIAMENT -- a count nobody came to carries nothing")
+# v19 PARLIAMENT: THE ONE DAY OF THE YEAR IT SITS (`rosters.yaml: parliament_sitting`), read by `queries/world_q.py::next_sitting`. Refused at import for a season the year lacks: it would never come.
+NO_NAMED_VOTE_SEATS = frozenset(roster("no_named_vote_seats"))      # v19 PARLIAMENT (ED-IN-0612)
+PARLIAMENT_SITTING = roster_map("parliament_sitting", "values")
+if set(PARLIAMENT_SITTING) != {"season", "day"} or PARLIAMENT_SITTING["season"] not in SEASONS_OF_YEAR or not isinstance(PARLIAMENT_SITTING["day"], int) or PARLIAMENT_SITTING["day"] < 1:
+    raise Unspecified(f"`parliament_sitting` is {dict(PARLIAMENT_SITTING)}", "rosters.yaml -- parliament_sitting", needs=f"`season`, one of {list(SEASONS_OF_YEAR)}, and `day`, a day of it",
+                      law="v19 PARLIAMENT -- a day that never comes counts nothing")
 
 
 def check_season_terms(mapping: dict, seasons) -> dict:

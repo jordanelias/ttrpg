@@ -27,6 +27,7 @@ from ..data.rosters import AMOUNT_SHARE_KEY, BESIEGE, MARCH_POSTURE_KEY, SEEN_PR
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS, faction_prop_id
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
+from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.rosters import OFFERED_ONCE
@@ -121,9 +122,10 @@ def own_state_unmet(row: "VerbRow", reader: Any, binding: dict, own_only: bool) 
 _NARROWED_REVOCATION_BASES = frozenset({"joint_concurrence", "same_rung_same_faction", "rung_above_same_faction", "rung_above_in_holdings"})
 # B23.02: `holder_of_rung` (the actor holds the seat's own rung) reads holdings, which no person-side state shows, so this block narrows nothing for it (`_reaches` returns True for a basis outside the
 # narrowed four, the rule it states below); it is named here so the import check still refuses a basis nobody decided about.
-_UNNARROWED_REVOCATION_BASES = frozenset({"holder_of_rung"})
+_UNNARROWED_REVOCATION_BASES = frozenset({"holder_of_rung", "parliament"})      # v19 PARLIAMENT: which posts Parliament alone empties is public law, and the fold refuses a `revoke` of one
 if set(REVOCATION_BASES) != _NARROWED_REVOCATION_BASES | _UNNARROWED_REVOCATION_BASES:
-    raise Unspecified(f"`decision/options.py` narrows revoke formation by {sorted(_NARROWED_REVOCATION_BASES)} and leaves {sorted(_UNNARROWED_REVOCATION_BASES)} unnarrowed, `rosters.yaml: revocation_bases` holds {sorted(REVOCATION_BASES)}")
+    raise Unspecified(f"`decision/options.py` narrows revoke formation by {sorted(_NARROWED_REVOCATION_BASES)} and leaves {sorted(_UNNARROWED_REVOCATION_BASES)} unnarrowed, `rosters.yaml: revocation_bases` holds {sorted(REVOCATION_BASES)}",
+                      "rosters.yaml -- revocation_bases")
 
 
 def _kin_wrong(p: Person, referent: str, fx: "Fixtures") -> bool:
@@ -1008,6 +1010,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), lambda pool: said_set(
                                 pool, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), heard, entity)
                     saids = said_of_entity[key]
+                    if not saids and verb in CLASS_SOURCED and subject in q.referents_for(CLASS_SOURCED[verb]):
+                        saids = (None,)      # v19 PARLIAMENT: a town they hold is known to them (`Held`'s rule), claim or none
                     if not saids:
                         continue
                 # B11.73 (`08_FI_03` §3 act 1; FRES §7 (1)): A ROW THAT REPORTS A CONCLUSION (`CONCLUDING_VERBS`: `reconstruct`, read off its `emits:`) CARRIES WHAT HIS OWN
@@ -2327,8 +2331,13 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
     if ordered is not None and bags:
         commanded = commanded_read(p, seat)
         bags = [b for b in bags if b.get(ordered, subject if ordered == "subject" else None) in commanded]
-    foes = frozenset(tuple(i.split(ERRAND_SEP)) for i, name in (q.occasions if q is not None else ()) if name == "war_foe")
-    return _amount_of_share(p, row, _fed_postures(p, _form_fan(p, row, _fanned_choices(row, bags), seat, fx=fx, tick=tick, foes=foes), fx, seat), fx, seat)
+    bags = _fanned_choices(row, bags)
+    if CLASS_SOURCED.get(row.verb) is None or subject not in q.referents_for(CLASS_SOURCED[row.verb]):
+        foes = frozenset(tuple(i.split(ERRAND_SEP)) for i, name in (q.occasions if q is not None else ()) if name == "war_foe")
+        bags = _form_fan(p, row, bags, seat, fx=fx, tick=tick, foes=foes)
+    elif CLASS_SOURCED[row.verb] == "Unvoiced":      # v19 PARLIAMENT: a paper naming who votes for a town takes no form, and says what it is
+        bags = [{**b, NAMES_VOTE_KEY: True} for b in bags]
+    return _amount_of_share(p, row, _fed_postures(p, bags, fx, seat), fx, seat)
 
 
 class _Offer:

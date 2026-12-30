@@ -24,6 +24,7 @@ from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import AMENDS_KEY, WHERE_REFUSED, WARRANT_MARK         # v17 NOTICE/2: the mark `warrant`'s effect writes; an upheld complaint's order
 from ..data.rosters import is_faction_proposition
@@ -43,6 +44,7 @@ from ..queries.inputs import (ACCEPTED_STAGE, ADJOURNED_STAGE, ANSWERED_STAGE, D
 from ..seam.ladder import degree_of
 from ..seam.wrappers.sigma import _rank_gap_of, _witnesses_of
 from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
+from ..queries.world_q import names_town
 from ..queries.world_q import (asker_of, 
     reception,
     covenant_asks,
@@ -55,7 +57,6 @@ from ..queries.world_q import (asker_of,
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
     seats_on,                                              # B23.12: MOVED to `world_q` (the march's `claim` occasion reads it); re-exported, `faction_q.head`'s precedent
     ANSWER_STAGE, served_at,                               # B28.06 step 3: a challenge's answer window, wound at its service (`_eff_give`)
-    docket_holds, hears_count,                             # v18 COUNCIL/2: only the council over the land counts for a levy on it
     challenge_stands,                                      # WAR/1: a second call-out of a man while the first is open
     is_citation,                                           # v16 R04.c3 B28.33: a citation's answer window, wound as a challenge's
     _word_answers, made_at, minting_verb,  # v19 AGREEMENTS
@@ -386,7 +387,8 @@ def _eff_issue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     BAND; the band its draw reached is written into the content as `force` (`rosters.yaml: record_kinds.dispensation`), so how
     strongly it binds travels with the document and with every claim of its content. Written HERE and nowhere else: a hand-built
     act's own `force` operand is overwritten, and an undrawn fold (`res` None) writes `None`."""
-    return _mint_dispensation(w, a, None if res is None else res.degree)
+    named = {NAMES_VOTE_KEY: True} if names_town(w, a.actor, a.payload) else None      # v19 PARLIAMENT: only the holder's own paper is so marked
+    return _mint_dispensation(w, a, None if res is None else res.degree, marks=named)
 
 
 #: B21.56: the `dispensation` content key the issuing draw's band is written to (`rosters.yaml: record_kinds.dispensation`).
@@ -713,14 +715,14 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         return NO_CHANGE
     # v11 CR-35/CR-36: A ROW THAT FILLS A SEAT OR MINTS A RESOLUTION ABOUT ONE docks only a petition whose `terms` name an Office -- else
     # `_eff_determine` (through `petitioned_seat`) declines the matter forever, the wedge `_determinable`'s docstring promises never to dock.
-    if arrangement is not None and ARRANGEMENTS[arrangement]["disposes"] in PETITIONED_DISPOSALS and petition_seat(w, petition, ARRANGEMENTS[arrangement]["disposes"]) is None:
+    if arrangement is not None and ARRANGEMENTS[arrangement]["disposes"] in PETITIONED_DISPOSALS and petition_seat(w, petition) is None:
         return NO_CHANGE
     # B24p.24: THE OPENER'S ARRANGEMENT -- he arranges the sitting of the case he opens, `rig` a `rig_levels` member (a level outside it, or one that
     # is no number, is declined like a bad arrangement: the item would carry a rig no builder can read).
     if isinstance(rig, bool) or not isinstance(rig, (int, float)) or rig not in RIG_LEVELS:
         return NO_CHANGE
     items = docketed(w, matter)
-    if docket_holds(w, matter, petition) and any(case_file_held(w, i) for i in items):
+    if any(case_file_held(w, i) for i in items):
         return NO_CHANGE
     # v12 B25.09 (S2C §1): THE FILE CARRIES THE CHARGE -- the opener's own claim about the party, the `Said` the row's named `charge` conjunct copied out of his ledger at CHOOSE (v17 CRT-1: or, where that is a wrong no row lists, the listed one he holds, below)
     # (`d["said"]`, as a dict; `None` for a hand-built act that carried none), beside the matter and the arrangement the act named (`None` for a computed case).
@@ -764,7 +766,7 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
 
     def perform() -> None:
         made.apply()
-        for dead in items:            # a restart: the matter's items whose file is gone (and his own waiting request, `docket_holds`) leave the docket, as a determination takes a matter off it
+        for dead in items:            # a restart: the matter's items whose file is gone leave the docket, as a determination takes a matter off it
             dead["matter"] = None
         if citation is None:          # no court to sit: the file alone, with its reason, and nothing on the docket
             return
@@ -841,10 +843,8 @@ def _filed_stages(w: "World", a: "Act", f, band) -> list:
 
 
 def _dock(w: "World", matter, row, petition, slot_of) -> None:
-    """PUT A PETITION'S MATTER ON THE DOCKET: in the open slot `slot_of()` names, read once his own waiting request has left it, whose sitting's arranger keeps its forum (as `open_case`'s filling does), or dateless where there is none. `carry`'s write and MATTER's
+    """PUT A PETITION'S MATTER ON THE DOCKET: in the open slot `slot_of()` names, whose sitting's arranger keeps its forum (as `open_case`'s filling does), or dateless where there is none. `carry`'s write and MATTER's
     `dock_petitions`'."""
-    for waiting in docketed(w, matter):      # his own waiting request, which gives way to a charge (`docket_holds`)
-        waiting["matter"] = None
     slot = slot_of()
     if slot is None:
         w.docket.append(_docket_item(matter, row, petition))
@@ -891,7 +891,7 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     append itself rides on that receipt, as `open_case`'s rides on its case file -- the docket is a
     SEQUENCE the gate has no `get()` for, and a refused write would NOT put it back (the gate restores
     Tenures only). So every decline comes FIRST, before anything is built: a subject that is not a
-    petition `Record`; a petition with no `terms` to docket; a matter the docket already HOLDS (`docket_holds`)
+    petition `Record`; a petition with no `terms` to docket; a matter the docket already HOLDS (`docketed`)
     (`docketed`, the one owner -- `open_case`'s decline); and stages that would read the same after
     as before (the only way the named subject could fail to move).
 
@@ -910,9 +910,9 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if rec is None or rec.kind != "petition" or new_items_malformed(a):      # B27.01 (PRES §4.5 (b)): a malformed `new_items` is declined like the other payload keys
         return NO_CHANGE
     # What the petition is ABOUT, by `person_q.ABOUT_KEYS`' key for its kind.
-    # B50.02 (B50.01 (5.3)): `carried_matter`, the one reader (the draw's room term asks it too): the petition's `terms`, or -- where the room's row makes a disposal off them (a seat filled, a count minted) -- its maker.
+    # `carried_matter`, the one reader (the draw's room term asks it too): the petition's `terms`, or nothing where they need Parliament's leave.
     matter = carried_matter(w, pid)
-    if matter is None or docket_holds(w, matter, pid):
+    if matter is None or docketed(w, matter):
         return NO_CHANGE
     # B28.04: THE ROOM IT IS CARRIED TO, named before anything is written; none up the addressee's chain (v17 COURTS/1, `petition_venue`) declines the carriage (`carry.refused`, no room).
     room = petition_venue(w, a.actor, pid)
@@ -1065,8 +1065,6 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     sat = res.result.get("proceeding") if res is not None and isinstance(res.result, dict) else None
     if isinstance(sat, Outcome) and sat.voided:
         return _voided(w, a, party)                   # B27.12 (VERD edit 3): a sitting whose bearing side has nothing left standing could not lawfully decide, at WHATEVER band the draw fell: no disposal, no failure counted
-    if seat is not None and not hears_count(w, seat, party):
-        return NO_CHANGE                              # v18 COUNCIL/2: a seat over no council of the land neither grants the count nor dismisses it
     if isinstance(a.payload, dict) and a.payload.get(BROUGHT_KEY) and not spoken_to(w, party):
         return NO_CHANGE                              # ED-SC-0105: only the brought case lets this judge rule a fellow officer, and it has not been spoken to
     if isinstance(sat, Outcome) and (bench := adjourned_by(sat.beats)) is not None:

@@ -12,7 +12,7 @@ from engine.season.data.rosters import HEAD_SEAT
 from engine.season.harness.scenarios import roads_end
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q
-from engine.season.state.carriers import Act, Event, Proposition, Tenure
+from engine.season.state.carriers import Act, Proposition, Tenure
 
 from .test_b23_04_seize_place import _copy, _planted
 from ._dispatch_realm import armyless_fixtures
@@ -143,28 +143,14 @@ def test_entry_draw_off_writes_no_ending_and_every_entry_occupies():
     assert readings == {world_q.ENTRY_AGGRESSION, world_q.ENTRY_TRESPASS}, readings
 
 
-def test_parliament_sits_reads_a_realm_bench_determined_within_the_year():
-    """game-state. D7 (A-76 (B), the `bench` stand-in): no determination, no parliament; a matter determined this season through the King's seat (scoped
-    on the realm, a bench of four) sits it, under either reading; CONTROLS, each one change: the same determination through a seat not on the realm,
-    one a year old, and a quorum above the bench's size, each read False."""
-    def sat(via, tick_back=0, quorum=None, reading="bench"):
-        w = build_realm(0)
-        w.tick = 8
-        if quorum is not None:
-            w.fixtures = w.fixtures.sweep("bench_quorum", quorum)
-        w.fixtures = w.fixtures.sweep("parliament_reading", reading)
-        assert not world_q.parliament_sits(w)
-        a = Act("a_det", world_q.hold_force(w, via).subject, "determine", payload={"subject": "p_npc_036"}, via=via)
-        w.acts.append(a)
-        w.log.append(Event("ev_det", "matter.determined", [], [a.id], w.tick - tick_back))
-        return world_q.parliament_sits(w)
-
-    assert sat(KING_SEAT) and sat(KING_SEAT, reading="body")
-    assert sat(KING_SEAT, tick_back=3), "a determination within the year (four seasons, this one included)"
-    assert not sat(KING_SEAT, tick_back=4), "a determination a year old sits nothing"
-    assert not sat(DUCHY_SEAT), "a duchy's bench is no realm bench"
-    assert len(set(world_q.judging_set(build_realm(0), "r_valoria"))) == 4
-    assert not sat(KING_SEAT, quorum=5), "a bench below quorum is not working"
+def test_parliament_sits_while_a_voter_is_free():
+    """game-state (v19 PARLIAMENT; D7, A-76 (B)). It sits every year uncalled, so it works in a world where no bench has ruled; with every voter a prisoner it does not."""
+    w = build_realm(0)
+    assert world_q.parliament_sits(w)
+    for who in world_q.members_of(w):
+        w.add_tenure(Tenure(f"t_held_{who}", who, KING_SEAT, "detain", since=0))
+    w.discard_caches()
+    assert world_q.members_of(w) and not world_q.parliament_sits(w)
 
 
 def _trespassed():
