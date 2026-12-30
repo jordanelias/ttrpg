@@ -80,7 +80,8 @@ def build() -> dict:
 
 def carry(src: dict) -> dict:
     """`{troop type: {in hand: [fatigue, step]}}` for every row: what carrying the arm NOT in hand and a sidearm, under its armour, costs a body of the row's `strength`, by the one carry rule
-    (`engine/substrate/combat_kit.py::carry_factors`: a person's demand, `carry_demand_of`, at the duel's prices; `modules/` imports no `engine` leaf, so the module reads the answer). A row with one arm has one entry, its armour's and its sidearm's alone.
+    (`engine/substrate/combat_kit.py::carry_factors`: a person's demand, `carry_demand_of`, at the duel's prices; `modules/` imports no `engine` leaf, so the module reads the answer). A row with one arm has one such entry, its armour's and its sidearm's alone; `armour` is a man who has
+    thrown his arms away.
     [ASSUMPTION; low; Jordan to correct: a bow has no duel record, so a man holding one is charged on the heft of the sidearm he would fight with]"""
     from engine.substrate import combat_kit
     from modules.mass_battle.troop_types import table
@@ -96,6 +97,8 @@ def carry(src: dict) -> dict:
             carried = (*(() if other is None else (mass[other],)), *(combat_kit.weapon_mass(k) for k in sorted(sidearms)))
             factors = combat_kit.carry_factors(arm['duel_key'] or arm['sidearm'], carried, row['armour'] or 'none', row['strength'])
             out[name][held] = [round(f, 4) for f in factors]
+            if held == 'primary':
+                out[name]['armour'] = [round(f, 4) for f in combat_kit.carry_factors(arm['duel_key'] or arm['sidearm'], (), row['armour'] or 'none', row['strength'])]
     return out
 
 

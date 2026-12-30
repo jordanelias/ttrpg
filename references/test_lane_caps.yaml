@@ -328,6 +328,10 @@ lanes:
         added: 1
         behaviour: >-
           A beaten army is hunted until night, and is not when the hunters are called back.
+      - batch: workplan v19 ARMS, what men carry (2026-12-30)
+        added: 1
+        behaviour: >-
+          Foot who press foot slowed by their armour do not charge them.
   social_contest:
     base: 0
     warrants: []

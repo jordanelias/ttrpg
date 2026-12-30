@@ -1976,7 +1976,7 @@
       "kind": "scalar",
       "module": "mass_battle",
       "file": "modules/mass_battle/orchestration.py",
-      "note": "[ASSUMPTION: a charge is a closing speed above base pace, base pace being the foot march of a cell a tick (`advance_cells`' `base`) -- basis: `_momentum_speed` reads cells a tick; reversible: this line]",
+      "note": "[ASSUMPTION: a charge is a closing speed above base pace, base pace being the foot march of a cell a tick (`advance_cells`' `base`) before what the men carry shortens it -- basis: `_momentum_speed` reads cells a tick; reversible: this line]",
       "citation": null,
       "citation_grade": null
     },

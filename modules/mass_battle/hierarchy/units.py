@@ -488,6 +488,7 @@ class Unit:
     # The arm in hand, of the two the troop row may name (`troops.yaml`: `primary`, `secondary`), and whether the unit is changing it this tick: it then strikes no blow and
     # looses no arrow (an order that fires inside a tick finds that tick's arrows already gone: volleys come first), and a blow it takes finds it re-forming (`stand.obstacle.reforming`). `rearm` writes both; `battle_loop.run_battle` ends the change when the tick's blows are struck.
     in_hand: str = 'primary'
+    line_step: float = 1.0   # what its load, and that of the line it goes with, leaves of a step this tick (`keep_step`)
     reforming: bool = False
     # [D2, 2026-07-05] Latch for `_envelop_goal`'s phase-1/phase-2 transition: entry and exit would otherwise
     # use the SAME threshold (no hysteresis), so turning toward a rear enemy cell re-crosses that row and
@@ -1544,13 +1545,13 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         return (self.present and not self.routed and not self.disordered and not is_mounted(self.troop_type) and self.eff_stance == 'balanced' and not self.yield_active
                 and self._route_idx >= len(self.route) and not {'envelop', 'sweep', 'kite'} & set(self.instructions))
 
-    def _step_kept(self):
-        """What the men carry leaves of a step (1.0 for men strong enough for all of it). Foot who go forward with the line keep the step of the most laden of it, so that a unit beside slower friends,
-        to guard their side or merely next to them, does not walk ahead and meet the enemy alone. [ASSUMPTION; Jordan to correct: the line is every such unit of the army, near or far]"""
+    def keep_step(self):
+        """Sets `line_step`, what the men carry leaves of their step this tick (1.0 for men strong enough for all of it), once for the unit before anybody moves. Foot who go forward with the line keep the
+        step of the most laden who go with them, so that a unit beside slower friends, to guard their side or merely next to them, does not walk ahead and meet the enemy alone. Friends already fighting,
+        or off after runners, hold nobody back. [ASSUMPTION; Jordan to correct: the line is every such unit of the army, near or far]"""
         own = carry_factors_of(self.troop_type, self.in_hand)[1]
-        if self._u() is None or not self._marches_in_line():
-            return own
-        return min([own, *(carry_factors_of(x.troop_type, x.in_hand)[1] for x in self._u().units if x._marches_in_line())])
+        with_him = [x for x in self._u().units if x.target_atom is not None and not x.halted_cells and x._marches_in_line()] if self._u() and self._marches_in_line() else []
+        self.line_step = min([own, *(carry_factors_of(x.troop_type, x.in_hand)[1] for x in with_him)])
 
     def _node_advance(self, discipline, target_centroid, enemy_cells=None, enemy_cells_float=None, face_to=None):
         """Node-path advance (step 2, increment a): the formation translates toward the target as a
@@ -1609,7 +1610,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             vel *= MB_ENVELOP_SPEED_MULT
         if FIELD_MOVEMENT:
             # continuous field velocity (no grid floor); what the men carry shortens the whole step, pressing or not (`troops.yaml`: `strength`, `secondary`): exactly 1.0 for men strong enough for all of it
-            _sf = max(0.0, vel + stance_mod) * self._step_kept()
+            _sf = max(0.0, vel + stance_mod) * self.line_step
             # Keep a whole velocity as an int: a float 1.0 vs int 1 changes downstream int-typed
             # speed-differential / cell_last_speed / charge-momentum reads (and the recorded digest).
             # Only a genuinely FRACTIONAL velocity

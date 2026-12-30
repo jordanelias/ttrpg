@@ -294,6 +294,27 @@ def test_men_sent_round_a_side_do_what_the_same_men_in_line_do_not(monkeypatch):
     assert sent[0] > in_line[0] + n / 4 and sent[0] > met[0]
 
 
+def test_foot_who_press_laden_foot_do_not_charge_them(monkeypatch):
+    """Game-state, lane mass_battle, ~3 s. 600 light foot told to press meet 600 heavy foot, whom armour slows: they close faster than on men unladen, and it is still no charge, so nobody is asked to stand
+    against one. Control: half as many shock horse charge the same men in every field. n 5. Falsifier: a load that turns a press into a charge."""
+    from modules.mass_battle import orchestration
+    reads, charged = orchestration._pair_reads, []
+    monkeypatch.setattr(orchestration, '_pair_reads', lambda *a: (lambda out: (charged.extend(r[1].troop_type for r in out if r[8]), out)[1])(reads(*a)))
+
+    def charges(*unit, **orders):
+        """In how many of five fields that unit charged the heavy foot."""
+        fields = 0
+        for seed in range(5):
+            charged.clear()
+            row = UnitRow(unit[0], unit[0], float(unit[1]), role=unit[2], **orders)
+            _field(OrderOfBattle((row,), drawn=((unit[0], unit[0], float(unit[1])),)), _oob(('heavy_infantry', 600, None)), _EVEN, seed, 'press', table.deployment()['max_bouts'])
+            fields += unit[0] in charged
+        return fields
+    assert table.carry_factors_of('heavy_infantry')[1] < 1.0, 'control: armour slows them'
+    assert charges('light_infantry', 600, None, standing_orders=(('immediate', {'stance': 'aggressive'}),)) == 0
+    assert charges('cavalry', 300, 'Shock') == 5
+
+
 def test_a_wiped_screen_no_longer_takes_the_arrows():
     """Game-state, lane mass_battle, ~2 s. Archers shoot a small horse screen with a pike block behind it: once the screen is wiped, or has fled, its atom is
     no target, so the volleys that follow land on the block (before the close fix a dead atom stayed the nearest target and the block lost

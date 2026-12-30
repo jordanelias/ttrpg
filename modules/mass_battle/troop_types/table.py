@@ -905,7 +905,7 @@ def has_second(troop_type) -> bool:
 
 def carry_factors_of(troop_type, in_hand='primary') -> tuple:
     """`(fatigue, step)`: what the row's loadout costs a body with that arm in hand (the exporter's `carry`): stamina is drained `fatigue` times as fast and regained that much more slowly, and
-    the marching step is multiplied by `step`. `(1.0, 1.0)` for a type the file has no row of."""
+    the marching step is multiplied by `step`. `in_hand` `armour`: a man who has thrown his arms away. `(1.0, 1.0)` for a type the file has no row of."""
     row = _data().get('carry', {}).get(troop_type) if isinstance(troop_type, str) else None
     return tuple(row[in_hand]) if row is not None else (1.0, 1.0)
 

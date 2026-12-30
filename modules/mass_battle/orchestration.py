@@ -772,7 +772,7 @@ def between_turn_recovery(unit):
 # ─── THE STAND (B19.54, 26_MASS_BATTLE_rout_pursuit_and_giving_ground section 1) ─────────────────────────────────────────────────
 # What breaks a unit at once, whatever its losses: a draw of its Discipline pool against `STAND['obstacle']` (`references/troops.yaml: stand`), on the one
 # sampler and the one ladder. Behind `STAND['arm']`: at `off` no site below runs and a field reads as it did (the casualty band alone breaks a unit).
-FOOT_PACE = 1   # [ASSUMPTION: a charge is a closing speed above base pace, base pace being the foot march of a cell a tick (`advance_cells`' `base`) -- basis: `_momentum_speed` reads cells a tick; reversible: this line]
+FOOT_PACE = 1   # [ASSUMPTION: a charge is a closing speed above base pace, base pace being the foot march of a cell a tick (`advance_cells`' `base`) before what the men carry shortens it -- basis: `_momentum_speed` reads cells a tick; reversible: this line]
 Shock = namedtuple('Shock', 'kind tick arc horse size src', defaults=(0.0, -1))   # `kind` charge | arc | fall | lost | feint | panic | strain | spent (B20.10: the bait's own draw, no term of a shock); `tick`; the struck `arc` front | flank | rear; `horse` the charger is mounted; `size` the charge's moral shock in skill steps (B19.63; 0 for a charge with no matchup row); `src` the charger's slot in its army (-1 for a shock with no charger), so two chargers on one struck unit in a tick draw apart
 STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS = 'stands', 'gives_ground', 'breaks'
 
@@ -1027,9 +1027,9 @@ def _pair_reads(p, unit_a, unit_b, t):
         if dfd.routed:
             continue
         arc = _arc_of(dfd, atk, dfd_cells, atk_cells)
-        closing = _momentum_speed(atk, atk_cells) - _momentum_speed(dfd, dfd_cells)
+        closing = _momentum_speed(atk, atk_cells) / atk.line_step - _momentum_speed(dfd, dfd_cells) / dfd.line_step   # their loads taken out: foot who press men slowed by armour do not charge them
         out.append((side, atk, dfd, unit_atk, unit_dfd, arc, dfd_cells, atk_cells,
-                    closing > FOOT_PACE and id(dfd) not in getattr(atk, '_pressing', ()), dfd_links))
+                    closing > FOOT_PACE + TIE and id(dfd) not in getattr(atk, '_pressing', ()), dfd_links))
     return out
 
 

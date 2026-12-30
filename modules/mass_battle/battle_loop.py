@@ -117,8 +117,8 @@ def _touched(at, foes):
 
 
 def flight_pace(runner):
-    """A beaten man's pace: the hurried one (`STANCE_SPEED_MOD`), and nothing carried that he can throw away."""
-    return march_pace(runner) + STANCE_SPEED_MOD['aggressive']
+    """A beaten man's pace: the hurried one (`STANCE_SPEED_MOD`), shortened by the armour he runs in; the arms he throws away."""
+    return (march_pace(runner) + STANCE_SPEED_MOD['aggressive']) * carry_factors_of(runner.troop_type, 'armour')[1]
 
 
 def chase_pace(chaser):
@@ -441,6 +441,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # docstring.
         # A runner and its chaser have asked for their move already (`chase_step`, `Unit.want`): no ordinary march is laid over it.
         moving_a, moving_b = ([atom for atom in army.units if atom.present and _is_moving_atom(atom) and not hasattr(atom, '_node_pending_proposal')] for army in (unit_a, unit_b))
+        for atom in moving_a + moving_b:
+            atom.keep_step()
         for atom in moving_a:
             # per-subunit formation-hold: each subunit advances on its OWN Discipline
             # (single-subunit inherits -> == unit.discipline -> byte-exact)
