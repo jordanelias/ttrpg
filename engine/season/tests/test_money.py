@@ -7,7 +7,7 @@ from ..boot.realm import build_realm
 from ..loop import money as M
 from ..loop.driver import mint_token
 from ..queries import world_q
-from ..state.ids import H
+from ..state.attribution import anchor_of
 from ..state.world import Step, WriteClass
 
 
@@ -63,8 +63,14 @@ def test_men_a_house_cannot_pay_are_named_and_the_second_season_their_units_go_h
     assert {o.value for ev in first for o in ev.observed if o.subject == army} == {1} and men() == at_start
     w.tick = 2
     w.rungs[purse].stores[M.COIN] = 0
-    M.money(w, mint_token(w, WriteClass.MATTER), _sub())
+    second = M.money(w, mint_token(w, WriteClass.MATTER), _sub())
     assert men() == 0
+    commander = world_q.hold_force(w, army).subject
+    news = next(ev for ev in second if ev.observed[0].subject == army)
+    assert anchor_of(w, news) == commander and any(o.predicate == f"muster_room:{commander}" or o.predicate.endswith(f":{commander}") for o in news.observed)
+    taken = world_q.army_read(w, w.records[army])[0]
+    w.records[army].subject_matter = taken      # as an army act writes it
+    assert world_q.army_read(w, w.records[army])[0] == taken
 
 
 def test_the_crown_pays_the_sworn_order_and_a_house_with_towns_pays_its_own():

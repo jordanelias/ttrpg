@@ -9,7 +9,7 @@ A NAMED DEPARTURE: `04` F.18 says a payment at MATTER would be a fourth clock an
 """
 from __future__ import annotations
 
-from ..data.requires import Observation
+from ..data.requires import ARMY_STATE_STEMS, Observation
 from ..data.rosters import FACTION_BY_PROP, FACTION_CREED, RUNG_KINDS, church_faction, faction_prop_id
 from ..queries import world_q
 from ..state.carriers import Event
@@ -38,11 +38,8 @@ def payer_of(w, commander, faction: str, ruling: set) -> str:
         return faction
     person = w.persons.get(commander)
     for t in (person.tenures if person is not None else ()):
-        if t.live and t.sworn and t.object in w.offices:
-            for held in world_q.edges_to(w, "hold", t.object):
-                other = world_q.faction_holding(w, held.subject) if held.live else None
-                if other is not None:
-                    return other
+        if t.live and t.sworn and t.object in w.offices and w.offices[t.object].faction:      # the office's own house: a vacant seat still keeps them
+            return faction_prop_id(w.offices[t.object].faction)
     return faction
 
 
@@ -141,7 +138,7 @@ def money(w, token, sub) -> list:
         paid = min(owed, held(payer)) if payer else 0
         if paid:
             pay(payer, -paid)
-        armies.append((rec, units_of(read), owed, paid))
+        armies.append((rec, read, owed, paid))
     for rung in sorted(purse):
         if purse[rung] == (w.rungs[rung].stores or {}).get(COIN, 0):
             continue
@@ -152,20 +149,30 @@ def money(w, token, sub) -> list:
     return [ev for army in armies if (ev := _keep(w, *army, w.fixtures.get("keep_per_hundred"))) is not None]
 
 
-def _keep(w, rec, units: list, owed: int, paid: int, keep: int):
+def _keep(w, rec, read: dict, owed: int, paid: int, keep: int):
     """NAME WHO WAS NOT PAID. Units are paid in the record's order as far as the coin reaches. The `army.unpaid` Event names each unit left and how many seasons running it has gone unpaid;
-    two running and the army is read without it, its men gone home (`world_q.army_read`; the Record itself is written only by a person's act). Returns the Event, or `None` where all were paid."""
+    at `unpaid_seasons_to_leave` the army is read without it, its men gone home (`world_q.army_read`; the Record itself is written only by a person's act), and a unit later made under its name
+    counts afresh. The news is the commander's. Returns the Event, or `None` where all were paid."""
     if paid >= owed:
         return None
-    before = world_q.unpaid_seasons(w, rec.id, w.tick - 1)
-    named, reach, covered = [], 0, paid * 100 // keep
-    for name, men in units:
+    before, leave = world_q.unpaid_seasons(w, rec.id, w.tick - 1), w.fixtures.get("unpaid_seasons_to_leave")
+    named, gone, reach, covered = [], [], 0, paid * 100 // keep
+    for name, men in units_of(read):
         reach += men
         if men and reach > covered:
-            named.append(Observation(rec.id, f"{world_q.UNPAID_STEM}{name}", before.get(name, 0) + 1))
+            prior = before.get(name, 0)
+            seasons = 1 if prior >= leave else prior + 1
+            named.append(Observation(rec.id, f"{world_q.UNPAID_STEM}{name}", seasons))
+            if seasons >= leave:
+                gone.append(name)
     if not named:
         return None
-    last = next((e.id for _i, e in reversed(w.log.naming((rec.id,)))), ROOT)      # the last thing done to the army: the news is its commander's
+    holder = world_q.hold_force(w, rec.id)
+    commander = holder.subject if holder else None
+    if gone and commander:      # and what the army is once they have left, so he does not choose on the muster he last read
+        state = world_q.army_state(w, rec.id, commander, world_q.without_units(read, gone))
+        named += [Observation(rec.id, f"{stem}:{commander}", state[stem]) for stem in ARMY_STATE_STEMS]
+    last = next((e.id for e in (w.log[i] for i in range(len(w.log) - 1, -1, -1)) if (act := world_q.causing_act(w, e)) is not None and act.actor == commander), ROOT)      # his own last deed: the Event is his to hear
     ev = Event(id=H(w.world_seed, w.tick, rec.id, world_q.ARMY_UNPAID), kind=world_q.ARMY_UNPAID, changes=[], causes=[last], emitted_at=w.tick, observed=tuple(named))
     w.log.append(ev)
     return ev
