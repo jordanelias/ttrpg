@@ -32,7 +32,8 @@ memory rather than the truth. The faults are in what is read.
    sending on an errand and nursing a wound all count as friendly, equally. Levying a town's stores and resigning from a house count as friendly to the
    town and the house. Building counts as hostile.
 2. **Being somebody's is not a feeling the game has.** Kin, a sworn lord and a home are on record and unread at the
-   moment of choice. The one place kinship is read, it makes a deed done to kin weigh half as much again; since the
+   moment of choice. Kinship is read afterwards: a kinsman's death is a full
+   grievance, enough to call for a duel. But in what a person *feels* it only makes the deed weigh half as much again; since the
    deed itself weighs 0.1, that is nothing.
 3. **Deeds are judged by kind and counted by the dozen.** Hence the hated paperwork and the barely noticed murder.
 4. **The voices are on different scales.** A prompt of 9 cannot be argued with by a principle of 0.04. The setting that

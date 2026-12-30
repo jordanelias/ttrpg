@@ -5,9 +5,10 @@
 **In one sentence:** a person should weigh an act before doing it the way they would judge it afterwards: *what does it do,
 to whom, and how much are they mine?* Then: *does it bring me nearer what I want?* And: *am I someone who does that?*
 
-The game already asks the first question after a deed is done and in its debates. It does not ask it when a person chooses.
-Most of what follows is making the choice agree with the judgement, by correcting tables that exist. Five changes in
-two landings; the first landing was tried outside the game (section 5), and a sixth change was dropped because of what the trial showed.
+The game already asks the first question after a deed is done, and in its debates. It does not ask it when a person chooses.
+Most of what follows is making the choice agree with the judgement, by correcting tables that exist. There are four changes. Three and a half were tried
+outside the game (section 5). Two more were considered and dropped, one because of the trial and one on the critic's advice. The other half of the
+proposal, what a great house is to its people and they to it, is `05_factions.md`.
 
 ---
 
@@ -59,7 +60,7 @@ seat decides, silent at home.
 **What is missing from that list.** *Debt and gratitude* (a tie with a known size, which can be repaid). *Shame* (needs
 eyes on it). *Fear* (beats a want easily and a child rarely). *Body and age* (they decide what one can take on, not how one feels
 about it). The first comes free with the changes below, since a kindness is already remembered. Shame and fear need a person to
-foresee who will see, or who will strike back. That is left out here, and said so in section 7.
+foresee who will see, or who will strike back. That is left out here, and section 7 says so.
 
 **When two pull apart**, people do not add up and pick the larger. They look for the act that fails everyone a little: delay,
 warn, plead, obey badly, stand aside. The game has these acts already (putting off an order, reading it another way,
@@ -99,7 +100,7 @@ obstructs by procedure; sends Elske out of reach and then obeys; warns her fathe
 standing. *Carries:* the suspicion of both houses. *Today:* he loves Elske and nothing else in the matter reaches him.
 
 **6. Elske Almqvist learns of a plot against her brother Torben.** She has written that "my own advance could only come
-through Torben's death". *Feels:* the want, plainly, and that he is her brother. *Does:* warns him, most likely; or tells
+through Torben's death". *Feels:* the want, plainly, and that he is her brother. *Does:* warns him; or tells
 herself she does not know enough to speak, which is how people get a want by a death; she never joins. *Carries:* if silent
 and he dies, a crown and something she cannot pay down. *Today:* a brother is a stranger. With wants added and
 nothing else, only the want would speak.
@@ -122,14 +123,12 @@ about a tie: what the lord has done lately, where the wife is standing, who will
 
 **Feeling** is what comes out: how this act sits with me. It is not an ingredient beside the others.
 
-**Pursuit.** What a person is after in life. The list of fifteen holds two sorts of thing. Ten are appetites or manners of
-judging (liberty, justice, wealth, reputation, scholastics, stability, individuality, happiness, virtue, doctrine). They are fairly
-heard as a taste for certain kinds of act, and that is where they work today. Five are about *others*: **family,
-love, community, stewardship** and **honour**. Nobody is "after" family in the abstract; they are after the good of *their* family.
-Heard as a taste for kinds of act, these come out absurd (love favours sabotage). They should say how loudly a tie speaks: a
-person who lives for family hears kin louder. In the tables three of the five are near copies of each other
-(family and stewardship alike to 0.90, community and stewardship 0.84, community and family 0.84); as the volume of three *different* ties
-they stop being copies. **So the list stands, all fifteen, no renaming.**
+**Pursuit.** What a person is after in life. It is heard in a choice as a leaning toward or away from certain kinds of act, and for most of the
+fifteen that is right: those who love liberty defy, the scholarly do not brawl. Five are about *others*: **family, love, community, stewardship** and
+**honour**. Heard as a taste for kinds of act these come out strangely (love favours sabotage; family favours levying stores), and three of them are near copies of each other
+(family and stewardship alike to 0.90). What they are after is the good of *somebody*, and that is what a tie now says. **The list stands, all
+fifteen, no renaming.** Letting these five turn up the volume of their ties was considered and left out: 43 of the 46 named people hold *family* below a tenth, so
+almost nothing would change. If the cast's weights are ever rewritten, that is the place for it.
 
 **Principle, or ethic.** In plain English, what a person holds to be right. The game spreads this over two places: a general
 manner (the seven scales, such as "rigid or flexible") and the written beliefs ("evidence ought never to be fabricated").
@@ -149,188 +148,143 @@ political). It reaches a choice as belonging, and through the pursuit *doctrine*
 
 | in a choice | speaks as |
 |---|---|
-| pursuits: the ten | a leaning toward or away from this kind of act, now loud enough to hear |
-| pursuits: the five | the volume of a tie |
+| pursuits | a leaning toward or away from this kind of act |
 | liking, kin, lord, home, house, charge, allegiance | a tie, all on one scale |
-| principle | a line, at a price |
+| principle | a line, usually held |
 | want | a pull on its own question (as WANTS builds it) |
 
 ---
 
 ## 4. The changes
 
-### First landing: whose, and what it does to them
+**A. Who is mine.** *What a player would notice:* the Queen will not plot against her son as she would against a stranger. The oath to the
+King changes what Kolbrun does. People mind what becomes of their town.
 
-**A. Who is mine.** *Notice:* the Queen will not plot against her son as she would against a stranger. The oath to the King changes what
-Kolbrun does. People care what becomes of their town.
-- What a person feels for another gains one more addend: how much that one is theirs. One small table says how
-  much, and which pursuit turns it up:
+What a person feels for another gains one more part: how much that one is theirs.
 
-  | theirs by | worth | louder with |
-  |---|---|---|
-  | kin (spouse, parent, child, sibling) | 5 | family |
-  | a sworn lord, while the oath stands | 3 | honour |
-  | home: the building, the town, its people | 3 | community |
-  | a place in one's charge | 2 | stewardship |
-  | a friendship made in play | 2 | love |
+| theirs by | worth |
+|---|---|
+| kin: spouse, parent, child, sibling | 5 |
+| a sworn lord, while the oath stands | 3 |
+| home: the house, the town, its people | 3 |
+| a place in one's charge | 2 |
+| a friendship made in play | 2 |
 
-  (For scale: written likings run from -5 to +5, a few to +9.) Only the largest counts; the tie is worth that times one plus
-  the pursuit's weight. It is a floor
-  under a written liking and not a sum on top of it: someone who already likes their father at 2 is tied to him at 5, not 7. A
-  written *dis*like is added, so a hated brother is still a
-  brother; but an oath adds nothing to a written dislike, because swearing to an enemy does not make a friend of them. The deeds one has seen wear it down or build it
-  up. All five numbers are guesses for Jordan to correct; the last two rows were not tried.
-- *Owner:* `queries/person_q.py::regard_parts`, one addend; one table in `rosters.yaml`. Because everything that asks "what do they think of
-  him?" asks there, it also reaches judging, believing and debating. *Removed:* the separate kin and oath settings (`kin_bond`,
-  `sworn_bond`) and their branches in `_bond`; the separate shared-faction and oath constants in `tie`.
-- *Said to the player:* the reason names the tie: "for her son's sake", "because he is sworn to the King", in place of "because of
-  how they feel about those concerned", which today is all that is said of the commonest reason. *Owner:* `decision/choose.py::spoke`, `telling.yaml: reasons`.
-- *Does nothing if:* taking away family, oath or home still changes no first act.
+For scale, a written liking runs from -5 to 5, a few to 9. Where several apply, the largest counts. Someone who already likes their father at 2 is tied to him
+at 5, not at 7. A hated brother is still a brother, so a written dislike is set against the tie. An oath is different: swearing to an enemy does not make a
+friend of them, so where a dislike is written the oath adds nothing. What one sees them do then wears the tie down or builds it up. The numbers are guesses for
+Jordan to correct; the last two rows were not tried. The reason the player is given names the tie, "for her son's sake", where today it says only "because of how
+they feel about those concerned".
 
-**B. What the act does to them.** *Notice:* nobody lies about someone because they love them. Building is not an attack. Levying your
-own town is hard.
-- The plus or minus already fixed to each kind of act is reread by one question: does it help the one it is about, harm them, or
-  neither? To *neither*: tell, lie, write a record, send on an errand, issue, research, examine, question, carry,
-  convene, move. To *helps*: build, found. To *harms*: levy stores, resign from (a house, a friend). The rest stand, except that
-  `warrant`, `determine` and `speak` should be reread by whoever builds this.
-- An answer to an order also counts what the order asks and of whom, at the same scale: obeying helps the one who gave it and
-  harms whoever it falls on. The branch PRIVATE CARDS already has the reader for "ordered against one of your own". *Waits for* ORDERS and
-  PRIVATE CARDS.
-- *Owner:* the `regard_sign` column of `verb_table.yaml`; `choose.py::_stance_arm` for orders. *Removed:* the notes defending the old signs.
-- *Does nothing if:* most lies are still told about people the liar loves, or an order against one's own town is answered as one against another's.
+**B. What the act does to them.** *Notice:* people no longer lie about those they love *because* they love them. Building is not an attack. An order against
+one's own child is refused.
+
+Every kind of act already carries a plus or a minus. Each is reread by one question: does it help the one it is about, harm them, or neither? Telling, lying,
+writing a record, sending on an errand and asking questions become *neither*. Building becomes a help. Levying stores and resigning become harms.
+
+An answer to an order must read what the order asks, and of whom. The one it falls on counts on both sides: obeying harms them, refusing spares them, as obeying pleases the lord and
+refusing wrongs him. How grave: a death 3, a seizure 2, a wound or hunger 1, anything else a third. **The oath in A must not be switched on before this
+is.** Without it a sworn servant would seize her own child, because only her lord would speak (tried by hand; the first draft of this design did exactly that). This half waits for two pieces of the
+plan already on branches: orders that say what they ask, and the prompt "you were ordered against one of your own".
 
 **C. What people make of a deed.** *Notice:* a lord is hated for what he did to somebody, not for how many letters he wrote.
-- Harm done to someone who is mine costs the doer in proportion to how much they are mine: a death three times over, a wound once, any other
-  harm a third. Deeds that touched nobody of mine are judged by principle as now, but each kind once, not once per letter. There is
-  a precedent: the reckoning of grievances already counts each distinct deed once.
-- *Owner:* `person_q.py::_split_deeds`. *Does nothing if:* the Queen still thinks well of the King.
 
-### Second landing: lines and marks
+Harm to someone who is mine costs the doer in proportion to how much they are mine, by the same grades (the trial graded a seizure with the lesser harms). A
+deed that touched anybody counts for each one it touched. A deed that touched nobody, such as an order that came to nothing, is judged by principle as now, but once for its kind and not
+once for each letter. Today a kinsman's death is already a serious *grievance*, enough to call for a duel; it does not reach what a person *feels*. This closes that gap.
 
-**D. What I will not do.** *Notice:* Sæmund does not use the forged paper, unless the Church itself seems to hang on it. Someone else does,
-gladly. Told to cross a line, a player's own character says so first, and what it will cost.
-- Each person may have a short list of acts they will not do, written by hand once from the beliefs already in their text. Of the 73, about seven
-  read plainly as a line today; more would be written in and marked as invented. The game never reads the prose.
-- A line is a *price* on the act, on the same scale as everything else and as dear as the dearest prompt (6 steps, which is 12 points), more for the rule-bound
-  and less for the pragmatic (one of the seven scales already says which). So no prompt alone buys it; a prompt and a
-  great love together may. It is then drawn like any choice. That is Jordan's later ruling, that a scruple is
-  a tendency and nothing is decided by a threshold. It also settles the quarrel between premises 3 and 5: a line usually holds, and
-  crossing it is possible, noticed and paid for. No act is ever taken off a player's list.
-- *Owner:* a column in `npcs.yaml`; `choose.py::strike_scruples` becomes the price. *Removed:* the switched-off refusal with
-  its axis, its one-sided pole, its list of four acts and its separate temperature. *Replaces* two rows of the plan's SWITCHES card. *Does
-  nothing if:* everybody, or nobody, still does a given thing.
+**D. What I will not do.** *Notice:* Yrsa Vossen, who believes violence is the tool of the powerful, does not go to war. Someone else does, gladly. A player's
+own character says first that this is a line, and may still cross it.
 
-**E. What I carry.** *Notice:* a captain who obeyed a shameful order is changed by it, and cooler toward the man who gave it. Making amends helps.
-- Acting against one's own tie or over one's own line leaves a mark. The game has the carrier: a "scar", counted against a pursuit, which
-  after two shifts what a person lives for, after three may bring a crisis, and heals when that pursuit is honoured. Hurting kin marks *family*;
-  a sworn lord, *honour*; one's town, *community*; those in one's charge, *stewardship*; a friend, *love*; a line, *virtue*. A
-  person who does it again and again cares less for it: they harden. That is already how the scar works.
-- A deed done under orders counts, for the one who did it, as the giver's deed too, so change C cools them toward the giver.
-- *Owner:* `loop/resolve.py::_scar_witnesses`, a second cause beside the present one (acts witnessed), which is ruled and stays. *Waits for*
-  A, B, D and ORDERS; amends wait for PENALTIES. *Does nothing if:* the same people carry marks as before.
+Each person may have a short list of acts they will not do, written once by hand from the beliefs already in their text. Of the 73, about seven read plainly as a line
+today; more would be written in and marked as invented. The game already has a rule for refusing on principle, built to Jordan's
+later ruling that a scruple is a drawn tendency, and switched off. It is right in form and wrong in content: one list of four acts for everybody. It keeps its
+draw and is given each person's own list. A line then holds about nine times in ten, and the crossing is recorded, as that rule already does. No
+act is ever taken off a player's list. A line names a kind of act, so it can say "will not forge" but not yet "will not *use* a forged paper" or "will not name a *source*".
 
-### What it changes in the plan
+### What it changes in the plan (v19)
 
 | card | change |
 |---|---|
-| WANTS | none. Land it. A want is worth about 3, a tie to kin about 10 on an act that helps or harms them: so a want speaks where no one of one's own stands in the way. Read that balance when both are in |
-| CAST | bring it forward: with five people of 46 having any family, A can speak for five |
-| REASONS | build after C, so that a grudge is a real one; it may then need less |
-| ANSWERS | "mine" is A's table, not a second list |
-| SWITCHES | drop the two rows for refusal and for the oath's weight; D and A replace them |
-| PRIVATE CARDS, ORDERS | unchanged; B uses what they build |
-| strife decks | they choose what is put before a person; these changes decide what the person makes of it |
+| WANTS | none; land it. A want is worth about 3 and harm to one's child about 20, so a want speaks where nobody of one's own stands in the way. Read that balance when both are in |
+| CAST | bring it forward: with 5 people of 46 having any family, A can speak for five |
+| ORDERS, PRIVATE CARDS | unchanged; the oath in A waits for them |
+| REASONS | build after C, so that a grudge is a real one |
+| ANSWERS | "mine" is A's table, not a second list. Which of its answers are paid must be read again, since feeling now carries more |
+| SWITCHES | two rows go: the refusal on principle (D replaces it) and the oath's weight (A does). As planned, the first would make all 46 people refuse to defy any order |
 
-## 5. The first landing, tried
+## 5. What the trial showed
 
-Changes A, B (without the half about orders), C, and D for seven people were laid over the running game from outside the repository, in the three usual
-worlds, and the same readings taken beside the game unchanged. Of A's five rows, the first three were in. D was tried at one price for
-everybody. **E, the order half of B, and A's last two rows were not tried.** The code is not kept; what it did is stated in section 4.
+Changes A (first three rows), B (the pluses and minuses, not orders), C, and D for seven people were laid over the running game from outside the repository, in worlds 0, 1 and 2 for two seasons, beside the game unchanged. The code is not kept.
 
-*First act changes when one source is taken away; three worlds.*
+*First thing a person does in season two changes, when one source is taken away:*
 
-| taken away | season one: now | with the changes | season two: now | with the changes |
-|---|---|---|---|---|
-| family (5 people a world) | 0 of 15 | **5 of 15** | 0 of 15 | **6 of 15** |
-| the oath | 0 of 39 | **10 of 39** | 0 of 74 | **21 of 74** |
-| home | 0 of 138 | 6 of 138 | 0 of 138 | 5 of 138 |
-| likes and dislikes of people | 55 of 99 | 24 of 99 | 28 of 107 | 20 of 109 |
-| the office | 25 of 102 | 27 of 102 | 14 of 102 | 7 of 102 |
-| principles | 22 of 138 | 19 of 138 | 32 of 138 | 16 of 138 |
+| taken away | now | with the changes |
+|---|---|---|
+| the oath | 0 of 74 | **20 of 74** |
+| family | 0 of 15 | **4 of 15** |
+| home | 0 of 138 | 5 of 138 |
+| likes and dislikes of people | 28 of 107 | 20 of 110 |
+| principles | 32 of 138 | 20 of 138 |
+| the office | 14 of 102 | 9 of 102 |
 
-*What the world did over two seasons, named people only, three worlds together.*
+*What named people chose over two seasons, three worlds together:*
 
 | | now | with the changes |
 |---|---|---|
-| hostile acts chosen | 2,690 | 2,637 |
-| marches chosen | 88 | 88 |
-| lies chosen (about someone the liar likes) | 571 (379) | 271 (156) |
-| orders obeyed / defied | 480 / 178 | 880 / 74 |
-| acts over a person's own line (the seven people given one) | 115 | 0 |
-| strongest hatred of the King, by world | -36, -9, -21 | -3, -2, -1 |
+| hostile acts | 2,690 | 2,630 |
+| marches | 88 | 107 |
+| lies | 571 | 252 |
+| of those, about someone the liar likes | 379 (66%) | 122 (48%) |
+| orders refused, of orders answered | 178 of 658 (27%) | 101 of 896 (11%) |
+| acts over a person's own line, by the seven given one | 115 | 4 |
+| the coldest anyone is toward the King, by world | -36, -9, -21 | -6, -4, -3 |
 
-*By hand, world 0.* Lenneth's feeling for her son goes from 0 to 5.4, and plotting against him from "as a stranger" to -10.8. If the King kills him before her, her feeling
-for the King goes from 5.4 to **-11.0** (today 5.00 to 4.84), and obeying him from +9.7 to -21.9. A stranger's death at his hand still costs him 0.1.
-Kolbrun finds obeying the King worth 6.2, and nothing with the oath cut. Björn finds levying his own town at -6.6 and
-another's at 0.
+*By hand.* If the King kills the Queen's son before her, her feeling for him falls from 5.4 to -11 (today from 5.00 to 4.84). Nobody's paperwork does that any more.
 
-**What it shows.** Family and oath speak. The world does not go quiet. Paperwork no longer makes enemies. In a neighbouring trial
-the King's children cooled toward him after two seasons, and the reasons could be read out: he had refused his
-son's friendship and taken away his daughter's post.
+**What it shows.** Family and oath speak. The world does not go quiet. Office paperwork no longer makes enemies. Lines hold and are sometimes crossed.
 
-**What it does not, or shows against.**
-- *Obedience rises steeply*: defiance falls from 27% of answers to 8%. Part of that was a flaw in the trial's first rule, by which the
-  Duchess of Hafenmark's oath to the King cancelled her hatred of him (-6 today, about -1 with the changes). The rule in A was amended for it; over one season with
-  the amendment she stands at -3.2 to -3.5, and 24 of 243 answers are defiance, against 41 of 177 today. The two-season figures above are from *before* the amendment. The rest should come back when an order's
-  contents are read. If it does not, the oath's 3 is too much.
-- *Principle and office decide fewer first acts in season two*, not more. A louder tie leaves less to taste. Lines are the
-  answer for principle. Office is a real loss, and nothing here mends it unless "a place in one's charge" does.
-- *Two loud pulls on opposite sides* are no commoner (3.5% of acts, against 3.8%). That comes from orders that ask something of one's own, which
-  could not be tried.
-- *A line at this price was never crossed.* That is close to a prohibition. The price needs a reading at which it is sometimes crossed.
+**What it shows against, or does not show.**
+- *Obedience rises.* The refusals that go are those of sworn people with nothing against their lord: 71 of 437, now 5 of 638. Most of the 71 were hatred bred by paperwork. The lord's enemies still refuse, every time.
+  Refusals for a good reason cannot be counted until orders say what they ask.
+- *Principle and office decide fewer first acts*, not more. Lines are the answer for principle. For office, `05_factions.md` offers one.
+- *Nearly half of lies are still about people the liar likes*, chiefly because those are the people one is asked about. Liking no longer causes them; nothing yet makes one lie *for* a friend.
+- *Prompts are untouched.* Sæmund still marches because there is a march to be had. The strife decks and the plan's ANSWERS own that.
 - *Home speaks rarely*, because few acts touch one's own town.
-- *Prompts are untouched*: Sæmund still marches because there is a march to be had. That belongs to the plan's ANSWERS
-  and to the strife decks.
-- Three worlds and two seasons say nothing about balance over years. "Acts chosen" are attempts, not successes.
+- Two seasons say nothing about balance over years.
 
+**Which hard cases would still come out wrong.** The second (a judge's partiality to his wife is reckoned elsewhere, by a reader that would have to be passed the same figures). The third, fifth and sixth in part: *warning* someone is
+telling, and telling is now neutral, so a warning waits for the private prompts. The fourth and eighth, for the reason given under D. The fifth also needs to know where Elske is standing, which nothing reads.
 
 ## 6. The four tests
 
 | | necessary: cut it, and what dies? | elegant | robust | smooth |
 |---|---|---|---|---|
-| **A** whose | family, oath and home say nothing | one table, one question | gives the drama that needs no player: a family is something to lose | one owner for "what do they think of him", read everywhere |
-| **B** what it does | love causes lies | "help, harm or neither" can be explained to anyone | makes an order something one can balk at | corrects a column, adds none |
-| **C** deeds | murder costs less than paperwork | "for what he did to mine" | feuds with a cause a player can name | judging before and after agree |
-| **D** lines | no one can be asked for too much, and principle stays a whisper | a short list per person | the same order splits two people | replaces a switched-off rule |
-| **E** marks | nothing a person does changes them | uses the scar as it stands | a life has a shape | the weakest of the five: if anything is cut, cut this first |
+| **A** | family, oath and home say nothing | one table, one question | a family is something to lose, with no player near | one owner for "what do they think of him" |
+| **B** | love causes lies; no order is ever wicked | "help, harm or neither" | the same order splits a household | corrects a column |
+| **C** | murder costs less than paperwork | "for what he did to mine" | feuds with a cause one can name | feeling and grievance agree |
+| **D** | nobody can be asked for too much | a short list per person | two people in one post differ | fills a rule already built |
 
-**Philosophy.** Nothing here lets a person be moved by what they have not heard, reads a mind, or adds up private convictions.
+## 7. Dropped, not built, and what could go wrong
 
-## 7. What to cut, and what not to build
+**Dropped: one loudness.** Bringing every voice to one scale looked the obvious repair for a principle worth 0.04, and the setting exists. Tried in three worlds for one season beside the other changes, at a
+tenth of the present scale, it made principle decide no more first acts (18 of 138, against 19 without it) and cut hostile acts by a quarter and marches from 40 to 15. Principle does not need to be a louder taste. It needs to be a line.
 
-**Cut:** `kin_bond`, `sworn_bond`, `refusal_axis`, `scruple_temperature`, the refusal's pole and list, and the two tie constants. Eight
-settings go; one table, one column and one row of three numbers come.
+**Dropped for now: a mark on the doer.** A person who hurts their own or crosses a line should carry it. The game's "scar" could hold it. Untried, and it needs amends to settle it, which the plan builds later. Bring it back
+with the PENALTIES card. Until then nothing a person does against their own changes them, and premise 3 stays half met.
 
-**Not built:** a meter for any emotion; anything that reads belief sentences while the game runs; "feeling for home" written
-by hand for 46 people; a friendship system; new pursuits or scales; a look ahead at consequences.
+**Not built:** a meter for any emotion; anything that reads belief sentences while the game runs; a friendship system; new pursuits; a look ahead at consequences. **Missed:** fear of what follows, and shame before witnesses. Both
+need a person to foresee who will see or strike back. Attitude to risk and how far one looks ahead (`ED-IN-0304`) are ruled and also absent.
 
-**Dropped after the trial: bringing every voice to one loudness.** The setting for it exists (`stance_scale`), and it looked like the obvious repair for
-a principle worth 0.04. Tried beside the other changes at a tenth of the present scale, it did not make principle decide any more
-first acts (18 of 138, against 19 without it) and it cut hostile acts by a quarter and marches from 40 to 15. What it did do was
-bring opposed pulls within reach of each other more often (9% of acts, against 4%). A principle does not need to be a louder taste. It needs
-to be a line, which is change D. The setting should be read again once lines and orders are in, and deleted if it still earns nothing.
+**What could go wrong.** *The tie drowns the rest*: it speaks at 6 to 20 where most feelings speak at 1. *Everyone obeys*: watch refusals once orders are read. *A great household becomes untouchable*: a hated brother should still be plotted against, and
+can be, since dislike and deeds are set against the tie.
 
-**Left out, and missed:** fear of what follows, and shame before witnesses. Both are real and both need a person to foresee who will
-see or strike back. The smallest later step would be to let a person's own body and standing count as "mine" in B. Attitude to risk and how
-far ahead one looks (`ED-IN-0304`) are ruled and also absent. Class is not read.
+## For whoever builds it
 
-**What could go wrong.** *One voice drowns the rest again*, now the tie: it speaks at 6 to 11 points where most feelings speak at 1. *Everyone is loyal and nothing
-happens*: hostile acts held in the trial, defiance did not; watch both. *A leader's household becomes untouchable*: a hated brother should still be plotted
-against, which is why liking adds to the tie and can outweigh it. *Double counting*: the largest tie only, and written feeling first.
-
-## 8. What only Jordan can say
-
-1. **May family, love, community, stewardship and honour work as the volume of a tie?** They were ruled to be what a person is *after*.
-   Read this way they still are, but they no longer work as tastes. *Recommended: yes. If no, A stands without the third column.*
-2. **How hard is a line?** This design makes it dear and never absolute, on the later ruling. If some acts should be impossible for
-   some people whatever the pressure, that is a different game. *Recommended: dear, never absolute.*
+| change | edited | removed | does nothing if |
+|---|---|---|---|
+| A | `queries/person_q.py::regard_parts`, one addend, read off the person's own ties and memory (`_kin`, `_theirs`, `holders_named`, never the world's true holder); one table in `rosters.yaml`; the reason: `decision/choose.py::spoke`, `telling.yaml: reasons` | `sworn_bond` only. **Keep `kin_bond` and the two constants in `tie`**: `serious_wrong`, `_deed_wrongs` and a judge's partiality read them | taking away family or oath still changes no first act |
+| B | the `regard_sign` column of `verb_table.yaml`; `choose.py::_stance_arm` for answers to orders. New minus rows must be checked against the rule in `decision/options.py` that treats them specially; `warrant`, `determine` and `speak` need rereading | the notes defending the old signs | liking still raises lying; an order against one's own child is obeyed |
+| C | `person_q.py::_split_deeds`, weighing harm by the table plus *stored* liking, never by full regard (which would loop); bring `_deed_wrongs` to the same grades | none | the Queen still thinks well of the King |
+| D | a column in `npcs.yaml`, read by `choose.py::strike_scruples` with `_scruple_strikes`' draw | `refusal_axis`, the refusing pole, the list `refusable` | everybody, or nobody, still does a given thing |
+| judge | `person_q.py::conflict` must pass the fixtures to `tie`, or a judge's marriage is not read | | |

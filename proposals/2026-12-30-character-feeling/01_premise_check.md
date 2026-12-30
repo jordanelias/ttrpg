@@ -5,7 +5,7 @@
 **Verdict: the premise does not hold.** People in the running game are moved by two things: how much they like or
 dislike whoever an act is about, and flat prompts that pull everybody alike. Principle speaks in a whisper. Family, a
 sworn oath and home are silent. Nobody has a line of their own that they will not cross. Memory works, but weighs the
-wrong things: a King loses a subject over his paperwork and hardly loses his Queen by killing her son.
+wrong things: a King loses a subject's good opinion over his paperwork and hardly loses his Queen's by killing her son.
 
 **How it was run.** The game as it stood on 30 December 2026 (commit `6b1ea9f3`), in its three usual worlds (seeds 0, 1
 and 2). One season in each world was read choice by choice (738 occasions of choosing, 7,238 acts chosen, 50 to 72
@@ -73,12 +73,12 @@ on every point tested here. It also saw that premises 3 and 5 pull against each 
 | 1e | the lord pulls | Cutting the oath changed 0 of 39 first acts, then 0 of 76. Kolbrun Thale, sworn to the King, finds obeying him worth exactly what obeying a duchess she never swore to is worth | **does nothing** |
 | 1f | the office pulls | Removing the office changed 25%, then 14%, but by taking away the acts only an office-holder can do. The call of duty itself is worth 0.02 to 0.04 | half |
 | 1g | home pulls | Removing the home changed 0 of 138, twice. Nobody holds any feeling about where they live | **does nothing** |
-| 1h | pulls oppose | Two pulls both louder than 1, on opposite sides, in 58 of 7,238 chosen acts | almost never |
+| 1h | pulls oppose | Two pulls both louder than 1, on opposite sides, in 58 of 7,238 chosen acts (under 1%) | almost never |
 | 2a | difference shows | Yes for likes and dislikes, faintly for principles, not for ties | part |
 | 2b | the reason is readable | The record names a pull. For the commonest it says only "because of how they feel about those concerned" | part |
 | 3a | hard orders are given | Orders are given and answered, but the game never reads what an order asks or of whom, so to the person ordered no order is hard | **no such thing** |
 | 3b | they do not simply comply | Over two seasons in three worlds: from someone they liked, 211 orders obeyed and 9 defied; from someone they disliked, 0 obeyed and 74 defied; otherwise 269 and 95. What was asked played no part | departs |
-| 3c | the cost is carried | Nothing is kept by someone who obeyed a hateful order, broke a word or hurt their own. The game's "scar" counts acts a person *saw* that go against their main pursuits | **missing** |
+| 3c | the cost is carried | Nothing is kept by someone who obeyed a hateful order, broke a word or hurt their own. The game's "scar" counts acts a person witnessed, their own among them, that go against their main pursuits; it knows nothing of whom an act hurt | **missing** |
 | 4a, 4b | allegiance deepens and strains | It moves a great deal, for reasons nobody would give (see below) | departs |
 | 4c | allegiance breaks | None of the 39 oaths held at the start was broken in two seasons, though Kolbrun's feeling for the King had reached -10.5 in world 0. Five people left their house in three worlds; none disliked it, and Ingrid Stenskald, the one who felt strongly, left the house she loved because she loved it (+8 *towards* leaving) | not for reasons |
 | 4d | nameable | The deeds are on record; the reasons, read out, would be absurd | part |
@@ -93,7 +93,7 @@ on every point tested here. It also saw that premises 3 and 5 pull against each 
 **The King kills the Queen's son.** Built by hand: Lenneth sees it done. Her feeling for her husband goes from 5.00 to
 4.84. Obeying him remains one of the most attractive things she could do (+9.7) and plotting against him one of the
 least (-9.7). Had a stranger done it, she would feel -0.16 toward him; a stranger who ignored a petition of hers would
-be at -0.37.
+be at -0.37. (She does hold it as a serious *grievance*, which could ground a duel. It does not reach what she feels, and feeling is what chooses.)
 
 **The King's paperwork.** In world 2, in one ordinary season, Nessa Grindvold went from no opinion of the King to
 -14.4. Reading out why: eighteen orders of his that came to nothing (-5.9), eleven errands he gave to other people (-3.6),
