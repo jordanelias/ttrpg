@@ -18,7 +18,7 @@ from ..queries import world_q
 from ..data.requires import VIA
 from ..queries.person_q import held_cites, sentenced_deeds
 from ..seam.wrappers import sigma
-from ..state.carriers import Act, Claim, Event, Office, Question, Rung, Said, Tenure, View
+from ..state.carriers import Act, Claim, Event, Office, Question, Rung, Said, Tenure, Underway, View
 from .test_u7_remit import DUKE, JUDGE, OPENS, PARTY, _act, _determine, _move, _fold, _kinds, _open, _world, _wronged
 
 VICTIM = "p_other"
@@ -254,3 +254,26 @@ def test_a_case_is_offered_only_through_a_seat_that_can_hear_the_accused():
         q = Question("q:charge", "need", (PARTY,), PARTY, classes=((PARTY, "Accusable"),), occasions=occasions)
         seats = {c.operands.get("via") for c in opening_set(duke, View(duke.id, [], fx.get("view_k"), q), q, fx) if c.verb == "open_case"}
         assert seats == expect, (stamped, seats)
+
+
+def test_one_on_a_road_is_charged_where_they_set_out_from():
+    """A filing is not defeated by leaving: a person on a road answers to the ground they set out from. One who has arrived outside the seat's ground is beyond it: refused, and the filer learns where they are."""
+    for on_the_road, outcome in ((True, "case.opened"), (False, "case.unauthorized")):
+        w, d = _world()
+        w.rungs["D2"], w.rungs["S3"] = Rung("D2", "duchy"), Rung("S3", "settlement")
+        w.add_tenure(Tenure("t_d2", "D2", "R", "contain", since=0))
+        w.add_tenure(Tenure("t_s3", "S3", "D2", "contain", since=0))
+        _wronged(w, DUKE, PARTY)
+        _move(w, PARTY, "Hh")
+        if on_the_road:
+            edge, = [t for t in w.tenures if t.kind == "contain" and t.subject == PARTY and t.live]
+            w.persons[PARTY].under_way = Underway(Act(id="ride", actor=PARTY, verb="move", payload={"subject": "S3"}), None, "Hh", (0, 1), (0, 30), to="S3", by=("S3",))
+            edge.until = 0
+            w.discard_caches()
+        else:
+            _move(w, PARTY, "S3")
+        out = _fold(w, d, _open("oc"))
+        assert _kinds(out) == [outcome], (on_the_road, _kinds(out))
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        told = [c.value for c in w.persons[DUKE].ledger if c.predicate == "stands_at" and c.subject == PARTY]
+        assert told == ([] if on_the_road else ["S3"]), (on_the_road, told)

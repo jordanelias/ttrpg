@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: v19 court faults, a traveller's charge (2026-12-30)
+        added: 1
+        behaviour: >-
+          one on a road is charged where they set out from; one arrived beyond the seat's ground is refused and the filer learns where they are
       - batch: v19 court faults (2026-12-29)
         added: 6
         behaviour: >-
