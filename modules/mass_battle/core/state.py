@@ -4,24 +4,17 @@ and rout. Pure w.r.t. modules: depends on config + duck-typed unit/atom methods 
 degrade_discipline, ...) only; imports nothing from orchestration (no cycle). Re-imported by orchestration
 via star-import.
 [canonical: mass_battle_v30.md §A.4 morale/discipline, §A.12 rout]"""
-from modules.mass_battle import rngsource  # single owner of engine randomness (see rngsource.py)
 from modules.mass_battle.config import *
 from modules.mass_battle.core.exchange import D_YIELD  # [ED-MB-0024] DG-2 yield discipline gate (single owner: core.exchange)
 from modules.mass_battle.percell import column_exhausted  # the one exhaustion reading (the column ledger, B19.07)
 
-__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase']
+__all__ = ['morale_check_phase', 'judge_breaks', 'rout_resolution', 'discipline_check_phase']
 
 
 def _rout_resilience(atom):
-    """[ED-MB-0031] A subunit's inherent resistance to a morale break, 0..1, from its stable quality:
-    Discipline (2->0, 5->1, saturating) blended with starting Morale (eff_morale_start on the 1-7 scale
-    normalized by 7). A steady, disciplined, high-morale body (resilience -> 1) skews its break-point toward
-    the ROUT_CAP (holds to ~30% losses); a loose, shaken one (resilience -> 0) breaks toward ROUT_ONSET
-    (~15%). Uses starting morale AND starting discipline (not live) so the break-point reflects inherent
-    quality; live morale erosion still routs a unit independently via the canonical §A.4 path.
-    eff_discipline_start, not eff_discipline: the break-point is drawn lazily on first check, which happens
-    AFTER phase-1 discipline degradation, so reading LIVE discipline would give identical-quality units different
-    break distributions purely by casualty *timing*, contradicting the 'stable quality' contract above."""
+    """[ED-MB-0031] A subunit's inherent resistance to a morale break, 0..1, from its stable quality: Discipline
+    (2->0, 5->1, saturating) blended with starting Morale on the 1-7 scale. A steady body skews its break-point toward
+    ROUT_CAP_FRAC, a loose one toward ROUT_ONSET_FRAC. Starting values, so casualty timing does not change the odds."""
     disc = max(0.0, min(1.0, (atom.eff_discipline_start - 2.0) / 3.0))  # [canonical: FORK:c451bcb:engine/params/factions/stats_1_7_scale.md — discipline 2->0/5->1 normalization, same curve as resolution._disc_prep]
     ms = getattr(atom, 'eff_morale_start', 0) or 0
     # [canonical: FORK:c451bcb:engine/params/factions/stats_1_7_scale.md — attributes on the 1-7 scale] normalize starting morale to 0..1
@@ -29,21 +22,26 @@ def _rout_resilience(atom):
     return 0.5 * disc + 0.5 * mor
 
 
-def _stochastic_break(atom, loss_frac):
-    """[ED-MB-0031, Jordan 2026-07-23: routs at 15% (early) to 30% (upper).] du Picq will-to-fight collapse:
-    each subunit draws ONE fractional break-point in the [ROUT_ONSET, ROUT_CAP] casualty band, skewed by
-    its resilience, and routs once its casualty fraction (`loss_frac`, passed in by the caller = 1 - survival
-    fraction) crosses it. Returns True if the subunit breaks this check. Fractional throughout (random draw +
-    fractional band + fractional loss). Reproducible under the seeded RNG; only consumed when
-    MB_STOCHASTIC_ROUT is on (else never called -> byte-exact)."""
-    bp = getattr(atom, '_rout_breakpoint', None)
-    if bp is None:
-        resil = _rout_resilience(atom)
-        # skew the uniform draw toward the CAP (later break) as resilience rises: exponent < 1 pushes high.
-        skewed = rngsource.get().random() ** (1.0 / (0.5 + resil))
-        bp = ROUT_ONSET_FRAC + (ROUT_CAP_FRAC - ROUT_ONSET_FRAC) * skewed
-        atom._rout_breakpoint = bp
-    return loss_frac >= bp
+def _break_of_losses(atom):
+    """Losses break a column and a unit (ED-MB-0031): each column of `atom` draws its own point once and all its cells
+    give way when the share of its men lost crosses it; the unit draws its own and routs when its losses cross that."""
+    start, live = {}, {}
+    for cid, men in atom.cell_start_troops.items():
+        start[cid[1]] = start.get(cid[1], 0.0) + men
+        live[cid[1]] = live.get(cid[1], 0.0) + atom.cell_troops.get(cid, 0.0)
+    for col in sorted(start):
+        if start[col] <= 0:
+            continue
+        point = atom.column_breakpoint.get(col)
+        if point is None:
+            point = atom.column_breakpoint[col] = atom.break_point(f'column|{col}', _rout_resilience(atom))
+        if 1.0 - live[col] / start[col] >= point:
+            for cid in atom.cell_start_troops:
+                if cid[1] == col and atom.cell_troops.get(cid, 0.0) > 0 and not atom.cell_broken(cid):
+                    atom.break_cell(cid)
+    if atom.rout_breakpoint is None:
+        atom.rout_breakpoint = atom.break_point('unit', _rout_resilience(atom))
+    return 1.0 - atom.cohesion >= atom.rout_breakpoint
 
 
 def morale_check_phase(unit_a, unit_b, phase_idx):  # noqa: ARG001
@@ -65,15 +63,19 @@ def morale_check_phase(unit_a, unit_b, phase_idx):  # noqa: ARG001
         # erosion below, so a subunit's own bad phase always has the final say on whether IT routs this phase. A
         # sibling's state can soften/harden the morale a subunit ENTERS this phase's own erosion with; it cannot
         # erase that erosion's result.
-        snapshot = {id(s): s.eff_morale for s in u.units if not s.routed}
+        # [ED-MB-0168] With cells standing for themselves a broken cell already frightens its neighbours of any unit (`orchestration.stand_spread`), so
+        # the pull reads each unit's morale over the men still standing: the same fright is not counted a second time. A unit with none is left out.
+        per_cell = STAND['arm'] == 'on'
+        snapshot = {id(s): m for s in u.units if not s.routed
+                    for m in ((s.standing_morale() if per_cell and s.cell_morale else s.eff_morale),) if m is not None}
         # step 3 (Jordan directive 2026-06-03): canonical Size-fraction morale triggers (§A.4),
         # replacing the per-tick absolute-damage erosion. Routs occur at meaningful casualty levels,
         # not ~98% intact. No general-floor in the unit duel (units rout from their own casualties).
         for atom in u.units:
             if atom.routed:
                 continue
-            siblings = [s for s in u.units if s is not atom and not s.routed]
-            if siblings:
+            siblings = [s for s in u.units if s is not atom and id(s) in snapshot]
+            if siblings and id(atom) in snapshot:
                 sib_troops = sum(s.troop_count for s in siblings)
                 if sib_troops > 0:
                     sib_agg = sum(snapshot[id(s)] * s.troop_count for s in siblings) / sib_troops
@@ -107,46 +109,18 @@ def morale_check_phase(unit_a, unit_b, phase_idx):  # noqa: ARG001
                 # capped quantity, so the EFFECTIVE cap is -2.1, NOT -3. This is a deliberate tuning
                 # divergence (Jordan 2026-07-24: "we are allowed to break canon values in the pursuit of
                 # balancing/tuning") — slower morale bleed => longer, more attritional battles. Routes own-else-Army.
-            # [ED-MB-0031] Stochastic morale break at the historical 15-30% casualty band (du Picq): the
-            # canonical §A.4 steps above don't fire until 50% losses, so units grind to ~58% before breaking.
-            # When gated on, a subunit whose casualties cross its own drawn break-point routs NOW (drive its
-            # morale <=0 -> rout_resolution breaks it this phase). Fires AFTER the §A.4 erosion so a unit
-            # already collapsing by canon still routs; this only pulls the break EARLIER, into the band.
-            # [ED-MB-0041 phase 1+2] The per-cell loop, run once per phase alongside the body-wide
-            # morale steps above. ORDER MATTERS and is deliberate:
-            #   1. contagion — a cell that has already broken shakes the cells beside it, so a gap
-            #      spreads from where it opened (du Picq, one level below ROUT_CASCADE_FRAC);
-            #   2. cohesion — the body then pulls its cells back toward its own holistic morale,
-            #      discipline-gated. Running it AFTER contagion is what makes the two compete: a
-            #      disciplined body can hold a gap closed, a ragged one loses the line. Reversing the
-            #      order would let the body paper over a break before the break had spread, and the
-            #      contagion would never do anything.
-            # Both are no-ops when per-cell morale is unseeded (MB_CELL_MORALE=0).
-            if atom.cell_morale:
-                # [phase 2b] Local break-points FIRST: a cell gives way at its own casualty fraction,
-                # before contagion spreads from it and before cohesion tries to close it (see check_cell_breaks).
+
+
+def judge_breaks(*armies):
+    """Once a TICK, when its losses have landed, for every unit of both armies alike (Jordan's order of a tick, ED-MB-0188 point 4): each cell, each column
+    and the unit give way when its men lost cross its own point, drawn once in the historical 15-30% band (ED-MB-0031, ED-MB-0168). Panic then runs
+    from cell to cell (`orchestration.stand_spread`); no cell is pulled to the body's average."""
+    for u in armies:
+        for atom in u.units:
+            if atom.cell_morale and not atom.routed:
                 atom.check_cell_breaks()
-                atom.propagate_cell_breaks()
-                atom.cohere_cells()
-                # A subunit whose broken cells hold a decisive share of its men has come apart as a
-                # BODY, even if its aggregate morale is still positive -- the men are present but the
-                # formation is not. Same contagion threshold as the army level, applied one scale down.
-                if not atom.routed and atom.broken_cell_share() >= CELL_BREAK_ROUT_FRAC:
+                if _break_of_losses(atom) or atom.unit_gone():
                     atom.routed = True
-            if MB_STOCHASTIC_ROUT and not atom.routed and _stochastic_break(atom, 1.0 - frac):
-                # Materialize OWN morale before the rout punch: a subunit that inherits the shared unit pool (morale=None)
-                # would write that pool <=0, and every sibling — including 0-casualty reserves — would read morale<=0 and
-                # rout too, defeating the point of a per-subunit break. Setting atom.morale here makes the punch local.
-                if atom.morale is None:
-                    # [ED-MB-0042 sweep] materialize the scalar ONLY — deliberately NOT set_morale. This
-                    # copies the body's current value down so the punch below is local to this subunit; the
-                    # cells already hold that value, and rewriting them here would be a no-op at best and
-                    # would flatten genuine per-cell divergence at worst.
-                    atom.morale = atom.eff_morale
-                # Clamp the erode amount to >=0: when eff_morale is already <=-1 (reachable via §A.4 -3/phase stacking),
-                # eff_morale+1.0 is negative and erode_morale would ADD, raising morale and cancelling a rout canon already
-                # earned. max(...,0) drives morale to -1 (rout) without ever un-routing.
-                atom.erode_morale(max(atom.eff_morale + 1.0, 0.0))   # will breaks -> morale <=0 -> routs
 
 
 def rout_resolution(unit_a, unit_b, phase_idx):  # noqa: ARG001
@@ -160,17 +134,13 @@ def rout_resolution(unit_a, unit_b, phase_idx):  # noqa: ARG001
     Morale Cascade (§A.12): friendly units in same engagement make
     Discipline check Ob 1 on rout — modeled when multi-unit engagements exist."""
     for u, opponent in [(unit_a, unit_b), (unit_b, unit_a)]:
-        if u.routed or u.disordered:
+        if u.routed:                 # an army out of order breaks like any other
             continue
         for atom in u.units:
             if atom.routed:
                 continue
-            # [ED-MB-0036, UNIT_ROUT_FLOOR]. A subunit also breaks when its
-            # aggregate troop total falls below UNIT_ROUT_FLOOR — too few men left to hold as a coherent
-            # body, independent of the morale track (config.py: "a subunit routs when its aggregate total
-            # falls below this"). Complements the morale<=0 break above.
-            if atom.eff_morale <= 0 or atom.troop_total() < UNIT_ROUT_FLOOR:
-                atom.routed = True   # this subunit breaks ("a section of the line") — morale collapse OR too few left
+            if atom.eff_morale <= 0 or atom.unit_gone():
+                atom.routed = True   # this subunit breaks ("a section of the line") — morale collapse, or no column left
         u.derive_rout()              # unit routs iff agg morale <= 0 / all units routed / general gone (byte-exact single-subunit)
             # No pursuit damage from Standard infantry (canonical: Fast only).
             # Pursuit damage will be handled at the battle-map level (level 2)
@@ -217,5 +187,4 @@ def discipline_check_phase(unit_a, unit_b, phase_idx):  # noqa: ARG001
             # already applied for THIS subunit (single-subunit: == u.discipline_start - u.discipline)
             already_applied = atom.eff_discipline_start - atom.eff_discipline
             if disc_hits > already_applied and my_loss > their_loss:
-                atom.degrade_discipline()   # -1 toward 0, routes own-else-Army
-        u.check_drift()
+                atom.degrade_discipline()   # -1 toward 0, routes own-else-Army. The tick's own drift check (`battle_loop.run_battle`) re-lays a unit that can no longer hold its shape, and parts the bodies

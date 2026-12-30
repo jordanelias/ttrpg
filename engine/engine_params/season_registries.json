@@ -929,6 +929,7 @@
         "send_home",
         "spare_year",
         "judge",
+        "pardon",
         "dismiss"
       ],
       "asks": [
@@ -984,6 +985,15 @@
           "id": "judge",
           "acts": [
             "open_case"
+          ],
+          "causes": [],
+          "form": null,
+          "deed": null
+        },
+        {
+          "id": "pardon",
+          "acts": [
+            "pardon"
           ],
           "causes": [],
           "form": null,
@@ -5545,6 +5555,9 @@
             ],
             "account": [
               "to"
+            ],
+            "army": [
+              "unpaid_read"
             ]
           }
         },
@@ -6705,7 +6718,8 @@
             "hunger_began": "hunger.began",
             "hunger_ended": "hunger.ended",
             "dearth_began": "dearth.began",
-            "dearth_ended": "dearth.ended"
+            "dearth_ended": "dearth.ended",
+            "army_unpaid": "army.unpaid"
           }
         },
         "capabilities": {
@@ -10374,6 +10388,32 @@
             }
           }
         },
+        "straws": {
+          "kinds": {
+            "person.died": [
+              "lord",
+              "hand"
+            ],
+            "body.changed": [
+              "hand"
+            ],
+            "arrest.made": [
+              "there"
+            ],
+            "person.captured": [
+              "there"
+            ],
+            "person.taken": [
+              "there"
+            ],
+            "requisition.taken": [
+              "there"
+            ],
+            "plea.granted": [
+              "neighbour"
+            ]
+          }
+        },
         "occasion_answers": {
           "estate": {
             "answered_by": [
@@ -10416,6 +10456,7 @@
               "discharge_troops",
               "issue",
               "open_case",
+              "pardon",
               "revoke",
               "evade / defy"
             ],
@@ -10535,6 +10576,31 @@
               "petition"
             ],
             "steps": 2.0
+          },
+          "spoken_of": {
+            "answered_by": [
+              "interview",
+              "open_case"
+            ]
+          },
+          "spoken_answer": {
+            "answered_by": [
+              "tell"
+            ],
+            "slot": "to"
+          },
+          "last_straw": {
+            "answered_by": [
+              "petition",
+              "conspire",
+              "riot"
+            ]
+          },
+          "breach": {
+            "answered_by": [
+              "petition"
+            ],
+            "slot": "to"
           },
           "field": {
             "answered_by": [
@@ -10692,6 +10758,18 @@
               "move",
               "tell",
               "march"
+            ],
+            "tie": [
+              "kin",
+              "friend"
+            ]
+          },
+          "friend": {
+            "answered_by": [
+              "speak",
+              "petition",
+              "move",
+              "tell"
             ],
             "tie": [
               "kin",
@@ -20246,7 +20324,7 @@
           "class": "MATTER/ACTS",
           "social": "false",
           "by": "DR-1",
-          "emits": "`stores.changed`"
+          "emits": "`stores.changed` \u00b7 `purse.changed`"
         },
         {
           "kind": "Rung",

@@ -121,7 +121,7 @@ def _one_tick(seed, t=3):
 
 
 def test_one_key_per_purpose(monkeypatch):
-    """A-30: each contact's draw is keyed on its own (field, bout, tick, pair, side, "contact"), so re-keying one contact changes that
+    """A-30: each contact's draw is keyed on its own (field, bout, tick, striker, struck, "contact"), so re-keying one contact changes that
     contact and no other, and the draw takes nothing from the field's stream. Falsifier (MBA-04 (d)): "re-keying one contact changes
     another". Control: the re-key is seen on the contact it was applied to."""
     checked = 0
@@ -130,8 +130,8 @@ def test_one_key_per_purpose(monkeypatch):
         assert n1 == n0, 'the contact draw consumed the field stream: a change elsewhere in the field would re-key it'
         orig = cd.contact_key
 
-        def rekeyed(bout, t, slot_a, slot_b, side, cell, _orig=orig):
-            return _orig(bout, t, slot_a, slot_b, side + ('-rekeyed' if slot_a == 0 else ''), cell)
+        def rekeyed(bout, t, striker, slot_d, cell, _orig=orig):
+            return _orig(bout, t, striker + ('-rekeyed' if slot_d == 0 else ''), slot_d, cell)
         monkeypatch.setattr(cd, 'contact_key', rekeyed)
         moved, _ = _one_tick(seed)
         monkeypatch.setattr(cd, 'contact_key', orig)

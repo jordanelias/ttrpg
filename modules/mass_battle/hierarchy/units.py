@@ -6,7 +6,7 @@ troop_types.registry (stats_for), percell (build_column_grid) — and never impo
 (no cycle). Re-imported by orchestration via star-import so every Unit(...)/Army(...) call site
 is unchanged. [canonical: mass_battle_v30.md §A.3b/§A.4; derived_stats unit composition]"""
 import math
-from engine.dice_engine import fmath
+from engine.dice_engine import draw as _draw, fmath
 from modules.mass_battle import rngsource  # single owner of engine randomness (see rngsource.py)
 from dataclasses import dataclass, field
 from typing import List, Tuple, Optional, Dict, Set
@@ -66,7 +66,7 @@ ROLE_INSTRUCTION_PRIMITIVES = {
     'push':    ('stance:aggressive', 'Unit.eff_stance'),
     'charge':  ('stance:aggressive', 'Unit.eff_stance'),
     # MB-04 -- PP-256 Feigned Retreat (the same Army-wide feint the 'feign_retreat' order pseudo-field declares)
-    'lure':    ('feigned_retreat', 'unit_lures -> orchestration.resolve_feigned_retreat'),
+    'lure':    ('feigned_retreat', 'unit_lures -> orchestration.resolve_feigned_retreat, when an order turns the unit back (core.contact._apply_order)'),
     # unwired -- no existing primitive this keyword could honestly drive
     'pin':     (None, "pinning is emergent, not chosen: a body engaged in an enemy's front arc pins it "
                       "(MB_PIN_REACH, fixed_by_other in the per-cell refusal pass). Anvil's own behaviour is "
@@ -108,66 +108,39 @@ __all__ = ['Unit', 'Army', 'Order', 'Officer', 'link_span', 'clamp_command', 'co
 # CELL_RADIUS (0.5, the body circle) is owned by geometry.py and arrives by the star import above.
 
 
-def _cell_heading(atom, cid):
-    """The heading a cell's body faces -- the SAME expression resolve_toi_and_commit._flat uses for its _ToiCell.facing,
-    so the contact predicate and the collision step build identical bodies for the same cell and position and agree
-    on the touch surface exactly. Committed cell facing (cell_facing_vec) if present, else the sub-unit's live node
-    facing, else the raw advance direction (advance_dir, 0). NOT get_cell_facing: the MB_FACING_ROUT away-facing flip
-    is a targeting/reach-adjudication concern, deliberately NOT applied to the physical body (a fleeing body still
-    occupies its circle)."""
-    return atom.cell_facing_vec.get(cid, getattr(atom, '_node_facing', None) or (atom.advance_dir, 0))
-
-
 def cell_bodies_for(atom, reach_front, floats=None):
     """One CellBody per cell of `atom`, aligned index-for-index with atom.cells_float() (both iterate _oriented(atom)
     order, so zip() pairs each float centre with its own body). The body is the circle of radius CELL_RADIUS; heading =
-    the cell's facing (_cell_heading); reach_front = the atom's melee reach, passed in by the caller (reach_for(troop_type))
+    the cell's facing (`Unit.cell_heading`, not `get_cell_facing`: a fleeing body still occupies its circle); reach_front = the atom's melee reach, passed in by the caller (reach_for(troop_type))
     so contact and collision feed the identical value. `floats` is `atom.cells_float()` when the caller holds it already.
     Pure/deterministic; no mutation of atom."""
     bodies = []
     for cid, (r, c) in zip(atom.cell_ids(), atom.cells_float() if floats is None else floats):
-        fv = _cell_heading(atom, cid)
+        fv = atom.cell_heading(cid)
         bodies.append(cellbody_from(float(r), float(c), (float(fv[0]), float(fv[1])), reach_front=reach_front))
     return bodies
 
 
-def _pair_toi_scale(start_a, start_b, proposed_a, proposed_b, rho_a, rho_b, target):
-    """[TOI refactor] Exact continuous-collision (time-of-impact) solve for one cross-side cell pair.
-    Both cells' motion this tick is linear from start to proposed (the UNCAPPED end-of-tick position
-    each would reach with no standoff constraint at all): pos_a(s) = start_a + rho_a*s*(proposed_a -
-    start_a), similarly for b, so the relative position is linear in s and |pos_a(s)-pos_b(s)|^2 is a
-    quadratic. Returns the smallest s in (0,1] at which the pair first reaches `target` (the pair's
-    reach-and-facing-gated standoff distance), or None if no cap is needed this tick (already >=
-    target at the full throttled motion, i.e. s=1, or the pair never closes to target within the
-    tick). A pre-existing violation at s=0 (should already be caught by halted_cells -- true adjacency
-    contact -- so this is a defensive floor, not the normal path) returns 0.0: freeze immediately."""
-    d0r = start_a[0] - start_b[0]; d0c = start_a[1] - start_b[1]
-    c0 = d0r * d0r + d0c * d0c - target * target
-    if c0 < 0:
-        return 0.0
-    var_r = rho_a * (proposed_a[0] - start_a[0]) - rho_b * (proposed_b[0] - start_b[0])
-    var_c = rho_a * (proposed_a[1] - start_a[1]) - rho_b * (proposed_b[1] - start_b[1])
-    a = var_r * var_r + var_c * var_c
-    if a < 1e-9:  # [canonical: epsilon: float magnitude guard]
-        return None
-    b = 2.0 * (d0r * var_r + d0c * var_c)
-    if c0 < 1e-9 and b >= 0:  # [canonical: epsilon: float magnitude guard]
-        return None  # starting essentially ON the boundary but separating (or tangent) -- no cap
-    disc = b * b - 4.0 * a * c0
-    if disc < 0:
-        return None
-    # f(s) = a*s^2 + b*s + c0 is an upward parabola (a>=0); f(0)=c0>=0 (checked above). If it dips
-    # below zero at all, that happens on exactly one interval (lo,hi) with lo<=hi (both real since
-    # disc>=0) -- NOT just by checking f(1): two bodies whose straight-line paths cross can be safely
-    # apart at BOTH s=0 and s=1 while still dipping inside the standoff ring somewhere in between (a
-    # "pass-through" case a same-endpoint check misses entirely). The first entry into violation
-    # within this tick is the smallest root that's > 0, clamped into (0,1].
-    sq = math.sqrt(disc)
-    r1 = (-b - sq) / (2.0 * a); r2 = (-b + sq) / (2.0 * a)
-    lo, hi = (r1, r2) if r1 <= r2 else (r2, r1)
-    if hi <= 0.0 or lo > 1.0:
-        return None  # the violation window (if any) falls entirely outside this tick
-    return max(0.0, lo)
+def _more_aside(at, point):
+    """Whether `point` lies more to the side of `at` than ahead of it or behind, on the field's own axes (armies are drawn up along its columns)."""
+    return abs(point[1] - at[1]) >= abs(point[0] - at[0])
+
+
+def march_pace(atom):
+    """Cells a tick a body covers: foot one, horse `MB_CAVALRY_SPEED_MULT` times that (the one march pace, `ED-MB-0166` A5)."""
+    return MB_CAVALRY_SPEED_MULT if is_mounted(atom.troop_type) else 1.0
+
+
+def _turned(v, a):
+    """`v` turned by `a` radians (row toward column positive, as `_turn_between` measures)."""
+    c, s = fmath.cos(a), fmath.sin(a)
+    return (v[0] * c - v[1] * s, v[0] * s + v[1] * c)
+
+
+def _turn_between(u, v):
+    """The signed turn from `u` to `v`, in (-pi, pi]; a turn within float noise of an exact reversal is +pi. 0 when either is nothing."""
+    a = fmath.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])
+    return math.pi if a < 1e-9 - math.pi else a   # [canonical: epsilon: float angle-wrap tolerance guard]
 
 
 def _slew_facing(cur, desired, discipline):
@@ -320,13 +293,13 @@ class Order:
             if not isinstance(_fs, str) or not _fs:
                 raise ValueError(f"Order.behavior['fire_signal'] must be a non-empty string name, got {_fs!r}")
         # [B20.09] The four pseudo-fields' values, refused at construction as `fire_signal`'s is: `pursue` and `feign` are true or false, `pursue` only on
-        # `enemy_broken` (the one site that reads it consumes the order unapplied, `contact.chase_order`); `reform` is `{shape, depth, width}`, a non-empty
+        # `enemy_broken` (the one site that reads it consumes the order unapplied, `contact.chase_order`) or as a commander's word on the spot (`Unit.called_back`); `reform` is `{shape, depth, width}`, a non-empty
         # subset of those keys (a shape a name, a depth and a width whole numbers of at least 1); `relieve` is the Unit relieved.
         for _flag in ('pursue', 'feign'):
             if _flag in self.behavior and not isinstance(self.behavior[_flag], bool):
                 raise ValueError(f"Order.behavior[{_flag!r}] must be true or false, got {self.behavior[_flag]!r}")
-        if 'pursue' in self.behavior and self.trigger != 'enemy_broken':
-            raise ValueError(f"Order.behavior['pursue'] answers the trigger 'enemy_broken' and no other; this order's trigger is {self.trigger!r}")
+        if 'pursue' in self.behavior and self.trigger not in ('enemy_broken', 'immediate'):
+            raise ValueError(f"Order.behavior['pursue'] answers the trigger 'enemy_broken', or is given on the spot ('immediate'); this order's trigger is {self.trigger!r}")
         if 'reform' in self.behavior:
             _rf = self.behavior['reform']
             if not (isinstance(_rf, dict) and _rf and set(_rf) <= {'shape', 'depth', 'width'}):
@@ -385,12 +358,19 @@ class Unit:
     cell_morale: Dict[Tuple[int, int], float] = field(default_factory=dict)
     # [ED-MB-0041 phase 2b] Per-cell strength at seed time + each cell's OWN drawn break-point.
     cell_start_troops: Dict[Tuple[int, int], float] = field(default_factory=dict)
+    column_breakpoint: Dict[int, float] = field(default_factory=dict)   # each column's own loss break-point, drawn once (`core/state.py::_break_of_losses`)
+    rout_breakpoint: float = None                                      # the unit's own, the same draw
+    spent_asked: Dict[Tuple[int, int], int] = field(default_factory=dict)  # the clash each cell was last asked to stand for being spent
     cell_breakpoint: Dict[Tuple[int, int], float] = field(default_factory=dict)
+    cell_felled: Dict[Tuple[int, int], float] = field(default_factory=dict)   # men felled in each cell (`percell._apply_with_spill`); the cell's break-point reads it, so men passed forward break nothing
+    panic_seen: frozenset = frozenset()   # broken cells whose neighbours have already rolled (`orchestration.stand_spread`)
+    strain: Dict[Tuple[int, int], float] = field(default_factory=dict)   # support pulled more than one way, per cell, this tick (`orchestration.support_strain`)
     # Position snapshot at start of advance_cells, used to revert on
     # discipline-pass collision (cell returns to its formation slot).
     # [canonical: Jordan design 2026-05-12 — discipline-gated formation hold]
     _prev_offsets: Dict[Tuple[int, int], int] = field(default_factory=dict)
     _prev_offsets_c: Dict[Tuple[int, int], int] = field(default_factory=dict)
+    cell_turn: Dict[Tuple[int, int], float] = field(default_factory=dict)   # each cell's own facing on the field path: radians off its unit's front (`cell_heading`)
     _prev_facings: Dict[Tuple[int, int], Tuple[int, int]] = field(default_factory=dict)
     # Cells that actually moved this turn (vs halted or already-at-target).
     # Used by resolve_cross_side_contention to distinguish moving vs static cells.
@@ -445,6 +425,7 @@ class Unit:
     # morale_start (the per-subunit nominal start for degradation tracking); None inherits the Army.
     routed: bool = False
     disordered: bool = False
+    overextended: bool = False   # drawn off after a feigned flight (`orchestration.resolve_feigned_retreat`): it strikes at `OVEREXTEND_PENALTY` until the lull
     discipline_start: Optional[int] = None
     # [DG-2, designs/proposals/mass_battle_fighting_withdrawal_v1.md, Jordan-ruled "build it now"
     # 2026-07-08] A yielding subunit gives ground under pressure but keeps FIGHTING and keeps FACING
@@ -458,8 +439,10 @@ class Unit:
     conceded: bool = False    # CP-T04-03: set ONLY by a `retreat_at` order's behaviour dict (see `unit_conceded`, end of file)
     gave_ground: bool = False   # [B19.54] set ONLY by `orchestration.stand_apply` on a `gives_ground` stand draw; read by `massbattle` into `PartOutcome.gave_ground`
     pursuit_lost: float = 0.0   # [B19.58] the men this unit lost to a chase after its army routed; set ONLY by `orchestration.rout_exits`; read by `massbattle` into `PartOutcome.pursuit_loss`
-    captured_men: float = 0.0   # [B19.60] of `pursuit_lost`, the men taken alive (the draw's share of them); set ONLY by `orchestration.captured_exits`; read by `massbattle` into `PartOutcome.captured`
-    captured: Optional[float] = None   # [B19.60] set ONLY by an order's `captured: 0` ("no prisoners"): this unit, as a pursuer, takes none alive (`captured_exits`); None is the troop file's share
+    taken: Set[Tuple[int, int]] = field(default_factory=set, repr=False)   # the cells of a broken unit the enemy took on the field (`battle_loop._run`): gone from it
+    called_back: bool = False   # its commander has told it to leave the runners be (`core.contact._apply_order`); read by `battle_loop.chase_step`
+    captured_men: float = 0.0   # [B19.60] of `pursuit_lost`, the men taken alive; set ONLY by `orchestration.captured_exits` (the draw's share of a chase) and `battle_loop._run` (men with nowhere to go); read by `massbattle` into `PartOutcome.captured`
+    captured: Optional[float] = None   # [B19.60] set ONLY by an order's `captured: 0` ("no prisoners"): this unit, as a pursuer, takes none alive (`captured_exits`, `battle_loop._run`); None is the troop file's share
     # [ED-MB-0024, DG-2 §2.4 pocket exit] Set live during the yield movement pass when rearward motion is
     # structurally blocked (map edge in the flee direction, or an enemy has gotten behind into the retreat
     # path). While pocketed, yielding converts to a HOLD with the combat malus REMOVED (Cannae's pinned-
@@ -469,6 +452,7 @@ class Unit:
     # called once per tick per side, before assign_targets. Empty tuple -> the consumer's loop body
     # never executes for any existing Unit (byte-exact).
     orders: Tuple[Order, ...] = ()
+    _looks: tuple = field(default=None, repr=False)      # where a body on its way round a side turns to (`_round_side_goal`), this tick alone
     _order_idx: int = 0
     # [27A-3, B19.04] The tick a late-carried order falls due (`check_orders`, 27A-4); declared beside `_order_idx` with the same
     # default; unlike `_order_idx` (the queue's place, kept across bouts) it is a tick of one bout, so `orchestration.between_turn_recovery`
@@ -485,6 +469,7 @@ class Unit:
     # [MB-04] True once the stance was WRITTEN on purpose (an Order's `stance` behavior, or a build spec's
     # `stance` key), including 'balanced': eff_stance then never lets a role keyword override it.
     _stance_explicit: bool = field(default=False, repr=False)
+    _yield_ordered: bool = field(default=False, repr=False)   # an order set it yielding, and no stand roll has since driven half its men
     # [Stage C] Escort / formation-relative positioning ("hold position in front of the marching
     # archers"): a subunit tracking a friendly's position instead of (or until) engaging an enemy.
     # All default-inert -> byte-exact for any existing Unit.
@@ -503,6 +488,7 @@ class Unit:
     # The arm in hand, of the two the troop row may name (`troops.yaml`: `primary`, `secondary`), and whether the unit is changing it this tick: it then strikes no blow and
     # looses no arrow (an order that fires inside a tick finds that tick's arrows already gone: volleys come first), and a blow it takes finds it re-forming (`stand.obstacle.reforming`). `rearm` writes both; `battle_loop.run_battle` ends the change when the tick's blows are struck.
     in_hand: str = 'primary'
+    line_step: float = 1.0   # what its load, and that of the line it goes with, leaves of a step this tick (`keep_step`)
     reforming: bool = False
     # [D2, 2026-07-05] Latch for `_envelop_goal`'s phase-1/phase-2 transition: entry and exit would otherwise
     # use the SAME threshold (no hysteresis), so turning toward a rear enemy cell re-crosses that row and
@@ -578,7 +564,7 @@ class Unit:
         # INHERITS it from its parent Army, and the back-ref `_unit` is not set until `Army.__post_init__` runs
         # -- strictly AFTER this, because the Army is constructed from an already-built subunit list. Seeding
         # here would read `eff_morale`'s no-parent fallback of 0 and give every cell morale 0.0, i.e. **born
-        # broken**: `cell_broken` is a <=0 test and `_pair_engaged_troops` excludes broken cells, so the body
+        # broken**: `cell_broken` is a <=0 test and `exchange.ranks_behind` excludes broken cells, so the body
         # would emit no combat weight and never recover (once cells exist `eff_morale` reads THEM and no
         # longer falls through to the parent scalar). Units that inherit are seeded by Army.__post_init__
         # instead.
@@ -661,6 +647,11 @@ class Unit:
         if self.morale is not None: return self.morale
         return self._u().morale if self._u() else 0
 
+    def standing_morale(self):
+        """The morale of the men still standing: `eff_morale` over the unbroken cells alone (None when every cell that holds men has broken). What a
+        sibling unit's pull reads once panic carries the broken cells cell to cell (`core.state.morale_check_phase`), so one fright is not counted twice."""
+        return self._cell_morale_mean([c for c in self.cell_morale if not self.cell_broken(c)])
+
     def _cell_morale_mean(self, ids):
         """The troop-weighted mean of `cell_morale` over `ids` (iterated in the order given), counting only cells that hold men;
         None when they hold none. The one owner of the weighting `eff_morale` reads and `rekey_cells` carries across a drift."""
@@ -702,6 +693,8 @@ class Unit:
         self.cell_morale = {cid: float(m) for cid in self.cell_troops}
         self.cell_start_troops = dict(self.cell_troops)
         self.cell_breakpoint = {}
+        self.cell_felled = {}
+        self.panic_seen = frozenset()
 
     def erode_cell_morale(self, cid, amount):
         """Local morale loss on one cell. No floor — rout is a <=0 threshold, matching erode_morale."""
@@ -710,28 +703,6 @@ class Unit:
         if cid in self.cell_morale:
             self.cell_morale[cid] -= amount
 
-    def cohere_cells(self, rate=None):
-        """[ED-MB-0041 phase 1] MODULATE-DOWN: pull each cell toward the body's holistic morale.
-
-        The other half of Jordan's loop. Cells aggregate up into the subunit's score; that score then
-        disciplines the cells — a steady body steadies a shaky corner, a disintegrating one drags a firm
-        corner down. Discipline-gated, because holding when your neighbours are hit is exactly what
-        discipline names (du Picq: men hold because the men beside them hold).
-
-        Applied AFTER local erosion so a cell that was just savaged is pulled back toward its body rather
-        than the body being averaged toward it twice in one tick.
-        """
-        if not self.cell_morale:
-            return
-        agg = self.eff_morale
-        r = CELL_MORALE_PULL if rate is None else rate
-        # discipline scales the pull: a disciplined body closes ranks harder around a wavering cell
-        d = max(0.0, min(1.0, self.eff_discipline / 6.0))   # [canonical: mass_battle_v30.md §B.2 — Discipline 1-6 stat range]
-        r = r * d
-        if r <= 0:
-            return
-        for cid, m in self.cell_morale.items():
-            self.cell_morale[cid] = m + r * (agg - m)
     @property
     def eff_morale_start(self):
         if self.morale_start is not None: return self.morale_start
@@ -851,6 +822,10 @@ class Unit:
     def cur_troops(self):
         return sum(self.cell_troops.values()) if getattr(self, 'cell_troops', None) else self.troop_count
     @property
+    def present(self):
+        """Whether a man of it is left. A unit cut down or captured to the last man is no body: nobody fights it, turns to it or is stopped by it."""
+        return self.cur_troops >= 1.0
+    @property
     def cohesion(self):
         u = self._u()
         if u is not None and len(u.units) == 1:
@@ -929,7 +904,7 @@ class Unit:
         LEADING ranks (by live depth along the block's front; on an undeformed block, orig_r ascending, r=0 the front/engaged edge) are refilled toward their spawn
         prescribed density (`_cell_target`) by pulling troops FORWARD from the rear; the rearmost cells
         deplete first. So a DEEP formation sustains full front-cell density — and thus full front combat
-        pool, since `_pair_engaged_troops` weights the exchange by the actual troops in the engaged front
+        strength, since the contact draw weights the exchange by the actual troops in the engaged front
         cells — until its depth is spent, while a SHALLOW one thins at the front immediately. This is the
         reserve/rotation the depth machinery abstracts (stamina fatigue-damping), now made literal at the
         troop level: rear ranks step up as the front falls.
@@ -955,30 +930,30 @@ class Unit:
         # label order. A cell is filled to its spawn target; the pool empties front-to-back, so depth is spent from the rear.
         pos = self.cell_positions()
         fr, fc = self.front()
-        rem = total
 
         def _depth(pid):   # rounded so float noise inside one rank never outranks the label
             p = pos[pid]
             return round(-(p[0] * fr + p[1] * fc), 9)   # [canonical: epsilon: float noise floor for rank ties]
-        order = sorted(ct.keys(), key=lambda pid: (_depth(pid), pid[0], pid[1]))
-        for pid in order:
-            tgt = targets.get(pid, 0.0)
-            if tgt >= rem:
-                ct[pid] = rem
-                rem = 0.0
-            else:
-                ct[pid] = tgt
-                rem -= tgt
-        if rem > 0:  # leftover (only if living total exceeded sum of spawn targets — a float-rounding
-            # safety that cannot arise from casualties, which only reduce the total) tops the front cell
-            ct[min(ct.keys(), key=lambda pid: (pid[0], pid[1]))] += rem
+        # A file is refilled from behind ITSELF: walked over the whole unit in label order, every loss of the unit was charged to its last file, so
+        # each unit had one hollow file at one end however its losses fell, and the same men in more units had more of them.
+        files = {}
+        for pid in ct:
+            files.setdefault(pid[1], []).append(pid)
+        for col, pids in files.items():
+            rem = sum(ct[p] for p in pids)
+            pids.sort(key=lambda pid: (_depth(pid), pid[0]))
+            for pid in pids:
+                take = min(rem, targets.get(pid, 0.0))
+                ct[pid] = take
+                rem -= take
+            ct[pids[0]] += rem   # float remainder only
 
     def _init_node_state(self):
         """Node-relational cohesion (step 2): cells are nodes at live positions, held in formation by
         relational offsets read off the spawn layout. The shape lays them out once; thereafter the
         formation translates (later wheels/deforms) while the relational offsets maintain cohesion.
         [arch: shapes = initial layout; cohesion = node relational-distance, not re-imposed pattern.]"""
-        self._node_facing = None; self._node_facing0 = None
+        self._facing = (float(self.advance_dir), 0.0); self.cell_turn = {}   # deployed square: the front is the first rank, its normal the way it advances
         pos = {}
         for orig_r, orig_c, or_r, or_c in _oriented(self):
             pos[(orig_r, orig_c)] = (float(self.starting_position[0] + or_r),
@@ -1047,6 +1022,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             self.cell_troops = {}
             if self.cell_morale:
                 self.cell_morale = {}; self.cell_start_troops = {}; self.cell_breakpoint = {}
+                self.cell_felled = {}; self.panic_seen = frozenset()
             return
 
         # Every group is read off the OLD maps before any map is overwritten.
@@ -1074,7 +1050,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             new_troops = {pid: (per_b if pid in rear else per_u) for pid in new_ids}
             groups = [(new_intact, intact), (new_broken, broken)]
         if seeded and not identity:
-            morale, start, bp = {}, {}, {}
+            morale, start, bp, felled = {}, {}, {}, {}
             for new_group, old_group in groups:
                 if not new_group:
                     continue
@@ -1085,14 +1061,18 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 drawn = [cid for cid in old_group if cid in self.cell_breakpoint]
                 w_bp = sum(self.cell_start_troops.get(cid, 0.0) for cid in drawn)
                 g_bp = sum(self.cell_start_troops.get(cid, 0.0) * self.cell_breakpoint[cid] for cid in drawn) / w_bp if w_bp > 0 else None
+                f_tot = sum(self.cell_felled.get(cid, 0.0) for cid in old_group)
                 for pid in new_group:
                     morale[pid] = m
                     start[pid] = s_tot / len(new_group)
+                    felled[pid] = f_tot / len(new_group)
                     if g_bp is not None:
                         bp[pid] = g_bp
             self.cell_morale = {pid: morale[pid] for pid in new_ids}
             self.cell_start_troops = {pid: start[pid] for pid in new_ids}
             self.cell_breakpoint = {pid: bp[pid] for pid in new_ids if pid in bp}
+            self.cell_felled = {pid: felled[pid] for pid in new_ids if pid in felled}
+            self.panic_seen = frozenset()
         self.cell_troops = new_troops
 
         def _mean(d, default=0.0):
@@ -1111,6 +1091,9 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             # [canonical: epsilon: float magnitude guard] — same guard the facing code already uses
             facing = (fr / mag, fc / mag) if mag > 1e-9 else (float(self.advance_dir), 0.0)
             self.cell_facing_vec = {pid: facing for pid in new_ids}
+        if self.cell_turn:
+            turn = _mean(self.cell_turn)
+            self.cell_turn = {pid: turn for pid in new_ids}
 
         if self._cell_target:
             tot = sum(self._cell_target.values())
@@ -1150,7 +1133,8 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         mc = sum(p[1] for p in offs.values()) / len(offs)
         ar, ac = self._node_anchor
         self._node_rel = {cid: (o[0] - mr, o[1] - mc) for cid, o in offs.items()}
-        self._node_pos = {cid: (ar + rel[0], ac + rel[1]) for cid, rel in self._node_rel.items()}
+        rc, rs = self.front()[0] * self.advance_dir, self.front()[1] * self.advance_dir   # re-formed square to the front it has
+        self._node_pos = {cid: (ar + rc * r - rs * c, ac + rs * r + rc * c) for cid, (r, c) in self._node_rel.items()}
         self._node_prev_pos = dict(self._node_pos)
 
     def _route_speed_budget(self):
@@ -1249,8 +1233,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         STALL BREAKER: a waypoint can be out of reach (cells are clamped to the field's edge one by one), and a pending
         route pre-empts every other goal. So a waypoint the body has come no closer to for ROUTE_BUDGET_TICKS ticks
         together is dropped, and the cursor advances as if it had been reached. REACHED is read on the anchor, the point
-        `_node_advance` steers. PROGRESS is read on the centroid, because the anchor leaves out halted cells and jumps
-        when some are halted or freed; it is measured against the least distance yet (`_route_wait_left`), since a body
+        `_node_advance` steers. PROGRESS is read on the centroid; it is measured against the least distance yet (`_route_wait_left`), since a body
         rocking in place is nearer than the tick before at every other tick, so the count restarts only at a new closest
         approach. The count belongs to one waypoint (`_route_wait_idx`; None: to none, and the next call starts it).
 
@@ -1364,42 +1347,59 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # a per-cell goal is neither needed nor coherent here (same reasoning as this method's docstring).
         # Requires a genuine whole-body overhang, so a body with any file inside the enemy frontage is
         # untouched — INERT for every head-on matchup.
+        # It marches on with its line until that enemy lies more to its side than ahead, and turns in then: a wing that cut in from
+        # the start of the march came up behind its own centre, not on the enemy's flank.
         if MB_WHEEL:
             _e_cols = [ec for (_er, ec) in enemy_cells]
             _emin, _emax = min(_e_cols), max(_e_cols)
             _my = [mc for (_mr, mc) in self.cells()] if hasattr(self, '_node_pos') else []
             if _my and (max(_my) < _emin or min(_my) > _emax):
                 _ar, _ac = self._node_anchor
-                return min(enemy_cells, key=lambda e: (e[0] - _ar) ** 2 + (e[1] - _ac) ** 2)
+                _er, _ec = min(enemy_cells, key=lambda e: (e[0] - _ar) ** 2 + (e[1] - _ac) ** 2)
+                if _more_aside((_ar, _ac), (_er, _ec)):
+                    return _er, _ec
         return None
 
     def _envelop_goal(self, enemy_cells):
-        """[ED-MB-0035; the perimeter.py primitive is Jordan's, 2026-07-23] Uses perimeter.py's target-point/normal primitive in the maneuver
-        pathing (the ad-hoc wide_c/rear_r geometry is kept as _envelop_goal_legacy). An enveloping body picks a TARGET
-        FACE on the enemy's perimeter and approaches it SQUARE-ON along that face's OUTWARD normal (swing wide, come
-        in perpendicular). Face choice depends on
-        MOBILITY (Jordan: 'envelopment needs cavalry that moves quickly'): a FAST encircler (cavalry) aims
-        for the enemy's REAR face (the far side it can actually wheel behind); a slower body turns onto the
-        nearest FLANK face (infantry envelops the flank, cavalry the rear — Cannae's division of labour)."""
-        # FAST (cavalry) keeps the PROVEN legacy wide-then-rear wrap — it already wheels behind and
-        # annihilates (C7). Perimeter's contribution is for the SLOWER (infantry) case the legacy gets wrong:
-        # infantry cannot wrap to the rear (too slow / too far), so it should turn onto the enemy's nearest
-        # FLANK face (infantry envelops the flank, cavalry the rear — Cannae's division of labour). The full
-        # relative-waypoint standoff approach ("maintain distance D from the nearest enemy face while
-        # circling") is the next build on top of this face-selection.
+        """Where a body ordered round the enemy goes. MOBILITY decides which face (Jordan: 'envelopment needs cavalry that moves quickly'): horse wheels
+        round to the REAR (`_envelop_wheel_goal`), foot goes round the nearer SIDE (`_round_side_goal`)."""
         fast = wheels_fast(getattr(self, 'troop_type', None)) or getattr(self, 'unit_type', None) == 'cavalry'  # [B17.11] the troop file's `wheel` column (`cavalry`, `light_cavalry`: ED-IN-0306)
         if fast:
             return self._envelop_wheel_goal(enemy_cells)
-        from modules.mass_battle import perimeter as _peri   # wired here; perimeter imports only geometry/config (no cycle)
-        faces = _peri.perimeter_faces(enemy_cells)
-        if not faces:
-            return self._envelop_goal_legacy(enemy_cells)
+        target = getattr(self, 'target_atom', None)
+        foes = [u for u in target._unit.units if u.present and not u.routed] if target is not None else []
+        if not foes:
+            return min(enemy_cells, key=lambda e: (e[0] - self._node_anchor[0]) ** 2 + (e[1] - self._node_anchor[1]) ** 2)
+        side = -1.0 if self._node_anchor[1] < sum(c for _r, c in enemy_cells) / len(enemy_cells) else 1.0   # left wing -> left flank, right wing -> right
+        end = max(foes, key=lambda u: max(side * c for _r, c in u.cells()))
+        looks = [(u.cur_troops * u.front()[0], u.cur_troops * u.front()[1]) for u in foes if u is not end] or [end.front()]
+        fr, fc = fmath.ltr_sum(r for r, _c in looks), fmath.ltr_sum(c for _r, c in looks)
+        size = fmath.hypot(fr, fc)
+        return self._round_side_goal(end, side, (fr / size, fc / size) if size > TIE else end.front())
+
+    def _round_side_goal(self, foe, side, front):
+        """The order's own points for a body sent round a side, `foe` the unit that stands at that end of the enemy's line: out past it, on level with its
+        middle, and there it turns to it and only then closes. The side is that of the enemy's LINE, read each tick off `front`, the way the units beside `foe` look (his own where he
+        stands alone), so an enemy who moves is followed and one who turns out of his line to meet it is met, not circled; in contact it presses on the middle of the side."""
+        (fr, fc), (er, ec) = front, foe.centroid()
         ar, ac = self._node_anchor
-        ecen_c = sum(c for _r, c in enemy_cells) / len(enemy_cells)
-        side = -1.0 if ac < ecen_c else 1.0                     # left wing -> left flank, right wing -> right
-        lateral = [f for f in faces if abs(f.normal[1]) >= abs(f.normal[0])]
-        tgt = min(lateral or faces, key=lambda f: (f.normal[1] - side) ** 2)
-        return min(enemy_cells, key=lambda e: (e[0] - tgt.mid[0]) ** 2 + (e[1] - tgt.mid[1]) ** 2)
+        way = fr * side if abs(fr) > 0.1 else (ac - ec) * fr - (ar - er) * fc   # [JUSTIFIED: an assumption, fitted to nothing: a foe within some 6 degrees of facing along the line has no outer end; the nearer]
+        nr, nc = (-fc, fr) if way > 0 else (fc, -fr)                        # outward from that side, square to the foe's front
+        half = max((r - er) * nr + (c - ec) * nc for r, c in foe.cells_float())
+        mid = (er + half * nr, ec + half * nc)
+        out, ahead = (ar - mid[0]) * nr + (ac - mid[1]) * nc, (ar - mid[0]) * fr + (ac - mid[1]) * fc
+        clear = max(fmath.hypot(*rel) for rel in self._node_rel.values()) + 2.0   # room to turn about without touching the end
+        if self.halted_cells:
+            return mid
+        if abs(ahead) > 1.0:                                                # not yet level: out past the end first, then level with its middle
+            keep = 0.0 if out >= clear - 0.5 else ahead
+            self._looks = (mid[0] + clear * nr + keep * fr, mid[1] + clear * nc + keep * fc)   # it marches the way it looks
+            return self._looks
+        self._looks = mid
+        mine = self.front()
+        if -(mine[0] * nr + mine[1] * nc) < 0.9:   # [JUSTIFIED: an assumption, fitted to nothing: within some 25 degrees of square] level, and not yet turned to it: it stands and turns
+            return (ar, ac)
+        return mid
 
     def _envelop_wheel_goal(self, enemy_cells):
         """[ED-MB-0035, Jordan 2026-07-24 — the cavalry ORBITAL WHEEL]. A fast encircler MAINTAINS a field-
@@ -1436,46 +1436,6 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         s = fmath.sin(step) * direction; c = fmath.cos(step)
         nb = (bu[0] * c - bu[1] * s, bu[0] * s + bu[1] * c)     # bearing rotated toward the rear
         return (ecen_r + radius * nb[0], ecen_c + radius * nb[1])
-
-    def _envelop_goal_legacy(self, enemy_cells):
-        """Two-phase wrap-to-rear, ported from the legacy per-cell version verbatim (same
-        clearance/rear-margin magnitudes: +2 frontage clearance, +/-2 rear margin -- ported, not
-        reinvented). Phase 1 (not yet past the enemy's depth): steer wide of the nearer flank and
-        beyond the enemy's far row edge -- go AROUND, not into the front. Phase 2 (past the
-        enemy's depth -- Jordan's "smaller x than their opponent" crossing test): turn in to the
-        nearest enemy cell, now a REAR cell."""
-        ar, ac = self._node_anchor
-        er_rows = [er for (er, _ec) in enemy_cells]
-        ec_cols = [ec for (_er, ec) in enemy_cells]
-        emin_r, emax_r = min(er_rows), max(er_rows)
-        emin_c, emax_c = min(ec_cols), max(ec_cols)
-        cen_c = (emin_c + emax_c) / 2.0
-        ew = (emax_c - emin_c) + 2   # [ported from advance_cells L903] clearance >= enemy frontage, stays out of contact range
-        wide_c = (emin_c - ew) if ac < cen_c else (emax_c + ew)
-        if self.advance_dir < 0:
-            rear_r = emin_r - 2      # [ported from advance_cells L907]
-            past = ar <= rear_r
-        else:
-            rear_r = emax_r + 2      # [ported from advance_cells L910]
-            past = ar >= rear_r
-        # [anchor-level adjustment, not present in the ported legacy version -- see docstring] `past` requires
-        # REACHING the rear_r depth itself, not merely crossing the enemy's near edge (the legacy per-cell test,
-        # `my_r < _emin_r` with no margin). Reuses the SAME existing `2` constant already established for rear_r --
-        # no new magnitude. This goal is a SINGLE anchor-level decision for the whole body (one flip point), whereas
-        # the legacy version lets each cell flip independently at its own row; a single anchor flipping at the bare
-        # edge would turn the WHOLE body in almost immediately upon crossing, converging on a much shallower rear
-        # position.
-        #
-        # [D2, 2026-07-05] `past` alone is NOT safe to re-test every tick once phase 2 has begun: phase 2's own
-        # target (the nearest enemy cell) sits on the near side of `rear_r` from the wing's perspective, so driving
-        # toward it re-crosses `rear_r` and `past` flips back to False -- phase 1's goal then yanks the anchor back
-        # out to `wide_c`, forever. Latch commitment the first time `past` is true (entry condition) rather than
-        # re-testing the same threshold as an exit condition every tick.
-        if past:
-            self._envelop_committed = True
-        if not self._envelop_committed:
-            return (rear_r, wide_c)  # phase 1: around the flank, past the depth
-        return min(enemy_cells, key=lambda e: (e[0] - ar) ** 2 + (e[1] - ac) ** 2)  # phase 2: turn in to the (now rear) cells
 
     def _sweep_goal(self, enemy_cells):
         """Lateral flank-march then frontal engagement, ported from the legacy per-cell version.
@@ -1528,7 +1488,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         no cross-module staleness risk from reading a bare MB_AMMO_ENABLED name bound at another module's import
         time."""
         ar, ac = self._node_anchor
-        nearest = min(enemy_cells, key=lambda e: (e[0] - ar) ** 2 + (e[1] - ac) ** 2)
+        nearest = nearest_point((ar, ac), enemy_cells)
         d = fmath.hypot(nearest[0] - ar, nearest[1] - ac)
         far_bound = (volley_range(self.troop_type, self.in_hand)[1] if self.unit_type == 'ranged' and self.eff_volleys > 0
                      else reach_for(self.troop_type, self.in_hand))
@@ -1550,7 +1510,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 self.pocketed = False
             return None
         ar, ac = self._node_anchor
-        nearest = min(enemy_cells, key=lambda e: (e[0] - ar) ** 2 + (e[1] - ac) ** 2)
+        nearest = nearest_point((ar, ac), enemy_cells)
         flee = (2 * ar - nearest[0], 2 * ac - nearest[1])  # reflect through anchor -> flee vector
         # [ED-MB-0024, DG-2 §2.4] Pocket detection: rearward motion structurally blocked -> the body has
         # nowhere left to give ground. Set live so the contact draw lifts the yield's `retreat` posture this tick
@@ -1580,7 +1540,20 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 return True
         return False
 
-    def _node_advance(self, discipline, target_centroid, enemy_cells=None, enemy_cells_float=None):
+    def _marches_in_line(self):
+        """Whether it is foot who go forward with the line: standing, and with no order of its own to hold, press, give way or go round."""
+        return (self.present and not self.routed and not self.disordered and not is_mounted(self.troop_type) and self.eff_stance == 'balanced' and not self.yield_active
+                and self._route_idx >= len(self.route) and not {'envelop', 'sweep', 'kite'} & set(self.instructions))
+
+    def keep_step(self):
+        """Sets `line_step`, what the men carry leaves of their step this tick (1.0 for men strong enough for all of it), once for the unit before anybody moves. Foot who go forward with the line keep the
+        step of the most laden who go with them, so that a unit beside slower friends, to guard their side or merely next to them, does not walk ahead and meet the enemy alone. Friends already fighting,
+        or off after runners, hold nobody back. [ASSUMPTION; Jordan to correct: the line is every such unit of the army, near or far]"""
+        own = carry_factors_of(self.troop_type, self.in_hand)[1]
+        with_him = [x for x in self._u().units if x.target_atom is not None and not x.halted_cells and x._marches_in_line()] if self._u() and self._marches_in_line() else []
+        self.line_step = min([own, *(carry_factors_of(x.troop_type, x.in_hand)[1] for x in with_him)])
+
+    def _node_advance(self, discipline, target_centroid, enemy_cells=None, enemy_cells_float=None, face_to=None):
         """Node-path advance (step 2, increment a): the formation translates toward the target as a
         body (vector-halt at adjacency preserved); each cell is carried by that whole step and relaxes toward its
         relational slot (anchor + rel) by a discipline-gated cohesion factor, so the formation holds together while
@@ -1637,7 +1610,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             vel *= MB_ENVELOP_SPEED_MULT
         if FIELD_MOVEMENT:
             # continuous field velocity (no grid floor); what the men carry shortens the whole step, pressing or not (`troops.yaml`: `strength`, `secondary`): exactly 1.0 for men strong enough for all of it
-            _sf = max(0.0, vel + stance_mod) * carry_factors_of(self.troop_type, self.in_hand)[1]
+            _sf = max(0.0, vel + stance_mod) * self.line_step
             # Keep a whole velocity as an int: a float 1.0 vs int 1 changes downstream int-typed
             # speed-differential / cell_last_speed / charge-momentum reads (and the recorded digest).
             # Only a genuinely FRACTIONAL velocity
@@ -1661,6 +1634,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # such atoms (see its own comment) but pass target_centroid=None for them, so the gate below is widened to
         # match; every other caller passes a real (truthy) target_centroid.
         _has_route = self._route_idx < len(self.route)
+        self._looks = None
         if (target_centroid or _has_route) and step > 0:
             # [movement audit fix-plan step 7, ED-MB-0001] Maneuver goal resolution: an instruction-
             # driven goal (envelop/sweep) takes priority over the plain target_centroid steering.
@@ -1669,6 +1643,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             goal = self._resolve_maneuver_goal(enemy_cells)
             if goal is not None:
                 goal_r, goal_c = goal
+                face_to = self._looks or face_to   # a body on its way round a side faces as its order has it, not its nearest enemy
             elif target_centroid:
                 # [step 4] Lateral file-holding: a plain advance with no active goal must not steer every subunit's column
                 # at the SAME enemy-centroid column (wide-placed wings would collapse inward before any maneuver could
@@ -1685,10 +1660,10 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 _siblings = getattr(getattr(self, '_unit', None), 'units', None)
                 if self.escort_of is not None:
                     goal_c = target_centroid[1]
-                elif _siblings is not None and len(_siblings) > 1:
-                    goal_c = self._held_col
+                elif _siblings is not None and len(_siblings) > 1 and (self.halted_cells or not _more_aside((ar, ac), target_centroid)):
+                    goal_c = self._held_col   # until its enemy lies more to its side than ahead: then it goes for him, or it would stand level with him and never close
                 else:
-                    goal_c = target_centroid[1]
+                    goal_c = (face_to or target_centroid)[1]
                 goal_r = target_centroid[0]
             else:
                 # [A1] Reached only when _has_route was True (so this block was entered) but the
@@ -1725,38 +1700,21 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             if step > 0 and mag > 1e-9:  # [canonical: epsilon: float magnitude guard]
                 eff = min(step, mag)
                 nar, nac = ar + eff * (dr / mag), ac + eff * (dc / mag)
-        # WHEEL (increment 2b): the formation re-faces the enemy as a body. f = current facing (unit vector),
-        # f0 = spawn facing (toward the enemy at first contact); the relational layout is rotated by the
-        # rotation taking f0 -> f, so the whole formation pivots while cohesion holds it together. Head-on
-        # engagements (f stays ~ f0) leave the rotation at identity -> identical to increment 2a. Uses the
-        # PROPOSED anchor (nar,nac); harmless when toi_deferred, since facing only cares about direction to
-        # a not-too-close centroid, not the exact (possibly later TOI-capped) anchor value.
-        rc_w, rs_w = 1.0, 0.0   # (cos, sin) of the spawn->current rotation; identity until the body wheels
-        if target_centroid:
-            tdr = target_centroid[0] - nar; tdc = target_centroid[1] - nac
-            tmag = fmath.hypot(tdr, tdc)
-            if tmag > 0:
-                ftr, ftc = tdr / tmag, tdc / tmag   # f_target: unit direction to the enemy
-                if self._node_facing is None:
-                    self._node_facing = (ftr, ftc); self._node_facing0 = (ftr, ftc)
-                else:
-                    # [movement audit fix-plan step 5, ED-MB-0001] Rotation-based facing update, not a lerp-normalize
-                    # (fr0 + kw*(ftr-fr0)): that degenerates to the zero vector when current and desired facing are EXACTLY
-                    # anti-parallel at full discipline (kw=0.5) and is numerically unstable approaching it -- exactly the
-                    # 180-degree reversal a wheel-to-rear maneuver must pass through cleanly. Same wheel rate `kw` (disc-gated,
-                    # no new magnitude), reused as an ANGULAR fraction of the remaining turn; for small angles the two are
-                    # nearly identical (sin(theta)~=theta), and at 180 degrees the rotation is well-defined for any kw>0.
-                    kw = disc_mult * 0.5            # wheel rate (disc-gated, slower than the cohesion snap)
-                    fr0, fc0 = self._node_facing
-                    theta_cur = fmath.atan2(fc0, fr0)
-                    theta_tgt = fmath.atan2(ftc, ftr)
-                    delta = fmath.atan2(fmath.sin(theta_tgt - theta_cur), fmath.cos(theta_tgt - theta_cur))  # wrap to (-pi, pi]
-                    if abs(delta) >= math.pi - 1e-9:  # [canonical: epsilon: float angle-wrap tolerance guard]
-                        delta = math.pi  # deterministic tie-break: exact/near-exact reversal always turns the same way
-                    theta_new = theta_cur + kw * delta
-                    self._node_facing = (fmath.cos(theta_new), fmath.sin(theta_new))
-                rc_w, rs_w = self._wheel()          # (cos, sin) of rotation f0 -> f
-        # Cohesion: the discipline multiplier, on the SHAPE only. A cell is carried by the anchor's whole step and closes `k` of the
+        # THE WHEEL. The unit's one facing is the normal of its own front (`front`), measured where its cells stood when the tick opened. The order
+        # is to turn it toward `face_to` (read before anyone moved), about the unit's centroid, half of what is left a tick and never faster than
+        # the outermost man can walk; Discipline enters once, through the cohesion below, by which the cells close on the turned slots.
+        # An exact reversal turns one fixed way.
+        ordered, turn = self._facing, 0.0
+        if face_to is not None or target_centroid:
+            to = face_to if face_to is not None else target_centroid
+            me = self.centroid()
+            left = _turn_between(ordered, (to[0] - me[0], to[1] - me[1]))
+            turn = 0.5 * left
+            most = self.turn_rate(step)
+            turn = max(-most, min(most, turn))
+            ordered = _turned(ordered, turn)
+        rc_w, rs_w = ordered[0] * self.advance_dir, ordered[1] * self.advance_dir   # (cos, sin) of the turn from the deployed front to it
+        # Cohesion: the discipline multiplier, on the SHAPE only. A cell is carried by the anchor's whole step and whole turn and closes `k` of the
         # way from where it stands to its slot (at the anchor the tick opened on, turned by the wheel): disciplined formations hold tight,
         # ragged ones deform, and neither marches slower for it.
         k = disc_mult
@@ -1789,8 +1747,15 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             if k == 1.0:   # the whole error closed in the tick: the slot itself, by the expression that rounds as it always has
                 pr, pc = cr + k * (des_r - cr), cc + k * (des_c - cc)
             else:
-                pr = cr + step_r + k * (des_r - step_r - cr)
-                pc = cc + step_c + k * (des_c - step_c - cc)
+                if turn:
+                    br, bc = _turned((cr - ar, cc - ac), turn)
+                    br, bc = nar + br, nac + bc
+                else:
+                    br, bc = cr + step_r, cc + step_c
+                pr, pc = br + k * (des_r - br), bc + k * (des_c - bc)
+            if self.halted_cells and abs(self.cell_turn.get(cid, 0.0)) > TIE and not self.yield_active and self.eff_stance != "retreat":   # its unit is fighting and it has turned to an enemy near it: it walks the way it looks
+                (fr, fc) = self.cell_heading(cid)
+                pr, pc = cr + step * fr, cc + step * fc
             nr = min(BATTLEFIELD_SIZE - 1, max(0, pr))
             nc = min(BATTLEFIELD_SIZE - 1, max(0, pc))
             if not toi_deferred and enemy_cells:
@@ -1805,53 +1770,60 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 # resolve_toi_and_commit for the exact continuous-collision solve and commit.
                 proposal[cid] = (cr, cc, nr, nc)
             else:
-                self._commit_cell_position(cid, nr, nc, target_centroid, discipline)
+                self._commit_cell_position(cid, nr, nc)
         if toi_deferred:
             self._node_pending_proposal = proposal
-            self._node_pending_target_centroid = target_centroid
-            self._node_pending_discipline = discipline
+            self._node_pending_front = ordered
         else:
             self._node_anchor = (nar, nac)
+            self.settle_front(ordered)
 
-    def _commit_cell_position(self, cid, nr, nc, target_centroid, discipline):
+    def _commit_cell_position(self, cid, nr, nc):
         """[TOI refactor, factored out of _node_advance] Write one cell's FINAL (post-standoff, if
-        any) position and update its attention/facing state. Called either immediately (legacy /
+        any) position; its unit's front is read off the positions afterwards (`settle_front`). Called either immediately (legacy /
         no-clamp paths, from _node_advance itself) or once per cell from resolve_toi_and_commit after
         the cross-side TOI resolve has determined the final position on the FIELD_MOVEMENT +
         enemy_cells_float path."""
-        # A CELL FACES ITS UNIT'S WAY (`ED-MB-0169`; Jordan's first statement: each cell has its own facing, the unit's facing is the command direction).
-        # It does not aim at the middle of the enemy body from where it stands: on a wide line that turned the outer cells nearly sideways and a head-on
-        # fight took flank losses. A cell turns off the unit's heading only for an enemy close enough to it (`turn_to_face_aggressors`). The turn is
-        # slewed at the disciplined rate (`_slew_facing`); a yielding body keeps its heading to the enemy at once, never the way it gives ground (DG-2 2.3).
-        if self._node_facing is not None:
-            if MB_FACING_MODEL and MB_FACING_ATTENTION and not self.yield_active:
-                _cur = self.cell_facing_vec.get(cid, (self.advance_dir, 0))
-                self.cell_facing_vec[cid] = _slew_facing(_cur, self._node_facing, discipline)
-            else:
-                self.cell_facing_vec[cid] = self._node_facing
-        elif target_centroid:
-            self.cell_facing_vec[cid] = (target_centroid[0] - nr, target_centroid[1] - nc)
         self._node_pos[cid] = (nr, nc)
         self._moved_this_turn.add(cid)
 
-    def _wheel(self):
-        """(cos, sin) of the rotation the body has wheeled through, from its first facing `_node_facing0` to its live one `_node_facing`
-        (identity before it has faced anything): the rotation `_node_advance` lays the relational slots out by."""
-        f0, f = getattr(self, '_node_facing0', None), getattr(self, '_node_facing', None)
-        if f0 is None or f is None:
-            return 1.0, 0.0
-        return f0[0] * f[0] + f0[1] * f[1], f0[0] * f[1] - f0[1] * f[0]
-
     def front(self):
-        """The way the block faces as it is laid out: its starting front `(advance_dir, 0)` turned by its wheel (`_wheel`), so the ends of its
-        files are its flanks wherever its cells happen to be looking."""
-        rc, rs = self._wheel()
-        return (rc * self.advance_dir, rs * self.advance_dir)
+        """THE unit's facing: the outward normal of its front, through its centroid. Written in one place (`settle_front`), once a tick."""
+        return getattr(self, '_facing', None) or (float(self.advance_dir), 0.0)
+
+    def settle_front(self, ordered):
+        """Read the front off where the cells now stand: the rotation about the unit's centroid that best fits the block as it was laid out
+        (least squares) to its live positions, applied to its deployed front. A unit held in contact has not turned, whatever it was ordered.
+        `ordered` is kept where the cells fix no direction (one cell, or a heap)."""
+        ids = [c for c in self._node_rel if c in self._node_pos]
+        cr, cc = self.mean_position(ids, self._node_pos)
+        self._node_anchor = (cr, cc)
+        along = across = 0.0
+        for c in ids:
+            (r, k), (pr, pc) = self._node_rel[c], self._node_pos[c]
+            along += r * (pr - cr) + k * (pc - cc)
+            across += r * (pc - cc) - k * (pr - cr)
+        if fmath.hypot(along, across) < 0.5:   # [JUSTIFIED: one cell half a pitch off centre: below it no direction]
+            self._facing = ordered
+        else:
+            self._facing = _turned((float(self.advance_dir), 0.0), fmath.atan2(across, along))
 
     def centroid(self):
         c = self.cells()
         if not c: return self.starting_position
         return (sum(r for r, x in c) / len(c), sum(x for r, x in c) / len(c))
+
+    def want(self, dr, dc):
+        """The whole unit asks to go `(dr, dc)` this tick, every cell by the same step. `resolve_toi_and_commit` settles it with every other wanted path, so a
+        chase and a flight stop at a body in the way like any march, and two chasers on one runner do not carry it twice as far."""
+        if not hasattr(self, '_node_pos'):
+            return self.translate(dr, dc)
+        self.want_cells(dict.fromkeys(self.cell_positions(), (dr, dc)))
+
+    def want_cells(self, steps):
+        """Each cell of `steps` (`{cell id: (dr, dc)}`) asks to go its own step this tick; one not named asks nothing."""
+        self.halted_cells = set()
+        self._node_pending_proposal = {cid: (r, c, r + steps[cid][0], c + steps[cid][1]) for cid, (r, c) in self.cell_positions().items() if cid in steps}
 
     def translate(self, dr, dc):
         """B20.09: the whole unit moved `(dr, dc)` as it stands, every cell by the same step, nothing else changed (its facing, its files, its troops and
@@ -1872,7 +1844,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         pts = [pos[c] for c in cids if c in pos]
         return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)) if pts else None
 
-    def advance_cells(self, discipline, target_centroid, enemy_cells=None, enemy_cells_float=None):
+    def advance_cells(self, discipline, target_centroid, enemy_cells=None, enemy_cells_float=None, face_to=None):
         """
         enemy_cells: set of abs (r,c) positions of all enemy cells.
         enemy_cells_float: [Stage A, additive] truthy when the enemy has any true-float cell (B17: a bool; it was a list of (r,c,reach) triples) --
@@ -1882,7 +1854,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         [canonical: Jordan design — vector halt at first adjacency]
         """
         if MB_NODE_COHESION and hasattr(self, '_node_pos'):
-            return self._node_advance(discipline, target_centroid, enemy_cells, enemy_cells_float)
+            return self._node_advance(discipline, target_centroid, enemy_cells, enemy_cells_float, face_to)
         _stance = self.eff_stance   # read once: nothing in this method writes stance, instructions or _stance_explicit
         if _stance == "hold":
             for _cid in self.cell_last_speed:   # [ED-MB-0041 Tier-2] see _node_advance's hold branch
@@ -2111,7 +2083,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
     def check_cell_breaks(self):
         """[ED-MB-0041 phase 2b] A cell breaks at ITS OWN casualty break-point — the missing symmetry.
 
-        The BODY has gradual erosion PLUS a du Picq break-point short-circuit (`_stochastic_break`, 15-30%
+        The BODY has gradual erosion PLUS a du Picq break-point of its own (`core/state.py::_break_of_losses`, 15-30%
         casualties); a cell with gradual erosion only would have to be destroyed TWICE OVER to break (MORALE_PHASE_CAP=3
         against a 6.0 pool), so the body would always break first, after the event the cells were supposed to precede.
         This gives the cell the same mechanism at its own scale: each cell draws one break-point in the same
@@ -2129,15 +2101,33 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 # skew toward the CAP as the body's discipline rises: a steadier body's cells hold
                 # longer before giving, mirroring _rout_resilience's treatment one scale up.
                 _d = max(0.0, min(1.0, self.eff_discipline / 6.0))  # [canonical: mass_battle_v30.md §B.2 — Discipline 1-6]
-                bp = ROUT_ONSET_FRAC + (ROUT_CAP_FRAC - ROUT_ONSET_FRAC) * (rngsource.get().random() ** (1.0 / (0.5 + _d)))
+                bp = self.break_point(f'cell|{cid[0]},{cid[1]}', _d)
                 self.cell_breakpoint[cid] = bp
-            lost = 1.0 - (self.cell_troops.get(cid, 0.0) / start)
+            lost = self.cell_felled.get(cid, 0.0) / start   # men FELLED, not men gone: a cell that passes men forward has not been cut down
             if lost >= bp:
-                # drive THIS cell below zero without touching its siblings -- the whole point of a
-                # LOCAL break. Body-wide paths still go through erode_morale.
-                self.cell_morale[cid] = min(self.cell_morale.get(cid, 0.0), -1.0)
+                self.break_cell(cid)   # body-wide paths still go through erode_morale
                 broke += 1
         return broke
+
+    def break_point(self, of, resilience):
+        """One break-point drawn in the [ROUT_ONSET_FRAC, ROUT_CAP_FRAC] casualty band, skewed toward its cap by `resilience` (0..1); `of` names what it is for."""
+        return ROUT_ONSET_FRAC + (ROUT_CAP_FRAC - ROUT_ONSET_FRAC) * self.break_u(of) ** (1.0 / (0.5 + resilience))
+
+    def standing_cells(self):
+        """The cells with men in them that have not broken."""
+        return [c for c, men in self.cell_troops.items() if men > 0 and not self.cell_broken(c)]
+
+    def break_u(self, of):
+        """The uniform behind one break-point of this unit (`of`: a cell, a column or the unit), on its own key, so it does not hang on which army is asked first."""
+        army = self._unit
+        who = '' if army is None else f"{getattr(army, '_bout', 0)}|{dice_name(army, self)}"
+        return _draw.seeded(_draw.H2(rngsource.get().key, f"break|{who}|{of}")).random()
+
+    def break_cell(self, cid):
+        """The one owner of a cell's break: its morale goes below zero without touching its siblings -- the whole point of a LOCAL break.
+        A casualty break-point (`check_cell_breaks`) and a failed stand roll (`orchestration.stand_cells`) both come here."""
+        if self.cell_morale:
+            self.cell_morale[cid] = min(self.cell_morale.get(cid, 0.0), -1.0)
 
     def cell_broken(self, cid):
         """[ED-MB-0041 phase 2] A cell whose morale has collapsed. Local break, not a whole-body rout.
@@ -2149,82 +2139,67 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         return bool(self.cell_morale) and self.cell_morale.get(cid, 1.0) <= 0.0
 
     def broken_cell_share(self):
-        """Fraction of this subunit's LIVE troops standing in broken cells.
+        """Fraction of this subunit's LIVE troops standing in COLUMNS that are gone: files with no steady cell left.
 
-        Weighted by troops, not cell count, for the same reason the morale aggregate is: three men in a
-        shattered corner should not count the same as a hundred in a broken centre.
+        A column with one steady cell is still held, whatever has given way ahead of or behind it (decision A, question 8).
+        Weighted by troops, for the same reason the morale aggregate is.
         """
         if not self.cell_morale:
             return 0.0
-        tot = sum(self.cell_troops.values())
+        files = {}
+        for cid, men in self.cell_troops.items():
+            if men > 0:
+                held = files.setdefault(cid[1], [0.0, False])
+                held[0] += men
+                held[1] = held[1] or not self.cell_broken(cid)
+        tot = sum(men for men, _held in files.values())
         if tot <= 0:
             return 0.0
-        gone = sum(t for cid, t in self.cell_troops.items() if self.cell_broken(cid))
-        return gone / tot
+        return sum(men for men, held in files.values() if not held) / tot
 
-    def propagate_cell_breaks(self):
-        """[ED-MB-0041 phase 2] A broken cell shakes the cells beside it — contagion at cell scale.
-
-        The same du Picq mechanism `ROUT_CASCADE_FRAC` applies between units, one level down: men
-        break because the men beside them broke, and a gap in the line spreads outward from where it
-        opened rather than appearing uniformly across the body, so the spread follows the formation's
-        actual shape — a gap in a deep column propagates differently from one in a thin line, without
-        any shape-specific code.
-
-        The cells beside a broken one are the cells within one pitch and a half of it, on live positions (ED-MB-0102): after a
-        formation deforms or wheels the men beside the gap are not the cells whose labels are adjacent. On an undeformed lattice
-        that is exactly the label 8-neighbourhood (sqrt 2 < 1.5 < 2).
-
-        Returns the number of cells newly shaken, so a caller can tell whether anything happened.
-        """
-        if not self.cell_morale:
-            return 0
-        broken = [cid for cid in self.cell_morale if self.cell_broken(cid)]
-        if not broken:
-            return 0
-        pos = self.cell_positions()
-        shaken = 0
-        for b in broken:
-            bp = pos[b]
-            for nb in self.cell_morale:
-                if nb != b and fmath.hypot(pos[nb][0] - bp[0], pos[nb][1] - bp[1]) < ADJACENT_FILE and not self.cell_broken(nb):
-                    # scaled by the same per-phase cap the other morale paths use, and by the pull
-                    # rate, so contagion and cohesion are the same order of magnitude: a body can
-                    # hold a gap closed if it is disciplined enough, or lose the line if it is not.
-                    self.cell_morale[nb] -= MORALE_PHASE_CAP * CELL_MORALE_PULL
-                    shaken += 1
-        return shaken
+    def unit_gone(self):
+        """A unit is gone when it has no men left, or all its columns are (no cell with men still stands)."""
+        if self.troop_total() <= 0:
+            return True
+        return bool(self.cell_morale) and not self.standing_cells()
 
     def get_cell_facing(self, orig_r, orig_c):
         """Return the facing vector for a cell. Defaults to advance_dir if never moved."""
         # (d) rout facing: a routed body faces AWAY from the enemy (fleeing) -> rear penalties land.
+        fv = self.cell_heading((orig_r, orig_c))
         if MB_FACING_MODEL and MB_FACING_ROUT and getattr(self, 'routed', False):
-            fv = self.cell_facing_vec.get((orig_r, orig_c), (self.advance_dir, 0))
             return (-fv[0], -fv[1])
-        return self.cell_facing_vec.get((orig_r, orig_c), (self.advance_dir, 0))
+        return fv
+
+    def turn_rate(self, step):
+        """The most a unit turns in a tick, in radians: its outermost man walks no further than `step`, and men walking straight to their new places
+        come no nearer one another on the way than men of one unit may (`_SAME_UNIT_SLACK`)."""
+        if len(self._node_rel) <= 1:
+            return math.pi
+        return min(step / max(fmath.hypot(*rel) for rel in self._node_rel.values()), 2.0 * math.acos(1.0 - _SAME_UNIT_SLACK))
+
+    def cell_heading(self, cid):
+        """The way a cell looks: its unit's front turned by the cell's own angle off it (field path); the grid arm keeps its movement vector."""
+        if not hasattr(self, '_node_pos'):
+            return self.cell_facing_vec.get(cid, (self.advance_dir, 0))
+        return _turned(self.front(), self.cell_turn.get(cid, 0.0))
 
 
 class _ToiCell:
-    """[TOI refactor] One cell's position/reach/facing data for one tick's cross-side resolve, plus its
-    mutable best_t (the tightest cap found across every cross-side pair it's party to; starts at 1.0 =
-    unconstrained). A plain named-attribute holder rather than a positional tuple/list, so field access
-    reads clearly (ea.reach, not ea[6]) and mutating best_t needs no index bookkeeping."""
-    __slots__ = ('atom', 'cid', 'sr', 'sc', 'pr', 'pc', 'reach', 'facing', 'best_t', 'movable')
+    """[TOI refactor] One cell's path for one tick's resolve: where it stands and where it wants to be."""
+    __slots__ = ('atom', 'cid', 'sr', 'sc', 'pr', 'pc', 'movable')
 
-    def __init__(self, atom, cid, sr, sc, pr, pc, reach, facing, movable):
+    def __init__(self, atom, cid, sr, sc, pr, pc, movable):
         self.atom = atom; self.cid = cid
         self.sr = sr; self.sc = sc; self.pr = pr; self.pc = pc
-        self.reach = reach; self.facing = facing
-        self.best_t = 1.0
         self.movable = movable
 
 
 # Float tolerance on a distance between body centres. Two bodies one pitch apart are TANGENT, and the last ulp of
 # a position must not read as overlap; it is not a game magnitude and no body is allowed closer than this.
 _BODY_TOL = 1e-9  # [canonical: epsilon: float magnitude guard]
-_SEPARATE_PASSES = 400  # [CALIBRATED-DEBT: bound on the push-apart passes of the end-of-tick pass, where every body can move. Measured on the byte-exact battery it settles in 11 passes at the median and 38 at the worst, so the bound is a guard, not a cost]
-_MOVE_PASSES = 24  # [CALIBRATED-DEBT: bound on the push-apart passes while cells move. A cell in a pocket exactly two pitches wide between fixed bodies has one feasible point that pushing only approaches, and half the calls on the byte-exact battery ran a 400-pass budget out on such pockets; the end-of-tick pass, where every body can move, settles what this leaves]
-_SEPARATE_ROUNDS = 6  # [CALIBRATED-DEBT: how many times the end-of-tick pass rebuilds its candidate pairs after a push carries a cell toward bodies it was not near]
+_SEPARATE_PASSES = 400  # [CALIBRATED-DEBT: bound on the push-apart passes of the opening pass, where every body can move. Measured on the byte-exact battery it settles in 11 passes at the median and 38 at the worst, so the bound is a guard, not a cost]
+_SEPARATE_ROUNDS = 6  # [CALIBRATED-DEBT: how many times the opening pass rebuilds its candidate pairs after a push carries a cell toward bodies it was not near]
 
 
 def _pairs_within(pos, radius):
@@ -2260,31 +2235,30 @@ def _apart(apart, i, j):
     return 1.0, 0.0
 
 
-def _relax_bodies(pos, near, moving, passes, depth=None, apart=None):
+def _relax_bodies(pos, near, moving, passes, apart=None):
     """Push interpenetrating body pairs apart along the line of their centres, in place, Gauss-Seidel. `near` is a
     list of (i, j, floor): the smallest centre distance allowed for that pair. The whole push goes to the cell that is
     moving if the other is static, half each if both move. Returns True once no pair is closer than its floor (less
-    _BODY_TOL), False if `passes` ran out first. Deterministic: pairs are examined in a fixed order, no RNG. Compares
-    squared distances and takes a square root only for a pair it pushes.
-
-    `depth`, if given, is each cell's number of contacts away from a fixed body. Pairs are then examined nearest the
-    fixed bodies first, and in a pair of two moving cells the one nearer the fixed bodies holds while the one behind it
-    gives way, so a compression wave crosses a block in one pass instead of being passed back and forth. Without it
-    the order is the order of `near` and a pair of two moving cells shares the push equally.
+    _BODY_TOL), False if `passes` ran out first. Deterministic, no RNG, and independent of the order of `pos`: pairs
+    are examined in an order read off where the two cells stand, never off their indices, so no answer depends on which
+    army is listed first, except for two cells standing on one point (equal places keep index order). A cell's place is (how far from the middle of all the cells, down and across; then its own
+    point). This says nothing about which half of the field wins: a pair and its mirror image are not examined together. Compares squared distances and
+    takes a square root only for a pair it pushes.
 
     `apart`, if given, is each cell's position before the move (`_apart`): two cells on one point are pushed back to the sides
     they came from."""
-    if depth is not None:
-        near = sorted(near, key=lambda t: (min(depth[t[0]], depth[t[1]]), max(depth[t[0]], depth[t[1]]), t[0], t[1]))
+    mid_r = math.fsum(p[0] for p in pos) / (len(pos) or 1)
+    mid_c = math.fsum(p[1] for p in pos) / (len(pos) or 1)
+    place = [(abs(p[0] - mid_r), abs(p[1] - mid_c), p[0], p[1]) for p in pos]
+    near = [(j, i, floor) if place[j] < place[i] else (i, j, floor) for i, j, floor in near]
+    near.sort(key=lambda t: (place[t[0]], place[t[1]]))
 
     def share(i, j):
         if moving[i] and not moving[j]:
             return 1.0
         if not (moving[i] and moving[j]):
             return 0.0
-        if depth is None or depth[i] == depth[j]:
-            return 0.5
-        return 1.0 if depth[i] > depth[j] else 0.0   # the cell behind gives way
+        return 0.5
 
     pairs = [(i, j, floor, (floor - _BODY_TOL) ** 2, share(i, j)) for i, j, floor in near]
     for _ in range(passes):
@@ -2307,73 +2281,112 @@ def _relax_bodies(pos, near, moving, passes, depth=None, apart=None):
     return False
 
 
-def _separate_bodies(cells_a, cells_b, same_side):
-    """The COMMITTED position of every moving cell. Starts from each cell's own capped position (start + best_t *
-    (proposed - start)) and pushes interpenetrating pairs apart the way contact does (_relax_bodies), so a cell SLIDES
-    along a body it presses on instead of stopping dead, and a follower that overruns a blocked leader closes up
-    behind it.
+_SAME_UNIT_SLACK = 0.1   # [canonical: registers/editorial_ledger_mb.jsonl ED-MB-0190 (2)] a block that wheels draws its own neighbours a hair closer on straight paths; they are not collisions
 
-    Allowed distance for a pair = min(one pitch, the distance it started at): bodies already interpenetrating must not
-    interpenetrate MORE, and a pair tangent at the start and at the end (a formation wheeling about a pivot) is
-    untouched. The pushes are bounded by _MOVE_PASSES: this is the movement's own approximation, and what it leaves
-    (a cell squeezed where only one position fits) is settled by separate_all_bodies at the end of the tick, where
-    every body can move. same_side False restricts it to opposing pairs (MB_CELL_EXCLUSION off)."""
+
+_CHANGES_OF_STEP = 12   # [JUSTIFIED: a bound on the work of a tick, fitted to nothing: a man whose friends have changed his step this often in one tick is hemmed in, and stands]
+_CLOSING = 1e-6   # [JUSTIFIED: a float guard: two men closing by less than this in a tick are walking together, not into each other]
+
+
+def _meet(cells_a, cells_b):
+    """From every wanted path together: each cell travels until its own first collision, settled in order of TIME alone. Two enemies that
+    meet both stop (a contact). Two friends who shoulder together, each walking into the other, lose the part of their step that goes into each other and keep the rest (hemmed in by two at once, they stop); where only one
+    walks into the other he keeps his own path at the pace the other leaves him, and waits where the other stands. One whose step has been changed `_CHANGES_OF_STEP` times in the tick stands. A cell stopped stays stopped for the tick, and is then
+    an obstacle to whoever is still walking (the chain). All collisions of one instant are judged on the velocities before that instant."""
     cells = cells_a + cells_b
-    n_a = len(cells_a)
-    D = 2.0 * CELL_RADIUS
-    mv = [e.movable and e.cid not in e.atom.halted_cells for e in cells]
-    start = [[e.sr, e.sc] for e in cells]
-    capped = [[e.sr + e.best_t * (e.pr - e.sr), e.sc + e.best_t * (e.pc - e.sc)] if mv[k] else [e.sr, e.sc]
-              for k, e in enumerate(cells)]
-    travel = [fmath.hypot(c[0] - s0[0], c[1] - s0[1]) for c, s0 in zip(capped, start)]
-    near = []
-    reach = 2.0 * D + 2.0 * max(travel, default=0.0)   # one pitch of slack beyond the two bodies and their travel
-    for i, j in _pairs_within(start, reach):
-        if not (mv[i] or mv[j]):
-            continue
-        if not same_side and (i < n_a) == (j < n_a):
-            continue
-        d0 = fmath.hypot(start[i][0] - start[j][0], start[i][1] - start[j][1])
-        if d0 > 2.0 * D + travel[i] + travel[j]:   # one pitch of slack: a push can carry a cell past its own travel
-            continue
-        near.append((i, j, min(D, d0) - _BODY_TOL))
-    # How many contacts each cell is from a fixed (halted or static) body; the cell behind gives way to the one in front.
-    depth = [len(cells)] * len(cells)
-    reach_from = [k for k in range(len(cells)) if not mv[k]]
-    for k in reach_from:
-        depth[k] = 0
-    around = {}
-    for i, j, _f in near:
-        around.setdefault(i, []).append(j)
-        around.setdefault(j, []).append(i)
-    frontier = reach_from
-    while frontier:
-        step = []
-        for k in frontier:
-            for m in around.get(k, ()):
-                if depth[m] > depth[k] + 1:
-                    depth[m] = depth[k] + 1
-                    step.append(m)
-        frontier = step
-    pos = [list(c) for c in capped]
-    _relax_bodies(pos, near, mv, _MOVE_PASSES, depth, apart=start)
-    return {id(e): (pos[k][0], pos[k][1]) for k, e in enumerate(cells) if mv[k]}
+    n_a, D, eps = len(cells_a), 2.0 * CELL_RADIUS, 1e-7   # [canonical: epsilon: float guard on a time and a squared gap]
+    s = [(e.sr, e.sc) for e in cells]
+    v = [(e.pr - e.sr, e.pc - e.sc) if e.movable and e.cid not in e.atom.halted_cells else (0.0, 0.0) for e in cells]
+    stop = [1.0] * len(cells)
+    going = [w != (0.0, 0.0) for w in v]
+    top = max((fmath.hypot(*w) for w in v), default=0.0)
+    pairs = [(i, j, D - (_SAME_UNIT_SLACK if cells[i].atom is cells[j].atom else 0.0), (i < n_a) != (j < n_a))
+             for i, j in _pairs_within(s, D + 2.0 * top + eps) if going[i] or going[j]]
+
+    def at(k, t):
+        t = min(t, stop[k])
+        return s[k][0] + v[k][0] * t, s[k][1] + v[k][1] * t
+
+    def vel(k):
+        return v[k] if going[k] else (0.0, 0.0)
+
+    def meets(i, j, d, now):
+        (ar, ac), (br, bc), (vr, vc), (wr, wc) = at(i, now), at(j, now), vel(i), vel(j)
+        dr, dc, ur, uc = ar - br, ac - bc, vr - wr, vc - wc
+        close, gap = dr * ur + dc * uc, dr * dr + dc * dc - d * d
+        if close >= -_CLOSING:
+            return None
+        if gap <= eps:
+            return now
+        a = ur * ur + uc * uc
+        disc = close * close - a * gap
+        if disc < 0:
+            return None
+        when = now + (-close - math.sqrt(disc)) / a
+        return when if when <= 1.0 else None
+
+    due = [meets(i, j, d, 0.0) for i, j, d, _e in pairs]
+    of, changed = {}, {}
+    for k, (i, j, _d, _e) in enumerate(pairs):
+        of.setdefault(i, []).append(k)
+        of.setdefault(j, []).append(k)
+    while True:
+        now = min((x for x in due if x is not None), default=None)
+        if now is None:
+            break
+        halt, slow, aside, shoulders, seen = set(), {}, {}, {}, []
+        for k, x in enumerate(due):
+            if x is None or x > now + eps:
+                continue
+            seen.append(k)
+            i, j, _d, enemy = pairs[k]
+            (ar, ac), (br, bc), (vr, vc), (wr, wc) = at(i, now), at(j, now), vel(i), vel(j)
+            nr, nc = br - ar, bc - ac
+            p, q = vr * nr + vc * nc, -(wr * nr + wc * nc)   # how fast each walks toward the other
+            both = not enemy and p > 1e-10 and q > 1e-10
+            for k, mine, his, sign in ((i, p, q, 1.0), (j, q, p, -1.0)):
+                if going[k] and (enemy or mine > 1e-10):
+                    if changed.get(k, 0) >= _CHANGES_OF_STEP:
+                        halt.add(k)
+                    elif both:
+                        shoulders.setdefault(k, []).append((mine, sign * nr, sign * nc))
+                    elif enemy or his > -1e-10:
+                        halt.add(k)
+                    else:
+                        slow[k] = min(slow.get(k, 1.0), -his / mine)
+        for k, met in shoulders.items():   # of several at one instant the one he walks into fastest; the rest are judged again on the step that leaves him. Two alike hem him in
+            mine, nr, nc = max(met)
+            if sum(m >= mine - 1e-9 for m, _r, _c in met) > 1:   # [canonical: epsilon: float guard on two equal speeds]
+                halt.add(k)
+            else:
+                f = mine / (nr * nr + nc * nc)
+                aside[k] = (v[k][0] - f * nr, v[k][1] - f * nc)
+        for k, w in aside.items():
+            here = at(k, now)
+            v[k] = w
+            s[k] = (here[0] - w[0] * now, here[1] - w[1] * now)
+        for k, f in slow.items():
+            s[k], v[k] = tuple(x - f * w * now for x, w in zip(at(k, now), v[k])), (f * v[k][0], f * v[k][1])
+        for k in slow.keys() | aside.keys():
+            changed[k] = changed.get(k, 0) + 1
+        for k in halt:
+            stop[k], going[k] = now, False
+        for k in {m for h in halt | set(slow) | set(aside) for m in of[h]} | set(seen):
+            i, j, d, _e = pairs[k]
+            due[k] = meets(i, j, d, now) if (halt or slow or aside) and (going[i] or going[j]) else None
+    return {id(e): at(k, 1.0) for k, e in enumerate(cells)}
 
 
 def separate_all_bodies(unit_a, unit_b):
-    """The end-of-tick guarantee: no two bodies on the field interpenetrate. Movement already keeps them apart
-    (_separate_bodies), but position is written by other steps too: a Column or Arrowhead that drops below its
-    minimum discipline is re-laid as a Line around its anchor (check_drift), the ranks close up behind casualties,
-    contention reverts a mover, and an army is deployed where its builder put it. This pass takes every body of both
-    sides, pushes any pair closer than one pitch apart along the line of its centres (_relax_bodies) and writes the
-    cells it moved back. Only on the field path (FIELD_MOVEMENT and MB_NODE_COHESION); it moves nothing that is
+    """No two bodies interpenetrate where an army is deployed, a bout opens or a unit has just been re-laid in another shape (inside a tick `_meet` stops them at the touch). Takes every body of both
+    sides, pushes any pair closer than one pitch apart along the line of its centres (_relax_bodies) and writes the cells it moved back. Only on the field path (FIELD_MOVEMENT and MB_NODE_COHESION); it moves nothing that is
     already clear, so a tick that overlaps nowhere is untouched. Returns the number of cells it moved."""
     if not (FIELD_MOVEMENT and MB_NODE_COHESION):
         return 0
     items = []
     for u in (unit_a, unit_b):
         for atom in u.units:
-            if not hasattr(atom, '_node_pos'):
+            if not hasattr(atom, '_node_pos') or not atom.present:   # a unit with no men left is no body
                 continue
             ids = [(o_r, o_c) for o_r, o_c, _x, _y in _oriented(atom)]
             for cid, (r, c) in zip(ids, atom.cells_float()):
@@ -2406,11 +2419,11 @@ _FACE_BALANCE_TOL = 0.1  # [canonical: ED-MB-0081 -- an ASSUMPTION of this modul
 
 def turn_to_face_aggressors(unit_a, unit_b):
     """Per-cell facing under attack. Every cell with enemy cells within OCTAGON_LOCAL_REACH (the same local set the
-    octagon zone is judged against) turns toward the centroid of those cells, at most _slew_facing's disciplined rate
+    octagon zone is judged against) turns toward the centroid of those cells, at most `Unit.turn_rate`
     per tick. A cell caught between enemies on opposite sides has a centroid on top of itself and keeps its facing; a
     cell whose aggressors lie in its rear blind arc does not see them and does not turn (MB_FACING_FOV_GATE, the same
     arc `_octagon_cell_mods` uses). Routed bodies are left alone (MB_FACING_ROUT owns theirs). It writes
-    cell_facing_vec for held cells and `hold` stances too, which `_node_advance` never reaches: a cell in contact is
+    cell_turn, each man's angle off his unit's front, for held cells and `hold` stances too, which `_node_advance` never reaches: a cell in contact is
     halted, and a body on hold returns before it commits anything. Run once at the end of a tick, so the damage step
     reads the facing the cell had turned to by the tick before. Only on the field path. Returns the number turned."""
     if not (FIELD_MOVEMENT and MB_NODE_COHESION and MB_FACING_MODEL and MB_FACING_ATTENTION):
@@ -2418,34 +2431,46 @@ def turn_to_face_aggressors(unit_a, unit_b):
     items = []
     for side, u in ((0, unit_a), (1, unit_b)):
         for atom in u.units:
-            if not hasattr(atom, '_node_pos') or getattr(atom, 'routed', False):
+            if not hasattr(atom, '_node_pos') or getattr(atom, 'routed', False) or not atom.present:
                 continue
             ids = [(o_r, o_c) for o_r, o_c, _x, _y in _oriented(atom)]
             for cid, (r, c) in zip(ids, atom.cells_float()):
                 items.append((atom, cid, side, (float(r), float(c))))
     pos = [it[3] for it in items]
     near = {}
-    for i, j in _pairs_within(pos, OCTAGON_LOCAL_REACH):
+    for i, j in _pairs_within(pos, OCTAGON_LOCAL_REACH + TIE):   # a tie at the reach is near, wherever the field lies
         if items[i][2] != items[j][2]:
             near.setdefault(i, []).append(j)
             near.setdefault(j, []).append(i)
-    turned = 0
-    for i in sorted(near):
-        atom, cid, _side, p = items[i]
-        js = near[i]
-        dr = sum(pos[j][0] for j in js) / len(js) - p[0]
-        dc = sum(pos[j][1] for j in js) / len(js) - p[1]
-        if fmath.hypot(dr, dc) < _FACE_BALANCE_TOL:
-            continue
-        cur = atom.cell_facing_vec.get(cid, (atom.advance_dir, 0))
-        if MB_FACING_FOV_GATE:
-            seen = math.degrees(abs(fmath.atan2(cur[0] * dc - cur[1] * dr, cur[0] * dr + cur[1] * dc)))
-            if seen > FOV_HALF_DEG:
+    # every man reads the others as the tick left them: `leaders`, the men of his unit who have turned off its front; `rate`, his unit's most a tick
+    turned, leaders, rate = 0, {}, {}
+    for atom in {id(it[0]): it[0] for it in items}.values():
+        leaders[id(atom)] = [(_turned(atom.front(), turn), atom._node_pos[q], turn) for q, turn in atom.cell_turn.items()
+                             if abs(turn) > math.pi / 4 and q in atom._node_pos and atom.cell_troops.get(q, 0.0) > 0]
+        rate[id(atom)] = atom.turn_rate(carry_factors_of(atom.troop_type, atom.in_hand)[1] * march_pace(atom))
+    for i, (atom, cid, _side, p) in enumerate(items):
+        want, js = 0.0, near.get(i)          # nobody near: back to the unit's front
+        cur = atom.cell_turn.get(cid, 0.0)
+        look = atom.cell_heading(cid)
+        if js:
+            dr = sum(pos[j][0] for j in js) / len(js) - p[0]
+            dc = sum(pos[j][1] for j in js) / len(js) - p[1]
+            if fmath.hypot(dr, dc) < _FACE_BALANCE_TOL:
                 continue
-        new = _slew_facing(cur, (dr, dc), atom.eff_discipline)
-        if new != cur:
-            atom.cell_facing_vec[cid] = new
-            turned += 1
+            if MB_FACING_FOV_GATE and math.degrees(abs(_turn_between(look, (dr, dc)))) > FOV_HALF_DEG:
+                continue
+            want = _turn_between(atom.front(), (dr, dc))
+        else:                                # behind a man who has turned off the front: he turns after him, rank after rank
+            for (fr, fc), (r, c), turn in leaders[id(atom)]:
+                # [JUSTIFIED: geometry: the man next before him, one pitch ahead give or take half, aside by no more than half a man past his own]
+                if 0.5 < (r - p[0]) * fr + (c - p[1]) * fc < 1.5 and abs((c - p[1]) * fr - (r - p[0]) * fc) < 0.75:
+                    want = turn
+        if want == cur:
+            continue
+        most = rate[id(atom)]
+        by = _turn_between(look, _turned(atom.front(), want))
+        atom.cell_turn[cid] = _turn_between(atom.front(), _turned(look, max(-most, min(most, by))))
+        turned += 1
     return turned
 
 
@@ -2459,20 +2484,7 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
     physical body by the other side's moving cells (feeding the resolve only the "moving" subset would let an enemy
     pass into/through a not-yet-targeting friendly formation for a tick).
 
-    For every cross-side cell pair the stop surface is BODY vs BODY (two circles one pitch across, reach 0): an
-    exact circular time-of-impact solve (_pair_toi_scale)
-    gives the first tick-fraction s at which the two bodies touch across their full (rho=1,1) proposed
-    motion -- using the actual full endpoints, not a nearer intermediate one, so it catches paths that
-    CROSS (both endpoints apart, bodies meeting in between). None -> no cap this pair. The stop is
-    symmetric and reach-INDEPENDENT (reach is a weapon envelope that engages across a gap via the Stage B
-    contact box, NOT a wall two bodies decelerate against), so both cells cap at the SAME body-touch
-    fraction s -- no reach throttle.
-
-    A cell that is party to several violating pairs takes the MOST restrictive (smallest) cap across all
-    of them -- exact and monotonic,
-    since each pair's own solved fraction is the FIRST point at which that specific pair's bodies touch:
-    at any smaller fraction, that pair (and, by taking the overall minimum, every pair) is guaranteed
-    still body-disjoint.
+    Where each cell stops is `_meet`'s: every wanted path of both armies together, settled by the time of each collision.
 
     Halted cells (already in contact, frozen) are included in the position data so moving cells on
     either side correctly treat them as fixed obstacles, but never themselves receive a cap (they don't
@@ -2481,83 +2493,34 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
         out = []
         for atom in atoms:
             prop = getattr(atom, '_node_pending_proposal', None)
-            reach = reach_for(atom.troop_type, atom.in_hand)
             if prop:
                 for cid, (sr, sc, pr, pc) in prop.items():
-                    facing = atom.cell_facing_vec.get(cid, atom._node_facing or (atom.advance_dir, 0))
-                    out.append(_ToiCell(atom, cid, sr, sc, pr, pc, reach, facing, movable=True))
+                    out.append(_ToiCell(atom, cid, sr, sc, pr, pc, movable=True))
             else:
                 # Static this tick (no target yet / reserve / delayed) -- current true position is a
                 # fixed obstacle for the other side; never capped or committed itself.
                 ids = [(o_r, o_c) for o_r, o_c, _, _ in _oriented(atom)]
                 for cid, (r, c) in zip(ids, atom.cells_float()):
-                    facing = atom.cell_facing_vec.get(cid, atom._node_facing or (atom.advance_dir, 0))
-                    out.append(_ToiCell(atom, cid, r, c, r, c, reach, facing, movable=False))
+                    out.append(_ToiCell(atom, cid, r, c, r, c, movable=False))
         return out
 
-    cells_a = _flat(all_atoms_a)
-    cells_b = _flat(all_atoms_b)
-    D = 2.0 * CELL_RADIUS   # bodies are circles one pitch across: two touch when their centres are D apart
-    # (1) CROSS-SIDE first contact. The stop is BODY vs BODY, reach-independent: reach is a weapon envelope that
-    #     engages across a gap (contact fires on the reach body, see reach_reaches), not a wall two bodies decelerate
-    #     against. Both cells cap at the SAME fraction s at which their centres first reach D. A cross-side pair
-    #     already touching at s == 0 is caught upstream by halted_cells, so s == 0.0 is accepted here as a defensive
-    #     floor (both stop).
-    for ea in cells_a:
-        a_halted = ea.cid in ea.atom.halted_cells
-        for eb in cells_b:
-            b_halted = eb.cid in eb.atom.halted_cells
-            if a_halted and b_halted:
-                continue  # both frozen -- nothing to resolve between two static cells
-            s = _pair_toi_scale((ea.sr, ea.sc), (eb.sr, eb.sc), (ea.pr, ea.pc), (eb.pr, eb.pc), 1.0, 1.0, D)
-            if s is None:
-                continue
-            if not a_halted and s < ea.best_t: ea.best_t = s
-            if not b_halted and s < eb.best_t: eb.best_t = s
-    # (2) SAME-SIDE first contact [ED-MB-0059], BETWEEN UNITS. Two cells of ONE unit do not stop each other [C8,
-    #     ED-MB-0166]: a block that turns while it marches brings neighbours a hair closer on their straight paths, and each
-    #     stopped the next, so a unit stood still with nothing near it. Their overlap is (3)'s to prevent; (3) reads only
-    #     where bodies end the tick, so a cell that moves more than its gap to a cell of its own unit can end past it.
-    #     s > 0 IS LOAD-BEARING: two units already touching are not stopped here (capping them at s == 0.0 freezes both);
-    #     they are left to (3), which holds them from getting closer.
-    if MB_CELL_EXCLUSION:
-        for entries in (cells_a, cells_b):
-            for i, ea in enumerate(entries):
-                a_halted = ea.cid in ea.atom.halted_cells
-                for eb in entries[i + 1:]:
-                    b_halted = eb.cid in eb.atom.halted_cells
-                    if ea.atom is eb.atom or (a_halted and b_halted):
-                        continue
-                    s = _pair_toi_scale((ea.sr, ea.sc), (eb.sr, eb.sc), (ea.pr, ea.pc), (eb.pr, eb.pc), 1.0, 1.0, D)
-                    if s is None or s <= 0.0:
-                        continue
-                    if not a_halted and s < ea.best_t: ea.best_t = s
-                    if not b_halted and s < eb.best_t: eb.best_t = s
-    # (3) COMMITTED POSITIONS. (1) and (2) cap each cell at the first fraction at which one of its OWN pairs would
-    #     touch, assuming both cells move at that same fraction. Each cell then keeps its own smallest cap, so two
-    #     cells commit at DIFFERENT fractions of their paths and the pairwise guarantee no longer holds: a cell
-    #     blocked by an enemy stops early while the cell behind it still moves its full step into it. (3) checks the
-    #     positions actually committed and separates any bodies that would interpenetrate.
-    finals = _separate_bodies(cells_a, cells_b, MB_CELL_EXCLUSION)
+    cells_a = _flat(a for a in all_atoms_a if a.present)   # a unit with no men left is no body: it stops nobody
+    cells_b = _flat(b for b in all_atoms_b if b.present)
+    finals = _meet(cells_a, cells_b)
     for entries in (cells_a, cells_b):
         for e in entries:
             if not e.movable or e.cid in e.atom.halted_cells:
                 continue
             final_r, final_c = finals[id(e)]
-            e.atom._commit_cell_position(e.cid, final_r, final_c, e.atom._node_pending_target_centroid,
-                                          e.atom._node_pending_discipline)
+            e.atom._commit_cell_position(e.cid, final_r, final_c)
     for atom in list(all_atoms_a) + list(all_atoms_b):
         prop = getattr(atom, '_node_pending_proposal', None)
         if not prop:
             continue
-        pts = [atom._node_pos[cid] for cid in prop if cid not in atom.halted_cells]
-        if not pts:
-            pts = [atom._node_pos[cid] for cid in prop]
-        if pts:
-            atom._node_anchor = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
         del atom._node_pending_proposal
-        del atom._node_pending_target_centroid
-        del atom._node_pending_discipline
+    for atom in list(all_atoms_a) + list(all_atoms_b):   # both sides stand where they will fight: read every front off it
+        if getattr(atom, '_node_pos', None):
+            atom.settle_front(atom.__dict__.pop('_node_pending_front', atom.front()))
 
 # ─── OFFICER ─────────────────────────────────────────────────────────────────
 # [A3, ED-MB-0067 Part A / ED-MB-0073] ED-1090 (2026-07-02): "the ratified Command formula clamps to 1..7, so
@@ -2631,10 +2594,8 @@ class Army:
     # [C4, ED-MB-0067 Part C / ED-MB-0071] Jordan ruled fog stands (no automatic "enemy routing"
     # reveal) with a roll for the observer to identify it: orchestration.py's feigned_retreat_recognized
     # (Command Ob 2) chained into feigned_retreat_check (Discipline Ob 1), both invoked from
-    # resolve_feigned_retreat at the pursuit call site. `'feign_retreat'` in core/contact.py's check_orders
-    # is the path that SETS this flag: a commander pre-declares the ruse via an Order before the unit's
-    # normal rout mechanism ever fires, so WHEN it later routs, resolve_feigned_retreat finds `.feigned`
-    # True. See Order's own docstring below and _ORDER_SAFE_FIELDS' note.
+    # resolve_feigned_retreat on the tick the bait turns (`battle_loop.run_battle`). `'feign_retreat'` in core/contact.py's check_orders
+    # is the path that SETS this flag; the resolver clears it: declared once, settled once. See Order's own docstring below and _ORDER_SAFE_FIELDS' note.
     feigned: bool = False
     overextended: bool = False
     stance: str = "balanced"
@@ -2679,6 +2640,8 @@ class Army:
     # by the contact draw, `core/contact_draw.py::resolve_melee_pair`). Set by `massbattle._run_and_grade` on a WALLS field from
     # `troops.yaml: contact.exposure.cover.walls`. 1.0 -> no cover.
     cover: float = 1.0
+    # The army is storming a wall that still covers the men on it: each of its men has one hand for his weapon (`contact_draw.hand_and_weapon`). Set by `massbattle._run_and_grade`.
+    climbing: bool = False
     # [27A-3, B19.04] The army's commander as a typed record (`queries/inputs.py::CommandRecord`) and the NAME of the unit he
     # rides with (`commander_post`; None is the army's rear centre). Both None -> no record, which reads as it does today.
     commander: Optional[object] = field(default=None, repr=False)
@@ -2743,42 +2706,43 @@ class Army:
         return sum(b.stamina * b.density for b in blocks) / tot
 
     def _broken_share(self):
-        """[ED-MB-0041] Fraction of this unit's STARTING strength sitting in routed units.
+        """Fraction of this army's STARTING men who stand in columns that are gone: all of a routed unit's, and of the rest
+        the share in gone columns (`Unit.broken_cell_share`). Counted in men, so cutting the same men into more units does
+        not change it.
 
-        Weighted by `_start_troops` -- the per-BATTLE strength snapshot, re-based at each campaign
-        boundary by multi.reset_morale_between_battles -- so a unit that enters its third battle already
-        depleted measures collapse against the strength it actually started that battle with, not
-        against its original spawn size. `troop_count` is the fallback for a subunit built without the
-        snapshot; note it is itself a static nominal (it returns `self.troops`), NOT a live count, so
-        both terms are strength-at-start and neither shrinks as the body takes casualties. That is the
-        property this needs: the numerator must grow monotonically as sections break, and a live weight
-        would let a collapsing army read as progressively more intact.
+        Weighted by `_start_troops` -- the per-BATTLE strength snapshot, re-based at each campaign engagement boundary by
+        `systems/mass_battle/sim/multi.py::reset_morale_between_battles`. A live weight would let a collapsing army read as progressively more intact.
         """
         tot = sum((getattr(a, '_start_troops', 0) or a.troop_count) for a in self.units)
         if tot <= 0:
             return 1.0 if self.units else 0.0
-        gone = sum((getattr(a, '_start_troops', 0) or a.troop_count)
-                   for a in self.units if a.routed)
-        return gone / tot
+        return sum((getattr(a, '_start_troops', 0) or a.troop_count) * (1.0 if a.routed else a.broken_cell_share())
+                   for a in self.units) / tot
+
+    def line_gone(self):
+        """The army's line has given way: more of its men stand in gone columns than still stand, and it has no formed unit
+        that has not yet fought, or a lull has gone by since the line went (an unused reserve holds it only that long). Once gone it stays gone."""
+        if getattr(self, '_line_lost', False):
+            return True
+        gone = self._broken_share()
+        if gone <= 1.0 - gone:
+            self._gone_bout = None
+            return False
+        now = getattr(self, '_bout', 0)
+        if getattr(self, '_gone_bout', None) is None:
+            self._gone_bout = now
+        fresh = any(not u.routed and not getattr(u, '_fought', False) and u.troop_total() > 0 for u in self.units)
+        self._line_lost = not fresh or now > self._gone_bout
+        return self._line_lost
 
     def derive_rout(self):
-        # Army-level rout DERIVED from subunit state (per-subunit rout, Jordan directive): the unit routs
-        # when its general is gone (Command<=0), when the broken share of its spawn strength reaches
-        # ROUT_CASCADE_FRAC, or when its troop-weighted
-        # aggregate morale reaches 0 (the canonical Morale-0 rout, §A.4/§A.12, now read as the composite).
-        # A routed unit's units all rout (the whole body flees). Single-subunit: agg_morale == the lone
-        # subunit's morale == unit.morale, so this fires exactly when the old `unit.morale<=0` did (byte-exact).
+        # Army-level rout DERIVED from unit state: the army routs when its general is gone (Command<=0), when its line has
+        # given way (`line_gone`), or when its troop-weighted aggregate morale reaches 0 (the canonical Morale-0 rout,
+        # §A.4/§A.12, read as the composite). A routed army's units all rout (the whole body flees).
         if self.routed:
             return
-        # [ED-MB-0041] The rout test is a contagion FRACTION of spawn strength -- see config.ROUT_CASCADE_FRAC for
-        # the mechanism. [A8, ED-MB-0067 Part A / ED-MB-0071] The threshold is live for any Army with >1
-        # subunit (byte-exact only for a single-subunit Army, where the share is a 0/1 step function regardless of
-        # the threshold's value -- see config.py's own comment for the sweep and its campaign-inertness caveat).
-        # At threshold 1.0 specifically, `share >= 1.0` is exactly `all(a.routed ...)`, since the share can only
-        # reach 1.0 when none are left unbroken -- `test_rout_contagion.py::test_threshold_1_0_is_inert` pins that
-        # boundary directly.
         # [B19.54] With the stand draw on, a commander's removal is drawn unit by unit (`battle_loop.run_battle`), not an army-wide rout here.
-        if (self.command <= 0 and STAND['arm'] != 'on') or self._broken_share() >= ROUT_CASCADE_FRAC or self.agg_morale() <= 0:
+        if (self.command <= 0 and STAND['arm'] != 'on') or self.line_gone() or self.agg_morale() <= 0:
             self.routed = True
             for a in self.units:
                 a.routed = True
@@ -2833,9 +2797,11 @@ class Army:
     def check_drift(self):
         # per-subunit formation drift: each subunit's OWN Discipline governs whether it can hold its
         # shape (consistent with the per-subunit Discipline model); single-subunit == unit -> byte-exact.
+        # Returns whether any unit lost its shape.
+        drifted = False
         for a in self.units:
-            if a.eff_discipline < MIN_DISCIPLINE[a.shape] and a.shape != "Line":
-                a.shape = "Line"
+            if a.present and not a.routed and a.eff_discipline < MIN_DISCIPLINE[a.shape] and a.shape != "Line":   # men in flight or gone hold no shape to lose
+                a.shape, drifted = "Line", True
                 new_ids = a.cell_ids()
                 # [movement audit finding 1.5, ED-1096] The node-path position state (_node_pos/_node_rel, keyed by pattern
                 # id) is re-keyed too: left holding the OLD shape's ids, cells()/_node_advance's per-cell lookups
@@ -2847,6 +2813,7 @@ class Army:
                 a.rekey_cells(new_ids)
                 if MB_NODE_COHESION and hasattr(a, '_node_pos'):
                     a._rekey_node_state(new_ids)
+        return drifted
 
 # ─── DICE ────────────────────────────────────────────────────────────────────
 

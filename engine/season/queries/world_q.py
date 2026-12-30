@@ -34,7 +34,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.rosters import AMENDS_KEY, BESIEGED_KINDS, BEYOND_BORDER, JOURNEY_VERBS
+from ..data.rosters import AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
@@ -54,7 +54,7 @@ from ..data.rosters import (FAITH_CREEDS, cohort_sides, MATERIALS, territory_id_
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
-    roster, roster_map, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
+    roster, roster_map, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, STRAWS, COVERT_KINDS,
     task_share,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
@@ -78,6 +78,8 @@ from .person_q import stands_for       # v19 DIVIDED TOWNS: what a crowd stands 
 from .person_q import conviction_stand    # v19 SIDES: how a creed judges what is heard, `crowd_side`
 from ..data.verbs import WISH_STEM
 from .person_q import believed_dead, gave_up, heard_dead
+from .person_q import deed_valence, projected_axes     # v19 STRAWS: `talked_of`
+from .person_q import dispute_grounds, officers_named  # v19 STRAWS: `strawed`
 from ..data.rosters import TOWN_TAKEN
 from .person_q import RELEASE_KIND
 from .person_q import own_station
@@ -3004,6 +3006,8 @@ HUNGER_CAUSES = frozenset((CUT_OFF, HARBOUR_BROKEN, HARVEST_FAILED, SHIP_MISSING
 if not {c for a in asks() for c in a.causes} <= HUNGER_CAUSES:
     raise Unspecified(f"`asks.yaml` names a cause of hunger nothing writes: {sorted({c for a in asks() for c in a.causes} - HUNGER_CAUSES)}", "asks.yaml",
                       needs="causes of `queries/world_q.py::hunger_cause`", law="v19 PLEA -- an ask for a cause that never occurs is never asked")
+if set(STRAWS) - set(EVENT_KINDS) or {h for hows in STRAWS.values() for h in hows} - {"lord", "hand", "there", "neighbour"}:
+    raise Unspecified(f"`rosters.straws` names a kind nothing emits or a touch nothing reads: {STRAWS!r}", "rosters.yaml -- rosters.straws", needs="Event kinds, each with `lord`, `hand`, `there` or `neighbour`", law="v19 STRAWS -- one list of straws")
 if {v for a in asks() for v in a.acts} | REFUSING_ANSWERS != set(OCCASION_ANSWERS["petition_held"]["answered_by"]):
     raise Unspecified("`rosters.yaml: occasion_answers.petition_held.answered_by` is not `asks.yaml`'s acts and the written no", "rosters.yaml -- occasion_answers",
                       needs="the two lists alike", law="v19 PLEA -- an ask's act the occasion does not name is worth nothing to answer")
@@ -3025,9 +3029,13 @@ def petition_asks(w: World, terms, to, filer: Person, carried: bool = False) -> 
         cause = _recorded_cause(w, town) or hunger_cause(w, town, subsistence_draw(w)) or (TOO_MANY_MOUTHS if filer.is_cohort and filer.id in w._subsistence_shortfall else None)
         if cause is None:
             return None, ()
+    pleading = person and pleads_for(w, filer, terms)      # v19 STRAWS: one who cares for a held man asks his release, and only that
+    freed = pleading and to in w.persons and terms in restrained_on_seats(w, w.persons[to])
+    if pleading and not freed:
+        return None, ()
     return cause, tuple(a.id for a in asks()
-                        if (not a.causes if person else cause in a.causes)
-                        and any(granting_seat(w, to, v, filer.id, terms) for v in a.acts)
+                        if (not a.causes if person else cause in a.causes) and ("pardon" in a.acts) == bool(freed)
+                        and ("pardon" in a.acts or any(granting_seat(w, to, v, filer.id, terms) for v in a.acts))      # a pardon is the custody seat's, which `restrained_on_seats` has asked
                         and ("open_case" not in a.acts or carried)      # a case is opened on a wrong, and the paper carries the asker's; what the judge secretly holds writes nothing on it
                         and ("discharge_troops" not in a.acts or papers_held(w, w.persons[to], {"army"}))
                         and ("revoke" not in a.acts or any(may_dismiss(w, to, x.object, w.offices[o.object]) for x in w.seat_holds(to) for o in w.seat_holds(terms) if x.object in w.offices)))
@@ -4753,6 +4761,8 @@ def army_commander(w: World, faction: Optional[str], side) -> tuple:
 
 
 DISCHARGED_STEM = "army:discharged"   # B22.26: the men a disbanded unit's Partial sent home, a count on the disband's Event (`DESERTED_STEM`'s kind: a named predicate, no member of `observation_terms`)
+UNPAID_STEM = "army:unpaid:"      # v19 MONEY: the predicate of an unpaid unit (`<stem><unit>`, value the seasons running)
+UNASSIGNED = "unassigned"         # v19 MONEY: the name the trained men no unit holds are counted under
 DESERTED_STEM = "army:deserted:"      # B22.05: the named predicate of the strike (`<stem><unit>`, value the count), `BROKE_STEM`'s precedent: not a member of `observation_terms`, which is `epistemic.Seen`'s field list
 
 
@@ -4773,7 +4783,37 @@ def army_read(w: World, rec) -> tuple:
     as terms of the obstacle."""
     TRACE.query("army_read", "resolver")
     record, deserted = _absent_read(w, rec)
-    return _dispersed(w, rec, record), deserted
+    return _unpaid_gone(w, rec, _dispersed(w, rec, record)), deserted
+
+
+def unpaid_seasons(w: World, rid: str, tick: int) -> dict:
+    """v19 MONEY: `{unit: seasons running it had gone unpaid}` of the army `rid` as the season `tick` named them (`loop/money.py`'s `army.unpaid`); `{}` where all were paid."""
+    return {o.predicate[len(UNPAID_STEM):]: o.value for _i, e in w.log.of_kinds((ARMY_UNPAID,)) if e.emitted_at == tick
+            for o in e.observed if o.subject == rid and o.predicate.startswith(UNPAID_STEM)}
+
+
+def without_units(record: dict, names) -> dict:
+    """v19 MONEY: `record` with the units `names` gone and their men home; `UNASSIGNED` is the trained men no unit holds."""
+    armyrecord = _module_of_role(ARMY_ORDER)
+    for name in names:
+        if name == UNASSIGNED:
+            for cohort, kind, count in tuple(record["trained"]):
+                record = armyrecord.discharge(record, cohort, kind, count)
+        elif any(sf["name"] == name for sf in record["units"]):
+            record = armyrecord.disband(record, name, Fraction(0))
+    return record
+
+
+def _unpaid_gone(w: World, rec, record: dict) -> dict:
+    """v19 MONEY: `record` without the units unpaid `unpaid_seasons_to_leave` seasons running, their men gone home (`army_read`'s third half: computed when read, the Record written only by
+    a person's act). `unpaid_read` is the log position of the newest Event already taken: an act writes it with the Record, so a unit made later under the same name is not taken again."""
+    done, leave = record.get("unpaid_read", -1), w.fixtures.get("unpaid_seasons_to_leave")
+    for i, e in w.log.of_kinds((ARMY_UNPAID,)):
+        gone = [o.predicate[len(UNPAID_STEM):] for o in e.observed
+                if i > done and o.subject == rec.id and o.predicate.startswith(UNPAID_STEM) and o.value >= leave]
+        if gone:
+            record = {**without_units(record, gone), "unpaid_read": i}
+    return record
 
 
 def _absent_read(w: World, rec) -> tuple:
@@ -9646,6 +9686,12 @@ def clauses_binding(w: World, record_id, pid) -> tuple:
     return tuple(c for c in form.due if pid in sides[c.by])
 
 
+def _term_runs(w: World, form, made: int, open_ended: Callable[[], bool]) -> bool:
+    """DOES THE TERM OF `form`, MADE IN `made`, STILL RUN (`in_force`'s second and third rows): within its `term`, where it states none as `open_ended` answers, or its `lapse` is `stands`."""
+    running = open_ended() if form.term is None else w.tick < made + form.term
+    return running or form.lapse == "stands"
+
+
 def in_force(w: World, record) -> bool:
     """DOES THE INSTRUMENT STILL BIND (SYN_A §4 row 2; COL_A edit 7): the one reading `dues` and `breaches` ask.
       * A covenant-made form binds while its parties keep their word (`covenant_in_force` above 0, B28.09's one reader of *in force*).
@@ -9664,11 +9710,7 @@ def in_force(w: World, record) -> bool:
         return True
     if covenant and covenant_in_force(w, rec.id) <= 0:
         return False
-    if form.term is not None:
-        running = w.tick < made + form.term
-    else:
-        running = covenant or a_stage_unmatured(w, rec)
-    return running or form.lapse == "stands"
+    return _term_runs(w, form, made, lambda: covenant or a_stage_unmatured(w, rec))
 
 
 def _instruments_known(w: World, p: Person) -> tuple:
@@ -9754,24 +9796,40 @@ def _lodged(w: World, who: str, whose: str) -> bool:
     return any(occupies(w, r, f) for f in powers for r in sorted(_land_of(w, whose)))
 
 
-def breaches(w: World, p: Person) -> tuple:
-    """THE OTHER PARTY OF EACH INSTRUMENT `p` READS AS BROKEN (COL_A edit 5), sorted: for each instrument in force that he is party to -- its maker, or a person its
-    `to` names -- and whose content claim his own ledger holds, where `person_q.kept` over that claim's content is below 0, the parties on the other side.
-    The judgement is his own ledger's alone (`kept`); the world supplies only who made it and when. A bystander, whatever he has heard, is party to nothing.
-    The conferred seat COL_A also names is not stamped: no form here confers one (`instruments.yaml`'s header)."""
-    out = set()
-    for rid in _instruments_known(w, p):
-        rec = w.records[rid]
+DESTROYED_PAPER = VERB_TABLE["destroy_record"].emits[0]      # `destroy_record`'s own Event kind, the claim it leaves about the paper and its doer
+
+
+def _broken(w: World, p: Person):
+    """`(instrument, content, the other side)` for each instrument `p` is party to -- its maker, or a person its `to` names -- and reads as broken from his own ledger's content claim: in force with
+    `person_q.kept` below 0 over it, or (v19 STRAWS) its paper gone and him holding word that its maker destroyed it while its term ran. The judgement is his ledger's alone; the world supplies only who made it, when, and whether it stands."""
+    lost = {c.subject for c in p.ledger if content_kind(c) == FORM_KIND and c.subject not in w.records}
+    for rid in (*_instruments_known(w, p), *sorted(lost)):
         content = next((content_said(c) for c in reversed(p.ledger) if c.subject == rid and content_kind(c) == FORM_KIND), None)
         maker = issuer_of(w, rid)
-        if content is None or not in_force(w, rec):
+        if content is None or not (_burnt_by(w, p, rid, content, maker) if rid in lost else in_force(w, w.records[rid])):
             continue
         sides = instrument_parties(content, maker)
         others = sides["grantee"] if p.id in sides["grantor"] else sides["grantor"] if p.id in sides["grantee"] else ()
-        stays = [o for o in others if any(x[1] == ACCEPTED_STAGE and x[0] < w.tick for x in rec.stages) and _lodged(w, o, p.id)]      # v19 WAR AND PEACE: a season after the peace, still in their land
-        if others and (stays or kept(p, content, maker, made_at(w, rid), w.tick, lambda who: _land_of(w, who)) < 0):
-            out.update(o for o in others if o != p.id and o in w.persons)
-    return tuple(sorted(out))
+        if rid in lost and p.id not in sides["grantee"]:      # a burnt paper is broken to the one it was made for, never to its burner
+            continue
+        stays = [o for o in others if rid not in lost and any(x[1] == ACCEPTED_STAGE and x[0] < w.tick for x in w.records[rid].stages) and _lodged(w, o, p.id)]      # v19 WAR AND PEACE: a season after the peace, still in their land
+        if others and (rid in lost or stays or kept(p, content, maker, made_at(w, rid), w.tick, lambda who: _land_of(w, who)) < 0):
+            yield rid, content, others
+
+
+def _burnt_by(w: World, p: Person, rid: str, content, maker) -> bool:
+    """v19 STRAWS: HAS `p` HEARD THAT `maker` DESTROYED THE PAPER `rid`, AND DOES ITS TERM STILL RUN: a claim of theirs that it was destroyed, of the same day as a destroying of the maker's they also hold. A paper destroyed by another hand is nobody taking anything back."""
+    form, made = INSTRUMENTS.get(content.get(FORM_KEY)) if isinstance(content, dict) else None, made_at(w, rid)
+    if form is None or made is None or maker is None or not _term_runs(w, form, made, lambda: True):
+        return False
+    his = {(c.when, c.lap) for c in attributed_deeds(p.ledger, maker) if c.predicate == DESTROYED_PAPER}
+    return any(c.subject == rid and c.predicate == DESTROYED_PAPER and (c.when, c.lap) in his for c in p.ledger)
+
+
+def breaches(w: World, p: Person) -> tuple:
+    """THE OTHER PARTY OF EACH INSTRUMENT `p` READS AS BROKEN (COL_A edit 5; `_broken`), sorted. A bystander, whatever he has heard, is party to nothing.
+    The conferred seat COL_A also names is not stamped: no form here confers one (`instruments.yaml`'s header)."""
+    return tuple(sorted({o for _rid, _content, others in _broken(w, p) for o in others if o != p.id and o in w.persons}))
 
 
 def breach_par(w: World) -> float:
@@ -10099,7 +10157,7 @@ def fabric_known(w: World, p: Person) -> tuple:
 
 
 def fabric_resented(w: World, p: Person) -> tuple:
-    """((site, class), ...) FOR THE SITES STANDING AT THE RUNG `p` STANDS IN whose holder `p`'s OWN ledger names and he resents (B12c.08, `14_VERBS_MATERIAL_A` §5 [ASSUMPTION; medium;
+    """((site, class), ...) FOR THE SITES STANDING AT THE RUNG `p` STANDS IN whose holder `p` BELIEVES in (v19 STRAWS: `person_q.believed_holder`, else `holders_named`) and resents, by a stance row, a war or a wrong past the aggrieved bar (B12c.08, `14_VERBS_MATERIAL_A` §5 [ASSUMPTION; medium;
     Jordan to correct; revert: drop the term in `questions_for` and `sabotage`'s `referent_class`]), as class `Resented` -- what `sabotage` is aimed at. The rung is the first of his place's
     ancestry (the place itself, then the one above it) of which his ledger names a holder (`person_q.holders_named`, FI-01 edit 1; persons only, `_persons_named`); the holder is resented
     where `p` holds a stance row against him (`person_q.held_against`) or he is among `enemies_heard`. Sorted by site id.
@@ -10107,17 +10165,17 @@ def fabric_resented(w: World, p: Person) -> tuple:
     THE LAWFUL-INPUT RULE: IT READS NO SITE'S CONDITION and no live `hold` -- only the claims `p` holds, his own stance and where he and the Site stand (`Site.rung`, the maintained side,
     against `place_of(p)`); the `enemies_heard` read is the world-read `Enemy` is stamped by, as `plot_targets`' is. A man who has not heard who holds the rung resents nobody there.
     Resolver-side and read-only. `()` for a person with no grievance and no war, who stands at no Site, or who has heard no holder named, and then the output is byte-identical."""
-    foes = enemies_heard(w, p)
-    if not foes and not any(len(row) >= 3 and float(row[1]) < 0 for row in p.stance):
-        return ()
     here = place_of(w, p.id)
     sites = [] if here is None else sorted(sid for sid, s in w.sites.items() if s.rung == here)
     if not sites:
         return ()
+    foes, bar = None, w.fixtures.get("aggrieved_threshold")
     for rung in ancestry(w, here):
-        named = tuple(h for h in _persons_named(w, holders_named(p.ledger, rung)) if h != p.id)
+        believed = believed_holder(p, rung)
+        named = tuple(h for h in _persons_named(w, (believed,) if believed else holders_named(p.ledger, rung)) if h != p.id)
         if named:
-            if any(held_against(p, h) or h in foes for h in named):
+            foes = enemies_heard(w, p)
+            if any(held_against(p, h) or h in foes or aggrieved_toward(p, h, bar, w.fixtures, w.tick, named=True) for h in named):
                 return tuple((sid, RESENTED_CLASS) for sid in sites)
             return ()
     return ()
@@ -10827,21 +10885,45 @@ def shut_to(w: World, rung: Optional[str], faction: Optional[str]) -> bool:
 provide_shut_reader(shut_to)
 
 
+def _granted_after_all(got, first) -> bool:
+    """HAS THE PLEA ANSWERED `got`, WHOSE FIRST ASK IS `first`, BEEN GRANTED AFTER ALL (the no taken back), so that nothing is left to refuse over."""
+    return bool(got - {REFUSED_PLEA}) and (first is None or first in got)
+
+
+def _left_unanswered(w: World, rid: str, lord_gone: Callable[[], bool] = lambda: False) -> bool:
+    """HAS THE PETITION `rid` STOOD A SEASON UNANSWERED (`petition_ignored_by`), or, a season old, is `lord_gone` true of it."""
+    made = made_at(w, rid)
+    return made is not None and made < w.tick and (petition_ignored_by(w, rid) is not None or lord_gone())
+
+
 def grievance_unmet(w: World, pid: str, rid: str) -> Optional[str]:
-    """THE TOWN `pid` MAY REFUSE ITS LORD OVER (v19 RISING, part 3), or `None`: `rid` is a petition of their own, about a place, refused or left a season unanswered, and that town has not risen."""
+    """THE TOWN `pid` MAY REFUSE ITS LORD OVER (v19 RISING, part 3), or `None`: `rid` is a petition of their own, about a place, and that town has not risen; and the petition was refused or left a season
+    unanswered, or (v19 STRAWS) it was granted and they read the granting paper as broken (`_broken`), which waits no season, asks no hunger and is one rising for each grant."""
     rec = w.records.get(rid)
-    if rec is None or rec.kind != PETITION_RECORD_KIND or issuer_of(w, rid) != pid or plea_closed(w, rid) and REFUSED_PLEA not in pleas_answered(w).get(rid, ()):
+    if rec is None or rec.kind != PETITION_RECORD_KIND or issuer_of(w, rid) != pid:
+        return None
+    town = _petition_town(w, rec) if pid in w.persons and w.persons[pid].is_cohort else None      # a town's people, not an officer's own request
+    if town is None or risen(w, town):
         return None
     got, first = set(pleas_answered(w).get(rid, ())), _first_ask(rec)
-    if got - {REFUSED_PLEA} and (first is None or first in got):      # granted after all (the no taken back): nothing is left to refuse over
+    if first in got and any(isinstance(c, dict) and c.get(ABOUT_KEYS[FORM_KIND]) == rid for _r, c, _o in _broken(w, w.persons[pid])):
+        rose = False      # by log order: a rising since the last grant of it has spent this one
+        for _i, e in w.log.of_kinds((PLEA_GRANTED, TOWN_REFUSED)):
+            if any(o.subject == rid for o in e.observed) and e.kind == PLEA_GRANTED:
+                rose = False
+            elif any(o.predicate == ROSE_PREDICATE and o.value == rid for o in e.observed):
+                rose = True
+        return None if rose else town
+    if plea_closed(w, rid) and REFUSED_PLEA not in got:
+        return None
+    if _granted_after_all(got, first):
         return None
     if any(o.predicate == ROSE_PREDICATE and o.value == rid for _i, e in w.log.of_kinds((TOWN_REFUSED,)) for o in e.observed):      # one petition, one rising
         return None
-    town = _petition_town(w, rec) if pid in w.persons and w.persons[pid].is_cohort else None      # a town's people, not an officer's own request
-    if town is None or risen(w, town) or _fed_since(w, rid, rec) and not _hungry_now(w, town):      # no rising over a hunger that is over, refused or not
+    if _fed_since(w, rid, rec) and not _hungry_now(w, town):      # no rising over a hunger that is over, refused or not
         return None
-    left = (made := made_at(w, rid)) is not None and made < w.tick and petition_ignored_by(w, rid) is not None      # unanswered a season
-    return town if left or REFUSED_PLEA in pleas_answered(w).get(rid, ()) else None
+    left = _left_unanswered(w, rid)
+    return town if left or REFUSED_PLEA in got else None
 
 
 def petitions_unmet(w: World, p: Person) -> tuple:
@@ -10893,10 +10975,11 @@ def has_asked_and_not_risen(w: World, p: Person, here: str) -> bool:
     return asked
 
 
-def unfiled_matters(w: World, p: Person, matters: tuple) -> tuple:
+def unfiled_matters(w: World, p: Person, matters: tuple, to: Optional[str] = None) -> tuple:
     """`matters` LESS THE ONES HE HAS FILED AND HIS LORD HOLDS STILL UNANSWERED (the tail of `complaints_held`, one owner now that B51.04's `aggrieved` matters read it too).
     v12 B25.24: A MATTER HE HAS FILED TO ITS LORD, WHICH THE LORD HOLDS STILL UNANSWERED, IS NOT RAISED AGAIN: his own ledger records the filing (a petition content
-    claim of his own doing, `Claim.doer`, on those terms, to that lord), and the lord's `petitions_held` still names the terms, or the letter has not reached him. An answered or lost one is raised anew."""
+    claim of his own doing, `Claim.doer`, on those terms, to that lord), and the lord's `petitions_held` still names the terms, or the letter has not reached him. An answered or lost one is raised anew.
+    The lord is `to` where the caller names one (a plea for pardon goes to the custody holder), else the one `petition_addressee` picks."""
     if not matters:
         return matters
     filed = {(_petition_terms(content_said(c)), a): c.subject for c in p.ledger
@@ -10914,7 +10997,7 @@ def unfiled_matters(w: World, p: Person, matters: tuple) -> tuple:
             still[a] = petitions_held(w, w.persons[a]) if a in w.persons else ()
         return still[a]
     return tuple(m for m in matters
-                 if (lord := petition_addressee(lords, m)) is None or (m, lord) not in filed or not (m in held_by(lord) or on_its_way(m, lord)))
+                 if (lord := to or petition_addressee(lords, m)) is None or (m, lord) not in filed or not (m in held_by(lord) or on_its_way(m, lord)))
 
 
 def governors_named(w: World, p: Person) -> tuple:
@@ -10978,8 +11061,84 @@ def aggrieved_at(w: World, p: Person) -> tuple:
     here = containing_rung_of(p)
     if bar is None or here is None:
         return ()
-    held = {h for s in seats_over(w, here) for h in (*holders_named(p.ledger, s), believed_holder(p, s)) if h in w.persons and h != p.id}
-    return tuple(h for h in sorted(held) if aggrieved_toward(p, h, bar, w.fixtures, w.tick, named=True))
+    return tuple(h for h in sorted(_lords_named(w, p, here)) if aggrieved_toward(p, h, bar, w.fixtures, w.tick, named=True))
+
+
+def _lords_named(w: World, p: Person, here: str, since: Optional[tuple] = None) -> set:
+    """THE PERSONS `p`'S OWN LEDGER NAMES AS HOLDING A SEAT OVER `here` (`seats_over`), less himself. With `since` (v19 STRAWS), also one he has heard died since then, as he knew the seat before that news."""
+    before = [c for c in p.ledger if (c.when, c.lap) < since] if since else []
+    named = {h for s in seats_over(w, here) for h in (*holders_named(p.ledger, s), believed_holder(p, s), *holders_named(before, s))}
+    return {h for h in named if h is not None and h != p.id and (h in w.persons or since is not None and heard_dead(p.ledger, h, since))}
+
+
+def _old_matters(w: World, p: Person, here: str, floor: tuple) -> dict:
+    """`{lord: what p already holds against him}` (v19 STRAWS): the petition of their own that he has refused or left a season unanswered, else the claim id of a wrong of his (`person_q.dispute_grounds`) that landed before `floor`."""
+    out: dict = {}
+    fx = w.fixtures
+    when = {c.id: (c.when, c.lap) for c in p.ledger}
+    for lord in sorted(_lords_named(w, p, here, floor)):
+        old = next((i for i in dispute_grounds(p, lord, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond"),
+                                               grievance_fade(fx, w.tick)) if when.get(i, floor) < floor), None)
+        if old is not None:
+            out[lord] = old
+    for rid in sorted({c.subject for c in p.ledger if content_kind(c) == PETITION_RECORD_KIND and c.subject in w.records}):
+        rec = w.records[rid]
+        if rec.kind != PETITION_RECORD_KIND or issuer_of(w, rid) != p.id:
+            continue
+        got, first = pleas_answered(w).get(rid, set()), _first_ask(rec)
+        if _granted_after_all(got, first):
+            continue
+        left = _left_unanswered(w, rid, lambda: not got and any(heard_dead(p.ledger, a, floor) for a in addressees_of(rec.subject_matter)))      # a dead lord holds nothing: it was left unanswered
+        if REFUSED_PLEA in got or left:
+            out.update({a: rid for a in addressees_of(rec.subject_matter) if a != p.id and (a in w.persons or heard_dead(p.ledger, a, floor))})
+    return out
+
+
+def strawed(w: World, p: Person, floor: tuple) -> tuple:
+    """WHOM THE LAST STRAW FALLS ON (v19 STRAWS): `(lord, straw claim id, the older wrong or plea)` for each lord `p` already holds something against (`_old_matters`) where a claim of `rosters.yaml: straws` that landed
+    since `floor` touches him or `p`'s town; the newest such claim. What befell is read from his own ledger alone; the store is asked only where a named man or place is. His own deeds are no straw."""
+    fresh = [c for c in p.ledger if c.predicate in STRAWS and c.value and c.doer != p.id and (c.when, c.lap) >= floor]
+    here = containing_rung_of(p)
+    if not fresh or here is None:
+        return ()
+    town = settlement_at(w, here)
+
+    def town_of(x):
+        return settlement_at(w, containing_rung_of(w.persons[x])) if x in w.persons else settlement_at(w, x) if x in w.rungs else None
+    out: list = []
+    officers = officers_named(p, {_goals.org_faction("seat", s) for s in w.offices} - {None})
+    for lord, old in _old_matters(w, p, here, floor).items():
+        faction = faction_holding(w, lord)
+        theirs = {_goals.org_faction("seat", s) for s in w.offices if lord in holders_named(p.ledger, s) or believed_holder(p, s) == lord}
+        hands = {lord, *(h for h, of in officers.items() if of & theirs)}
+        done = {c.id for h in hands for c in attributed_deeds(p.ledger, h)}
+
+        def touches(c) -> bool:
+            how = STRAWS[c.predicate]
+            if "lord" in how and c.subject == lord and heard_dead(p.ledger, lord, floor):
+                return True
+            if "hand" in how and c.id in done and c.subject not in hands:
+                return True
+            if "there" in how and town is not None and town_of(c.subject) == town and not ((a := _act_behind(w, c)) is not None and a.actor == c.subject):      # the claim about the one who did it is not about whom it befell
+                return True
+            rec = w.records.get(c.subject) if "neighbour" in how else None
+            if rec is not None and rec.kind == PETITION_RECORD_KIND:
+                other = _petition_town(w, rec)
+                return other not in (None, town) and faction is not None and holder_faction_of(w, other) == faction
+            return False
+        hit = max((c for c in fresh if c.id != old and touches(c)), key=lambda c: (c.when, c.lap, c.id), default=None)
+        if hit is not None:
+            out.append((lord, hit.id, old))
+    return tuple(out)
+
+
+def _still_stands(w: World, rid: str) -> bool:
+    """IS THERE STILL A MATTER TO RAISE AGAIN IN THE PETITION `rid` (v19 STRAWS): not closed (`plea_closed`, which a dead lord's silence does not ask), and a man a pardon was asked for is still held."""
+    if plea_closed(w, rid):
+        return False
+    said = w.records[rid].subject_matter
+    man = w.persons.get(_petition_terms(said))
+    return "pardon" not in (said.get("asks") or ()) or man is not None and _detention_seat(man) is not None
 
 
 def unrest_governors(w: World, p: Person) -> tuple:
@@ -11082,7 +11241,10 @@ def open_asks(w: World, p: Person) -> tuple:
         for ask_id in (*no, *(w.records[rid].subject_matter.get("asks") or ())):
             if ask_id not in got.get(rid, ()):
                 acts_of = next((a.acts for a in asks() if a.id == ask_id), ())
-                seat = next((x for x in (granting_seat(w, p.id, v, filer, terms, rid) for v in acts_of) if x), "")
+                if "pardon" in acts_of:      # v19 STRAWS: the custody seat of his that holds the man, not any seat of his that judges
+                    seat = next((t.object for t in w.persons[terms].tenures if t.live and t.kind in RESTRAINT_KINDS and any(h.object == t.object for h in w.seat_holds(p.id))), "") if terms in w.persons else ""
+                else:
+                    seat = next((x for x in (granting_seat(w, p.id, v, filer, terms, rid) for v in acts_of) if x), "")
                 targets = ()      # what an ask's act may be aimed at: the ground a march would open, the armies a discharge would send home
                 if "march" in acts_of and ground in w.rungs:
                     targets = tuple(r for r in ancestry(w, ground) if w.rungs[r].kind in (HUNGER_KIND, "territory"))
@@ -11331,10 +11493,15 @@ _TAKEN_WORDS = (VERB_TABLE["arrest"].emits[0], "person.captured", "person.taken"
 _TAKING_VERBS = {VERB_TABLE["arrest"].emits[0]: "arrest", "person.captured": "capture"}
 
 
+def _detention_seat(held: Person) -> Optional[str]:
+    """THE SEAT `held` IS DETAINED ON (the object of their live `detain`), or `None`: they are not in custody."""
+    return next((t.object for t in held.tenures if t.kind == DETAIN_KIND and t.live), None)
+
+
 def _heard_taken(w: World, p: Person, who: str, since: tuple = (0, 0)) -> Optional[tuple]:
     """`(the taker he saw do it, or None,)` where `p` holds word, seen or told, that `who` was taken at `since` or after, and `who` is still held; else `None`. A man let go is held by no edge."""
     held = w.persons.get(who)
-    if held is None or not any(t.kind == DETAIN_KIND and t.live for t in held.tenures):
+    if held is None or _detention_seat(held) is None:
         return None
     words = [(c, _act_behind(w, c)) for c in p.ledger if c.subject == who and c.predicate in _TAKEN_WORDS and (c.when, c.lap) >= since]
     words = [(c, a) for c, a in words if a is None or a.actor != who]      # an arrest is claimed about the officer too: that one took, and was not taken
@@ -11410,6 +11577,55 @@ def _card_secret_of_ours(w, p, k):
     return out
 
 
+def _cares_for(w: World, p: Person, who: str) -> bool:
+    """IS `who` ONE `p` IS TIED TO, BY BLOOD OR A CLOSE BOND, AND THINKS WELL OF (v19 STRAWS, the friend)? His own ties and regard."""
+    return who in w.persons and _ties(w, p).get(who) in ("kin", "friend") and regard(p, who, w.fixtures) > 0
+
+
+def pleads_for(w: World, p: Person, man: str) -> bool:
+    """WOULD A PETITION OF `p`'S ABOUT `man` BE A FRIEND'S PLEA (v19 STRAWS): he cares for him (`_cares_for`) and he is held."""
+    return _cares_for(w, p, man) and _detention_seat(w.persons[man]) is not None
+
+
+def _pardon_to_ask(w: World, p: Person, man: str) -> tuple:
+    """THE CLASSED IDS OF A PLEA FOR `man`'S PARDON (v19 STRAWS): the man as the matter and, as the one asked, whoever `p` believes holds the seat he is held on, if that one can free him. `()` where `p` does not care
+    for him, holds no word of the taking, believes nobody holds the seat, or has a plea on him already standing."""
+    if not _cares_for(w, p, man) or _heard_taken(w, p, man) is None:
+        return ()
+    seat = _detention_seat(w.persons[man])
+    holder = believed_holder(p, seat) or next(iter(holders_named(p.ledger, seat)), None)
+    if (holder is None or holder == p.id or holder not in w.persons or man not in restrained_on_seats(w, w.persons[holder])      # asked only of one who can free him
+            or not unfiled_matters(w, p, (man,), holder)):
+        return ()
+    return ((man, COMPLAINT_CLASS), (holder, GOVERNOR_CLASS))
+
+
+def _card_friend(w, p, k):
+    """ONE HE IS TIED TO AND THINKS WELL OF has been taken, wounded by a named hand, or spoken against to him (in a way he counts against the deed) this season or last. He may plead for him, speak where
+    a case of his is listed, go to him or tell of it; staying out is silence. [ASSUMPTION; medium; Jordan to correct: "wronged" is a wound or a taking; revert: delete the row and this reader.]"""
+    out, recent, axes = [], [c for c in p.ledger if c.when >= w.tick - 1], None
+    listed = {m for _c, ms in _docketed_in_ledger(w, p) for m in ms}
+    for man, tie in k["ties"].items():
+        if not _cares_for(w, p, man):
+            continue
+        taken = _heard_taken(w, p, man, (w.tick - 1, 0)) is not None
+        hands = [d for c, d in _named_deeds(recent, {"kinds": ["body.changed"]}, p.id) if c.subject == man and d != man and d in w.persons]
+        ill = False
+        for c in recent:
+            if c.subject == man and c.chain and c.value and c.predicate not in PAIRED_KINDS:
+                axes = projected_axes(p) if axes is None else axes
+                ill = ill or deed_valence(axes, c) < 0
+        if not (taken or hands or ill):
+            continue
+        where = whereabouts_named(w, p, (man,))
+        classed = (_pardon_to_ask(w, p, man)
+                   + tuple((h, COMPLAINT_CLASS) for h in unfiled_matters(w, p, tuple(hands[-1:])))
+                   + tuple((r, HAVEN_CLASS) for r in where if w.rungs[r].kind not in ARRIVAL_ONLY_KINDS)
+                   + (((man, MATTER_CLASS),) if man in listed else ()))
+        out.append((tie, (man, *where), classed))
+    return out
+
+
 def _card_kin_held(w, p, k):
     """Kin, or one he is tied to, whom he saw or heard taken, still held, by a man he is against. The captor is the one he saw do it; where they are, the word he holds."""
     out, mine = [], faction_holding(w, p.id)
@@ -11419,7 +11635,7 @@ def _card_kin_held(w, p, k):
         word = _heard_taken(w, p, man)
         if word is None:
             continue
-        seat = next(t.object for t in w.persons[man].tenures if t.kind == DETAIN_KIND and t.live)
+        seat = _detention_seat(w.persons[man])
         captor = word[0] or believed_holder(p, seat)         # told of it, and not shown the hand: whoever he believes sits where the man is held
         if captor is None or captor == p.id or captor not in w.persons:
             continue
@@ -11428,7 +11644,7 @@ def _card_kin_held(w, p, k):
             continue
         where = whereabouts_named(w, p, (man,))
         out.append((tie, (man, *where),
-                    (((captor, COMPLAINT_CLASS),) if unfiled_matters(w, p, (captor,)) else ()) + tuple((r, HAVEN_CLASS) for r in where if w.rungs[r].kind not in ARRIVAL_ONLY_KINDS)))
+                    _pardon_to_ask(w, p, man) + (((captor, COMPLAINT_CLASS),) if unfiled_matters(w, p, (captor,)) else ()) + tuple((r, HAVEN_CLASS) for r in where if w.rungs[r].kind not in ARRIVAL_ONLY_KINDS)))
     return out
 
 
@@ -11498,7 +11714,7 @@ def _card_last_order(w, p, k):
 
 #: One reader for each private card, in the order that breaks a tie of ties. A card with no `occasion_answers` row is not asked.
 _PRIVATE_CARDS = (("two_oaths", _card_two_oaths), ("ordered_against", _card_ordered_against), ("secret_of_ours", _card_secret_of_ours),
-                  ("kin_held", _card_kin_held), ("two_offers", _card_two_offers), ("plot_asked", _card_plot_asked),
+                  ("kin_held", _card_kin_held), ("friend", _card_friend), ("two_offers", _card_two_offers), ("plot_asked", _card_plot_asked),
                   ("plot_heard", _card_plot_heard), ("word_due", _card_word_due), ("last_order", _card_last_order))
 
 
@@ -11531,7 +11747,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
-    "complaint", "governor", "supplanted", "petition_held", "petition_refused", "plea_about", "plea_ask", "terms_held", "terms_to_hand", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
+    "complaint", "governor", "supplanted", "petition_held", "petition_refused", "plea_about", "plea_ask", "pardon_at", "terms_held", "terms_to_hand", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "carried", "ripe",
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
@@ -11551,6 +11767,8 @@ OCCASION_TERMS = (
     "suit",                                        # v19 COURT: a matter he brought, or that is about him, at a court of this stretch (`suits_before`)
     "breach", "due", "errand_at", "case_at", "mend_at",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     *(name for name, _read in _PRIVATE_CARDS),      # v19 PRIVATE CARDS (`private_card`)
+    "spoken_of", "spoken_answer",                  # v19 STRAWS: the teller of talk against him (`talked_of`)
+    "last_straw",                                  # v19 STRAWS: a lord or town he already holds something against, after fresh word touching it (`strawed`)
     "siege")                                       # a besieged town he may think of surrendering (`towns_to_yield`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
@@ -11972,6 +12190,27 @@ def asked_questions(w: World, p: Person) -> tuple:
     return out, superseded | {q.about for q in out}
 
 
+def talked_of(w: World, p: Person, floor: tuple) -> tuple:
+    """WHO HAS TOLD `p` OF HIMSELF IN A WAY HE COUNTS AGAINST THE TELLER (v19 STRAWS, "spoken of"), each once: the teller (`Claim.chain[-1]`) of each claim about him that landed
+    since `floor`, of a deed of his own that he leans against (`person_q.deed_valence` over his projected pursuits). Praise, a denial (a falsy value), a paired deed (there he is the
+    one it befell) and a claim nobody told him name nobody. His own ledger; the store is asked only whether the teller is living. `()` for a cohort.
+    [ASSUMPTION; medium; Jordan to correct: "counts against" is how HE leans on the deed, and only fresh talk prompts; revert: drop the term, both `OCCASION_TERMS` names and rows.]"""
+    if p.is_cohort:
+        return ()
+    axes = None
+    out: list = []
+    for c in p.ledger:
+        if c.subject != p.id or not c.chain or (c.when, c.lap) < floor or not c.value:
+            continue
+        teller = c.chain[-1]
+        if teller == p.id or teller not in w.persons:
+            continue
+        axes = projected_axes(p) if axes is None else axes
+        if deed_valence(axes, c) < 0:
+            out.append(teller)
+    return tuple(dict.fromkeys(out))
+
+
 def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Question]:
     """§F1's `q` producer -- TWO sources, resolver-side, at the DELIBERATE barrier, plus the
     STANDING OCCASIONS stamped onto the first question as classed referents (`_stamped`, below the
@@ -12305,6 +12544,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         if not out:
             out.append(Question(f"q:need:{card[1][0]}", "need", (), card[1][0]))
         out[0] = replace(out[0], card=card[1])
+    talkers = talked_of(w, p, floor)      # v19 STRAWS: read once: two terms and `Accusable`
+    straws = strawed(w, p, floor)
     terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
@@ -12369,7 +12610,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              # APPENDED LAST: THE BESIEGED TOWNS HE MAY THINK OF SURRENDERING (`towns_to_yield`), as `Rung` -- the occasion `siege`, which `surrender` alone answers (`narrows: true`).
              ("siege", towns_to_yield(w, p)), ("demanded", tuple(demands_on(w, p))),
              # v19 MOTION: A CARRIED MOTION HE MAY ACT ON (`motions_to_act_on`), as `Person` and `Office` -- the occasion `carried`, which `revoke` answers.
-             ("carried", motions_to_act_on(w, p, told)))
+             ("carried", motions_to_act_on(w, p, told)),
+             # v19 STRAWS, SPOKEN OF: THE TELLER OF TALK AGAINST HIM (`talked_of`), as `Person` -- `interview` forms on him. Two names, one row per slot: `spoken_of` is the answer
+             # whose SUBJECT is the teller, `spoken_answer` the telling addressed `to` him.
+             ("spoken_of", talkers), ("spoken_answer", talkers))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
@@ -12397,6 +12641,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # B27.30 ([ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE MEN HE HOLDS A DISPUTE WITH, BESIDE HIM OR NOT (`accusables_held`), as `Accusable` --
     # `open_case` forms on them, a case being opened from afar. Empty for a man who holds no dispute, and then the output is byte-identical.
     held_terms.append(("accusable", tuple((d, ACCUSABLE_CLASS) for d in within_reach(w, p, accused))))
+    held_terms.append(("spoken_of", tuple((x, ACCUSABLE_CLASS) for x in within_reach(w, p, talkers))))     # v19 STRAWS: a seat that can hear the teller may open a case
     # B12c.06 (`14_VERBS_MATERIAL_A` §6; [ASSUMPTION; medium; Jordan to correct; revert: move `wounded_with` back into the `added` splice and `tend`'s `referent_class` to `Person`]): AND THE WOUNDED HE
     # MAY TEND (`wounded_with`: himself below his ceiling, and those beside him he BELIEVES hurt), as `Wounded` -- no collection, `Disputant`'s shape; `tend` alone declares it, so the
     # other `Person`-classed rows no longer form on a man only because he is hurt. Empty for a whole man who holds no belief of a wound beside him, and then the output is byte-identical.
@@ -12471,7 +12716,14 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     lost, wrongers = towns_lost(w, p), next(ids for n, ids in terms if n == "taker")
     held_terms.append(("fallen", tuple((r, c) for r in lost for c in (FIELD_CLASS, COMPLAINT_CLASS))))
     held_terms.append(("taker", (*((x, ACCUSABLE_CLASS) for x in within_reach(w, p, wrongers)), *((x, c) for x in wrongers for c in (DISPUTANT_CLASS, TARGET_CLASS) if c != TARGET_CLASS or may_plot_against(w, p, x)))))
-    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or supplanted or towns_lost(w, p) or (card and any(cls == COMPLAINT_CLASS for _i, cls in card[2])) else ()))
+    # v19 STRAWS, LAST STRAW: the lord as a matter to petition and a man to plot against, and the town to rise at where `riot` already forms (`riot_place`).
+    place = riot_place(w, p)
+    rising = place if straws else None
+    asked_again = tuple((m, s, o) for _x, s, o in straws if o in w.records and (m := _petition_terms(w.records[o].subject_matter)) in w.rungs and _still_stands(w, o))      # the matter of the unanswered plea, raised again though `unfiled_matters` holds it
+    strawed_at = straws + asked_again + (((rising, *straws[0][1:]),) if rising is not None else ())
+    held_terms.append(("last_straw", (*((x, COMPLAINT_CLASS) for x, _s, _o in straws if x in w.persons), *((x, TARGET_CLASS) for x, _s, _o in straws if x in w.persons and may_plot_against(w, p, x)), *((m, COMPLAINT_CLASS) for m, _s, _o in asked_again),
+                                      *(((rising, RESTIVE_CLASS),) if rising is not None else ()))))
+    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or supplanted or straws or towns_lost(w, p) or (card and any(cls == COMPLAINT_CLASS for _i, cls in card[2])) else ()))
     # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and the `rosters.yaml: class_sourced` roster]): AND THE RUNGS HE HOLDS
     # (`holdings_of`, the one owner: every rung a live `hold` of his names; a man knows his own lands, so no ledger gate), as `Held` -- no collection, `Founder`'s shape;
     # no row declares it, and `decision/options.py::opening_set` offers the unclassed `give` on it, so a holder may give a place he holds. Not `Rung`: every `Rung` row
@@ -12512,10 +12764,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         # alone declares: NOT `Rung`, which `move`, `convene` and `march` declare, so none of them forms on the rung its asker stands on (H-329; close finding, measured at seed 0: 4 of 9 computed `move` on
         # the own rung). `Paper`'s shape: rides a question he already has and never raises one.
         held_terms.append(("here", tuple((r, VANTAGE_CLASS) for r in place_here(w, p, homes))))
-    held_terms.append(("aggrieved", tuple((h, COMPLAINT_CLASS) for h in aggrieved)))      # v14 B51.04, APPENDED LAST
+    paid = {i for i, _s, _o in strawed_at}      # v19 STRAWS: one resentment is paid once, as the straw
+    held_terms.append(("aggrieved", tuple((h, COMPLAINT_CLASS) for h in aggrieved if h not in paid)))      # v14 B51.04, APPENDED LAST
     # v16 B38.84 (B38.51 §2 [ASSUMPTION; medium; Jordan to correct; revert: drop these two lines, `OCCASION_TERMS`' `restive` and `riot`'s row]), APPENDED LAST: THE ONE PLACE HE
     # MAY RISE AT where he is short (`riot_place`), as `Restive` -- `riot` forms on it. No `occasion_answers` row (J-6: a stamp is no lean). Empty for a man not short, and then the output is byte-identical.
-    place = riot_place(w, p)
     held_terms.append(("restive", ((place, RESTIVE_CLASS),) if place is not None else ()))
     # v12 B32.04 (COL_A edit 5 [ASSUMPTION; medium; Jordan to correct; revert: drop this line, the `breach` term and both `OCCASION_TERMS` names]), APPENDED LAST: THE PLACES AN
     # INSTRUMENT HE IS BOUND BY HAS HIM OWE A DEED THIS PERIOD (`dues`), each as the class the performing verb forms on (`_due_class`: `Needy` for a payment, which `transfer`
@@ -12545,8 +12797,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
                            # v19 SENTENCE: THE SEATS OF HIS THAT CAN HEAR EACH MAN HE MAY CHARGE (`within_reach`'s reading, seat by seat), so a case is offered through no other
                            + tuple((ERRAND_SEP.join((d, s.id)), "case_at") for d in dict.fromkeys((*accused, *wrongers)) for s in bench_seats(w, p) if scope_reaches(w, s, ground_of(w, d), d))
                            + tuple((ERRAND_SEP.join(row), "plea_ask") for row in open_asks(w, p))
+                           # v19 STRAWS: and whom a plea for a held man's pardon goes to, the holder of the seat and not the nearest lord
+                           + tuple((ERRAND_SEP.join((card[1][0], i)), "pardon_at") for i, c in (card[2] if card else ()) if c == GOVERNOR_CLASS)
+                           + tuple((ERRAND_SEP.join((m, x)), "pardon_at") for x, _s, o in straws if x in w.persons and o in w.records and pleads_for(w, p, m := _petition_terms(w.records[o].subject_matter)))      # a friend's plea raised again goes to the same holder
                            + (tuple((rid, "mend_at") for rid in sorted(worn_known(w, p))) if errand_rows else ()), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
-        out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
+        out[:1] = [replace(stamped, straws=strawed_at + tuple((o, s, o) for _x, s, o in asked_again)) if strawed_at else stamped]      # the plea's own id too: its refusal is told with the straw      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
     # ARE ABOUT (`leads_named`), as the occasion `lead`, NAMED ONLY: no classed referent is added, so formation is untouched and only the occasion's worth reads it. Rides the question
     # he answers and never raises one (`Paper`'s shape).
