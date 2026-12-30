@@ -1272,9 +1272,6 @@ def proceed(inp: Input, rng, decide: Optional[Callable] = None, deciders: Option
             me = who(inp, _mover(inp, st))
             n0 = rng.n
             v = view(inp, st, me, rng)
-            if inp.opens and me.side == inp.rite.bears and _d(st.cond)[me.id].spoken == 0:        # v19 COURT MENDS: they open with an argument where they have one
-                made = tuple(o for o in v.options if _move(inp, o.move)[0] != "none")
-                v = replace(v, options=made or v.options)
             fn = None if r.close == "exchange" else (deciders or {}).get(me.id, decide)
             ch, frame = _taken(inp, st, v, me, fn(v, me) if fn else policy(inp, v, me))
             st, beat, heard_by = _exchange(inp, st, me, ch, rng, frame)

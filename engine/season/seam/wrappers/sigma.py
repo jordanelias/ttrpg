@@ -2701,13 +2701,6 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
         claimants = [subject]
     elif asked and subject != claimants[0]:
         claimants = claimants[:1]
-    # v19 COURT MENDS: THE ONE WHO BROUGHT A CHARGE ACCUSES IT, AND WHOEVER RULES ONLY RULES. Seated first, the determiner was the accuser and, alone, judged their own side. The accuser is seated
-    # where they stand in that court; away, nobody is seated for them. [ASSUMPTION; medium; Jordan to correct: an absent accuser is not spoken for.]
-    ruling = None
-    if verb == "determine" and not asked and judge is None and subject in w.persons and len(claimants) > 1:
-        bringer = _world_q.bringer_of(w, subject)
-        if bringer not in (None, claimants[0], subject) and _world_q.in_court(w, bringer, _world_q.court_of(w, subject)):
-            ruling, claimants = claimants[0], [bringer, subject]
     fid = claimants[0]
     aid = next((c for c in claimants[1:] if c != fid), None)
     if len(claimants) > 1 and claimants[1] == fid:
@@ -2792,9 +2785,7 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
             _refuse("no_seat", f"{row['id']}: no seat of authority {row['authority']} at {venue}")
         if len(seats) < need:
             _refuse("short_bench", f"{row['id']}: {len(seats)} seat(s) offered for a quorum of {need}")
-    if ruling is not None:      # the one whose ruling this is sits and presides, whoever else the bench offers
-        seats = [ruling, *(x for x in seats if x != ruling)]
-    seated = seats if close == "declared" else seats[:1] if close == "bench" else [] if ruling is None else [ruling]
+    seated = seats if close == "declared" else seats[:1] if close == "bench" else []
     # the room: who is a side and who decides are two cells; one person may hold both
     cells: dict = {}
 
@@ -2841,8 +2832,7 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     dials["reads"] = {g: r["reads"] for g, r in GROUNDS.items()}
     inp = Input(rite=rite, matter=topic if topic is not None else (subject or ""), room=room,
                 grounds=tuple((g, r["reason"], era[g]) for g, r in GROUNDS.items()), dials=MappingProxyType(dials), state=state,
-                frames=tuple(sorted({(c, t) for p in room for c, t, _, _ in p.holds})), first_heard=first_heard, answered_over=answered_over, exhibits=exhibits,
-                opens=verb == "argue")      # to argue is to open with an argument
+                frames=tuple(sorted({(c, t) for p in room for c, t, _, _ in p.holds})), first_heard=first_heard, answered_over=answered_over, exhibits=exhibits)
     return inp, card(inp, row, Arrangement(arr if tilt > 0 else None, tilt, None if tilt <= 0 else other_side(arr_side), tuple(recused)))
 
 
