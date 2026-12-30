@@ -1101,6 +1101,13 @@ ADMIT_ACT = "confer"      # the remit act whose holder names people to posts, an
 LETTER_ANSWER_KEY = "answered"      # v19 JOINING: on a written asking to be taken into a house, what the one written to said where it was not yes
 #: v19 JOINING (decision C4): the id of "someone of the place" an empty seat's filler may raise, `<prefix><seat id>`: held by nobody until a `confer` demands them.
 NEWCOMER_PREFIX = "p_of_"
+#: ED-FA-0126 (Jordan, 30 December: "allow filling a post by a generic placeholder for now"): the id of the STAND-IN who keeps a post nobody of name has, `<prefix><seat id>#<season>`, and the few acts one does.
+STAND_IN_PREFIX = "p_acting_"
+STAND_IN_MOVES = frozenset(roster("stand_in_moves"))
+
+
+def is_stand_in(pid) -> bool:
+    return isinstance(pid, str) and pid.startswith(STAND_IN_PREFIX)
 
 
 def is_event_kind(k) -> bool:

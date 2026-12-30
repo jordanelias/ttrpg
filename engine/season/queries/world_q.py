@@ -44,7 +44,7 @@ from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's 
 from ..data.requires import (SPELL_STEM, 
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
-from ..data.rosters import (FAITH_CREEDS, cohort_sides, MATERIALS, territory_id_of, FALSIFYING_KINDS,
+from ..data.rosters import (is_stand_in, FAITH_CREEDS, cohort_sides, MATERIALS, territory_id_of, FALSIFYING_KINDS,
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
@@ -1712,6 +1712,8 @@ def judging_set(w: World, venue: str, matter: Optional[str] = None) -> list[str]
             continue
         if restrained(w, t.subject, DETAIN_KIND):      # B21.11: a detained holder exercises no seat, `may_determine` asks the same (`_seat_grants`)
             continue
+        if is_stand_in(t.subject) and (elected is not None or str(matter).startswith(MOTION_RECORD)):      # ED-FA-0126: a stand-in chooses nobody and votes on no motion
+            continue
         seats.append(t.subject)
     return seats
 
@@ -2043,7 +2045,7 @@ def demanded_person(w: World, a) -> Optional[str]:
     s = b.get("subject")
     if a.verb == "confer":      # v19 JOINING (C4): or "someone of the place", raised to an empty seat by whoever may fill it
         off, s = w.offices.get(s), b.get("to")
-        if off is None or off.conferral in CONFIRMED_BASES or not (isinstance(s, str) and s.split("#")[0] == f"{NEWCOMER_PREFIX}{off.id}") or hold_force(w, off.id) is not None or not may_fill(w, a.actor, a.via, off):
+        if off is None or off.conferral in CONFIRMED_BASES or not (isinstance(s, str) and s.split("#")[0] == f"{NEWCOMER_PREFIX}{off.id}") or not ((h := hold_force(w, off.id)) is None or is_stand_in(h.subject)) or not may_fill(w, a.actor, a.via, off):
             return None
         if sum(1 for x in w.persons if x.startswith(NEWCOMER_PREFIX)) >= w.fixtures.get("newcomers_max"):      # no room in the cast: nobody is asked for, so the appointer is not held to them
             return None
@@ -3899,7 +3901,7 @@ def admitted_to(w: World, person: str, prop: str, to: Optional[str] = None) -> b
     if not live or person in live:
         return True
     p = w.persons.get(person)
-    if p is None or p.is_cohort:
+    if p is None or p.is_cohort or is_stand_in(person):      # ED-FA-0126: a stand-in swears no house
         return False
     if HEAD_SEAT.get(name) in {t.object for t in p.tenures if t.kind == "hold" and t.live}:      # whoever holds a house's head seat asks nobody to be of it
         return True
@@ -6036,7 +6038,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             return r._replace(shut=True)
         # v19 DEPUTIES: NO TOWN IS OFFERED TO ONE BARRED FROM IT, NOR TO ONE WHO ALREADY SITS AS LORD OF A TOWN. [ASSUMPTION: world-read, as `governors_named` reads what a seat may truly do]
         off = w.offices.get(payload.get("subject")) if verb == "confer" and isinstance(payload, dict) else None
-        if off is not None and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or sits_for_a_rival(w, to, off)      # nor any seat to one barred or sworn to a rival's post
+        if off is not None and (restrained(w, to := payload.get("to"), BAN_KIND, at=off.rung) or sits_for_a_rival(w, to, off) or is_stand_in(to)      # nor any seat to one barred, sworn to a rival's post, or standing in
                                 or (lord_seat(w, off) and to != p.id and holds_a_town(w, to))):      # one may always take their own town back
             return r._replace(shut=True)
         sworn = w.offices.get(payload.get("subject")) if verb == "oblige" and isinstance(payload, dict) else None

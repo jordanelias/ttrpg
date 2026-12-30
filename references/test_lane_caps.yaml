@@ -126,6 +126,10 @@ lanes:
         added: 1
         behaviour: >-
           no post is given to one holding a rival house's, and a lord swears to nobody their own seat stands over (`tests/test_v19_joining.py`)
+      - batch: v19 STAND-INS (ED-FA-0126, 2026-12-30)
+        added: 1
+        behaviour: >-
+          a post empty a whole season is held by a stand-in of the place, who is seated over without a right to unseat and then leaves play (`tests/test_v19_joining.py`)
       - batch: a store is sent from the seat (2026-12-28)
         added: 1
         behaviour: >-

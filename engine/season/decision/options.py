@@ -38,7 +38,8 @@ from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
     NEED_PREDICATE, SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
-from ..data.rosters import (COHORT_PREFIX, 
+from ..data.rosters import (
+    STAND_IN_MOVES, is_stand_in,COHORT_PREFIX, 
     AUTHORITY_BY_FACTION, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS, HEAD_SEAT, NEWCOMER_PREFIX, PERSON_DEMANDED,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
@@ -336,8 +337,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         elif name == "mend_at":
             worn.add(stamp)
     errand_men = {man for man, _ in errand_at}
+    stand_in = is_stand_in(p.id)      # ED-FA-0126: the post's ordinary work and nothing else
     for verb, row in sorted(VERB_TABLE.items()):
-        if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
+        if verb in withheld or (cohort_only and verb not in COHORT_MOVES) or (stand_in and verb not in STAND_IN_MOVES):
             continue
         # v11 CR-27 (M9 taken (a), `rosters.yaml: lie_verbs`): A ROW THAT SAYS A FALSE VALUE IS FORMED ONLY WHILE
         # `Fixtures lie_offered` is True, and the gate is HERE, in formation, not in `loop/driver.py::

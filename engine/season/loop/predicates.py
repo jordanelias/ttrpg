@@ -17,7 +17,7 @@ from typing import NamedTuple, Optional
 
 from ..data.requires import binding_from_act
 from ..data.verbs import DISPOSAL_EVENTS
-from ..data.rosters import (BINDS_BASES, FOUNDED_CONFERRAL, FOUNDED_REVOCATION, FOUNDER_KEEPS, RELEASABLE_KINDS,
+from ..data.rosters import (is_stand_in, BINDS_BASES, FOUNDED_CONFERRAL, FOUNDED_REVOCATION, FOUNDER_KEEPS, RELEASABLE_KINDS,
                             RUNG_KINDS, is_season_count)
 from ..data.days import FIRST_DAY, due_day
 from ..queries import world_q
@@ -173,6 +173,8 @@ def _req_confer(w: "World", a: "Act") -> Answer:
     if conferee not in w.persons:
         return _refuse_at("conferee", f"{a.actor} to {conferee!r}",
                           "a confer on a conferee who is no living person the world holds")
+    if is_stand_in(conferee):
+        return _refuse_at("conferee", f"{a.actor} to {conferee!r}", "a confer on a stand-in, who stands for nothing else")
     if not may_sit(w, conferee):           # B21.60: a seat is held by an individual -- the gate's own `may_sit`, asked early
         return _refuse_at("conferee", f"{a.actor} to {conferee!r}", "a confer on a conferee who is a cohort, not an individual")
     if restrained(w, conferee, BAN_KIND, at=off.rung):
@@ -225,7 +227,7 @@ def _req_confer(w: "World", a: "Act") -> Answer:
             return _refuse_at("held", f"{a.actor} displacing {holder!r} on {obj!r}",
                               "a confer displacing a holder who carries a live commit")
     # G3: displacing the holder CLOSES HIS EDGE -- T-o, through the seat exercised.
-    others = [h for h in holders if h != a.actor]
+    others = [h for h in holders if h != a.actor and not is_stand_in(h)]      # ED-FA-0126: a stand-in gives way to whoever is appointed
     if others and not may_revoke(w, a.actor, a.via, off):
         return _refuse_at("displacement", f"{a.actor} via {a.via!r} displacing {others[0]!r} on {obj!r}",
                           "a confer displacing a holder the seat exercised has no revocation authority over")

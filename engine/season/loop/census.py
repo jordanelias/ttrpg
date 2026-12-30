@@ -19,7 +19,10 @@ from typing import Optional
 
 from ..data import cast
 from ..data.matrix import Step
-from ..data.rosters import NEWCOMER_PREFIX
+from ..data.rosters import NEWCOMER_PREFIX, HEAD_SEAT, REGENT_FOR, STAND_IN_PREFIX, is_stand_in
+from ..data.geography import place_names
+from ..state.gate import CLAIM, CONFERRAL, filled_by
+from ..state.ids import H, ROOT
 from ..queries import world_q
 from ..state.attribution import causing_act
 from ..state.carriers import Person, Rung, Tenure, generated_attributes
@@ -129,7 +132,45 @@ def census(self, token: Token) -> None:
                 lambda pid=pid, at=at, raiser=raiser: _individuate(w, pid, at, raiser),
                 record_kind="Person", fieldname="exists", driver="Event",
                 emits="person.individuated", subject=pid, causes=[e.id])
+    _keep_posts(w, token)
     TRACE.step("CENSUS", "leave")
+
+
+def kept_by_a_stand_in(off) -> bool:
+    """ED-FA-0126: IS `off` A POST A STAND-IN KEEPS WHEN NOBODY OF NAME HAS IT: one with work to it, on ground, filled by being given. Not the great seats (a throne or duchy is claimed; a house's
+    head is the house's own to choose), not a regency, and not a title with no work. [ASSUMPTION; medium; Jordan to correct]"""
+    return (bool(off.remit_acts) and off.rung is not None and off.id not in HEAD_SEAT.values() and off.id not in REGENT_FOR
+            and CONFERRAL in filled_by(off) and CLAIM not in filled_by(off))
+
+
+def stand_in_for(w, off, at: str) -> tuple:
+    """`(person id, what they are called)` of a stand-in for `off` from `at`: named by the post and nothing else."""
+    place = place_names().get(off.rung, "")
+    return f"{STAND_IN_PREFIX}{off.id}#{w.tick}", f"the acting {off.post}" + (f" of {place}" if place else "")
+
+
+def _keep_posts(w, token: Token) -> None:
+    """ED-FA-0126: A POST THAT HAS STOOD EMPTY A SEASON IS KEPT BY SOMEBODY OF ITS PLACE, and one who has given way (their post given to another) leaves play. A stand-in's hold
+    opens in the write that brings them in and reports no `tenure.opened`, so whoever may fill the post goes on believing it empty and looking for somebody."""
+    holding = {t.subject for t in w.tenures if t.kind == "hold" and t.live}
+    for pid in [p for p in w.persons if is_stand_in(p) and p not in holding]:
+        w.write("exists", token, lambda pid=pid: w.remove_person(pid), record_kind="Person", fieldname="exists",
+                driver="Event", emits="tenure.closed", subject=pid, causes=[ROOT])
+    taken = {t.object for t in w.tenures if t.kind == "hold" and (t.live or t.until == w.tick)}
+    for oid, off in sorted(w.offices.items()):
+        if oid in taken or not kept_by_a_stand_in(off):
+            continue
+        at = _seat_home(w, oid, None)
+        if at not in w.rungs or not rung_kind_ascends("person", w.rungs[at].kind):
+            continue
+        pid, name = stand_in_for(w, off, at)
+
+        def come(pid=pid, name=name, at=at, oid=oid):
+            _individuate(w, pid, at)
+            w.persons[pid].name = name
+            w.add_tenure(Tenure(H(w.world_seed, w.tick, pid, f"hold:{oid}"), pid, oid, "hold", w.tick))
+        w.write("exists", token, come, record_kind="Person", fieldname="exists", driver="Event",
+                emits="person.individuated", subject=pid, causes=[ROOT])
 
 
 def _seat_home(w, seat: str, asked_at: Optional[str]) -> Optional[str]:

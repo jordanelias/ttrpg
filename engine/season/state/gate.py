@@ -29,7 +29,7 @@ from ..data.arrangements import ARRANGEMENTS, kinds_of
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import PLOT_PREDICATE
-from ..data.rosters import (ADMIT_ACT,
+from ..data.rosters import (is_stand_in, ADMIT_ACT,
     AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
     ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
@@ -1929,6 +1929,12 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
             and not any(o is not t and o.kind == "contain" and o.subject == t.subject and o.live
                         for o in w.tenures)):
         return FOUNDING
+    # ED-FA-0126: A STAND-IN'S POST. It opens with them (the same licence as their `contain`: the birth), and anyone who may give the post ends it, asking no right to unseat.
+    if t.kind == "hold" and is_stand_in(t.subject):
+        if opened and t.subject in born and t.object in w.offices:
+            return FOUNDING
+        if closed:
+            return CONFERRAL
     if (closed and actor is None and was.term is not None
             and was.term.matures_at <= w.tick):
         return T_N

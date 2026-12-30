@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+from ..data.rosters import is_stand_in
 from ..boot.realm import build_realm
 from ..data.days import MET, WROTE
 from ..data.matrix import Step, WriteClass
@@ -158,3 +159,38 @@ def test_no_post_crosses_to_a_rivals_man_and_no_oath_goes_downward():
     under = next(w.offices[o] for o in sorted(w.offices) if o.startswith("off_lord_terr_") and w.offices[o].faction == "Varfell")
     assert world_q.stands_over(w, duke, under)
     assert not world_q.stands_over(w, holder(under.id), w.offices["off_duke_varfell"])
+
+
+def test_a_post_empty_a_season_is_kept_by_a_stand_in_who_gives_way():
+    """ED-FA-0126: after a whole empty season a stand-in of the place holds the post; its filler is not told it is filled, seats somebody over them with no right to unseat, and they leave play."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    king = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_king")
+    seat = next(o for o in sorted(w.offices) if o.startswith("off_lord_terr_") and world_q.may_fill(w, king, "off_king", w.offices[o]))
+    w.step = Step.CENSUS
+    for t in w.tenures:
+        if t.kind == "hold" and t.object == seat and t.live:
+            t.until = w.tick
+    w.discard_caches()
+    holds = lambda: [t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == seat]
+    d.census(mint_token(w, WriteClass.MATTER))
+    assert holds() == [], "a post emptied this season was filled at once"
+    w.tick += 1
+    w.step = Step.CENSUS
+    d.census(mint_token(w, WriteClass.MATTER))
+    [standing] = holds()
+    assert is_stand_in(standing) and w.persons[standing].name.startswith("the acting "), w.persons[standing].name
+    assert "tenure.opened" not in [e.kind for e in w.log]      # nobody is told the post is filled
+    named = next(p for p in sorted(world_q.members(w, "fac_valorsmark")) if p != king and not world_q.holds_a_town(w, p) and not w.persons[p].is_cohort
+                 and not world_q.sits_for_a_rival(w, p, w.offices[seat]))
+    w.step, w.frozen = Step.RESOLVE, False
+    for n in range(12):
+        kinds = [e.kind for e in d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=f"give{n}", actor=king, verb="confer", via="off_king", payload={"subject": seat, "to": named})],
+                                           contest_max_depth=w.fixtures.get("contest_max_depth"))]
+        if kinds != ["appointment.resisted"]:
+            break
+        w.step, w.frozen = Step.RESOLVE, False
+    assert holds() == [named], (kinds, holds())
+    w.step = Step.CENSUS
+    d.census(mint_token(w, WriteClass.MATTER))
+    assert standing not in w.persons

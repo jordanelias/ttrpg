@@ -4019,6 +4019,13 @@ rosters:
       [ASSUMPTION; medium; Jordan to correct; revert: delete the roster, the `COHORT_MOVES` loader line and its `_check_resolution_classes` entry; `riot` alone: drop the member with its row.]
     values: [petition, migrate, work, restore, tend, comply, "evade / defy", riot]
 
+  stand_in_moves:
+    source: "ED-FA-0126 (Jordan, 30 December); the coordinator's reading of the post's ordinary work: hear what comes before it, answer petitions, carry out orders."
+    note: >-
+      THE FEW ACTS A STAND-IN DOES (`data/rosters.py::STAND_IN_MOVES`, read by `decision/options.py::_opening_set`): none of them plots, seeks a post, makes war, swears a house or votes.
+      [ASSUMPTION; medium; Jordan to correct]
+    values: [convene, determine, comply, work]
+
   own_title_declines:
     source: >-
       v10 IN-61 (RS-27, B10-09); the person-side own-state decline of `own_stance_declines`' shape (above), one read over: the
