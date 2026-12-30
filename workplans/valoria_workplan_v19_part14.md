@@ -24,6 +24,7 @@ Every card reports its page's own "wrong" lines over three worlds and eight seas
 | HOW A REFUSAL IS ANSWERED | what a lord may do to one who defies: in proportion, a charge or release within a season, a title forfeited, and pulling down only the keep of one who holds a place by force; the dismissed choose to go or to defy | the ARREST session | COURT MENDS |
 | ROLLS | what a person decides is done, not rolled (`ED-IN-0615`): first their own acts and offers, then grants | the ROLLS session | nothing |
 | PERSONAL LINES, then HOUSES | seven people's acts they will not do; then what a house wants weighing on its members' choices, and on whom they resent (`ED-IN-0606`, `ED-IN-0607`) | the characters session | nothing |
+| STAND-INS | a post nobody has filled for a season is kept by somebody generic, who does its ordinary work and gives way to anyone of name (`ED-FA-0126`) | the JOINING session | JOINING |
 
 A demand grounded in what a house wants is added to WAR AND PEACE once HOUSES has landed.
 
