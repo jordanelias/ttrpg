@@ -1,0 +1,172 @@
+# Every strife card in one place, and what stands of the earlier strife documents
+
+## Status: PROPOSED. Part of deliverable B of `00_BRIEF.md`. Design only. Lane WR.
+
+State numbers (A1, B2 …) are those of `30_deck_states.md`. Stages and decks are explained in `31_framework.md`.
+
+---
+
+## 1. The 44 cards
+
+**Home** is the deck a card falls to when nothing says what it is over. **Also** lists the other decks that draw on it. *Changed* marks a caller that
+differs from the plan's (part 8, section 1.1) or the card list's.
+
+| card | home | also | stage | what plays it |
+|---|---|---|---|---|
+| The lean year | A | C | signs | **changed**: at harvest, a town without a year's food in reach (A5). New sentence; it speaks of a province and not the realm |
+| The empty granary | A | | opening | **changed**: hunger begins with over half the need unmet, and no longer after two seasons (A1) |
+| Whose granary is full | A | C | contest | hungry a season with another's full store in reach (A6). Its own card, played by that state; before, a second sentence |
+| Bread at the gate | A | G | contest | **changed**: hungry two seasons and nothing sent (A2) |
+| The hungry province | A | D | contest | **changed**: two towns of a province, or three under one holder (A3) |
+| The realm goes short | A | | contest | **changed**: a sixth of the towns (A4) |
+| The fever town | A | I | opening | **changed**: when the sickness falls (A7) |
+| The fever road | A | | contest | waits for SITES (A8) |
+| The spreading ruin | A | F | opening | waits for TORN GROUND (A9) |
+| The vacant chair | B | D, E, H | opening | a seat empty one season (B2) |
+| Seats unfilled | B | D | contest | more than half a province's seats (B5) |
+| Two claimants | B | D | contest | the second claim (B3) |
+| By blood or by deed | B | | contest | a sentence of *Two claimants* |
+| A child in the chair | B | | opening | a child seated and no regent, one season (B4) |
+| The uneven levy | C | A, G | signs | **changed**: played by the burden itself (C1, C2), and no longer only by its refusal |
+| The dues withheld | C | D | contest | most of a province refusing (C4) |
+| Petitioners at the gate | D | A, C, F, G | contest | **changed**: a town's plea; a named person's only when two or more ask one holder the same (D1, D2) |
+| The officer they want gone | D | G | contest | a sentence of *Petitioners* |
+| The plea of those held lower | G | I | contest | a sentence of *Petitioners* (G3) |
+| The province unheard | D | | contest | most of a province (D3) |
+| The assize | D | F, I | settling | a case waiting two seasons (D4) |
+| The circuit | D | | settling | many such cases |
+| The writ defied | D | C, E, H, I | contest | **changed**: counted by the seat that is refused (D5); a town's refusal of a due (C3) |
+| The charter broken | D | C, G | opening | waits for STRAWS (D6) |
+| The oath given back | D | B, E, H | opening | a seated officer ends an oath upward (D7) |
+| Blood between two houses | D | B | contest | a killing unanswered two seasons (D8) |
+| The failing town, The failing province | D | all | contest | three different troubles, each past its own line (D10) |
+| Under another's banner | E | A | opening | soldiers of another lord in the town one season (E1) |
+| What the garrison did | E | H | contest | waits: E2 |
+| A province held | E | | contest | most of a province (E3) |
+| The town not given up | E | D | opening | a town taken, its former holder living (E4) |
+| The council of war | E | F, H | contest | **changed**: two fields lost by one side in a year (E5) |
+| Terms sought | E | any that has come to war | settling | **changed**: no fighting between them for two seasons (E6) |
+| The prisoners of the war | E | B | settling | a peace, and people still held a season after (E7) |
+| The Church asks for ground | F | D | opening | **changed**: its asking, unanswered a season (F3), and no longer a mark on the Church's influence |
+| The Church takes ground | F | E | contest | **changed**: its taking (F2). From 60 its head may claim and take, as ruled |
+| The disputation | F | I | opening | **changed**: the first event upon a town's division (F1); a law against what it holds makes it deck I's (I1) |
+| The ruling nobody keeps | I | D, F | contest | a law or verdict refused (I2). **Home moved** to the deck that had none |
+| The town in arms | G | A, C, E, I | contest | a town risen (G1) |
+| The town that remembers a death | G | I | contest | a sentence of *The town in arms* |
+| The province in arms | G | | contest | most of a province (G2) |
+| The long muster | H | C | opening | **changed**: two seasons fed short abroad (H1); a season unpaid, when MONEY lands (H2) |
+| The company will not march | H | D, E | contest | waits for ORDERS (H3) |
+
+**New: *The banned*** (home I, opening): three of one town, or of one descent, sentenced by one court in a year; or an officer of the realm under a Church sentence.
+**Borrowed: *The holder is failing***, an office card already on the list, is deck B's *signs*.
+
+The nine decks by home: A 9, B 5, C 2, D 11, E 7, F 3, G 4, H 2, I 1 and the new one.
+**C and H stay at two each on purpose.** They wanted states more than cards. Both now have their own opening, and MONEY brings the rest.
+
+**Where the first placement in the brief was corrected:** *The ruling nobody keeps* moves from D to I. Every other home is as the brief had it. *The uneven levy* opens deck C.
+
+---
+
+## 2. Earlier strife documents, item by item
+
+**Kept** means it stands as written. **Changed** gives the change. **Superseded** means this design (or a later ruling, named) takes its place.
+
+### 2.1 The plan, part 8 (the strife deck) and the cards near it
+
+| item | |
+|---|---|
+| section 0: a tilt adds to a named reason to act, and takes nothing away | **kept**, and narrowed: this design adds no worth at all |
+| section 0: the table of scales (event, story, arc, strife) | kept |
+| 1.1: the one table of troubles | kept; each kind gains its deck, its line and its card |
+| 1.1: "a trouble is a move of the study not yet answered" | kept |
+| 1.1: only hardship, the faiths' division and the Church's reach may open without an act | **changed**: a slow state passing its line, or the same thing repeated at one place, is an event too; the faiths' division waits for the first event upon it; the Church's reach no longer opens anything |
+| 1.1: the line of each kind | **changed** where section 1 above says so; otherwise kept |
+| 1.1: no card for a plot, for foreign pressure, or for an old quarrel | kept |
+| 1.1: "a child on a seat: not set" | superseded by B4 |
+| 1.2: threshold, density, saturation | **changed**: all three are now lines of a state (*stood*, *many*, *many kinds*). Their numbers stand, but for hunger's |
+| 1.2: saturation of the whole realm calls no card | kept |
+| 1.3: 32 cards; a card has no acts, dates, outcome or name | kept; a card gains its stage |
+| 1.4, rules 1 to 8 | kept |
+| TROUBLES, STRIFE DECK, DENSITY | changed; line by line in `33_build_order.md` |
+| CLOSINGS, CHRONICLE | kept |
+| RETELLING | kept; two arms added |
+| ANSWERS | kept. Its three orders (a trouble, one's own want, what was just done to me) are now the other session's to price |
+| 5.1: the written chains, refused | kept |
+| part 4, STRAWS | kept. The first draft's added straw (hearing that others under the same lord have asked or refused) is worth its one line |
+| part 4, GATHERINGS | kept |
+| part 3, RISING | kept. It gives G1, C3 and D1 their states |
+| part 10, CARD COUNT | kept whole |
+| part 10, DISPUTATION | **changed**: one kind still; it opens on an event, and its deck is I where a law forbids what the town holds |
+| part 11, "no new strife card" | already superseded (`ED-WR-0123`) |
+| part 13, order and owners | kept |
+| part 13, REACH | kept. It gains one column: which deck each played card belonged to |
+
+### 2.2 The card list of 28 December
+
+| item | |
+|---|---|
+| the 32 adopted and 12 new strife cards | kept, with the callers of section 1 |
+| *Whose granary is full* and *The uneven levy* as second sentences | **changed**: each is played by a state of its own |
+| the other seven second sentences | kept as sentences |
+| the 15 character and 13 office cards | kept, and now also parts in a deck |
+| one private card at a time, nearest tie first | kept. The tie *lives there* is added, last |
+| "a burden gets a card when somebody refuses it" | superseded for a burden **repeated**; it stands for a single one |
+
+### 2.3 The content paper of 27 December (`04_strife_deck.md`, `slices/strife.md`)
+
+| item | |
+|---|---|
+| "the deck needs no more cards; it needs what the cards are about" | kept as the leading idea: a trouble's *over*, its deck and its reason sentence are that |
+| one pointer on a trouble, to a wrong or a question | **changed**: read from the record, and it points at another trouble or at what the act cited |
+| "nothing opens a later strife from an earlier one" | answered by *over* |
+| someone must be named who put a rising down; the lord must be told | kept; RISING owns both |
+| a penalty left on a town | not taken up. See section 3 |
+
+### 2.4 The strife flows of 4 November (`00_MASTER.md`, `01_STRIFE_KINDS_DRAFT.md`; ratified)
+
+| item | |
+|---|---|
+| R1 to R4, R8 to R12: strife arises from play; people live within it; nothing fixes an outcome | kept |
+| "none of it is triggered" | already superseded (J-4; the called cards) |
+| R5, R6: how many strifes a place holds; no quiet seasons | not read by this design. J-2 already lets a strife lapse |
+| R9: one need not know of a strife to be within it | superseded **for what moves people** (`ED-WR-0124`). It stands for what befalls them |
+| section 4: strands linked by a shared person or place | kept for the instrument that reads the record. A strife here is linked by what an act was prompted by, which is stricter |
+| R13, regimes; the era paragraphs | already superseded (`ED-WR-0117`) |
+| the 40 moves, 16 links, and the list of ending moves | kept as the instrument's reference; never a target |
+| the list of event kinds that open or join a strand | kept, for that instrument only |
+
+### 2.5 The triggers design of 7 December (ratified)
+
+| item | |
+|---|---|
+| J-1 (what law allows), J-2 (lapse), J-3 (offices and seats receive strife), J-5 (gates are context) | kept |
+| J-4 (a weighted sum of held states) | **narrowed**: what is summed is public deeds. Jordan to confirm |
+| J-6 | kept |
+| R-1, R-3, R-4, R-10: a person's own grievance, its bar, its fading, what an act cites | kept; they feed D1 and C3 through the plea |
+| R-15, R-16: the aggrieved gathering | superseded. Built, never fired, deleted at `e42b2df33` (that commit is not in this clone; read from the brief). Not rebuilt: `31_framework.md`, section 10 |
+| R-15b: the lord's defiance | superseded by D5, D1 and G1 in the lord's own cards |
+| R-8, court and strife; R-5 to R-7, R-12 to R-14, R-17 to R-27 | not touched |
+| the permission in Layer 1 for the deleted gathering | should be struck; it has no function (`architecture/holonic_ARCHITECTURE.md`, section 22.4, clause 4) |
+
+### 2.6 The first draft of 30 December (`10_first_draft_branching.md`)
+
+| item | |
+|---|---|
+| "add no mechanism" | overruled by Jordan's rulings |
+| an answer cites the card it answers | kept: it is what makes *over* readable |
+| a reading of what each card can lead to, and did | kept, inside REACH |
+| prisoners of a rising put down, as well as of a war | kept: E7 reads both once RISING lands |
+| the table of what may follow each card | kept as reference. It is not data, and nothing reads it |
+
+---
+
+## 3. What is still missing
+
+| missing | what it costs | what would supply it |
+|---|---|---|
+| soldiers living off the town they sit in | *What the garrison did* cannot be played, and an occupation has length but no insult | nothing plans it |
+| a lasting penalty on a town put down | history's commonest ending leaves no trace, so no later strife can grow from it | a decision of Jordan's: `ED-WR-0123` leaves it open |
+| bondage, caste in law | deck G can tell of rank by birth only | nothing plans it |
+| new kin | after two deaths a house has nobody | nothing plans it |
+| exile kept or broken by neighbours | the natural second card of deck I | ruled in (`ED-WR-0121`), not built |
+| a card for a lord who dismisses officer after officer (D11) | a purge shows only as empty chairs | one sentence, if wanted |

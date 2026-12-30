@@ -31,7 +31,7 @@ file on 30 December. Three worlds show what can move and how often it did here; 
 | Seats at the head of a house or a province fell empty rarely. One holder of a house died: Lisbeth Ehrenwall, Grand Master of the Order, in world 0. Her seat was claimed the same season | Succession is starved of openings. `ED-WR-0125` (more deaths) is aimed at that |
 | In world 0 the Chief Parliamentary Clerk's post stood empty from the second season to the eighth, and nothing told anyone | The slow card of succession had its case, and no card |
 | Auerheim, Königsbrück and Valorsplatz were each levied in two seasons running in world 0, and Himmelenger or a Crown town twice within a year in the other two | "Levied twice in a year" happens, and is uncommon: a good line |
-| Every ban standing at the end came from the seat that had just dismissed the person | A ban is not yet a sign of persecution; section I must not read it as one |
+| Nine bans stood at the end, none from a Church court. Seven came from the King's ducal seat in seasons when it was dismissing officers, for which a ban is the ordinary rule | A ban is not yet a sign of persecution; deck I must not read it as one |
 
 **Two rules that follow, for every deck.**
 
@@ -52,7 +52,7 @@ complaint is more often about *who* (an official, a hoarder) than about the weat
 | A2 | Two seasons hungry, and nothing has been sent | town, crowd | worked out: the hunger, and no grain or grant to the town since it began | stood 2 | *Bread at the gate* | chosen |
 | A3 | Several of one lord's towns are hungry | province, or one holder | worked out: a count | many: 2 towns of a province, or 3 under one holder (guess; measured: hungry towns come in neighbours, as all three of Halvarshelm's did in every world) | *The hungry province* | chosen |
 | A4 | One town in six is hungry | realm | worked out: a count | many: a sixth of the towns (guess; reached in two of three worlds) | *The realm goes short* | chosen. **The game's own "dearth" is left as it is**: it bars an ending of the game, so its line must not be moved to suit a card |
-| A5 | The harvest is in, and this land has not a year's food within reach | province | worked out: a reading exists and only births use it; how many towns it names was not counted | happened, at harvest, for 2 towns of a province (guess) | *The lean year*, with a new sentence and moved from the realm to the province | chosen: the warning before hunger |
+| A5 | The harvest is in, and this land has not a year's food within reach | province | worked out: a reading exists and only births use it (measured once a world, after the first harvest: five towns, two and one, all in Hafenmark's lands) | happened, at harvest, for any town of the province (guess) | *The lean year*, with a new sentence and moved from the realm to the province | chosen: the warning before hunger |
 | A6 | They starve while the next barn is full | two towns | worked out: hunger, and another holder's store within reach above two seasons' need | stood 1 | *Whose granary is full* | chosen. It makes somebody answerable, which is how hunger becomes a quarrel |
 | A7 | There is fever in the town | town | held: the sickness card that was drawn | happened | *The fever town* | chosen. The planned "two seasons" is dropped: nothing records a sickness as standing |
 | A8 | It went down the road with a guest | two towns | coming: branch `claude/v19-sites` | many: a second town within two seasons | *The fever road* | waits for SITES |
@@ -134,7 +134,7 @@ It ends in writing, or in penalties on the place.
 | D2 | They asked twice and were refused twice | as D1 | worked out | many: 2 in four seasons | the same card, for that reason | chosen as a reason |
 | D3 | Most of the province is unheard | province | a count | many: more than half, and at least 2 | *The province unheard* | chosen |
 | D4 | A case has waited for its day | court | held | stood 2 | *The assize*; where many wait, *The circuit* | chosen |
-| D5 | Nobody does what this seat orders | office | worked out from the refusals on record | many: SEE_D5 | *The writ defied* | chosen, changed: counted by the seat that is refused, not by each refusal |
+| D5 | Nobody does what this seat orders | office | worked out from the refusals on record | many: 3 different people in four seasons (guess; measured over four seasons: two or three seats a world reached it: the King's in all three worlds, and in two of them the ducal seat he also holds, and in two the Confessor's) | *The writ defied* | chosen, changed: counted by the seat that is refused, not by each refusal |
 | D6 | The charter was ended by the one who gave it | town | coming with STRAWS | happened | *The charter broken* | waits for STRAWS. History's strongest single pattern is a grant given and then taken back |
 | D7 | A sworn officer gave back the oath and kept the ground | duchy, province | held | happened | *The oath given back* | chosen |
 | D8 | One house killed one of another's, and nobody has answered | two houses | held | stood 2 | *Blood between two houses* | chosen; thin, with so few kin |
@@ -285,5 +285,4 @@ Grauwald's people since spring." Looked to: the court that sentenced them (pardo
 Chosen and readable now, or with TROUBLES' own work: A 7, B 5, C 3, D 7, E 6, F 2, G 2, H 1, I 1: **34**, beside reasons that only change a card's sentence.
 Waiting on a named card: A 2, B 1, C 2, D 1, E 1, F 1, G 1, H 2, I 2: **13**. New cards: **one**.
 
-**Not checked.** What refuses a crowd that wants to leave (G6). Whether an occupier can levy the town it sits in (E2). How often soldiers abroad go short (H1). How many
-towns lack a year's food at harvest (A5). Every line marked *guess*. The three worlds share one map and one cast, so they differ less than real play will.
+**Not checked.** What refuses a crowd that wants to leave (G6). Whether an occupier can levy the town it sits in (E2). How often soldiers abroad go short (H1). Every line marked *guess*. The three worlds share one map and one cast, so they differ less than real play will.
