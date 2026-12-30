@@ -1177,6 +1177,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
     reached = {(pid, e.id) for pid, e, _c in fan}
     doubled = {(pid, eid) for pid, eid in reached if eid in twin and (pid, twin[eid]) in reached}
     taken_up = {e.id: got for e in {e.id: e for _p, e, _c in fan}.values() if (got := quarrel_heir(w, e))}      # AFTERMATH (v19): read before the parallel map
+    # ORDERS `mend`: WHAT THE GIVER KNOWS IS WORN AT THE PLACE, per order newly read -- `{Record id: (giver, his claims)}`, read here, before the parallel map, since it reads his ledger.
+    mend_news = {rid: (giver, world_q.worn_claims_at(w, w.persons[giver], rec.subject_matter.get("at")))
+                 for held_by in newly_held.values() for rid, (_h, rec) in held_by.items()
+                 if rec.kind == "dispensation" and rec.subject_matter.get("order") == "mend" and (giver := world_q.issuer_of(w, rid)) in w.persons}
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:
@@ -1543,6 +1547,20 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if refracting:
                 dc = _refract(dc, p, channel, gain, fx=cfx)
             _deposit(p, dc, e)
+            # ORDERS `mend`: the man ordered there is told which work is worn, as the giver holds it, with the giver as teller (`mend_news`, above) -- else `restore` is never offered him.
+            giver, worn = mend_news.get(rec.id, (None, ()))
+            if pid != giver and addressed_to(rec.subject_matter, pid):
+                for i, c in enumerate(worn):
+                    chain = tuple(c.chain) + (giver,)
+                    if any(h.subject == c.subject and h.predicate == c.predicate and h.value == c.value and (not h.chain or h.chain[0] == chain[0]) for h in p.ledger):
+                        continue
+                    mc = Claim(H(w.world_seed, w.tick, pid, f"mend:{e.id}:{rec.id}:{i}"), pid, c.subject, c.predicate, c.value, w.tick,
+                               "told_by", c.confidence, "own", e.day, chain=chain, touched=c.touched)
+                    if refracting:
+                        mc = _refract(mc, p, channel, gain, fx=cfx)
+                    if regime:
+                        mc = _credit(w, mc, pid, giver, regime, conf)
+                    _deposit(p, mc, e)
         # v12 B25.05: THE HOLDER OF A NEGLECTED PETITION, WITNESSING ITS FIRST STAGE RIPEN, TAKES `(addressee, petition.ignored, True)` -- a deed of the
         # addressee (`neglected`, above), at this channel's source, so neglect is remembered as a deed is and fades as no stored value does.
         if neglected.get(e.id, (None,))[0] == pid and only is None:

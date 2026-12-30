@@ -297,11 +297,15 @@ def test_the_giver_learns_that_the_order_to_mend_was_carried_out():
     from ..state.carriers import Site
     w, d = _world()
     w.sites["works_d"] = Site("works_d", "Hh", "harbour", condition=40)
+    w.persons[DUKE].ledger.append(Claim("c_worn", DUKE, "works_d", world_q.SITE_WORN_PREDICATE, 40, 0, "firsthand", 100, "own"))      # the giver's news; the man has none
     _resolve(w, d, Act(id="m1", actor=DUKE, verb="dispatch", via=SEAT, payload={"subject": MAN, "dest": "Hh", "deed": "mend"}))
     assert w.records["rec:m1"].subject_matter["order"] == "mend"
     _witnessed(w, d, [e for e in w.log if e.kind == "order.given"])
     _answer(w, d, "comply", "rec:m1")
     d.witness(mint_token(w, WriteClass.INTERIOR), roads_end(w, d))
+    assert [(c.source, c.chain) for c in w.persons[MAN].ledger if c.subject == "works_d" and c.predicate == world_q.SITE_WORN_PREDICATE] == [("told_by", (DUKE,))]
+    offered = _offered(w, MAN, "restore")
+    assert any(c.subject == "works_d" for c in offered), [(c.verb, c.subject) for c in offered]
     w.step, w.frozen = Step.RESOLVE, False          # the work is drawn: planted at Success, this file reads its plumbing
     act = Act(id="m2", actor=MAN, verb="restore", payload={"subject": "works_d", "site": "works_d"})
     out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))

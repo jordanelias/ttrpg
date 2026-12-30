@@ -9551,7 +9551,17 @@ def wounded_with(w: World, p: Person) -> tuple:
 
 
 def _fabric_news_of(w: World, p: Person) -> dict:
-    """`{site: kind}`: the newest claim of a `fabric_news` kind `p` holds about each Site, by `(when, lap, ledger position)`, `wounded_with`'s rule."""
+    """`{site: kind}`: the newest claim of a `fabric_news` kind `p` holds about each Site."""
+    return {sid: c.predicate for sid, c in _fabric_claims_of(w, p).items()}
+
+
+def worn_claims_at(w: World, p: Person, rung: str) -> tuple:
+    """ORDERS `mend`: `p`'s own newest news of each Site at `rung`, where that news is that it was left worse (`fabric_news.lowers`), by site id: what he passes to the man he orders there."""
+    return tuple(c for sid, c in sorted(_fabric_claims_of(w, p).items()) if c.predicate in FABRIC_NEWS["lowers"] and w.sites[sid].rung == rung)
+
+
+def _fabric_claims_of(w: World, p: Person) -> dict:
+    """`{site: claim}`: the newest claim of a `fabric_news` kind `p` holds about each Site, by `(when, lap, ledger position)`, `wounded_with`'s rule."""
     news = FABRIC_NEWS["lowers"] | FABRIC_NEWS["raises"] | FABRIC_NEWS["begun"]
     newest: dict = {}
     for i, c in enumerate(p.ledger):
@@ -9559,8 +9569,8 @@ def _fabric_news_of(w: World, p: Person) -> dict:
             continue
         key = (c.when, c.lap, i)
         if c.subject not in newest or key > newest[c.subject][0]:
-            newest[c.subject] = (key, c.predicate)
-    return {sid: kind for sid, (_key, kind) in newest.items()}
+            newest[c.subject] = (key, c)
+    return {sid: c for sid, (_key, c) in newest.items()}
 
 
 #: WHAT A HOLDER IS TOLD OF A WORN SITE: a `fabric_news.lowers` kind, so `worn_known` and `fabric_known` read it. Its value is the condition it was left at.
