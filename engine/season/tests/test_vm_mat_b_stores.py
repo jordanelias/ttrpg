@@ -134,6 +134,8 @@ def test_a_transfer_takes_the_roads_days_and_arrives_whole_once():
     assert [e.kind for e in _a_season_on(w, d)] == ["transfer.made"]
     assert (_grain(w, S.GRANARY), _grain(w, S.HUNGRY)) == (45, 20)
     assert _a_season_on(w, d) == [] and _grain(w, S.HUNGRY) == 20, "set down once"
+    landed = next(e for e in w.log if e.kind == "transfer.made")
+    assert world_q.causing_act(w, landed).actor == S.STEWARD, "what arrives still names who sent it"
 
 
 def test_an_enemy_holding_a_town_on_the_road_keeps_the_goods(monkeypatch):

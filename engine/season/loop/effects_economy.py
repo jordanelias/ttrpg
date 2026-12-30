@@ -306,23 +306,32 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     return Change(ends + tuple(Subject.edge(t, "term.renewed") for t, _ in renewed), perform)
 
 
-def deliveries(w: "World", now: tuple) -> list:
-    """v19 TRANSFER: `[(the `transfer.sent` Event, its Act, the Change)]` for goods due by `now` (`(season, day)`), oldest first. Nothing is stored for goods on a road: they are a
-    `transfer.sent` Event that no later Event cites. They are held while a wall stands between the two stores or the road is shut, and an enemy holding a town the road goes through keeps
-    them (`world_q.enemy_on_road`, the letters' rule without its draw)."""
-    out, landed = [], {c for _, e in w.log.of_kinds(("transfer.made", "transfer.taken")) for c in e.causes}
+def on_the_road(w: "World") -> list:
+    """v19 TRANSFER: `[(the `transfer.sent` Event, its Act, the day it is due)]` for goods not yet set down, oldest first; the day is `None` while the road is shut. Nothing is stored
+    for goods on a road: they are a `transfer.sent` Event that no later one names as its first cause (a delivery's first cause is the sending, any other act's is the act)."""
+    out, landed = [], {e.causes[0] for _, e in w.log.of_kinds(("transfer.made", "transfer.taken"))}
     for _, sent in w.log.of_kinds(("transfer.sent",)):
         if sent.id in landed:
             continue
         a = world_q.causing_act(w, sent)
+        days = carriage_days(w, _operand(a, "from"), _operand(a, "to"), tick=sent.emitted_at)
+        out.append((sent, a, None if days is None else day_after(w.fixtures, (sent.emitted_at, sent.day or FIRST_DAY), days)))
+    return out
+
+
+def deliveries(w: "World", now: tuple) -> list:
+    """`[(the `transfer.sent` Event, its Act, the Change)]` for goods due by `now` (`(season, day)`). They are held while a wall stands between the two stores or the road is shut; an enemy
+    holding a town the road goes through keeps them (`world_q.enemy_on_road`, the letters' rule without its draw); goods for a place that is gone go back to the store they left."""
+    out = []
+    for sent, a, due in on_the_road(w):
         frm, to, kind, amount = (_operand(a, k) for k in ("from", "to", "kind", "amount"))
-        days = carriage_days(w, frm, to, tick=sent.emitted_at)
-        if days is None or day_after(w.fixtures, (sent.emitted_at, sent.day or FIRST_DAY), days) > now or walls_between(w, frm, to):
+        if due is None or due > now or carriage_days(w, frm, to, tick=sent.emitted_at) is None or walls_between(w, frm, to):
             continue
         path = (world_q.route(w, frm, to) or ((), 0.0))[0][1:-1]
         taker = world_q.enemy_on_road(w, a.actor, path, (a.actor,))
-        end, earns = (next(r for r in path if (h := world_q.governing_hold(w, r)) is not None and h.subject == taker), "transfer.taken") if taker else (to, "transfer.made")
-        out.append((sent, a, Change((Subject.entity("rungs", end, earns),), lambda end=end, kind=kind, amount=amount: _land(w.rungs[end], kind, amount))))
+        end, earns = (next(r for r in path if (h := world_q.governing_hold(w, r)) is not None and h.subject == taker), "transfer.taken") if taker else (to if to in w.rungs else frm, "transfer.made")
+        if end in w.rungs:
+            out.append((sent, a, Change((Subject.entity("rungs", end, earns),), lambda end=end, kind=kind, amount=amount: _land(w.rungs[end], kind, amount))))
     return out
 
 

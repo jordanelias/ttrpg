@@ -27,7 +27,7 @@ from ..trace_log import TRACE
 from .deliberate import id_on_day
 from .effects_shared import set_under_way
 from .effects_migration import arrival, turning_back
-from .effects_economy import deliveries
+from .effects_economy import deliveries, on_the_road
 
 
 
@@ -221,7 +221,8 @@ def due_days(w, first: int, last: int) -> set:
     meets = (day for p in w.persons.values() for day in world_q.gives_way(w, p))                   # the day an army on its road meets an enemy's
     sits = (when[1] for p in w.persons.values() if world_q.held_until(w, p) for _did, when in world_q.courts_of(w, p, (w.tick, first)) if when[0] == w.tick)         # a court calls a man from his long work for its days
     motions = (due_day(d) for d in w.dates.values() if d.get("motion") and d["due_at"] == w.tick)     # v19 MOTION: a motion's day is folded to count it
-    return {day for day in (*(b["day"] for b in w.booked if b["season"] == w.tick), *ends, *meets, *sits, *motions) if first <= day <= last}
+    lands = (due[1] for _sent, _act, due in on_the_road(w) if due is not None and due[0] == w.tick)      # v19 TRANSFER: the day goods are due
+    return {day for day in (*(b["day"] for b in w.booked if b["season"] == w.tick), *ends, *meets, *sits, *motions, *lands) if first <= day <= last}
 
 
 def fall_due(self, token: Token, day: int) -> tuple:
@@ -316,7 +317,7 @@ def arrivals(self, token: Token) -> list[Event]:
             w.discard_caches()
         got = w.write("stores", token, None, record_kind="Rung", fieldname="stores", driver="Act", actor=act.actor, change=change)
         for s, receipt in got:
-            e = Event(H(w.world_seed, w.tick, act.actor, f"{s.earns}:{act.id}"), s.earns, [receipt], [sent.id], w.tick, observed=s.observed)
+            e = Event(H(w.world_seed, w.tick, act.actor, f"{s.earns}:{act.id}"), s.earns, [receipt], [sent.id, act.id], w.tick, observed=s.observed)
             self.act_of[e.id] = act
             out.append(e)
     return out

@@ -755,9 +755,10 @@ entries:
   event.training.fruitless: {canonical: "training came to nothing", category: event_kind, enforce: warn}
   event.training.practised: {canonical: "training practised", category: event_kind, enforce: warn}
   event.town.refused: {canonical: "a town refuses its lord", category: event_kind, enforce: warn}
-  event.transfer.failed: {canonical: "transfer failed", category: event_kind, enforce: warn}
   event.transfer.made: {canonical: "transfer made", category: event_kind, enforce: warn}
   event.transfer.refused: {canonical: "transfer refused", category: event_kind, enforce: warn}
+  event.transfer.sent: {canonical: "goods sent", category: event_kind, enforce: warn}
+  event.transfer.taken: {canonical: "goods taken", category: event_kind, enforce: warn}
   event.travel.blocked: {canonical: "travel blocked", category: event_kind, enforce: warn}
   event.travel.moved: {canonical: "travelled", category: event_kind, enforce: warn}
   event.travel.ordered: {canonical: "travel ordered", category: event_kind, enforce: warn}
