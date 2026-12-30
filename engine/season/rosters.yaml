@@ -509,8 +509,8 @@ rosters:
 
   offered_once:
     source: "v19 WANTS, the coordinator's ruling: an offer already made is not made again to the same person on the same terms unless something changed"
-    note: "The verbs whose paper, once drawn up for a person in a form on given terms, is not offered to them again while the maker holds their claim of it (`decision/options.py::_form_fan`). [ASSUMPTION; Jordan to correct; revert: an empty list.]"
-    values: [covenant]
+    note: "The verbs whose paper, once drawn up for a person in a form on given terms, is not offered to them again while the maker holds their claim of it (`decision/options.py::_form_fan`); and `conspire`, whose invitation, once turned down, is not put to the same person again while the plotter remembers their no (`person_q.turned_down`, ED-IN-0606). [ASSUMPTION; Jordan to correct; revert: an empty list.]"
+    values: [covenant, conspire]
 
   challenge_wrongs:
     source: "v19 DUELS (card; `ED-SC-0106`; the merged-game reading the coordinator gave: challenges resting on a gift, a decree or a house's own victory)"
@@ -5419,11 +5419,11 @@ rosters:
       touched, and the claim about the touched one is nobody's deed of his (`patient: false` for a kind both share, or whose claim is its own doer's). `by` limits a
       row to one verb, where several emit the kind. `weigh`: `harm` the injury rule (the onlooker's tie to the one touched turns the reading, and he himself is
       his own full ally), `kindness` one term added (what the onlooker feels for him), `none` recorded and not weighed. `wrong: false`: nothing was attempted against the one touched (he was yielded to, forgiven, nursed), so it grounds no dispute. A KINDNESS IS WRITTEN BY HAND, BEGINNING WITH
-      A POST GIVEN: no kind already weighed by its victim is one. `duty.declined`, `plot.declined` and every failed work that touches no one have no row.
+      A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row.
       [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]
     values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
              duel.yielded, exchange.declined, forgive.failed, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
-             raze.resisted, field.lost, march.declared, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, siege.pressed, person.captured]
+             raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, siege.pressed, person.captured]
     rows:
       tenure.opened:       {by: confer, doer: actor, touched: to, weigh: kindness}
       body.tended:         {doer: actor, touched: of_subject, weigh: kindness}
@@ -5436,6 +5436,7 @@ rosters:
       duel.yielded:        {doer: yielder, touched: other_party, weigh: none, patient: false, wrong: false}
       tend.failed:         {doer: actor, touched: of_subject, weigh: none, wrong: false}
       exchange.declined:   {doer: actor, touched: to, weigh: none, patient: false, wrong: false}
+      plot.declined:       {doer: actor, touched: to, weigh: none, patient: false, wrong: false}      # ED-IN-0606: the plotter remembers who said no (`offered_once`)
       forgive.failed:      {doer: actor, touched: of_subject, weigh: none, wrong: false}
       stance.moved:        {by: forgive, doer: actor, touched: of_subject, weigh: none, wrong: false}
       watcher.seen:        {doer: actor, touched: of_subject, weigh: none}

@@ -1194,6 +1194,11 @@ def offers_made(p: "Person") -> frozenset:
     return _filed(p.ledger).offers_made
 
 
+def turned_down(p: "Person", kinds) -> frozenset:
+    """WHO `p` REMEMBERS SAYING NO TO THEM: those their own claims of their own doing name as touched by a deed of `kinds` (a verb's `Failure` kinds)."""
+    return frozenset(c.touched for c in p.ledger if c.doer == p.id and c.predicate in kinds and c.touched is not None)
+
+
 def claims_by_id(ledger) -> dict:
     """`{claim id: the claim}` over `ledger`; read and never written."""
     return _filed(ledger).by_id
