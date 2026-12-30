@@ -23,10 +23,10 @@
 # rest), and how much shorter their step; armour is charged by the same function, so a row whose `strength` is under its armour's demand pays for that too. The unit fights with the arm IN HAND, `primary` until an order says `in_hand: secondary`; the change costs a tick. The rows that carry two are
 # `pikes_with_swords`, `archers_with_spears` and `archers_with_swords`. No figure here is a historical one: 1 to 2 kg carried costs a walking man one or two parts in a hundred (`proposals/2026-12-25-unit-roster.md` section 9).
 #
-# CONTENT FOR JORDAN (authored seeds, not decisions of this file): every `mass_kg` is a seed at memory grade but the pike's (2 to 3 kg: Historisches Lexikon der Schweiz, "Langspiess"); every
-# `strength` is the carry demand of the row's own armour (personal combat's `ARMOR_DEMAND`: none 0, light 5/3, medium 10/3, heavy 5) to the hundredth above, so a type carrying only its primary pays
-# nothing and any second weapon costs (the ten rows of light and medium armour read 2 and 4 until 2026-12-25, when nothing read the column; at 4 a pikeman's sword would be free). `armoured_foot` alone is
-# set below its armour's demand. A designer raises it for men who carry a sword for free;
+# CONTENT FOR JORDAN (authored seeds, not decisions of this file): every `mass_kg` is a seed at memory grade but the pike's (2 to 3 kg: Historisches Lexikon der Schweiz, "Langspiess").
+# STRENGTH: every man on foot has one ordinary strength, 1.67 (what light armour demands: personal combat's `ARMOR_DEMAND`, 5/3, to the hundredth above), so heavier armour, a second weapon and a sidearm all cost him.
+# A kind may be stronger only where its description here says picked or trained men, and then by a named amount: none does. Until 2026-12-30 each row's was set to its own armour's demand, so that armour cost nobody
+# anything but the plate foot. Horsemen keep their row's, and `knights_templar` too until Jordan says whether they ride [ASSUMPTION; Jordan to correct: the 1.67; decided by the coordinating session, 2026-12-30].
 # `heavy_cut` and `heavy_blunt` are weight classes more than weapons, and both carry a pole weapon's reach today;
 # knights templar are `mounted: false` with a 75-troop cell and a lance class, which today's tables say and which
 # contradict each other (one visible cell to set); which named weapons of personal combat's roster troops carry
@@ -446,7 +446,7 @@ doctrines:
 #   upkeep                      a column for the party economy; nothing reads it
 troops:
   levy:
-    {skill: 1, discipline: 1, morale: 2, strength: 0, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 1, discipline: 1, morale: 2, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: none, roles: [Support, Reserve, Hold],      # B22.32: Hold, a levy line standing as a line (`presets.ROLE_OF`); the menu was `default_roles`
      training_site: null, min_site_condition: 0.0, upkeep: 0}
   light_infantry:
@@ -454,7 +454,7 @@ troops:
      cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: light, roles: [Skirmish, Flanker],      # Flanker: the one foot with the order that goes round a side at double pace (2026-12-25) [ASSUMPTION; Jordan to correct; revert: `[Skirmish]`]
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   heavy_infantry:
-    {skill: 4, discipline: 4, morale: 5, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 4, discipline: 4, morale: 5, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: voulge, secondary: null, armour: medium, roles: [ShieldWall, Hold, Anvil, Push],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   # cavalry: the pole class is the lance's reach (ruled, ED-MB-0014: "cavalry/knights lance 0.2"); the duel fights with a one-handed sword, for a lance is spent at the shock and a horseman uses his sword in
@@ -476,7 +476,7 @@ troops:
      cell_cap: 100, depth: 2, primary: sling, secondary: null, armour: light, roles: null,
      training_site: archery_range, min_site_condition: 0.0, upkeep: 0}
   artillery:
-    {skill: 2, discipline: 2, morale: 3, strength: 0, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 2, discipline: 2, morale: 3, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: siege, secondary: null, armour: none, roles: null,
      training_site: siege_workshop, min_site_condition: 0.5, upkeep: 0}
   knights_templar:
@@ -484,7 +484,7 @@ troops:
      cell_cap: 75, depth: 2, primary: heavy_blunt, secondary: null, armour: heavy, roles: null,
      training_site: stable, min_site_condition: 0.5, upkeep: 0}
   pike:
-    {skill: 4, discipline: 4, morale: 5, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 4, discipline: 4, morale: 5, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 4, primary: pike, secondary: null, armour: medium, roles: [ShieldWall, Hold, Anvil],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   spearmen:
@@ -505,22 +505,21 @@ troops:
      training_site: stable, min_site_condition: 0.0, upkeep: 0}
   # Two foot of the barracks (2026-12-25; history and its limits: `proposals/2026-12-25-unit-roster.md` section 9). [ASSUMPTION; Jordan to correct: both rows, stats and origins; revert: delete the row]
   # armoured_foot: garrison men of the two Altonian passes in plate bought from Schoenland, drilled to stand and not to fence. Blades, spears and arrows do little to plate; hammers do.
-  # No role of theirs braces (`ShieldWall`, `Anvil`), so shock horse breaks them. They are no stronger than the other foot of the barracks, so the plate itself costs them: the one row whose `strength` is
-  # below its armour's demand (walking in a full harness took a man more than twice the energy: section 9 there). [revert: strength 5, and plate costs nothing]
+  # No role of theirs braces (`ShieldWall`, `Anvil`), so shock horse breaks them. They are no stronger than any other foot, so the plate costs them most of all (walking in a full harness took a man more than twice the energy: section 9 there).
   armoured_foot:
-    {skill: 2, discipline: 4, morale: 4, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 2, discipline: 4, morale: 4, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: heavy, roles: [Hold, Push],
      training_site: barracks, min_site_condition: 0.5, upkeep: 0}
   # hammermen: townsmen and garrison foot given long hammers from the Halvarshelm forges. The hammer fells men in plate or mail whom a blade barely hurts; spears and pikes cut them down.
   hammermen:
-    {skill: 2, discipline: 3, morale: 4, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 2, discipline: 3, morale: 4, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: lucerne_hammer, secondary: null, armour: medium, roles: [Push, Hold],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   # Three kinds that carry a second weapon (Jordan's own examples: 2026-12-25, and "Archers carry arming swords too", 2026-11-12): each is the row it is named for, with another arm carried. They tire faster, rest more slowly and march a shorter
   # step than that row, and gain the second arm: when an order puts it in their hands, and, for a pike, at a struck side without one. [ASSUMPTION; Jordan to correct: the rows; revert: delete the row]
   # pikes_with_swords: the men struck at the side draw swords, where pikes alone leave them a dagger; the front keeps its pikes level.
   pikes_with_swords:
-    {skill: 4, discipline: 4, morale: 5, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 4, discipline: 4, morale: 5, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 4, primary: pike, secondary: light_cut, armour: medium, roles: [ShieldWall, Hold, Anvil],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   # archers_with_spears: archers who can fight foot that reach them. Order: `[enemy_range:3, {in_hand: secondary}]`.
@@ -538,6 +537,6 @@ troops:
   # it from the season) and so no stat preset: `stats_for('infantry')` stays None, as today. No weapon, no armour:
   # `loadout_for('infantry')` stays `(None, None)`.
   infantry:
-    {skill: 4, discipline: 5, morale: null, strength: 0, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 4, discipline: 5, morale: null, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: null, secondary: null, armour: null, roles: [Hold, Push, ShieldWall],
      training_site: null, min_site_condition: 0.0, upkeep: 0}
