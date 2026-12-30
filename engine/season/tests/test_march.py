@@ -1570,7 +1570,9 @@ def test_no_claim_no_estimate():
     other = _march_act("p_npc_013", _TARGET, "off_cardinal_prudence", "b2013o")
     assert sigma.believed_chance(told, told.persons[_BELIEVER], other, ("Won",)) is None          # another's act
     assert sigma.believed_chance(told, told.persons[_BELIEVER], _march_act(_BELIEVER, _TARGET, _SEAT), ()) is None
-    assert _chance(told, ("Won", "Invested")) is None                                               # `march`'s own `Invested` is not the field's band
+    assert _chance(told, ("Won", "Invested")) == _chance(told)                                     # a storm is never `Invested`
+    siege = Act(id="m_siege", actor=_BELIEVER, verb="march", payload={"subject": _TARGET, "posture": "besiege"}, via=_SEAT)
+    assert [sigma.believed_chance(told, told.persons[_BELIEVER], siege, b) for b in (("Invested",), ("Won", "Lost"))] == [1.0, 0.0]
 
 
 def test_an_unchosen_estimate_leaves_the_hash():
