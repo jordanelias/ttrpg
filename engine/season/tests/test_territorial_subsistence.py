@@ -402,13 +402,16 @@ def test_rem52_the_shipped_arm_falls_every_short_cohort_by_step_times_its_shortf
     assert short, "the season recorded no cohort short; the arm has nothing to fall"
     tended = {c.subject for e in w.log if e.kind == "body.tended" for c in e.changes}
     put_down = {c.subject for e in w.log if e.kind == "riot.put_down" for c in e.changes}   # B38.84: a riot put down wounds the cohort beyond the hunger's fall, so its body is not this arm's arithmetic
-    fought = {c.subject for e in w.log if e.kind.startswith("field.") for c in e.changes if c.field == "body" and not (c.delta and c.delta[0][1] == c.delta[1][1])}      # a receipt that shows the body unmoved is a crowd that won unhurt (ED-MB-0167). v17 M.D7: nor is that of a crowd a field wounded (day 29): ninety days leave time to march
+    unsaid = {c.subject for e in w.log if e.kind.startswith("field.") for c in e.changes if c.field == "body" and not c.delta}     # a receipt that names a crowd on the field and not what it lost (the marching guard's): it may have come through unhurt, and does since v19 PROVINCES
+    fought = {c.subject for e in w.log if e.kind.startswith("field.") for c in e.changes if c.field == "body" and c.delta and c.delta[0][1] != c.delta[1][1]}      # a receipt that shows the body unmoved is a crowd that won unhurt (ED-MB-0167). v17 M.D7: nor is that of a crowd a field wounded (day 29): ninety days leave time to march
     checked, fell = 0, 0
     for pid in sorted(short):
         lost = int(SHIPPED_ARM * sum(w._subsistence_shortfall[pid].values()) / w.persons[pid].weight)    # B98.31: `per_head`, divided by the cohort's weight
         body = w.persons[pid].body
         if pid in tended:
             assert body == scale, f"{pid}: tended but at {body}, not whole"
+        elif pid in unsaid - put_down - fought:
+            assert body <= max(0, scale - lost), f"{pid}: fought, and at {body} stands above the hunger's fall"
         elif pid in put_down | fought:
             assert body < max(0, scale - lost), f"{pid}: put down or wounded at {body}, not below the hunger's fall"
         else:
@@ -417,7 +420,7 @@ def test_rem52_the_shipped_arm_falls_every_short_cohort_by_step_times_its_shortf
             fell += 1
         checked += 1
     assert checked == len(short) and fell >= 1, (checked, fell)
-    lowest = min(w.persons[pid].body for pid in cohorts if pid not in put_down and pid not in fought)
+    lowest = min(w.persons[pid].body for pid in cohorts if pid not in put_down | fought | unsaid)
     # the home's falsifier, re-derived at the shipped step: the lowest cohort stands at scale - step * (its want)
     assert lowest == scale - max(int(SHIPPED_ARM * sum(_want(cohorts[pid].weight, w.fixtures).values()) / cohorts[pid].weight) for pid in short), (   # B98.31: `per_head`
         f"the lowest cohort body is {lowest}")
