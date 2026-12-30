@@ -45,6 +45,7 @@ reversible); **[our choice]** (no source, no ruling); or a source S1-S6.
    there. A voter who has heard of it and is not a prisoner answers, in person or by envoy [S6]; one who has not heard, or is held, casts nothing; business
    goes ahead without them [S2 cl. 14]. The King presides; where the King is a party, the highest-ranking member who is not [delegated, ED-FA-0119].
 6. **Only Parliament can:**
+   - recognize a house's claim to a town it took by force and has held for five years [owner ruled, ED-SE-0115, ED-SE-0116];
    - give leave to levy grain on land not one's own, a vassal's included [delegated, ED-WR-0107, ED-WR-0119; S2, S3];
    - give leave to give land away (the engine asks this today, through the same test as the levy);
    - empty a post of the realm, by a count of its voters [S4];
@@ -84,7 +85,7 @@ from the split).
 
 Unseating, built map: the King has no vote; six voters are sworn to him (Duchess, Duke, four officer-lords) and vote against unless he has wronged them; seven
 are free. He falls only if the free turn almost as one or he has wronged his own sworn; then the Church decides. No house always wins and each completes a
-majority, until one house holds more than half the towns: that is conquest showing in Parliament.
+majority, until one house has title to more than half the towns: conquest shows in Parliament only once it is recognized (ED-SE-0115, ED-SE-0116).
 ## 6. The smallest set of code changes (each names its owner in `engine/season/`)
 1. `queries/world_q.py::members_of` and `rosters.yaml: office_bodies.members`: one voter per town, read from the `off_lord_*` posts, falling back to
    `governing_hold` (who holds a place; alone it returns only the three heads). Deleted: the rank rule and its loader `_load_body_members`.

@@ -660,6 +660,16 @@ DEFAULT_FIXTURES = Fixtures(
     # `()` is the control and SHIPS: no card is drawn.
     # [JUSTIFIED: engine/season/hole_register.yaml H-550 -- `site: Fixtures tension_goals`; a drawn world-gen term, injected empty, the cards (`tensions.yaml`) carry the rows]
     tension_goals=(),                 # `H-550`, `()` (control, SHIPPED) / the drawn card's goal rows
+    # WANTS (workplan v19 part 3, the card `### WANTS`): EACH PERSON'S OWN WANT (`data/goals.py::Want`), written in `npcs.yaml` and injected by `build_realm`, as
+    # `tension_goals` is; `()` is the control (nobody holds a want of their own). [ASSUMPTION; Jordan to correct: the rows, per the card]
+    own_wants=(),                     # `H-2421`
+    # WANTS: what already made an aim met when the world was made (`world_q.seed_met`), so it is never "won". Read by the life scenario's ending.
+    # [ASSUMPTION; Jordan to correct: per the card, an aim counts only if it became true in play]
+    met_at_build=frozenset(),
+    # WANTS: WHAT A PERSON'S OWN WANT IS WORTH to an act toward whom or what it is about, on the occasion ladder (`decision/choose.py::want_term`): above the
+    # call of office, below a wrong just done to them. No document gives the number. Swept 0 (control) / 1.5 (SHIPPED) / 4.5.
+    # [ASSUMPTION; Jordan to correct: the card `### WANTS` gives the order alone]
+    want_steps=1.5,                   # `H-2421` # [CALIBRATED-DEBT: H-2421, no document gives the number; Jordan to correct]
     # ⚠ `W8` / `H-11`. #353 §10.4 makes `MatterKind` open and V2 gives the draw's SHAPE -- *from
     # the containing rung's stores, scaled by weight* -- and no weights. Registry row, not literal.
     subsistence_weight=SUBSISTENCE_WEIGHTS,
@@ -1194,7 +1204,7 @@ DEFAULT_FIXTURES = Fixtures(
     # Jordan's ruling of 2026-10-09 (B-E): *"Gains are improvements and therefore ship."* [ASSUMPTION;
     # medium; Jordan to correct; revert: set both back to 0.0 (the control)] -- the ruling ships the
     # gain and names no magnitude. A live gain can move the realm (`teller_weight`'s `relation` reads
-    # regard; seed 0 measured unmoved, H-192). At 0 `regard` reads no ledger and is the stored half exactly. Separate from
+    # regard; seed 0 measured unmoved, H-192). At 0 `regard` weighs no deed. (What a deed HARMED is weighed whole wherever the gain is not 0, ED-IN-0606.) Separate from
     # `regard_gain` (`H-179`): see `regard`'s docstring.
     # [JUSTIFIED: engine/season/hole_register.yaml H-192 -- the judged half's gain; no document gives how much a witnessed deed moves regard, so it is injected and swept 0 / 0.5 / 1.0; shipped live at 0.5 per Jordan's 2026-10-09 ruling]
     judged_gain=0.5,                   # `H-192`, swept 0 (control) / 0.5 (SHIPPED) / 1.0
@@ -2213,6 +2223,22 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; content; Jordan to correct; revert: 0.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2371 -- site: Fixtures unfair_step, graded `assumption`; the card names the price and no weight, so it ships at 1 and is swept 0 / 0.5 / 1 / 2]
     unfair_step=1.0,                  # `H-2371`, swept 0 (control) / 0.5 / 1 (SHIPPED) / 2
+    # v19 MONEY (`loop/money.py`). The coin a town earns, per mille of the units its people eat, the coin a season that keeps a hundred men, the seasons of its armies' keep a ruling house starts with, the
+    # Church's tithe of a town's earnings in proportion to its creed, and the ruling house's share of what is left. Each is the coordinator's trial figure, to be re-run. [ASSUMPTION; Jordan to correct.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2391 -- site: Fixtures coin_per_mille_eaten, graded `assumption`]
+    coin_per_mille_eaten=667,          # `H-2391`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2392 -- site: Fixtures keep_per_hundred, graded `assumption`]
+    keep_per_hundred=1,                # `H-2392`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2393 -- site: Fixtures opening_keep_seasons, graded `assumption`]
+    opening_keep_seasons=2,            # `H-2393`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2394 -- site: Fixtures tithe_per_mille, graded `assumption`]
+    tithe_per_mille=100,               # `H-2394`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2395 -- site: Fixtures lord_share_per_mille, graded `assumption`]
+    lord_share_per_mille=500,          # `H-2395`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2396 -- site: Fixtures unpaid_seasons_to_leave, graded `assumption`]
+    unpaid_seasons_to_leave=2,         # `H-2396`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2397 -- site: Fixtures coin_per_unit_walked, graded `assumption`]
+    coin_per_unit_walked=1,            # `H-2397`
     # B28.06 (S1-D §3, "Exact edits" 3). HOW LONG A SERVED CHALLENGE STANDS OPEN BEFORE IT READS AS DECLINED, in ticks (seasons) after its service (`world_q.served_at`):
     # `loop/effects_information.py::_eff_give` winds the challenge's answer stage that far past its service, `world_q.challenge_declined_by` reads it when MATTER ripens a
     # stage of the challenge's Record, and WITNESS deposits `challenge.declined` to every holder of a claim of it. A whole number of ticks >= 1. [ASSUMPTION -- UNDECIDED (U-4); medium; Jordan to correct; revert: no reader, and an unaccepted challenge stands forever.]

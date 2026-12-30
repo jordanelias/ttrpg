@@ -216,6 +216,13 @@ class Tenure:
         p = self.payload
         return p.get("post") if isinstance(p, dict) else None
 
+    @property
+    def places(self) -> tuple:
+        """THE PLACES THIS EDGE BRINGS HOME TO ITS HOLDER (ED-IN-0606): the quarter and town a `reside` lies in, or the land they `hold` or whose title they hold, and its towns, as they stood when it opened.
+        `World._name_places` is the one writer. It rides on the edge as `seat_rung` does, so a person knows their own town and charge with no `World` (`AX-2`)."""
+        p = self.payload
+        return p.get("places", ()) if isinstance(p, dict) else ()
+
 
 
 
@@ -623,6 +630,7 @@ class Question:
     issuers: tuple = ()      # ED-FA-0059, v19 REGARD: `((writ id, seat id) or (paper or terms, (maker, paper, predicate)), ...)`, the seat that sent each writ he may answer; never hashed
     card: tuple = ()         # v19 PRIVATE CARDS: the ids the person's one private card rests on; a row declaring no class forms on them too, and `attention_key` never reads them; never hashed
     backers: tuple = field(default=(), metadata={"unhashed": True})      # v19 MOTION: who is already in the plot he holds, so none is invited twice
+    straws: tuple = ()       # v19 STRAWS: `((id, straw claim id, older wrong claim or plea id), ...)`, what tipped him and what it was piled on, read by the telling; never hashed
     hearings: tuple = ()     # HEAR/2: `((man, seat id, paper id), ...)`, each man before his bench, a seat of his that may hear him and the paper his matter rests on; never hashed
 
     def referents_for(self, cls: Optional[str]) -> tuple:

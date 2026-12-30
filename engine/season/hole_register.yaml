@@ -9868,6 +9868,90 @@ rows:
     source:    "workplan v17 part 2, SPANS/3"
 
 # block REFUSE
+  - id:        H-2391
+    tier:      1
+    hole:      "HOW MUCH A TOWN EARNS. Coin a town gains, per mille of the units of food its people eat."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.coin_per_mille_eaten` the one home. READER: `engine/season/loop/money.py`"
+    grade:     "assumption"
+    default:   "667 -- SHIPPED, two coins for three units eaten (coordinator, 2026-12-30) [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures coin_per_mille_eaten"
+    sweep:     ['0 (the control: no town earns)', '667 (SHIPPED)', '1000', '3000']
+    unblocks:  "a house that cannot keep its soldiers"
+    source:    "coordinator ruling on v19 MONEY, 2026-12-29"
+    cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
+  - id:        H-2392
+    tier:      1
+    hole:      "WHAT AN ARMY COSTS. Coins a season that keep a hundred men under arms."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.keep_per_hundred` the one home. READER: `engine/season/loop/money.py`"
+    grade:     "assumption"
+    default:   "1 -- SHIPPED [ASSUMPTION; Jordan to correct]: the coordinator's trial figure, to be re-run"
+    site:      "Fixtures keep_per_hundred"
+    sweep:     ['0 (the control: no keep)', '1 (SHIPPED)', '2']
+    unblocks:  "a house that cannot keep its soldiers"
+    source:    "coordinator ruling on v19 MONEY, 2026-12-29"
+    cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
+  - id:        H-2393
+    tier:      1
+    hole:      "WHAT A HOUSE STARTS WITH. Seasons of its armies' keep in a ruling house's purse at the start."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.opening_keep_seasons` the one home. READER: `engine/season/loop/money.py` and `boot/realm.py::build_realm`"
+    grade:     "assumption"
+    default:   "2 -- SHIPPED [ASSUMPTION; Jordan to correct]: the coordinator's trial figure, to be re-run"
+    site:      "Fixtures opening_keep_seasons"
+    sweep:     ['0 (the control)', '2 (SHIPPED)', '4']
+    unblocks:  "a house that cannot keep its soldiers"
+    source:    "coordinator ruling on v19 MONEY, 2026-12-29"
+    cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
+  - id:        H-2394
+    tier:      1
+    hole:      "THE CHURCH'S TITHE, per mille of a town's earnings, in proportion to the townspeople who hold the Church's creed."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.tithe_per_mille` the one home. READER: `engine/season/loop/money.py`"
+    grade:     "assumption"
+    default:   "100 -- SHIPPED [ASSUMPTION; Jordan to correct]: the coordinator's trial figure, to be re-run"
+    site:      "Fixtures tithe_per_mille"
+    sweep:     ['0 (the control)', '50', '100 (SHIPPED)']
+    unblocks:  "a house that cannot keep its soldiers"
+    source:    "coordinator ruling on v19 MONEY, 2026-12-29"
+    cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
+  - id:        H-2395
+    tier:      1
+    hole:      "THE RULING HOUSE'S SHARE, per mille of a town's earnings after the tithe; the town keeps the rest."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.lord_share_per_mille` the one home. READER: `engine/season/loop/money.py`"
+    grade:     "assumption"
+    default:   "500 -- SHIPPED [ASSUMPTION; Jordan to correct]: the coordinator's trial figure, to be re-run"
+    site:      "Fixtures lord_share_per_mille"
+    sweep:     ['0 (the control)', '250', '500 (SHIPPED)']
+    unblocks:  "a house that cannot keep its soldiers"
+    source:    "coordinator ruling on v19 MONEY, 2026-12-29"
+    cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
+  - id:        H-2396
+    tier:      1
+    hole:      "HOW LONG AN UNPAID MAN STAYS. Seasons running a unit goes unpaid before its men go home."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.unpaid_seasons_to_leave` the one home. READER: `engine/season/queries/world_q.py::_unpaid_gone`"
+    grade:     "assumption"
+    default:   "2 -- SHIPPED [ASSUMPTION; Jordan to correct]: the coordinator's ruling"
+    site:      "Fixtures unpaid_seasons_to_leave"
+    sweep:     ['1', '2 (SHIPPED)', '3']
+    unblocks:  "a house that cannot keep its soldiers"
+    source:    "coordinator ruling on v19 MONEY, 2026-12-29"
+    cite:      "`engine/season/tests/test_money.py`"
+  - id:        H-2397
+    tier:      1
+    hole:      "THE FLAT PRICE OF WALKED FOOD. Coin a town pays for a unit of food that came to it from another place."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.coin_per_unit_walked` the one home. READER: `engine/season/loop/money.py`"
+    grade:     "assumption"
+    default:   "1 -- SHIPPED [ASSUMPTION; Jordan to correct]: the coordinator's ruling"
+    site:      "Fixtures coin_per_unit_walked"
+    sweep:     ['0 (the control)', '1 (SHIPPED)', '2']
+    unblocks:  "a house that cannot keep its soldiers"
+    source:    "coordinator ruling on v19 MONEY, 2026-12-29"
+    cite:      "`engine/season/tests/test_money.py`"
   - id:        H-2371
     tier:      1
     hole:      "HOW MUCH AN UNFAIR ASK WEIGHS AGAINST A BARGAIN (v17 REFUSE/4). `Fixtures.unfair_step`, the obstacle one whole unit of unfairness is worth in the term `unfair`: the share of what the trader asks that his goods do not pay for at the other place's own prices. The card says the price decides how hard the other holder is to persuade and names no weight."
@@ -9929,6 +10013,18 @@ rows:
     unblocks:  "a family acting for one of its own who is held"
     cite:      "`engine/season/tests/test_letters.py` runs the three shipped kinds; the other arms have not been run"
     source:    "workplan v19 part 13, PRIVATE CARDS"
+  - id:        H-2421
+    tier:      1
+    hole:      "WHOM OR WHAT EACH PERSON'S OWN WANT IS ABOUT, FOR OR AGAINST, AND WHAT IT WEIGHS, ARE NOT GIVEN BY ANY DOCUMENT."
+    kind:      "UNSPECIFIED"
+    owner:     "Jordan: the rows of `npcs.yaml` and `Fixtures want_steps`"
+    grade:     "assumption"
+    default:   "[ASSUMPTION; Jordan to correct] (card `### WANTS`, workplan v19 part 3): the rows as `npcs.yaml` holds them; 1.5 valence steps"
+    site:      "DEFAULT_FIXTURES `own_wants`, `met_at_build`, `want_steps`: `engine/season/boot/realm.py` build_realm, `engine/season/queries/world_q.py` ambitions and want_state, `engine/season/decision/choose.py::want_term`"
+    sweep:     ["own_wants () and want_steps 0 (the control)", "the shipped rows and 1.5"]
+    unblocks:  "a want that is about the person the sentence means, and that shows in what they do"
+    cite:      "`engine/season/tests/test_wants.py`. Kept because corpus check R5 (`harness/corpus_run.py`) halts a case that reads a fixture no register `site:` names."
+    source:    "workplan v19 part 3, WANTS"
 
 discharges:
   D1:   "row:H-01"

@@ -348,7 +348,7 @@ def test_a_kinsman_judges_a_killing_harder_than_a_stranger():
     control = w.fixtures.sweep("kin_bond", 0.0)                   # B37p.02 ships 0.5: the control is swept, not shipped
     base = read(k0, control)
     assert base[0] < 0 and base[1] > 0, base                       # the stranger condemns the killer: the arm below has something to deepen
-    assert read(k1, control) == read(k_rival, control) == base      # CONTROL: at 0.0 nobody's kin reads differently
+    assert read(k_rival, control) == base and read(k1, control)[1] == base[1] and read(k1, control)[0] < base[0] - 10      # CONTROL: at 0.0 kin adds nothing to the grievance (what a kinsman FEELS is `own_worth`'s, ED-IN-0606)
     checked = 0
     prev = base
     for b in (0.5, 1.0):
