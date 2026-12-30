@@ -17,6 +17,7 @@ import pytest
 
 from engine.season.data.verbs import DELIVERY_SOURCED, GUARD_VERB, TERMS_DRAFTED, VERB_TABLE
 
+from ..data import tensions
 from ..harness import interactions as I
 from ..queries import person_q, world_q
 from ..state.carriers import Claim, Person, Question
@@ -138,10 +139,11 @@ def test_the_re_read_table_is_the_choosers(season_one):
     mp = pytest.MonkeyPatch()
     _arm(mp)
     try:
-        world = _called_to_court(mp)
-        mp.setattr(I, "build_realm", lambda seed, acquaintances=True: world)
         seed = "hand-built"          # `build_realm` is the hand-built world above, so `I.run`'s seed picks nothing
-        more = [r["table_check"] for r in I.run(seed, 1)[2] if r["kind"] == "deliberation" and r["table_check"]]
+        with tensions.deck_replaced(()):      # no card falls: one that offers the judge the same ride as a choice of his own has it counted among those he ranked
+            world = _called_to_court(mp)
+            mp.setattr(I, "build_realm", lambda seed, acquaintances=True: world)
+            more = [r["table_check"] for r in I.run(seed, 1)[2] if r["kind"] == "deliberation" and r["table_check"]]
         assert sum(t["unmatched"] for t in more) == 0, seed
         roads += [t["to_court"] for t in more]
     finally:
