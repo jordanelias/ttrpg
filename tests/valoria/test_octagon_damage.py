@@ -98,6 +98,12 @@ def _mk(orch, pos, adv, fac):
     return u, su
 
 
+def _look(su, cid, way):
+    """One man of `su` looks along `way`, whatever way the unit fronts."""
+    from modules.mass_battle.hierarchy import units
+    su.cell_turn[cid] = units._turn_between(su.front(), way)
+
+
 def _dmg_b(orch, contact, def_adv, seed, t=5, def_face=None):
     """B's casualties and its subunit; `_EXPOSURE[0]` is left holding B's exposure on the contact (B19.12: the arc multiplies the
     duel rounds B's front men fight a tick, `exposure_d`, read off the pair's `melee` trace event)."""
@@ -107,7 +113,7 @@ def _dmg_b(orch, contact, def_adv, seed, t=5, def_face=None):
         ub, subB = _mk(orch, (BROW, BCOL), def_adv, 'B')
         if def_face is not None:
             for cid in list(subB.cell_troops):
-                subB.cell_facing_vec[cid] = def_face
+                _look(subB, cid, def_face)
         ua, suA = _mk(orch, (BROW - 3, BCOL), +1, 'A')
         pairs = contact.find_contacts(ua, ub)
         assert pairs, "no contact -- geometry setup wrong"
@@ -140,7 +146,7 @@ def _arc_pair(orch, contact, seed, t=5):
     arm contacts rank `(2,*)`. Cell identity is what matters, because the pool is
     support-depth weighted.
 
-    THE MECHANISM IS SUPPORT DEPTH, NOT TROOP COUNTS. `core.exchange._pair_engaged_troops`
+    THE MECHANISM IS SUPPORT DEPTH, NOT TROOP COUNTS. `core.exchange.ranks_behind`
     takes `front_r = min(r)` over the contact cells and credits every deeper cell at
     `SUPPORT_WEIGHTS = {1: 1.0, 2: 0.7, 3: 0.5}`. Contacting rank 0 leaves two ranks behind it
     -> `(5 + 5*1.0 + 5*0.7)/15 = 0.9` of base; contacting rank 2 leaves none -> `5/15 = 1/3`.
@@ -170,10 +176,10 @@ def _arc_pair(orch, contact, seed, t=5):
     to keep B's net under A's. The confound is untouched; only its visibility changes. Recording
     that flag as F2's cause would have shipped a wrong diagnosis that reproduced on demand.
 
-    Holding the body fixed at `def_adv=-1` and rotating only `cell_facing_vec` makes the arc the
+    Holding the body fixed at `def_adv=-1` and turning only its men (`cell_turn`) makes the arc the
     single variable — both arms then share one contact set, one pool, and one RNG stream.
 
-    ⚠ THE ISOLATION IS SCENARIO-DEPENDENT, NOT STRUCTURAL (critic finding C). `cell_facing_vec`
+    ⚠ THE ISOLATION IS SCENARIO-DEPENDENT, NOT STRUCTURAL (critic finding C). `cell_turn`
     also feeds `_per_cell_angle_mod`, which gates charge-shock, envelopment-shock and brace-recoil.
     Those are inert HERE only because this fixture has no `brace`
     instruction, no momentum differential, and one subunit per side. Add an instruction or a second
@@ -321,7 +327,7 @@ def test_visible_flank_refuses_after_delay(mb):
     orch, contact, C = mb
     ub, subB = _mk(orch, (BROW, BCOL), -1, 'B')
     for cid in list(subB.cell_troops):
-        subB.cell_facing_vec[cid] = (0, 1)   # face east; attacker due north = seen left flank (<=105deg FOV)
+        _look(subB, cid, (0, 1))   # face east; attacker due north = seen left flank (<=105deg FOV)
     ua, _ = _mk(orch, (BROW - 3, BCOL), +1, 'A')
     for t in range(1, C.FACING_REACTION_TICKS + 3):
         with _using(draw.seeded(draw.H2("test_octagon_damage", 900 + t))):
@@ -400,7 +406,7 @@ def test_reaction_clock_resets_between_battles(mb):
     orch, contact, C = mb
     ub, subB = _mk(orch, (BROW, BCOL), -1, 'B')
     for cid in list(subB.cell_troops):
-        subB.cell_facing_vec[cid] = (0, 1)   # face east -> a seen flank stamps the clock
+        _look(subB, cid, (0, 1))   # face east -> a seen flank stamps the clock
     ua, _ = _mk(orch, (BROW - 3, BCOL), +1, 'A')
     with _using(draw.seeded(draw.H2("test_octagon_damage", 5))):
         orch.resolve_engagements(ua, ub, contact.find_contacts(ua, ub), t=3)

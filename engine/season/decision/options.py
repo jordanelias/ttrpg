@@ -26,6 +26,7 @@ from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, 
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
+from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.rosters import OFFERED_ONCE
@@ -1131,6 +1132,9 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
                 held = listed_wrong(p.ledger, ground)
                 if held is not None:
                     out.append(Candidate(verb, ground, {"subject": ground, "said": held[0], DOCKET_PETITION: rid, **({VIA: seat} if seat else {}), **mark}))
+            elif verb == "pardon":
+                if seat:      # the seat the man is held on (`open_asks`), the only one whose pardon ends it
+                    out.append(Candidate(verb, ground, {"subject": ground, VIA: seat, **mark}))
             elif verb == "discharge_troops":
                 out.extend(Candidate(verb, army, {"subject": army, **mark}) for army in targets)
             else:
@@ -2401,8 +2405,10 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
         commanded = commanded_read(p, seat)
         bags = [b for b in bags if b.get(ordered, subject if ordered == "subject" else None) in commanded]
     bags = _fanned_choices(row, bags)
-    if CLASS_SOURCED.get(row.verb) is None or subject not in q.referents_for(CLASS_SOURCED[row.verb]):      # v19 PARLIAMENT: a paper naming who votes for a town takes no form
+    if CLASS_SOURCED.get(row.verb) is None or subject not in q.referents_for(CLASS_SOURCED[row.verb]):
         bags = _form_fan(p, row, bags, seat, fx=fx, tick=tick)
+    elif CLASS_SOURCED[row.verb] == "Unvoiced":      # v19 PARLIAMENT: a paper naming who votes for a town takes no form, and says what it is
+        bags = [{**b, NAMES_VOTE_KEY: True} for b in bags]
     return _amount_of_share(p, row, bags, fx, seat)
 
 
@@ -2591,7 +2597,8 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     # below only for an addressee in it.
     if row.counterparty_class:
         # v12 B25.24: ONE LORD A MATTER -- the class is stamped nearest first (`governors_named`), and `person_q.petition_addressee` takes the first that is not the subject
-        addressee = petition_addressee(q.referents_for(row.counterparty_class), subject)
+        pardoner = next((h for man, h in (tuple(i.split(ERRAND_SEP)) for i, name in q.occasions if name == "pardon_at") if man == subject), None) if row.verb == "petition" else None      # v19 STRAWS: a held man's release is asked of who holds him
+        addressee = pardoner or petition_addressee(q.referents_for(row.counterparty_class), subject)
         people = (addressee,) if addressee is not None else ()
     # v12 B25.14 (S2C §3; CP-T06-05): ON THE QUESTION HE WAS ASKED (it carries the man who asked as `Asker`, `world_q.asked_questions`), A ROW THAT ANSWERS ONE
     # (`tell`, `lie`: `rosters.yaml: occasion_answers`, `asked`) FANS OVER THE ASKER ALONE -- he answers the man who asked, or keeps silent (the chooser forms the act or

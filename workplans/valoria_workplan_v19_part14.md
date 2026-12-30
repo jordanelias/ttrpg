@@ -18,7 +18,13 @@ Every card reports its page's own "wrong" lines over three worlds and eight seas
 | RULES | one paper for a lord's policy and Parliament's law, and the crime of breaking it. Replaces the first form of LAWS (part 9); its conditions, heresy and treason come later | the PARLIAMENT session | Parliament's debates (`ED-IN-0625`) |
 | CAPTURED TOWNS | possession and title apart; five years, then a claim Parliament recognizes (`ED-SE-0114` to `ED-SE-0116`) | the SIEGES session | levies and sieges |
 | WAR AND PEACE | a war's aim, a demand and the King asked before it (`ED-FA-0125`), and a peace that ends it; the capture of a head does not | the strife session | the strife branch |
-| COURT MENDS | a verdict that lands; a charge that is judged; the bringer accuses, not the judge; both sides in the same town; an argument with an argument in it; a covenant settled by the sitting where there is one | the ARREST session | ARREST |
+| COURT MENDS | a verdict that lands; a charge that is judged; the bringer accuses, not the judge; both sides in the same town; an argument with an argument in it | the ARREST session | ARREST |
 | FIELD MENDS | a captured commander's men still fight; no walls for those already inside; prisoners go with their captor; enemies who meet on the road fight there unless one chooses to turn back [ASSUMPTION; Jordan to correct] | the SIEGES session | levies and sieges; before CAPTURED TOWNS |
+| TIRED AND HUNGRY | men on the road tire and hungry men weaken, and the lowest of the two is what they bring to the field. The first ten-day leg costs nothing, each further leg 5 in 100, at most 15; ten days' rest give back 30; hunger tells from 85 down [ASSUMPTION; Jordan to correct]. Replaces `fatigue.carry` and `field_provisioning`; leaves SUPPLY (part 3) that hungry men go home written off as fled, and the off arm of `standing_ration` | the battle session | DRILL |
+| HOW A REFUSAL IS ANSWERED | what a lord may do to one who defies: in proportion, a charge or release within a season, a title forfeited, and pulling down only the keep of one who holds a place by force; the dismissed choose to go or to defy | the ARREST session | COURT MENDS |
+| ROLLS | what a person decides is done, not rolled (`ED-IN-0615`): first their own acts and offers, then grants | the ROLLS session | nothing |
+| PERSONAL LINES, then HOUSES | seven people's acts they will not do; then what a house wants weighing on its members' choices, and on whom they resent (`ED-IN-0606`, `ED-IN-0607`) | the characters session | nothing |
+
+A demand grounded in what a house wants is added to WAR AND PEACE once HOUSES has landed.
 
 Not here: roads people build, a separate hospital, scores for prosperity or obedience, rules with conditions.

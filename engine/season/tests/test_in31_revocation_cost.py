@@ -270,7 +270,7 @@ def test_in31_a_release_a_displacing_confer_and_a_matured_term_cost_nothing():
 # 10 -- DERIVED OPENERS; KIND_VERB UNMOVED ----------------------------------------------------------------
 
 def test_in31_ban_is_opened_by_determine_and_revoke_and_kind_verb_is_unmoved():
-    assert set(V._derive_openers_from_effects()[BAN_KIND]) == {"determine", "revoke"}
+    assert set(V._derive_openers_from_effects()[BAN_KIND]) == {"determine", "motion", "revoke"}      # v19 PARLIAMENT: a count that empties a post bars the man it removed
     assert V.KIND_VERB.get("tenure.opened") == "confer", "a second `tenure.opened` emitter unpriced confer"
     # B21.14: `revoke` is drawn -- its emits and writes are degree-keyed; at the ruled O/S bands they are what they were
     assert all(V.VERB_TABLE["revoke"].emits_at(b) == ("tenure.closed", "tenure.revoked") for b in ("Overwhelming", "Success"))

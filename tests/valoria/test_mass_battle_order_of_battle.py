@@ -163,13 +163,13 @@ def test_a_mirror_deploys_as_a_reflection_about_the_field_centre():
     continuous centre: B's cells are A's with row i read as row BATTLEFIELD_SIZE - 1 - i, a line of odd width is centred exactly on the
     centre (an even width can only stand half a cell off it), and the units of a line stand the deploy gap apart. Two odd widths, the
     cases that rounding each unit's start on a half cell moved: one unit nine files wide (it stood a whole cell left of the centre) and
-    two of ten with a one-file gap (the second stood two files from the first)."""
+    two, of nine and of ten, shoulder to shoulder."""
     from modules.mass_battle.armies import DEPLOY_GAP
     from modules.mass_battle.config import BATTLEFIELD_SIZE
     centre = BATTLEFIELD_SIZE / 2                     # the continuous centre on the axis where cell i spans [i, i + 1)
     checked = 0
     for oob in (_oob(('wall', 'heavy_infantry', 900, {'width': 9, 'depth': 2})),
-                _oob(*((f'w{i}', 'heavy_infantry', 1000, {'width': 10, 'depth': 2}) for i in range(2)))):
+                _oob(*((f'w{i}', 'heavy_infantry', 100 * w, {'width': w, 'depth': 2}) for i, w in enumerate((9, 10))))):
         a = build_unit(oob, 'a', 'A', morale_start=5, foe=oob)
         b = build_unit(oob, 'b', 'B', morale_start=5, foe=oob)
         cells_a = sorted(c for u in a.units for c in u.cells())
@@ -326,39 +326,39 @@ def test_a_new_row_charges_and_wheels_with_no_code_edit(new_rows):
     assert sim_unit('Line', 3, 'A', 'A', 9, troop_type='cataphracts_unlanced').units[0].charge_pen == 0
     assert sim_unit('Line', 3, 'A', 'A', 9, troop_type='pike').units[0].charge_pen == 0
 
-    # wheels: the fast enveloping wheel is the column (the control takes the infantry's flank face instead)
+    # wheels: the fast enveloping wheel is the column (the control, foot with no enemy unit in view, makes for the nearest enemy cell)
     enemy = [(r, c) for r in range(10, 13) for c in range(10, 13)]
 
     def goal(tt):
         me = SimpleNamespace(troop_type=tt, unit_type='melee', _node_anchor=(30.0, 11.0),
-                             _envelop_wheel_goal=lambda cells: 'WHEEL', _envelop_goal_legacy=lambda cells: 'LEGACY')
+                             _envelop_wheel_goal=lambda cells: 'WHEEL')
         return hu.Unit._envelop_goal(me, enemy)
     assert goal('cataphracts') == 'WHEEL' and goal('cavalry') == 'WHEEL' and goal('light_cavalry') == 'WHEEL'
     assert goal('cataphracts_unlanced') == 'WHEEL', "wheel is its own column, not charge"
-    assert goal('pike') not in ('WHEEL', 'LEGACY')
+    assert goal('pike') == (12, 11)
 
     # recoils: a braced pike wall repels a charge from the new row exactly as it repels the `cavalry` row's, and not at all
     # when the new row's charge is 0 (same seeds, same everything else)
     saved = [(m, m.FIELD_MOVEMENT, m.MB_NODE_COHESION) for m in (hu, orch)]
     val._set_movement_path('node')
     try:
-        def wall_hp(charger, seeds=(700, 701, 702)):
+        def horse_hp(charger, seeds=(700, 701, 702)):
             tot = 0.0
             for s in seeds:
                 with rngsource.using(draw.seeded(draw.H2("test_mass_battle_order_of_battle", s))):
                     d = sim_unit('Line', 3, 'DEF', 'A', 9, troop_type='pike', stance='hold', instructions=('brace', 'hold'))
                     c = sim_unit('Line', 3, 'CAV', 'B', 9, troop_type=charger, speed='Fast', instructions=('charge',))
-                    h0 = d.hp
+                    h0 = c.hp
                     orch.run_battle(d, c, max_ticks=18)
-                tot += d.hp / h0
+                tot += c.hp / h0
             return tot / len(seeds)
-        lanced, named, unlanced = wall_hp('cavalry'), wall_hp('cataphracts'), wall_hp('cataphracts_unlanced')
+        lanced, named, unlanced = horse_hp('cavalry'), horse_hp('cataphracts'), horse_hp('cataphracts_unlanced')
     finally:
         for m, fm, nc in saved:
             m.FIELD_MOVEMENT = fm
             m.MB_NODE_COHESION = nc
     assert named == lanced, "the renamed row recoils as `cavalry` does"
-    assert unlanced != lanced, "control: with charge 0 the wall does not repel it, so the read is the column"
+    assert unlanced != lanced, "control: with charge 0 the wall does not throw it back as hard (the horse's own loss), so the read is the column"
 
 
 def test_a_new_row_with_a_default_role_stands_off_with_no_code_edit(new_rows):

@@ -24,6 +24,7 @@ from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import AMENDS_KEY, WARRANT_MARK         # v17 NOTICE/2: the mark `warrant`'s effect writes; an upheld complaint's order
 from ..data.rosters import is_faction_proposition
@@ -43,6 +44,7 @@ from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, D
 from ..seam.ladder import degree_of
 from ..seam.wrappers.sigma import _rank_gap_of, _witnesses_of
 from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
+from ..queries.world_q import names_town
 from ..queries.world_q import (
     reception,
     covenant_asks,
@@ -64,7 +66,7 @@ from ..queries.world_q import (
     spoken_to,
     in_the_same_town, maker_of, residence_of, settlement_at,
     refused_this_season,
-    petition_asks,                                          # v19 PLEA
+    petition_asks, pleads_for,                                          # v19 PLEA
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -383,7 +385,8 @@ def _eff_issue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     BAND; the band its draw reached is written into the content as `force` (`rosters.yaml: record_kinds.dispensation`), so how
     strongly it binds travels with the document and with every claim of its content. Written HERE and nowhere else: a hand-built
     act's own `force` operand is overwritten, and an undrawn fold (`res` None) writes `None`."""
-    return _mint_dispensation(w, a, None if res is None else res.degree)
+    named = {NAMES_VOTE_KEY: True} if names_town(w, a.actor, a.payload) else None      # v19 PARLIAMENT: only the holder's own paper is so marked
+    return _mint_dispensation(w, a, None if res is None else res.degree, marks=named)
 
 
 #: B21.56: the `dispensation` content key the issuing draw's band is written to (`rosters.yaml: record_kinds.dispensation`).
@@ -1502,7 +1505,7 @@ def _eff_petition(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         # AND, AGAINST A MAN, THE WRONG THE ASKER HOLDS (`person_q.listed_wrong`, the newest an offence lists), its chain closed with the asker as an account's is: told to whoever reads the paper, proved by nothing
         # ONLY A WRONG ITS READER CAN CHARGE ON BEING TOLD: a deed claimed of both its ends (a killing, a taking) is charged by one who saw the hand (`charge_offence`), which no paper gives
         held = None
-        if content.get("terms") in w.persons:
+        if content.get("terms") in w.persons and not pleads_for(w, filer, content.get("terms")):      # v19 STRAWS: a friend's plea carries no complaint of the friend
             unseen = PAIRED_KINDS | PERSON_SUBJECT_KINDS
             held = listed_wrong([c for c in filer.ledger if c.predicate not in unseen], content.get("terms"))
         if held is not None:

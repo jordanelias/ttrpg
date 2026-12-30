@@ -119,7 +119,7 @@ def test_a_head_names_who_votes_by_one_paper_the_newest_counts_and_nothing_is_ro
     _likes(w, KING, REICHARD, -9.0)
     assert Q.towns_unvoiced(w, KING) == [CAPITAL, "set_s_003"] and {t for t, _to in offered()} == {CAPITAL, "set_s_003"}
     assert Q.votes_held(w)[REICHARD] == 4, "until another is named the paper stands"
-    _, out = _fold(w, Act("n1", KING, "issue", payload={"subject": CAPITAL, "to": MARSHAL}, via="off_king", day=1))
+    _, out = _fold(w, Act("n1", KING, "issue", payload={"subject": CAPITAL, "to": MARSHAL, "names_vote": True}, via="off_king", day=1))
     assert [e.kind for e in out] == ["dispensation.issued"] and drawn == []
     assert Q.town_votes(w)[CAPITAL] == (KING, MARSHAL, True) and Q.towns_unvoiced(w, KING) == ["set_s_003"]
     assert not any(r.startswith("rec:n1") for r in Q.writs_addressed(w, w.persons[MARSHAL])), "it orders nothing, so there is nothing to answer"
