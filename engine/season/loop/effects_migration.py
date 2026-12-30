@@ -150,12 +150,12 @@ def _entry_of(w: "World", a: "Act", origin: Optional[str], dest: str) -> tuple:
     return arrival_entry(w, a.id, a.actor, dest, faction_holding(w, a.actor))
 
 
-def _set_out(w: "World", a: "Act", who: str, dest: str, days: int, settles: bool = False) -> None:
+def _set_out(w: "World", a: "Act", who: str, dest: str, days: int, settles: bool = False, mustered: Optional[str] = None) -> None:
     """v17 M.D1: THE DAY HE LEAVES. His live `contain` edges close and `Person.under_way` holds the rest: he stands nowhere until `arrival` or `turning_back` ends it."""
     origin, begun = place_of(w, who), (w.tick, a.day or FIRST_DAY)
     by = tuple(r for r in route(w, origin, dest)[0][1:] if r in w.rungs)       # a town razed before he set out is a ruin on the road, and stops nobody
     _leave(w, who)
-    w.persons[who].under_way = Underway(a, None, origin, begun, day_after(w.fixtures, begun, days), to=dest, by=by, settles=settles)
+    w.persons[who].under_way = Underway(a, None, origin, begun, day_after(w.fixtures, begun, days), to=dest, by=by, settles=settles, mustered=mustered)
 
 
 def _leave(w: "World", who: str) -> None:

@@ -223,7 +223,7 @@ def _eff_restore(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     finish what somebody else began"* (r2 §A.6.7) with no special case anywhere.
 
     DECLINES: a site that does not exist (a hand-built act that skipped the precondition) is
-    `NO_CHANGE` -> `restore.refused`; so is a BROKEN site (`condition <= 0`, `loop/matter.py::_broken_near`'s
+    `NO_CHANGE` -> `restore.refused`; so is a BROKEN site (`condition <= 0`, `queries/world_q.py::broken_near`'s
     reading) while `lattice_coupling` is non-zero -- a hole in the fabric is not repaired with mortar
     (B12a.65; the Mend that will answer it is B35's). At weight 0 the decline is unreached."""
     sid = _operand(a, "site")

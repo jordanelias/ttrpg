@@ -840,7 +840,7 @@ DEFAULT_FIXTURES = Fixtures(
     # v9 IN-35 FORCE-HAZARD (#457 `:123-143`): THE LATTICE COUPLING WEIGHT -- the share, on
     # `condition_scale`, of a Site's gap down to a BROKEN Site (condition 0) in its own or a bordering territory (B12a.63: it pulls toward a broken neighbour only) that
     # it loses PER SEASON (SEAM-CLOCK, #457 `:174`: one unit, the season), added to its kind's wear in
-    # `loop/matter.py`'s wear loop. `0` is THE CONTROL, SHIPPED: the pass returns before reading any Site,
+    # `loop/matter.py`'s wear loop. `0` is THE CONTROL: the pass returns before reading any Site,
     # so the season is today's (`body_step`'s and `age_step`'s shape). In [0, condition_scale]; outside it
     # raises (`_lattice_strain`), since a share above the whole gap would overshoot the broken neighbour.
     # [JUSTIFIED: engine/season/hole_register.yaml H-235 -- `site: Fixtures lattice_coupling`, graded `assumption`; #457 gives the coupling and no magnitude (its only rate is the retired scalar's -1 a year), so it is injected and swept 0 / 250 / 500]
@@ -924,7 +924,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-532 -- `site: Fixtures hunger_depth_obstacle`, graded `assumption`; the design anchors the value to the control's expected loss at one named state and no document sets it, so it is injected and swept 3 / 4.5 / 6]
     hunger_depth_obstacle=4.5,         # `H-532`, swept 3 / 4.5 (SHIPPED) / 6
     # B12a.64 (`16_PESSIMIST_WR_B` edit 2): A STRAINED SITE BREAKS, HOLDS OR KNITS BY A DRAW. After the wear write, a Site beside a broken Site (the pull's own reading,
-    # `loop/matter.py::_broken_near`) that stands below the lowest floor of its kind takes one keyed draw; a kind whose `band_floors` cell is `{}` has no floor, so its one
+    # `queries/world_q.py::broken_near`) that stands below the lowest floor of its kind takes one keyed draw; a kind whose `band_floors` cell is `{}` has no floor, so its one
     # edge is THIS ROW. Read only while `lattice_coupling` is non-zero (the control reads no row and takes no draw).
     # [ASSUMPTION; medium; Jordan to correct; revert: `lattice_coupling: 0`, which reads no row]
     # [JUSTIFIED: engine/season/hole_register.yaml H-533 -- `site: Fixtures rupture_band`, graded `assumption`; the source names the row for a kind with no floor and gives its value, no document derives it, so it is injected and swept]

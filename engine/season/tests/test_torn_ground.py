@@ -37,14 +37,14 @@ def test_one_who_has_stood_in_two_failing_places_is_prompted_and_one_who_has_sto
     (first, a), (second, b) = sorted(towns.items())[:2]
     p = w.persons[sorted(w.persons)[0]]
     for t in [t for t in w.tenures if t.subject == p.id and t.kind == "contain"]:
-        t.object = first
+        t.object = w.sites[a].rung
     seen = next(c for q in w.persons.values() for c in q.ledger)
     p.ledger.extend(replace(seen, id=f"c_{s}", subject=s, when=w.tick) for s in (a, b))
     w.discard_caches()
     assert W.places_strained(w, p) == ()
-    w.add_tenure(Tenure("t_was", p.id, second, "contain", 0, until=0))
+    w.add_tenure(Tenure("t_was", p.id, w.sites[b].rung, "contain", 0, until=0))
     w.discard_caches()
-    assert set(W.places_strained(w, p)) == {a, b} == _occasions(w, p)["failing_together"]
+    assert set(W.places_strained(w, p)) == {a} == _occasions(w, p)["failing_together"], "the one they stand at, which they can examine"
 
 
 def test_a_sealed_instruction_prompts_its_holder_until_an_act_of_theirs_names_it():

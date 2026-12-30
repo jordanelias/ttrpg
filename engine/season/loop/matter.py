@@ -249,7 +249,7 @@ def _lattice_strain(w: "World", scale: int) -> dict:
     * EVERY SITE, WHATEVER ITS KIND -- the lattice is the territories' fabric, not a kind, so nothing
       is special-cased; a Site with no territory above it couples to nothing and nothing to it.
 
-    ⚠ THE CONTROL TAKES NOTHING: at weight 0 (shipped) this returns `{}` before reading a Site or
+    ⚠ THE CONTROL TAKES NOTHING: at weight 0 (the control) this returns `{}` before reading a Site or
     tracing a line, and the season is today's byte for byte. ⚠ WHAT IT DOES NOT BUILD: the SOURCE.
     No act yet strains the lattice AT ASKEHEIM (thread operations as a carrier, `H-85`, plan `33`) and
     the ground of Askeheim's ruins (T15) is built whole (SIT-1 (b)), so on `boot/realm.py::build_realm` a non-zero weight couples
@@ -286,7 +286,7 @@ def _rupture_rows(w: "World", floors_all: dict) -> dict:
     condition)}` for each Site beside a broken Site (`world_q.broken_near`, the pull's own reading), read from the barrier's OPENING conditions like the pull is, before any
     wear is written. The POOL is the strain upon it, the count of broken Sites in its own and bordering territories, capped at `rupture_pool_cap`; the
     OBSTACLE is what holds it, `rupture_base` plus the Sites of its own territory standing in their top band (`_edges`; sound fabric beside it resists).
-    `{}` at the shipped weight 0 before a Site or a row is read: the control takes no draw."""
+    `{}` at weight 0 before a Site or a row is read: the control takes no draw."""
     if not w.fixtures.get("lattice_coupling"):
         return {}
     cap, base = (w.fixtures.get(name) for name in ("rupture_pool_cap", "rupture_base"))
@@ -1523,11 +1523,11 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # S25: NO SOCIAL QUANTITY MOVES HERE. L4 at its sharpest.
     scale = w.fixtures.get("condition_scale")
     # v9 IN-35: the lattice coupling, read off every Site's opening condition BEFORE the parallel map
-    # writes one (`_lattice_strain`). `{}` at the shipped weight 0, so `wear` below is today's.
+    # writes one (`_lattice_strain`). `{}` at weight 0.
     pull = _lattice_strain(w, scale)
     w._in_parallel_map = True
     floors_all = w.fixtures.get("band_floors")
-    # B12a.64: `{}` at the shipped weight 0 (no Site read, no row read, no draw taken); else the strained Sites and what bears on each, read BEFORE any wear is written.
+    # B12a.64: `{}` at weight 0 (no Site read, no row read, no draw taken); else the strained Sites and what bears on each, read BEFORE any wear is written.
     rupture = _rupture_rows(w, floors_all)
     for s in w.sites.values():
         before = s.condition

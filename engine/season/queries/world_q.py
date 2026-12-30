@@ -3697,6 +3697,7 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
     return band, (Fraction(A, D) if D else Fraction(0)), unmet
 
 
+@kept_while_reading
 def failed_harvest_at(w: World, rung_id: str) -> bool:
     """DTH-1 (v17, K02): HAS THE HARVEST FAILED HERE WITH TOO LITTLE PUT BY? True where the weather of the last harvest over the settlement's territory was
     bad (`season_band_of` at `harvest_tick`, what MATTER's yield was scaled by) and, for some grown kind its people eat (`demanded`, `rosters.yaml:
@@ -3708,8 +3709,7 @@ def failed_harvest_at(w: World, rung_id: str) -> bool:
     is the territory's: a town with no field of its own still counts.
 
     Read it inside a season, after MATTER: it asks the newest harvest season at or before this tick, so between seasons (the tick already advanced
-    into a harvest season) it reads the harvest not yet taken. A Query: it writes nothing, and it is not the realm-wide `dearth` of `rosters.yaml: era_conditions`. No caller yet: OCC-1's `dearth`
-    occasion row is its reader. LIMIT, `hunger`'s: a treasury ABOVE the settlement, which a draw can reach, is not counted."""
+    into a harvest season) it reads the harvest not yet taken. A Query: it writes nothing, and it is not the realm-wide `dearth` of `rosters.yaml: era_conditions`. `failed_towns` is its reader. LIMIT, `hunger`'s: a treasury ABOVE the settlement, which a draw can reach, is not counted."""
     rung = w.rungs.get(rung_id)
     if rung is None or rung.kind != HUNGER_KIND:
         raise InstrumentDefect(f"`failed_harvest_at` asked of {rung_id!r}, which is not a {HUNGER_KIND!r} rung")
@@ -5126,7 +5126,7 @@ def expected_until(w: World, pid: str, u) -> tuple:
     if u.place is not None or u.until == NO_END:
         return u.until
     days = army_days if u.act.verb == "march" else road_days
-    real, known = (days(w, u.origin, u.to, knower=k, tick=u.begun[0]) for k in (None, pid))
+    real, known = (days(w, u.mustered or u.origin, u.to, knower=k, tick=u.begun[0]) for k in (None, pid))
     return u.until if real is None or known is None else day_after(w.fixtures, u.until, known - real)
 
 
@@ -10751,6 +10751,7 @@ def _made_amends(w: World, pid: str, rec) -> bool:
     return any((t.until is None or t.until > since) and t.since < by and town in ancestry(w, t.object) for t in edges_of(w, "contain", pid))     # `at` may be ground in no town
 
 
+@kept_while_reading
 def broken_near(w: "World") -> tuple:
     """`({site id: [the broken Sites (condition <= 0) of its own and bordering territories, itself excluded]}, {territory: [its Sites]})`, read from
     the Sites' CURRENT conditions (the caller reads it before any wear is written, so it is the barrier's opening reading); a Site with none is absent.
@@ -10774,7 +10775,7 @@ def broken_near(w: "World") -> tuple:
 
 
 def places_strained(w: World, p: Person) -> tuple:
-    """v19 TORN GROUND: THE FAILING SITES `p` HAS A CLAIM OF, WHERE HE HAS STOOD IN TWO FAILING PLACES, sorted. A site is failing where the strain reaches it (`broken_near`, at
+    """v19 TORN GROUND: THE FAILING SITES `p` HAS A CLAIM OF AND STANDS AT (`examine` asks presence), WHERE HE HAS STOOD IN TWO FAILING PLACES, sorted. A site is failing where the strain reaches it (`broken_near`, at
     `lattice_coupling` above 0); a place is a settlement holding one, and where he has stood is his own `contain` edges, live and closed. `()` for one who has stood in fewer."""
     if not w.fixtures.get("lattice_coupling"):
         return ()
@@ -10784,7 +10785,8 @@ def places_strained(w: World, p: Person) -> tuple:
     here = {sid: town for sid in broken_near(w)[0] if (town := settlement_at(w, w.sites[sid].rung)) in stood}      # few have stood in two places, so this is read for few
     if len(set(here.values())) < 2:
         return ()
-    return tuple(sorted({c.subject for c in p.ledger if c.subject in here}))
+    at = place_of(w, p.id)
+    return tuple(sorted({c.subject for c in p.ledger if c.subject in here and w.sites[c.subject].rung == at}))
 
 
 def instructions_held(w: World, p: Person) -> tuple:
@@ -11807,7 +11809,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     out.extend(works_question(w, p, rid) for rid, _plan in works)
     # v19 TORN GROUND: ONE WHO HOLDS A SEALED INSTRUCTION IS ASKED ABOUT IT, the paper the one plain referent (`tell` and `conceal` form on no classed id); the works question's shape, `about` their claim of what it says.
     # IN THE SEASON IT ARRIVES IT COMES FIRST (`mandatory`): the first question is the one they answer. After that it waits its turn. [ASSUMPTION; Jordan to correct]
-    for rid in instructions_held(w, p):
+    for rid in (sealed := instructions_held(w, p)):
         if own := [c for c in p.ledger if c.subject == rid and content_said(c) is not None]:
             out.append(Question(f"q:paper:{rid}", "claim_landed", (rid,), _reader_at(w, own).belief_among().id, mandatory=max(c.when for c in own) == w.tick))
 
@@ -11930,6 +11932,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
             out.append(Question(f"q:need:{card[1][0]}", "need", (), card[1][0]))
         out[0] = replace(out[0], card=card[1])
     failed = failed_towns(w, p)
+    markets, settlements = markets_known(w, p), settlements_named(w, p, told)
     terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
@@ -11994,9 +11997,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              # v19 MOTION: A CARRIED MOTION HE MAY ACT ON (`motions_to_act_on`), as `Person` and `Office` -- the occasion `carried`, which `revoke` answers.
              ("carried", motions_to_act_on(w, p, told)),
              # v19 TORN GROUND, APPENDED LAST: the failing sites of one who has stood in two failing places; the sealed instructions he holds unanswered; the towns of his whose harvest failed, and the ways out of them.
-             ("failing_together", places_strained(w, p)), ("instructed", instructions_held(w, p)),
-             ("dearth_away", tuple(r for r in markets_known(w, p) if r not in failed) if failed else ()),
-             ("dearth_leave", tuple(r for r in settlements_named(w, p) if r not in failed) if failed and not p.is_cohort else ()))
+             ("failing_together", places_strained(w, p)),
+             ("dearth_away", tuple(r for r in markets if r not in failed) if failed else ()),
+             ("dearth_leave", tuple(r for r in settlements if r not in failed) if failed and not p.is_cohort else ()))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
@@ -12051,8 +12054,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2; [ASSUMPTION; medium; Jordan to correct; revert: drop these two lines and `exchange`'s and `migrate`'s `referent_class` to `Rung`]): AND THE STOCKED
     # PLACES HE HAS HEARD OF BESIDE HIS OWN (`markets_known`), as `Market`, which `exchange` alone declares; AND THE PLACES HE HAS BEEN TOLD OF THAT ARE SETTLEMENTS (`settlements_named`), as `Settlement`, which `migrate`
     # alone declares. The `Rung` stamp above is kept, exactly as it was, so `move`, `march` and `convene` form as they did. Each is empty for a man who has heard of no such place, and then the output is byte-identical.
-    held_terms.append(("market", tuple((r, MARKET_CLASS) for r in markets_known(w, p))))
-    held_terms.append(("settlement", tuple((r, SETTLEMENT_CLASS) for r in settlements_named(w, p, told))))
+    held_terms.append(("market", tuple((r, MARKET_CLASS) for r in markets)))
+    held_terms.append(("settlement", tuple((r, SETTLEMENT_CLASS) for r in settlements)))
     # S-R04.c6.01 part 2 (H-1347; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `move`'s `referent_class` to `Rung`]): AND EVERY PLACE STAMPED `Rung` ABOVE THAT A PERSON MAY BE PLACED AT BY
     # HIS OWN GOING (`havens_among`: the splice's rungs less the `arrival_only_kinds`), as `Haven`, which `move` alone declares -- so `move` is no longer formed on a territory it always declined. The `Rung`
     # stamp is kept, so `march` (`Field`), `convene`, `seize` and the rest form as they did. Empty where no rung is stamped.
@@ -12179,6 +12182,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         # (Jordan, 2026-12-24) THE COMMON PEOPLE'S NEED, NAMED ONLY, as `lead`: no classed referent, and the id is the person's own, so no candidate's subject matches it and it adds no
         # worth. `rosters.yaml: occasion_answers`' `uprooted` row (`cohorts_only`) has a cohort form `migrate` only on a question that names it.
         out[0] = _stamped(out[0], (), w, named=((p.id, "uprooted"),))
+    # v19 TORN GROUND: AND THE SEALED PAPER THEY HOLD, NAMED ONLY, as a peace offered is: a `Record` class stamp would put a writ's answers on it.
+    if out and sealed:
+        out[0] = _stamped(out[0], (), w, named=tuple((r, "instructed") for r in sealed))
     # v17 PROMPTS/8: AND A PEACE OFFERED HIM, NAMED ONLY on the question he answers: `release` forms on his own commit already, so no class is stamped.
     if out and (offered := peace_offered(w, p)):
         out[0] = _stamped(out[0], (), w, named=tuple((i, "peace_offered") for i in offered))
