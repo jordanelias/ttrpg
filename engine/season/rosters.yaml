@@ -2782,6 +2782,12 @@ rosters:
     open: false
     values: [wood, iron]
 
+  plannable:
+    source: "v19 PLANS (ED-SE-0117): a building that does something. [ASSUMPTION; Jordan to correct]"
+    open: false
+    note: >-
+      THE SITE KINDS A PLAN MAY BE DRAWN FOR IN PLAY (`queries/world_q.py::plans_open`): each changes what somebody can do. Fields and harbours wait on land worth it; dwellings are raised at a hearth.
+    values: [garrison, barracks, archery_range, stable, siege_workshop, smithy]
   works_needs:
     source: "v19 MATERIALS (ED-SE-0105): a works asks for the material at home or by road, never for counted units. [ASSUMPTION; Jordan to correct]"
     open: false
@@ -5860,6 +5866,8 @@ rosters:
     siege:       {answered_by: [surrender], narrows: true, steps: 6}
     # `uncounted` (v18 COUNCIL/1): a rung he was refused for want of a council's count and still lacks (`world_q.rungs_lacking`); `petition` answers it. Its own row because `complaint` asks a shortfall
     # claim, which a lord refused a levy does not hold. [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `uncounted` term]
+    # v19 PLANS: a town of theirs with a building missing (`world_q.plans_open`), by the town. [ASSUMPTION; medium; Jordan to correct: at the common worth]
+    unbuilt: {answered_by: [create_record], slot: plan_at}      # `slot`: a plan alone answers it, never an account of the town
     uncounted:   {answered_by: [petition]}
     # v19 AGREEMENTS (D5, `ED-SC-0102`), DELIVERED: A PAPER OF TERMS PUT IN HIS HAND OR BROUGHT BY THE POST (`world_q.terms_in_hand`, the term `terms_held`): `commit` answers its terms (his word), `destroy_record` the paper
     # itself (he tears it up: a refusal), and keeping it is neither -- a choice, never a forced yes. `give` is not named: a paper addressed to its holder is offered back to nobody. At the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]

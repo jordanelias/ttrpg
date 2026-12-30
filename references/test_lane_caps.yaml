@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: workplan v19 PLANS (2026-12-30)
+        added: 3
+        behaviour: >-
+          A ruler has a plan drawn for a building their town lacks, one at a time; a town's page says what stands, who holds it and what is missing.
       - batch: v19 small offices (2026-12-30)
         added: 2
         behaviour: >-

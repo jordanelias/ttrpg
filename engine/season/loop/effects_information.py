@@ -44,6 +44,7 @@ from ..seam.ladder import degree_of
 from ..seam.wrappers.sigma import _rank_gap_of, _witnesses_of
 from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
 from ..queries.world_q import (
+    works_under_way,
     reception,
     covenant_asks,
     _warrant_custody_seat,
@@ -130,7 +131,7 @@ def _eff_create_record(w: "World", a: "Act", res: "Resolution | None" = None) ->
         return _mint_document(w, a, ACCOUNT_KIND, _account_of(w, a, d[SAID_KEY], res), d.get("rung") or a.actor, earns="record.created")
     kind = d.get("kind") or "text"
     plan, at = works_target(kind, d.get("subject_matter"))      # (None, None) for any other kind
-    if works_for(w, at, plan):
+    if works_for(w, at, plan) or (at is not None and d.get("subject") == at and works_under_way(w, at)):      # v19 PLANS: a town raises one building at a time (a plan drawn in play)
         return NO_CHANGE
     if kind == "army":
         if not _army_mintable(w, a.actor, d.get("subject_matter")):

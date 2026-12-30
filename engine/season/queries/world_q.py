@@ -34,7 +34,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.rosters import AMENDS_KEY, JOURNEY_VERBS
+from ..data.rosters import AMENDS_KEY, JOURNEY_VERBS, PLANNABLE, WORKS_NEEDS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
@@ -8142,6 +8142,41 @@ def works_unmade(w: World, p: Person) -> tuple:
     return tuple(sorted(out.items()))
 
 
+def works_under_way(w: World, town: str) -> list:
+    """v19 PLANS: `[(works id, plan)]`, the live works planned in `town` whose made thing is not yet standing: no rung or Site of its id, or a Site still at 0."""
+    out = []
+    for rid in sorted(w.records):
+        rec = w.records[rid]
+        plan, at = works_target(rec.kind, rec.subject_matter)
+        if plan is None or hold_force(w, rid) is None or settlement_at(w, at) != town:
+            continue
+        made = made_id(rec, plan)
+        if made not in w.rungs and (made not in w.sites or w.sites[made].condition <= 0):
+            out.append((rid, plan))
+    return out
+
+
+def town_missing(w: World, town: str) -> tuple:
+    """v19 PLANS: the `plannable` kinds `town` has no standing Site of, and could get the materials for."""
+    stands = {s.kind for s in w.sites.values() if s.condition > 0 and settlement_at(w, s.rung) == town}
+    return tuple(k for k in PLANNABLE if k not in stands and not any(without_material(w, town, m) for m in WORKS_NEEDS[k]))
+
+
+@kept_while_reading
+def towns_governed(w: World) -> dict:
+    """v19 PLANS: `{holder: the towns whose governing hold is theirs}`."""
+    out: dict = {}
+    for rid in sorted(w.rungs):
+        if w.rungs[rid].kind == HUNGER_KIND and (t := governing_hold(w, rid)) is not None:
+            out.setdefault(t.subject, []).append(rid)
+    return out
+
+
+def plans_open(w: World, p: Person) -> tuple:
+    """v19 PLANS: `((town, kind), ...)`, what `p` may have a plan drawn for: each building missing from a town they govern, where nothing is being raised there already (one at a time)."""
+    return tuple((town, k) for town in towns_governed(w).get(p.id, ()) if not works_under_way(w, town) for k in town_missing(w, town))
+
+
 def works_question(w: World, p: Person, rid: str) -> Question:
     """THE STANDING QUESTION A MASTER OF AN UNMADE WORKS IS ASKED (B12c.20, `14_VERBS_MATERIAL_C` §3 (a)(ii); [ASSUMPTION; medium; Jordan to correct; revert: drop (ii) -- the call in
     `questions_for` -- and the works waits on a referent coincidence]): `q:works:{rid}`, `claim_landed`, the works the one plain referent, `about` the newest content claim of it his OWN ledger holds
@@ -11143,7 +11178,8 @@ OCCASION_TERMS = (
     "suit",                                        # v19 COURT: a matter he brought, or that is about him, at a court of this stretch (`suits_before`)
     "breach", "due", "errand_at", "case_at", "mend_at",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     *(name for name, _read in _PRIVATE_CARDS),      # v19 PRIVATE CARDS (`private_card`)
-    "siege")                                       # a besieged town he may think of surrendering (`towns_to_yield`)
+    "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
+    "unbuilt")                                     # v19 PLANS: a town of theirs with a building missing (`plans_open`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
@@ -12127,6 +12163,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         # worth. `rosters.yaml: occasion_answers`' `uprooted` row (`cohorts_only`) has a cohort form `migrate` only on a question that names it.
         out[0] = _stamped(out[0], (), w, named=((p.id, "uprooted"),))
     # v17 PROMPTS/8: AND A PEACE OFFERED HIM, NAMED ONLY on the question he answers: `release` forms on his own commit already, so no class is stamped.
+    # v19 PLANS: one who rules a town with a building missing, and nothing being raised there, may have a plan drawn: the plans ride the question (`Question.plans`), the town named as the occasion.
+    if plans := plans_open(w, p):
+        if not out:
+            out.append(Question(f"q:need:{plans[0][0]}", "need", (), plans[0][0]))
+        out[0] = _stamped(replace(out[0], plans=plans), (), w, named=tuple((t, "unbuilt") for t in dict.fromkeys(t for t, _k in plans)))
     if out and (offered := peace_offered(w, p)):
         out[0] = _stamped(out[0], (), w, named=tuple((i, "peace_offered") for i in offered))
     if out and (lead := leads_named(p)):
