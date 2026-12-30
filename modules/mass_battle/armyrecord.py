@@ -274,16 +274,15 @@ def release(record: dict, name: str, cohort: str, count) -> dict:
     return _replace_sf({**record, 'trained': trained}, i, sf2)
 
 
-def disband(record: dict, name: str, pool: Fraction = Fraction(1)) -> dict:
+def disband(record: dict, name: str) -> dict:
     """The record without unit `name`; every man in it returns to the trained, unassigned pool, so no one is
-    lost (B22.24: `pool` is the share of each cohort's men that return, rounded up, the rest sent home; 1, the whole, is the old rule). A commander who rode with it rides with the army's rear centre again (`commander_post` None): a post naming no unit is refused."""
+    lost. A commander who rode with it rides with the army's rear centre again (`commander_post` None): a post naming no unit is refused."""
     i = _sf_index(record, name)
     sf = record['units'][i]
     trained = record['trained']
     for cohort, n in (*sf['assigned'], *((e[0], e[2]) for e in sf.get('absent', ()))):      # B22.02: no man is lost, absent ones included [ASSUMPTION: they return to the pool with the rest]
-        back = min(n, math.ceil(pool * n))
-        if back > 0:
-            trained = _merge(trained, (cohort, sf['troop_type']), back)
+        if n > 0:
+            trained = _merge(trained, (cohort, sf['troop_type']), n)
     sfs = tuple(_without_ally(s, name) for j, s in enumerate(record['units']) if j != i)
     post = record.get('commander_post')
     return {**record, 'trained': trained, 'units': sfs, 'commander_post': None if post == name else post}
@@ -616,7 +615,7 @@ def _release_order(record: dict, cohort: str, t: str) -> list:
     return sorted(((nm, n) for nm, n in rows if n > 0), key=lambda r: -r[1])
 
 
-#: B22.24: the four ops that organise the units (`form_unit`, `assign_troops`, `disband_unit`, `order_unit`), each with a doctrine step of its own (`step`) and each stepped by the band.
+#: B22.24: the four ops that organise the units (`form_unit`, `assign_troops`, `disband_unit`, `order_unit`), each with a doctrine step of its own (`step`); only `assign` reads the band.
 ORGANISING_OPS = ('form', 'assign', 'disband', 'order')
 
 #: The keys of a spoken organising command; an organising op whose args carry none of them is the doctrine's step (B22.24), as `_COMMAND_KEYS` is for the levy verbs.
@@ -833,7 +832,7 @@ def _apply(cmd) -> dict:
         for op, args in step(r, cmd.op, facts):
             r = _apply(SimpleNamespace(record=r, op=op, args=args))
         return r
-    if cmd.op in ORGANISING_OPS and not _ORGANISING_KEYS & set(a):         # B22.24: no command named, so the doctrine's step, each command stepped by the band
+    if cmd.op in ORGANISING_OPS and not _ORGANISING_KEYS & set(a):         # B22.24: no command named, so the doctrine's step
         facts = SimpleNamespace(footing_wanted=a.get('footing_wanted'))
         for op, args in step(r, cmd.op, facts):
             r = _apply(SimpleNamespace(record=r, op=op, args={**args, **({'band': a['band']} if 'band' in a else {}), **({'persons': a['persons']} if 'persons' in a else {})}))
@@ -841,7 +840,6 @@ def _apply(cmd) -> dict:
     band = a.get('band')
     if band is not None and not isinstance(band, Degree):
         raise ValueError(f"band is a member of the dice engine's Degree, got {band!r}")
-    partial = band is Degree.PARTIAL
     if cmd.op == 'recruit':
         n = _pos(a['count'])
         # The cap is the cohort's population, whichever army it is raised into: what it has already given to any
@@ -857,10 +855,10 @@ def _apply(cmd) -> dict:
         n = a['count']
         if n == 0 or int(n) != n:
             raise ValueError(f"a count must be a non-zero whole number, got {n!r}")
-        moved = -(-abs(n) // 2) if partial else abs(n)                  # B22.24: a Partial moves half, rounded up
+        moved = -(-abs(n) // 2) if band is Degree.PARTIAL else abs(n)                  # B22.24: a Partial moves half, rounded up
         return assign(r, a['name'], a['cohort'], moved) if n > 0 else release(r, a['name'], a['cohort'], moved)
     if cmd.op == 'disband':
-        return disband(r, a['name'], Fraction(1, 2) if partial else Fraction(1))      # B22.24: a Partial sends half the men home
+        return disband(r, a['name'])
     if cmd.op == 'discharge':
         return discharge(r, a['cohort'], a['troop_type'], a['count'])
     if cmd.op == 'lose':
@@ -886,11 +884,6 @@ def _apply(cmd) -> dict:
                     raise ValueError(f"an order names a {key} alone, not with a unit's tactics or another army-wide order")
                 return setter(r, a[key])
         fields = {k: a[k] for k in ('role', 'posture', 'target', 'standing_orders', 'officer', 'depth', 'width', 'post') if k in a}
-        if partial:                                                    # v17 ARMY/2: a Partial sets one field, the first ordered one that differs from the unit's row
-            first = next((k for k, v in fields.items() if order(r, a['name'], **{k: v}) != r), None)
-            if fields and first is None:
-                raise ValueError("a partial order set no field that differs from the unit's row")
-            fields = {} if first is None else {first: fields[first]}
         if fields.get('officer') is not None and a.get('persons') is not None and fields['officer'] not in a['persons']:
             raise ValueError(f"officer {fields['officer']!r} is not a person who may command a unit (known: {sorted(a['persons'])})")
         if not fields:

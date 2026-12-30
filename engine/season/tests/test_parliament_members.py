@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 
 from ..boot.realm import build_realm
-from ..data.rosters import RUNG_KINDS
+from ..data.rosters import FOREIGN_FACTION_IDS, RUNG_KINDS, faction_prop_id
 from ..queries import world_q
 from ..gaps import Unspecified
 from ._gov_fixtures import seat, vacate
@@ -23,17 +23,20 @@ def _seats_held(w, pid):
 
 
 def test_the_realm_roll_is_the_live_holders_of_the_high_seats():
-    """At world build the roll is not empty, names no person without a seat of territory rank or above, and leaves no holder of one out."""
+    """At world build the roll is not empty, names no person without a seat of territory rank or above, and leaves no holder of one out but a foreign power's official."""
     w = build_realm(0)
     roll = world_q.members_of(w, BODY)
     assert roll, "nobody sits"
     assert list(roll) == sorted(set(roll))
     for pid in roll:
         assert any(o.rung is not None and w.rungs[o.rung].kind in HIGH for o in _seats_held(w, pid)), pid
-    low_only = [pid for pid in w.persons if _seats_held(w, pid) and pid not in roll]
-    assert low_only, "every seat-holder sits, so the rank bound is not observed"
-    for pid in low_only:
-        assert all(o.rung is None or w.rungs[o.rung].kind not in HIGH for o in _seats_held(w, pid)), pid
+    out = [pid for pid in w.persons if _seats_held(w, pid) and pid not in roll]
+    assert out, "every seat-holder sits, so neither bound is observed"
+    for pid in out:
+        assert all(o.rung is None or w.rungs[o.rung].kind not in HIGH or faction_prop_id(o.faction) in FOREIGN_FACTION_IDS
+                   for o in _seats_held(w, pid)), pid
+    foreign = {pid for pid in w.persons if any(faction_prop_id(o.faction) in FOREIGN_FACTION_IDS for o in _seats_held(w, pid) if o.faction)}
+    assert foreign and not foreign & set(roll), "a foreign power's official sits in Valoria's Parliament"
 
 
 def test_the_roll_follows_the_tenure():

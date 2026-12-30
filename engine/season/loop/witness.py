@@ -27,14 +27,14 @@ from ..data.instruments import INSTRUMENTS
 from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE, WISH_STEM)
-from ..data.verbs import CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
+from ..data.verbs import CHALLENGE_OVER, EVENT_KINDS, CHOICE_SOURCED, TERMS_DRAFTED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
 from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, MOTION_LAPSED, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
@@ -57,7 +57,7 @@ from ..epistemic import (CHANNEL_PREDICATES, _ended_entities, told_of, taken_pla
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
-from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said
@@ -666,7 +666,7 @@ def forget(w, token, p, cap: int, cited) -> None:
 
     def read(r):
         parts = regard_parts(p, r, fx)      # the caste estimate is left out: it reads a sighting `held_longer` keeps, never a deed
-        return (parts.stored + parts.judged + parts.told + parts.sentenced + parts.dues,
+        return (parts.stored + parts.judged + parts.told + parts.sentenced + parts.dues + parts.harmed,
                 _deed_grievance(p, r, *rest, *grievance_fade(fx, w.tick)))
     before = {r: read(r) for r in referents}
     # ⚠ `while`, NOT `if`: one deposit can mint SEVERAL claims -- `claim_subjects` returns one
@@ -986,33 +986,16 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     if (reader, e.id) not in admitted:
                         admitted.add((reader, e.id))
                         fan.append((reader, e, DELIVERY_CHANNEL))
-    # B28.08 (S1-D §4; A-81, the Folded line (4); `rosters.yaml: pledge_sourced`): A REFUSED PLEDGE REACHES THE PERSON THE PROPOSITION NAMES, WHERE HE IS PRESENT. The lost draw of a verb that gives
-    # one's word to a Proposition (`commitment.failed`) is a deed done in a room, and the man the Proposition's `value` names -- the asker, whose terms these were -- who stands in it learns he
-    # was refused whether or not the notice draw let him see it (the draw drops a bystander who failed it from the fan; this puts him back, as a witness of the room). A person the fan
-    # already admitted is skipped, and one who is not present is not reached (`co_located` is the channel and the predicate: no telling is invented). Appended after the fan and the
-    # addressee's delivery, so every earlier deposit lands as before, and not under `total`, where everyone is in the fan already. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
-    if mode != "total":
-        admitted = {(pid, e.id) for pid, e, _ch in fan}
-        co_located = WITNESS_CHANNELS[0]
-        for e in events:
-            act = self.act_of.get(e.id)
-            if act is None or act.verb not in PLEDGE_SOURCED or e.kind not in VERB_TABLE[act.verb].draw_kinds:
-                continue
-            prop = w.propositions.get((act.payload or {}).get("subject"))
-            named = prop.value if prop is not None else None
-            if isinstance(named, str) and named in w.persons and named != act.actor and (named, e.id) not in admitted and CHANNEL_PREDICATES[co_located](w, e, named):
-                admitted.add((named, e.id))
-                fan.append((named, e, co_located))
     # B28.03 (S1-B §2; v16 R04.c3: "the distant issuer's ledger holds the answer"; `rosters.yaml: writ_answers`): AN ANSWER TO A WRIT REACHES THE MAN WHO ISSUED IT, WHEREVER HE
     # STANDS. Every Event an act of a verb listed there emits at a band -- the answer (`compliance.given`, `compliance.withheld`) and the lost draw (`compliance.failed`, `defiance.failed`),
     # never a precondition refusal, which answers nothing -- joins the fan for the writ's maker (`world_q.issuer_of`) through `DELIVERY_CHANNEL` (`document_key`: he knows it by the
-    # business of his own paper). A person the fan already admitted is skipped. Appended after the pledge block, so every earlier deposit lands as before; not under `total`, where
+    # business of his own paper). A person the fan already admitted is skipped. Appended last, so every earlier deposit lands as before; not under `total`, where
     # everyone is in the fan already. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
     if mode != "total":
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         for e in events:
             act = self.act_of.get(e.id)
-            if act is None or act.verb not in WRIT_ANSWERS or (e.degree is None and e.kind != COMPLIANCE_DEFERRED):
+            if act is None or act.verb not in WRIT_ANSWERS or not world_q.answers_a_writ(act.verb, e):
                 continue
             answered = (act.payload or {}).get("subject") if isinstance(act.payload, dict) else None
             if world_q.is_offer(w, answered):     # v19 DECLINE: a no to an offer goes as a yes does, below, with the road's risk
@@ -1274,7 +1257,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # witnessed`, which is what #353 §19.4 means by the substrate of the emergent-narrative
             # claim.
             _deposit(p, c, e)
-        # v19 OWN DEED: THE LOSER OF A CONTEST KEEPS WHO BEAT HIM (`rosters.yaml: contest_marks`), his alone; `person_q._split_deeds` reads it into his regard.
+        # v19 OWN DEED: THE LOSER OF A CONTEST KEEPS WHO BEAT HIM (`rosters.yaml: contest_marks`), his alone; `person_q.deeds_judged_steps` reads it into his regard.
         if lost and pid == (actor if lost[1] == _anchor else lost[1]):      # a covered loser knows he lost
             c = Claim(H(w.world_seed, w.tick, pid, f"bested:{e.id}"), pid, lost[0], BESTED, True, w.tick, src, conf, "own", e.day, doer=doer, touched=pid)
             _deposit(p, _refract(c, p, channel, gain, prior_act, prior_weigh, cfx) if refracting else c, e)
@@ -1630,7 +1613,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 _origin = _held.chain[0] if _held.chain else _act.actor
                 if not any(c.subject == _held.subject and c.predicate == _held.predicate
                            and c.value == _told_val and c.touched == _held.touched
-                           and (not c.chain or c.chain[0] == _origin) for c in p.ledger):
+                           and (not c.chain or c.chain[0] == _origin)
+                           and not (c.predicate in BESIEGED_KINDS and c.when < w.tick) for c in p.ledger):      # an old siege's word does not stand for a new one
                     # ⚠ NO SECOND DEDUP SET HERE: `World.write` applies synchronously
                     # (`world.py:408`), so a deposit made earlier in this barrier is ALREADY in
                     # `p.ledger` and the exact-triple guard above catches it. A set mirroring

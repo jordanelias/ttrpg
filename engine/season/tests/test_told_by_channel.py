@@ -1596,9 +1596,9 @@ def test_g1_a_refusal_is_no_deed():
 def _r07_pairs(w, fx):
     """R-07's reading over one world: for every person `C` and every pair of persons holding a claim
     about `C` (neither of them `C`), whether their `regard` of `C` differs BEYOND their stored
-    stance -- `regard - stance_toward` unequal, so the difference is a claim's or a teller's and not
+    stance and what `C` is to them (`own_worth`) -- the remainder unequal, so the difference is a claim's or a teller's and not
     stance alone. Returns `(pairs read, pairs differing beyond stance)`."""
-    from ..queries.person_q import regard, stance_toward
+    from ..queries.person_q import own_worth, regard, stance_toward
     holders: dict = {}
     for p in w.persons.values():
         for c in p.ledger:
@@ -1606,7 +1606,7 @@ def _r07_pairs(w, fx):
                 holders.setdefault(c.subject, set()).add(p.id)
     read = differ = 0
     for subject, ids in sorted(holders.items()):
-        beyond = sorted((regard(w.persons[i], subject, fx) - stance_toward(w.persons[i], subject), i)
+        beyond = sorted((regard(w.persons[i], subject, fx) - stance_toward(w.persons[i], subject) - own_worth(w.persons[i], subject), i)
                         for i in ids)
         for n, (a, _ia) in enumerate(beyond):
             for b, _ib in beyond[n + 1:]:
@@ -1709,8 +1709,8 @@ def test_g2_a_grudge_raises_fight_on_its_object_under_declared_not_legacy(monkey
            .sweep("told_valence_gain", 0.0).sweep("hostile_stance_gain", None))
     for arm in ("legacy", "declared"):
         fx = ctl.sweep("stance_polarity", arm)
-        # a row NOT contested against its subject keeps the sign: telling about the disliked
-        assert stance_term(p, Candidate("tell", "p_x"), fx) == -3.0
+        # a row NOT contested against its subject keeps the sign: taking the disliked into service
+        assert stance_term(p, Candidate("retain", "p_x"), fx) == -3.0
         # a Rung subject reads 0 on both arms: its holder is the absent operand (H-195)
         assert stance_term(p, Candidate("march", "R"), fx) == 0.0
     assert stance_term(p, Candidate("fight", "p_x"), ctl.sweep("stance_polarity", "declared")) == 3.0

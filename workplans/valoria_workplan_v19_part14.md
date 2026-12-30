@@ -17,6 +17,8 @@ Every card reports its page's own "wrong" lines over three worlds and eight seas
 | DUES | light, customary, heavy, by town | the MONEY session | MONEY; TRADE's first landing |
 | RULES | one paper for a lord's policy and Parliament's law, and the crime of breaking it. Replaces the first form of LAWS (part 9); its conditions, heresy and treason come later | the PARLIAMENT session | Parliament's debates (`ED-IN-0625`) |
 | CAPTURED TOWNS | possession and title apart; five years, then a claim Parliament recognizes (`ED-SE-0114` to `ED-SE-0116`) | the SIEGES session | levies and sieges |
-| WAR AND PEACE | a war's aim, a demand before it, and a peace that ends it | the strife session | the strife branch |
+| WAR AND PEACE | a war's aim, a demand and the King asked before it (`ED-FA-0125`), and a peace that ends it; the capture of a head does not | the strife session | the strife branch |
+| COURT MENDS | a verdict that lands; a charge that is judged; the bringer accuses, not the judge; both sides in the same town; an argument with an argument in it; a covenant settled by the sitting where there is one | the ARREST session | ARREST |
+| FIELD MENDS | a captured commander's men still fight; no walls for those already inside; prisoners go with their captor; enemies who meet on the road fight there unless one chooses to turn back [ASSUMPTION; Jordan to correct] | the SIEGES session | levies and sieges; before CAPTURED TOWNS |
 
 Not here: roads people build, a separate hospital, scores for prosperity or obedience, rules with conditions.

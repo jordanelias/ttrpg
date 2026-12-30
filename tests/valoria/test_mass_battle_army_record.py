@@ -494,25 +494,18 @@ def test_the_organising_step_cuts_a_kind_into_units_none_past_the_ceiling():
     assert sum(n for _c, n in screen['assigned']) + 400 <= CEILING, "the injured are owed their place"
 
 
-def test_each_op_writes_the_record_its_band_names():
-    """B22.24's table, one case per cell: a Partial moves half (rounded up), sends half of a disbanded unit's men home, and sets
-    only one field of an order, the first that differs. The band makes nobody drilled (`ED-IN-0627`: a season's drill does). THE FALSIFIER: the `band` ignored reads the three bands as one record."""
-    a = _drilled()
-    forms = {b: _by(a, 'form', b, name='guard', troop_type='heavy_infantry') for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')}
-    assert {A_unit(forms[b], 'guard')['drill'] for b in forms} == {-1}, 'new men are raw at every band'
-    # assign: 60 trained and waiting; a unit of 100 takes them all, or half, and 30 on 100 does not double it
-    moved = {b: sum(n for _c, n in A_unit(_by(a, 'assign', b, name='screen', cohort='c1', count=60), 'screen')['assigned']) for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')}
+def test_an_assign_is_halved_by_a_partial_and_no_other_command_reads_its_band():
+    """B22.24, v19 ROLLS: a Partial `assign` moves half (rounded up). Forming, disbanding and ordering a unit come out one way: new men are not yet drilled, every man of a disbanded unit goes back to the pool, and an
+    order sets every field it names. THE FALSIFIER: the `band` ignored moves them all, or read anywhere else leaves two records where there is one."""
+    a, bands = _drilled(), ('OVERWHELMING', 'SUCCESS', 'PARTIAL')
+    moved = {b: sum(n for _c, n in A_unit(_by(a, 'assign', b, name='screen', cohort='c1', count=60), 'screen')['assigned']) for b in bands}
     assert moved == {'OVERWHELMING': 160, 'SUCCESS': 160, 'PARTIAL': 130}
-    # disband: the unit's 100 men and 60 trained; a Partial returns half of the unit's men and sends half home
-    gone = {b: _by(a, 'disband', b, name='screen') for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')}
-    assert [sum(n for _c, _t, n in gone[b]['trained']) for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')] == [160, 160, 110] and all(not gone[b]['units'] for b in gone)
-    # order: a Partial sets the first field that differs (the role) and leaves the rest (v17 ARMY/2)
-    ordered = _by(a, 'order', 'PARTIAL', name='screen', role='Support', posture='hold', target='weakest')
-    unit = A_unit(ordered, 'screen')
-    assert (unit['role'], unit['posture'], unit['target']) == ('Support', None, None)
-    full = A_unit(_by(a, 'order', 'SUCCESS', name='screen', role='Support', posture='hold', target='weakest'), 'screen')
-    assert (full['role'], full['posture'], full['target']) == ('Support', 'hold', 'weakest')
-    assert len({str(gone[b]) for b in gone}) == 2, "the band reaches the record"
+    form, gone, full = ([_by(a, op, b, **args) for b in bands] for op, args in (('form', dict(name='guard', troop_type='heavy_infantry')), ('disband', dict(name='screen')),
+                                                                              ('order', dict(name='screen', role='Support', posture='hold', target='weakest'))))
+    assert all(len({str(r) for r in one}) == 1 for one in (form, gone, full))
+    assert A_unit(form[0], 'guard')['drill'] == -1 and sum(n for _c, _t, n in gone[0]['trained']) == 160 and not gone[0]['units']
+    unit = A_unit(full[0], 'screen')
+    assert (unit['role'], unit['posture'], unit['target']) == ('Support', 'hold', 'weakest')
 
 
 def A_unit(record, name):

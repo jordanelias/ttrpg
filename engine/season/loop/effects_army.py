@@ -31,7 +31,7 @@ from engine.substrate import composition
 
 from ..data.requires import ARMY_STATE_STEMS, Observation
 from ..queries import world_q
-from ..queries.world_q import DESERTED_STEM, DISCHARGED_STEM, faction_holding
+from ..queries.world_q import DESERTED_STEM, faction_holding
 from ..queries.inputs import ArmyCommand, ArmyOptionsQuery
 from ..state.gate import NO_CHANGE, Change, Subject, may_levy
 from .effects_shared import _operand, _scaled, _share, effect_for, short_of
@@ -75,11 +75,10 @@ def _apply(w: "World", a: "Act", op: str, args: dict, kind: str, res: "Resolutio
     if new == base:                  # a command that leaves the record as it was is declined, a read's own write beside it or not
         return short_of(a, f"nothing {op} can change now")
 
-    # B22.21, B22.25: WHAT THE COMMANDER MAY READ OF THE ARMY NOW, from the record as this act leaves it, one Observation per stem; and a disbanded unit's men sent home, a count.
+    # B22.21, B22.25: WHAT THE COMMANDER MAY READ OF THE ARMY NOW, from the record as this act leaves it, one Observation per stem.
     state = world_q.army_state(w, rec.id, a.actor, new)
     observed = (tuple(Observation(rec.id, f"{DESERTED_STEM}{unit}", n) for unit, _c, n in deserted)
-                + tuple(Observation(rec.id, f"{stem}:{a.actor}", state[stem]) for stem in ARMY_STATE_STEMS)
-                + ((Observation(rec.id, DISCHARGED_STEM, world_q.army_men(base) - world_q.army_men(new)),) if op == "disband" and world_q.army_men(base) > world_q.army_men(new) else ()))
+                + tuple(Observation(rec.id, f"{stem}:{a.actor}", state[stem]) for stem in ARMY_STATE_STEMS))
 
     def perform() -> None:
         rec.subject_matter = new
@@ -199,7 +198,7 @@ def _eff_assign_troops(w: "World", a: "Act", res: "Resolution | None" = None) ->
 
 @effect_for("disband_unit")
 def _eff_disband_unit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """DISBAND A UNIT: remove unit `name`; its troops return to the trained, unassigned pool (a Partial band sends half home, the count an Observation `discharged`). Naming none, the doctrine's step:
+    """DISBAND A UNIT: remove unit `name`; its troops return to the trained, unassigned pool. Naming none, the doctrine's step:
     every unit under the rout floor that no trained man waits to fill."""
     return _apply(w, a, "disband", _payload(a, "name"), "army.disbanded", res)
 
@@ -209,8 +208,8 @@ def _eff_discharge_troops(w: "World", a: "Act", res: "Resolution | None" = None)
     """DISCHARGE TROOPS: send `count` trained, unassigned troops of `troop_type` from `cohort` home; they leave the army
     and stop counting against the cohort's cap. B21.59: through a seat, as `recruit` is -- the act's `via` must be a muster seat of the army's
     faction whose purview reaches where the cohort lives (`may_levy`); `raisable_by` is not asked, so a lord can send home men whose ground
-    his faction has since lost. B22.21: naming no command, the doctrine's step (what the army holds over its target, and every man of a cohort the seat may no longer levy), each count
-    scaled by the band's share."""
+    his faction has since lost. B22.21: naming no command, the doctrine's step (what the army holds over its target, and every man of a cohort the seat may no longer levy).
+    v19 ROLLS: no die, so the whole count goes."""
     rec, cohort = _army(w, a), _payload(a, "cohort").get("cohort")
     if rec is None:
         return NO_CHANGE
@@ -222,10 +221,7 @@ def _eff_discharge_troops(w: "World", a: "Act", res: "Resolution | None" = None)
         return _apply(w, a, "discharge", facts, "army.discharged", res)
     if not isinstance(cohort, str) or not may_levy(w, a.actor, a.via, cohort, rec.subject_matter["faction"], raising=False):
         return NO_CHANGE
-    args = _payload(a, "cohort", "troop_type", "count")
-    if isinstance(args.get("count"), int):               # v17 ARMY/2: the named number is the band's share of it, as the doctrine's step is, rounded up
-        args = dict(args, count=_scaled(args["count"], res, ceil=True))
-    return _apply(w, a, "discharge", args, "army.discharged", res)
+    return _apply(w, a, "discharge", _payload(a, "cohort", "troop_type", "count"), "army.discharged", res)
 
 
 def faction_officers(w: "World", faction: str) -> tuple:
@@ -239,7 +235,7 @@ def _eff_order_unit(w: "World", a: "Act", res: "Resolution | None" = None) -> Ch
     """ORDER A UNIT OR THE ARMY: set unit `name`'s `role`, `posture`, `target`, `standing_orders` and `post` (a post of the army's formation; B20.10: a doctrine's row names one)
     (`((trigger, behaviour), ...)`, the closed sets `battle_orders.json` exports; a field the payload leaves out is unchanged), and (B20.17) its `officer`, a person of the
     faction (`faction_officers`, handed to the module as the fact the closed set is), or the army's `strategy` alone, or the unit it rides with, `commander_post`, alone, or (B22.24) its `footing` or
-    `doctrine` alone. Naming none, he drills the unit `world_q.unit_to_drill` names, where it names one (`ED-IN-0627`: a season's drill, a step however well the draw went, none where it is lost); else the doctrine's step: each unit's fields that differ from its doctrine row, and the footing the faction's war wants (`world_q.at_war_anywhere`)."""
+    `doctrine` alone. Naming none, he drills the unit `world_q.unit_to_drill` names, where it names one (`ED-IN-0627`: a season's drill, one step); else the doctrine's step: each unit's fields that differ from its doctrine row, and the footing the faction's war wants (`world_q.at_war_anywhere`)."""
     args = _payload(a, "name", "role", "posture", "target", "standing_orders", "post", "officer", "strategy", "commander_post", "footing", "doctrine")
     rec = _army(w, a)
     if rec is None:
