@@ -5,11 +5,13 @@ from dataclasses import replace
 
 from engine.season.boot.realm import build_realm
 from engine.season.data import tensions
+from engine.season.data.days import day_after
 from engine.season.data.geography import geography, settlement_by_rung
 from engine.season.data.matrix import WriteClass
 from engine.season.data.rosters import SEASONS_OF_YEAR
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q as W
+from engine.season.state.carriers import Act, Underway
 
 KINDS = ("traveller", "rider", "army")
 _TOWN = {sid: rung for rung, sid in settlement_by_rung(geography()).items()}
@@ -74,3 +76,14 @@ def test_a_person_who_has_not_heard_of_a_card_is_shown_the_road_without_it():
     assert W.road_days(w, town, other, knower=somebody) == real // 2, "last winter's is not this one's"
     mine.ledger.append(replace(any_claim, id="c_new", subject=place, predicate=said, value=True, when=w.tick))
     assert W.road_days(w, town, other, knower=somebody) == real
+
+
+def test_one_on_a_road_expects_the_day_they_know_of():
+    """game-state. The day shown to one on a road leaves out a card they have not heard of; the season's journeys take it all the same."""
+    w = _fall("card_hard_winter", "winter")
+    town = W._towns_of(w, _fallen_at(w))[0]
+    other = next(t for t in _TOWN.values() if t != town and W.road_days(w, town, t) is not None)
+    somebody = next(iter(sorted(w.persons)))
+    real = W.road_days(w, town, other)
+    going = Underway(Act("mv", somebody, "move", payload={"to": other}), None, town, (w.tick, 1), day_after(w.fixtures, (w.tick, 1), real), to=other)
+    assert W.expected_until(w, somebody, going) == day_after(w.fixtures, (w.tick, 1), real // 2)

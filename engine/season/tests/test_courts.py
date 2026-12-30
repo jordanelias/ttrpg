@@ -21,7 +21,7 @@ def _town(monkeypatch, legs=3):
     w.rungs[ELSEWHERE] = Rung(ELSEWHERE, "settlement")
     w.add_tenure(Tenure("t_town", ELSEWHERE, "D", "contain", since=0))
 
-    def road(w, a, b, kind="traveller", knower=None):
+    def road(w, a, b, kind="traveller", knower=None, tick=None):
         here, there = world_q.settlement_at(w, a), world_q.settlement_at(w, b)
         return 0 if here == there else legs * w.fixtures.get(f"days_per_leg_{kind}")
     from ..loop import effects_migration
@@ -140,11 +140,14 @@ def test_a_party_who_is_in_another_town_is_judged_without_being_there(monkeypatc
     assert _judged(w)[:1] == [(DUKE, 40)]
 
 
-@pytest.mark.parametrize("arrives,word,judged", [(38, True, True), (41, True, True), (41, False, False)], ids=["in-time", "gone-told", "gone-with-no-word"])
-def test_the_road_is_no_refuge_from_a_court_whose_word_reached_him(monkeypatch, arrives, word, judged):
+@pytest.mark.parametrize("arrives,word,snow,judged", [(38, True, False, True), (41, True, False, True), (41, False, False, False), (41, True, True, False)],
+                         ids=["in-time", "gone-told", "gone-with-no-word", "late-by-snow-alone"])
+def test_the_road_is_no_refuge_from_a_court_whose_word_reached_him(monkeypatch, arrives, word, snow, judged):
     """The court of day 40 is judged by a man who plans that stretch on day 37, with the party, called while he was in town and gone since. v19 COURT (CRT-064): still on the road on the day, he is ruled on at the
-    court of the place he left; CONTROL: with no word of it he is not."""
+    court of the place he left; CONTROL: with no word of it he is not. v19 ROADS: one the season's cards alone make late is waited for."""
     w = _town(monkeypatch)
+    if snow:        # the same road, three days longer than with no card on it
+        monkeypatch.setattr(world_q, "road_days", lambda w, a, b, kind="traveller", knower=None, tick=None: 7 if tick == world_q.NO_CARDS else 10)
     _seat_a_judge(w, next(x for x in w.persons if x not in (DUKE, PARTY)))      # a second judge in the room: one judge alone decides nothing
     offered = {}
 

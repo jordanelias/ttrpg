@@ -5059,6 +5059,9 @@ def route(w: World, a: str, b: str) -> Optional[tuple]:
     return tuple(settlement_rung_id(s) for s in path), cost
 
 
+NO_CARDS = -1        # v19 ROADS: a season before any, so `road_days(tick=NO_CARDS)` is the road with no card on it
+
+
 def road_cards(w: World, a: Optional[str], b: str, knower: Optional[str] = None, tick: Optional[int] = None) -> list:
     """v19 ROADS: `[(card id, its `road_days` effect)]`, each card once: those fallen at `tick` (this season by default) on either end of the road from `a` to `b`, or on a settlement it
     goes through, or on the land over one. With `knower`, only those whose fall that person has heard of. Read back off the season's card Events (AX-5: nothing is stored)."""
@@ -5077,10 +5080,10 @@ def road_cards(w: World, a: Optional[str], b: str, knower: Optional[str] = None,
     return sorted({cid: args for place, said, cid, args in fallen if place in touched and (heard is None or (place, said) in heard)}.items())
 
 
-def road_days(w: World, a: Optional[str], b: str, kind: str = "traveller", knower: Optional[str] = None) -> Optional[int]:
+def road_days(w: World, a: Optional[str], b: str, kind: str = "traveller", knower: Optional[str] = None, tick: Optional[int] = None) -> Optional[int]:
     """v17 M.D1: THE DAYS OF THE ROAD FROM RUNG `a` TO RUNG `b` for `kind` (`data/geography.py::days_between`, between the settlements they are in): 0 inside one settlement and
     `None` where the road is blocked. A rung in no settlement on the map (a territory, a hand-built place), and no place at all, read one leg. A hearth is its settlement.
-    v19 ROADS: a season's cards on the road (`road_cards`) multiply the days (the largest `times`) and add their `legs`; with `knower`, only the cards that person has heard of."""
+    v19 ROADS: a season's cards on the road (`road_cards`) multiply the days (the largest `times`) and add their `legs`; with `knower`, only the cards that person has heard of; `tick`, the season whose cards (this one by default)."""
     here, there = settlement_at(w, a), settlement_at(w, b)
     if a == b or (here is not None and here == there):
         return 0
@@ -5089,14 +5092,23 @@ def road_days(w: World, a: Optional[str], b: str, kind: str = "traveller", knowe
     days = per_leg if na is None or nb is None else geo_data.days_between(na, nb, kind, fixtures=w.fixtures)
     if days is None:
         return None
-    cards = [args for _cid, args in road_cards(w, a, b, knower)]
+    cards = [args for _cid, args in road_cards(w, a, b, knower, tick)]
     return days * max((c.get("times", 1) for c in cards), default=1) + per_leg * sum(c.get("legs", 0) for c in cards)
 
 
-def army_days(w: World, a: Optional[str], b: str) -> Optional[int]:
+def expected_until(w: World, pid: str, u) -> tuple:
+    """v19 ROADS: THE DAY `pid` EXPECTS TO END a journey or march they are on: `u.until`, less the days of the cards on their road that they have not heard of. They learn those on arriving."""
+    if u.place is not None or u.until == NO_END:
+        return u.until
+    days = (lambda **k: army_days(w, u.origin, subject_of(u.act), **k)) if u.act.verb == "march" else (lambda **k: road_days(w, u.origin, u.to, **k))
+    real, known = days(tick=u.begun[0]), days(tick=u.begun[0], knower=pid)
+    return u.until if real is None or known is None else day_after(w.fixtures, u.until, known - real)
+
+
+def army_days(w: World, a: Optional[str], b: str, knower: Optional[str] = None, tick: Optional[int] = None) -> Optional[int]:
     """v17 M.D7: THE DAYS OF AN ARMY'S ROAD from rung `a` to rung `b`: `road_days`, and where either is a land with towns in it (a territory, which stands in no settlement), the road
     between the nearest of its towns: 0 where the two share one. `None` where every road is blocked."""
-    return min((n for n, _x, _y in _army_roads(w, a, b)), default=None)
+    return min((n for n, _x, _y in _army_roads(w, a, b, knower, tick)), default=None)
 
 
 def _war_territories(w: World, kinds: tuple) -> frozenset:
@@ -5120,9 +5132,9 @@ def _towns_of(w: World, rid: Optional[str]) -> list:
     return sorted(r for r in _subtree(w, rid) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND) or [rid]
 
 
-def _army_roads(w: World, a: Optional[str], b: str) -> list:
+def _army_roads(w: World, a: Optional[str], b: str, knower: Optional[str] = None, tick: Optional[int] = None) -> list:
     """`(days, from, to)` of each open road an army may take from `a` to `b`, one for each pair of their towns."""
-    return [(n, x, y) for x in _towns_of(w, a) for y in _towns_of(w, b) if (n := road_days(w, x, y, "army")) is not None]
+    return [(n, x, y) for x in _towns_of(w, a) for y in _towns_of(w, b) if (n := road_days(w, x, y, "army", knower, tick)) is not None]
 
 
 def closed_uses(w: World, rung_id: str) -> dict:
@@ -6105,6 +6117,7 @@ def _heard_of_court(w: World, pid: str, did: str) -> bool:
 
 def _room_allows(w: World, judge: str, matter: str) -> bool:
     """v19 COURT: WHAT THE ROOM ASKS BEFORE `judge` MAY RULE ON `matter`, beside his seat and his presence -- asked by `determine`'s `sitting` conjunct and by no warrant or pardon:
+      * one on the way to the court whom the season's road cards alone make late for it is waited for (v19 ROADS);
       * where the matter is on a called court's list, word of that court reached the man it is about (`_heard_of_court`); told and staying away, he is ruled on the papers. A date nobody called asks nothing;
       * and of whoever brought it: standing there, or holding word of it;
       * a second person stands where the court sits -- another judge of its bench, the man it is about, or whoever brought it (A-139: a judge alone decides nothing);
@@ -6116,6 +6129,11 @@ def _room_allows(w: World, judge: str, matter: str) -> bool:
     if did is not None and w.dates[did].get("adjourned_from") and not w.dates[did].get("fired"):
         return False      # v19 COURT: an adjourned matter is not ruled on before its new day comes
     court, bringer = court_of(w, matter), bringer_of(w, matter)
+    u = w.persons[matter].under_way if did is not None and matter in w.persons else None
+    if u is not None and u.place is None and u.to is not None and (court in ancestry(w, u.to) or settlement_at(w, u.to) == settlement_at(w, court)):
+        real, calm = road_days(w, u.origin, u.to, tick=u.begun[0]), road_days(w, u.origin, u.to, tick=NO_CARDS)
+        if real is not None and calm is not None and real > calm and day_after(w.fixtures, u.until, calm - real) <= (w.dates[did]["due_at"], due_day(w.dates[did])):
+            return False      # v19 ROADS: coming, and late for the sitting by the season's cards alone: the court waits [ASSUMPTION; Jordan to correct]
     if did is not None and bringer not in (None, judge) and not (in_court(w, bringer, court) or _heard_of_court(w, bringer, did)):
         return False
     row = (docketed_row(w, matter) or {}).get("id")

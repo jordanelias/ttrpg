@@ -10,9 +10,9 @@ lanes:
     base: 3848
     warrants:
       - batch: workplan v19 ROADS
-        added: 3
+        added: 5
         behaviour: >-
-          A hard winter doubles the season's journeys through its land and a river up adds a leg through its town; what a person is offered counts only the cards they have heard of this season.
+          A hard winter doubles the season's journeys through its land and a river up adds a leg through its town; what a person is offered counts only the cards they have heard of this season. A court waits for one a card holds on the road; one on a road expects the day they know of.
       - batch: workplan v19 SITES
         added: 11
         behaviour: >-
