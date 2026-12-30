@@ -8910,43 +8910,10 @@ def side_in(w: World, p: Person, W: str) -> Optional[str]:
 
 
 def head(w: World, prop: str) -> "str | None":
-    """F.4's first reader (plan position `20-ii`): the subject of the live `commit` Tenure to
-    `prop` carrying a non-`None` `Tenure.degree`; among more than one, the one `w.tenures` places
-    LAST (see the no-cross-domain-ladder note below for why "last", never "highest"). Per
-    `04 §F.34`'s *"if `Tenure.degree` gets a reader the head resolves with it"*.
-
-    DEFINED HERE (B21.65), NAMED `faction_q.head` BY RE-EXPORT, the `at_war` precedent just above (v11 CR-87):
-    `opinion_of` regards a faction's PRESENT head and `faction_q` imports this module, so a definition in
-    `faction_q` is an import cycle. The body is the one it was; `faction_q.head` is this function object.
-
-    ⚠ `None` TODAY, FOR A NAMED REASON, NOT BY CONSTRUCTION. `commit`'s own
-    `verb_table.yaml` row declares `contests: ""` (empty -- `VERB_TABLE["commit"].contests` is
-    falsy), and `04 PART D` row 30a types `writes` as Degree-keyed only for a verb that declares
-    `contests:`, so an uncontested `commit` never reaches a fold branch that could write one. The
-    world-builder's `commit` opener (`boot/realm.py`) mints every membership edge
-    with the dataclass default -- so no live `commit` Tenure this tree can build ever carries a
-    non-`None` `degree`. This is a real gap for the MB lane to pick up (`Faction.head`/`resolve_field`'s
-    `morale_start` candidate), not a Jordan escalation -- `commit` staying uncontested is this tree's
-    own design, not an open question.
-
-    ⚠ NO CROSS-DOMAIN DEGREE RANK IS INVENTED HERE. `Tenure.degree` carries whichever band the verb
-    that graded it uses (`FELLED/WOUNDED/UNTOUCHED` for combat, `DECLARED/WON/LOST/UNOPPOSED` for a
-    field contest, ...) and no ratified ladder orders those bands against each other (`seam/ladder`
-    owns ONE ladder, `D-30`, and it is the dice-engine `Degree` enum -- `OVERWHELMING/SUCCESS/
-    PARTIAL/FAILURE` -- a different vocabulary again). Building a "which degree wins" comparator
-    across families would be the speculative, scale-local dialect `CLAUDE.md` §10 forbids. So on
-    the day more than one live `commit` carries a degree, this picks the one `w.tenures` places
-    LAST -- `state/containment.py::home_of`'s own precedent for the identical ambiguity (more than
-    one live edge where the model expects one): *"LAST WRITE WINS ... the incumbent behaviour of
-    every site this replaces, preserved deliberately rather than quietly tightened here."*"""
+    """WHO HEADS THE POWER `prop`: the live holder of its head seat (`rosters.yaml: factions.head_seat`; CR-86, ED-IN-0342, and v19 WAR AND PEACE, *"the head of a power is whoever
+    holds its head seat"*). `None` for a power with no head seat authored and while the seat is empty. A pledge makes nobody a head, whatever degree it was given at
+    (`commit_weight` reads that). Named `faction_q.head` by re-export (B21.65): `opinion_of` regards a faction's present head and `faction_q` imports this module."""
     TRACE.query("head", "resolver")
-    # Unreachable until something writes a degree on a `commit` (see the note above).
-    graded = [t for t in edges_to(w, "commit", prop) if t.live and t.degree is not None]
-    if graded:
-        return graded[-1].subject
-    # CR-86 (ED-IN-0342): a faction whose `rosters.yaml: factions` row names a `head_seat` is headed by that
-    # seat's live holder -- the King for Valorsmark. A graded `commit` (above) stays the more specific
-    # reading and wins where one exists [CHOICE: none is built today, so the order moves nothing].
     seat = HEAD_SEAT.get(FACTION_BY_PROP.get(prop))
     if seat is None:
         return None
