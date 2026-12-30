@@ -59,7 +59,7 @@ from ..queries.person_q import (crisis_weights, wrong_size, word_against, offer_
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
     HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
-    COMPLIANCE_DEFERRED, WRIT_ANSWERED_KINDS,                         # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
+    COMPLIANCE_DEFERRED, COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD,           # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
@@ -824,8 +824,8 @@ def lead_with_drawn_ways(ranked: list, appeal: Callable, p: Person, fx: "Fixture
 WAY_KEYS = (FORM_KEY, *CHOICE_RANGES)      # every closed choice a row is fanned over, so a new one is drawn without being listed here
 
 
-#: B43.11 (ED-FA-0059): THE VERBS THAT ANSWER A WRIT, derived off the rows (the verbs whose `emits` holds a kind of `WRIT_ANSWERED_KINDS`: `comply` and `evade / defy`), never spelt.
-ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if WRIT_ANSWERED_KINDS & set(row.emits) and row.draw_kinds)     # ORDERS/3: a reading (`construe`, no `draw` clause) never displaces obeying or defying
+#: B43.11 (ED-FA-0059): THE VERBS THAT ANSWER A WRIT, derived off the rows (the verbs that emit an order given or withheld: `comply` and `evade / defy`), never spelt.
+ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if {COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD} & set(row.emits))     # ORDERS/3: a reading (`construe`, which emits neither) never displaces obeying or defying
 
 
 def settle_answers(ranked: list) -> list:

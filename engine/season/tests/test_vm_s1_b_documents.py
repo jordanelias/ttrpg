@@ -258,47 +258,26 @@ def _obediences(w):
     return [t for t in w.persons[OTHER].tenures if t.kind == "oblige" and t.object == SEAT and t.live]
 
 
-def test_an_order_is_answered_at_three_or_more_bands_over_20_seeds():
-    for verb in (OBEY, DEFY):
-        bands, checked = set(), 0
-        for seed in range(20):
-            w, d = _ordered(seed)
-            out = _answer(w, d, verb)
-            assert out and all(e.degree in BANDS.values() for e in out), (verb, seed, [(e.kind, e.degree) for e in out])
-            bands.add(out[0].degree)
-            checked += 1
-        assert checked >= 20
-        assert len(bands) >= 3, (verb, bands)
-
-
 def test_obeying_and_defying_leave_different_worlds_and_the_distant_issuer_holds_the_answer(monkeypatch):
-    """S1-B §2's falsifier, band by band: a won obedience opens an obedience `oblige` to the issuing seat at the band, for the writ's term (half at Partial); a won defiance opens
-    none and is held against the King by the issuer (`person_q.suspicions`, the read a defiance feeds); a lost draw of either opens nothing and feeds no suspicion. Every answer,
-    and every lost draw, reaches the Duke standing at `D`, out of the King's sight, as a claim about the writ; the bystander standing with the Duke, who is no party, learns none.
+    """S1-B §2's falsifier (v19 ROLLS: neither answer is drawn): obeying opens an obedience `oblige` to the issuing seat for the writ's term; defying opens none and is held against the King by the issuer
+    (`person_q.suspicions`). Either answer reaches the Duke standing at `D`, out of the King's sight, as a claim about the writ; the bystander standing with the Duke, who is no party, learns none.
     The writ stays in the King's hand throughout."""
     seen = 0
-    for verb in (OBEY, DEFY):
-        for deg, band in BANDS.items():
-            w, d = _ordered(issuer_away=True)
-            out = _answer(w, d, verb, band, monkeypatch)
-            kinds = [e.kind for e in out]
-            assert world_q.hold_force(w, ORDER).subject == OTHER, (verb, band, "the writ left his hand")
-            held_against = person_q.suspicions(w.persons[DUKE]).get(OTHER, 0)
-            if deg == Degree.FAILURE:
-                assert kinds == [{OBEY: "compliance.failed", DEFY: "defiance.failed"}[verb]], (verb, kinds)
-                assert not _obediences(w) and held_against == 0, (verb, band, held_against)
-            elif verb == OBEY:
-                assert kinds == ["compliance.given"], kinds
-                (ob,) = _obediences(w)
-                assert ob.obeyed and ob.degree == band and held_against == 0, (band, ob, held_against)
-                assert ob.term is not None and ob.term.matures_at - w.tick == (w.fixtures.get("oblige_term") // 2 if deg == Degree.PARTIAL else w.fixtures.get("oblige_term")), (band, ob.term)
-            else:
-                assert kinds == ["compliance.withheld"], kinds
-                assert not _obediences(w) and held_against == 1, (band, held_against)
-            assert any(c.subject == ORDER and c.predicate == kinds[0] for c in w.persons[DUKE].ledger), (verb, band, "the distant issuer does not hold the answer")
-            assert not any(c.predicate == kinds[0] for c in w.persons[BYSTANDER].ledger), (verb, band, "a bystander far from the King learned the answer")
-            seen += 1
-    assert seen == 8
+    for verb, kind in ((OBEY, "compliance.given"), (DEFY, "compliance.withheld")):
+        w, d = _ordered(issuer_away=True)
+        out = _answer(w, d, verb, SUCCESS, monkeypatch)
+        assert [e.kind for e in out] == [kind], (verb, [e.kind for e in out])
+        assert world_q.hold_force(w, ORDER).subject == OTHER, (verb, "the writ left his hand")
+        held_against = person_q.suspicions(w.persons[DUKE]).get(OTHER, 0)
+        if verb == OBEY:
+            (ob,) = _obediences(w)
+            assert ob.obeyed and held_against == 0 and ob.term is not None and ob.term.matures_at - w.tick == w.fixtures.get("oblige_term"), (ob, ob.term)
+        else:
+            assert not _obediences(w) and held_against == 1, held_against
+        assert any(c.subject == ORDER and c.predicate == kind for c in w.persons[DUKE].ledger), (verb, "the distant issuer does not hold the answer")
+        assert not any(c.predicate == kind for c in w.persons[BYSTANDER].ledger), (verb, "a bystander far from the King learned the answer")
+        seen += 1
+    assert seen == 2
 
 
 def test_an_obedience_does_not_widen_the_seats_purview(monkeypatch):
@@ -317,23 +296,6 @@ def test_an_obedience_does_not_widen_the_seats_purview(monkeypatch):
     assert not is_sworn_to(w, OTHER, SEAT), "an obedience reads as an oath"
     w.add_tenure(Tenure("t_b28_oath", OTHER, SEAT, "oblige", since=w.tick))
     assert purview_reaches(w, duke_seat, "R") and is_sworn_to(w, OTHER, SEAT), "the control: an oath to the seat does reach his ground"
-
-
-def test_an_order_whose_making_the_complier_condemns_is_harder_to_obey_while_the_step_is_on():
-    """S1-B's `violated` term on the SHIPPED step: the botch count over 60 seeds of an obedience to a writ whose making the King's own pursuits condemn rises with `unwelcome_step`,
-    and does not move with it for a writ he does not condemn; a DEFIANCE of the condemned writ is no harder at any step (the term prices an obedience, `sigma._obeys_a_writ`).
-    The dealt roll must be handed the act, or the term reads 0 whatever the step."""
-    def lost(verb, making, step):
-        n = 0
-        for seed in range(60):
-            w, d = _ordered(seed, making)
-            w.fixtures = w.fixtures.sweep("unwelcome_step", step)
-            w.persons[OTHER].pursuits = {"doctrine": 5}
-            n += _answer(w, d, verb)[0].degree == FAILURE
-        return n
-    assert lost(OBEY, "plot.laid", 1.0) > lost(OBEY, "plot.laid", 0.0), "an order he condemns was no harder to obey"
-    assert lost(OBEY, "dispensation.issued", 1.0) == lost(OBEY, "dispensation.issued", 0.0), "an order he does not condemn moved with the step"
-    assert lost(DEFY, "plot.laid", 1.0) == lost(DEFY, "plot.laid", 0.0), "a defiance was priced by the obedience's term"
 
 
 # ======================================================================================

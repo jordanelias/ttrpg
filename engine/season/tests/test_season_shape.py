@@ -2894,7 +2894,7 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # ⚠ RE-RECORDED AT v19 DECLINE, THE SAME TRIPWIRE: `terms.declined` is a single-emitter kind (`evade / defy` on a paper of terms) and authors its own `deed:` cells, so a no to an offer
     # is not judged as a defiance of an order.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "compliance.deferred", "compliance.failed", "defiance.failed", "citation.lapsed",
+        "compliance.deferred", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "impeachment.failed",
         "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined", "duel.fought", "vote.for", "vote.against",   # v19 MOTION: each side of a vote is judged by its own `deed:` cells; v19 DUELS: `duel.fought` is judged by nobody, its cells are 0.0
             "person.taken",          # WOUNDS: its three cells are 0.0: being taken is no deed of the one taken
@@ -9402,7 +9402,6 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
         "carry", "conceal", "create_record", "forge", "reconstruct",     # v17 REFUSE/4: `exchange` left, contested by the other holder; v19 ROLLS: the doer's own decisions left
         "recruit", "requisition", "restore", "survey", "tend", "thread_read", "transfer", "work",
         "assign_troops", "form_unit",     # the drill of a unit is drawn
-        "comply", "evade / defy",                                                           # R04.c3 (PR #752): B28.03, obeying and defying a writ are drawn
     }, sorted(armed)       # merge of R04.c7 with main: 17 -> 19, B28.08 `commit` and B28.09 `covenant` joined `graded_tasks` (each is drawn). v12 B26.07 (R04.c7): 16 -> 17, `create_record` joined `graded_tasks` (an account is drawn). R04.c6/1 B22.08, B22.13 and the merge of B22.31 (`raze` left the roster): 19 -> 16, `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route); `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route). R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
     drawn = {v for v in VERB_TABLE if graded_route(v, DEFAULT_FIXTURES)}
     assert not drawn & set(contested), "a routed verb declares `contests:` -- one degree, one source"
@@ -9412,7 +9411,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
         checked += 1
     # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs). `pardon` rejoined it undrawn (v17 L6 (ED-FA-0080)).
     assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "motion", "open_case", "pardon", "petition",
-        "commit", "forgive", "construe", "challenge", "marshal", "disband_unit", "discharge_troops", "order_unit", "issue", "warrant"}, sorted(BOOKKEEPING_VERBS)     # v19 ROLLS
+        "commit", "forgive", "construe", "challenge", "marshal", "disband_unit", "discharge_troops", "order_unit", "issue", "warrant", "comply", "evade / defy"}, sorted(BOOKKEEPING_VERBS)     # v19 ROLLS
     # Planted: a writing row in no class is refused at load (the loader's class refusal, 18-A gate 6).
     unclassed = next(v for v in BOOKKEEPING_VERBS if VERB_TABLE[v].writes)
     msg = _load(BOOKKEEPING_VERBS={v: r for v, r in BOOKKEEPING_VERBS.items() if v != unclassed})

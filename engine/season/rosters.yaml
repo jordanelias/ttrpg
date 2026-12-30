@@ -521,7 +521,7 @@ rosters:
       decree drawn up, a question asked, a matter moved, an argument or a call-out itself harms nobody, however a person leans on it; what a decree takes reaches them as its own deed (`tenure.revoked`,
       `rung.seized`). Being stripped of a post is an injury and grounds a yield; only a death or wound to oneself or kin is serious.
       LEFT OFF because no `deed:` cell weighs them, so they could ground nothing: `arrest.made`, `capture.declared`, `confidence.broken`, `levy.shirked`, `person.captured`, `person.taken`, `place.surrendered`, `riot.made`, `rung.razed`, `site.ravaged`, `site.razed`, `tenure.closed`. Every other reading of a wrong (regard, forgiveness, duty, pleas) is unchanged. [ASSUMPTION; Jordan to correct; revert: drop the filter in `person_q._own_wrongs`]
-    values: [person.died, body.changed, record.forged, record.seized, record.destroyed, record.spoiled, requisition.taken, rung.seized, site.damaged, plot.laid, plot.joined, commitment.ended, compliance.withheld, dispensation.ignored, field.won, field.unopposed, army.arrived, siege.pressed, sabotage.seen, fight.declared, tenure.revoked]
+    values: [person.died, body.changed, record.forged, record.seized, record.destroyed, record.spoiled, requisition.taken, rung.seized, site.damaged, plot.laid, plot.joined, commitment.ended, compliance.withheld, field.won, field.unopposed, army.arrived, siege.pressed, sabotage.seen, fight.declared, tenure.revoked]
 
   own_worth:
     source: "ED-IN-0606 (Jordan, 2026-12-30: the design of `proposals/2026-12-30-character-feeling/`, change A)"
@@ -564,7 +564,7 @@ rosters:
     source: "v19 NEWS (decision D4)"
     note: >-
       KINDS AN ACT'S ROW EMITS THAT ARE NOT NEWS OF THE REALM, though their stratum's reach would carry them: a change of heart (`pursuit.moved`) is private, and a writer's failed decree
-      (`dispensation.ignored`) is not announced before anyone has read it. Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`.
+      is not announced before anyone has read it. Each stays known by presence, by the paper and by telling. Read by `epistemic.py::_event_reach`.
       [ASSUMPTION; medium; Jordan to correct; revert: an empty list.]
     values: [pursuit.moved]
 
@@ -5839,7 +5839,7 @@ rosters:
     # `world_q.sworn_holdings` forms as a REWARD to a sworn man, so it is no failure of the one who gave.
     members:
       # ARC-47 ("The Counter She Keeps"): what an officer holds against the leadership she serves -- his writ made and moving no one
-      # (`dispensation.ignored`, the standing that did not hold) and a town he yielded under arms (`place.surrendered`): territory
+      # a town he yielded under arms (`place.surrendered`): territory
       # lost without a field fought. The case's loyalty trigger has no kind here: a loyalty that falls is the follower's act, and its
       # deposit is about the follower, not the leader.
       # [ASSUMPTION; medium; Jordan to correct; revert: delete this member and ARC-47's two `axis:rule_failures` overlay rows]
