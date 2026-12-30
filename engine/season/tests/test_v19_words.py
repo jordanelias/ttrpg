@@ -756,6 +756,9 @@ def test_a_telling_the_card_puts_to_one_person_answers_it_only_said_to_them(monk
     answering = {c.operands["to"] for c in tells if (h := occasion_of(p, c, q, w.fixtures)) and h[1] == "charge_great"}
     assert answering == {accused}, answering
     assert {c.operands["to"] for c in tells} - {accused}, "the accused is still talked of to others"
+    formed = opening_set(p, assemble(p, q, 12), q, w.fixtures)
+    assert not [c for c in formed if c.verb == "tell" and c.subject == "rec_plea"], "the card makes no talk of the paper"
+    assert any(c.verb == "give" and c.subject == "rec_plea" and (h := occasion_of(p, c, q, w.fixtures)) and h[1] == "charge_great" for c in formed), "and it may still be passed on"
     w, lord = _whose_court()[:2]
     p = w.persons[lord]
     assert Q.private_card(w, p, Q.writs_addressed(w, p), Q.terms_in_hand(w, p), tuple(Q._owed(w, p)))[3] == (_holder(w, "off_cardinal_justice"),)

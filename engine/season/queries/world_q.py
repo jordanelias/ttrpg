@@ -11396,7 +11396,8 @@ def _card_charge_great(w, p, k):
                 or any(f in w.persons and theirs & set(_sworn_seats(w, w.persons[f])) for f in sorted(_filed(p.ledger).kin_and_sworn[1]))):
             continue
         at = min((_at(c) for c in p.ledger if c.subject == rid), default=(w.tick, 0))
-        out.append((_nearest(k["ties"], issuer_of(w, rid), x), (x, rid), ((x, ACCUSABLE_CLASS),), at, (x,)))      # the accused is who is told privately
+        # the paper rides as a `Held` one: `give` forms on it (`rosters.yaml: class_sourced`), to pass it on, and it is no new thing to talk of to everybody. The accused is who is told privately.
+        out.append((_nearest(k["ties"], issuer_of(w, rid), x), (x,), ((x, ACCUSABLE_CLASS), (rid, HELD_CLASS)), at, (x,)))
     return out
 
 
