@@ -13,7 +13,7 @@ and the cross-file helpers this file's effects call (`_exercised_office`, `_obli
 from __future__ import annotations
 
 from ..data.verbs import VERB_TABLE          # v16 B38.84: `riot`'s band-keyed writes, read by `_eff_riot`
-from .matter import _need
+from .need import stores_need
 from ..queries.world_q import at_war, ceiling, governing_hold, holds_against, holder_faction_of, home_of, price_of, share, subsistence_draw, upkeep_of, walls_between, works_for
 from ..state.carriers import Term
 from ..state.containment import descendants          # R01.motion/1 close: a riot at a seat wears a Site AT OR BENEATH its place (the built realm's seats sit on territories, its Sites on hearths and settlements)
@@ -35,7 +35,7 @@ def both_gain(w: "World", a: "Act", draw=None) -> bool:
     if src is None or dst is None:
         return False
     draw = draw or subsistence_draw(w)      # one projection of the larder draw for every need asked
-    spare = lambda place, k: (place.stores or {}).get(k, 0) - _need(w, place.id, k, draw)      # the need the offer was made on (the stock report's)
+    spare = lambda place, k: (place.stores or {}).get(k, 0) - stores_need(w, place.id, k, draw)      # the need the offer was made on (the stock report's)
     if not (spare(src, kind) > 0 and spare(src, back) < 0 and spare(dst, back) > 0 and spare(dst, kind) < 0):
         return False
     held = governing_hold(w, dst.id)
@@ -384,7 +384,7 @@ def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     par = max(1, amount * price_given // price_asked) if price_given and price_asked else 0
     draw = subsistence_draw(w)
     agreed = both_gain(w, a, draw)      # a town gives away nothing it needs: what both gain by is at most what the other holds past its own need
-    spare = (dst.stores or {}).get(back, 0) - _need(w, dst.id, back, draw) if agreed else 0
+    spare = (dst.stores or {}).get(back, 0) - stores_need(w, dst.id, back, draw) if agreed else 0
     par = min(par, spare) if agreed else par
     if par == 0 or par > (dst.stores or {}).get(back, 0):
         TRACE.decision(f"exchange of {amount} {kind!r} for {back!r} at {dst.id!r}: its prices ({price_given} for {kind!r}, {price_asked} for {back!r}) give {par}, which is 0 or more than it holds",

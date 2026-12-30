@@ -5475,6 +5475,9 @@
             ],
             "account": [
               "to"
+            ],
+            "army": [
+              "unpaid_read"
             ]
           }
         },
