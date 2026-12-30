@@ -187,19 +187,20 @@ def test_an_army_on_bound_ground_is_there_by_leave():
     for form, occupied in (("accord", False), ("tribute", True)):
         w = _accord(form=form)
         land = _lands(w, HAF)[0]
+        at = Q.march_place(w, land)          # the town: an army marches on it, not on its land
         captain = Q.hold_force(w, HEAD_SEAT["Valorsmark"]).subject
-        w.acts.append(Act(id="a_arr", actor=captain, verb="march", payload={"subject": land}))
-        w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, land, "set", "Event", "exists")], ["a_arr"], w.tick))
+        w.acts.append(Act(id="a_arr", actor=captain, verb="march", payload={"subject": at}))
+        w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, at, "set", "Event", "exists")], ["a_arr"], w.tick))
         standing = any(t.kind == "occupation" and t.closed is None for t in Q.troubles(w))
         assert standing is occupied, (form, standing)
         for t in w.tenures:                          # he stands there: the licence reads the same way the trouble does
             if t.kind == "contain" and t.subject == captain and t.live:
                 t.until = w.tick
-        w.add_tenure(Tenure("t_stands", captain, land, "contain", since=w.tick))
-        w.log.append(Event("e_at", "army.arrived", [], ["a_arr"], w.tick, observed=(Observation(captain, "at", land),)))
-        assert Q.occupies(w, land, CROWN) is occupied, form
+        w.add_tenure(Tenure("t_stands", captain, at, "contain", since=w.tick))
+        w.log.append(Event("e_at", "army.arrived", [], ["a_arr"], w.tick, observed=(Observation(captain, "at", at),)))
+        assert Q.occupies(w, at, CROWN) is occupied, form
         if not occupied:                        # the word runs both ways, and ends in war
-            theirs, mine = _lands(w, CROWN)[0], Q.hold_force(w, HEAD_SEAT["Hafenmark"]).subject
+            theirs, mine = Q.march_place(w, _lands(w, CROWN)[0]), Q.hold_force(w, HEAD_SEAT["Hafenmark"]).subject
             for t in w.tenures:
                 if t.kind == "contain" and t.subject == mine and t.live:
                     t.until = w.tick
@@ -211,7 +212,7 @@ def test_an_army_on_bound_ground_is_there_by_leave():
             assert Q.at_war(w, HAF, CROWN), "fixture: the war did not stand"
             assert Q.occupies(w, theirs, HAF), "two at war are no guests"
         if not occupied:                        # a town he came to there and that is later razed has no territory over it to look up
-            town = next(r for r, g in w.rungs.items() if g.kind == "settlement" and land in Q.ancestry(w, r))
+            town = at
             w.acts.append(Act(id="a_town", actor=captain, verb="march", payload={"subject": town}))
             w.log.append(Event("e_town", "army.arrived", [P.apparatus_receipt(w, town, "set", "Event", "exists")], ["a_town"], w.tick))
             next(t for t in w.tenures if t.kind == "contain" and t.subject == town and t.live).until = w.tick

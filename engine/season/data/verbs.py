@@ -16,7 +16,7 @@ by THIS module's own import of `requires`, below, rather than by file position.
 
 ⚠ `align()` AND `align_kind()` LIVE HERE, BESIDE THE TABLE THEY READ. The `ALIGNMENT` binding and
 its only reader share this module, so the rebind that moves one moves the other: the `H-66` sweep
-and the `H-146` tests rebind `data.verbs.ALIGNMENT`, and nothing else binds the name. Every reader (`choose`'s score, `refuses`, `person_q._pursuits_violated_by`, `corpus_run`) calls
+rebinds `data.verbs.ALIGNMENT`, and nothing else binds the name. Every reader (`choose`'s score, `person_q._pursuits_violated_by`, `corpus_run`) calls
 `align`; tests that import `ALIGNMENT` do so function-locally and read it live -- a copy imported
 by name at module scope would be a stale snapshot.
 """
@@ -44,7 +44,7 @@ from .rosters import (
     FORM_KEY,                                       # v12 B32.05: `issue`'s and `covenant`'s `form` choice (`CHOICE_CARRIER`), `record_kinds.optional`'s key
     ACTOR_DEED_KINDS, ARMY_COMMAND_KEYS, ARMY_VERBS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
-    SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
+    SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind,
     RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
     roster_map,
     table,
@@ -510,6 +510,12 @@ class VerbRow:
         NOT in `emits_on_refusal` (the refusal union) and every reader of *is this a refusal* is unchanged; empty on every
         other row."""
         return tuple(self.refusals_by_clause.get(DRAW_CLAUSE, ()))
+
+    @property
+    def deeds(self) -> tuple:
+        """`emits` less `scruple.overridden`: what the act did, for a reader that asks which act a kind is of. The other says only that its doer crossed a
+        line of their own (`Person.lines`), and several rows emit it."""
+        return tuple(k for k in self.emits if k != SCRUPLE_OVERRIDDEN)
 
     @property
     def access_kinds(self) -> tuple:
@@ -3238,7 +3244,7 @@ VIOLENT_VERBS = _derive_violent_verbs(roster("violent_prizes"))
 # blow struck AT someone: `accept` is violent too, but its opponent is `to` and its subject a `challenge` Record, so an answered
 # challenge is no aggression and its `accept.declared` is not held against the man who answered (ED-IN-0336: a duel settles a dispute).
 VIOLENT_DECLARED_KINDS = frozenset(k for v in VIOLENT_VERBS if VERB_TABLE[v].contested_against_subject()
-                                   for k in VERB_TABLE[v].emits_by_degree.get("Declared", ()))
+                                   for k in VERB_TABLE[v].emits_by_degree.get("Declared", ()) if k in VERB_TABLE[v].deeds)
 if not VIOLENT_DECLARED_KINDS:      # a renamed band would empty the set and silently turn B42.09 off: refused here, as `_derive_violent_verbs` refuses its own
     raise Forbidden("no violent row reports a `Declared` band", "verbs.py", needs="a violent row whose `emits` carries a `Declared` band",
                     law="B42.09 -- a blow that wrote nothing is held against its doer")
@@ -3580,10 +3586,10 @@ if RESTIVE_CLASS not in REFERENT_CLASSES:
 # union over the `Rung` rows) is NOT this set: it carries `issue` and `convene`, through which no `establish` is
 # eligible.
 FOUNDING_REMIT_ACTS = _remit_acts_of(VERB_TABLE["establish"])
-# B21b.06 (CP-T09-04 (d)): THE ACTS A SEAT TAKES LAND THROUGH -- `seize`'s own `remit:` alternatives (`issue` today), read off the row, so
+# B21b.06 (CP-T09-04 (d)): THE ACTS A SEAT TAKES LAND THROUGH -- `seize_place`'s own `remit:` alternatives, read off the row, so
 # `queries/world_q.py::uncontrolled_in_purview` offers an unheld territory only to a holder of a seat the fold's eligibility would admit.
-SEIZE_REMIT_ACTS = _remit_acts_of(VERB_TABLE["seize"])
-# B21b.99 close (altitude): THE ACTS A SEAT WAGES A WAR THROUGH -- `march`'s remit (the muster act) and `seize`'s, read off the two rows; `war_fields` offers a field only to a holder of such a seat.
+SEIZE_REMIT_ACTS = _remit_acts_of(VERB_TABLE["seize_place"])
+# B21b.99 close (altitude): THE ACTS A SEAT WAGES A WAR THROUGH -- `march`'s remit (the muster act) and the taking acts above, read off the rows; `war_fields` offers a field only to a holder of such a seat.
 WAR_REMIT_ACTS = _remit_acts_of(VERB_TABLE["march"]) | SEIZE_REMIT_ACTS
 
 # An authored alignment cell for an EVENT KIND rather than a verb is keyed `deed:<kind>` in the same
@@ -3729,11 +3735,26 @@ def align(verb: str, axis: str) -> float:
     `default_cell`, never a literal here.
 
     ⚠ IT READS THIS MODULE'S `ALIGNMENT`, THE ONE BINDING. `alignment_at()`'s sweep rebinds
-    `data.verbs.ALIGNMENT`, and `choose`'s score, the `H-146` refusal gate and the scar's
+    `data.verbs.ALIGNMENT`, and `choose`'s score and the scar's
     `person_q._pursuits_violated_by` (via `elements_violated_by`) all call
     this function, so one rebind moves every reader. A second binding anywhere (a `from .verbs
     import ALIGNMENT` in a reader module) would be a stale snapshot the rebind never reaches."""
     return float(ALIGNMENT.get(axis, {}).get(verb, ALIGNMENT_DEFAULT_CELL))
+
+
+#: v19 PLEA (the coordinator's ruling, 29 December): the mark on a written no to one who could not have ordered the person writing it (`world_q.could_order`, set where the Candidate
+#: forms). It rides the act, so the chooser and WITNESS read one fact.
+NO_DEFIANCE = "no_defiance"
+#: v19 PLEA: whose asking a Candidate answers, so their regard is what is weighed. A scoring input, dropped from the act (`decision/choose.py::_payload_of`).
+PLEADER_KEY = "pleader"
+#: v19 PLEA: the mark on a no from a lord who could form no grant and found nobody above who could; the town is told that reason with the no (`loop/resolve.py::_answers_a_plea`).
+NOTHING_TO_GIVE = "nothing_to_give"
+
+
+def leans_as(verb: str, operands) -> str:
+    """WHOSE LEANINGS AN ACT CARRIES: its verb's, except a marked no, which carries none ("" has no cell anywhere). THE ONE PLACE a leaning is read for one act: every reader of
+    `align` or `elements_violated_by` that holds the act or the Candidate asks it here."""
+    return "" if (operands or {}).get(NO_DEFIANCE) else verb
 
 
 def align_choice(key: str, value, axis: str) -> float:
@@ -3814,45 +3835,4 @@ def alignment_at(point: str) -> dict:
                      **{DEED_PREFIX + k: 1.0 for k in EMITTED_KINDS}} for ax in PURSUIT_AXES}
     return {ax: {v: (1.0 if w > 0 else -1.0 if w < 0 else 0.0) for v, w in row.items()}
             for ax, row in ALIGNMENT_DECLARED.items()}
-
-
-def check_refusable(rows: Optional[dict] = None) -> dict:
-    """`rosters.yaml: pursuit_axes.refusable`, CHECKED AT LOAD (B10.21), returned as `{axis: frozenset(verb)}`. `rows` is the
-    table under test (default: the shipped one).
-
-    Five refusals: a key off the axis roster or with no refusing pole (a list nobody can arm); a list that is not a list of
-    distinct strings; a verb off `VERB_TABLE` (an act nobody can do); a verb with a ZERO cell on its axis (`data.verbs.align`
-    is `0` -- the act the axis does not engage, which `refuses` could never refuse, so the listing would be a claim the gate
-    cannot keep; the sparse default cell reads `0` too); a verb whose row emits no `scruple.overridden` in any band (B10.24: the kind is declared
-    on every refusable row, or giving way on that verb leaves no Event).
-
-    ⚠ IT LIVES HERE, NOT IN `data/rosters.py`, and is called from the foot of this module: `VERB_TABLE` and `align` live here, and
-    `rosters` imports no `verbs` (this module imports it)."""
-    out = {}
-    for axis, verbs in (roster_map("pursuit_axes", "refusable") if rows is None else rows).items():
-        require_member(axis, PURSUIT_AXES, f"pursuit_axes.refusable names {axis!r}, which is not on the roster",
-                       "rosters.yaml", "ED-IN-0261 -- the refusable set is about a ROSTERED axis")
-        refusing_pole(axis)
-        if (not isinstance(verbs, (list, tuple)) or any(not isinstance(v, str) for v in verbs)
-                or len(set(verbs)) != len(verbs)):
-            raise Unspecified(f"pursuit_axes.refusable[{axis!r}] is {verbs!r}", "rosters.yaml",
-                              needs="a list of distinct verb names", law="ED-IN-0261 -- the refusable set is a closed list of acts")
-        for v in verbs:
-            require_member(v, VERB_TABLE, f"pursuit_axes.refusable[{axis!r}] names {v!r}, which is not a verb",
-                           "rosters.yaml", "a scruple forbids an act somebody can do",
-                           needs="a `verb_table.yaml` key, spelled as it spells it")
-            if not align(v, axis):
-                raise Unspecified(f"pursuit_axes.refusable[{axis!r}] names {v!r}, which has no cell on {axis!r}", "rosters.yaml",
-                                  needs=f"a non-zero `tables.alignment` cell for {v!r} on {axis!r}, or drop the verb",
-                                  law="ED-IN-0261 -- only a verb the axis engages is one of the certain actions; a zero cell is never refused")
-            row = VERB_TABLE[v]
-            if not any(SCRUPLE_OVERRIDDEN in kinds for kinds in (row.emits, *row.emits_by_degree.values())):
-                raise Unspecified(f"pursuit_axes.refusable[{axis!r}] names {v!r}, whose row emits no `{SCRUPLE_OVERRIDDEN}`", "rosters.yaml",
-                                  needs=f"`{SCRUPLE_OVERRIDDEN}` in {v!r}'s `emits:` (a band of it, where it is band-keyed), or drop the verb",
-                                  law="B10.24 -- a refusable verb done against his scruple is told: a row that cannot emit the kind leaves the giving way untold")
-        out[axis] = frozenset(verbs)
-    return out
-
-
-check_refusable()      # B10.21: refuse a refusable verb off the table, or with no cell on its axis, at load (its owner imports this module)
 

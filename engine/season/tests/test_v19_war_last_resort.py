@@ -307,6 +307,10 @@ def test_a_head_who_never_swore_to_the_war_is_asked_to_accept_its_peace():
     asked = lambda: {name for q in Q.questions_for(w, king) for i, name in q.occasions if i == war.id and name == "peace_offered"
                      and any(c.verb == "commit" and c.subject == war.id for c in _formed(w, KING, q))}
     assert not asked() and not any(t.kind == "commit" and t.object == war.id for t in king.tenures)
+    lord = next(p for p in w.persons if p != KING and Q.may_wage(w, p, CROWN))
+    w.add_tenure(Tenure("t_sworn", lord, war.id, "commit", since=w.tick))
+    assert Q.road_enemies(w, next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement" and Q.holder_faction_of(w, r) == HAF)) == ((KING, war.id),), \
+        "a peace to open a road goes to the other side's head, never to a lord sworn to the war"
     said = {"terms": war.id, "to": [KING], "at": None, "force": None, "form": "peace_letter"}
     folded = {n: _fold(w, d, Act(f"a_letter{n}", DUCHESS, "covenant", payload={"subject": war.id, "to": KING, "form": "peace_letter"}, via=SEATS[HAF])) for n in range(20)}
     assert {e.kind for out in folded.values() for e in out} == {"covenant.offered"}, "whether a peace may even be put was left to a draw"
@@ -357,9 +361,9 @@ def test_a_town_taken_and_lost_again_was_never_the_takers():
     w = _seized()
     assert Q._taken_from(w, HAF, CROWN) in (TOWN, OTHER) and Q._taken_from(w, CROWN, HAF) is None
     for town in (TOWN, OTHER):
-        mine = next(t for t in w.tenures if t.kind == "hold" and t.object == town and t.live)
+        mine = next(t for t in w.tenures if t.kind == "hold" and t.object == Q.hold_rung(w, town) and t.live)      # its title stands on its land
         mine.until = w.tick
-        back = Tenure(f"t_back_{town}", DUCHESS, town, "hold", since=w.tick)
+        back = Tenure(f"t_back_{town}", DUCHESS, Q.hold_rung(w, town), "hold", since=w.tick)
         w.add_tenure(back)
         a = w.acts.append(Act(f"a_back_{town}", DUCHESS, "seize_place", payload={"subject": town}, via=DUCHY_SEAT))
         w.log.append(Event(f"ev_back_{town}", "rung.seized", [apparatus_receipt(w, mine.id, "write", "planted", "until"), apparatus_receipt(w, back.id, "set", "planted", "exists")], [a.id], w.tick))

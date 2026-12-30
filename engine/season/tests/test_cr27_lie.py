@@ -228,7 +228,7 @@ def test_the_offer_is_gated_in_opening_set_and_not_in_resolvable_verbs():
 # ---- the row ------------------------------------------------------------------------------------
 
 def _less_own_kind(col):
-    """A column less `scruple.overridden` (B10.24): `lie` is a refusable row, so it declares the act's own kind beside `tell`'s."""
+    """A column less `scruple.overridden` (B10.24): `lie` may be a line of somebody's, so it declares the act's own kind beside `tell`'s."""
     if isinstance(col, dict):
         return {k: _less_own_kind(v) for k, v in col.items()}
     return type(col)(k for k in col if k != "scruple.overridden") if isinstance(col, (tuple, list)) else col

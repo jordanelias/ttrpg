@@ -858,16 +858,16 @@ rows:
     source:    "item 6e of `proposals/2026-09-17-governance-and-behaviour/01_THE_BUILD_ORDER.md` §7.5; §54 item 21 via `architecture/holonic_ARCHITECTURE.md:1932`"
   - id:        H-146
     tier:      1
-    hole:      "WHICH AXIS GATES `opening_set` AS A REFUSAL. `ED-IN-0261` rules deontology a REFUSAL, not a score term: a candidate whose alignment on the deontological axis sits beyond what the person tolerates never forms, and the person's own projected weight on that axis IS the threshold. The gate needs to know which `pursuit_axes` member it reads, and the ruled name (`deontological`, the NEG pole of `deontological/instrumental`) has no ROSTER ENTRY under that spelling until the 15-pursuit content lands"
+    hole:      "⚠ RETIRED (`ED-IN-0606` D): no axis gates anything. What a person will not do is their own short list (`npcs.yaml: lines`), and one list of four acts for everybody, reached through an axis, is deleted with its setting `refusal_axis`, `rosters.yaml: pursuit_axes`' `refusing_pole` and `refusable`, and their readers. How surely a line holds is H-475. The id is kept for citations."
     kind:      "NAME"
-    owner:     "`decision/options.py` `opening_set` (`refusal_tolerance` / `refuses`)"
+    owner:     "none -- the setting is deleted"
     grade:     "ruled"
-    default:   "None -- THE CONTROL ARM, SHIPPED, and NOT because no matching axis is available today. ⚠ CORRECTED 2026-09-27 (`layer-conformance` attack, independently confirmed): a first writing of this row and of `fixtures.py`'s comment both claimed the gate 'cannot fire on the old content even by accident' -- FALSE. `references/descriptor_registry.yaml:168` already carries `instrumental` with the identical `deontological/instrumental` sign convention this row hardcodes, so `refusal_axis=\"instrumental\"` WOULD arm the gate against the CURRENT 13-pursuit tables. It ships unset because arming it now is an unruled design choice (orchestrator/Jordan's to make), not because the roster lacks a usable name. It is set to the ruled axis's new roster name in the commit that lands the 15-pursuit basis (`H6`) only if that choice is 'wait'. B10.32 READ THE ARMING AND DID NOT SHIP IT: it is still None, the control; the licence reading failed (every cast member refuses forge), see the cite. Were it taken, its revert is refusal_axis None."
-    site:      "Fixtures refusal_axis, read by `engine/season/decision/options.py`'s `opening_set` once per call; `refusal_tolerance` checks the name against `PURSUIT_AXES` and reads the person's weight through `decision.options.project`, and `refuses` reads the verb's cell through `data.verbs.align` -- so the `H-66` alignment sweep reaches the gate exactly as it reaches the score"
+    default:   "none"
+    site:      ""
     sweep:     []
-    unblocks:  "`ED-IN-0261`'s deontological refusal -- the one person-side refusal `score` cannot express, because at `choice_temperature` 0.1 a good enough outcome outranks any finite penalty"
-    cite:      "`ED-IN-0261` (`registers/editorial_ledger_in_archive.jsonl`), Jordan: *it's a refusal to take certain actions. It gates actions insofar as the weighting is a threshold for certain actions.* NO MAGNITUDE IS INJECTED: the threshold is the person's projected weight and the verb's value is its `alignment` cell, both already single-owned. ⚠ THE READING THIS ROW TAKES, stated so it can be attacked: (a) the NEG pole refuses, so a verb is refused when its cell sits further toward the POS pole than the person's weight (`align(verb, axis) > weight`); (b) only a verb the axis ENGAGES (a non-zero cell, `_scar`'s reading of *engages*) can be refused -- the sparse default is not one of the ruling's *certain actions*. Under (a) a person with a negative weight refuses every positively-aligned verb and also any NEGATIVE cell less negative than their own weight -- AND a person whose PROJECTED WEIGHT IS EXACTLY 0 (the value `to_axes` returns for anyone whose pursuits do not project onto this axis at all) refuses every verb with ANY positive cell, which is easy to miss since 'weight 0' reads as 'indifferent' rather than 'refuses everything positive.' Neither case is measured on a real corpus; both are consequences of (a), not separately ruled. ⚠ CONVENTION-GRADE GAP, flagged by the same attack: WHICH POLE REFUSES is read nowhere from data -- `refuses` hardcodes `>` for the NEG pole. No code failure is possible today because the axis is unset by default, but if `H6` lands the axis with the poles reversed from this row's assumption, the gate inverts silently. `H6` should read the refusing pole from roster data rather than inherit this hardcode. ⚠ REPAIRED AT v10 CR-21 (M14, B10-07b; the GAP above, not the arming): the refusing pole is DATA on the roster, `rosters.yaml: pursuit_axes.refusing_pole` (`deontological_instrumental: -1`, the first-named pole), read by `data/rosters.py::refusing_pole` and asked by `decision/options.py::refuses` as `sign * (cell - weight) < 0`, which for `-1` is the old `cell > weight` exactly (the realm hash is unchanged: the gate is armed nowhere). An axis with no authored pole, a value other than -1 or 1, or a key naming no rostered axis REFUSES (`Unspecified`) rather than defaulting. Falsifier: `engine/season/tests/test_cr21_cells.py` -- a roster with the poles swapped inverts `refuses`' verdict on both engaged verbs (planted failure, `refuses` hardcoding `>` again: red on 2 tests). [ASSUMPTION; medium; Jordan to correct; revert: delete the key and restore `a > tolerance`.] REMAINS, and is this row's own position: ARMING -- `Fixtures refusal_axis` stays unset (`None`, the control); setting it to the authored axis is an unruled design choice (orchestrator/Jordan's, above), MEASURE then BUILD, and moves every seeded pin once armed. REPRODUCE: `python -m pytest engine/season/tests/test_governance_build.py -q -k h2`; the AX-2 falsifier for this code is `test_decision_package_never_names_world_anywhere_under_it` in `test_season_shape.py` (reproduce with `-k decision_package_never_names_world`), NOT `test_choose_receives_no_world`, which inspects `SeasonDriver.deliberate`'s call string and cannot see `options.py` at all -- corrected here after `PROPOSAL.md` cited the wrong one. (Bare `file.py:NNN` line citations are deliberately avoided in this field -- G11's own citation validator misreads any `:NNN` substring as a line reference into #353 regardless of the filename it follows.) SUPPLEMENTED 2026-11-08 (premise-check on decision making, PR #588): observed in a shipped realm: build_realm(0).fixtures has refusal_axis None and confliction_weight 0, so the deontological refusal gate is the control arm and fires for no one. deontological_instrumental still carries weight through the score (round-0 ablation of that axis on 46 persons: mean top-pick change 0.159, 26 of 46 persons above 0.10; season-long, 76 of 83 persons changed). Nothing was run with refusal_axis set, so what the gate would do is unmeasured here. READ AT B10.32 (workplan v12 B10.32; scratch sweeps of Fixtures.sweep refusal_axis deontological_instrumental with scruple_temperature 0 and with 0.2, against the unarmed tree at 41b43c5c8, seeds 0 1 2, two seasons, the 46 non-cohort cast persons; nothing in data/fixtures.py was edited and refusal_axis STAYS None). (1) THE LICENCE FAILS. At the first deliberation every one of the 46 has a positive-margin candidate on forge (the forge cell is +0.8 against cast shares of -0.56 to +0.69, margin 0.108 to 1.364, so forge lies past every cast member's tolerance by construction) and 32 of the 46 have one on lie (margin 0.059 to 1.064). Persons refusing at least one candidate at the first deliberation: threshold 46, 46, 46 of 46 at seeds 0, 1, 2; draw at 0.2 46, 43, 45 of 46, the three and one persons short being the draw letting a forge candidate stand, not a person the axis tells apart. Not strictly between 0 and the cast at the threshold, and at 0.2 only by the draw. (2) THE STEP 3 FALSIFIER, READ BY ITS LETTER, DOES NOT FIRE, AND THAT IS NOT THE REASON THE ARMING IS NOT SHIPPED. Cast persons whose executed acts differ from the unarmed tree: threshold 34, 39, 39 of 46; draw 31, 38, 41 of 46. The reading can see none: with ONE person gated (p_npc_001, threshold) 0, 0, 8 of 46 differ. It passes because every cast member meets the gate on forge and the change cascades (executed forge in the cast 18, 17, 22 unarmed against 0, 0, 0 at the threshold and 5, 7, 3 at 0.2; executed lie 14, 9, 13 against 0, 1, 1 and 5, 4, 3); it shows that persons move, not that persons are told apart. The first pick at the first deliberation changes for 3, 3, 3 of 46 at the threshold and 3, 2, 2 at 0.2. (3) The gate strikes only forge and lie in this realm (construe and evade / defy form for nobody here); move, transfer and exchange are never struck. The aperture refused column counts acts refused by a failed requires and is NOT the gate's reading: it reads move 21, transfer 41, exchange 41 at seed 0 on the unarmed tree (16, 51, 35 at the threshold; 20, 48, 33 at 0.2). Executed scruple.overridden Events: 0 at the threshold; 10, 11, 5 at 0.2 (seeds 0, 1, 2). (4) The cells that would tell persons apart on forge are BA1 content (B10.18, H-66), outside B10. So the arming is not shipped and the setting joins DIALS AT CONTROL for B98 with H-475. The arm hashes, for B98 and for whoever overrules this: seed 0, one season, unarmed 6e3a066a9d4b921bf5258a23b55d0e37, threshold 5b30dead5a5c96452aaf19b0ba56e283, draw 0.2 4f022d69b52d028bd10da8b6f00f2f12; seed 0, two seasons, unarmed e03202af8dcb4480561c78806519418c, threshold 973f1a8773cb3588527c61ad3728be95, draw 0.2 d44327e466dd1fa89c9b0375473c422c."
-    source:    "H2 of `proposals/2026-09-26-decision-layer-execution-plan/PROPOSAL.md` §3.2"
+    unblocks:  "nothing"
+    cite:      "`ED-IN-0606`, Jordan, 2026-12-30, replacing the axis reading of `ED-IN-0261`; `decision/choose.py::strike_scruples`"
+    source:    "H2 of `proposals/2026-09-26-decision-layer-execution-plan/PROPOSAL.md` §3.2; retired by `proposals/2026-12-30-character-feeling/03_design.md` §4 D"
   - id:        H-79
     tier:      0
     hole:      "what a WITNESS deposit's `Claim.subject` IS. #353 §20 types the field and never says"
@@ -5916,16 +5916,16 @@ rows:
 
   - id:        H-475
     tier:      1
-    hole:      "HOW SURELY A SCRUPLE STOPS A MAN -- `scruple_temperature` (B10.25; `16_PESSIMIST_CHAR_C` \"The resolution, decided\" 4, A-24 (D-28)). `decision/choose.py::make_ranker` strikes, after scoring, each candidate whose `options.scruple` margin is positive (B10.24). At temperature 0 that is the THRESHOLD, every positive margin struck; above 0 the candidate is struck with probability `1 - exp(-margin / T)` on the person's own draw keyed `scruple:<verb>:<subject>` (`choose._scruple_strikes`), so a large margin is refused nearly always and never certainly and a small one usually gives way, which is the fold's `scruple.overridden`. Which temperature, if any, is not given by a document."
+    hole:      "HOW SURELY A PERSON'S OWN LINE HOLDS -- `line_holds` (`ED-IN-0606` D). An act that is one of a person's `lines` is struck from their order where their own draw, keyed `scruple:<verb>:<subject>`, falls under it; else they may do it, and the fold emits `scruple.overridden`. One number for everybody and every line, so no act is ever impossible. It replaces `scruple_temperature`, which read how far an act lay past an axis."
     kind:      "NUMBER"
-    owner:     "decision/choose.py::_scruple_strikes"
-    grade:     "assumption"
-    default:   "0 -- THE CONTROL, SHIPPED: the strike is the threshold and reads no draw, so every content hash is the one before B10.25; the gate is armed nowhere (`refusal_axis` None) [ASSUMPTION; medium; Jordan to correct; revert: 0, the threshold]. B10.32 READ BOTH ARMS AND SHIPPED NEITHER THE GATE NOR 0.2: it stays 0 with refusal_axis None (see H-146's cite); 0.2 is B98's."
-    site:      "Fixtures scruple_temperature, read by `decision/choose.py::_scruple_strikes` once per candidate with a positive margin in `choose.strike_scruples` (the one strike `make_ranker` and `harness/decision_spread.py::formed_set` call; only where `refusal_axis` is armed); a value below 0 raises, and a missing draw at a value above 0 raises"
-    sweep:     ["0 (control, SHIPPED)", "0.1", "0.2 (the proposal's own gate arm; B10.32 read it and did not ship it)", "0.4"]
-    unblocks:  "B98's arming of the gate with the draw at 0.2, after BA1's cells (B10.32 read it and shipped nothing); B98's reading of how often a person gives way to a small scruple"
-    cite:      "`proposals/2026-11-12-subsystem-audit-suite/proposals/16_PESSIMIST_CHAR_C_the_stop_is_the_mans.md` \"The resolution, decided\" 4 (its item 4, the draw), the exact-edits row for `data/fixtures.py` (`scruple_temperature=0`, sweep 0 / 0.1 / 0.2 / 0.4) and gate 4. [ASSUMPTION; medium; Jordan to correct: that 0.2 is the value the gate ships with (the proposal's own gate arm; Jordan gave none); that the probability is `1 - exp(-margin / T)` as the source states it and the draw is the chooser's keyed `draw`.] FALSIFIER `engine/season/tests/test_scruple.py::test_draw_strikes_some_not_all_at_margin_005_and_08` (one planted person, 200 draws at T 0.2: the margin-0.05 candidate is struck in some and not all, the margin-0.8 one in most and not all; a draw not on the margin, or the threshold, strikes the small one in all or none); CONTROL the realm content hash at seed 0, one season and two, equal to B10.24's (6e3a066a9d4b921bf5258a23b55d0e37 and e03202af8dcb4480561c78806519418c at the tree before this item). READ AT B10.32 (scratch sweep refusal_axis deontological_instrumental with scruple_temperature 0.2 against 0, unarmed tree 41b43c5c8, seeds 0 1 2, two seasons, 46 non-cohort cast persons; shipped value stays 0): cast persons whose executed acts differ from the unarmed tree, 34, 39, 39 of 46 at the threshold and 31, 38, 41 of 46 at 0.2; persons refusing at least one candidate at the first deliberation, 46, 46, 46 at the threshold and 46, 43, 45 at 0.2; executed scruple.overridden Events 0 at the threshold and 10, 11, 5 at 0.2 (giving way occurs only under the draw); struck candidates were forge and lie only (at seed 0, 714 and 2014 positive-margin forge and lie candidates over every deliberation, all struck at the threshold; 697 of 720 forge and 1569 of 2006 lie struck at 0.2). The draw does not make the gate select persons: forge lies past every cast member's tolerance, so the 0.2 arm differs from the threshold in how often, not in whom. Not shipped; the setting joins DIALS AT CONTROL for B98 with H-146; the arm hashes are on H-146's cite."
-    source:    "workplan v12 B10.25 (`16_PESSIMIST_CHAR_C` item 4; B10's H block slot 12)"
+    owner:     "decision/choose.py::strike_scruples"
+    grade:     "ruled"
+    default:   "0.9"
+    site:      "Fixtures line_holds, read by `decision/choose.py::strike_scruples` once per candidate that is a line of the person's; no draw refuses"
+    sweep:     []
+    unblocks:  "nothing"
+    cite:      "`ED-IN-0606`, Jordan, 2026-12-30: a line holds about nine times in ten. FALSIFIER `engine/season/tests/test_scruple.py`"
+    source:    "`proposals/2026-12-30-character-feeling/03_design.md` §4 D; first filed by workplan v12 B10.25"
 
   - id:        H-476
     tier:      1
@@ -5963,7 +5963,7 @@ rows:
     site:      "Fixtures manner_offset_bound, read by `boot/realm.py::build_realm` and handed to `data/cast.py::manner_offset_of`; a `manner:` value outside plus or minus it raises at build"
     sweep:     ["0.1", "0.15 (SHIPPED)", "0.3"]
     unblocks:  "the cast's offsets (BA1-cast-content, which authors the `manner:` values) and CL-PERSON's personality falsifier read at live offsets (`decision_spread --arms`: no decision moved means the offset is inert)"
-    cite:      "`proposals/2026-10-24-character-layers-v2.md` section 2 (overridden for three axes, plus or minus 0.15) and section 11.4; A-108 (`ED-IN-0261`'s superseding row, 2026-11-12: a person may carry a stored offset on each manner axis). [ASSUMPTION; medium; Jordan to correct: that the bound is 0.15 and a Fixtures field rather than a roster number, because `data/fixtures.py` imports `data/cast.py` and the loader takes it as an argument; that no manner axis feeds the refusal gate (M37, section 11.5), so `projected_axes` takes a `manner` keyword and `refusal_tolerance` alone passes False.] FALSIFIER `engine/season/tests/test_manner_offsets.py::test_a_manner_offset_does_not_move_the_refusal_threshold` (two persons with identical pursuits and opposite offsets on the refused axis hold one threshold; planted failure, the gate reading the offset: red) and `::test_two_persons_with_identical_pursuits_differ_by_their_offsets`; CONTROL with every offset absent, `projected_axes` for every cast person and the realm's executed-act and Event tallies at seeds 0 to 2, one season, equal the tree before, and the content hash moves by encoding only (a new field on `Person`)."
+    cite:      "`proposals/2026-10-24-character-layers-v2.md` section 2 (overridden for three axes, plus or minus 0.15) and section 11.4; A-108 (`ED-IN-0261`'s superseding row, 2026-11-12: a person may carry a stored offset on each manner axis). [ASSUMPTION; medium; Jordan to correct: that the bound is 0.15 and a Fixtures field rather than a roster number, because `data/fixtures.py` imports `data/cast.py` and the loader takes it as an argument; that no manner axis feeds the refusal gate (M37, section 11.5).] FALSIFIER `engine/season/tests/test_manner_offsets.py::test_a_manner_offset_does_not_move_the_refusal_threshold` (two persons with identical pursuits and opposite offsets on the refused axis hold one threshold; planted failure, the gate reading the offset: red) and `::test_two_persons_with_identical_pursuits_differ_by_their_offsets`; CONTROL with every offset absent, `projected_axes` for every cast person and the realm's executed-act and Event tallies at seeds 0 to 2, one season, equal the tree before, and the content hash moves by encoding only (a new field on `Person`)."
     source:    "workplan v12 B10.58 (`IS-B2-CHAR-07`; B10's H block slot 18)"
 
   - id:        H-482
@@ -7672,12 +7672,12 @@ rows:
 
   - id:        H-555
     tier:      1
-    hole:      "WHAT ONE CONTAIN EDGE OF CARRIAGE WEIGHS AGAINST A STORE MOVE. `Fixtures.distance_step`, the obstacle one `contain` edge on the ladder path from the giving rung to the receiving one is worth in the term `distance` (OBS §2 member 20, `U5c_SC_one_obstacle_form.md` C-21; `14_VERBS_MATERIAL_B` §2). The source proposes 0.5, swept 0 / 0.5 / 1, and shipped at its control 0 until B98.46; a member lands with its first reader, which is `transfer` (B12c.12), and `comply` (B28) and `move` / `migrate` (B22) name the same member."
+    hole:      "CLOSED BY v19 TRANSFER: `transfer` rolls nothing, so the term `distance` and `Fixtures.distance_step` are gone; a road now costs days. AS IT STOOD: WHAT ONE CONTAIN EDGE OF CARRIAGE WEIGHS AGAINST A STORE MOVE. `Fixtures.distance_step`, the obstacle one `contain` edge on the ladder path from the giving rung to the receiving one is worth in the term `distance` (OBS §2 member 20, `U5c_SC_one_obstacle_form.md` C-21; `14_VERBS_MATERIAL_B` §2). The source proposes 0.5, swept 0 / 0.5 / 1, and shipped at its control 0 until B98.46; a member lands with its first reader, which is `transfer` (B12c.12), and `comply` (B28) and `move` / `migrate` (B22) name the same member."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.distance_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_distance_term`, the `distance` member of `OBSTACLE_TERMS`"
-    grade:     "assumption"
+    grade:     "measured"
     default:   "0.5 -- the source's proposal, SHIPPED by B98.46 (D2: kept and on) [ASSUMPTION; medium; Jordan to correct; revert: 0]: test_transfer_delivers_and_varies_over_seeds read seeds 0 to 19 and flipped between 0.5 and 1 across merges of main (seed noise), so it now reads seeds 0 to 39, where 0.5 and 1 both pass; 0 is the control; the seeds 0 to 2 two-season executed tallies were equal with 1.0 on and are re-read at 0.5 at the close"
-    site:      "Fixtures distance_step, read by `seam/wrappers/sigma.py::_distance_term` once per social-roll record; at 0, or with no raw carried, the member is unlisted"
+    site:      ""
     sweep:     ["0 (the control)", "0.5 (the source's proposal, SHIPPED)", "1"]
     unblocks:  "`transfer`'s `distance` difficulty (B12c.12); `comply` (B28) and `move` / `migrate` (B22) name the same member"
     cite:      "B12c.12; `14_VERBS_MATERIAL_B` §2. CONTROL: at 0 no roll's `Margin.terms` lists `distance`, so a `transfer`'s obstacle is the plain level."
@@ -8628,16 +8628,16 @@ rows:
 
   - id:        H-1422
     tier:      1
-    hole:      "B98.88 SHIPS NOTHING: ITS LICENCE READS RED AT ALL THREE SEEDS, AND THE ONLY REPAIR IS CONTENT (R06.ch). Armed on `deontological_instrumental`, built realm, no season, verb level: 46 of 46 cast refuse at least one verb at seeds 0, 1, 2; per verb `forge` 46, `construe` 46, `evade / defy` 46, `lie` 43; `move`, `transfer`, `exchange` are never refused. Cast shares run -0.564 to +0.692 and the cells `forge` 0.8, `construe` 0.7, `evade / defy` 0.7 lie past every one, so the flip tells no person apart. Repair is the alignment cells or `pursuit_axes.refusable` in `rosters.yaml` (BA1 / `16_PESSIMIST_CHAR_B` content, which the row forbids correcting). `refusal_axis` stays None and `scruple_temperature` stays 0.0; the refusal Event and `Scene.forgone` read were not built (it would ship off)."
+    hole:      "CLOSED (`ED-IN-0606` D): one list of acts for everybody told no person apart (46 of 46 refused). Each person now carries their own `lines` (`npcs.yaml`), and the settings this row asked about are deleted (H-146, H-475)."
     kind:      "RULING"
-    owner:     "`engine/season/rosters.yaml` (`tables.alignment`, `pursuit_axes.refusable`); `data/fixtures.py` (`refusal_axis`, `scruple_temperature`)"
-    grade:     "measured"
-    default:   "`refusal_axis` None, `scruple_temperature` 0.0 (shipped)"
-    site:      "Fixtures refusal_axis, scruple_temperature"
-    sweep:     ["None (shipped)", "deontological_instrumental (reads red: refuses 46 of 46)"]
-    unblocks:  "R-06's 'scruple refusals above 0 in 2 of 3' realm line; B98.88's flip"
-    cite:      "MEASURED by the R06.ch producer (scratch probe, not kept); not re-run for this row. `conceal` (0.4) and `sabotage` (0.6) are B45.01's drafted values, not refusals (plan B98.88); their cells landed on this branch after the producer's tree was cut, so the per-verb counts above do not read them."
-    source:    "R06.ch (workplan v16 S-R06), B98.88; needs_jordan true: a content call on which verbs a cast member refuses is two defensible games"
+    owner:     "`engine/season/npcs.yaml: lines`"
+    grade:     "ruled"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "nothing"
+    cite:      "`ED-IN-0606`, Jordan, 2026-12-30"
+    source:    "R06.ch (workplan v16 S-R06), B98.88; needs_jordan false (ruled)"
 
   - id:        H-1583
     tier:      1
@@ -9949,6 +9949,42 @@ rows:
     unblocks:  "a family acting for one of its own who is held"
     cite:      "`engine/season/tests/test_letters.py` runs the three shipped kinds; the other arms have not been run"
     source:    "workplan v19 part 13, PRIVATE CARDS"
+  - id:        H-2383
+    tier:      1
+    hole:      "WHICH POSTS HEAD A FAITH for the office card `your_blessing` (v19 part 13, O10). `rosters.yaml: faith_head_posts`."
+    kind:      "RULING"
+    owner:     "Jordan, who corrects the assumption; `engine/season/rosters.yaml: faith_head_posts` the one home. READER: `engine/season/queries/world_q.py::private_card`"
+    grade:     "assumption"
+    default:   "Confessor (faith: stands for solmund_orthodoxy), Skald-Chief (custom: faction) -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "rosters faith_head_posts, read where a disputed seat is told to the head of a claimant's faith"
+    sweep:     ["Confessor, Skald-Chief (SHIPPED)", "Confessor alone", "Confessor, Skald-Chief and the Restoration Leader"]
+    unblocks:  "who is asked to bless a claim"
+    cite:      "`engine/season/tests/test_v19_words.py` runs the shipped value; the other arms have not been run"
+    source:    "workplan v19 part 13, OFFICE CARDS"
+  - id:        H-2384
+    tier:      1
+    hole:      "WHICH POSTS KEEP MEMORY for the office card `two_tellings` (v19 part 13, O12). `rosters.yaml: memory_keeper_posts`."
+    kind:      "RULING"
+    owner:     "Jordan, who corrects the assumption; `engine/season/rosters.yaml: memory_keeper_posts` the one home. READER: `engine/season/queries/world_q.py::private_card`"
+    grade:     "assumption"
+    default:   "Skald-Chief, Chief Parliamentary Clerk, Confessor, Cardinal of Temperance -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "rosters memory_keeper_posts, read where two accounts of one thing are told to their keeper"
+    sweep:     ["the four (SHIPPED)", "the Skald-Chief and the Clerk", "the four and the Cardinal of Justice"]
+    unblocks:  "who is asked which telling is so"
+    cite:      "`engine/season/tests/test_v19_words.py` runs the shipped value; the other arms have not been run"
+    source:    "workplan v19 part 13, OFFICE CARDS"
+  - id:        H-2385
+    tier:      1
+    hole:      "WHICH VERBS' DEEDS ARE VIOLENT for the office card `done_in_your_name` (v19 part 13, O14), beside the hidden ones (`covert_kinds`). `rosters.yaml: violent_deed_verbs`."
+    kind:      "RULING"
+    owner:     "Jordan, who corrects the assumption; `engine/season/rosters.yaml: violent_deed_verbs` the one home. READER: `engine/season/queries/world_q.py::private_card`"
+    grade:     "assumption"
+    default:   "fight, capture, raze, riot, sabotage -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "rosters violent_deed_verbs, read where a follower's deed is told as done in a leader's name"
+    sweep:     ["the five (SHIPPED)", "fight and capture", "the five and march"]
+    unblocks:  "which deeds a leader answers for"
+    cite:      "`engine/season/tests/test_v19_words.py` runs the shipped value; the other arms have not been run"
+    source:    "workplan v19 part 13, OFFICE CARDS"
   - id:        H-2421
     tier:      1
     hole:      "WHOM OR WHAT EACH PERSON'S OWN WANT IS ABOUT, FOR OR AGAINST, AND WHAT IT WEIGHS, ARE NOT GIVEN BY ANY DOCUMENT."

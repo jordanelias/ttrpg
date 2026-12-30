@@ -548,64 +548,6 @@ for _seat in OFFICES_SEATS:
 del _seat
 
 
-def refusing_pole(axis: str) -> int:
-    """WHICH POLE OF `axis` A PERSON REFUSES THROUGH, as a sign on the axis's own scale (`-1` the
-    first-named pole, `+1` the second: `references/descriptor_registry.yaml: axis_roster.scale`).
-    Read from `rosters.yaml: pursuit_axes.refusing_pole`, never from a literal in the gate.
-
-    CR-21 (M14), H-146's repair: `decision/options.py::refuses` hardcoded `>` for the NEG pole, so a
-    roster edit that reversed the poles would have inverted the gate in silence. An axis the row
-    authors no pole for REFUSES here rather than answering a default: only the ruled axis
-    (`deontological_instrumental`, ED-IN-0261) is authored, and gating on an unauthored one would be a
-    refusal nobody ruled. A pole value other than `-1`/`+1`, or a key naming no rostered axis, REFUSES
-    for the same reason."""
-    marks = _refusing_poles()
-    if axis not in marks:
-        raise Unspecified(
-            f"pursuit_axes.refusing_pole authors no refusing pole for {axis!r}", "rosters.yaml",
-            needs=f"a `{axis}: -1` or `{axis}: 1` line, ruled; or gate on an axis that has one ({sorted(marks)})",
-            law="H-146 -- which pole refuses is read from data, not defaulted: a default is a refusal nobody ruled")
-    return marks[axis]
-
-
-def _refusing_poles() -> dict:
-    """`rosters.yaml: pursuit_axes.refusing_pole`, VALIDATED: every key a rostered axis, every pole `-1` or `+1`.
-    Called once at import (below, after `PURSUIT_AXES` is bound), so a typo'd key or a malformed pole refuses at
-    load and not when a gate is first armed (`04_CODE_ARCHITECTURE.md` §B.13: *at load, not at the first act*),
-    and again by every `refusing_pole` call, which reads the roster afresh."""
-    marks = roster_map("pursuit_axes", "refusing_pole")
-    unrostered = sorted(k for k in marks if k not in PURSUIT_AXES)
-    if unrostered:
-        raise Unspecified(
-            f"pursuit_axes.refusing_pole names {unrostered}, which are not on the roster", "rosters.yaml",
-            needs="spell the axis as `axis_roster.names` does, or drop the line",
-            law="H-146 -- the refusing pole is DATA about a ROSTERED axis; a key naming none is a gate nobody can arm")
-    for axis, pole in marks.items():
-        if isinstance(pole, bool) or pole not in (-1, 1):
-            raise Unspecified(
-                f"pursuit_axes.refusing_pole[{axis!r}] is {pole!r}, not -1 or 1", "rosters.yaml",
-                needs="-1 (the first-named pole refuses) or 1 (the second-named pole refuses)",
-                law="axis_roster.scale -- an axis is bipolar on [-1, +1]; a refusing pole is one of its two ends")
-    return {axis: int(pole) for axis, pole in marks.items()}
-
-
-def refusable(axis: str) -> frozenset:
-    """THE VERBS A PERSON'S SCRUPLE ON `axis` CAN FORBID HIM (B10.21): `rosters.yaml: pursuit_axes.refusable[axis]`, a closed
-    set -- ED-IN-0261's "certain actions". `decision/options.py::refuses` asks it first and answers False for a verb outside it.
-
-    An axis with no authored refusing pole REFUSES here (`refusing_pole`'s own refusal, asked first), and so does one with a
-    pole and no list: a gate with no named verbs is a refusal nobody ruled, not an empty set. The members' being verbs, and
-    engaged on the axis, is `check_refusable`'s, run once at load; this reads the roster afresh, as `refusing_pole` does."""
-    refusing_pole(axis)
-    marks = roster_map("pursuit_axes", "refusable")
-    if axis not in marks:
-        raise Unspecified(
-            f"pursuit_axes.refusable authors no refusable verb for {axis!r}", "rosters.yaml",
-            needs=f"a `{axis}: [verb, ...]` line, ruled; or gate on an axis that has one ({sorted(marks)})",
-            law="ED-IN-0261 -- the gate refuses certain actions, a listed set: an axis with a pole and no list names none")
-    return frozenset(marks[axis])
-
-
 def table(name: str) -> dict:
     """A MAPPING from `rosters.yaml`'s `tables:`, returned as `{outer: {inner: float}}`.
 
@@ -668,25 +610,17 @@ _TERRITORY_RUNG_PREFIX = "terr_"  # [JUSTIFIED: an id SPELLING, not a game value
 
 def territory_rung_id(tid: str) -> str:
     """`'T9'` -> `'terr_T9'`. THE ONE OWNER OF THE TERRITORY-RUNG-ID RELATION, `faction_prop_id`'s
-    shape one row down: `boot/realm.py` mints a `territory` Rung per geography row
-    (`systems/settlements/valoria_geography_v30.yaml: provinces`, whose rows are territories) and
-    the battle path (`seam/wrappers/mass_battle.py`) has to get from that Rung back to the
-    geography row `terrain.py::terrain_row_for_territory` is keyed on. Two spellings of one
+    shape one row down: `boot/realm.py` mints a `territory` Rung per town's
+    land (`systems/settlements/valoria_geography_v30.yaml`) and
+    `data/geography.py::area_of` gets from that Rung back to the
+    old-area row `terrain.py::terrain_row_for_territory` is keyed on. Two spellings of one
     relation is how `leaders()` goes silently empty (the docstring above)."""
     return _TERRITORY_RUNG_PREFIX + str(tid)
 
 
-def territory_id_of(rung_id: "str | None") -> "str | None":
-    """The inverse of `territory_rung_id`: `'terr_T9'` -> `'T9'`, and `None` for an id that does not
-    carry the prefix. It reads the SPELLING, so it cannot tell a minted id from a hand-spelled one
-    (`harness/scarce.py`'s `terr_march` is the case: `territory_id_of` answers `'march'`, a territory
-    no geography row backs). Whether the answer is a real geography row is NOT asked here -- that is
-    `terrain_row_for_territory`'s own question, and it answers an unknown territory with its
-    no-modifier fallback rather than a refusal."""
-    s = str(rung_id or "")
-    if not s.startswith(_TERRITORY_RUNG_PREFIX):
-        return None
-    return s.removeprefix(_TERRITORY_RUNG_PREFIX) or None
+def province_rung_id(pid: str) -> str:
+    """`'P1'` -> `'prov_P1'`, the one spelling of a province rung's id (`valoria_geography_v30.yaml: provinces`)."""
+    return "prov_" + str(pid)
 
 
 def slug(text: str) -> str:
@@ -707,7 +641,7 @@ def settlement_rung_id(sid: str) -> str:
 
 def _load_territory_weight(raw) -> dict:
     """B21.68 (`U5d_FA_owed_edits` §4): `rosters.yaml: tables.territory_weight`, `{territory id: weight}`, REFUSED at import for a key that is no
-    territory of the geography file's `provinces:` (its rows are the territories) and for a value that is not a positive number (a `bool` is not
+    area of the geography file's `areas:` and for a value that is not a positive number (a `bool` is not
     one). The geography file is read only when the table names a key, so the shipped empty table costs no parse. A territory the table does not
     name reads 1.0 at `territory_weight_of`, the one reader of the default."""
     where = "rosters.yaml -- tables.territory_weight"
@@ -718,11 +652,11 @@ def _load_territory_weight(raw) -> dict:
                           needs="a `{territory id: weight}` mapping (`{}` for none)",
                           law="U5d_FA_owed_edits §4 -- the table is keyed by territory id")
     if raw:
-        known = set((load_yaml(files.GEOGRAPHY_YAML.read_text(encoding="utf-8")) or {}).get("provinces") or {})
+        known = set((load_yaml(files.GEOGRAPHY_YAML.read_text(encoding="utf-8")) or {}).get("areas") or {})
         for k, v in raw.items():
             if k not in known:
                 raise Unspecified(f"`territory_weight` key {k!r} is no territory of the geography file", where,
-                                  needs=f"a key from `valoria_geography_v30.yaml: provinces` ({sorted(known)})",
+                                  needs=f"a key from `valoria_geography_v30.yaml: areas` ({sorted(known)})",
                                   law="U5d_FA_owed_edits §4 -- a key that is no territory of the geography is refused")
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not v > 0:
                 raise Unspecified(f"`territory_weight[{k!r}]` is {v!r}, not a positive number", where,
@@ -1832,7 +1766,6 @@ TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is 
 # what `roster()` and `tests/valoria/test_conviction_roster_single_owner.py` refuse.
 from engine.substrate.descriptors import PURSUITS  # noqa: E402
 PURSUIT_AXES = roster("pursuit_axes")
-_refusing_poles()      # CR-21 (H-146): refuse a typo'd or malformed refusing pole at load
 # IN-08 H10: the religious affiliations `Person.conviction` is keyed on, through the same pointer
 # (`from_descriptor: affiliation_roster`); its intensity bounds are the leaf's.
 AFFILIATIONS = roster("affiliations")
@@ -2067,7 +2000,7 @@ OBSERVATION_TERMS = roster("observation_terms", ordered=True)
 # need, below both. `state/gate.py` imports it back, so `gate.PERSON_DIED` still resolves for every importer.
 PERSON_DIED = "person.died"
 # The `conviction.moved` Event kind (B10.15), spelt here for the same reason: `loop/resolve.py::_drawn_crisis` tells it, and `queries/world_q.py::practice` must not credit it.
-SCRUPLE_OVERRIDDEN = "scruple.overridden"   # [canonical: engine/season/verb_table.yaml `emits:` on every row `pursuit_axes.refusable` lists; B10.24]
+SCRUPLE_OVERRIDDEN = "scruple.overridden"   # [canonical: engine/season/verb_table.yaml `emits:` on every row a person's `lines` may name (`boot/realm.py::_authored_lines`)]
 CONVICTION_MOVED = "conviction.moved"     # [canonical: engine/season/write_matrix.yaml §(Person, conviction) emits]
 OBSERVATION_DEPOSIT = roster_map("observation_terms", "deposit")
 # THE ONE NAME THE `seen` CLAIM IS DEPOSITED UNDER. It lives here and not in `epistemic.py` (where
@@ -2528,7 +2461,7 @@ MARCH_POSTURE_KEY = "posture"
 # per-mille in 1..1000 (a share of nothing, or of more than the stock, is no choice of a share).
 AMOUNT_SHARES = roster("amount_shares", ordered=True)
 AMOUNT_SHARE_KEY = "amount_share"
-if not AMOUNT_SHARES or any(not (isinstance(s, str) and s.isdigit() and 1 <= int(s) <= 1000) for s in AMOUNT_SHARES):
+if not AMOUNT_SHARES or any(not (isinstance(s, str) and s.isdigit() and 1 <= int(s) <= 1000) for s in AMOUNT_SHARES):      # [canonical: engine/season/rosters.yaml §amount_shares, per-mille: 1000 is the whole stock]
     raise Unspecified(
         f"`amount_shares` is {list(AMOUNT_SHARES)!r}", "rosters.yaml -- amount_shares",
         needs="a non-empty roster of strings, each a whole number of per-mille from 1 to 1000",
@@ -3286,6 +3219,19 @@ def check_clock_kinds(kinds) -> None:
 
 #: v19 PRIVATE CARDS: the ties a private card may rest on, NEAREST FIRST (the order is the reading).
 CARD_TIES = tuple(_ROSTERS["card_ties"]["values"])
+#: v19 OFFICE CARDS: the posts that head a faith and the posts that keep memory, and the verbs whose deeds are violent.
+FAITH_HEAD_POSTS = frozenset(_ROSTERS["faith_head_posts"]["values"])
+#: `{post: creed}` for the heads whose faith is a creed stood for; a head with no row is read by its faction (its custom).
+FAITH_HEAD_CREEDS = dict(_ROSTERS["faith_head_posts"]["creed"])
+if not set(FAITH_HEAD_CREEDS) <= FAITH_HEAD_POSTS or not set(FAITH_HEAD_CREEDS.values()) <= set(_ROSTERS["faith_creeds"]["values"]):
+    raise Unspecified(f"rosters.yaml `faith_head_posts: creed` {FAITH_HEAD_CREEDS!r} names a post not in `values:` or a creed not in `faith_creeds`", "rosters.yaml -- faith_head_posts",
+                      needs="`<post of values>: <faith_creeds member>`", law="v19 OFFICE CARDS -- a head's faith is a rostered creed")
+MEMORY_KEEPER_POSTS = frozenset(_ROSTERS["memory_keeper_posts"]["values"])
+VIOLENT_DEED_VERBS = tuple(_ROSTERS["violent_deed_verbs"]["values"])
+
+
+#: The keys an `occasion_answers` row may carry.
+_ANSWER_KEYS = ("answered_by", "slot", "needs", "steps", "narrows", "cohorts_only", "asking", "tie", "once", "to_named")
 
 
 def _load_occasion_answers(raw) -> dict:
@@ -3303,11 +3249,12 @@ def _load_occasion_answers(raw) -> dict:
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>, cohorts_only: <bool>}`",
                           law="v14 B48.02 (D-5) -- an occasion names the verbs that answer it; a row that names none answers nothing")
     for occasion, row in (raw or {}).items():
-        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows", "cohorts_only", "asking", "tie"} or "answered_by" not in row:
-            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ..., cohorts_only: ..., tie: ...}}`")
+        if not isinstance(row, dict) or set(row) - set(_ANSWER_KEYS) or "answered_by" not in row:
+            bad.append(f"{occasion!r}: {row!r} is not a mapping with `answered_by` and no key outside {_ANSWER_KEYS}")
             continue
         vs, slot, needs, steps = row["answered_by"], row.get("slot", "subject"), row.get("needs", "none"), row.get("steps")
         narrows, cohorts_only, asking = row.get("narrows", False), row.get("cohorts_only", False), row.get("asking", False)
+        once, to_named = row.get("once", False), row.get("to_named", [])
         tie = row.get("tie", [])
         if not (isinstance(vs, list) and vs and all(isinstance(v, str) for v in vs)):
             bad.append(f"{occasion!r}: `answered_by:` {vs!r} is not a list of verb names")
@@ -3323,10 +3270,14 @@ def _load_occasion_answers(raw) -> dict:
             bad.append(f"{occasion!r}: `cohorts_only:` {cohorts_only!r} is not a boolean, or is true on a `slot:` other than `subject`")
         elif not isinstance(tie, list) or ("tie" in row and not tie) or any(t not in CARD_TIES for t in tie) or len(set(tie)) != len(tie):
             bad.append(f"{occasion!r}: `tie:` {tie!r} is not a list of distinct `rosters.yaml: card_ties` members")
+        elif not isinstance(to_named, list) or any(v not in vs for v in to_named):
+            bad.append(f"{occasion!r}: `to_named:` {to_named!r} is not a list of its own `answered_by:` verbs")
+        elif not isinstance(once, bool):
+            bad.append(f"{occasion!r}: `once:` {once!r} is not a boolean")
         elif not isinstance(asking, bool):
             bad.append(f"{occasion!r}: `asking:` {asking!r} is not a boolean")
         else:
-            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows, "cohorts_only": cohorts_only, "asking": asking, "tie": tuple(tie)}
+            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows, "cohorts_only": cohorts_only, "asking": asking, "tie": tuple(tie), "once": once, "to_named": tuple(to_named)}
     if bad:
         raise Unspecified("`rosters.yaml: rosters.occasion_answers` refused: " + "; ".join(bad), "rosters.yaml -- rosters.occasion_answers",
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",

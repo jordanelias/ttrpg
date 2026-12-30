@@ -56,7 +56,8 @@ from dataclasses import dataclass, fields
 from .world_q import at_war, establishment_of, members  # noqa: F401 -- v11 CR-87: the first MOVED to `world_q` (the war context's `enemies_heard` reads `at_war`, and this module imports `world_q`, so the reverse import would be a cycle); re-exported so every `faction_q.at_war` caller reads the one owner
 from .world_q import density, enclosing_territory, footprint, provinces_of, residence_of, sovereign_fraction
 from .world_q import head  # noqa: F401 -- B21.65: MOVED to `world_q` (`opinion_of` regards the present head and this module imports `world_q`, so a definition here is a cycle); re-exported, the `at_war` precedent above, so `faction_q.head` is the one owner's function object
-from ..data.rosters import HEAD_SEAT, RECORD_KIND_KEYS, SITE_OWNER, faction_prop_id, territory_id_of, territory_weight_of
+from ..data.geography import area_of
+from ..data.rosters import HEAD_SEAT, RECORD_KIND_KEYS, SITE_OWNER, faction_prop_id, territory_weight_of
 from .world_q import holder_faction_of
 from ..gaps import Unspecified
 # B21b.13 (CR-91 (4)): `civil_war` reads the sovereign's seats (the realm's rung kind) and the vassal oaths sworn to them.
@@ -148,7 +149,7 @@ class FactionStanding:
     `sovereign_share`, `undetermined` -- `world_q.sovereign_fraction(w, rung_id)`: the share held by
     the single LARGEST holder over the rung's subtree (the rung's, so the same for every faction
     asked; it is not this faction's own share), and how many of its rungs nobody holds.
-    `provinces` -- the territory ids `world_q.provinces_of` groups under this faction, `()` when it
+    `provinces` -- the province rung ids `world_q.provinces_of` says this faction holds whole, `()` when it
     holds none."""
     footprint: tuple
     present: int
@@ -252,5 +253,5 @@ def weight(w: World, prop: str) -> float:
     precedent (a read-only step moves no committed artifact; the inner Queries keep theirs). First readers: instruments, then the councils and
     elections whose weight sets a voter's draw (A-14), never a count."""
     lives = residence_of(w)
-    return float(sum(w.persons[m].weight * territory_weight_of(territory_id_of(enclosing_territory(w, lives.get(m))))
+    return float(sum(w.persons[m].weight * territory_weight_of(area_of(enclosing_territory(w, lives.get(m))))
                      for m in members(w, prop)))

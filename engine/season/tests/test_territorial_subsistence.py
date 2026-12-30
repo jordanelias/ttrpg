@@ -828,7 +828,7 @@ def test_se06_a_guard_holds_the_temperament_of_the_territory_it_lives_in(realm):
     for pid, p in _cohorts(realm).items():
         if not pid.startswith(COHORT_PREFIX + "guard_"):
             continue
-        terr = world_q.parent_of(realm, home[pid])
+        terr = world_q.area_rung(realm, home[pid])
         row = rows[terr]
         assert _agree(p.pursuits, _expected(row["alpha"], row["beta"])), (pid, terr, p.pursuits)
         assert p.conviction == {}, f"{pid} holds a creed"

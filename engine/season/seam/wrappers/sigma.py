@@ -78,7 +78,6 @@ from ...data.affiliations import AFFILIATION_CEILING
 from ...data.fixtures import CASE_FILE_ARM
 from ...data.content import offence_tag      # v19 SENTENCE: what a charge bears on
 from ...decision.decider import decides_for, make_decider
-from ...decision.options import containing_rung_of, treasury_of      # B12c.12: where the actor gives from, the two owners `_derive_operand` binds `from` by
 from ...data.arrangements import ARRANGEMENTS, CONTEXT, DISPOSAL, RITES, abridged, in_form
 from ...data.rosters import COVERT_KINDS, deed_band_operands, GRADED_TASKS, STANCE_MAX
 from ...data.rosters import pressed        # B26.01: the one reader of a questioner's press
@@ -88,7 +87,7 @@ from ...data.rosters import mints_what_it_says                            # B25.
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, OCCASION_NARROWS, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import VOCATION_SOURCED, DELIVERY_SOURCED, PETITION_CARRIED, WRIT_ANSWERS, BACKED_VERBS, DAMNING_CLASS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import VOCATION_SOURCED, DELIVERY_SOURCED, PETITION_CARRIED, WRIT_ANSWERS, BACKED_VERBS, DAMNING_CLASS, FORM_INQUIRY, LARDER_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...data.verbs import RESTIVE_CLASS                                   # v16 B38.84: the riot-place class `_rises_at_a_place` reads
 from ...epistemic import NOTICE_ROLL, place_concealment, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
@@ -116,7 +115,7 @@ from ...queries.inputs import (SIDE_SIGN, SIDES, Card, Choice, Input, Item, Marg
                                is_answered, is_filed, is_first, other_side)
 # The room's two resolver-side reads. The host READS them; the module composes the obstacle they move.
 from ...queries.faction_q import weight as faction_weight
-from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, guard_weight, hold_force, court_of, in_court, judging_set, ladder_distance, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of, stock_thirds_asked, hands_own_terms, declines_offer, accepts_offer
+from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, guard_weight, hold_force, court_of, in_court, judging_set, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of, stock_thirds_asked, hands_own_terms, declines_offer, accepts_offer
 from ...state.carriers import EFFORT, Said, effort_of
 from ...state.gate import BENCH_BASIS, OFFICE_AUTHORITIES, UNDECLARED_DISPOSAL, across_chains, seat_faction, seat_has_authority, sits_over
 from ...state.ids import draw_factory
@@ -862,8 +861,6 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         counts.update(watch=0 if here is None else max(0, sum(1 for x in dict.fromkeys(presence(w, here)) if x in w.persons) - 1))
     if _rises_at_a_place(verb):                                                 # B38.84: a riot is made harder by the lord's soldiers in the town it rises in (`garrison`)
         counts.update(garrison=float(_world_q.soldiers_in(w, subject)) if subject in w.rungs else 0.0)      # v19 RISING: soldiers, not walls
-    if _carries_a_store(verb):                                                  # B12c.12: a store move is made harder by how far it is carried (OBS member 20)
-        counts.update(distance=_carriage_of(w, actor, via, subject))
     if _takes_from_a_larder(verb):                                              # B12c.13: a requisition is made harder by how much of the larder it asks (OBS member 5)
         counts.update(stake_thirds=_stake_thirds_of(w, claimants[0], subject, act))
     if _tenders_a_document(verb):                                              # B28.02: a tender is made harder by terms the receiver takes ill (OBS member 19)
@@ -1266,21 +1263,6 @@ def _rises_at_a_place(verb: str) -> bool:
     return row is not None and row.referent_class == RESTIVE_CLASS
 
 
-def _carries_a_store(verb: str) -> bool:
-    """DOES AN ACT OF `verb` CARRY A STORE TO A PLACE IN NEED (B12c.12)? `_mends_a_body`'s shape: read off the row's referent class, never a verb's name -- the row is offered to `Needy`
-    (`data/verbs.py::NEEDY_CLASS`), so `distance` (OBS member 20) is a term of its obstacle and no other row's."""
-    row = VERB_TABLE.get(verb)
-    return row is not None and row.referent_class == NEEDY_CLASS
-
-
-def _carriage_of(w: Any, p: Any, via: Optional[str], subject: Optional[str]) -> int:
-    """THE `contain` EDGES A STORE CROSSES from where the actor gives to the rung the act is about (B12c.12): `world_q.ladder_distance` of the giving rung and `subject`. The giving rung is
-    the one `decision/options.py::_derive_operand` binds to `from`, by the same two owners: the seat's rung (`treasury_of`) where the act is exercised through one, else the rung the
-    actor stands in (`containing_rung_of`). 0 where either end is none (the giver stands nowhere, or the subject is no rung): the term then weighs nothing. `p` is the actor, a Person."""
-    giver = treasury_of(p, via) if via else None
-    return ladder_distance(w, giver or containing_rung_of(p), subject)
-
-
 def _takes_from_a_larder(verb: str) -> bool:
     """DOES AN ACT OF `verb` TAKE A STORE FROM A LARDER A SEAT REACHES (B12c.13)? `_mends_a_body`'s shape: read off the row's referent class, never a verb's name -- the row is offered to `Larder`
     (`data/verbs.py::LARDER_CLASS`), so `stakes` (by the stock asked) and `regard` (of the cohort that lives there) are terms of its obstacle and no other row's."""
@@ -1521,13 +1503,6 @@ def _watch_term(fx: Any, facts: dict) -> dict:
     return _weighing("watch", float(facts.get("watch") or 0), fx.get("watch_step"))
 
 
-def _distance_term(fx: Any, facts: dict) -> dict:
-    """`distance`: the farther a store is carried, the likelier it fails to arrive (OBS §2 member 20, U5c C-21; B12c.12, `14_VERBS_MATERIAL_B` §2, `transfer`'s; [ASSUMPTION; medium; Jordan to
-    correct; revert: drop the member from `rosters.yaml: obstacle_terms` and `distance_step`]): `distance_step x` the count of `contain` edges on the ladder path from the giving rung to the
-    receiving one, `facts["distance"]` (0 where the builder read none). Not listed at `distance_step` 0 (the control; 0.5 ships, B98.46)."""
-    return _weighing("distance", float(facts.get("distance") or 0), fx.get("distance_step"))
-
-
 def _deed_band_term(fx: Any, facts: dict) -> dict:
     """`deed_band`: a deed done well is noticed less often (OBS §2; B12c.09, `IS-B3-SE-05`; [ASSUMPTION; medium; Jordan to correct; revert: drop the member from `rosters.yaml: obstacle_terms`
     and `deed_band_step`]): the step of the band `facts["deed_band"]` names (`rosters.yaml: deed_band_step`: Overwhelming most, Failure none), one operand `("deed_band", 1, step)`. Read by the
@@ -1641,7 +1616,7 @@ def _counterparty_of(act: Any, verb: str) -> Optional[str]:
 OBSTACLE_TERMS = _bound_to({fn.__name__[1:-len("_term")]: fn for fn in (
     _even_term, _difficulty_term, _opposition_term, _standard_term, _stakes_term, _rank_gap_term, _regard_term, _reception_term,
     _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term,
-    _ruin_term, _wound_term, _watch_term, _deed_band_term, _distance_term, _establishment_term, _dissent_term,
+    _ruin_term, _wound_term, _watch_term, _deed_band_term, _establishment_term, _dissent_term,
     _unwelcome_term,
     _garrison_term, _backlog_term, _violated_term, _unfair_term)},      # v16 B38.84; B28.04; B28.08
                            "obstacle_terms", members=obstacle_bound("host"))

@@ -28,10 +28,12 @@ from ..data.rosters import (BED_VERBS, SICKBED_VERBS, CONVICTION_MOVED, CRISIS_A
 from types import SimpleNamespace
 from typing import Any, Optional
 from ..data.days import LATER, ROAD, YES
+from ..data.rosters import FORM_KEY
+from ..data.instruments import PEACE_FORMS
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
 from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
-                          PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, social_roll_verbs)
+                          PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, leans_as, social_roll_verbs, NOTHING_TO_GIVE)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..decision.choose import occasion_of
 from ..loop.effects import EFFECTS
@@ -52,7 +54,7 @@ from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
-from ..queries.world_q import CITES_CLAUSE, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, pleas_answered, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant
+from ..queries.world_q import CITES_CLAUSE, PASSED_PLEA, PETITION_FILED, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, PLEA_WHY, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, grant_failed, pleas_held, plea_town, road_enemies, pleas_answered, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant
 from ..state.containment import ground_of, home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -617,7 +619,7 @@ IMPEACHMENT_FAILED = "impeachment.failed"
 # S-R04.c3.03 (H-954 (1)): `utter`'s `proposition.believed` says the room took the word; with nobody in the room there is none to take it. Declared on the Overwhelming and Success bands, kept only by `_heard`.
 PROPOSITION_BELIEVED = "proposition.believed"
 
-# B10.24: declared on every row `rosters.yaml: pursuit_axes.refusable` lists (`data/verbs.py::check_refusable` refuses a row that does not); kept only when `_scruple_overridden` says so. The kind is `data/rosters.py::SCRUPLE_OVERRIDDEN`.
+# B10.24: declared on every row a person's `lines` may name (`boot/realm.py::_authored_lines` refuses a row that does not); kept only when `_scruple_overridden` says so. The kind is `data/rosters.py::SCRUPLE_OVERRIDDEN`.
 
 # B09.11: the kind `(Person, scar)` declares (`write_matrix.yaml`), emitted by `_scar_witnesses` beside its write.
 SCAR_TAKEN = "scar.taken"
@@ -1095,12 +1097,23 @@ def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, 
     if rec is None or rec.kind != PETITION_RECORD_KIND or not addressed_to(rec.subject_matter, a.actor):
         return out
     if declines_offer(w, a):
-        if pleas_answered(w).get(rid):      # something of it is already granted: a later no takes nothing back
+        if pleas_answered(w).get(rid) and not grant_failed(w, rid):      # something of it is already granted: a later no takes nothing back
             return out
-        return [replace(e, observed=tuple(e.observed) + (Observation(rid, PLEA_PREDICATE, REFUSED_PLEA),)) if e.kind == TERMS_DECLINED else e for e in out]
-    if d.get("ask") is None or REFUSED_PLEA in pleas_answered(w).get(rid, ()) and not _may_yet_grant(w, rid) or lost or (a.verb == "march" and degree not in (WON, UNOPPOSED)) or (not changed and degree == _FAILURE):     # a march grants when the field is taken: not declared, drawn, invested or lost
+        said = (Observation(rid, PLEA_PREDICATE, REFUSED_PLEA),) + ((Observation(rid, PLEA_WHY, NOTHING_TO_GIVE),) if d.get(NOTHING_TO_GIVE) else ())
+        return [replace(e, observed=tuple(e.observed) + said) if e.kind == TERMS_DECLINED else e for e in out]
+    if a.verb == "petition":      # v19 PLEA: sent up to somebody above: an answer observed on the new paper's own filing
+        return [replace(e, observed=tuple(e.observed) + (Observation(rid, PLEA_PREDICATE, PASSED_PLEA),)) if e.kind == PETITION_FILED else e for e in out]
+    ask, peace = d.get("ask"), a.verb == "covenant"
+
+    def opens(r: str) -> bool:      # a peace grants only when it goes to whoever cuts that town's road
+        town = plea_town(w, r)
+        return town is not None and (d.get("to"), d.get("subject")) in road_enemies(w, town)
+
+    if ask is None or REFUSED_PLEA in pleas_answered(w).get(rid, ()) and not _may_yet_grant(w, rid) or lost or (a.verb == "march" and degree not in (WON, UNOPPOSED)) or (not changed and degree == _FAILURE) or (peace and not opens(rid)):     # a march grants when the field is taken: not declared, drawn, invested or lost
         return out
-    return out + _act_events(self, w, a, (PLEA_GRANTED,), [], degree, (Observation(rid, PLEA_PREDICATE, d["ask"]),), formed_by=formed)      # no changes: the news is of the paper, not of whatever the granting act moved
+    also = [o for o in pleas_held(w, w.persons[a.actor]) if o != rid and ask in (w.records[o].subject_matter.get("asks") or ()) and opens(o)] if peace and d.get(FORM_KEY) in PEACE_FORMS else []      # ONE OFFER OF PEACE ANSWERS EVERY PLEA THAT ASKS FOR THAT ROAD (29 December)
+    seen = tuple(Observation(r, PLEA_PREDICATE, d["ask"]) for r in (rid, *also))
+    return out + _act_events(self, w, a, (PLEA_GRANTED,), [], degree, seen, formed_by=formed)      # no changes: the news is of the paper, not of whatever the granting act moved
 
 
 def _refuses_the_lord(self, w: "World", a: Act, out: list, degree, formed) -> list:
@@ -1130,9 +1143,9 @@ def _impeachment_failed(w: "World", a: Act) -> bool:
 
 
 def _scruple_overridden(w: "World", a: Act) -> bool:
-    """B10.24: DID THE ACTOR DO WHAT HIS OWN SCRUPLE FORBADE HIM? True where the Scene the act was released in (`w.acts.scene_of`)
-    keeps, in its `forgone`, the act's own `(verb, subject)` at a positive margin -- a candidate his scruple (`options.scruple`)
-    marked and the chooser let stand, so he acted against it. `Scene.forgone` is the chooser's record, read here and nowhere else; an
+    """B10.24: DID THE ACTOR CROSS A LINE OF THEIR OWN (`Person.lines`)? True where the Scene the act was released in (`w.acts.scene_of`)
+    keeps, in its `forgone`, the act's own `(verb, subject)` at a positive margin -- a candidate one of their lines
+    marked (`choose.strike_scruples`) that they did all the same. `Scene.forgone` is the chooser's record, read here and nowhere else; an
     act with no Scene (a hand-built one) or a Scene that struck nothing is False. The Event is `confidence.broken`'s shape, EARNED BY
     THE ACT, NOT BY THE BAND, and for the same forced choice: the verb row declares the kind and the fold keeps it only on this."""
     sc = w.acts.scene_of(a.id)
@@ -1259,8 +1272,9 @@ def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) 
                    law="§G -- declare it, default it, sweep it; an unknown arm silently reading off would make the sweep report the control twice")
     require_member(hold, SCAR_HOLDS, f"scar hold {hold!r} is not in the roster", "H-466",
                    law="§G -- declare it, default it, sweep it; an unknown arm silently reading `any` would make the sweep report the control twice")
-    violated = elements_violated_by(a.verb, floor)
-    upheld = _pursuits_upheld_by(a.verb, floor) if vindicating == "on" else frozenset()
+    leaning = leans_as(a.verb, a.payload)
+    violated = elements_violated_by(leaning, floor)
+    upheld = _pursuits_upheld_by(leaning, floor) if vindicating == "on" else frozenset()
     if not any(violated) and not upheld:
         return
     everyone = list(w.persons)

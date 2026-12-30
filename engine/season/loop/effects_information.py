@@ -43,11 +43,11 @@ from ..queries.inputs import (ACCEPTED_STAGE, ADJOURNED_STAGE, ANSWERED_STAGE, D
 from ..seam.ladder import degree_of
 from ..seam.wrappers.sigma import _rank_gap_of, _witnesses_of
 from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
-from ..queries.world_q import (
+from ..queries.world_q import (asker_of, 
     reception,
     covenant_asks,
     _warrant_custody_seat,
-    occupying_faction, place_seizable_by,
+    may_take_in_person, occupying_faction, place_seizable_by, hold_rung,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, army_read, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, carried_slot, carried_matter, petition_venue, FALLBACK_ROW, tie_live, warrants_for, works_for, works_target, WAR_MOOD, war_called,
@@ -1507,7 +1507,9 @@ def _eff_petition(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
             held = listed_wrong([c for c in filer.ledger if c.predicate not in unseen], content.get("terms"))
         if held is not None:
             content = {**content, ACCOUNT_SAID_KEY: held[0]._replace(chain=tuple(held[0].chain) + (a.actor,))._asdict()}
-        cause, wanted = petition_asks(w, content.get("terms"), to, filer, carried=held is not None)
+        below = w.records.get((a.payload or {}).get("plea"))      # v19 PLEA: a paper sent up keeps the cause of the one below it
+        asker = filer if below is None else w.persons.get(asker_of(w, below.id), filer)      # and is asked on behalf of whoever first asked
+        cause, wanted = petition_asks(w, content.get("terms"), to, asker, carried=held is not None, sent=None if below is None else (below.subject_matter or {}).get("cause"))
         content = {**content, **({"cause": cause} if cause else {}), **({"asks": list(wanted)} if wanted else {})}
     return _mint_document(w, a, "petition", content, _operand(a, "from"), earns=VERB_TABLE[a.verb].emits[0])
 
@@ -1763,7 +1765,7 @@ def _held_warrant_names(w: "World", actor: str, rid: str) -> bool:
 # then Rung), read off the table so neither kind is spelt here. B26.11: the row is band-keyed (`give`'s shape, B28.02), and
 # the Overwhelming band is the one whose taking names the holder's other papers (`_eff_seize`).
 _SEIZE_TAKES, _SEIZE_CLEAN = DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.OVERWHELMING]
-_SEIZED_RECORD, _SEIZED_RUNG = VERB_TABLE["seize"].emits_at(_SEIZE_TAKES)
+_SEIZED_RECORD, _SEIZED_RUNG = VERB_TABLE["seize"].emits_at(_SEIZE_TAKES)[:2]
 
 
 def _take_hold(w: "World", a: "Act", obj: str, held: Optional[Tenure], earns: str,
@@ -1841,8 +1843,8 @@ def _eff_seize(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
 def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
     """v9 IN-13 (#453 §10.4 step 8), `seize`'S RUNG HALF: the actor opens a `hold` on an OCCUPIED
-    SETTLEMENT, and whatever `hold` it already carries closes -- one town changing hands without its
-    territory (#453 §9.1: a hold on the settlement itself shadows a territory hold in
+    SETTLEMENT, and whatever `hold` it already carries closes -- the town's one hold, written on its land where the two are one place (`world_q.hold_rung`)
+    (#453 §9.1: a hold on the settlement itself shadows a territory hold in
     `holder_faction_of`'s walk). The ROW is keyed as IN-12 step 6; the halves split HERE, on
     what the subject is (a Record, or not), and share the gate's `seizure` basis for the closure and
     `T-m` for the opening.
@@ -1878,7 +1880,7 @@ def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
     one on a hearth), but at the effect it licenses on OCCUPATION, not on the warrant. No computed source
     of such a warrant has been measured -- a named residue, not a wiring gap in this effect."""
     mine = occupying_faction(w, a.via, rid, unheld=True)
-    if mine is None:
+    if mine is None or not may_take_in_person(w, a.via, a.actor, rid):
         return NO_CHANGE
     # The title written is the ACTOR'S OWN hold, and a hold coheres under the faction its holder is
     # committed to (`faction_holding`; `None` for no commit or two): an actor not committed to the seat's
@@ -1886,11 +1888,13 @@ def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
     # revert: drop the decline].
     if faction_holding(w, a.actor) != mine:
         return NO_CHANGE
-    held = hold_force(w, rid)
+    land = hold_rung(w, rid)          # a town is taken with its land, on the one hold the place has
+    held = hold_force(w, land)
     if held is not None and (held.subject == a.actor
-                             or not may_seize(w, a.actor, a.via, held.subject, rid)):
+                             or not may_seize(w, a.actor, a.via, held.subject, land)):
         return NO_CHANGE
-    return _take_hold(w, a, rid, held, _SEIZED_RUNG, seats=seats_on(w, rid, holder_faction_of(w, rid)))
+    seats = tuple(x for r in dict.fromkeys((land, rid)) for x in seats_on(w, r, holder_faction_of(w, land)))          # the town's seats and the land's
+    return _take_hold(w, a, land, held, _SEIZED_RUNG, seats=seats)
 
 
 # B23.04: the kind a resisted seizure earns, `seize_place`'s Partial band read off its row (never spelt here).
@@ -1907,7 +1911,7 @@ def _eff_seize_place(w: "World", a: "Act", res: "Resolution | None" = None) -> C
     rid = _operand(a, "subject")
     if res is None or res.degree != DEGREE_LABEL[Degree.PARTIAL]:
         return _seize_rung(w, a, rid)
-    if place_seizable_by(w, a.via, rid) is None:
+    if place_seizable_by(w, a.via, rid) is None or not may_take_in_person(w, a.via, a.actor, rid):
         return NO_CHANGE
     falls = [(s, n) for s in garrison_sites(w, rid) if (n := _fall(w, s, res)) > 0]
     if not falls:
@@ -1956,13 +1960,14 @@ def _eff_surrender(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     rfac = faction_holding(w, receiver)
     if receiver not in w.persons or rfac is None or rfac == holder or receiver == a.actor:
         return NO_CHANGE
-    if not may_cede(w, a.actor, a.via, rid, to=receiver, holder_faction=holder):
+    land = hold_rung(w, rid)
+    if not may_cede(w, a.actor, a.via, land, to=receiver, holder_faction=holder):
         return NO_CHANGE
-    held = hold_force(w, rid)
+    held = hold_force(w, land)
     if held is not None and held.subject != a.actor and not may_cede(
-            w, a.actor, a.via, rid, yielder=held.subject, holder_faction=holder):
+            w, a.actor, a.via, land, yielder=held.subject, holder_faction=holder):
         return NO_CHANGE
-    return _take_hold(w, a, rid, held, _SURRENDERED, to=receiver)
+    return _take_hold(w, a, land, held, _SURRENDERED, to=receiver)
 
 
 @effect_for("arrest")
