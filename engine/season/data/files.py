@@ -145,7 +145,7 @@ TELLING_YAML = PACKAGE_DIR / "telling.yaml"
 # reached by the composition rows `combat.fight` and `combat.duel_terms` (seam/wrappers/combat.py).
 # ---------------------------------------------------------------------------
 SYSTEMS_DIR = REPO_ROOT / "systems"
-# The world map: `provinces:` (territories, their `anchor`s), `terrain:` polygons and `water:`.
+# The world map: `areas:` (the old areas, their `anchor`s), `terrain:` polygons and `water:`.
 # CANON, not this package's own. Read at world-gen by `boot/realm.py` and, for the battle
 # field, by `data/geography.py`, which hands it to the `mass_battle` module on its input record --
 # the module does not name the file.

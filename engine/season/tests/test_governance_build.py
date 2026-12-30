@@ -1914,8 +1914,9 @@ def test_13d_iii_every_authored_anchor_resolves_to_one_live_rung_of_its_own_kind
     row that resolved to a rung of another kind, or to a neighbour, fails here. The `[NEW]` rows are
     counted separately because the position's falsifier names them."""
     from ..data import cast
+    from ..data.geography import territories
     from ..data.rosters import territory_rung_id
-    from ..state.containment import parent_of
+    from ..state.containment import ancestry, parent_of
 
     w = _realm13
     geo = _geography()
@@ -1930,8 +1931,9 @@ def test_13d_iii_every_authored_anchor_resolves_to_one_live_rung_of_its_own_kind
         if kind == "realm":
             expect = {r for r, x in w.rungs.items() if x.kind == "realm"}
         elif kind == "duchy":
-            expect = {parent_of(w, territory_rung_id(tid)) for tid, terr in geo["provinces"].items()
-                      if cast.resolve_faction(terr.get("faction")) == key}   # CR-86: the geography says `Crown`, the alias
+            expect = {next(r for r in ancestry(w, territory_rung_id(tid)) if w.rungs[r].kind == "duchy")
+                      for tid, area, _name in territories()
+                      if cast.resolve_faction(geo["areas"][area].get("faction")) == key}   # CR-86: the geography says `Crown`, the alias
         else:
             expect = {territory_rung_id(key)}
         assert expect == {off.rung}, (
@@ -1962,7 +1964,7 @@ def test_13d_iii_the_settlement_form_resolves_and_the_resolver_refuses_what_name
         "geography gives that settlement")
     refused = 0
     for bad in ({}, {"realm": True, "duchy": "Crown"}, "realm", None, {"realm": "r_valoria"},
-                {"duchy": "Nobody"}, {"province": "P1"}, {"territory": "T99"}, {"settlement": True}):
+                {"duchy": "Nobody"}, {"province": "P99"}, {"territory": "T99"}, {"settlement": True}):
         with pytest.raises(Unspecified):
             resolve_anchor(w, w._anchors, bad, "a probe")
         refused += 1

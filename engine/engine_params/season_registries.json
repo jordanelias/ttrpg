@@ -5626,8 +5626,8 @@
             "from_unrest": "settlement",
             "duel.yielded": "settlement",
             "duel.fought": "settlement",
-            "card.spread": "territory",
-            "card.spell": "territory",
+            "card.spread": "province",
+            "card.spell": "province",
             "town.refused": "realm",
             "riot.made": "realm",
             "riot.put_down": "realm",
@@ -6301,7 +6301,7 @@
         "march_target_kinds": {
           "source": "M4, `ED-IN-0279` clause (a). What a `march` may target.",
           "row": "H-149",
-          "note": "\u26a0 A CLOSED SET, NOT AN OPEN ONE, AND THE ROSTER IS CLOSED FOR A REASON BOUND ELSEWHERE. Its members are `settlement` and, on Jordan's ruling (ED-IN-0306 phase 4), `territory` (a territory is marched on, occupied and seized). Person containment never terminates at a settlement rung -- every person's `contain` targets a `home` building beneath one (`harness/populated.py`) -- and `contain_ascends` (`state/world.py`) forbids a sideways move to a foreign settlement, so \"the exact rung marched to\" is vacuous read literally. Jordan's ruling (M4 planning round 2) is \"settlement plus everything under it\", which only a `Rung` of kind `settlement` can anchor -- a subtree read, matching `world_q.density`'s existing composition rather than a new one. #353 names no other march target and this roster invented none; a member is added the moment a kind is ruled, as `territory` was. `subtree_occupation_kinds` below says how each is occupied.",
+          "note": "\u26a0 A CLOSED SET, NOT AN OPEN ONE, AND THE ROSTER IS CLOSED FOR A REASON BOUND ELSEWHERE. Its members are `settlement` and, on Jordan's ruling (ED-IN-0306 phase 4), `territory` (a territory is marched on, occupied and seized). Person containment never terminates at a settlement rung -- every person's `contain` targets a `home` building beneath one (`harness/populated.py`) -- and `contain_ascends` (`state/world.py`) forbids a sideways move to a foreign settlement, so \"the exact rung marched to\" is vacuous read literally. Jordan's ruling (M4 planning round 2) is \"settlement plus everything under it\", which only a `Rung` of kind `settlement` can anchor -- a subtree read, matching `world_q.density`'s existing composition rather than a new one. #353 names no other march target and this roster invented none; a member is added the moment a kind is ruled, as `territory` was. `subtree_occupation_kinds` below says how each is occupied. ED-SE-0112: a territory that is ONE TOWN and its land is not marched on -- its town is, and the hold stays on the territory (`world_q.march_place`, `hold_rung`). One march target and one hold to a place.",
           "values": [
             "settlement",
             "territory"
@@ -6327,7 +6327,8 @@
           "source": "ED-IN-0306 phase 5. Which rung kinds a person is placed at ONLY by a `march`'s arrival.",
           "note": "A territory is occupied by an army standing AT it (`subtree_occupation_kinds`), and occupation is presence, so a `move` or a `migrate` that could seat a person at a territory would let one member of a faction walk onto a defended territory and seize it with no field. Both decline a destination of these kinds; a won or unopposed `march` is the only act that writes presence there (`_eff_march`'s relocation).",
           "values": [
-            "territory"
+            "territory",
+            "province"
           ]
         },
         "casus_grounds": {
@@ -7284,7 +7285,7 @@
         "material_levels": {
           "source": "ED-SE-0105 (Jordan): a territory has lots of wood or iron, enough, or none. Nothing is mined or counted.",
           "open": false,
-          "note": "THE TWO MATERIALS AND THE THREE LEVELS each `provinces:` row of the geography file gives (`data/geography.py::material_levels`, refused at load where a row lacks one or names another). `lots` is a surplus others reach by an open road; `some` is enough for the territory itself (`queries/world_q.py::without_material`).",
+          "note": "THE TWO MATERIALS AND THE THREE LEVELS each `areas:` row of the geography file gives (`data/geography.py::material_levels`, refused at load where a row lacks one or names another). `lots` is a surplus others reach by an open road; `some` is enough for the territory itself (`queries/world_q.py::without_material`).",
           "values": [
             "none",
             "some",
@@ -10181,8 +10182,8 @@
                 "settled": true
               },
               "under": "one_faction",
-              "source": "GD-1 (`canon/04_game_design_constraints.md`): *\"Peninsular Sovereignty is the sole victory condition ... control all 15 territories\"*.",
-              "assumption_note": "GD-1's `no major trouble standing` (amended 2026-12-26, ED-IN-0561) is `world_q._settled`, `sustained 2 consecutive seasons` is `Fixtures era_quiet_seasons`, and `treaties counting` the accord (`world_q.bound_to`). [ASSUMPTION; medium; Jordan to correct] Every SETTLED territory under a `realm` rung counts (`settled: true`: a `settlement` rung among its descendants), not a fixed 15; `terr_T15`, which has none, and the foreign root (`terr_T16`, Schoenland's, kept out of the realm by `build_realm`) are not asked for. A structural predicate, no territory id named. A consumer that treats `victory: true` as the game's end must carry this caveat itself -- the row counts settled territories and not GD-1's fixed 15, and nothing in the loop halts on it (`SeasonDriver.season` only reports `endings`; `harness/scenarios.py::realm_ending` ends a played run on it). Revert: Jordan says the fixed 15 are meant."
+              "source": "GD-1 (`canon/04_game_design_constraints.md`): *\"Peninsular Sovereignty is the sole victory condition ... control all nineteen towns\"*.",
+              "assumption_note": "GD-1's `no major trouble standing` (amended 2026-12-26, ED-IN-0561) is `world_q._settled`, `sustained 2 consecutive seasons` is `Fixtures era_quiet_seasons`, and `treaties counting` the accord (`world_q.bound_to`). Every SETTLED territory under a `realm` rung counts (`settled: true`: a peopled `settlement` among its descendants), which is GD-1's nineteen towns, each a town and its land (ED-SE-0112); a ruins' land and the foreign root are not asked for. A structural predicate, no territory id named. A consumer that treats `victory: true` as the game's end must carry this caveat itself -- the row counts settled territories, and nothing in the loop halts on it (`SeasonDriver.season` only reports `endings`; `harness/scenarios.py::realm_ending` ends a played run on it)."
             },
             "theocracy": {
               "victory": false,
@@ -25491,6 +25492,61 @@
         "status": "PROVISIONAL"
       },
       "provinces": {
+        "P1": {
+          "name": "Valorsplatz province",
+          "towns": [
+            "S-001",
+            "S-003",
+            "S-014"
+          ]
+        },
+        "P2": {
+          "name": "Kronmark province",
+          "towns": [
+            "S-004",
+            "S-006",
+            "S-007"
+          ]
+        },
+        "P3": {
+          "name": "Feldmark province",
+          "towns": [
+            "S-009",
+            "S-012"
+          ]
+        },
+        "P4": {
+          "name": "Gransol province",
+          "towns": [
+            "S-018",
+            "S-016",
+            "S-021"
+          ]
+        },
+        "P5": {
+          "name": "Saltbr\u00fcck province",
+          "towns": [
+            "S-020",
+            "S-023"
+          ]
+        },
+        "P6": {
+          "name": "Sigurdshelm province",
+          "towns": [
+            "S-031",
+            "S-028",
+            "S-026"
+          ]
+        },
+        "P7": {
+          "name": "Sundfjord province",
+          "towns": [
+            "S-033",
+            "S-034"
+          ]
+        }
+      },
+      "areas": {
         "T1": {
           "name": "Valorsplatz",
           "wood": "some",
@@ -26184,7 +26240,7 @@
         },
         "S-003": {
           "name": "K\u00f6nigsbr\u00fcck",
-          "territory": "T1",
+          "territory": "T18",
           "type": "Town",
           "controller": "Crown",
           "coords": [
@@ -26233,7 +26289,7 @@
         },
         "S-006": {
           "name": "Goldenfurt",
-          "territory": "T2",
+          "territory": "T19",
           "type": "Town",
           "controller": "Crown",
           "coords": [
@@ -26465,7 +26521,7 @@
         },
         "S-020": {
           "name": "Saltbr\u00fcck",
-          "territory": "T8",
+          "territory": "T20",
           "type": "Town",
           "controller": "Hafenmark",
           "coords": [
@@ -26664,7 +26720,7 @@
         "S-032": {
           "place_of": "S-033",
           "name": "Brynjard",
-          "territory": "T12",
+          "territory": "T21",
           "type": "Town",
           "controller": "Varfell",
           "coords": [
@@ -26680,7 +26736,7 @@
         },
         "S-033": {
           "name": "Sundfjord",
-          "territory": "T12",
+          "territory": "T21",
           "type": "Town",
           "controller": "Varfell",
           "coords": [

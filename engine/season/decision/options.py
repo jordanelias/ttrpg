@@ -19,6 +19,7 @@ from __future__ import annotations
 import itertools
 from typing import Any, Callable, Optional
 from ..data.content import gravity, untried
+from ..data.geography import town_lands
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
 from ..data.content import asks, order_kinds
 from ..data.verbs import DOCKET_PETITION
@@ -1974,14 +1975,14 @@ def _giving_store(p: Person, seat: Optional[str]) -> Optional[str]:
     here = containing_rung_of(p)
     if here is None:      # nowhere, so nothing to give from
         return None
-    return here if any(t.live and t.object == here and t.kind in ("hold", "reside") for t in p.tenures) else lives_in(p)
+    return here if any(t.live and t.kind in ("hold", "reside") and (t.object == here or town_lands().get(t.object) == here) for t in p.tenures) else lives_in(p)
 
 
 def _trade(p: Person, frm, to, fx: "Fixtures") -> Optional[tuple]:
     """v19 TRADE: A TRADE IS MADE FOR A REASON OF HIS OWN -- `(kind, return_kind, amount)`, or `None`. He asks only for what his own store is known to be short of and the other is known to
     hold past its need; he gives only what his own holds past its need (the most of it); the amount is the least of what is short, what he can spare and what they can.
     [ASSUMPTION; medium; Jordan to correct]."""
-    if frm is None or to is None or any(t.kind == "hold" and t.live and t.object == to for t in p.tenures):      # a place he holds has no keeper to bargain with: `transfer` moves it
+    if frm is None or to is None or any(t.kind == "hold" and t.live and (t.object == to or town_lands().get(t.object) == to) for t in p.tenures):      # a place he holds has no keeper to bargain with: `transfer` moves it
         return None
     kinds = sorted(fx.get("subsistence_weight"))
     seen, _decay = fade_of(p)
