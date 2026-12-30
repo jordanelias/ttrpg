@@ -1442,7 +1442,7 @@ rosters:
       (`seam/wrappers/mass_battle.py`), as `Unopposed` is read off `unopposed`.
       B17.01 APPENDS `Drawn` LAST, AFTER `Invested`, so the five positions above do not move: the band of a fought field in
       which both sides are out (routed or conceded) or neither is when the ticks ran down (`seam/ladder.py::field_degree`,
-      the one owner of the rule). It writes each side's `body` by its own share and the ration debit, no stance row, and
+      the one owner of the rule). It writes each side's `body` by its own share, no stance row, and
       leaves every army at its station (`loop/effects_combat.py::_eff_march`).
     values: [Declared, Won, Lost, Unopposed, Invested, Drawn]
 

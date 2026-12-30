@@ -75,6 +75,28 @@ def test_an_army_that_does_not_outnumber_the_walls_shuts_nothing_in():
     assert "march.refused" in got and "siege.pressed" not in got and world_q.besiegers(w) == []
 
 
+def test_a_besieger_storms_from_his_camp_the_day_he_orders_it(monkeypatch):
+    """v19 TIRED AND HUNGRY: an army before the walls needs no road to storm them. It storms on the day it is ordered and as rested as its days before the walls have left it, where the storm on arrival is tired by the
+    road; and the siege is over with the storm. Falsifier: the storm made to march the whole road again (it was)."""
+    from engine.season.data.matrix import Step, WriteClass
+    from engine.season.loop.driver import mint_token
+    from engine.season.seam.wrappers import mass_battle as MB
+    w, d = _world()
+    _besiege(w, d, DUCHESS, DUCHESS_SEAT, CROWN_TOWN)
+    assert world_q.sits_before(w, DUCHESS, CROWN_TOWN)
+    entered, real = [], MB._entry_stamina
+    monkeypatch.setattr(MB, "_entry_stamina", lambda *a, **k: entered.append(real(*a, **k)) or entered[-1])
+    w.rungs[world_q.seat_treasury(w, DUCHESS_SEAT)].stores = {"grain": 10 ** 6}
+    d.day = 30
+    storm = w.acts.append(Act("m_storm", DUCHESS, "march", payload={"subject": CROWN_TOWN}, via=DUCHESS_SEAT, day=30))
+    w.step, w.frozen = Step.RESOLVE, False
+    declared = d.resolve(mint_token(w, WriteClass.ACTS), [storm], 2)
+    kinds = {e.kind for e in declared + d.encounter(mint_token(w, WriteClass.ACTS), declared, 2)}
+    assert kinds & {"field.won", "field.lost", "field.drawn"}, sorted(kinds)
+    assert entered[-1][0] == 1.0, entered
+    assert w.persons[DUCHESS].under_way is None, "the siege is over with the storm"
+
+
 def test_a_colleagues_march_leaves_the_besieger_before_the_walls():
     """game-state. A man sitting before the walls is not in the host another seat at his home musters, and is offered neither the town he already presses nor long work that would lift it."""
     w, d = _world()

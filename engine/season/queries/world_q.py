@@ -4657,6 +4657,12 @@ def besiegers(w: World) -> list:
     return [p for p in _sitting(w) if has_soldiers(w, seat_faction(w, p.under_way.act.via), siege_host(w, p.under_way.act))]     # a siege its men have left is none
 
 
+def sits_before(w: World, person: str, place: Optional[str]) -> bool:
+    """WHETHER `person` BESIEGES `place` NOW: his army is before its walls, so a march he orders on it is a storm from the camp and needs no road."""
+    u = w.persons[person].under_way if person in w.persons else None
+    return u is not None and u.until == NO_END and subject_of(u.act) == place and at_work(w, w.persons[person]) is not None
+
+
 def siege_host(w: World, act) -> list:
     """WHO SITS BEFORE THE WALLS UNDER THE SIEGE `act`: the commander and the people who would set out with him from where he stands (`marching_host`); his army is with him. No state is
     stored: the host is read when asked. [ASSUMPTION; Jordan to correct: the men who joined or left the station since the march are counted or not]"""
@@ -4999,7 +5005,7 @@ def under_arms(w: World, reads: Optional[list] = None) -> dict:
 
 def _marched_through(w: World, holder: str) -> Optional[str]:
     """The treasury of the march that brought `holder`'s army where it stands: the latest `army.arrived` in the log whose causing act is a `march` by `holder`, read at that
-    act's `via` seat (`seat_treasury`, what the field adapter debited at field time). `None` when the log holds none or the act exercised no seat. No state is added to the Record."""
+    act's `via` seat (`seat_treasury`, the store an army abroad eats from). `None` when the log holds none or the act exercised no seat. No state is added to the Record."""
     for _i, e in reversed(w.log.of_kinds((ARMY_ARRIVED_KIND,))):      # the log's index by kind, newest first
         a = causing_act(w, e)
         if a is not None and a.verb == "march" and a.actor == holder:
@@ -5007,13 +5013,10 @@ def _marched_through(w: World, holder: str) -> Optional[str]:
     return None
 
 
-def away(w: World) -> dict:
-    """B22.14 (`07_SE_campaign_supply_and_muster` (b)): `{cohort id: (weight units, treasury rung)}` -- the part of `under_arms` that stands in an army whose commander (the Record's
-    holder) marches from a place `holder_faction_of` gives to ANOTHER faction than the army's own (`march_origin`: where he stands now), with the treasury of the march that
-    brought it there (`_marched_through`). An army whose march names no treasury is not read as away (its men keep eating at their cohort's larder: a head eats once). A cohort
-    in two armies abroad has its men summed, then rounded once, under the first's treasury. `{}` when no army is abroad. Read-only."""
-    TRACE.query("away", "resolver")
-    abroad, treasuries = [], {}
+def _abroad(w: World) -> dict:
+    """`{commander: (his army as read, the treasury it eats from)}`, in the armies' order: each army whose commander (the Record's holder) besieges, is on a march, or stands on ANOTHER faction's ground than the
+    army's own (`march_origin`), with the treasury of the march that took it there. An army whose march names no treasury is not in it."""
+    out = {}
     sieges = {pid: b.under_way.act for b in besiegers(w) for pid in siege_host(w, b.under_way.act)}       # the army goes with whoever holds it
     for rec, read in _armies(w):
         held = hold_force(w, rec.id)
@@ -5024,12 +5027,21 @@ def away(w: World) -> dict:
             if theirs is None or theirs == read["faction"]:
                 continue
         treasury = _marched_through(w, held.subject) if on is None else seat_treasury(w, on.via)        # v17 M.D7: an army on its road is abroad, and eats of the march it is on
-        if treasury is None:
-            continue
-        abroad.append(read)
+        if treasury is not None:
+            out[held.subject] = (read, treasury)
+    return out
+
+
+def away(w: World, abroad: Optional[dict] = None) -> dict:
+    """B22.14 (`07_SE_campaign_supply_and_muster` (b)): `{cohort id: (weight units, treasury rung)}` -- the part of `under_arms` that stands in an army abroad (`_abroad`), with the treasury it eats from.
+    An army whose march names no treasury is not read as away (its men keep eating at their cohort's larder: a head eats once). A cohort
+    in two armies abroad has its men summed, then rounded once, under the first's treasury. `{}` when no army is abroad. Read-only."""
+    TRACE.query("away", "resolver")
+    abroad, treasuries = list((_abroad(w) if abroad is None else abroad).values()), {}
+    for read, treasury in abroad:
         for cohort in under_arms_exact(w, [read]):
             treasuries.setdefault(cohort, treasury)
-    out = {c: (n, treasuries[c]) for c, n in under_arms(w, abroad).items()} if abroad else {}
+    out = {c: (n, treasuries[c]) for c, n in under_arms(w, [read for read, _t in abroad]).items()} if abroad else {}
     # THE GUARD AND SWORN COHORTS SITTING BEFORE THE WALLS WITH A BESIEGER eat from the march too: their men not on a roll, in weight units.
     for b, act in ((b.id, b.under_way.act) for b in besiegers(w)):
         treasury = seat_treasury(w, act.via)
@@ -5043,15 +5055,42 @@ def away(w: World) -> dict:
     return out
 
 
-def unfed(w: World, side) -> bool:
-    """v19 TIRED AND HUNGRY: WHETHER ANY OF `side` STAND IN AN ARMY ABROAD WHOSE STORE CANNOT FEED IT NOW: of what the store holds, `settlements.provision` feeds fewer than all who eat from it (`away`)."""
-    eats = away(w)
-    stores = {eats[p][1] for p in side if p in eats}
-    if not stores:
+def unfed(w: World, leader: Optional[str]) -> bool:
+    """v19 TIRED AND HUNGRY: WHETHER THE ARMY `leader` LEADS ABROAD, or the host he besieges with, EATS FROM A STORE THAT CANNOT FEED IT NOW: `settlements.provision` feeds fewer than all who eat from that store (`away`)."""
+    if leader not in w.persons:
         return False
-    ration = tuple(sorted(field_ration(w).items()))
-    return any(_entry(PROVISION)(ProvisionInput(units, tuple((w.rungs[t].stores or {}).items()), ration)).troops < units
-               for t in stores if (units := sum(n for n, at in eats.values() if at == t)))
+    abroad = _abroad(w)
+    u = w.persons[leader].under_way
+    treasury = abroad[leader][1] if leader in abroad else seat_treasury(w, u.act.via) if u is not None and u.until == NO_END else None
+    if treasury is None:
+        return False
+    units = sum(n for n, at in away(w, abroad).values() if at == treasury)
+    return _entry(PROVISION)(ProvisionInput(units, tuple((w.rungs[treasury].stores or {}).items()), tuple(sorted(field_ration(w).items())))).troops < units
+
+
+MARCH_UP_KINDS = tuple(dict.fromkeys(k for band, kinds in VERB_TABLE["march"].emits_by_degree.items() if band != DECLARED for k in kinds[:1])) + tuple(VERB_TABLE["march"].emits_on_refusal)
+
+
+def roads_marched(w: World, leader: Optional[str]) -> list:
+    """v19 TIRED AND HUNGRY: `[(the day it set out, the day it came up), ...]`, each `(season, day)`, newest first: THE MARCHES `leader` HAS MADE, the one he is on included. The log is what says so: a march sets out on
+    the day of its `march.declared` and has come up on the day of what it met there. [LIMIT: a march another man ordered counts only while he is on it]"""
+    if leader not in w.persons:
+        return []
+    u, out = w.persons[leader].under_way, []
+    on = u.act.id if u is not None and u.act.verb == "march" and u.until != NO_END else None
+    if on is not None:
+        out.append((u.begun, u.until))
+    came = {}
+    for _i, e in reversed(w.log.of_kinds((OPENING_MARCH_KIND, *MARCH_UP_KINDS))):
+        act = causing_act(w, e)
+        if act is None or act.verb != "march" or act.actor != leader or act.id == on:
+            continue
+        when = (e.emitted_at, e.day or w.today)
+        if e.kind != OPENING_MARCH_KIND:
+            came[act.id] = when                     # read newest first, so the oldest, the day it came up, is what stays
+        elif came.get(act.id, when) != when:         # a storm from the camp has no road
+            out.append((when, came[act.id]))
+    return out
 
 
 def standing_order(w: World, faction: Optional[str], place: Optional[str]):

@@ -63,7 +63,6 @@ imports are dotted `modules.mass_battle.*`, a package, so it needs no path seam.
 from __future__ import annotations
 
 import sys
-import math
 from dataclasses import dataclass, replace
 from typing import Any, Callable, Optional
 
@@ -73,7 +72,7 @@ from engine.dice_engine.sigma_leverage import even_line, levels_to_net_sigma, op
 # `providers` is imported by module, as combat.py and sigma.py do (see their notes on the manifest
 # import order); the entry lookup is `_entry.py`'s, which imports `registrar` and `registry` the same way.
 from ...manifest.providers import provider
-from ...data.days import NO_END, day_from
+from ...data.days import day_from
 from ...data.geography import geography
 from ...data.rosters import SUBTREE_OCCUPATION_KINDS, require_use_site, territory_id_of
 from ...data import rosters
@@ -265,25 +264,23 @@ def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional
                    units=tuple(replace(u, officer=command_record(w, named.get(u.name))) for u in oob.units))
 
 
-def _entry_stamina(w: Any, oobs: tuple, factions: tuple, sides: tuple, actor: Optional[str]) -> tuple:
-    """`MassBattleInput.entry_stamina`, `(attacker, defender)`: HOW TIRED OR HUNGRY EACH UNIT COMES TO THE FIELD (v19 TIRED AND HUNGRY). The rule is the module's (`armyrecord.entering`); here are the facts it reads: what each unit
-    ended its last battle with and the days it has stayed put since (its army row's `last_field`); the days of the attackers' march, and the days since where they sit before the walls; and whether the store the army
-    abroad eats from can feed it (`world_q.unfed`). A share a unit for an army with units, one for a side with none. [LIMIT: a besieger's march is kept no longer than its first day before the walls, and a day there mends it]"""
+def _entry_stamina(w: Any, oobs: tuple, factions: tuple, sides: tuple, actor: Optional[str], ahead: int = 0) -> tuple:
+    """`MassBattleInput.entry_stamina`, `(attacker, defender)`: HOW TIRED OR HUNGRY EACH UNIT COMES TO THE FIELD (v19 TIRED AND HUNGRY). The rule is the module's (`armyrecord.entering`); here are the facts it reads, of the
+    army a side fields and its commander, or of the marching `actor` where the attackers have no army: what each unit ended its last battle with and the days it has stayed put since (its army row's `last_field`, less the days
+    of every march since); the days of its last march and the days since that ended (`world_q.roads_marched`); and whether the store it eats from abroad can feed it (`world_q.unfed`). `ahead` is the days of a road the
+    attackers have still to make (`field_estimate`). A share a unit for an army with units, one for a side with none."""
     enter, now = _module_of(world_q.ARMY_ORDER).entering, (w.tick, w.today)
     since = lambda when: max(0, day_from(w.fixtures, when[0], now) - when[1])
     out = []
-    for oob, faction, side, leader in zip(oobs, factions, sides, (actor, None)):
-        on = w.persons[leader].under_way if leader in w.persons else None
-        on = on if on is not None and on.act.verb == "march" else None
-        sits = on is not None and on.until == NO_END
-        road = day_from(w.fixtures, on.begun[0], on.until) - on.begun[1] if on is not None and not sits else 0
-        arrived = 0 if on is None else since(on.begun if sits else on.until)
-        hungry = world_q.unfed(w, side)
-        rid = world_q.army_commander(w, faction, side)[0] if oob is not None else None
+    for oob, faction, side, marcher, more in zip(oobs, factions, sides, (actor, None), (ahead, 0)):
+        rid, leader = world_q.army_commander(w, faction, side) if oob is not None else (None, marcher)
+        roads = world_q.roads_marched(w, leader)
+        road, arrived = (more, 0) if more else (since(roads[0][0]) - since(roads[0][1]), since(roads[0][1])) if roads else (0, 0)
+        hungry = world_q.unfed(w, leader)
         rows = {sf["name"]: sf.get("last_field") for sf in w.records[rid].subject_matter["units"]} if rid is not None else {}
 
         def share(last):
-            put = 0 if last is None else since(last[:2]) - (min(road, since(on.begun)) if on is not None and not sits else 0)
+            put = 0 if last is None else since(last[:2]) - sum(max(0, min(since(begun), since(last[:2])) - since(ended)) for begun, ended in roads)
             return enter(None if last is None else last[2], put, road, arrived, hungry)
         shares = tuple(share(rows.get(u.name)) for u in oob.units) if oob is not None else (share(None),)
         out.append(shares[0] if len(set(shares)) == 1 else shares)
@@ -346,7 +343,7 @@ def _walls_dr(w: Any, fort: float) -> Optional[int]:
 
 def field_input(w: Any, claimants: list, other: list, rung: str,
                 factions: tuple = (None, None),
-                actor: Optional[str] = None, via: Optional[str] = None, walls: bool = True) -> MassBattleInput:
+                actor: Optional[str] = None, via: Optional[str] = None, walls: bool = True, ahead: int = 0) -> MassBattleInput:
     """THE HOST INPUT BUILDER (plan position `31c`, A-25): `World` -> the frozen record the field reads.
 
     Reads `w.persons` (each side member's `weight`, and the stances `_side_stance` reads), the rung
@@ -420,7 +417,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         officer_pools=tuple(_believed_officer_pools(w, oob, pool_add, pool_floor) for oob in oobs),
         duel_inputs=_duel_inputs(w, oobs),
         obey_task=even_line(pool_add) + opposed_ob(pool.untrained(w.fixtures), w.fixtures.get("opposition_rate")) if commanders != (None, None) else 0.0,
-        entry_stamina=_entry_stamina(w, oobs, factions, (claimants, other), actor),
+        entry_stamina=_entry_stamina(w, oobs, factions, (claimants, other), actor, ahead),
         max_bouts=_troops.MAX_BOUTS)
 
 
@@ -773,7 +770,7 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
 
     Builds the `MassBattleInput` `resolve` would build for `actor` marching on `target` through the seat `via` (the sides are
     `loop/sides.py::sides_of`'s, the same function the fold uses; the input is `field_input`'s; the troops are `_strengths`'s),
-    runs the module entry `resolve_field` `estimate_samples` times on the private stream `_estimate.rng_of` keys
+    runs, as tired as the road he knows of would leave it, the module entry `resolve_field` `estimate_samples` times on the private stream `_estimate.rng_of` keys
     `(world_seed, tick, actor, "estimate")`, grades each result with `ladder.field_degree` (the one grader, so no second
     odds function and no band mapped here), and returns the SHARES `Won`, `Lost`, `Drawn` and `Unopposed` (`ESTIMATE_BANDS`; they
     sum to 1) beside `status` `ESTIMATED` and the `samples` run. An empty defending side is `Unopposed` with share 1 and
@@ -817,8 +814,9 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     entry, refusal = entry_for(_PRIZE, _PROVIDER)
     if entry is None:
         return refusal
+    sits = world_q.sits_before(w, actor, rung)
     inp = field_input(w, claimants, other, rung, factions=(seat_faction(w, via), subject if believed is None else None),
-                      actor=actor, via=via, walls=siege is None)
+                      actor=actor, via=via, walls=siege is None, ahead=0 if sits else world_q.army_days(w, world_q.march_origin(w, actor), rung, knower=actor) or 0)
     if believed is not None:
         walls = believed.get("walls") or 0.0
         inp = replace(inp, weights=(inp.weights[0], (strength,)), members=(inp.members[0], (BELIEVED_DEFENDERS,)),

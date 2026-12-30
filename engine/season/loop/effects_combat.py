@@ -845,7 +845,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     legs under its `muster` basis (`state/gate.py::may_muster`). The winner's STANCE is
     never written (his BODY is, under CR-24's `engine` arm, above), and no `hold` moves (R-6, β: title moves by `seize`, `give`, `release` or
     death). `Lost` is unchanged: a routed army stays at its origin (R-7).
-    B23.09: the `Won` fold runs casualties, the arrival, then the beaten's withdrawal and the ration, and writes no title; the end-state rule is `seam/ladder.py::field_degree`'s.
+    B23.09: the `Won` fold runs casualties, the arrival, then the beaten's withdrawal, and writes no title; the end-state rule is `seam/ladder.py::field_degree`'s.
 
     ⚠ `Won`/`Lost` NAME THE ATTACKER'S OWN OUTCOME (`seam/ladder.py::field_degree`), NOT WHICH
     SIDE THIS WRITE LANDS ON. `Won` means the DEFENDERS lost; `Lost` means the ATTACKER'S OWN
@@ -857,8 +857,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
     ⚠ B17.01 (A-67, A-68, A-70, A-80, A-81), `Drawn`: A FIELD IN WHICH BOTH SIDES ARE OUT OR NEITHER IS HAS NO LOSER. Every member
     of both sides (or the drawn cohorts of a side that fought as an order of battle) has his `body` scaled by his own side's, or
-    his own subunit's, share under `field_casualty_model` exactly as a winner's is above (`win_share` holds them), and the ration is debited
-    as on `Won` and `Lost`. No stance row is written, and nobody is relocated: a drawn army stands at its station, the
+    his own subunit's, share under `field_casualty_model` exactly as a winner's is above (`win_share` holds them). No stance row is written, and nobody is relocated: a drawn army stands at its station, the
     aggressor where the march began and the defender at its own base, so there is no journey for `_relocate` to write (it
     would only close a `contain` edge and open another at the same place). The winners' arm `field_winner_casualties` is the
     winner's switch and a drawn field has none, so it does not gate this write. The fatigue half of A-69 is `27_MB_E`'s (B22).
@@ -1105,7 +1104,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # publish a death on every fought field; and a dead loser naming `person.died` beside subjects
     # earning `None` would silence the band's kind and the arrival (`_fold` keeps only named kinds once
     # any is named). So a mover earns the band's own kinds (`own_kinds`: the band's kind and the
-    # arrival), a loser and a treasury the same beside a moving army and the band's kind alone when
+    # arrival), a loser the same beside a moving army and the band's kind alone when
     # nobody moves, and a loser the `total` arm
     # kills earns `person.died` beside them, his seats `tenure.closed` (`death_subjects`).
     own = tuple(k for k in own_kinds(VERB_TABLE["march"].emits_at(res.degree)) if k != TAKEN)     # only a `detain` edge earns it

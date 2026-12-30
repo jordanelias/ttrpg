@@ -301,7 +301,7 @@ SUBUNIT_ARMS = ('side', 'person')
 
 def _person_troops(weights, fed):
     """CP-T04-01: each commanding person's troops, `under_arms_cap` of his own weight (B17.01's one scale), floored at `_MIN_TROOPS`
-    as `_weighted_unit` floors the side. `fed`, when the host provisioned the field (v9 IN-52), is the side's fielded troops
+    as `_weighted_unit` floors the side. `fed`, when the host counted the side itself, is its fielded troops
     standing in for Σ weight, spread over the persons in proportion to their weights, so the side's total is what it was."""
     total = float(sum(weights))
     share = (float(fed) / total) if (fed is not None and total > 0) else 1.0

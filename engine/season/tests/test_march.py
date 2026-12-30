@@ -1877,37 +1877,40 @@ def test_an_army_comes_to_its_next_field_tired_and_a_day_of_rest_mends_thirty(mo
     assert _entered(w, 1) == (1.0, 1.0)
 
 
-def test_a_long_march_tires_an_army_until_it_has_sat_a_day_and_a_battle_on_the_road_is_not_rested_by_marching(monkeypatch):
-    """v19 TIRED AND HUNGRY: an army comes up from a march of four days at 91 of 100 (3 a day beyond the first) and is fresh once it has sat a day before the walls; and a unit that fought the day it set out
-    has had no rest on the road, so it comes up at what that battle left it. Control: one day's march tires nobody."""
-    from engine.season.state.carriers import Underway
-    from engine.season.queries.world_q import NO_END
+def _marched(w, lead, begun, until, n="m_road"):
+    """The log and the acts a march of `lead`'s from day `begun` to day `until` leaves."""
+    from engine.season.state.carriers import Event
+    act = w.acts.append(Act(id=n, actor=lead, verb="march", payload={"subject": _ATARGET}, via="off_royal_marshal"))
+    for kind, day in (("march.declared", begun), ("siege.pressed", until)):
+        w.log.append(Event(f"{n}:{kind}", kind, [], [act.id], w.tick, day=day))
+
+
+def test_a_long_march_tires_an_army_until_it_has_rested_a_day_and_marching_is_no_rest(monkeypatch):
+    """v19 TIRED AND HUNGRY: an army comes up from a march of four days at 91 of 100 (3 a day beyond the first) and is fresh once it has sat a day, on whichever side it is then fought; and a unit that fought the
+    day it set out has had no rest on the road, neither the day it comes up nor, counted wrongly, after. Control: one day's march tires nobody."""
+    _arms(monkeypatch)
+    w = _army_world()
+    rest_away(w, _CA, _CD)
+    lead, host = (world_q.army_commander(w, f, world_q.mustered(w, at, f))[1] for f, at in ((_AA, _AORIGIN), (_AD, _ATARGET)))
+    _army_fold(w, "Drawn", _army_outcome((0.8, 0.1, "stood"), (1.0, 1.0, "stood")))
+    fought = _unit(w, "army_a")["last_field"][1]
+    _marched(w, lead, fought, fought + 40, "m_long")
+    assert [_entered(w, fought + 40 + n)[0] for n in (0, 1)] == [0.1, 0.4], "forty days on the road are no days of rest"
+    _marched(w, lead, 60, 64)
+    assert [_entered(w, day)[0] for day in (64, 65)] == [0.91, 1.0]
+    _marched(w, lead, 70, 71, "m_short")
+    assert _entered(w, 71)[0] == 1.0, "the control: a day's march tires nobody"
+    _marched(w, host, 70, 88, "m_host")
+    assert _entered(w, 88)[1] == 0.85, "the army marched on is as tired by its own road"
+
+
+def test_an_army_its_lord_cannot_feed_comes_to_the_field_hungry_and_rest_does_not_mend_it(monkeypatch):
+    """v19 TIRED AND HUNGRY (decision A7: the store never says how many fight): an army standing abroad whose store holds less than its ration enters at 85 of 100 on every day, and at full once it holds it. Fixture edit, named: the army's store and ground are planted on `world_q._abroad`, whose rule `test_standing_ration.py` reads."""
     _arms(monkeypatch)
     w = _army_world()
     rest_away(w, _CA)
     lead = world_q.army_commander(w, _AA, world_q.mustered(w, _AORIGIN, _AA))[1]
-    act = w.acts.append(Act(id="m_road", actor=lead, verb="march", payload={"subject": _ATARGET}, via="off_royal_marshal"))
-    on_road = lambda begun, until: setattr(w.persons[lead], "under_way", Underway(act, _ATARGET, _AORIGIN, (w.tick, begun), until, to=_ATARGET))
-    on_road(3, (w.tick, 7))
-    assert _entered(w, 7, actor=lead)[0] == 0.91
-    on_road(6, (w.tick, 7))
-    assert _entered(w, 7, actor=lead)[0] == 1.0, "the control: a day's march tires nobody"
-    on_road(7, NO_END)
-    assert _entered(w, 8, actor=lead)[0] == 1.0, "a day before the walls"
-    w.persons[lead].under_way = None
-    _army_fold(w, "Drawn", _army_outcome((0.8, 0.4, "stood"), (1.0, 1.0, "stood")))
-    fought = _unit(w, "army_a")["last_field"][1]
-    on_road(fought, (w.tick, fought + 4))
-    assert _entered(w, fought + 4, actor=lead)[0] == 0.4, "marching is not rest"
-
-
-def test_an_army_its_lord_cannot_feed_comes_to_the_field_hungry_and_rest_does_not_mend_it(monkeypatch):
-    """v19 TIRED AND HUNGRY (decision A7: the store never says how many fight): the men abroad whose store holds less than their ration enter at 85 of 100 on every day, and at full once it holds it. Fixture edit,
-    named: who is abroad and what they eat from is planted on `world_q.away`, whose own rule `test_standing_ration.py` reads."""
-    _arms(monkeypatch)
-    w = _army_world()
-    rest_away(w, _CA)
-    monkeypatch.setattr(world_q, "away", lambda w_: {_CA: (1, "terr_T1")})
+    monkeypatch.setattr(world_q, "_abroad", lambda w_: {lead: (w.records["army_a"].subject_matter, "terr_T1")})
     w.rungs["terr_T1"].stores = {}
     assert [_entered(w, day)[0] for day in (2, 30)] == [0.85, 0.85] and _entered(w, 2)[1] == 1.0
     w.rungs["terr_T1"].stores = dict(world_q.field_ration(w))

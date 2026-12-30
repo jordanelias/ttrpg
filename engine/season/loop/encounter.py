@@ -49,7 +49,7 @@ from ..data.days import FIRST_DAY, NO_END, day_after, day_from
 from ..data.matrix import Step
 from ..data.rosters import DECLARED, SEEN_COMING_KEY, STOPPED_KEY, SURRENDER_KEY, UNTOUCHED
 from ..data.verbs import ACCESS_CLAUSE, ACCESS_CONTEXTS, GUARD_VERB, VERB_TABLE
-from ..queries.world_q import enclosing_territory, guard_post, guard_weight, guards_at, march_origin, marching, place_of, army_days, army_roads
+from ..queries.world_q import enclosing_territory, guard_post, guard_weight, guards_at, march_origin, marching, place_of, army_days, army_roads, sits_before
 from ..seam import Resolution
 from ..seam.wrappers.combat import context_of
 from ..seam.wrappers.sigma import access_margin
@@ -115,10 +115,13 @@ def encounter(self, token: Token, events: list,
         if left is not None:
             out.extend(left)
             continue
+        sat = w.persons[a.actor].under_way if a.verb == "march" and sits_before(w, a.actor, subject_of(a)) else None
         produced = self._contest(w, token, a, contests, contest_max_depth, host)
         for e in produced:
             self.act_of[e.id] = a
         out.extend(produced)
+        if sat is not None and a.actor in w.persons and w.persons[a.actor].under_way is sat and any(e.kind != row.emits_on_refusal[0] for e in produced):
+            set_under_way(w, token, w.persons[a.actor], None)           # the storm was fought, and the siege with it is over; a storm refused leaves him sitting
     w._in_hand = ()
     TRACE.step("ENCOUNTER", "leave")
     return out
@@ -126,13 +129,13 @@ def encounter(self, token: Token, events: list,
 
 def _march_off(self, w, token: Token, a: Act, contests: list) -> Optional[list]:
     """v17 M.D7: THE ARMY OF A DECLARED `march` SETS OUT, ten days a leg (`Fixtures days_per_leg_army`), its mustering among them. `[]`: it is on the road, and is fought the day it comes up.
-    `None`: it is fought today, being there already (inside one settlement), or being nobody, whom the seam refuses; so is every contest that is no march. A blocked road is the
+    `None`: it is fought today, being there already (inside one settlement, or sitting before its walls: `world_q.sits_before`), or being nobody, whom the seam refuses; so is every contest that is no march. A blocked road is the
     row's refusal, and nobody has moved.
 
     IT IS TREATED AS ANY TRAVELLER [ASSUMPTION; Jordan to correct]: it stands in no place and meets nobody but an enemy's army on the same road (`world_q.gives_way`), and whatever is sent to one of it waits for the day the march ends. Each
     leaves by a write of his own legs (`T-m`), as `effects_migration._set_out` writes any traveller's."""
     target = subject_of(a)
-    if a.verb != "march" or target not in w.rungs:
+    if a.verb != "march" or target not in w.rungs or sits_before(w, a.actor, target):
         return None
     who = sides_of(w, a, target, contests[0])[0]
     if not who:
