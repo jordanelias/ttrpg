@@ -11,7 +11,7 @@ from ..state.world import WriteClass
 from .test_drw1_draw import _draws
 
 SEASONS = 8
-ROWS = {"card_drought": "farming_territory", "card_granary_rot": "settlement", "card_storm_on_the_quay": "harbour_town"}
+ROWS = {"card_drought": "farming_territory", "card_granary_rot": "settlement", "card_storm_on_the_quay": "harbour_town", "card_river_low_fields": "farming_territory"}
 
 
 def _run(seed: int, deck: tuple):
