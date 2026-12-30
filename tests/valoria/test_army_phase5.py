@@ -245,12 +245,12 @@ def test_a_lost_army_costs_the_cohorts_at_home_their_bodies():
     cohorts = _crown_levy(w, strategy="line", troop_type="spearmen")
     hafen = _governed_cohorts(w, HAFEN)
     cmdr = world_q.members(w, HAFEN)[0]
-    inside = sorted(world_q.descendants(w, "set_s_016"))[0]
+    inside = RUINS_LAND      # ED-SE-0112: open ground that is still marched on itself; a town is stormed, and only the units that storm it bleed
     for t in w.tenures:
         if t.subject == cmdr and t.kind == "contain" and t.live:
             t.until = w.tick
     w.add_tenure(Tenure("t_cmdr_in", cmdr, inside, "contain", w.tick))
-    assert cmdr in world_q.mustered(w, UNDEFENDED, HAFEN), "fixture: the Hafenmark commander stands in the territory"
+    assert cmdr in world_q.mustered(w, RUINS_LAND, HAFEN), "fixture: the Hafenmark commander stands in the territory"
     hvia = _seat(w, cmdr, "Hafenmark")
     _fold(w, Act(id="mkh", actor=cmdr, verb="create_record",
                  payload={"record": "hafen_army", "kind": "army", "rung": "set_s_016", "subject_matter": A.new(HAFEN)}))
@@ -264,7 +264,7 @@ def test_a_lost_army_costs_the_cohorts_at_home_their_bodies():
                      payload={"subject": "hafen_army", "name": ("g", "g_2")[i % 2], "cohort": c, "count": R.under_arms_cap(2)}))
     before = {p: x.body for p, x in w.persons.items() if x.is_cohort}
     _war(w, SeasonDriver(w), CROWN, HAFEN)         # at war: in peace the entry is judged first and may be let in unfought, and this test reads a fought field
-    kinds = _fold(w, Act(id="mm", actor=ACTOR, verb="march", payload={"subject": UNDEFENDED}, via=SEAT))
+    kinds = _fold(w, Act(id="mm", actor=ACTOR, verb="march", payload={"subject": RUINS_LAND}, via=SEAT))
     assert {"field.won", "field.lost"} & set(kinds), kinds
     after = {c: w.persons[c].body if c in w.persons else 0 for c in before}
     hurt = {c for c in before if after[c] < before[c]}
