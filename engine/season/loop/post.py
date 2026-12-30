@@ -42,11 +42,6 @@ class Post(NamedTuple):
     taken: dict
 
 
-def _key(w, place):
-    """What the people of a place are gathered under: their settlement, or the place itself where it is in none."""
-    return world_q.settlement_at(w, place) or place
-
-
 def _keep(w, token, letters: list) -> None:
     """What is on its way is now `letters`: through the gate, under WITNESS's own token. A DEPARTURE FROM `04` §A.2, whose row for WITNESS
     gives it the ledgers alone, for the reason letters are WITNESS's at all: who learns of an Event is settled there and nowhere else (CONVENTION, named at the site)."""
@@ -140,7 +135,7 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
             start, begun = far
         if (by := relayed.get(e.id)) is not None and pid != by[0] and where is not None and ancestry(w, where)[-1] == ancestry(w, by[1])[-1]:
             start, begun = by[1], by[2]
-        name = pid if pid in to else _key(w, where)
+        name = pid if pid in to else world_q.gathered(w, where)
         if (e.id, name) not in sent:
             days = world_q.road_days(w, start, where, "rider")
             if days is None and pid not in to:
@@ -172,7 +167,7 @@ def deliver(self, token, last: int) -> Post:
             for pid in sorted(there):
                 at = there[pid]
                 if at not in keys:
-                    keys[at] = _key(w, at)
+                    keys[at] = world_q.gathered(w, at)
                 if at is not None and pid in w.persons:             # nobody hears a crier from a road
                     out.setdefault(keys[at], []).append(pid)
             towns[day] = out
