@@ -33,6 +33,10 @@ lanes:
           A traveller's house is not common; the wrong crop grows beside torn ground only; a late ship is blamed only for what it would have landed.
           A river card lowers one field by a fifth; a fever needs a guest from a sick town; a late ship halves one harbour for one season; only the envoy learns of the sealed paper.
           A building ordered from outside a town is known to its residents; a town eats from its common stores; a household's food stays its own.
+      - batch: news of a town's defenders (2026-12-30)
+        added: 1
+        behaviour: >-
+          The defenders' strength is seen by who stands there, goes stale, and can be lied about.
       - batch: a forger's own knowledge (2026-12-28)
         added: 1
         behaviour: >-

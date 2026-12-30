@@ -1575,6 +1575,34 @@ def test_no_claim_no_estimate():
     assert [sigma.believed_chance(told, told.persons[_BELIEVER], siege, b) for b in (("Invested",), ("Won", "Lost"))] == [1.0, 0.0]
 
 
+def test_a_defence_is_seen_by_who_stands_there_goes_stale_and_can_be_lied_about():
+    """game-state. WITNESS gives the defenders' strength to those standing in the town and nobody else; it is dated and stays when the town changes; a later season's sighting says the new
+    figure; and a `lie` of it says more or less, never yes-or-no."""
+    from engine.season.data.matrix import WriteClass
+    from engine.season.loop.driver import mint_token
+    from engine.season.data.fixtures import DEFAULT_FIXTURES
+    w = _small_field(0, 2)
+    d = SeasonDriver(w)
+
+    def said(pid):
+        return [c.value for c in w.persons[pid].ledger if c.subject == _TARGET and c.predicate == PQ.STRENGTH_CLAIM]
+    defender = next(pid for pid, town, _ in world_q.defences_seen(w) if town == _TARGET)      # a person of name standing there
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert said(_BELIEVER) == [] and _chance(w) is None, "a commander elsewhere sees nothing"
+    first, = said(defender)
+    assert first > 0 and first % 1000 == 0
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert said(defender) == [first], "unchanged, it is not taken again"
+    _weigh(w, world_q.mustered(w, _TARGET, CHURCH), 6)
+    assert said(defender) == [first], "the old word stands until somebody looks again"
+    w.tick += 1
+    d.witness(mint_token(w, WriteClass.INTERIOR), [])
+    assert said(defender)[-1] > first
+    claim = [c for c in w.persons[defender].ledger if c.subject == _TARGET and c.predicate == PQ.STRENGTH_CLAIM][-1]
+    lies = {x.value for x in PQ.lie_said_of([claim], _TARGET, DEFAULT_FIXTURES, w.persons[defender])}
+    assert lies and all(v > 1 and v != claim.value for v in lies), lies
+
+
 def test_an_unchosen_estimate_leaves_the_hash():
     """`content_hash` and the season draw are those of a world that never asked: the believed estimate reads and writes nothing, takes no
     season draw, shows one figure on every ask in a tick, and runs `believed_field_samples` fields (not the display's `estimate_samples`).

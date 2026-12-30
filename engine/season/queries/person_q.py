@@ -1805,7 +1805,7 @@ def believed_body(p: Person, other: str, tick: int = 0, decay: int = 0):
 
 
 # B20.13 (RES §5 with SCN §F): THE CLAIMS A PERSON HOLDS ABOUT A PLACE'S DEFENCE, the kit claim's own shape (`Claim(subject=<the place's rung id>,
-# predicate=<stem>, value=<what he believes>)`) and, like it, a READING: NOTHING DEPOSITS ONE TODAY, so `believed_strength` and `believed_walls` answer
+# predicate=<stem>, value=<what he believes>)`), a READING. WITNESS deposits the strength for those who can see it (`world_q.defences_seen`); nothing deposits walls, so `believed_walls` answers
 # `None` for every person in a built realm until a depositor exists. `STRENGTH_CLAIM` holds the troops he believes the place's defenders field (a whole
 # number, the unit `Person.weight` is); `WALLS_CLAIM` holds the fortification he believes it has, in [0, 1] (`world_q.fortification_of`'s scale).
 STRENGTH_CLAIM = "strength:defenders"
@@ -3217,7 +3217,7 @@ def lie_said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: in
     is the pair `queries/person_q.py::record` counts against the liar (`H-183`).
 
     `weigh` (B09.07) is `said_of`'s: the one comparator the liar reads the cell he lies about by."""
-    cells = [c for c in claims if c.subject == subject and is_cell(c)]
+    cells = [c for c in claims if c.subject == subject and (is_cell(c) or c.predicate == STRENGTH_CLAIM)]      # a defence's strength is a figure to lie about too
     said = said_of(cells, subject, fx, teller, tick=tick, weigh=weigh, news=False)
     if said is None:
         return ()
@@ -3226,7 +3226,7 @@ def lie_said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: in
         falses = [not held]
     elif isinstance(held, (int, float)):
         stem = said.predicate.partition(":")[0]
-        if stem in _verbs.QUANTITY_STEMS:
+        if stem in _verbs.QUANTITY_STEMS or said.predicate == STRENGTH_CLAIM:
             # an AMOUNT moves one whole step each way (v12 B11.54): `sel` 0 is upward, `sel` the step (`max_delta`) the downward selector; of a thing at the top of its scale only the lower is left
             band = fx.get("told_drift_band")
             step = math.ceil(band * abs(held))

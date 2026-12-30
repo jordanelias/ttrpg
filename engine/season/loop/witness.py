@@ -57,12 +57,12 @@ from ..epistemic import (CHANNEL_PREDICATES, _ended_entities, told_of, taken_pla
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
-from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, STRENGTH_CLAIM, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said
 from ..state import ledgers
-from ..state.ids import H, draw_factory
+from ..state.ids import H, ROOT, draw_factory
 from ..trace_log import TRACE
 from .post import BY_NEWS, Post, deliver, road_of, send
 from .resolve import _milli
@@ -1794,6 +1794,19 @@ def witness(self, token: Token, events: list[Event]) -> int:
         p = w.persons[writer]
         _deposit(p, Claim(H(w.world_seed, w.tick, writer, f"lapsed:{e.id}:{sought}"), writer, sought, LETTER_LAPSED, True if sought in w.persons else "dead",      # CHO-054: and why
                           w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", day), e)
+    # WHAT IS SEEN OF A TOWN'S DEFENCE, once a season at its first stretch: whoever stands there takes it where their latest word of it differs. It is dated and never corrects itself.
+    if self.lap == 0:
+        for pid, town, men in world_q.defences_seen(w):
+            p = w.persons[pid]
+            said = max((c for c in p.ledger if c.subject == town and c.predicate == STRENGTH_CLAIM), key=lambda c: c.when, default=None)
+            if said is not None and said.value == men:
+                continue
+            c = Claim(H(w.world_seed, w.tick, pid, f"defences:{town}"), pid, town, STRENGTH_CLAIM, men, w.tick, "firsthand", conf, "own", self.day)
+            if w.hidden_places and world_q.withheld_from(w, p, c):
+                continue
+            w.write("claim_ledger", token, lambda p=p, c=c: p.ledger.append(c),
+                    record_kind="Person", fieldname="claim_ledger", driver="Event", emits="claim.deposited", subject=c.id, causes=[ROOT])
+            deposits += 1
     # THE CAP, ONCE PER PERSON, AFTER EVERY DEPOSIT OF THE STEP (`forget`): this season's claims rank with the tied, so a day's news is
     # never dropped for arriving late in the step, and the cost of reading what is kept is paid once.
     for _pid, p in sorted(w.persons.items()):

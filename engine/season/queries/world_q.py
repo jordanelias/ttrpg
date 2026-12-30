@@ -4891,6 +4891,28 @@ def defenders(w: World, rung: str, faction: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+def defences_seen(w: World) -> Iterator[tuple]:
+    """WHAT THERE IS TO SEE OF A HELD TOWN'S DEFENCE: `(person, town, men)` for each person of name standing in a held settlement, or in a host sitting before it. `men` counts the
+    holder's defenders as a siege does (`host_men`), in whole weights of men under arms -- nobody counts heads from the street [ASSUMPTION; Jordan to correct]."""
+    seen: dict = {}
+    for pid, p in w.persons.items():
+        if not p.is_cohort and (at := place_of(w, pid)) is not None:
+            town = next((r for r in ancestry(w, at) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None)
+            seen.setdefault(town, {})[pid] = None
+    for b in besiegers(w):
+        host = [pid for pid in siege_host(w, b.under_way.act) if not w.persons[pid].is_cohort]
+        for town in towns_shut_by(w, subject_of(b.under_way.act)):
+            seen.setdefault(town, {}).update(dict.fromkeys(host))
+    band = _module_of_role(ARMY_ORDER).under_arms_cap(1)
+    for town, who in seen.items():
+        holder = holder_faction_of(w, town) if town is not None else None
+        if holder is None:
+            continue
+        men = -(-host_men(w, defenders(w, town, holder), holder) // band) * band
+        for pid in who:
+            yield pid, town, men
+
+
 def march_origin(w: World, person: str) -> Optional[str]:
     """CP-T04-02 (lifted out of `loop/sides.py::sides_of`, which now calls it): THE PLACE A PERSON MARCHES FROM -- the
     nearest rung of a `march_target_kinds` kind in his home's ancestry (`ancestry`, the one walk): a settlement for anyone
