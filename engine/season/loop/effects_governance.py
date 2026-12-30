@@ -32,6 +32,7 @@ from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CL
 from ..state.ids import H
 
 from .effects_information import _mint_document, _seat_rung
+from .matter import _need
 from .effects_shared import (_decline_amount, _exercised_office, _new_oblige_term, _operand, _provisional_term, _scaled,
                              _share, _shift, effect_for, whole_amount)
 
@@ -741,6 +742,9 @@ def _eff_requisition(w: "World", a: "Act", res: "Resolution | None" = None) -> C
         return short_of(a, "a siege's walls stand between the two stores")
     # B07.02 (18-A edit 5): "the share of `amount` taken" is the band's (`_scaled`; no band, or a full one, takes it all). GOODS/2 (W5): rounded UP, so a half success on one measure takes the one.
     amount = _scaled(amount, res, ceil=True) if isinstance(amount, int) else amount
+    # THE STORE'S OWN BOOK (ruled by the coordinator, v19): whoever levies into a store reads it first, and takes no more than it is still short of -- another officer of the same store may have levied since he heard.
+    if isinstance(amount, int) and (asked := _need(w, dst.id, kind)) > 0:
+        amount = min(amount, max(0, asked - (dst.stores or {}).get(kind, 0)))
     if not whole_amount(amount):    # H-306: a requisition of 0 (a share of none, Failure's) is declined here
         return _decline_amount("requisition", amount)
     # WHAT THE TREASURY NOW HOLDS rides the taking to the officer who made it (an act's reads are its actor's), so he wants that much less [ASSUMPTION; Jordan to correct].
