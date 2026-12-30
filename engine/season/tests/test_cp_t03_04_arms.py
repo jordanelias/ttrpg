@@ -35,7 +35,6 @@ from ..data.matrix import Step, WriteClass
 from ..data.rosters import FELLED, UNTOUCHED, WOUNDED
 from ..harness import probes as P
 from ..boot.realm import build_realm
-from ..harness.populated import run
 from ..loop import effects_combat as EC
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.effects_shared import EFFECTS
@@ -149,6 +148,29 @@ def test_falsifier_arms_5_rolls_pool_11_and_is_attacked_at_ob_mu_x_5_through_the
     assert checked == 6
 
 
+def _a_season_of_fights(w, skip=(), rounds: int = 1) -> int:
+    """HAND-BUILT: who fights is chosen here; how each fight goes, and what it writes, is the game's own. In each of three places, in each of the first `rounds`
+    stretches, the first of the two living people there (by id, one person each, none of `skip`) chooses to `fight` the second. Returns the fights chosen."""
+    rooms: dict = {}
+    for pid in sorted(w.persons):
+        if w.persons[pid].weight == 1 and pid not in skip:
+            rooms.setdefault(place_of(w, pid), []).append(pid)
+    three = [ps for place, ps in sorted(rooms.items(), key=lambda x: str(x[0])) if place is not None and len(ps) > 1][:3]
+    assert len(three) == 3
+    d, chosen = SeasonDriver(w), {}
+
+    def choose(p, v, s, ask):
+        ask()
+        for n, ps in enumerate(three):
+            here = [x for x in ps if x in w.persons][:2]
+            if len(here) == 2 and p.id == here[0] and (n, d.lap) not in chosen and sum(k == n for k, _ in chosen) < rounds:
+                chosen[n, d.lap] = p.id
+                return [Act(id=f"arms_fight:{p.id}:{d.lap}", actor=p.id, verb="fight", payload={"subject": here[1]})]
+        return []
+    d.season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    return len(chosen)
+
+
 @pytest.mark.stretches(3)
 def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_holders_own_score_does(monkeypatch, _engine):
     """The item moves formation, not a roll: the season's fights roll no MINTED `arms` rank above the untrained score (was: nobody holds
@@ -158,33 +180,7 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     first rank (`_grown`), so after the season the holders are exactly those survivors, each at or below the untrained
     score (1 or 2) and so reading the same pool (was: no holder after the season)."""
     seen = _spy(monkeypatch)
-    # seed re-picked at B06.99: the stream changed (was 1; seeds 0,2..8 scanned: a survivor of two bloodied fights holds 2 at 0,3,4,5,6,8;
-    # seed 2 is the first where every holder is at 1 and every roll is (8, 1.0))
-    # B21.03 RE-TRACED, seed 2 -> 0 (a seat holds a remit act iff its row names it: `off_spymaster` and `off_cardinal_prudence` no longer march, so a season
-    # at most seeds fights nobody -- `seen` is empty at seed 2). THE SWEEP, this test's own body at `build_realm(s)` / `run(1, s)`, seeds 0..7, run once and not
-    # kept: it holds at seed 0 and fails at 1..7 (no roll read, so no minted holder); the first is taken. A selected-seed existence claim, not a rate.
-    # [ASSUMPTION; medium; Jordan to correct; revert: seed 2, with B21.03's `remit_unruled` retirement undone.]
-    # RE-PICKED AT THE B21b CLOSE, seed 0 -> 2 (B21b.01's march cap, B21b.02's three guard cohorts and B21b.04's plurality licence moved the season: at seed 0 the
-    # season's fights still roll, but no survivor of a bloodied fight is minted a rank, so `minted` is empty). THE SWEEP, this test's own body at seeds 0..7,
-    # `PYTHONHASHSEED=0`, run once and not kept: `minted` is non-empty at 2 and 5 only (one holder each, at 1); the first is taken.
-    # B25 MERGE RE-SWEEP (main's choice_temperature 0.1 meets B25's drawn acts): seed 15 -> 26 (seeds 0-30 scanned once and not kept: the body holds at 26 and 30; the first is taken). Earlier note:
-    # R04.c5 RE-PICK (B28.06's drawn challenge moved the season): seed 26 -> 30 (seeds 0-7, 15, 20, 23, 30-34 scanned once and not kept: the body holds at 30 only among them; at 26 a roll reads (8, 2.4), an opponent at 3). Selected-seed existence claim, not a rate. [ASSUMPTION; medium; Jordan to correct]
-    # R06.ch RE-SWEEP, seed 26 -> 30 (B45.01's five new cells, the guard vectors and the manner rows moved the stream; this test's own body at seeds 0-45, run once and not kept: holds at 30 alone) [ASSUMPTION; medium; Jordan to correct; revert: seed 26 on the parent tree].
-    # R04.c5 MERGE RE-PICK, seed 30 -> 4 (the stream moved again after the re-pick above -- main's merge at df5c3e24d, B98.38's carry and the stage receipts, not read one at a time: at 30 the body fails; this test's own
-    # body at seeds 0-45, `PYTHONHASHSEED=0`, run once and not kept: holds at 4, 20, 23, 24, 27, 29, 32, 33, 35, 36, 39 and 43; the first is taken). Selected-seed existence claim, not a rate.
-    # [ASSUMPTION; medium; Jordan to correct; revert: seed 30 on the pre-merge tree]
-    # R04.c5 SECOND MERGE RE-PICK, seed 4 -> 1 (main at 5ddbc7a83, whose R04.c6/2 content moved the stream: at 4 no minted holder, and main's own 30 fails too; this test's own body at
-    # seeds 0-45, `PYTHONHASHSEED=0`, run once and not kept: holds at 1, 10, 12, 20, 23, 24, 27, 32, 33, 35, 36, 39 and 43; the first is taken). Selected-seed existence claim, not a rate.
-    # [ASSUMPTION; medium; Jordan to correct; revert: seed 4 on the pre-merge tree]
-    # v16 R04.c3 RE-PICK, seed 1 -> 27 (B32.05's form fan, `issue` and `covenant` one Candidate per form, moved the stream (the body first fails at 7ecdb81b): at 1 the season rolls
-    # no fight (15 rolls at 144b3e01, 0 at c4c9cd01); seeds 0-7 read the same roll counts on both trees but 1. THIS TEST'S OWN BODY's season half at seeds 0-45, `PYTHONHASHSEED=0`, run once and not
-    # kept: holds at 27, 32, 33, 36, 38 and 41 (28 and 35 roll an opponent at 3, (8, 2.4)); the first is taken). Selected-seed existence claim, not a rate.
-    # [ASSUMPTION; medium; Jordan to correct; revert: seed 1, with B32.05's form fan undone]
-    # WAR/1 (v18) RE-PICK, seed 27 -> 0 (only the head of a faction declares war: at 27 the season now rolls no fight, `seen` empty). This test's own body at seeds 0-9, 11, 27, 32, 33 and 36,
-    # run once and not kept: holds at 0, 3 and 36; 1, 2, 4-7, 11 and 33 mint no holder, 9 and 27 roll no fight, 8 and 32 roll an (8, 2.4) (as 28 and 35 did above); the first is taken.
-    # Selected-seed existence claim, not a rate. [ASSUMPTION; medium; Jordan to correct; revert: seed 27, with WAR/1's `gate.may_declare` undone]
-    # v19 RE-PICK, seed 0 -> 2 (a challenge needs a wrong done to the challenger or theirs, so there are fewer duels: 50 -> 21 over seeds 0-11 as shipped): this body at seeds 0-11 holds at 2, 4 and 7-11; the first is taken.
-    w = build_realm(2)  # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 15 (seeds 0-28 scanned once and not kept; at 2 no one is felled, so no minted holder exists; 15, 20 and 23 hold the claim, 15 is the first)
+    w = build_realm(2)
     # BA1.99 re-point (BA1.01 authors `arms` 3 or 5 on 11 persons, so "nobody holds one at the build" is no longer the world): the rolls read
     # the untrained score alone for every person who authors none, and the authored holders read their own score (each raised by `_grown` at
     # most up to the value they hold after the season); a roll reads no other pool or Ob.
@@ -192,7 +188,7 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     from ..seam.wrappers.pool import FIGHT_DICE_SITE, pool_pair, untrained
     authored = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
     assert len(authored) == 11 and set(authored.values()) == {3, 5}, authored
-    run(1, 2, w=w)
+    assert _a_season_of_fights(w, skip=authored, rounds=2) == 6          # two rounds, so whoever the first mints a rank rolls again while he holds it
     held = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
     # B10.99 re-read: B10.72 moved the season's fights, and a survivor of two bloodied fights now holds 2 here (was: every holder at 1);
     # what the claim needs is that no MINTED holder stands above the untrained score (`pool_default`), so a minted rank adds nothing to a roll
@@ -332,23 +328,7 @@ def test_season_every_person_holding_arms_2_some_survivor_grows_at_the_encounter
     w = build_realm(2)
     for p in w.persons.values():
         p.capability = {**(p.capability or {}), KEY: 2}
-    # HAND-BUILT: who fights is chosen here (the first two people, by id, of each of three places); how each fight goes, and what it grows, is the game's own.
-    rooms: dict = {}
-    for pid in sorted(w.persons):
-        if w.persons[pid].weight == 1:
-            rooms.setdefault(place_of(w, pid), []).append(pid)
-    pairs = dict([ps[:2] for place, ps in sorted(rooms.items(), key=lambda x: str(x[0])) if place is not None and len(ps) > 1][:3])
-    assert len(pairs) == 3
-    chosen: set = set()
-
-    def choose(p, v, s, ask):
-        ask()
-        if p.id in pairs and p.id not in chosen:
-            chosen.add(p.id)
-            return [Act(id="arms_fight:" + p.id, actor=p.id, verb="fight", payload={"subject": pairs[p.id]})]
-        return []
-    SeasonDriver(w).season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
-    assert chosen == set(pairs)
+    assert _a_season_of_fights(w) == 3
     vals = Counter(int(p.capability[KEY]) for p in w.persons.values())
     assert sum(vals.values()) >= 50
     assert min(vals) >= 2 and max(vals) >= 3, dict(vals)
