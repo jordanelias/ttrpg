@@ -9856,7 +9856,7 @@ def within_reach(w: World, p: Person, accused: tuple) -> tuple:
     """THOSE OF `accused` WHOM A BENCH SEAT OF `p`'s CAN HEAR A CASE ABOUT (`scope_reaches`, `open_case`'s own `authority` conjunct): a case nobody in that seat may open is not offered (`hearings_before`'s
     precedent: a seat that cannot hear a man is not offered his matter)."""
     seats = bench_seats(w, p)
-    return tuple(d for d in accused if any(scope_reaches(w, s, place_of(w, d), d) for s in seats))
+    return tuple(d for d in accused if any(scope_reaches(w, s, ground_of(w, d), d) for s in seats))
 
 
 def accusables_held(w: World, p: Person) -> tuple:
@@ -11406,7 +11406,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
                            + tuple((m, "tried") for m in tried_before(w, p, hearings))
                            + tuple((ERRAND_SEP.join(row), "errand_at") for row in errand_rows)
                            # v19 SENTENCE: THE SEATS OF HIS THAT CAN HEAR EACH MAN HE MAY CHARGE (`within_reach`'s reading, seat by seat), so a case is offered through no other
-                           + tuple((ERRAND_SEP.join((d, s.id)), "case_at") for d in dict.fromkeys((*accused, *wrongers)) for s in bench_seats(w, p) if scope_reaches(w, s, place_of(w, d), d))
+                           + tuple((ERRAND_SEP.join((d, s.id)), "case_at") for d in dict.fromkeys((*accused, *wrongers)) for s in bench_seats(w, p) if scope_reaches(w, s, ground_of(w, d), d))
                            + tuple((ERRAND_SEP.join(row), "plea_ask") for row in open_asks(w, p))
                            + (tuple((rid, "mend_at") for rid in sorted(worn_known(w, p))) if errand_rows else ()), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
         out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
@@ -11834,7 +11834,7 @@ class WorldReader:
             # B24a.04 (CR-60): `purview`'s sibling over the seat's SCOPE -- `sits_over`, the bench's ground (`Office.scope_rung`, which a church seat holds wider
             # than its `rung`), the one test `judging_set` and `may_determine` ask. `open_case` asks it; `arrest`, `seize` and `issue` keep `purview`.
             seat = w.offices.get(arg)
-            return UNKNOWN if seat is None else scope_reaches(w, seat, place_of(w, subject), subject)
+            return UNKNOWN if seat is None else scope_reaches(w, seat, ground_of(w, subject), subject)      # one on a road answers to where they set out from
         if stem == "command":
             # B21.20 (`16_PESSIMIST_FA_C` edit 2, A-22): MAY THE SEAT (`arg`) ORDER THE PERSON `subject` -- `purview`'s
             # dispatch over `commands`, the one owner. The actor is asked only by `may_revoke` inside it. UNKNOWN for a
