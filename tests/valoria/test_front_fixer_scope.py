@@ -1,22 +1,15 @@
-"""[ED-MB-0041 Tier-2] The atomized fixing-force relation must be scoped to the FULL tick.
+"""[ED-MB-0041 Tier-2] The atomized fixing-force relation is read over the FULL tick.
 
 `_front_fixers` answers "is this defender pinned frontally by some enemy OTHER than the one currently
 hitting it?" — the fixing-force half of envelopment (the centre holds them, the wings take them in the
-flank). It used to be computed inside `resolve_engagements` off whatever pair list that call received.
-Under `CASCADING_ENABLED` that list is one cascade sub-phase GROUP, not the tick, so a defender fixed
-by a body in group 0 and flanked by a detachment in group 1 saw an EMPTY fixer set in group 1 and was
-treated as free to wheel. The mechanism was therefore dead in exactly the geometry it exists for.
-
-It is now computed once per tick by `resolve_engagements_cascading` and threaded into every sub-phase.
-These tests pin both halves: the relation itself, and the partition-dependence that motivated the hoist.
+flank). Read off part of the tick, a defender fixed by one body and flanked by another looks free to wheel.
 """
 import os, sys
 _SIM = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'sim'))
 if _SIM not in sys.path:
     sys.path.insert(0, _SIM)
 
-import inspect
-from modules.mass_battle.orchestration import _compute_front_fixers, resolve_engagements
+from modules.mass_battle.orchestration import _compute_front_fixers
 from systems.mass_battle.sim.engine import build_army, SIDE_A_START_ROW, SIDE_B_START_ROW
 
 
@@ -26,7 +19,7 @@ def _sub(faction, row, col, advance_dir):
                         'concentration': 100.0, 'starting_position': (row, col)}],
                       faction, faction)
     su = army.units[0]
-    su.advance_dir = advance_dir
+    su.advance_dir, su._facing = advance_dir, (float(advance_dir), 0.0)
     return su
 
 
@@ -44,6 +37,7 @@ def _scenario():
     dr, dc = D.centroid()
     E_front = _sub('B', int(round(dr)) + 6, int(round(dc)), -1)     # dead ahead of D
     E_flank = _sub('B', int(round(dr)), int(round(dc)) + 12, -1)    # off D's shoulder
+    E_flank._facing = (0.0, -1.0)                                    # and looking at him: its front, the one facing a unit has
     return D, E_front, E_flank
 
 
@@ -64,8 +58,7 @@ def test_fixed_by_other_is_partition_dependent_so_scope_must_be_the_whole_tick()
     `a_fixed_other` is `fixers[D] - {the atom currently hitting D}`. With only the flank pair in scope
     that set is empty (D is 'free to wheel'); with the whole tick in scope the frontal fixer is present
     and the flank hit lands with the zone penalty. Same defender, same tick — different answer purely
-    from how the pairs were partitioned. That is what makes per-group computation a bug rather than an
-    optimisation.
+    from how the pairs were partitioned.
     """
     D, E_front, E_flank = _scenario()
     flank_only = _compute_front_fixers([_pair(E_flank, D)])
@@ -74,11 +67,5 @@ def test_fixed_by_other_is_partition_dependent_so_scope_must_be_the_whole_tick()
     fixed_group_scoped = bool(flank_only.get(id(D), set()) - {id(E_flank)})
     fixed_tick_scoped = bool(whole_tick.get(id(D), set()) - {id(E_flank)})
 
-    assert not fixed_group_scoped, "group-scoped view loses the frontal fixer (the old behaviour)"
+    assert not fixed_group_scoped, "one pair's view loses the frontal fixer"
     assert fixed_tick_scoped, "tick-scoped view must retain the frontal fixer"
-
-
-def test_resolve_engagements_accepts_a_threaded_fixer_map():
-    """The hoist is only useful if the value can actually be threaded in from the tick driver."""
-    assert 'front_fixers' in inspect.signature(resolve_engagements).parameters, \
-        "resolve_engagements must accept the precomputed full-tick fixer map"

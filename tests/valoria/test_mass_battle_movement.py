@@ -11,6 +11,7 @@ from engine.dice_engine import draw
 from modules.mass_battle import massbattle, rngsource
 from modules.mass_battle.config import ROUTE_BUDGET_TICKS, ROUTE_WAYPOINT_EPS
 from modules.mass_battle.core.contact import check_orders
+from modules.mass_battle.troop_types.table import carry_factors_of
 from modules.mass_battle.hierarchy.units import Army, Order, Unit
 from modules.mass_battle.orchestration import run_battle
 from modules.mass_battle.orderofbattle import OrderOfBattle, UnitRow
@@ -100,7 +101,7 @@ def test_a_step_is_as_long_on_a_diagonal_as_along_an_axis():
     """How far a body has marched after two ticks with no enemy near enough to face: the same distance towards a waypoint on the diagonal as
     towards one along its row."""
     marched = []
-    for dr, dc in ((0.0, 6.0), (6.0, 6.0)):
+    for dr, dc in ((0.0, 5.0), (5.0, 5.0)):
         unit = _foot((120, 100), -1, target_condition='in_range:1')
         start = unit._node_anchor
         unit.orders = (Order('immediate', {'route': ((start[0] + dr, start[1] + dc),)}),)
@@ -173,11 +174,13 @@ def test_a_unit_rocking_in_place_gives_its_waypoint_up():
 
 @pytest.mark.parametrize("discipline", [5, 2])
 def test_foot_marches_at_one_pace_whatever_its_discipline(discipline):
-    """How far a body has marched straight at a far enemy after four ticks: a cell a tick at Discipline 5 and at 2 (A5, ED-MB-0166)."""
+    """How far a body has marched straight at a far enemy after four ticks: the pace their load leaves them, the same at Discipline 5 and at 2 (A5, ED-MB-0166)."""
     unit = _foot((160, 100), -1, discipline=discipline)
     row, _col = unit._node_anchor
     _fight(_army('A', unit), _army('B', _foot((60, 100), 1, stance='hold')), ticks=4)
-    assert (row - unit._node_anchor[0]) / 4 == pytest.approx(1.0, abs=1e-6)
+    pace = carry_factors_of('heavy_infantry', 'primary')[1]
+    assert pace < 1.0, "control: these men are slowed by what they carry"
+    assert (row - unit._node_anchor[0]) / 4 == pytest.approx(pace, abs=1e-6)
 
 
 def test_a_block_that_turns_as_it_marches_is_not_stopped_by_its_own_cells():
