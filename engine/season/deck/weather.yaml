@@ -7,7 +7,7 @@ cards:
     text: no rain comes, and the fields here will give little at the next harvest
     source: "CN 04 section 1, Drought [ASSUMPTION; Jordan to correct]"
     scale: territory
-    where: {kind: farming_territory, condition: not_poor_year}
+    where: {kind: farming_territory, condition: not_poor_year, climate: low_plain}
     learns: place
     effects:
       - {kind: set_spell, spell: 1}      # the largest of `season_spell_draw`; the harvest is still drawn, against a harder obstacle
@@ -25,7 +25,7 @@ cards:
     text: a storm breaks on the quay and takes a fifth of the harbour
     source: "CN 04 section 1, Storm on the quay; decision B1 (ED-SE-0108): a fifth [ASSUMPTION; Jordan to correct]"
     scale: settlement
-    where: {kind: harbour_town}
+    where: {kind: harbour_town, climate: wet_coast}
     learns: place
     effects:
       - {kind: site_share, site: harbour, per_mille: 200}
@@ -34,7 +34,7 @@ cards:
     text: the river takes the low fields, and a fifth of the good ground lies under silt until hands mend it
     source: "content/02_cards.md 2.3 (the basis of v19): one field loses a fifth of its condition [ASSUMPTION; Jordan to correct]"
     scale: territory
-    where: {kind: farming_territory, condition: spring}
+    where: {kind: farming_territory, condition: spring, climate: low_plain}
     learns: place
     effects:
       - {kind: site_share, site: field, per_mille: 200}
@@ -43,7 +43,7 @@ cards:
     text: snow closes the roads, and journeys here take twice as long
     source: "content/02_cards.md 2.1 (the basis of v19) [ASSUMPTION; Jordan to correct]"
     scale: territory
-    where: {kind: territory, condition: winter}
+    where: {kind: territory, condition: winter, climate: high_ground}
     learns: place
     effects:
       - {kind: road_days, times: 2, why: snow}

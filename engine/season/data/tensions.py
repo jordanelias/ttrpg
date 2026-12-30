@@ -89,6 +89,7 @@ class Card:
     condition: Optional[str] = None
     seat: Optional[str] = None
     learns: Optional[str] = None
+    climate: Optional[str] = None    # CLIMATE: the one kind of land it falls on (`climates:` of the geography file), or any
     effects: tuple = ()      # the effects that fall on the place: `((kind, {key: value}), ...)` (`PLACE_EFFECTS`; `set_spell` is in `spells`)
 
 
@@ -181,7 +182,7 @@ def _placed(cid, family: str, left: dict) -> tuple:
     """`(scale, kind, condition, seat, learns)` popped from `left`. A card of a `DRAWN_FAMILIES` family carries `scale:`, `where:` and `learns:`; any other
     family carries none of them (they stay in `left` and are refused as keys a card does not read)."""
     if family not in DRAWN_FAMILIES:
-        return None, None, None, None, None
+        return None, None, None, None, None, None
     scale, where, learns = left.pop("scale", None), left.pop("where", None), left.pop("learns", None)
     if not isinstance(where, dict):
         _refuse(Unspecified, cid, f"`where:` is {where!r}", "`where: {kind: <a kind of place>, condition: <a condition, or left out>}`")
@@ -193,15 +194,18 @@ def _placed(cid, family: str, left: dict) -> tuple:
         if kind not in CONDITION_KINDS[condition]:
             _refuse(Unspecified, cid, f"`where.condition` {condition!r} cannot hold on the kind {kind!r}", f"one of the kinds {list(CONDITION_KINDS[condition])}")
     seat = where.pop("seat", None) if kind == SEAT_KIND else None
+    climate = where.pop("climate", None)
+    if climate is not None:
+        require_member(climate, tuple(geography()["climates"]), f"tension {cid!r}: `where.climate` {climate!r} is no kind of land", f"tensions.yaml -- {cid}", law=_LAW)
     if where:
         _refuse(Forbidden, cid, f"`where:` carries {sorted(map(str, where))}; a card names a kind of place and never a particular one",
-                "`kind:`, `condition:`, and `seat:` for the kind `seat`")
+                "`kind:`, `condition:`, `climate:`, and `seat:` for the kind `seat`")
     if kind == SEAT_KIND and seat not in SEAT_ROW_BY_ID:
         _refuse(Unspecified, cid, f"`where.seat` is {seat!r}, no seat of `offices.yaml`", "`seat: <an office id>`")
     if scale != PLACE_SCALES[kind]:
         _refuse(Unspecified, cid, f"`scale:` is {scale!r}", f"{PLACE_SCALES[kind]!r}, the scale of the kind {kind!r}")
     require_member(learns, LEARNS, f"tension {cid!r}: `learns:` {learns!r} is not one of {list(LEARNS)}", f"tensions.yaml -- {cid}", law=_LAW)
-    return scale, kind, condition, seat, learns
+    return scale, kind, condition, seat, learns, climate
 
 
 def _share(cid, kind: str, left: dict) -> int:
@@ -250,7 +254,7 @@ def _card(row, base: dict) -> Card:
     family = left.pop("family", "tension")
     require_member(family, roster("card_families"), f"tension {cid!r}: family {family!r} is not rostered", f"tensions.yaml -- {cid}", law=_LAW)
     effects = left.pop("effects", None)
-    scale, place_kind, condition, seat, learns = _placed(cid, family, left)
+    scale, place_kind, condition, seat, learns, climate = _placed(cid, family, left)
     if left:
         _refuse(Forbidden, cid, f"carries {sorted(map(str, left))}, which a card does not read",
                 f"a card is its id, family, text, source and effects (and, where MATTER draws it, `scale`, `where`, `learns`) and nothing else ({_NOT_DATA})")
@@ -301,7 +305,7 @@ def _card(row, base: dict) -> Card:
         picks = iter(lists[i][j] for i, j in enumerate(combo))
         _together(base, _filled(goals, picks))
     return Card(cid, text, source, tuple(goals), tuple(sorted(scales)), tuple(tuple(o) for o in lists), family, tuple(seeds), tuple(spells),
-                scale, place_kind, condition, seat, learns, tuple(falls))
+                scale, place_kind, condition, seat, learns, climate, tuple(falls))
 
 
 def parse(doc, goals_doc: Optional[dict] = None) -> tuple:

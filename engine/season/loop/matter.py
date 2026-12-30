@@ -22,7 +22,7 @@ from engine.dice_engine.sigma_leverage import roll_net_continuous
 from .. import manifest
 from ..data import tensions as tensions_data
 from ..data import geography as geo_data
-from ..data.geography import adjacent_territories
+from ..data.geography import adjacent_territories, climate_of
 from ..data.matrix import Step
 from ..data.requires import NEED_PREDICATE, SHORTFALL_PREDICATE, Observation
 from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, GROWN_KINDS, HUNGER_BEGAN, HUNGER_ENDED, SEASONS_OF_YEAR, STANDING_CROSSED, require_member, roster,
@@ -695,6 +695,11 @@ if set(PLACE_FINDERS) | {tensions_data.SEAT_KIND} != set(tensions_data.PLACE_SCA
     raise Unspecified("the draw's place finders or conditions are not the card loader's", "loop/matter.py", needs="one list of each")
 
 
+def _of_climate(w: "World", rid: str, kind: str) -> bool:
+    lands = {world_q.enclosing_territory(w, rid), *(r for r in descendants(w, rid) if r in w.rungs and w.rungs[r].kind == "territory")}
+    return any(climate_of(x) == kind for x in lands if x is not None)
+
+
 def _places_for(w: "World", card, seen: dict) -> list:
     """The rungs `card` may fall on this season, its condition held."""
     if card.place_kind == tensions_data.SEAT_KIND:
@@ -708,6 +713,8 @@ def _places_for(w: "World", card, seen: dict) -> list:
     for kind, args in card.effects:
         if kind == "site_share":                                          # only where there is a standing fabric of that kind to lose
             places = [p for p in places if any(s.condition > 0 for s in _sites_of(w, p, args["site"]))]
+    if card.climate is not None:                                          # CLIMATE: only where some land of the place is of that kind
+        places = [p for p in places if _of_climate(w, p, card.climate)]
     return [p for p in places if PLACE_CONDITIONS[card.condition](w, p, seen)]
 
 

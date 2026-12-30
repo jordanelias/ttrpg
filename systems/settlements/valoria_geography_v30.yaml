@@ -843,6 +843,32 @@ terrain:
     polygon: [[760, 1480], [1170, 1480], [1170, 1980], [760, 1980]]
     description: Lake Eidursjø shoreline marsh band — encompasses lake itself. Major east-west barrier.
 
+  # CLIMATE (ED-SE-0117): the four towns the shapes above miss, placed by their descriptions. [ASSUMPTION; Jordan to correct]
+  - id: terrain-highland-lowenskyst-town
+    type: highland
+    polygon: [[1340, 320], [1420, 320], [1420, 400], [1340, 400]]
+    description: Lowenskyst Fortress, under the north-east pass it gates.
+  - id: terrain-fjord-halvardshelm-town
+    type: fjord_coast
+    polygon: [[420, 1240], [480, 1240], [480, 1320], [420, 1320]]
+    description: Halvardshelm, on the western fjord coast.
+  - id: terrain-fjord-sigurdshelm-town
+    type: fjord_coast
+    polygon: [[420, 1800], [580, 1800], [580, 1890], [420, 1890]]
+    description: Sigurdshelm, the ducal seat of the fjord coast.
+  - id: terrain-fjord-sundfjord-town
+    type: fjord_coast
+    polygon: [[560, 1880], [640, 1880], [640, 1960], [560, 1960]]
+    description: Sundfjord, on its fjord.
+
+# ─── CLIMATE (ED-SE-0117): three kinds of land, read off the terrain a town's chief settlement stands on ───
+# `field_per_mille` is the share of a harvest a field gives there; `autumn_hardship` is added to the season's draw in autumn (bad harvests more often).
+# Harbours are not halved. Every number is [ASSUMPTION; Jordan to correct].
+climates:
+  low_plain:   {name: low plain,   terrain: [plains, coast, marsh],                   field_per_mille: 1000, autumn_hardship: 0}
+  high_ground: {name: high ground, terrain: [highland, forest, mountain_pass, mountain], field_per_mille: 500,  autumn_hardship: 1}
+  wet_coast:   {name: wet coast,   terrain: [fjord_coast],                            field_per_mille: 500,  autumn_hardship: 0}
+
 # ─── TERRAIN COST MATRIX (movement multipliers) ───
 # Seed values per PP-707 §1.5; Phase 4 stress test will calibrate.
 # Mountain interior is impassable except via embedded mountain_pass polygons.

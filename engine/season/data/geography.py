@@ -77,6 +77,27 @@ def area_of(rung_id: Optional[str]) -> Optional[str]:
     return next((area for area, row in geo["areas"].items() if any(rows[sid]["territory"] == code for sid in row["settlements"])), code or None)
 
 
+def climate_of(rung_id: Optional[str]) -> Optional[str]:
+    """CLIMATE (ED-SE-0117), the one owner: the `climates:` key of the territory rung `rung_id`, by the terrain its chief town stands on (a land with no town: its first
+    settlement). `plains` where no terrain shape holds the point; `None` for anything that is no territory of the map."""
+    geo = geography()
+    s = str(rung_id or "")
+    if not s.startswith(_TERRITORY_PREFIX):
+        return None
+    here = [row for row in geo["settlements"].values() if territory_rung_id(row["territory"]) == s]
+    if not here:
+        return None
+    town = next((row for row in here if not row.get("place_of")), here[0])
+    from engine.substrate import composition
+    terrain = composition.require(TERRAIN_TYPE_AT)(town["coords"], geography=geo) or "plains"
+    return next((key for key, row in geo["climates"].items() if terrain in row["terrain"]), None)
+
+
+def climate(rung_id: Optional[str]) -> dict:
+    """The `climates:` row of a territory rung; `{}` for a land of no climate (a hand-built world's)."""
+    return geography()["climates"].get(climate_of(rung_id), {})
+
+
 def town_lands() -> dict:
     """`{territory rung id: settlement rung id}` for every territory that is ONE town and its land (ED-SE-0112): one peopled town, its places apart. The town is where an
     army marches; the territory is what is held."""

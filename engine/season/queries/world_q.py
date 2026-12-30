@@ -2369,6 +2369,7 @@ def season_band_of(w: World, territory: Optional[str] = None, tick: Optional[int
     `(world_seed, tick, territory, "season_factor")`, so asking twice agrees and no ordinal moves, and it is one draw on the one ladder read as three kinds
     (`data/rosters.py::WEATHER_OF_BAND`). Refuses a swept arm that is no year. `tick` (default `w.tick`) recomputes a
     PAST season's draw from its key: nothing is recorded during the run. ED-SE-0112: one weather to a province -- a town's territory reads its province's (`enclosing_province`)."""
+    land = geo_data.climate(territory)                                       # CLIMATE: one weather to a province, harder on some of its lands
     territory = enclosing_province(w, territory) or territory
     at = w.tick if tick is None else tick
     table = w.fixtures.get("season_factor_draw")
@@ -2377,7 +2378,8 @@ def season_band_of(w: World, territory: Optional[str] = None, tick: Optional[int
         return None
     pool = _sigma_leverage.pool_of(w.fixtures.get("season_endurance"), 0, w.fixtures.get("pool_add"), w.fixtures.get("pool_floor"))
     draw = draw_factory(w.world_seed, lambda: at)("world" if territory is None else territory, "season_factor")
-    return WEATHER_OF_BAND[degree_from_net(_sigma_leverage.roll_net_continuous(pool, rng=draw), season_term(w, "hardship", at) + season_spell(w, territory, at))]
+    return WEATHER_OF_BAND[degree_from_net(_sigma_leverage.roll_net_continuous(pool, rng=draw), season_term(w, "hardship", at) + season_spell(w, territory, at)
+                           + (land.get("autumn_hardship", 0) if SEASONS_OF_YEAR[season_of_year(w, at)] == "autumn" else 0))]
 
 
 def territory_yield_scale_of(w: World, territory: Optional[str] = None) -> float:
@@ -2936,6 +2938,7 @@ def short_of_a_years_food(w: World) -> set:
 HUNGER_CAUSE = "hunger_cause"          # the predicate `hunger.began` carries it under
 CUT_OFF, HARVEST_FAILED, SHIP_MISSING, TOO_MANY_MOUTHS = "cut off by war", "the harvest failed", "the ship did not come", "more mouths than food"
 HARBOUR_BROKEN, SHORT_OF_HANDS = "a harbour broken", "short of hands"     # v19 PLEA: each has an ask of its own (`asks.yaml`)
+_FIELD_KIND = "field"
 _HARBOUR_KIND = "harbour"
 
 
@@ -2969,7 +2972,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
         for k, base in (SITE_YIELD.get(s.kind) or {}).items():
             if s.kind == _HARBOUR_KIND:
                 worn[k] = worn.get(k, 0) + base * max(0, scale - s.condition) / scale * hands.get(s.rung, 1)
-            idle[k] = idle.get(k, 0) + base * max(0, s.condition) / scale * max(0, 1 - hands.get(s.rung, 1))
+            idle[k] = idle.get(k, 0) + base * max(0, _bearing(w, s)) / scale * max(0, 1 - hands.get(s.rung, 1))
     if any(worn.get(k, 0) >= missing[k] for k in short):
         return HARBOUR_BROKEN
     lost: dict = {}
@@ -2979,7 +2982,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
             continue
         for k, base in (SITE_YIELD.get(s.kind) or {}).items():
             if k in GROWN_KINDS:
-                lost[k] = lost.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, enclosing_territory(w, s.rung), at))
+                lost[k] = lost.get(k, 0) + base * max(0, _bearing(w, s)) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, enclosing_territory(w, s.rung), at))
     if any(lost.get(k, 0) >= missing[k] for k in short):
         return HARVEST_FAILED
     shut = shut_rungs(w)
@@ -3182,7 +3185,7 @@ def produce_input(w: World, scale, factor, larder_after: tuple, labour: tuple = 
     return ProduceInput(
         tuple((site_kind, tuple((bases or {}).items())) for site_kind, bases in SITE_YIELD.items()),
         scale, factor,
-        tuple((s.id, s.kind, s.rung, s.condition * (1000 - short.get(s.id, 0)) // 1000) for s in sorted(w.sites.values(), key=lambda x: x.id)),     # [JUSTIFIED: 1000 is the per-mille unit `per_mille` is stated in]
+        tuple((s.id, s.kind, s.rung, _bearing(w, s) * (1000 - short.get(s.id, 0)) // 1000) for s in sorted(w.sites.values(), key=lambda x: x.id)),     # [JUSTIFIED: 1000 is the per-mille unit `per_mille` is stated in]
         tuple((rid, tuple((w.rungs[rid].stores or {}).items())) for rid in _site_rungs(w)),
         larder_after, GROWN_KINDS, labour)
 
@@ -4940,6 +4943,13 @@ def townsfolk(w: World, rid: str) -> list[str]:
         return [p for r in towns_shut_by(w, rid) for p in townsfolk(w, r)]
     here, residence = _subtree(w, rid), residence_of(w)
     return [p for p in dict.fromkeys(_present_in(w, here)) if p in w.persons and w.persons[p].is_cohort and residence.get(p) in here and not held_in_place(w, p)]
+
+
+def _bearing(w: World, s) -> int:
+    """CLIMATE: the condition a Site yields at. A field gives its land's share (`climates: field_per_mille`); every other Site, a harbour among them, its own condition."""
+    if s.kind != _FIELD_KIND:
+        return s.condition
+    return s.condition * geo_data.climate(enclosing_territory(w, s.rung)).get("field_per_mille", 1000) // 1000     # [JUSTIFIED: the per-mille unit]
 
 
 def shut_rungs(w: World) -> set:
