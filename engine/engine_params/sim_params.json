@@ -4240,11 +4240,11 @@
     {
       "key": "engine.season.settings.lattice_coupling",
       "name": "lattice_coupling",
-      "value": 250,
+      "value": 50,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-235`, swept 0 (control) / 250 (SHIPPED, v19 TORN GROUND; [ASSUMPTION; Jordan to correct]) / 500",
+      "note": "`H-235`, swept 0 (control) / 250 / 500; SHIPPED 50 (v19 TORN GROUND; [ASSUMPTION; Jordan to correct]: at 250 the fields lose 6 to 35 percent in a year",
       "citation": null,
       "citation_grade": null
     },
