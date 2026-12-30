@@ -1,4 +1,4 @@
-"""Workplan v19 PROVINCES part 3 (ED-SE-0112, ED-SE-0114): a town and its land are one hold and one march target; a province is whole only while one faction holds all its
+"""Workplan v19 PROVINCES part 3 (ED-SE-0112, ED-SE-0118): a town and its land are one hold and one march target; a province is whole only while one faction holds all its
 towns; a town is cut off only by what stands against it."""
 from __future__ import annotations
 
@@ -83,7 +83,7 @@ def test_a_town_is_marched_on_and_taken_with_its_land_on_one_hold():
 
 
 def test_only_a_host_as_large_as_a_unit_shuts_a_town(monkeypatch):
-    """game-state. ED-SE-0114 (b): the army that marched in shuts the town's food; under a unit's strength it shuts nothing."""
+    """game-state. ED-SE-0118 (b): the army that marched in shuts the town's food; under a unit's strength it shuts nothing."""
     w = _occupy(build_realm(0))
     w.tick += 3
     assert world_q._beyond_towns(w)[TOWN] is None
@@ -98,7 +98,7 @@ def test_a_split_towns_seat_levies_no_further_than_its_own_land():
 
 
 def test_a_host_there_by_leave_keeps_no_field_open(monkeypatch):
-    """game-state. ED-SE-0114 (c): an ENEMY force."""
+    """game-state. ED-SE-0118 (c): an ENEMY force."""
     w = _occupy(build_realm(0))
     land = world_q.enclosing_territory(w, TOWN)
     assert world_q.enemy_stands(w, land)

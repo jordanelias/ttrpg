@@ -2820,7 +2820,7 @@ def _larder_parts(w: World) -> tuple:
 def _beyond_towns(w: World) -> dict:
     """`{town rung: (rung, ...)}`: WHAT REACHES EACH TOWN FROM OUTSIDE BY ITSELF (ED-SE-0098): the towns the open roads of the settlement map lead to
     (`data/geography.py::settlement_neighbours`), nearest first, then the lords' stores above it and above them. `None` for a town that is itself CUT OFF; a town the map does not hold is
-    absent. Nobody orders, carries or sells: a Query, and MATTER's debit is the only write. CUT OFF, by war [ASSUMPTION; Jordan to correct; narrowed by ED-SE-0114]: a field was fought on its
+    absent. Nobody orders, carries or sells: a Query, and MATTER's debit is the only write. CUT OFF, by war [ASSUMPTION; Jordan to correct; narrowed by ED-SE-0118]: a field was fought on its
     land this season, or last season where an enemy host still stands, or a siege is pressed, or a host marched in holds it (`troubles`' `occupation`, `host_stands`): one that has marched off shuts nothing while it is on the road (v17 M.D1). Nothing passes into, out of or through such a town, and a town gets nothing from or through land
     whose holder its own is at war with, nor from a store only such factions' seats keep."""
     near, rung_of = geo_data.settlement_neighbours(), {c: r for r, c in geo_data.settlement_by_rung(geo_data.geography()).items() if r in w.rungs and w.rungs[r].kind == HUNGER_KIND}
@@ -5174,7 +5174,7 @@ def enemy_stands(w: World, rung_id: str) -> bool:
 
 
 def _war_territories(w: World, kinds: tuple) -> frozenset:
-    """THE TOWNS' LANDS A FIELD SHUTS (ED-SE-0114): a field fought this season, and last season's where an enemy host still stands (`enemy_stands`): the territory enclosing where each Event of `kinds` was placed (`event_place`).
+    """THE TOWNS' LANDS A FIELD SHUTS (ED-SE-0118): a field fought this season, and last season's where an enemy host still stands (`enemy_stands`): the territory enclosing where each Event of `kinds` was placed (`event_place`).
     `w.log` is monotone in `emitted_at`, so the walk stops at the first Event older than the tick before this one."""
     out = set()
     for _, e in reversed(w.log.of_kinds(kinds)):
