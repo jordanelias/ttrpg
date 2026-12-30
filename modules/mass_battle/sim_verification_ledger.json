@@ -3,20 +3,6 @@
   "entries": [
     {
       "sim_variable": "float",
-      "value": 0.25,
-      "canonical_source": "modules/mass_battle/config.py",
-      "section": "CELL_MORALE_PULL: the constant's own comment (config.py, `CELL_MORALE_PULL = DEFAULT.CELL_MORALE_PULL`); the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is CELL_MORALE_PULL",
-      "quoted_text": "[CALIBRATED-DEBT: cohesion pull rate toward the subunit mean; mechanism is du Picq's \"men hold because their neighbours hold\", magnitude unfitted]"
-    },
-    {
-      "sim_variable": "float",
-      "value": 0.6,
-      "canonical_source": "modules/mass_battle/config.py",
-      "section": "ROUT_CASCADE_FRAC: the constant's own comment (config.py, `ROUT_CASCADE_FRAC = DEFAULT.ROUT_CASCADE_FRAC`, ED-MB-0067 Part A / ED-MB-0071); the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is ROUT_CASCADE_FRAC",
-      "quoted_text": "0.6 STRICTLY DOMINATES 0.5 on every measured dimension"
-    },
-    {
-      "sim_variable": "float",
       "value": 4.0,
       "canonical_source": "modules/mass_battle/config.py",
       "section": "CASUALTY_SCALE: the constant's own comment (config.py, `CASUALTY_SCALE = DEFAULT.CASUALTY_SCALE`); the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is CASUALTY_SCALE",

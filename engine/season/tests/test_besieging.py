@@ -63,6 +63,7 @@ def test_a_town_shut_in_goes_hungry_and_its_holder_may_yield_after_a_season():
     assert _field_factor(w, HAF_TOWN) == 1.0
     assert "siege.pressed" in _besiege(w, d, KING, DUKE_SEAT, HAF_TOWN)
     assert _field_factor(w, HAF_TOWN) == 0
+    assert world_q.cut_off_by(w, HAF_TOWN) == ((world_q.CUT_SIEGE, HAF_TOWN, CROWN),)
     assert world_q._beyond_towns(w)[HAF_TOWN] is None and [s.condition for s in world_q.garrison_sites(w, HAF_TOWN)] == walls
     assert world_q.hunger(w, HAF_TOWN)[0] == world_q.HUNGER_STARVING
     w.tick -= 1                                                    # still the season it was pressed in
