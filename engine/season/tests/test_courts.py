@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import pytest
 
+from ..data.requires import BROUGHT_KEY
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver
 from ..queries import world_q
@@ -306,7 +307,7 @@ def test_the_one_who_brought_the_case_is_asked_on_the_courts_day_and_speaks_befo
         if p.id == DUKE:
             if d.day == 1:
                 return [_act("cv", "convene", subject=VENUE, when=0, day=40)]
-            return [_act("det", "determine", subject=m) for _did, _c, ms in world_q.sittings_before(w, w.persons[p.id]) for m in ms] if d.day == 37 else []
+            return [_act("det", "determine", subject=m, **{BROUGHT_KEY: True}) for _did, _c, ms in world_q.sittings_before(w, w.persons[p.id]) for m in ms] if d.day == 37 else []      # a brought case: ruled only once spoken to
         if p.id != "p_low":
             return []
         sits = [c for c in world_q.courts_of(w, w.persons["p_low"]) if (0, d.day) <= c[1] <= (0, d.day + 17)]

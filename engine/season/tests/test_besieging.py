@@ -4,6 +4,8 @@ Lane: the mass-battle suite (`references/season_test_suites.yaml`).
 """
 from __future__ import annotations
 
+from unittest import mock
+
 from engine.season.boot.chooser import chooser
 from engine.season.boot.realm import build_realm
 from engine.season.loop.driver import SeasonDriver
@@ -62,6 +64,14 @@ def test_a_town_shut_in_goes_hungry_and_its_holder_may_yield_after_a_season():
     w.tick -= 1                                                    # still the season it was pressed in
     assert world_q.towns_to_yield(w, w.persons[DUCHESS]) == ()
     w.tick += 1
+    lord = w.persons[DUCHESS]                                          # ED-WR-0124: away and told nothing they are not asked; standing inside they need no word of it
+    told = [c for c in lord.ledger if c.predicate == "siege.pressed"]
+    lord.ledger[:] = [c for c in lord.ledger if c not in told]
+    assert told and world_q.towns_to_yield(w, lord) == ()
+    real = world_q.place_of
+    with mock.patch.object(world_q, "place_of", lambda w_, x, *a, **k: HAF_TOWN if x == DUCHESS else real(w_, x, *a, **k)):
+        assert world_q.towns_to_yield(w, lord) == (HAF_TOWN,)
+    lord.ledger.extend(told)
     assert "place.surrendered" in _season(w, d, holder=DUCHESS)
     assert world_q.holder_faction_of(w, HAF_TOWN) == CROWN and world_q.besiegers(w) == []
 
@@ -108,6 +118,11 @@ def test_the_holders_relief_breaks_a_siege():
     w, d = _world(seed=2)
     assert "siege.pressed" in _besiege(w, d, DUCHESS, DUCHESS_SEAT, CROWN_TOWN)
     assert CROWN_TOWN in world_q.fields_in_reach(w, w.persons[KING]) and world_q.field_defender(w, KING_SEAT, CROWN_TOWN) == HAFENMARK
+    king = w.persons[KING]                                             # ED-WR-0124: a lord away who has heard of no siege is offered no relief of it
+    told = [c for c in king.ledger if c.predicate == "siege.pressed"]
+    king.ledger[:] = [c for c in king.ledger if c not in told]
+    assert told and CROWN_TOWN not in world_q.fields_in_reach(w, king)
+    king.ledger.extend(told)
     assert "field.won" in _season(w, d, {KING: _march(KING, KING_SEAT, CROWN_TOWN)})
     assert world_q.besiegers(w) == [] and world_q.holder_faction_of(w, CROWN_TOWN) == CROWN
 

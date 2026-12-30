@@ -20,7 +20,7 @@ from ..harness import scarce as S
 from ..loop import resolve as _resolve
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
-from ..state.carriers import Office, Tenure
+from ..state.carriers import Claim, Office, Tenure
 from .test_larder_reach import _reeve_world, _tell
 from .test_sc_proceeding_host import ROWS, _build, _world
 from ._gov_fixtures import consent_waived  # noqa: F401  (a fixture the fold's own question asks for by name)
@@ -181,6 +181,12 @@ def test_a_court_in_a_realm_at_war_reads_the_war_row(monkeypatch):
             _plant_war(w, "war_x", faction_prop_id(POLITY), b)
             assert world_q.open_era(world_q.flows_in(w)).conditions[-1] == cond, cond
             assert _sitting(w) == (war if on else peace), (cond, on)
+            p = w.persons["p_bench"] if "p_bench" in w.persons else next(q for i, q in sorted(w.persons.items()) if i != "p_king")
+            assert world_q.strife_heard(w, p) is None, "ED-WR-0124: the odds they believe read no war they have heard nothing of"
+            p.ledger.append(Claim("c_war", p.id, "war_x", "war.declared", True, w.tick, "told_by", 100, "own"))
+            with pytest.MonkeyPatch.context() as m:
+                m.setattr(world_q, "_war_waged", lambda _w, _p: True)          # this planted war has nobody seated to wage it
+                assert world_q.strife_heard(w, p) == "war"
             checked += 1
     monkeypatch.setattr(world_q, "_trouble_rows", lambda w, only=None: _standing("dearth"))          # the reader is handed the condition, so no hunger need be staged
     assert world_q.strife_in_force(_realm()) == "famine"

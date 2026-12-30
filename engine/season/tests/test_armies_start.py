@@ -10,7 +10,7 @@ from engine.season.data.fixtures import REALM_FIXTURES
 from engine.season.loop.driver import SeasonDriver
 from engine.season.queries import world_q
 from engine.season.seam.wrappers import mass_battle as MB
-from engine.season.state.carriers import Act
+from engine.season.state.carriers import Act, Claim, Proposition
 
 KING, KING_SEAT, CROWN = "p_npc_020", "off_king", "fac_valorsmark"
 
@@ -71,6 +71,9 @@ def test_a_commander_at_war_is_prompted_to_raise_his_army(monkeypatch):
     w = build_realm(0)
     king = w.persons[KING]
     assert world_q.armies_to_muster(w, king) == ()
-    monkeypatch.setattr(world_q, "at_war_anywhere", lambda _w, _f: True)
+    w.propositions["war_x"] = Proposition("war_x", world_q.WAR_MOOD, CROWN, "war", "fac_hafenmark", 0)
+    monkeypatch.setattr(world_q, "_war_waged", lambda _w, _p: True)
+    assert world_q.armies_to_muster(w, king) == (), "a war he has heard nothing of"      # ED-WR-0124
+    king.ledger.append(Claim("c_war", KING, "war_x", "war.declared", True, w.tick, "told_by", 100, "own"))
     (rid,) = world_q.armies_to_muster(w, king)
     assert rid == world_q.army_of(w, CROWN) and any((rid, "muster") in q.occasions for q in world_q.questions_for(w, king))
