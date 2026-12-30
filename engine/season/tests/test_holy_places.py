@@ -10,6 +10,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from ..boot.realm import build_realm
+from ..data.geography import area_of
 from ..data.matrix import WriteClass
 from ..data.rosters import TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith
 from ..decision.options import opening_set
@@ -61,7 +62,8 @@ def test_the_build_stands_shrines_where_the_old_faith_stands_and_leaves_the_prie
     assert all(any(old in q.stands_for(p, "stands") for p in q.townspeople(w, t)) for t in towns)
     lands = {r for s in w.sites.values() if s.kind == "worship" for r in q.ancestry(w, s.rung) if w.rungs[r].kind == "territory"}
     posts = [o for o in w.offices if o.startswith("off_priest_")]
-    assert len(posts) == len(lands) >= 10
+    seats = {w.offices[o].rung for o in posts}      # one an old map area with a church, seated on its chief town's land (v19 PROVINCES cut the land finer)
+    assert seats <= lands and {area_of(r) for r in seats} == {area_of(r) for r in lands} and len(posts) == len(seats) >= 10
     assert not any(t.kind == "hold" and t.live and t.object in posts for t in w.tenures), "none appears unraised"
 
 
@@ -325,7 +327,7 @@ def test_a_church_man_beside_torn_ground_has_that_to_speak_on_too():
     w, d = _world()
     priest = _holder(w, "off_cardinal_fortitude")
     towns = _towns(w, 1)
-    beside, away = (next(t for t in towns if q.borders_torn_ground(w, t) is torn) for torn in (True, False))
+    beside, away = (next(t for t in towns if q.borders_torn_ground(w, q.enclosing_territory(w, t)) is torn) for torn in (True, False))
     for town, torn in ((beside, True), (away, False)):
         _move(w, priest, town)
         asked = {a for a, _whom, _spoken in q.pulpit(w, priest)}

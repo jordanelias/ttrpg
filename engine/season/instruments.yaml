@@ -29,7 +29,7 @@
 #                its stages are unmatured) -- read by `world_q.in_force`
 #   lapse        reverts | stands: whether it still binds once its term has run -- read by `world_q.in_force`
 #   due          clauses the bound party performs:  {by: grantor | grantee, kind: <deed kind>, every: <seasons> | year | once, to: grantor_rung | grant_ground}
-#   forbears     clauses the bound party forbears:  {by: grantor | grantee, kind: <deed kind>, over: grant_ground | grantee}
+#   forbears     clauses the bound party forbears:  {by: grantor | grantee, kind: <deed kind>, over: grant_ground | grantee | grantor}
 #   grade        assumption | ruled
 #   source       the research paragraph the row is shaped on (a provenance string, never a reason)
 # The sides: `grantor` is the instrument's maker, `grantee` each person its `to` names. The places: `grantor_rung` is the rung the instrument was drawn up at
@@ -90,17 +90,18 @@ forms:
     source:      "audits/15_INSTITUTIONS_COLONIAL.md §4.3 (the march)"
 
   # BONDS/4 (v17, change 17; `ED-FA-0058`): A PEACE -- a covenant whose terms are the war (`loop/effects_information.py`: drawn up on a WAR Proposition only; its addressee's `commit` to it
-  # gives up his own part in that war). ⚠ AFTER ACCEPTANCE IT HOLDS NOBODY: no live `commit` remains, so `covenant_in_force` reads 0. It binds only in the odd case where its addressee joins the war after the drafting and both wage it. The one clause is here because a form must name one.
+  # gives up his own part in that war). v19 WAR AND PEACE: once the other side's head accepts, it stands (`world_q.in_force` reads the `accepted` stage) and a march on the other's land breaks it. The one clause is here because a form must name one.
   - id:          peace
     made_by:     covenant
     in_person:   true
     grantor_act: issue
-    offered_when: war_other_side
+    offered_when: war_other_side_here      # v19 WAR AND PEACE: to one who stands there; a letter reaches anyone
     term:        null
     lapse:       reverts
     due:         []
     forbears:
       - {by: grantor, kind: march.declared, over: grantee}
+      - {by: grantee, kind: march.declared, over: grantor}      # v19 WAR AND PEACE: it binds them both
     grade:       assumption
     source:      "ED-FA-0058; v17 part 3 card BONDS/4"
 
@@ -116,6 +117,7 @@ forms:
     due:         []
     forbears:
       - {by: grantor, kind: march.declared, over: grantee}
+      - {by: grantee, kind: march.declared, over: grantor}      # v19 WAR AND PEACE: it binds them both
     grade:       assumption
     source:      "ED-FA-0058; C29; v17 part 3 card BONDS/4"
 
@@ -262,7 +264,6 @@ forms:
     due:
       - {by: grantee, kind: record.given, every: year, to: grantor_rung}      # his books sent up yearly
     forbears:
-      - {by: grantee, kind: exchange.made, over: grant_ground}                # no trade on his own account
       - {by: grantee, kind: duty.taken,    over: grant_ground}                # no local oath
     grade:       assumption
     source:      "15_INSTITUTIONS_VENICE.md §1.7 (the rector's commission), §2.4 (the branch manager's contract)"

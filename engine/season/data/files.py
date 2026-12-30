@@ -121,6 +121,9 @@ COHORTS_YAML = PACKAGE_DIR / "cohorts.yaml"
 # Read through `data/goals.py`, the ONE loader. Anchored here for the same reason every sibling
 # registry above is: one path owner, never a local `__file__`.
 GOALS_YAML = PACKAGE_DIR / "goals.yaml"
+
+# The buildings, and the works planned (`data/geography.py::on_ground` reads where each works stands; `boot/realm.py` builds the rest).
+VENUES_YAML = PACKAGE_DIR / "venues.yaml"
 # `tensions.yaml` -- B12b.45 (CL-EVENTS commit (3)): the Tensions deck, one card drawn at world-gen by
 # `boot/realm.py::build_realm(tensions=True)`. Read through `data/tensions.py`, the ONE loader, and carried
 # by `tools/export_season_registries.py` (GO-09). Anchored here for the same reason every sibling is.
@@ -145,7 +148,7 @@ TELLING_YAML = PACKAGE_DIR / "telling.yaml"
 # reached by the composition rows `combat.fight` and `combat.duel_terms` (seam/wrappers/combat.py).
 # ---------------------------------------------------------------------------
 SYSTEMS_DIR = REPO_ROOT / "systems"
-# The world map: `provinces:` (territories, their `anchor`s), `terrain:` polygons and `water:`.
+# The world map: `areas:` (the old areas, their `anchor`s), `terrain:` polygons and `water:`.
 # CANON, not this package's own. Read at world-gen by `boot/realm.py` and, for the battle
 # field, by `data/geography.py`, which hands it to the `mass_battle` module on its input record --
 # the module does not name the file.

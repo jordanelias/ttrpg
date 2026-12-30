@@ -529,7 +529,7 @@ seats:
     faction:    null
     remit_acts: [issue, convene, dispatch]
     conferral:  appointed
-    revocation: rung_above_same_faction
+    revocation: parliament   # v19 PARLIAMENT (ED-IN-0612): a post of the realm, emptied by Parliament's count alone
     holder:     "NPC-036"
     obligees:   []
     source:     "systems/factions/reference/faction_politics_v30.md:194"
@@ -538,12 +538,12 @@ seats:
   - id:         off_lord_treasurer
     post:       "Lord Treasurer"
     rung:       {territory: "T1"}
-    body:       "Inner Circle"
-    faction:    null
+    body:       null      # v19 PARLIAMENT: the realm's officer, not of the King's own circle
+    faction:    "Valorsmark"
     remit_acts: [issue]
     conferral:  appointed
-    revocation: rung_above_same_faction
-    holder:     "NPC-037"
+    revocation: parliament   # v19 PARLIAMENT (ED-IN-0612): a post of the realm, emptied by Parliament's count alone
+    holder:     "NPC-071"   # v19 PARLIAMENT: the Duchess's of the four realm posts, Torvi Heljason; Annalie Reichard held it before [ASSUMPTION; Jordan to correct]
     obligees:   []
     source:     "systems/factions/reference/faction_politics_v30.md:195"
     note:       "[LIVE]. draft row 2."
@@ -571,7 +571,7 @@ seats:
     # `confer` [ASSUMPTION; medium; Jordan to correct; revert: appointed]. The nominating bench is that row's `judging_set`: at a realm venue
     # the King alone -- the Widow Regent's hold carries no `determine` (B21.16; proposals/v12_B21c_court_parliament_bench.md).
     conferral:  nominated
-    revocation: rung_above_same_faction
+    revocation: parliament   # v19 PARLIAMENT (ED-IN-0612): a post of the realm, emptied by Parliament's count alone
     holder:     "NPC-008"
     obligees:   []
     source:     "cases/exercises/NPC-008.yaml (authored office overlay)"
@@ -597,8 +597,8 @@ seats:
     faction:    "Valorsmark"
     remit_acts: [issue]
     conferral:  appointed
-    revocation: rung_above_same_faction
-    holder:     "NPC-009"
+    revocation: parliament   # v19 PARLIAMENT (ED-IN-0612): a post of the realm, emptied by Parliament's count alone
+    holder:     "NPC-073"   # v19 PARLIAMENT: the Duke's of the four realm posts, Björn Holdar; Gerik Strand held it before [ASSUMPTION; Jordan to correct]
     obligees:   []
     source:     "faction_canon_v30.md -- Crown \"Member NPCs\""
     note:       "[NEW]. draft row; its own note: \"Not one of the five §1.1d Inner Circle NPCs\" -- so no body."
@@ -892,7 +892,7 @@ seats:
     source:     "systems/world/reference/worldbuilding_v30.md §8 (\"informal\")"
     note:       "[NEW]. r2 03 §A.15 flags this as the weakest row: canon gives the movement no organ and no territory, so `body: null` is honest and the rung (T15 Askeheim, the one realm territory no faction holds) is authored. `revocation: null` follows from canon's own \"informal\"."
 
-# v19 PARISH: ONE PRIEST'S POST PER TERRITORY WITH A CHURCH, built EMPTY: none appears unraised. The Church's head alone fills it (`state/gate.py::may_fill`) with somebody who lives in that
+# v19 PARISH: ONE PRIEST'S POST PER OLD MAP AREA WITH A CHURCH, ON ITS CHIEF TOWN'S LAND, built EMPTY: none appears unraised. The Church's head alone fills it (`state/gate.py::may_fill`) with somebody who lives in that
 # territory (`loop/predicates.py::_req_confer`). No remit: a priest speaks and tends, which are anybody's own acts that the post opens to them (`world_q.flock`). No `revocation:` -- the head's
 # power to strip a priest is not yet written. [ASSUMPTION; Jordan to correct: the post's name, that it grants nothing and that a priest is a local]
   - {id: off_priest_terr_T1, post: "Parish Priest", rung: {territory: "T1"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
@@ -911,6 +911,18 @@ seats:
   - {id: off_priest_terr_T14, post: "Parish Priest", rung: {territory: "T14"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
   - {id: off_priest_terr_T16, post: "Parish Priest", rung: {territory: "T16"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
   - {id: off_priest_terr_T17, post: "Parish Priest", rung: {territory: "T17"}, body: null, faction: "Church of Solmund", remit_acts: [], conferral: appointed, revocation: null, holder: null, obligees: [], source: "ED-IN-0352 ruling 5", note: "v19 PARISH."}
+  - id:         off_warden_chief
+    post:       "Warden-Chief"
+    rung:       {territory: "T15"}
+    body:       null
+    faction:    "Wardens"
+    remit_acts: [issue]
+    conferral:  null
+    revocation: null
+    holder:     "NPC-001"
+    obligees:   ["NPC-075"]
+    source:     "ED-IN-0611 (Jordan, 2026-12-30); `proposals/2026-12-30-character-feeling/07_axes.md`: a body with Edeyja's post at its head and Orm under her, seated at Askeheim"
+    note:       "[NEW]. [ASSUMPTION; Jordan to correct: nobody appoints or removes the Chief; she and Orm keep the homes they have, since nobody can live at Askeheim in the game yet]"
 
 # THE FOREIGN FACTION'S TWO SEATS (v9 IN-36; #457 D4, RS-21 item 4: one foreign faction, two seats). Same row
 # shape as `seats:` and NOT counted among its thirty-one: the seats of `rosters.yaml: foreign_cast`'s factions

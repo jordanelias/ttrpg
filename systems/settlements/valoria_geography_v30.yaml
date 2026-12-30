@@ -15,10 +15,24 @@ meta:
   authority: "ED-779 / PP-707 / PP-709"
   status: PROVISIONAL
 
-# ─── PROVINCES (17) ───
-# v19 MATERIALS (ED-SE-0105): each province's `wood` and `iron` is none, some or lots -- nothing is mined or counted. "Lots" is a surplus others reach by road,
-# "some" is enough for itself. [ASSUMPTION; Jordan to correct]: every level below is a draft.
+# ─── PROVINCES (7) ───
+# v19 PROVINCES part 3 (ED-SE-0112): a province is a fixed list of towns (their settlement ids). Himmelenger is in none. No hold is ever written on a province.
 provinces:
+  P1: {name: Valorsplatz province, towns: [S-001, S-003, S-014]}
+  P2: {name: Kronmark province,    towns: [S-004, S-006, S-007]}
+  P3: {name: Feldmark province,    towns: [S-009, S-012]}
+  P4: {name: Gransol province,     towns: [S-018, S-016, S-021]}
+  P5: {name: Saltbrück province,   towns: [S-020, S-023]}
+  P6: {name: Sigurdshelm province, towns: [S-031, S-028, S-026]}
+  P7: {name: Sundfjord province,   towns: [S-033, S-034]}
+
+# ─── OLD AREAS (17) ───
+# The seventeen map areas. What an area states (wood, iron, border, anchor; and, by the same code, `cohorts.yaml`'s temperament and the season cards' scales) is read by every town that stands in it.
+# Each town has a territory rung of its own (`settlements: <id>: territory:`): the area's code for its chief town, T18..T21 for Königsbrück, Goldenfurt, Saltbrück and Sundfjord.
+# `data/geography.py::area_of` is the one reader of which area a territory is in.
+# v19 MATERIALS (ED-SE-0105): each area's `wood` and `iron` is none, some or lots -- nothing is mined or counted. "Lots" is a surplus others reach by road,
+# "some" is enough for itself. [ASSUMPTION; Jordan to correct]: every level below is a draft.
+areas:
   T1:
     name: Valorsplatz
     wood: some
@@ -284,7 +298,7 @@ settlements:
     description: Valorsplatz province spoke. Latinate riverside market town.
   S-003:
     name: Königsbrück
-    territory: T1
+    territory: T18
     type: Town
     controller: Crown
     coords: [1440, 1200]
@@ -309,7 +323,7 @@ settlements:
     description: Kronmark province spoke. Grain village, forms the Kronmark intra-province triangle with S-004/S-006.
   S-006:
     name: Goldenfurt
-    territory: T2
+    territory: T19
     type: Town
     controller: Crown
     coords: [1350, 830]
@@ -429,7 +443,7 @@ settlements:
     description: Gransol province spoke. Lake-shore commerce town, forms the Gransol intra-province triangle with S-018/S-020.
   S-020:
     name: Saltbrück
-    territory: T8
+    territory: T20
     type: Town
     controller: Hafenmark
     coords: [760, 500]
@@ -532,7 +546,7 @@ settlements:
   S-032:
     place_of: S-033
     name: Brynjard
-    territory: T12
+    territory: T21
     type: Town
     controller: Varfell
     coords: [500, 1780]
@@ -540,7 +554,7 @@ settlements:
     description: Sigurdshelm province spoke. Ducal-capital-adjacent market town, forms the Sigurdshelm intra-province triangle with S-031/S-033.
   S-033:
     name: Sundfjord
-    territory: T12
+    territory: T21
     type: Town
     controller: Varfell
     coords: [600, 1920]

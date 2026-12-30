@@ -24,8 +24,9 @@ from ..data.arrangements import ARRANGEMENTS, RITES, adjourns, kind_at, kinds_of
 from ..data.content import untried         # v19 SENTENCE: what the offence list gives a court
 from ..data.days import FIRST_DAY
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.rosters import NAMES_VOTE_KEY
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
-from ..data.rosters import AMENDS_KEY, WARRANT_MARK         # v17 NOTICE/2: the mark `warrant`'s effect writes; an upheld complaint's order
+from ..data.rosters import AMENDS_KEY, WHERE_REFUSED, WARRANT_MARK         # v17 NOTICE/2: the mark `warrant`'s effect writes; an upheld complaint's order
 from ..data.rosters import is_faction_proposition
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR
 from ..data.rosters import church_creed, church_faction, old_faith      # v19 HOLY PLACES: a sermon
@@ -41,17 +42,18 @@ from ..data.rosters import (
     RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at, pressed)
 from ..gaps import Forbidden
 from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DEED_KINDS, DISPOSING_BANDS, SAID_KEY, TERMS_DRAFTED, VERB_TABLE
-from ..queries import faction_q
-from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
+from ..queries import faction_q, world_q
+from ..queries.inputs import (ACCEPTED_STAGE, ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
 from ..seam.wrappers.sigma import _rank_gap_of, _witnesses_of
 from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
-from ..queries.world_q import (
+from ..queries.world_q import names_town
+from ..queries.world_q import (asker_of, 
     reception,
     covenant_asks,
     _warrant_custody_seat,
-    occupying_faction, place_seizable_by,
+    may_take_in_person, occupying_faction, place_seizable_by, hold_rung,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, army_read, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, carried_slot, carried_matter, petition_venue, FALLBACK_ROW, tie_live, warrants_for, works_for, works_target, WAR_MOOD, war_called,
@@ -59,7 +61,6 @@ from ..queries.world_q import (
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
     seats_on,                                              # B23.12: MOVED to `world_q` (the march's `claim` occasion reads it); re-exported, `faction_q.head`'s precedent
     ANSWER_STAGE, served_at,                               # B28.06 step 3: a challenge's answer window, wound at its service (`_eff_give`)
-    docket_holds, hears_count,                             # v18 COUNCIL/2: only the council over the land counts for a levy on it
     challenge_stands,                                      # WAR/1: a second call-out of a man while the first is open
     is_citation,                                           # v16 R04.c3 B28.33: a citation's answer window, wound as a challenge's
     _word_answers, made_at, minting_verb,  # v19 AGREEMENTS
@@ -67,15 +68,17 @@ from ..queries.world_q import (
     charged_offence, excused_harms, sentenced_row,         # v19 SENTENCE
     HELD_OVER_KIND, earliest_sitting, first_court_day,      # v19 COURT: a matter held over, and the court's new day
     spoken_to,
-    in_the_same_town, maker_of, residence_of, settlement_at,
+    commands, in_the_same_town, maker_of, residence_of, road_days, settlement_at,
     refused_this_season,
     petition_asks, pleads_for,                                          # v19 PLEA
+    AT_STEM, held_in_place, realm_head_seat,               # v19 ARREST: the claim saying where a person is; who can go; who is sovereign
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
 from .predicates import _req_utter, charged_file         # B25.06: B21.62's and B21b.13's clauses, now this effect's decline; B25.10: the file a charge is on
 from ..state.carriers import ARRANGEMENT, DETERMINED_BY
 from ..state.gate import (
+    WARRANT_ACT, purview_reaches,
     DETERMINABLE_DISPOSALS, NO_CHANGE, PETITIONED_DISPOSALS, PLOT_MOOD, PLOT_PREDICATE, RECORD_DISPOSAL, SEAT_DISPOSAL, UNDECLARED_DISPOSAL, Change, Subject, may_cede,
     may_determine, may_seize,
     may_declare, may_warrant, may_wage, seat_faction,
@@ -388,7 +391,8 @@ def _eff_issue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     BAND; the band its draw reached is written into the content as `force` (`rosters.yaml: record_kinds.dispensation`), so how
     strongly it binds travels with the document and with every claim of its content. Written HERE and nowhere else: a hand-built
     act's own `force` operand is overwritten, and an undrawn fold (`res` None) writes `None`."""
-    return _mint_dispensation(w, a, None if res is None else res.degree)
+    named = {NAMES_VOTE_KEY: True} if names_town(w, a.actor, a.payload) else None      # v19 PARLIAMENT: only the holder's own paper is so marked
+    return _mint_dispensation(w, a, None if res is None else res.degree, marks=named)
 
 
 #: B21.56: the `dispensation` content key the issuing draw's band is written to (`rosters.yaml: record_kinds.dispensation`).
@@ -414,12 +418,42 @@ def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None) -
     return _mint_document(w, a, "dispensation", content, _seat_rung(w, a))
 
 
+def last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
+    """WHERE `issuer` LAST KNEW `wanted` TO BE, never where they are: the town of the newest place their own ledger holds of them (an `at` claim, or `stands_at`, what a refusal for want of reach
+    leaves), else their home."""
+    p = w.persons.get(issuer)
+    held = [(c.when, c.lap, i, c.value) for i, c in enumerate(p.ledger if p is not None else ()) if c.predicate in (AT_STEM, WHERE_REFUSED) and c.subject == wanted and w.class_of(c.value) == "Rung"]
+    at = max(held, key=lambda h: h[:3])[3] if held else residence_of(w).get(wanted)
+    town = settlement_at(w, at) if at is not None else None
+    if town is None and (home := residence_of(w).get(wanted)) is not None:      # last heard of in no town (on a march, say): their home
+        town = settlement_at(w, home)
+    return town
+
+
+def _officer_for(w: "World", judge: str, seat: str, wanted: str, town: Optional[str]) -> Optional[str]:
+    """WHO A BENCH'S OWN WARRANT IS ADDRESSED TO: one the judge's seat commands who can make the arrest there, at liberty and holding a seat that may arrest and whose purview reaches that town; never
+    the judge, the wanted person or the sovereign. One already in the town is preferred, then the nearest by road. `None`: nobody, and the warrant names nobody."""
+    def can(x):
+        return any(t.kind == "hold" and t.live and t.object in w.offices and WARRANT_ACT in t.granted_acts and (town is None or purview_reaches(w, w.offices[t.object], town))
+                   for t in w.persons[x].tenures)
+    seated = realm_head_seat(w)
+    sovereign = None if seated is None else hold_force(w, seated)
+    barred = {judge, wanted, None if sovereign is None else sovereign.subject}
+    able = [x for x in w.persons if x not in barred and can(x) and not held_in_place(w, x) and commands(w, judge, seat, x)]
+
+    def how_far(x):
+        here = ground_of(w, x)
+        days = road_days(w, here, town) if here is not None and town is not None else None
+        return (settlement_at(w, here) != town, days is None, days or 0, x)
+    return min(able, key=how_far, default=None)
+
+
 @effect_for("warrant")
 def _eff_warrant(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """S-R04.c3.02 (B27.32; H-945, H-951 (a)) -- A WARRANT IS A WRIT WHOSE `terms` IS THE ACCUSED: `issue`'s body exactly (`_mint_dispensation`), drawn at the same standing, the man the act names in `subject`
     (a `Docketed` referent) the writ's `terms` and `to` the executor. What makes it a warrant rather than a writ is the mark it is minted with (`rosters.yaml: warrant_sourced.mark`, read by `data/rosters.py::is_warrant`), not what its `terms` names; the row
     is `issue`'s with the class H-945 names and kinds of its own."""
-    return _mint_dispensation(w, a, None if res is None else res.degree, marks={WARRANT_MARK["dispensation"]: True})
+    return _mint_dispensation(w, a, None if res is None else res.degree, marks={WARRANT_MARK["dispensation"]: True, "at": last_known(w, a.actor, _operand(a, "subject"))})
 
 
 @effect_for("covenant")
@@ -436,21 +470,21 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     His
     acceptance is his own `commit` to the Proposition, formed from the held dispensation
     (`rosters.yaml: terms_sourced`, `decision/options.py::opening_set`). The instrument is in force
-    when both holders are committed: `queries/world_q.py::covenant_in_force` reads it (its `force` times
-    the weaker commitment's weight); its consumers (tribute through `_renewals`, allied sides through
+    when both holders are committed: `queries/world_q.py::covenant_in_force` reads it; its consumers (tribute through `_renewals`, allied sides through
     `mustered`) are named and not yet wired (#453 §10.4 step 7).
 
-    B28.09 (S1-B §3): THE DRAFTING IS DRAWN (`rosters.yaml: graded_tasks`), AND THE BAND IS THE INSTRUMENT'S `force` -- written as `issue` writes it (`_eff_issue`), the key B21.56 added. A lost draw
-    folds to `covenant.failed` before this effect and mints no Record; an undrawn fold (`res` None, the arm `off`) writes `None`, which `covenant_in_force` reads as Success.
-
     BONDS/2 (v17): THE MAKER IS BOUND BY WHAT HE DRAFTS. His own `commit` to the terms opens in the same write (`_commit_edge`, as `_eff_conspire` does for a plotter's plot),
-    unless he already holds a live one, the terms are a war, or they are a faction's creed. No band: the draw was the drafting's, carried by the instrument's `force`, not the strength of his word."""
+    unless he already holds a live one, the terms are a war, or they are a faction's creed."""
     terms = _operand(a, "subject")
     form, on_a_war, creed = a.payload.get(FORM_KEY) if isinstance(a.payload, dict) else None, w.propositions[terms].mood == WAR_MOOD, is_faction_proposition(terms, w.propositions[terms])
     # BONDS/4: a peace is drawn up on a war and on nothing else. An accord on neither a war nor a creed: to give one's word to it would be to join the war against him, or his faction, and not to accept him.
+    if form in PEACE_FORMS and on_a_war:      # v19 WAR AND PEACE: a peace is made between the two sides' heads and nobody else
+        war, to = w.propositions[terms], next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
+        if not any(world_q.speaks_for(w, a.actor, x) and world_q.speaks_for(w, to, y) for x, y in ((war.subject, war.value), (war.value, war.subject))):
+            return NO_CHANGE
     if (form in PEACE_FORMS and not on_a_war) or (form == ACCORD_FORM and (on_a_war or creed)):
         return NO_CHANGE
-    made = _mint_dispensation(w, a, None if res is None else res.degree)
+    made = _mint_dispensation(w, a, None)
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
     # faction's creed, rostered or founded in play (`is_faction_proposition` -- a drafted paper enrols nobody; a member already holds his `commit`).
     if made is NO_CHANGE or _holds_commit(w, a.actor, terms) or on_a_war or creed:
@@ -491,7 +525,7 @@ def _eff_conceal(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
 
 
 def _laughed_off(w: "World", a: "Act", who: str) -> "str | None":
-    """v19 DUELS: WHY A CALL-OUT WHOSE DRAW FAILED IS LAUGHED OFF, or `None` where nothing lets the room laugh. `room`: those present receive the challenged better than the challenger
+    """v19 DUELS: WHY A CALL-OUT IS LAUGHED OFF, or `None` where nothing lets the room laugh. `room`: those present receive the challenged better than the challenger
     (`world_q.reception`). `rank`: the challenged stands above the challenger's seat, which shields them from a small wrong only -- over a serious one the room must side with them too.
     [ASSUMPTION; Jordan to correct]"""
     seen = _witnesses_of(w, a.actor, who)
@@ -519,16 +553,14 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     act's caller defect, as `duel_terms_of` refuses a roster term the engine does not name. `challenge_terms` is
     held equal to the engine's `DUEL_TERMS` by a test, never imported here.
 
-    B28.06 (S1-D §3): THE ISSUE IS DRAWN (`contests: "a standing"`, against the challenged). Every band mints, and the band is written into the content as
-    `force` (`FORCE_KEY`, the writ's key and spelling, `_eff_issue`'s), `None` for an undrawn fold. A computed challenge now carries its `stakes`
-    (`rosters.yaml: choice_sourced`). The mint earns its band's first kind (`challenge.issued`, or `challenge.failed`): `challenge.declined` is read at WITNESS when a stage of the Record
-    ripens (`queries/world_q.py::challenge_declined_by`), off the clock the mint winds (`_declared_stages`) and the answer stage its service winds
-    (`_eff_give`, `world_q.ANSWER_STAGE`), as `petition.ignored` is.
+    v19 ROLLS: THE CALL-OUT IS NOT DRAWN. Where `_laughed_off` names a reason it is written `force: Failure` (`FORCE_KEY`, the writ's key) and the mint earns
+    `challenge.failed`; otherwise `force` is `None` and it earns `challenge.issued`. A computed challenge carries its `stakes` (`rosters.yaml: choice_sourced`).
+    `challenge.declined` is read at WITNESS when a stage of the Record ripens (`queries/world_q.py::challenge_declined_by`), off the clock the mint winds
+    (`_declared_stages`) and the answer stage its service winds (`_eff_give`, `world_q.ANSWER_STAGE`), as `petition.ignored` is.
 
-    WAR/1: SPOKEN FACE TO FACE IT STANDS WHATEVER THE DICE SAY. The row's cell asks the challenged be where the challenger is, so this body runs at Failure
-    too: the Record is minted with that `force`, the mint earns `challenge.failed` (the room laughs), and refusing it costs nothing
-    (`challenge_declined_by`). Hearing it serves it (`served_at`); the ripening that reads it declined is one of the mint's own default stages
-    (`record_stages_default` x `record_stage_term` covers every swept `challenge_answer_ticks`). A SECOND CHALLENGE OF THE SAME PERSON BY THE
+    WAR/1: SPOKEN FACE TO FACE IT STANDS EVEN WHERE IT IS LAUGHED OFF. The row's cell asks the challenged be where the challenger is: the Record is minted all the
+    same, and refusing it costs nothing (`challenge_declined_by`). Hearing it serves it (`served_at`); the ripening that reads it declined is one of the mint's own
+    default stages (`record_stages_default` x `record_stage_term` covers every swept `challenge_answer_ticks`). A SECOND CHALLENGE OF THE SAME PERSON BY THE
     SAME CHALLENGER IS DECLINED while the first is open (`challenge_stands`).
 
     B28.38 (v14 D-23; c_feud BS-8): THE RECORD NAMES ITS GROUNDS -- `grounds` (`GROUNDS_KEY`), the challenger's deed-claim ids his dispute with the
@@ -548,7 +580,7 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     content = {key: _operand(a, src) for key, src in read_from.items()
                if key in RECORD_KIND_KEYS[CHALLENGE_KIND]}
     content.update({RECORD_CONTENT.get("addressee"): _operand(a, "subject"),
-                    STAKES_KEY: stakes, CHALLENGER_KEY: a.actor, FORCE_KEY: None if res is None else res.degree})
+                    STAKES_KEY: stakes, CHALLENGER_KEY: a.actor, FORCE_KEY: None})
     who = _operand(a, "subject")
     if challenge_stands(w, a.actor, who):
         return NO_CHANGE
@@ -556,14 +588,11 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     content[GROUNDS_KEY] = [] if p is None else list(dispute_grounds(
         p, _operand(a, "subject"), fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("scar_hold"),
         fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick), own=True))     # B51.08: faded, as the `dispute` stem that admits it reads it
-    band = DEGREE_LABEL[Degree.SUCCESS] if res is None else res.degree
-    content[LAUGHED_KEY] = None
-    if band == DEGREE_LABEL[Degree.FAILURE]:
-        content[LAUGHED_KEY] = _laughed_off(w, a, who)
-        if content[LAUGHED_KEY] is None:        # v19 DUELS: nothing the room can name, so it lands, barely
-            content[FORCE_KEY] = DEGREE_LABEL[Degree.PARTIAL]
-    failed, landed = VERB_TABLE["challenge"].emits_at(DEGREE_LABEL[Degree.FAILURE])[:2]
-    earns = VERB_TABLE["challenge"].emits_at(band)[0] if band != DEGREE_LABEL[Degree.FAILURE] else failed if content[LAUGHED_KEY] else landed
+    content[LAUGHED_KEY] = _laughed_off(w, a, who)      # v19 ROLLS: no die -- a call-out the room or the rank shields them from is laughed off
+    if content[LAUGHED_KEY]:
+        content[FORCE_KEY] = DEGREE_LABEL[Degree.FAILURE]
+    landed, failed = VERB_TABLE["challenge"].emits[:2]
+    earns = failed if content[LAUGHED_KEY] else landed
     return _mint_document(w, a, CHALLENGE_KIND, content, d.get("rung") or a.actor, earns=earns)
 
 
@@ -690,14 +719,14 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         return NO_CHANGE
     # v11 CR-35/CR-36: A ROW THAT FILLS A SEAT OR MINTS A RESOLUTION ABOUT ONE docks only a petition whose `terms` name an Office -- else
     # `_eff_determine` (through `petitioned_seat`) declines the matter forever, the wedge `_determinable`'s docstring promises never to dock.
-    if arrangement is not None and ARRANGEMENTS[arrangement]["disposes"] in PETITIONED_DISPOSALS and petition_seat(w, petition, ARRANGEMENTS[arrangement]["disposes"]) is None:
+    if arrangement is not None and ARRANGEMENTS[arrangement]["disposes"] in PETITIONED_DISPOSALS and petition_seat(w, petition) is None:
         return NO_CHANGE
     # B24p.24: THE OPENER'S ARRANGEMENT -- he arranges the sitting of the case he opens, `rig` a `rig_levels` member (a level outside it, or one that
     # is no number, is declined like a bad arrangement: the item would carry a rig no builder can read).
     if isinstance(rig, bool) or not isinstance(rig, (int, float)) or rig not in RIG_LEVELS:
         return NO_CHANGE
     items = docketed(w, matter)
-    if docket_holds(w, matter, petition) and any(case_file_held(w, i) for i in items):
+    if any(case_file_held(w, i) for i in items):
         return NO_CHANGE
     # v12 B25.09 (S2C §1): THE FILE CARRIES THE CHARGE -- the opener's own claim about the party, the `Said` the row's named `charge` conjunct copied out of his ledger at CHOOSE (v17 CRT-1: or, where that is a wrong no row lists, the listed one he holds, below)
     # (`d["said"]`, as a dict; `None` for a hand-built act that carried none), beside the matter and the arrangement the act named (`None` for a computed case).
@@ -741,7 +770,7 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
 
     def perform() -> None:
         made.apply()
-        for dead in items:            # a restart: the matter's items whose file is gone (and his own waiting request, `docket_holds`) leave the docket, as a determination takes a matter off it
+        for dead in items:            # a restart: the matter's items whose file is gone leave the docket, as a determination takes a matter off it
             dead["matter"] = None
         if citation is None:          # no court to sit: the file alone, with its reason, and nothing on the docket
             return
@@ -818,10 +847,8 @@ def _filed_stages(w: "World", a: "Act", f, band) -> list:
 
 
 def _dock(w: "World", matter, row, petition, slot_of) -> None:
-    """PUT A PETITION'S MATTER ON THE DOCKET: in the open slot `slot_of()` names, read once his own waiting request has left it, whose sitting's arranger keeps its forum (as `open_case`'s filling does), or dateless where there is none. `carry`'s write and MATTER's
+    """PUT A PETITION'S MATTER ON THE DOCKET: in the open slot `slot_of()` names, whose sitting's arranger keeps its forum (as `open_case`'s filling does), or dateless where there is none. `carry`'s write and MATTER's
     `dock_petitions`'."""
-    for waiting in docketed(w, matter):      # his own waiting request, which gives way to a charge (`docket_holds`)
-        waiting["matter"] = None
     slot = slot_of()
     if slot is None:
         w.docket.append(_docket_item(matter, row, petition))
@@ -868,7 +895,7 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     append itself rides on that receipt, as `open_case`'s rides on its case file -- the docket is a
     SEQUENCE the gate has no `get()` for, and a refused write would NOT put it back (the gate restores
     Tenures only). So every decline comes FIRST, before anything is built: a subject that is not a
-    petition `Record`; a petition with no `terms` to docket; a matter the docket already HOLDS (`docket_holds`)
+    petition `Record`; a petition with no `terms` to docket; a matter the docket already HOLDS (`docketed`)
     (`docketed`, the one owner -- `open_case`'s decline); and stages that would read the same after
     as before (the only way the named subject could fail to move).
 
@@ -887,9 +914,9 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if rec is None or rec.kind != "petition" or new_items_malformed(a):      # B27.01 (PRES §4.5 (b)): a malformed `new_items` is declined like the other payload keys
         return NO_CHANGE
     # What the petition is ABOUT, by `person_q.ABOUT_KEYS`' key for its kind.
-    # B50.02 (B50.01 (5.3)): `carried_matter`, the one reader (the draw's room term asks it too): the petition's `terms`, or -- where the room's row makes a disposal off them (a seat filled, a count minted) -- its maker.
+    # `carried_matter`, the one reader (the draw's room term asks it too): the petition's `terms`, or nothing where they need Parliament's leave.
     matter = carried_matter(w, pid)
-    if matter is None or docket_holds(w, matter, pid):
+    if matter is None or docketed(w, matter):
         return NO_CHANGE
     # B28.04: THE ROOM IT IS CARRIED TO, named before anything is written; none up the addressee's chain (v17 COURTS/1, `petition_venue`) declines the carriage (`carry.refused`, no room).
     room = petition_venue(w, a.actor, pid)
@@ -1042,8 +1069,6 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     sat = res.result.get("proceeding") if res is not None and isinstance(res.result, dict) else None
     if isinstance(sat, Outcome) and sat.voided:
         return _voided(w, a, party)                   # B27.12 (VERD edit 3): a sitting whose bearing side has nothing left standing could not lawfully decide, at WHATEVER band the draw fell: no disposal, no failure counted
-    if seat is not None and not hears_count(w, seat, party):
-        return NO_CHANGE                              # v18 COUNCIL/2: a seat over no council of the land neither grants the count nor dismisses it
     if isinstance(a.payload, dict) and a.payload.get(BROUGHT_KEY) and not spoken_to(w, party):
         return NO_CHANGE                              # ED-SC-0105: only the brought case lets this judge rule a fellow officer, and it has not been spoken to
     if isinstance(sat, Outcome) and (bench := adjourned_by(sat.beats)) is not None:
@@ -1092,7 +1117,8 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     # v19 SENTENCE (D3): A SENTENCE OF CUSTODY ON A MAN THE JUDGE IS NOT WITH HOLDS NOBODY -- he is WANTED: the judge draws up a warrant naming him, issued through his seat, which an officer may act on
     # (`arrest`). Present is `with`'s reading (one place).
     if kind == DETAIN_KIND and not restrained(w, party, DETAIN_KIND) and not in_the_same_town(w, party, a.actor):      # one already held is held on [ASSUMPTION: a second custody beside the first]
-        made = _mint_document(w, a, "dispensation", {"terms": party, "to": None, "at": None, FORCE_KEY: degree, WARRANT_MARK["dispensation"]: True},
+        town = last_known(w, a.actor, party)
+        made = _mint_document(w, a, "dispensation", {"terms": party, "to": [officer] if (officer := _officer_for(w, a.actor, seat, party, town)) is not None else None, "at": town, FORCE_KEY: degree, WARRANT_MARK["dispensation"]: True},
                               _seat_rung(w, a))
         if not made.subjects:
             return NO_CHANGE
@@ -1360,17 +1386,20 @@ def _eff_interview(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
 
 
 def _founded_confession(w: "World", prisoner: str, case: str) -> bool:
-    """S-R04.c3.05 (H-310) -- DOES THE PRISONER HOLD, IN HIS OWN LEDGER, A CLAIM OF THE DEED HE IS CHARGED WITH? A confession reads the confessor's OWN claim of his deed: the charge the file carries (the `Said` the
-    opener copied out of his ledger, `charge`; B25.09) names a deed of the accused (`(prisoner, <deed kind>)`), and the confession is founded only where the prisoner's own ledger holds a claim of that deed about
-    himself, as the doer of it (`person_q.attributed_deeds` over his own ledger: the one reading of whose deed a claim is). A file whose charge names no deed (a hand-built file with none, a petition's charge, a
-    kind that is no deed) is founded as it was, so nothing that carried no charge changes. Without his claim the interrogation draws and writes nothing: no confession of a deed he did not do, and none he
-    does not remember. [ASSUMPTION; medium; Jordan to correct; revert: return True, and a confession is graded by the dice alone, H-310's measure]"""
+    """S-R04.c3.05 (H-310) -- DID THE PRISONER DO THE DEED HE IS CHARGED WITH, BY HIS OWN LEDGER? A confession reads the confessor's OWN claim of his own act (`Claim.doer`, stamped on what he did and on nothing he
+    saw or was told): the charge the file carries (the `Said` the opener copied out of his ledger, `charge`; B25.09) names a deed (`<deed kind>`, its value), and the confession is founded only where the prisoner
+    holds that deed as his own doing -- about the man the charge names, where it names another. ARREST: a deed he merely heard of, or saw another do, is confessed by nobody, and a charge about a third person is
+    asked the same as one about himself. A file whose charge names no deed (a hand-built file with none, a petition's charge, a kind that is no deed) is founded as it was. Without his claim the interrogation
+    draws and writes nothing. [ASSUMPTION; medium; Jordan to correct; revert: return True, and a confession is graded by the dice alone, H-310's measure]"""
     rec = w.records.get(case)
     charge = rec.subject_matter.get("charge") if rec is not None and isinstance(rec.subject_matter, dict) else None
     p = w.persons.get(prisoner)
-    if p is None or not isinstance(charge, dict) or charge.get("subject") != prisoner or charge.get("predicate") not in DEED_KINDS:
+    if p is None or not isinstance(charge, dict) or charge.get("predicate") not in DEED_KINDS:
         return True
-    return any(c.predicate == charge["predicate"] and c.value == charge.get("value") for c in attributed_deeds(p.ledger, prisoner))
+    whom = charge.get("subject")
+    # their own doing: a claim stamped with them as doer, or one they hold first hand that names them as the doer though another acted (an arrest they resisted, a blow they struck back)
+    theirs = [c for c in p.ledger if c.doer == prisoner] + [c for c in attributed_deeds(p.ledger, prisoner) if c.doer is None and c.firsthand]
+    return any(c.predicate == charge["predicate"] and c.value == charge.get("value") and whom in (prisoner, c.subject) for c in theirs)
 
 
 @effect_for("argue")
@@ -1572,7 +1601,9 @@ def _eff_petition(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
             held = listed_wrong([c for c in filer.ledger if c.predicate not in unseen], content.get("terms"))
         if held is not None:
             content = {**content, ACCOUNT_SAID_KEY: held[0]._replace(chain=tuple(held[0].chain) + (a.actor,))._asdict()}
-        cause, wanted = petition_asks(w, content.get("terms"), to, filer, carried=held is not None)
+        below = w.records.get((a.payload or {}).get("plea"))      # v19 PLEA: a paper sent up keeps the cause of the one below it
+        asker = filer if below is None else w.persons.get(asker_of(w, below.id), filer)      # and is asked on behalf of whoever first asked
+        cause, wanted = petition_asks(w, content.get("terms"), to, asker, carried=held is not None, sent=None if below is None else (below.subject_matter or {}).get("cause"))
         content = {**content, **({"cause": cause} if cause else {}), **({"asks": list(wanted)} if wanted else {})}
     return _mint_document(w, a, "petition", content, _operand(a, "from"), earns=VERB_TABLE[a.verb].emits[0])
 
@@ -1828,7 +1859,7 @@ def _held_warrant_names(w: "World", actor: str, rid: str) -> bool:
 # then Rung), read off the table so neither kind is spelt here. B26.11: the row is band-keyed (`give`'s shape, B28.02), and
 # the Overwhelming band is the one whose taking names the holder's other papers (`_eff_seize`).
 _SEIZE_TAKES, _SEIZE_CLEAN = DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.OVERWHELMING]
-_SEIZED_RECORD, _SEIZED_RUNG = VERB_TABLE["seize"].emits_at(_SEIZE_TAKES)
+_SEIZED_RECORD, _SEIZED_RUNG = VERB_TABLE["seize"].emits_at(_SEIZE_TAKES)[:2]
 
 
 def _take_hold(w: "World", a: "Act", obj: str, held: Optional[Tenure], earns: str,
@@ -1906,8 +1937,8 @@ def _eff_seize(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
 def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
     """v9 IN-13 (#453 §10.4 step 8), `seize`'S RUNG HALF: the actor opens a `hold` on an OCCUPIED
-    SETTLEMENT, and whatever `hold` it already carries closes -- one town changing hands without its
-    territory (#453 §9.1: a hold on the settlement itself shadows a territory hold in
+    SETTLEMENT, and whatever `hold` it already carries closes -- the town's one hold, written on its land where the two are one place (`world_q.hold_rung`)
+    (#453 §9.1: a hold on the settlement itself shadows a territory hold in
     `holder_faction_of`'s walk). The ROW is keyed as IN-12 step 6; the halves split HERE, on
     what the subject is (a Record, or not), and share the gate's `seizure` basis for the closure and
     `T-m` for the opening.
@@ -1943,7 +1974,7 @@ def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
     one on a hearth), but at the effect it licenses on OCCUPATION, not on the warrant. No computed source
     of such a warrant has been measured -- a named residue, not a wiring gap in this effect."""
     mine = occupying_faction(w, a.via, rid, unheld=True)
-    if mine is None:
+    if mine is None or not may_take_in_person(w, a.via, a.actor, rid):
         return NO_CHANGE
     # The title written is the ACTOR'S OWN hold, and a hold coheres under the faction its holder is
     # committed to (`faction_holding`; `None` for no commit or two): an actor not committed to the seat's
@@ -1951,11 +1982,13 @@ def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
     # revert: drop the decline].
     if faction_holding(w, a.actor) != mine:
         return NO_CHANGE
-    held = hold_force(w, rid)
+    land = hold_rung(w, rid)          # a town is taken with its land, on the one hold the place has
+    held = hold_force(w, land)
     if held is not None and (held.subject == a.actor
-                             or not may_seize(w, a.actor, a.via, held.subject, rid)):
+                             or not may_seize(w, a.actor, a.via, held.subject, land)):
         return NO_CHANGE
-    return _take_hold(w, a, rid, held, _SEIZED_RUNG, seats=seats_on(w, rid, holder_faction_of(w, rid)))
+    seats = tuple(x for r in dict.fromkeys((land, rid)) for x in seats_on(w, r, holder_faction_of(w, land)))          # the town's seats and the land's
+    return _take_hold(w, a, land, held, _SEIZED_RUNG, seats=seats)
 
 
 # B23.04: the kind a resisted seizure earns, `seize_place`'s Partial band read off its row (never spelt here).
@@ -1972,7 +2005,7 @@ def _eff_seize_place(w: "World", a: "Act", res: "Resolution | None" = None) -> C
     rid = _operand(a, "subject")
     if res is None or res.degree != DEGREE_LABEL[Degree.PARTIAL]:
         return _seize_rung(w, a, rid)
-    if place_seizable_by(w, a.via, rid) is None:
+    if place_seizable_by(w, a.via, rid) is None or not may_take_in_person(w, a.via, a.actor, rid):
         return NO_CHANGE
     falls = [(s, n) for s in garrison_sites(w, rid) if (n := _fall(w, s, res)) > 0]
     if not falls:
@@ -1989,7 +2022,7 @@ _SURRENDERED = VERB_TABLE["surrender"].emits[0]
 
 @effect_for("surrender")
 def _eff_surrender(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v11 CP-T04-07 (B10-12; AM-C-12 REPAIR): THE HOLDER YIELDS A THREATENED SETTLEMENT ON TERMS. A `hold` on the place OPENS
+    """v11 CP-T04-07 (B10-12; AM-C-12 REPAIR): THE HOLDER YIELDS A THREATENED SETTLEMENT ON TERMS, or (v19) one another power has demanded of them. A `hold` on the place OPENS
     to the person who pressed the siege, and the yielding seat's live `hold` on it, if any, CLOSES, in ONE write
     (`_take_hold`, `seize`'s pair, `to` naming the receiver). Nobody is fought: no body, no stance and no leg is written, and
     `holder_faction_of(subject)` is afterwards the receiver's faction, so a pending march resolves `Unopposed` by
@@ -2014,19 +2047,21 @@ def _eff_surrender(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         return NO_CHANGE
     holder = holder_faction_of(w, rid)
     threat = siege_pressed_by(w, rid)
-    if holder is None or threat is None:
+    asked = world_q.demands_on(w, w.persons[a.actor]).get(rid)      # v19 WAR AND PEACE: or a power that has demanded it; a siege comes first
+    if holder is None or (threat is None and asked is None):
         return NO_CHANGE
-    receiver = threat.actor
+    receiver = threat.actor if threat is not None else asked
     rfac = faction_holding(w, receiver)
     if receiver not in w.persons or rfac is None or rfac == holder or receiver == a.actor:
         return NO_CHANGE
-    if not may_cede(w, a.actor, a.via, rid, to=receiver, holder_faction=holder):
+    land = hold_rung(w, rid)
+    if not may_cede(w, a.actor, a.via, land, to=receiver, holder_faction=holder):
         return NO_CHANGE
-    held = hold_force(w, rid)
+    held = hold_force(w, land)
     if held is not None and held.subject != a.actor and not may_cede(
-            w, a.actor, a.via, rid, yielder=held.subject, holder_faction=holder):
+            w, a.actor, a.via, land, yielder=held.subject, holder_faction=holder):
         return NO_CHANGE
-    return _take_hold(w, a, rid, held, _SURRENDERED, to=receiver)
+    return _take_hold(w, a, land, held, _SURRENDERED, to=receiver)
 
 
 @effect_for("arrest")
@@ -2198,14 +2233,13 @@ def _mint_utterance(w: "World", actor: str, pid: str, mood: str, subject: str, p
 
 @effect_for("construe")
 def _eff_construe(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v12 B25.16 (S2B §2): A READING OF AN ORDER, DRAWN. Writes `(Proposition, exists)` at Overwhelming, Success and Partial (the fold calls no effect at Failure,
-    whose `writes_at` is empty). Typed in: the act's `subject`, a writ (`Record.dispensation`). The construer attempts a `HOLDS` reading of the writ's terms' subject
-    and predicate with his own held value; the draw decided that it takes; THE WRIT IS UNCHANGED (H-36: what refracts is the premise, minted per receiver, never the
-    emission). Steps 1-2 are `world_q.construal`'s, the one owner, which the row's `reads_otherwise` conjunct asked before the draw: here it is asked again of the
+    """v12 B25.16 (S2B §2): A READING OF AN ORDER, made once chosen. Writes `(Proposition, exists)`. Typed in: the act's `subject`, a writ (`Record.dispensation`). The construer attempts a `HOLDS` reading of the writ's terms' subject
+    and predicate with his own held value; it takes; THE WRIT IS UNCHANGED (H-36: what refracts is the premise, minted per receiver, never the
+    emission). Steps 1-2 are `world_q.construal`'s, the one owner, which the row's `reads_otherwise` conjunct asked first: here it is asked again of the
     fold's world, and where the terms name no Proposition or his value is now theirs the act is declined (`NO_CHANGE` -> `construal.impossible`). Step 3: the reading
     is minted through `_mint_utterance`, the one mint of a Proposition and its maker's `hold` (`_eff_utter`'s and `_eff_declare`'s; S2B's `_mint_proposition` would
     be a second owner), as `prop:<act id>` in `HOLDS_MOOD`; an id already minted is declined (immutable, §14). Out: `Change` naming the Proposition, whose receipt
-    earns the band's kinds. [ASSUMPTION; medium; Jordan to correct; revert: delete this effect and the row's banded `writes:`.]"""
+    earns the row's kind. [ASSUMPTION; medium; Jordan to correct; revert: delete this effect and the row's `writes:`.]"""
     read = construal(w, a.actor, _operand(a, "subject"))
     pid = f"prop:{a.id}"
     if read is None or pid in w.propositions:
@@ -2225,31 +2259,32 @@ def _holds_commit(w: "World", actor: str, prop_id: str) -> bool:
     return person is not None and any(t.kind == "commit" and t.object == prop_id and t.live for t in person.tenures)
 
 
-def _holds_peace(w: "World", actor: str, war: str) -> bool:
-    """Has `actor`, addressed to him, a peace on the war `war` -- the paper in his hand, or a letter whose text he holds? (BONDS/4, v17.)"""
+def _peace_held(w: "World", actor: str, war: str) -> Optional[str]:
+    """The peace on the war `war` that `actor`, addressed to him, holds -- the paper in his hand, or a letter whose text he holds -- or `None` (BONDS/4, v17)."""
     person = w.persons.get(actor)
-    if person is not None and war in peace_letters(person):
-        return True
-    for t in (person.tenures if person is not None else ()):
+    if person is None:
+        return None
+    if (letter := peace_letters(person).get(war)) is not None:
+        return letter
+    for t in person.tenures:
         rec = w.records.get(t.object) if t.kind == "hold" and t.live else None
         said = rec.subject_matter if rec is not None and rec.kind == "dispensation" else None
         if (isinstance(said, dict) and said.get(FORM_KEY) in PEACE_FORMS and said.get("terms") == war
                 and addressed_to(said, actor)):
-            return True
-    return False
+            return t.object
+    return None
 
 
-def _commit_edge(w: "World", actor: str, prop_id: str, act_id: str, degree: Optional[str] = None) -> Tenure:
+def _commit_edge(w: "World", actor: str, prop_id: str, act_id: str) -> Tenure:
     """THE `commit` EDGE an act opens, salted on the object and the act (`_eff_commit`'s docstring says why): the one construction `_eff_commit` and
     `_eff_declare` (the declarer's own commit, so a war is never 'of one') share. ⚠ `"commit"` IS A LITERAL HERE: the opener walk
-    (`data/verbs.py::_derive_openers_from_effects`) reads the kind off it through every helper a registered effect calls. B28.08: `degree` is the band the word was given at
-    (`Tenure.degree`, read by `world_q.commit_weight`); `None` for a commit no draw gave (`declare`'s, `conspire`'s: an edge written with the act that mints its Proposition, or a plot's own)."""
-    return Tenure(H(w.world_seed, w.tick, actor, f"commit:{prop_id}:{act_id}"), actor, prop_id, "commit", since=w.tick, degree=degree)
+    (`data/verbs.py::_derive_openers_from_effects`) reads the kind off it through every helper a registered effect calls."""
+    return Tenure(H(w.world_seed, w.tick, actor, f"commit:{prop_id}:{act_id}"), actor, prop_id, "commit", since=w.tick)
 
 
 def _paper_unanswered(w: "World", actor: str, terms: str, words: list) -> bool:
     """IS THERE A COVENANT IN `actor`'S OWN HAND, OR READ BY POST, ADDRESSED TO HIM, ON `terms`, THAT NONE OF HIS `words` ANSWERS (each older than the paper)? v19 AGREEMENTS: a renewed word counts,
-    on a house's creed too, which `world_q.covenant_asks` leaves out; a war is `_holds_peace`'s."""
+    on a house's creed too, which `world_q.covenant_asks` leaves out; a war is `_peace_held`'s."""
     if w.propositions[terms].mood == WAR_MOOD:
         return False
     p = w.persons[actor]
@@ -2278,19 +2313,35 @@ def _eff_declare(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     [ASSUMPTION; medium; Jordan to correct; revert: delete the row and this effect, `at_war` back to B21's `may_wage` conjunct alone.]"""
     target = _operand(a, "subject")
     own = seat_faction(w, a.via)
-    pid = f"prop:{a.id}"
-    if (own is None or target == own or target not in FACTION_BY_PROP or target not in w.propositions or pid in w.propositions
+    if (own is None or target == own or target not in FACTION_BY_PROP or target not in w.propositions
             or faction_q.at_war(w, own, target) or war_called(w, a.actor, own, target)
             or not faction_q.members(w, target) or not may_declare(w, a.actor, own)):
         return NO_CHANGE
+    stage = world_q.war_stage(w, w.persons[a.actor], own, target)
+    if stage not in (world_q.WAR_ASK, world_q.WAR_OPEN):
+        return NO_CHANGE
+    war, asked = VERB_TABLE[a.verb].emits
+    aim, why = world_q.war_ground(w, w.persons[a.actor], own, target)
+    if stage == world_q.WAR_ASK:      # v19 WAR AND PEACE: they say what they want of the other power, before everyone, and wait
+        did = f"demand:{a.id}"
+        demand, kept = _mint_utterance(w, a.actor, did, world_q.DEMAND_MOOD, own, why, aim)
+
+        def ask() -> None:
+            w.propositions[did] = demand
+            w.add_tenure(kept)
+        return Change((Subject.entity("propositions", did, earns=asked),), ask)
+    pid = f"prop:{a.id}"
+    if pid in w.propositions:
+        return NO_CHANGE
     prop, held = _mint_utterance(w, a.actor, pid, WAR_MOOD, own, "", target)
+    prop = replace(prop, scope=aim)      # what the war is for
     edge = _commit_edge(w, a.actor, pid, a.id)
 
     def perform() -> None:
         w.propositions[pid] = prop
         w.add_tenure(held)
         w.add_tenure(edge)
-    return Change((Subject.entity("propositions", pid), Subject.edge(edge)), perform)
+    return Change((Subject.entity("propositions", pid, earns=war), Subject.edge(edge, war)), perform)
 
 
 #: The two kinds `conspire` earns, each by the subject that makes it (`Subject(earns=)`): the plot laid (the first act) and a man joined to it. The row declares both on every
@@ -2387,27 +2438,28 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     B21b.11: `_commit_edge` is the one construction of THIS row's edge, `"commit"` a literal inside it, so `_eff_declare` shares it and the walk still reads
     `commit`'s openers (`declare` joins them).
 
-    B28.08 (S1-D §4): THE WORD IS DRAWN AND ITS BAND IS ITS STRENGTH. The act is a `graded_tasks` row, so its band arrives on `res` (a lost draw folds to `commitment.failed`
-    before this effect, `loop/resolve.py::_fold`, and opens no edge); the edge carries it as `Tenure.degree` (`determine`'s `_disposal` fills the same field), which
-    `queries/world_q.py::commit_weight` reads through `Fixtures.degree_weight`. An act with no band (the arm `off`, a fold by hand) opens an edge with `degree` `None`, which weighs 1.0
-    (the edge as before B28.08). The `"commit"` literal stays in `_commit_edge`, for the opener walk."""
+    v19 ROLLS: THE WORD IS NOT DRAWN and has no strength: it is given or it is not. How far he leans against the Proposition weighs in whether he chooses to give it
+    (`decision/choose.py::score_terms`). The `"commit"` literal stays in `_commit_edge`, for the opener walk."""
     prop_id = _operand(a, "subject")
     older = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.object == prop_id and t.live]
     # BONDS/4 (v17, change 17): HIS ANSWER TO A PEACE IN HIS HAND IS TO STOP, NOT TO JOIN. His own live commits to that war close and none opens (`at_war` reads any live
     # one as waging it). The maker's stay his to release: the gate admits only the owner's closure (`T-m`). Holding none, there is nothing to give up.
-    if w.propositions[prop_id].mood == WAR_MOOD and _holds_peace(w, a.actor, prop_id):
+    if w.propositions[prop_id].mood == WAR_MOOD and (paper := _peace_held(w, a.actor, prop_id)) is not None:
+        war = w.propositions[prop_id]
+        maker = world_q.issuer_of(w, paper)
+        ends = any(world_q.speaks_for(w, a.actor, x) and world_q.speaks_for(w, maker, y) for x, y in ((war.subject, war.value), (war.value, war.subject)))      # v19 WAR AND PEACE: the two sides' own heads
+
         def give_up() -> None:
             for t in older:
                 t.until = w.tick
-        return Change(tuple(Subject.edge(t, "peace.accepted") for t in older), give_up)
+            if ends:
+                w.records[paper].stages = [*w.records[paper].stages, (w.tick, ACCEPTED_STAGE, prop_id, a.id)]
+        return Change((*(Subject.edge(t, "peace.accepted") for t in older), *((Subject.entity("records", paper, earns="peace.accepted", fields=("stages",)),) if ends else ())), give_up)
     if refused_this_season(w, a.actor, prop_id):      # v19 DECLINE: no yes to what he has just said no to (`commitment.refused`)
         return NO_CHANGE
     if older and not (covenant_asks(w, a.actor, prop_id) or _paper_unanswered(w, a.actor, prop_id, older)):     # BONDS/2: a second live word to one thing changes nothing (`commitment.refused`)
         return NO_CHANGE
-    # A MEMBERSHIP RENEWED IS NOT RE-GRADED (v19 AGREEMENTS): a word given again on a house's creed keeps the band of the word it replaces, so renewing moves neither who heads the house
-    # (`world_q.head` takes the last graded word) nor the member's weight in it.
-    renewed = older and is_faction_proposition(prop_id, w.propositions[prop_id])
-    nt = _commit_edge(w, a.actor, prop_id, a.id, older[-1].degree if renewed else None if res is None else res.degree)
+    nt = _commit_edge(w, a.actor, prop_id, a.id)
 
     # HIS WORD GIVEN AGAIN, TO A COVENANT DRAFTED SINCE HE LAST GAVE IT (`world_q.covenant_asks`; the older word is no answer to it): the new edge takes the older one's place in one
     # write, so he holds one live word and has broken none. [ASSUMPTION; medium; Jordan to correct; revert: `if older: return NO_CHANGE`.]

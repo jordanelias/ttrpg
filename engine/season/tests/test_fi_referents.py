@@ -28,6 +28,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..queries.person_q import holders_named, known_persons, vacant_named
 from ..state.carriers import Act, Claim
+from ._gov_fixtures import sees_whom_they_know
 
 KING = "p_npc_020"
 SEAT = "off_archbishops_rep"        # the King may fill it (`may_fill` through `off_king`)
@@ -225,7 +226,8 @@ def test_a_witnessed_release_of_another_commitment_does_not_end_the_seat_hold():
 @pytest.fixture(scope="module")
 def known_hearers():
     """The shipped realm and a person who forms a `tell` on somebody he knows, with that somebody."""
-    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("telling_hearers", "known"))     # B49.04 ships `seen_since_move`; `known` is the control
+    w = build_realm(0)
+    sees_whom_they_know(w)
     for pid, p in sorted(w.persons.items()):
         for c in _candidates(w, pid):
             if c[0] == "tell" and dict(c[2]).get("to") in known_persons(p.ledger, pid):
@@ -233,13 +235,11 @@ def known_hearers():
     raise AssertionError("no person forms a tell at build")
 
 
-def test_telling_hearers_seen_since_move(known_hearers):
-    """`08_FI_02` edit 5: under `seen_since_move` a teller offers the telling only to those he holds a firsthand sighting of since his own
-    newest movement; the shipped `known` offers it to everyone he knows (control)."""
+def test_a_telling_is_offered_only_to_those_seen_since_the_teller_last_moved(known_hearers):
+    """A teller offers a telling only to those they hold a firsthand sighting of since their own newest movement; a sighting from before it does not count."""
     teller, hearer = known_hearers
-    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("telling_hearers", "seen_since_move"))
+    w = build_realm(0)
     tells = lambda: {dict(c[2]).get("to") for c in _candidates(w, teller) if c[0] == "tell"}
-    assert hearer in {dict(c[2]).get("to") for c in _candidates(build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("telling_hearers", "known")), teller) if c[0] == "tell"}      # the control forms it
     assert hearer not in tells()                                                                                   # no sighting
     led = w.persons[teller].ledger
     led.append(Claim("c_saw", teller, hearer, SEEN_PREDICATE, Seen(stratum="speech", who=hearer), 0, "firsthand", 100, "own", 0))

@@ -48,7 +48,7 @@ from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, TOWN_NEWS_KINDS, UNANNOUNCED_KINDS, TAKEN_KINDS, BESIEGED_KINDS, CAPTIVE_KINDS, DETAIN_KIND, PLACE_NEWS_KINDS, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
-from .data.verbs import MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
+from .data.verbs import GRANT_KIND, MOTION_FAILED_KIND, VOTE_FOR_KIND, VOTE_KINDS, ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry, edge_named
@@ -119,7 +119,7 @@ def deposit_holder_on(w: "World") -> bool:
 
 def hold_holder_news(w: "World", e: "Event", late: bool = False) -> tuple:
     """B38.05 (`20_NARRATIVE_C` edit 2), THE `hold` BRANCH'S OTHER HALF: `((object, holder), ...)`, one per Office or Rung that a `hold` Tenure named in `e.changes` is on, in
-    change order -- WHO HOLDS IT AFTER THE EVENT (`world_q.hold_force` for a seat; for a rung `world_q.governing_hold`, the nearest held rung at or above it, the meaning `seed_held_by` seeds; a rung BELOW a changed one is not touched here), or `None` where the hold closed and nobody holds it now. `claim_subjects` reads such a
+    change order -- WHO HOLDS IT AFTER THE EVENT (`world_q.hold_force` for a seat; for a rung `world_q.governing_hold`, the nearest held rung at or above it, the meaning `seed_held_by` seeds; a rung BELOW a changed one is not touched here, save the town of a changed land), or `None` where the hold closed and nobody holds it now. `claim_subjects` reads such a
     change as its two ends (`_public_edge_ends`: the holder and the thing held); this is the one claim those two do not say, that THE HOLDER OF THE THING IS THIS MAN, which a witness
     deposits beside them as `(object, "held_by", holder)` (`loop/witness.py`), the shape `seed_held_by` seeds and `person_q.believed_holder` reads. A death is not read here: it names the seat
     and not the edge (`Subject.seat`), so no belief is corrected on it (A-33). A STATED LIMIT: `w.tenures` is read at the end of the Event's day (`loop/witness.py::keep_holders`), so two Events of one day that change one seat both deposit the holder as the day leaves it, as `witness.py` says of a Record's custody. `()` for an Event that opens or closes no `hold` on a seat or a rung (a Record's custody is no holder of a place)."""
@@ -143,6 +143,9 @@ def hold_holder_news(w: "World", e: "Event", late: bool = False) -> tuple:
         if t.object in w.offices or (rung is not None and rung.kind != "person"):
             h = world_q.hold_force(w, t.object) if t.object in w.offices else world_q.governing_hold(w, t.object)   # a rung's belief is its GOVERNING holder, as `seed_held_by` seeds it
             news[t.object] = None if h is None else h.subject
+    for place, holder in tuple(news.items()):          # ED-SE-0112: a town and its land are one hold, so news of the land is news of the town
+        if place in w.rungs and (town := world_q.march_place(w, place)) != place:
+            news.setdefault(town, holder)
     return tuple(news.items())
 
 
@@ -171,7 +174,7 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
     # act-caused Event anchors on its ACTOR, a MATTER write on the THING WRITTEN, and a reader does not
     # have to infer which it received from whether the id happens to name a person.
     if e.kind in VOTE_KINDS:      # v19 MOTION: a side's Event is about everyone who took that side, read off the motion's own Date
-        side = "for" if e.kind == VOTE_FOR_KIND else "against"
+        side = "for" if e.kind in (VOTE_FOR_KIND, GRANT_KIND) else "against"
         return [x for c in e.changes for x, s in w.dates.get(c.subject, {}).get("votes", {}).items() if s == side]
     if anchor is None:
         anchor = anchor_of(w, e)
@@ -826,12 +829,12 @@ def _ch_reach(w: "World", e, pid) -> bool:
     return enemy is not None and _within(w, reach, enemy[1], here)
 
 
-WAR_DECLARED = "war.declared"           # `declare`'s kind
+WAR_DECLARED, DEMAND_MADE = "war.declared", "demand.made"      # `declare`'s kinds: the war, and the asking before it (v19 WAR AND PEACE)
 
 
 def declared_on(w: "World", e) -> Optional[tuple]:
-    """NEWS (v19): `(head, place)` of the power a `war.declared` Event declares on -- who holds its head seat and where they are, or the seat's rung -- or `None` for any other Event, or a power with no head seat."""
-    if e.kind != WAR_DECLARED:
+    """NEWS (v19): `(head, place)` of the power a `war.declared` Event declares on, or a `demand.made` is made of -- who holds its head seat and where they are, or the seat's rung -- or `None` for any other Event, or a power with no head seat."""
+    if e.kind not in (WAR_DECLARED, DEMAND_MADE):
         return None
     act = causing_act(w, e)
     pay = getattr(act, "payload", None)
@@ -951,8 +954,13 @@ def told_of(w: "World", e) -> frozenset:
         if e.kind in BESIEGED_KINDS and side is not None and world_q.holder_faction_of(w, place) == side:
             return frozenset()      # sitting down before their own town, to have it back from whoever stands in it, takes nothing
         out = _lords_of(w, place, e.emitted_at, act.actor, side)
+    elif e.kind in world_q.GOODS_LOST_KINDS:      # v19 TRANSFER: the sender hears, wherever they are, that their goods did not arrive
+        act = causing_act(w, e)
+        out = {act.actor} if act is not None else set()
     elif e.kind in VOTE_KINDS:      # v19 MOTION: each vote is told to the one it was against, wherever they are
-        out = {causing_act(w, e).payload.get("subject")}
+        act = causing_act(w, e)
+        about, did = act.payload.get("subject"), act.payload.get(world_q.MOTION_KEY)
+        out = {about if about in w.persons else w.dates[did]["caller"]}      # v19 PARLIAMENT: on leave about land, to whoever asked it
     else:
         return frozenset()
     return frozenset(p for p in out if p in w.persons and not w.persons[p].is_cohort)
@@ -971,6 +979,8 @@ def _within(w: "World", reach: str, at: str, here: str) -> bool:
         return here == at
     chain = ancestry(w, at)
     rung = next((r for r in chain if getattr(w.rungs.get(r), "kind", None) == reach), None)
+    if reach == "province":
+        rung = world_q.enclosing_province(w, at)          # a land no province lies over is its own
     if rung is None:
         at_kind = getattr(w.rungs.get(at), "kind", None)
         if at_kind in RUNG_KINDS and RUNG_KINDS.index(reach) > RUNG_KINDS.index(at_kind):

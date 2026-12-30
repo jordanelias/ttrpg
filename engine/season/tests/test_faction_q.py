@@ -29,9 +29,10 @@ What each block proves, and the control that stops it passing vacuously:
      `hold` ends the war with his commit live, an unseated member's or a treasurer's commit keeps none alive, and a
      second holder's commit does.
 """
+from engine.season.tests._seat_at_success import war_at_will  # noqa: F401  (v19 WAR AND PEACE: the war is the question here, not the road to it)
 from engine.season.boot.realm import build_realm
 from engine.season.loop.driver import SeasonDriver, mint_token
-from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
+from engine.season.data.geography import area_of
 from engine.season.data.matrix import WriteClass
 from engine.season.queries import faction_q, world_q
 from engine.season.state.carriers import Act, Tenure
@@ -123,9 +124,8 @@ def test_a_graded_pledge_does_not_unseat_the_head():
 # ---------------------------------------------------------------------------------------------
 
 def _resolve_one(w, d, act):
-    with commits_at():                                   # B28.08: `commit` is drawn; a planted commit is plumbing here, so it folds at Success
-        out = d.resolve(mint_token(w, WriteClass.ACTS), [act],
-                        contest_max_depth=w.fixtures.get("contest_max_depth"))
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [act],
+                    contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)      # B21b.11: `at_war` reads the Proposition's creating Event (`first_event_naming`), so the fold's Events are logged as `SeasonDriver.season` logs them
     return [e.kind for e in out]
 
@@ -138,7 +138,7 @@ def _wagers(w, fac):
                          and gate.seat_faction(w, t.object) == fac for t in p.tenures))
 
 
-def test_at_war_through_the_real_fold_utter_then_commit_then_release():
+def test_at_war_through_the_real_fold_utter_then_commit_then_release(war_at_will):
     """B21.58 (A-20): a war lives in the seats that wage it. The declarer is the King (WAR/1: the holder of the faction's head
     seat; the Captain of the Guard, who wages and heads nothing, is refused), so releasing his seats' `hold`s leaves his `commit` live and the war dead."""
     w = build_realm(0)
@@ -295,7 +295,7 @@ def test_faction_weight_at_unit_territory_weights_is_the_unweighted_sum(monkeypa
     lives = world_q.residence_of(w)
     crown = world_q.members(w, "fac_valorsmark")
     terr = world_q.enclosing_territory(w, lives[crown[0]])
-    tid = rosters.territory_id_of(terr)
+    tid = area_of(terr)
     here = [m for m in crown if world_q.enclosing_territory(w, lives.get(m)) == terr]
     assert here, "the planted territory holds a member by construction"
     before = faction_q.weight(w, "fac_valorsmark")

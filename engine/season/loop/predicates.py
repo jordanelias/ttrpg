@@ -33,6 +33,7 @@ from ..queries.world_q import confirming_resolutions
 from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate, asked again by `_eff_succeed`
 from ..queries.world_q import WorldReader         # v17 COURTS/2: the one reading of `with`, asked by `_req_interrogate`
 from ..queries.world_q import waiting_matters     # v19 COURT: what `_req_convene` asks
+from ..queries.world_q import order_stands        # ORDERS: what `_req_dispatch` asks of an order of a kind
 from ..data.rosters import CASUS_GROUNDS     # the trace's list of the grounds asked; which holds is `casus_ground`'s
 from ..state.carriers import Office, operand_of, subject_of
 from ..trace_log import TRACE
@@ -239,17 +240,24 @@ def _req_confer(w: "World", a: "Act") -> Answer:
 
 @requires_predicate("motion")
 def _req_motion(w: "World", a: "Act") -> bool:
-    """v19 MOTION: TO BRING ONE, `world_q.motion_open` admits the actor against the man named. TO COUNT ONE (`MOTION_KEY`, the act `loop/calendar.py::fall_due` mints on the day),
-    the Date is his, against that man, and falls today."""
+    """v19 MOTION: TO BRING ONE, `world_q.motion_open` admits the actor against the man named, or `leave_open` on the land named. TO COUNT ONE (`MOTION_KEY`, the act `loop/calendar.py::fall_due` mints on
+    the day), the Date is about that man or land and falls today, and the actor is its mover, or for Parliament's whoever presides."""
     p, subject = w.persons.get(a.actor), subject_of(a)
     if p is None:
         return _refuse("motion", f"{a.actor} is no person")
-    did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
+    did, now = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None, (w.tick, a.day or FIRST_DAY)
     if did is not None:
         d = w.dates.get(did)
-        return bool(d and d.get("caller") == a.actor and d.get("against") == subject and (d["due_at"], due_day(d)) == (w.tick, a.day)
-                    and world_q.motion_record(w, d["seat"], subject) is not None) or _refuse("motion", f"{did} is no motion of {a.actor} today")
-    if subject not in w.persons or world_q.motion_open(w, p, subject, (w.tick, a.day or FIRST_DAY)) is None:
+        if not d or d.get("against") != subject or (d["due_at"], due_day(d)) != (w.tick, a.day):
+            counts = False
+        elif world_q.for_parliament(w, d):
+            counts = world_q.question_stands(w, d) and world_q.presiding(w, did) == (a.actor, a.via)
+        else:
+            counts = d.get("caller") == a.actor and world_q.motion_record(w, d["seat"], subject) is not None
+        return counts or _refuse("motion", f"{did} is no motion for {a.actor} to count today")
+    if world_q.needs_count(w, subject):
+        return world_q.leave_open(w, p, subject, now) is not None or _refuse("motion", f"{a.actor} may ask no leave on {subject!r}")
+    if subject not in w.persons or world_q.motion_open(w, p, subject, now) is None:
         return _refuse("motion", f"{a.actor} may bring no motion against {subject!r}")
     return True
 
@@ -787,20 +795,29 @@ def _req_dispatch(w: "World", a: "Act") -> bool:
     sender's man by living where the sender's purview reaches. The basis reads the seat the act exercises (`a.via`); a
     dispatch naming none commands nobody (`commands` is False for a `via` that is no office).
 
-    B21.57 (`IS-B3-FA-05`, CP-T09-08): THE OPTIONAL DESTINATION. An order that names one (`dest`, the key `_eff_dispatch` reads)
-    names a Rung the seat's purview reaches (`purview_reaches`, the gate's one walk): a seat orders a man only to ground it
-    holds. An order naming none is the order it was, unchanged [ASSUMPTION; medium; Jordan to correct; revert: drop this
-    clause and `dest` is any rung the world holds]."""
+    AN ORDER IS OF A KIND OR IT IS NOT GIVEN (Jordan: *"either it has a kind or it is not formed"*): it names its `deed`.
+
+    B21.57 (`IS-B3-FA-05`, CP-T09-08): THE DESTINATION. An order that names one (`dest`, the key `_eff_dispatch` reads; a
+    muster names none) names a Rung the seat's purview reaches (`purview_reaches`, the gate's one walk): a seat orders a man
+    only to ground it holds [ASSUMPTION; medium; Jordan to correct; revert: drop this clause and `dest` is any rung the
+    world holds].
+
+    AND IT ASKS ITS CAUSE AGAIN (`world_q.order_stands`): chosen when the stretch opened, it is given only if the errand still stands on the day."""
     subject = subject_of(a)                # a non-string `subject` (a list is unhashable) reads as "": refused, never raised
     if subject not in w.persons:
         return _refuse("a dispatch names no person the world holds", f"{a.actor} to {subject!r}")
     if not commands(w, a.actor, a.via, subject):
         return _refuse("not commanded", f"{a.actor} via {a.via!r} to {subject!r}")
-    dest = a.payload.get("dest") if isinstance(a.payload, dict) else None
+    d = a.payload if isinstance(a.payload, dict) else {}
+    if not d.get("deed"):
+        return _refuse("a dispatch that orders no deed", f"{a.actor} to {subject!r}")
+    dest = d.get("dest")
     if dest is not None:
         # `commands` held above, so `a.via` is a seat the world holds
         if not isinstance(dest, str) or dest not in w.rungs or not purview_reaches(w, w.offices[a.via], dest):
             return _refuse("a dispatch to a place outside the seat's purview", f"{a.actor} via {a.via!r} to {dest!r}")
+    if not order_stands(w, a):
+        return _refuse("an order whose errand no longer stands", f"{a.actor} via {a.via!r} to {subject!r}")
     return True
 
 

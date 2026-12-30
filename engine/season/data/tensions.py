@@ -149,9 +149,9 @@ def _goal_effect(cid, e: dict) -> dict:
 
 def _scale_effect(cid, e: dict, seen: set) -> tuple:
     territory, scale = e.pop("territory", None), e.pop("scale", None)
-    if not isinstance(territory, str) or territory not in geography()["provinces"]:
+    if not isinstance(territory, str) or territory not in geography()["areas"]:
         _refuse(Unspecified, cid, f"a `yield_scale` effect names the territory {territory!r}, which geography does not hold",
-                "a territory code of `valoria_geography_v30.yaml: provinces`")
+                "an area code of `valoria_geography_v30.yaml: areas`")
     if territory in seen:
         _refuse(Forbidden, cid, f"`yield_scale` scales {territory!r} twice", "one `yield_scale` per territory per card")
     if isinstance(scale, bool) or not isinstance(scale, (int, float)) or not math.isfinite(scale) or not scale > 0:

@@ -26,11 +26,12 @@ from typing import Any, Callable, Optional
 # purview and a bench's ground, hence data/rosters, data/arrangements and the stores (layer-
 # conformance B4, disposition 3: §C.2 is the later, more specific row, and is the one taken).
 from ..data.arrangements import ARRANGEMENTS, kinds_of
+from ..data.geography import area_of, town_lands
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import PLOT_PREDICATE
 from ..data.rosters import (
-    AUTHORITY_BY_FACTION, BAN_KIND, PARISH, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
+    AUTHORITY_BY_FACTION, BAN_KIND, PARISH, territory_rung_id, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
     ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -545,7 +546,7 @@ def seated_on_the_rung_above(w: "World", seat: Office, off: Office) -> bool:
     is. Lives here, not in `loop/predicates.py`, because the gate's T-o clause evaluates it and the
     gate may not import the loop.
 
-    ⚠ THE RULE: GENERAL over every seat and every depth -- no post is read and no rung kind named;
+    ⚠ THE RULE: GENERAL over every seat and every depth -- no post is read; the one rung kind named is `province`, stepped over while nobody sits over it (ED-SE-0112);
     the rung above means the PARENT, not any ancestor, so a King does not reach past an empty duchy
     to a Lord (`test_13d_i_an_empty_parent_refuses_even_a_same_faction_grandparent` pins it); a
     rungless seat has no rung above it, so NOBODY may strip it, nor may a rungless seat strip
@@ -569,6 +570,8 @@ def seat_on_parent_of(w: "World", seat: Office, rung: Optional[str]) -> bool:
     if rung is None or rung not in w.rungs or seat.rung is None:
         return False
     above = parent_of(w, rung)
+    if above is not None and w.rungs[above].kind == "province" and not any(o.rung == above and any(t.live for t in edges_to(w, "hold", i)) for i, o in w.offices.items()):
+        above = parent_of(w, above)          # ED-SE-0112: a province with nobody sitting over it is stepped over, so a duke still dismisses his lords
     return above is not None and seat.rung == above
 
 
@@ -599,12 +602,14 @@ def in_holdings(w: "World", actor: str, rung: Optional[str]) -> bool:
     included."""
     if rung is None or rung not in w.rungs:
         return False
-    return any(t.object == rung and t.live for t in edges_of(w, "hold", actor))
+    land = parent_of(w, rung)
+    place = (rung, land) if town_lands().get(land) == rung else (rung,)          # ED-SE-0112: whoever holds a town's land holds the town
+    return any(t.object in place and t.live for t in edges_of(w, "hold", actor))
 
 
 def holdings_of(w: "World", actor: Optional[str]) -> tuple:
-    """THE ACTOR'S HOLDINGS, sorted by id: every rung a live `hold` Tenure of his names (`in_holdings`' relation,
-    read whole). Over `w.tenures`, the aggregate, so an edge not yet re-homed onto its subject is still his.
+    """THE ACTOR'S HOLDINGS, sorted by id: every rung a live `hold` Tenure of his names (the holds themselves: `in_holdings`
+    also counts a town under a held land). Over `w.tenures`, the aggregate, so an edge not yet re-homed onto its subject is still his.
     `in_holdings` asks one rung of the same relation and stops at the first match; `queries/world_q.py::kit_of` and
     `holdings_to_found` read the set."""
     return tuple(sorted({t.object for t in edges_of(w, "hold", actor) if t.live and t.object in w.rungs}))
@@ -650,6 +655,7 @@ def seated_on_the_same_rung(w: "World", seat: Office, off: Office) -> bool:
     return (seat.rung is not None and seat.rung == off.rung and seat.faction == off.faction and seat.id != off.id)
 
 
+COUNTED_BASIS = "parliament"
 REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seated_on_the_rung_above(w, seat, off),
                     "rung_above_in_holdings": seated_on_the_rung_above_in_holdings,
                     "same_rung_same_faction": lambda w, actor, seat, off: seated_on_the_same_rung(w, seat, off),
@@ -658,12 +664,15 @@ REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seate
                     "joint_concurrence": lambda w, actor, seat, off: seat.body in CONCURRING_BODIES,
                     # B23.02 (A-58, C3-L7): the actor holds the rung the seat is anchored on -- `seated_on_the_rung_above_in_holdings`'s second
                     # conjunct alone, because a seizer holds no seat above a seized territory.
-                    "holder_of_rung": lambda w, actor, seat, off: in_holdings(w, actor, off.rung)}
+                    "holder_of_rung": lambda w, actor, seat, off: in_holdings(w, actor, off.rung),
+                    # v19 PARLIAMENT: a post of the realm is emptied by a count (`tenure_write_basis`'s `motion` clause) and stripped by no seat.
+                    COUNTED_BASIS: lambda w, actor, seat, off: False}
 # v11 CR-37 (B21c.05) step 4: THE REVOCATION BASES WHOSE `revoke` NEEDS A CARRIED MOTION -- admitted only where the revoking actor holds a
 # live `resolution` naming the seat and its current holder, made by a determination through a seat other than `via`
 # (`queries/world_q.py::confirming_resolutions`, CR-36's reader, asked by `_req_revoke` and again by `_eff_revoke`). The gate reads Tenures
 # and never a Record's content (K-52), so the conjunct is the precondition's and the effect's. Keyed by basis, `CONFIRMED_BASES`' shape.
 CONCURRED_BASES = frozenset({"joint_concurrence"})
+PARLIAMENT_BASES = CONCURRED_BASES | {COUNTED_BASIS}      # v19 PARLIAMENT: the seats it counts on: the throne, which the Church must agree to empty, and the posts of the realm
 if not CONCURRED_BASES <= set(REVOCATION_BASES):
     raise Unspecified(
         f"concurred revocation bases {sorted(CONCURRED_BASES)} are not all `revocation_bases` members", "state/gate.py -- CONCURRED_BASES",
@@ -1194,6 +1203,14 @@ def provide_shut_reader(reader: Callable) -> None:
     _shut_reader = reader
 
 
+_occupier: Optional[Callable] = None
+
+
+def provide_occupier(reader: Callable) -> None:
+    global _occupier
+    _occupier = reader
+
+
 def provide_land_holder(reader: Callable) -> None:
     global _land_holder
     _land_holder = reader
@@ -1442,12 +1459,14 @@ def may_seize(w: "World", actor: Optional[str], via: Optional[str],
     own place (`place_of`'s rung limb), so the Rung half passes the rung. K-52: *"purview over the
     object's place"* -- one rule, the object's place read the way the precondition's `purview` stem
     reads it, never a second purview walk. Whether the seat's faction OCCUPIES the rung is the
-    effect's licence (`_eff_seize`), not this predicate's: the gate reads no query."""
-    if not _seat_grants(w, actor, via, SEIZURE_ACT):
+    effect's licence (`_eff_seize`); this predicate asks occupation only for a town's land (`_occupier`)."""
+    if not (_seat_grants(w, actor, via, SEIZURE_ACT) or place in w.rungs and w.rungs[place].kind in MARCH_TARGET_KINDS and _seat_grants(w, actor, via, MUSTER_ACT)):      # v19 SEIZURES: a marching seat takes a place a march arrives at; never a paper
         return False
     if holder is None or holder == actor or holder not in w.persons:
         return False
-    return purview_reaches(w, w.offices[via], place if place is not None else home_of(w).get(holder))
+    if purview_reaches(w, w.offices[via], place if place is not None else home_of(w).get(holder)):
+        return True
+    return place is not None and _occupier is not None and _occupier(w, via, place)      # a town's land goes with the town an army occupies
 
 
 def may_muster(w: "World", actor: Optional[str], via: Optional[str],
@@ -1479,16 +1498,17 @@ def may_muster(w: "World", actor: Optional[str], via: Optional[str],
     return is_sworn_to(w, subject, via)
 
 
-def may_wage(w: "World", person: Optional[str], faction: Optional[str]) -> bool:
+def may_wage(w: "World", person: Optional[str], faction: Optional[str], captive_too: bool = False) -> bool:
     """DOES `person` HOLD A SEAT OF `faction` WHOSE GRANT CARRIES `MUSTER_ACT`? (B21.58, `06_FA_war_lives_in_seats_B`
     edit 1; A-20.) `faction` is the Proposition id; `seat_faction` is the one owner of seat -> faction id. A war lives in
     the seats that wage it: `world_q.at_war` asks this of the subject of each live `commit` to a WAR Proposition, so a
     commit by a man who sits in no such seat (an unseated member, a treasurer, a holder detained by `_seat_grants`'s
     custody clause) keeps no war alive. It adds no rule: both conjuncts are `may_muster`'s first two, and the faction
-    read is `seat_faction`'s. `False` for a missing person or faction, or a person with no live `hold`."""
+    read is `seat_faction`'s. `False` for a missing person or faction, or a person with no live `hold`.
+    `captive_too` (v19 WAR AND PEACE): asked of a war already declared, which is waged by a post and does not end the day its holder is taken; custody is then not asked."""
     if not person or not faction or person not in w.persons:
         return False
-    return any(_seat_grants(w, person, t.object, MUSTER_ACT) and seat_faction(w, t.object) == faction
+    return any((MUSTER_ACT in t.granted_acts if captive_too else _seat_grants(w, person, t.object, MUSTER_ACT)) and seat_faction(w, t.object) == faction
                for t in w.persons[person].tenures if t.kind == "hold" and t.live)
 
 
@@ -1548,6 +1568,12 @@ def commands_a_seated(w: "World", actor: Optional[str], via: Optional[str], pers
     return any(may_dismiss(w, actor, via, w.offices[t.object]) for t in w.seat_holds(person) if t.object != via)
 
 
+def _same_area(w: "World", seat_rung: Optional[str], home: Optional[str]) -> bool:
+    """ED-SE-0112: levies reach as far as they did. A seat on a chief town's territory reaches the people of the other towns of its old area."""
+    area = area_of(seat_rung)
+    return area is not None and seat_rung == territory_rung_id(area) and any(area_of(r) == area for r in ancestry(w, home) if home is not None)
+
+
 def may_levy(w: "World", actor: Optional[str], via: Optional[str], cohort: Optional[str], faction: Optional[str], raising: bool = True) -> bool:
     """MAY `actor`, EXERCISING `via`, PUT `cohort`'s PEOPLE UNDER ARMS FOR `faction`'S ARMY? (B21.59, `06_FA_levy_through_the_seat_B`
     edit 1; A-22.) `faction` is the Proposition id. `may_muster`'s shape: `_seat_grants` (he sits in `via`, the grant carries
@@ -1562,7 +1588,7 @@ def may_levy(w: "World", actor: Optional[str], via: Optional[str], cohort: Optio
     if not faction or seat_faction(w, via) != faction or not _seat_grants(w, actor, via, MUSTER_ACT):
         return False
     p = w.persons.get(cohort) if cohort else None
-    if p is None or not purview_reaches(w, w.offices[via], lives_in(p)):
+    if p is None or not (purview_reaches(w, w.offices[via], lives_in(p)) or _same_area(w, w.offices[via].rung, lives_in(p))):
         return False
     if raising and _shut_reader is not None and _shut_reader(w, lives_in(p), faction):        # v19 RISING: a risen town raises no soldiers for its lord
         return False
@@ -1890,6 +1916,10 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     if closed and was.kind == "commit" and is_plot(w.propositions.get(was.object)) and any(
             d.get("motion") == was.object and d.get("caller") == actor and d.get("due_at") == w.tick for d in w.dates.values()):
         return MOTION_SPENT
+    # v19 PARLIAMENT: AND A CARRIED COUNT EMPTIES A POST OF THE REALM: a pure closure of its holder's `hold`, on the day of the motion against them that the count found carried.
+    if closed and seat is not None and seat.revocation == COUNTED_BASIS and any(
+            d.get("carried") == w.tick and d.get("seat") == was.object and d.get("against") == owner for d in w.dates.values()):
+        return MOTION_SPENT
     # ⚠ T-M NEVER ADMITS OPENING OR RE-GRANTING A SEAT-HOLD, EVEN THE ACTOR'S OWN. `owner` on an
     # OPENED edge is read from the write itself (`t.subject`), so "the actor IS the owner" is
     # self-fulfilling for any actor who names themselves the new holder: a bare gate write would let
@@ -2140,7 +2170,7 @@ def refuse_unauthored(w: "World", changes: list, actor: Optional[str], via: Opti
     # conferral off the mapping grants nothing and does not raise here. A `confer` displacing an
     # appointed incumbent earns one too and never spends it: `_eff_confer` opens no ban (A1's answer).
     revoked = Counter(was.subject for (t, was), basis, closed in zip(changes, bases, closes)
-                      if closed and basis == T_O and was.kind == "hold" and was.object in w.offices
+                      if closed and basis in (T_O, MOTION_SPENT) and was.kind == "hold" and was.object in w.offices
                       and revocation_disposal(w.offices[was.object]) == BAN_KIND)
     refused = []
     for (t, was), basis in zip(changes, bases):

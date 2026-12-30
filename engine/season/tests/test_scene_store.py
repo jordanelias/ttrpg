@@ -180,7 +180,7 @@ def test_an_act_records_what_spoke_for_it():
                     continue
                 act = scenes[0].acts[0]
                 same = [c for c in held[pid] if (c.verb, c.subject) == (act.verb, (act.payload or {}).get("subject", c.subject))]
-                said = tuple(x.partition(":")[0] for x in act.decided.split("+") if x)
+                said = tuple({"house": "aim"}.get(x, x.partition(":")[0]) for x in act.decided.split("+") if x)          # an aim of their house's is told as one (ED-IN-0606)
                 want = {tuple(CH.spoke(CH.score_terms(p, c, fx, CH.deliberation_memo(p, fx), view.odds, view.question))) for c in same}
                 stamped[said] += 1
                 other += said not in want

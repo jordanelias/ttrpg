@@ -325,14 +325,14 @@ def test_the_pull_is_toward_a_broken_neighbour_only():
     assert all(v == 250 * scale // scale for v in pulled.values()), pulled
 
 
-def test_the_wound_switch_mints_one_site_on_t15_and_off_is_byte_identical():
+def test_the_wound_switch_mints_one_site_on_t15_and_is_on_by_default():
     """B12a.07: `build_realm(wound=True)` mints the one Site T15's `wound:` row in the geography file names (its kind, at its
-    `condition`) on `terr_T15`; off, the default, the realm is byte-identical to the build without the parameter."""
+    `condition`) on `terr_T15`; on is the default (v19 TORN GROUND)."""
     from ..boot.realm import build_realm
-    row = geography()["provinces"]["T15"]["wound"]
+    row = geography()["areas"]["T15"]["wound"]
     off, plain, on = build_realm(0, cap=5, wound=False), build_realm(0, cap=5), build_realm(0, cap=5, wound=True)
     assert row["kind"] in on.fixtures.get("band_floors") and row["condition"] == 0
-    assert off.content_hash() == plain.content_hash()
+    assert on.content_hash() == plain.content_hash()
     assert not [s for s in off.sites.values() if s.rung == SOURCE]
     here = [s for s in on.sites.values() if s.rung == SOURCE]
     assert [(s.kind, s.condition) for s in here] == [(row["kind"], row["condition"])]

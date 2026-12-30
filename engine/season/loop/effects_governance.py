@@ -15,8 +15,9 @@ import math
 from dataclasses import replace
 from typing import Optional
 
-from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID
+from ..data.rosters import AMOUNT_SHARE_KEY, BINDS_BASES, MOTION_QUORUM, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID
 from ..data.days import FIRST_DAY, day_after, season_days
+from ..data.requires import Observation
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
 from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
@@ -26,11 +27,12 @@ from ..queries.inputs import VOIDED_STAGE
 from ..queries.world_q import RESOLUTION_KIND, RESOLUTION_SEAT_KEY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals, seat_faction, shut_to
 from ..queries.world_q import hold_force, inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
 from ..state.carriers import Tenure, Term, in_custody, subject_of
-from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, carried_seats, claim_titles, claimable_seats, last_dead_holder, may_claim, post_army, regency_ends,
+from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, COUNTED_BASIS, NO_CHANGE, TENURE_CLOSED, Change, Subject, carried_seats, claim_titles, claimable_seats, last_dead_holder, may_claim, post_army, regency_ends,
                           has_revocation_disposal, may_appeal, passes_a_seat, revocation_disposal)
 from ..state.ids import H
 
 from .effects_information import _mint_document, _seat_rung
+from .matter import _need
 from .effects_shared import (_decline_amount, _exercised_office, _new_oblige_term, _operand, _provisional_term, _scaled,
                              _share, _shift, effect_for, whole_amount)
 
@@ -46,23 +48,23 @@ def _provisional(res: "Resolution | None") -> bool:
 # (`L1` in one row, A-24): B21.57's `_eff_dispatch` below deposits the order as a document the man may answer, and his `comply`
 # (`effects_migration.py::_eff_comply`) is what relocates him.
 
+# v19 ROADS: what a caller is told whose named day their own reckoning of the roads allows and the court's does not.
+TOO_SOON = "the day was set too soon for the journey, as the court reckons it"
+
+
 @effect_for("dispatch")
 def _eff_dispatch(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """B21.57 (`IS-B3-FA-05`, CP-T09-08; rulings A-21, A-24): A DISPATCH IS AN ORDER DEPOSITED, NOT A MAN MOVED. It mints a
     `dispensation` -- `issue`'s one document, through `_mint_document`, the one mint -- drawn up at the seat's rung and held by
     the sender: `terms` the man ordered (the act's `subject`), `to` the same man as its ADDRESSEE, `at` the place he is sent to
-    (the act's `dest`, `_req_dispatch`'s Rung inside the seat's purview), `force` `None` (an order is not drawn: no contest sits on
+    (the act's `dest`, `_req_dispatch`'s Rung inside the seat's purview; `None` for a muster, which names no place), `order` the
+    act's `deed`, the order's kind (`_req_dispatch` refuses an order with none), `force` `None` (an order is not drawn: no contest sits on
     `dispatch`, `14_VERBS_BINDING_D` UNDECIDED (U2)). `rosters.yaml: proclaimed` lists `dispatch` beside `issue`, so WITNESS
     deposits its content to whoever learns it was given and the man answers it as he answers a decree: `comply` relocates him
-    (`_eff_comply`), `evade / defy` withholds, and the recall occasion reads the second.
-
-    ⚠ AN ORDER WITH NO `dest` MINTS TOO, WITH `at` NONE: it moves no one, answered or not, and emits `order.given` as before.
-    A row that writes must write on every act the fold admits (a decline is the row's refusal), so the one document is minted
-    either way rather than a second path that wrote nothing [ASSUMPTION; medium; Jordan to correct; revert: `writes: []` and
-    delete this effect, and the order is the emission alone it was]."""
+    (`_eff_comply`), `evade / defy` withholds, and the recall occasion reads the second."""
     d = a.payload if isinstance(a.payload, dict) else {}
     man = subject_of(a)
-    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None}, _seat_rung(w, a))
+    return _mint_document(w, a, "dispensation", {"terms": man, "to": man, "at": d.get("dest"), "force": None, "order": d.get("deed")}, _seat_rung(w, a))
 
 
 def _declared_term(w: "World", a: "Act", off: "Office") -> "Optional[Term]":
@@ -593,14 +595,17 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     lawful = world_q.earliest_sitting(w, a.actor, venue, now, called)
     if d.get("day") is not None:
         due = day_after(w.fixtures, (int(named if named is not None else w.tick), FIRST_DAY), int(d["day"]) - FIRST_DAY)      # a day past the season's end is one of the next
-        if due < lawful or due[1] + world_q.COURT_DAYS - 1 > season_days(w.fixtures):
+        if due[1] + world_q.COURT_DAYS - 1 > season_days(w.fixtures):
             return NO_CHANGE
+        if due < lawful:      # v19 ROADS: a day the caller's own reckoning allows was set too soon by the court's: say so
+            return short_of(a, TOO_SOON) if due >= world_q.earliest_sitting(w, a.actor, venue, now, called, knower=a.actor) else NO_CHANGE
     else:
         if any(not x.get("fired") and named in (None, x["due_at"]) and (x.get("caller"), x["venue"], x["holder"]) == (a.actor, venue, a.via) for x in w.dates.values()):
             return NO_CHANGE
         due = world_q.first_court_day(w, a.actor, max(lawful, (int(named), FIRST_DAY)) if named is not None else lawful)
         if named is not None and due[0] != int(named):
-            return NO_CHANGE
+            own = world_q.first_court_day(w, a.actor, max(world_q.earliest_sitting(w, a.actor, venue, now, called, knower=a.actor), (int(named), FIRST_DAY)))
+            return short_of(a, TOO_SOON) if own[0] == int(named) else NO_CHANGE
     did = H(w.world_seed, w.tick, a.actor, f"convene:{a.via or '-'}:{venue or '-'}:{due[0]}.{due[1]}")
     scheduled, voided = VERB_TABLE[a.verb].emits
     unmarked = unvoided_refusals(w, venue)
@@ -621,63 +626,83 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
 
 @effect_for("motion")
 def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v19 MOTION: A MOTION AGAINST A HOLDER. Brought (no `MOTION_KEY`), it is a Date like `convene`'s, holder None (no docket): at the post's seat of land, on the earliest day those
-    called can ride in (`world_q.earliest_sitting`). `called`: the mover and, on a seat only Parliament can move against (`CONCURRED_BASES`), its members and the holder; else the
-    plot's members and those sworn to the post. On that day (`loop/calendar.py::fall_due`) this act COUNTS who came: being there is the vote; nothing is rolled (a cohort is
-    one). Carried: a `resolution` naming the post and the holder, `motion.carried`. Failed: `motion.failed` (a plot's names go out, `epistemic.py`) and the holder keeps a grudge
-    against the plot's members and whoever voted for. Either way every member's word to the mover's plot ends. [ASSUMPTION; Jordan to correct: a carried motion licenses that tenure alone.]"""
+    """v19 MOTION: A MOTION AGAINST A HOLDER, OR FOR LEAVE. Brought (no `MOTION_KEY`), it is a Date like `convene`'s, holder None (no docket). PARLIAMENT'S (`world_q.for_parliament`: the throne, a post of the
+    realm, or leave to levy or give away land, the act's subject then the land) waits for the one sitting day of the year (`next_sitting`) at the realm; its members, whoever presides and
+    whoever it touches are written to. Any other is named at the post's seat of land, on the earliest day those called can ride in (`earliest_sitting`): the plot's members and those sworn to the post.
+    On that day (`loop/calendar.py::fall_due`) this act COUNTS, and nothing is rolled. A plot's is counted by its mover, and coming is the vote; a cohort is one. Parliament's is counted by whoever presides, whether or not
+    its mover is there: one vote a town (`votes_held`), by those who have heard of it and are no prisoners (`motion_side`), once it has been argued (`loop/resolve.py::_debated`; `res` is that sitting): what was said
+    may move a voter. More for than against carries, where at least `rosters.yaml: motion_quorum` people voted.
+    CARRIED: a post of the realm is empty; on any other post a `resolution` names the post and the holder; leave is a `resolution` in the hand of whoever presides, naming the land and whoever asked (`consented`).
+    FAILED: a plot's names go out (`epistemic.py`), and the holder keeps a grudge against its members and whoever voted for. Either way every member's word to the mover's plot ends.
+    [ASSUMPTION; Jordan to correct: a carried motion licenses that tenure alone.]"""
     subject = _operand(a, "subject")
-    scheduled, carried, failed, for_, against = VERB_TABLE[a.verb].emits
+    scheduled, carried, failed, for_, against, grant, deny, emptied = VERB_TABLE[a.verb].emits
     did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
+    now = (w.tick, a.day or FIRST_DAY)
     if did is None:
-        opened = world_q.motion_open(w, w.persons[a.actor], subject, (w.tick, a.day or FIRST_DAY))
+        leave = world_q.leave_open(w, w.persons[a.actor], subject, now) if world_q.needs_count(w, subject) else None
+        opened = (None, None) if leave is not None else None if subject not in w.persons else world_q.motion_open(w, w.persons[a.actor], subject, now)
         if opened is None:
             return NO_CHANGE
         seat, plot = opened
-        venue = w.offices[seat].rung
-        if w.offices[seat].revocation in CONCURRED_BASES:
-            called = tuple(dict.fromkeys([a.actor, *world_q.members_of(w, world_q.PARLIAMENT), subject]))
+        new = {"holder": None, "caller": a.actor, "motion": plot or seat or subject, "seat": seat, "leave": leave, "against": subject, "named_by": a.id, "convening_attached": True}
+        if world_q.for_parliament(w, new):
+            venue, due = next(r for r, g in w.rungs.items() if g.kind == world_q.REALM_KIND), world_q.next_sitting(now)
+            chair = [t.subject for off in w.offices.values() if off.revocation in CONCURRED_BASES and (t := hold_force(w, off.id)) is not None]
+            called = tuple(dict.fromkeys([a.actor, *world_q.members_of(w), *chair, *world_q.at_stake(w, new)]))
         else:
+            venue = w.offices[seat].rung
             called = tuple(dict.fromkeys([a.actor, *world_q.plot_members(w, plot), *world_q.sworn_men(w, seat)]))
-        due = world_q.first_court_day(w, a.actor, world_q.earliest_sitting(w, a.actor, venue, (w.tick, a.day or FIRST_DAY), called))      # a day they have free, as a court they call
-        of = plot or seat
-        did = H(w.world_seed, w.tick, a.actor, f"motion:{of}:{due[0]}.{due[1]}")
+            due = world_q.first_court_day(w, a.actor, world_q.earliest_sitting(w, a.actor, venue, now, called))      # a day they have free, as a court they call
+        did = H(w.world_seed, w.tick, a.actor, f"motion:{new['motion']}:{due[0]}.{due[1]}")
 
         def name_day() -> None:
-            # roster-exempt: MECHANISM -- a Date's own field names, `_eff_convene`'s, and the motion's: its plot or seat, the seat, and whom it is against.
-            w.dates[did] = {"id": did, "venue": venue, "holder": None, "due_at": due[0], "due_day": due[1], "caller": a.actor, "called": called,
-                            "motion": of, "seat": seat, "against": subject, "named_by": a.id, "convening_attached": True}
+            # roster-exempt: MECHANISM -- a Date's own field names, `_eff_convene`'s, and the motion's: its plot, seat or land, the seat, the act leave is asked for, and whom or what it is about.
+            w.dates[did] = {**new, "id": did, "venue": venue, "due_at": due[0], "due_day": due[1], "called": called}
         return Change((Subject.entity("dates", did, earns=scheduled),), name_day)
 
     if did not in w.dates:
         return NO_CHANGE
     d = w.dates[did]
-    seat, holder, of = d["seat"], d["against"], d["motion"]
-    votes = {x: side for x in d["called"] if x in w.persons and world_q.motion_present(w, x, did) and (side := world_q.motion_side(w, x, did))}      # whoever came and has a side; coming is the vote
-    ayes = [x for x, side in votes.items() if side == "for"]
-    passed = len(ayes) > len(votes) - len(ayes)
+    seat, holder, of, parliament = d["seat"], d["against"], d["motion"], world_q.for_parliament(w, d)
+    cast = world_q.votes_held(w) if parliament else {x: 1 for x in d["called"]}      # what each one's side counts for
+    moved = {}      # v19 DEBATE: how far what was said brought each hearer toward the asker, at the weight every sitting's close gives it
+    if res is not None:
+        moved = {x: w.fixtures.get("track_step") * (track - began) for (x, track), (_, began) in zip(res.result["proceeding"].state.tracks, res.result["starts"])}
+    votes = {x: side for x in cast if x in w.persons and world_q.motion_present(w, x, did) and (side := world_q.motion_side(w, x, did, moved.get(x, 0.0)))}
+    cast = {x: cast[x] for x in votes}
+    passed = len(votes) >= MOTION_QUORUM and sum(n if votes[x] == "for" else -n for x, n in cast.items()) > 0
     members = world_q.plot_members(w, of) if of in w.propositions else []
     words = [t for x in members for t in w.persons[x].tenures if t.kind == "commit" and t.object == of and t.live]
-    record = world_q.motion_record(w, seat, holder)
+    record = f"rec:{a.id}" if d.get("leave") else world_q.motion_record(w, seat, holder)
+    empties = passed and seat is not None and w.offices[seat].revocation == COUNTED_BASIS
+    freed = [t for t in w.seat_holds(holder) if t.object == seat] if empties else []
     mint = None
-    if passed and record not in w.records:
-        mint = _mint_document(w, replace(a, payload={"record": record}), RESOLUTION_KIND, {RESOLUTION_SEAT_KEY: seat, "to": [holder]}, d["venue"], earns=carried)
-    grudged = [] if passed else [(x, -1.0, w.fixtures.get("field_grudge_weight")) for x in dict.fromkeys([*members, *ayes]) if x != holder]
+    if passed and not empties and record not in w.records:
+        mint = _mint_document(w, replace(a, payload={"record": record}), RESOLUTION_KIND, {RESOLUTION_SEAT_KEY: seat or holder, "to": [d["caller"] if d.get("leave") else holder]}, d["venue"], earns=carried)
+    bans = []
+    if freed and a.via in w.offices and revocation_disposal(w.offices[seat]) == BAN_KIND and holder != a.actor and not restrained(w, holder, BAN_KIND, at=w.offices[a.via].rung):
+        bans = [Tenure(H(w.world_seed, w.tick, holder, f"ban:{a.via}:{a.id}"), holder, a.via, "ban", w.tick)]      # as a dismissal does: nobody hands the post straight back
+    grudged = [] if passed or holder not in w.persons else [(x, -1.0, w.fixtures.get("field_grudge_weight")) for x in dict.fromkeys([*members, *(x for x, side in votes.items() if side == "for")]) if x != holder]
 
     def close() -> None:
-        w.dates[did] = {**d, "votes": votes, **({} if passed else {"failed": w.tick})}
+        w.dates[did] = {**d, "votes": votes, "cast": cast, ("carried" if passed else "failed"): w.tick}
         if mint is not None:
             mint.apply()
-        for t in words:
+        for t in (*words, *freed):
             t.until = w.tick
-        held = list(w.persons[holder].stance or [])
-        if new := [g for g in grudged if g not in held]:
-            w.persons[holder].stance = held + new
-    marked = () if passed else (Subject.entity("dates", did, earns=failed),)
-    marked += tuple(Subject.entity("dates", did, earns=kind) for kind, side in ((for_, "for"), (against, "against")) if side in votes.values())      # each side's Event names everyone on it (`epistemic.claim_subjects`)
+        for ban in bans:
+            w.add_tenure(ban)
+        if grudged:
+            held = list(w.persons[holder].stance or [])
+            if new := [g for g in grudged if g not in held]:
+                w.persons[holder].stance = held + new
+    marked = () if mint is not None else (Subject.entity("dates", did, earns=carried if passed else failed),)
+    said = ((grant, "for"), (deny, "against")) if d.get("leave") else ((for_, "for"), (against, "against"))
+    marked += tuple(Subject.entity("dates", did, earns=kind) for kind, side in said if side in votes.values())      # each side's Event names everyone on it (`epistemic.claim_subjects`)
     if any(g not in (w.persons[holder].stance or ()) for g in grudged):      # the holder's new grudge is a write of this act, and receipted
         marked += (Subject.entity("persons", holder, earns=failed, fields=("stance",)),)
-    return Change((*(mint.subjects if mint is not None else ()), *marked, *(Subject.edge(t, carried if passed else failed) for t in words)), close)
+    return Change((*(mint.subjects if mint is not None else ()), *marked, *(Subject.edge(t, emptied) for t in freed), *(Subject.edge(t, emptied) for t in bans), *(Subject.edge(t, carried if passed else failed) for t in words)), close)
 
 
 @effect_for("oblige")
@@ -809,7 +834,15 @@ def _eff_requisition(w: "World", a: "Act", res: "Resolution | None" = None) -> C
         return short_of(a, "the town has risen and gives its lord nothing")
     # B07.02 (18-A edit 5): "the share of `amount` taken" is the band's (`_scaled`; no band, or a full one, takes it all). GOODS/2 (W5): rounded UP, so a half success on one measure takes the one.
     amount = _scaled(amount, res, ceil=True) if isinstance(amount, int) else amount
+    # THE STORE'S OWN BOOK (ruled by the coordinator, v19): whoever levies into a store reads it first, and takes no more than it is still short of -- another officer of the same store may have levied since he heard.
+    if isinstance(amount, int) and isinstance(a.payload, dict) and AMOUNT_SHARE_KEY in a.payload:      # a levy a person formed for a want carries the share he chose
+        short = _need(w, dst.id, kind) - (dst.stores or {}).get(kind, 0)
+        if short <= 0:
+            return short_of(a, "the store holds all that is asked of it")
+        amount = min(amount, short)
     if not whole_amount(amount):    # H-306: a requisition of 0 (a share of none, Failure's) is declined here
         return _decline_amount("requisition", amount)
-    return Change((Subject.entity("rungs", src.id), Subject.entity("rungs", dst.id)),
+    # WHAT THE TREASURY NOW HOLDS rides the taking to the officer who made it (an act's reads are its actor's), so he wants that much less [ASSUMPTION; Jordan to correct].
+    held = Observation(dst.id, f"stores:{kind}", (dst.stores or {}).get(kind, 0) + amount)
+    return Change((Subject.entity("rungs", src.id), Subject.entity("rungs", dst.id, observed=(held,))),
                   lambda: _shift(src, dst, kind, amount))

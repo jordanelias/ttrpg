@@ -80,11 +80,11 @@ def test_seize_place_after_a_won_march():
     the act not formed, title stays with the holder and the army stays (A-66's occupation)."""
     w = _occupy(_seated_town())                                     # `_occupy` asserts the arrival wrote no title
     assert TOWN in _formed(w)
-    assert TOWN in _formed(w, TREASURER) and world_q.towns_occupied(w, w.persons[TREASURER]) == (), "formed through raze's term, not this item's"
+    assert TOWN not in _formed(w, TREASURER), "a seat of the side whose holder is not in the town is offered it"      # v19 SEIZURES
     held = _seat_hold(w)
     assert [o for o, _ in seats_on(w, TOWN, HAFENMARK)] == [TOWN_SEAT]
     assert _planted(w, "Success") == ["rung.seized"]
-    assert world_q.hold_force(w, TOWN).subject == ACTOR and world_q.holder_faction_of(w, TOWN) == CROWN
+    assert world_q.governing_hold(w, TOWN).subject == ACTOR and world_q.holder_faction_of(w, TOWN) == CROWN
     assert held.until == w.tick, "the town's seat did not close with it"
 
     control = _occupy(_seated_town(revocation=None))               # C3-L7: the value null
@@ -121,54 +121,3 @@ def test_a_seat_that_occupies_a_town_outside_its_purview_may_seize_it():
     w = _occupy(build_realm(0))
     assert [k for k, _ in _drawn(_copy(w), "seize")] == ["seize.unauthorized"]
     assert _planted(w, "Success") == ["rung.seized"] and world_q.holder_faction_of(w, TOWN) == CROWN
-
-
-def test_an_occupied_territory_outside_purview_is_not_offered_and_a_town_held_through_it_is():
-    """game-state. The Crown's army marches on the Hafenmark territory `terr_T7` and its entry reads aggression (world seed 0): the Crown occupies it. The
-    territory carries the Duchess's own `hold`, which only a seat whose purview reaches it may seize (`may_seize`), and the marshal's purview is `terr_T1`:
-    `seize_place` on it is not offered, not admitted (`seize.unauthorized`), and the effect's Partial band lowers no garrison of it. The town held THROUGH it
-    (`set_s_016`, no hold of its own) is offered, and a planted Success passes it to the marshal."""
-    terr, town = "terr_T7", TOWN
-    w = build_realm(0)
-    d, depth = SeasonDriver(w), w.fixtures.get("contest_max_depth")
-    w.step, w.frozen = Step.RESOLVE, False
-    m = w.acts.append(Act(id="m1", actor=ACTOR, verb="march", payload={"subject": terr}, via=SEAT))
-    out = d.resolve(mint_token(w, WriteClass.ACTS), [m], depth)
-    w.log.extend(out + d.encounter(mint_token(w, WriteClass.ACTS), out, depth))
-    w.log.extend(comes_up(w, d, depth))
-    assert world_q.occupies(w, terr, CROWN) and world_q.hold_force(w, terr) is not None
-    assert not purview_reaches(w, w.offices[SEAT], terr)
-    formed = _formed(w)
-    assert terr not in formed and town in formed, formed
-    before = {s.id: s.condition for s in world_q.garrison_sites(w, terr)}
-    assert before and any(before.values())
-    w2 = _copy(w)
-    w2.step, w2.frozen = Step.RESOLVE, False
-    a = w2.acts.append(Act(id="sp_t", actor=ACTOR, verb="seize_place", payload={"subject": terr}, via=SEAT))
-    assert [e.kind for e in SeasonDriver(w2).resolve(mint_token(w2, WriteClass.ACTS), [a], w2.fixtures.get("contest_max_depth"))] == ["seize.unauthorized"]
-    # The effect's own Partial band, past the precondition (which now refuses it first): the change it would write is applied, and lowers nothing.
-    _eff_seize_place(w, Act(id="sp_p", actor=ACTOR, verb="seize_place", payload={"subject": terr}, via=SEAT), Resolution("Partial", {})).apply()
-    assert {s.id: s.condition for s in world_q.garrison_sites(w, terr)} == before
-    assert _planted(w, "Success") == ["rung.seized"] and world_q.holder_faction_of(w, town) == CROWN
-
-
-def test_a_seat_on_a_town_beneath_a_seized_territory_does_not_block_the_seizure():
-    """game-state. FIXTURE EDITS, NAMED: the marshal's seat is scoped on the realm (so its purview reaches `terr_T7`), and a Hafenmark seat is anchored on the
-    town `set_s_016` beneath `terr_T7` with `revocation: holder_of_rung`. The Crown occupies `terr_T7` (an aggression at world seed 0) and, at a planted Success,
-    `seize_place` takes it; the town's seat is not carried (the gate's `holder_of_rung` rule reads the exact rung the seizer then holds, the territory), so
-    it keeps its holder and the seizure is not refused."""
-    w = build_realm(0)
-    w.offices[SEAT] = replace(w.offices[SEAT], rung="r_valoria")
-    w.offices["off_legal_advisor_hm"] = replace(w.offices["off_legal_advisor_hm"], rung=TOWN, revocation="holder_of_rung")
-    d, depth = SeasonDriver(w), w.fixtures.get("contest_max_depth")
-    w.step, w.frozen = Step.RESOLVE, False
-    m = w.acts.append(Act(id="m1", actor=ACTOR, verb="march", payload={"subject": "terr_T7"}, via=SEAT))
-    out = d.resolve(mint_token(w, WriteClass.ACTS), [m], depth)
-    w.log.extend(out + d.encounter(mint_token(w, WriteClass.ACTS), out, depth))
-    w.log.extend(comes_up(w, d, depth))
-    assert world_q.occupies(w, "terr_T7", CROWN)
-    w.step, w.frozen = Step.RESOLVE, False
-    act = Act(id="sp_t7", actor=ACTOR, verb="seize_place", payload={"subject": "terr_T7"}, via=SEAT)
-    assert [e.kind for e in SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))] == ["rung.seized"]
-    assert world_q.holder_faction_of(w, "terr_T7") == CROWN
-    assert any(t.kind == "hold" and t.object == "off_legal_advisor_hm" and t.live for t in w.tenures)

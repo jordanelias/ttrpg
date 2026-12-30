@@ -30,6 +30,9 @@ seat] -- `H-158`'s two remedies, and this is the eligibility one.
 
 from __future__ import annotations
 
+import pytest
+
+from ..harness.flat_fold import goods_arrive_at_once
 from ..data.fixtures import DEFAULT_FIXTURES, X1_FIXTURES
 from ..data.requires import SHORTFALL_PREDICATE
 from ..data.rosters import CHANNEL_CLAIM_SOURCE
@@ -39,7 +42,6 @@ from ..decision.budget import budget
 from ..decision.options import (containing_rung_of, exercised_seat, opening_set, operands_for,
                                 treasury_of)
 from ..harness import scarce as S
-from ..loop import resolve as _resolve_mod
 from ..loop.driver import resolvable_verbs
 from ..loop.witness import SEAT_CHANNEL
 from ..queries import world_q
@@ -53,6 +55,12 @@ from .test_territorial_subsistence import CONTROL_ARM, LIVE_ARMS, SHIPPED_ARM
 # B12b.44: `scarce.governed` is sized at the x1 arm (grain 2, salt 1), so every world in this file plants it.
 # S-R04.c6.03: `scarce.governed` takes the fixtures it is handed, so the chain this file measures (the cohort's draw stops at the nearest rung holding any, leaving `set_hungry` short) is read at its own arm: `larder_walk` `first`
 X1 = X1_FIXTURES.sweep("larder_walk", "first").sweep("hunger_loss", "per_cohort")   # B98.31: `hunger_loss` ships `per_head`; this file reads the chain at the body-loss arm it was measured at (the loss is `body_step` times the units short, a weight-10 cohort dying at 67)
+
+
+@pytest.fixture(autouse=True)
+def _no_road(monkeypatch):
+    """What is paid and who reads it, not the road (v19 TRANSFER)."""
+    goods_arrive_at_once(monkeypatch)
 
 
 def _recorded(w) -> dict:
@@ -210,8 +218,7 @@ def test_in22_the_governor_pays_the_shortfall_out_of_his_seats_rung_through_his_
     computed `transfer` EXECUTES (`transfer.made`), exercised through his seat (`Act.via`), out of the
     seat's rung -- NOT his home, which holds nothing -- to the hungry town, carrying the claim's own
     kind and amount; and the matter it moved is exactly the difference against the control twin.
-    B12c.12: the transfer is drawn, so the band is planted at `Success` (a whole delivery) for it and its twin."""
-    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+    The road is planted at no days, for it and its twin."""
     w, q, acts, events = _paying_run()
     claim = next(c for c in w.persons[S.REEVE].ledger if c.id == q.about)
     made = {e.causes[0] for e in events if e.kind == "transfer.made" and e.causes}
@@ -534,22 +541,3 @@ def test_governed_at_the_shipped_fixtures_reads_the_shipped_larder_walk():
     shipped = DEFAULT_FIXTURES.get("larder_walk")
     assert shipped in arms, f"the shipped walk {shipped!r} has no arm here: add it"
     assert _town_fate() == arms[shipped]
-
-
-def test_a_store_is_sent_from_the_seat_and_not_from_where_the_lord_stands(monkeypatch):
-    """game-state. A duke away from his seat sends grain through it: the road the roll reads is the one from the seat's own store (`seam/contest.py::grade` once dropped the seat)."""
-    from ..boot.realm import build_realm
-    from ..data.rosters import graded_route
-    from ..seam import grade
-    from ..seam.wrappers import sigma
-    from ..state.carriers import Act
-    seed = 0
-    w, seat, town = build_realm(seed), "off_duke_valorsmark", "set_s_016"
-    lord = next(t.subject for t in w.tenures if t.object == seat and t.kind == "hold" and t.live)
-    act = Act("m_send", lord, "transfer", payload={"subject": town, "from": w.offices[seat].rung, "kind": "grain", "amount": 10}, via=seat)
-    read, real = [], sigma._carriage_of
-    monkeypatch.setattr(sigma, "_carriage_of", lambda *a: read.append(real(*a)) or read[-1])
-    grade(w, [lord], [act.id], graded_route("transfer", w.fixtures), verb="transfer", subject=town, rng=draw_factory(seed, lambda: 0)(lord, "send"), act=act)
-    from_seat, from_him = real(w, w.persons[lord], seat, town), real(w, w.persons[lord], None, town)
-    assert from_seat != from_him, "the lord stands at his seat: the plant cannot see the fault"
-    assert read and set(read) == {from_seat}
