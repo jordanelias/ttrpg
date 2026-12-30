@@ -37,6 +37,13 @@ def _world():
     return w, d
 
 
+@pytest.fixture
+def cause_assumed(monkeypatch):
+    """For a test of how an order is carried and answered: its hand-built order to go has no errand behind it, so the fold's asking of its cause is set aside (its own tests are below)."""
+    from ..loop import predicates
+    monkeypatch.setattr(predicates, "order_stands", lambda w, a: True)
+
+
 def _witnessed(w, d, out):
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
 
@@ -63,6 +70,7 @@ def _kinds(out):
     return [e.kind for e in out]
 
 
+@pytest.mark.usefixtures("cause_assumed")
 def test_a_complied_dispatch_sends_the_man_by_the_road():
     """The sender's act moves nobody: it deposits the order (a `dispensation` addressed to the man, `at` the place) and the man
     learns it. His `comply` is the act that sends him, and he arrives when the road is done (v17 M.D1).
@@ -87,6 +95,7 @@ def test_a_complied_dispatch_sends_the_man_by_the_road():
     assert _kinds(again) == ["compliance.given"] and w.persons[MAN].under_way is None, "already there: answered, nothing to go to"
 
 
+@pytest.mark.usefixtures("cause_assumed")
 def test_the_giver_learns_that_the_order_to_go_was_carried_out():
     """ORDERS (first landing, `go`): obeyed is judged by the deed. The man's arrival reaches the one who sent him, as his answer does; before, the giver held only the word "I obey"."""
     w, d = _world()
@@ -100,6 +109,7 @@ def test_the_giver_learns_that_the_order_to_go_was_carried_out():
     assert _place(w, MAN) == TO and arrived_word(), [(c.subject, c.predicate) for c in w.persons[DUKE].ledger]
 
 
+@pytest.mark.usefixtures("cause_assumed")
 def test_a_defied_dispatch_moves_nobody_and_is_read_by_the_issuer():
     """`evade / defy` is the other answer: the man stays, and the issuer's own ledger holds the withheld answer, which
     `person_q.suspicions` (the recall occasion's reading) counts. CONTROL: before the defiance the issuer's suspicion is zero."""
@@ -113,6 +123,7 @@ def test_a_defied_dispatch_moves_nobody_and_is_read_by_the_issuer():
     assert person_q.suspicions(w.persons[DUKE]).get(MAN, 0) == 1, "the issuer reads it"
 
 
+@pytest.mark.usefixtures("cause_assumed")
 def test_a_dispatch_to_a_man_outside_the_command_is_refused():
     """A-22: the seat orders only whom it commands. The King stands at R and holds no seat the Duke's may revoke, so it is
     refused (`dispatch.refused`) and deposits no order; sworn to the Duke's seat he is commanded and it is admitted. A destination
@@ -191,6 +202,7 @@ def test_an_errand_is_a_commander_to_a_besieged_town_and_never_a_shortfall():
     assert (MARSHAL, CROWN_TOWN) not in world_q.errands(w, king), "and a man already there is not sent again"
 
 
+@pytest.mark.usefixtures("cause_assumed")
 def test_a_sworn_man_who_obeys_has_answered():
     """ED-FA-0059: a man already sworn to the seat opens no new obedience by complying, and the move changes only him. His answer is still
     recorded against the order: a second one is refused, and the issuer counts no silence when its last stage ripens."""
@@ -314,3 +326,44 @@ def test_the_giver_learns_that_the_order_to_mend_was_carried_out():
     _witnessed(w, d, out)
     assert [e.kind for e in out] == ["site.restored"], [e.kind for e in out]
     assert any(c.subject == "works_d" and c.predicate == "site.restored" for c in w.persons[DUKE].ledger), [(c.subject, c.predicate) for c in w.persons[DUKE].ledger]
+
+
+def test_a_sitting_his_man_cannot_reach_before_it_ends_calls_for_nobody():
+    """ORDERS `attend`: the errand stands only while the man, by his road from where he is, can be there before the sitting's last day is over: not offered for one too near, and refused when
+    given on a day too late. CONTROL: the last day from which he can still arrive."""
+    w, d = _world()
+    lord = w.persons[DUKE]
+    lord.ledger.append(Claim("c_oath_seen", DUKE, MAN, person_q.DUTY_TAKEN, True, 0, "firsthand", 100, "own"))
+    lord.ledger.append(Claim("c_court", DUKE, "court1", world_q.SCHEDULED_KIND, True, 0, "firsthand", 100, "own"))
+    road = world_q.road_to_sitting(w, FROM, TO)[0]
+    fx, now = w.fixtures, world_q.opening(w)
+    ridden = world_q.road_days(w, world_q.place_of(w, DUKE), FROM, "rider")     # the order is carried to him, and he takes it up at his next opening
+    arrives = world_q.day_after(fx, world_q.next_opening(fx, world_q.day_after(fx, now, ridden)), road)
+    assert arrives[0] == w.tick, "the hand-built road fits one season"
+    in_time = arrives[1] - world_q.COURT_DAYS + 1      # the sitting's last day is `due_day + COURT_DAYS - 1`
+    w.dates["court1"] = {"venue": TO, "due_at": w.tick, "due_day": in_time - 1, "called": ()}
+    assert world_q.duties_due(w, lord) == (), "he would arrive after it ended"
+    w.dates["court1"]["due_day"] = in_time
+    assert (MAN, TO, "attend") in world_q.duties_due(w, lord), "CONTROL: he arrives on its last day"
+    late = _resolve(w, d, Act(id="at_late", actor=DUKE, verb="dispatch", via=SEAT, day=now[1] + 1, payload={"subject": MAN, "dest": TO, "deed": "attend"}))
+    assert _kinds(late) == ["dispatch.refused"] and "rec:at_late" not in w.records, _kinds(late)
+    sent = _resolve(w, d, Act(id="at_ok", actor=DUKE, verb="dispatch", via=SEAT, day=first, payload={"subject": MAN, "dest": TO, "deed": "attend"}))
+    assert _kinds(sent) == ["order.given"], _kinds(sent)
+
+
+def test_a_siege_lifted_before_the_order_is_given_refuses_it():
+    """ORDERS `go`: chosen while the town was besieged, given after the siege lifted: the fold asks the errand again and refuses it. CONTROL: the same order while the siege stands."""
+    from .test_besieging import CROWN_TOWN, DUCHESS, DUCHESS_SEAT, KING, KING_SEAT, _besiege, _world as war
+    MARSHAL = "p_npc_070"
+    w, d = war()
+    w.rungs[w.offices[DUCHESS_SEAT].rung].stores["grain"] = 100000          # the besiegers are fed
+    assert "siege.pressed" in _besiege(w, d, DUCHESS, DUCHESS_SEAT, CROWN_TOWN)
+    assert (MARSHAL, CROWN_TOWN, "") in world_q.relief_due(w, w.persons[KING]), "the errand he would choose"
+    siege = w.persons[DUCHESS].under_way
+    go = lambda key: _resolve(w, d, Act(id=key, actor=KING, verb="dispatch", via=KING_SEAT, payload={"subject": MARSHAL, "dest": CROWN_TOWN}))
+    w.persons[DUCHESS].under_way = None
+    w.discard_caches()
+    assert _kinds(go("go_late")) == ["dispatch.refused"] and "rec:go_late" not in w.records
+    w.persons[DUCHESS].under_way = siege
+    w.discard_caches()
+    assert _kinds(go("go_ok")) == ["order.given"], "CONTROL"

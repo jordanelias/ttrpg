@@ -31,6 +31,7 @@ from ..queries.world_q import confirming_resolutions
 from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate, asked again by `_eff_succeed`
 from ..queries.world_q import WorldReader         # v17 COURTS/2: the one reading of `with`, asked by `_req_interrogate`
 from ..queries.world_q import waiting_matters     # v19 COURT: what `_req_convene` asks
+from ..queries.world_q import order_stands        # ORDERS: what `_req_dispatch` asks of an order of a kind
 from ..data.rosters import CASUS_GROUNDS     # the trace's list of the grounds asked; which holds is `casus_ground`'s
 from ..state.carriers import Office, operand_of, subject_of
 from ..trace_log import TRACE
@@ -761,7 +762,9 @@ def _req_dispatch(w: "World", a: "Act") -> bool:
     B21.57 (`IS-B3-FA-05`, CP-T09-08): THE OPTIONAL DESTINATION. An order that names one (`dest`, the key `_eff_dispatch` reads)
     names a Rung the seat's purview reaches (`purview_reaches`, the gate's one walk): a seat orders a man only to ground it
     holds. An order naming none is the order it was, unchanged [ASSUMPTION; medium; Jordan to correct; revert: drop this
-    clause and `dest` is any rung the world holds]."""
+    clause and `dest` is any rung the world holds].
+
+    AN ORDER OF A KIND (a `dest` or a `deed`) ALSO ASKS ITS CAUSE AGAIN (`world_q.order_stands`): chosen when the stretch opened, it is given only if the errand still stands on the day."""
     subject = subject_of(a)                # a non-string `subject` (a list is unhashable) reads as "": refused, never raised
     if subject not in w.persons:
         return _refuse("a dispatch names no person the world holds", f"{a.actor} to {subject!r}")
@@ -772,6 +775,8 @@ def _req_dispatch(w: "World", a: "Act") -> bool:
         # `commands` held above, so `a.via` is a seat the world holds
         if not isinstance(dest, str) or dest not in w.rungs or not purview_reaches(w, w.offices[a.via], dest):
             return _refuse("a dispatch to a place outside the seat's purview", f"{a.actor} via {a.via!r} to {dest!r}")
+    if not order_stands(w, a):
+        return _refuse("an order whose errand no longer stands", f"{a.actor} via {a.via!r} to {subject!r}")
     return True
 
 

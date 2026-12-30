@@ -13934,19 +13934,52 @@ def _muster_rows(w: World, p: Person, seats: list) -> list:
     return out
 
 
-def _attend_rows(w: World, p: Person, seats: list) -> list:
-    """ORDERS: `(man, venue, seat)` for each court or sitting to come that `p` has heard of, at a venue in a seat's purview, and each man the seat commands and he reads as commanded who is not there and has not been
-    called to it. Resolver-side and read-only."""
-    now = opening(w)
-    dates = [(did, d) for did, d in sorted(w.dates.items()) if d.get("venue") and not d.get("closed") and d.get("due_at") is not None and (d["due_at"], due_day(d)) >= now and any(tells_of_sitting(w, c, did) for c in p.ledger)]
+def _attend_rows(w: World, p: Person, seats: list, now: Optional[tuple] = None) -> list:
+    """ORDERS: `(man, venue, seat)` for each court or sitting that `p` has heard of, at a venue in a seat's purview, and each man the seat commands and he reads as commanded who is not there, has not been
+    called to it, and can be there before its last day is over: the order given `now` (the stretch's opening, else the day of the fold), ridden to him, taken up at his next opening, then his road. Resolver-side and read-only."""
+    now = opening(w) if now is None else now
+    ends = {did: day_after(w.fixtures, (d["due_at"], due_day(d)), COURT_DAYS - 1) for did, d in w.dates.items() if d.get("venue") and not d.get("closed") and d.get("due_at") is not None}
+    dates = [(did, w.dates[did]) for did, end in sorted(ends.items()) if end >= now and any(tells_of_sitting(w, c, did) for c in p.ledger)]
     if not dates:
         return []
     out = []
     for s in seats:
         men = [x for x in commanded_read(p, s) if x != p.id and x in w.persons and commands(w, p.id, s, x)]
-        out += [(x, d["venue"], s) for _, d in dates if purview_reaches(w, w.offices[s], d["venue"]) and not arrival_only(w, d["venue"])
-                for x in men if x not in d.get("called", ()) and place_of(w, x) != d["venue"]]
+        for did, d in dates:
+            if not purview_reaches(w, w.offices[s], d["venue"]) or arrival_only(w, d["venue"]):
+                continue
+            for x in men:
+                at = place_of(w, x)
+                if x in d.get("called", ()) or at == d["venue"] or at is None:
+                    continue
+                # reckoned as `earliest_sitting` does: the order is ridden to him, he chooses at the next opening, then takes his road
+                rides, road = road_days(w, place_of(w, p.id), at, "rider"), road_to_sitting(w, at, d["venue"])[0]
+                if rides is not None and road is not None and day_after(w.fixtures, next_opening(w.fixtures, day_after(w.fixtures, now, rides)), road) <= ends[did]:
+                    out.append((x, d["venue"], s))
     return out
+
+
+def order_stands(w: World, a) -> bool:
+    """ORDERS: does the errand the `dispatch` act `a` was formed from still stand, on the day it is folded? Asked through the rows that offered it, of the seat it is given by. An act naming neither
+    a place nor a deed orders no kind and is not asked. A deed no rows offer (`carry_word`) has no errand. The order itself is not yet minted, so it never drops its own row."""
+    d = a.payload if isinstance(a.payload, dict) else {}
+    dest, deed = d.get("dest"), d.get("deed")
+    if not dest and not deed:
+        return True
+    p, man, kind = w.persons[a.actor], subject_of(a), deed or "go"
+    if d.get("plea"):          # a petition granted (`_plea_answers`): the ask is still open, by this seat, and this is its deed and its place
+        by_id = {x.id: x for x in asks()}
+        return any(rid == d["plea"] and ask == d.get("ask") and seat == a.via and by_id[ask].deed == deed and dest in (tuple(t for t in targets.split(",") if t) or (ground,))
+                   for rid, ask, ground, _by, seat, targets in open_asks(w, p) if ask)
+    if kind == "muster":
+        return (man, a.via) in _muster_rows(w, p, [a.via])
+    if kind == "hold":
+        return (man, dest, a.via) in holds_due(w, p)
+    if kind == "attend":
+        return (man, dest, a.via) in _attend_rows(w, p, [a.via], (w.tick, a.day) if a.day else None)
+    if kind not in ("go", "mend") or not dest or place_of(w, man) == dest or arrival_only(w, dest) or (man, dest) in _orders_standing(w, p):
+        return False
+    return dest in worn_known(w, p) if kind == "mend" else (man, dest, a.via) in _relief_rows(w, p, [a.via])
 
 
 def duties_due(w: World, p: Person) -> tuple:
