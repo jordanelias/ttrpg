@@ -160,7 +160,7 @@ from ..state.containment import kept_while_reading
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, ban_reaches, claim_titles, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
+from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, ban_reaches, claim_titles, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, post_army, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of, provide_occupier
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -2820,7 +2820,7 @@ def _larder_parts(w: World) -> tuple:
 def _beyond_towns(w: World) -> dict:
     """`{town rung: (rung, ...)}`: WHAT REACHES EACH TOWN FROM OUTSIDE BY ITSELF (ED-SE-0098): the towns the open roads of the settlement map lead to
     (`data/geography.py::settlement_neighbours`), nearest first, then the lords' stores above it and above them. `None` for a town that is itself CUT OFF; a town the map does not hold is
-    absent. Nobody orders, carries or sells: a Query, and MATTER's debit is the only write. CUT OFF, by war [ASSUMPTION; Jordan to correct; narrowed by ED-SE-0113]: a field was fought on its
+    absent. Nobody orders, carries or sells: a Query, and MATTER's debit is the only write. CUT OFF, by war [ASSUMPTION; Jordan to correct; narrowed by ED-SE-0114]: a field was fought on its
     land this season, or last season where an enemy host still stands, or a siege is pressed, or a host marched in holds it (`troubles`' `occupation`, `host_stands`): one that has marched off shuts nothing while it is on the road (v17 M.D1). Nothing passes into, out of or through such a town, and a town gets nothing from or through land
     whose holder its own is at war with, nor from a store only such factions' seats keep."""
     near, rung_of = geo_data.settlement_neighbours(), {c: r for r, c in geo_data.settlement_by_rung(geo_data.geography()).items() if r in w.rungs and w.rungs[r].kind == HUNGER_KIND}
@@ -5174,7 +5174,7 @@ def enemy_stands(w: World, rung_id: str) -> bool:
 
 
 def _war_territories(w: World, kinds: tuple) -> frozenset:
-    """THE TOWNS' LANDS A FIELD SHUTS (ED-SE-0113): a field fought this season, and last season's where an enemy host still stands (`enemy_stands`): the territory enclosing where each Event of `kinds` was placed (`event_place`).
+    """THE TOWNS' LANDS A FIELD SHUTS (ED-SE-0114): a field fought this season, and last season's where an enemy host still stands (`enemy_stands`): the territory enclosing where each Event of `kinds` was placed (`event_place`).
     `w.log` is monotone in `emitted_at`, so the walk stops at the first Event older than the tick before this one."""
     out = set()
     for _, e in reversed(w.log.of_kinds(kinds)):
@@ -5916,14 +5916,29 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
     towns: dict = {}
     courts_opened: dict = {}         # venue -> (whom a court there calls, whether it can sit this season)
     officers = officers_heard_of(w, p)
+    # v19 MOTION: THE DAY THEY NAMED THEMSELVES AND HAVE NOT YET COUNTED. They set out on no road that cannot bring them back to it, or the day lapses for want of them.
+    named = min((((d["due_at"], due_day(d)), d["venue"]) for d in w.dates.values()
+                 if d.get("motion") and d.get("caller") == p.id and (d["due_at"], due_day(d)) >= opening(w)), default=None)
 
     def town(x: str) -> Optional[str]:
         if x not in towns:
             towns[x] = settlement_at(w, place_of(w, x))
         return towns[x]
 
+    def strands(verb: str, payload: Any, r: Reach) -> bool:
+        """Would the road `r` sets them on end too late to be at the day they named?"""
+        to = _bound_for(w, p, verb, payload) if r.form == ROAD else r.other if r.marches else None
+        if to is None:
+            return False
+        when, venue = named
+        days = r.days if r.form == ROAD else army_days(w, march_origin(w, p.id), to)
+        back = 0 if venue in ancestry(w, to) or to in ancestry(w, venue) else road_days(w, to, venue)
+        return back is None or day_after(w.fixtures, opening(w), days + back) > when
+
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
         r = by_row(verb, payload, via)
+        if named is not None and strands(verb, payload, r):
+            return r._replace(shut=True)
         # v17 M.D9 (X8), NEWS (v19): who holds an office above the speaker's is reached only as a caller. `utter` addresses nobody: whom it is of is not spoken to.
         if r.form != SMALL or not (VERB_TABLE[verb].counterparty or VERB_TABLE[verb].how == "person"):
             return r
@@ -10869,7 +10884,8 @@ def inherited_from(w: World, actor: Optional[str], obj: str) -> Optional[str]:
     for dead in sorted(w.estates):
         objects = w.estates[dead]["objects"]
         # v19: IT ALL GOES WITH THE SEAT: while a great seat they died in still waits, its claim is the one way to what they held.
-        if obj not in objects or any(o in w.offices and hold_force(w, o) is None and claim_titles(w, o) for o in objects):
+        if obj not in objects or any(o in w.offices and hold_force(w, o) is None and claim_titles(w, o) for o in objects) or any(
+                obj in post_army(w, w.offices[o]) for o in objects if o in w.offices):      # v19 small offices: an army waits on its post
             continue
         heir = heir_of(w, dead, obj)
         if heir == actor or (heir is None and any(seat_hold(w, actor, HEAD_SEAT.get(w.offices[o].faction)) is not None
