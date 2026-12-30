@@ -35,7 +35,7 @@ from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import AMENDS_KEY, BESIEGED_KINDS, BEYOND_BORDER, JOURNEY_VERBS
-from ..data.rosters import PARISH, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
+from ..data.rosters import PARISH, TITHE_PROP, TORN_PROP, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
@@ -2273,6 +2273,62 @@ def townspeople(w: World, town: str) -> list:
 def church_in(w: World, town: str) -> bool:
     """v19 HOLY PLACES: does a church stand in `town` -- a Site of the priest post's kind (`offices.yaml: parish.church`) there."""
     return any(s.kind == PARISH["church"] and settlement_at(w, s.rung) == town for s in w.sites.values())
+
+
+#: E05a (v17 DRW-3): THE SOUTHERNMOST'S GROUNDS (SIT-1 (b)) AND WHETHER ARRIVING ON EACH DOES HARM. Locked ground does none.
+GROUND_HARMS = {"locked_ground": False, "snapped_ground": True, "oscillating_ground": True}
+
+
+def borders_torn_ground(w: World, rid: str) -> bool:
+    """IS `rid`'s TERRITORY NEXT TO ONE WITH TORN GROUND: a Site of a ground that does harm (`GROUND_HARMS`). A works not yet raised is not torn ground."""
+    near = geo_data.adjacent_territories().get(enclosing_province(w, rid), frozenset())
+    return any(GROUND_HARMS.get(s.kind) and enclosing_province(w, s.rung) in near for s in w.sites.values())
+
+
+def heads_church(w: World, pid: str) -> bool:
+    """v19 PARISH: does `pid` hold the Church's head seat."""
+    seat = HEAD_SEAT.get(PARISH["faction"])
+    return any(t.kind == "hold" and t.live and t.object == seat for t in w.persons[pid].tenures)
+
+
+def tithe_lords(w: World, pid: str) -> tuple:
+    """v19 PARISH: THE LORDS THE CHURCH'S HEAD MAY ASK A TITHE OF -- whoever governs each territory the Church does not hold itself, once each; `()` for anyone but its head."""
+    if not heads_church(w, pid):
+        return ()
+    church = church_faction()
+    held = (governing_hold(w, r) for r, g in sorted(w.rungs.items()) if g.kind == "territory" and holder_faction_of(w, r) != church)
+    return tuple(dict.fromkeys(t.subject for t in held if t is not None and t.subject != pid and t.subject in w.persons and not serves_church(w, t.subject)))
+
+
+def tithe_refusers(w: World, p: Person, broken: tuple) -> tuple:
+    """v19 PARISH: THE LORDS WHO HAVE REFUSED THE CHURCH ITS TITHE, as its head has heard: each addressee of a tithe paper of his whose `terms.declined` his ledger holds, and each he
+    reads as having stopped paying (`broken`, his `breaches`). The head's to petition about (`Complaint`); `()` for anyone else."""
+    if not heads_church(w, p.id):
+        return ()
+    declined = {c.subject for c in p.ledger if c.predicate == TERMS_DECLINED}
+    out = []
+    for rid in _instruments_known(w, p):
+        said = w.records[rid].subject_matter
+        if said.get("terms") != TITHE_PROP or issuer_of(w, rid) != p.id:
+            continue
+        out += [t for t in addressees_of(said) if t in w.persons and (rid in declined or t in broken)]
+    return tuple(sorted(set(out)))
+
+
+def pulpit(w: World, pid: str) -> tuple:
+    """v19 HOLY PLACES / PARISH: WHAT THE CHURCH'S MAN HAS OCCASION TO SPEAK ON, AND TO WHOM -- `(question, persons, spoken)` for each: the Church's creed to his town's crowds; where
+    torn ground borders his territory, that too, to the same crowds; and for the Church's head, the tithe, to the lords who hold the land (`spoken` False: it is a paper, not a
+    sermon, so it goes to them wherever they are). Empty for nearly everyone."""
+    out = []
+    crowds = flock(w, pid)
+    if crowds:
+        out.append((church_faction(), crowds, True))
+        if TORN_PROP in w.propositions and borders_torn_ground(w, home_settlement(w, pid)):
+            out.append((TORN_PROP, crowds, True))
+    lords = tithe_lords(w, pid) if TITHE_PROP in w.propositions else ()
+    if lords:
+        out.append((TITHE_PROP, lords, False))
+    return tuple(out)
 
 
 def serves_church(w: World, pid: str) -> bool:
@@ -9494,6 +9550,28 @@ def _deed_done(w: World, pid, kind: str, target: str, lo: int, hi) -> bool:
     return False
 
 
+#: v19 PARISH: the deed kinds a due pays AT the maker's seat (`instruments.yaml: due, to: grantor_rung`).
+PAID_AT_SEAT = frozenset(c.kind for f in INSTRUMENTS.values() for c in f.due if c.to == "grantor_rung")
+
+
+def paid_maker(w: World, e) -> Optional[tuple]:
+    """v19 PARISH: `(maker, payer)` WHERE THE EVENT IS A DUE PAID AT A SEAT: its act's actor owes that deed to the maker of an instrument in force, and names the maker's rung. The
+    one who receives knows who paid; without this the maker's ledger never names the payer, so every due paid from afar read as broken (`person_q.kept`). `None` otherwise. Asked
+    of one person (the rung's governing holder) and only for a kind some form asks."""
+    if e.kind not in PAID_AT_SEAT:
+        return None
+    act = causing_act(w, e)
+    rung = (act.payload or {}).get("to") if act is not None else None
+    held = governing_hold(w, rung) if rung in w.rungs else None
+    if held is None or held.subject not in w.persons or held.subject == act.actor:
+        return None
+    for rid in _instruments_known(w, w.persons[held.subject]):
+        rec = w.records[rid]
+        if rec.rung == rung and issuer_of(w, rid) == held.subject and any(c.kind == e.kind and c.to == "grantor_rung" for c in clauses_binding(w, rid, act.actor)) and in_force(w, rec):
+            return held.subject, act.actor
+    return None
+
+
 def _due_class(w: World, kind: str, target: str) -> Optional[str]:
     """THE CLASS A DUE'S PLACE IS STAMPED AS: the class the row that does the deed forms on (`KIND_VERB`'s row's `referent_class`: `Needy` for `transfer.made`, so
     `transfer` forms on the place he owes), where that is a formation class and not a qualified Record class; else the collection the world holds it in
@@ -11318,6 +11396,8 @@ OCCASION_TERMS = (
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
     "estate", "uprooted", "fallen", "taker",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
     "shrine",      # v19 HOLY PLACES: the shrines on ground he holds
+    "tithe_refused",
+    "torn", "tithe",      # v19 PARISH: torn ground that borders a priest's territory; the head's tithe to the lords
     "pulpit",      # v19 HOLY PLACES: the Church's creed, for its man where he has a town to speak to
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "muster",      # v19 ARMIES: the army a commander at war holds under strength (`armies_to_muster`)
@@ -12239,6 +12319,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     held_terms.append(("uncounted", tuple((x, COMPLAINT_CLASS) for x in (rungs_lacking(w, p) if complaints else ()) if x in complaints)))      # v18 COUNCIL/1: of those, the levies refused for want of a count, by the reason that answers them
     held_terms.append(("plea_about", tuple((s, w.class_of(s)) for m in petitions_held(w, p) if m in w.persons     # v19 PLEA: the seats he knows the man complained of to hold, so a removal can form
                                            for s in sorted(w.offices) if m in holders_named(p.ledger, s))))
+    refusers = tithe_refusers(w, p, next(ids for n, ids in terms if n == "breach"))
+    held_terms.append(("tithe_refused", tuple((x, COMPLAINT_CLASS) for x in unfiled_matters(w, p, refusers))))     # v19 PARISH: the head carries a refused tithe to a lord over the refuser
     mine = short_here(w, p) if p.is_cohort else None
     held_terms.append(("own_hunger", ((mine, COMPLAINT_CLASS),) if mine in complaints else ()))      # v19 OWN HUNGER: silent while its plea on the town already stands (`unfiled_matters`)
     # v14 B51.04 (J-4, J-5; R-1, R-3; [ASSUMPTION; medium; Jordan to correct; revert: `aggrieved_threshold` `None`, which empties `aggrieved_at`; delete the `aggrieved` term, its
@@ -12251,7 +12333,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     lost, wrongers = towns_lost(w, p), next(ids for n, ids in terms if n == "taker")
     held_terms.append(("fallen", tuple((r, c) for r in lost for c in (FIELD_CLASS, COMPLAINT_CLASS))))
     held_terms.append(("taker", (*((x, ACCUSABLE_CLASS) for x in within_reach(w, p, wrongers)), *((x, c) for x in wrongers for c in (DISPUTANT_CLASS, TARGET_CLASS) if c != TARGET_CLASS or may_plot_against(w, p, x)))))
-    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or supplanted or towns_lost(w, p) or (card and any(cls == COMPLAINT_CLASS for _i, cls in card[2])) else ()))
+    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or supplanted or refusers or towns_lost(w, p) or (card and any(cls == COMPLAINT_CLASS for _i, cls in card[2])) else ()))
     # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and the `rosters.yaml: class_sourced` roster]): AND THE RUNGS HE HOLDS
     # (`holdings_of`, the one owner: every rung a live `hold` of his names; a man knows his own lands, so no ledger gate), as `Held` -- no collection, `Founder`'s shape;
     # no row declares it, and `decision/options.py::opening_set` offers the unclassed `give` on it, so a holder may give a place he holds. Not `Rung`: every `Rung` row
@@ -12268,8 +12350,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     held_terms.append(("party", tuple((m, PARTY_CLASS) for m in dict.fromkeys(m for m, _seat, _paper in hearings))))
     held_terms.append(("restrained", tuple((x, RESTRAINED_CLASS) for x in restrained_on_seats(w, p))))
     held_terms.append(("shrine", tuple((s, SHRINE_CLASS) for s in shrines_held(w, p))))     # v19 HOLY PLACES: what `shut` and `pull_down` form on
-    crowds = flock(w, p.id)      # v19 HOLY PLACES: a church's man where a church stands may speak to the town on the Church's creed
-    held_terms.append(("pulpit", ((church_faction(), "Proposition"),) if crowds else ()))
+    occasions = pulpit(w, p.id)      # v19 HOLY PLACES, PARISH: what a church's man has occasion to speak on, or its head to ask for
+    held_terms.append(("pulpit", tuple((q, "Proposition") for q, _ids, spoken in occasions if spoken and q != TORN_PROP)))
+    held_terms.append(("torn", tuple((q, "Proposition") for q, _ids, _s in occasions if q == TORN_PROP)))
+    held_terms.append(("tithe", tuple((q, "Proposition") for q, _ids, spoken in occasions if not spoken)))
     held_terms.append(("accused", tuple((m, DOCKETED_CLASS) for m in accused_before(w, p))))        # S-R04.c3.02: the accused a live docket item names before his bench, as `Docketed`; `warrant` forms only on them
     if out or added or any(pcs for _, pcs in held_terms):
         held_terms.append(("enemy", tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))))
@@ -12355,9 +12439,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v19 MOTION: AND WHO IS ALREADY IN HIS PLOT (`Question.backers`; he asked them, so he knows), so the same invitation is not made again to one of them.
     if out and (plot := plot_held(w, p)) is not None:
         out[:1] = [replace(out[0], backers=tuple(plot_members(w, plot.id)))]
-    crowds = flock(w, p.id)      # v19 HOLY PLACES: and whom he may address at his pulpit
-    if crowds and out:
-        out[:1] = [replace(out[0], flock=(church_faction(), crowds))]
+    if occasions and out:      # v19 HOLY PLACES: and whom he may address on each
+        out[:1] = [replace(out[0], flock=occasions)]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
     if out and owed:
         out[:1] = [replace(out[0], owed=owed)]

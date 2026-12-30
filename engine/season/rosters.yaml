@@ -5884,6 +5884,11 @@ rosters:
     party:       {answered_by: [determine], steps: 6}
     # v19 HOLY PLACES: a church's man with a town to speak to (`world_q.flock`); `argue` answers it, at the field's worth. [ASSUMPTION; Jordan to correct]
     pulpit:      {answered_by: [argue], steps: 6}
+    # v19 PARISH: a priest where torn ground borders his territory speaks on it; the Church's head has occasion to ask the lords for the tithe. [ASSUMPTION; Jordan to correct: the worth]
+    torn:        {answered_by: [argue], steps: 6}
+    tithe:       {answered_by: [covenant], steps: 6}
+    # v19 PARISH: a lord has refused the tithe or stopped paying it; the Church's head petitions about him, the existing road for a wrong that is not his to judge. [ASSUMPTION; Jordan to correct]
+    tithe_refused: {answered_by: [petition], steps: 6}
     # v19 COURT (D2): a matter he brought, or that is about him, at a court of this stretch (`world_q.suits_before`); `speak` answers it, at the judge's worth. [ASSUMPTION; Jordan to correct; revert: delete the row and the `suit` term]
     suit:        {answered_by: [speak], steps: 6}
     # `siege`: a besieged town a seat of his may give up, after a season with no help, hungry (`world_q.towns_to_yield`); `surrender` FORMS only on these.

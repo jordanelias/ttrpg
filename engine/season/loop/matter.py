@@ -668,8 +668,7 @@ def _stores_above_two_seasons(w: "World", rid: str, seen: dict) -> bool:
 
 def _borders_broken_site(w: "World", rid: str, seen: dict) -> bool:
     """A territory next to one with TORN GROUND: a Site of a ground that does harm (`GROUND_HARMS`, the Southernmost's). A works not yet raised is not torn ground."""
-    near = adjacent_territories().get(world_q.enclosing_province(w, rid), frozenset())
-    return any(GROUND_HARMS.get(s.kind) and world_q.enclosing_province(w, s.rung) in near for s in w.sites.values())
+    return world_q.borders_torn_ground(w, rid)
 
 
 def _guest_from_sick(w: "World", rid: str, seen: dict) -> bool:
@@ -787,7 +786,7 @@ def _lower_body(w: "World", token: Token, pid: str, person, after: int, cause: s
 
 
 #: E05a (v17 DRW-3): THE SOUTHERNMOST'S GROUNDS (SIT-1 (b)) AND WHETHER ARRIVING ON EACH DOES HARM. Locked ground does none.
-GROUND_HARMS = {"locked_ground": False, "snapped_ground": True, "oscillating_ground": True}
+GROUND_HARMS = world_q.GROUND_HARMS      # owned by `world_q`, whose priest reads it too (v19 PARISH)
 
 
 def _arrival_harm(w: "World", token: Token) -> list:

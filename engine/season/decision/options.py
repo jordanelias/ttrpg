@@ -25,6 +25,7 @@ from ..data.verbs import DOCKET_PETITION
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
+from ..data.rosters import PARISH, TITHE_PROP              # v19 PARISH: the tithe's question and whose head may ask it
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
@@ -711,7 +712,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     hearers = telling_hearers(p.ledger, p.id, fx)
                 if people is None:
                     people = known_persons(p.ledger, p.id)
-                if subject in people and subject not in hearers and not (q is not None and q.flock and subject in q.flock[1]):
+                if subject in people and subject not in hearers and not (q is not None and any(subject in whom for _q, whom, _s in q.flock)):
                     # OFFER/1: SAVE ONE HE LOOKED FOR BEFORE HE TRAVELLED AND HAS NEVER SEEN. The refusal taught him that they exist, so they would count as known and unseen and never be sought
                     # again; he may try once where he now is (a finding still fresh is `gone`, above).
                     if sought is None:
@@ -839,8 +840,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 if not to_of and subject not in plain:
                     continue
                 fanned = tuple(dict.fromkeys(tuple(fanned or ()) + to_of)) if subject in plain else to_of
-            if fanned is not None and q.flock and subject == q.flock[0] and _hears_by_presence(row):      # v19 HOLY PLACES: at his pulpit, the town's crowds are whom he speaks to
-                fanned = tuple(dict.fromkeys((*fanned, *q.flock[1])))
+            if fanned is not None:      # v19 HOLY PLACES, PARISH: at his pulpit the crowds, and for a tithe the lords, are whom he may address
+                for asked, whom, spoken in q.flock:
+                    if subject == asked and spoken == _hears_by_presence(row):
+                        fanned = tuple(dict.fromkeys((*fanned, *whom)))
             bagged = [(st, ops) for st in (duty_seats or (None,))
                       for ops in operand_bags(p, row, q, subject, fx, seat=st, people=fanned,
                                               records=records, tick=tick)]
@@ -2435,6 +2438,7 @@ FORM_REASONS = {
     "holds_land": lambda o, s, to: any(x.startswith(territory_rung_id("")) for x in o.seats),
     "rules_a_place": lambda o, s, to: bool(o.seats),
     "commands_men": lambda o, s, to: "dispatch" in o.granted,
+    "church_on_land": lambda o, s, to: s == TITHE_PROP and HEAD_SEAT.get(PARISH["faction"]) in o.seats and to not in o.ours,      # v19 PARISH: who holds land is the fan's (`q.flock`)
     "to_officer": lambda o, s, to: to in o.ours,
     "never": lambda o, s, to: False,
 }
@@ -2473,6 +2477,7 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
     # again once the maker no longer holds their claim of it. [ASSUMPTION; Jordan to correct; revert: empty the roster]
     made = offers_made(p) if row.verb in OFFERED_ONCE else frozenset()
     return [{**b, FORM_KEY: f} for b in bags for f in forms if FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))
+            and (b.get("subject") != TITHE_PROP or INSTRUMENTS[f].offered_when == "church_on_land")      # v19 PARISH: the tithe's question is drawn up as a tithe and nothing else
             and (f, b.get("subject"), b.get("to")) not in made]
 
 

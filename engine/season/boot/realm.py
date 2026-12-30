@@ -30,7 +30,7 @@ from ..queries.world_q import (HUNGER_KIND, townspeople, RESIDE_KIND, WORKS_KIND
                                home_of as home_of_q, landing_floor, members, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (PARISH, old_faith, COHORT_PREFIX, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (HEAD_SEAT, PARISH, old_faith, COHORT_PREFIX, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
@@ -992,6 +992,15 @@ def parish_rows(w: World) -> tuple:
     return tuple({"id": f"off_priest_{t}", "post": PARISH["post"], "rung": {"territory": territory_id_of(t)}, "body": None, "faction": PARISH["faction"],
                   "remit_acts": list(PARISH["remit_acts"]), "conferral": PARISH["conferral"], "revocation": PARISH["revocation"], "holder": None, "obligees": []}
                  for t in lands)
+
+
+def seat_parish_questions(w: World) -> None:
+    """v19 PARISH: the two questions the Church speaks on beside its creed (`offices.yaml: parish.questions`), each about the rung its head sits at; none where the head's seat is not built."""
+    head = w.offices.get(HEAD_SEAT.get(PARISH["faction"]))
+    if head is None:
+        return
+    for q in PARISH["questions"].values():
+        w.propositions[q["id"]] = Proposition(q["id"], "HOLDS", head.rung, q["predicate"], q["value"], 0)
 
 
 def seat_shrines(w: World) -> None:
@@ -2482,6 +2491,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # The index `resolve_anchor` read, kept on the world so a test can resolve a form no row uses
     # (`{settlement: ...}`) and so a mutated resolver is observable. The loop never reads it.
     w._anchors = anchors
+    seat_parish_questions(w)
     w._office_census = {"seated": seated, "no_post": no_post,
                         "occupations": occupations, "proposed_seats": proposed,
                         "authored": authored, "minted": minted, "unauthored": unauthored}

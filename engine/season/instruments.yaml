@@ -133,6 +133,21 @@ forms:
     grade:       assumption
     source:      "v17 part 2 card ACCORD; 11_time J2's default"
 
+  # v19 PARISH: THE TITHE -- the Church's head draws it up, so the due is paid at his seat (`DUE_PLACES`); the lord who holds the land owes it. Agreed by his `commit`, refused by
+  # `evade / defy`; a season unpaid reads as broken on the head's own claims (`person_q.kept`). [ASSUMPTION; Jordan to correct: each season, and any amount of any kind counts]
+  - id:          tithe
+    made_by:     covenant
+    in_person:   false
+    grantor_act: issue
+    offered_when: church_on_land
+    term:        null
+    lapse:       reverts
+    due:
+      - {by: grantee, kind: transfer.made, every: 1, to: grantor_rung}
+    forbears:    []
+    grade:       assumption
+    source:      "workplans/valoria_workplan_v19_part9.md PARISH; ED-IN-0352 ruling 5"
+
   - id:          farm
     made_by:     covenant
     in_person:   false

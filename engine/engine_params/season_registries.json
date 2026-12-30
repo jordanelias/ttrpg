@@ -3800,6 +3800,26 @@
           "source": "v17 part 2 card ACCORD; 11_time J2's default"
         },
         {
+          "id": "tithe",
+          "made_by": "covenant",
+          "in_person": false,
+          "grantor_act": "issue",
+          "offered_when": "church_on_land",
+          "term": null,
+          "lapse": "reverts",
+          "due": [
+            {
+              "by": "grantee",
+              "kind": "transfer.made",
+              "every": 1,
+              "to": "grantor_rung"
+            }
+          ],
+          "forbears": [],
+          "grade": "assumption",
+          "source": "workplans/valoria_workplan_v19_part9.md PARISH; ED-IN-0352 ruling 5"
+        },
+        {
           "id": "farm",
           "made_by": "covenant",
           "in_person": false,
@@ -4157,7 +4177,19 @@
           "issue"
         ],
         "conferral": "appointed",
-        "revocation": null
+        "revocation": null,
+        "questions": {
+          "tithe": {
+            "id": "prop_parish_tithe",
+            "predicate": "is owed a tithe of the land",
+            "value": true
+          },
+          "torn": {
+            "id": "prop_parish_torn",
+            "predicate": "reads the torn ground as a judgment",
+            "value": true
+          }
+        }
       },
       "meta": {
         "source": "engine/season/offices.yaml -- the governance ladder's titles, and 46 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS).",
@@ -10088,6 +10120,24 @@
           "pulpit": {
             "answered_by": [
               "argue"
+            ],
+            "steps": 6
+          },
+          "torn": {
+            "answered_by": [
+              "argue"
+            ],
+            "steps": 6
+          },
+          "tithe": {
+            "answered_by": [
+              "covenant"
+            ],
+            "steps": 6
+          },
+          "tithe_refused": {
+            "answered_by": [
+              "petition"
             ],
             "steps": 6
           },
