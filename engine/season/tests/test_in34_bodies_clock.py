@@ -184,7 +184,7 @@ def test_in34_control_at_the_shipped_rates_nobody_dies_however_old():
     got = [(e.kind, e.id) for e in events]
     # WHAT THE FLOOR OBSERVES: that MATTER ran over the realm (stores, weights and bodies across its towns), so `got == want` compares a barrier that did something and not two near-empty lists.
     # FIXTURE EDIT, NAMED (v19 MATERIALS): 100 before the mining towns lost their producing Sites (93 events at the change).
-    # v19 PROVINCES: seventeen of the settlements are places that keep no store and hold no producing Site of their own (62 events at the change, 94 before), so the count is
+    # v19 PROVINCES: seventeen of the settlements are places that keep no store, their yield going to their town's (62 events at the change, 94 before), so the count is
     # stated with its cover: MATTER reported the store of every town that had food in one.
     assert len(want) >= 53, f"MATTER emitted {len(want)} events on the realm; the comparison is thin"
     reported = {c.subject for e in events if e.kind == "stores.changed" for c in e.changes}

@@ -2905,7 +2905,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
         late = {} if tick is None else landings_short(w, tick)
         for x in late:
             site = w.sites[x]
-            if site.rung not in fed_by:
+            if land_of(w, site.rung, places) not in fed_by:
                 continue
             for k, base in (SITE_YIELD.get(site.kind) or {}).items():
                 if (k in GROWN_KINDS) is not grown:
