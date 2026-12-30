@@ -68,7 +68,7 @@ bread*: stores are overwritten and nobody buys at a price; hunger's beginning an
 season, fed from above. *Refugees* and *an outbreak that spreads and ends*: absent, and not needed; people leaving and fevers drawn are events.
 
 **Each rung.** Person: a death from want passes to deck B. Crowd: its plea about the hunger, left unanswered, plays *Petitioners at the gate* as this deck's card, and its riot *The town in arms*.
-House and office: who cuts the road, and who can grant the town's remedy (`ED-SE-0109`). Town and province: nearly everything. Duchy: its store is often the full
+House and office: who cuts the road, where the record shows it (a siege or an occupier; not a field fought, nor enemy land between), and who can grant the town's remedy (`ED-SE-0109`). A province lord's seat cannot march. Town and province: nearly everything. Duchy: its store is often the full
 barn. Realm: A4. Abroad: the late ship, when SITES lands.
 **Missing, and its cost.** An army cannot eat the town it sits in. So hunger meets war only by cut roads.
 
@@ -197,6 +197,7 @@ worship. Edicts and settlements alternate with fighting for years. It ends in a 
 | F3 | The Church asks for ground, and has no answer | town, province | worked out: a claim or plea from a Church seat | stood 1 | *The Church asks for ground* | chosen, changed |
 | F4 | A Church court judges here again and again | province | held | many: 3 in four seasons (guess; 2 to 6 judgments of any court were given a world) | *Whose court is it* (office list) | a part of this deck |
 
+**Standing ground (Jordan, 30 December):** "Church wants to spread strict orthodoxy and stamp out anything other than it, so it is entirely against anything Einhir restoration". The Church against the Restoration is therefore ground and not news (section 1, rule 2). This deck's signs read how **sharp** it has become, never whether it exists: an arrest or sentence by a Church court (held today; that the charge was heresy is not checked); a holy place struck (damage to a site is held; which sites are holy is not checked); a revival gaining a town (cannot be read: waits for DIVIDED TOWNS).
 **The Church's influence, 40 to 80.** It stays as Jordan ruled it on 5 November (`ED-IN-0343`): from 60, the Church's head **may** claim land and take it. It
 stops being what plays the two cards, since it reaches its marks by the calendar. The plan already asks for the figure to be recounted.
 **Rejected.** *A sum of private convictions*: barred by `ED-WR-0117` (3). Town crowds may be counted; named people may not.
@@ -256,7 +257,7 @@ city over discipline. The study has four cases here and says nothing about them 
 | I5 | An inquiry is open on one of them | person | held | as D4 | *The assize*, as this deck's card | draws on D |
 
 **Rejected.** *A census of the impure, forced conversion*: absent. *Exile, and neighbours who shelter the exiled*: ruled in (`ED-WR-0121`) and not built; it is the natural second card.
-**This deck cannot be played today.** All three of its states wait. It is kept, as Jordan has asked, with its place ready.
+**This deck cannot be played today.** All three of its states wait. Its signs are deck F's three signs of sharpness, read the same way: the opposition of Church and Restoration is standing ground, and only an arrest or sentence by a Church court can be read today. It is kept, as Jordan has asked, with its place ready.
 **Why a new card here.** No card of the 44 speaks of people sentenced for what they are or hold. *The banned* is told as: "The Inquisitor has sentenced three of
 Grauwald's people since spring." Looked to: the court that sentenced them (pardon, hear again, hold to it) and their lord and kin (ask for them, offer terms).
 
@@ -308,19 +309,21 @@ No card here waits for them. The third, *borne*, is how a strife's cost climbs t
 
 ## The gauge, the clock and the road, deck by deck
 
-In words only; the counts and the lines of code are in `31_framework.md`, sections 4 and 6.
+In words only; the counts and the lines of code are in `31_framework.md`, sections 4 and 6. Only the two gauges marked *likely* are built as
+gauges; the rest show a sign in words or a warning card. The superior's question can reach 23 of the 46 seats (11 province lords and 12 officers
+under a duke) and is asked only of the holders of the three ducal seats; it never reaches a duke, the King or a prince of the Church.
 
 | deck | what its gauge can say | its clock | the road by which neglect reaches the one who must answer |
 |---|---|---|---|
-| A hunger | *likely*, with the town named to its lords | the crowd that asked and was ignored may rise next season; its health falls to the floor where it thins | the superior is asked about the holder who could have granted the town's remedy and did not; the post |
+| A hunger | *likely*, with the town named to its lords | the crowd that asked and was ignored may rise next season; its health falls to the floor where it thins | a province lord or officer who could have granted the town's remedy and did not has their duke asked about them: the post. For a duke: land |
 | B succession | nothing; its warning card, in private | the first valid claim takes the chair this season | the chair, for those with a title; nothing for whoever may fill it |
 | C dues | a sign only | the order's last day; three seasons of not obeying | the refuser's post, as today |
-| D governance | *likely*, named "pleas left unanswered" | a case lapses in four seasons; the superior's count of three | the superior is asked about the holder; the post |
+| D governance | *likely*, named "pleas left unanswered" | a case lapses in four seasons; the superior's count of three seasons, which this design adds | a province lord or officer has their duke asked about them: the post. For a duke: nothing by this deck |
 | E foreign rule | signs; *likely* only if marked weak | soldiers in a town mostly take it the season they come | the land |
-| F religion | a sign only: too few | none | the land, by arms |
+| F religion | a sign only: too few. Signs of sharpness, one readable today | none | the land, by arms |
 | G rank | a sign only: too few | none for the lord | the risen town's service (branch `v19-rising`) |
 | H soldiers | nothing | a date, until pay exists | the service |
-| I persecution | nothing | none | none |
+| I persecution | nothing yet; the same signs of sharpness | none | none |
 
 ## Count
 

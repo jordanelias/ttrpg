@@ -13,7 +13,7 @@ The order of building, and the tests that could show this does nothing, are in `
 
 A **deck** is a kind of strife; there are nine. For each place a deck gives a **reading**: quiet, stirring, likely or open. When a **state** of the
 world passes its **line**, a **card** is played. The card is news, carried at the pace of news. It says what the trouble is over, which seat must
-answer, what that seat stands to lose, by when, and what would help. Whoever has heard it and is bound to it has it put before them. They choose.
+answer, what that seat stands to lose, by when, what would help, and who gains. Whoever has heard it and is bound to it has it put before them. They choose.
 What they do, or leave undone, is on the record, and the roads that already take posts and land read it.
 
 | step | what happens | what the deck contributes |
@@ -22,9 +22,9 @@ What they do, or leave undone, is on the record, and the roads that already take
 | 2. A state passes its line | a town's stores fail; a second person claims the chair | which states count, and which card |
 | 3. The card is played | one event, on the record, at a place, at the moment it happens | what it is *over*; the seat; the stake; the clock |
 | 4. The world hears | riders, letters, talk; nobody is moved before they have heard | |
-| 5. It is put before people | the seat that must answer; those near; offices with a matter in it; those who gain | who, by what tie, and which acts help (section 2) |
+| 5. It is put before people | first the seat that must answer; later, those near and offices with a matter in it | who, by what tie, and which acts help (section 2) |
 | 6. They choose | the feeling design weighs it against everything else they care about | nothing: strife hands over, it does not weigh |
-| 7. Neglect costs | the deadline passes with nothing useful done, and the superior is asked about the holder | the one road, by deck (section 6) |
+| 7. Neglect costs | the deadline passes with nothing useful done, and a lord or officer under a duke has their duke asked about them | the one road, by deck (section 6) |
 | 8. It ends | settled, answered, or gone, and people hear so | which endings are its own |
 
 Nothing in it chooses for anyone, writes an outcome, changes a draw, or adds strifes into one figure.
@@ -41,16 +41,16 @@ out of it. *Looked to*: the seat that must answer, and each side. *Near*: bound 
 ## 2. The hand-over
 
 This is the whole of what strife gives the feeling design. Its change E ("what I stand to lose") waits for it. One hand-over is made for each
-open strife put before a person, when the question is formed, from what **that person has heard**. Nothing in it is stored.
+open strife put before the seat that must answer, when the question is formed, from what **that person has heard**. Nothing in it is stored.
 
 | field | what it is | read from today | missing today |
 |---|---|---|---|
-| **which strife** | its deck, its place, and what it is over ("hunger at Halvarshelm, over the siege") | the open troubles (`queries/world_q.py::troubles`); the cause from the event's own `causes` (a hunger's cause is written with it, `loop/matter.py:444`) | the deck: one field on the kind's row |
-| **urgency** | 0 to 1, with the season it runs out; 0 and no season where the kind has no clock (section 6) | each clock is a rule that runs: the table in section 6 gives the line of code for each | the reading that turns "seasons left" into the figure; one row of numbers |
-| **the seat** | the one seat that must answer: the nearest seat over the place that holds the right | who holds what (`World.seat_holds`), the rights of each office (`data/offices.yaml`), who commands whom (`world_q.commands`) | the deck's right, named on its row |
-| **the stake** | what the holder of that seat loses by the deck's road if it is left: the *post* (named), the *land* (named), or the *house's name*; "nothing of yours" where no road reaches them. Never the people's suffering: care for them is the feeling design's change A | post: whether anyone may strip it (`offices.yaml: revocation`; `state/gate.py` `may_dismiss`). Land: the town's `hold`. House's name: what the house's people lost this season (`05_factions.md` section 3, *borne*; unbuilt) | the road that reads the strife (section 6) |
+| **which strife** | its deck, its place, and what it is over ("hunger at Halvarshelm, over the siege") | the open troubles (`queries/world_q.py::troubles`); the cause from the event's own `causes` | the deck, one field on the kind's row; and **a reading of troubles from one person's own news**: `troubles` reads the whole world, and a hand-over may not |
+| **urgency** | 0 to 1, with the season it runs out; 0 and no season where the kind has no clock (section 6) | each clock in the table of 6.1, by its line of code | the reading that turns "seasons left" into the figure |
+| **the seat** | the one seat that must answer: the nearest seat over the place that can grant a remedy | who holds what (`World.seat_holds`), each seat's rights (`offices.yaml: remit_acts`), who commands whom (`world_q.commands`) | the deck's right, named on its row |
+| **the stake** | what the holder loses by a road that really runs (6.2): the *post*, named, for the 23 posts somebody can strip; the *land*, named; or "nothing of yours". Never the people's suffering: care for them is the feeling design's change A | post: `offices.yaml: revocation`, and `state/gate.py`'s test of who may dismiss. Land: the town's `hold` | the road that reads the strife (6.2) |
 | **the acts that help** | each with its object and one of three steps: **ends it**, **eases it**, **only answers it** | the plan's answers table (`rosters.yaml: occasion_answers`), which already names the acts that answer a prompt | the step, one word on each row |
-| **what trying may take** | for each act, the outcome that takes something from the doer, and what: *body*, *post* or *land*. Only what that act's own outcome takes, never what an angry lord may do later | each act's outcome bands in `verb_table.yaml` | one word on the band that harms the doer |
+| **what trying may take** | for each act, the outcome that takes something from the doer, and what: *body*, *liberty*, *post* or *land*. Only what that act's own outcome takes, never what an angry lord may do later | each act's outcome bands (`verb_table.yaml`, `emits` and `writes`) | one word on the band that harms the doer |
 
 **The step, where the thing has an amount** (soldiers fed short, a town made good to): it follows what is given against what the giver has heard is
 wanting. All of it *ends*, half or more *eases*, less *only answers*. (The halves are a guess; the three steps and their worths, whole, a half and a fifth,
@@ -58,21 +58,25 @@ are the feeling design's.)
 
 **Hunger has no amount to send.** By Jordan's rulings a short town eats others' surplus and the lords' stores by itself wherever it is not cut off
 (`ED-SE-0097`, `ED-SE-0098`). Nobody feeds a town by hand, so sending grain is not a remedy and is offered to nobody by this design. A hunger is
-ended by ending its **cause**, which is written with it (`ED-SE-0109`): cut off by war, open the road; fields or harbour damaged, have them mended;
-otherwise, take nothing from the town for a year; beyond the lord's reach, plead upward.
+ended by ending its **cause**, which is written with it (`ED-SE-0109`): cut off by war, open the road; a harbour broken, have it mended;
+otherwise, take nothing from the town for a year; beyond the lord's reach, plead upward (section 8).
 
-**The acts, by what they take.** Read from each act's outcomes; the one marked *unchecked* was not opened in the code.
+**The acts, by what they take.** Each row was opened in `verb_table.yaml`. "Can fail" means the act is a draw with a failing band.
 
-| act (object) | what the act itself may take from the doer | can the doer say how likely? |
-|---|---|---|
-| take nothing from the town for a year; order its fields or harbour mended (the town) | nothing of body, post or land; a year's dues forgone | not a draw |
-| grant, hear, judge, pardon, offer terms, fill a seat (the asker; the case; the chair) | nothing | not a draw |
-| dismiss an officer (the officer) | nothing by itself; it is resisted more often than not, in public (59 of 80, page `40_`) | *unchecked* |
-| claim an empty chair (the chair) | nothing; a beaten claimant is left a grudge (`loop/effects_governance.py:228`) | no |
-| march to open the road (the besieger) | *body*, on a lost field | no: "cannot say", every time it was asked (feeling design, change E) |
-| give the town up (the town) | *land*, on success: that is the act | not a draw |
-| send soldiers home (the company) | *land*, where they were holding a taken town | not a draw |
-| rise (whoever holds the town) | *body*: the risers' own health (`loop/effects_economy.py:198`) | **yes**: 50 to 80 in 100 against, by their own reckoning (feeling design) |
+| act (object) | how it resolves | what the act itself may take from the doer | can the doer be told the odds of losing? |
+|---|---|---|---|
+| answer a plea; call a council; pardon (the asker; the matter; the one held) | no draw | nothing | |
+| give the town up (the town) | no draw | *land*: that is the act | |
+| offer terms; grant a year's relief; order a mend (the other side; the town) | a draw: can fail, and costs you nothing. Terms that fail "would not hold"; relief that fails is ignored | nothing. Relief granted forgoes a year's dues | no |
+| fill a seat; judge a case (the chair; the party) | a draw: can fail, and costs you nothing (`appointment.resisted`; the matter left undetermined) | nothing | no |
+| claim an empty chair (the chair) | a draw: can fail, and costs you nothing; a beaten claimant is left a grudge (`loop/effects_governance.py:228`) | nothing | no |
+| dismiss an officer (the officer) | a draw: can fail, in public (`revocation.resisted`; 59 of 80 tries in the runs of page `40_`) | nothing | no |
+| send soldiers home (the company) | a draw: can fail, and costs you nothing | *land*, where they were holding a taken town | no |
+| march (the army that cuts the road; soldiers on one's land) | the field decides. Each of the beaten rolls once to get away: clear, or away one step worse in body, or one step worse and **taken** (`loop/effects_combat.py`, the wounds rule; `person.taken`). No person of name dies of it | *body* (one step) and *liberty* | no: "cannot say", every time it was asked (feeling design, change E) |
+| rise (whoever holds the town) | a hard draw | *body*: the riser's health falls to the next floor (`loop/effects_economy.py:198`) | **yes**: 50 to 80 in 100 against, by their own reckoning (feeling design) |
+
+**Liberty is new to the feeling design.** Its change E grades a wound, a post or land, and death. Being taken is none of those and has no worth
+there yet. This page hands it over by name and sets no worth for it.
 
 So the danger of trying can be priced today for one act only, a rising. That decides the order of building (`33_build_order.md`).
 
@@ -123,17 +127,27 @@ script over the recorded worlds; one map and one cast, and cases in one town are
 
 | deck | signs, in a player's words | followed when the signs hold / when none does | the deck shows |
 |---|---|---|---|
-| **A hunger** | a neighbour is hungry; soldiers or a march in the province; under two seasons' food on hand | 26 in 100 (74 of 280) / 3 in 100 (13 of 513) | **likely**, and the town by name to any lord over it |
+| **A hunger** | five were counted: a neighbour is hungry; soldiers or a march in the province; under two seasons' food on hand; the next draw will not feed the town (nearly the event itself, a season ahead, and nothing a person could know); last harvest bad (it ran the wrong way, and is dropped) | 26 in 100 (74 of 280) / 3 in 100 (13 of 513). Without the next-draw sign: 26 in 100 (73 of 278) / 3 in 100 (14 of 515) | **likely**, from the first three signs, and the town by name to any lord over it |
 | **D governance** | a plea left unanswered a season; a plea refused lately | 50 in 100 (51 of 102) / 9 in 100 (61 of 680) | **likely**, called "pleas left unanswered", never "the state of governance": it is that one sign, the card's own line read a season early |
 | **E foreign rule** | soldiers next door; a march in the province; occupied lately | 13 in 100 (40 of 305) / 4 in 100 (22 of 612) | the signs; "likely" only if marked *weak* |
-| **F religion** | a Church officer has asked from the province | 12 of 115 / 20 of 844; seven towns | the sign only: too few |
+| **F religion** | a Church officer has asked from the province. To come: an arrest for heresy, a holy place struck, a revival gaining a town | 12 of 115 / 20 of 844; seven towns | the sign only: too few |
 | **G rank** | a crowd asked and was ignored or refused | 8 of 114 / 1 of 354; five towns | the sign only: too few |
 | **C dues** | a levy lately; a neighbour levied | no band: two other signs ran backwards | the sign only, or its warning card |
 | **B succession** | none separates | no band | its warning card, *The holder is failing*, told in private |
 | **H soldiers** | who is fed short is not recorded | cannot be read | nothing |
-| **I persecution** | no card can play | cannot be read | nothing |
+| **I persecution** | the same three signs of sharpness as religion; no card can play | cannot be read | nothing |
 
 No deck is dropped. Where the count does not support a likelihood the deck shows a sign or its warning card or nothing, and never a likelihood.
+**Only the two gauges that work are built as gauges.** For the other seven the "gauge" is a sign in words or a warning card, and nothing more.
+
+**The bands were counted on the true state of the world.** A player sees the signs from what their character has heard, which is less and
+later. How well the gauge reads from hearsay has not been counted.
+
+**The Church against the Restoration is standing ground, not a sign.** Jordan, 30 December: "Church wants to spread strict orthodoxy and stamp
+out anything other than it, so it is entirely against anything Einhir restoration". So the signs of religion and persecution never read
+*whether* that opposition exists. They read how *sharp* it has become: an arrest or sentence by a Church court (read today; that the charge was
+heresy is not checked), a holy place struck (damage to a site is recorded; which sites are holy is not checked), a revival gaining a town
+(cannot be read: it waits for DIVIDED TOWNS).
 
 **Place alone does nearly as well, and this is not hidden.** "This town had the card in another world" separates as well as the hunger gauge: 29 in
 100 against 3. The same for governance (19 against 5) and foreign rule (12 against 2). The gauge adds something *within* the places that are prone:
@@ -155,10 +169,10 @@ have heard it (`ED-WR-0124`). It says, each clause read from the record:
 
 1. **what it is over**, and since when;
 2. **the seat that must answer**, by name;
-3. **what that seat stands to lose**, or that it stands to lose nothing;
+3. **what that seat stands to lose**, only where a road carries it (6.2), or that it stands to lose nothing;
 4. **by when**: the season a clock runs out, or nothing where there is no clock;
 5. **what would help**, and how far;
-6. **who gains** while it lasts, where the record names them (section 8).
+6. **who gains** while it lasts, where the record shows it. They are named and no more (section 8).
 
 **It is played when the thing happens.** A town entered by soldiers plays *Under another's banner* on their arrival: 9 of 16 takings came in the
 season the soldiers arrived (page `40_`, counted). An empty chair plays *The vacant chair* at once: the first valid claim takes it within the season
@@ -174,87 +188,132 @@ turns*. It is the deck's reading made public where no count supports a likelihoo
 
 ## 6. Urgency, and what neglect costs
 
-### 6.1 Urgency is a clock
+### 6.1 Urgency is a deadline
 
-Urgency is read from rules that already run out a time, and from nothing else. It is never read from how long a trouble has stood: every war
-opens in the first season and stays open, so age would make every war as urgent as it can be for ever (page `40_`, 4.8).
+Urgency is read from rules that run out a time. All but one of them run in the game today. The one this design adds is the superior's count
+(6.2), and it is named as that wherever it appears. Urgency is never read from how long a trouble has stood: every war opens in the first season
+and stays open, so age would make every war as urgent as it can be for ever (page `40_`, 4.8).
 
-**The figure.** With the clock running out this season, 1. Next season, a half. In two seasons, a third; and so on (a guess, one rule). No clock, 0.
-The holder reads it from the season the card gave and their own latest news of the place.
+**The figure** (a guess, one rule). The deadline falls this season or next: 1. In two seasons: a half. In three: a third. Further off, or no
+deadline: 0. It stays at 1 until what was warned of has happened or the superior has been asked; then it ends. The holder reckons it from the
+season the card gave and their own latest news of the place.
 
-| clock | runs out | where | decks |
+| deadline | runs out | where | decks |
 |---|---|---|---|
 | a hungry crowd that asked and was ignored a full season may rise | the season after the ignored one | `queries/world_q.py:10031` | A, G |
 | a hungry crowd's health falls; under the lowest floor it loses a quarter of its heads a season | at the rate it fell last season | `loop/matter.py:1259`, `:1272`; `data/fixtures.py:798` | A |
 | the first valid claim takes an empty chair; later claims are refused | this season | `loop/effects_governance.py:195` | B, for those with a title |
 | an order's last day passes | its own date | `verb_table.yaml`, `stage_open` | C, for the one ordered |
-| a superior is asked whether to recall one who has not obeyed | three seasons | `data/fixtures.py:1620`; `world_q.py::recalls` | C, for the refuser; and 6.2 |
+| a superior is asked whether to recall one who has not obeyed | three seasons | `data/fixtures.py:1620`; `world_q.py::recalls` | C, for the refuser |
 | a case on a docket lapses | four seasons | `data/fixtures.py:1481` | D, for the judge |
 | soldiers in a town take it | not a rule: 9 of 16 the season they came, 4 the next, 3 the one after (counted, page `40_`) | | E: told as "this season" |
 | a besieging army that cannot be fed goes home | not measured | `loop/matter.py:555` | E, for the besieger |
+| **added by this design:** a superior is asked about a lord or officer under whom a trouble has stood with nothing useful done | three seasons, the recall's own number | 6.2; not in the game today | A, D, G, for the 23 posts somebody can strip |
 | a sworn service runs out | four seasons after it was sworn | `data/fixtures.py:1412` | H: a date |
 
-**Where there is no clock, it is not urgent, and the card says nothing about time.** That holds for: a failing holder (grave, not urgent); the one
-who may fill an empty chair; the lord who levies; the Church's reach, which rises about five a season whatever anyone does; a war for merely standing;
-a risen town from the lord's side; everything in persecution. A sworn service running out is a date nobody can move until pay exists, so it is told
-as a date and carries no urgency.
+**Where there is no deadline, it is not urgent, and the card says nothing about time.** That holds for: a failing holder (grave, not urgent); the
+one who may fill an empty chair; the lord who levies; the Church's reach, which rises about five a season whatever anyone does; a war for merely
+standing; everything in persecution; and a plea or a risen town under a seat nobody can strip. A sworn service running out is a date nobody
+can move until pay exists, so it is told as a date and carries no urgency.
 
-### 6.2 The threat is real: one road for each deck
+**When it bites, worked out.** The feeling design's change E gives a holder *how dear the post is × urgency × how far the act helps × how
+likely it is to work*, and counts whichever is greater of that and the act's ordinary worth. A post is worth 10 to its holder (more, up to 15,
+where they love their house). Answering a plea is ordinarily worth 4.5 and each march 6. With the chance of working left out:
+
+| urgency | an act that ends it | an act that eases it | an act that only answers it |
+|---|---|---|---|
+| 1 (this season or next) | 10: beats a march | 5: beats a plea, loses to any march | 2: loses to both |
+| a half (two seasons) | 5: beats a plea, loses to any march | 2.5: loses to both | 1 |
+| a third (three seasons) | 3.3: loses to both | 1.7 | 0.7 |
+
+So urgency decides only in the last season or two, and only for an act that ends the trouble, or eases it where no march is on the table. Before
+that the remedy weighs what it weighs today. Most remedies are draws, so the true figure is lower by the chance of failing, which nobody can
+yet be told (section 2). A holder at war with twenty marches before them is moved by urgency only at 1, for an ending act (7.2).
+
+### 6.2 The threat is real: one road for each deck, and a card prints only what a road carries
 
 Today, leaving a strife alone costs a seat-holder nothing in seven decks of nine (page `40_`, 4.1: 36 hungers and no seat lost to one; 353 pleas, 46
-granted). Urgency printed over that would be a bluff. So each deck names **one road that exists** by which neglect reaches the holder. Nothing new
-is taken from anyone: a road is made to read the strife.
+granted). Urgency printed over that would be a bluff. So each deck names **one road** by which neglect reaches the holder, and **a card never
+prints a threat no road carries.**
 
-| deck | the road | exists | what the one who must answer loses |
+| deck | the road | runs | what the one who must answer loses |
 |---|---|---|---|
-| A hunger | the superior's recall question, citing the hunger | widened, below | the post |
+| A hunger | the superior's question, citing the hunger | added, below | the post, for a lord or officer under a duke |
 | B succession | the first valid claim takes the chair | today | the chair, for those with a title. Whoever may fill it loses nothing, and gains |
 | C dues | the superior's recall of one who has not obeyed | today, as it is | the refuser's post. The lord who levies loses nothing by this deck; the levied town's plea is deck D |
-| D governance | the superior's recall question, citing the plea left lying | widened, below | the post. The King's: Parliament's motion, as branch `v19-motion` builds it |
+| D governance | the superior's question, citing the plea left lying | added, below | the post, for a lord or officer under a duke. The King's: Parliament's motion, on branch `v19-motion` |
 | E foreign rule | soldiers take the town | today (16 towns taken in 24 world-seasons, page `40_`) | the land. The named post stays |
-| F religion | the Church takes ground, by arms | today | the land; no clock |
+| F religion | the Church takes ground, by arms | today | the land; no deadline |
 | G rank | the risen town is shut to its lord: no levy, no soldiers, no orders obeyed | branch `v19-rising` | the town's service, until its cause is met |
 | H soldiers | the men go home when their term ends | today | the service; a date |
 | I persecution | none | | nothing: the deck cannot be read |
 
-**The widening.** `world_q.py::recalls` today asks a superior whether to recall someone who has not obeyed that superior's writs for three seasons.
-It would also ask when **a trouble under a subordinate's seat has passed its deadline, the subordinate had heard of it, and did nothing that ends or
-eases it**. The deadline is the nearer of two: the world's clock for that kind (6.1), and the recall's own count of three seasons, taken from the
-subordinate's hearing of it. The question cites the strife, the superior must have heard of it too, and the dismissal remains the superior's
-choice and can be resisted, as now. A holder who acts each season never nears the count, however old the trouble; so it counts neglect, not age.
+**Who can be removed, counted.** `engine/season/offices.yaml` holds 46 seats of the realm.
 
-**Why this and not the motion.** The other candidate was to widen the motion on `v19-motion` from "a member of Parliament against the King" to
-"anyone the holder has wronged or left unheard, against any post that can be stripped".
+| | seats | which |
+|---|---|---|
+| a superior may strip them, and the superior's question can reach them | **23** | 11 province lords; 6 officers of the Crown; 3 of Hafenmark's council; 3 of Varfell's |
+| the rule names a superior but none qualifies | 4 | the Duchess of Hafenmark and the Duke of Varfell (strippable only by a monarch who holds their duchy, and no duchy is anyone's holding); the two Guild posts (no seat of their faction stands above them) |
+| only a carried motion with a second body's assent | 1 | the King (branch `v19-motion`) |
+| nobody | 18 | by Jordan's ruling of 11 October: the Grand Master, four cardinals, the Senior Inquisitor and the Archbishop's Representative. Also the Confessor, two Riskbreakers, the Restoration's leader, the Queen, the heir, the princess, the Duke of Valorsmark's seat (the King holds it), and the three lordships a duke holds in person |
 
-| | the superior's recall | the widened motion |
+**So only the holders of the three ducal seats are ever asked the question**: the King as Duke of Valorsmark, the Duchess of Hafenmark, the Duke
+of Varfell. It reaches province lords and officers under a duke. It never reaches a duke, the King or a prince of the Church.
+
+**Jordan's October rulings stand beside ruling 10** (the coordinator's decision, Jordan's to correct). On 12 October he ruled that where a
+duchy is not the monarch's holding its duke "is the highest authority and would need to resign/strip themselves" (`offices.yaml`, header). Ruling 10 speaks of "their own positions let
+alone their faction". For a duke or a prince of the Church the position is not the post. It is four things, and a card prints only those a
+strife can really bring:
+
+| what a duke or duchess stands to lose | the road | runs |
+|---|---|---|
+| land | soldiers take a town; the Church takes ground | **today**: printed |
+| the loyalty of the towns and lords under them | a risen town shut to its lord; a lord who gives back the oath | towns: **branch** `v19-rising`, printed once merged. Lords: the act exists today (`release`), and nothing yet ties it to a strife left alone: **not built** (the feeling design's change C), not printed |
+| life and liberty | a plot, a rising, an arrest | **not built** as a road from a strife. A plot's motion cannot ripen against a seat nobody may strip. Liberty is lost today only on a lost field, which is the danger of an act and is told as that |
+| their house's standing | what the season cost the house's own people (*borne*, `05_factions.md`, section 3) | approved, **not built**: not printed |
+
+**The superior's question.** `world_q.py::recalls` today asks a superior whether to recall someone who has not obeyed that superior's writs for
+three seasons. It would also ask when **the superior has heard of a trouble under a subordinate's seat, three seasons have passed since the
+superior heard, and the superior has heard of nothing the subordinate did that ends or eases it.** Sooner, if what the card warned of has
+happened (the town rose, thinned or was taken) and the superior has heard that. It is counted wholly from the superior's own news, never from
+the subordinate's mind: `recalls` already reads only the asker's own ledger. The question cites the strife. The dismissal remains the
+superior's choice and can be resisted, as now.
+
+**The cheap answer does not buy time.** Refusing a plea closes the plea and *only answers* the trouble; the count runs on. An act that eases
+stops the count once. The same easing act done again, with the trouble's cause still standing and that act the last one done, is *without
+effect* and does not stop it again.
+
+**A lord is not punished for what their seat cannot do.** Where no act that ends the trouble is within a lord's rights, a plea to the lord above
+that reaches them counts as *eases*. Once a lord has done what their seat allows and that plea has been received, the count stops for them
+for good: the trouble now stands before the superior who received it, on the superior's own news.
+
+**Why the superior's question and not the motion.** The other candidate was to widen the motion on `v19-motion` from "a member of Parliament
+against the King" to "anyone the holder has wronged or left unheard, against any post that can be stripped".
+
+| | the superior's question | the widened motion |
 |---|---|---|
 | where it is | `main`; one reader | an unmerged branch; a mover, a day, voters, a count |
 | what it adds | no power: the superior may already dismiss | a new power for every petitioner and every crowd |
-| which decks | any trouble that sits under a seat: A, D, G, and C as it is | only where somebody pleads: not E, H or an empty chair |
-| untried | whether superiors use it for cause: they already dismiss freely (51 in eight worlds, all by three ducal seats, none citing anything; gauge count, item 9) | whether a crowd counts as one vote, and whether enough voters attend |
-| weakness | it rests on the superior's will. A superior who gains by an empty chair has a pretext. That is a story (section 8), and it is a risk | it removes the superior's part, and with it that story |
+| which decks | any trouble that sits under a strippable seat: A, D, G, and C as it is | only where somebody pleads: not E, H or an empty chair |
+| which seats | the same 23 | the same 23: a motion needs somebody who may strip |
+| untried | whether superiors use it for cause: they already dismiss freely (51 in eight worlds, all by the three ducal seats, none citing anything; gauge count, item 9) | whether a crowd counts as one vote, and whether enough voters attend |
+| weakness | it rests on three people's will. A superior who gains by an empty chair has a pretext. That is a story, and it is a risk | it removes the superior's part, and with it that story |
 
-The recall is chosen: it is smaller, it is on `main`, and it reaches more decks. The motion stays as built, for the King only.
-
-**Seats neither reaches.** 23 of the 52 posts have nobody who may strip them (`engine/season/offices.yaml`, `revocation: null`, counted on this
-branch; the neglect trace counted 18 of 46 earlier), among them the Confessor, the Grand Master and a duke. For those the card says the land or
-nothing, never the post, and the superior's count does not run. This is said plainly and not mended here.
+The superior's question is chosen: it is smaller, it is on `main`, and it reaches more decks. The motion stays as built, for the King only.
 
 **How it climbs to a house.** A house never acts and never loses anything of its own. It loses what its people lose: a post emptied and filled
-from outside, land taken, hands gone. The adopted reading *borne* (what a season cost a house's own people, `05_factions.md`, section 3) is where
-that is told, and it needs no rule of ours. Until it is built the card names seat or land only, and "the house's name" is not printed.
+from outside, land taken, hands gone.
 
 ### 6.3 Risk: the danger of trying must land first
 
 Ruling 10 says "as fast *and as well* as possible". If urgency lands before the danger of an act is weighed, everybody hurries and nobody
 hesitates: of twelve risings that came to a draw, ten failed on the risers' own bodies (page `40_`, counted), and today nothing counts that against
-rising. The feeling design prices the danger (change E, "by trying"); strife hands it the second table of section 2. **It lands with or before
+rising. The feeling design prices the danger (change E, "by trying"); strife hands it the acts table of section 2. **It lands with or before
 urgency, never after.** A person can be told their chance of failing today for a rising only. So until a commander can be told his, **urgency is
 not applied to a march**: it stays at the worth it has now.
 
-**This bites hardest on hunger.** Every hunger in the runs is said to be caused by war cutting the road, and the remedy for that is a march, a
-truce or giving the town up. A march cannot be priced yet. So for a hunger cut off by war, urgency at first presses only the truce and the
-surrender, and says of the march that nobody can tell how it would go.
+**This bites hardest on hunger.** Every hunger in the runs is said to be caused by war cutting the road. So at first urgency presses only what
+is not a march: terms, a year's relief, a mend, a plea upward. Of the march it says only that nobody can tell how it would go.
 
 ---
 
@@ -262,37 +321,38 @@ surrender, and says of the march that nobody can tell how it would go.
 
 Ruling 10 allows both. Both are told to the person with the reason.
 
-### 7.1 Openings: three
+### 7.1 Openings: two
 
 | opening | who | acts | reason told |
 |---|---|---|---|
 | **those near** | a named person who has heard of the card and is bound to it by a tie (section 8) | ask on the town's or the person's behalf | "Your sworn lord's town is hungry" |
 | **the lord of a town that has risen or turned** | the seat the town is against | make good to the town; grant what was asked; dismiss the officer complained of; or put it down | "The town has turned against you over what was done in spring" |
-| **the one who gains** | whoever the record shows is better off while it lasts (section 8) | the act the game already has for them | "Halvarshelm's hunger is your siege" |
 
-Everything else a strife needs is open already: a seat's pleas, cases, stores and empty posts are before it today, and are only *marked* as
+Everything else a strife needs is open already: a seat's pleas, cases and empty posts are before it today, and are only *marked* as
 belonging to the strife (section 8). Speaking at a hearing is open to anyone once one is called. Dropped from those near: offering terms (nobody
 chose it in the trial); arguing in the open (religion has too few cases to tell); and sending what one has (nobody feeds a town by hand).
+Those who gain by a strife are named on its card and are offered nothing new: the acts they would use are before them already.
 
-### 7.2 Closings: one, and its lean version
+### 7.2 Closings: one, in its lean form, and only if the test asks for it
 
-The world already refuses most of what one might think to close: nothing crosses a siege wall, an empty store cannot be levied, a banned person
-cannot be seated, a prisoner commands nothing (the gating trace of 30 December lists each with its line). No closing is added there.
+The world already refuses most of what one might think to close: nothing crosses a siege wall, a banned person cannot be seated, a prisoner
+commands nothing (the gating trace of 30 December lists each with its line). No closing is added there.
 
-**The one case measured.** A pressed holder is offered some twenty separate marches in a turn, one for each enemy town in reach, each worth 6 steps
-to anybody. A remedy for a town of their own, half urgent, is worth 5 to a duke cool toward his house. In the feeling design's trial the Duchess of
-Hafenmark acted for her towns and the Duke of Varfell never did. (That trial's remedy was sending grain, which the rulings of section 2 make
-unnecessary; the arithmetic is the same for any remedy.) Even at full urgency an act that only eases is worth half, so twenty marches drown it.
+**The one case measured.** A holder at war is offered some twenty separate marches in a turn, one for each enemy town in reach, each worth 6 to
+anybody. A remedy for a town of their own, at half urgency, is worth 5 to a duke cool toward his house (6.1). In the feeling design's trial the
+Duchess of Hafenmark acted for her towns and the Duke of Varfell never did. (That trial's remedy was sending grain, which the rulings of section
+2 make unnecessary; the arithmetic is the same for any remedy.)
 
-| | recommended | the lean version |
+| | recommended: the lean form | the fuller form, not recommended |
 |---|---|---|
-| what | **while a holder is looked to by a strife that runs out this season or next, and holds an act that ends or eases it, the war puts before them only the fields that bear on a strife of theirs**: the town itself, the army that cuts its road, and any land of their own where enemy soldiers stand. Other enemy towns wait | the same holder is shown one field for each war, the nearest to their own land, and the fields that bear on the strife |
-| told | "Not before you while Halvarshelm starves: marches on Ostby, Rendstad and seventeen more." | the same sentence |
+| what | **while a holder is looked to by a strife whose deadline falls this season or next, and some field bears on that strife, each war puts before them one field, the nearest to their own land, and every field that bears on a strife of theirs**: the army that cuts the town's road, soldiers in the town, enemy soldiers on their own land. If no field bears on the strife, nothing is closed | only the fields that bear on a strife of theirs; every other enemy town waits |
+| told | "Not before you while Halvarshelm starves: marches on Ostby, Rendstad and fifteen more." | the same sentence |
 | how | in what the war stamps on that holder's question (`world_q.py:11298`, `fields_in_reach`). No answer row is touched | the same place |
-| risk | a holder at war on two fronts is held to the home front for a season or two | 6 still beats 5: it may change nothing |
+| risk | a march at 6 still beats an easing act at 5: it may change little | a holder at war on two fronts is held to the home front |
 
-It ends the moment the holder does something that ends or eases the strife, or the strife ends, or its clock passes. A march asked for in a plea is
-untouched. It binds the player's character as it binds everyone, with the sentence shown. Whether it should is Jordan's to correct.
+It ends the moment the holder does something that ends or eases the strife, or the strife ends, or its deadline passes. A march asked for in a
+plea is untouched. It would bind the player's character as it binds everyone, with the sentence shown. **It is built last, and only if the
+events test shows relief is still drowned** (`33_build_order.md`).
 
 **Not closed, each considered.** Leaving a town shut in by siege: it would trap people who then starve. Filling a chair while two claim it: seating
 is the only thing that ends that strife. Levying a hungry town that still has grain: the world allows it, and it is exactly the wrong that deck C
@@ -307,15 +367,15 @@ is about. Marching unfed soldiers onward: that order is what a mutiny answers. *
 
 ## 8. Who is drawn in
 
-| who | by what | what they are handed |
-|---|---|---|
-| **those looked to**: the seat that must answer, and each side | *charge* (it is under their seat) or *self* (they are a side) | the whole hand-over of section 2: urgency, stake, acts, dangers |
-| **those near** | every tie that holds: kin, friend, sworn, home | the strife, the ties, and the one act of 7.1. No urgency |
-| **other offices** | *charge*: a matter the seat already has is part of the strife | that matter, marked. No urgency |
-| **those who gain** | the record | the strife, that they gain by it, and their act |
+| who | by what | what they are handed | built |
+|---|---|---|---|
+| **the seat that must answer**, and each side | *charge* (it is under their seat) or *self* (they are a side) | the whole hand-over of section 2: urgency, stake, acts, dangers | in the first landing |
+| **those near** | every tie that holds: kin, friend, sworn, home | the strife, the ties, and the one act of 7.1. No urgency | after, if it passes its test |
+| **other offices** | *charge*: a matter the seat already has is part of the strife | that matter, marked. No urgency | after, if it passes its test |
 
-**Those looked to.** One seat for each right, the nearest first: the province's before the duchy's, the duchy's before the realm's. That is the
-brake on urgency piling at the top. Where a side is a house, the people asked are its leader and those of its officers whose seat the matter touches.
+**The seat that must answer.** One seat for each right, the nearest first: the province's before the duchy's, the duchy's before the realm's. That
+is the brake on urgency piling at the top. Where a side is a house, the people asked are its leader and those of its officers whose seat the
+matter touches.
 
 **Those near.** A named person who has heard of a standing card, is not looked to by it, and is bound to one of those looked to at the card's own
 place, or to the place. **Every tie that holds is named, in no order.** The feeling design weighs them (its change A: the largest counts, never a
@@ -325,15 +385,18 @@ belong to a house at war. Telling is left out of what they are offered: in the t
 
 **Other offices.** Jordan's words are "characters and offices". A seat adds no row of acts. **A matter the seat could already take up today, a
 plea before it, a post it may fill, a case on its docket, somebody it holds, is marked as part of the strife** when taking it up is on the deck's
-list of acts that help. The mark gives the reason ("Halvarshelm's plea, which names the siege") and the tie *charge*, which the feeling design prices.
-A plea is marked only for the deck's own acts and **never for a march**. A seat with no such matter gets nothing. It goes with the seat and is lost with it.
+list of acts that help. A mark does two things: the question says why the matter counts ("Halvarshelm's plea, which names the siege"), and it
+carries the tie *charge*, which the feeling design prices. It adds no act and no weight of ours. A plea is marked only for the deck's own acts
+and **never for a march**. A seat with no such matter gets nothing. The mark goes with the seat and is lost with it.
+
+**The acts that help, by deck.**
 
 | deck | the seat's right | ends it | eases it | only answers it |
 |---|---|---|---|---|
-| A hunger | grant the town's one remedy | the remedy for its cause: open the road (march, truce, or give the town up); have its fields or harbour mended; take nothing from it for a year | offer a truce not yet accepted | hear the plea; call a council; plead to the lord above |
+| A hunger | grant the town's one remedy | the remedy for its cause, below | terms offered and not yet taken; a plea upward that is received, where the seat has no ending act | hear the plea; call a council |
 | B succession | fill the seat; hear the claims | fill it; claim it | hear the claims | ask |
 | C dues | issue the levy; hear the plea | obey; dismiss the refuser; grant a year's relief | give back; send the men home | refuse; ask |
-| D governance | hear; judge; dismiss | answer the plea, yes or no; judge the case | dismiss the officer complained of; make good to the town | call a council |
+| D governance | hear; judge; dismiss | grant the plea; judge the case | dismiss the officer complained of; make good to the town | refuse the plea; call a council |
 | E foreign rule | command soldiers; make terms | drive them out; a peace accepted; give the town up | offer terms | ask; challenge |
 | F religion | grant ground; judge | grant; judge; the Church withdraws | terms | argue; ask |
 | G rank | hear; grant; pardon | meet the cause; grant what was asked | dismiss the officer | put it down; call a council |
@@ -342,34 +405,39 @@ A plea is marked only for the deck's own acts and **never for a march**. A seat 
 
 (From the gating trace's reading of which act closes which trouble. Decks F, H and I have no trouble row on `main`; their cells are the plan's.)
 
-**Which remedy fits a hunger** is read from its recorded cause, and the card says it. The seat that must answer is the nearest lord able to grant
-that remedy (`ED-SE-0109`). A lord over the town who cannot grant it has one act, a plea to the lord above, and that only answers it.
+**Hunger's remedy is its cause, and "cut off by war" is four different things.** The record holds the cause as one of five: cut off by war, a
+harbour broken, the harvest failed, short of hands, more mouths than food (`world_q.py`, `hunger_cause`). For the last four the remedy is a mend
+or a year with nothing taken. "Cut off by war" does not say by whom or how, and the code that decides it knows four ways (`world_q.py`,
+`_beyond_towns`). **One small reading is added: which.**
 
-**Those who gain.** Page `40_` found the design looked only to those who must answer. Each deck now names who is better off while the strife
-lasts, and offers them a part where the game has the act.
-
-| deck | who gains | their part |
+| the town is cut off because | the remedy | who gains, named on the card |
 |---|---|---|
-| A | whoever cuts the road: the besieger, or the lord whose war it is (the cause is written with the hunger, `loop/matter.py:444`) | offer terms |
-| B | whoever may fill the chair; a regent while the heir is a child; the next in line | fill it; none; claim it |
-| C | the lord who levies; the town spared | none: named in the card |
-| D | the superior who may dismiss and fill again; a rival for the post | dismiss, then fill |
-| E | the occupier | take title |
-| F | the Church | claim the ground |
-| G, H, I | nobody the record names | |
+| a siege stands on it | lift the siege, make terms, or give the town up | the besieger |
+| another house's army sits in it | drive it out, or make terms | the occupier |
+| a field was fought in its territory this season or last, by anyone | **keep armies off that ground.** A battle to relieve the town is another field, and shuts it for two seasons more | nobody is named |
+| land of a house its lord is at war with lies between it and food | peace with that house | nobody is named |
 
-The person looked to is often not the one who can end it: a hunger caused by a siege is ended by whoever leads the war. The card says both names.
-*Whose granary is full* is reread by this: a full store beside a starving town means the town is cut off from it, so the card names who cuts
-the road, and no longer the barn's holder as the one to blame.
+**Who can do which.** Marching and giving a town up belong to seats that command soldiers: the King, the three ducal seats, the Royal Marshal,
+the Guard Captain, Hafenmark's Military Commander, Varfell's Military Jarl, the Grand Master, the Cardinal of Justice, the Senior Inquisitor and two Riskbreakers
+(`offices.yaml`, the right `dispatch`). **A province lord's seat cannot march or yield a town.** It may judge, call a council, grant relief and
+offer terms. So for a town cut off by war a province lord's fitting acts are terms, where there is a besieger or occupier to treat with, and a
+plea to the lord above. Three of the eleven province lords also hold a war office and can march by it. For the others the rule of 6.2 applies:
+with no ending act of their own, a plea upward that is received eases the trouble and passes it up.
+
+**Those who gain are named, and no more.** Page `40_` found the design looked only to those who must answer. The card now names who is better off
+while the strife lasts, where the record shows it: the besieger or occupier (A, E); whoever may fill an empty chair, and a regent while the heir
+is a child (B); the superior who may dismiss and fill again (D); the Church where it claims ground (F). They get no hand-over of their own.
+*Whose granary is full* is reread by this: a full store beside a starving town means the town is cut off from it, so the card names who cuts the
+road where the record shows it, and not the barn's holder as the one to blame.
 
 **Crowds get nothing new.** They already ask, leave or rise. What changes for them is the feeling design's: the danger of rising is counted.
 
-**What a trial showed, and why it is kept.** On 30 December one season was played from the fourth season of three worlds, with a stand-in that put
-a hungry or occupied town before 32 people bound to it. Their acts on that town, telling left out, went from 1 to 16 (3, 2 and 11 by world: a sign,
-not a measure). People of no tie, asked the same, did 20. So putting a strife before people moves some of them, and at that date a tie moved
-nobody, because a prompt weighed the same for everyone. The feeling design has since given ties a worth. **If those near still answer no more than
-strangers once it is built, the near row is cut** (`33_build_order.md`). The stand-in reached 18 to 28 named people in 100, where the plan allows
-10; *sworn* has been narrowed since and the count not retaken.
+**What a trial showed, and why the near row waits.** On 30 December one season was played from the fourth season of three worlds, with a
+stand-in that put a hungry or occupied town before 32 people bound to it. Their acts on that town, telling left out, went from 1 to 16 (3, 2
+and 11 by world: a sign, not a measure). People of no tie, asked the same, did 20. So putting a strife before people moves some of them, and at
+that date a tie moved nobody, because a prompt weighed the same for everyone. The feeling design has since given ties a worth. **If those near
+still answer no more than strangers once it is built, the near row is cut** (`33_build_order.md`). The stand-in reached 18 to 28 named people in
+100, where the plan allows 10; *sworn* has been narrowed since and the count not retaken.
 
 ---
 
@@ -378,7 +446,7 @@ strangers once it is built, the near row is cut** (`33_build_order.md`). The sta
 Strifes are never added up, and nothing freezes. Each open strife a person has heard of is handed over separately, and **the holder chooses**
 among them as among everything else. In an average season 21 of 33 seat-holders had no hungry or occupied town under them, six or seven had three
 or more, and one had eleven (page `40_`, 4.8). For that last holder the nearest-seat rule passes most of them to lords below, and the closing of
-7.2 never takes away a field that bears on any strife of theirs.
+7.2, if built, never takes away a field that bears on any strife of theirs.
 
 They meet in three more ways. **They share a card** (section 3). **One grows out of another**, and the page says so: "succession; has turned to a
 broken oath". **Three different troubles in one place** play one card that names them all and looks to the lord above as well (the plan's
@@ -389,15 +457,18 @@ broken oath". **Three different troubles in one place** play one card that names
 ## 10. What the player sees
 
 One entry for each strife their character has heard of, and one line for each reading that is not quiet. Every clause is a named state.
+*An illustration: the people and the town are the data's; the siege is invented.*
 
-> **Hunger at Halvarshelm, since spring, over the siege.** Its people asked the Duchess in summer and had no answer; they may rise by winter.
-> **The Duchess must answer. Her seat is at stake:** the King will be asked about her if winter comes and nothing is done.
-> War has cut its road. Lifting the siege would end it, and her captains cannot say how that would go. Terms would end it. Giving the town up would end it and lose it.
+> **Hunger at Halvarshelm, since spring. War has cut its road: Varfell's army sits before it.** Its people asked their lord in summer and had
+> no answer; they may rise by winter.
+> **Uta Falkenrath, Lord of Halvarshelm, must answer. Her lordship is at stake:** the Duchess of Hafenmark will be asked about her once the
+> Duchess hears that winter came and nothing was done.
+> Her seat cannot march or give the town up. She can offer the besiegers terms, which would end it if they are taken. She can plead to the
+> Duchess, who can march; nobody can say how a march would go.
 > The Duke of Varfell gains: it is his siege.
-> You are sworn to her, and Halvarshelm is your home. You might ask her on the town's behalf.
+> You are sworn to Uta Falkenrath, and Halvarshelm is your home. You might ask her on the town's behalf.
 >
 > *Pleas left unanswered at Erzbach: likely.* The town asked in spring and has had no answer.
-> *Not before you while Halvarshelm starves:* marches on Ostby and Rendstad.
 
 There is no total, no meter and no "strife level". A place the character has no news of shows nothing.
 
@@ -431,8 +502,11 @@ whoever may fill a chair loses nothing by leaving it empty, and the design says 
 | Jordan's ten (`00_BRIEF.md`) | 1 to 3: decks, shared cards, several at once (sections 1, 3, 9). 4: the lean on characters and offices (8). 5 to 7: states, lines, cards (3, 5; `30_`). 8: legibility is the main test (`33_`). 9: the gauge (4). 10: urgency, the stake, one closing (6, 7) |
 | `ED-WR-0122` | **Amended.** A trouble still opens only on an event, but the event may be a slow state passing its line, or the same thing happening again at one place; a single new burden still plays nothing |
 | `ED-WR-0124` | **Kept.** Every hand-over is made from the person's own news, and ends when they learn it is over |
-| `ED-IN-0352`, ruling 3 | **Kept** for every draw, obstacle and chance: none is touched. **Overruled in one place by ruling 10:** the closing of 7.2 takes marches off one holder's table for a time |
+| `ED-IN-0352`, ruling 3 | **Kept** for every draw, obstacle and chance: none is touched. **Overruled in one place by ruling 10, if it is built:** the closing of 7.2 takes marches off one holder's table for a time |
 | `ED-IN-0606` (feeling and choosing) | **Relied on.** It prices ties, the stake and the danger. This page makes no table of any |
+| Jordan's rulings of 11 and 12 October (who may be stripped; `offices.yaml`, header) | **Kept.** A duke, the King and the Church's princes cannot be removed by the superior's question. What they stand to lose is in 6.2 |
+| Jordan, 30 December, on the Church and the Restoration | **Kept**: a standing opposition; the decks read how sharp it is (section 4) |
+| `ED-SE-0097`, `0098`, `0109` (how a town is fed; what a hungry town asks) | **Kept.** Nobody sends grain; hunger's remedy is its cause |
 | J-4 | **Kept**: *The town turns*, below |
 | J-6 (never favour revolt) | **Kept.** No act offered to those near presses a quarrel; rising is offered to nobody; the danger of rising is counted before urgency lands |
 
@@ -457,13 +531,18 @@ and change nothing in events. That is acceptable (ruling 8), and the main test i
 
 ## 13. Unsure of
 
-- **The superior's count as a clock.** It is the only deadline a plea has, and it is a rule of the road this design widens, not of the world.
-  The lean version: only the world's clocks; the superior is asked only when the thing warned of has happened. Pleas would then never be urgent.
-- **Whether superiors will use the question for cause.** Three ducal seats already dismiss freely and cite nothing. The events test counts it.
-- **The closing.** It was measured in one trial, on two holders. It may hold a lord at war to the home front wrongly.
-- **Urgency as one over the seasons left.** A guess; the feeling design's trial used a stand-in.
+- **The superior's count.** It is a rule this design adds, and it is the only deadline a plea has. Without it pleas are never urgent. It reaches
+  23 posts and is asked of three people.
+- **Whether superiors will use the question for cause.** The three ducal seats already dismiss freely and cite nothing. The events test counts it.
+- **Whether a plea upward should discharge a lord for good.** It keeps the road from punishing a seat for what it cannot do. It may also let
+  a lord who could offer terms pass the trouble up too cheaply.
+- **Liberty.** Being taken on a lost field has no worth in the feeling design yet.
+- **Which way a town is cut off.** The reading is new. A field fought by anyone shuts a town for two seasons, so a relief march can worsen the
+  hunger it was meant to end; whether a commander can know that beforehand was not checked.
+- **The closing.** It was measured in one trial, on two holders. In its lean form a march still outweighs an easing act, so it may do little.
+- **Urgency's figure.** A guess; the feeling design's trial used a stand-in. By the worked table it decides only in the last season or two.
 - **Whether what a trouble is over can usually be read.** It rests on acts recording what prompted them (card WORDS).
-- **The gauge on another map.** Place alone does nearly as well here. One map and one cast cannot say whether that holds.
+- **The gauge on another map, and from hearsay.** Place alone does nearly as well here, and the bands were counted on the true state of the world.
 - **How many are near, and how many offices are marked**, once every deck is counted. Not retaken since *sworn* was narrowed.
 - **What turns a town.** The count shows that it happens, not which deeds did it. If one kind of deed does nearly all of it, the card is that deed's.
 - **Hungers that the feeding rule should have ended.** In 17 of 54 hungers a lord over the town had grain to spare, and in 12 a traveller got into
@@ -474,19 +553,27 @@ and change nothing in events. That is acceptable (ruling 8), and the main test i
 
 ## 14. What the framework adds, counted
 
+**The first landing** is the card's sentence, the deck's name, the two gauges that work, and the superior's question with its hand-over.
+
 | added | how many | where |
 |---|---|---|
-| fields on a kind of trouble | 4: its deck, its line, its card, its clock | the plan's one trouble table (card TROUBLES) |
-| rows for the decks | 9, each: name, the seat's right, acts that help with their step, signs, warning card, road, who gains | `rosters.yaml` |
+| fields on a kind of trouble | 4: its deck, its line, its card, its deadline | the plan's one trouble table (card TROUBLES) |
+| rows for the decks | 9, each: name, the seat's right, acts that help with their step, signs, warning card, road | `rosters.yaml` |
 | a mark on a card | 1: warning or not | `deck/strife.yaml` (card STRIFE DECK) |
-| a word on an act's outcome | 1: what it takes from the doer (body, post, land) | `verb_table.yaml` |
-| answer rows | 2: those near; the lord of a town that has risen or turned | `rosters.yaml: occasion_answers` |
-| a reader widened | 1: the superior's recall question | `world_q.py::recalls` |
-| a stamp narrowed | 1: the fields before a pressed holder | `world_q.py`, `fields_in_reach` |
+| a word on an act's outcome | 1: what it takes from the doer (body, liberty, post, land) | `verb_table.yaml` |
+| a reader widened | 1: the superior's question | `world_q.py::recalls` |
 | new cards | 2: *The town turns*; *The banned* (waits) | |
-| worked out when asked, never stored | 6: what a trouble is over; the reading; the deadline; the seat; the stake; the mark on a seat's matter | |
+| worked out when asked, never stored | 7: a person's own reading of troubles; what a trouble is over; which way a hungry town is cut off; the reading of the two gauges; the deadline; the seat; the stake | |
+
+**After it, each only if it passes its test** (rulings 4 and 5 ask for them):
+
+| added | how many | where |
+|---|---|---|
+| answer rows | 2: those near; the lord of a town that has risen or turned | `rosters.yaml: occasion_answers` |
+| the mark on a seat's existing matter | 1 reading | worked out when asked |
+| a stamp narrowed | 1, last and only if the events test asks: the fields before a pressed holder | `world_q.py`, `fields_in_reach` |
 
 **Taken out of the earlier form of this design:** the four stages; "one season sooner" for a trouble over an open strife; the fixed order of ties
-and "one part, in one strife"; the three deck acts and the offer of terms for those near; each deck's list of private cards and the rule that
-ordered them; the answer row and the weight for offices; the lesser hunger's own line; the one-season wait on a town entered and on an empty chair.
-It makes no table of ties, fear or worth: those are the feeling design's.
+and "one part, in one strife"; for those near, three deck acts, the offer of terms and sending; each deck's list of private cards and the rule
+that ordered them; the answer row and the weight for offices; a part for those who gain; the lesser hunger's own line; the one-season wait on a
+town entered and on an empty chair. It makes no table of ties, fear or worth: those are the feeling design's.

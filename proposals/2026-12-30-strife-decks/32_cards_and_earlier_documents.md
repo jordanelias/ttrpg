@@ -15,7 +15,7 @@ differs from the plan's (part 8, section 1.1) or the card list's.
 |---|---|---|---|---|
 | The lean year | A | C | yes | **changed**: at harvest, a town without a year's food in reach (A5). New sentence; it speaks of a province and not the realm |
 | The empty granary | A | | | **changed**: hunger begins (A1) |
-| Whose granary is full | A | C | | hungry a season with a full store in reach (A6). Its own card, played by that state. **Reread**: a town eats any store it is not cut off from (`ED-SE-0098`), so the card names who cuts the road |
+| Whose granary is full | A | C | | hungry a season with a full store in reach (A6). Its own card, played by that state. **Reread**: a town eats any store it is not cut off from (`ED-SE-0098`), so the card names who cuts the road, where a siege or an occupier does |
 | Bread at the gate | A | G | | the same; either card is used, as the plan has it |
 | The hungry province | A | D | | **changed**: two towns of a province, or three under one holder (A3) |
 | The realm goes short | A | | | **changed**: a sixth of the towns (A4) |
@@ -173,5 +173,7 @@ The nine decks by home: A 9, B 5, C 2, D 11, E 7, F 3, G 4, H 2, I 1, and one ne
 | a chair filled the season it fell empty, with nobody ousted or refused | told as news; no card | WANTS, for those who hoped for it |
 | exile kept or broken by neighbours | the natural second card of deck I | ruled in (`ED-WR-0121`), not built |
 | a card for a lord who dismisses officer after officer (D11) | a purge shows only as empty chairs | one sentence, if wanted |
-| a road to the 23 posts nobody may strip | their holders can lose land by neglect, never the post | a ruling on who may strip them |
+| a road from a strife to a duke's own person or to the loyalty of the lords under them | a duke, the King and the Church's princes can lose land by neglect, and nothing else a card may print | Jordan's October rulings stand: nobody strips them. RISING brings the towns' service; the feeling design's change C would bring the lords' |
+| a worth for being taken prisoner | a commander weighs a wound and not capture | the feeling design, which grades body, post and land only |
+| who cuts a town off | the record says "cut off by war" and not by whom | one reading over the code that decides it (`31_framework.md`, section 8) |
 | a commander told his chance of losing a field | urgency cannot be applied to a march, which is hunger's commonest remedy | the feeling design names the two causes (its change E) |

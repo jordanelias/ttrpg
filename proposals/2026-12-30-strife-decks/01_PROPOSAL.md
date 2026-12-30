@@ -9,88 +9,90 @@
 
 ## 1. What is proposed
 
-The game keeps nine kinds of strife as nine **decks**. Each deck does four things.
+The game keeps nine kinds of strife as nine **decks**. Built first:
 
-1. **It gauges.** For every place it says whether that kind of trouble is quiet, stirring, likely or open, and why. A lord is warned of a town by name.
-2. **It plays a card** when something it watches passes a line. The card is news. It says what the trouble is over, which seat must answer, what
-   that seat stands to lose and by when, what would help, and who gains while it lasts.
-3. **It hands the trouble to the people it concerns**: the seat that must answer, those bound to them or living there, other offices with
-   business in it, and those who gain. Each chooses. How much any of it weighs with a person is the design of feeling you approved today, and
-   nothing here prices it twice.
-4. **It makes neglect cost something.** If the deadline passes and the holder did nothing useful, their superior is asked whether to remove them,
-   and the question names the strife.
+1. **A card that says more.** When something a deck watches passes a line, its card is played as news. It says what the trouble is over, which
+   seat must answer, what that seat stands to lose and by when, what would help, and who gains while it lasts.
+2. **Two gauges.** For hunger and for pleas left unanswered, a place is read as quiet, stirring, likely or open, with the reasons, and a lord
+   is warned of the town by name. The other seven decks show a sign in words or a warning card, and no likelihood.
+3. **A cost for neglect, for lords and officers under a duke.** If the deadline passes and their duke has heard of nothing useful done, the
+   duke is asked whether to remove them, and the question names the strife. This reaches 11 province lords and 12 officers. It never reaches
+   a duke or a prince of the Church (your October rulings), nor the King, whom only a carried motion can remove. What a duke stands to lose is land.
 
-Several strifes can be open at once. They are never added into a score, and the holder chooses among them. What a player would read:
+Built after, each only if it passes its test: those bound to a strife are offered one act, to ask on someone's behalf; and business a seat
+already has is **marked** as part of the strife, which means its question says why it matters and carries the tie of having it in one's charge.
+How much anything weighs with a person is the design of feeling you approved today; nothing here prices it twice.
 
-> **Hunger at Halvarshelm, since spring, over the siege.** Its people asked the Duchess in summer and had no answer; they may rise by winter.
-> **The Duchess must answer. Her seat is at stake.** Lifting the siege would end it, and nobody can say how that would go. Terms would end it.
-> The Duke of Varfell gains: it is his siege. You are sworn to her, and Halvarshelm is your home: you might ask her on the town's behalf.
+Several strifes can be open at once. They are never added into a score, and the holder chooses among them. What a player would read (the
+people and the town are the game's; the siege is invented):
+
+> **Hunger at Halvarshelm, since spring. War has cut its road: Varfell's army sits before it.** Its people asked their lord in summer and had
+> no answer; they may rise by winter. **Uta Falkenrath, Lord of Halvarshelm, must answer. Her lordship is at stake:** the Duchess of Hafenmark
+> will be asked about her once the Duchess hears that winter came and nothing was done. Her seat cannot march. She can offer the besiegers
+> terms, or plead to the Duchess, who can march. The Duke of Varfell gains: it is his siege.
 
 ## 2. The nine decks, in a player's words
 
 | deck | its warning | what plays its card | how soon it bites | what the one who must answer stands to lose |
 |---|---|---|---|---|
-| **Hunger** | "likely", with the town named: a neighbour hungry, soldiers on the road | a town has nothing to eat | its people may rise the season after they ask and are ignored; then they sicken, thin and leave | their post, through their superior |
+| **Hunger** | "likely", with the town named: a neighbour hungry, soldiers on the road | a town has nothing to eat | its people may rise the season after they ask and are ignored; then they sicken, thin and leave | a lord under a duke, the post. A duke, nothing yet |
 | **Succession** | the holder is failing (told in private) | a chair falls empty, at once; a second person claims it | this season: the first valid claim takes the chair | a claimant, the chair. Whoever may fill it loses nothing |
 | **Taxes and dues** | they took from us twice this year | the same; a town will not give | the order's last day; three seasons of not obeying | the one who refuses, their post. The lord who levies, nothing |
-| **Governance** | "pleas left unanswered: likely"; a town has turned against its lord | a town's plea two seasons unanswered; an oath given back; a case left waiting | a case lapses in four seasons; the superior is asked after three seasons of nothing done | their post, through their superior; the King's, through Parliament |
+| **Governance** | "pleas left unanswered: likely"; a town has turned against its lord | a town's plea two seasons unanswered; an oath given back; a case left waiting | a case lapses in four seasons; the duke is asked after three seasons of nothing done | a lord under a duke, the post. A duke, nothing |
 | **Foreign rule** | soldiers next door; a march in the province | another lord's soldiers enter the town, on arrival | mostly the same season | the land. The title stays |
-| **Religion** | a Church officer has asked for ground | the Church asks, or takes | no clock: not urgent | the land, if the Church takes it by arms |
-| **Rank** | a crowd asked and was ignored | a town rises | no clock for the lord | the town's service, while it stays risen |
+| **Religion** | a Church officer has asked for ground | the Church asks, or takes | no deadline: not urgent | the land, if the Church takes it by arms |
+| **Rank** | a crowd asked and was ignored | a town rises | no deadline for the lord | the town's service, while it stays risen |
 | **Unpaid armies** | none yet | soldiers abroad fed short (pay waits on money) | their term ends on a known date: not urgent | their service |
 | **Persecution** | none | nothing can play it yet | | nothing |
 
+The Church against the Restoration is standing ground, as you ruled today. Religion and persecution read how sharp it has become (arrests,
+holy places struck, a revival gaining a town), never whether it exists. Only the first can be read today.
+
 ## 3. What the runs showed, with corrections
 
-- **Leaving a strife alone costs a lord nothing today**, in seven decks of nine. 36 hungers, and no seat lost to one. 353 pleas, 46 granted. So
-  urgency without a real cost would be a bluff, and section 1's fourth point is the cost.
-- **The gauge works for two decks.** Hunger: its card followed in 26 of 100 places read "likely" against 3 of 100 read "quiet". Pleas left
-  unanswered: 50 against 9, and that one is nearly the card's own line read a season early. Foreign rule weakly (13 against 4). Religion and rank
-  have too few cases. Succession and dues do not separate. Unpaid armies and persecution cannot be read. A deck that cannot give a likelihood
-  shows a sign in words or nothing.
-- **Which town it is tells nearly as much as the gauge.** A town that went hungry in one world mostly does in another (29 in 100 against 3). The
-  gauge adds *when*; on this one map, the map already says *where*.
-- **Cards came too late.** Nine of sixteen towns were taken in the season the soldiers arrived, and an empty chair is claimed within the season.
-  Both cards are now played when the thing happens.
-- **A pressed lord is drowned in marches**: some twenty in one turn, each worth more to him than relieving his own town.
-- **Nobody weighs the danger of failing.** Ten of twelve risings that came to a draw failed, on the risers' own bodies. The danger must be
-  counted before urgency is switched on, and today a person can be told their chance of failing for a rising only.
+- **Leaving a strife alone costs a lord nothing today**, in seven decks of nine: 36 hungers and no seat lost to one; 353 pleas, 46 granted.
+- **The gauge works for two decks.** Hunger's card followed in 26 of 100 places read "likely" against 3 of 100 read "quiet". Pleas left
+  unanswered: 50 against 9, and that is nearly the card's own line read a season early. These were counted on the true state of the world; a
+  player sees less, and later. Which town it is tells nearly as much (29 in 100 against 3): the gauge adds *when*, the map says *where*.
+- **Cards came too late.** Nine of sixteen towns were taken the season the soldiers arrived; an empty chair is claimed within the season. Both
+  cards are now played when the thing happens.
+- **Urgency is weak until the last season or two.** A post is worth 10 to its holder and each march 6. By the worked table in `31_`, a
+  remedy outweighs a march only when it ends the trouble and the deadline is this season or next.
+- **Nobody weighs the danger of failing.** Ten of twelve risings that came to a draw failed on the risers' own bodies. That danger is counted
+  before urgency is switched on. A commander cannot yet be told his chances, so at first urgency will not press anyone to march.
 - **Correction: a town turning against its lord.** The first form of this page said nine times in three worlds; eight were lords' own guards.
-  Counted properly, over eight worlds and townspeople only: 5 times at the full weight of grievance, 15 at half. After the 15, pleas and refusals
-  followed about twice as often as elsewhere, and no riot. The line is set at half, as a guess.
-- **Correction: nobody sends grain.** By your rulings a short town feeds itself from any store it is not cut off from. So hunger's remedy is its
-  cause: open the road, mend the fields, or take nothing for a year. In 17 hungers a lord had grain to spare and the town still starved; by
-  those rulings it should have eaten, and another session is looking into why.
+  Counted over eight worlds, townspeople only: 5 times at the full weight of grievance, 15 at half. What followed rests on 12 cases: pleas and
+  refusals about twice as often as elsewhere, and no riot. The line is set at half, as a guess.
+- **Correction: nobody sends grain.** By your rulings a short town feeds itself from any store it is not cut off from. Hunger's remedy is its
+  cause: open the road, mend the harbour, or take nothing for a year. The record says "cut off by war" and not by whom, so one small reading
+  is added. In 17 hungers a lord had grain to spare and the town still starved; another session is finding out why.
 
 ## 4. Honest limits
 
-- Every count is from one map and one cast, eight seasons at most. They show what can happen, not how often it will.
-- **23 of the 52 posts have nobody who may remove their holder**, among them the Confessor, the Grand Master and a duke. Neglect can cost those
-  holders land, never the post. This is not mended here.
-- Hunger's commonest remedy is a march, and a commander cannot yet be told his chances. Until he can, urgency does not push anyone to march.
-- The strife study calls its nine kinds filing labels. The decks may help a player follow a season and change nothing in events. By your ruling
-  that is worth having, so the main test is of understanding: the same seasons told with decks, without, and with cards dealt to decks at
-  random, to fresh readers. If decks do no better than random, or make readers sure of causes that are not on the record, the decks go.
+- Every count is from one map and one cast, eight seasons at most. The cost of neglect rests on three people's will: only the holders of
+  the three ducal seats are ever asked.
+- A province lord's seat cannot march. Where a town is cut off by war, such a lord can offer terms or plead upward; a plea that reaches the
+  duke counts as easing it, and passes the trouble up.
+- The strife study calls its nine kinds filing labels. The main test is of understanding: the same seasons told with the card's full sentence,
+  with and without the deck's name, and with a deck's name dealt at random. If the name adds nothing, the sentence stays and the name goes.
+- One critic read the whole design; all its findings were answered in these pages. The answers were not reviewed again, and none of this has been
+  run in the game.
 
-## 5. For Jordan
+## 5. For Jordan: decided here, yours to correct
 
-**Decided here, yours to correct.**
+1. **The cost of neglect is the duke's question**, an existing question widened, and not a new penalty.
+2. **Three seasons of nothing done is the deadline for a plea.** This is the one rule of time the design adds; every other deadline runs today.
+3. **Your October rulings stand beside ruling 10.** For the 23 who can be stripped, the post is at stake. For a duke or duchess it is their
+   land, the loyalty of the towns and lords under them, their life and liberty, and their house's standing. A card prints only what a strife
+   can really bring: land today; the towns' service once risings are merged; the rest is not built.
+4. **Nothing is closed yet.** If the test shows a lord's relief is still drowned in marches, a lord with a strife about to run out would be
+   shown one march for each war and those that bear on the strife, and told so. That would be the one place an option is taken away.
+5. **A town turns at half the weight of grievance**, townspeople only, never guards. One clause of the code-architecture rules must be
+   reworded for it (`holonic_ARCHITECTURE.md`, section 22.4, clause 4): the one permitted sum would be over one town's people, and could announce itself.
+6. **Cut from the earlier form:** the four stages; "one season sooner"; the fixed order of ties; a part for those who gain; sending grain.
+7. A burden repeated plays a card before anybody refuses it. The Church's cards are played by what the Church does. Two new cards: *The town
+   turns*, and *The banned*, which cannot be played yet. Uncounted numbers are marked *guess* where they stand.
 
-1. **The cost of neglect is the superior's question**, not a new penalty: one existing question widened. The other candidate, letting anyone
-   wronged or unheard move against any post, is larger and needs people to plead.
-2. **A plea's only deadline is that question**, three seasons after the holder heard and did nothing. Without it pleas are never urgent.
-3. **One thing is closed.** A lord with a strife of their own about to run out is shown only the marches that bear on it, and is told so. It binds
-   the player too. A leaner version, one march for each war, is set beside it. This is the one place an option is taken away, under your ruling 10.
-4. **Those near a strife are offered one act**: to ask on someone's behalf. Every tie that binds them is named, in no fixed order; the feeling
-   design weighs them.
-5. **Offices get no new acts.** Business a seat already has is marked as part of the strife. Never a march.
-6. **A town turns at half the weight of grievance**, townspeople only, never guards. This needs one clause of the code-architecture rules
-   reworded (`holonic_ARCHITECTURE.md`, section 22.4, clause 4): the one permitted sum would be over one town's people and could announce itself.
-7. **Cut from the earlier form:** the four stages; "one season sooner"; the fixed order of ties; the lesser hunger's own line; sending grain.
-8. A burden repeated plays a card before anybody refuses it. The Church's cards are played by what the Church does, not by its influence.
-   Two new cards: *The town turns*, and *The banned*, which cannot be played yet. Uncounted numbers are marked *guess* where they stand.
-
-**One question.** Should a seat nobody can remove be given someone who can? It decides whether "your position is in danger" can ever be true for
-the Confessor, the Grand Master or a duke. Nothing in your rulings settles it, and this design works without an answer.
+**No question is waiting.**
 
 **Not in this proposal:** any game code; any change to the plan, the ledgers or `CLAUDE.md`. The lines they would take are in the pull request.

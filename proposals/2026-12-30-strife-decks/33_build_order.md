@@ -12,18 +12,22 @@ Card names in capitals are cards of the adopted plan, `workplans/valoria_workpla
 ### DECKS · track: strife, after STRIFE DECK's first landing · M
 
 - **Notice.** A trouble is told as one of nine kinds of strife: what it is over, which seat must answer, what that seat stands to lose and by
-  when, what would help, and who gains. A place shows what is stirring there before anything opens. A lord who leaves a strife alone past its
-  deadline has his superior asked about him. Somebody bound to it is told so once they have heard, and may ask on its behalf.
-- **Owns.** Nine rows naming the decks, each with the seat's right, the acts that help and their step, its signs, its warning card, its road and
-  who gains. The reading (quiet, stirring, likely, open). The hand-over of `31_framework.md`, section 2. The widening of the superior's recall
-  question. Two answer rows: those near; the lord of a town that has risen or turned. The mark on a seat's existing matter. The narrowed stamp of
-  fields for a pressed holder. The strife's entry on the page.
+  when, what would help, and who gains. For hunger and for pleas left unanswered, a place shows what is likely there before anything opens. A
+  province lord or an officer who leaves a strife alone past its deadline has their duke asked about them.
+- **Owns, first landing.** Nine rows naming the decks, each with the seat's right, the acts that help and their step, its signs, its warning
+  card and its road. The two gauges that work. The hand-over of `31_framework.md`, section 2, with a person's own reading of troubles and the
+  reading of which way a hungry town is cut off. The superior's question. The strife's entry on the page.
+- **Owns, after, each only if it passes its test.** Two answer rows: those near; the lord of a town that has risen or turned. The mark on a
+  seat's existing matter. Last, and only if the events test asks for it, the narrowed stamp of fields for a pressed holder.
+- **Not built.** A gauge for the seven other decks: each shows a sign in words or its warning card and nothing more. A hand-over or an act for
+  those who gain: they are named on the card.
 - **Waits for.** PRIVATE CARDS; TROUBLES; STRIFE DECK's first kinds; WORDS. For anything that prices: the feeling design's changes A and E.
-- **Wrong if.** Section 4 or 5 kills it. Or: a likelihood is shown for a deck whose count does not support one; a card names a post nobody can
-  strip as at stake; urgency is shown where no clock runs; somebody who has not heard is handed anything; an office is offered something it could
-  not do yesterday; an act that ends a strife is closed; a closing is not told with its reason; a season takes a tenth longer.
-- **Moves:** yes: the recall question, the near row, the mark and the closing. The deck, the reading and *over* are readings, and must leave every
-  world's fingerprint as it was.
+- **Wrong if.** Section 4 or 5 kills it. Or: a likelihood is shown for a deck whose count does not support one; a card prints a threat no road
+  carries (a post at stake for a duke, the King or a prince of the Church); urgency is shown where no deadline runs; somebody who has not heard
+  is handed anything; the superior's question is counted from anything but the superior's own news; a lord is asked about for a remedy their
+  seat does not hold; an office is offered something it could not do yesterday; an act that ends a strife is closed; a season takes a tenth longer.
+- **Moves:** yes: the superior's question; later the near row, the mark and the closing. The deck, the readings and *over* move nothing, and
+  must leave every world's fingerprint as it was.
 
 ---
 
@@ -59,12 +63,12 @@ placed elsewhere and is no prerequisite here. A hunger's urgency presses its cau
 | 1 | PRIVATE CARDS | nothing | the ties are named there |
 | 2 | TROUBLES, with decks, lines, clocks, *over* and the count. **Its count comes before any line is fixed** | PLEA | |
 | 3 | GATHERINGS, then STRIFE DECK's first kinds, each card with its six clauses: hunger (A1, A3, A4, A6), the failing holder, the empty and the disputed seat (B1 to B3, B5, B6), pleas and cases (D1 to D5), a town entered and a province held (E1, E3), quiet wars and lost fields (E5, E6), the repeated levy (C1, C2), the oath given back and blood between houses (D7, D8), the town turned (D13) | TROUBLES | |
-| 4 | **DECKS, telling only**: the nine rows, the reading, the entry on the page | 3, WORDS | it moves nothing, so it can be judged by the legibility test alone |
+| 4 | **DECKS, telling only**: the nine rows, the card's full sentence, the two gauges, the entry on the page | 3, WORDS | it moves nothing, so it can be judged by the legibility test alone |
 | 5 | **the legibility test** (section 4) | 4 | the main test; it needs no new run of the game |
-| 6 | the feeling design's changes A and C; then DECKS' near row and the mark on a seat's matter | theirs | a tie must have a worth before the near row is judged |
+| 6 | the feeling design's changes A and C | theirs | a tie must have a worth before anything that leans on one is judged |
 | 7 | **the danger of trying** (the feeling design's change E, "by trying"), with the word on each act's outcome that says what it takes | 6 | **with or before urgency, never after**. Today a person can be told their chance of failing for a rising only, so that is where it first speaks |
-| 8 | **urgency and the hand-over** (the feeling design's change E), the widened recall question, and RISING's merge for deck G | 7 | urgency is not applied to a march until a commander can be told his chances |
-| 9 | **the events test** (section 5) | 8 | |
+| 8 | **urgency and the hand-over** (the feeling design's change E), the superior's question, and RISING's merge for deck G | 7 | this completes the first landing. Urgency is not applied to a march until a commander can be told his chances |
+| 9 | DECKS' near row and the mark on a seat's matter; then **the events test** (section 5) | 6, 8 | each must pass its own arm or it is not merged |
 | 10 | the closing of marches for a pressed holder | 9 | only if the test shows relief is still drowned |
 | 11 | the rest as each source lands: the child in the chair; the taken town (TAKEN TOWN); refusals by soldiers and of laws (ORDERS, LAWS); the broken charter, soldiers fed short (STRAWS); the fever and the fever road | each its source | |
 | 12 | C5, C6, H2 | MONEY | |
@@ -81,14 +85,18 @@ motion (`claude/v19-motion`), which stays as built.
 Jordan: "Easier to follow = more legible narrative." So the decks are judged first by whether they make a season easier to follow. **Whether
 events come out the same with and without decks is no reason to cut them**, and no line here cuts them for it.
 
-**What is done.** The same recorded seasons are told three ways. Nothing is run again: only the telling differs.
+**What is done.** The same recorded seasons are told five ways. Nothing is run again: only the telling differs.
 
 | arm | the telling |
 |---|---|
-| **no decks** | the cards alone, as the plan has them |
-| **decks** | each trouble told with its deck, what it is over, the seat, the stake, the clock and who gains |
-| **decks at random** | the same wording, with each kind of trouble dealt by chance to one of the nine decks |
-| **decks and the gauge** (an added arm) | the decks arm, with each place's readings as the person had them |
+| **cards alone** | the plan's cards, as they are |
+| **the full sentence, no deck name** | each trouble told with what it is over, the seat, the stake, the deadline, what helps and who gains; no deck is named |
+| **the full sentence with its deck** | the same, and the deck's name |
+| **the full sentence with a deck at random** | the same, with a deck's name dealt by chance from among the kinds the sentence does not contradict (a sentence about grain is never dealt "succession") |
+| **with the gauges** (an added arm) | the full sentence with its deck, and each place's readings as the person had them |
+
+**The comparison that decides whether the nine decks help** is the third arm against the second. The clauses and the deck names are separate
+claims, and only this pair separates them.
 
 **Who reads.** Fresh readers who do not know which arm they hold. Each is given one named person's season as that person heard it. Three worlds,
 three people a world, each arm (RETELLING's numbers).
@@ -96,24 +104,27 @@ three people a world, each arm (RETELLING's numbers).
 **What they are asked**, for each trouble in it: what is this trouble about; who is in it; what set it off; what followed from what; what might
 come next.
 
-**How it is marked.** By a second reader, also blind, against the record's own causes (each event carries what caused it). "What might come next"
-is marked against what did come within two seasons.
+**How it is marked.** By a second reader, also blind, against the record's own causes (each event carries what caused it). "What set it off" is
+marked only for troubles whose telling does not print the cause; where the sentence says "over the siege", reading it back proves nothing.
+"What might come next" is marked against what did come within two seasons.
 
-**Fail, stated beforehand.**
+**What each result would mean**, stated beforehand. "Better" is one question in five more over the nine people, and worse in no world.
 
-| if | then |
-|---|---|
-| *decks* is marked no better than *decks at random* (less than one question in five better over the nine people, or worse in any world) | **the nine decks do nothing for understanding.** They are dropped, the states and their lines are kept, and it comes back to Jordan as that |
-| readers under *decks* are sure of a cause the record does not hold more often than under *no decks* | the same: a telling that makes people confidently wrong is worse than none |
-| *decks* is no better than *no decks*, though better than *random* | undecided; not merged (RETELLING's rule) |
-| the gauge arm does no better on "what might come next" than *decks* | the gauge is shown only where a card stands, or not at all |
-| under the gauge arm "likely" is followed no oftener than "quiet" in a new set of worlds | that deck loses the word "likely" and shows signs only |
+| if | it means | then |
+|---|---|---|
+| the sentence with its deck is better than the sentence alone, and better than a deck at random | the deck names help a reader | the decks are told to the player as designed |
+| the sentence with its deck is no better than the sentence alone | the clauses carry the understanding and the nine names add nothing to it | the deck's name leaves the telling. The decks stay only as what groups the signs and the rows. It comes back to Jordan as that |
+| a deck at random does as well as the right deck | the name is decoration | the same |
+| readers given deck names are sure of a cause the record does not hold more often than readers of the sentence alone | the names mislead | the same, and sooner |
+| the sentence alone is no better than cards alone | the six clauses do not help either | undecided; not merged (RETELLING's rule) |
+| the gauge arm does no better on "what might come next" | the gauges do not help a reader foresee | a gauge is shown only to the lords it warns |
+| in a new set of worlds "likely" is followed no oftener than "quiet" | that gauge does not hold | that deck loses the word "likely" and shows signs only |
 
 ---
 
 ## 5. The events test: only for what claims to move people
 
-Four things claim to move people: the lean on those near, the mark for offices, urgency with its road, and the closing. Each has an arm without it.
+Four things claim to move people: urgency with its road, the lean on those near, the mark for offices, and the closing. Each has its own arm.
 Three worlds, eight seasons, RETELLING's replays (five with other draws for *off* and *on*, three for each other arm).
 
 | arm | what differs | what it isolates |
@@ -122,8 +133,8 @@ Three worlds, eight seasons, RETELLING's replays (five with other draws for *off
 | on | the design | |
 | stranger | the near row offered to somebody of like rank with no tie | the tie |
 | no mark | offices' matters left unmarked | the lean on offices |
-| no urgency | the hand-over without urgency or stake; the recall question as it is today | urgency and its road |
-| no closing | all fields before a pressed holder | the closing |
+| no urgency | the hand-over without urgency or stake; no superior's question | urgency and its road |
+| with the closing | the lean closing of marches, added to *on* | the closing, which is otherwise not built |
 
 **Baselines today**, from eight recorded worlds (gauge count, items 8 and 9). Hunger's may partly measure a fault: in 17 of 54 hungers a lord
 over the town had grain to spare, and by `ED-SE-0098` the town should then have eaten; another session is looking into it.
@@ -136,19 +147,18 @@ over the town had grain to spare, and by `ED-SE-0098` the town should then have 
 | seat-holders' acts that name an open hungry or occupied town | 6.2 in 100 of all their acts; 8.5 in 100 of acts done through a seat |
 | posts lost | 65 in eight worlds, 51 by dismissal, all by three ducal seats, none citing a trouble. A hunger or occupation stood in the dismissed seat's ground in 14 of 51 (27 in 100), against 18 in 100 of all such seats: not shown to be a difference |
 
-**Counted in each arm:** how soon the seat that must answer does something that ends or eases the strife. How often a recall question cites a
-strife, and how often a post is lost by one. The share of holders' acts that goes to strife. How many people are near, and how many offices are
+**Counted in each arm:** how soon the seat that must answer does something that ends or eases the strife. How often the superior's question is asked, of whom, and how often a post is lost by it. The share of holders' acts that goes to strife. How many people are near, and how many offices are
 marked, by season. Risings and refusals within two seasons of a card. How far superiors' orders are still obeyed.
 
 | if | then |
 |---|---|
-| seats answer no sooner under *on* than under *no urgency*, beyond the spread of the *off* replays, in two of three worlds | **urgency does nothing.** It and the widened question go, and it comes back to Jordan as that, since ruling 10 asks for it |
-| no recall question cites a strife, or none ever costs a post | **neglect costs nobody anything**: the threat is a bluff, and urgency goes with it |
+| seats answer no sooner under *on* than under *no urgency*, beyond the spread of the *off* replays, in two of three worlds | **urgency does nothing.** It and the superior's question go, and it comes back to Jordan as that, since ruling 10 asks for it |
+| the superior's question is never asked, or never costs a post | **neglect costs nobody anything**: the threat is a bluff, and urgency goes with it |
 | holders do little else: more than a quarter of acts done through a seat name an open strife (a guess; today 8.5 in 100), or more pleas and cases of their own pass two seasons unanswered than under *no urgency* | urgency is too loud: its figure is lowered, or the nearest-seat rule tightened |
 | risings follow a card oftener under *on* than under *off*, in two of three worlds | the danger of rising is not biting; urgency waits (J-6) |
 | once ties have a worth, those near do no more upon the strife than *stranger* | the near row goes |
 | *on* does no more strife business through offices than *no mark* | **the mark does nothing.** It goes, and it comes back to Jordan as that, since ruling 4 names offices |
-| relief comes no sooner under *on* than under *no closing* | the closing is not built |
+| the seat that must answer acts no sooner with the closing than without it | the closing is not built |
 | more than one named person in ten is near in the median season | the near row is narrowed before it is merged |
 | those near do nothing but ask, and asking ends no strife sooner | the near row is one act and earns nothing: cut it |
 | obedience to superiors falls by more than five in a hundred | the row or question that did it waits |
@@ -163,4 +173,4 @@ A piece that ends undecided is not merged.
 
 The decisions that are yours to correct, and the one question, are on `01_PROPOSAL.md`. The numbers nobody has yet counted are marked *guess*
 where they stand: in `30_deck_states.md` for lines, and in `31_framework.md` for urgency's figure, the steps by amount, the half weight for a
-town turning, and the superior's count of three seasons.
+town turning, and the superior's count of three seasons, which is a rule this design adds.
