@@ -13,7 +13,7 @@ from ..data.matrix import Step, WriteClass
 from ..loop import matter as M
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
-from ..state.carriers import Claim, Tenure
+from ..state.carriers import Act, Claim, Tenure
 from ..state.ids import ROOT
 
 AUTUMN = rosters.SEASONS_OF_YEAR.index("autumn")
@@ -171,3 +171,28 @@ def test_a_holder_hears_that_a_storm_wore_his_harbour_and_no_one_else_does():
         hearers = {pid for pid, p in w.persons.items() if any(c.subject == site.id and c.predicate == "condition.worn" for c in p.ledger)}
         there = set(world_q.presence(w, site.rung))
         assert hearers - there == ({holder} if told else set()), hearers - there
+
+
+def test_a_holder_who_heard_his_harbour_was_worn_hears_that_it_was_mended():
+    """The holder is away: the storm tells him it fell, and another's mending, witnessed, tells him it rose, so he no longer knows the place worn."""
+    w = _fresh()
+    site = next(s for s in sorted(w.sites.values(), key=lambda s: s.id) if s.kind == "harbour"
+                and world_q.governing_hold(w, s.rung).subject not in world_q.presence(w, s.rung))
+    holder = world_q.governing_hold(w, site.rung).subject
+    card = next(c for c in tensions.deck() if c.id == "card_storm_on_the_quay")
+    d = SeasonDriver(w)
+    w.step = Step.MATTER
+    M.CARD_EFFECTS[card.effects[0][0]](w, mint_token(w, WriteClass.MATTER), world_q.settlement_at(w, site.rung), card.effects[0][1], ROOT)
+    events = list(w._emitted_by_write)
+    w._emitted_by_write.clear()
+    d.witness(mint_token(w, WriteClass.INTERIOR), events)
+    assert site.rung in world_q.worn_known(w, w.persons[holder])
+    mender = next(p for p in world_q.presence(w, site.rung) if p != holder)
+    w.tick += 1
+    mended = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="a_mend", actor=mender, verb="restore", payload={"site": site.id})], w.fixtures.get("contest_max_depth"))
+    w.log.extend(mended)
+    assert "site.restored" in [e.kind for e in mended]
+    assert holder not in world_q.presence(w, site.rung)
+    d.witness(mint_token(w, WriteClass.INTERIOR), mended)
+    assert site.rung not in world_q.worn_known(w, w.persons[holder])
+
