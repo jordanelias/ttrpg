@@ -11148,7 +11148,8 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
             since = since[0] if since else None                                    # an office card's news: only an act after it answers it (the act that is the news does not)
             courts = {i for i, _c in classed if i in w.rungs and i not in w.persons}      # a court is answered by calling it, by nothing else said of the place
             about = set(ids) if since is None else {*ids, *(i for i, _c in classed if i not in courts)}
-            if any(kind in answers and (subject in about or verb == "convene" and subject in courts) and (since is None or at > since)
+            office = order < len(_OFFICE_CARDS)      # a telling settles no office card: the matter is still theirs to answer
+            if any(kind in answers and not (office and verb == "tell") and (subject in about or verb == "convene" and subject in courts) and (since is None or at > since)
                    for kind, verb, subject, at in done):      # answered, or tried: not asked of them again while they remember it
                 continue
             if tie in allowed and (best is None or (CARD_TIES.index(tie), order) < best[0]):

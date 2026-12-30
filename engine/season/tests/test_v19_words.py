@@ -14,6 +14,7 @@ from ..data.matrix import WriteClass
 from ..decision import assemble
 from ..decision.choose import occasion_of
 from ..decision.options import opening_set
+from ..decision.choose import pack_scenes
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as Q
@@ -704,3 +705,30 @@ def test_a_great_man_is_one_with_followers_too():                               
     assert _play(w, d, Act("p1", "p_mid", "petition", payload={"record": "pet", "subject": "p_high", "to": "p_king", "from": "Hh"})) == ["petition.filed"]
     assert not Q.holders_named(w.persons["p_king"].ledger, "off_duke")
     assert _card(w, "p_king") == "charge_great"
+
+
+def test_a_cards_answer_is_taken_once_however_many_might_hear_it():
+    """A telling is offered once a hearer: on an office card it is one answer about one person (`once`), and the control is the same candidates with no card on the question."""
+    w, lord, stranger, _cut = _one_charged()
+    third = _unseated(w, 3)[2]
+    _hears(w, lord, third)
+    _names, q = _office_told(w, lord)
+    p = w.persons[lord]
+    charged = next(c.subject for c in p.ledger if c.id.startswith("c_swore_"))
+    tells = [c for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "tell" and c.subject == charged]
+    assert len(tells) >= 2, "two who might hear it"
+    order = type("Order", (list,), {"leans": staticmethod(lambda c: True)})(tells)
+    packed = lambda on: [a for s in pack_scenes(p, order, 5, w.fixtures, lambda *k: f"a_{len(k)}_{k[-1]}", occasion=on) for a in s.acts if a.verb == "tell"]
+    assert len(packed(q)) == 1, packed(q)
+    assert len(packed(None)) >= 2, "with no card a telling to each is as it was"
+
+
+def test_a_telling_settles_no_office_card():
+    w, d, king = _realm()
+    man, hearer = KING_PAIR
+    assert _play(w, d, Act("c1", king, "open_case", via="off_king", payload={"subject": man})) == ["case.opened"]
+    w.tick = 1
+    held = w.persons[king].ledger
+    assert _play(w, d, Act("t1", king, "tell", payload={"subject": man, "to": hearer, "said": said_of(held, man, w.fixtures)})) == ["news.told"]
+    assert any(c.predicate == "news.told" and c.subject == man and c.doer == king for c in held), "the telling is about them"
+    assert _card(w, king) == "one_charged", "the matter is still theirs to answer"

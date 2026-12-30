@@ -5948,14 +5948,16 @@ rosters:
     # v19 OFFICE CARDS (workplan v19 part 13): each called by the post a person holds now (`world_q`'s `_card_*`), one card at a time with the private ones; an answer the post's powers do not allow is
     # not offered (`options.py::person_side_eligible`). Left out, having no act that reaches the card's ids: putting it in writing or offering a settlement (`issue` and `covenant` form on a Proposition),
     # giving a different post (`confer`'s slot is a vacancy, not the person), asking mercy, making the harm good. `narrows: true` keeps `convene`'s narrowing: it forms on the court too.
+    # `tell` is listed only where the card list's row lists it. `once: true`: each answer is taken once a stretch for each id it is about (`choose.py::pack_scenes`), and a telling settles no office card
+    # (`world_q.private_card`).
     # [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
-    one_charged:       {answered_by: [speak, tell, revoke, arrest, dispatch, determine], tie: [kin, friend, sworn, bound]}
-    whose_court:       {answered_by: [speak, tell, petition, open_case, determine], tie: [kin, friend, sworn, bound]}
-    charge_great:      {answered_by: [open_case, interview, tell, give, determine], tie: [kin, friend, sworn, bound]}
-    your_blessing:     {answered_by: [utter, tell, convene], tie: [kin, friend, sworn, bound], narrows: true}
-    term_ends:         {answered_by: [release, tell, utter], tie: [bound]}
-    two_tellings:      {answered_by: [tell, utter, create_record, determine], tie: [kin, friend, sworn, bound]}
-    done_in_your_name: {answered_by: [utter, tell, arrest, revoke, petition, open_case, challenge], tie: [kin, friend, sworn, bound]}
+    one_charged:       {answered_by: [speak, tell, revoke, arrest, dispatch, determine], tie: [kin, friend, sworn, bound], once: true}
+    whose_court:       {answered_by: [speak, tell, petition, open_case, determine], tie: [kin, friend, sworn, bound], once: true}
+    charge_great:      {answered_by: [open_case, interview, tell, give, determine], tie: [kin, friend, sworn, bound], once: true}
+    your_blessing:     {answered_by: [utter, convene], tie: [kin, friend, sworn, bound], narrows: true, once: true}
+    term_ends:         {answered_by: [release, utter], tie: [bound], once: true}
+    two_tellings:      {answered_by: [tell, utter, create_record, determine], tie: [kin, friend, sworn, bound], once: true}
+    done_in_your_name: {answered_by: [utter, arrest, revoke, petition, open_case, challenge], tie: [kin, friend, sworn, bound], once: true}
 
   # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at
   # import against `record_kinds`' key lists), by `queries/world_q.py::papers_held` (the held papers `forge` forms on) and by `loop/effects_information.py::_eff_forge` (the key set to `to`).

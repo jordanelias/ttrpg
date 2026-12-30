@@ -10185,7 +10185,8 @@
               "friend",
               "sworn",
               "bound"
-            ]
+            ],
+            "once": true
           },
           "whose_court": {
             "answered_by": [
@@ -10200,7 +10201,8 @@
               "friend",
               "sworn",
               "bound"
-            ]
+            ],
+            "once": true
           },
           "charge_great": {
             "answered_by": [
@@ -10215,12 +10217,12 @@
               "friend",
               "sworn",
               "bound"
-            ]
+            ],
+            "once": true
           },
           "your_blessing": {
             "answered_by": [
               "utter",
-              "tell",
               "convene"
             ],
             "tie": [
@@ -10229,17 +10231,18 @@
               "sworn",
               "bound"
             ],
-            "narrows": true
+            "narrows": true,
+            "once": true
           },
           "term_ends": {
             "answered_by": [
               "release",
-              "tell",
               "utter"
             ],
             "tie": [
               "bound"
-            ]
+            ],
+            "once": true
           },
           "two_tellings": {
             "answered_by": [
@@ -10253,12 +10256,12 @@
               "friend",
               "sworn",
               "bound"
-            ]
+            ],
+            "once": true
           },
           "done_in_your_name": {
             "answered_by": [
               "utter",
-              "tell",
               "arrest",
               "revoke",
               "petition",
@@ -10270,7 +10273,8 @@
               "friend",
               "sworn",
               "bound"
-            ]
+            ],
+            "once": true
           }
         },
         "forgeable_kinds": {
