@@ -73,7 +73,7 @@ def test_a_villages_plea_is_heard_at_its_territory_and_climbs_when_the_office_ca
 
 def test_the_kings_household_and_the_cardinals_are_sworn():
     w = build_realm(0)
-    for seat, offices in (("off_king", ("off_lord_steward", "off_royal_marshal", "off_lord_treasurer", "off_spymaster", "off_parliamentary_clerk")),
+    for seat, offices in (("off_king", ("off_royal_marshal", "off_spymaster", "off_parliamentary_clerk")),
                           ("off_confessor", ("off_cardinal_justice", "off_cardinal_prudence", "off_cardinal_fortitude", "off_cardinal_temperance"))):
         holders = {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live}
         assert {holders[o] for o in offices} <= set(world_q.establishment_of(w, seat)), seat

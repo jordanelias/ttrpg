@@ -148,8 +148,10 @@ def _asked(w, pid, verb):
 
 def test_a_lord_refused_for_want_of_leave_is_offered_the_question_to_parliament_and_no_petition(anothers_land):
     """game-state (v19 PARLIAMENT). The Duke's refused levy, witnessed, offers him a `motion` on the town, and neither a court nor a petition; before the refusal nothing, and once leave is held nothing.
-    CONTROL: a hearth's cession (an unlisted kind) is no refusal and is asked of nobody."""
+    CONTROL: a hearth's cession (an unlisted kind) is no refusal and is asked of nobody. The Duke has a voice there: he has named who votes for the town he holds."""
     w, d = _estate()
+    w.records["rec_voter"] = Record("rec_voter", "S", "dispensation", subject_matter={"terms": "S", "to": ["p_mid"], "at": None, "force": None})
+    w.add_tenure(Tenure("t_voter", DUKE, "rec_voter", "hold", since=0))
     assert "S" not in _asked(w, DUKE, "motion")
     _witnessed(w, d, _fold(w, d, _requisition("rq")))
     assert _asked(w, DUKE, "motion") == {"S"} and "S" not in _asked(w, DUKE, "petition") and world_q.matters_awaiting(w, w.persons[DUKE]) == ()

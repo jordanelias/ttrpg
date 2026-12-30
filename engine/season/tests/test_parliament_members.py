@@ -146,6 +146,11 @@ def test_a_voter_answers_by_party_then_redress_then_regard_and_an_oath_only_weig
     assert side(sworn) == "against"
     _wronged(w, sworn, KING)
     assert side(sworn) == "for", "sworn to the King and wronged by him: redress first, whatever they feel for him"
+    _wronged(w, sworn, HOLDAR)
+    assert side(sworn) == "for", "and whatever the mover has done"
+    other = "p_npc_082"
+    _likes(w, other, HOLDAR, 9.0), _wronged(w, other, HOLDAR)
+    assert side(other) == "against", "one only the mover has wronged votes against what they ask"
 
 
 def test_only_one_with_a_voice_in_parliament_brings_a_motion():

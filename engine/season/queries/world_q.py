@@ -10191,9 +10191,9 @@ def motion_present(w: World, pid: str, did: str) -> bool:
 
 def motion_side(w: World, pid: str, did: str) -> Optional[str]:
     """v19 MOTION: HOW `pid` VOTES ON THE MOTION `did`: "for", "against", or `None` (no vote). The one owner of a voter's side. On a post that is not Parliament's, the plot is for and the holder's sworn
-    against, by coming. PARLIAMENT'S (`ED-IN-0612`) is answered by its members alone, by the first of these that applies: whoever asks is for, and whoever has their land or post at stake against; one the
-    holder of the post has wronged or left unheard is for their removal, and one the asker has is against (one both have goes on); otherwise whichever of the two people the voter regards more, and nobody if
-    neither. An oath to the post weighs with its holder there (`duty_weight`) and decides nothing, and frees nobody's holder of a wrong: one sworn to a holder who wronged them is for. Nothing is drawn."""
+    against, by coming. PARLIAMENT'S (`ED-IN-0612`) is answered by its members alone, by the first of these that applies: whoever asks is for, and whoever has their land or post at stake against (no house has a line); one the
+    holder of the post has wronged or left unheard is for their removal, sworn to them or not (`ED-IN-0626`); one the asker has is against; otherwise whichever of the two people the voter regards more, and nobody if
+    neither. An oath to the post weighs with its holder there (`duty_weight`) and decides nothing. Nothing is drawn."""
     d = w.dates[did]
     holder, seat = d["against"], d["seat"]
     if not for_parliament(w, d):
@@ -10207,9 +10207,10 @@ def motion_side(w: World, pid: str, did: str) -> Optional[str]:
         return "for" if pid == asker else "against"
     p, removal = w.persons[pid], d["leave"] is None
     sworn = removal and pid in sworn_men(w, seat)
-    wronged, by_asker = removal and wronged_or_unheard(w, p, holder), asker in w.persons and wronged_or_unheard(w, p, asker)
-    if wronged != by_asker:
-        return "for" if wronged else "against"
+    if removal and wronged_or_unheard(w, p, holder):
+        return "for"
+    if asker in w.persons and wronged_or_unheard(w, p, asker):
+        return "against"
     margin = regard(p, asker, w.fixtures) - (regard(p, stake[0], w.fixtures) if stake else 0.0) - (w.fixtures.get("duty_weight") if sworn else 0.0)
     return "for" if margin > 0 else "against" if margin < 0 else None
 

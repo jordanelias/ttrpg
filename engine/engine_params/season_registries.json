@@ -15076,7 +15076,7 @@
           "capability": "none",
           "capability_note": "a hand-over is no skill: `pool_default` (S1-B \u00a71)",
           "beneficiary_note": "THE RECEIVER, who a gift is for -- the `to` operand, which this row's typed cell BINDS (the loader refuses `beneficiary: to` on a cell that binds none). `subject` is the Record.",
-          "requires": "the actor holds the subject, the receiver is present where the actor is, and a rung of a kind `rosters.yaml: consent_acts` lists is ceded only on a held council's count",
+          "requires": "the actor holds the subject, the receiver is present where the actor is, and a rung of a kind `rosters.yaml: consent_acts` lists is ceded only on Parliament's leave",
           "requires_typed": {
             "all": [
               {
