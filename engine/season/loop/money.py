@@ -20,6 +20,11 @@ COIN = "coin"
 PURSE_CHANGED = "purse.changed"
 
 
+def lord_share(w, town: str) -> int:
+    """THE GOVERNING HOUSE'S SHARE, PER MILLE, OF WHAT `town` EARNS AFTER THE TITHE: the one reader, so that a later landing can vary it by town (ED-IN-0623)."""
+    return w.fixtures.get("lord_share_per_mille")
+
+
 def house_rung(w, faction: str):
     """THE RUNG A HOUSE KEEPS ITS PURSE AT: the widest one a seat of its own sits at (ties by id); `None` for a house with no seat that has a place."""
     seats = [o.rung for o in w.offices.values() if o.rung in w.rungs and o.faction and faction_prop_id(o.faction) == faction]      # the seat's own house, held or vacant: a death moves no purse
@@ -114,7 +119,7 @@ def money(w, token, sub) -> list:
         tithe = int(coin * share * w.fixtures.get("tithe_per_mille")) // 1000
         house = world_q.holder_faction_of(w, town)
         lord = _purse_rung(w, houses, house) if house else None
-        rent = (coin - tithe) * w.fixtures.get("lord_share_per_mille") // 1000 if lord else 0
+        rent = (coin - tithe) * lord_share(w, town) // 1000 if lord else 0
         if tithe:
             pay(chapter, tithe)
         if rent:
