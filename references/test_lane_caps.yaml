@@ -81,6 +81,10 @@ lanes:
         added: 1
         behaviour: >-
           one with two judging seats is offered a ruling only through the seat the matter is listed for them under
+      - batch: v19 COURT MENDS (2026-12-30)
+        added: 6
+        behaviour: >-
+          the bringer accuses and the judge only rules, and is always in the room; a judge who brought a charge does not judge it where another can; a case nobody spoke to is not sat on; no speech to somebody out of town; to argue is to open with an argument
       - batch: workplan v19 ARREST (2026-12-30)
         added: 10
         behaviour: >-
