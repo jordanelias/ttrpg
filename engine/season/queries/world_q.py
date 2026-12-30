@@ -4435,9 +4435,9 @@ def unfriendly_near(w: World, p: Person, faction: str) -> bool:
     return any(other != faction and other in FACTION_BY_PROP and other in heard and near & held and opinion_of(w, p, other) < INDIFFERENCE for other, held in sorted(lands.items()))
 
 
-def at_drill(w: World, faction: Optional[str]) -> bool:
-    """`ED-IN-0627`: WHETHER THE ARMY OF `faction` SPENDS THIS SEASON DRILLING: one of its units has had its drill this season and not by fighting. Its men do not march till the next (`loop/sides.py::sides_of`)."""
-    rid = army_of(w, faction) if faction is not None else None
+def at_drill(w: World, faction: Optional[str], host) -> bool:
+    """`ED-IN-0627`: WHETHER `host` HAS WITH IT THE ARMY OF `faction` AND THAT SPENDS THIS SEASON DRILLING: its commander is among them, and one of its units has had its drill this season and not by fighting. Its men do not march till the next (`loop/sides.py::sides_of`)."""
+    rid = army_commander(w, faction, host)[0]
     return rid is not None and any(u.get("drilled") == w.tick and (u.get("last_field") or (None,))[0] != w.tick for u in w.records[rid].subject_matter["units"])
 
 
@@ -8356,7 +8356,7 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     war's target set (`war_fields`, which names enemy towns his ledger never did, and stays the one owner of them) and the Rungs `field_occasions` offers him on an occasion of
     `rosters.yaml: march_occasions` (B23.12: `war`, `claim`, `grievance`, A-74). Stamped by `questions_for` as `Field`, occasion-only, so `places_named`' own `Rung` stamp
     never reaches `march`. `()` for a man who holds no seat granting `MUSTER_ACT` and is party to no war."""
-    if not any(may_march(w, seat_faction(w, v), marching_host(w, p.id, v)) for v in _muster_seats(w, p)):
+    if not any(may_march(w, f, host) and not at_drill(w, f, host) for v in _muster_seats(w, p) for f, host in ((seat_faction(w, v), marching_host(w, p.id, v)),)):
         return ()                                  # WAR/4
     out = set(war_fields(w, p)) | set(uncontrolled_in_purview(w, p))
     out.update(field_occasions(w, p, named))

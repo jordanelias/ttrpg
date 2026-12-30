@@ -14,7 +14,7 @@ from engine.season.harness import military_menu as MM
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q
 from engine.season.seam.wrappers import mass_battle as MB
-from engine.season.state.carriers import Act
+from engine.season.state.carriers import Act, Underway
 
 
 # by name and inside the call: `engine/` imports no module code, and `test_engine_does_not_import_systems` imports every file here
@@ -246,8 +246,34 @@ def test_a_commander_who_fears_a_neighbour_spends_the_season_drilling_a_unit(mon
         assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"]
     assert _rec(w, rid)["units"][0].get("drill", 0) == 0 and world_q.armies_to_drill(w, duke) == ()
     assert sides_of(w, march, "set_s_016", "a field")[0] == [], "men at drill do not march"
+    assert world_q.fields_in_reach(w, duke) == (), "and he is offered no march that would be refused"
+    setattr(duke, "under_way", Underway(march, None, "set_s_026", (w.tick, 1), (w.tick, 11), to="set_s_016"))
+    assert sides_of(w, march, "set_s_016", "a field")[0] == [DUKE], "one already on its road comes up all the same"
+    duke.under_way = None
     w.tick += 1
     assert world_q.armies_to_drill(w, duke) == (rid,) and sides_of(w, march, "set_s_016", "a field")[0], "the next season is another"
+
+
+def test_what_a_commander_fears_is_a_power_he_dislikes_beside_his_own_land_or_a_war(monkeypatch):
+    """`unfriendly_near`, unpatched: with no war, a neighbour he thinks well of, or has not heard of, is no reason to drill; one he dislikes is; one he dislikes far off is not; and a war he knows of is, whoever is near."""
+    w, _rid = _army()
+    duke, crown, other = w.persons[DUKE], "fac_valorsmark", "fac_hafenmark"
+    lands = {"set_s_026": crown, "set_s_016": other}
+    monkeypatch.setattr(world_q, "holder_faction_of", lambda w_, r: lands.get(r))
+    monkeypatch.setattr(world_q, "_wars_known", lambda *_a: ())
+    mind = {"opinion": -1, "heard": {other}, "beside": True}
+    monkeypatch.setattr(world_q, "propositions_heard", lambda *_a: mind["heard"])
+    monkeypatch.setattr(world_q, "opinion_of", lambda *_a: world_q.INDIFFERENCE + mind["opinion"])
+    here, there = (world_q.enclosing_territory(w, r) for r in ("set_s_026", "set_s_016"))
+    monkeypatch.setattr(world_q.geo_data, "adjacent_territories", lambda: {here: (there,)} if mind["beside"] else {})
+    assert here != there and world_q.unfriendly_near(w, duke, crown)
+    for change in ({"opinion": 1}, {"heard": set()}, {"beside": False}):
+        was, _ = dict(mind), mind.update(change)
+        assert not world_q.unfriendly_near(w, duke, crown), change
+        mind.update(was)
+    mind["beside"] = False
+    monkeypatch.setattr(world_q, "_wars_known", lambda *_a: ("a war",))
+    assert world_q.unfriendly_near(w, duke, crown)
 
 
 def test_a_better_commander_drills_more_surely_and_a_failed_season_adds_nothing(monkeypatch):

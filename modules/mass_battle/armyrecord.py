@@ -222,7 +222,12 @@ def _joined(sf: dict, n: int) -> dict:
     if have <= least:
         return sf
     new = sf.get('new', 0) + n
-    return _with_drill(sf, have - 1, 0) if new * _troops.drill()['new_one_in'] >= _strength(sf) else _with_drill(sf, have, new)
+    return _with_drill(sf, have - 1, 0) if new * _troops.drill()['new_one_in'] >= _held(sf) else _with_drill(sf, have, new)
+
+
+def _left(sf: dict, was: int) -> dict:
+    """`sf`, which had `was` men, after some left it: the new among them left in the same share as the rest."""
+    return _with_drill(sf, sf['drill'], sf['new'] * _strength(sf) // was) if sf.get('new') and was else sf
 
 
 def form(record: dict, name: str, troop_type: str, role: Optional[str] = None) -> dict:
@@ -264,7 +269,7 @@ def release(record: dict, name: str, cohort: str, count) -> dict:
     n = _pos(count)
     i = _sf_index(record, name)
     sf = record['units'][i]
-    sf2 = {**sf, 'assigned': _merge(sf['assigned'], (cohort,), -n)}
+    sf2 = _left({**sf, 'assigned': _merge(sf['assigned'], (cohort,), -n)}, _strength(sf))
     trained = _merge(record['trained'], (cohort, sf['troop_type']), n)
     return _replace_sf({**record, 'trained': trained}, i, sf2)
 
@@ -328,7 +333,7 @@ def lose(record: dict, name: str, losses, tick: int = 0, last_field=None, fought
         if dead + injured + fled + taken:
             assigned = _merge(assigned, (cohort,), -(dead + injured + fled + taken))
         absent += [(cohort, kind, n, int(tick)) for kind, n in (('injured', injured), ('fled', fled)) if n]
-    row = _with_absent({**sf, 'assigned': assigned}, tuple(absent))
+    row = _with_absent(_left({**sf, 'assigned': assigned}, _strength(sf)), tuple(absent))
     if last_field is not None:
         row['last_field'] = tuple(last_field)
     return _replace_sf(record, i, _drilled(row, int(tick)) if fought and _strength(row) and row.get('drill', 0) < 0 else row)      # a battle makes raw men soldiers, and no more: only drill trains them
