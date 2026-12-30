@@ -7688,7 +7688,8 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     qh = Question("q:wc_held", "need", ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour", "rec_wc_army"),
                   classes=tuple(pair for rid in ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour", "rec_wc_army") for pair in world_q._class_pairs(w, rid))      # B25.15: both pairs, `_stamped`'s
                   + (("rec_wc_held", "Damning"), ("rec_wc_held", "Paper")),      # v12 B26.10: `destroy_record` forms only on a `Damning` paper, and B26.09's `forge` on a `Paper`
-                  works=(("rec_wc_harbour", "harbour"), ("rec_wc_hearth", "hearth")))
+                  works=(("rec_wc_harbour", "harbour"), ("rec_wc_hearth", "hearth")),
+                  occasions=tuple(("rec_wc_army", stem) for stem in sorted(set(ARMY_ASKS.values()))))     # an army order forms where the army has something for it to do (`world_q.army_needs`'s stamp)
     held_walk = [c for c in decision.opening_set(p, View(p.id, [], sink.get("view_k"), qh), qh, sink)
                  if c.verb in WALK_HELD]
     # The held walk's `remit:dispatch`-only rows, as `march`, `raze` and `capture` are (excluded from the first walk above for the same reason): `p_low` holds no office, so
