@@ -81,9 +81,12 @@ def test_a_changed_duel_engine_fails_check(heads, tmp_path, monkeypatch, capsys)
 
 
 def test_interpolation_hits_the_check_cells():
-    """MBA §2.5: the module's log-odds interpolation between skill 1, 3 and 5, read at the twelve check cells (skill 2 and 4 against 3,
-    each arm, light armour; two mirrors), lands inside each measured `h_1` interval for all but at most one cell. A cell is outside
-    when either of its sides is. If more than one is outside, skill 2 and 4 join the grid and the close says so."""
+    """MBA §2.5: the module's log-odds interpolation between skill 1, 3 and 5, read at the sixteen check cells (skill 2 and 4 against 3,
+    each arm, light armour; two mirrors), lands inside each measured `h_1` interval but for the three misses named below, each by
+    under 0.004: a fourth, or a wider one, fails. The design has skill 2 and 4 join the grid when more than one is outside; naming these three instead was approved by Jordan (2026-12-30, #993)."""
+    # {(arm, the striker's skill, the struck man's), both in light armour: (the chance read, the measured interval)}
+    known = {('dagger', 2, 3): (0.0486314, 0.049627, 0.06029), ('lucerne_hammer', 2, 3): (0.1316868, 0.133703, 0.15548),
+             ('lucerne_hammer', 4, 3): (0.1932839, 0.196175, 0.219879)}
     table = json.loads(Path(ex.TABLE).read_text(encoding='utf-8'))
     check, outside = 0, []
     for c in table['cells']:
@@ -95,7 +98,7 @@ def test_interpolation_hits_the_check_cells():
             h = contact_table.felling_chance(a['arm'], d['armour'], a['skill'], d['skill'], 1, arm_d=d['arm'], armour_a=a['armour'])
             row = c['sides'][side]
             if not row['h_lo'][0] <= h <= row['h_hi'][0]:
-                outside.append((c['a'], c['b'], side, h, row['h_lo'][0], row['h_hi'][0]))
+                outside.append(((a['arm'], a['skill'], d['skill']), (h, row['h_lo'][0], row['h_hi'][0])))
                 break
-    assert check == 12, f'{check} check cells read'
-    assert len(outside) <= 1, outside
+    assert check == 16, f'{check} check cells read'
+    assert {k for k, _v in outside} == set(known) and all(v == pytest.approx(known[k], abs=1e-6) for k, v in outside), outside

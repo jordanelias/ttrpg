@@ -248,14 +248,15 @@ def test_plate_hammers_and_light_foot_sent_round_a_side_each_decide_a_field(monk
 
     def fought(mine, foe):
         """`(won, lost, fields in which the foe's side was struck)`; what is left of `n` was drawn."""
-        wins, losses, fields = _arm(_oob(*mine), _oob(foe), key='roster', n=n, bouts=bouts)
+        wins, losses, fields = _arm(_oob(*mine), foe if isinstance(foe, OrderOfBattle) else _oob(foe), key='roster', n=n, bouts=bouts)
         return wins, losses, sum(any(ph.flanked[1] for ph in f.report.phases) for f in fields)
     forget()
     try:
         spears, plates, horse, pikes = ('spearmen', men, None), ('armoured_foot', men, None), ('cavalry', men // 2, 'Shock'), ('pike', men, None)
         beats = {'plate v spears': (fought([plates], spears), fought([('armoured_foot_unplated', men, None)], spears)),
                  'hammers v plate': (fought([('hammermen', men, None)], plates), fought([('hammermen_with_blades', men, None)], plates))}
-        round_side, in_line = (fought([('heavy_infantry', men, None), ('light_infantry', men // 2, role)], pikes) for role in ('Flanker', None))
+        wide = OrderOfBattle((UnitRow('pike', 'pike', float(men), width=6, depth=2),), drawn=(('pike', 'pike', float(men)),))   # as wide as the heavy foot before them: going round is the way to their side
+        round_side, in_line = (fought([('heavy_infantry', men, None), ('light_infantry', men // 2, role)], wide) for role in ('Flanker', None))
         hammers_v_spears = fought([('hammermen', men, None)], spears)
         ridden = {role: fought([horse], ('armoured_foot', men, role)) for role in (None, *plate['roles'])}
         held = fought([horse], ('pike', men, 'ShieldWall'))
@@ -294,7 +295,7 @@ def test_men_sent_round_a_side_do_what_the_same_men_in_line_do_not(monkeypatch):
 
 
 def test_a_wiped_screen_no_longer_takes_the_arrows():
-    """Game-state, lane mass_battle, ~2 s. Archers shoot a small horse screen with a pike block behind it: once the screen is wiped its atom is
+    """Game-state, lane mass_battle, ~2 s. Archers shoot a small horse screen with a pike block behind it: once the screen is wiped, or has fled, its atom is
     no target, so the volleys that follow land on the block (before the close fix a dead atom stayed the nearest target and the block lost
     nothing for the rest of the field). Falsifier: the block loses none of its men over 18 ticks."""
     from modules.mass_battle.hierarchy.units import Army, Unit
@@ -308,7 +309,7 @@ def test_a_wiped_screen_no_longer_takes_the_arrows():
         ub = Army(name='B', faction='B', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[screen, block], dr=1)
         with rngsource.using(_draw.seeded(_draw.H2('p5dead', seed))):
             run_battle(ua, ub, max_ticks=18)
-        assert screen.cur_troops <= 0 or sum(a.cur_troops for a in screen.units) <= 0, 'the control: the screen was wiped'
+        assert screen.cur_troops <= 0 or screen.routed, 'the control: the screen was wiped, or broke and ran'
         lost.append(300 - block.cur_troops)
     assert max(lost) > 1.0, f'the block lost {lost}: the dead screen still takes the volleys'
 

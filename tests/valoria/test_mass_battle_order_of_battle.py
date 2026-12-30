@@ -342,23 +342,23 @@ def test_a_new_row_charges_and_wheels_with_no_code_edit(new_rows):
     saved = [(m, m.FIELD_MOVEMENT, m.MB_NODE_COHESION) for m in (hu, orch)]
     val._set_movement_path('node')
     try:
-        def wall_hp(charger, seeds=(700, 701, 702)):
+        def horse_hp(charger, seeds=(700, 701, 702)):
             tot = 0.0
             for s in seeds:
                 with rngsource.using(draw.seeded(draw.H2("test_mass_battle_order_of_battle", s))):
                     d = sim_unit('Line', 3, 'DEF', 'A', 9, troop_type='pike', stance='hold', instructions=('brace', 'hold'))
                     c = sim_unit('Line', 3, 'CAV', 'B', 9, troop_type=charger, speed='Fast', instructions=('charge',))
-                    h0 = d.hp
+                    h0 = c.hp
                     orch.run_battle(d, c, max_ticks=18)
-                tot += d.hp / h0
+                tot += c.hp / h0
             return tot / len(seeds)
-        lanced, named, unlanced = wall_hp('cavalry'), wall_hp('cataphracts'), wall_hp('cataphracts_unlanced')
+        lanced, named, unlanced = horse_hp('cavalry'), horse_hp('cataphracts'), horse_hp('cataphracts_unlanced')
     finally:
         for m, fm, nc in saved:
             m.FIELD_MOVEMENT = fm
             m.MB_NODE_COHESION = nc
     assert named == lanced, "the renamed row recoils as `cavalry` does"
-    assert unlanced != lanced, "control: with charge 0 the wall does not repel it, so the read is the column"
+    assert unlanced != lanced, "control: with charge 0 the wall does not throw it back as hard (the horse's own loss), so the read is the column"
 
 
 def test_a_new_row_with_a_default_role_stands_off_with_no_code_edit(new_rows):

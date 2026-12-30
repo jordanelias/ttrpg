@@ -412,8 +412,12 @@ def test_three_issuers_equal_outcomes(monkeypatch):
         return real(*a, **kw)
 
     monkeypatch.setattr(contact, 'roll_net_continuous', counting)
-    standing = _headcount_field((('tick:7', {'stance': 'hold'}),))
-    bare = _headcount_field()
+    from modules.mass_battle.massbattle import OrderOfBattle, UnitRow
+
+    def larger(orders=()):   # six thousand townspeople against the line, two deep: the field outlasts its first window
+        line = UnitRow('line', 'heavy_infantry', 600.0, standing_orders=orders, depth=2)
+        return replace(_headcount_field(), weights=((1.0,), (6.0,)), orders_of_battle=(OrderOfBattle((line,)), None))
+    standing, bare = larger((('tick:7', {'stance': 'hold'}),)), larger()
 
     def decide(view):
         if view.side == 'A' and view.window == 1:

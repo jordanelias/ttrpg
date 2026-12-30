@@ -560,6 +560,8 @@ def test_officer_pool_is_believed_or_unknown():
     officer = next(p for p in world_q.members(w, ATTACKER) if p != commander and p in w.persons and p != CA)
     bystander = next(p for p in world_q.members(w, DEFENDER) if p in w.persons)
     w.records["army_a"].subject_matter = A.order(w.records["army_a"].subject_matter, "wall", officer=officer)
+    row = w.records["army_a"].subject_matter                                         # ten times the men at the wall: the field outlasts its first window
+    row["units"] = tuple({**u, "assigned": tuple((c, 10 * n) for c, n in u["assigned"])} for u in row["units"])
     true = MB.command_record(w, officer).score
 
     def claim(holder, value):

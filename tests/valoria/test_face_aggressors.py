@@ -62,13 +62,14 @@ def _bearing_error(vec, target):
 
 def test_the_cell_turns_toward_an_aggressor_at_a_rate_not_instantly(field_path):
     a, b, sa, cid = _setup([(0.0, 1.0)])               # aggressor beside it: 90 degrees off a facing of -row
-    assert sa.eff_discipline >= 5, "the 60-degree figure below assumes full discipline"
     start = _bearing_error(sa.cell_heading(cid), (0.0, 1.0))
     assert start == pytest.approx(90.0)
     assert _hu.turn_to_face_aggressors(a, b) >= 1
     after_one = _bearing_error(sa.cell_heading(cid), (0.0, 1.0))
-    assert after_one == pytest.approx(90.0 - _hu.MB_FACING_SLEW_BASE, abs=1e-6), "one tick turns by the slew rate, no more"
-    _hu.turn_to_face_aggressors(a, b)
+    rate = math.degrees(sa.turn_rate(_hu.carry_factors_of(sa.troop_type, sa.in_hand)[1] * _hu.march_pace(sa)))
+    assert 0 < rate < 90.0 and after_one == pytest.approx(90.0 - rate, abs=1e-6), "one tick turns by the unit's own rate, no more"
+    for _ in range(math.ceil(90.0 / rate) - 1):
+        _hu.turn_to_face_aggressors(a, b)
     assert _bearing_error(sa.cell_heading(cid), (0.0, 1.0)) == pytest.approx(0.0, abs=1e-6)
 
 

@@ -178,7 +178,7 @@ _VAN_AND_SECOND = (('van', 'centre'), ('second', 'rear'))
 
 
 def test_relieve_brings_the_fresher_unit_forward(monkeypatch):
-    """MNV gate 5. A two-bout field whose van enters at a tenth of full stamina and whose second line enters fresh, side A holding both against one larger body:
+    """MNV gate 5. A two-bout field whose van enters at half its full stamina and whose second line enters fresh, side A holding both against one body no stronger than the van:
     at the lull A's commander relieves the van by the second line. Read off the engine's own army at that call: the unit that comes forward
     reads higher column stamina than the one it replaced (the ledger is the men's, so neither reading moves), and the two have exchanged lines. Over the fields
     in which it is taken, side A keeps more of its men than in the unrelieved control of the same seed, by more than two standard errors of the paired difference.
@@ -189,16 +189,16 @@ def test_relieve_brings_the_fresher_unit_forward(monkeypatch):
     from modules.mass_battle.massbattle import CommanderAction, UnitRow, resolve_field
     seen = _watch_lull_actions(monkeypatch, ('relieve',))
     rows_a = tuple(UnitRow(n, 'heavy_infantry', 600.0, post=p) for n, p in _VAN_AND_SECOND)
-    rows_b = (UnitRow('foe', 'light_infantry', 1000.0),)     # light foot: the field costs side A about a tenth of its men, so what the relief saves is read off scores of men and not off three
+    rows_b = (UnitRow('foe', 'heavy_infantry', 600.0),)      # no stronger than the van, so that the van reaches the lull
     relieve = ('A', 3, CommanderAction('relieve', unit='second', arg='van'))     # window 3: the two inside bout 1 are 1 and 2, the lull is the third
     relieved, control, refused = [], [], 0
     for seed in range(40):
         key = draw.H2('b20_09_relieve', seed)
-        ctrl = resolve_field(_lull_field(rows_a, rows_b, entry=((0.1, 1.0), 1.0)), draw.seeded(key))
+        ctrl = resolve_field(_lull_field(rows_a, rows_b, entry=((0.5, 1.0), 1.0)), draw.seeded(key))
         if ctrl.bouts < 2:
             continue                                         # decided inside bout 1: no lull to relieve in
         try:
-            got = resolve_field(_lull_field(rows_a, rows_b, entry=((0.1, 1.0), 1.0), interventions=(relieve,)), draw.seeded(key))
+            got = resolve_field(_lull_field(rows_a, rows_b, entry=((0.5, 1.0), 1.0), interventions=(relieve,)), draw.seeded(key))
         except ValueError as no:
             assert "'second' cannot relieve 'van'" in str(no), no
             refused += 1
@@ -285,8 +285,8 @@ def test_lull_actions_are_drawn_and_legal_only_in_a_lull(monkeypatch):
     from modules.mass_battle import config as mbc
     from modules.mass_battle.core import contact
     from modules.mass_battle.massbattle import CommanderAction, UnitRow, resolve_field
-    rows = (UnitRow('van', 'heavy_infantry', 300.0, post='centre'), UnitRow('reserve', 'heavy_infantry', 300.0, post='reserve', posture='hold'))
-    foe = (UnitRow('foe', 'heavy_infantry', 300.0),)   # against 400 the van has routed by the lull in some fields (ED-MB-0166) and takes no order
+    rows = (UnitRow('van', 'heavy_infantry', 600.0, post='centre'), UnitRow('reserve', 'heavy_infantry', 600.0, post='reserve', posture='hold'))
+    foe = (UnitRow('foe', 'heavy_infantry', 600.0),)   # large enough that the field reaches its lull
     actions = (CommanderAction('commit', unit='reserve'), CommanderAction('reform', unit='van', arg={'depth': 3}),
                CommanderAction('relieve', unit='reserve', arg='van'))
 
