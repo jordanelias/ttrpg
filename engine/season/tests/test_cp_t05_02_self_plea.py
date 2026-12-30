@@ -149,9 +149,8 @@ def test_a_self_plea_is_scored_for_himself_and_an_accusation_against_another(mon
     """`_stance_arm` negates `regard` on a row contested against its subject (the `declared` polarity, CR-16: an act
     AGAINST somebody you like scores down). `subject_is_opponent` encodes 'a person is not his own adversary', so a
     self-plea (`speak` on himself) is not that act and reads `+regard`. FALSIFIER: with a held regard of -3 the
-    self-plea reads -3.0 and `speak` on another reads +3.0; PLANTED FAILURE (run 2026-11-08, reverted): the guard
-    `subject != p.id` dropped -> the self-plea reads +3.0 and this test reds. CONTROL: the `regard` arm reads the
-    same -3.0 for both."""
+    self-plea reads -3.0 and `determine` on another, an act against them, reads +3.0; `speak` about another reads 0.0, for which side
+    they take is settled at the sitting (ED-IN-0606). CONTROL: the `regard` arm reads the same -3.0 for both speeches."""
     from ..decision import choose as CH
     from ..data.fixtures import DEFAULT_FIXTURES
     from ..state.carriers import Candidate
@@ -163,5 +162,6 @@ def test_a_self_plea_is_scored_for_himself_and_an_accusation_against_another(mon
     assert subject_is_opponent(VERB_TABLE["speak"])
     own, other = Candidate("speak", p.id), Candidate("speak", "p_someone_else")
     assert CH._stance_arm(p, own, declared, {}) == -3.0
-    assert CH._stance_arm(p, other, declared, {}) == 3.0
+    assert CH._stance_arm(p, other, declared, {}) == 0.0
+    assert CH._stance_arm(p, Candidate("determine", "p_someone_else"), declared, {}) == 3.0
     assert CH._stance_arm(p, own, regard_arm, {}) == CH._stance_arm(p, other, regard_arm, {}) == -3.0

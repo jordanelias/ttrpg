@@ -39,7 +39,7 @@ from ..harness import decision_spread as DS
 from ..boot.realm import build_realm
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
-from ..queries.world_q import occasioned_by
+from ..queries.world_q import occasioned_by, questions_for
 from ..seam.wrappers import pool, sigma
 from ..state.carriers import Act, subject_of
 from ..state.gate import Change, Subject
@@ -213,12 +213,15 @@ def test_r07_a_planted_regard_changes_what_a_person_ranks_first():
     changed, checked = [], 0
     for seed in SEEDS:
         w = build_realm(seed)
-        q = DS.decision_question(DS.common_referents(w)[0][1])
-        # the first person, by id, who holds TWO candidates about one other person (with one, the top about him cannot move); his subject is the best-ranked such one
-        found = next(((i, o, s) for i, o in ((i, _ranked(w, i, q)) for i in sorted(w.persons))
-                      for _v, s in o if s not in (None, i) and len({u for u, x in o if x == s}) >= 2), None)
-        assert found is not None, f"seed {seed}: nobody holds two candidates about one other person"
-        pid, before, subject = found
+        # the first person, by id, whose own first question offers two acts about one other person that a grudge would part: the best-ranked helps them, or it does not harm them and another does
+        # (with one act the top about them cannot move, and what one feels for somebody says nothing of an act that does neither, ED-IN-0606); the subject is the best-ranked such one
+        def parted(about) -> bool:
+            top, *rest = about
+            return bool(rest) and (VERB_TABLE[top].regard_sign == 1 or VERB_TABLE[top].regard_sign == 0 and any(VERB_TABLE[u].regard_sign == -1 for u in rest))
+        found = next(((i, q, o, s) for i, q, o in ((i, q, _ranked(w, i, q)) for i in sorted(w.persons) for q in questions_for(w, w.persons[i])[:1])
+                      for _v, s in o if s != i and s in w.persons and parted(list(dict.fromkeys(u for u, x in o if x == s)))), None)
+        assert found is not None, f"seed {seed}: nobody holds two such candidates about one other person"
+        pid, q, before, subject = found
         assert _ranked(w, pid, q) == before, f"seed {seed}: the unplanted world ranked {pid} differently on a second read"
         row = (subject, -float(STANCE_VALENCE_SCALE), float(STANCE_VALENCE_SCALE))     # a grudge at the row type's bound
         # the falsifier: a row toward a person he holds no candidate about moves nothing
