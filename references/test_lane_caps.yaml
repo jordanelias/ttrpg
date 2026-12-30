@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: v19 complaints, the small version (2026-12-30)
+        added: 1
+        behaviour: >-
+          an upheld complaint opens no service and orders the accused to the complainant's town; not having been there when the order's time runs out is withholding compliance
       - batch: v19 court faults, a traveller's charge (2026-12-30)
         added: 1
         behaviour: >-

@@ -3388,7 +3388,7 @@ def suspicions(p: Person, admit=None) -> dict:
     ONE ANSWER IS ONE EVENT, WHOEVER REPEATS IT (ED-IN-0322, *"one origin repeating itself doesn't carry more weight"*, read at the
     count): claims of one writ's one answer from several origins (his own sighting, a told copy) are one answer, at the earliest
     season he holds it [ASSUMPTION; medium; Jordan to correct; revert: count each origin's claim, `chain[0]` or the holder].
-    `admit(other, writ_id) -> bool`, when given, drops an answer it refuses: `world_q.recalls` passes the command basis, so a writ to
+    `admit(other, writ_id, kind) -> bool`, when given, drops an answer it refuses: `world_q.recalls` passes the command basis (and, for amends, whether the deed bears the answer out), so a writ to
     someone the issuing seat does not command enters no count (A-22; the Reconciled line of `06_FA_decree_binds`). Person-side
     and World-free (AX-2), so the caller that holds a World supplies it; omitted, every answer counts."""
     made = {}
@@ -3406,7 +3406,7 @@ def suspicions(p: Person, admit=None) -> dict:
     withheld: dict = {}
     for (writ, kind), when in answered.items():
         other = made[writ]
-        if admit is None or admit(other, writ):
+        if admit is None or admit(other, writ, kind):
             (withheld if kind == COMPLIANCE_WITHHELD else given).setdefault(other, set()).add(when)
     return {o: max(0, len(withheld.get(o, ())) - len(given.get(o, set()) - withheld.get(o, set())))
             for o in sorted(set(given) | set(withheld))}
