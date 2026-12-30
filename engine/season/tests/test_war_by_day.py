@@ -106,6 +106,27 @@ def test_the_season_brings_an_army_up_on_its_day(monkeypatch):
         assert told == ({p for p in host if not world_q.in_custody(w.persons[p].tenures)} if snow else set())
 
 
+def test_an_army_leaving_a_duchy_seat_is_told_what_lay_on_the_road_it_took(monkeypatch):
+    """game-state. Who orders it lives at the duchy's seat; the army musters in a town of theirs, and it is that road's snow each is told of, not a nearer town's clear one."""
+    w = build_realm(0)
+    duchy = next(r for r in world_q.ancestry(w, world_q.march_origin(w, SPY)) if w.rungs[r].kind == "duchy")
+    for t in w.persons[SPY].tenures:
+        if t.kind == "contain" and t.live:
+            t.object = duchy
+    w.discard_caches()
+    give_men(w, SPY, SEAT)
+    town = world_q.march_origin(w, SPY)
+    assert min(world_q.army_roads(w, duchy, TARGET))[1] != town, "a nearer town of the duchy, or this shows nothing"
+    land = world_q.enclosing_territory(w, town)
+    monkeypatch.setattr(matter, "_places_for", lambda *a: [land])
+    with tensions.deck_replaced(tuple(c for c in tensions.deck() if c.id == "card_hard_winter")):
+        d = SeasonDriver(w)
+        d.season(lambda p, v, s, ask: [_march(0)] if p.id == SPY and d.lap == 0 else [], None, contest_max_depth=2)
+    got = [e.kind for e in w.log if e.kind.startswith(("march.", "field."))]
+    assert "march.refused" not in got and not _army(w), ("the march set out and arrived", got)
+    assert any((c.subject, c.predicate, c.value) == (SPY, LATE_STEM, "snow") for c in w.persons[SPY].ledger), got
+
+
 def test_a_march_on_a_land_takes_the_road_to_its_nearest_town():
     w = _realm()
     home, land = world_q.march_origin(w, SPY), world_q.enclosing_territory(w, TARGET)

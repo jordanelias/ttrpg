@@ -267,6 +267,21 @@ def test_an_earlier_promise_stands_against_a_court_he_would_have_to_ride_to(monk
     assert world_q.courts_of(w, p) == [("d2", (0, 45))], "CONTROL: with the first unheard of he would go"
 
 
+def test_a_day_refused_for_a_road_the_caller_has_not_heard_of_says_it_was_too_soon(monkeypatch):
+    """game-state. The day the caller could reckon is lawful; a card on the road, unheard, puts the court's own later."""
+    w = _town(monkeypatch)
+    _seat_a_judge(w, OUTSIDER)
+    _stands(w, OUTSIDER, ELSEWHERE)
+
+    def road(w, a, b, kind="traveller", knower=None, tick=None):
+        here, there = world_q.settlement_at(w, a), world_q.settlement_at(w, b)
+        return 0 if here == there else 3 * w.fixtures.get(f"days_per_leg_{kind}") * (1 if knower is not None else 2)
+    monkeypatch.setattr(world_q, "road_days", road)
+    _play(w, [(DUKE, 1, _act("cv", "convene", subject=VENUE, when=0, day=40))])
+    said = [o.predicate for e in w.log if "cv" in e.causes and e.kind == "convene.refused" for o in e.observed]
+    assert w.dates == {} and any("too soon for the journey" in p for p in said), said
+
+
 def test_a_day_named_past_the_season_is_one_of_the_next_and_a_refused_day_costs_nothing(monkeypatch):
     w = _town(monkeypatch)
     _play(w, [(DUKE, 5, _act("c0", "convene", subject=VENUE, when=0, day=7)), (DUKE, 20, _act("c1", "convene", subject=VENUE, when=0, day=95))])

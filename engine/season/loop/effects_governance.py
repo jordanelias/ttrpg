@@ -46,6 +46,10 @@ def _provisional(res: "Resolution | None") -> bool:
 # (`L1` in one row, A-24): B21.57's `_eff_dispatch` below deposits the order as a document the man may answer, and his `comply`
 # (`effects_migration.py::_eff_comply`) is what relocates him.
 
+# v19 ROADS: what a caller is told whose named day their own reckoning of the roads allows and the court's does not.
+TOO_SOON = "the day was set too soon for the journey, as the court reckons it"
+
+
 @effect_for("dispatch")
 def _eff_dispatch(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """B21.57 (`IS-B3-FA-05`, CP-T09-08; rulings A-21, A-24): A DISPATCH IS AN ORDER DEPOSITED, NOT A MAN MOVED. It mints a
@@ -587,14 +591,17 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     lawful = world_q.earliest_sitting(w, a.actor, venue, now, called)
     if d.get("day") is not None:
         due = day_after(w.fixtures, (int(named if named is not None else w.tick), FIRST_DAY), int(d["day"]) - FIRST_DAY)      # a day past the season's end is one of the next
-        if due < lawful or due[1] + world_q.COURT_DAYS - 1 > season_days(w.fixtures):
+        if due[1] + world_q.COURT_DAYS - 1 > season_days(w.fixtures):
             return NO_CHANGE
+        if due < lawful:      # v19 ROADS: a day the caller's own reckoning allows was set too soon by the court's: say so
+            return short_of(a, TOO_SOON) if due >= world_q.earliest_sitting(w, a.actor, venue, now, called, knower=a.actor) else NO_CHANGE
     else:
         if any(not x.get("fired") and named in (None, x["due_at"]) and (x.get("caller"), x["venue"], x["holder"]) == (a.actor, venue, a.via) for x in w.dates.values()):
             return NO_CHANGE
         due = world_q.first_court_day(w, a.actor, max(lawful, (int(named), FIRST_DAY)) if named is not None else lawful)
         if named is not None and due[0] != int(named):
-            return NO_CHANGE
+            own = world_q.first_court_day(w, a.actor, max(world_q.earliest_sitting(w, a.actor, venue, now, called, knower=a.actor), (int(named), FIRST_DAY)))
+            return short_of(a, TOO_SOON) if own[0] == int(named) else NO_CHANGE
     did = H(w.world_seed, w.tick, a.actor, f"convene:{a.via or '-'}:{venue or '-'}:{due[0]}.{due[1]}")
     scheduled, voided = VERB_TABLE[a.verb].emits
     unmarked = unvoided_refusals(w, venue)

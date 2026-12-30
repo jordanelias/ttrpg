@@ -283,6 +283,7 @@ class SeasonDriver:
         self._given: dict = {}
         self._lent: dict = {}       # `{person: {day, ...}}`, the days of this season he has given while at work, so that no day lengthens it twice
         self._why: dict = {}        # `{act id: the Events that occasioned it}` of long work that has ended (`Underway.why`, `loop/resolve.py::_occasion_ids`)
+        self._muster: dict = {}     # `{act id: the town an army set out from}` of a march on the road
         # `(tick, day)` (the first day of the stretch he chose in) of each person's last deliberation — `questions_for`'s `since`.
         self._deliberated_at: dict = {}
         # WHAT `_drop_what_was_already_done` READS: the REALISED set, not the ATTEMPTED one. An
