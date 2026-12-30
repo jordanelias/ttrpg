@@ -2744,22 +2744,25 @@ PLEDGE_SOURCED = _load_pledge_sourced(roster("pledge_sourced"))
 
 
 # B28.03 (S1-B §2): THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR (`rosters.yaml: writ_answers`, read in `loop/witness.py` -- the answer reaches the writ's issuer -- and in
-# `seam/wrappers/sigma.py::_obeys_a_writ`). REFUSED AT IMPORT for a verb the table lacks, a row not formed on a held writ (`referent_class: Record.dispensation`), or one neither drawn nor contested.
+# `seam/wrappers/sigma.py::_obeys_a_writ`). REFUSED AT IMPORT for a verb the table lacks, or a row not formed on a held writ (`referent_class: Record.dispensation`).
 def _load_writ_answers(values) -> frozenset:
     """`rosters.yaml: writ_answers`' `values`, checked and frozen -- refused per verb (above)."""
     out = frozenset(values or ())
     for v in sorted(out):
         row = VERB_TABLE.get(v)
-        if row is None or row.referent_class != "Record.dispensation" or not (row.draw_kinds or row.contests):
+        if row is None or row.referent_class != "Record.dispensation":
             raise Forbidden(
-                f"`rosters.yaml: writ_answers` names {v!r}, and the verb table carries no such verb, its row is not formed on a writ or it is neither drawn (`draw` clause) nor contested",
+                f"`rosters.yaml: writ_answers` names {v!r}, and the verb table carries no such verb or its row is not formed on a writ",
                 "rosters.yaml",
-                needs="a `verb_table.yaml` row with `referent_class: Record.dispensation` and an `emits_on_refusal:` clause `draw` or a `contests:` prize",
-                law="B28.03 (S1-B §2) -- an order is answered by a draw, and the answer reaches the man who issued it")
+                needs="a `verb_table.yaml` row with `referent_class: Record.dispensation`",
+                law="ED-IN-0614 -- an order is answered by a choice, and the answer reaches who issued it")
     return out
 
 
 WRIT_ANSWERS = _load_writ_answers(roster("writ_answers"))
+#: ED-IN-0614: OBEYING AND REFUSING ARE CHOSEN AND NEVER DRAWN -- the answers to a writ whose row contests nothing (`comply`, `evade / defy`; a reading, `construe`, is contested and is not one).
+#: Read by the fold (`loop/resolve.py`, the handed band) and by the packer's one-answer rule (`decision/choose.py::ANSWER_VERBS`).
+CHOSEN_ANSWERS = frozenset(v for v in WRIT_ANSWERS if not VERB_TABLE[v].contests)
 
 
 # B28.09 (S1-B §3): THE VERBS THAT DRAW UP TERMS FOR ANOTHER MAN (`rosters.yaml: terms_drafted`, read in `seam/wrappers/sigma.py::_drafts_terms`; `covenant`). REFUSED AT IMPORT for a verb the table lacks, a row that

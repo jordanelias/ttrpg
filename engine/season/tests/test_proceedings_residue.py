@@ -504,6 +504,10 @@ def test_after_the_case_the_bench_is_offered_a_warrant_on_the_accused():
     from ..state.carriers import Tenure
     w.persons[_CJ_DUKE].ledger.append(Claim("oath_watch", _CJ_DUKE, _CJ_WATCH, "duty.taken", True, 0, "firsthand", 100, "own"))      # a man sworn to his seat: the executor a writ is addressed to (`commanded_read`)
     w.add_tenure(Tenure("t_oath", _CJ_WATCH, "off_duke", "oblige", since=0))                                                         # and the oath itself, which the fold's `commands` reads
+    # ARREST: a warrant goes to someone who can arrest, so the watch also sits a rostered seat that grants `dispatch`, and the Duke knows it
+    w.offices["off_guard_captain"] = Office("off_guard_captain", "Captain", "S", ["dispatch"], faction="Valorsmark")
+    w.add_tenure(Tenure("t_captain", _CJ_WATCH, "off_guard_captain", "hold", since=0))
+    w.persons[_CJ_DUKE].ledger.append(Claim("held_captain", _CJ_DUKE, "off_guard_captain", "hold", _CJ_WATCH, 0, "firsthand", 100, "own"))
     people = (_CJ_DUKE, _CJ_KING, _CJ_WATCH, _CJ_COPYIST)
     assert {pid: _case_offers(w, pid, "warrant") for pid in people} == {pid: [] for pid in people}, "a warrant was offered with nothing docketed"
     assert [e.kind for e in _open_on_clerk(w)] == ["case.opened"]

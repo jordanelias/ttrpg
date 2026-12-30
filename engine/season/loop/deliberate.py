@@ -46,7 +46,7 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, JOURNEY_VERBS, SEASONS_OF_YEAR
-from ..data.days import DRAFT, LATER, LETTERS, MET, NO, REPLY, SITTING, SMALL, TALK, WORK, WROTE, YES, season_days, span, stretch_days, take_days
+from ..data.days import DRAFT, LATER, LETTERS, MET, NO, REPLY, ROAD, SITTING, SMALL, TALK, WORK, WROTE, YES, season_days, span, stretch_days, take_days
 from ..data.verbs import DELIVERY_SOURCED, VERB_TABLE, act_key, opportunity_key, refusal_key, seems
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -361,8 +361,69 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     w._in_parallel_map = False
     _settle_approaches(self, released_scenes, spread, departs, deciders, promised, last,
                        getattr(choose, "answer", None) or (lambda p, v, act: decision.answer_request(p, v, act, w.fixtures)))
+    _say_before_they_go(self, released_scenes, departs)
     TRACE.step("DELIBERATE", "leave")
     return released_scenes
+
+
+def _departures(scenes: dict, departs: set) -> dict:
+    """`{person: the first day of this stretch they set out on}`: after it they cannot be met here, and can go to nobody here."""
+    leaves: dict = {}
+    for sc in scenes.values():
+        if sc.id in departs:
+            leaves[sc.actor] = min(sc.day, leaves.get(sc.actor, sc.day))
+    return leaves
+
+
+def _changes_places(w, scenes: dict, leaves: dict, sc, day: int):
+    """THE TELLER'S OWN SCENE A LATE TELLING MAY CHANGE PLACES WITH, the latest on `day` or before, or `None`: one day each, no meeting somebody gave a day to, no day of its own (a sitting, a
+    journey, long work), nothing in either naming the other's act, and nobody it is done to gone by the later day."""
+    if sc.days != 1:
+        return None
+    mine = {a.id for a in sc.acts}
+    for other in sorted((s for s in scenes.values() if s.actor == sc.actor and s is not sc and s.days == 1 and s.day <= day and s.asked is None), key=lambda s: (-s.day, s.id)):
+        theirs = {a.id for a in other.acts}
+        if any(a.form in (SITTING, ROAD, WORK) for a in other.acts) or _names(other.acts, mine) or _names(sc.acts, theirs):
+            continue
+        if any(leaves.get(v, sc.day) < sc.day for a in other.acts if isinstance(a.payload, dict) for v in a.payload.values() if isinstance(v, str) and v in w.persons):
+            continue
+        return other
+    return None
+
+
+def _names(acts: list, ids: set) -> bool:
+    """Whether any of `acts` names, in its payload, one of the acts `ids` or the paper it makes."""
+    return any(isinstance(v, str) and any(v == i or v.endswith(f":{i}") for i in ids) for a in acts if isinstance(a.payload, dict) for v in a.payload.values())
+
+
+def _say_before_they_go(self, scenes: dict, departs: set) -> None:
+    """v19: PEOPLE SPEAK BEFORE SOMEBODY GOES. Where a telling is set for after the day its hearer, who stands with the teller, sets out, it is said on that day instead, or on the teller's own
+    last day here where that is sooner; a journey folds after everything else of its day (`_canonical_order`). Only the day changes: not whom, what or whether, and nothing is chosen or drawn.
+    A scene of tellings alone is moved: one that takes no day of its own always, one that takes days only where the teller has none of those days taken."""
+    w = self.w
+    leaves = _departures(scenes, departs)
+    for sc in scenes.values():
+        if sc.asked is not None or not sc.acts or any(seems(a.verb) != "tell" or not isinstance(a.payload, dict) for a in sc.acts):
+            continue
+        hearers = [h for a in sc.acts if (h := a.payload.get("to")) in leaves and world_q.place_of(w, h) is not None and world_q.place_of(w, h) == world_q.place_of(w, sc.actor)]
+        if not hearers:
+            continue
+        day = min([leaves[h] for h in hearers] + ([leaves[sc.actor]] if sc.actor in leaves else []))
+        if day >= sc.day:
+            continue
+        if sc.days:
+            wanted = set(range(day, day + sc.days))
+            if wanted & self._busy.get(sc.actor, set()) - set(range(sc.day, sc.day + sc.days)):
+                if (other := _changes_places(w, scenes, leaves, sc, day)) is not None:      # no free day by then: it changes places with their own business of an earlier one
+                    for scene, on in ((other, sc.day), (sc, other.day)):
+                        scene.day = on
+                        for a in scene.acts:
+                            a.day = on
+                continue                # else it stays, and is refused as it would be
+            self._busy[sc.actor] = (self._busy.get(sc.actor, set()) - set(range(sc.day, sc.day + sc.days))) | wanted
+        sc.day = day
+        for a in sc.acts:
+            a.day = day
 
 
 def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders: dict, promised: dict, last: int, answer: Callable) -> None:
@@ -373,10 +434,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
     the Scene (`Scene.asked`) and in the days each has something on (`_busy`); RESOLVE carries it out and decides nothing.
     ⚠ `04` §A.2 gives this step the frozen World "for `sense` only"; who stands with whom and what is booked are read here, as `reach_query` is above (CONVENTION, the same departure)."""
     w = self.w
-    leaves: dict = {}                       # person -> the first day of this stretch they set out on: they cannot be met here after it, and can go to nobody here
-    for sc in scenes.values():
-        if sc.id in departs:
-            leaves[sc.actor] = min(sc.day, leaves.get(sc.actor, sc.day))
+    leaves = _departures(scenes, departs)
     approach: dict = {}                     # lead act id -> (its Scene, whom it asks)
     for sc in scenes.values():
         lead = next((a for a in sc.acts if a.form == MET), None)

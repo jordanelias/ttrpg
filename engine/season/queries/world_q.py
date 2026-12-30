@@ -1153,7 +1153,7 @@ def bench_seats(w: World, p: Person) -> tuple:
 
 def accused_before(w: World, p: Person) -> tuple:
     """S-R04.c3.02 (B27.32) -- THE ACCUSED A LIVE DOCKET ITEM NAMES BEFORE A BENCH OF `p`'S: each person `docket_question` reaches for him (a matter whose docketing his own ledger holds a claim of, the one admission) that
-    is a living person other than himself and lies in the place a seat he holds live granting `determine` sits over (`sits_over`, `determine`'s own reach), in docket order, each once. Stamped by `questions_for` as `Docketed`,
+    is a living person other than himself and lies in the place a seat he holds live granting `determine` sits over (`sits_over`, `determine`'s own reach), in docket order, each once. ARREST: never the sovereign (the holder of `realm_head_seat`) [ASSUMPTION; Jordan to correct: the sovereign is wanted by no bench], and never one already in custody. Stamped by `questions_for` as `Docketed`,
     the class only `warrant` declares. `()` for a man in custody, a man who sits no bench, and one whose ledger holds no docketing."""
     if in_custody(p.tenures):
         return ()
@@ -1162,7 +1162,10 @@ def accused_before(w: World, p: Person) -> tuple:
         return ()
     found = {m for _, ms in _docketed_in_ledger(w, p) for m in ms}
     live = (d["matter"] for d in w.docket if d.get("matter") is not None)
+    head = realm_head_seat(w)
+    crowned = None if head is None else hold_force(w, head)
     return tuple(m for m in dict.fromkeys(live) if m in found and m != p.id and m in w.persons and not asks_count(w, m)      # v18: a man asking for a count is accused of nothing
+                 and (crowned is None or m != crowned.subject) and not restrained(w, m, DETAIN_KIND)
                  and any(sits_over(w, seat, place_of(w, m), m) for seat in benches))
 
 
@@ -3546,6 +3549,38 @@ def residence_of(w: World) -> dict:
             _refuse_two_residences(t.subject, out[t.subject], t.object)
         out[t.subject] = t.object
     return out
+
+
+def whereabouts_told(w: World, officer: str, wanted: str, town: str) -> Optional[str]:
+    """v19 ARREST: WHAT AN OFFICER WHO DOES NOT FIND THEM CAN LEARN IN `town`: the place the newest `at` claim about `wanted` gives, held by somebody standing there who does not favour
+    them (a friend keeps quiet), where it is another town and newer than the officer's own. `None`: nobody there knows more. It is what that person believes, which may be out of date."""
+    def newest(pid):
+        held = [(c.when, c.lap, c.value) for c in w.persons[pid].ledger if c.predicate == AT_STEM and c.subject == wanted and isinstance(c.value, str) and w.class_of(c.value) == "Rung"]
+        return max(held, default=None)
+    best = newest(officer)
+    for pid in sorted(w.persons):
+        if pid in (officer, wanted) or settlement_at(w, ground_of(w, pid)) != town or stance_toward(w.persons[pid], wanted) > 0:
+            continue
+        said = newest(pid)
+        if said is not None and settlement_at(w, said[2]) not in (None, town) and (best is None or said[:2] > best[:2]):
+            best = said
+    return best[2] if best is not None and settlement_at(w, best[2]) != town else None
+
+
+def company_of(w: World, pid: str, against: str) -> frozenset:
+    """v19 ARREST: WHO STANDS BESIDE `pid` where they are: those sworn to a seat they hold, and that seat's people, in the same town; never either party. Each counts one, a cohort too
+    [ASSUMPTION; medium; Jordan to correct: kin, friends and hired men outside a seat are not counted]."""
+    town = settlement_at(w, ground_of(w, pid))
+    if town is None:
+        return frozenset()
+    mine = {x for t in w.seat_holds(pid) for x in (*sworn_men(w, t.object), *seat_people_at(w, t.object, town))}
+    return frozenset(x for x in mine - {pid, against} if x in w.persons and settlement_at(w, ground_of(w, x)) == town)
+
+
+def company_counts(w: World, actor: str, other: str) -> tuple:
+    """`(beside the actor, beside the other)`, those who stand with both counting for neither."""
+    a, b = company_of(w, actor, other), company_of(w, other, actor)
+    return len(a - b), len(b - a)
 
 
 def held_in_place(w: World, pid: Optional[str]) -> bool:
@@ -7770,6 +7805,11 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
                 or rec.kind not in PROCLAIMED or not addressed_to(content_said(c), p.id) or _answers_a_petition(w, rec)):
             continue
         tried.add(rec.id)
+        # v19 ARREST: a warrant is an order to its officer: go to the town it names and make the arrest (`SeasonDriver.serve_warrants`), from that town too.
+        if is_warrant(rec.kind, rec.subject_matter):
+            if order_destination(w, rec.id) is not None:
+                out.add(rec.id)
+            continue
         seat = issuing_seat(w, rec.id, frozenset(PROCLAIMED[rec.kind]))
         # amends: the bench that ruled may order them, and once they have been where it sent them there is nothing left to answer
         if seat is not None and (not _made_amends(w, p.id, rec) if is_amends(rec) else may_order(w, getattr(_creating_act(w, rec.id), "actor", None), seat, p.id, rec)):
@@ -8003,6 +8043,13 @@ def warrants_for(w: World, actor: str, named: str, verb: str = "arrest") -> tupl
     if p is not None:
         out.extend(rid for rid in addressed_records(w, p, kind) if is_warrant(kind, w.records[rid].subject_matter) and w.records[rid].subject_matter.get(key) == named)
     return tuple(dict.fromkeys(out))
+
+
+def warrant_issuers(w: World, actor: str, wanted) -> tuple:
+    """v19 ARREST: WHO HEARS HOW `actor`'S ARREST OF `wanted` WENT: the issuers of the warrants for them that `actor` acts on (`warrants_for`), other than themselves."""
+    if not isinstance(wanted, str):
+        return ()
+    return tuple(sorted({i for rid in warrants_for(w, actor, wanted) if (i := issuer_of(w, rid)) is not None and i != actor}))
 
 
 def held_resolutions(w: World, person: Optional[str]) -> tuple:
@@ -11103,6 +11150,8 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
     if issuer is None or issuer == addressee or q is None or not may_order(w, issuer, issuing_seat(w, rid), addressee, rec):
         return None
     if not any(c.subject == rid and content_kind(c) == rec.kind for c in q.ledger):
+        return None
+    if is_warrant(rec.kind, rec.subject_matter) and restrained(w, rec.subject_matter.get(ABOUT_KEYS[rec.kind]), DETAIN_KIND):      # v19 ARREST: whoever was wanted is held: nothing was defied
         return None
     if is_amends(rec):      # amends are made by being there in the order's time, never by a word that one obeys; a town that stands no longer can be gone to by nobody
         return None if order_destination(w, rid) is None or _made_amends(w, addressee, rec) else (issuer, addressee)

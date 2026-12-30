@@ -338,7 +338,7 @@ def test_a_circumstance_row_raises_the_obstacle_by_its_gain(monkeypatch):
     outcomes = {}
     for arm, ceiling, gain in (("uncapped", None, 0.25), ("shipped", DEFAULT_FIXTURES.get("obstacle_ceiling"), 1.0)):   # the shipped arm's gain overshoots its cap
         w = _world(reception_gain=gain, obstacle_ceiling=ceiling)
-        w.persons["p_low"].attributes = {attribute: 4}
+        w.persons["p_low"].attributes = {attribute: 6}
         before = _module().obstacle(sigma.contest_input(w, ["p_low"], verb="arrest", subject="site_harbour"))
         assert dict(before[1])["capability"] == 0.0, before                              # CONTROL: nothing ships, the member stands at 0
         with monkeypatch.context() as m:
@@ -346,15 +346,15 @@ def test_a_circumstance_row_raises_the_obstacle_by_its_gain(monkeypatch):
             inp = sigma.contest_input(w, ["p_low"], verb="arrest", subject="site_harbour")
             after = _module().obstacle(inp)
             out = sigma.resolve(w, ["p_low"], ["c"], "a standing", verb="arrest", subject="site_harbour", rng=draw.seeded(draw.H2("test_obstacle_form", 0)))
-        assert dict(after[1])["capability"] == 4 * gain, (arm, after)                    # 4 held x the gain, one operand (name, raw, 1.0)
+        assert dict(after[1])["capability"] == 6 * gain, (arm, after)                    # 4 held x the gain, one operand (name, raw, 1.0)
         assert _fold(after[1]) == after[0], after
         named = [f for f in out["fed_by"] if f[1] == "circumstance"]
-        assert named == [(sigma.SOCIAL_ROLL_SITE, "circumstance", attribute, "actor", 4, 4 * gain)], out["fed_by"]    # `fed_by` names the row
+        assert named == [(sigma.SOCIAL_ROLL_SITE, "circumstance", attribute, "actor", 6, 6 * gain)], out["fed_by"]    # `fed_by` names the row
         outcomes[arm] = (before[0], after[0], dict(after[1]))
     low, high, terms = outcomes["uncapped"]
-    assert high - low == 1.0 and "ceiling" not in terms, outcomes                       # exactly the gain's worth, nothing clipped
+    assert high - low == 1.5 and "ceiling" not in terms, outcomes                       # exactly the gain's worth, nothing clipped
     low, high, terms = outcomes["shipped"]
-    assert high - low < 4.0 and terms["capability"] == 4.0 and terms["ceiling"] < 0, outcomes   # the cap bites: the rise is clipped, as a room's is
+    assert high - low < 6.0 and terms["capability"] == 6.0 and terms["ceiling"] < 0, outcomes   # the cap bites: the rise is clipped, as a room's is
 
 
 def test_a_circumstance_row_whose_when_fails_adds_nothing(monkeypatch):
@@ -407,7 +407,7 @@ def test_the_levels_are_the_sources_the_leverage_sums():
     operands = {"proofs": 2.5, "reception": 1.4}
     levels = sigma.advantage_levels(fx, operands)
     # B26.01: `approach` is listed only where it brings a level (no pressing act here; the levels reach the content hash), so here it is not.
-    assert tuple(n for n, _, _ in levels) == tuple(m for m in roster("advantage_sources", ordered=True) if m != "approach") \
+    assert tuple(n for n, _, _ in levels) == tuple(m for m in roster("advantage_sources", ordered=True) if m not in ("approach", "company")) \
         and [n for n, _, _ in levels][-4:] == ["proofs", "favour", "office", "wounds"], levels
     by = {n: (f, a) for n, f, a in levels}
     assert by["proofs"] == (["minor"] * 3, []) and by["favour"] == (["major"] * 1, []), by                  # 2.5 and 1.4 round half up
@@ -566,7 +566,7 @@ def test_stakes_read_the_tenure_kind_the_act_opens_through_the_docketed_row():
     sized = {**kinds, "detain": 0.5, "ban": 1.0, "oblige": 0.25}
     w = _world(stakes_ob=sized)
     arrest = dict(_module().obstacle(sigma.contest_input(w, ["p_low"], verb="arrest", subject="p_other"))[1])
-    assert arrest["stakes"] == 0.5, arrest
+    assert "stakes" not in arrest, arrest          # v19 ARREST: a struggle has no stake; `detain`'s size is read below through a ruling
     # B24.10 REPOINT: `determine` proceeds (B24.08) and is never read through `contest_input`, so what is observed of it is the kind `_stakes_term` reads for it
     # (`sigma._stakes_kind`, the one reader the term calls), on the docketed row's `disposes:`
     assert sigma._stakes_kind(w.fixtures, "determine", sigma._docketed_row(w, "p_other")) == "oblige"      # `UNDECLARED_DISPOSAL`: nothing docketed
