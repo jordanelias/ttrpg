@@ -13,6 +13,10 @@ lanes:
         added: 11
         behaviour: >-
           shrines stand where the old faith does and priest posts are built empty; the head raises only a local; a sermon moves one crowd one step, never a whole town nor past an open shrine; only the Church tends a town's crowd; whoever holds the ground shuts or pulls down a shrine and its people hold it against him; it is offered only to a holder against that faith; a refused tithe is held back from the Church and the head may petition a seat over the lord; two sermons of one day move one crowd; only the head fills a priest's post; torn ground gives a priest a second question
+      - batch: v19 a card needs two answers (2026-12-30)
+        added: 1
+        behaviour: >-
+          a card with one listed answer open is not put to its holder and every act still forms
       - batch: workplan v19 OFFICE CARDS (2026-12-30)
         added: 23
         behaviour: >-

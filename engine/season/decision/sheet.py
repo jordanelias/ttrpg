@@ -219,7 +219,9 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
         watched.clear()
         declined.clear()
         ruled.clear()
-        cands = road_to_court(rank(p, _asked_on(v, q) if at > 0 else v), getattr(n, "court", None))
+        on = _asked_on(v, q) if at > 0 else v
+        cands = road_to_court(rank(p, on), getattr(n, "court", None))
+        q = on.question      # as dealt: a card with one answer open is not put to them (`choose.dealt`)
         terms_of = {id(c): t for c, t in zip(*watched[-1])} if watched else {}
         sheet = DevelopmentSheet(p.id, v, q, tuple(copy.deepcopy(c) for c in cands), n, frozen(p.capability),
                                  frozen(recognised(p, p.pursuits)), tuple(p.stance), frozen(p.conviction),

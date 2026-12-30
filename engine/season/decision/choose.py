@@ -32,6 +32,7 @@ from __future__ import annotations
 from bisect import bisect_right
 from itertools import chain
 from typing import Any, Callable, NamedTuple, Optional
+from dataclasses import replace
 
 from engine.dice_engine import fmath
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
@@ -639,6 +640,18 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", 
             continue
         return oid, name, fx.get("occasion_steps") if row["steps"] is None else row["steps"]
     return None
+
+
+def dealt(p: Person, q: Question, cands: list, fx: "Fixtures") -> Question:
+    """v19: A CARD WITH ONE ANSWER OPEN IS NOT A CHOICE, AND IS NOT PUT TO THEM. `q` as it stands where two or more of its card's listed answers form in `cands` (the set already
+    in hand), else `q` without the card: the news stays in their ledger and every act still formed is theirs in the ordinary way. Every card, private and office; the one place."""
+    card = next((name for _i, name in q.occasions if OCCASION_ANSWERS.get(name, {}).get("tie")), None)     # a row with a `tie` is a card, and one is told at a time
+    if card is None:
+        return q
+    only = replace(q, occasions=tuple(o for o in q.occasions if o[1] == card))
+    if len({c.verb for c in cands if occasion_of(p, c, only, fx) is not None}) >= 2:
+        return q
+    return replace(q, occasions=tuple(o for o in q.occasions if o[1] != card), card=(), told_to=(), card_done=())
 
 
 def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
@@ -1400,7 +1413,8 @@ def make_chooser(fx: "Fixtures", mint: Callable[[str, str, str], str],
         if q is None:
             return []
         allow = ask_budget()
-        return release(p, road_to_court(rank(p, v), getattr(allow, "court", None)), allow, fx, mint, q)
+        ranked = road_to_court(rank(p, v), getattr(allow, "court", None))
+        return release(p, ranked, allow, fx, mint, v.question)      # as dealt (`dealt`)
     return choose
 
 
@@ -1487,7 +1501,14 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         q = getattr(v, "question", None)
         if q is None:
             return []
-        cands = opening_set(p, v, q, fx) if declined is None else _opening_set(p, v, q, fx, declined, ruled)      # v19 PAGE, OFFERS: what was declined, from this walk
+        walk = lambda q: opening_set(p, v, q, fx) if declined is None else _opening_set(p, v, q, fx, declined, ruled)      # v19 PAGE, OFFERS: what was declined, from this walk
+        cands = walk(q)
+        asked, q = q, dealt(p, q, cands, fx)
+        if q is not asked:      # not put to them: everything downstream reads the question without the card off the View
+            v.question = q
+            v.questions = tuple(q if x is asked else x for x in v.questions)
+            if any(OCCASION_ANSWERS.get(name, {}).get("narrows") for _i, name in asked.occasions if (_i, name) not in q.occasions):
+                cands = walk(q)      # a card that narrowed what forms (`your_blessing`): without it the ordinary set is formed again, the one case
         if verbs is not None:
             cands = [c for c in cands if c.verb in verbs]
         # `U3`: the person's pursuits are weights over the FIFTEEN (`ED-IN-0261`), so they are projected into
