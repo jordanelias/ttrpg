@@ -900,7 +900,7 @@ def last_dead_holder(w: "World", seat: str, besides: Optional[Tenure] = None) ->
 def post_army(w: "World", off: Office, besides: Optional[Tenure] = None) -> tuple:
     """THE ARMY PAPERS THAT WAIT ON THE POST `off`: those its last holder died holding, where `off` is a muster seat not yet taken since (`last_dead_holder`), each
     still in nobody's hand. `()` for every other seat."""
-    if MUSTER_ACT not in off.remit_acts or not w.estates or (dead := last_dead_holder(w, off.id, besides)) is None:
+    if MUSTER_ACT not in (SEAT_ROW_BY_ID.get(off.id) or {}).get("remit_acts", ()) or not w.estates or (dead := last_dead_holder(w, off.id, besides)) is None:
         return ()
     return tuple(o for o in w.estates[dead]["objects"] if o in w.records and w.records[o].kind == "army"
                  and not any(t.kind == "hold" and t.object == o and t.live and (besides is None or t.subject != besides.subject) for t in w.tenures))

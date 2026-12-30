@@ -4189,7 +4189,7 @@ rosters:
       scored below the best candidate. `oblige` shares the columns and is not listed: a
       man asking service of another is not acting against him. Refused at import for a verb the table lacks or one
       whose second side is not its subject. [ASSUMPTION; medium; Jordan to correct; revert: `[]`.]
-    values: [challenge, open_case]
+    values: [challenge]
 
   violent_prizes:
     source: >-

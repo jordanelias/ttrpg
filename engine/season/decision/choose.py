@@ -41,7 +41,7 @@ from ..data.days import DRAFT, LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, HEAD_SEAT, RUNG_KINDS, STANCE_MAX, collection_class, faction_prop_id
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
-from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
+from ..data.rosters import SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
     CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, SEAT_CONTESTS, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
     counterparty_of, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
@@ -445,6 +445,7 @@ def admission_weight(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dic
 
 #: v19 OWN DEED: WHAT A CONFEREE OUTSIDE THE CONFERRER'S HOUSE, AND ONE IN ARMS AGAINST IT, ARE HELD BACK BY beside his own people (0), on `fit`'s unit. It ranks and never
 #: bars: a player may still name either. [ASSUMPTION; Jordan to correct; revert: 0.0 and 0.0.]
+# v19 small offices: the computed chooser now also BARS an offer to one in arms (`pack_scenes`); a player is not barred.
 STRANGER_STANDING, IN_ARMS_STANDING = -2.0, -6.0   # [canonical: workplans/valoria_workplan_v19_part3.md §OWN DEED; both ASSUMPTION; Jordan to correct]
 
 
@@ -1637,6 +1638,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         chance = ("offer", offer[1]) if isinstance(offer, tuple) else opportunity_key(c.verb, c.subject, payload)      # v19 REGARD: a yes and a no to one offer are one answer, the first he packs
         if leans is not None and c.verb in SEAT_CONTESTS:
             chance = (c.verb, c.subject)      # one name a seat, whoever it is (`opportunity_key` counts each conferee apart)
+            if c.verb == "succeed" and c.subject in SEAT_ROW_BY_ID:
+                chance = (c.verb,)            # one claim opens every seat they may claim (`_eff_succeed`), so naming them one by one would be extra draws at the same seats
             if (to := (c.operands or {}).get("to")) and house_standing(p, to, standing) == IN_ARMS_STANDING:
                 continue                      # v19 small offices: of his own motion he offers no post to one in arms against his house; a player may name them
         if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):

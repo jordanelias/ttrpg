@@ -8122,8 +8122,7 @@
           "source": "B11 lane A (the duel chain's fifth link; ED-IN-0336, RULED: a duel settles a dispute).",
           "note": "THE ROWS THAT NAME NO PRIZE AND ARE NONETHELESS DONE AGAINST THEIR SUBJECT -- a list of `verb_table.yaml` verbs whose second side is their `subject` (`counterparty: subject`). `decision/options.py::subject_is_opponent` reads a member as it reads a contested row, so the chooser's stance term (`stance_polarity: declared`) scores it AGAINST the subject: a grievance raises a challenge to the man it is held against, where it had lowered it. Without it `challenge` was never chosen: it was formed on every standing grievance beside its holder and scored below the best candidate. `oblige` shares the columns and is not listed: a man asking service of another is not acting against him. Refused at import for a verb the table lacks or one whose second side is not its subject. [ASSUMPTION; medium; Jordan to correct; revert: `[]`.]",
           "values": [
-            "challenge",
-            "open_case"
+            "challenge"
           ]
         },
         "violent_prizes": {

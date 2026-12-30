@@ -8,12 +8,12 @@ from ..queries import world_q
 from ..state.carriers import Act
 from .test_cp_t02_06_continuations import _kill
 
-CONFESSOR, CONFESSOR_SEAT, INQUISITOR_SEAT = "p_npc_021", "off_confessor", "off_senior_inquisitor"
+CONFESSOR, CONFESSOR_SEAT, INQUISITOR_SEAT, HEIR = "p_npc_021", "off_confessor", "off_senior_inquisitor", "p_npc_013"
 
 
 def _confer(w, x):
     d = SeasonDriver(w)
-    act = Act(f"so{x}", CONFESSOR, "confer", payload={"subject": INQUISITOR_SEAT, "to": CONFESSOR}, via=CONFESSOR_SEAT)
+    act = Act(f"so{x}", CONFESSOR, "confer", payload={"subject": INQUISITOR_SEAT, "to": HEIR}, via=CONFESSOR_SEAT)
     w.log.extend(d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth")))
 
 
@@ -23,13 +23,14 @@ def test_a_dead_commanders_army_goes_to_whoever_is_given_the_post():
         w = build_realm(0)
         army = world_q.army_of(w, "fac_church_of_solmund")
         dead = world_q.hold_force(w, army).subject
-        assert dead != CONFESSOR
+        assert dead not in (CONFESSOR, HEIR)
         _kill(w, dead)
         assert world_q.hold_force(w, army) is None and army in w.estates[dead]["objects"]
+        assert all(world_q.inherited_from(w, p, army) is None for p in w.persons)      # nobody takes it before the post is filled
         _confer(w, x)
         if world_q.hold_force(w, INQUISITOR_SEAT) is not None:
             break
-    assert world_q.hold_force(w, army).subject == CONFESSOR
+    assert world_q.hold_force(w, army).subject == HEIR
     assert world_q.army_of(w, "fac_church_of_solmund") == army
 
 
