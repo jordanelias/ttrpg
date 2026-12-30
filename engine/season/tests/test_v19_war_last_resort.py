@@ -345,6 +345,10 @@ def test_a_war_can_be_ended_by_whoever_leads_each_side_now():
     w.add_tenure(Tenure("t_heir", heir, SEATS[HAF], "hold", since=w.tick, payload=granted))
     assert Q.head(w, HAF) == heir and Q.at_war(w, HAF, CROWN), "premise: the war passed with the seat"
     assert Q.war_foes(w, w.persons[heir]) == ((war.id, CROWN),) and Q.war_foes(w, w.persons[KING]) == ((war.id, HAF),) and Q.war_foes(w, w.persons[DUCHESS]) == ()
+    w.tick += Q.WAR_WEARY
+    made = {(c.operands.get("to"), c.operands.get("form")) for q in Q.questions_for(w, w.persons[heir]) for c in _formed(w, heir, q) if c.verb == "covenant" and c.subject == war.id}
+    assert made == {(KING, "peace_letter")}, "the heir is offered no peace to make with the King"
+    assert _peace(w, war.id, heir, KING, HAF)[1] == ["peace.accepted"] and not Q.at_war(w, HAF, CROWN)
 
 
 @pytest.mark.usefixtures("before_the_walls")
