@@ -11311,7 +11311,8 @@ def _card_two_tellings(w, p, k):
     for (x, _predicate), values in sorted(told.items()):
         if len(values) > 1:
             at = sorted(values.values())[1]
-            about[x] = min(about.get(x, at), at)
+            if at[0] >= w.tick - 1:      # this season or last, as news does: an old pair of accounts is not told for ever
+                about[x] = min(about.get(x, at), at)
     return [(_nearest(k["ties"], x), (x,), (), at) for x, at in about.items()]
 
 
@@ -11328,7 +11329,9 @@ def _card_done_in_your_name(w, p, k):
     if not any(c.predicate in _IN_NAME_KINDS for c in recent):
         return []
     out, mine, filed = [], _followers(w, p, k), _filed(p.ledger)
-    ordered = {act.payload.get("to") or act.payload.get("subject") for c, act in _heard_acts(w, p, tuple(_ORDER_KINDS)) if act.actor == p.id and c.when >= w.tick - 1}
+    orders = {(act.actor, act.payload.get("to") or act.payload.get("subject")) for c, act in _heard_acts(w, p, tuple(_ORDER_KINDS)) if c.when >= w.tick - 1}      # as `p` has heard them: (who gave, whom)
+
+    sent = {target for _actor, target in orders}      # [ASSUMPTION; Jordan to correct: any order of the season they heard them given counts, whatever it was for]
 
     def of_theirs(x):
         return ((x, COMPLAINT_CLASS),) if unfiled_matters(w, p, (x,)) else ()
@@ -11338,16 +11341,16 @@ def _card_done_in_your_name(w, p, k):
             continue
         touched = _touched(p, c, filed)
         if doer in mine:
-            if doer in ordered:
+            if (p.id, doer) in orders:
                 continue
             if not c.chain and not any(x in w.persons and x not in mine and x not in (doer, p.id) for x in touched):      # nobody outside knows
                 continue
             seats = tuple((s, w.class_of(s)) for s in sorted(w.offices) if s not in _seats_held(w, p) and doer in holders_named(p.ledger, s))
             out.append((_nearest(k["ties"], doer), (doer,), seats + of_theirs(doer) + (((doer, ACCUSABLE_CLASS),) if _judges(p) else ()), _at(c)))
-        elif p.id in touched and _sworn_seats(w, w.persons[doer]):
+        elif p.id in touched and _sworn_seats(w, w.persons[doer]) and doer not in sent:
             out.append((_nearest(k["ties"], doer), (doer,), of_theirs(doer), _at(c)))
     lieges = tuple(dict.fromkeys(h for s in _sworn_seats(w, p) if (h := believed_holder(p, s) or next(iter(holders_named(p.ledger, s)), None)) in w.persons and h != p.id))
-    if lieges:
+    if lieges and p.id not in sent:
         for c in recent:
             if c.doer == p.id and c.predicate in _IN_NAME_KINDS:
                 harmed = tuple(sorted(x for x in _touched(p, c, filed) if x in w.persons and x != p.id))
@@ -11378,12 +11381,11 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
         if c.doer == p.id and c.when >= w.tick - 1:
             act = _act_behind(w, c)
             said = act.payload if act is not None and isinstance(act.payload, dict) else None
-            done.append((c.predicate, act.verb if said is not None else None, said.get("subject") if said is not None else c.subject, (c.when, c.lap), said.get("to") if said is not None else None))
+            done.append((c.predicate, act.verb if said is not None else None, said.get("subject") if said is not None else c.subject, (c.when, c.lap)))
     for order, (name, read) in enumerate((*_OFFICE_CARDS, *_PRIVATE_CARDS)):
         row = OCCASION_ANSWERS.get(name, {})
         allowed = row.get("tie", ())
         answers = frozenset(kind for v in row.get("answered_by", ()) for kind in VERB_TABLE[v].emits) if allowed else frozenset()
-        named = row.get("to_named", ())
         for tie, ids, classed, *rest in (read(w, p, k) if allowed else ()):
             since = rest[0] if rest else None                                      # an office card's news: only an act after it answers it (the act that is the news does not)
             hearers = rest[1] if len(rest) > 1 else ()                             # whom the card's row says is told
@@ -11391,7 +11393,7 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
             about = set(ids) if since is None else {*ids, *(i for i, _c in classed if i not in courts)}
             office = order < len(_OFFICE_CARDS)      # a telling settles no office card: the matter is still theirs to answer
             if any(kind in answers and not (office and verb == "tell") and (subject in about or verb == "convene" and subject in courts) and (since is None or at > since)
-                   and (verb not in named or to in hearers) for kind, verb, subject, at, to in done):      # answered, or tried: not asked of them again while they remember it
+                   for kind, verb, subject, at in done):      # answered, or tried: not asked of them again while they remember it
                 continue
             if tie in allowed and (best is None or (CARD_TIES.index(tie), order) < best[0]):
                 best = (CARD_TIES.index(tie), order), (name, tuple(dict.fromkeys(ids)), classed, hearers)

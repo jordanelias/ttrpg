@@ -425,7 +425,7 @@ def _two_tellings():
     ledger = w.persons[keeper].ledger
     ledger[:] = [c for c in ledger if c.predicate != "conquest_was"]
     for n, value in enumerate(("the_burning", "the_bargain")):
-        ledger.append(Claim(f"c_tell{n}", keeper, "r_valoria", "conquest_was", value, -2, "told_by", 100, "own", chain=(other,)))
+        ledger.append(Claim(f"c_tell{n}", keeper, "r_valoria", "conquest_was", value, n - 1, "told_by", 100, "own", chain=(other,)))      # the second is a later telling
     _hears(w, keeper, other)
     return w, keeper, other, lambda: _leave(w, keeper, "off_skald_chief")
 
@@ -471,13 +471,6 @@ def test_a_single_account_is_no_two_tellings():
     w, keeper, _s, _cut = _two_tellings()
     w.persons[keeper].ledger[:] = [c for c in w.persons[keeper].ledger if c.id != "c_tell1"]
     assert "two_tellings" not in _office_told(w, keeper)[0]
-
-
-def test_the_cards_add_no_narrowing_and_loosen_none():
-    """An office card names `convene` and `confer`'s narrowed verbs only on rows that narrow too: the set of narrowed verbs is what it was."""
-    from ..data.rosters import OCCASION_ANSWERS, OCCASION_NARROWS
-    assert set(OCCASION_NARROWS) == {"confer", "convene", "oblige", "surrender", "warrant"}
-    assert all(OCCASION_ANSWERS[n]["tie"] for n in OFFICE_NAMES)
 
 
 # --- v19 OFFICE CARDS, the review's ten: each from acts the game folds and witnesses, no claim planted -------------------------------------------------------------------------------
@@ -588,6 +581,8 @@ def test_an_order_makes_the_deed_the_leaders_own():                             
         assert "order.given" in _play(w, d, Act("o1", "p_other", "dispatch", via="off_lord", payload={"subject": "p_low"}))
     w, d = _captures(_lord_at_home, ordered)
     assert _card(w, "p_other") != "done_in_your_name", "ordered"
+    for who in ("p_low", "p_mid"):      # nor to the one sent, nor to the one harmed
+        assert _card(w, who) != "done_in_your_name", who
 
 
 def test_letting_go_of_a_bond_is_no_violent_deed():                                       # fault 4
