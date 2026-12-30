@@ -632,6 +632,11 @@ _FACTION_PROP_PREFIX = "fac_"  # [JUSTIFIED: an id SPELLING, not a game value --
 COHORT_PREFIX = "cohort_"
 
 
+def crowd_of(town: str, x: str) -> bool:
+    """Is `x` a crowd that lives in `town` (`cohort_id`'s spelling, read back)?"""
+    return x == cohort_id(town) or x.startswith(cohort_id(town) + "_")
+
+
 def cohort_id(rung: str, label: Optional[str] = None) -> str:
     """A cohort's person id, `cohort_<rung>` or `cohort_<rung>_<label>`: the one owner of the spelling, minted by `boot/realm.py::seat_cohorts`, read by `cohort_sides`."""
     return COHORT_PREFIX + rung + (f"_{label}" if label else "")
@@ -1812,7 +1817,12 @@ TAKEN_KINDS = frozenset(roster("taken_kinds"))
 CAPTIVE_KINDS = frozenset(roster("captive_kinds"))
 BESIEGED_KINDS = roster("besieged_kinds")
 PLACE_NEWS_KINDS = frozenset(TAKEN_KINDS) | frozenset(BESIEGED_KINDS)      # told by name, with the place
+OFFERED_ONCE = frozenset(roster("offered_once"))            # v19 WANTS: the verbs whose offer is not made twice
 CHALLENGE_WRONGS = frozenset(roster("challenge_wrongs"))     # v19 DUELS: the deeds that harm as done
+OWN_WORTH = roster_map("own_worth", "values")      # ED-IN-0606: how much a person is one's own, by what makes them so
+HARM_GRADES = roster_map("harm_grades", "values")  # ED-IN-0606: how grave a harm each kind of deed is
+RELIEF_ACTS = roster("relief_acts")                # ED-IN-0606: the acts of war that can save a place
+ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
 TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:
 # pursuit_roster`, exported behind a blocking `--check`). `roster("pursuits")` resolves to the same

@@ -208,3 +208,18 @@ def test_a_plotter_is_never_offered_his_target_as_a_backer(monkeypatch):
     monkeypatch.setattr(OPT, "VERB_TABLE", {**VERB_TABLE, "conspire": replace(VERB_TABLE["conspire"], regard_sign=1)})
     undeclined = [c for q in Q.questions_for(w, p) for c in _formed(w, PLOTTER, q) if c.verb == "conspire" and c.subject == TARGET]
     assert [c for c in undeclined if c.operands.get("to") == c.subject], "control failed -- without the decline the target is not in the fan, so the test cannot see it"
+
+
+def test_one_who_turned_a_plot_down_is_not_asked_into_it_again():
+    """ED-IN-0606: once the invited person has said no, the plotter, who holds that no in their own ledger, is not offered them again. The control: the same plotter, before the no, is."""
+    def asked(w):
+        return {c.operands.get("to") for q in Q.questions_for(w, w.persons[PLOTTER]) for c in _formed(w, PLOTTER, q) if c.verb == "conspire"}
+    for n in range(40):
+        w = _laid()
+        _saw(w, PLOTTER, MAN, w.tick)
+        d, out = _conspire(w, f"a_rec_{n}")
+        if out[0].kind == "plot.declined":
+            break
+    assert out[0].kind == "plot.declined" and MAN in asked(w), "control failed -- no refusal, or they were not offered to begin with"
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    assert MAN not in asked(w)
