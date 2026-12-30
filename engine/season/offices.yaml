@@ -320,7 +320,7 @@ seats:
     faction:    "Valorsmark"
     remit_acts: [determine, convene]
     modifier:   minor
-    conferral:  appointed
+    conferral:  inheritance   # v19 small offices: the duke's own seat passes with the duchy (`rosters.yaml: successions`); no seat confers it [ASSUMPTION; medium; Jordan to correct; revert: `appointed`, and drop the row there]
     revocation: null
     holder:     "NPC-020"
     obligees:   []
@@ -432,7 +432,7 @@ seats:
     faction:    "Varfell"
     remit_acts: [determine, convene]
     modifier:   minor
-    conferral:  appointed
+    conferral:  inheritance   # v19 small offices: the duke's own seat passes with the duchy (`rosters.yaml: successions`); no seat confers it [ASSUMPTION; medium; Jordan to correct; revert: `appointed`, and drop the row there]
     revocation: null
     holder:     "NPC-052"
     obligees:   []
@@ -474,7 +474,7 @@ seats:
     faction:    "Hafenmark"
     remit_acts: [determine, convene]
     modifier:   minor
-    conferral:  appointed
+    conferral:  inheritance   # v19 small offices: the duke's own seat passes with the duchy (`rosters.yaml: successions`); no seat confers it [ASSUMPTION; medium; Jordan to correct; revert: `appointed`, and drop the row there]
     revocation: null
     holder:     "NPC-050"
     obligees:   []
@@ -826,7 +826,7 @@ seats:
     conferral:  appointed
     revocation: null   # Jordan 2026-10-11, "null": no same-faction seat on the parent rung
     holder:     "NPC-070"
-    obligees:   []
+    obligees:   ["NPC-005", "NPC-080"]   # v19 small offices: the two Riskbreaker seats' holders are his sworn people, as the King's and Confessor's officers are theirs [ASSUMPTION; medium; Jordan to correct; revert: `[]`]
     source:     "systems/world/reference/worldbuilding_v30.md:109"
     note:       "[NEW]. The one draft seat that constructs against today's rosters unmodified (`Lions' Table` is live). Rung authored: the Löwenritter hold no territory of their own; T1 is the capital. The draft's own note flags the holder's first name (\"Lisbeth\") as untiered -- only the case id transfers, not `holder_name`."
 
