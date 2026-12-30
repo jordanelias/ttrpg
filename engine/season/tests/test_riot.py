@@ -94,7 +94,7 @@ def test_a_short_cohort_riots_at_its_town_and_each_band_writes_its_cell(monkeypa
     w = _town()
     monkeypatch.setattr(effects_economy, "soldiers_in", lambda *_: False)
     body = w.persons[S.POPULACE].body
-    assert _fold(w, "Failure", monkeypatch) == ["riot.refused"] and w.persons[S.POPULACE].body == body, "put down by nobody, nobody is hurt"
+    assert _fold(w, "Failure", monkeypatch) == ["riot.put_down"] and w.persons[S.POPULACE].body == body, "put down by nobody, nobody is hurt"
     # v19 OWN HUNGER (RISING, part 1): it asks before it riots, rises once for each hunger, and a plea still standing into a new hunger counts after a season of it
     pop = lambda w: world_q.riot_place(w, w.persons[S.POPULACE])
     assert pop(_town()) == S.HUNGRY

@@ -3936,6 +3936,7 @@ rosters:
       comply: [compliance.given]
       speak: [matter.carried, matter.advanced, matter.held, matter.turned]
       interview: [interview.asked, interview.pressed, interview.disclosed]
+      riot: [riot.put_down]
 
   lie_verbs:
     source: >-

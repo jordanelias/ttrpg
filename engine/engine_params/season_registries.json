@@ -7844,6 +7844,9 @@
               "interview.asked",
               "interview.pressed",
               "interview.disclosed"
+            ],
+            "riot": [
+              "riot.put_down"
             ]
           }
         },

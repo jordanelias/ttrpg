@@ -37,6 +37,7 @@ def test_a_town_asks_is_refused_and_refuses_and_its_lord_is_shut_out_until_they_
     assert held and not any(may_levy(w, lord, s, c, faction) for s in seats for c in held), "no soldiers are raised there"
     assert not any(W.commands(w, lord, s, c) for s in seats for c in held), "nor its people given orders"
 
+    assert town in W.fields_in_reach(w, w.persons[lord]), "they are offered the march that would hold it"
     w.acts.append(Act(id="m", actor=lord, verb="march", payload={"subject": town}))
     w.log.append(Event(id="marched", kind="army.arrived", changes=[], causes=["m"], emitted_at=w.tick))
     assert not W.shut_to(w, town, faction), "an army marched there holds it"

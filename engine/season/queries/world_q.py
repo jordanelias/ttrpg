@@ -4339,7 +4339,7 @@ def army_state(w: World, rid: str, actor: str, record: Optional[dict] = None, ra
     TRACE.query("army_state", "resolver")
     rec = w.records[rid]
     read = army_read(w, rec)[0] if record is None else record
-    cohorts = levy_cohorts(w, actor)
+    cohorts = levy_cohorts(w, actor, raising)
     if raising:
         cohorts = tuple(c for c in cohorts if not barred_from_raising(w, rec.subject_matter["faction"], c[0]))
     return _entry(ARMY_OPTIONS)(ArmyOptionsQuery(read, cohorts, w.fixtures.get("condition_scale"), other_army_records(w, rid),
@@ -4836,8 +4836,8 @@ def defenders(w: World, rung: str, faction: str) -> list[str]:
     out += [t.subject for t in w.tenures
             if t.kind == "oblige" and t.live and t.sworn and t.subject in present and t.subject in w.persons and t.object in w.offices
             and seat_faction(w, t.object) == faction and not held_in_place(w, t.subject)]
-    if holder_faction_of(w, rung) == faction and not shut_to(w, rung, faction):      # v19 RISING: a risen town does not man its walls for its lord
-        out += townsfolk(w, rung)
+    if holder_faction_of(w, rung) == faction:
+        out += [p for p in townsfolk(w, rung) if not shut_to(w, home_of(w).get(p), faction)]      # v19 RISING: a risen town does not man its walls for its lord
     return list(dict.fromkeys(out))
 
 
@@ -5694,7 +5694,7 @@ def commands(w: World, actor: Optional[str], via: Optional[str], person_id: str,
             or any(t.subject == person_id and t.imposed for t in sworn_to(w, via))      # v19 SENTENCE (CRT-030): whom this seat's bench sentenced to serve it, it may order
             or not w.seat_holds(person_id) and purview_reaches(w, seat, place_of(w, person_id))):
         return False
-    home = containing_rung_of(w.persons[person_id]) if person_id in w.persons else None
+    home = lives_in(w.persons[person_id]) if person_id in w.persons else None
     return home is None or not shut_to(w, home, seat_faction(w, via)) or (      # v19 RISING: a risen town's people take no orders,
         plea in w.records and w.records[plea].kind == PETITION_RECORD_KIND and addressed_to(w.records[plea].subject_matter, actor)
         and (issuer_of(w, plea) == person_id or _petition_town(w, w.records[plea]) == settlement_at(w, home)))      # but the order that grants what was asked (`plea`), to the petitioner or a man of that town, is never blocked
@@ -8161,6 +8161,7 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     # A RELIEF: a town of his side that is shut in is a place he may march on, whatever he has been told of it [ASSUMPTION; Jordan to correct]
     out.update(town for b in besiegers(w) for town in towns_shut_by(w, subject_of(b.under_way.act))
                if holder_faction_of(w, town) in mine - {seat_faction(w, b.under_way.act.via)})
+    out.update(town for town, _asks, _when in shut_heard(w, p) if shut_to(w, town, seat_faction(w, _muster_seats(w, p)[0]) if _muster_seats(w, p) else None))      # v19 RISING: a town they have HEARD will not answer them
     if p.id in {b.id for b in besiegers(w)}:      # he is not offered the siege he is already pressing
         own = subject_of(p.under_way.act)
         out -= {own, *towns_shut_by(w, own)}
@@ -10042,16 +10043,16 @@ TOWN_REFUSED, RIOT_MADE, ROSE_PREDICATE = "town.refused", "riot.made", "rose"
 
 @kept_while_reading
 def _risings(w: World, town: str):
-    """THE LAST EVENT BY WHICH `town` ROSE, or `None`, off the log."""
+    """THE LAST EVENT BY WHICH `town` ROSE with its place in the log, or `None`."""
     last = None
-    for _i, e in w.log.of_kinds((RIOT_MADE, TOWN_REFUSED)):
+    for i, e in w.log.of_kinds((RIOT_MADE, TOWN_REFUSED)):
         if e.kind == TOWN_REFUSED:
             place = next((o.subject for o in e.observed if o.predicate == ROSE_PREDICATE), None)
         else:
             a = causing_act(w, e)
             place = settlement_at(w, a.payload.get("subject")) if a is not None and isinstance(a.payload, dict) else None
         if place == town:
-            last = e
+            last = (i, e)
     return last
 
 
@@ -10072,11 +10073,12 @@ def _petition_town(w: World, rec) -> Optional[str]:
 def risen(w: World, town: Optional[str]) -> bool:
     """IS `town` IN A RISING THAT HAS NOT ENDED (v19 RISING)? Read from the log, stored nowhere. It ends when what it rose over is granted (the ask answering the cause of a petition about the town,
     answered since the rising) or has been gone two seasons (the town fed now, and two seasons past its last `hunger.ended`, or past the rising where none is logged)."""
-    rose = _risings(w, town) if town is not None else None
-    if rose is None:
+    found = _risings(w, town) if town is not None else None
+    if found is None:
         return False
-    for _i, e in w.log.of_kinds((PLEA_GRANTED,)):      # only a grant since this rising: an older one answered an older wrong
-        for o in e.observed if e.emitted_at >= rose.emitted_at else ():
+    at_log, rose = found
+    for i, e in w.log.of_kinds((PLEA_GRANTED,)):      # only a grant since this rising: an older one answered an older wrong
+        for o in e.observed if i > at_log else ():
             rec = w.records.get(o.subject)
             if rec is not None and rec.kind == PETITION_RECORD_KIND and _petition_town(w, rec) == town and o.value == _first_ask(rec):
                 return False
@@ -10162,7 +10164,7 @@ def shut_heard(w: World, p: Person) -> tuple:
         rec = w.records.get(c.subject)
         petition = rec is not None and rec.kind == PETITION_RECORD_KIND
         town = settlement_at(w, _petition_terms(rec.subject_matter) if petition else c.subject)
-        if town is None or holder_faction_of(w, town) != faction or not risen(w, town) or c.when < _risings(w, town).emitted_at:
+        if town is None or holder_faction_of(w, town) != faction or not risen(w, town) or c.when < _risings(w, town)[1].emitted_at:
             continue
         heard[town] = (town, tuple((rec.subject_matter or {}).get("asks") or ()) if petition else heard.get(town, (town, (), 0))[1], c.when)
     return tuple(heard[t] for t in sorted(heard))
