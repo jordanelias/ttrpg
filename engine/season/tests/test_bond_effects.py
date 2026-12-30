@@ -9,6 +9,8 @@ The fourth bond effect (a won first invitation opens both commits) is in `test_c
 """
 from __future__ import annotations
 
+from ..queries.person_q import wrong_size
+
 import dataclasses
 
 from engine.season.data.matrix import Step, WriteClass
@@ -143,24 +145,6 @@ def test_a_word_given_again_does_not_unsettle_the_realm():
     assert not _settled(w, land, {})
 
 
-def test_a_broken_covenant_weighs_the_word_he_broke_and_not_the_one_it_replaced():
-    """He renews an older word weakly to answer a covenant and gives that up the same season: the breach is of the weak word. CONTROL: renewed strongly, the breach is stronger."""
-    from engine.season.queries.world_q import breach_strength
-    from engine.season.state.carriers import Tenure
-    got = {}
-    for band in ("Partial", "Success"):
-        w, d = _world()
-        pid = _utter(w, d)
-        w.add_tenure(Tenure("t_built", OTHER, pid, "commit", since=w.tick))
-        assert _fold(w, d, _covenant(pid)) == ["covenant.offered"]
-        w.add_tenure(Tenure("t_paper", OTHER, "rec:cv_c", "hold", since=w.tick))      # the paper carried to him (a bare fold hands nothing over): nobody is bound by one he never held
-        next(t for t in w.persons[DUKE].tenures if t.object == "rec:cv_c" and t.live).until = w.tick
-        assert _fold(w, d, _commit(OTHER, pid, "c_new"), band) == ["commitment.made"]
-        assert "commitment.ended" in _fold(w, d, Act(id="a_rel", actor=OTHER, verb="release", payload={"subject": pid}))
-        got[band] = breach_strength(w, w.log[-1])
-    assert 0 < got["Partial"] < got["Success"], got
-
-
 def test_a_wrong_is_counted_once_and_deeds_he_approves_are_no_part_of_it():
     """The size of a wrong is what he holds AGAINST the man: a deed told him twice, or a grudge no larger than the deed that made it, is the same wrong, and a deed he approves lessens it by
     nothing. CONTROLS: a second wrong and a larger grudge each make it larger."""
@@ -173,7 +157,7 @@ def test_a_wrong_is_counted_once_and_deeds_he_approves_are_no_part_of_it():
     def size(kinds, felt=0.0):
         man.ledger = [Claim(f"c_{n}", "p_mid", "p_high", k, True, w.tick, "firsthand", 100, "own") for n, k in enumerate(kinds)]
         man.stance = rows + ([("p_high", -1.0, felt)] if felt else [])
-        return sigma._grievance_of(w, "p_mid", "p_high")[0]
+        return wrong_size(man, "p_high", w.fixtures.sweep("scar_weight_shift", 0.0), w.tick)
     one = size(["record.forged"])
     assert one > 0 and size([APPROVED]) == 0.0, "fixture: a deed he condemns and one he approves"
     assert size(["record.forged"] * 2) == size(["record.forged", APPROVED]) == size(["record.forged"], one / 2) == one

@@ -26,6 +26,11 @@ def _run(seed: int, deck: tuple):
     return w
 
 
+def _harvest_from(w, tick: int) -> int:
+    """The first season at or after `tick` that brings a harvest in: the one a drought card asks of."""
+    return next(t for t in range(tick, tick + 4) if world_q.season_term(w, "yield", t) > 0)
+
+
 def _weather() -> tuple:
     return tuple(c for c in tensions.deck() if c.family == "weather")
 
@@ -42,7 +47,7 @@ def test_each_card_falls_and_changes_its_place():
                 without = _run(seed, tuple(c for c in rows if c.id != card))
                 top = max(whole.fixtures.get("season_spell_draw"))
                 assert world_q.season_spell(whole, place, tick) == top
-                assert world_q.season_spell(without, place, tick) < top, "a year already poor is not made poorer: the card never falls on one"
+                assert world_q.season_spell(without, place, _harvest_from(without, tick)) < top, "a year already poor is not made poorer: the card never falls on one"
             elif card == "card_granary_rot":
                 lost = [e for e in whole.log if e.kind == "stores.changed" and e.emitted_at == tick and fell_from(whole, e, place)]
                 assert lost, (seed, tick, place)
