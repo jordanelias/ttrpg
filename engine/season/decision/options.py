@@ -2465,13 +2465,12 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
     granted = frozenset(a for t in p.tenures if t.kind == "hold" and t.live and t.object == seat for a in t.granted_acts) if seat else frozenset()
     forms = forms_made_by(row.verb, granted)
     offer = _Offer(p, granted)
-    # v19 WANTS (`rosters.yaml: offered_once`): AN OFFER ALREADY MADE IS NOT MADE AGAIN to the same person on the same terms in the same form, answered or not, while the maker holds their claim of it;
-    # AND ONE IS OUT AT A TIME: no other is made until it is answered or a full season has gone by unanswered. [ASSUMPTION; Jordan to correct; revert: empty the roster]
-    made = offers_made(p) if row.verb in OFFERED_ONCE else {}
-    if any(not answered and tick <= when + 1 for (form, _t, _a), (when, answered) in made.items() if _covenant_paper({FORM_KEY: form})):
-        return []
+    # v19 WANTS: AN OFFER ALREADY MADE IS NOT MADE AGAIN to the same person on the same terms in the same form, answered or not (`rosters.yaml: offered_once`); it may be
+    # again once the maker no longer holds their claim of it. [ASSUMPTION; Jordan to correct; revert: empty the roster]
+    made = offers_made(p) if row.verb in OFFERED_ONCE else frozenset()
     return [{**b, FORM_KEY: f} for b in bags for f in forms if FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))
             and (f, b.get("subject"), b.get("to")) not in made]
+
 
 def _stores_giver(row: "VerbRow") -> Optional[str]:
     """The operand whose `stores` the row's `>= amount` conjunct reads (`of:`: `requisition`'s `subject`, `transfer`'s `from`), or `None`; read off the cell, never a verb name."""

@@ -431,22 +431,17 @@ def test_homage_is_not_offered_to_a_man_the_maker_knows_as_another_factions():
         assert ("homage" in forms) is offered, (their, forms)
 
 
-def test_one_offer_is_out_at_a_time_and_none_is_made_twice_to_the_same_person():
-    """game-state (v19 WANTS). While an offer is unanswered its maker makes no other; an answer, or a full season without one, frees them; the same form on the same terms is never offered the same person
-    again. CONTROLS: both are offered before; another person is offered once the maker is free."""
+def test_an_offer_already_made_is_not_made_again_to_the_same_person():
+    """game-state (v19 WANTS). The maker's own claim of the paper keeps the same form on the same terms from being offered that person again. CONTROLS: it is offered them before; and it is offered another after."""
     w, d = _world()
     pid = _utter(w, d)
     duke = w.persons[DUKE]
     duke.tenures += [Tenure("high", DUKE, HEAD_SEATS[0], "hold", since=0), Tenure("own_word", DUKE, pid, "commit", since=0)]      # homage goes to one who stands lower
     third = next(x for x in sorted(w.persons) if x not in (DUKE, OTHER))
-    again = lambda to, tick: [b.get("form") for b in _form_fan(duke, VERB_TABLE["covenant"], [{"subject": pid, "to": to}], SEAT, tick=tick)]
-    assert "homage" in again(OTHER, w.tick) and "homage" in again(third, w.tick)
+    again = lambda to: [b.get("form") for b in _form_fan(duke, VERB_TABLE["covenant"], [{"subject": pid, "to": to}], SEAT)]
+    assert "homage" in again(OTHER)                                  # CONTROL: offered before it is made
     assert _draw(w, d, pid, form="homage")[0] == "covenant.offered"
-    now = w.tick
-    assert again(third, now) == [] and again(third, now + 1) == [], "a second offer while one is unanswered"
-    assert "homage" in again(third, now + 2) and "homage" not in again(OTHER, now + 2)
-    duke.ledger.append(Claim("answer", DUKE, pid, "terms.declined", True, now, "firsthand", 100, "own", doer=OTHER))
-    assert "homage" in again(third, now) and "homage" not in again(OTHER, now)
+    assert "homage" not in again(OTHER) and "homage" in again(third), (again(OTHER), again(third))
 
 
 def test_a_paper_in_his_hand_asks_him_once_and_stops_when_answered():

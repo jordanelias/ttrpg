@@ -12,7 +12,7 @@ lanes:
       - batch: v19 WANTS, an offer is not made twice (2026-12-30)
         added: 1
         behaviour: >-
-          one covenant offer is out at a time, until answered or a full season on, and none is made twice to the same person on the same terms
+          a covenant already drawn up for a person, on the same terms in the same form, is not offered them again
       - batch: v19 WANTS (2026-12-28)
         added: 5
         behaviour: >-
