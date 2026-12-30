@@ -241,15 +241,19 @@ def test_a_won_field_is_read_for_ninety_days_and_not_for_a_season():
 
 # -- TWO ARMIES ON ONE ROAD (v18 DAYS/1) ------------------------------------------------------------------------------------------------------------------------------------
 
-HEAD, HIS_SEAT, HIS_TOWN, CAPITAL = "p_npc_089", "off_katepano", "set_alt_1", "set_s_001"
+HEAD, HIS_SEAT, HIS_TOWN, CAPITAL = "p_npc_089", "off_katepano", "set_s_014", "set_s_001"
 
 
 def _facing(declarer, foe, second_day=1):
-    """The empire's host marches on the capital and the Crown's on the empire's town, one leg apart, `declarer` having declared the war (`None`: nobody has). The world, its driver, and the Crown's general."""
+    """The empire's host, already in the realm at `HIS_TOWN`, marches on the capital and the Crown's on `HIS_TOWN`, one leg apart, `declarer` having declared the war (`None`: nobody has). The world, its driver, and the Crown's general."""
     w = shipped_realm(0, fixtures=armyless_fixtures())
     d = SeasonDriver(w)
     if declarer:
         _war(w, d, declarer, foe)
+    for t in w.persons[HEAD].tenures:                       # ED-IN-0609: the empire has no town, so its army is stood in one it has come to
+        if t.live and t.kind in ("contain", "reside"):
+            t.object = HIS_TOWN
+    w.discard_caches()
     crown = next(p for p in _generals(w) if world_q.march_origin(w, p) == CAPITAL)
     seat = _generals(w)[crown]
     give_men(w, HEAD, HIS_SEAT)

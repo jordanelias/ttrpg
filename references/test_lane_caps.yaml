@@ -32,6 +32,24 @@ lanes:
         added: 1
         behaviour: >-
           who has named a day sets out on no road that cannot bring them back to it
+      - batch: ED-IN-0606, who is mine and what a deed does (2026-12-30)
+        added: 15
+        behaviour: >-
+          a parent does not plot against their child as against a stranger, and mourns one dead however late the news; one's own town is fed first and shunned in war unless war saves it, though a stronger reason may
+          outweigh that; a town under a land one holds is one's charge; a wrong is held once against its doer, by the one it was done to; a crowd rises against its lord and not its home; governing a place is no reason to settle there; a town of one's own that was taken is won back; one who turned a plot down is not asked into it again
+      - batch: v19 WANTS, an offer is not made twice (2026-12-30)
+        added: 1
+        behaviour: >-
+          a covenant already drawn up for a person, on the same terms in the same form, is not offered them again
+      - batch: v19 WANTS (2026-12-28)
+        added: 5
+        behaviour: >-
+          a person's own want is about one they know and nothing is won at the start; a want lost or given up makes way for the second; it opens their season and not every turn after;
+          for and against weigh one act opposite ways; an office's aim ends with the office, and a seat taken is felt toward whoever has it
+      - batch: v19 ALTONIA, no town beyond the border (2026-12-30)
+        added: 1
+        behaviour: >-
+          Nobody marches on the place beyond the border; a march from it meets a pass town first and leaves the town aimed at to be marched on.
       - batch: v19 complaints, a ruling only through a seat that may hear (2026-12-30)
         added: 1
         behaviour: >-

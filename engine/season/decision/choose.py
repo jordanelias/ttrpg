@@ -47,7 +47,7 @@ from ..data.verbs import (
     counterparty_of, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import SHOWN_KEY
+from ..data.rosters import RELIEF_ACTS, SHOWN_KEY
 from ..data.rosters import FORM_KEY
 from ..gaps import Unspecified
 from ..data.matrix import Step
@@ -58,7 +58,7 @@ from ..queries.person_q import (crisis_weights,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
     HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
-    content_said, terms_worth,                                        # v19 ASKED: what an offer's terms are worth to him
+    content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, WRIT_ANSWERED_KINDS,                         # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number
@@ -119,7 +119,7 @@ def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = 
         contested rows and on acts on oneself only. `regard` is G1's, so its judged and told halves enter at their own gains
         (0.5 each, shipped).
 
-    A Rung subject reads 0 at G1's control; at live gains it reads the deed claims held about it
+    A Rung subject reads what the place is to them (`own_worth`) and, at live gains, the deed claims held about it
     (`transfer.made` on a changed rung, under `claim_subject_rule: both`) -- nobody holds stance
     about a rung. An OFFICE subject (a row declaring `referent_class: Office`) is regarded through the first
     holder his own ledger names (`holders_named`; v14 B49.03, `H-195`), and reads as the seat id where it names none. A Record row declaring `counterparty: to` (`accept`) regards its `to` operand (v14 B49.06); `stance_referent` owns both.
@@ -131,7 +131,7 @@ def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = 
     swept `Fixtures.stance_gain`. §F2 gives the term weight 1 and no gain, so `g` is the weight the
     term carries ABOVE §F2's, and `0` -- the CONTROL (`1` ships, H-202) -- returns the arm's value
     untouched. It scales the SIGNED term, so under `declared` a grudge pulls `fight` on its object
-    up and `tell` about it down, both harder. A negative or NaN `g` raises: below 0 the term is damped
+    up and `retain` of it down, both harder. A negative or NaN `g` raises: below 0 the term is damped
     towards nothing and below -1 its sign flips, which is G2's polarity and not this gain."""
     g, share = stance_scalers(fx)    # both refusals live there (v14 B48.03); the clamp to the bound is B10.10's (`stance_clamp`), inside `_stance_arm`, so `_stance_arm(...) * share` carries it
     t = _stance_arm(p, c, fx, memo) * share
@@ -230,6 +230,10 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     # names no other holder of reads the seat id, as before.
     if row.referent_class == "Office" and subject == own:
         subject = next((h for h in _holders_of(p, subject, memo) if h != p.id), subject)
+    # ED-IN-0606: a crowd rises against whoever it believes holds the town, not the town, which is its home; where it has not heard who does, against nobody it can name.
+    if row.referent_class == "Restive" and subject == own:
+        lord = _sender_of(p, own, memo)            # and where it has heard he is dead, or that the town changed hands, not against him
+        subject = "" if lord == own else lord
     # v19 WAR AND PEACE, first part (ED-FA-0121): an act done against a POWER (a war on it) is regarded toward whoever HIS ledger names as holding its head seat, other than himself; a power with no head seat,
     # or one whose holder he has not heard of, reads the power's own id, as before.
     head = HEAD_SEAT.get(FACTION_BY_PROP.get(own))
@@ -241,6 +245,9 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     if collection_class(row.referent_class) == "Record" and row.counterparty == "to" and subject == own:       # B25.15: `accept`'s class is `Record.challenge`, still a Record
         subject = (c.operands or {}).get("to") or subject
     return subject
+
+
+HOME_CHANGED = "residence.changed"      # the kind of a row that moves where one lives
 
 
 #: The referent classes on which an act on oneself still reads regard (`rosters.yaml: self_regard_classes`).
@@ -279,6 +286,11 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
         return r
     if subject == p.id:
         return r if row.referent_class in SELF_REGARD_CLASSES else 0.0
+    # ED-IN-0606: war done to a place one knows another power took or besieges is done to save it; and a place one governs is governed from where one lives: that it is one's own is no reason to settle there.
+    if c.verb in RELIEF_ACTS and r > 0 and beset(p, subject, fx.get("estimate_window_seasons")):
+        return r
+    if HOME_CHANGED in row.emits:
+        r -= own_worth(p, subject)
     return row.regard_sign * r
 
 
@@ -499,15 +511,40 @@ def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional
     align(c.verb, axis) * odds_weight`, the pursuit term's own dot over the GOAL's pursuits instead of the person's, in the same
     axis order (`_AXES`), with the same believed-odds factor. The goal is the one `q` is about: it applies where `q.source` is `need`,
     `q.about` is a row of `goals.yaml` and `p` holds a LIVE `commit` to it; otherwise 0.0. A person's own want (`prop_<cid>`) and a
-    creed are not rows of `goals.yaml` and carry no `pursuits:`, so they read 0.0 -- a limit, until a want carries a lean.
+    creed are not rows of `goals.yaml` and carry no `pursuits:`, so their LEAN is 0.0; a want of their own weighs by `want_term` instead.
 
-    Exactly `0.0` at `aim_gain` 0, the CONTROL, and nothing is read there (the odds query is not asked). The gain is refused below 0:
+    The lean is exactly `0.0` at `aim_gain` 0, the CONTROL (the wants' control is `want_steps` 0), and nothing is read for it there (the odds query is not asked). The gain is refused below 0:
     a negative gain would score a goal's own business against the goal. `odds_weight` is asked only for a candidate the lean scores
     (`score_terms`' pursuit term does the same: the query scans the log)."""
     gain = fx.get("aim_gain")
     if not gain >= 0:                # `not >=`, so a NaN is refused too
         raise ValueError(f"aim_gain {gain} is not >= 0: a negative gain would score a goal's business against the goal (H-477)")
-    return goal_lean(p, c, fx, memo, odds, q, gain)
+    return goal_lean(p, c, fx, memo, odds, q, gain) + want_term(p, c, fx, memo, odds, q)      # one of the two is 0: a goal is no person's own want
+
+
+def want_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
+    """WHAT A PERSON'S OWN WANT ADDS TO A CANDIDATE, on the question it raised (WANTS): where the act is about or toward whom or what they want
+    something of, `Fixtures.want_steps` valence steps on the one ladder `occasion_term` reads, FOR or AGAINST the act as the want is: an act on its
+    subject takes the verb row's own `regard_sign` times the want's side, an act merely addressed to them the want's side. 0.0 elsewhere."""
+    if q is None or q.source != "need":
+        return 0.0
+    want = goals_data.want(q.about, fx)
+    if want is None:
+        return 0.0
+    row = VERB_TABLE.get(c.verb)
+    if row is None:
+        return 0.0
+    if want.about in (c.subject, stance_referent(p, c, fx, memo)):      # the one owner of whom an act is weighed toward
+        toward = want.sign * row.regard_sign
+    elif (c.operands or {}).get("to") == want.about:
+        toward = want.sign
+    else:
+        return 0.0
+    if not toward or not any(t.kind == "commit" and t.live and t.object == q.about for t in p.tenures):
+        return 0.0
+    g, share = stance_scalers(fx)
+    worth = (1.0 + g) * share * VALENCE_STEP * fx.get("want_steps") * toward
+    return worth * odds_weight(p, c, fx, odds) if worth else 0.0
 
 
 def goal_lean(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question], gain: float) -> float:
@@ -1227,6 +1264,18 @@ def spoke(terms: tuple) -> list:
     return [name for v, name in said[:2] if v >= SPOKE_CLOSE * said[0][0]] if said else []
 
 
+def felt_for(p: Person, c: "Candidate", fx: "Fixtures", memo: Optional[dict] = None) -> str:
+    """ED-IN-0606: WHAT WAS AT THE BOTTOM OF A FEELING THAT SPOKE FOR `c`: `harmed` where it was what the one concerned had done to `p` or theirs, `own_by`'s name where it was that they are
+    `p`'s own, and `""` where it was a plain liking or dislike. The largest addend of `regard_parts` on the side the feeling fell."""
+    if isinstance((c.operands or {}).get(ISSUER_SEAT_KEY), tuple):          # an offer: its terms and the thing offered spoke beside its maker (`_stance_arm`)
+        return ""
+    parts = regard_parts(p, who := stance_referent(p, c, fx, memo), fx)
+    rest = (parts.stored, parts.judged + parts.told, parts.sentenced, parts.dues, parts.heritage)
+    if ltr_sum(parts) < 0:
+        return "harmed" if parts.harmed < min(rest) else ""
+    return own_by(p, who)[0] if parts.own > max(rest) else ""
+
+
 def cared_for(p: Person, c: "Candidate", fx: "Fixtures") -> str:
     """v19 WORDS: WHICH OF HIS PURSUITS SPOKE LOUDEST FOR `c`: the one whose weight AS THE SCORE READS IT (`person_q.crisis_weights`, the swept scar arms), projected to the
     axes, leans furthest toward the act (`score_terms`' `pursuit` term, a pursuit at a time, without the odds that scale every pursuit alike); `""` where none leans toward it."""
@@ -1479,6 +1528,8 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
             said = spoke(_terms[id(held)])
             if "pursuit" in said and (name := cared_for(p, held, fx)):
                 said[said.index("pursuit")] = f"pursuit:{name}"
+            if "stance" in said and (name := felt_for(p, held, fx, memo)):
+                said[said.index("stance")] = f"stance:{name}"
             if "occasion" in said:
                 said[said.index("occasion")] = "occasion:" + occasion_of(p, held, q, fx, memo)[1]
             return "+".join(said)
