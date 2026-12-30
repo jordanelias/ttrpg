@@ -65,7 +65,7 @@ from collections import Counter
 
 from ..boot.realm import build_realm
 from ..data.verbs import VERB_TABLE
-from ..queries.world_q import (HUNGER_KIND, closed_uses, descendants, home_of as home_of_q, hunger, subsistence_draw,
+from ..queries.world_q import (HUNGER_KIND, closed_uses, descendants, home_of as home_of_q, hunger, town_reading, subsistence_draw,
                                uncontrolled)
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..state.world import World
@@ -147,6 +147,7 @@ def census(w: World) -> dict:
                for k in ("goals", "orientation", "commits", "stance_rows", "dropped")},
             "distinct_buildings_inhabited": len(set(where.values())),
             "largest_building": max(Counter(where.values()).values()) if where else 0,
+            "town_short": dict(sorted(Counter(f"{k}: {why}" for r in w.rungs.values() if r.kind == HUNGER_KIND for k, (level, why) in town_reading(w, r.id).items() if level == "short").items())),
             "stores_by_rung_kind": dict(sorted(stores_by_kind.items())),
             "eaters_short": len(short),
             "unheld_for_want_of_a_head": len(getattr(w, "_unheld_for_want_of_a_head", [])),

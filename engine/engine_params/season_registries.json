@@ -5304,7 +5304,8 @@
               "stakes",
               "challenger",
               "force",
-              "grounds"
+              "grounds",
+              "laughed"
             ],
             "standing_order": [
               "at",
@@ -5427,6 +5428,7 @@
             },
             "from_unrest": "settlement",
             "duel.yielded": "settlement",
+            "duel.fought": "settlement",
             "card.spread": "territory",
             "card.spell": "territory",
             "duty.lapsed": "realm",
@@ -5439,6 +5441,34 @@
           "note": "THE EVENT KINDS MATTER ITSELF WRITES WHEN A HELD COMPLAINT IS PUT BEFORE A BENCH, beside the kinds an act's row emits (`data/verbs.py::DOCKETING_KINDS` adds them): `matter.docketed`, one gate write of `(DocketItem, matter)` by MATTER (`loop/matter.py::dock_petitions`), `causes[]` the Event that made the petition Record (AX-5: a MATTER Event is never causeless), its anchor the petition (`world_q._docketing_ref` reads it there where no act stands behind the Event). A matter docketed so names its petition under `DOCKET_PETITION`, as `carry`'s does. Each member must be an Event kind (`data/verbs.py` refuses one that is not; that the write matrix's `(DocketItem, matter)` `emits:` names it is the gate's own check at the write). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the pass and the reach row.]",
           "values": [
             "matter.docketed"
+          ]
+        },
+        "challenge_wrongs": {
+          "source": "v19 DUELS (card; `ED-SC-0106`; the merged-game reading the coordinator gave: challenges resting on a gift, a decree or a house's own victory)",
+          "note": "Whether a kind of deed is a wrong AT ALL is `deed_touches`' `wrong` (every reader of a wrong takes it). This is narrower and is the duel's alone: one may resent, and forgive, an act one merely disapproves, but a fight answers an injury. THE DEEDS A CHALLENGE, AN ENMITY FIGHT AND A SERIOUS WRONG CAN REST ON: those that harm as done -- a body, a liberty, a holding, a paper, a place, a word broken or an order defied. A gift, a decree drawn up, a question asked, a matter moved, an argument or a call-out itself harms nobody, however a person leans on it; what a decree takes reaches them as its own deed (`tenure.revoked`, `rung.seized`). Being stripped of a post is an injury and grounds a yield; only a death or wound to oneself or kin is serious. LEFT OFF because no `deed:` cell weighs them, so they could ground nothing: `arrest.made`, `capture.declared`, `confidence.broken`, `levy.shirked`, `person.captured`, `person.taken`, `place.surrendered`, `riot.made`, `rung.razed`, `site.ravaged`, `site.razed`, `tenure.closed`. Every other reading of a wrong (regard, forgiveness, duty, pleas) is unchanged. [ASSUMPTION; Jordan to correct; revert: drop the filter in `person_q._own_wrongs`]",
+          "values": [
+            "person.died",
+            "body.changed",
+            "record.forged",
+            "record.seized",
+            "record.destroyed",
+            "record.spoiled",
+            "requisition.taken",
+            "rung.seized",
+            "site.damaged",
+            "plot.laid",
+            "plot.joined",
+            "commitment.ended",
+            "compliance.withheld",
+            "dispensation.ignored",
+            "terms.distorted",
+            "field.won",
+            "field.unopposed",
+            "army.arrived",
+            "siege.pressed",
+            "sabotage.seen",
+            "fight.declared",
+            "tenure.revoked"
           ]
         },
         "taken_kinds": {
@@ -5881,10 +5911,10 @@
         "challenge_terms": {
           "source": "v10 PC-10b (RS-25, Jordan 2026-10-14: *a duel doesn't have to be lethal*; H-240 route (1)): the terms a challenge may name.",
           "cite": "H-240",
-          "note": "THE CLOSED SET OF A `challenge` RECORD'S `stakes` (`record_kinds.challenge`). Its members are the engine's (`modules/combat/wrapper.py::DUEL_TERMS`): `engine/season/data` may not import the module, so the two are held equal by a TEST (`engine/season/tests/test_pc10b_challenge_record.py`), never by an import and never re-declared unchecked. `_eff_challenge` refuses a `stakes` outside it; a computed challenge names none, and its duel is fought under `duel_terms`' `accept` line, `blood` since v11 CR-87. [ASSUMPTION; medium; Jordan to correct -- the three terms; revert: no terms, a duel is lethal, as before.] v19 FORMS (decision C9): `when` is the reason a challenger would name each term (`decision/options.py::_form_fan`): `any` always; `grave_wrong` when the wrongs they hold against the challenged reach `betrayal_band`; `hatred` when what they hold against them is at or below `enmity_floor`. [ASSUMPTION; Jordan to correct; revert: drop `when`]",
+          "note": "THE CLOSED SET OF A `challenge` RECORD'S `stakes` (`record_kinds.challenge`). Its members are the engine's (`modules/combat/wrapper.py::DUEL_TERMS`): `engine/season/data` may not import the module, so the two are held equal by a TEST (`engine/season/tests/test_pc10b_challenge_record.py`), never by an import and never re-declared unchecked. `_eff_challenge` refuses a `stakes` outside it; a computed challenge names none, and its duel is fought under `duel_terms`' `accept` line, `blood` since v11 CR-87. [ASSUMPTION; medium; Jordan to correct -- the three terms; revert: no terms, a duel is lethal, as before.] v19 FORMS (decision C9): `when` is the reason a challenger would name each term (`decision/options.py::_form_fan`): `any` always; `serious_wrong` when the wrongs they hold against the challenged reach `Fixtures.serious_wrong` (ED-SC-0106); `hatred` when they do and what they hold against them is also at or below `enmity_floor`. Over a small wrong a challenge is fought until one yields. [ASSUMPTION; Jordan to correct; revert: drop `when`]",
           "when": {
-            "yield": "grave_wrong",
-            "blood": "any",
+            "yield": "any",
+            "blood": "serious_wrong",
             "death": "hatred"
           },
           "values": [
@@ -7767,7 +7797,7 @@
         },
         "held_document_declines": {
           "source": "#453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.3, the `conceal` row's producer line, *\"a person-side decline while the actor holds a live cover\"*, and \u00a710.4 step 10 (the same words); its open-questions table, *\"`decision/options.py::opening_set` | person-side own-state declines: ... plus `conceal`'s (a live cover)\"*; plan position IN-12 step 10 (`workplans/valoria_master_workplan_v9_part5.md`).",
-          "note": "WHICH VERBS A PERSON DOES NOT FORM WHILE HE HOLDS A DOCUMENT OF A NAMED KIND ABOUT HIMSELF -- `verb: record kind`. Read in `decision/options.py::opening_set`, person-side and World-free (AX-2): the person's OWN live `hold` Tenures and the `content:<kind>` claims his OWN ledger holds on their objects (`loop/witness.py`'s content deposit to a new holder), declining the verb when one such claim's content names him. \u26a0 \"LIVE\" IS READ AS \"HELD\", AND THAT IS THE NARROWEST PERSON-SIDE READING: whether a cover's stages have matured is world state (`Record.stages`, the log's `term.matured`, `state/attribution.py::live_cover`) that no ledger carries, so a person holding a cover whose stages have all matured still declines a new one until it leaves his hand (`destroy_record`, `give`). [ASSUMPTION; medium; Jordan to correct; revert: decline only while a stage is unmatured, which first needs a person-side carrier for maturity.] ONE LOADER, `data/verbs.py::HELD_DOCUMENT_DECLINES`, refused at import when a line names a verb the table lacks or a kind `record_kinds` does not carry. B10.61 READING, KEPT: `conceal`'s cell asks `individual` of the actor and no stem reads a held cover, so `OwnStateReader` cannot decline it. Without the roster `conceal` forms again while he holds a cover, in 596, 333 and 0 (person, question) pairs at seeds 0-2, none at lap 0 (a cover is held only once a lap has run). B28.06 (S1-D \u00a73: *a second challenge on the same `to` while one is live is declined person-side*): `challenge` is not formed while he holds a LIVE `challenge` Record whose content names him -- his own, minted into his hand until he serves it, or one served on him. FOR A CHALLENGE \"LIVE\" IS NOT \"HELD\": a held challenge stops declining once his own ledger says it was answered -- a claim on the Record of a kind `accept` emits (the duel was accepted; a fought, spent one always carries it) or that it was laughed off (`challenge.failed`, WAR/1), or a `challenge.declined` claim naming its addressee deposited after he first read it (`decision/options.py::_challenge_answered`). THE SHAPE IS PER VERB, NOT PER `to`, so it is wider than the source's sentence: a man holding a live challenge calls out nobody else either, and a man holding one served on him answers it before he calls out another. [ASSUMPTION; medium; Jordan to correct; revert: delete the `challenge` line, or narrow the read to the held challenge's `to` in `decision/options.py`.]",
+          "note": "WHICH VERBS A PERSON DOES NOT FORM WHILE HE HOLDS A DOCUMENT OF A NAMED KIND ABOUT HIMSELF -- `verb: record kind`. Read in `decision/options.py::opening_set`, person-side and World-free (AX-2): the person's OWN live `hold` Tenures and the `content:<kind>` claims his OWN ledger holds on their objects (`loop/witness.py`'s content deposit to a new holder), declining the verb when one such claim's content names him. \u26a0 \"LIVE\" IS READ AS \"HELD\", AND THAT IS THE NARROWEST PERSON-SIDE READING: whether a cover's stages have matured is world state (`Record.stages`, the log's `term.matured`, `state/attribution.py::live_cover`) that no ledger carries, so a person holding a cover whose stages have all matured still declines a new one until it leaves his hand (`destroy_record`, `give`). [ASSUMPTION; medium; Jordan to correct; revert: decline only while a stage is unmatured, which first needs a person-side carrier for maturity.] ONE LOADER, `data/verbs.py::HELD_DOCUMENT_DECLINES`, refused at import when a line names a verb the table lacks or a kind `record_kinds` does not carry. B10.61 READING, KEPT: `conceal`'s cell asks `individual` of the actor and no stem reads a held cover, so `OwnStateReader` cannot decline it. Without the roster `conceal` forms again while he holds a cover, in 596, 333 and 0 (person, question) pairs at seeds 0-2, none at lap 0 (a cover is held only once a lap has run). B28.06 (S1-D \u00a73: *a second challenge on the same `to` while one is live is declined person-side*): `challenge` is not formed while he holds a LIVE `challenge` Record whose content names him -- his own, minted into his hand until he serves it, or one served on him. FOR A CHALLENGE \"LIVE\" IS NOT \"HELD\": a held challenge stops declining once his own ledger says it was answered -- a claim on the Record of a kind `accept` emits (the duel was accepted; a fought, spent one always carries it) or that it was laughed off (`challenge.failed`, WAR/1), or a `challenge.over` claim on the Record, deposited beside its decline (`decision/options.py::_challenge_answered`). THE SHAPE IS PER VERB, NOT PER `to`, so it is wider than the source's sentence: a man holding a live challenge calls out nobody else either, and a man holding one served on him answers it before he calls out another. [ASSUMPTION; medium; Jordan to correct; revert: delete the `challenge` line, or narrow the read to the held challenge's `to` in `decision/options.py`.]",
           "values": {
             "conceal": "cover",
             "challenge": "challenge"
@@ -7971,7 +8001,7 @@
         },
         "stock_sourced_operands": {
           "source": "B12c.14, `14_VERBS_MATERIAL_B` \u00a73 (CR-49): *\"`_derive_operand`, for a row declaring `stock_sourced: [kind, return_kind]` (a roster line beside `shortfall_sourced_operands`)\"*.",
-          "note": "[ASSUMPTION; medium; Jordan to correct; revert: drop the roster, `VerbRow.stock_sourced` and `_derive_operand`'s branch, so `exchange` reads its two fixtures again.] THE OPERAND NAMES A ROW MAY DECLARE AS READ OFF THE ASKER'S OWN `stores:<kind>` CLAIMS ABOUT THE TWO PLACES OF A TRADE, in the order a row declares them: `[kind, return_kind]`, `exchange`'s. A subset of `requires_operands`, refused at import otherwise (`data/requires.py`). The claim is `(rung, \"stores:<kind>\", units)`, the namespace the `stores` form derives (`decision/options.py::store_kind_of`'s own stem), and the stem is spelt here once. `decision/options.py::_stock_kinds` reads them: `kind` is the matter his newest claims about `from` put highest; `return_kind` is the matter his claims about `to` put positive that his claims about `from` put lowest, and never `kind` (a kind traded for itself moves nothing); either falls back to its fixture (`default_store_kind`, `default_return_kind`) when he holds no such claim. So a trader offers what his place has and asks for what it lacks. A row declares the column as `stock_sourced: [kind, return_kind]` (`data/verbs.py::VerbRow.stock_sourced`), which the loader refuses on a row that is unclassed or whose typed cell does not bind both names.",
+          "note": "[ASSUMPTION; medium; Jordan to correct; revert: drop the roster, `VerbRow.stock_sourced` and `_derive_operand`'s branch, so `exchange` reads its two fixtures again.] THE OPERAND NAMES A ROW MAY DECLARE AS READ OFF THE ASKER'S OWN `stores:<kind>` CLAIMS ABOUT THE TWO PLACES OF A TRADE, in the order a row declares them: `[kind, return_kind]`, `exchange`'s. A subset of `requires_operands`, refused at import otherwise (`data/requires.py`). The claim is `(rung, \"stores:<kind>\", units)`, the namespace the `stores` form derives (`decision/options.py::store_kind_of`'s own stem), and the stem is spelt here once. v19 TRADE: `decision/options.py::_trade` reads them beside the `need:<kind>` claims: a trade is formed only where his own store is known short of a kind and the other is known to hold it past its need (`return_kind`), and his holds another past its need (`kind`). A row declares the column as `stock_sourced: [kind, return_kind]` (`data/verbs.py::VerbRow.stock_sourced`), which the loader refuses on a row that is unclassed or whose typed cell does not bind both names.",
           "claim": {
             "predicate": "stores"
           },
@@ -10827,6 +10857,7 @@
               "deed:defiance.failed": 0.0,
               "deed:plea.granted": 0.0,
               "deed:terms.declined": 0.0,
+              "deed:duel.fought": 0.0,
               "deed:citation.lapsed": 0.3,
               "establish": -0.7,
               "revoke": -0.7,
@@ -10920,6 +10951,7 @@
               "deed:defiance.failed": 0.0,
               "deed:plea.granted": 0.0,
               "deed:terms.declined": 0.0,
+              "deed:duel.fought": 0.0,
               "reconstruct": -0.4,
               "confer": -0.4,
               "open_case": -0.4,
@@ -11057,7 +11089,8 @@
               "utter": null,
               "work": null,
               "challenge": null,
-              "accept": -0.3
+              "accept": -0.3,
+              "deed:duel.fought": 0.0
             },
             "selfish_selfless": {
               "argue": null,
@@ -11134,7 +11167,8 @@
               "utter": null,
               "work": null,
               "challenge": null,
-              "accept": -0.3
+              "accept": -0.3,
+              "deed:duel.fought": 0.0
             },
             "rigid_flexible": {
               "argue": null,
@@ -11166,6 +11200,7 @@
               "oblige": -0.3,
               "deed:duty.declined": 0.0,
               "accept": -0.3,
+              "deed:duel.fought": 0.0,
               "tie": -0.2,
               "knot": -0.2,
               "migrate": 0.3,
@@ -11248,6 +11283,7 @@
               "deed:petition.ignored": -0.4,
               "deed:tenure.revoked": -0.4,
               "accept": -0.3,
+              "deed:duel.fought": 0.0,
               "deed:person.died": -0.3,
               "deed:body.changed": -0.3,
               "deed:duel.yielded": 0.3,
@@ -11334,6 +11370,7 @@
               "deed:defiance.failed": 0.0,
               "deed:plea.granted": 0.0,
               "deed:terms.declined": 0.0,
+              "deed:duel.fought": 0.0,
               "construe": 0.7,
               "exchange": 0.6,
               "deed:exchange.declined": 0.0,
@@ -12515,7 +12552,8 @@
         "interrogate": {
           "how": "person",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "tie": {
           "how": "person",
@@ -12585,7 +12623,8 @@
         "conspire": {
           "how": "either",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "tell": {
           "how": "either",
@@ -12700,47 +12739,56 @@
         "arrest": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "fight": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "capture": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "accept": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "march": {
           "how": "force",
           "days": 3,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "raze": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "riot": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "seize": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "seize_place": {
           "how": "force",
           "days": 1,
-          "small": false
+          "small": false,
+          "scene": true
         },
         "carry": {
           "how": "journey",
@@ -14162,7 +14210,7 @@
               }
             ]
           },
-          "requires_typed_note": "v9 IN-33 (H-58), RESTORED at v10 REM-2B, TYPES W3's OWN CELL \u2014 *both sides' stores cover their side of the exchange*: \u00a7F.24a form 2 TWICE, one clause per side. Side one is `transfer`'s cell verbatim, `stores(from, kind) >= amount`: the actor gives `amount` of `kind` from where he stands. Side two is `stores(to, return_kind) >= return_amount`: the other side gives back `return_amount` of `return_kind`. It could not be written before IN-33 because `rosters.yaml: requires_operands` had no names for the second side -- inside the eight, one `kind` and one `amount` would bind BOTH sides, a like-for-like swap that moves nothing. IN-33 coined `return_kind` / `return_amount` (*in return*: what comes back). B12c.14 NAMES THE TWO CONJUNCTS (`stores`, `return_stores`) because the row keys its refusals now that it is drawn. Operands, person-side (`decision/options.py::_derive_operand`): `from`, `amount`, `to` exactly as `transfer`'s (`to` is the question's referent, the other larder); `kind` and `return_kind` are read off his own `stores:` claims about `from` and `to` (`stock_sourced`, `_stock_kinds`: he offers what his place has most of and asks for what it has least of that the other holds), the fixtures `default_store_kind` and `default_return_kind` where he holds no such claim; `return_amount` is `default_transfer_amount` -- DECISION [ASSUMPTION; medium; Jordan to correct] at `hole_register.yaml` H-58, REVERT there.",
+          "requires_typed_note": "v9 IN-33 (H-58), RESTORED at v10 REM-2B, TYPES W3's OWN CELL \u2014 *both sides' stores cover their side of the exchange*: \u00a7F.24a form 2 TWICE, one clause per side. Side one is `transfer`'s cell verbatim, `stores(from, kind) >= amount`: the actor gives `amount` of `kind` from where he stands. Side two is `stores(to, return_kind) >= return_amount`: the other side gives back `return_amount` of `return_kind`. It could not be written before IN-33 because `rosters.yaml: requires_operands` had no names for the second side -- inside the eight, one `kind` and one `amount` would bind BOTH sides, a like-for-like swap that moves nothing. IN-33 coined `return_kind` / `return_amount` (*in return*: what comes back). B12c.14 NAMES THE TWO CONJUNCTS (`stores`, `return_stores`) because the row keys its refusals now that it is drawn. Operands, person-side (`decision/options.py::_derive_operand`): `from` is the actor's own store (`_giving_store`), and he holds a positive claim of it; `to` is the question's referent; `kind`, `return_kind`, `amount` and `return_amount` are v19 TRADE's reason (`_trade`): he asks for a kind his store is known short of and theirs holds past its need, gives one his holds past its need, the least of the two the amount; no reason, no Candidate. [ASSUMPTION; medium; Jordan to correct.]",
           "counterparty": "to",
           "counterparty_note": "v17 REFUSE/4: THE OPERAND IS THE PLACE, AND THE MAN OPPOSITE IS ITS KEEPER (`contests_note`). The other side's store is `to`, the question's referent rung -- and the `stores` stem reads a rung (`queries/world_q.py::WorldReader.read`), so a known PERSON (`give`'s and `tell`'s fan) has no store to cover a side. A rung trading with itself is declined at formation by `distinct: [from, to]`, and refused by the gate's no-op receipt (`loop/effects_economy.py::_eff_exchange`) for a hand-built act.",
           "writes": {
@@ -15229,11 +15277,12 @@
               "challenge.declined"
             ],
             "Failure": [
-              "challenge.failed"
+              "challenge.failed",
+              "challenge.issued"
             ]
           },
           "emits_note": "B28.06 (S1-D \u00a73; C3-C7, D-48's precedent): `challenge.declined` IS NO EVENT OF THE FOLD -- `_eff_challenge` earns its band's first kind alone (`challenge.issued`, or `challenge.failed` at Failure; the mint's `earns`, `petition.ignored`'s shape). It is READ at WITNESS off a `term.matured` Event of the challenge's Record (`loop/witness.py`): where it was served on the challenged at least `Fixtures.challenge_answer_ticks` ago and he has not accepted it (`queries/world_q.py::challenge_declined_by`), every holder of a claim of the challenge takes `(the challenged, challenge.declined, True)`, its confidence scaled by the challenge's `force` (the band's ladder ordinal over the top band's). Declared here so the kind is a deed of this row (`data/verbs.py::DEED_KINDS`, `KIND_VERB`), judged at its `deed:` cells.",
-          "draw_note": "B28.06 (S1-D \u00a73; A-81): Failure's `challenge.failed` is the call-out LAUGHED OFF (S1-D's reason); WAR/1: it still stands and mints its Record, deposited to those present as any Event, and judged against the challenger at its own `deed:challenge.failed` cells. [ASSUMPTION: the kind -- S1-D names `challenge.refused`; that kind is this row's refusal (`emits_on_refusal`), and a refusal kind is no deed (`person_q.is_deed`), so its `deed:` cell would be read by nothing; the lost draw takes `forgive`'s `<verb>.failed` (B28.05). revert: `challenge.refused` here and no cell.]",
+          "draw_note": "B28.06 (S1-D \u00a73; A-81): Failure's `challenge.failed` is the call-out LAUGHED OFF (S1-D's reason). v19 DUELS: only for a reason the room can name (`_laughed_off`); else a Failure lands as `challenge.issued` at `force: Partial`. A laughed-off one cannot be accepted, and still mints its Record, deposited to those present as any Event, and judged against the challenger at its own `deed:challenge.failed` cells. [ASSUMPTION: the kind -- S1-D names `challenge.refused`; that kind is this row's refusal (`emits_on_refusal`), and a refusal kind is no deed (`person_q.is_deed`), so its `deed:` cell would be read by nothing; the lost draw takes `forgive`'s `<verb>.failed` (B28.05). revert: `challenge.refused` here and no cell.]",
           "emits_on_refusal": [
             "challenge.refused"
           ],
@@ -15331,11 +15380,13 @@
               "person.died",
               "tenure.closed",
               "body.changed",
+              "duel.fought",
               "capability.raised"
             ],
             "Wounded": [
               "body.changed",
               "duel.yielded",
+              "duel.fought",
               "capability.raised"
             ],
             "Untouched": [
@@ -19028,7 +19079,7 @@
           "class": "MATTER/ACTS",
           "social": "false",
           "by": "DR-1",
-          "emits": "`body.changed` \u00b7 `person.died` \u00b7 `tenure.closed`"
+          "emits": "`body.changed` \u00b7 `duel.fought` \u00b7 `person.died` \u00b7 `tenure.closed`"
         },
         {
           "kind": "Person",
@@ -19040,7 +19091,7 @@
           "class": "ACTS",
           "social": "false",
           "by": "v11 CP-T03-07 (P32): `Person.body_ceiling`, built at `condition_scale`; it falls to one below the next `band_floors[\"body\"]` floor beneath it when a party survives a fight at the deepest wound gate (`body_mark_model: deepest_gate`, `H-258`). Read by `_eff_tend`, which heals toward it. `social: false` on `(Person, body)`'s precedent: the mark is the scene's verdict, not a person's choice",
-          "emits": "`body.changed`"
+          "emits": "`body.changed` \u00b7 `duel.fought`"
         },
         {
           "kind": "Person",
