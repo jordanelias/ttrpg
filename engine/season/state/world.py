@@ -49,7 +49,7 @@ from .carriers import (
 )
 from .ids import H
 from .acts import ActStore
-from .containment import RESIDE_KIND, TOWN_KIND, ancestry, descendants, home_map, home_of
+from .containment import RESIDE_KIND, TOWN_KIND, ancestry, descendants, home_map, home_of, town_of
 from . import gate as _gate
 from .gate import (
     EDGE, ENTITY, STAGED, TENURE_WRITE_CLASSES, Change, Gate, NoToken, Subject, Token, no_op,
@@ -1214,12 +1214,11 @@ class World:
         at = t.object if t.object in self.rungs else t.seat_rung if t.kind == "hold" and t.post is not None else None
         if at is None or t.kind not in (RESIDE_KIND, "hold"):
             return
-        towns = lambda rungs: [r for r in rungs if r in self.rungs and self.rungs[r].kind == TOWN_KIND]
         if t.kind == "hold":
-            places = [at, *towns(descendants(self, at))]
+            places = [at, *(r for r in descendants(self, at) if r in self.rungs and self.rungs[r].kind == TOWN_KIND)]
         else:
-            above = ancestry(self, at)
-            places = above[1:above.index(towns(above)[0]) + 1] if towns(above) else []
+            above, town = ancestry(self, at), town_of(self, at)
+            places = above[1:above.index(town) + 1] if town is not None else []
         if places:
             t.payload = {**(t.payload or {}), "places": tuple(places)}
 

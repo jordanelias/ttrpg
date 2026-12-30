@@ -157,7 +157,7 @@ from ..state.containment import ancestry, ground_of, home_map, home_of, home_of_
 from ..state.containment import kept_while_reading
 # B21.59: the residence kind and the one-person read live in `state/containment.py` (the gate reads a residence); `RESIDE_KIND` is read as
 # `world_q.RESIDE_KIND` by boot, the loop and the harness, so it is the one name here that is re-exported as well as used.
-from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
+from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in, town_of
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
 from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, ban_reaches, claim_titles, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over
@@ -2524,7 +2524,7 @@ def age_of(w: World, pid: str) -> int:
 
 def settlement_at(w: World, rung_id: Optional[str]) -> Optional[str]:
     """The settlement at or above a rung, `None` for a place in none and for no place."""
-    return next((r for r in ancestry(w, rung_id) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None) if rung_id is not None else None
+    return town_of(w, rung_id) if rung_id is not None else None
 
 
 def home_settlement(w: World, pid: str) -> Optional[str]:

@@ -265,3 +265,8 @@ def lives_in(p: "Person") -> Optional[str]:
     if len(found) > 1:
         _refuse_two_residences(p.id, found[0], found[1])
     return found[0] if found else None
+
+
+def town_of(w: "World", rung_id: str) -> Optional[str]:
+    """The town at or above a rung, or `None` for a place in none."""
+    return next((r for r in ancestry(w, rung_id) if r in w.rungs and w.rungs[r].kind == TOWN_KIND), None)

@@ -1818,12 +1818,9 @@ CAPTIVE_KINDS = frozenset(roster("captive_kinds"))
 BESIEGED_KINDS = roster("besieged_kinds")
 PLACE_NEWS_KINDS = frozenset(TAKEN_KINDS) | frozenset(BESIEGED_KINDS)      # told by name, with the place
 CHALLENGE_WRONGS = frozenset(roster("challenge_wrongs"))     # v19 DUELS: the deeds that harm as done
-OWN_WORTH = {k: float(v) for k, v in roster_map("own_worth", "steps").items()}      # ED-IN-0606: how much a person is one's own, by what makes them so
-if set(OWN_WORTH) != set(roster("own_worth")):
-    raise Forbidden("`own_worth.steps` and `own_worth.values` differ", "rosters.yaml -- own_worth", needs="one `steps:` figure for each member", law="ED-IN-0606")
-HARM_GRADES = {k: float(v) for k, v in roster_map("harm_grades", "steps").items()}  # ED-IN-0606: how grave a harm each kind of deed is
-if set(HARM_GRADES) != set(roster("harm_grades")):
-    raise Forbidden("`harm_grades.steps` and `harm_grades.values` differ", "rosters.yaml -- harm_grades", needs="one `steps:` figure for each member", law="ED-IN-0606")
+OWN_WORTH = roster_map("own_worth", "values")      # ED-IN-0606: how much a person is one's own, by what makes them so
+HARM_GRADES = roster_map("harm_grades", "values")  # ED-IN-0606: how grave a harm each kind of deed is
+ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
 TOWN_TAKEN = "town.taken"     # v19 AFTERMATH: the claim by which whoever it is owed to holds WHICH town was taken or razed
 # The leaf import: the fifteen pursuits are owned one layer out (`references/descriptor_registry.yaml:
 # pursuit_roster`, exported behind a blocking `--check`). `roster("pursuits")` resolves to the same

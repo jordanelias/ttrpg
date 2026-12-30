@@ -5608,14 +5608,7 @@
         "own_worth": {
           "source": "ED-IN-0606 (Jordan, 2026-12-30: the design of `proposals/2026-12-30-character-feeling/`, change A)",
           "note": "WHO IS A PERSON'S OWN, AND HOW MUCH, in steps of feeling (a written liking runs from -5 to 5, a few to 9). Where several apply the largest counts (`person_q.own_worth`). `self` is what a harm to oneself is weighed by. An oath is not here yet: it waits until an answer to an order reads what the order asks.",
-          "values": [
-            "self",
-            "kin",
-            "home",
-            "charge",
-            "friend"
-          ],
-          "steps": {
+          "values": {
             "self": 5,
             "kin": 5,
             "home": 3,
@@ -5626,23 +5619,11 @@
         "harm_grades": {
           "source": "ED-IN-0606 (the same design, changes B and C)",
           "note": "HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third. `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a forged, seized or destroyed paper, a plot's target, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]",
-          "values": [
+          "ends": [
             "person.died",
-            "rung.razed",
-            "person.captured",
-            "arrest.made",
-            "rung.seized",
-            "tenure.revoked",
-            "body.changed",
-            "siege.pressed",
-            "site.razed",
-            "site.ravaged",
-            "site.damaged",
-            "requisition.taken",
-            "commitment.ended",
-            "bond.refused"
+            "rung.razed"
           ],
-          "steps": {
+          "values": {
             "person.died": 3,
             "rung.razed": 3,
             "person.captured": 2,

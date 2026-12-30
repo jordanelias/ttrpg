@@ -47,7 +47,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
-from ..data.rosters import CHALLENGE_WRONGS, HARM_GRADES, OWN_WORTH, TOWN_TAKEN, crowd_of
+from ..data.rosters import CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, OWN_WORTH, TOWN_TAKEN, crowd_of
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
 from ..data.instruments import INSTRUMENTS                   # v12 B32.01: the forms `kept` reads an instrument's clauses off
@@ -365,10 +365,19 @@ def own_by(p: Person, x: str, then: Optional[int] = None, gone: bool = False) ->
     return max(((k, OWN_WORTH[k]) for k in sorted(by)), key=lambda kv: kv[1], default=("", 0.0))
 
 
-def own_worth(p: Person, x: str, then: Optional[int] = None, gone: bool = False) -> float:
+def own_worth(p: Person, x: str) -> float:
     """What being `p`'s own adds to what `p` feels for `x`, in stance steps: a floor under a written liking, not an addition to it. A written dislike is set against it by the sum it joins."""
-    worth = own_by(p, x, then, gone)[1]
-    return worth - max(0.0, min(stance_toward(p, x), worth))
+    return _over(stance_toward(p, x), own_by(p, x)[1])
+
+
+def _over(liking: float, worth: float) -> float:
+    """How far `worth` stands above a written `liking`."""
+    return worth - max(0.0, min(liking, worth))
+
+
+def _done_to(c) -> Optional[str]:
+    """Whom the claim `c` itself says its deed was done to: the one it touched, or a paired deed's patient; `None` where it names nobody."""
+    return c.touched if c.touched is not None else c.subject if c.predicate in PAIRED_KINDS else None
 
 
 def _duel_hurt(c, filed) -> bool:
@@ -383,23 +392,24 @@ def _harms(p: Person, referent: str) -> tuple:
     if referent == p.id:          # nobody holds a wrong against themself
         return 0.0, 0.0
     filed, marks = _filed(p.ledger), forgiven_since(p, referent)
-    deeds = [(c.predicate, c.touched if c.touched is not None else c.subject if c.predicate in PAIRED_KINDS else None, c, factor)
-             for c, factor in attributed_deeds(p.ledger, referent, marks) if c.predicate in HARM_GRADES and not _duel_hurt(c, filed)]
+    deeds = [(c.predicate, _done_to(c), c, factor)
+             for c, factor in attributed_deeds(p.ledger, referent, marks) if not _duel_hurt(c, filed)]
     deeds += [("rung.seized", c.subject, c, _mark_factor(c, marks)) for c in filed.taken.get(referent, ())]       # word to whoever a town is owed to names the taker in its own claim
     worst: dict = {}
     fellows = None
     for kind, x, c, factor in deeds:
-        if x in (None, referent) or not factor:
+        if x in (None, referent) or not factor or kind not in HARM_GRADES:
             continue
         if x == p.id:
             dear = OWN_WORTH["self"]
         else:
-            by = own_by(p, x, c.when, kind in ENDING_KINDS)[0]
+            by, worth = own_by(p, x, c.when, kind in ENDING_KINDS)
             if by == "charge":            # what an officer of their own house does to a place they only govern is their own side's business
                 fellows = officers_named(p, _houses(p)) if fellows is None else fellows
                 if referent in fellows:
                     continue
-            dear = max(0.0, stance_toward(p, x) + own_worth(p, x, c.when, kind in ENDING_KINDS))
+            liking = stance_toward(p, x)
+            dear = max(0.0, liking + _over(liking, worth))
         cost = HARM_GRADES[kind] * dear * factor
         if cost > worst.get((kind, x), (0.0, True))[0]:
             worst[kind, x] = (cost, bool(c.firsthand))
@@ -418,7 +428,7 @@ def deeds_judged_steps(p: Person, referent: str, scar_shift: float = 0.0, sworn_
         if axis_w is None:
             axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
         v = deed_steps(p, axis_w, c, sworn_bond, kin_bond=kin_bond, impeach_gain=impeach_gain) * factor
-        key = c.predicate, c.touched if c.touched is not None else c.subject if c.predicate in PAIRED_KINDS else None
+        key = c.predicate, _done_to(c)
         if key not in best or abs(v) > abs(best[key][0]):
             best[key] = v, bool(c.firsthand)
     judged, told = (ltr_sum(v for v, seen in best.values() if seen is half) for half in (True, False))
@@ -446,7 +456,6 @@ def holds_dispute(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond:
 
 #: v19 DUELS: the kinds that hurt a body, the kind a duel accepted leaves beside them (`verb_table.yaml`'s `accept` row), and a march's arrival and the field it came to.
 BODILY_HARM = frozenset(("person.died", "body.changed"))
-ENDING_KINDS = frozenset(("person.died", "rung.razed"))       # the harms that end the one they are done to, and with it every tie to them
 DUEL_FOUGHT = "duel.fought"
 MARCH_ARRIVED, MARCH_FIELDS = "army.arrived", frozenset(("field.won", "field.unopposed"))
 MARCHES = MARCH_FIELDS | {MARCH_ARRIVED}
