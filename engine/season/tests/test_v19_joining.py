@@ -120,13 +120,21 @@ def test_a_post_left_empty_is_told_to_whoever_may_fill_it():
     assert not realm_news("rung.ceded"), "a private gift of land rides to every town"
 
 
+def test_a_pledge_to_the_lord_your_house_serves_is_no_joining():
+    w = build_realm(0)
+    master = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_grand_master")
+    before = {(t.kind, t.object) for t in w.persons[master].tenures if t.live}
+    king = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_king")
+    assert "commitment.made" not in _commit(w, master, "fac_valorsmark", king, 40)
+    assert {(t.kind, t.object) for t in w.persons[master].tenures if t.live} == before, "the Order's head lost something for serving the Crown"
+
+
 def test_what_a_person_has_weighs_against_an_offer_and_a_second_post_loses_to_a_stranger():
     w = build_realm(0)
     fx = w.fixtures
     knight = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_riskbreaker_covert")
     p, memo = w.persons[knight], deliberation_memo(w.persons[knight], fx)
     ask = lambda house: leaving_term(p, SimpleNamespace(verb="commit", subject=house), fx, memo)
-    assert ask("fac_valorsmark") == 0.0, "the Order serves the Crown: the Crown's pledge costs a knight nothing"
     assert ask(GUILDS) < 0.0, "a sworn knight with no quarrel weighs nothing against another house"
     assert leaving_term(p, SimpleNamespace(verb="release", subject="fac_löwenritter"), fx, memo) == ask(GUILDS)
     # a second post ranks below somebody raised for this one

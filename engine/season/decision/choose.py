@@ -289,6 +289,7 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
 _AXIS_W, _AIM = ("axis_w",), ("aim",)
 _FOES = ("foes",)        # v19 OWN DEED: `person_q.foes_declared(p)`, filled by `house_standing`
 _ANSWERING = ("answering",)     # set by `answer_request`: the candidate is another's act, not one he proposes
+_POSTED = ("posted",)           # `_holds_a_post`'s reading, kept for the deliberation
 _DUTY = ("duty",)       # B21d.05: `person_q.office_factions(p)`, filled by `duty_term` the first time it reads it in a deliberation
 
 
@@ -492,10 +493,11 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
     skill = believed_capability(p, to, capability, *fade_of(p)) if capability else None
     # Standing ranks the names he would himself put forward; on another's request `to` is the one asking him (`answer_request`), and no house is weighed.
     # v19 JOINING: whoever is raised for the seat will be the raiser's own, so is weighed as no stranger to their house.
-    standing = 0.0 if (memo is not None and memo.get(_ANSWERING)) or to.startswith(NEWCOMER_PREFIX) else house_standing(p, to, memo)
+    standing = 0.0 if (memo is not None and memo.get(_ANSWERING)) or _raised_for(to, c.subject) else house_standing(p, to, memo)
     value = weight * (fit + (0 if skill is None else float(skill))) + standing
     # v19 JOINING: WHO ALREADY HOLDS A POST DOES NOT BEAT A STRANGER FOR A SECOND (the coordinator, 2026-12-30): ranked below one; somebody known and without a post may still beat one.
-    if to.startswith(NEWCOMER_PREFIX) or not _holds_a_post(p, to, c.subject):
+    answering = memo is not None and memo.get(_ANSWERING)     # asked to accept a post, the one asking is nobody's candidate
+    if answering or _raised_for(to, c.subject) or not _holds_a_post(p, to, c.subject, memo):
         return value
     return min(value, 0.0) - _BEHIND_A_STRANGER     # below a stranger and no lower, so the post is still offered to them where nobody else takes it
 
@@ -504,12 +506,24 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = Non
 _BEHIND_A_STRANGER = 0.001
 
 
-def _holds_a_post(p: Person, who: str, besides: str) -> bool:
-    """DOES `p` TAKE `who` TO HOLD A SEAT OTHER THAN `besides`: their own tenures of themselves, else the holders their ledger names (`holders_named`, AX-2)."""
+def _raised_for(to: str, seat: str) -> bool:
+    """IS `to` SOMEBODY OF THE PLACE BEING RAISED FOR `seat` (the id `decision/options.py` forms)."""
+    return to.split("#")[0] == f"{NEWCOMER_PREFIX}{seat}"
+
+
+def _holds_a_post(p: Person, who: str, besides: str, memo: Optional[dict]) -> bool:
+    """DOES `p` TAKE `who` TO HOLD A SEAT OTHER THAN `besides`: their own tenures of themselves, else whom their ledger names in each seat (the newest `held_by`, else `holders_named`, AX-2). Read once a deliberation."""
     if who == p.id:
         return any(t.kind == "hold" and t.live and t.object != besides and t.object in SEAT_ROW_BY_ID for t in p.tenures)
-    seats = {c.subject for c in p.ledger if c.predicate == HELD_BY_PREDICATE and c.value == who} - {besides}
-    return any(s in SEAT_ROW_BY_ID and who in holders_named(p.ledger, s) for s in sorted(seats))
+    memo = {} if memo is None else memo
+    if _POSTED not in memo:
+        seats: dict = {}
+        for seat in sorted({c.subject for c in p.ledger if c.subject in SEAT_ROW_BY_ID}):
+            said = believed_holder_claim(p, seat)
+            for holder in ((said.value,) if said is not None and said.value else holders_named(p.ledger, seat)):
+                seats.setdefault(holder, set()).add(seat)
+        memo[_POSTED] = seats
+    return bool(memo[_POSTED].get(who, set()) - {besides})
 
 
 def leaving_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
@@ -517,7 +531,7 @@ def leaving_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
     `release` of it, minus the oath (nothing where they think ill of the head) and each post of that house they would lay down, plus kin they know to be in the other. `0.0` for everybody sworn to
     no house, for a house the two may both hold (`factions_compatible`) and for a head taking up a cause in their seat. Own tenures and ledger only (AX-2)."""
     to = c.subject
-    if c.verb not in ("commit", "release") or not to or not is_faction_proposition(to):
+    if c.verb not in ("commit", "release") or not to or not is_faction_proposition(to) or memo.get(_ANSWERING):
         return 0.0
     sworn = [t.object for t in p.tenures if t.kind == "commit" and t.live and is_faction_proposition(t.object)]
     if c.verb == "release":
@@ -529,7 +543,7 @@ def leaving_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
     for house in left:
         name = FACTION_BY_PROP[house]
         head = HEAD_SEAT.get(name)
-        if head in seats and c.verb == "commit" and FACTION_BY_PROP[to] in CAUSE_FACTIONS:
+        if head in seats and name not in CAUSE_FACTIONS and c.verb == "commit" and FACTION_BY_PROP[to] in CAUSE_FACTIONS:
             continue
         if not any(h != p.id and regard(p, h, fx) < 0 for h in holders_named(p.ledger, head) if head):
             steps -= THEIRS_WORTH["sworn_lord"]
@@ -750,10 +764,10 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         by_choice = ltr_sum(axis_w[ax] * ltr_sum(choice_lean(k, v, ax) for k, v in chosen) for ax in _AXES)
         if by_choice != 0.0:
             pursuit += by_choice
-    stance = stance_term(p, c, fx, memo)
+    stance = stance_term(p, c, fx, memo) + leaving_term(p, c, fx, memo)      # v19 JOINING: what they would give up is how they feel about going
     fit = fit_term(p, c, fx, memo)
     aim = aim_term(p, c, fx, memo, ask, q)
-    duty = duty_term(p, c, fx, memo, ask, q) + leaving_term(p, c, fx, memo)
+    duty = duty_term(p, c, fx, memo, ask, q)
     # B49.05: the factor a remembered refusal puts on every value-bearing term, read once per candidate and only where some term is non-zero (a ledger scan
     # otherwise buys nothing: a product with zero is zero). Value-equal; the one difference is an invalid `refusal_memory` raising only on such a candidate.
     admitted = admission_weight(p, c, fx, memo) if (pursuit != 0.0 or stance != 0.0 or fit != 0.0 or aim != 0.0 or duty != 0.0) else 1.0
@@ -1650,12 +1664,14 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         return act(Candidate(verb, paper, {"subject": paper, "to": to}), SMALL if drafting else form, None)
 
     # v19 JOINING: SOMEBODY IS RAISED FOR A SEAT OR IT IS OFFERED TO THOSE KNOWN, not both in one stretch, or whoever is here takes it before the one raised for it has arrived.
-    raising = lambda c: str((c.operands or {}).get("to")).startswith(NEWCOMER_PREFIX)
-    first: dict = {}
-    for c in ranked:
-        if c.verb == "confer":
-            first.setdefault(c.subject, raising(c))
-    ranked = [c for c in ranked if c.verb != "confer" or raising(c) == first[c.subject]]
+    # Which it is, the first offer they have not already made or been refused says; a player's own picks are all theirs.
+    if leans is not None:
+        raising = lambda c: _raised_for(str((c.operands or {}).get("to")), c.subject)
+        first: dict = {}
+        for c in ranked:
+            if c.verb == "confer" and not allow.done(c.verb, _payload_of(c), seat_of(p, c)):
+                first.setdefault(c.subject, raising(c))
+        ranked = [c for c in ranked if c.verb != "confer" or raising(c) == first.get(c.subject, raising(c))]
 
     if rule == "by_subject":
         groups: dict = {}                # first appearance in the ranked list, never the subject's ID: a name is not a rank

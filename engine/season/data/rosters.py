@@ -2737,6 +2737,8 @@ for _body in CONCURRING_BODIES:
                    needs="a member of `office_bodies.faction`")
 ROLE_TEMPLATE_OF = roster_map("role_templates", "by_faction")
 #: v19 JOINING: the factions that are a cause or a faith, not a house (`rosters.yaml: cause_templates`): a house's head converts to one in their seat.
+#: v19 JOINING: `{house: the house it serves}` (`rosters.yaml: factions.serves`).
+SERVES = roster_map("factions", "serves")
 CAUSE_FACTIONS = frozenset(f for f, t in ROLE_TEMPLATE_OF.items() if t in roster("cause_templates"))
 #: v19 JOINING: what a tie is worth against an offer (`rosters.yaml: theirs_worth`).
 THEIRS_WORTH = roster_map("theirs_worth", "worth")

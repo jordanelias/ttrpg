@@ -2971,9 +2971,11 @@ rosters:
     # (stated once, in code); this key carries no rule and ships EMPTY: no pair is authored compatible. Read where a joining lands
     # (`loop/effects_information.py::_eff_commit`): a pledge to a house the joined one is not compatible with ends with it.
     # [ASSUMPTION; medium; Jordan to correct; revert: delete this key and `COMPATIBLE_WITH`, and any admitted person may belong to any number]
-    # v19 JOINING: the Order serves the Crown, so a knight who takes the Crown's pledge stays a knight (the coordinator, 2026-12-30). [ASSUMPTION; medium; Jordan to correct]
-    compatible_with:
-      "Löwenritter": ["Valorsmark"]
+    compatible_with: {}
+    # v19 JOINING: WHOM A HOUSE SERVES, `faction name: faction name`. Its people serve that lord already: taking a post from the lord is no leaving, and a pledge to the lord is no joining
+    # (`loop/effects_information.py::_eff_commit`); only service with somebody else is (the coordinator, 2026-12-30). [ASSUMPTION; medium; Jordan to correct]
+    serves:
+      "Löwenritter": "Valorsmark"
     # B21b.05 (IN-30): THE SHAPE OF A CREED PROPOSITION -- the mood and predicate a faction's own Proposition carries. `boot/realm.py`
     # mints each rostered faction's creed in it, and `queries/world_q.py::faction_props` (the one owner of "is this a faction") reads
     # every Proposition of this shape as a faction: so a person who `utter`s one about himself and `commit`s to it founds a faction
