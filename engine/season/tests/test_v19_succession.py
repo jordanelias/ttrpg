@@ -66,7 +66,7 @@ def _bereaved(seat, roles):
     return w, free
 
 
-@pytest.mark.parametrize("roles,heir", [(("spouse", "parent"), 1), (("spouse", "sibling"), 1), (("spouse",), 0)],
+@pytest.mark.parametrize("roles,heir", [(("spouse", "child", "sibling", "parent"), 3), (("spouse", "sibling"), 1), (("spouse",), 0)],
                          ids=["a-child-before-the-widow", "a-brother-before-the-widow", "the-widow-where-no-blood-lives"])
 def test_a_seat_that_descends_by_blood_goes_to_kin_before_the_officers(roles, heir):
     w, kin = _bereaved(HAFENMARK, roles)
@@ -193,7 +193,7 @@ def test_a_banned_kin_heir_shuts_nobody_out():
     assert G.may_claim(w, officer, off, titles)
 
 
-@pytest.mark.parametrize("seat", [HAFENMARK, HAFENMARK])
+@pytest.mark.parametrize("seat", [VARFELL, HAFENMARK])
 def test_an_officer_who_may_claim_a_head_seat_counts_its_holder_a_rival(seat):
     w = build_realm(0)
     head = _holder(w, seat)
