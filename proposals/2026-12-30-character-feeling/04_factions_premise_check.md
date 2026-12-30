@@ -47,7 +47,7 @@ faction code were opened; some of that code had been met while studying the pers
 | 5a | expected | An office-holder feels the house's aim at 0.02 to 0.4 where a liking speaks at 1 | barely |
 | 5b | falling short | Nothing follows, unless an order was refused | **missing** |
 | 6a | tells apart | Yes. Every act done by right of a post records the post, and the post its house. Losses record the army; stores record where they came from | holds |
-| 6b | falls on the house | War, and claims to land, name the house. Grievance falls on the person. At the end of each season in worlds played on for two to four (with the person's changes laid over them), the feelings of all outsiders toward a house, added together, never passed 0.3, on a scale where one liking runs to 5 | **missing** |
+| 6b | falls on the house | War, and claims to land, name the house. Grievance falls on the person. At the end of each season in worlds played on for two to four (with the person's changes laid over them), the feelings of all outsiders toward a house, added together, never passed 0.3, on a scale where one liking runs to 5. That is what is felt for the house itself. The game can also work out a person's opinion of a house from what they think of its present people, which moves with those people and goes when they go | **missing** |
 | 6c | outlasts | A war does, and a claim. A grudge dies with the man | half |
 
 **By house, on 30 December.** *Valorsmark*: 11 named people, 9 of them or theirs sworn to the King's seat, six territories. *The Church*: 7 people, 51 sites of its own, and an army held by an inquisitor, not its head. *Hafenmark*: 4 people, four territories. *Varfell*: 5, four

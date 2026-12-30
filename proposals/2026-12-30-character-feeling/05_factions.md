@@ -17,7 +17,7 @@ and a person reaches it only by deeds.
 
 | the house's channel | in ordinary words | how the person feels it | heaviest on |
 |---|---|---|---|
-| **Obligation** | "I gave my word" | a tie: a sworn lord, one's own house | the sworn |
+| **Obligation** | "I gave my word" | a tie to a sworn lord; and what one thinks of one's own house, which every member already has in writing | the sworn |
 | **Demand** | "I am told to" | an order, weighed by who sends it, what it asks and who it falls on | the lower posts; a head receives almost none |
 | **Expectation** | "this is what ours are for" | a pull toward what the house wants, beside one's own want | the head, then office-holders; a plain member half as much |
 | **Creed** | "this is what ours do not do" | a line, held in common | officers trained in it; a town keeps only its custom |
@@ -59,19 +59,22 @@ the seat. When somebody merely leaves, today they keep the land; the ruling that
 At the close, once, each house's year is read off the record of events. Nothing is written down beside it: the record is whole, so any season can be read again.
 
 **What counts.** Deeds aimed at what one of the house's ambitions names, for it or against it, by its own people. A deed through a post counts double a private one; the head's count treble. A deed that merely resembles the ambition
-does not count. (Tried: the King's every appointment then "pressed sovereignty", the paperwork fault again.) A deed the house has not heard of counts when it comes to light, not before: recommended, on the principle of `ED-WR-0124`.
+does not count. (Tried: the King's every appointment then "pressed sovereignty", the paperwork fault again.) A deed counts in the season one of the house's post-holders hears of it, and a deed none has heard of waits: recommended, on the principle of `ED-WR-0124`.
 
 **Two readings, not one.**
-- *Pressed*: how hard its people pushed each ambition. This is momentum. It lies between -1 and 1, keeps half of what it was and takes half from the season just past.
+- *Pressed*: how hard its people pushed each ambition. This is momentum. It lies between -1 and 1, starts from the first season's push, and then keeps half of what it was and takes half from the season just past. A house is said to have *hardened* only
+  when this season's own push is greater than the last one's.
 - *Borne*: what the season cost its own people, whoever did it. A duke who strips his jarls' valleys for a war presses his ambition and wears out his house, and both must show.
 
 **What it then does, all of next season.** An ambition pulls on each of the house's people as a private want does, by rank, and by how hard it has been pressed: a neglected one fades to a formality, and one worked against by its own people for years ceases to
-pull. Within the season nothing moves.
+pull. Within the season nothing moves. **It reaches each member as news**: at the close the house's people are told how it stands, and next season each feels what they were told. That is also the sentence the player reads. Someone it has not reached feels the ambition as they last knew it.
 
 *Borne* needs no rule of its own: what was done to a jarl's valley already wears down his tie to the Duke (changes A and C). The reckoning only has to say so.
 
 **How a house changes its mind.** Not by arithmetic. When its record has gone against a written ambition or creed for two seasons, or it is divided, whoever may speak for it is asked at the close: *hold to it, and rebuke; or say the
-new thing*. That is a prompt, answered by a person, or not. Its people then stay or lay down their pledge. The branch JOINING already lets a head take up a cause through the seat.
+new thing*. That is a prompt, answered by a person, or not. Its people then stay or lay down their pledge. The branch JOINING already lets a head take up a cause through the seat. This is the only way a creed or an ambition changes, and it is part of change G.
+
+**Where a house stands toward another** is worked out, not kept: whether their ambitions name each other's people, posts or land, and the wrongs each has laid at the other's door (change H). So the Church and the Restoration are enemies from the first day, and two houses with nothing between them become so by deeds.
 
 **What the player reads.** Names and deeds, never a figure, and only for houses their character has heard of: *"The Church pressed hard against the Restoration this season, nearly all of it by the Cardinal of Justice's people; the Confessor did nothing.
 Varfell's war cost the highlands their stores, and two jarls did not come."*
@@ -82,7 +85,7 @@ Varfell's war cost the highlands their stores, and two jarls did not come."*
 nothing. *The close:* the ambition against the Restoration has been pressed hard, and the reckoning names who did it. *Next season, inside:* every officer feels that ambition more, the gentle ones too. Sæmund's own line about evidence is harder to hold in such a house, and
 it is still his. *Outside:* the Restoration holds it against the Church, and so against the Confessor, who ordered none of it. *What he can do:* own it, let it run, or rebuke through his seat by pardoning and dismissing, which the next reckoning shows as the Church pulling two ways.
 
-**A house whose vassals tire of its war.** Duke Magnus Vaynard presses Varfell's claim in the south. Njal Torberg goes gladly; Björn Holdar's highlands are levied. *The close:* pressed hard; and borne, by the highlands. *Next season:* the house expects more of the same, and
+**A house whose vassals tire of its war.** *(Expected; what a season costs a house's own people has not been worked out in any run.)* Duke Magnus Vaynard presses Varfell's claim in the south. Njal Torberg goes gladly; Björn Holdar's highlands are levied. *The close:* pressed hard; and borne, by the highlands. *Next season:* the house expects more of the same, and
 each jarl's tie to the Duke is worn by what was done to his own valley. They levy lightly, plead precedent, do not answer the muster. The Duke can make peace or punish. The weariness is not a rule: it is many ties pulling against one ambition.
 
 **An order whose master changes sides.** Lisbeth Ehrenwall holds that the Order serves "the Crown as an institution and not a bloodline", and the Order's written ambition is that the King's *seat* be held. She declares for the Duchess through the Grand Master's post. *The close:* one deed, and it is the Order's. *Next
@@ -96,33 +99,35 @@ shows a knight against his house. The Crown's people hold it against every knigh
 | **F** | **The house's ambition pulls like a want**, by rank and by momentum | the Church's people go after the Restoration more in a year when the Church is going after it, and differently at each rank |
 | **G** | **The season's reckoning**, read from the record at the close | "the house has hardened since the spring; here is what did it" |
 | **H** | **A deed through the house falls on the house too** | people come to hate the Church, and not only the Cardinal, and still do when he is dead |
-| **I** | **A house's creed is a list of lines its people share**, like change D's | a knight will not do what knights do not do; a crossing is a scandal in the house |
 
-F gives office the voice it lacks in `03_design.md`. H uses the same part of a person's feeling as change C, with the house as the one who did it. I is a short list per house in data; two houses have a public creed to write it from, and the rest would be invented and
-marked. **G without F does nothing, and F without G never changes.** H stands alone and is the cheapest.
+F gives office the voice it lacks in `03_design.md`. H uses the same part of a person's feeling as change C, with the house as the one who did it. **G without F does nothing, and F without G never changes.** H stands alone.
+
+**Creed as a list of lines a house's people share** (what a knight does not do) is the natural next step, and is held back: it is change D with a list per house, D has to be seen working first, and only the Church and the Restoration have a creed to write it from. Until then creed reaches a person
+as belonging, through what they think of the house.
 
 ## 6. What a trial showed
 
 F and G were laid over the game together with the person's changes, from outside the repository, in worlds 0, 1 and 2 for four seasons, beside the same worlds with the reckoning read but not
-allowed to pull. (Of the second kind, one ran four seasons, one three and one two, when they were stopped.) H and I were not tried. A house's ambition was worth 2 points on an act at its object, half that for a plain member, raised by up to its momentum.
+allowed to pull. (Of the second kind, one ran four seasons, one three and one two, when they were stopped.) H was not tried. A house's ambition was worth 2 points on an act at its object, half that for a plain member, raised by up to its momentum.
 
-*How hard each ambition was pressed at each season's end (-1 to 1), with the pull:*
+*How hard each ambition was pushed in each season by itself (0 is not at all, 1 is as hard as can be), with the pull; worked back from the season tallies:*
 
 | ambition | world 0 | world 1 | world 2 |
 |---|---|---|---|
-| Crown: sovereignty of the peninsula | .35 .52 .56 .62 | .36 .53 .59 .63 | .36 .56 .66 .68 |
-| Church: suppress the Restoration | .31 .34 .35 .36 | .24 .35 .24 .31 | .23 .33 .40 .37 |
-| Hafenmark: curb the Church | .12 .16 .18 .22 | .07 .11 .12 .13 | .12 .19 .19 .20 |
-| Löwenritter: the throne held | .10 .12 .16 .23 | .18 .19 .24 .32 | .07 .14 .11 .05 |
-| Restoration: not be caught | .17 .15 .15 .11 | .18 .19 .20 .17 | .17 .12 .13 .27 |
+| Crown: sovereignty of the peninsula | .70 .70 .60 .68 | .73 .70 .66 .66 | .73 .76 .76 .70 |
+| Church: suppress the Restoration | .62 .37 .37 .37 | .48 .45 .14 .37 | .45 .43 .48 .33 |
+| Hafenmark: curb the Church | .25 .20 .20 .25 | .14 .14 .14 .14 | .25 .25 .20 .20 |
+| Löwenritter: the throne held | .20 .14 .20 .29 | .37 .20 .29 .40 | .14 .20 .08 0 |
+| Restoration: not be caught | .33 .14 .14 .08 | .37 .20 .20 .14 | .33 .08 .14 .40 |
 
 - **The pull is heard.** Over the first two seasons the weighted count of deeds aimed at house ambitions was 316 with it and 204 without, three worlds together.
-- **It does not run away.** The highest reached 0.68, rising by less each season. Ambitions fall as well as rise. Hostile acts by the fourth season: 178, 176 and 224, near where they stood in the second (206, 204 and 181).
+- **It does not run away.** Season by season the push is level or falls; none climbs steadily. Hostile acts by the fourth season: 178, 176 and 224, near where they stood in the second (206, 204 and 181).
 - **The words it yields can be spoken.** World 2, season one, the Church against the Restoration: "Cardinal Tormann plotted; the Confessor and Inquisitor Haelgrund spoke against them."
+- **A fault it exposed.** The trial's momentum began at nothing and kept half of each year, so a steady effort looked like a rise: in world 0 the Church's push nearly halved after the first season while its momentum crept up. A house would have been told it had hardened as it slackened.
+  Section 3 is written to prevent that.
 
-**What it does not show.** *Whether momentum matters beyond the plain pull*: most of the gain is there in season one, before anything has been reckoned. That needs a run with momentum held at nothing. *Losing heart* was seen only as fading; no house's people worked against their own ambition.
-*Only five or six of the twenty ambitions ever moved.* *Borne* and *divided* were not worked out. Four seasons are not a generation.
-
+**What it does not show.** *Whether momentum matters beyond the plain pull*: most of the gain is there in season one, before anything has been reckoned. A run with momentum held at nothing must settle it before the loop is called proven. *Losing heart* was seen only as fading; no house's people worked against their own ambition.
+*Only five or six of the twenty ambitions ever moved*, and Varfell's hardly at all. *Borne* and *divided* were not worked out. Four seasons are not a generation.
 
 ## 7. What could go wrong, and what is left out
 
@@ -130,17 +135,17 @@ allowed to pull. (Of the second kind, one ran four seasons, one three and one tw
 - **Eleven of the twenty house ambitions name nobody and no place** ("constitutional order", "commerce sustained"). No deed can be seen to serve them, so they are temper and not ambition. They need an object, written by hand, or should be left out of the reckoning.
   Without that Hafenmark has one live ambition, the Guilds none.
 - **Hidden pressure.** A person is pulled by what their own house is known to want, which its members know. A house with secret ambitions (the Restoration's is not to be caught) tells its own people only.
-- **Conflicts with rulings: none found.** Two edges to watch. The architecture says a house has no stored figure of its own: this has none. And it bars adding up private convictions: the reckoning adds up deeds.
+- **Conflicts.** None with a ruling of Jordan's was found. One with the architecture, met by the telling in section 3: a person choosing may not read a total worked out over other people, only what they themselves have heard. The other two rules are kept: a house has no stored figure of its own, and what is added up is deeds,
+  not private convictions.
 - **Left out:** a figure for a house's strength, wealth or morale; any act by a house; a house's opinion of a person (its leaders have opinions).
 
 ## For whoever builds it
 
 | change | edited | waits for | does nothing if |
 |---|---|---|---|
-| F | the term WANTS adds for a person's own want (`decision/choose.py::want_term`, on its branch), extended to a house's rows of `goals.yaml`; it replaces the present `aim` lean and duty lean for those rows | WANTS | taking away a house's ambitions still changes about 4% of first acts |
-| G | `queries/clock.py::clock_fold`, one row per ambition in place of the two unread rows of `rosters.yaml: tables.clocks`; `queries/world_q.py::clock_events` also reads the post an act was done through, so a dead man's deeds are not lost; read in `loop/driver.py` beside the endings, before the season turns | F | the figures are the same in a year of war and a year of peace |
-| H | `queries/person_q.py::_split_deeds`: a deed seen to be done by right of a post is also laid at its house. The person must know the post: today the event does not carry it, only the act | C | after two seasons outsiders still feel almost nothing toward any house |
-| I | a list on the house's row, read with change D's | D | nobody of the house ever holds back |
+| F | the term WANTS adds for a person's own want (`decision/choose.py::want_term`, on its branch), extended to a house's rows of `goals.yaml` and reading momentum from the person's own memory; it replaces the present `aim` lean and duty lean for those rows (keep the price of accepting a duel, which shares `duty_term`) | WANTS | taking away a house's ambitions still changes about 4% of first acts |
+| G | one new reading beside `queries/clock.py::clock_fold`, which cannot do it as it stands (no fading, no rank, no object); `queries/world_q.py::clock_events` extended with the post used and the object, so a dead man's deeds are not lost; asked in `loop/driver.py` beside the endings, before the season turns, and told as news. **Leave the two rows of `tables.clocks`**: part 8 of the plan reads the Church's | F | the figures are the same in a year of war and a year of peace |
+| H | `queries/person_q.py::_split_deeds`: a deed seen to be done by right of a post is also laid at its house. The person must know the post: today the act carries it and the event does not. `queries/world_q.py::opinion_of` already works out a person's view of a house from its present people; it must read this, and count each deed once | C | after two seasons outsiders still feel almost nothing toward any house |
 
 **Figures that move within a season today**, and would have to be read as they stood at the last close if the ruling is taken strictly: who belongs, who heads it, what its posts hold, its wars and claims, and what people think of it. These are plain facts and memories; the recommendation is to let them move, and to hold still only
 what this proposal adds: momentum, and so how hard each ambition pulls.
