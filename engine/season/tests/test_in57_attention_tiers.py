@@ -468,9 +468,10 @@ def test_seed_0_season_1_each_person_answers_a_tier_0_or_1_question_first_where_
         # open mandatory on the shipped realm since the provisional content pass (PR #737, H-1688).
         assert mandatory == sorted(mandatory, reverse=True), (pid, list(zip(ids, mandatory)))
         for side in (True, False):
-            group = [t for t, m in zip(tiers, mandatory) if m is side]
+            # WANTS: a person's own want opens their season ahead of the tiers, so its question is left out of the tier order (`test_wants.py` reads that rank).
+            group = [t for t, m, i in zip(tiers, mandatory, ids) if m is side and not i.startswith("q:need:prop_")]
             assert group == sorted(group), (pid, side, list(zip(ids, tiers, mandatory)))      # the tiers order within each side
-        rest = [t for t, m in zip(tiers, mandatory) if not m]
+        rest = [t for t, m, i in zip(tiers, mandatory, ids) if not m and not i.startswith("q:need:prop_")]
         if not any(t <= 1 for t in rest):
             continue
         checked += 1

@@ -174,6 +174,8 @@ def test_a_witnessed_change_does_move_the_candidates():
     # B12c.06 moved `tend` to the `Wounded` class, so it forms on a man believed hurt and not on this officer; after the merge with B49 (its chooser movers) `train` no longer forms on him either, leaving `tie`.
     s = "p_npc_036"
     told = build_realm(0)
+    for w in (base, told):
+        w.fixtures = w.fixtures.sweep("own_wants", ())     # v19 WANTS: so the question about the King is the one `s` answers
     told.persons[s].ledger.append(Claim("c_told_gone", s, KING, "exists:Person", False, 1, "firsthand", 100, "own"))
     before, after = _candidates(base, s), _candidates(told, s)
     on_king = lambda cs: {c[0] for c in cs if c[1] == KING}

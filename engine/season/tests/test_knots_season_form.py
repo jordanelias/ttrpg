@@ -28,7 +28,7 @@ _PARTIAL, _SUCCESS = _BANDS
 def _world(gain: float, degree: str | None = _PARTIAL, tie: bool = True):
     """The tiny world on the `tie_gain` arm `gain`. The hearer holds a live `tie` of `degree` to the first teller (if `tie`) and two told claims on one cell:
     the tied teller's (value 0, when 2) and the plain teller's (value 5, when 3, the NEWER). Both are one hop; `record` has no pair to read (no firsthand claim)."""
-    w = P.tiny_world(DEFAULT_FIXTURES.sweep("tie_gain", gain))
+    w = P.tiny_world(DEFAULT_FIXTURES.sweep("tie_gain", gain).sweep("regard_gain", 0.0))      # a friend is also liked (`own_worth`, ED-IN-0606), which `regard` weighs by its own gain
     if tie:
         w.add_tenure(Tenure("t_tie", HEARER, TIED_TELLER, "tie", since=0, degree=degree))
     p = w.persons[HEARER]

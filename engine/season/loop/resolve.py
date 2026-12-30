@@ -2011,6 +2011,7 @@ def resolve(self, token: Token, acts: list[Act],
         # the case the act store's own header names. Appended once per act, here, rather than at
         # each of the five emission sites: `CLAUDE.md` §8, and five sites is five chances to
         # forget the one that refuses.
+        a = world_q.through_the_pass(w, a)        # ED-IN-0609: a march from beyond the border is stored as the march it is, on the pass it takes
         w.acts.append(a)
         # ⚠⚠ S27.1: *each act sees the world its predecessors left.* A PREDECESSOR CAN REMOVE THE
         # ACTOR: acts are minted for everyone at DELIBERATE, resolved in stratum order at RESOLVE,

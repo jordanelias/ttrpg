@@ -422,7 +422,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
         self._busy[pid] = {day for season, day in days - after.get(pid, set()) - booked if season == w.tick} | sat[pid]
     for r in requests:
         sc, (said, when) = scenes[r.scene], settled[r.scene]
-        sc.asked = Asked(r.asked, said, when, len(r.days), world_q.home_settlement(w, r.asker), tuple(sc.acts) if said == LATER else ())
+        sc.asked = Asked(r.asked, said, when, len(r.days), world_q.gathered(w, world_q.place_of(w, r.asker)), tuple(sc.acts) if said == LATER else ())
         if said == YES:
             sc.day = when[1]
         else:                               # nothing has happened but the asking, which took the day

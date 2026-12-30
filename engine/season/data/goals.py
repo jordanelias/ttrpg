@@ -618,6 +618,62 @@ def _tension_rows(fx) -> tuple:
     return () if fx is None else tuple(fx.get("tension_goals"))
 
 
+@dataclass(frozen=True)
+class Want:
+    """ONE PERSON'S OWN WANT (`npcs.yaml`): `prop` its Proposition's id, `about` the person or rung, `sign` +1 for / -1 against, `after` the
+    id of the want it waits behind (a second want), `met` the seat or rung whose holding by `holder` is the want won, or `None`."""
+    prop: str
+    holder: str
+    about: str
+    sign: int
+    text: str
+    after: Optional[str] = None
+    met: Optional[str] = None
+
+
+_WANT_SIGNS = {"for": 1, "against": -1}
+
+
+def wants_of_rows(rows: dict, id_of) -> list:
+    """EVERY WRITTEN WANT of `{person id: (npcs.yaml row | None, registry row)}`, first then second, in that order. `id_of` turns a `concerns`
+    cell into a world id. A row with no `concerns` or a person with no written sentence holds none; a `stance` off `for`/`against` refuses."""
+    from .cast import beliefs_of, goals_of          # inside: `cast` is lazy (its module docstring)
+
+    def side(cell, pid):
+        sign = _WANT_SIGNS.get(cell.get("stance"))
+        if sign is None:
+            _refuse(Unspecified, pid, f"`stance:` is {cell.get('stance')!r}", "`for` or `against`", "WANTS -- a want is for or against", "npcs.yaml")
+        return sign
+
+    out = []
+    for pid, (row, entry) in rows.items():
+        aims = goals_of(entry) or beliefs_of(entry)
+        if not row or not row.get("concerns") or not aims:
+            continue
+        first = f"prop_{pid[2:]}"
+        out.append(Want(first, pid, id_of(row["concerns"]), side(row, pid), aims[0], None, row.get("met")))
+        second = row.get("second")
+        if second and len(aims) > 1:
+            out.append(Want(f"{first}_2", pid, id_of(second["concerns"]), side(second, pid), aims[1], first))
+    return out
+
+
+def want(prop_id: str, fx) -> Optional["Want"]:
+    """The `Want` of `prop_id` in the world whose `Fixtures` is `fx`, or `None` where the id is no person's own want."""
+    return _by_id(fx.get("own_wants"), "prop").get(prop_id)
+
+
+_INDEXES: dict = {}
+
+
+def _by_id(rows: tuple, key: str) -> dict:
+    """`{row.<key>: row}` of `rows`, built once per tuple: one slot per key, rebuilt when the tuple is another one."""
+    kept = _INDEXES.get(key)
+    if kept is None or kept[0] is not rows:
+        kept = _INDEXES[key] = (rows, {getattr(r, key): r for r in rows})
+    return kept[1]
+
+
 def world_rows(fx=None) -> tuple:
     """B47.08 (H-550): THE GOALS OF THE WORLD WHOSE `Fixtures` IS `fx` -- `goals()` and then the drawn Tension's rows it carries (`Fixtures tension_goals`),
     so `goal_named_seats`, `expected` and `world_q.engaged_poles` read a world's card where they read `goals.yaml`. Exactly `goals()` without `fx` and at
@@ -630,7 +686,7 @@ def goal(goal_id: str, fx=None) -> Optional[Goal]:
     """The goal under `goal_id`: `goals.yaml`'s, else the drawn Tension's of the world whose `Fixtures` is `fx`
     (`Fixtures tension_goals`, B47.08: a reader that holds a World passes `w.fixtures`, a person-side one the `fx` it was handed), else a scenario
     world's (`plant`), or `None`."""
-    found = next((g for g in _rows() if g.id == goal_id), None)
+    found = _by_id(_rows(), "id").get(goal_id)      # asked of every live aim on every deliberation, so not a walk
     if found is None:
         found = next((g for g in _tension_rows(fx) if g.id == goal_id), None)
     return found if found is not None else _SCENARIO_ROWS.get(goal_id)
