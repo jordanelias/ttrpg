@@ -39,6 +39,7 @@ from ..seam.wrappers.mass_battle import provision_input
 from ..state.carriers import Event, Record, Tenure, is_clock_stage, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, Change, Token, death_subjects, seat_faction
 from ..state.ids import H, ROOT, draw_factory
+from .money import money
 from ..trace_log import TRACE
 from engine.substrate import composition
 
@@ -1617,6 +1618,11 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # emissions are not MATTER's output.
     emitted.extend(w._emitted_by_write)
     w._emitted_by_write.clear()
+    # -- THE SEASON'S COIN (v19 MONEY): earnings, the tithe and the house's share, food paid for, armies kept; off what the draw gave.
+    unpaid = money(w, token, sub)
+    emitted.extend(w._emitted_by_write)
+    w._emitted_by_write.clear()
+    emitted.extend(unpaid)
     # -- HUNGER AND DEARTH BEGIN AND END (v17 HARDSHIP/1): read off the larders as this barrier leaves them; logged, not witnessed.
     _hardship_crossings(w)
     TRACE.step("MATTER", "leave")

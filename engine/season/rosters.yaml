@@ -212,7 +212,7 @@ rosters:
       # anchors on THAT PERSON and not on the cover's id (`state/attribution.py::cover_at_logging`); who acted is still the actor's.
       cover:        [terms, as]
       # (Jordan, 2026-10-28: a faction's army is an order-of-battle record, not only
-      # `PersonId[] at weight`): A FACTION'S ARMY. Its seven keys (`commander_post`, 27A-3, then `doctrine` and `footing`, B22.18, last) are `modules/mass_battle/armyrecord.py::KEYS`
+      # `PersonId[] at weight`): A FACTION'S ARMY. Its seven keys (`commander_post`, 27A-3, then `doctrine` and `footing`, B22.18, last; `optional`: `unpaid_read`, v19 MONEY) are `modules/mass_battle/armyrecord.py::KEYS`
       # (`test_mass_battle_army_record.py` pins the two equal); that module owns what each key says and every
       # operation on it, and the four army verbs (`recruit`, `form_unit`, `assign_troops`, `order_unit`) call it
       # through the `mass_battle.army` composition row. MINTED by `create_record` (`kind: army`); CHANGED by the
@@ -298,6 +298,7 @@ rosters:
       case:         [offence, unheard] # v19 COURT NAMED: `unheard`, the sentence saying why no court can hear it, written only then. v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
       petition:     [cause, asks, said]     # v19 PLEA: why a town is hungry and what the paper asks (`asks.yaml` ids); `said`, the wrong the asker holds against a man complained of, as something told
       account:      [to]      # v17 NEWS/3: the person the account concerns, `said.subject` where that is a person and not its writer; `give` then forms to him
+      army:         [unpaid_read]      # v19 MONEY: the log position of the newest unpaid news an army act has taken with it (`world_q._unpaid_gone`)
 
   rung_kinds:
     source: "#353 §10 — the containment ladder. `contain : Rung → Rung`, one parent"
@@ -2068,6 +2069,8 @@ rosters:
       hunger_ended: "hunger.ended"
       dearth_began: "dearth.began"
       dearth_ended: "dearth.ended"
+      # v19 MONEY (`loop/money.py`): an army's units its house did not pay this season.
+      army_unpaid: "army.unpaid"
 
   # B04.04 (U1 §1): the skills, by the `pursuit_axes` precedent -- this row POINTS at the one owner
   # (`references/descriptor_registry.yaml: capabilities`, read through `engine/substrate/descriptors.py::CAPABILITIES`)

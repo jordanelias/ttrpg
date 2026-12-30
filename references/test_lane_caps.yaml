@@ -17,6 +17,11 @@ lanes:
         added: 1
         behaviour: >-
           a duke hands a town's lord seat to a deputy and takes it back; a dead duke's own seat goes with the duchy claim
+      - batch: v19 MONEY (2026-12-30)
+        added: 5
+        behaviour: >-
+          what a town earns and who gets it, the tithe, who keeps a sworn army, unpaid units leaving and the news reaching their commander; over a real season coin changes only by earnings less keep paid
+        caller: engine/season/tests/test_money.py
       - batch: v19 small offices (2026-12-30)
         added: 2
         behaviour: >-

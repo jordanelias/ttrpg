@@ -34,7 +34,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.rosters import AMENDS_KEY, BESIEGED_KINDS, BEYOND_BORDER, JOURNEY_VERBS
+from ..data.rosters import AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
@@ -4674,6 +4674,8 @@ def army_commander(w: World, faction: Optional[str], side) -> tuple:
 
 
 DISCHARGED_STEM = "army:discharged"   # B22.26: the men a disbanded unit's Partial sent home, a count on the disband's Event (`DESERTED_STEM`'s kind: a named predicate, no member of `observation_terms`)
+UNPAID_STEM = "army:unpaid:"      # v19 MONEY: the predicate of an unpaid unit (`<stem><unit>`, value the seasons running)
+UNASSIGNED = "unassigned"         # v19 MONEY: the name the trained men no unit holds are counted under
 DESERTED_STEM = "army:deserted:"      # B22.05: the named predicate of the strike (`<stem><unit>`, value the count), `BROKE_STEM`'s precedent: not a member of `observation_terms`, which is `epistemic.Seen`'s field list
 
 
@@ -4694,7 +4696,37 @@ def army_read(w: World, rec) -> tuple:
     as terms of the obstacle."""
     TRACE.query("army_read", "resolver")
     record, deserted = _absent_read(w, rec)
-    return _dispersed(w, rec, record), deserted
+    return _unpaid_gone(w, rec, _dispersed(w, rec, record)), deserted
+
+
+def unpaid_seasons(w: World, rid: str, tick: int) -> dict:
+    """v19 MONEY: `{unit: seasons running it had gone unpaid}` of the army `rid` as the season `tick` named them (`loop/money.py`'s `army.unpaid`); `{}` where all were paid."""
+    return {o.predicate[len(UNPAID_STEM):]: o.value for _i, e in w.log.of_kinds((ARMY_UNPAID,)) if e.emitted_at == tick
+            for o in e.observed if o.subject == rid and o.predicate.startswith(UNPAID_STEM)}
+
+
+def without_units(record: dict, names) -> dict:
+    """v19 MONEY: `record` with the units `names` gone and their men home; `UNASSIGNED` is the trained men no unit holds."""
+    armyrecord = _module_of_role(ARMY_ORDER)
+    for name in names:
+        if name == UNASSIGNED:
+            for cohort, kind, count in tuple(record["trained"]):
+                record = armyrecord.discharge(record, cohort, kind, count)
+        elif any(sf["name"] == name for sf in record["units"]):
+            record = armyrecord.disband(record, name, Fraction(0))
+    return record
+
+
+def _unpaid_gone(w: World, rec, record: dict) -> dict:
+    """v19 MONEY: `record` without the units unpaid `unpaid_seasons_to_leave` seasons running, their men gone home (`army_read`'s third half: computed when read, the Record written only by
+    a person's act). `unpaid_read` is the log position of the newest Event already taken: an act writes it with the Record, so a unit made later under the same name is not taken again."""
+    done, leave = record.get("unpaid_read", -1), w.fixtures.get("unpaid_seasons_to_leave")
+    for i, e in w.log.of_kinds((ARMY_UNPAID,)):
+        gone = [o.predicate[len(UNPAID_STEM):] for o in e.observed
+                if i > done and o.subject == rec.id and o.predicate.startswith(UNPAID_STEM) and o.value >= leave]
+        if gone:
+            record = {**without_units(record, gone), "unpaid_read": i}
+    return record
 
 
 def _absent_read(w: World, rec) -> tuple:

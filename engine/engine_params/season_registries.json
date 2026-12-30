@@ -5535,6 +5535,9 @@
             ],
             "account": [
               "to"
+            ],
+            "army": [
+              "unpaid_read"
             ]
           }
         },
@@ -6695,7 +6698,8 @@
             "hunger_began": "hunger.began",
             "hunger_ended": "hunger.ended",
             "dearth_began": "dearth.began",
-            "dearth_ended": "dearth.ended"
+            "dearth_ended": "dearth.ended",
+            "army_unpaid": "army.unpaid"
           }
         },
         "capabilities": {
@@ -19936,7 +19940,7 @@
           "class": "MATTER/ACTS",
           "social": "false",
           "by": "DR-1",
-          "emits": "`stores.changed`"
+          "emits": "`stores.changed` \u00b7 `purse.changed`"
         },
         {
           "kind": "Rung",
