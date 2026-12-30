@@ -9904,6 +9904,7 @@ rows:
     site:      "Fixtures coin_per_mille_eaten"
     sweep:     ['0 (the control: no town earns)', '667', '1000 (SHIPPED)', '3000']
     unblocks:  "a house that cannot keep its soldiers"
+    source:    "coordinator ruling on v19 MONEY, 2026-12-29"
     cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
   - id:        H-2392
     tier:      1
@@ -9915,6 +9916,7 @@ rows:
     site:      "Fixtures keep_per_hundred"
     sweep:     ['0 (the control: no keep)', '1 (SHIPPED)', '2']
     unblocks:  "a house that cannot keep its soldiers"
+    source:    "coordinator ruling on v19 MONEY, 2026-12-29"
     cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
   - id:        H-2393
     tier:      1
@@ -9926,6 +9928,7 @@ rows:
     site:      "Fixtures opening_keep_seasons"
     sweep:     ['0 (the control)', '2 (SHIPPED)', '4']
     unblocks:  "a house that cannot keep its soldiers"
+    source:    "coordinator ruling on v19 MONEY, 2026-12-29"
     cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
   - id:        H-2394
     tier:      1
@@ -9937,6 +9940,7 @@ rows:
     site:      "Fixtures tithe_per_mille"
     sweep:     ['0 (the control)', '50', '100 (SHIPPED)']
     unblocks:  "a house that cannot keep its soldiers"
+    source:    "coordinator ruling on v19 MONEY, 2026-12-29"
     cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
   - id:        H-2395
     tier:      1
@@ -9948,6 +9952,7 @@ rows:
     site:      "Fixtures lord_share_per_mille"
     sweep:     ['0 (the control)', '250', '500 (SHIPPED)']
     unblocks:  "a house that cannot keep its soldiers"
+    source:    "coordinator ruling on v19 MONEY, 2026-12-29"
     cite:      "coordinator's MONEY ruling; `engine/season/tests/test_money.py`"
   - id:        H-2371
     tier:      1
