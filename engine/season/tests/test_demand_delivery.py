@@ -64,6 +64,7 @@ from ..harness import probes as P
 from ..harness import scarce as S
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..loop.effects_shared import _scaled
+from ..loop.matter import _need
 from ..seam.contest import Resolution
 from ..queries import world_q
 from ..state.carriers import Act, Claim, Person, Question, Rung, Tenure, View
@@ -197,6 +198,7 @@ def test_19d_a_larder_that_was_never_stocked_reports_its_first_dearth_once_and_i
     w.tick += 1
     _, again = _matter(w)
     assert _shortfalls(again) == [] and w._subsistence_shortfall[S.POPULACE] == _want(S.COHORT_WEIGHT, X1)
+    assert any(o.subject == S.HUNGRY and o.predicate == "need:grain" for e in again for o in e.observed)      # its empty store is heard again, though the dearth is not
 
 
 @pytest.mark.parametrize("build,seasons", [(P.tiny_world, 3), (lambda: HL.build_world(0), 3)])
@@ -634,6 +636,37 @@ def test_a_refused_requisition_leaves_a_claim_of_the_refusal():
         if kinds == ["requisition.taken"]:
             break
     assert kinds == ["requisition.taken"] and claims == []
+
+
+def test_the_nearest_store_that_can_levy_answers_a_hunger_first():
+    """game-state. Workplan v19 SUPPLY: the realm is asked nothing for a town whose territory's seat can levy the food from another town, and is asked once that seat stands empty."""
+    w = S.governed()
+    w.rungs[S.MARCH].stores, w.rungs[S.HUNGRY].stores = {}, {}
+    w.rungs[S.GRANARY].stores = {"grain": 10 * _want(S.COHORT_WEIGHT, w.fixtures)["grain"]}
+    assert _need(w, "r_realm", "grain") == 0
+    for t in w.tenures:
+        if t.kind == "hold" and t.object == S.REEVE_SEAT:
+            t.until = w.tick
+    assert _need(w, "r_realm", "grain") > 0
+
+
+@pytest.mark.usefixtures("consent_waived")
+def test_a_levy_takes_no_more_than_its_store_is_still_short_of(monkeypatch):
+    """game-state. Workplan v19 SUPPLY: an officer reads the store he feeds before taking; what another has levied since he heard is not levied again."""
+    from .test_u7_remit import _fold, _kinds, _larder_world, _requisition
+    from ..loop import effects_governance
+
+    for short, kinds in ((3, ["requisition.taken"]), (0, ["requisition.refused"])):
+        for n in range(40):
+            w, d = _larder_world()
+            seat = w.offices[_requisition("k", subject="S", amount=5).via].rung
+            w.rungs[seat].stores = {"grain": 7}
+            monkeypatch.setattr(effects_governance, "_need", lambda w_, rid, kind: 7 + short)
+            out = _fold(w, d, _requisition(f"rq{n}", subject="S", amount=5))
+            if _kinds(out) == kinds:
+                break
+        assert _kinds(out) == kinds
+        assert w.rungs[seat].stores["grain"] == 7 + short
 
 
 @pytest.mark.usefixtures("consent_waived")

@@ -10,9 +10,10 @@ lanes:
     base: 3848
     warrants:
       - batch: workplan v19 SUPPLY, a levy asks for the want (2026-12-28)
-        added: 1
+        added: 3
         behaviour: >-
           A levy's taking tells its officer what the treasury now holds, so he wants that much less.
+          The nearest store that can levy answers a hunger first; a levy takes no more than its store is still short of.
       - batch: workplan v19 SITES
         added: 11
         behaviour: >-
