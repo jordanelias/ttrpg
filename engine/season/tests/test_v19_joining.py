@@ -194,3 +194,19 @@ def test_a_post_empty_a_season_is_kept_by_a_stand_in_who_gives_way():
     w.step = Step.CENSUS
     d.census(mint_token(w, WriteClass.MATTER))
     assert standing not in w.persons
+
+
+def test_a_head_counts_their_own_house_when_asked_to_leave_it():
+    """A head pays for their house though sworn elsewhere since, and pays the oath, not the posts, for taking up a cause."""
+    w = build_realm(0)
+    SeasonDriver(w)
+    duke = world_q.hold_force(w, "off_duke_varfell").subject
+    p = w.persons[duke]
+    cost = lambda to: leaving_term(p, SimpleNamespace(verb="commit", subject=to), w.fixtures, {})
+    cause, house = cost("fac_church_of_solmund"), cost("fac_valorsmark")
+    assert house < cause < 0, (cause, house)
+    for t in p.tenures:
+        if t.kind == "commit" and t.object == "fac_varfell":
+            t.until = w.tick
+    w.discard_caches()
+    assert cost("fac_valorsmark") == house, "a head no longer sworn to their house paid nothing to leave it"

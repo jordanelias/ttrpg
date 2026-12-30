@@ -541,24 +541,25 @@ def _holds_a_post(p: Person, who: str, besides: str, memo: Optional[dict]) -> bo
 def leaving_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict) -> float:
     """v19 JOINING: WHAT `p` HOLDS AGAINST AN OFFER, at `rosters.yaml: theirs_worth` and on stance's ladder (`stance_scalers`): on a `commit` to another house than the one they are sworn to, and on a
     `release` of it, minus the oath (nothing where they think ill of the head) and each post of that house they would lay down, plus kin they know to be in the other. `0.0` for everybody sworn to
-    no house, for a house the two may both hold (`factions_compatible`) and for a head taking up a cause in their seat. Own tenures and ledger only (AX-2)."""
+    no house and for a house the two may both hold (`factions_compatible`). A head's own house counts whether or not they are sworn to it; a head taking up a cause gives up the oath alone. Own tenures and ledger only (AX-2)."""
     to = c.subject
     if c.verb not in ("commit", "release") or not to or not is_faction_proposition(to) or memo.get(_ANSWERING):
         return 0.0
     sworn = [t.object for t in p.tenures if t.kind == "commit" and t.live and is_faction_proposition(t.object)]
+    seats = {t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in SEAT_ROW_BY_ID}
+    headed = [faction_prop_id(f) for f, seat in HEAD_SEAT.items() if f not in CAUSE_FACTIONS and seat in seats]     # their own house, sworn to it now or not
     if c.verb == "release":
         left = [to] if to in sworn else []
     else:
-        left = [] if to in sworn else [h for h in sworn if not factions_compatible(FACTION_BY_PROP[h], FACTION_BY_PROP[to])]
+        left = [] if to in sworn else [h for h in dict.fromkeys((*sworn, *headed)) if h != to and not factions_compatible(FACTION_BY_PROP[h], FACTION_BY_PROP[to])]
     steps = 0.0
-    seats = {t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in SEAT_ROW_BY_ID}
     for house in left:
         name = FACTION_BY_PROP[house]
         head = HEAD_SEAT.get(name)
-        if head in seats and name not in CAUSE_FACTIONS and c.verb == "commit" and FACTION_BY_PROP[to] in CAUSE_FACTIONS:
-            continue
         if not any(h != p.id and regard(p, h, fx) < 0 for h in holders_named(p.ledger, head) if head):
             steps -= THEIRS_WORTH["sworn_lord"]
+        if house in headed and c.verb == "commit" and FACTION_BY_PROP[to] in CAUSE_FACTIONS:
+            continue                                  # a head taking up a cause gives up the oath and keeps the posts
         steps -= THEIRS_WORTH["post"] * len(seats & set(SEATS_OF_FACTION.get(name, ())))
     if left and c.verb == "commit" and any(house_named(p.ledger, t.object) == to for t in p.tenures if t.kind == "kin" and t.live):
         steps += THEIRS_WORTH["kin"]
