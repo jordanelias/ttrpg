@@ -9563,6 +9563,31 @@ def _fabric_news_of(w: World, p: Person) -> dict:
     return {sid: kind for sid, (_key, kind) in newest.items()}
 
 
+#: WHAT A HOLDER IS TOLD OF A WORN SITE: a `fabric_news.lowers` kind, so `worn_known` and `fabric_known` read it. Its value is the condition it was left at.
+SITE_WORN_PREDICATE = "condition.worn"
+
+
+def site_step_passed(w: World, site: Site, before: int, after: int) -> bool:
+    """DID A PRODUCING SITE WEAR DOWN PAST A STEP OF ITS LADDER: the steps stand every `Fixtures site_news_step` (H-2386) of condition; 0 tells nobody."""
+    step = w.fixtures.get("site_news_step")
+    return bool(step) and bool(SITE_YIELD.get(site.kind)) and -(-after // step) < -(-before // step)
+
+
+def worn_news(w: World, rows) -> tuple:
+    """WHO IS TOLD OF WHICH WORN SITE: of `rows` `(site id, condition, tag)`, `((person, site id, condition, tag), ...)`, sorted. A site's news goes to the person who holds it, if any, and to the holder
+    of its town or land (`governing_hold`), and to nobody else; each of them gets ONE per town, naming its worst site (lowest condition, then id)."""
+    worst: dict = {}
+    for sid, condition, tag in rows:
+        rung = w.sites[sid].rung
+        town = settlement_at(w, rung) or rung
+        for t in (hold_force(w, sid), governing_hold(w, rung)):
+            if t is not None and t.subject in w.persons:
+                key, row = (t.subject, town), (condition, sid, tag)
+                if key not in worst or row[:2] < worst[key][:2]:
+                    worst[key] = row
+    return tuple(sorted((pid, sid, condition, tag) for (pid, _town), (condition, sid, tag) in worst.items()))
+
+
 def worn_known(w: World, p: Person) -> frozenset:
     """v19 FIELDS: THE RUNGS WHERE `p` KNOWS A BUILT THING THAT PRODUCES (a kind with a `site_yield` cell) WAS LEFT WORSE, by his own newest news of it. It reads no condition."""
     return frozenset(w.sites[sid].rung for sid, kind in _fabric_news_of(w, p).items() if kind in FABRIC_NEWS["lowers"] and SITE_YIELD.get(w.sites[sid].kind))

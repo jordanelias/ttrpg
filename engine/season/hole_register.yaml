@@ -9932,6 +9932,19 @@ rows:
     cite:      "`engine/season/tests/test_v19_duels.py` runs the shipped value. Corpus check R5 (`harness/corpus_run.py`) halts a case that reads a setting no `site:` names."
     source:    "workplan v19, DUELS"
 
+  - id:        H-2386
+    tier:      1
+    hole:      "HOW FAR A PRODUCING SITE WEARS BEFORE ITS HOLDERS ARE TOLD. A holder hears of the state of what they hold; no ladder of a producing kind reports a card's fifth (`field` has no `band_floors` cell, and a harbour's top floor is the fifth itself)."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.site_news_step` the one home"
+    grade:     "assumption"
+    default:   "200 -- SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: 0]: the fifth a harbour card takes, so one such blow is one piece of news"
+    site:      "Fixtures site_news_step, read by `queries/world_q.py::site_step_passed` (MATTER's two wear writes) and `boot/realm.py::seed_worn_sites` (0 seeds nothing)"
+    sweep:     [0, 100, 200]
+    unblocks:  "a `mend` order: `worn_known` of a seat's holder"
+    cite:      "`engine/season/tests/test_vm_mat_a_mending.py` runs the shipped value. No sweep run."
+    source:    "workplan v19, ORDERS"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

@@ -947,13 +947,20 @@ def witness(self, token: Token, events: list[Event]) -> int:
     reported: dict = {}
     if obs_mode != "none" and SEAT_CHANNEL in live_channels(mode):
         admitted = {(pid, e.id) for pid, e, _ch in fan}
+        worn: list = []      # a worn site's read goes to its holders alone, one a town a holder over the whole barrier
         for e in events:
             if not e.observed or actor_of(w, e) is not None:
                 continue
             for o in e.observed:
+                if o.subject in w.sites:
+                    worn.append((o.subject, o.value, e.id))
+                    continue
                 for pid in world_q.governors_of(w, o.subject) + world_q.cohorts_told_of(w, o):    # B11F1.10: a stocked settlement's report also reaches the sibling settlements' cohorts
                     if (pid, e.id) not in admitted:
                         reported.setdefault((pid, e.id), set()).add(o.subject)
+        for pid, sid, _condition, eid in world_q.worn_news(w, worn):
+            if (pid, eid) not in admitted:
+                reported.setdefault((pid, eid), set()).add(sid)
         by_id = {e.id: e for e in events}
         fan = fan + [(pid, by_id[eid], SEAT_CHANNEL) for pid, eid in sorted(reported)]
         # B11F1.11 (v14 D-20 (4), c_famine BS-7): AN ACTORLESS COHORT DEATH IS KNOWN TO THE SEATS OVER WHERE IT HAPPENED (an individual's is not: it reaches those there, H-206). Not a read, so no `reported` entry (`only` None): the governor holds the Event's own claims, `person.died` and `exists:Person 0`.

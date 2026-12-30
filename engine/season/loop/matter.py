@@ -741,6 +741,11 @@ def _card_store_share(w: "World", token: Token, place: str, args: dict, cause: s
     return []
 
 
+def _site_news(w: "World", site, before: int, after: int) -> tuple:
+    """What a wear write reads for the site's holders (`world_q.worn_news` says who), on the road a drained larder's shortfall takes: `()` unless it passed a step."""
+    return (Observation(site.id, world_q.SITE_WORN_PREDICATE, after),) if world_q.site_step_passed(w, site, before, after) else ()
+
+
 def _card_site_share(w: "World", token: Token, place: str, args: dict, cause: str) -> list:
     """The first standing Site of that kind at or beneath the place loses that share of its condition, rounded up (v19 FIELDS, decision B1: a fifth)."""
     floors = w.fixtures.get("band_floors")[args["site"]]
@@ -751,7 +756,7 @@ def _card_site_share(w: "World", token: Token, place: str, args: dict, cause: st
         after = before * (PER_MILLE - args["per_mille"]) // PER_MILLE
         mark = len(w._emitted_by_write)
         w.write("condition", token, lambda s=s, after=after: setattr(s, "condition", after), record_kind="Site", fieldname="condition",
-                driver="Event", emits="condition.worn", subject=s.id, causes=[cause])
+                driver="Event", emits="condition.worn", subject=s.id, causes=[cause], observed=_site_news(w, s, before, after))
         worn = w._emitted_by_write[mark] if len(w._emitted_by_write) > mark else None
         return _crossings(w, s.id, floors, before, s.condition, worn.id if worn else None)
     return []
@@ -1514,7 +1519,8 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 lambda s=s, wear=wear: setattr(s, "condition", max(0, s.condition - wear)),
                 record_kind="Site", fieldname="condition", driver="Event",
                 emits="condition.worn", subject=s.id,
-                causes=[prior_wear] if prior_wear else [ROOT])
+                causes=[prior_wear] if prior_wear else [ROOT],
+                observed=_site_news(w, s, before, max(0, before - wear)))
         # ⚠ THE TAIL SINCE THIS WRITE, NOT THE WHOLE BUFFER: clearing it before each site would throw
         # away every earlier emission of the barrier, and the barrier's emissions are what MATTER
         # must return so they can be witnessed. Marking the position keeps both.

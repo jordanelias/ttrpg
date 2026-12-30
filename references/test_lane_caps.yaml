@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3848
     warrants:
+      - batch: v19 ORDERS, a holder hears of what he holds (2026-12-30)
+        added: 1
+        behaviour: >-
+          the holder of a harbour's land learns a storm wore it though he is elsewhere, and nobody else absent does
       - batch: v19 ORDERS (2026-12-29)
         added: 5
         behaviour: >-

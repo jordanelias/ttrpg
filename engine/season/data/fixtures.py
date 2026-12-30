@@ -929,6 +929,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `lattice_coupling: 0`, which reads no row]
     # [JUSTIFIED: engine/season/hole_register.yaml H-533 -- `site: Fixtures rupture_band`, graded `assumption`; the source names the row for a kind with no floor and gives its value, no document derives it, so it is injected and swept]
     rupture_band=100,                  # `H-533`, swept 50 / 100 (SHIPPED) / 200
+    # v19: A HOLDER HEARS OF HIS WORN SITES: the steps of a producing Site's ladder stand every this much condition (a kind's `band_floors` cell is `{}` for a field, and a card's fifth passes
+    # no floor of a harbour's). 0 is the control: nobody is told, at the build or after.
+    # [ASSUMPTION; medium; Jordan to correct; revert: 0]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2386 -- `site: Fixtures site_news_step`, graded `assumption`; no document sets it, so it is injected and swept 0 / 100 / 200]
+    site_news_step=200,                # `H-2386`, swept 0 / 100 / 200 (SHIPPED)
     # B12a.64: THE OBSTACLE'S BASE, what holds a strained Site before any sound fabric beside it is counted (each Site of its own territory standing in its top band adds one).
     # The pool and the base were sized on the whole-dice sampler: re-read at the joint calibration of A-5/A-6 before the weight leaves 0.
     # [ASSUMPTION; medium; Jordan to correct; revert: `lattice_coupling: 0`, which reads no row]
