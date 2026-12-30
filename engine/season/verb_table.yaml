@@ -76,12 +76,13 @@
 # THE AT-A-PLACE DAYS ARE [ASSUMPTION; Jordan to correct]: found, build, restore, surveil and research are inside the ruled model's ten to thirty;
 # destroy_record, sabotage, examine, thread_read and work are 1, outside it. Read first by the season in days (M.C).
 # =============================================================================================
+# v19 FREE WORDS (ED-SC-0104): `scene: true` -- doing it costs one of the five: force, a plot, pressing for a confession (calling a court costs one by `calls`, not by this mark). Any other meeting is a small one, counted apart.
 reach:
   covenant:         {how: either, days: 3, small: false}
   challenge:        {how: person, days: 1, small: true}
   tend:             {how: person, days: 1, small: false}
   interview:        {how: person, days: 1, small: true}
-  interrogate:      {how: person, days: 1, small: false}
+  interrogate:      {how: person, days: 1, small: false, scene: true}
   tie:              {how: person, days: 1, small: false}
   knot:             {how: person, days: 1, small: false}
   train:            {how: person, days: 1, small: true}
@@ -95,7 +96,7 @@ reach:
   oblige:           {how: either, days: 1, small: false}
   release:          {how: either, days: 1, small: false}
   retain:           {how: either, days: 1, small: false}
-  conspire:         {how: either, days: 1, small: false}
+  conspire:         {how: either, days: 1, small: false, scene: true}
   tell:             {how: either, days: 1, small: true}
   utter:            {how: either, days: 1, small: true}
   convene:          {how: writing, days: 0, small: false}
@@ -118,15 +119,15 @@ reach:
   discharge_troops: {how: writing, days: 0, small: false}
   order_unit:       {how: rule, days: 0, small: false}
   transfer:         {how: writing, days: 0, small: false}  # written only through an office: from one's own store it spends no written piece
-  arrest:           {how: force, days: 1, small: false}
-  fight:            {how: force, days: 1, small: false}
-  capture:          {how: force, days: 1, small: false}
-  accept:           {how: force, days: 1, small: false}
-  march:            {how: force, days: 3, small: false}
-  raze:             {how: force, days: 1, small: false}
-  riot:             {how: force, days: 1, small: false}
-  seize:            {how: force, days: 1, small: false}
-  seize_place:      {how: force, days: 1, small: false}
+  arrest:           {how: force, days: 1, small: false, scene: true}
+  fight:            {how: force, days: 1, small: false, scene: true}
+  capture:          {how: force, days: 1, small: false, scene: true}
+  accept:           {how: force, days: 1, small: false, scene: true}
+  march:            {how: force, days: 3, small: false, scene: true}
+  raze:             {how: force, days: 1, small: false, scene: true}
+  riot:             {how: force, days: 1, small: false, scene: true}
+  seize:            {how: force, days: 1, small: false, scene: true}
+  seize_place:      {how: force, days: 1, small: false, scene: true}
   carry:            {how: journey, days: road, small: false}
   migrate:          {how: journey, days: road, small: false}
   move:             {how: journey, days: road, small: false}
@@ -852,7 +853,7 @@ verbs:
           of:        from
           relation:  keeps
           conjunct:  keeps
-    requires_typed_note: "v9 IN-33 (H-58), RESTORED at v10 REM-2B, TYPES W3's OWN CELL — *both sides' stores cover their side of the exchange*: §F.24a form 2 TWICE, one clause per side. Side one is `transfer`'s cell verbatim, `stores(from, kind) >= amount`: the actor gives `amount` of `kind` from where he stands. Side two is `stores(to, return_kind) >= return_amount`: the other side gives back `return_amount` of `return_kind`. It could not be written before IN-33 because `rosters.yaml: requires_operands` had no names for the second side -- inside the eight, one `kind` and one `amount` would bind BOTH sides, a like-for-like swap that moves nothing. IN-33 coined `return_kind` / `return_amount` (*in return*: what comes back). B12c.14 NAMES THE TWO CONJUNCTS (`stores`, `return_stores`) because the row keys its refusals now that it is drawn. Operands, person-side (`decision/options.py::_derive_operand`): `from`, `amount`, `to` exactly as `transfer`'s (`to` is the question's referent, the other larder); `kind` and `return_kind` are read off his own `stores:` claims about `from` and `to` (`stock_sourced`, `_stock_kinds`: he offers what his place has most of and asks for what it has least of that the other holds), the fixtures `default_store_kind` and `default_return_kind` where he holds no such claim; `return_amount` is `default_transfer_amount` -- DECISION [ASSUMPTION; medium; Jordan to correct] at `hole_register.yaml` H-58, REVERT there."
+    requires_typed_note: "v9 IN-33 (H-58), RESTORED at v10 REM-2B, TYPES W3's OWN CELL — *both sides' stores cover their side of the exchange*: §F.24a form 2 TWICE, one clause per side. Side one is `transfer`'s cell verbatim, `stores(from, kind) >= amount`: the actor gives `amount` of `kind` from where he stands. Side two is `stores(to, return_kind) >= return_amount`: the other side gives back `return_amount` of `return_kind`. It could not be written before IN-33 because `rosters.yaml: requires_operands` had no names for the second side -- inside the eight, one `kind` and one `amount` would bind BOTH sides, a like-for-like swap that moves nothing. IN-33 coined `return_kind` / `return_amount` (*in return*: what comes back). B12c.14 NAMES THE TWO CONJUNCTS (`stores`, `return_stores`) because the row keys its refusals now that it is drawn. Operands, person-side (`decision/options.py::_derive_operand`): `from` is the actor's own store (`_giving_store`), and he holds a positive claim of it; `to` is the question's referent; `kind`, `return_kind`, `amount` and `return_amount` are v19 TRADE's reason (`_trade`): he asks for a kind his store is known short of and theirs holds past its need, gives one his holds past its need, the least of the two the amount; no reason, no Candidate. [ASSUMPTION; medium; Jordan to correct.]"
     counterparty: to
     counterparty_note: "v17 REFUSE/4: THE OPERAND IS THE PLACE, AND THE MAN OPPOSITE IS ITS KEEPER (`contests_note`). The other side's store is `to`, the question's referent rung -- and the `stores` stem reads a rung (`queries/world_q.py::WorldReader.read`), so a known PERSON (`give`'s and `tell`'s fan) has no store to cover a side. A rung trading with itself is declined at formation by `distinct: [from, to]`, and refused by the gate's no-op receipt (`loop/effects_economy.py::_eff_exchange`) for a hand-built act."
     writes:
@@ -1558,9 +1559,9 @@ verbs:
       Overwhelming: ["challenge.issued", "challenge.declined"]
       Success:      ["challenge.issued", "challenge.declined"]
       Partial:      ["challenge.issued", "challenge.declined"]
-      Failure:      ["challenge.failed"]
+      Failure:      ["challenge.failed", "challenge.issued"]
     emits_note: "B28.06 (S1-D §3; C3-C7, D-48's precedent): `challenge.declined` IS NO EVENT OF THE FOLD -- `_eff_challenge` earns its band's first kind alone (`challenge.issued`, or `challenge.failed` at Failure; the mint's `earns`, `petition.ignored`'s shape). It is READ at WITNESS off a `term.matured` Event of the challenge's Record (`loop/witness.py`): where it was served on the challenged at least `Fixtures.challenge_answer_ticks` ago and he has not accepted it (`queries/world_q.py::challenge_declined_by`), every holder of a claim of the challenge takes `(the challenged, challenge.declined, True)`, its confidence scaled by the challenge's `force` (the band's ladder ordinal over the top band's). Declared here so the kind is a deed of this row (`data/verbs.py::DEED_KINDS`, `KIND_VERB`), judged at its `deed:` cells."
-    draw_note:   "B28.06 (S1-D §3; A-81): Failure's `challenge.failed` is the call-out LAUGHED OFF (S1-D's reason); WAR/1: it still stands and mints its Record, deposited to those present as any Event, and judged against the challenger at its own `deed:challenge.failed` cells. [ASSUMPTION: the kind -- S1-D names `challenge.refused`; that kind is this row's refusal (`emits_on_refusal`), and a refusal kind is no deed (`person_q.is_deed`), so its `deed:` cell would be read by nothing; the lost draw takes `forgive`'s `<verb>.failed` (B28.05). revert: `challenge.refused` here and no cell.]"
+    draw_note:   "B28.06 (S1-D §3; A-81): Failure's `challenge.failed` is the call-out LAUGHED OFF (S1-D's reason). v19 DUELS: only for a reason the room can name (`_laughed_off`); else a Failure lands as `challenge.issued` at `force: Partial`. A laughed-off one cannot be accepted, and still mints its Record, deposited to those present as any Event, and judged against the challenger at its own `deed:challenge.failed` cells. [ASSUMPTION: the kind -- S1-D names `challenge.refused`; that kind is this row's refusal (`emits_on_refusal`), and a refusal kind is no deed (`person_q.is_deed`), so its `deed:` cell would be read by nothing; the lost draw takes `forgive`'s `<verb>.failed` (B28.05). revert: `challenge.refused` here and no cell.]"
     emits_on_refusal: ["challenge.refused"]
     refusal_note: "FLAT: one kind for every failable clause (B28.06: still flat -- the cell's conjuncts are unnamed, and a contested row may key one kind; B08.02's `sequence` is a keyed row's clause). Refusal conditions: the challenged is no living person, or is not where the challenger is (the cell's two conjuncts), or -- for a hand-built act only, a computed one never being formed -- he is the challenger (the fold's `counterparty` clause), or the mint moved nothing (the write clause, v10 PC-10b)."
     grade:       "assumption"
@@ -1632,8 +1633,8 @@ verbs:
       Untouched:    []
     emits:
       Declared:    ["accept.declared"]
-      Felled:      ["person.died", "tenure.closed", "body.changed", "capability.raised"]
-      Wounded:     ["body.changed", "duel.yielded", "capability.raised"]
+      Felled:      ["person.died", "tenure.closed", "body.changed", "duel.fought", "capability.raised"]
+      Wounded:     ["body.changed", "duel.yielded", "duel.fought", "capability.raised"]
       Untouched:   ["contest.undecided"]
     emits_on_refusal: ["accept.refused"]
     grade:       "assumption"
