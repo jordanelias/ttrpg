@@ -9360,23 +9360,37 @@ def _owed(w: World, p: Person):
                 yield rid, clause, target
 
 
-def breaches(w: World, p: Person) -> tuple:
-    """THE OTHER PARTY OF EACH INSTRUMENT `p` READS AS BROKEN (COL_A edit 5), sorted: for each instrument in force that he is party to -- its maker, or a person its
-    `to` names -- and whose content claim his own ledger holds, where `person_q.kept` over that claim's content is below 0, the parties on the other side.
-    The judgement is his own ledger's alone (`kept`); the world supplies only who made it and when. A bystander, whatever he has heard, is party to nothing.
-    The conferred seat COL_A also names is not stamped: no form here confers one (`instruments.yaml`'s header)."""
-    out = set()
-    for rid in _instruments_known(w, p):
-        rec = w.records[rid]
+DESTROYED_PAPER = "record.destroyed"      # `destroy_record`'s own Event kind, the claim it leaves about the paper and its doer
+
+
+def _broken(w: World, p: Person):
+    """`(instrument, content, the other side)` for each instrument `p` is party to -- its maker, or a person its `to` names -- and reads as broken from his own ledger's content claim: in force with
+    `person_q.kept` below 0 over it, or (v19 STRAWS) its paper gone and him holding word that its maker destroyed it while its term ran. The judgement is his ledger's alone; the world supplies only who made it, when, and whether it stands."""
+    lost = {c.subject for c in p.ledger if content_kind(c) == FORM_KIND and c.subject not in w.records}
+    for rid in (*_instruments_known(w, p), *sorted(lost)):
         content = next((content_said(c) for c in reversed(p.ledger) if c.subject == rid and content_kind(c) == FORM_KIND), None)
         maker = issuer_of(w, rid)
-        if content is None or not in_force(w, rec):
+        if content is None or not (_burnt_by(w, p, rid, content, maker) if rid in lost else in_force(w, w.records[rid])):
             continue
         sides = instrument_parties(content, maker)
         others = sides["grantee"] if p.id in sides["grantor"] else sides["grantor"] if p.id in sides["grantee"] else ()
-        if others and kept(p, content, maker, made_at(w, rid), w.tick) < 0:
-            out.update(o for o in others if o != p.id and o in w.persons)
-    return tuple(sorted(out))
+        if others and (rid in lost or kept(p, content, maker, made_at(w, rid), w.tick) < 0):
+            yield rid, content, others
+
+
+def _burnt_by(w: World, p: Person, rid: str, content, maker) -> bool:
+    """v19 STRAWS: HAS `p` HEARD THAT `maker` DESTROYED THE PAPER `rid` WHILE ITS TERM RAN: a claim of theirs that it was destroyed, of the same day as a destroying of the maker's they also hold. A paper destroyed by another hand is nobody taking anything back."""
+    form, made = INSTRUMENTS.get(content.get(FORM_KEY)) if isinstance(content, dict) else None, made_at(w, rid)
+    if form is None or made is None or maker is None:
+        return False
+    his = {(c.when, c.lap) for c in attributed_deeds(p.ledger, maker) if c.predicate == DESTROYED_PAPER}
+    return any(c.subject == rid and c.predicate == DESTROYED_PAPER and (c.when, c.lap) in his and (form.term is None or c.when < made + form.term) for c in p.ledger)
+
+
+def breaches(w: World, p: Person) -> tuple:
+    """THE OTHER PARTY OF EACH INSTRUMENT `p` READS AS BROKEN (COL_A edit 5; `_broken`), sorted. A bystander, whatever he has heard, is party to nothing.
+    The conferred seat COL_A also names is not stamped: no form here confers one (`instruments.yaml`'s header)."""
+    return tuple(sorted({o for _rid, _content, others in _broken(w, p) for o in others if o != p.id and o in w.persons}))
 
 
 def breach_par(w: World) -> float:
@@ -10421,20 +10435,33 @@ provide_shut_reader(shut_to)
 
 
 def grievance_unmet(w: World, pid: str, rid: str) -> Optional[str]:
-    """THE TOWN `pid` MAY REFUSE ITS LORD OVER (v19 RISING, part 3), or `None`: `rid` is a petition of their own, about a place, refused or left a season unanswered, and that town has not risen."""
+    """THE TOWN `pid` MAY REFUSE ITS LORD OVER (v19 RISING, part 3), or `None`: `rid` is a petition of their own, about a place, and that town has not risen; and the petition was refused or left a season
+    unanswered, or (v19 STRAWS) it was granted and they read the granting paper as broken (`_broken`), which waits no season, asks no hunger and is one rising for each grant."""
     rec = w.records.get(rid)
-    if rec is None or rec.kind != PETITION_RECORD_KIND or issuer_of(w, rid) != pid or plea_closed(w, rid) and REFUSED_PLEA not in pleas_answered(w).get(rid, ()):
+    if rec is None or rec.kind != PETITION_RECORD_KIND or issuer_of(w, rid) != pid:
+        return None
+    town = _petition_town(w, rec) if pid in w.persons and w.persons[pid].is_cohort else None      # a town's people, not an officer's own request
+    if town is None or risen(w, town):
         return None
     got, first = set(pleas_answered(w).get(rid, ())), _first_ask(rec)
+    if first in got and any(isinstance(c, dict) and c.get(ABOUT_KEYS[FORM_KIND]) == rid for _r, c, _o in _broken(w, w.persons[pid])):
+        rose = False      # by log order: a rising since the last grant of it has spent this one
+        for _i, e in w.log.of_kinds((PLEA_GRANTED, TOWN_REFUSED)):
+            if any(o.subject == rid for o in e.observed) and e.kind == PLEA_GRANTED:
+                rose = False
+            elif any(o.predicate == ROSE_PREDICATE and o.value == rid for o in e.observed):
+                rose = True
+        return None if rose else town
+    if plea_closed(w, rid) and REFUSED_PLEA not in got:
+        return None
     if got - {REFUSED_PLEA} and (first is None or first in got):      # granted after all (the no taken back): nothing is left to refuse over
         return None
     if any(o.predicate == ROSE_PREDICATE and o.value == rid for _i, e in w.log.of_kinds((TOWN_REFUSED,)) for o in e.observed):      # one petition, one rising
         return None
-    town = _petition_town(w, rec) if pid in w.persons and w.persons[pid].is_cohort else None      # a town's people, not an officer's own request
-    if town is None or risen(w, town) or _fed_since(w, rid, rec) and not _hungry_now(w, town):      # no rising over a hunger that is over, refused or not
+    if _fed_since(w, rid, rec) and not _hungry_now(w, town):      # no rising over a hunger that is over, refused or not
         return None
     left = (made := made_at(w, rid)) is not None and made < w.tick and petition_ignored_by(w, rid) is not None      # unanswered a season
-    return town if left or REFUSED_PLEA in pleas_answered(w).get(rid, ()) else None
+    return town if left or REFUSED_PLEA in got else None
 
 
 def petitions_unmet(w: World, p: Person) -> tuple:

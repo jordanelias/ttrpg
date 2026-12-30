@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 straws, broken grant (2026-12-30)
+        added: 3
+        behaviour: >-
+          a town that saw its grant broken, or heard its lord destroyed the paper, may refuse at once; a kept grant and an unheard levy move nobody
       - batch: v19 straws, spoken of (2026-12-30)
         added: 2
         behaviour: >-

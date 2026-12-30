@@ -5891,6 +5891,9 @@ rosters:
     # may open on them, `tell` their answer (slot `to`, so its own row). No `challenge` or `forgive`: both form only on a wrong already held. [ASSUMPTION; Jordan to correct; revert: delete both rows and the term]
     spoken_of:     {answered_by: [interview, open_case]}
     spoken_answer: {answered_by: [tell], slot: to}
+    # v19 STRAWS, BROKEN GRANT (`world_q.breaches`): a petition to the lord who broke a grant (slot `to`). `open_case` and `conspire` do not form on a breach alone, so are not listed. The town's refusal is `petition_refused`, above.
+    # [ASSUMPTION; Jordan to correct; revert: delete this row and its `telling.yaml` line.]
+    breach:        {answered_by: [petition], slot: to}
     # L1 PROVISIONAL-CONTENT (forces, war and duels; H-1641, H-1642) [ASSUMPTION; medium; Jordan to correct; revert: delete the row]. Precedent: the
     # R08.in/1 rows above (`challenge`, `works`, H-1481), the same shape and the same one-step worth: a circumstance the world already stamps on a man's
     # question that no row answered, so the chooser saw it at the bare `occasion_steps` and never reached it. Like `challenge` and `works` these are
