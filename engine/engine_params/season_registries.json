@@ -9610,6 +9610,7 @@
               "war.declared",
               "transfer.sent",
               "transfer.taken",
+              "transfer.returned",
               "person.captured",
               "person.taken",
               "place.surrendered",
@@ -19050,7 +19051,8 @@
             "transfer.made",
             "term.renewed",
             "transfer.sent",
-            "transfer.taken"
+            "transfer.taken",
+            "transfer.returned"
           ],
           "emits_on_refusal": {
             "eligibility": [

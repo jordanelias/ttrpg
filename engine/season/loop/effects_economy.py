@@ -329,7 +329,7 @@ def deliveries(w: "World", now: tuple) -> list:
             continue
         path = (world_q.route(w, frm, to) or ((), 0.0))[0][1:-1]
         taker = world_q.enemy_on_road(w, a.actor, path, (a.actor,), world_q.holder_faction_of(w, frm))
-        end, earns = (next(r for r in path if (h := world_q.governing_hold(w, r)) is not None and h.subject == taker), "transfer.taken") if taker else (to if to in w.rungs else frm, "transfer.made")
+        end, earns = (next(r for r in path if (h := world_q.governing_hold(w, r)) is not None and h.subject == taker), "transfer.taken") if taker else (to, "transfer.made") if to in w.rungs else (frm, "transfer.returned")
         if end in w.rungs:
             out.append((sent, a, Change((Subject.entity("rungs", end, earns),), lambda end=end, kind=kind, amount=amount: _land(w.rungs[end], kind, amount))))
     return out

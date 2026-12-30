@@ -757,6 +757,7 @@ entries:
   event.town.refused: {canonical: "a town refuses its lord", category: event_kind, enforce: warn}
   event.transfer.made: {canonical: "transfer made", category: event_kind, enforce: warn}
   event.transfer.refused: {canonical: "transfer refused", category: event_kind, enforce: warn}
+  event.transfer.returned: {canonical: "goods returned", category: event_kind, enforce: warn}
   event.transfer.sent: {canonical: "goods sent", category: event_kind, enforce: warn}
   event.transfer.taken: {canonical: "goods taken", category: event_kind, enforce: warn}
   event.travel.blocked: {canonical: "travel blocked", category: event_kind, enforce: warn}

@@ -138,6 +138,24 @@ def test_a_transfer_takes_the_roads_days_and_arrives_whole_once():
     assert world_q.causing_act(w, landed).actor == S.STEWARD, "what arrives still names who sent it"
 
 
+def test_the_payer_reads_a_due_as_met_once_the_goods_set_out_and_owed_again_when_they_hear_they_were_taken(monkeypatch):
+    w, d, out = _send()
+    met = lambda: world_q._deed_done(w, S.STEWARD, "transfer.made", S.HUNGRY, w.tick - 3, None)
+    assert met(), "they know they sent it"
+    lair = "set_lair"
+    w.rungs[lair] = Rung(id=lair, kind="settlement", stores={})
+    monkeypatch.setattr(world_q, "route", lambda w, a, b: ((a, lair, b), 2.0))
+    monkeypatch.setattr(world_q, "enemy_on_road", lambda w, pid, road, but, else_of=None: "p_foe")
+    monkeypatch.setattr(world_q, "governing_hold", lambda w, r: Tenure(id="t_foe", subject="p_foe", kind="hold", object=r, since=0) if r == lair else None)
+    taken = _a_season_on(w, d)
+    assert [e.kind for e in taken] == ["transfer.taken"] and met(), "taken, and they have not heard"
+    d.witness(mint_token(w, WriteClass.INTERIOR), taken)
+    for _ in range(3):
+        d.witness(mint_token(w, WriteClass.INTERIOR), _a_season_on(w, d))
+    assert any(c.subject == lair and c.predicate == "transfer.taken" for c in w.persons[S.STEWARD].ledger), "word came by rider"
+    assert not met(), "owed again"
+
+
 def test_an_enemy_holding_a_town_on_the_road_keeps_the_goods(monkeypatch):
     w, d, _out = _send()
     lair = "set_lair"

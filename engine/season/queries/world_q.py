@@ -9310,18 +9310,27 @@ def _due_place(rec, clause) -> Optional[str]:
     return next(iter(sorted(instrument_ground(clause.to, rec.subject_matter))), None)
 
 
+#: v19 TRANSFER: what became of goods sent that did not reach where they were sent.
+GOODS_LOST_KINDS = frozenset({"transfer.taken", "transfer.returned"})
+
+
 def _deed_done(w: World, pid, kind: str, target: str, lo: int, hi) -> bool:
     """IS THERE A MATCHING DEED (COL_A edit 5): an Event of `kind`, emitted in `[lo, hi)`, whose causing act's actor is `pid` and whose act names `target` among its
-    operands (an act's place is one of its operands -- `transfer`'s `to`, a `found`'s `at` -- so no verb is named here)."""
-    sent = {e.id: e.emitted_at for _i, e in w.log.of_kinds(("transfer.sent",))}      # v19 TRANSFER: goods pay the season they were sent in
-    for _i, e in w.log.of_kinds((kind,)):      # the log's index by kind: no pass over the Events of other kinds
-        at = sent.get(e.causes[0], e.emitted_at) if e.causes else e.emitted_at
-        if at < lo or (hi is not None and at >= hi):
-            continue
-        act = causing_act(w, e)
-        if act is not None and act.actor == pid and target in (act.payload or {}).values():
+    operands (an act's place is one of its operands -- `transfer`'s `to`, a `found`'s `at` -- so no verb is named here).
+
+    v19 TRANSFER: GOODS SENT ARE THE DEED, TO THEIR SENDER, FROM THE DAY THEY SET OUT (`transfer.sent`), and in that season; they cease to be only once the sender has heard they
+    were taken or turned back (`GOODS_LOST_KINDS`, on their own ledger). Whoever is owed reads their own ledger, which holds nothing until the goods arrive."""
+    mine = lambda e: (act := causing_act(w, e)) is not None and act.actor == pid and target in (act.payload or {}).values()
+    within = lambda t: t >= lo and (hi is None or t < hi)
+    sent = {}
+    if kind == "transfer.made":
+        heard = [c for c in w.persons[pid].ledger if c.predicate in GOODS_LOST_KINDS] if pid in w.persons else []
+        lost = {e.causes[0] for _i, e in w.log.of_kinds(tuple(sorted(GOODS_LOST_KINDS)))
+                if any(c.predicate == e.kind and c.when >= e.emitted_at and any(x.subject == c.subject for x in e.changes) for c in heard)}
+        sent = {e.id: e for _i, e in w.log.of_kinds(("transfer.sent",))}
+        if any(within(e.emitted_at) and e.id not in lost and mine(e) for e in sent.values()):
             return True
-    return False
+    return any(within(e.emitted_at) and not (e.causes and e.causes[0] in sent) and mine(e) for _i, e in w.log.of_kinds((kind,)))      # the log's index by kind: no pass over other kinds
 
 
 def _due_class(w: World, kind: str, target: str) -> Optional[str]:
