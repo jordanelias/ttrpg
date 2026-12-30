@@ -49,15 +49,16 @@ def test_a_second_weapon_slows_and_tires_the_men_who_carry_it(monkeypatch):
         (far, fresh), (near, tired) = _march(one), _march(two)
         assert near < far and tired < fresh, f'{two} marched {near:.2f} of {far:.2f} cells and kept {tired:.1f} of {fresh:.1f} stamina'
         doc = copy.deepcopy(table._data())
-        doc['troops'][two]['strength'] = 10
+        doc['troops'][one]['strength'] = doc['troops'][two]['strength'] = 10
         doc['carry'] = export_troops.carry(doc)
         with monkeypatch.context() as m:
             m.setattr(table, '_data', lambda: doc)
-            assert _march(two) == (far, fresh), f'{two}, strong enough for both, is still slowed or tired'
+            assert _march(two) == _march(one), f'{two}, strong enough for both, is still slowed or tired'
         checked += 1
     assert checked == 3
     row = table.row_of('pikes_with_swords')
-    short = combat_kit.carry_demand_of((table._data()['arms'][row['secondary']]['mass_kg'],), row['armour']) - row['strength']
+    arms = table._data()['arms']
+    short = combat_kit.carry_demand_of((arms[row['secondary']]['mass_kg'], combat_kit.weapon_mass(arms['pike']['sidearm'])), row['armour']) - row['strength']
     loaded, light = (combat_systems.act_cost(Combatant('p', weapon='spear', armor=row['armour'], short=s), 0, CFG) for s in (short, 0.0))
     slow, quick = (combat_systems.close_rate(Combatant('p', weapon='spear', armor=row['armour'], short=s), 0, 0, 1.0, CFG) for s in (short, 0.0))
     assert short > 0 and table.carry_factors_of('pikes_with_swords') == pytest.approx((loaded / light, slow / quick), abs=1e-4)

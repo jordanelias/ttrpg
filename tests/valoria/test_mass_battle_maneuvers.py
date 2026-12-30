@@ -240,8 +240,8 @@ def test_enemy_broken_and_in_lull_fire():
     from modules.mass_battle.massbattle import UnitRow, resolve_field
     from modules.mass_battle.orderofbattle import OrderOfBattle, build_unit, validate_standing_orders
     from modules.mass_battle.resolution import tracing
-    rows = (UnitRow('van', 'heavy_infantry', 300.0, standing_orders=(('in_lull', {'stance': 'hold'}),)),)
-    foe = (UnitRow('foe', 'heavy_infantry', 400.0),)
+    rows = (UnitRow('van', 'pike', 300.0, standing_orders=(('in_lull', {'stance': 'hold'}),)),)
+    foe = (UnitRow('foe', 'pike', 400.0),)      # pikes against pikes are still fighting at the lull
     fired = {n: [e for e in resolve_field(_lull_field(rows, foe, bouts=n), draw.seeded(draw.H2('b20_09_lull', 0))).report.orders_fired] for n in (1, 2)}
     assert fired[1] == [] and fired[2] == [(0, 'van', 'in_lull')], fired
     army = build_unit(OrderOfBattle((UnitRow('w', 'heavy_infantry', 300.0, standing_orders=(('immediate', {'stance': 'hold'}),)),)), 'A', 'A', morale_start=5)
@@ -289,8 +289,8 @@ def test_lull_actions_are_drawn_and_legal_only_in_a_lull(monkeypatch):
     from modules.mass_battle import config as mbc
     from modules.mass_battle.core import contact
     from modules.mass_battle.massbattle import CommanderAction, UnitRow, resolve_field
-    rows = (UnitRow('van', 'heavy_infantry', 600.0, post='centre'), UnitRow('reserve', 'heavy_infantry', 600.0, post='reserve', posture='hold'))
-    foe = (UnitRow('foe', 'heavy_infantry', 600.0),)   # large enough that the field reaches its lull
+    rows = (UnitRow('van', 'pike', 600.0, post='centre'), UnitRow('reserve', 'pike', 600.0, post='reserve', posture='hold'))
+    foe = (UnitRow('foe', 'pike', 600.0),)   # pikes against pikes are still fighting at the lull
     actions = (CommanderAction('commit', unit='reserve'), CommanderAction('reform', unit='van', arg={'depth': 3}),
                CommanderAction('relieve', unit='reserve', arg='van'))
 

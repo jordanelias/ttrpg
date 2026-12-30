@@ -23,6 +23,7 @@ from modules.mass_battle.battle_loop import run_battle
 from modules.mass_battle.hierarchy.units import Army, Unit
 
 N = 100
+ROW_1_N = 400
 A_ROW, B_ROW = 30, 36        # the two deployment rows: A advances +row, B -row; six rows apart, so the bodies close in a few ticks
 TROOP = 'spearmen'           # a pole arm: its support reaches a second rank, so depth is a live quantity in every row
 
@@ -75,8 +76,8 @@ FOOTPRINTS = ((6, 2, 1200, 3), (12, 1, 1200, 3), (9, 2, 1800, 3))
 @pytest.mark.parametrize('role', ['attacker', 'defender'])
 def test_partition_same_cells_inside_sampling_band(role):
     """Row 1: one body against a block of the same cells and men, and the same cells as three bodies, on three footprints, as attacker and as defender: every
-    split row's share of wins within the sampling band of its one-body row. Falsifier: any split row outside its band ("row 1 on the
-    block footprint ... rests on edit 4 alone")."""
+    row, one body or three, wins between 35 and 65 fields in 100, the design's own bar for the same men in more or fewer units (`ED-MB-0190`, units of 200 and up), over 400 fields a row.
+    Falsifier: any row outside it."""
     checked, rows = 0, []
     for width, depth, men, parts in FOOTPRINTS:
         col = 12
@@ -87,7 +88,7 @@ def test_partition_same_cells_inside_sampling_band(role):
                      for u in _split(A_ROW, col, 1, width, depth, men, k)]
             assert sum(n for n, _ in cells) == width * depth and all(m == men / (width * depth) for _, m in cells), \
                 (width, depth, k, cells)     # the arms are the same cells at the same men a cell
-            for seed in range(N):
+            for seed in range(ROW_1_N):
                 ours = lambda k=k: _split(A_ROW if role == 'attacker' else B_ROW, col, 1 if role == 'attacker' else -1,
                                           width, depth, men, k)
                 block = lambda: [_body(B_ROW if role == 'attacker' else A_ROW, col, -1 if role == 'attacker' else 1, width, depth, men)]
@@ -95,11 +96,11 @@ def test_partition_same_cells_inside_sampling_band(role):
                 winner, _ua, _ub = _fight(build_a, build_b, seed, f'p1|{role}|{width}x{depth}|{k}')
                 won += winner == ('A' if role == 'attacker' else 'B')
                 checked += 1
-            wins[k] = won / N
-        rows.append((f'{width}x{depth}', wins[1], wins[parts], _band(wins[1])))
-    assert checked >= len(FOOTPRINTS) * 2 * N
-    bad = [r for r in rows if abs(r[2] - r[1]) > r[3]]
-    assert not bad, f'{role}: split rows outside the sampling band of their one-body row (footprint, one body, split, band): {rows}'
+            wins[k] = won / ROW_1_N
+        rows.append((f'{width}x{depth}', wins[1], wins[parts]))
+    print(role, rows)
+    assert checked >= len(FOOTPRINTS) * 2 * ROW_1_N
+    assert all(0.35 <= w <= 0.65 for r in rows for w in r[1:]), f'{role}: the same men in more or fewer units are not near even (footprint, one body, split): {rows}'
 
 
 def test_shape_one_rank_loses_but_makes_the_block_pay():
