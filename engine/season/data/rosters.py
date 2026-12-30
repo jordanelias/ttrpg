@@ -521,6 +521,7 @@ _OFFICES_DOC = _load_offices()
 # two rows (`off_king`, `off_duke_valorsmark`) -- `OFFICES_BY_HOLDER` below deliberately is not
 # that reader.
 OFFICES_SEATS = tuple(_OFFICES_DOC.get("seats") or ())
+PARISH = dict(_OFFICES_DOC["parish"])      # v19 PARISH: the one post per territory with a church (`boot/realm.py::parish_rows`)
 DUCHY_RESERVE_SHARE = float(_OFFICES_DOC.get("duchy_reserve_share", 0.0))   # v19 OFFICIALS: `boot/realm.py::seed_stores`
 # The seats of a FOREIGN faction (`rosters.yaml: foreign_cast`), authored in the same row shape under their own key
 # so the realm's own seat count stands (v9 IN-36). `build_realm(foreign=True)` reads them beside `OFFICES_SEATS`
@@ -3341,6 +3342,17 @@ def church_faction() -> Optional[str]:
     feeders name as an actor's faction, read from the row and named nowhere in code; `None` where they name none (or several)."""
     named = {f.actor_faction for f in clocks()["church_influence"].feeders} - {None}
     return next(iter(named)) if len(named) == 1 else None
+
+
+def church_creed() -> str:
+    """v19 HOLY PLACES: THE FAITH THE CHURCH STANDS FOR -- the one affiliation its creed's poles take (`rosters.yaml: factions.creed.poles`, read through `church_faction`, named nowhere in code)."""
+    name = FACTION_BY_PROP[church_faction()]
+    return next(a for a, sign in FACTION_CREED["poles"][name].items() if sign > 0)
+
+
+def old_faith() -> str:
+    """v19 HOLY PLACES: THE OLD FAITH -- the other of the faith's two creeds (`rosters.yaml: faith_creeds`): the one whose shrines stand and whose people a sermon moves."""
+    return next(iter(FAITH_CREEDS - {church_creed()}))
 
 
 def band_reached(value: float, clock: str, band: str, fx) -> bool:

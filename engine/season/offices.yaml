@@ -128,6 +128,17 @@
 # rung; the rest is the territory's lord's. The realm's total is unchanged. 0 leaves it all with the territory. [ASSUMPTION; Jordan to correct: the half]
 duchy_reserve_share: 0.5
 
+# v19 PARISH: THE CHURCH'S MAN ON THE GROUND. One post in every territory where a `church` Site stands, beneath the Church's head, built EMPTY: none appears unraised. The head fills it
+# (`state/gate.py::may_fill`), with somebody who lives in that territory (`loop/predicates.py::_req_confer`). `church` is the site kind a priest's post follows. No `revocation:` -- the head's power to
+# strip a priest is not yet written. [ASSUMPTION; Jordan to correct: the post's name, its `issue` remit and that a priest is a local]
+parish:
+  church:     worship
+  post:       "Parish Priest"
+  faction:    "Church of Solmund"
+  remit_acts: [issue]
+  conferral:  appointed
+  revocation: null
+
 meta:
   source: "engine/season/offices.yaml -- the governance ladder's titles, and 46 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS)."
   derivation: "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md §A.13-§A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)"

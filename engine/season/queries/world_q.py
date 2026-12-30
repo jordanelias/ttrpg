@@ -35,6 +35,7 @@ from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import AMENDS_KEY, BESIEGED_KINDS, BEYOND_BORDER, JOURNEY_VERBS
+from ..data.rosters import PARISH, church_creed, old_faith   # v19 HOLY PLACES, PARISH
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
@@ -2267,6 +2268,39 @@ def material_map(w: World, pid: str) -> Optional[str]:
 def townspeople(w: World, town: str) -> list:
     """The crowds of one descent that live in `town`: never a named person, never a guard. The one reading of who its townspeople are."""
     return [p for pid, home in residence_of(w).items() if settlement_at(w, home) == town and (p := w.persons.get(pid)) is not None and p.is_cohort and p.heritage is not None]
+
+
+def church_in(w: World, town: str) -> bool:
+    """v19 HOLY PLACES: does a church stand in `town` -- a Site of the priest post's kind (`offices.yaml: parish.church`) there."""
+    return any(s.kind == PARISH["church"] and settlement_at(w, s.rung) == town for s in w.sites.values())
+
+
+def serves_church(w: World, pid: str) -> bool:
+    """v19 HOLY PLACES: is `pid` the Church's man -- a live `hold` on a seat of the Church's faction (a parish priest, a cardinal, its head)."""
+    return any(t.kind == "hold" and t.live and t.object in w.offices and w.offices[t.object].faction == PARISH["faction"] for t in w.persons[pid].tenures)
+
+
+def flock(w: World, pid: str) -> tuple:
+    """v19 HOLY PLACES: THE CROWDS A CHURCH'S MAN SPEAKS TO AND TENDS WHERE HE STANDS -- the townspeople of the town he is in, if a church stands there; `()` for anyone else. The one
+    owner of the church put to use."""
+    if pid not in w.persons or w.persons[pid].is_cohort or not serves_church(w, pid):
+        return ()
+    town = home_settlement(w, pid)
+    if town is None or not church_in(w, town):
+        return ()
+    return tuple(p.id for p in townspeople(w, town))
+
+
+def is_townspeople(w: World, pid: str) -> bool:
+    """v19 HOLY PLACES: a crowd of one descent (`townspeople`'s own test), never a named person or a guard."""
+    p = w.persons.get(pid)
+    return p is not None and p.is_cohort and p.heritage is not None
+
+
+def shrine_open(w: World, town: str) -> bool:
+    """v19 HOLY PLACES: does a shrine of the old faith stand OPEN in `town` (at or above its `open` floor)."""
+    floor = w.fixtures.get("band_floors")["shrine"]["open"]
+    return any(s.kind == "shrine" and s.condition >= floor and settlement_at(w, s.rung) == town for s in w.sites.values())
 
 
 def heard_for(w: World, p: Person) -> tuple:
@@ -12531,6 +12565,8 @@ class WorldReader:
             if subject not in w.persons or arg not in w.persons:
                 return UNKNOWN
             here, there = place_of(w, subject), place_of(w, arg)
+            if here is not None and here != there and is_townspeople(w, subject) and subject in flock(w, arg):
+                return True            # v19 HOLY PLACES: the church's man speaks to and tends his town's crowds from its church, wherever in the town he stands
             return UNKNOWN if here is None or there is None else here == there
         if stem == "audience":
             # v9 IN-59 (b) (RS-26): MAY THE ACTOR (`arg`) ENTER THE RUNG `subject` -- `with`'s shape,

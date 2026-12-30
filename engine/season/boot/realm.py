@@ -25,12 +25,12 @@ from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
-from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_province, governing_hold,
+from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
+from ..queries.world_q import (HUNGER_KIND, townspeople, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_province, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for, works_plans
-from ..data.rosters import (COHORT_PREFIX, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
+from ..data.rosters import (PARISH, old_faith, COHORT_PREFIX, cohort_id, DUCHY_RESERVE_SHARE, GROWN_KINDS, SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER, RECORD_CONTENT,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
@@ -43,7 +43,7 @@ from ..data.verbs import DEED_KINDS, VERB_TABLE
 from ..epistemic import CHANNEL_PREDICATES, claim_subjects
 from ..state.carriers import (Act, Claim, Event, Office, Person, Proposition, Record, Rung, Site, StateChange, Tenure,
                               generated_attributes)
-from ..state.gate import NO_CHANGE, is_sworn_to, may_claim, may_dismiss, purview_reaches, seat_faction, sworn_to
+from ..state.gate import heads_parish, NO_CHANGE, is_sworn_to, may_claim, may_dismiss, purview_reaches, seat_faction, sworn_to
 from ..state.ids import H, ROOT, draw_factory
 from ..state.world import World
 
@@ -984,6 +984,26 @@ def _as_heard(seed) -> object:
     return 1 if seed.value is True and seed.predicate in DEED_KINDS else seed.value
 
 
+def parish_rows(w: World) -> tuple:
+    """v19 PARISH: ONE EMPTY PRIEST'S POST PER TERRITORY WITH A CHURCH (`offices.yaml: parish`), as seat rows of the one shape the loop mints: beneath the Church's head, held by nobody
+    until somebody is raised to it. A territory with no church gets none."""
+    kind = PARISH["church"]
+    lands = sorted({r for s in w.sites.values() if s.kind == kind for r in ancestry(w, s.rung) if w.rungs[r].kind == "territory"})
+    return tuple({"id": f"off_priest_{t}", "post": PARISH["post"], "rung": {"territory": territory_id_of(t)}, "body": None, "faction": PARISH["faction"],
+                  "remit_acts": list(PARISH["remit_acts"]), "conferral": PARISH["conferral"], "revocation": PARISH["revocation"], "holder": None, "obligees": []}
+                 for t in lands)
+
+
+def seat_shrines(w: World) -> None:
+    """v19 HOLY PLACES: THE OLD FAITH'S SHRINES, AS BUILDINGS. One `shrine` Site at every town with a crowd that stands for the old faith (`person_q.stands_for`'s `stands` reading). No
+    town is named; a shrine has no owner of its own, so it is held by whoever holds the ground (`faction_q.owner_of`). [ASSUMPTION; Jordan to correct: where they stand]"""
+    old = old_faith()
+    for town in sorted(r for r, g in w.rungs.items() if g.kind == HUNGER_KIND):
+        if any(old in stands_for(p, "stands") for p in townspeople(w, town)):
+            sid = f"s_{town}_shrine"
+            w.sites[sid] = Site(sid, town, "shrine", condition=w.fixtures.get("condition_scale"))
+
+
 def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> list:
     """WHAT THE CONTENT FRAGMENTS PUT IN PEOPLE'S HEADS AS THE WORLD IS MADE (ROY-1; K07a, W03), and what is heard of an empty seat.
 
@@ -1040,7 +1060,7 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
         off = w.offices[seat]
         for pid, seats in held.items():
             # a seat above it (`purview_reaches`, `may_fill`'s own walk), or a claim to it by a title they hold (`may_claim`)
-            if any(purview_reaches(w, w.offices[v], off.rung) for v in seats) or may_claim(w, pid, off, seats):
+            if any(purview_reaches(w, w.offices[v], off.rung) or heads_parish(w, v, off) for v in seats) or may_claim(w, pid, off, seats):
                 tell(pid, f"c_vacant_{pid}_{seat}", seat, founded, 1)
     return written
 
@@ -2386,7 +2406,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # authored remit: it held nothing before, so nothing is "kept" (`authored_remit`).
     minted: list = []
     # v9 IN-36: and the foreign seats of the factions this world seated (`offices.yaml: foreign_seats`).
-    seat_rows = tuple(OFFICES_SEATS) + tuple(r for r in FOREIGN_SEATS if r["faction"] in foreign_home)
+    seat_rows = tuple(OFFICES_SEATS) + tuple(r for r in FOREIGN_SEATS if r["faction"] in foreign_home) + parish_rows(w)
     for row in seat_rows:
         if row["id"] in authored:
             continue
@@ -2514,6 +2534,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
              for sid, s in geo["settlements"].items()}
     temps = temperament_rows()
     seat_cohorts(w, cohort_rows(), names, temps)
+    seat_shrines(w)
     # v9 IN-36 (IN-60's content): AFTER the population cohorts, so a guard never lands on a population row's
     # id or capacity read, and AFTER the seats, whose holders it is posted beside. `guards=False` seats none.
     if guards:

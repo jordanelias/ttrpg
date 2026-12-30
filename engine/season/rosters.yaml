@@ -2572,7 +2572,7 @@ rosters:
     # against ONE three-floor `band_floors` ladder per kind (chapel, church, cathedral are bands of `worship`), so an upgrade needs no new verb. They share `garrison`'s `wear_per_season` 0 (the control arm:
     # nothing wears them), `capacity_floor` 0 and absent `site_yield` row, and differ from it in two cells: `works_needs` `[wood]` (no `iron`) and a three-floor `band_floors` ladder (a garrison's is `{}`). WHO OWNS THEM is `site_owner`'s cell, not a kind literal in code.
     # [ASSUMPTION; medium; Jordan to correct; revert: rename the three rows (`H-1342`).]
-    values: [harbour, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, worship, templar_quarters, school, locked_ground, snapped_ground, oscillating_ground]
+    values: [harbour, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, worship, templar_quarters, school, shrine, locked_ground, snapped_ground, oscillating_ground]
 
   matter_kinds:
     source: "#353 §10.4 VERBATIM: *It is a type parameter, not an enumeration. Grain, salt, timber, ore and coin are rows in a registry, not members of a closed set in a source file.*"
@@ -2699,6 +2699,7 @@ rosters:
       worship:          0
       templar_quarters: 0
       school:           0
+      shrine:           0
       field:          0
       smithy:         0
 
@@ -2777,6 +2778,7 @@ rosters:
       worship:          0   # [ASSUMPTION; medium; Jordan to correct] B11F1.01: a Church building houses nobody
       templar_quarters: 0
       school:           0
+      shrine:           0
       field:          0     # [ASSUMPTION; JQ-6] B12a.51: a field holds no housing floor, `dwelling`'s is the only one
       smithy:         0     # B12c.25: a workshop houses nobody; the cell is here because the table is keyed on the whole roster
 
@@ -6140,6 +6142,9 @@ tables:
         school:     100
         monastery:  500
         university: 800
+      # v19 HOLY PLACES: a shrine of the old faith is OPEN at or above this and SHUT below it (`shut` sets it just under; `restore` mends it back open).
+      shrine:
+        open:       100
 
   site_owner:
     source: "CR-106 (b), B11F1.01: WHO OWNS A SITE is its KIND's cell, `faction_q.owner_of`'s one table."

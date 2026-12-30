@@ -4149,6 +4149,16 @@
     },
     "engine/season/offices.yaml": {
       "duchy_reserve_share": 0.5,
+      "parish": {
+        "church": "worship",
+        "post": "Parish Priest",
+        "faction": "Church of Solmund",
+        "remit_acts": [
+          "issue"
+        ],
+        "conferral": "appointed",
+        "revocation": null
+      },
       "meta": {
         "source": "engine/season/offices.yaml -- the governance ladder's titles, and 46 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS).",
         "derivation": "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md \u00a7A.13-\u00a7A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)",
@@ -7124,6 +7134,7 @@
             "worship",
             "templar_quarters",
             "school",
+            "shrine",
             "locked_ground",
             "snapped_ground",
             "oscillating_ground"
@@ -7238,6 +7249,7 @@
             "worship": 0,
             "templar_quarters": 0,
             "school": 0,
+            "shrine": 0,
             "field": 0,
             "smithy": 0
           }
@@ -7293,6 +7305,7 @@
             "worship": 0,
             "templar_quarters": 0,
             "school": 0,
+            "shrine": 0,
             "field": 0,
             "smithy": 0
           }
@@ -10536,6 +10549,9 @@
               "school": 100,
               "monastery": 500,
               "university": 800
+            },
+            "shrine": {
+              "open": 100
             }
           }
         },
@@ -13519,10 +13535,12 @@
           "contests_note": "v9 IN-12 step 9 (#453 \u00a79.4: *'contests: `a proposition` (social_contest, interim `sigma_leverage`)'*): the prize `determine` already claims (`rosters.yaml: contest_subsystems.prizes`), rolled by the social contest module (`social_contest.roll`, steps 13 + 15 repointed the interim). No new prize, no new provider.",
           "writes": {
             "Overwhelming": [
-              "Person.pursuits"
+              "Person.pursuits",
+              "Person.conviction"
             ],
             "Success": [
-              "Person.pursuits"
+              "Person.pursuits",
+              "Person.conviction"
             ],
             "Partial": [],
             "Failure": [
@@ -19734,8 +19752,7 @@
           "class": "ACTS",
           "social": "true",
           "by": "IN-08 H10 (`12b`'s carrier; ED-IN-0251 R1/R2): `{affiliation: intensity}` over `affiliation_roster`, filled at world build from the cast; moved only by argument and consequence, never by evidence (\u00a79.3), on `(Person, pursuits)`'s precedent. From IN-08 `12e` H13 written by the crisis at scar threshold 3 (G-Q6: fold or destroyed; restabilise not built), through `loop/resolve.py::_conviction_crisis`, after the act's scar write",
-          "emits": "`conviction.moved`",
-          "unproduced": "H-62 (invariant 2 counts verb `writes:` cells only): no verb row DECLARES this field. Its one writer, IN-08 H13's crisis at scar threshold 3, is reached by ANY act whose outcome scars an observer on a held affiliation (`tables.affiliation_engagement`), so it is not one verb's band; it is reached in the shipped world through the cast's `affiliations:` (IN-64); the corpus builder `build_at` fills none"
+          "emits": "`conviction.moved`"
         },
         {
           "kind": "Person",
