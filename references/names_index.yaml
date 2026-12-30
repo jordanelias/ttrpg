@@ -408,6 +408,7 @@ entries:
   act.march: {canonical: "march an army", category: verb, enforce: warn}
   act.marshal: {canonical: "battle orders", category: verb, enforce: warn}
   act.migrate: {canonical: "move house", category: verb, enforce: warn}
+  act.motion: {canonical: "move against a holder", category: verb, enforce: warn}
   act.move: {canonical: "travel", category: verb, enforce: warn}
   act.oblige: {canonical: "take up a duty", category: verb, enforce: warn}
   act.open_case: {canonical: "open a case", category: verb, enforce: warn}
@@ -472,6 +473,10 @@ entries:
   event.dearth.ended: {canonical: "dearth ended", category: event_kind, enforce: warn}
   event.hunger.began: {canonical: "hunger began", category: event_kind, enforce: warn}
   event.hunger.ended: {canonical: "hunger ended", category: event_kind, enforce: warn}
+  event.motion.carried: {canonical: "motion carried", category: event_kind, enforce: warn}
+  event.motion.failed: {canonical: "motion failed", category: event_kind, enforce: warn}
+  event.motion.lapsed: {canonical: "motion not counted", category: event_kind, enforce: warn}
+  event.motion.refused: {canonical: "motion refused", category: event_kind, enforce: warn}
   event.order.unheeded: {canonical: "order unheeded", category: event_kind, enforce: warn}
   event.unit.balked: {canonical: "disbanding balked", category: event_kind, enforce: warn}
   event.unit.unformed: {canonical: "unit not formed", category: event_kind, enforce: warn}
@@ -641,6 +646,8 @@ entries:
   event.order_unit.refused: {canonical: "unit order refused", category: event_kind, enforce: warn}
   event.pardon.refused: {canonical: "pardon refused", category: event_kind, enforce: warn}
   event.impeachment.failed: {canonical: "impeachment failed", category: event_kind, enforce: warn}
+  event.vote.against: {canonical: "voted against", category: event_kind, enforce: warn}
+  event.vote.for: {canonical: "voted for", category: event_kind, enforce: warn}
   event.warrant.issued: {canonical: "warrant issued", category: event_kind, enforce: warn}
   event.warrant.ignored: {canonical: "warrant ignored", category: event_kind, enforce: warn}
   event.warrant.refused: {canonical: "warrant refused", category: event_kind, enforce: warn}

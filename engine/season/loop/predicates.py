@@ -19,6 +19,8 @@ from ..data.requires import binding_from_act
 from ..data.verbs import DISPOSAL_EVENTS
 from ..data.rosters import (BINDS_BASES, FOUNDED_CONFERRAL, FOUNDED_REVOCATION, FOUNDER_KEEPS, RELEASABLE_KINDS,
                             RUNG_KINDS, is_season_count)
+from ..data.days import FIRST_DAY, due_day
+from ..queries import world_q
 from ..gaps import Forbidden, Refusal, Unowned, Unspecified, refusal_of
 from ..queries.person_q import ABOUT_KEYS
 from ..queries.world_q import (BAN_KIND, DETAIN_KIND, DOCKET_CASE, DOCKET_PETITION, WAR_MOOD, commands, docketed, founded_office_id,
@@ -223,6 +225,23 @@ def _req_confer(w: "World", a: "Act") -> Answer:
         return _refuse_at("displacement", f"{a.actor} via {a.via!r} displacing {others[0]!r} on {obj!r}",
                           "a confer displacing a holder the seat exercised has no revocation authority over")
     return ADMITTED
+
+
+@requires_predicate("motion")
+def _req_motion(w: "World", a: "Act") -> bool:
+    """v19 MOTION: TO BRING ONE, `world_q.motion_open` admits the actor against the man named. TO COUNT ONE (`MOTION_KEY`, the act `loop/calendar.py::fall_due` mints on the day),
+    the Date is his, against that man, and falls today."""
+    p, subject = w.persons.get(a.actor), subject_of(a)
+    if p is None:
+        return _refuse("motion", f"{a.actor} is no person")
+    did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
+    if did is not None:
+        d = w.dates.get(did)
+        return bool(d and d.get("caller") == a.actor and d.get("against") == subject and (d["due_at"], due_day(d)) == (w.tick, a.day)
+                    and world_q.motion_record(w, d["seat"], subject) is not None) or _refuse("motion", f"{did} is no motion of {a.actor} today")
+    if subject not in w.persons or world_q.motion_open(w, p, subject, (w.tick, a.day or FIRST_DAY)) is None:
+        return _refuse("motion", f"{a.actor} may bring no motion against {subject!r}")
+    return True
 
 
 @requires_predicate("succeed", clauses=("operand", "banned", "claim"))
@@ -742,9 +761,9 @@ def _req_revoke(w: "World", a: "Act") -> Answer:
     # v11 CR-37 (B21c.05) step 4: THE RECORD CONJUNCT -- a seat whose revocation basis needs a carried motion (`CONCURRED_BASES`) is
     # stripped only by an actor holding a live `resolution` naming it and its current holder, made through another seat
     # (`confirming_resolutions`); `revoke.no_resolution` otherwise (asked again in `_eff_revoke`).
-    if off.revocation in CONCURRED_BASES and not any(confirming_resolutions(w, a.actor, a.via, obj, h) for h in holders):
+    if off.revocation in CONCURRED_BASES and not world_q.motion_carried(w, obj) and not any(confirming_resolutions(w, a.actor, a.via, obj, h) for h in holders):
         return _refuse_at("concurrence", f"{a.actor} via {a.via!r} on {obj!r}",
-                          "a revoke of a seat needing a carried motion, with no resolution held naming it and its holder made through another seat")
+                          "a revoke of a seat needing a carried motion, with no resolution held naming it and its holder made through another seat, and no motion carried")
     return ADMITTED
 
 

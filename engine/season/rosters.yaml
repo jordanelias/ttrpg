@@ -938,7 +938,7 @@ rosters:
       B38.84 (the design B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): `Restive` -- THE ONE PLACE A
       PERSON SHORT WHERE HE STANDS MAY RISE AT (`queries/world_q.py::riot_place`; `data/verbs.py::RESTIVE_CLASS`), what `riot` is formed on. Occasion-only and no collection: one stamp
       per (person, place), never the fan-out a `Rung` class would form over every rung a question carries.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage]
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -970,7 +970,7 @@ rosters:
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
       `Restive` (B38.84) too: only the `restive` term stamps it. `Front` (B23.13) is a member as `Field` and `Occupied` are (B22.29, B22.30): only `fronts_known` stamps it [ASSUMPTION: basis the sibling classes; revert: leave it out of the roster].
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -1860,6 +1860,7 @@ rosters:
       # `utter` left this class at B25.06 (S2B §1, U-6): whether the room believes a word is drawn (`contests: "a standing"`), and a row is exactly one class.
       # `commit` left this class at B28.08 (S1-D §4): giving one's word is drawn (a `graded_tasks` route), and a row is exactly one class.
       # `oblige` left this class at B25.04 (S2B §4, U-6): swearing to a seat is drawn (`contests: "a standing"`), and a row is exactly one class.
+      motion:           {why: "v19 MOTION: a day is named and later counted; who is for it is who turns up, and nothing is rolled"}
       convene:          {why: "a sitting is scheduled; what it decides is its members' acts [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       dispatch:         {why: "an order is sent; its addressee's compliance is his act [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       declare:          {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write; a declaration opens a war and moves no one's body, holding or stores (B21b.11) [ASSUMPTION: the producer's sentence]"}
@@ -2012,6 +2013,8 @@ rosters:
       approach_refused: "approach.refused"
       approach_deferred: "approach.deferred"
       approach_lapsed: "approach.lapsed"
+      # v19 MOTION: a named day came and nothing could be counted; the mover and the plot learn it, as two learn a meeting lapsed.
+      motion_lapsed: "motion.lapsed"
 
   logged_kinds:
     source: >-
@@ -4849,7 +4852,7 @@ rosters:
       seat's own rung, in the SAME faction -- structural, NOT a rank comparison, and applied to
       every seat alike. `same_rung_same_faction` (B21b.25, IN-48's early dismissal of a regent, a seat conferred over a domain on the SAME rung as the
       title seat): the holder of ANY other seat on the revoked seat's own rung, of its faction, whose grant carries `revoke` -- the principal's seat is one such
-      sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: no shipped
+      sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: the four cardinals and the senior inquisitor (v19 MOTION, A-35) do; no other shipped
       row does. A seat with NO declared basis (`None`) is revocable by nobody,
       which is what r2's `none` meant; it needs no member of its own.
       ⚠ THIS ROSTER NAMES THE BASIS AND NOTHING ELSE -- the `fan_out_modes` split above. The rule
@@ -5903,6 +5906,10 @@ rosters:
     # PROMPTS/6 (v17 part 3 §6; V5): A DEFIER PAST THE BAR. `recall` (`world_q.recalls`: a person whose answers his own ledger counts at `recall_suspicion`, and each seat of his
     # the asker may strip) is answered by `revoke`, whose subject is the seat. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     recall:      {answered_by: [revoke]}
+    # v19 MOTION: A MOTION CARRIED AGAINST A HOLDER HE MAY STRIP (`world_q.motions_to_act_on`): `revoke` answers it, undrawn. [ASSUMPTION; Jordan to correct; revert: delete the row]
+    carried:     {answered_by: [revoke]}
+    # v19 MOTION: HE MAY BRING A MOTION AGAINST A HOLDER (`Ripe`, `world_q.motions_open`): `motion` answers it.
+    ripe:        {answered_by: [motion]}
     # PROMPTS/8 (v17 part 3 §6; change 17): PEACE OFFERED. `peace_offered` (`world_q.peace_offered`: a war of his own commit on which he holds an offer of peace, or has heard
     # one accepted) is answered by `release`, leaving his side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     peace_offered: {answered_by: [release]}
@@ -6710,6 +6717,9 @@ tables:
         not by pursuit (the retired pursuit-cells draft's §3.6, §7.4; G-1, [medium;
         Jordan to correct]). `corpus_run`'s RANKING counts only candidates whose verb has a celled
         axis, so a `tell` is neither a tie nor a discrimination there.
+      motion: >-
+        v19 MOTION: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above): no source gives a motion a lean on any axis; it is worth what the occasion `ripe` is worth. Revert: the
+        seven cells, IN-08's method.
       riot: >-
         B38.84 (B38.51 §3): J-6: no lean. NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); the design
         gives the row no lean on any axis, so the chooser ranks `riot` against `petition`, `migrate` and
@@ -6803,6 +6813,8 @@ tables:
         "deed:citation.lapsed": 0.3   # R04.c3 B28.33 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its two twins] the party lets a court's summons lapse unanswered -- a defiance by omission, judged LIGHTLY against him: `deed:challenge.declined`'s 0.3, on the side of `evade / defy`'s cell; doer the party (`world_q.citation_lapsed_by`); without a cell it would read `open_case`'s own and judge him as the man who opened the case
         establish:      -0.7    # carried: founding an office adds a rung to the ladder that was not there
         revoke:         -0.7    # carried: an officeholder unmaking a subordinate's standing; rank exercised
+        "deed:vote.for": 0.9   # v19 MOTION [ASSUMPTION; content; Jordan to correct]: `evade / defy`'s cell
+        "deed:vote.against": -0.6   # v19 MOTION [ASSUMPTION; content; Jordan to correct]: `comply`'s cell here
         issue:          -0.6    # carried: a dispensation is a remit reaching the executors named in scope
         warrant:         -0.6    # S-R04.c3.02: `issue`'s cell, a writ whose terms is the accused
         comply:         -0.6    # carried: obeying a dispensation's terms is literal deference to the issuer
@@ -6919,6 +6931,8 @@ tables:
         move:           null
         petition:       null
         revoke:         null
+        "deed:vote.for": 0.5   # v19 MOTION [ASSUMPTION; content; Jordan to correct]: `evade / defy`'s cell
+        "deed:vote.against": -0.3   # v19 MOTION [ASSUMPTION; content; Jordan to correct]: `oblige`'s cell
         speak:          null
         examine:        null
         thread_read:    null
@@ -7126,6 +7140,7 @@ tables:
         open_case:      null
         petition:       null
         revoke:         null
+        "deed:vote.against": -0.3   # v19 MOTION [ASSUMPTION; content; Jordan to correct]: `oblige`'s cell
         speak:          null
         succeed:        null
         examine:        null
@@ -7297,6 +7312,8 @@ tables:
         petition:       null
         release:        null
         revoke:         null
+        "deed:vote.for": 0.7   # v19 MOTION [ASSUMPTION; content; Jordan to correct]: `evade / defy`'s cell
+        "deed:vote.against": -0.3   # v19 MOTION [ASSUMPTION; content; Jordan to correct]: `oblige`'s cell
         speak:          null
         succeed:        null
         examine:        null

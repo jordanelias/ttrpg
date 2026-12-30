@@ -5104,7 +5104,7 @@
       "kind": "vector",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-156`, swept (\"thread_read\",) (SHIPPED; v19 MATERIALS deleted `craft`) / (\"destroy_record\", \"reconstruct\", \"thread_read\") (control: the burning held out, B26.09's state); was B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2",
+      "note": "`H-156`, swept (\"thread_read\",) (SHIPPED: v19 MATERIALS deleted `craft`) / (\"destroy_record\", \"reconstruct\", \"thread_read\") (control: the burning held out, B26.09's state); was B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2",
       "citation": null,
       "citation_grade": null
     },

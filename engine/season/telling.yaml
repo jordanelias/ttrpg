@@ -77,6 +77,7 @@ sentences:
   appointment.resisted: "{who} named someone to {whom}, and it was resisted"
   approach.deferred: "{who}'s meeting with {whom} was put off"
   approach.lapsed: "{who} waited to see {whom} and the chance passed"
+  motion.lapsed: "{who} named a day against {whom} and it came to nothing"
   approach.refused: "{whom} would not see {who}"
   argument.held: "{who} argued with {whom} and neither gave way"
   argument.lost: "{who} lost an argument with {whom}"
@@ -274,6 +275,11 @@ sentences:
   petition.ignored: "{who}'s petition about {whom} was set aside"
   petition.refused: "{who} could not petition about {whom}"
   place.surrendered: "{who} surrendered {whom}"
+  motion.carried: "{who} carried a motion against {whom}"
+  motion.failed: "{who}'s motion failed, and {whom} is named in it"
+  motion.refused: "{who} could not bring a motion against {whom}"
+  vote.for: "{who} voted to move against {whom}"
+  vote.against: "{who} voted to keep {whom} in place"
   plot.declined: "{whom} would not join {who}'s plot"
   plot.joined: "{whom} joined {who} in a plot"
   plot.laid: "{who} laid a plot touching {whom}"
@@ -439,6 +445,8 @@ reasons:
 
 # The occasion an act answered, by its name (`rosters.yaml: occasion_answers`), each a clause after "because". Told only where no line above already says what led to it.
 occasions:
+  ripe: "a holder could be called to account"
+  carried: "a motion had carried"
   vacancy: "the seat stood empty"
   writ: "an order lay on them"
   holding: "the holding was still to be settled"
@@ -570,6 +578,7 @@ unattributed:
   act.ineligible: "something was tried with {whom} by one with no standing"
   act.refused: "an attempt concerning {whom} was refused"
   approach.lapsed: "a wait to see {whom} came to nothing"
+  motion.lapsed: "a motion against {whom} came to nothing"
   approach.deferred: "{whom} was put off"
   appointment.resisted: "an appointment to {whom} was resisted"
   commitment.failed: "a promise concerning {whom} was not given"

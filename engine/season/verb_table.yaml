@@ -110,6 +110,7 @@ reach:
   open_case:        {how: writing, days: 0, small: false}
   pardon:           {how: writing, days: 0, small: false}
   petition:         {how: writing, days: 0, small: false}
+  motion:           {how: writing, days: 0, small: false}
   revoke:           {how: writing, days: 0, small: false}
   succeed:          {how: writing, days: 0, small: false}
   recruit:          {how: writing, days: 0, small: false}
@@ -2325,6 +2326,27 @@ verbs:
     grade:       "assumption"
     grade_note:  "an argued addition (CP-T09-09, AM-F-17; `FA §3.3` S7): the matrix rows `(Tenure, since)` and `(Proposition, exists)` are the tree's; the row, its `Target` class and the three kinds are B21b.18's. Its seven alignment cells are content: [ASSUMPTION; content, Jordan's to correct]."
     source:      "v12 B21b.18 (`workplans/valoria_master_workplan_v12_part21_cont.md`), on CP-T09-09 (`proposals/2026-10-23-subsystem-completion/2026-10-23-subsystem-completion-09-factions-war-diplomacy.md`), AM-F-17"
+  - verb:        "motion"
+    public:      true
+    stratum:     "binding_decision"
+    stratum_note: "v19 MOTION: a motion is a decision put to a body, so its news goes to the realm (`rosters.yaml: event_reach`), and with a failed one the plotters' names."
+    eligibility: ["own"]
+    beneficiary: "actor"
+    regard_sign: -1
+    brute:       "own"
+    brute_note:  "v19 MOTION: it is counted on a named day, never rolled."
+    referent_class: Ripe
+    referent_class_note: "v19 MOTION: a holder the asker may bring a motion against (`queries/world_q.py::motions_open`): the target of their ripe plot, or whoever holds a seat only Parliament can move against who has wronged or not heard them."
+    requires:    "the actor may bring a motion against the man named (a live plot, or a member of Parliament he has wronged or not heard) and none is still to be counted; to count it, its day is today"
+    requires_typed: none
+    requires_typed_note: "v19 MOTION: the grammar has no cell for a commit to a plot, nor for a Date still to be counted; `loop/predicates.py::_req_motion` owns it."
+    writes:      ["Date.due_at", "ConveningCondition.attached", "Record.exists", "Tenure.since", "Tenure.until", "Person.stance"]
+    writes_note: "v19 MOTION (`loop/effects_governance.py::_eff_motion`): bringing it writes the Date; counting it writes the carried `resolution` and its maker's hold, ends each member's word to the plot, and on a failure the holder's grudges."
+    emits:       ["date.scheduled", "motion.carried", "motion.failed", "vote.for", "vote.against"]
+    borrows:     ["date.scheduled"]
+    emits_on_refusal: ["motion.refused"]
+    grade:       "assumption"
+    source:      "v19 MOTION part 2"
   - verb:        "revoke"
     public:      false
     stratum:     "binding_decision"

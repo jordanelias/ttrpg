@@ -4862,7 +4862,7 @@
           ],
           "modifier": "minor",
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "same_rung_same_faction",
           "holder": "NPC-040",
           "obligees": [],
           "source": "systems/world/reference/worldbuilding_v30.md:39",
@@ -4887,7 +4887,7 @@
           ],
           "modifier": "minor",
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "same_rung_same_faction",
           "holder": "NPC-038",
           "obligees": [],
           "source": "systems/world/reference/worldbuilding_v30.md:40; cases/exercises/NPC-038.yaml (authored office overlay)",
@@ -4907,7 +4907,7 @@
           ],
           "modifier": "minor",
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "same_rung_same_faction",
           "holder": "NPC-013",
           "obligees": [],
           "source": "systems/world/reference/worldbuilding_v30.md:41",
@@ -4927,7 +4927,7 @@
           ],
           "modifier": "minor",
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "same_rung_same_faction",
           "holder": "NPC-039",
           "obligees": [],
           "source": "systems/world/reference/worldbuilding_v30.md:42",
@@ -4950,7 +4950,7 @@
           ],
           "modifier": "minor",
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "same_rung_same_faction",
           "holder": "NPC-004",
           "obligees": [],
           "source": "faction_politics_v30.md -- \"Cardinal Justice (alternate) / Senior Inquisitor\"",
@@ -5800,7 +5800,8 @@
             "Paper",
             "Damning",
             "Warranted",
-            "Vantage"
+            "Vantage",
+            "Ripe"
           ]
         },
         "occasion_only_classes": {
@@ -5834,7 +5835,8 @@
             "Paper",
             "Damning",
             "Warranted",
-            "Vantage"
+            "Vantage",
+            "Ripe"
           ]
         },
         "question_own_classes": {
@@ -6460,6 +6462,9 @@
             "verb_table"
           ],
           "values": {
+            "motion": {
+              "why": "v19 MOTION: a day is named and later counted; who is for it is who turns up, and nothing is rolled"
+            },
             "convene": {
               "why": "a sitting is scheduled; what it decides is its members' acts [ASSUMPTION: the producer's sentence, 18-A gives none]"
             },
@@ -6563,7 +6568,8 @@
             "refused": "act.refused",
             "approach_refused": "approach.refused",
             "approach_deferred": "approach.deferred",
-            "approach_lapsed": "approach.lapsed"
+            "approach_lapsed": "approach.lapsed",
+            "motion_lapsed": "motion.lapsed"
           }
         },
         "logged_kinds": {
@@ -8633,7 +8639,7 @@
         "revocation_bases": {
           "source": "JORDAN, ED-IN-0256 ruling (3), 2026-09-18, VERBATIM: *\"rung above of same faction\"* -- WHO MAY STRIP A SEAT. Plan position `13d-i`; closes the `is_title` branch (`H-109`).",
           "open": false,
-          "note": "\u26a0 FIVE VALUES. `rung_above_in_holdings` (JORDAN, 2026-10-12: *\"it's not ONLY based on hierarchy of rungs, but also where it is placed in holdings\"*): the seat's rung is one of the revoker's HOLDINGS and the revoker sits on the rung directly above; a seat whose rung nobody holds is stripped by nobody, its holder resigns. `rung_above_same_faction`, the one value ED-IN-0256 ruled: the holder of a seat on the rung DIRECTLY ABOVE the seat's own rung, in the SAME faction -- structural, NOT a rank comparison, and applied to every seat alike. `same_rung_same_faction` (B21b.25, IN-48's early dismissal of a regent, a seat conferred over a domain on the SAME rung as the title seat): the holder of ANY other seat on the revoked seat's own rung, of its faction, whose grant carries `revoke` -- the principal's seat is one such sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: no shipped row does. A seat with NO declared basis (`None`) is revocable by nobody, which is what r2's `none` meant; it needs no member of its own. \u26a0 THIS ROSTER NAMES THE BASIS AND NOTHING ELSE -- the `fan_out_modes` split above. The rule is BEHAVIOUR and lives in `state/gate.py` (`REVOCATION_RULES`), which refuses at IMPORT if a member here has no rule there or the reverse, so the roster cannot grow a value the resolver silently treats as another. v11 CR-37 (B21c.05): `joint_concurrence` -- a seat stripped only when one body's carried motion and a second body's act agree. The revoking seat belongs to a body named in `concurring_bodies` (below; the gate's rule), AND (`state/gate.py::CONCURRED_BASES`) the revoking actor holds a live `resolution` naming the seat and its current holder, made by a determination through a seat other than the revoking one (`queries/world_q.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record, K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, its rule and `concurring_bodies`, `off_king` back to null.] B23.02 (A-58, C3-L7): `holder_of_rung` -- a seat anchored on the seized place itself (`world_q.seats_on`), stripped by whoever holds that place: the actor HOLDS the seat's own rung (`in_holdings`, the second conjunct of `rung_above_in_holdings` alone, since a seizer sits on no seat above a seized territory). It is the rule `_take_hold` closes the seats of a seized place by. The rule is `in_holdings` ALONE, so a `revoke` reaches such a seat too: any actor who holds its rung and sits in a seat whose grant carries `revoke` may strip it. No shipped row declares it (the three T1 council rows it was first given were returned to `rung_above_same_faction`). [ASSUMPTION; medium; Jordan to correct; revert: drop the member and its rule.]",
+          "note": "\u26a0 FIVE VALUES. `rung_above_in_holdings` (JORDAN, 2026-10-12: *\"it's not ONLY based on hierarchy of rungs, but also where it is placed in holdings\"*): the seat's rung is one of the revoker's HOLDINGS and the revoker sits on the rung directly above; a seat whose rung nobody holds is stripped by nobody, its holder resigns. `rung_above_same_faction`, the one value ED-IN-0256 ruled: the holder of a seat on the rung DIRECTLY ABOVE the seat's own rung, in the SAME faction -- structural, NOT a rank comparison, and applied to every seat alike. `same_rung_same_faction` (B21b.25, IN-48's early dismissal of a regent, a seat conferred over a domain on the SAME rung as the title seat): the holder of ANY other seat on the revoked seat's own rung, of its faction, whose grant carries `revoke` -- the principal's seat is one such sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: the four cardinals and the senior inquisitor (v19 MOTION, A-35) do; no other shipped row does. A seat with NO declared basis (`None`) is revocable by nobody, which is what r2's `none` meant; it needs no member of its own. \u26a0 THIS ROSTER NAMES THE BASIS AND NOTHING ELSE -- the `fan_out_modes` split above. The rule is BEHAVIOUR and lives in `state/gate.py` (`REVOCATION_RULES`), which refuses at IMPORT if a member here has no rule there or the reverse, so the roster cannot grow a value the resolver silently treats as another. v11 CR-37 (B21c.05): `joint_concurrence` -- a seat stripped only when one body's carried motion and a second body's act agree. The revoking seat belongs to a body named in `concurring_bodies` (below; the gate's rule), AND (`state/gate.py::CONCURRED_BASES`) the revoking actor holds a live `resolution` naming the seat and its current holder, made by a determination through a seat other than the revoking one (`queries/world_q.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record, K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, its rule and `concurring_bodies`, `off_king` back to null.] B23.02 (A-58, C3-L7): `holder_of_rung` -- a seat anchored on the seized place itself (`world_q.seats_on`), stripped by whoever holds that place: the actor HOLDS the seat's own rung (`in_holdings`, the second conjunct of `rung_above_in_holdings` alone, since a seizer sits on no seat above a seized territory). It is the rule `_take_hold` closes the seats of a seized place by. The rule is `in_holdings` ALONE, so a `revoke` reaches such a seat too: any actor who holds its rung and sits in a seat whose grant carries `revoke` may strip it. No shipped row declares it (the three T1 council rows it was first given were returned to `rung_above_same_faction`). [ASSUMPTION; medium; Jordan to correct; revert: drop the member and its rule.]",
           "values": [
             "rung_above_same_faction",
             "rung_above_in_holdings",
@@ -9983,6 +9989,16 @@
               "revoke"
             ]
           },
+          "carried": {
+            "answered_by": [
+              "revoke"
+            ]
+          },
+          "ripe": {
+            "answered_by": [
+              "motion"
+            ]
+          },
           "peace_offered": {
             "answered_by": [
               "release"
@@ -11080,6 +11096,7 @@
             "marshal": "v11 CP-T04-02: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content (IN-08's method), and a standing order is a document written before the field, whose moral weight is the field's. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by an order marshalled and `order.marshaled` judges as no deed. Revert: the seven cells, IN-08's method.",
             "surrender": "v11 CP-T04-07: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content (IN-08's method), and a place yielded on terms is a moral weight the field would have carried (the stormed town's `fight`/`march` cells). It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a surrender and `place.surrendered` judges as no deed. Revert: the seven cells, IN-08's method.",
             "tell": "No cell on any axis BY DESIGN: testimony's moral weight is in WHAT is told (a claim), which no verb x axis cell can carry, and telling is driven by regard (the telling workplan's G1), not by pursuit (the retired pursuit-cells draft's \u00a73.6, \u00a77.4; G-1, [medium; Jordan to correct]). `corpus_run`'s RANKING counts only candidates whose verb has a celled axis, so a `tell` is neither a tie nor a discrimination there.",
+            "motion": "v19 MOTION: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above): no source gives a motion a lean on any axis; it is worth what the occasion `ripe` is worth. Revert: the seven cells, IN-08's method.",
             "riot": "B38.84 (B38.51 \u00a73): J-6: no lean. NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); the design gives the row no lean on any axis, so the chooser ranks `riot` against `petition`, `migrate` and `evade / defy` on their other scores alone. Revert: the seven cells, IN-08's method."
           },
           "choices": {
@@ -11124,6 +11141,8 @@
               "deed:citation.lapsed": 0.3,
               "establish": -0.7,
               "revoke": -0.7,
+              "deed:vote.for": 0.9,
+              "deed:vote.against": -0.6,
               "issue": -0.6,
               "warrant": -0.6,
               "comply": -0.6,
@@ -11237,6 +11256,8 @@
               "move": null,
               "petition": null,
               "revoke": null,
+              "deed:vote.for": 0.5,
+              "deed:vote.against": -0.3,
               "speak": null,
               "examine": null,
               "thread_read": null,
@@ -11430,6 +11451,7 @@
               "open_case": null,
               "petition": null,
               "revoke": null,
+              "deed:vote.against": -0.3,
               "speak": null,
               "succeed": null,
               "examine": null,
@@ -11587,6 +11609,8 @@
               "petition": null,
               "release": null,
               "revoke": null,
+              "deed:vote.for": 0.7,
+              "deed:vote.against": -0.3,
               "speak": null,
               "succeed": null,
               "examine": null,
@@ -12848,6 +12872,11 @@
           "small": false
         },
         "petition": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "motion": {
           "how": "writing",
           "days": 0,
           "small": false
@@ -16790,6 +16819,48 @@
           "grade": "assumption",
           "grade_note": "an argued addition (CP-T09-09, AM-F-17; `FA \u00a73.3` S7): the matrix rows `(Tenure, since)` and `(Proposition, exists)` are the tree's; the row, its `Target` class and the three kinds are B21b.18's. Its seven alignment cells are content: [ASSUMPTION; content, Jordan's to correct].",
           "source": "v12 B21b.18 (`workplans/valoria_master_workplan_v12_part21_cont.md`), on CP-T09-09 (`proposals/2026-10-23-subsystem-completion/2026-10-23-subsystem-completion-09-factions-war-diplomacy.md`), AM-F-17"
+        },
+        {
+          "verb": "motion",
+          "public": true,
+          "stratum": "binding_decision",
+          "stratum_note": "v19 MOTION: a motion is a decision put to a body, so its news goes to the realm (`rosters.yaml: event_reach`), and with a failed one the plotters' names.",
+          "eligibility": [
+            "own"
+          ],
+          "beneficiary": "actor",
+          "regard_sign": -1,
+          "brute": "own",
+          "brute_note": "v19 MOTION: it is counted on a named day, never rolled.",
+          "referent_class": "Ripe",
+          "referent_class_note": "v19 MOTION: a holder the asker may bring a motion against (`queries/world_q.py::motions_open`): the target of their ripe plot, or whoever holds a seat only Parliament can move against who has wronged or not heard them.",
+          "requires": "the actor may bring a motion against the man named (a live plot, or a member of Parliament he has wronged or not heard) and none is still to be counted; to count it, its day is today",
+          "requires_typed": "none",
+          "requires_typed_note": "v19 MOTION: the grammar has no cell for a commit to a plot, nor for a Date still to be counted; `loop/predicates.py::_req_motion` owns it.",
+          "writes": [
+            "Date.due_at",
+            "ConveningCondition.attached",
+            "Record.exists",
+            "Tenure.since",
+            "Tenure.until",
+            "Person.stance"
+          ],
+          "writes_note": "v19 MOTION (`loop/effects_governance.py::_eff_motion`): bringing it writes the Date; counting it writes the carried `resolution` and its maker's hold, ends each member's word to the plot, and on a failure the holder's grudges.",
+          "emits": [
+            "date.scheduled",
+            "motion.carried",
+            "motion.failed",
+            "vote.for",
+            "vote.against"
+          ],
+          "borrows": [
+            "date.scheduled"
+          ],
+          "emits_on_refusal": [
+            "motion.refused"
+          ],
+          "grade": "assumption",
+          "source": "v19 MOTION part 2"
         },
         {
           "verb": "revoke",
