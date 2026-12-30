@@ -1583,7 +1583,7 @@ def seed_goals(w: World, rows: tuple, authored: dict, cid_of: dict, partial: boo
             st = cast.stance_from_loyalty(cast.loyalty(r, fac)) if r else None
             if st is None:
                 continue                        # no template to be loyal to: no row (the creed's rule)
-            if g.id in quarrels:                # WANTS (WLD-011): a drawn quarrel's goal gives its holder its own side, however loyal they are [ASSUMPTION; Jordan to correct]
+            if g.id in quarrels and g.org_kind == "seat":      # WANTS (WLD-011): a drawn quarrel an office holds gives its holder its own side, however loyal they are [ASSUMPTION; Jordan to correct]
                 st = (1, max(st[1], 1))
             # v11 CR-87 (ED-IN-0335; `Fixtures loyalty_toward_creed`, H-256): A DISLOYAL MEMBER'S INVERTED ROW NAMES THE
             # GOAL'S PROPOSITION (the org's creed), never the persons it is about, and no lower than the member band --
@@ -2578,7 +2578,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         army_presets.written_armies(w) if arm == "mustered" else army_presets.install(w, organise=False)
     # WANTS: AND NOBODY WANTS SOMETHING OF A PERSON THEY HAVE NEVER HEARD OF: a holder none of whose claims names whom the want is about is made to know them.
     if acquaintances:
-        seed_acquaintances(w, sorted({(x.holder, x.about) for x in w.fixtures.get("own_wants") if x.about in w.persons
+        w._acquaintances += seed_acquaintances(w, sorted({(x.holder, x.about) for x in w.fixtures.get("own_wants") if x.about in w.persons
                                       and not any(x.about in (c.subject, c.value) for c in w.persons[x.holder].ledger
                                                                             if c.predicate != HELD_BY_PREDICATE)}))      # so that `seed_holders` adds its claims and changes nothing else
     w.fixtures = w.fixtures.sweep("met_at_build", seed_met(w))      # WANTS: after every hold and claim the world is made with
