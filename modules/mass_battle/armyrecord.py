@@ -227,7 +227,7 @@ def _joined(sf: dict, n: int) -> dict:
 
 def _left(sf: dict, was: int) -> dict:
     """`sf`, which had `was` men, after some left it: the new among them left in the same share as the rest."""
-    return _with_drill(sf, sf['drill'], sf['new'] * _strength(sf) // was) if sf.get('new') and was else sf
+    return _with_drill(sf, sf.get('drill', 0), sf['new'] * _strength(sf) // was) if sf.get('new') and was else sf
 
 
 def form(record: dict, name: str, troop_type: str, role: Optional[str] = None) -> dict:
