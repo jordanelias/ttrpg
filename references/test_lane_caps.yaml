@@ -7,7 +7,7 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 3848
+    base: 3838
     warrants:
       - batch: v19 complaints, a ruling only through a seat that may hear (2026-12-30)
         added: 1
@@ -26,6 +26,10 @@ lanes:
         behaviour: >-
           a refused order is the refuser's wrong and can be charged; a no to a grant that asks nothing defies nobody; a seat a bench gives is no sentence, and an arrest the same day still counts; a seat is offered no case its
           court would not sentence or cannot hear, one of several included
+      - batch: workplan v19 PRIVATE CARDS (2026-12-28)
+        added: 15
+        behaviour: >-
+          Each private card is told to the person whose position it is, not to a bystander and not with the tie cut, and at least two answers form for them; what does not make a card does not call it.
       - batch: workplan v19 TORN GROUND
         added: 8
         behaviour: >-
@@ -90,6 +94,31 @@ lanes:
         added: 3
         behaviour: >-
           the chronicle of a played season names no id and leaves no blank; an arrest on a warrant is prompted by the warrant's writing; a claim and a fight name the right doer
+      - batch: v19 MOTION, a lapsed day (2026-12-28)
+        added: 2
+        behaviour: >-
+          a named day that cannot be counted is learned by the mover and by everyone in the plot; the new kind `motion.lapsed` is one more case of the per-kind sweep
+      - batch: v19 MOTION, who is for against the throne (2026-12-30)
+        added: 1
+        behaviour: >-
+          one wronged member loses to the King's sworn and ten carry
+      - batch: v19 MOTION, coming is the vote (2026-12-30)
+        added: 1
+        behaviour: >-
+          one who lives where a sitting is can stay away, and then has no vote
+      - batch: v19 MOTION (2026-12-28)
+        added: 4
+        behaviour: >-
+          a plot ends when its target leaves the post; none is laid against a post nobody may take away; a cardinal can be stripped by the Confessor; nobody already in a plot is asked again
+      - batch: v19 MOTION part 2 (2026-12-28)
+        added: 3
+        behaviour: >-
+          a ripe plot's member names a day and the call goes out; a motion carried on its day lets the superior strip the post with no draw; one outnumbered by the holder's sworn fails, the plot ends and the holder holds it against each plotter whose name got out
+      - batch: v19 MOTION part 3 (2026-12-28)
+        added: 3
+        behaviour: >-
+          a member of Parliament the King has wronged moves against them with no plot; each vote is a named deed that reaches the King and a carried motion lets the Confessor strip them with no draw;
+          one Parliament does not carry leaves the King seated and bars the mover
       - batch: v19 SENTENCE, no filing out of reach (2026-12-28)
         added: 1
         behaviour: >-
@@ -272,6 +301,10 @@ lanes:
         added: 1
         behaviour: >-
           Each town reads surplus, enough or short for food, salt, wood and iron, and a shortage names only a cause the world holds.
+      - batch: workplan v19 PROVINCES part 2 (2026-12-29)
+        added: 1
+        behaviour: >-
+          A village's own crowd works its fields, and what they bring in goes to its town's store.
   engine:
     base: 1017
     warrants: []

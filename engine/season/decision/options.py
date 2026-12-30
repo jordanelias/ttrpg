@@ -45,6 +45,7 @@ from ..data.verbs import (
     PARTY_CLASS, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, PAPER_SOURCED, PAPER_KINDS, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS, MATTER_CLASS,
     ARMY_ASKS, OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_FACTION_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_DRAFTED, TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
+    TARGET_CLASS,       # v19 MOTION: the invitation of a plot (`Question.backers`)
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
     align,
 )
@@ -397,8 +398,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 said = tuple(t for t in dict.fromkeys(said) if t is not None and t not in refs)
                 if said and row.referent_class == "Proposition":      # FORGERY: a forged paper's `terms` name a person (`forged_key`): no word is given to a person
                     # v19 OFFICIALS: nor on anything the question classes as something else (a petition's matter is often a town)
-                    people = frozenset((*known_persons(p.ledger, p.id), *(i for i, k in q.classes if k != row.referent_class)))
-                    said = tuple(t for t in said if t != p.id and t not in people)
+                    spoken_for = frozenset((*known_persons(p.ledger, p.id), *(i for i, k in q.classes if k != row.referent_class)))      # its own name: `people` is the walk's ordered known persons
+                    said = tuple(t for t in said if t != p.id and t not in spoken_for)
                 refs = tuple(refs) + said
         # B10.72 (`rosters.yaml: held_edge_sourced`): A VERB THAT FORMS ALSO ON THE OBJECT OF A LIVE EDGE HE HOLDS -- `release` on a
         # `commit` of his own, which no question is about (the `need` question names the seat's holder). His own live Tenures, no
@@ -837,6 +838,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
             if gone and _hears_by_presence(row):     # OFFER/1: nor an act asking its `to` to be with him, on a man he has found absent, whoever put him there (the question, a paper, the fan)
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone]
+            if q.backers and row.referent_class == TARGET_CLASS:     # v19 MOTION: a plot's invitation does not ask a man already in
+                bagged = [(st, ops) for st, ops in bagged if ops.get(row.counterparty) not in q.backers]
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place in need that prompted it (the first by stamp order where the man has several)
                 # an errand's man is ordered only by the seat the errand is for, so no other seat of his sends him with no place
                 bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)), worn)) for st, ops in bagged
@@ -1078,6 +1081,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     pleas = [tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "plea_ask"]
     if pleas and not cohort_only:
         out.extend(_plea_answers(p, pleas, out, withheld))
+    # v19 RISING: REFUSING THE LORD IS OFFERED ON A PETITION OF THEIR OWN THAT WAS REFUSED OR LEFT UNANSWERED (`world_q.petitions_unmet`), to a crowd as to a person of name
+    out.extend(Candidate("evade / defy", rid, {"subject": rid, "rise": rid}) for rid, name in q.occasions
+               if name == "petition_refused" and "evade / defy" not in withheld and person_side_eligible(p, VERB_TABLE["evade / defy"]))
     return out
 
 
