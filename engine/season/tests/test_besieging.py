@@ -60,7 +60,10 @@ def test_a_town_shut_in_goes_hungry_and_its_holder_may_yield_after_a_season():
     assert world_q._beyond_towns(w)[HAF_TOWN] is None and [s.condition for s in world_q.garrison_sites(w, HAF_TOWN)] == walls
     assert world_q.hunger(w, HAF_TOWN)[0] == world_q.HUNGER_STARVING
     w.tick -= 1                                                    # still the season it was pressed in
-    assert world_q.towns_to_yield(w, w.persons[DUCHESS]) == ()
+    assert world_q.towns_to_yield(w, w.persons[DUCHESS]) == (HAF_TOWN,)      # v19 SIEGES: it has eaten its store, so it may yield inside the season
+    w.rungs[HAF_TOWN].stores["grain"] = 1
+    assert world_q.towns_to_yield(w, w.persons[DUCHESS]) == ()             # with grain left it holds out until the season turns
+    w.rungs[HAF_TOWN].stores["grain"] = 0
     w.tick += 1
     assert "place.surrendered" in _season(w, d, holder=DUCHESS)
     assert world_q.holder_faction_of(w, HAF_TOWN) == CROWN and world_q.besiegers(w) == []

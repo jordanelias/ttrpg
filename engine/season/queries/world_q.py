@@ -4569,9 +4569,11 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False, side_o
 def may_take_in_person(w: World, via: str, actor: str, rid: str) -> bool:
     """MAY `actor`, THROUGH `via`, BE THE ONE WHO TAKES `rid` (v19 SIEGES AND SEIZURES)? Taking a town needs him there, or soldiers sworn to his seat (`establishment_of`) whom a march brought there. While the commander
     who marched in on it for his side is still there, it is his to take and nobody else's. [ASSUMPTION; Jordan to correct: "soldiers of theirs" are the seat's sworn; the commander's claim lasts while he stays]"""
-    faction = seat_faction(w, via)
-    present = {p for p in _present_in(w, _subtree(w, rid)) if not held_in_place(w, p)}
-    commanders = {m.actor for band in (WON, UNOPPOSED) for m, place in _march_acts_lately(w, band) if place == rid and m.actor in present and seat_faction(w, m.via) == faction}
+    faction, held = seat_faction(w, via), governing_hold(w, rid)
+    # a town held only THROUGH a territory his side occupies is taken from that territory too: those standing on the land itself (not in another of its towns) are there for it
+    land = {held.object} if held is not None and held.object != rid and occupies(w, held.object, faction) else set()
+    present = {p for p in _present_in(w, _subtree(w, rid) | land) if not held_in_place(w, p)}
+    commanders = {m.actor for band in (WON, UNOPPOSED) for m, place in _march_acts_lately(w, band) if place in {rid, *land} and m.actor in present and seat_faction(w, m.via) == faction}
     if commanders:
         return actor in commanders
     return actor in present or bool(_soldiers_at(w, rid, [p for p in establishment_of(w, via) if p in present], faction))

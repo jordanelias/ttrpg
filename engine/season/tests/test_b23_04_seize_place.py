@@ -80,7 +80,7 @@ def test_seize_place_after_a_won_march():
     the act not formed, title stays with the holder and the army stays (A-66's occupation)."""
     w = _occupy(_seated_town())                                     # `_occupy` asserts the arrival wrote no title
     assert TOWN in _formed(w)
-    assert TOWN in _formed(w, TREASURER) and world_q.towns_occupied(w, w.persons[TREASURER]) == (), "formed through raze's term, not this item's"
+    assert TOWN not in _formed(w, TREASURER), "a seat of the side whose holder is not in the town is offered it"      # v19 SEIZURES
     held = _seat_hold(w)
     assert [o for o, _ in seats_on(w, TOWN, HAFENMARK)] == [TOWN_SEAT]
     assert _planted(w, "Success") == ["rung.seized"]

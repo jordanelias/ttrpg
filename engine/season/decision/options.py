@@ -2498,7 +2498,7 @@ def _fed_postures(p: Person, bags: list, fx: "Fixtures", seat: Optional[str]) ->
     already asked (`_spare`), `besiege` is no choice of his: he storms, or does not march. No news of it, no bar. [ASSUMPTION; Jordan to correct]"""
     treasury = treasury_of(p, seat if seat is not None else "")
     heard = _spare(p, treasury, fx.get("default_store_kind")) if treasury is not None else None
-    return bags if heard is None or heard[1] > 0 else [b for b in bags if b.get("posture") != BESIEGE]
+    return bags if heard is None or heard > 0 else [b for b in bags if b.get("posture") != BESIEGE]
 
 
 def _fanned_choices(row: "VerbRow", bags: list) -> list:
