@@ -23,7 +23,6 @@ from engine.dice_engine.sigma_leverage import roll_net_continuous
 from .. import manifest
 from ..data import tensions as tensions_data
 from ..data import geography as geo_data
-from ..data.geography import adjacent_territories
 from ..data.matrix import Step
 from ..data.requires import NEED_PREDICATE, SHORTFALL_PREDICATE, Observation
 from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, GROWN_KINDS, HUNGER_BEGAN, HUNGER_ENDED, SEASONS_OF_YEAR, STANDING_CROSSED, require_member, roster,
@@ -650,9 +649,7 @@ def _stores_above_two_seasons(w: "World", rid: str, seen: dict) -> bool:
 
 def _borders_broken_site(w: "World", rid: str, seen: dict) -> bool:
     """A territory next to one with TORN GROUND: a Site of a ground that does harm (`GROUND_HARMS`, the Southernmost's). A works not yet raised is not torn ground."""
-    lands = [r for r in (rid, *descendants(w, rid)) if r in w.rungs and w.rungs[r].kind == "territory"]
-    near = {n for r in lands for n in adjacent_territories().get(world_q.area_rung(w, r), ())}
-    return any(GROUND_HARMS.get(s.kind) and world_q.area_rung(w, s.rung) in near for s in w.sites.values())
+    return world_q.borders_torn_ground(w, rid)
 
 
 def _guest_from_sick(w: "World", rid: str, seen: dict) -> bool:
@@ -775,7 +772,7 @@ def _lower_body(w: "World", token: Token, pid: str, person, after: int, cause: s
 
 
 #: E05a (v17 DRW-3): THE SOUTHERNMOST'S GROUNDS (SIT-1 (b)) AND WHETHER ARRIVING ON EACH DOES HARM. Locked ground does none.
-GROUND_HARMS = {"locked_ground": False, "snapped_ground": True, "oscillating_ground": True}
+GROUND_HARMS = world_q.GROUND_HARMS      # owned by `world_q`, whose priest reads it too (v19 PARISH)
 
 
 def _arrival_harm(w: "World", token: Token) -> list:

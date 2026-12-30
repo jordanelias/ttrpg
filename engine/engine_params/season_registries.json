@@ -4103,6 +4103,19 @@
           "source": "v17 part 2 card ACCORD; 11_time J2's default"
         },
         {
+          "id": "tithe",
+          "made_by": "covenant",
+          "in_person": false,
+          "grantor_act": "issue",
+          "offered_when": "church_on_land",
+          "term": null,
+          "lapse": "reverts",
+          "due": [],
+          "forbears": [],
+          "grade": "assumption",
+          "source": "workplans/valoria_workplan_v19_part9.md PARISH; ED-IN-0352 ruling 5"
+        },
+        {
           "id": "farm",
           "made_by": "covenant",
           "in_person": false,
@@ -4447,8 +4460,26 @@
     },
     "engine/season/offices.yaml": {
       "duchy_reserve_share": 0.5,
+      "parish": {
+        "church": "worship",
+        "shrine": "shrine",
+        "post": "Parish Priest",
+        "faction": "Church of Solmund",
+        "questions": {
+          "tithe": {
+            "id": "church_tithe",
+            "predicate": "is owed a tithe of the land",
+            "value": true
+          },
+          "torn": {
+            "id": "church_torn",
+            "predicate": "reads the torn ground as a judgment",
+            "value": true
+          }
+        }
+      },
       "meta": {
-        "source": "engine/season/offices.yaml -- the governance ladder's titles, and 46 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS).",
+        "source": "engine/season/offices.yaml -- the governance ladder's titles, and 62 authored seats (29, then the two Riskbreakers rows at v9 IN-64, NPC-084's at B21.03, the 14 lord seats at v19 OFFICIALS, the 16 priest posts at v19 PARISH).",
         "derivation": "proposals/2026-09-16-term-ownership/offices_draft.yaml, per r2 03_SEATS_AND_CONTENT.md \u00a7A.13-\u00a7A.15, with conferral/revocation recomputed against ED-IN-0256 (see the header above)",
         "rule": "one seat = one row. `rung` is an ANCHOR (never an id), resolved at load against the world being built -- `CLAUDE.md` \u00a75's hand-transcription hazard, one layer earlier."
       },
@@ -5540,6 +5571,262 @@
           "note": "[NEW]. r2 03 \u00a7A.15 flags this as the weakest row: canon gives the movement no organ and no territory, so `body: null` is honest and the rung (T15 Askeheim, the one realm territory no faction holds) is authored. `revocation: null` follows from canon's own \"informal\"."
         },
         {
+          "id": "off_priest_terr_T1",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T1"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T2",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T2"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T3",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T3"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T4",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T4"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T5",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T5"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T6",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T6"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T7",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T7"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T8",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T8"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T9",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T9"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T10",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T10"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T11",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T11"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T12",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T12"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T13",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T13"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T14",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T14"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T16",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T16"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
+          "id": "off_priest_terr_T17",
+          "post": "Parish Priest",
+          "rung": {
+            "territory": "T17"
+          },
+          "body": null,
+          "faction": "Church of Solmund",
+          "remit_acts": [],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "ED-IN-0352 ruling 5",
+          "note": "v19 PARISH."
+        },
+        {
           "id": "off_warden_chief",
           "post": "Warden-Chief",
           "rung": {
@@ -6225,6 +6512,7 @@
             "Warranted",
             "Vantage",
             "Ripe",
+            "Shrine",
             "Unvoiced"
           ]
         },
@@ -6260,6 +6548,7 @@
             "Warranted",
             "Vantage",
             "Ripe",
+            "Shrine",
             "Unvoiced"
           ]
         },
@@ -6827,6 +7116,12 @@
             "verb_table"
           ],
           "values": {
+            "shut": {
+              "why": "v19 HOLY PLACES: whoever holds the ground shuts the door; nothing is rolled"
+            },
+            "pull_down": {
+              "why": "v19 HOLY PLACES: whoever holds the ground has it taken down; nothing is rolled"
+            },
             "transfer": {
               "why": "v19 TRANSFER: what may be sent arrives, taking the road's days; only what is on the road holds it or takes it, and nothing is rolled"
             },
@@ -7382,6 +7677,7 @@
             "worship",
             "templar_quarters",
             "school",
+            "shrine",
             "locked_ground",
             "snapped_ground",
             "oscillating_ground"
@@ -7496,6 +7792,7 @@
             "worship": 0,
             "templar_quarters": 0,
             "school": 0,
+            "shrine": 0,
             "field": 0,
             "smithy": 0
           }
@@ -7534,6 +7831,7 @@
             "worship": 0,
             "templar_quarters": 0,
             "school": 0,
+            "shrine": 0,
             "field": 0,
             "smithy": 0
           }
@@ -11142,6 +11440,30 @@
             ],
             "steps": 6
           },
+          "pulpit": {
+            "answered_by": [
+              "argue"
+            ],
+            "steps": 6
+          },
+          "torn": {
+            "answered_by": [
+              "argue"
+            ],
+            "steps": 6
+          },
+          "tithe": {
+            "answered_by": [
+              "covenant"
+            ],
+            "steps": 6
+          },
+          "tithe_refused": {
+            "answered_by": [
+              "petition"
+            ],
+            "steps": 6
+          },
           "suit": {
             "answered_by": [
               "speak"
@@ -11829,6 +12151,9 @@
               "school": 100,
               "monastery": 500,
               "university": 800
+            },
+            "shrine": {
+              "open": 100
             }
           }
         },
@@ -12552,6 +12877,8 @@
           "row": "H-66",
           "default_cell": 0.0,
           "uncelled": {
+            "shut": "v19 HOLY PLACES: no source gives it a lean on any axis; it forms only for a holder whose creed stands against the old faith. Revert: the seven cells.",
+            "pull_down": "v19 HOLY PLACES: `shut`'s reason. Revert: the seven cells.",
             "motion": "v19 MOTION: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above): no source gives a motion a lean on any axis; it is worth what the occasion `ripe` is worth. Revert: the seven cells, IN-08's method."
           },
           "choices": {
@@ -14635,7 +14962,11 @@
               "quarter": "backstreets",
               "serves": [
                 "Einhir"
-              ]
+              ],
+              "site": {
+                "kind": "shrine",
+                "condition": 1000
+              }
             },
             {
               "slug": "gate_camp",
@@ -14901,6 +15232,17 @@
           "scene": true
         },
         "raze": {
+          "how": "force",
+          "days": 1,
+          "small": false,
+          "scene": true
+        },
+        "shut": {
+          "how": "rule",
+          "days": 0,
+          "small": false
+        },
+        "pull_down": {
           "how": "force",
           "days": 1,
           "small": false,
@@ -15181,10 +15523,12 @@
           "contests_note": "v9 IN-12 step 9 (#453 \u00a79.4: *'contests: `a proposition` (social_contest, interim `sigma_leverage`)'*): the prize `determine` already claims (`rosters.yaml: contest_subsystems.prizes`), rolled by the social contest module (`social_contest.roll`, steps 13 + 15 repointed the interim). No new prize, no new provider.",
           "writes": {
             "Overwhelming": [
-              "Person.pursuits"
+              "Person.pursuits",
+              "Person.conviction"
             ],
             "Success": [
-              "Person.pursuits"
+              "Person.pursuits",
+              "Person.conviction"
             ],
             "Partial": [],
             "Failure": [
@@ -15195,11 +15539,13 @@
           "emits": {
             "Overwhelming": [
               "argument.won",
-              "pursuit.moved"
+              "pursuit.moved",
+              "faith.moved"
             ],
             "Success": [
               "argument.won",
-              "pursuit.moved"
+              "pursuit.moved",
+              "faith.moved"
             ],
             "Partial": [
               "argument.held"
@@ -18735,6 +19081,86 @@
           "source": "ARCHITECTURE_V2.md \u00a7E3, transcribed"
         },
         {
+          "verb": "shut",
+          "public": true,
+          "regard_sign": -1,
+          "stratum": "uncontested_material",
+          "eligibility": [
+            "own"
+          ],
+          "beneficiary": "none",
+          "brute": "own",
+          "brute_note": "v19 HOLY PLACES: holding the ground authorises it; no skill is drawn",
+          "referent_class": "Shrine",
+          "requires": "the subject is a shrine of the old faith on ground the actor holds, and it stands open",
+          "requires_typed": {
+            "form": "existence",
+            "of": "subject",
+            "kind": "Site",
+            "conjunct": "exists"
+          },
+          "writes": [
+            "Site.condition",
+            "Person.stance"
+          ],
+          "emits": [
+            "shrine.shut"
+          ],
+          "emits_on_refusal": {
+            "exists": [
+              "shrine.refused"
+            ],
+            "write": [
+              "shrine.refused"
+            ],
+            "sequence": [
+              "shrine.refused"
+            ]
+          },
+          "grade": "assumption",
+          "source": "v19 HOLY PLACES; proposals/2026-12-30-places-and-orders/01 section 4"
+        },
+        {
+          "verb": "pull_down",
+          "public": true,
+          "regard_sign": -1,
+          "stratum": "uncontested_material",
+          "eligibility": [
+            "own"
+          ],
+          "beneficiary": "none",
+          "brute": "own",
+          "brute_note": "v19 HOLY PLACES: holding the ground authorises it; no skill is drawn",
+          "referent_class": "Shrine",
+          "requires": "the subject is a shrine of the old faith on ground the actor holds",
+          "requires_typed": {
+            "form": "existence",
+            "of": "subject",
+            "kind": "Site",
+            "conjunct": "exists"
+          },
+          "writes": [
+            "Site.exists",
+            "Person.stance"
+          ],
+          "emits": [
+            "shrine.pulled_down"
+          ],
+          "emits_on_refusal": {
+            "exists": [
+              "shrine.refused"
+            ],
+            "write": [
+              "shrine.refused"
+            ],
+            "sequence": [
+              "shrine.refused"
+            ]
+          },
+          "grade": "assumption",
+          "source": "v19 HOLY PLACES; proposals/2026-12-30-places-and-orders/01 section 4"
+        },
+        {
           "verb": "sabotage",
           "public": false,
           "difficulty": "demanding",
@@ -21196,9 +21622,8 @@
           ],
           "class": "ACTS",
           "social": "true",
-          "by": "IN-08 H10 (`12b`'s carrier; ED-IN-0251 R1/R2): `{affiliation: intensity}` over `affiliation_roster`, filled at world build from the cast; moved only by argument and consequence, never by evidence (\u00a79.3), on `(Person, pursuits)`'s precedent. From IN-08 `12e` H13 written by the crisis at scar threshold 3 (G-Q6: fold or destroyed; restabilise not built), through `loop/resolve.py::_conviction_crisis`, after the act's scar write",
-          "emits": "`conviction.moved`",
-          "unproduced": "H-62 (invariant 2 counts verb `writes:` cells only): no verb row DECLARES this field. Its one writer, IN-08 H13's crisis at scar threshold 3, is reached by ANY act whose outcome scars an observer on a held affiliation (`tables.affiliation_engagement`), so it is not one verb's band; it is reached in the shipped world through the cast's `affiliations:` (IN-64); the corpus builder `build_at` fills none"
+          "by": "IN-08 H10 (`12b`'s carrier; ED-IN-0251 R1/R2): `{affiliation: intensity}` over `affiliation_roster`, filled at world build from the cast; moved only by argument and consequence, never by evidence (\u00a79.3), on `(Person, pursuits)`'s precedent. From v19 HOLY PLACES also by `argue`: a won sermon moves a town crowd's faith one step (`loop/effects_information.py::_sermon`), which earns `faith.moved`. From IN-08 `12e` H13 written by the crisis at scar threshold 3 (G-Q6: fold or destroyed; restabilise not built), through `loop/resolve.py::_conviction_crisis`, after the act's scar write",
+          "emits": "`conviction.moved` \u00b7 `faith.moved`"
         },
         {
           "kind": "Person",

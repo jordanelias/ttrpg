@@ -30,6 +30,10 @@ from ..data.rosters import is_stand_in
 from ..state.gate import held_by_name
 from ..data.rosters import AMENDS_KEY, WARRANT_MARK, factions_compatible, faction_prop_id, seat_rank, CAUSE_FACTIONS, SERVES, LETTER_ANSWER_KEY, WHERE_REFUSED         # v17 NOTICE/2: the mark `warrant`'s effect writes; an upheld complaint's order
 from ..data.rosters import is_faction_proposition
+from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR
+from ..data.rosters import church_creed, church_faction, old_faith      # v19 HOLY PLACES: a sermon
+from ..queries.person_q import conviction_stand
+from ..queries.world_q import flock, home_settlement, shrine_open
 from ..data.rosters import AUTHORITY_BY_FACTION, HEAD_SEAT      # v19 COURT NAMED: whose court a seat opens a case in
 from ..data.matrix import matrix_row
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, REQUIRES_OPERANDS, Observation
@@ -1441,27 +1445,82 @@ def _eff_argue(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         return NO_CHANGE
     held = res.result if isinstance(res.result, dict) else {}
     out = held.get("proceeding")
-    if isinstance(out, Outcome) and getattr(held.get("card"), "close", None) == "hearers" and held.get("read"):   # a yield that decided is the act's band, not a draw
+    rally = isinstance(out, Outcome) and getattr(held.get("card"), "close", None) == "hearers" and held.get("read")     # a yield that decided is the act's band, not a draw
+    # v19 HOLY PLACES: a sermon reads the preached crowd's own verdict, never the room's mean
+    own = next((degree_of(dict(net=m.net, ob=m.ob, settled_margin=m.net - m.ob)) for who, m in out.verdicts if who == hearer.id), None) if rally else res.degree
+    preached = _sermon(w, a, own, hearer)
+    if rally:
         moves = {}
         for who, m in out.verdicts:
             heard = w.persons.get(who)
             mover, new = (None, None) if heard is None else _argued(w, heard, arguer, degree_of(dict(net=m.net, ob=m.ob, settled_margin=m.net - m.ob)), held.get("topic"), moves)
             if new is not None:
                 moves[mover.id] = new        # the arguer, lost to several hearers, moves on from where the last left him (`_argued`'s `pending`)
-        if not moves:
+        if not moves and preached is None:
             return NO_CHANGE
 
         def perform_each() -> None:
             for who, new in moves.items():
                 w.persons[who].pursuits = new
-        return Change(tuple(Subject.entity("persons", who, fields=("pursuits",)) for who in moves), perform_each)
+            if preached is not None:
+                _convert(w, a, hearer, preached)
+        return Change(_argued_subjects(a, res, tuple(moves), hearer.id if preached is not None else None), perform_each)
     who, moved = _argued(w, hearer, arguer, res.degree, held.get("topic"))
-    if moved is None:
+    if moved is None and preached is None:
         return NO_CHANGE
 
     def perform() -> None:
-        who.pursuits = moved
-    return Change((Subject.entity("persons", who.id, fields=("pursuits",)),), perform)
+        if moved is not None:
+            who.pursuits = moved
+        if preached is not None:
+            _convert(w, a, hearer, preached)
+    return Change(_argued_subjects(a, res, () if moved is None else (who.id,), hearer.id if preached is not None else None), perform)
+
+
+def _convert(w: "World", a: "Act", hearer, held: dict) -> None:
+    """The sermon lands: the crowd's faith, and the town marked for the season."""
+    hearer.conviction = held
+    w._faith_moved.add((w.tick, home_settlement(w, a.actor)))
+
+
+def _argued_subjects(a: "Act", res, moved: tuple, converted: "Optional[str]") -> tuple:
+    """What an argument wrote, one Subject a person: the pursuits it moved (earning the band's kinds), and the faith a sermon moved (those and `faith.moved`)."""
+    kinds = tuple(k for k in VERB_TABLE[a.verb].emits_at(res.degree) if k != FAITH_MOVED)
+    out = [Subject.entity("persons", who, earns=kinds, fields=("pursuits",)) for who in moved if who != converted]
+    if converted is not None:
+        fields = ("pursuits", "conviction") if converted in moved else ("conviction",)
+        won = kinds if converted in moved else tuple(k for k in kinds if k != "pursuit.moved")
+        out.append(Subject.entity("persons", converted, earns=(*won, FAITH_MOVED), fields=fields))
+    return tuple(out)
+
+
+_SUCCESS, _OVERWHELMING = DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.OVERWHELMING]
+FAITH_MOVED = "faith.moved"     # v19 HOLY PLACES: a sermon moved a crowd's faith (`argue`'s own kind)
+
+
+def _sermon(w: "World", a: "Act", degree, hearer) -> "Optional[dict]":
+    """v19 HOLY PLACES: A SERMON MOVES PART OF A TOWN ONE STEP. The crowd's new `conviction`, or `None`. It is a sermon when the argument is won (above Partial), its subject is the
+    CHURCH's creed, and the hearer is a crowd of the speaker's own flock. One point of one affiliation: the Church's faith rises until the crowd stands for it; after that the old faith
+    falls, unless its shrine in the town stands open. Never a whole town at once: a town with one crowd is not moved, and a town is moved at most once a season.
+    [ASSUMPTION; Jordan to correct: each of the three limits]"""
+    pay = getattr(a, "payload", None)
+    if degree not in (_OVERWHELMING, _SUCCESS) or not isinstance(pay, dict) or pay.get("subject") != church_faction():
+        return None
+    crowds = flock(w, a.actor)
+    if hearer.id not in crowds:
+        return None
+    town = home_settlement(w, a.actor)      # the speaker's own town: `flock` is its townspeople
+    if len(crowds) < 2 or (w.tick, town) in w._faith_moved:
+        return None
+    faith, old = church_creed(), old_faith()
+    held = dict(hearer.conviction or {})
+    if conviction_stand(hearer, faith) <= 0:
+        held[faith] = min(AFFILIATION_CEILING, held.get(faith, AFFILIATION_FLOOR) + 1)
+    elif held.get(old, AFFILIATION_FLOOR) > AFFILIATION_FLOOR and not shrine_open(w, town):
+        held[old] = held[old] - 1
+    else:
+        return None
+    return held
 
 
 def _argued(w: "World", hearer, arguer, degree, topic, pending: "Optional[dict]" = None) -> "tuple[Optional[Person], Optional[dict]]":

@@ -951,7 +951,7 @@ rosters:
       B38.84 (the design B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): `Restive` -- THE ONE PLACE A
       PERSON SHORT WHERE HE STANDS MAY RISE AT (`queries/world_q.py::riot_place`; `data/verbs.py::RESTIVE_CLASS`), what `riot` is formed on. Occasion-only and no collection: one stamp
       per (person, place), never the fan-out a `Rung` class would form over every rung a question carries.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe, Unvoiced]
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe, Shrine, Unvoiced]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -983,7 +983,7 @@ rosters:
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13) and `Settlement` (B12c.14).
       `Restive` (B38.84) too: only the `restive` term stamps it. `Front` (B23.13) is a member as `Field` and `Occupied` are (B22.29, B22.30): only `fronts_known` stamps it [ASSUMPTION: basis the sibling classes; revert: leave it out of the roster].
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe, Unvoiced]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe, Shrine, Unvoiced]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -1862,6 +1862,8 @@ rosters:
       # `create_record` left this class at B26.07 (`14_VERBS_MATERIAL_D` §2): whether a paper comes out right is drawn (`graded_tasks`), and a row is exactly one class.
       # `utter` left this class at B25.06 (S2B §1, U-6): whether the room believes a word is drawn (`contests: "a standing"`), and a row is exactly one class.
       # `oblige` left this class at B25.04 (S2B §4, U-6): swearing to a seat is drawn (`contests: "a standing"`), and a row is exactly one class.
+      shut:             {why: "v19 HOLY PLACES: whoever holds the ground shuts the door; nothing is rolled"}
+      pull_down:        {why: "v19 HOLY PLACES: whoever holds the ground has it taken down; nothing is rolled"}
       transfer:         {why: "v19 TRANSFER: what may be sent arrives, taking the road's days; only what is on the road holds it or takes it, and nothing is rolled"}
       motion:           {why: "v19 MOTION: a day is named and later counted; nothing is rolled"}
       convene:          {why: "a sitting is scheduled; what it decides is its members' acts [ASSUMPTION: the producer's sentence, 18-A gives none]"}
@@ -2507,7 +2509,7 @@ rosters:
     # against ONE three-floor `band_floors` ladder per kind (chapel, church, cathedral are bands of `worship`), so an upgrade needs no new verb. They share `garrison`'s `wear_per_season` 0 (the control arm:
     # nothing wears them), `capacity_floor` 0 and absent `site_yield` row, and differ from it in two cells: `works_needs` `[wood]` (no `iron`) and a three-floor `band_floors` ladder (a garrison's is `{}`). WHO OWNS THEM is `site_owner`'s cell, not a kind literal in code.
     # [ASSUMPTION; medium; Jordan to correct; revert: rename the three rows (`H-1342`).]
-    values: [harbour, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, worship, templar_quarters, school, locked_ground, snapped_ground, oscillating_ground]
+    values: [harbour, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, worship, templar_quarters, school, shrine, locked_ground, snapped_ground, oscillating_ground]
 
   matter_kinds:
     source: "#353 §10.4 VERBATIM: *It is a type parameter, not an enumeration. Grain, salt, timber, ore and coin are rows in a registry, not members of a closed set in a source file.*"
@@ -2634,6 +2636,7 @@ rosters:
       worship:          0
       templar_quarters: 0
       school:           0
+      shrine:           0
       field:          0
       smithy:         0
 
@@ -2690,6 +2693,7 @@ rosters:
       worship:          0   # [ASSUMPTION; medium; Jordan to correct] B11F1.01: a Church building houses nobody
       templar_quarters: 0
       school:           0
+      shrine:           0
       field:          0     # [ASSUMPTION; JQ-6] B12a.51: a field holds no housing floor, `dwelling`'s is the only one
       smithy:         0     # B12c.25: a workshop houses nobody; the cell is here because the table is keyed on the whole roster
 
@@ -5900,6 +5904,13 @@ rosters:
     matter:      {answered_by: [convene], steps: 6, narrows: true}      # v19 COURT (D2): a court is called only where something waits, so `convene` FORMS only on such a tier
     # `party` (v18 JUSTICE/1): a man before his bench at a sitting (`world_q.parties_before`); `determine` answers it, at `field`'s worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     party:       {answered_by: [determine], steps: 6}
+    # v19 HOLY PLACES: a church's man with a town to speak to (`world_q.flock`); `argue` answers it, at the field's worth. [ASSUMPTION; Jordan to correct]
+    pulpit:      {answered_by: [argue], steps: 6}
+    # v19 PARISH: a priest where torn ground borders his territory speaks on it; the Church's head has occasion to ask the lords for the tithe. [ASSUMPTION; Jordan to correct: the worth]
+    torn:        {answered_by: [argue], steps: 6}
+    tithe:       {answered_by: [covenant], steps: 6}
+    # v19 PARISH: a lord has refused the tithe or stopped paying it; the Church's head petitions about him, the existing road for a wrong that is not his to judge. [ASSUMPTION; Jordan to correct]
+    tithe_refused: {answered_by: [petition], steps: 6}
     # v19 COURT (D2): a matter he brought, or that is about him, at a court of this stretch (`world_q.suits_before`); `speak` answers it, at the judge's worth. [ASSUMPTION; Jordan to correct; revert: delete the row and the `suit` term]
     suit:        {answered_by: [speak], steps: 6}
     # `siege`: a besieged town a seat of his may give up, hungry, after a season with no help or once neither it nor its common stores hold grain (`world_q.towns_to_yield`); `surrender` FORMS only on these.
@@ -6205,6 +6216,9 @@ tables:
         school:     100
         monastery:  500
         university: 800
+      # v19 HOLY PLACES: a shrine of the old faith is OPEN at or above this and SHUT below it (`shut` sets it just under; `restore` mends it back open).
+      shrine:
+        open:       100
 
   site_owner:
     source: "CR-106 (b), B11F1.01: WHO OWNS A SITE is its KIND's cell, `faction_q.owner_of`'s one table."
@@ -6756,6 +6770,10 @@ tables:
     # v19 WANTS: EVERY VERB HAS LEFT THE SET, so it is empty; the cells drafted for them are marked [ASSUMPTION; Jordan to correct] below. `argue` alone is still `null`
     # on every axis (the reason is at its `grandiose_humble` cell).
     uncelled:
+      shut: >-
+        v19 HOLY PLACES: no source gives it a lean on any axis; it forms only for a holder whose creed stands against the old faith. Revert: the seven cells.
+      pull_down: >-
+        v19 HOLY PLACES: `shut`'s reason. Revert: the seven cells.
       motion: >-
         v19 MOTION: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above): no source gives a motion a lean on any axis; it is worth what the occasion `ripe` is worth. Revert: the
         seven cells, IN-08's method.

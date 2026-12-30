@@ -30,6 +30,7 @@ from ..queries.world_q import CLAIM_MOOD, casus_ground, faction_props
 # v12 B24a.01: CR-36's reader of a held `resolution` lives in `queries/world_q.py` (the `consent` stem reads it too, and `queries/` may not import
 # `loop/`); asked here by `_req_confer` and `_req_revoke`.
 from ..queries.world_q import confirming_resolutions
+from ..queries.world_q import area_rung
 from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate, asked again by `_eff_succeed`
 from ..queries.world_q import WorldReader         # v17 COURTS/2: the one reading of `with`, asked by `_req_interrogate`
 from ..queries.world_q import waiting_matters     # v19 COURT: what `_req_convene` asks
@@ -43,6 +44,8 @@ from ..trace_log import TRACE
 # exercised instead of the actor (`04:332`). The names are imported, not copied, so a precondition
 # here and the gate there cannot disagree (`CLAUDE.md` §8) -- and a `monkeypatch` of this module's
 # `has_conferral_basis` still reaches both preconditions that call it by that name.
+from ..state.gate import is_parish
+from ..state.containment import lives_in
 from ..state.gate import (  # noqa: F401 -- `REVOCATION_RULES`, `in_holdings`, `seated_on_the_rung_above` re-exported
     CONCURRED_BASES, CONFIRMED_BASES, REVOCATION_RULES, across_chains, has_conferral_basis, has_filler, has_revocation_disposal, in_holdings,
     may_claim, may_fill, may_revoke, waits_on_claim, holds_a_town, lord_seat, may_sit, may_wage, purview_reaches, seat_hold, seated_on_the_rung_above, scope_reaches)
@@ -175,6 +178,10 @@ def _req_confer(w: "World", a: "Act") -> Answer:
                           "a confer on a conferee who is no living person the world holds")
     if not may_sit(w, conferee):           # B21.60: a seat is held by an individual -- the gate's own `may_sit`, asked early
         return _refuse_at("conferee", f"{a.actor} to {conferee!r}", "a confer on a conferee who may hold no seat: a cohort, or a stand-in")
+    home = lives_in(w.persons[conferee]) if is_parish(off) else None
+    if is_parish(off) and (home is None or area_rung(w, home) != area_rung(w, off.rung)):
+        # v19 PARISH: A PRIEST IS A LOCAL -- whoever is raised to a post lives in its old map area
+        return _refuse_at("conferee", f"{a.actor} to {conferee!r} on {obj!r}", "a confer of a priest's post on somebody who does not live in that territory")
     if restrained(w, conferee, BAN_KIND, at=off.rung):
         # S-R04.c2.04: A MAN BARRED FROM THE SEAT IS NOT RE-CONFERRED -- the ban `_eff_confer` declines on, asked here as `_req_succeed` asks
         # it, so the refusal names its clause (`confer.banned`) where the fold's own decline left `confer.refused` with nothing observed.

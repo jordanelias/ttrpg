@@ -125,6 +125,8 @@ reach:
   accept:           {how: force, days: 1, small: false, scene: true}
   march:            {how: force, days: 3, small: false, scene: true}
   raze:             {how: force, days: 1, small: false, scene: true}
+  shut:             {how: rule, days: 0, small: false}
+  pull_down:        {how: force, days: 1, small: false, scene: true}
   riot:             {how: force, days: 1, small: false, scene: true}
   seize:            {how: force, days: 1, small: false, scene: true}
   seize_place:      {how: force, days: 1, small: false, scene: true}
@@ -234,14 +236,14 @@ verbs:
     contests:    "a proposition"
     contests_note: "v9 IN-12 step 9 (#453 §9.4: *'contests: `a proposition` (social_contest, interim `sigma_leverage`)'*): the prize `determine` already claims (`rosters.yaml: contest_subsystems.prizes`), rolled by the social contest module (`social_contest.roll`, steps 13 + 15 repointed the interim). No new prize, no new provider."
     writes:
-      Overwhelming: ["Person.pursuits"]
-      Success:      ["Person.pursuits"]
+      Overwhelming: ["Person.pursuits", "Person.conviction"]     # v19 HOLY PLACES: a won sermon moves a crowd's faith one step (`_sermon`)
+      Success:      ["Person.pursuits", "Person.conviction"]
       Partial:      []
       Failure:      ["Person.pursuits"]
     writes_note: "v9 IN-12 step 9 (#453 §9.4; K-21): `loop/effects_information.py::_eff_argue` MOVES THE HEARER'S `Person.pursuits` -- the ARGUMENT half of `(Person, pursuits)`'s *'moved by argument and consequence, never by evidence'* (#353 §9.3; AX-3), whose CONSEQUENCE half `determine` produces. HOW FAR AND TOWARD WHAT is #453's own [GAP] (*'which weight moves, and toward what'*), answered by the narrowest reading the tree composes on [ASSUMPTION; medium; Jordan to correct; revert: Jordan names the direction]: each pursuit the hearer HOLDS (a weight above zero, `consequence_pursuits`' sense) moves TOWARD THE ARGUER'S OWN WEIGHT on it by `pursuit_shift x DEGREE_STEP[band]` of the gap (`queries/person_q.py::argued_pursuits`) -- the swept `Fixtures.pursuit_shift` (`H-221`) and the one degree ladder `determine` reads, so two moves of one field share one methodology (§0.06 S). `Partial` WRITES `[]`: its magnitude on `DEGREE_STEP` is 0 (*'a held matter moves nothing'*), so declaring the write would turn every Partial into `argument.refused` (`NoOpReceipt`). B27.07 (`proposals/2026-11-12-subsystem-audit-suite/proposals/16_PESSIMIST_SC_D_an_argument_moves_someone.md`, edit 1): `Failure` MOVES THE ARGUER `|DEGREE_STEP[Failure]| x argue_backstep` steps toward the hearer -- the rule that moves the hearer at Success, with the two persons exchanged (`argued_pursuits(arguer, hearer, ...)`; the swept `Fixtures.argue_backstep`, `H-695`); a lost argument that leaves the arguer where he stood (no pursuit held, already where the hearer stands, or either setting 0) is `argument.moot` at its write, as a won one is (B27.10: the write clause's kind, so an argument that reached a band and changed nothing is not called refused). A won argument that leaves the hearer where he stood (the same weights, none held, or `pursuit_shift` 0) moved nothing and is `argument.moot` at its write (F9). v17 NEWS/4: a hearer it moves is also left the point argued, as something the arguer told him: a deposit and no write (`rosters.yaml: told_on_kinds`, `loop/witness.py::_argued_point`)."
     emits:
-      Overwhelming: ["argument.won", "pursuit.moved"]
-      Success:      ["argument.won", "pursuit.moved"]
+      Overwhelming: ["argument.won", "pursuit.moved", "faith.moved"]
+      Success:      ["argument.won", "pursuit.moved", "faith.moved"]
       Partial:      ["argument.held"]
       Failure:      ["argument.lost", "pursuit.moved"]
     emits_note: "#453 §9.4's kinds (*'Overwhelming, Success, Partial → `argument.won`; Failure → `argument.lost`'*), plus `pursuit.moved` -- the matrix row's own kind (`write_matrix.yaml` `(Person, pursuits)`), `determine`'s precedent -- on the three bands that write it. B27.07 (`proposals/2026-11-12-subsystem-audit-suite/proposals/16_PESSIMIST_SC_D_an_argument_moves_someone.md`, edit 1): `Partial` emits `argument.held`, a kind this row alone emits -- the position stood and nobody moved -- and `argument.won` stays on Success and Overwhelming, the bands that move the hearer. `argue` IS THE SECOND EMITTER OF `pursuit.moved`, so the kind is SHARED (`data/verbs.py::KIND_VERB` does not map it) and `align_kind` reads its authored `deed:pursuit.moved` cells, held at `0.0` on every axis (`rosters.yaml: alignment`): a moved pursuit is no deed of the person moved. `test_season_shape.py::test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kind` is the tripwire for a second emitter."
@@ -2303,6 +2305,52 @@ verbs:
     disposal_note: "v9 IN-31 (H-100): WHAT A REVOCATION COSTS THE MAN REVOKED, read off the SEAT'S conferral basis (`Office.conferral`, ED-IN-0256 (2)). The one owner is `state/gate.py::REVOCATION_DISPOSAL` (JORDAN, 2026-10-21, answering the IN-31 design's A1: `appointed` -> a PERMANENT `ban : him -> Act.via`, SC-03a's restraint, which `confer`, `oblige` and the fold's readers already refuse; `elected`, `annex`, `None` -> nothing). `Tenure.since` is the ban's opening (`determine`'s precedent). `emits` STAYS `tenure.closed`: the ban earns no event of its own (`determine`'s disposal earns only `matter.determined`), and `tenure.opened` here would make it a second emitter of a kind `data/verbs.py::KIND_VERB` maps to `confer`, unpricing every `confer` deed. The ban carries no term; only `pardon` (`_eff_pardon`) closes one, through the dismissing seat, so otherwise death ends it. NOT REVOCATIONS, and so costing nothing: a termed hold maturing at MATTER (`T-n`), a `release` or a self-revocation of one's own seat (`T-m`; no self-ban), a `confer` displacing an incumbent (A1), a death (`cascade`). ⚠ It is the seat's basis, not the route by which the man came to sit: `confer` fills all three bases. A computed `revoke` executes 0 times on `build_realm(0)` (H-207 ruling (A)), so the outcome is observed by hand-built acts (`tests/test_in31_revocation_cost.py`)."
     eligibility_note: "§E3's eligibility cell carried a PRECONDITION as well as the remit act (`remit:revoke + ...`). The act is the eligibility and the basis is a `requires`: the fold splits on the first `:` and tests the whole tail against the remit roster."
     source:      "ARCHITECTURE_V2.md §E3, transcribed"
+  - verb:        "shut"
+    public:      true
+    regard_sign: -1
+    stratum:     "uncontested_material"
+    eligibility: ["own"]
+    beneficiary: "none"
+    brute:       own
+    brute_note:  "v19 HOLY PLACES: holding the ground authorises it; no skill is drawn"
+    referent_class: Shrine
+    requires:    "the subject is a shrine of the old faith on ground the actor holds, and it stands open"
+    requires_typed:
+      form:      existence
+      of:        subject
+      kind:      Site
+      conjunct:  exists
+    writes:      ["Site.condition", "Person.stance"]
+    emits:       ["shrine.shut"]
+    emits_on_refusal:
+      exists:      ["shrine.refused"]
+      write:       ["shrine.refused"]
+      sequence:    ["shrine.refused"]
+    grade:       "assumption"
+    source:      "v19 HOLY PLACES; proposals/2026-12-30-places-and-orders/01 section 4"
+  - verb:        "pull_down"
+    public:      true
+    regard_sign: -1
+    stratum:     "uncontested_material"
+    eligibility: ["own"]
+    beneficiary: "none"
+    brute:       own
+    brute_note:  "v19 HOLY PLACES: holding the ground authorises it; no skill is drawn"
+    referent_class: Shrine
+    requires:    "the subject is a shrine of the old faith on ground the actor holds"
+    requires_typed:
+      form:      existence
+      of:        subject
+      kind:      Site
+      conjunct:  exists
+    writes:      ["Site.exists", "Person.stance"]
+    emits:       ["shrine.pulled_down"]
+    emits_on_refusal:
+      exists:      ["shrine.refused"]
+      write:       ["shrine.refused"]
+      sequence:    ["shrine.refused"]
+    grade:       "assumption"
+    source:      "v19 HOLY PLACES; proposals/2026-12-30-places-and-orders/01 section 4"
   - verb:        "sabotage"
     public:      false
     difficulty:  "demanding"

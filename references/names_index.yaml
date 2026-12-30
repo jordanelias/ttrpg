@@ -417,6 +417,8 @@ entries:
   act.revoke: {canonical: "remove from office", category: verb, enforce: warn}
   act.riot: {canonical: "rise against a place", category: verb, enforce: warn}
   act.sabotage: {canonical: "sabotage a site", category: verb, enforce: warn}
+  act.shut: {canonical: "shut a shrine", category: verb, enforce: warn}
+  act.pull_down: {canonical: "pull down a shrine", category: verb, enforce: warn}
   act.seize: {canonical: "seize a record or place", category: verb, enforce: warn}
   act.seize_place: {canonical: "seize a place", category: verb, enforce: warn}
   act.speak: {canonical: "speak at a sitting", category: verb, enforce: warn}
@@ -694,6 +696,10 @@ entries:
   event.rung.seized: {canonical: "holding seized", category: event_kind, enforce: warn}
   event.sabotage.refused: {canonical: "sabotage refused", category: event_kind, enforce: warn}
   event.sabotage.seen: {canonical: "sabotage seen", category: event_kind, enforce: warn}
+  event.faith.moved: {canonical: "faith moved", category: event_kind, enforce: warn}
+  event.shrine.pulled_down: {canonical: "shrine pulled down", category: event_kind, enforce: warn}
+  event.shrine.refused: {canonical: "shrine refused", category: event_kind, enforce: warn}
+  event.shrine.shut: {canonical: "shrine shut", category: event_kind, enforce: warn}
   event.scar.healed: {canonical: "scar healed", category: event_kind, enforce: warn}
   event.scar.taken: {canonical: "scar taken", category: event_kind, enforce: warn}
   event.scruple.overridden: {canonical: "scruple overridden", category: event_kind, enforce: warn}

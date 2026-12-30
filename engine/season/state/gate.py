@@ -30,7 +30,7 @@ from ..data.geography import area_of, town_lands
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import PLOT_PREDICATE
-from ..data.rosters import (is_stand_in, ADMIT_ACT, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
+from ..data.rosters import (is_stand_in, ADMIT_ACT, PARISH, AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES, territory_rung_id,
     ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -1144,7 +1144,20 @@ def may_fill(w: "World", actor: Optional[str], via: Optional[str], off: Office) 
         officers = set(claim_titles(w, off.id))
         if any(held_by_name(w, o) for o in officers):
             return False
+    if is_parish(off):
+        return heads_parish(w, via, off)      # v19 PARISH: a priest is the Church's man; no lord whose ground holds the parish names him
     return purview_reaches(w, w.offices[via], off.rung)
+
+
+def is_parish(off: Office) -> bool:
+    """v19 PARISH: is `off` a priest's post (`offices.yaml: parish`)."""
+    return off.post == PARISH["post"] and off.faction == PARISH["faction"]
+
+
+def heads_parish(w: "World", via: str, off: Office) -> bool:
+    """v19 PARISH: THE CHURCH'S HEAD, AND ONLY HE, FILLS THE CHURCH'S PRIEST POSTS, WHEREVER THEY STAND. His seat's ground is the one territory, so purview alone would leave every
+    other parish with no man who may fill it; and a king or duke whose ground holds a parish does not name its priest."""
+    return is_parish(off) and via == HEAD_SEAT.get(off.faction)
 
 
 def may_renew(w: "World", actor: Optional[str], via: Optional[str], off: Office) -> bool:

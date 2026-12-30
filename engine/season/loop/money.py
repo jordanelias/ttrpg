@@ -1,7 +1,7 @@
 """v19 MONEY: a season's coin. A purse is the `coin` store of a place: a town's on its own rung, a ruling house's on the widest rung one of its seats sits at (`house_rung`). Nobody carries coin.
 
 In order, each season, off what the larder draw gave: a town earns for each unit its people ate (`coin_per_mille_eaten`); the Church takes a tithe of that in proportion to the townspeople who hold its
-creed (`tithe_per_mille`); the house that governs the town takes its share of the rest (`lord_share_per_mille`) and the town keeps what is left; a town pays one coin a unit, as far as its purse goes, for
+creed (`tithe_per_mille`), none from a town whose lord refuses the Church (v19 PARISH, `world_q.tithe_withheld`); the house that governs the town takes its share of the rest (`lord_share_per_mille`) and the town keeps what is left; a town pays one coin a unit, as far as its purse goes, for
 food that walked to it from another place; and each army's house pays its keep (`keep_per_hundred` coins a hundred men), a house that governs no town being kept by the house its commander is
 sworn to. Men the purse does not cover are named in an `army.unpaid` Event; unpaid a second season running, their unit is gone from the army and its men are home. No debt is kept. [ASSUMPTION; medium; Jordan to correct.]
 
@@ -115,6 +115,7 @@ def money(w, token, sub) -> list:
     chapter = _purse_rung(w, houses, church) if church else None
     creed = max(FACTION_CREED["poles"].get(FACTION_BY_PROP.get(church), {}).items(), key=lambda kv: kv[1], default=(None, 0))[0]
 
+    withheld = world_q.tithe_withheld(w) if chapter else frozenset()
     for town in sorted(earned):
         coin = earned[town]
         share = world_q.creed_shares(w, town).get(creed, 0) if chapter else 0
@@ -122,6 +123,8 @@ def money(w, token, sub) -> list:
         house = world_q.holder_faction_of(w, town)
         lord = _purse_rung(w, houses, house) if house else None
         rent = (coin - tithe) * lord_share(w, town) // PER_MILLE if lord else 0
+        if any(world_q.holds_town_or_land(w, x, town) for x in withheld):
+            tithe = 0      # v19 PARISH: its lord refuses the Church: the town keeps the tithe's coin, and the house's share is what it was
         if tithe:
             pay(chapter, tithe)
         if rent:
