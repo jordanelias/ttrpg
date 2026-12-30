@@ -214,13 +214,13 @@ def test_the_band_is_refused_below_what_his_build_time_state_can_carry():
 
 
 def _judge() -> Person:
-    """A person whose pursuits run opposite to the rows of `record.forged`, `exchange.made` and `transfer.made` (cosine below -0.8 each)."""
+    """A person whose pursuits run opposite to the rows of `record.forged`, `requisition.taken` and `transfer.made` (cosines -1.00, -0.25 and -0.83)."""
     p = Person(id="p_judge", name="judge")
     p.pursuits = {"doctrine": 5}
     return p
 
 
-_WRONGS = ("record.forged", "exchange.made", "transfer.made")
+_WRONGS = ("record.forged", "requisition.taken", "transfer.made")
 
 
 def _told(p, n: int, kind: str, origin: str, confidence: int = 100, doer: str = "p_king") -> None:

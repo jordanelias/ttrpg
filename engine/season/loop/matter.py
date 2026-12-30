@@ -1196,7 +1196,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # write `Rung.stores`) and the debit (the two writes below are the barrier's only ones before the wear step's spoilage write, B12c.03, which
     # is a rung's last when its rate is nonzero and reports from the stock it leaves). The
     # act-side writers are NOT crossings by this definition and report nothing: `loop/effects_shared.py`'s
-    # debit and credit (every effect calling `_debit`/`_shift`: `transfer`, `exchange`, `requisition`, `found`, `build`
+    # debit and credit (every effect calling `_debit`/`_shift`: `transfer`, `requisition`, `found`, `build`
     # at RESOLVE, `march` at ENCOUNTER) run actor-borne, between barriers (a larder
     # an act drains or fills enters the next MATTER at its new level, so the act's own flip is never reported), and
     # `harness/scarce.py`'s planted treasury is a builder's write before any season.

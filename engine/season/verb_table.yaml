@@ -89,7 +89,6 @@ reach:
   argue:            {how: either, days: 1, small: false}
   commit:           {how: either, days: 1, small: false}
   confer:           {how: either, days: 1, small: false}
-  exchange:         {how: either, days: 1, small: false}
   lie:              {how: either, days: 1, small: true}
   give:             {how: either, days: 1, small: false}
   surrender:        {how: either, days: 1, small: false}
@@ -344,7 +343,7 @@ verbs:
     eligibility: ["own"]
     beneficiary: "none"
     difficulty:  "routine"
-    difficulty_note: "B28.03 (S1-B §2): `routine`, PLUS the obstacle's `violated` term (OBS member 14; `seam/wrappers/sigma.py::_unwelcome_of`, read for a row that answers a writ and opens an `oblige`, `sigma.py::_obeys_a_writ`): how far the deed the writ records leans against his own pursuits -- an order against what he holds is the harder to carry out -- weighed at `unwelcome_step` (B28.08's one ladder for a man's valuation of terms), and `stakes_ob[oblige]` (`stakes`; `comply` opens an `oblige`, `sigma.py::_stakes_kind`). NOT BUILT: S1-B's `distance` (the `contain` edges between the writ's `at` and his place) and the writ's `force` terms. [ASSUMPTION; medium; Jordan to correct; revert: `routine` alone.]"
+    difficulty_note: "B28.03 (S1-B §2): `routine`, PLUS the obstacle's `violated` term (OBS member 14; `seam/wrappers/sigma.py::_unwelcome_of`, read for a row that answers a writ and opens an `oblige`, `sigma.py::_obeys_a_writ`): how far the deed the writ records leans against his own pursuits -- an order against what he holds is the harder to carry out -- weighed at `unwelcome_step` (B28.08's one ladder for a man's valuation of terms), and `stakes_ob[oblige]` (`stakes`; `comply` opens an `oblige`, `sigma.py::_stakes_kind`). NOT BUILT: the writ's `force` terms. There is no `distance` term (deleted at v19 TRANSFER; a road costs days). [ASSUMPTION; medium; Jordan to correct; revert: `routine` alone.]"
     capability:  "none"
     capability_note: "the terms name no verb: `pool_default` (S1-B §2's fallback; `state/carriers.py::Proposition` carries no verb field), the untrained score `seam/wrappers/pool.py::faculty` rolls"
     governing:   ["attr.mind.focus"]
@@ -814,70 +813,6 @@ verbs:
     writes_note: "B28.03 (S1-B §2): DRAWN, AND STILL EMISSION-ONLY. A won defiance writes nothing: obeying and defying leave different worlds through `comply`'s `oblige` to the issuing seat, which a defiance never opens, and the defiance's consequence stays the READ below (the issuer's suspicion), which the answer reaching him (`rosters.yaml: writ_answers`) feeds wherever he stands. NOT TAKEN from S1-B: the defier's stance row against the issuer (a second carrier of what `person_q.suspicions` already reads, and a write would replace the writ the Event's claims are about with the defier's own field), the closing of his `hold` (`_eff_comply`'s docstring), and #453's K-24 split into a quiet `evade` (an `answer:<pid>` stage, `compliance.withheld` computed when read) and an open `defy`. [ASSUMPTION; medium; Jordan to correct; revert: an `_eff_evade_defy` writing S1-B's row.] BEFORE B28.03: per the term's own row. ⚠ EMISSION-ONLY (v9 IN-09, restored at v10 REM-2B), as `comply`: `compliance.withheld` is the whole act (#453 `:511`, *'disobedience others see or miss'*); no `_eff_evade_defy` exists (the fold calls an effect only for a declared write, `ID-13`). THE CONSEQUENCE IS A READ, NOT A WRITE (B21.23): a witnessed defiance is folded into the issuer's suspicion of the defier by `queries/person_q.py::suspicions` (`ED-FA-0021`'s D6, `ED-IN-0047`), and `queries/world_q.py::recalls` opens a recall occasion at the threshold; the act writes nothing for it."
     refusal_note: "§E2 -- 'failure emits, never raises': a verb with a `requires` needs a refusal channel, or a failed precondition produces no Event, no witness and no arc. Refusal condition: as `comply`"
     source:      "ARCHITECTURE_V2.md §E3, transcribed"
-  - verb:        "exchange"
-    public:      false
-    stratum:     "social"
-    stratum_note: "v17 REFUSE/4: a man stands opposite who may say no (`retain`'s stratum); it was `uncontested_material`."
-    eligibility: ["own"]
-    beneficiary: "none"
-    difficulty:  "routine"
-    difficulty_note: "B12c.14 (`14_VERBS_MATERIAL_B` §3) [ASSUMPTION; medium; Jordan to correct; revert: `plain`]: `routine`, the level of a trade between neighbours, PLUS the opposition and regard of the holder opposite and the unfairness of the ask (v17 REFUSE/4, `contests_note`)."
-    capability:  "none"
-    capability_note: "B12c.14 (`14_VERBS_MATERIAL_B` §3: `capability: none # `trade` when authored`) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers trade, so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a `trade` skill is authored."
-    governing:   [attr.mind.acuity, attr.social.charisma]
-    opposed_attribute: attr.mind.acuity
-    opposed_attribute_note: "v17 REFUSE/4 [ASSUMPTION; medium; Jordan to correct]: the other holder reads the bargain as the trader does; his charisma is not what refuses it."
-    contests:    "a bargain"
-    contests_note: "v17 REFUSE/4 (VD 07): the prize whose row says the KEEPER of the place stands opposite (`rosters.yaml: contest_subsystems.prizes`, `opposed_by: keeper`): the man whose hold governs `to` (`loop/sides.py::keeper_of`), so a hearth or a town is bargained for with the lord of its ground. He resists with his acuity and skill, his regard for the trader (`regard`), and the unfairness of the price (`unfair`: what is asked beyond what the goods are worth at `to`'s own prices). A place nobody holds, and a place the trader holds himself, has nobody to agree: `exchange.refused`. Where they agree they settle at `to`'s prices, scaled by the band (`exchange_terms`), whatever was asked. [ASSUMPTION; medium; Jordan to correct; revert: the `graded_tasks` row, and this row's flat `writes:`/`emits:` and `draw` clause.]"
-    governing_note: "B12c.14 (`14_VERBS_MATERIAL_B` §3: the draw is the terms the trader gets; was `brute: counterparty`, B05.25's `agree`) [ASSUMPTION; medium; Jordan to correct; the source names no attribute]: `attr.mind.acuity` and `attr.social.charisma`, the reading of a bargain and the winning of it (`tell`'s and `argue`'s pair). The source states no attribute for the row."
-    beneficiary_note: "both sides benefit and both are RUNGS (`from` and `to`), and a beneficiary that is not a person is the `none` member (`rosters.yaml: beneficiary_kinds`) -- `restore`'s and `found`'s reason."
-    referent_class: Market
-    referent_class_note: "B12c.14 (`14_VERBS_MATERIAL_B` §3, CR-49 with two changes [ASSUMPTION; medium; Jordan to correct; revert: delete this column, `distinct:` and `stock_sourced:`, and the `Market` term in `queries/world_q.py::questions_for`]): FORMED ONLY ON A `Market`-CLASSED REFERENT -- the rungs `queries/world_q.py::markets_known` stamps from the asker's OWN ledger: a rung, other than the one he would give from, about which his newest `stores:<kind>` claim for some kind is positive. The class is `Market` and not the shared `Rung`, so `migrate`, `march` and `convene` gain no formations; the self-trade decline is `distinct: [from, to]`. It was unclassed (formed on whatever his question was about): at the base commit 221 of 712 formed `exchange` candidates at seed 0 were a rung trading with itself, and 355 were to a person-kind rung."
-    distinct:    [from, to]
-    stock_sourced: [kind, return_kind]
-    requires:    "the store given from is the actor's to give from, and both sides' stores cover their side of the exchange"
-    requires_typed:
-      all:
-        - form:      scalar_threshold
-          of:        from
-          scalar:    stores
-          key:       kind
-          threshold: amount
-          conjunct:  stores
-        - form:      scalar_threshold
-          of:        to
-          scalar:    stores
-          key:       return_kind
-          threshold: return_amount
-          conjunct:  return_stores
-        - form:      relation
-          of:        from
-          relation:  keeps
-          conjunct:  keeps
-    requires_typed_note: "v9 IN-33 (H-58), RESTORED at v10 REM-2B, TYPES W3's OWN CELL — *both sides' stores cover their side of the exchange*: §F.24a form 2 TWICE, one clause per side. Side one is `transfer`'s cell verbatim, `stores(from, kind) >= amount`: the actor gives `amount` of `kind` from where he stands. Side two is `stores(to, return_kind) >= return_amount`: the other side gives back `return_amount` of `return_kind`. It could not be written before IN-33 because `rosters.yaml: requires_operands` had no names for the second side -- inside the eight, one `kind` and one `amount` would bind BOTH sides, a like-for-like swap that moves nothing. IN-33 coined `return_kind` / `return_amount` (*in return*: what comes back). B12c.14 NAMES THE TWO CONJUNCTS (`stores`, `return_stores`) because the row keys its refusals now that it is drawn. Operands, person-side (`decision/options.py::_derive_operand`): `from` is the actor's own store (`_giving_store`), and he holds a positive claim of it; `to` is the question's referent; `kind`, `return_kind`, `amount` and `return_amount` are v19 TRADE's reason (`_trade`): he asks for a kind his store is known short of and theirs holds past its need, gives one his holds past its need, the least of the two the amount; no reason, no Candidate. [ASSUMPTION; medium; Jordan to correct.]"
-    counterparty: to
-    counterparty_note: "v17 REFUSE/4: THE OPERAND IS THE PLACE, AND THE MAN OPPOSITE IS ITS KEEPER (`contests_note`). The other side's store is `to`, the question's referent rung -- and the `stores` stem reads a rung (`queries/world_q.py::WorldReader.read`), so a known PERSON (`give`'s and `tell`'s fan) has no store to cover a side. A rung trading with itself is declined at formation by `distinct: [from, to]`, and refused by the gate's no-op receipt (`loop/effects_economy.py::_eff_exchange`) for a hand-built act."
-    writes:
-      Overwhelming: ["Rung.stores", "Rung.stores"]
-      Success:      ["Rung.stores", "Rung.stores"]
-      Partial:      ["Rung.stores", "Rung.stores"]
-      Failure:      []
-    emits:
-      Overwhelming: ["exchange.made"]
-      Success:      ["exchange.made"]
-      Partial:      ["exchange.made"]
-      Failure:      ["exchange.declined"]
-    emits_on_refusal:
-      stores:        ["exchange.refused"]
-      return_stores: ["exchange.refused"]
-      keeps:         ["exchange.refused"]
-      write:         ["exchange.refused"]
-      counterparty:  ["exchange.refused"]
-      sequence:      ["exchange.refused"]
-    emits_note:  "v17 REFUSE/4: `exchange.declined` IS THE OTHER HOLDER'S NO, not a refusal (04 §C.4: a refusal is a precondition failed), so nothing moves and he and the trader both know of it (WITNESS delivers the answer to the keeper wherever he stands). It replaces `exchange.failed`, the lost draw of a task nobody opposed. The band scales the RATE -- `Fixtures exchange_terms` (H-556), per-mille of the par the actor receives for his `amount`."
-    grade:       "assumption"
-    writes_note: "`(Rung, stores)` x2, one per side -- as `transfer`. v9 IN-33, restored at v10 REM-2B: `loop/effects_economy.py::_eff_exchange`, `_shift` twice (the actor's `kind` out to `to`, `to`'s `return_kind` back, B12c.14: at the band's terms), both rungs named; declines a side that is no rung and a kind traded for itself."
-    source:      "W3 -- #353 `:1899` names it and Part E omits it. Modelled on `transfer`, whose scarcity property (§27.1) it must share: the second party on an emptied larder gets a DIFFERENT Event, not a raise. B12c.14: `14_VERBS_MATERIAL_B` §3, CR-49."
   - verb:        "forge"
     public:      false
     regard_sign: -1     # FORGERY: it is made against the person the paper names (`decision/choose.py::stance_referent`), so a grudge pulls toward it
@@ -1812,7 +1747,7 @@ verbs:
   - verb:        "migrate"
     public:      false
     contests:    "a task"
-    contests_note: "B22.08 (14-VM-A Edit 4, Edit 5; VRES §1 shape (b); [ASSUMPTION; medium; Jordan to correct; revert: `contests:` out, the `graded_tasks` row back, `writes:`/`emits:` flat]): `a task` is the prize of a drawn act with nobody opposite whose bands write different cells -- Overwhelming and Success settle him, Partial LODGES him (the journey, no `reside` edge), Failure turns him back. The route row is gone from `graded_tasks` (a route beside `contests:` is refused at load); the draw is the prize's. `routine` alone; the `distance` member is not wired for a journey (H-1343); `winter`, `foreign_holder`, `larder_short` and the level `sworn_there` are not yet named and weigh 0."
+    contests_note: "B22.08 (14-VM-A Edit 4, Edit 5; VRES §1 shape (b); [ASSUMPTION; medium; Jordan to correct; revert: `contests:` out, the `graded_tasks` row back, `writes:`/`emits:` flat]): `a task` is the prize of a drawn act with nobody opposite whose bands write different cells -- Overwhelming and Success settle him, Partial LODGES him (the journey, no `reside` edge), Failure turns him back. The route row is gone from `graded_tasks` (a route beside `contests:` is refused at load); the draw is the prize's. `routine` alone; there is no `distance` member (deleted at v19 TRANSFER; a road costs days); `winter`, `foreign_holder`, `larder_short` and the level `sworn_there` are not yet named and weigh 0."
     difficulty:  "routine"
     difficulty_note: "B22.08 (14-VM-A Edit 4): `routine`, the source's level for a journey [ASSUMPTION; medium; Jordan to correct; revert: `plain`, B07.01's default]."
     capability:  "none"
@@ -1872,7 +1807,7 @@ verbs:
     regard_sign: 0
     regard_sign_note: "ED-IN-0606: it neither helps nor harms the one it is about."
     contests:    "a task"
-    contests_note: "B22.08 (14-VM-A Edit 1, Edit 4; VRES §1 shape (b); [ASSUMPTION; medium; Jordan to correct; revert: `contests:` out, the `graded_tasks` row back, the flat three pairs and the route row]): `a task` is the prize of a drawn act with nobody opposite whose bands write different cells. what a band does is the row's `writes_note` (v17 M.D1). The route row is gone from `graded_tasks` (a route beside `contests:` is refused at load); the draw is the prize's. `routine` alone; the `distance` member is not wired for a journey (H-1343); `winter`, `body_below_first_band` and `destination_occupied` are not yet named and weigh 0."
+    contests_note: "B22.08 (14-VM-A Edit 1, Edit 4; VRES §1 shape (b); [ASSUMPTION; medium; Jordan to correct; revert: `contests:` out, the `graded_tasks` row back, the flat three pairs and the route row]): `a task` is the prize of a drawn act with nobody opposite whose bands write different cells. what a band does is the row's `writes_note` (v17 M.D1). The route row is gone from `graded_tasks` (a route beside `contests:` is refused at load); the draw is the prize's. `routine` alone; there is no `distance` member (deleted at v19 TRANSFER; a road costs days); `winter`, `body_below_first_band` and `destination_occupied` are not yet named and weigh 0."
     difficulty:  "routine"
     difficulty_note: "B22.08 (14-VM-A Edit 1): `routine`, the source's level for a journey [ASSUMPTION; medium; Jordan to correct; revert: `plain`, B07.01's default]."
     capability:  "none"
@@ -3611,7 +3546,7 @@ verbs:
       write:       ["transfer.refused"]
       sequence:    ["transfer.refused"]
     grade:       "ruled"
-    writes_note: "×2, ONE PER SIDE (§E3 `:418`). Both sides are declared: a ×1 declaration decremented only the giver, so grain left the world and arrived nowhere, in an economy where `yield` is the only source (#353 `:856`).  ||  ⚠ PLAN POSITION `17b`: `Tenure.term` ADDED, and `term.renewed` beside `transfer.made`. A transfer is a PAYMENT OF UPKEEP when it is exercised through a seat (`Act.via`) the actor sits in, out of that seat's own rung, to another rung that is the home of persons obliged to the seat: it then renews as many of their `oblige` terms as the amount covers at `upkeep_of(seat)` apiece (`loop/effects.py::_renewals` states the four clauses and why each is there; the gate admits each renewed edge under the `renewal` basis). This is `04 F.18`'s repair -- *'A MATTER payment would be a fourth clock, so the repair is a verb'* -- and the retirement plan's G2, *'payment = the existing `transfer` verb'*: no new verb, no new operand. The third pair is check-only, like the second. `term.renewed` is earned only by an edge whose term actually moved, and each rung earns `transfer.made` by name, so an ordinary transfer emits exactly what it did before `17b`. Since `H-160` limit 1 (`eligibility_note` above), a holder of a seat granting `issue` now gives through it, out of its rung, so a computed transfer CAN meet `_renewals`' clauses 1 and 2; whether one reaches an obligee's home is the chooser's and the world's."
+    writes_note: "×2, ONE PER SIDE (§E3 `:418`). Both sides are declared: a ×1 declaration decremented only the giver, so grain left the world and arrived nowhere, in an economy where `yield` is the only source (#353 `:856`).  ||  ⚠ PLAN POSITION `17b`: `Tenure.term` ADDED, and `term.renewed` beside `transfer.made`. A transfer is a PAYMENT OF UPKEEP when it is exercised through a seat (`Act.via`) the actor sits in, out of that seat's own rung, to another rung that is the home of persons obliged to the seat: it then renews as many of their `oblige` terms as the amount covers at `upkeep_of(seat)` apiece (`loop/effects.py::_renewals` states the four clauses and why each is there; the gate admits each renewed edge under the `renewal` basis). This is `04 F.18`'s repair -- *'A MATTER payment would be a fourth clock, so the repair is a verb'* -- and the retirement plan's G2, *'payment = the existing `transfer` verb'*: no new verb, no new operand. The third pair is check-only, like the second. `term.renewed` is earned only by an edge whose term actually moved, and inside one town each rung earns `transfer.made` by name; between towns the sending emits `transfer.sent` on the giving rung and the arrival emits `transfer.made` (v19 TRANSFER). Since `H-160` limit 1 (`eligibility_note` above), a holder of a seat granting `issue` now gives through it, out of its rung, so a computed transfer CAN meet `_renewals`' clauses 1 and 2; whether one reaches an obligee's home is the chooser's and the world's."
     source:      "ARCHITECTURE_V2.md §E3, transcribed"
   - verb:        "utter"
     public:      true

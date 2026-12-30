@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 635,
-    "uncited": 513,
+    "total": 631,
+    "uncited": 509,
     "of_which_assumption_grade": 7
   },
-  "count": 635,
+  "count": 631,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 72,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 334,
+    "engine.season.settings": 330,
     "engine.season.realm": 11
   },
   "params": [
@@ -4078,17 +4078,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.default_return_kind",
-      "name": "default_return_kind",
-      "value": "salt",
-      "kind": "other",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-58`, swept salt / coin",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.stock_report",
       "name": "stock_report",
       "value": "season",
@@ -6770,17 +6759,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.unfair_step",
-      "name": "unfair_step",
-      "value": 1.0,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-2371`, swept 0 (control) / 0.5 / 1 (SHIPPED) / 2",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.coin_per_mille_eaten",
       "name": "coin_per_mille_eaten",
       "value": 667,
@@ -6865,32 +6843,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1324`, swept 1 (SHIPPED) / 2 / 3",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.exchange_terms",
-      "name": "exchange_terms",
-      "value": {
-        "Overwhelming": 1500,
-        "Success": 1000,
-        "Partial": 500
-      },
-      "kind": "table",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-556`, swept 1000/1000/1000 (the control) / the proposal / each band off par",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.price_horizon",
-      "name": "price_horizon",
-      "value": 1,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-558`, swept 0 (control: a price that only falls with stock) / 1 (SHIPPED: one season's want) / 2",
       "citation": null,
       "citation_grade": null
     },

@@ -914,13 +914,12 @@ rosters:
       GRANTING THE REQUISITION'S OWN ACT REACHES (`queries/world_q.py::larders_to_requisition`; `data/verbs.py::LARDER_CLASS`), occasion-only and no collection (`Holding`'s shape: the same rung is
       ALSO stamped `Rung`, exactly as before, so `migrate`, `march` and `convene` do not move); `requisition` alone declares it, so a seat that grants `dispatch` or `convene` only is no longer
       offered a requisition it could only be refused (`requisition.unauthorized`). The act is read off the row's own eligibility (`data/verbs.py::LARDER_REMIT_ACTS`), never spelt.
-      B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop both values; `exchange` and `migrate` declare `Rung` again]): `Market` -- A RUNG THE
-      ASKER HAS HEARD HOLDS STORES, other than the one he would give from (`queries/world_q.py::markets_known`; `data/verbs.py::MARKET_CLASS`), what `exchange` is formed on; and `Settlement` -- A
+      B12c.14 (`U5d_SE_owed_edits` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `migrate` declares `Rung` again]): `Settlement` -- A
       PLACE HE HAS BEEN TOLD OF THAT IS OF THE SETTLEMENT'S SCALE OR BELOW (`queries/world_q.py::settlements_named`, `places_named` read to the rung kinds up to `settlement`; `data/verbs.py::SETTLEMENT_CLASS`), what
       `migrate` is formed on, so a cohort is no longer offered a territory, a province, a duchy or the realm to settle in. Both occasion-only and no collection, `Larder`'s shape: the same rung is ALSO stamped `Rung` as before,
       so `move`, `march` and `convene` gain no formations.
       v12 B26.09 (`14_VERBS_MATERIAL_D` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop the value and `forge` declares `Record`]): `Paper` -- A PAPER OF A FORGEABLE KIND THE ASKER HOLDS
-      (`queries/world_q.py::papers_held`; `data/verbs.py::PAPER_CLASS`), what `forge` is formed on. Occasion-only and no collection, `Market`'s shape; the paper is NOT also stamped `Record`, so `comply`, `carry` and `research`
+      (`queries/world_q.py::papers_held`; `data/verbs.py::PAPER_CLASS`), what `forge` is formed on. Occasion-only and no collection; the paper is NOT also stamped `Record`, so `comply`, `carry` and `research`
       gain no formation on a writ or sheet he merely holds (`test_in09_dispensation_answer.py`: a held writ is stamped by `writs_held`'s addressee test alone).
       v12 B26.10 (`14_VERBS_MATERIAL_D` §5 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, and `destroy_record` back into `Fixtures withheld_verbs`]): `Damning` -- A PAPER
       THAT NAMES ITS HOLDER (`queries/world_q.py::papers_damning`; `data/verbs.py::DAMNING_CLASS`): a Record on his own live hold whose content, as his own content claim holds it, names him (its
@@ -950,7 +949,7 @@ rosters:
       B38.84 (the design B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): `Restive` -- THE ONE PLACE A
       PERSON SHORT WHERE HE STANDS MAY RISE AT (`queries/world_q.py::riot_place`; `data/verbs.py::RESTIVE_CLASS`), what `riot` is formed on. Occasion-only and no collection: one stamp
       per (person, place), never the fan-out a `Rung` class would form over every rung a question carries.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe]
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -980,9 +979,9 @@ rosters:
       no `comply`. REVERT: put `Record` back here (with `research`'s column).
       `Detainee`, `Enemy`, `Disputant`, `Target` and `Accusable` are members because only their standing occasions
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
-      the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
+      the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13) and `Settlement` (B12c.14).
       `Restive` (B38.84) too: only the `restive` term stamps it. `Front` (B23.13) is a member as `Field` and `Occupied` are (B22.29, B22.30): only `fronts_known` stamps it [ASSUMPTION: basis the sibling classes; revert: leave it out of the roster].
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage, Ripe]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -2254,10 +2253,8 @@ rosters:
       The same row's `standard` (the arrangement's) and `reception` (the bench's regard for the petitioner) are the members already read, here for the room the carriage names.
       [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `backlog_step`.]
       B28.08 adds `violated` (host; OBS §2 member 14), read for an obedience to a writ (`sigma.py::_obeys_a_writ`): `unwelcome_step x` the lean of the writ against the complier.
-      v17 REFUSE/4 adds `unfair` (host, last), read for a row whose prize is `opposed_by: keeper` (`exchange`): the share of the ask his goods do not pay for at the other place's prices. [ASSUMPTION; medium; Jordan to
-      correct; revert: the member, its `bound:` cell and `unfair_step`.]
     ordered: true
-    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, establishment, dissent, unwelcome, garrison, backlog, violated, unfair]
+    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, establishment, dissent, unwelcome, garrison, backlog, violated]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
     # host's in composition order; revert: the four rows and their `bound:` cells.]
     bound:
@@ -2292,7 +2289,6 @@ rosters:
       garrison: host      # B38.84 (B38.51 §1, ruling 3's default): the lord's soldiers in the town a riot rises in, `garrison_step x world_q.soldiers_in(subject)`, read for the row offered to `Restive` [ASSUMPTION; medium; Jordan to correct; revert: the member and this cell]
       backlog: host       # B28.04 (S1-D §1, OBS §2 member 23): the matters already before the room a petition is carried to, `backlog_step x world_q.venue_backlog`, read for the row `petition_carried` names (`sigma.py::_backlog_term`)
       violated: host      # B28.03 (S1-B §2, OBS §2 member 14): read for an obedience (`writ_answers`, opening an `oblige`), `_unwelcome_of` read of the writ's making against the complier (`sigma.py::_obeys_a_writ`)
-      unfair: host        # v17 REFUSE/4: what a trader asks beyond what his goods are worth to the other place, `unfair_step x` `sigma.py::_unfair_of`, read for a row whose prize is `opposed_by: keeper`
 
   lifepaths:
     source: >-
@@ -2417,14 +2413,6 @@ rosters:
         heard_by: "seat_body"   # the members of the body the act's seat belongs to, else the seated persons at that seat's rung (`audience_of`).
         opposed_by: "holder"   # B21.14 (BIND_C C3): where the act names a seat (`loop/predicates.py::office_named_by`), who stands opposite is that seat's live holder, nobody where it is vacant; an act naming no seat (`establish`'s holding) keeps its own opponent operand. Read by `loop/sides.py::sides_of` alone (`manifest/registry.py::_check_opposed_by`).
         cite:     "U5c_VERBS_residue §2 edit 3 (B07.04): the audience is a cell of the prize row, read by one host function and by no verb's name."
-      # v17 REFUSE/4 (VD 07, `exchange`): what two men agree when goods change hands. No room hears it.
-      "a bargain":
-        module:   "social_contest"
-        person_inputs: "pool"
-        provider: "social_contest"   # as `a standing`'s
-        module_entry: "social_contest.roll"   # as `a standing`'s
-        opposed_by: "keeper"   # the act names a PLACE, and the man who holds it stands opposite (`loop/sides.py::keeper_of`); a place nobody holds has nobody to bargain with, and the act is refused.
-        cite:     "workplan v17 part 3, REFUSE/4; VD 07, `exchange`."
       "a holding":
         module:   "social_contest"
         person_inputs: "pool"
@@ -2662,28 +2650,6 @@ rosters:
       grain:  50    # [ASSUMPTION; Jordan to correct; 50 per-mille of a granary a season, the first of {50, 100, 200} at which realm grain at season 2 sits below the zero arm at seeds 0-2 and at most 80 % of the grain-holding rungs are empty (B98.33)]
       salt:   0     # [ASSUMPTION; JQ-6]
       coin:   0     # [ASSUMPTION; JQ-6]
-
-  price_base:
-    source: "B12c.16 (CP-T08-05 item 2, AM-E-16, `14_VERBS_MATERIAL_B` §3): A PRICE READ OFF THE PLACE."
-    row: H-557
-    note: >-
-      PER MATTER KIND, WHAT ONE UNIT IS WORTH BEFORE A PLACE'S NEED AND STOCK ARE COUNTED (`bases:`), read by `queries/world_q.py::price_of` and by nothing else:
-      `price_of = base x (need + 1) // (stock + 1)`, which `loop/effects_economy.py::_eff_exchange` reads as a RATIO of two kinds' prices at the other side. Only the ratio of two
-      bases matters, so equal values are par between kinds (before stock and need count) and the value itself is a unit. 1000 is the per-mille unit and keeps the floor division
-      from reading 0 at any stock under a thousand. A `matter_kinds` member without a row here, or a row for a kind that is not one, is refused at load (`data/fixtures.py::_load_matter_tables`): an `exchange` over a stocked kind with no price raised out of the effect instead of declining.
-      EVERY KIND SHIPS EQUAL `[ASSUMPTION; JQ-6's family]`: the card gives "one value per matter kind" and no value, and its control is every base equal, so the five
-      kinds are not told apart by an invented difference. Jordan to correct; revert: equal bases (the shipped values).
-    bases:
-      grain:  1000   # [ASSUMPTION; JQ-6; every base equal: the control]
-      salt:   1000   # [ASSUMPTION; JQ-6]
-      coin:   1000   # [ASSUMPTION; JQ-6]
-      arms_dagger:   1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
-      arms_spear:    1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
-      arms_sword:    1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
-      arms_longsword: 1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
-      harness_light: 1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
-      harness_mail:  1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
-      harness_plate: 1000   # [ASSUMPTION; JQ-6; B12c premise check: every matter kind carries a base (an `exchange` over a stocked kind with none raised `Unspecified` out of the effect)]
 
   capacity_floor:
     source: "`RULINGS.yaml` RR-2 (`ED-SE-0051`, ruled 2026-09-17): *\"a `capacity(w, rung)` QUERY over the rung's dwelling Sites, with a FLOOR — never a fixture table\"*; `01_THE_BUILD_ORDER.md` S10: *\"the floor is a table keyed on site kind, beside `band_floors`\"*. Plan position `24d-ii`, landed with its caller at `19c`."
@@ -3057,7 +3023,7 @@ rosters:
       It is nobody's to march on, hold, claim, besiege or found in (`queries/world_q.py::beyond_border`, asked where each of those is
       asked), and an army leaving it enters by a pass (`valoria_geography_v30.yaml: altonian_passes`; `world_q.through_the_pass`).
       ⚠ NOT BUILT, AND NOT THIS ROW'S: a scheduled arrival (#457 `:145-155`), perception channels at the
-      border, the Schoenland trade demand (FA-01, which needs IN-33's `exchange`).
+      border, the Schoenland trade demand (FA-01).
       [ASSUMPTION; medium; Jordan to correct] The codes are the author's, and a place has a code and no
       name because a `Rung` carries no name (`state/carriers.py`): canon names Altonia's chokepoint only as
       T3's `Lowenskyst Fortress` (`venues.yaml`), not a homeland place. `ALT` is that one place.
@@ -3320,20 +3286,11 @@ rosters:
       filling `H-94` by keyword argument, which only the position `H-94` reserves it to may do.
       (`comply`, `evade / defy` and `construe` need no new name: the act's `subject` IS the held
       writ, a `Record` of kind `dispensation` -- `verb_table.yaml`'s `comply` row.)
-      ⚠ `return_kind` AND `return_amount` (v9 IN-33, H-58) ARE `exchange`'S OTHER SIDE:
-      `return_kind` -- the matter kind the actor RECEIVES IN RETURN -- and
-      `return_amount` -- how many units of it. In an exchange the
-      actor gives `amount` of `kind` from `from` to `to`, and `to` gives `return_amount` of
-      `return_kind` back. `kind`/`amount` keep their one meaning (what moves from `from`), so no
-      name carries two. The closure still binds:
-      the roster is closed over its `values`, and a cell naming any other operand refuses at load
-      (`data/requires.py::_build_clause`). Derived person-side in
-      `decision/options.py::_derive_operand`.
       ⚠ WHERE AN OPERAND COMES FROM IS NOT THIS ROSTER'S QUESTION. Today it is `Act.payload`,
       which carries only `subject` for a computed act, so most cells bind incompletely and
       evaluate to UNKNOWN -- which the fold reports as a refusal, exactly as the untyped
       predicates did.
-    values: [actor, subject, from, to, site, kind, amount, floor, return_kind, return_amount]
+    values: [actor, subject, from, to, site, kind, amount, floor]
 
   read_to_addressee:
     source: >-
@@ -4221,20 +4178,6 @@ rosters:
       predicate: shortfall
     values: [kind, amount]
 
-  stock_sourced_operands:
-    source: >-
-      B12c.14, `14_VERBS_MATERIAL_B` §3 (CR-49): *"`_derive_operand`, for a row declaring `stock_sourced: [kind, return_kind]` (a roster line beside `shortfall_sourced_operands`)"*.
-    note: >-
-      [ASSUMPTION; medium; Jordan to correct; revert: drop the roster, `VerbRow.stock_sourced` and `_derive_operand`'s branch, so `exchange` reads its two fixtures again.]
-      THE OPERAND NAMES A ROW MAY DECLARE AS READ OFF THE ASKER'S OWN `stores:<kind>` CLAIMS ABOUT THE TWO PLACES OF A TRADE, in the order a row declares them: `[kind, return_kind]`, `exchange`'s.
-      A subset of `requires_operands`, refused at import otherwise (`data/requires.py`). The claim is `(rung, "stores:<kind>", units)`, the namespace the `stores` form derives
-      (`decision/options.py::store_kind_of`'s own stem), and the stem is spelt here once. v19 TRADE: `decision/options.py::_trade` reads them beside the `need:<kind>` claims: a trade
-      is formed only where his own store is known short of a kind and the other is known to hold it past its need (`return_kind`), and his holds another past its need (`kind`). A row declares the
-      column as `stock_sourced: [kind, return_kind]` (`data/verbs.py::VerbRow.stock_sourced`), which the loader refuses on a row that is unclassed or whose typed cell does not bind both names.
-    claim:
-      predicate: stores
-    values: [kind, return_kind]
-
   known_person_operands:
     source: >-
       telling workplan `T4` (`workplans/2026-10-01-telling-workplan.md` §3 and §4, `ED-IN-0282`):
@@ -4726,7 +4669,7 @@ rosters:
       # `actor` added at v9 PC-06 K-3 (`H-85`): `thread_read`'s gate is a scalar OF THE ACTOR (his
       # own Thread Sensitivity), as `contain_path`'s and `relation`'s `actor` already are -- an
       # operand already in `requires_operands`, structural and never carried (`binding_of`).
-      scalar_threshold: [actor, subject, site, from, to, kind, amount, floor, return_kind, return_amount]
+      scalar_threshold: [actor, subject, site, from, to, kind, amount, floor]
       contain_path:     [actor, subject, from, to]
       cardinality:      [subject, from, to]
       relation:         [actor, subject, site, from, to]
@@ -5373,7 +5316,7 @@ rosters:
       answering speech that fell would hold "the accused did" a failed impeachment it was the accuser who attempted. A member is deposited about the actor (the anchor), as a violent row's declared deed is
       (B42.09, `data/verbs.py::VIOLENT_DECLARED_KINDS`), so the judge who saw it holds the deed of the man who did it and `person_q.deeds_judged` reads it as his. Each member must be a deed kind the verb table emits
       (`data/verbs.py::_check_actor_deed_kinds`, refused at import). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, `data/rosters.py::ACTOR_DEED_KINDS`, its check and the exception in `claim_subjects`: the claim is about the accused]
-    values: ["impeachment.failed", "duty.declined", "plot.declined", "exchange.declined"]    # BONDS/1 (W2): an oath or an invitation turned down is held against the one who asked, never the seat or the plot's target; REFUSE/4: so is an offer of goods, and its claim names who made it, not the town
+    values: ["impeachment.failed", "duty.declined", "plot.declined"]    # BONDS/1 (W2): an oath or an invitation turned down is held against the one who asked, never the seat or the plot's target
 
   deed_touches:
     source: >-
@@ -5387,7 +5330,7 @@ rosters:
       A POST GIVEN: no kind already weighed by its victim is one. `duty.declined` and every failed work that touches no one have no row.
       [ASSUMPTION; Jordan to correct: which role each kind names, and each `weigh`; revert: delete the row.]
     values: [tenure.opened, tenure.revoked, bond.formed, bond.refused, commitment.ended, tenure.closed, war.declared, body.tended, tend.failed,
-             duel.yielded, exchange.declined, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
+             duel.yielded, stance.moved, watcher.seen, conclusion.reached, revocation.resisted, seize.resisted,
              raze.resisted, field.lost, march.declared, plot.declined, survey.failed, rung.razed, site.razed, site.ravaged, site.damaged, requisition.taken, siege.pressed, person.captured,
              army.arrived, transfer.made, site.built, site.restored, duty.taken, commitment.made, case.opened, challenge.issued, plot.laid, detention.ended]
     rows:
@@ -5412,7 +5355,6 @@ rosters:
       war.declared:        {doer: actor, touched: war_target, weigh: none, patient: false}
       duel.yielded:        {doer: yielder, touched: other_party, weigh: none, patient: false, wrong: false}
       tend.failed:         {doer: actor, touched: of_subject, weigh: none, wrong: false}
-      exchange.declined:   {doer: actor, touched: to, weigh: none, patient: false, wrong: false}
       plot.declined:       {doer: actor, touched: to, weigh: none, patient: false, wrong: false}      # ED-IN-0606: the plotter remembers who said no (`offered_once`)
       stance.moved:        {by: forgive, doer: actor, touched: of_subject, weigh: none, wrong: false}
       watcher.seen:        {doer: actor, touched: of_subject, weigh: none}
@@ -5930,7 +5872,6 @@ rosters:
     ruin:             {answered_by: [examine, tell]}
     ruin_preached:    {answered_by: [utter]}      # named to one who holds a Church office
     dearth:           {answered_by: [transfer, petition]}
-    dearth_away:      {answered_by: [exchange]}
     dearth_leave:     {answered_by: [migrate], cohorts_only: true}    # `questions_for` names it to no cohort: the common people do not move before they are hungry (Jordan, 2026-12-24)
     uncounted:   {answered_by: [petition]}
     # v19 AGREEMENTS (D5, `ED-SC-0102`), DELIVERED: A PAPER OF TERMS PUT IN HIS HAND OR BROUGHT BY THE POST (`world_q.terms_in_hand`, the term `terms_held`): `commit` answers its terms (his word), `destroy_record` the paper
@@ -6715,7 +6656,7 @@ tables:
       love:          {favours: [give, tend, forgive],            opposes: [sabotage, raze, forge]}
       justice:       {favours: [open_case, determine, petition], opposes: [forge, lie, conceal]}
       family:        {favours: [give, tend, succeed],            opposes: [migrate, sabotage]}
-      wealth:        {favours: [exchange, work, requisition],    opposes: [give, raze]}
+      wealth:        {favours: [work, requisition],    opposes: [give, raze]}
       reputation:    {favours: [challenge, speak, utter],        opposes: [conceal, "evade / defy"]}
       scholastics:   {favours: [research, examine, reconstruct], opposes: [destroy_record, raze]}
       community:     {favours: [build, found, convene],          opposes: [raze, migrate]}
@@ -6920,7 +6861,6 @@ tables:
         # no source: no old cell and no row text about rank (draft §3.1, "the other 26")
         commit:         null
         create_record:  null
-        exchange:       null
         forge:          null
         lie:            null    # CR-27 [ASSUMPTION]: considered, no source and no lean on this axis
         fight:          -0.3    # v11 CR-87 (ED-IN-0340): violence costs on every axis; was null
@@ -7012,7 +6952,6 @@ tables:
         determine:      null
         dispatch:       null
         establish:      null
-        exchange:       null
         forge:          null
         lie:            null    # CR-27 [ASSUMPTION]: considered, no source and no lean on this axis
         issue:          null
@@ -7095,7 +7034,6 @@ tables:
         dispatch:       null
         establish:      null
         evade / defy:   null
-        exchange:       null
         issue:          null
         warrant:         null
         fight:          -0.3    # v11 CR-87 (ED-IN-0340): violence costs on every axis; was null
@@ -7163,7 +7101,6 @@ tables:
         dispatch:       null
         establish:      null
         evade / defy:   null
-        exchange:       null
         forge:          null
         lie:            null    # CR-27 [ASSUMPTION]: considered, no source and no lean on this axis
         found:          null
@@ -7270,7 +7207,6 @@ tables:
         evade / defy:   null
         "deed:compliance.failed": 0.0   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here (it has none: 0.0, so `comply`'s cell is not read for a botch)
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
-        exchange:       null
         forge:          null
         lie:            null    # CR-27 [ASSUMPTION]: considered, no source and no lean on this axis
         issue:          null
@@ -7361,7 +7297,6 @@ tables:
         determine:      null
         dispatch:       null
         evade / defy:   null
-        exchange:       null
         forge:          null
         lie:            null    # CR-27 [ASSUMPTION]: considered, no source and no lean on this axis
         issue:          null
@@ -7430,8 +7365,6 @@ tables:
         "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
         "deed:duel.fought": 0.0   # v19 DUELS [ASSUMPTION; Jordan to correct]: having fought one is judged by nobody; the challenge, the yield and the death are
         construe:        0.7    # carried: calculated to serve the construer's aim
-        exchange:        0.6    # carried: ledger-logic, no oath behind either side
-        "deed:exchange.declined": 0.0   # REFUSE/4: `deed:plot.declined`'s reason -- an offer turned down moved nothing, and without a cell it would be judged as the bargain it failed to be [ASSUMPTION; medium; Jordan to correct]
         transfer:        0.6    # carried: bald calculation, stripped of any binding or vow
         comply:          0.5    # carried: the safe route is obeying -- the lower-risk, calculated path
         move:            0.5    # carried: leaving is the cheapest safety there is
@@ -7450,11 +7383,14 @@ tables:
         # v9 IN-58 (RS-29) [ASSUMPTION; medium; Jordan to correct]: read for the doer only, as above.
         "deed:person.died":   0.6   # derived: `fight`'s attempt (+0.3) carried to its end -- the disagreeable act done for the outcome, twice the attempt
         "deed:body.changed":  0.3   # derived: `fight`'s attempt landed short of death -- `fight`'s own cell
-        give:           -0.2    # reasoned: the row writes no return to the giver -- the non-ledger counterpart of `exchange` and `transfer`; mild
+        give:           -0.2    # reasoned: the row writes no return to the giver -- the non-ledger counterpart of `transfer`; mild
         "deed:give.declined": 0.0
         forgive:        -0.3    # B28.05 [ASSUMPTION; content; Jordan to correct; revert: the cell null and `forgive` back in `uncelled:` with its old reason]: reasoned -- `give`'s reading, larger: the row writes no return to the forgiver at all, so it is done because it is right and for no end it buys
         march:           0.4    # reasoned: `fight`'s attempt, larger because the casualties land on many others -- defenders and one's own claimants -- for the outcome
         "deed:person.taken": 0.0   # WOUNDS [ASSUMPTION; Jordan to correct]: being taken is no deed of the one taken; without a cell it would read `march`'s
+        "deed:transfer.sent": 0.0   # v19 TRANSFER [ASSUMPTION; Jordan to correct]: one sending is one deed, the arrival (`transfer.made`); without a cell it would read `transfer`'s
+        "deed:transfer.taken": 0.0   # v19 TRANSFER [ASSUMPTION; Jordan to correct]: goods taken on the road are no second deed of the sender's
+        "deed:transfer.returned": 0.0   # v19 TRANSFER [ASSUMPTION; Jordan to correct]: goods come back are no second deed of the sender's
         declare:        0.3     # B21b.11 [ASSUMPTION; content, Jordan to correct]: a war opened as the means to an end, smaller than `march`'s 0.4 because no casualty is yet caused
         conspire:        0.5    # B21b.18 [ASSUMPTION; content, Jordan to correct]: men gathered as the means to a holder's fall -- `retain`'s 0.3, the outcome over a scruple, larger because the end is a man's seat
         "deed:plot.declined": 0.0

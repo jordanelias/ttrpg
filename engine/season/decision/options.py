@@ -880,7 +880,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # v19 HELD PAPERS: and a paper on the matter is not offered to the one it names -- a forger does not hand their forgery to the person it lies about.
                 if subject in borne and ops.get("to") == borne[subject]:
                     continue
-                # B12c.11 (`14_VERBS_MATERIAL_B` §2): A BAG WHOSE TWO `distinct:` OPERANDS ARE ONE THING FORMS NO CANDIDATE -- a store moved or traded from a rung to
+                # B12c.11 (`14_VERBS_MATERIAL_B` §2): A BAG WHOSE TWO `distinct:` OPERANDS ARE ONE THING FORMS NO CANDIDATE -- a store moved from a rung to
                 # itself. Declined here for the self-decline's reason (no read the fold makes can teach him anything by refusing it). The row's column, never a verb name;
                 # the loader guarantees both are bound, so a bag always carries the pair. `()` (every shipped row) reads nothing.
                 if row.distinct and ops.get(row.distinct[0]) == ops.get(row.distinct[1]):
@@ -2003,37 +2003,15 @@ def _giving_store(p: Person, seat: Optional[str]) -> Optional[str]:
     return here if any(t.live and t.kind in ("hold", "reside") and (t.object == here or town_lands().get(t.object) == here) for t in p.tenures) else lives_in(p)
 
 
-def _trade(p: Person, frm, to, fx: "Fixtures") -> Optional[tuple]:
-    """v19 TRADE: A TRADE IS MADE FOR A REASON OF HIS OWN -- `(kind, return_kind, amount)`, or `None`. He asks only for what his own store is known to be short of and the other is known to
-    hold past its need; he gives only what his own holds past its need (the most of it); the amount is the least of what is short, what he can spare and what they can.
-    [ASSUMPTION; medium; Jordan to correct]."""
-    if frm is None or to is None or any(t.kind == "hold" and t.live and (t.object == to or town_lands().get(t.object) == to) for t in p.tenures):      # a place he holds has no keeper to bargain with: `transfer` moves it
-        return None
-    kinds = sorted(fx.get("subsistence_weight"))
-    seen, _decay = fade_of(p)
-    mine, theirs = ({k: None if (heard := _spare(p, place, k)) is None or heard[0][0] < seen - 1 else heard[1] for k in kinds} for place in (frm, to))      # a need not heard since last season is no reason
-    wanted = [(min(-mine[k], theirs[k]), k) for k in kinds if mine[k] is not None and mine[k] < 0 and theirs[k] is not None and theirs[k] > 0]
-    if not wanted:
-        return None
-    short, back = max(wanted)
-    given = [(mine[k], k) for k in kinds if k != back and mine[k] is not None and mine[k] > 0]
-    if not given:
-        return None
-    spare, kind = max(given)
-    return kind, back, min(short, spare)
-
 def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures",
                     seat: Optional[str] = None, held: Optional["Claim"] = None,
-                    on_referent: bool = True, shortfall_sourced: bool = False, stock_sourced: tuple = (), takes_subject: bool = False):
+                    on_referent: bool = True, shortfall_sourced: bool = False, takes_subject: bool = False):
     """ONE OPERAND, FROM THE PERSON'S OWN STATE. `None` means THIS PERSON CANNOT SUPPLY IT.
 
     `on_referent` is False when the ROW forms on a classed referent (`not VerbRow.referent_class`,
     passed by `_operands`): such a row's subject rides the question without being what it is about,
     so the three readers of the claim `q.about` names (the document, the shortfall,
     `store_kind_of`) answer nothing for it -- even when the same id is ALSO one of `q.referents`.
-
-    `stock_sourced` (B12c.14; `VerbRow.stock_sourced`) names the operands of a CLASSED row read off his `stores:` claims about `from` and `to` (`_trade`): `kind` and `return_kind`, and with them
-    the amounts, or no Candidate where he has no reason (v19 TRADE).
 
     `shortfall_sourced` (B12c.12; `VerbRow.shortfall_sourced`) is True for a CLASSED row that reads `kind` and `amount` off the newest shortfall claim about its referent
     (`_from_shortfall_about`), the readers of `q.about` below being silent for it.
@@ -2174,10 +2152,6 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
         v = _from_shortfall_about(p, subject, name)
         if v is not None:
             return v
-    # B12c.14: AND A CLASSED ROW THAT DECLARES `stock_sourced` READS `kind` AND `return_kind` OFF HIS CLAIMS ABOUT WHERE HE GIVES FROM AND THE PLACE HE TRADES WITH (`subject`, the referent rung).
-    if stock_sourced and name in ("kind", "return_kind", "amount", "return_amount"):      # v19 TRADE: the four a trade's reason sizes
-        trade = _trade(p, _giving_store(p, seat), subject, fx)
-        return None if trade is None else trade[{"kind": 0, "return_kind": 1}.get(name, 2)]
     # What the act is ABOUT -- three cell-side names for the one thing the person was asked about
     # (`subject` answered above, before the document the question is about could re-aim it).
     if name == "to":
@@ -2189,10 +2163,10 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     # the document supplies. See `containing_rung_of`, and register row `H-94`. THROUGH A SEAT the
     # actor's position is the seat's, so `from` is its rung (`treasury_of`, `H-160` limit 1).
     if name == "from":
-        if not (shortfall_sourced or stock_sourced):      # a `from` that moves no store (`petition`'s: the ground the plea rose from) is where he acts from
+        if not shortfall_sourced:      # a `from` that moves no store (`petition`'s: the ground the plea rose from) is where he acts from
             return treasury_of(p, seat) if seat is not None else containing_rung_of(p)
         src = _giving_store(p, seat)
-        kind = _derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced, stock_sourced)
+        kind = _derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced)
         return src if src is not None and _newest_stores(p, src).get(kind, 0) > 0 else None      # v19 TRADE: offered only from a store he keeps and knows to hold it
     # Values the design states no number for. `H-94`, declared / defaulted / swept.
     if name == "kind":
@@ -2203,7 +2177,7 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
         # LIMITS, read not fixed [ASSUMPTION; Jordan to correct]: each larder offered is asked the whole shortfall, so several levies can exceed the need; and the claim is read as it stands, not netted against newer stock news about the taking rung.
         if takes_subject:
             taker = treasury_of(p, seat) if seat is not None else containing_rung_of(p)
-            kind = _derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced, stock_sourced)
+            kind = _derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced)
             short = _from_shortfall_about(p, taker, "amount", only=kind) if taker is not None else None
             if short is not None:
                 # NEVER MORE THAN HIS OWN NEWS SAYS THE STORE HOLDS: a larger ask would be known-false against `stores >= amount` and no levy would form at all
@@ -2213,16 +2187,6 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
                                         fades=fx.get("grievance_fades")).read(subject, f"{STOCK_PREDICATE}:{kind}")
                 return min([short] + [n for n in (_newest_stores(p, subject).get(kind), believed)
                                       if isinstance(n, int) and not isinstance(n, bool) and n > 0])
-        return fx.get("default_transfer_amount")
-    # v9 IN-33 (H-58), restored at v10 REM-2B [ASSUMPTION; medium; Jordan to correct]: WHAT THE ACTOR
-    # RECEIVES IN RETURN -- `exchange`'s other side. The question names what the actor gives (`kind`/
-    # `amount`, above) and nothing about what comes back, so both are the third rule's: values the design
-    # states no number for, fixtures. `return_kind` is its own (`default_return_kind`); `return_amount` is
-    # the instrument's one unit of matter moved by an act (`default_transfer_amount`). No writ or
-    # shortfall claim answers either (their rosters do not list them). REVERT: delete both branches.
-    if name == "return_kind":
-        return fx.get("default_return_kind")
-    if name == "return_amount":
         return fx.get("default_transfer_amount")
     return None
 
@@ -2655,7 +2619,7 @@ def _operands(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixtures",
         if name == "actor":
             continue
         v = given[name] if name in given else _derive_operand(
-            p, name, q, subject, fx, seat, held, on_referent=not bool(row.referent_class), shortfall_sourced=row.shortfall_sourced, stock_sourced=row.stock_sourced, takes_subject=takes_subject)
+            p, name, q, subject, fx, seat, held, on_referent=not bool(row.referent_class), shortfall_sourced=row.shortfall_sourced, takes_subject=takes_subject)
         if v is None:
             if name not in bound:
                 # An operand the CELL does not read cannot make the act malformed -- it is simply
@@ -2668,16 +2632,6 @@ def _operands(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixtures",
                        "§F1/H-94")
             return None
         out[name] = v
-    # v9 IN-33 (H-58), restored at v10 REM-2B: WHAT COMES BACK IN RETURN IS ANOTHER KIND. A bag whose
-    # `return_kind` is its own `kind` is a kind traded for itself -- nothing, or a `transfer` of the
-    # difference -- and `_eff_exchange` refuses it; the person can see the two operands are one kind (own
-    # derivation, no World), so it is declined here rather than spent as a scene on a refusal that teaches
-    # nothing (the counterparty self-decline's reason, `opening_set`). Read off the operand names, never a
-    # verb name: only a cell binding `return_kind` carries it.
-    if "return_kind" in out and out["return_kind"] == out.get("kind"):
-        TRACE.note(f"{row.verb!r} by {p.id}: `return_kind` is `kind` ({out['return_kind']!r}), "
-                   f"a kind traded for itself; NO Candidate is formed", "H-58")
-        return None
     return out
 
 

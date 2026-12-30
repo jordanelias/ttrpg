@@ -50,9 +50,8 @@ def run(seasons: int = 2, seed: int = 0) -> dict:
         # ⚠ NARROWED TO WHAT THE FOLD CAN EXECUTE, AND THE NARROWING IS COMPUTED, NOT AUTHORED.
         # `resolvable_verbs()` asks the fold which verbs it can carry through RESOLVE -- a verb
         # needs both a `requires:` predicate and, if it writes, an effect. Without this the season
-        # HALTS on the first verb whose precondition is prose (`comply`, `evade / defy`, `construe` and
-        # `exchange` were the examples until v9 IN-09 and IN-33 typed their cells, restored at v10
-        # REM-2B; `knot` is the row still left out, for want of an effect (`tie` has one since v12 B25.19); `succeed` has had one since v10 IN-61), which
+        # HALTS on the first verb whose precondition is prose (`comply`, `evade / defy` and `construe` were
+        # the examples until v9 IN-09 typed their cells, restored at v10 REM-2B; `knot` is the row still left out, for want of an effect (`tie` has one since v12 B25.19); `succeed` has had one since v10 IN-61), which
         # is a true finding about the specification and a different one from whether her season runs.
         #
         # ⚠ THIS IS THE HONEST CEILING ON ARTIFACT 2 AND IT IS REPORTED RATHER THAN HIDDEN:
