@@ -269,4 +269,8 @@ lanes:
 tools:
   files:
     base: 54
-    warrants: []
+    warrants:
+      - batch: the coordinating session's checks (Jordan, 2026-12-30)
+        added: 1
+        behaviour: >-
+          ci_setting_reads.py, called by CI and valoria_local.py: a setting the game reads and nobody holds, which stopped the season on 2026-12-28.
