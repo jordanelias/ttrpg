@@ -40,7 +40,7 @@ def test_a_duke_hands_a_town_to_a_deputy_and_takes_it_back():
     w = build_realm(0)
     duke, deputy, seat = "p_npc_050", "p_npc_010", "off_lord_terr_T8"
     assert world_q.hold_force(w, seat).subject == duke and not gate.holds_a_town(w, deputy)
-    out = SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [Act("dep_second", duke, "confer", payload={"subject": seat, "to": "p_npc_071"}, via="off_duchess_hafenmark")],
+    out = SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [Act("dep_second", duke, "confer", payload={"subject": seat, "to": "p_npc_072"}, via="off_duchess_hafenmark")],
                                   contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)
     assert [e.kind for e in out] == ["confer.held"] and world_q.hold_force(w, seat).subject == duke, "one who already sits as lord of a town was handed another"
@@ -95,7 +95,7 @@ def test_a_town_is_offered_from_away_to_one_person_who_has_none_and_is_not_barre
     _move_to(w, duke, "terr_T1")
     assert seat in world_q.vacancies(w, duchess)
     shut = lambda to: world_q.reach_query(w, duchess, {})("confer", {"subject": seat, "to": to}, "off_duchess_hafenmark").shut
-    assert not shut(free) and shut("p_npc_071") and not shut(duke)
+    assert not shut(free) and shut("p_npc_072") and not shut(duke)
     w.add_tenure(Tenure("t_barred", free, "off_duchess_hafenmark", "ban", since=w.tick))
     w.discard_caches()
     assert shut(free)

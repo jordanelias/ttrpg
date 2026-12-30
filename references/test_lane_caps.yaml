@@ -79,6 +79,23 @@ lanes:
         added: 23
         behaviour: >-
           each office card is told to the holder of the post now, not to a bystander and not once the post is left, and at least two answers form; an answer is read by what the act was about and is taken once
+      - batch: v19 JOINING (2026-12-28)
+        added: 4
+        behaviour: >-
+          what a person has weighs against another house's offer, and a second post ranks below somebody raised for this one;
+          a house is joined by asking somebody who may admit, and a person raised to an empty post thinks well of whoever raised them; a post left empty is told to whoever may fill it (`tests/test_v19_joining.py`)
+      - batch: v19 JOINING, the premise-check faults (2026-12-30)
+        added: 1
+        behaviour: >-
+          no post is given to one holding a rival house's, and a lord swears to nobody their own seat stands over (`tests/test_v19_joining.py`)
+      - batch: v19 STAND-INS (ED-FA-0126, 2026-12-30)
+        added: 1
+        behaviour: >-
+          a post empty a whole season is held by a stand-in of the place, who is seated over without a right to unseat and then leaves play (`tests/test_v19_joining.py`)
+      - batch: v19 JOINING, what a head pays to leave (2026-12-30)
+        added: 1
+        behaviour: >-
+          a head counts their own house against an offer though sworn elsewhere, and only the oath against a cause (`tests/test_v19_joining.py`)
   engine:
     base: 1017
     warrants: []

@@ -9466,6 +9466,7 @@ def holdings_to_found(w: World, p: Person) -> tuple:
 # a new one -- `_eff_utter` already writes whatever `payload["mood"]` names, so this needs no new
 # verb and no matrix row. Declared once, beside the one function that reads it, the way `SHEET_KIND`
 # is declared beside `resolve`.
+OUGHT_MOOD = "OUGHT"   # the mood of a matter that says something is to be done (`boot/realm.py`'s creeds are uttered in it)
 WAR_MOOD = "WAR"
 
 
@@ -12509,7 +12510,7 @@ def _class_pairs(w: World, o: str, known: frozenset = frozenset()) -> tuple:
     cls = _class_as_asker_holds(w, o, known)         # `known`: the asker's own persons (B44.03), so the stamp and `_of_stamped_class` read one class
     if cls == RECORD_CLASS:
         return ((o, cls), (o, record_subclass(w.records[o].kind)))
-    if cls == "Proposition" and w.propositions[o].mood in (ADMISSION_MOOD, WAR_MOOD) and not is_faction_proposition(o, w.propositions[o]):      # a creed is about its leader, and belief is done on no command      # DECREES: and beside it, that it says something to be done -- what `issue` forms on
+    if cls == "Proposition" and w.propositions[o].mood in (OUGHT_MOOD, WAR_MOOD) and not is_faction_proposition(o, w.propositions[o]):      # a creed is about its leader, and belief is done on no command      # DECREES: and beside it, that it says something to be done -- what `issue` forms on
         return ((o, cls), (o, DEED_CLASS))
     return ((o, cls),)
 
