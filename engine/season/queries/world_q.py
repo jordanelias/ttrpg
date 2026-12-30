@@ -3818,7 +3818,7 @@ def on_road(p: Person, a: Act) -> bool:
 
 def _road_of(w: World, u: Underway) -> list:
     """The towns of the road the army `u` is on, from the one it left to where it is going; of a land with towns in it, the nearest, as `army_days` reckons its road."""
-    _days, a, b = min(_army_roads(w, u.origin, u.to), default=(0, u.origin, u.to))
+    _days, a, b = min(army_roads(w, u.origin, u.to, tick=u.begun[0]), default=(0, u.origin, u.to))
     return list(route(w, a, b)[0]) or [settlement_at(w, a) or a, settlement_at(w, b) or b]
 
 
@@ -5072,12 +5072,13 @@ def road_cards(w: World, a: Optional[str], b: str, knower: Optional[str] = None,
         if e.emitted_at == tick:
             fallen += [(o.subject, o.predicate, card.id, args) for o in e.observed if (card := card_of(o.predicate)) is not None
                        for kind, args in card.effects if kind == "road_days"]
-    if not fallen:
+    if knower is not None:                       # last winter's is not this one
+        fallen = [f for f in fallen if any(c.when == tick and c.subject == f[0] and c.predicate == f[1] for c in w.persons[knower].ledger)]
+    if not fallen:                               # before the route is asked for: most seasons, and most people, have no card on any road
         return []
     path = (route(w, a, b) or ((), 0.0))[0] if a is not None else ()
     touched = {r for end in (a, b, *path) if end is not None for r in ancestry(w, end)}
-    heard = None if knower is None else {(c.subject, c.predicate) for c in w.persons[knower].ledger if c.when == tick}       # last winter's is not this one
-    return sorted({cid: args for place, said, cid, args in fallen if place in touched and (heard is None or (place, said) in heard)}.items())
+    return sorted({cid: args for place, _said, cid, args in fallen if place in touched}.items())
 
 
 def road_days(w: World, a: Optional[str], b: str, kind: str = "traveller", knower: Optional[str] = None, tick: Optional[int] = None) -> Optional[int]:
@@ -5100,15 +5101,15 @@ def expected_until(w: World, pid: str, u) -> tuple:
     """v19 ROADS: THE DAY `pid` EXPECTS TO END a journey or march they are on: `u.until`, less the days of the cards on their road that they have not heard of. They learn those on arriving."""
     if u.place is not None or u.until == NO_END:
         return u.until
-    days = (lambda **k: army_days(w, u.origin, subject_of(u.act), **k)) if u.act.verb == "march" else (lambda **k: road_days(w, u.origin, u.to, **k))
-    real, known = days(tick=u.begun[0]), days(tick=u.begun[0], knower=pid)
+    days = army_days if u.act.verb == "march" else road_days
+    real, known = (days(w, u.origin, u.to, knower=k, tick=u.begun[0]) for k in (None, pid))
     return u.until if real is None or known is None else day_after(w.fixtures, u.until, known - real)
 
 
 def army_days(w: World, a: Optional[str], b: str, knower: Optional[str] = None, tick: Optional[int] = None) -> Optional[int]:
     """v17 M.D7: THE DAYS OF AN ARMY'S ROAD from rung `a` to rung `b`: `road_days`, and where either is a land with towns in it (a territory, which stands in no settlement), the road
     between the nearest of its towns: 0 where the two share one. `None` where every road is blocked."""
-    return min((n for n, _x, _y in _army_roads(w, a, b, knower, tick)), default=None)
+    return min((n for n, _x, _y in army_roads(w, a, b, knower, tick)), default=None)
 
 
 def _war_territories(w: World, kinds: tuple) -> frozenset:
@@ -5132,7 +5133,7 @@ def _towns_of(w: World, rid: Optional[str]) -> list:
     return sorted(r for r in _subtree(w, rid) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND) or [rid]
 
 
-def _army_roads(w: World, a: Optional[str], b: str, knower: Optional[str] = None, tick: Optional[int] = None) -> list:
+def army_roads(w: World, a: Optional[str], b: str, knower: Optional[str] = None, tick: Optional[int] = None) -> list:
     """`(days, from, to)` of each open road an army may take from `a` to `b`, one for each pair of their towns."""
     return [(n, x, y) for x in _towns_of(w, a) for y in _towns_of(w, b) if (n := road_days(w, x, y, "army", knower, tick)) is not None]
 

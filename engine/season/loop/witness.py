@@ -68,6 +68,7 @@ from .post import BY_NEWS, Post, deliver, road_of, send
 from .resolve import _milli
 from .sides import bargained_with
 from ..seam.wrappers.sigma import bench_reading, topic_of
+from .effects_migration import LATE_STEM
 from .effects_information import FORCE_KEY        # B28.06: a challenge's `force`, the writ's key (`_eff_issue`, `_eff_challenge`)
 _ORDINAL_OF = {label: DEGREE_ORDINAL[d] for d, label in DEGREE_LABEL.items()}   # B28.06: a band's label -> its ladder ordinal (the ladder owner's two maps, joined)
 
@@ -1370,14 +1371,15 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # `observed` (`loop/matter.py`, `19d`). What it records is a named rung's shortfall,
         # relative to no holder, and it is what anyone standing at the drained larder or holding it
         # saw. `none` is still the control and deposits nothing.
-        if (obs_mode != "none" and e.observed
-                and (obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED))):      # v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
+        reads_all = obs_mode == "total" or actor is None or pid == actor or e.kind in (APPROACH_LAPSED, world_q.PLEA_GRANTED, TERMS_DECLINED)      # v17 M.D3: either of the two learns who was missing, and why; v19 PLEA: the town learns its lord's answer
+        reads = [o for o in e.observed if (o.subject == pid if o.predicate == LATE_STEM else reads_all)] if obs_mode != "none" else []      # v19 ROADS: why a road was long is told to whoever was late, an army's men as well as its commander
+        if reads:
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
             # B11.71: the reads this Event's row LOOKS AT (`observes:`), by stem -- `()` for every row that declares none.
             looks = frozenset(lk.read for lk in getattr(VERB_TABLE.get(getattr(self.act_of.get(e.id), "verb", None)), "observes", ()))
             # `e.observed`, NOT `getattr(e, "observed", ())`: a default here would swallow the one
             # case worth failing on, an object that is not an Event reaching this barrier.
-            for o in e.observed:
+            for o in reads:
                 if o.value is UNKNOWN or o.value is None:
                     continue
                 if pid != actor and e.kind in (world_q.PLEA_GRANTED, TERMS_DECLINED) and o.predicate != world_q.PLEA_PREDICATE and obs_mode != "total":

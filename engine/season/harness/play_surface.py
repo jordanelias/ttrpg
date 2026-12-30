@@ -673,13 +673,13 @@ def sent_rows(p: Any, kept: Kept) -> tuple:
     return tuple(out)
 
 
-def calendar_rows(p: Any, kept: Kept, w: Any = None) -> tuple:
+def calendar_rows(w: Any, p: Any, kept: Kept) -> tuple:
     """HIS ONE CALENDAR: each row says how it binds him (`FIRM`, `ASKED`, `OWN`), what it is, from when until when (`None` where no day is set), and with or to whom. Every row is of his own
     state, his own bookings and letters, a claim he holds, or his own picks."""
     out = []
     if p.under_way is not None:
         u = p.under_way
-        out.append({"mark": FIRM, "what": u.act.verb, "subject": subject_of(u.act), "with": None, "from": u.begun, "until": None if u.until == NO_END else u.until if w is None else world_q.expected_until(w, p.id, u)})
+        out.append({"mark": FIRM, "what": u.act.verb, "subject": subject_of(u.act), "with": None, "from": u.begun, "until": None if u.until == NO_END else world_q.expected_until(w, p.id, u)})
     out += [{"mark": FIRM, "what": verb, "subject": about, "with": other, "from": when, "until": (when[0], when[1] + days - 1)} for when, days, other, verb, about in kept.booked]
     out += [{"mark": FIRM, "what": "sitting", "subject": venue, "with": None, "from": when, "until": (when[0], when[1] + world_q.COURT_DAYS - 1), "claim": claim} for when, venue, claim in kept.called]
     out += [{"mark": ASKED, "what": r["verb"], "subject": r["subject"], "with": r["to"], "from": r["sent"], "until": None} for r in sent_rows(p, kept) if r["word"] is None]
@@ -826,7 +826,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         for f in kept.ended:                # told once in `fates`; kept here for the row
             said.update(((f["verb"], f["key"], f["about"]), o["short"]) for o in f["why"].get("outcomes", ()) if "short" in o)
         refused_rows = [[i, said[k]] for i in spent if (k := plan_key(off.rows[i].candidate.verb, off.rows[i].candidate.subject, off.rows[i].candidate.operands)) in said]
-        reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "talks": Allowance.of(sheet.budget, w.fixtures).talks, "spent": spent, "refused": wire(refused_rows), "why": wire(why), "calendar": wire(calendar_rows(p, kept, w)),
+        reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "talks": Allowance.of(sheet.budget, w.fixtures).talks, "spent": spent, "refused": wire(refused_rows), "why": wire(why), "calendar": wire(calendar_rows(w, p, kept)),
                      "sent": wire(sent_rows(p, kept)), "kept": mine, "fates": wire(fates(kept)), "page": fold_page(w, p, off, asked), "waiting": wire(kept.asks),
                      "account": wire(news), "sheet": wire(creation_sheet((w.persons[pid],))[0])}, needs)
         told.update(r.claim.id for r in news)

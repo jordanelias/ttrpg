@@ -131,6 +131,12 @@ def _delay_reason(w: "World", who: str, dest: str) -> Optional[str]:
     return ENEMY_REASON if found and enemy_on_road(w, who, found[0], (who,)) is not None else None
 
 
+def late_by(w: "World", who: str, a: Optional[str], b: str, tick: int) -> tuple:
+    """v19 ROADS: what `who` is told on arriving of the cards of season `tick` that made their road from `a` to `b` long: one read naming every reason (WITNESS keeps one a day), or none."""
+    why = " and ".join(args["why"] for _cid, args in road_cards(w, a, b, tick=tick))
+    return (Observation(who, LATE_STEM, why),) if why else ()
+
+
 def _entry_of(w: "World", a: "Act", origin: Optional[str], dest: str) -> tuple:
     """F2 (A-68, A-70; B23.05's draw belongs to the ARRIVAL, not the verb): AN ARMED MAN'S `move` ONTO LAND ANOTHER FACTION HOLDS takes the entry draw
     `march`'s unopposed entry takes (`world_q.arrival_entry`, the one body, keyed on the act) on the day he arrives, and its `travel.moved` carries the reading (`Event.ending`):
@@ -196,8 +202,7 @@ def arrival(w: "World", who: str) -> Change:
     def perform() -> None:
         w.persons[who].under_way = None
         _come_to(w, u.act.id, who, u.to, settles)
-    late = tuple(Observation(who, LATE_STEM, args["why"]) for _cid, args in road_cards(w, u.origin, u.to, tick=u.begun[0]))       # v19 ROADS: what made the road long, told on arrival
-    return Change((Subject.entity("persons", who, earns=SETTLED if settles else MOVED, observed=arrived(w, who, u.to) + late),), perform,
+    return Change((Subject.entity("persons", who, earns=SETTLED if settles else MOVED, observed=arrived(w, who, u.to) + late_by(w, who, u.origin, u.to, u.begun[0])),), perform,
                   ending=_entry_of(w, u.act, u.origin, u.to))
 
 
