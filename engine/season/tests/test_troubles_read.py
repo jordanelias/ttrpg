@@ -47,6 +47,14 @@ def test_an_occupied_town_that_starves_names_who_keeps_the_food_from_it(monkeypa
     assert W.past_line(hunger, began) and not W.past_line(kept, began) and W.past_line(kept, began + 1), "a hunger is told at once, and who keeps it up only once it has stood"
     assert w.content_hash() == before
     (held,) = _of(rows, "occupation")
+    first = w.log[0]
+    war = held._replace(kind="civil_war", place=None, sides=held.sides[::-1], opened=first.id, opened_season=first.emitted_at)
+    assert W.trouble_over(w, held, [war, *rows]) == war, "the two powers are at war, and the town one took from the other is part of it"
+    assert W.trouble_over(w, held, [war._replace(sides=(held.sides[0], "fac_guilds")), *rows]) != war, "the control: a war with somebody else"
+    assert W.trouble_over(w, held, [war._replace(closed=first.id, closed_season=first.emitted_at), *rows]) != war, "the control: a war already over"
+    before_it = hunger._replace(place=W.enclosing_territory(w, FIELD), opened=first.id, opened_season=first.emitted_at)      # another hunger, standing already, on ground of the same power
+    assert W.strife_of(w, hunger, [war, before_it, hunger]) == before_it, "one power's hungers are one strife, of their own kind, beside the war"
+    assert W.strife_of(w, hunger, [war, before_it._replace(place="set_alt_1"), hunger]) == hunger, "the control: a hunger on another power's ground"
     lord = next(p for p in w.persons.values() if not p.is_cohort and p.id != MARCHER)
     lord.ledger[:] = [Claim("c_later", lord.id, MARCHER, "army.arrived", True, held.opened_season + 1, "told_by", 90, "own")]
     assert W.troubles_known(w, lord, [held]) == [], "word of another march by the same commander was taken for this one"

@@ -14518,10 +14518,22 @@ def every_trouble(w: World, now: Optional[int] = None) -> list:
     return sorted(rows, key=lambda t: w.log.positions[t.opened])
 
 
+def _powers_between(w: World, t: Trouble) -> frozenset:
+    """The powers a trouble is between: those its sides name (a power, or a seat's), or, naming none, the one that holds its place."""
+    named = frozenset(f for x in t.sides if (f := x if x in FACTION_BY_PROP else seat_faction(w, x) if x in w.offices else None) is not None)
+    held = holder_faction_of(w, t.place) if not named and t.place in w.rungs else None
+    return named or (frozenset((held,)) if held is not None else named)
+
+
 def trouble_over(w: World, t: Trouble, rows: list) -> Optional[Trouble]:
-    """WHAT `t` IS OVER: the trouble of `rows` whose opening is nearest back along the causes the record keeps (an Event's `causes`, an act's `prompt`), and which stood when `t` opened; or
-    `None`, a strife of its own. A hungry town kept from food, and a kind counted over a land or a town, are over
-    the row whose Event they share; any other two of one Event (a field lost, and its commander wounded) are over neither."""
+    """WHAT `t` IS OVER, of the `rows` that stood when it opened; `None`, a strife of its own. In this order: the war declared between the powers it is between, for a trouble of a war's own deck
+    (a march does not record its war); the trouble nearest back along the causes the record keeps (an Event's `causes`, an act's `prompt`); the latest of the same deck between the same
+    parties. So a deck is one strife between the same parties while any of its troubles stands, and strifes of different decks stand beside each other. A hungry town kept from food, and a
+    kind counted over a land or a town, are over the row whose Event they share; any other two of one Event (a field lost, and its commander wounded) are not over each other by it."""
+    at, deck, between = w.log.positions, TROUBLE_KINDS[t.kind].deck, _powers_between(w, t)
+    beside = [r for r in rows if between and TROUBLE_KINDS[r.kind].deck == deck and at[r.opened] < at[t.opened] and (r.closed is None or at[r.closed] >= at[t.opened]) and _powers_between(w, r) == between]
+    if t.kind not in _WAR_KINDS and (wars := [r for r in beside if r.kind in _WAR_KINDS]):
+        return wars[-1]
     by: dict = {}
     for r in rows:
         if r.closed_season is None or r.closed_season >= t.opened_season:
@@ -14535,7 +14547,14 @@ def trouble_over(w: World, t: Trouble, rows: list) -> Optional[Trouble]:
             if up not in seen:
                 seen.add(up)
                 near.append(up)
-    return None
+    return beside[-1] if beside else None
+
+
+def strife_of(w: World, t: Trouble, rows: list) -> Trouble:
+    """The trouble at the root of `t`'s strife: what it is over, and what that is over, to one that is over nothing. Its deck is the strife's."""
+    while (over := trouble_over(w, t, rows)) is not None:
+        t = over
+    return t
 
 
 def troubles_known(w: World, p: Person, rows: list, now: Optional[int] = None) -> list:
