@@ -247,8 +247,7 @@ def _cared(tie: bool = True, regard: bool = True, news: str = "arrest.made"):
     p.stance[:] = [r for r in p.stance if r[0] != man]
     if tie:
         w.add_tenure(Tenure("t_tie", friend, man, "tie", since=w.tick))
-    if regard:
-        p.stance.append((man, 3, 3))
+    p.stance.append((man, 3 if regard else -3, 3))      # against the liking a person has by their own scales (`own_worth`), "no regard" has to be said
     p.ledger.append(Claim("c_seat", friend, seat, P.HELD_BY_PREDICATE, lord, w.tick, "firsthand", 100, "own", 1))
     if news == "arrest.made":
         w.add_tenure(Tenure("t_held", man, seat, "detain", since=w.tick))
@@ -264,6 +263,7 @@ def _friended(w, who):
 @pytest.mark.parametrize("tie, regard, told", [(True, True, True), (False, True, False), (True, False, False)], ids=["friend", "stranger", "tied_but_no_regard"])
 def test_only_a_friend_of_the_arrested_is_prompted(tie, regard, told):
     w, _lord, _seat, friend, man = _cared(tie, regard)
+    assert (P.regard(w.persons[friend], man, w.fixtures) > 0) is regard
     assert (man in _friended(w, friend)) is told
     w.tick += 2
     w.discard_caches()
