@@ -248,3 +248,12 @@ def test_a_telling_is_said_before_its_hearer_goes():
     s, tell, _ = scenes(1)
     _say_before_they_go(NS(w=w, _busy={OTHER: {3, 9}}), s, {"sg"})
     assert tell.day == 9, "a telling was moved onto a day already given"
+    s, tell, _ = scenes(1)          # their own business of the leaving day changes places with it
+    mine = Act("o", OTHER, "tend", payload={"subject": JUDGE}, form=SMALL, day=3, scene="so")
+    s["so"] = NS(id="so", actor=OTHER, day=3, days=1, asked=None, acts=[mine])
+    _say_before_they_go(NS(w=w, _busy={OTHER: {3, 9}}), s, {"sg"})
+    assert (tell.day, mine.day, s["st"].day, s["so"].day) == (3, 9, 3, 9)
+    s, tell, _ = scenes(1)          # CONTROL: a meeting somebody gave a day to keeps it
+    s["so"] = NS(id="so", actor=OTHER, day=3, days=1, asked=True, acts=[Act("o", OTHER, "tend", payload={}, form=SMALL, day=3, scene="so")])
+    _say_before_they_go(NS(w=w, _busy={OTHER: {3, 9}}), s, {"sg"})
+    assert (tell.day, s["so"].day) == (9, 3)
