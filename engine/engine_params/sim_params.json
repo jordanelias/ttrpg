@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 123,
-    "total": 628,
-    "uncited": 505,
+    "total": 629,
+    "uncited": 506,
     "of_which_assumption_grade": 7
   },
-  "count": 628,
+  "count": 629,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 69,
+    "engine.season": 70,
     "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
@@ -975,6 +975,17 @@
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
       "note": "[JUSTIFIED: the study's window for a windowed link, inherited, not fitted]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.WAR_WEARY",
+      "name": "WAR_WEARY",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/world_q.py",
+      "note": "the seasons a war stands before either head has cause to seek terms (workplan v19 part 8, the table of troubles: a war, \"two seasons standing\") [ASSUMPTION; Jordan to correct]",
       "citation": null,
       "citation_grade": null
     },

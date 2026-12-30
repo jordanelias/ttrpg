@@ -10,6 +10,7 @@ from ..data.rosters import HEAD_SEAT, SEEN_PREDICATE
 from ..epistemic import Seen
 from ..harness.probes import apparatus_receipt
 from ..loop.driver import SeasonDriver, mint_token
+from ..loop.witness import forget
 from ..queries import world_q as Q
 from ..state.carriers import Act, Claim, Event, Proposition, Tenure
 from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
@@ -201,3 +202,35 @@ def test_a_peace_calls_the_army_home_and_staying_a_season_breaks_it():
     assert Q.breaches(w, w.persons[DUCHESS]) == (), "the day of the peace is no breach"
     w.tick += 1
     assert Q.breaches(w, w.persons[DUCHESS]) == (KING,)
+
+
+@pytest.mark.usefixtures("before_the_walls")
+def test_a_head_never_forgets_a_war_and_offers_only_its_peace():
+    """The King heard war declared on him; then a flood of small news fills his memory. He still knows the war and who leads the other side, and what he may draw up about it is a peace, to her."""
+    w = _seized()
+    king = w.persons[KING]
+    d = SeasonDriver(w)
+    _fold(w, d, Act("a_decl", DUCHESS, "declare", payload={"subject": CROWN}, via=SEATS[HAF]))
+    (war,) = _wars(w)
+    d.witness(mint_token(w, WriteClass.INTERIOR), w.log[-1:])
+    assert any(c.subject == war.id and c.predicate == "war.declared" for c in king.ledger), "premise: he heard it"
+    w.tick += Q.WAR_WEARY
+    news = [Claim(f"c_{n}", KING, f"nobody_{n}", "news.told", True, w.tick, "told_by", 100, "own") for n in range(300)]
+    king.ledger.extend(news)
+    forget(w, mint_token(w, WriteClass.INTERIOR), king, 300, frozenset())
+    assert len(king.ledger) == 300 and sum(c in king.ledger for c in news) < 300, "premise: his memory is full and something had to go"
+    made = {(c.operands["form"], c.operands["to"]) for q in Q.questions_for(w, king) for c in _formed(w, KING, q) if c.verb == "covenant" and c.subject == war.id}
+    assert made == {("peace", DUCHESS), ("peace_letter", DUCHESS)}, "to the head of the other side, and to no other leader"
+
+
+@pytest.mark.usefixtures("before_the_walls")
+def test_whoever_comes_to_head_both_sides_is_at_war_with_neither():
+    w = _seized()
+    _declare(w, DUCHESS, HAF, CROWN)
+    assert Q.at_war(w, HAF, CROWN)
+    for t in w.tenures:
+        if t.kind == "hold" and t.object == SEATS[CROWN] and t.live:
+            t.until = w.tick
+    w.add_tenure(Tenure("t_crown", DUCHESS, SEATS[CROWN], "hold", since=w.tick))
+    assert Q.head(w, CROWN) == DUCHESS == Q.head(w, HAF)
+    assert not Q.at_war(w, HAF, CROWN) and Q.quarrels(w, w.persons[DUCHESS]) == ((), (), ())

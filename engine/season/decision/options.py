@@ -24,7 +24,7 @@ from ..data.content import asks, order_kinds
 from ..data.verbs import DOCKET_PETITION
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
-from ..data.rosters import HEAD_SEATS
+from ..data.rosters import HEAD_SEATS, faction_prop_id
 from ..data.rosters import BED_VERBS, JOURNEY_VERBS, SHOWN_KEY, SICKBED_VERBS
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from ..data.rosters import CHALLENGE_TERM_WHEN, STAKES_KEY, territory_rung_id
@@ -63,7 +63,7 @@ from ..queries.person_q import (
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, doubted, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
-    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, thought_to_hold, HELD_BY_PREDICATE,
+    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, foes_declared, thought_to_hold, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows, listed_wrong,
     BUILD_TIME_GRIEVANCE, grievance_against, serious_wrong, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
@@ -2407,13 +2407,13 @@ class _Offer:
         self.wars = {c.subject for c in p.ledger if c.predicate == "war.declared"}
         self.ours = officers_named(p, office_factions(p))
         self.seats = frozenset(t.object for t in p.tenures if t.kind == "hold" and t.live)
-        self.leaders = frozenset(thought_to_hold(p, s) for s in HEAD_SEATS) - {p.id, None}
+        self.leaders = frozenset((thought_to_hold(p, s), faction_prop_id(f)) for f, s in HEAD_SEAT.items())      # a person may head two powers
         self.heads = (frozenset(h for s in HEAD_SEATS[1:] for h in holders_named(p.ledger, s)) - {p.id}
                       if HEAD_SEATS and HEAD_SEATS[0] in self.seats else frozenset())      # ACCORD (v17): only the highest head has lands to bind
 
 
 def _war_other_side(o: _Offer, subject, to) -> bool:
-    return subject in o.wars and to in o.leaders and to not in o.ours      # v19 WAR AND PEACE: to a power's head, never to one's own officer
+    return subject in o.wars and not o.seats.isdisjoint(HEAD_SEATS) and to != o.p.id and any((to, foe) in o.leaders for foe in foes_declared(o.p, subject))      # v19 WAR AND PEACE: from one side's head to the other's
 
 
 def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
@@ -2426,8 +2426,9 @@ def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
 
 
 #: FORMS (v19, decision C9): ONE READER PER `instruments.yaml: offered_when`, each off what the person knows. A form none of them admits is not on the list.
+PEACE_REASON = "war_other_side"
 FORM_REASONS = {
-    "war_other_side": _war_other_side,
+    PEACE_REASON: _war_other_side,
     "head_accepting": lambda o, s, to: to in o.heads and s not in o.wars and s not in FACTION_BY_PROP,       # on no war and no creed (`_eff_covenant`)
     "to_lower_unsworn": _to_lower_unsworn,
     "holds_land": lambda o, s, to: any(x.startswith(territory_rung_id("")) for x in o.seats),
@@ -2467,7 +2468,9 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
     granted = frozenset(a for t in p.tenures if t.kind == "hold" and t.live and t.object == seat for a in t.granted_acts) if seat else frozenset()
     forms = forms_made_by(row.verb, granted)
     offer = _Offer(p, granted)
-    return [{**b, FORM_KEY: f} for b in bags for f in forms if FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))]
+    def drawn(b: dict) -> tuple:      # v19 WAR AND PEACE: over a war there is nothing to agree on but its peace
+        return tuple(f for f in forms if (INSTRUMENTS[f].offered_when == PEACE_REASON) == (b.get("subject") in offer.wars))
+    return [{**b, FORM_KEY: f} for b in bags for f in drawn(b) if FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))]
 
 
 def _stores_giver(row: "VerbRow") -> Optional[str]:

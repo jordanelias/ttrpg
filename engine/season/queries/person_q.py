@@ -63,7 +63,7 @@ from ..data.rosters import (
 )
 from ..data.rosters import clocks            # B21d.02: the clock rows `believed_clock` folds
 from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
-from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
+from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
 from ..data.goals import org_faction         # B21d.05: a seat's faction, the one rule (`office_factions`)
 from ..data.cast import MEMBER_BAND          # B21d.05: CR-87's one-step bound on a build-time disaffection (`grievance_against`'s grudge)
 from .clock import clock_fold                # B21d.02: the one fold of a clock
@@ -141,19 +141,30 @@ def tied_to(p: Person) -> set:
             | {c.subject for c in p.ledger if c.predicate.startswith(BOND_STEM)})
 
 
+#: The kinds that say two powers are at odds, or no longer are.
+WAR_WORD = frozenset(("war.declared", "demand.made", "peace.accepted"))
+
+
 def held_longer(p: Person, cited, tick: int) -> "Callable":
     """`evict_over_cap`'s rank over `p`'s ledger: 0 for an earlier season's claim that touches nobody he is tied to; 1 for one that does, and
     for this season's (news is not dropped the day it arrives, or nobody could pass it on); 2 for what a paper or a case rests on (`cited`:
     claim ids, and `(subject, predicate, str(value))` of a case's charge and filings), with its sighting and hand, and for the newest marked
-    sighting of each person, which `heritage_regard` reads. [ASSUMPTION; Jordan to correct: these three ranks.]"""
+    sighting of each person, which `heritage_regard` reads. v19 WAR AND PEACE: 2 also for word of a war, a demand or a peace (`WAR_WORD`) and of who
+    leads a power (what `thought_to_hold` reads of a `HEAD_SEATS` seat): a head who forgot either could not offer terms. [ASSUMPTION; Jordan to correct: these ranks.]"""
     tied = tied_to(p)
 
     def is_cited(c) -> bool:
         return c.id in cited or (c.subject, c.predicate, str(c.value)) in cited
     moments = {(c.subject, c.when, c.lap) for c in p.ledger if is_cited(c)}
     newest = {who: key for who, (key, _mark) in _filed(p.ledger).heritages.items()}
+    seating = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS
+    seated = {(c.predicate, c.when, c.lap) for c in p.ledger if c.subject in HEAD_SEATS and c.predicate in seating}
+    leaders = {c.subject for c in p.ledger if (c.predicate, c.when, c.lap) in seated} | {c.value for c in p.ledger if c.predicate == HELD_BY_PREDICATE and c.subject in HEAD_SEATS}
 
     def rank(c) -> int:
+        if c.predicate in WAR_WORD or (c.predicate, c.when, c.lap) in seated or (c.predicate == HELD_BY_PREDICATE and c.subject in HEAD_SEATS) \
+                or (c.subject in leaders and c.predicate == KNOWN_PERSON_CLAIM.get("predicate")):
+            return 2
         if is_cited(c) or (c.predicate in (SEEN_PREDICATE, HAND_PREDICATE) and (c.subject, c.when, c.lap) in moments):
             return 2
         if c.predicate == SEEN_PREDICATE and not c.chain and newest.get(getattr(c.value, "who", None)) == (c.when, c.lap):
@@ -699,16 +710,17 @@ def house_named(ledger, who: str) -> Optional[str]:
     return filed.houses[who]
 
 
-def foes_declared(p: Person) -> frozenset:
+def foes_declared(p: Person, war: Optional[str] = None) -> frozenset:
     """THE HOUSES (AND THE DECLARERS) IN ARMS AGAINST A HOUSE `p` HOLDS A SEAT OF, AS `p` HAS HEARD IT: off his `war.declared` claims that name whom the war was declared on
     (`Claim.touched`) and who declared it. A war he has not heard of is none, nor one he committed to and has released. One he had no part in still reads once it is over
-    (a limit: no claim of his says which war a release ended). His tenures and ledger only (AX-2)."""
+    (a limit: no claim of his says which war a release ended). His tenures and ledger only (AX-2). With `war`, in that war alone, given up or not: a head who left off fighting may still make its peace."""
     mine = {faction_prop_id(f) for f in office_factions(p)}
     out: set = set()
     filed = _filed(p.ledger)
     ended = {t.object for t in p.tenures if t.kind == "commit" and t.until is not None} - {t.object for t in p.tenures if t.kind == "commit" and t.live}
     for c in filed.war_claims:
-        if ended & filed.war_props.get((c.when, c.lap, c.chain), set()):
+        named = filed.war_props.get((c.when, c.lap, c.chain), set())
+        if (war not in named) if war is not None else (ended & named):
             continue                            # a war he was in himself and has given up
         house = house_named(p.ledger, c.subject)
         if c.touched in mine:

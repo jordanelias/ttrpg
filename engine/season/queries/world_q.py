@@ -6975,7 +6975,7 @@ def war_stage(w: World, p: Person, own: str, target: str) -> Optional[str]:
     """HOW FAR THE QUARREL OF `own` WITH `target` HAS COME, for its head `p`: `ask`, a demand may be made; `appeal`, it is made and the King is to be asked; `open`, both have stood a season
     unmet, or the other side holds what it took: war may be declared; `None`, there is nothing to ask for, or the answer is still awaited. No war is had with a power that holds no land,
     nor with or by one from outside the realm (ED-FA-0112, 0113)."""
-    if own == target or {own, target} & FOREIGN_FACTION_IDS or at_war(w, own, target) or not any(
+    if own == target or head(w, target) == p.id or {own, target} & FOREIGN_FACTION_IDS or at_war(w, own, target) or not any(
             holder_faction_of(w, r) == target for r in w.rungs if w.rungs[r].kind in MARCH_TARGET_KINDS):
         return None
     aim = war_aim(w, p, own, target)
@@ -9130,6 +9130,8 @@ def _war_waged(w: World, p: Proposition) -> bool:
     # B21b.11 (CP-T09-02 (a), AM-F-10; A-20): ONLY A DECLARATION OPENS A WAR -- the Proposition's creating act is a `declare`, so a WAR `utter` plus a
     # `commit` (a hand-built chain, or an oath sworn to a rumour) is no war however seated its committer.
     if getattr(_creating_act(w, p.id), "verb", None) != "declare" or _war_replaced_by(w, p) is not None or p.id in _peaces(w):
+        return False
+    if (one := head(w, p.subject)) is not None and one == head(w, p.value):      # v19 WAR AND PEACE: nobody is at war with themselves
         return False
     opened = {c.subject for c in w.first_event_naming(p.id).changes}     # WAR/1 (v18): what the declaration wrote, the declarer's commit among it
     return (any(t.kind == "commit" and t.object == p.id and t.live

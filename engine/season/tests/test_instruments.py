@@ -28,6 +28,7 @@ from ..queries import person_q, world_q
 from ..seam.contest import Resolution
 from ..state.carriers import Act, Claim, Event, Question, Tenure
 from ._every_reason import every_reason
+from ._seat_at_success import war_at_will  # noqa: F401
 from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .test_in10_record_operands import _acts, _content_claim, _formed, _hold_document, _knows, _reads_sworn, _resolve
 from .test_peace import ENEMY, _declared_and_heard
@@ -171,7 +172,7 @@ def test_kept_differs_by_what_the_payee_witnessed(monkeypatch):
     assert world_q.breaches(w, duke) == ()
 
 
-def test_a_letter_crossing_an_enemys_land_can_be_read_on_the_way(monkeypatch):
+def test_a_letter_crossing_an_enemys_land_can_be_read_on_the_way(monkeypatch, war_at_will):
     """NOTICE/4: the head writes to a far enemy whose road passes another enemy's town. Over many worlds' draws some letters are taken and most arrive;
     taken, the holder reads it, the addressee does not, and the paper stays the writer's. CONTROLS: no enemy land on the road, and chance 0."""
     w, d, head, seat, war = _declared_and_heard(monkeypatch)
@@ -197,7 +198,7 @@ def test_a_letter_crossing_an_enemys_land_can_be_read_on_the_way(monkeypatch):
     assert all(letter_taker(w, head, far, f"rec:{n}") is None for n in range(50))
     w.fixtures = w.fixtures.sweep("intercept_chance", 1.0)
     w.step, w.frozen = Step.RESOLVE, False
-    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act("a_cov", head, "covenant", via=seat, payload={"subject": war, "to": far, "form": "peace_letter"}),
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act("a_cov", head, "covenant", via=seat, payload={"subject": war, "to": far, "form": "homage"}),
                   Resolution("Success", {}))
     w.log.extend(out)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)

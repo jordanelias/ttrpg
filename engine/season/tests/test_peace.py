@@ -4,6 +4,7 @@ from __future__ import annotations
 import pytest
 
 from ..data.matrix import Step, WriteClass
+from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT
 from ..data.verbs import VERB_TABLE
 from ..decision import options
 from ..harness.populated import build_realm
@@ -136,8 +137,10 @@ def _declared_and_heard(monkeypatch):
     seat = next(t.object for t in w.persons[head].tenures if t.kind == "hold" and t.live and t.object in w.offices
                 and gate.MUSTER_ACT in t.granted_acts and gate.seat_faction(w, t.object) == OWN)
     w.step, w.frozen = Step.RESOLVE, False
-    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act("a_decl", head, "declare", payload={"subject": ENEMY}, via=seat), Resolution("Success", {}))
+    act = Act("a_decl", head, "declare", payload={"subject": ENEMY}, via=seat)
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
     w.log.extend(out)
+    d.act_of.update((e.id, act) for e in out)      # as `resolve` does: the word of a war names whom it was declared on
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     return w, d, head, seat, next(p.id for p in w.propositions.values() if p.mood == Q.WAR_MOOD)
 
@@ -151,11 +154,13 @@ def test_a_peace_is_offered_only_on_a_war_the_maker_has_heard_declared(monkeypat
     for t in me.tenures:
         if t.object == seat:
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
-    monkeypatch.setattr(options, "thought_to_hold", lambda p, seat: "x")
+    foe_seat = HEAD_SEAT[FACTION_BY_PROP[ENEMY]]
+    monkeypatch.setattr(options, "thought_to_hold", lambda p, seat: "x" if seat == foe_seat else "bystander")
     assert forms(war) >= peace, "a war he heard declared is offered no peace"
     assert forms(ENEMY) and not forms(ENEMY) & peace, "a peace was offered on terms that are no war"
     assert not forms(war, "foe") & peace, "a peace was offered to one who heads nothing"
-    monkeypatch.setattr(options, "thought_to_hold", lambda p, seat: "foe")
+    assert not forms(war, "bystander") & peace, "a peace was offered to the head of a power that is no party to the war"
+    monkeypatch.setattr(options, "thought_to_hold", lambda p, seat: "foe" if seat == foe_seat else "friend")
     monkeypatch.setattr(options, "officers_named", lambda p, facs: {"friend": "a seat"})
     assert forms(war, "foe") >= peace and not forms(war, "friend") & peace, "a peace was offered to a man of his own side"
     monkeypatch.setattr(options, "holders_named", lambda ledger, seat: ["foe"])
