@@ -1434,8 +1434,9 @@ def _remit_acts_attribute_reads_outside_allowlist() -> list:
             # (`office_founded_by`) reads the founder's grant, not `remit_acts`, and stays outside the list.
             # B21.16: `state/gate.py::passes_a_seat` joins them -- it asks whether a SEAT'S OWN design is a bare title
             # (`appointed`, an empty remit) for the claim to lay it down, never whether an act is eligible.
+            # ED-FA-0126: `kept_by_a_stand_in` asks the same of a seat's own design -- has it any work to keep -- and never whether an act is eligible.
             if isinstance(node, ast.FunctionDef) and node.name in ("_grant_remit", "_eff_establish",
-                                                                   "_req_establish", "passes_a_seat"):
+                                                                   "_req_establish", "passes_a_seat", "kept_by_a_stand_in"):
                 allowed_spans.append((node.lineno, node.end_lineno))
             elif isinstance(node, ast.ClassDef) and node.name == "Office":
                 allowed_spans += [(sub.lineno, sub.end_lineno) for sub in node.body
