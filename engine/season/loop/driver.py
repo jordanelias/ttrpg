@@ -17,7 +17,7 @@ from typing import Any, Callable, Optional
 from ..data import load_all
 from ..data.matrix import WriteClass
 from ..data.days import ROAD, season_days, stretch_days
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, is_warrant
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, MOTION_LAPSED, is_warrant
 from ..data.verbs import VERB_TABLE, WRITE_OPTIONAL, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
 from ..state.attribution import causing_act
@@ -409,13 +409,10 @@ class SeasonDriver:
         `Question[]`). `since` is SINCE THIS PERSON LAST DELIBERATED (`U2`), exactly the argument
         DELIBERATE passed when it made this call itself."""
         w = self.w
-        # v12 B11F2.07 (CR-100; `H-1593`): THE WORLD READING, once per lap, only while the within-stamp is on -- the unaware's field. `None` otherwise, and `questions_for` is unchanged.
-        flows = world_q.flows_in(w) if w.fixtures.get("stamp_flow_within") else None
         world_q.practice_index(w)       # built here, before the choosing, as the strife is read: DELIBERATE owns nothing, and nothing inside its map may build it
         world_q.keep_strife(w)
-        extra = () if flows is None else (flows,)          # the shipped call keeps its three-argument shape (a spy on `questions_for` reads it)
         with w.reading():       # v19 PAGE: everybody is asked the same places, seats and ties, and nothing is written between
-            return {p.id: questions_for(w, p, self._deliberated_at.get(p.id), *extra)
+            return {p.id: questions_for(w, p, self._deliberated_at.get(p.id))
                     for p in w.persons.values()}
 
     # -- one season --------------------------------------------------------
@@ -529,7 +526,7 @@ class SeasonDriver:
                         self._spent[sc.actor, form] = self._spent.get((sc.actor, form), 0) + n
                     for given in range(self.day, self.day + sc.days):
                         self._heard[sc.asked.who, given] = self._heard.get((sc.asked.who, given), 0) + 1
-                    for pid in (sc.actor, sc.asked.who):
+                    for pid in (sc.actor, *((sc.asked.who,) if sc.asked is not None else ())):     # v19 MOTION: a count asks nobody
                         self._busy.setdefault(pid, set()).update(range(self.day, self.day + sc.days))
                 planned = todays
                 todays, ended, self._given = work_due(w, mint_token(w, WriteClass.ACTS), self.day, planned, self._lent)     # v17 M.D8: long work that ends today is folded today
@@ -572,7 +569,7 @@ class SeasonDriver:
                         _refused_acts.add(a.id)
                         if e.degree is None:
                             _turned.add(a.id)
-                        if e.degree is None and a.after is None and e.kind not in (APPROACH_DEFERRED, APPROACH_LAPSED):     # another day is no refusal, nor is someone gone, and a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
+                        if e.degree is None and a.after is None and e.kind not in (APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED):     # another day is no refusal, nor is someone gone, and a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
                             if e.kind == FOLD_INELIGIBLE and (a.id in marched_off or a.actor in w.persons and world_q.on_road(w.persons[a.actor], a)):
                                 continue                    # he was marched off before the day came, and nobody refused him
                             _barred_acts.add(a.id)

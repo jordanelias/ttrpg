@@ -10,14 +10,14 @@ the news of it sets out from there, and its writer is one more reader of it, so 
 
 from __future__ import annotations
 
-from ..data.rosters import PERSON_DIED, PLACE_NEWS_KINDS
+from ..data.rosters import CAPTIVE_KINDS, PERSON_DIED, PLACE_NEWS_KINDS
 from ..queries.person_q import DUEL_FOUGHT
 
 from dataclasses import replace
 from typing import Any, NamedTuple
 
 from ..data.days import FIRST_DAY, LETTERS, day_after
-from ..data.verbs import VERB_TABLE, WRIT_ANSWERS
+from ..data.verbs import SCHEDULED_KIND, VERB_TABLE, WRIT_ANSWERS
 from ..data.rosters import RECORD_CONTENT, WITNESS_CHANNELS
 from ..epistemic import _public_edge_ends, _seat_place, declared_on, realm_news
 from ..queries import world_q
@@ -82,7 +82,7 @@ def send(self, token, fan: list, papers: dict, channel: str, taken: dict = {}, f
             to.add(keeper)
         to |= offered | set(served)
         then = w.places_on(e) or {}                             # one who has died since was alive to be written to
-        summons = {pid for c in e.changes for pid in w.dates.get(c.subject, {}).get("called", ())}         # M.D6: a court's, one letter to everyone it calls
+        summons = {pid for c in e.changes if e.kind == SCHEDULED_KIND or not w.dates.get(c.subject, {}).get("motion") for pid in w.dates.get(c.subject, {}).get("called", ())}         # M.D6: a court's, one letter to everyone it calls
         to = to - {aid for aid, eid in forestalled if eid == e.id} | {who for who, eid in taken if eid == e.id}
         to = {aid for aid in to | summons if aid in w.persons or aid in then or w.departed_from(aid, e.emitted_at) is not None} - {act.actor}
         far = None                                              # NEWS (v19): where and when a letter's contest was had, `(place, (season, day))`
@@ -194,7 +194,7 @@ def deliver(self, token, last: int) -> Post:
         day = next((d for d in w.days_from(due) if w.places_at(d).get(x.to) is not None), None)
         if day is None and x.to not in w.persons or x.lost:
             # nobody writes back to say that whoever took it is dead; and nobody WROTE the word of a death or a lost town (AFTERMATH), nor what no act caused
-            if x.about is None and x.taken is None and e.kind not in (PERSON_DIED, DUEL_FOUGHT) and e.kind not in PLACE_NEWS_KINDS and (act := causing_act(w, e)) is not None:
+            if x.about is None and x.taken is None and e.kind not in (PERSON_DIED, DUEL_FOUGHT) and e.kind not in PLACE_NEWS_KINDS | CAPTIVE_KINDS and (act := causing_act(w, e)) is not None:
                 back = x.until if x.lost else day_after(w.fixtures, max(x.until, (w.tick, FIRST_DAY)), _days(w, x))
                 queue.append(Letter(x.event, act.actor, x.channel, x.until, back, about=x.to))
             continue
