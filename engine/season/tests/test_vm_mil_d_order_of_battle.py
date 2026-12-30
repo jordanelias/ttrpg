@@ -148,22 +148,6 @@ def test_each_of_the_four_has_four_bands():
     assert {row(r) for _k, r, _o in seen["Partial"]} == {(None, False)}, "a Partial sets the posture and leaves the standing orders"
 
 
-def test_a_better_commander_forms_more_units():
-    """Two commanders in one army, `command` 5 and none, 200 `form_unit` acts each on one record of trained men: the share of acts that form a unit is higher for the one with the skill, by more than three
-    standard errors of the difference."""
-    w, rid = _army()
-    base = _armyrecord().raised(_rec(w, rid), "cohort_set_s_026", "levy", 100)
-    steady = {}
-    for skill in (0, 5):
-        w.persons[DUKE].capability = {**w.persons[DUKE].capability, "command": skill}
-        seen = _bands_of(w, rid, "form_unit", base)
-        formed = [r for b in ("Overwhelming", "Success", "Partial") for _k, r, _o in seen.get(b, ())]
-        steady[skill] = (len(formed) / 200, len(formed))
-    (p0, n0), (p5, n5) = steady[0], steady[5]
-    se = (p0 * (1 - p0) / 200 + p5 * (1 - p5) / 200) ** 0.5
-    assert p5 - p0 > 3 * se > 0, steady
-
-
 @pytest.mark.flat_fold
 def test_an_npc_raised_army_has_an_order_of_battle():
     """An army raised by the doctrine's one step (recruit, which forms and assigns: the order step has nothing to do), none of them spoken, is an order of battle the field reads (`_order_of_battle`): units with the men the steps put in them,

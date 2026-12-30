@@ -309,6 +309,10 @@ lanes:
         added: 1
         behaviour: >-
           A village's own crowd works its fields, and what they bring in goes to its town's store.
+      - batch: workplan v19 DRILL (`ED-IN-0627`, 2026-12-30)
+        added: 1
+        behaviour: >-
+          A commander who fears a neighbour spends a season drilling a unit, and his men do not march in it; a better commander drills more surely.
   engine:
     base: 1017
     warrants: []
