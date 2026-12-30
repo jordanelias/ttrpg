@@ -5244,7 +5244,7 @@
           "id": "off_katepano",
           "post": "Katepano",
           "rung": {
-            "settlement": "ALT-1"
+            "territory": "ALT"
           },
           "body": null,
           "faction": "Altonia",
@@ -5263,7 +5263,7 @@
           "id": "off_kommerkiarios",
           "post": "Kommerkiarios",
           "rung": {
-            "settlement": "ALT-1"
+            "territory": "ALT"
           },
           "body": null,
           "faction": "Altonia",
@@ -7555,14 +7555,11 @@
         "foreign_cast": {
           "source": "v9 IN-36 (#457 D4, answered RS-21 item 4 [medium; Jordan to correct]: one foreign faction, two seats, in `references/npc_registry.yaml`), read by `harness/populated.py::build_realm(foreign=)` through `data/rosters.py::FOREIGN_CAST`.",
           "row": "IN-36",
-          "note": "WHAT THIS IS. The factions whose persons and places `build_realm(foreign=True)` seats and `foreign=False` (the control arm; the shipped default is `True` since ED-IN-0310) leaves out of the world: a faction named here has no Proposition, no member, no seat, no goal and no rung in the control arm, so that arm is byte-identical to the realm before the empire existed. A foreign faction is still a `factions` member in BOTH arms (`names_index.yaml: token_class: faction` is its owner), which is what puts it in `data/rosters.py::FACTION_BY_PROP` and lets `cast.faction_of` resolve its cast rows with no edit. \u26a0 `Schoenland` IS NOT HERE AND IS FOREIGN ALL THE SAME: its persons and its T16 root are already in the realm as built (`build_realm` keeps T16 out of the realm by giving it no parent), so a switch on it would move a world that does not need to move. This block is the factions whose WHOLE existence is new, and it is not a roster of every foreign faction. WHAT A ROW SAYS. `territory` is the foreign ROOT RUNG, a `territory` with no `contain` edge into `r_valoria` -- never a `realm`, so `endings_reached`'s victory selector (every territory under a `realm` rung) and `populated.census`'s `uncontrolled_in_realm` do not count it; the BORDER is that absence. `settlement` is the one place its persons live, under the root. Crossing the border is a `march`'s arrival leg (`loop/effects_migration.py::_relocate`), so nothing here is a path. \u26a0 NOT BUILT, AND NOT THIS ROW'S: a scheduled arrival (#457 `:145-155`), perception channels at the border, the Schoenland trade demand (FA-01, which needs IN-33's `exchange`). [ASSUMPTION; medium; Jordan to correct] The codes are the author's, and a place has a code and no name because a `Rung` carries no name (`state/carriers.py`): canon names Altonia's chokepoint only as T3's `Lowenskyst Fortress` (`venues.yaml`), not a homeland place. `ALT` is the empire's frontier territory and `ALT-1` its staging post, the settlement the Katepano and the Kommerkiarios seat at. Revert: Jordan names the homeland places. OPTIONAL KEY (B12b.20): a `settlement:` entry may carry `stores: {matter kind: whole number >= 1}`, which the builder seeds as that rung's `Rung.stores` (a counterparty stock for `exchange` once CR-49 names another rung). Shipped absent, so no hash moves; a misspelt key or an unregistered kind refuses at load (`data/rosters.py`).",
+          "note": "WHAT THIS IS. The factions whose persons and places `build_realm(foreign=True)` seats and `foreign=False` (the control arm; the shipped default is `True` since ED-IN-0310) leaves out of the world: a faction named here has no Proposition, no member, no seat, no goal and no rung in the control arm, so that arm is byte-identical to the realm before the empire existed. A foreign faction is still a `factions` member in BOTH arms (`names_index.yaml: token_class: faction` is its owner), which is what puts it in `data/rosters.py::FACTION_BY_PROP` and lets `cast.faction_of` resolve its cast rows with no edit. \u26a0 `Schoenland` IS NOT HERE AND IS FOREIGN ALL THE SAME: its persons and its T16 root are already in the realm as built (`build_realm` keeps T16 out of the realm by giving it no parent), so a switch on it would move a world that does not need to move. This block is the factions whose WHOLE existence is new, and it is not a roster of every foreign faction. WHAT A ROW SAYS. `territory` is the ONE PLACE BEYOND THE BORDER (ED-IN-0609: the Empire has no town here), a `territory` with no `contain` edge into `r_valoria`, never a `realm`. Its persons stand in it and its seats are anchored there; nothing sits under it. It is nobody's to march on, hold, claim, besiege or found in (`queries/world_q.py::beyond_border`, asked where each of those is asked), and an army leaving it enters by a pass (`valoria_geography_v30.yaml: altonian_passes`; `world_q.through_the_pass`). \u26a0 NOT BUILT, AND NOT THIS ROW'S: a scheduled arrival (#457 `:145-155`), perception channels at the border, the Schoenland trade demand (FA-01, which needs IN-33's `exchange`). [ASSUMPTION; medium; Jordan to correct] The codes are the author's, and a place has a code and no name because a `Rung` carries no name (`state/carriers.py`): canon names Altonia's chokepoint only as T3's `Lowenskyst Fortress` (`venues.yaml`), not a homeland place. `ALT` is that one place. Revert: Jordan names the homeland places.",
           "by_faction": {
             "Altonia": {
               "territory": {
                 "code": "ALT"
-              },
-              "settlement": {
-                "code": "ALT-1"
               }
             }
           }
