@@ -557,7 +557,10 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
     # (`struck_by`): that names the hand too, so altering his sighting leaves him two names and no doer row.
     who, row = next((p, h) for p in sorted(w.persons) if not any(c.predicate == HAND_PREDICATE for c in w.persons[p].ledger)
                     for rows in (PS.reveal(w, p, ending).held_against_true,) if all(x.agrees for x in rows)
-                    for h in rows if h.kind == "doer")
+                    for h in rows if h.kind == "doer"
+                    for d in w.persons[p].ledger if d.id == h.claim      # v19 JOINING: and they saw it: a doer known by other means has no sighting to alter
+                    if any(s.predicate == SEEN_PREDICATE and not s.chain and s.subject == d.subject and (s.when, s.lap) == (d.when, d.lap) and getattr(s.value, "who", None) == h.believed
+                           for s in w.persons[p].ledger))
     ledger = w.persons[who].ledger
     deed = next(c for c in ledger if c.id == row.claim)
     seen = [s for s in ledger if s.predicate == SEEN_PREDICATE and not s.chain and s.subject == deed.subject and (s.when, s.lap) == (deed.when, deed.lap)
