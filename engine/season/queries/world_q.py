@@ -4892,8 +4892,9 @@ def defenders(w: World, rung: str, faction: str) -> list[str]:
 
 
 def defences_seen(w: World) -> Iterator[tuple]:
-    """WHAT THERE IS TO SEE OF A HELD TOWN'S DEFENCE: `(person, town, men)` for each person of name standing in a held settlement, or in a host sitting before it. `men` counts the
-    holder's defenders as a siege does (`host_men`), in whole weights of men under arms -- nobody counts heads from the street [ASSUMPTION; Jordan to correct]."""
+    """WHAT THERE IS TO SEE OF A HELD TOWN'S DEFENCE: `(person, town, strength, walls)` for each person of name standing in a held settlement, or in a host sitting before it. `strength` is the
+    holder's defenders, counted as a siege counts them (`host_men`), in whole weights of men under arms (the unit `STRENGTH_CLAIM` holds); `walls` is `fortification_of` as the eye takes it, none (0), broken (0.5) or whole (1) -- nobody
+    counts heads or courses of stone from the street [ASSUMPTION; Jordan to correct]."""
     seen: dict = {}
     for pid, p in w.persons.items():
         if not p.is_cohort and (at := place_of(w, pid)) is not None:
@@ -4908,9 +4909,11 @@ def defences_seen(w: World) -> Iterator[tuple]:
         holder = holder_faction_of(w, town) if town is not None else None
         if holder is None:
             continue
-        men = -(-host_men(w, defenders(w, town, holder), holder) // band) * band
+        strength = -(-host_men(w, defenders(w, town, holder), holder) // band)      # any at all is one
+        fort = fortification_of(w, town)
+        walls = 0.0 if fort <= 0 else 1.0 if fort >= 1 else 0.5
         for pid in who:
-            yield pid, town, men
+            yield pid, town, strength, walls
 
 
 def march_origin(w: World, person: str) -> Optional[str]:

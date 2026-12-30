@@ -1805,8 +1805,8 @@ def believed_body(p: Person, other: str, tick: int = 0, decay: int = 0):
 
 
 # B20.13 (RES §5 with SCN §F): THE CLAIMS A PERSON HOLDS ABOUT A PLACE'S DEFENCE, the kit claim's own shape (`Claim(subject=<the place's rung id>,
-# predicate=<stem>, value=<what he believes>)`), a READING. WITNESS deposits the strength for those who can see it (`world_q.defences_seen`); nothing deposits walls, so `believed_walls` answers
-# `None` for every person in a built realm until a depositor exists. `STRENGTH_CLAIM` holds the troops he believes the place's defenders field (a whole
+# predicate=<stem>, value=<what he believes>)`), a READING. WITNESS deposits both for those who can see the town (`world_q.defences_seen`).
+# `STRENGTH_CLAIM` holds the troops he believes the place's defenders field (a whole
 # number, the unit `Person.weight` is); `WALLS_CLAIM` holds the fortification he believes it has, in [0, 1] (`world_q.fortification_of`'s scale).
 STRENGTH_CLAIM = "strength:defenders"
 WALLS_CLAIM = "walls:fortification"

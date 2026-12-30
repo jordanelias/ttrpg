@@ -891,11 +891,11 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
 def believed_field(w: Any, believer: Any, place: str) -> Optional[dict]:
     """THE MAPPING `field_estimate(believed=)` TAKES, built from `believer`'s OWN ledger alone (B20.13): `strength`, the troops he believes the defenders of
     `place` field (`person_q.believed_strength`), and `walls`, the fortification he believes it has (`person_q.believed_walls`, `None` where he holds none).
-    `None` where he holds no claim of the strength -- a person who knows nothing gets no estimate; his claim of the walls alone is not an estimate of
-    a field. Read at the believer's tick and the fixture's claim decay, as `combat.believed_picture` reads his. Reads nothing of the world."""
+    `None` unless he holds both -- a person who knows nothing gets no estimate, and a headcount with no word of the walls would tell him his chances are better than they are. Read at the believer's tick and the fixture's claim decay, as `combat.believed_picture` reads his. Reads nothing of the world."""
     at = (w.tick, w.fixtures.claim_decay())
     strength = person_q.believed_strength(believer, place, *at)
-    return None if strength is None else dict(strength=strength, walls=person_q.believed_walls(believer, place, *at))
+    walls = person_q.believed_walls(believer, place, *at)
+    return None if strength is None or walls is None else dict(strength=strength, walls=walls)
 
 
 @provider("estimate", _PROVIDER)
@@ -912,7 +912,7 @@ def believed_estimate(w: Any, believer: Any, act: Any, claimants: list, bands: A
     """THIS PROVIDER'S CASE FOR `sigma.believed_chance` (B20.13; `U5b_MB_residue` §5): the believer's chance that the field `act` marches on lands in ANY of
     `bands`, the sum of `field_estimate(believed=)`'s shares over them -- the one resolver sampled on his own claims of the defenders (`believed_field`), no
     closed form and no table. A `besiege` on a place he believes is defended fights no battle: it is `Invested` and nothing else, as `resolve` deals it. `None` for another's act,
-    for a person who holds no claim of the defenders' strength ("cannot say": the chooser prices that as it priced it before, a prior and not a certainty), for a
+    for a person who lacks a claim of the defenders' strength or of the walls ("cannot say": the chooser prices that as it priced it before, a prior and not a certainty), for a
     refusal, and for a band `march` does not end in. READ-ONLY: a private stream and no season draw."""
     if not claimants or target is None or believer.id != act.actor or not bands or any(b not in (*ESTIMATE_BANDS, INVESTED) for b in bands):
         return None

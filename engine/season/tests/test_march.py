@@ -1539,7 +1539,7 @@ def _truth(w):
     return sum(w.persons[pid].weight for pid in world_q.mustered(w, _TARGET, CHURCH))
 
 
-def _told(w, strength=None, walls=None, subject=_TARGET):
+def _told(w, strength=None, walls=0.0, subject=_TARGET):
     """The Spymaster holds a claim of the target's defenders' strength (`STRENGTH_CLAIM`, troops) and, if given, of its walls (`WALLS_CLAIM`),
     in his OWN ledger, as `B14.24`'s kit claims are held (no depositor exists today; the reading is what is built). Returns `w`."""
     from engine.season.state.carriers import Claim
@@ -1565,6 +1565,7 @@ def test_no_claim_no_estimate():
     assert _chance(w) is None and _chance(w, ("Won", "Lost", "Drawn", "Unopposed")) is None
     assert _chance(_told(_small_field(0, 2), strength=_truth(w), subject="set_s_014")) is None
     assert _chance(_told(_small_field(0, 2), walls=0.5)) is None
+    assert _chance(_told(_small_field(0, 2), strength=_truth(w), walls=None)) is None          # a headcount and no word of the walls
     told = _told(_small_field(0, 2), strength=_truth(w))
     assert _chance(told) is not None
     other = _march_act("p_npc_013", _TARGET, "off_cardinal_prudence", "b2013o")
@@ -1586,11 +1587,15 @@ def test_a_defence_is_seen_by_who_stands_there_goes_stale_and_can_be_lied_about(
 
     def said(pid):
         return [c.value for c in w.persons[pid].ledger if c.subject == _TARGET and c.predicate == PQ.STRENGTH_CLAIM]
-    defender = next(pid for pid, town, _ in world_q.defences_seen(w) if town == _TARGET)      # a person of name standing there
+    defender = next(pid for pid, town, _, _ in world_q.defences_seen(w) if town == _TARGET)      # a person of name standing there
     d.witness(mint_token(w, WriteClass.INTERIOR), [])
     assert said(_BELIEVER) == [] and _chance(w) is None, "a commander elsewhere sees nothing"
     first, = said(defender)
-    assert first > 0 and first % 1000 == 0
+    assert [c.value for c in w.persons[defender].ledger if c.subject == _TARGET and c.predicate == PQ.WALLS_CLAIM] == [1.0], "a walled town is seen whole"
+    bare, walled = (_chance(_told(_small_field(0, 40), strength=2, walls=x), ("Lost",)) for x in (0.0, 1.0))      # walls he has seen make a defeat likelier
+    assert walled > bare, (walled, bare)
+    assert 0 < first < 100, "in weights, the unit the estimate reads, not in heads"
+    assert _chance(_told(_small_field(0, 2), strength=first)) is not None, "a sighted figure gives an estimate"
     d.witness(mint_token(w, WriteClass.INTERIOR), [])
     assert said(defender) == [first], "unchanged, it is not taken again"
     _weigh(w, world_q.mustered(w, _TARGET, CHURCH), 6)
@@ -1600,7 +1605,7 @@ def test_a_defence_is_seen_by_who_stands_there_goes_stale_and_can_be_lied_about(
     assert said(defender)[-1] > first
     claim = [c for c in w.persons[defender].ledger if c.subject == _TARGET and c.predicate == PQ.STRENGTH_CLAIM][-1]
     lies = {x.value for x in PQ.lie_said_of([claim], _TARGET, DEFAULT_FIXTURES, w.persons[defender])}
-    assert lies and all(v > 1 and v != claim.value for v in lies), lies
+    assert lies and all(v != claim.value for v in lies) and any(v not in (0, 1) for v in lies), lies
 
 
 def test_an_unchosen_estimate_leaves_the_hash():
