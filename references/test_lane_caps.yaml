@@ -7,7 +7,7 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 3837
+    base: 3828
     warrants:
       - batch: v19 WAR AND PEACE, war as a last resort (2026-12-30)
         added: 9

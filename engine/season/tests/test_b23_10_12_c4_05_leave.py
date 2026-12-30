@@ -22,7 +22,6 @@ from engine.season.state.carriers import Act, Claim, Event, Proposition, Tenure
 from engine.season.state.gate import may_muster
 
 import pytest
-from ._seat_at_success import covenant_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .test_b23_04_seize_place import _formed
 from .test_b23_08_09_18_won_fold import FIELD, MARCHER, MARCHER_SEAT, _patch_field, _seated_field, _seize, _won_outcomes
 from .test_b23_land import DUCHESS, DUCHY_SEAT, HAFENMARK, _fold
@@ -185,7 +184,6 @@ def test_a_march_forms_on_a_held_claim_against_the_holder(monkeypatch):
     assert FIELD not in world_q.field_occasions(control, control.persons[MARCHER])
 
 
-@pytest.mark.usefixtures("covenant_at_success")      # B28.09: the instrument's drafting is drawn; this test is about the march under it
 def test_a_march_forms_on_a_grievance_below_the_setting(monkeypatch):
     """game-state. A stance row against the person holding the Church town, below `march_grievance_regard` (shipped -5.0), offers `march` on it; at the
     control (`None`) it does not. A-103: the march then folded has no claim behind it and is not refused for want of one."""
@@ -206,7 +204,6 @@ def test_a_march_forms_on_a_grievance_below_the_setting(monkeypatch):
 
 # ---- S-R04.c4.05 -----------------------------------------------------------------------------------------------------------------
 
-@pytest.mark.usefixtures("covenant_at_success")      # B28.09: the instrument's drafting is drawn; this test is about the march under it
 def test_the_beaten_side_withdraws_by_its_own_move(monkeypatch):
     """game-state. The Crown's marshal wins a field against two Hafenmark men in the Hafenmark town (the defender concedes). Neither is a man the
     marshal's seat may muster, so the fold leaves them on the field; each is offered his own `move` to a town his faction governs off the field

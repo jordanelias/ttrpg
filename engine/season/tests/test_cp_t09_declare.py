@@ -13,7 +13,6 @@ from engine.season.data.matrix import WriteClass
 from engine.season.decision.choose import _payload_of
 from engine.season.decision.options import seat_of
 from engine.season.loop.driver import SeasonDriver, mint_token
-from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from engine.season.queries import world_q as Q
 from engine.season.state import gate
 from engine.season.state.carriers import Act, Claim, Event, Tenure
@@ -22,7 +21,7 @@ from engine.season.harness import probes as P
 
 from .test_in53_vacancy_need import _formed
 import pytest
-from ._seat_at_success import covenant_at_success, give_at_success, seat_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
+from ._seat_at_success import give_at_success, seat_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
 
 from ._seat_at_success import war_at_will  # noqa: F401  (v19 WAR AND PEACE: the war is the question here, not the road to it)
 
@@ -32,8 +31,7 @@ OWN, TARGET = "fac_valorsmark", "fac_guilds"
 
 
 def _fold(w, d, *acts):
-    with commits_at():                                   # B28.08: `commit` is drawn; a planted commit is plumbing here, so it folds at Success
-        out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts), contest_max_depth=w.fixtures.get("contest_max_depth"))
+    out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts), contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)
     return out
 
@@ -235,7 +233,6 @@ def _seated(w, faction, exclude=()):
                         and gate.seat_faction(w, t.object) == faction for t in w.persons[p].tenures))
 
 
-@pytest.mark.usefixtures("covenant_at_success")      # B28.09: the instrument's drafting is drawn; this test is about what its holder is offered
 def test_an_ally_holding_the_crowns_covenant_on_w_commits_and_is_offered_enemy_towns():
     """(1): a seat-holder of a third faction holding a covenant on W minted by a party's seat forms `commit` to W, folds it, and is then at war on the maker's
     side: `side_in` reads the issuing seat's faction and CP-T09-02 (c) offers him the enemy's towns his purview reaches. The fixture is the one the realm's seats

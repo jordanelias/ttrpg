@@ -79,41 +79,6 @@ def give_at_success(monkeypatch):
     monkeypatch.setattr(SeasonDriver, "_fold", fold)
 
 
-# B28.06 (S1-D §3): `challenge` contests `a standing` against the challenged, so the seam's draw decides how the call-out lands (a Failure, laughed off,
-# still mints and emits `challenge.failed`). A test whose question is what follows the issue -- the Record, its stakes, `accept` on it, the duel -- and not the
-# draw asks for `challenge_at_success`: every `challenge` is folded at Success through the real `_fold`, by either road (`give_at_success`'s shape). Keyed on the
-# VERB. The draw's own tests are `test_vm_s1_d_grievance.py`, which must NOT use it.
-CHALLENGE = "challenge"
-assert VERB_TABLE[CHALLENGE].contests, CHALLENGE
-
-
-@pytest.fixture
-def challenge_at_success(monkeypatch):
-    drawn, folded = SeasonDriver._contest, SeasonDriver._fold
-    success = Resolution(DEGREE_LABEL[Degree.SUCCESS], {})
-
-    def at_success(self, w, token, a, contests, contest_max_depth, host=None):
-        if a.verb == CHALLENGE:
-            return folded(self, w, token, a, success)
-        return drawn(self, w, token, a, contests, contest_max_depth, host)
-
-    def fold(self, w, token, a, resolution=None, *, formed=None):
-        return folded(self, w, token, a, success if resolution is None and a.verb == CHALLENGE else resolution, formed=formed)
-
-    monkeypatch.setattr(SeasonDriver, "_contest", at_success)
-    monkeypatch.setattr(SeasonDriver, "_fold", fold)
-
-
-# B28.09 (S1-B §3): `covenant` is a drawn task, so the seam's draw decides whether the instrument is drawn up (a lost draw mints nothing and emits `covenant.failed`). A test whose question is the covenant's
-# FOLD or what comes after it -- the mint, the content, who holds or reads it, the two parties' commits, a march under it -- and not the draw asks for `covenant_at_success`: every `covenant` is
-# folded at Success through the real `_fold` (the band an undrawn instrument reads as). Every other verb is drawn as shipped. The draw's own tests are `test_vm_s1_b_documents.py`'s, which must NOT use it.
-@pytest.fixture
-def covenant_at_success():
-    from ._commit_helpers import covenants_at
-    with covenants_at():
-        yield
-
-
 # v19 WAR AND PEACE: a head declares only for a reason, on a demand that has stood a season, and after the King was asked (`world_q.war_stage`). A test whose question is the war itself -- its
 # Proposition, who wages it, its fields, its peace -- and not how it is come to asks for `war_at_will`: every declaration `may_declare` admits opens a war, for nothing named. The road to war has
 # its own tests, `test_v19_war_last_resort.py`, which must NOT use it.

@@ -17,7 +17,6 @@ from ..data.verbs import VERB_TABLE
 from ..boot.realm import build_realm
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver
-from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from ..queries import faction_q, world_q
 from ..state import gate
 from ..loop.driver import mint_token
@@ -173,8 +172,7 @@ RESTORATION = "fac_restoration_movement"
 
 def _do(w, d, actor, verb, payload, aid):
     act = Act(id=aid, actor=actor, verb=verb, payload=payload)
-    with commits_at():                                   # B28.08: `commit` is drawn; a planted commit is plumbing here, so it folds at Success
-        return [e.kind for e in d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))]
+    return [e.kind for e in d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))]
 
 
 def _admission(w, d, who, joiner, tag):
