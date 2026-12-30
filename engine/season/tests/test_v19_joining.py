@@ -93,7 +93,9 @@ def test_an_empty_seat_filled_with_someone_of_the_place_raises_them():
     fold = lambda a: (setattr(w, "step", Step.RESOLVE), setattr(w, "frozen", False),
                       d.resolve(mint_token(w, WriteClass.ACTS), [a], contest_max_depth=w.fixtures.get("contest_max_depth")))[-1]
     out = fold(act(0))
-    assert "person.demanded" in [e.kind for e in out], [e.kind for e in out]
+    assert [e.kind for e in out] == ["person.demanded"], [e.kind for e in out]     # sent for, and no refusal beside it
+    from ..harness import play_surface as PS
+    assert PS._outcome(act(0), out[0])["refused"] is False      # nor does the screen call it one
     w.log.extend(out)
     d.census(mint_token(w, WriteClass.MATTER))
     p = w.persons[newcomer]
