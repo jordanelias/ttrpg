@@ -2423,6 +2423,7 @@ class _Sitting(NamedTuple):
     lean: Optional[tuple] = None     # B24.11: `((member, signed live commits on the motion), ...)` of a `declared` sitting (`world_q.declared_votes_by_member`), else `None`
     cited: tuple = ()                # B24.35: the `matters` kinds the act's cited items are (`world_q.hearing_terms`), what `cites` reads
     verb: str = ""                   # B24.35: the act's verb, which `_backed` asks `rosters.yaml: backed_verbs`
+    speakers: tuple = ()             # v19 DEBATE: who speaks before a whole house: a hearer's ties are read to them alone (a large house, and no hearer's tie to another is asked)
 
 
 def _refuse(key: str, why: str) -> None:
@@ -2598,7 +2599,7 @@ def _present(w: Any, p: Any, side: Optional[str], decides: bool, ctx: _Sitting, 
     stake = bearing(p, ctx.bears, for_party=ctx.for_id, against_party=ctx.against_id, edges=p.tenures, shares=shares, fx=fx)
     care = person_care(p)
     care = (_clip01(care[0] + ctx.strife["care_want"]) if p.pursuits else care[0], care[1], care[2])
-    bonds = tuple((q, b) for q in ctx.room if q != p.id
+    bonds = tuple((q, b) for q in (ctx.speakers if side is None and ctx.speakers else ctx.room) if q != p.id
                   and (b := tie(p, q, edges=p.tenures, shared_faction=ctx.factions[q] is not None and ctx.factions[q] == ctx.factions[p.id], fx=fx)))
     start = fx.get("start_step") * (ltr_sum(stake) / BEARING_PARTS) + (ctx.presume if decides and side is None else 0.0)
     if decides and ctx.lean is not None:
@@ -2801,7 +2802,7 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     ctx = _Sitting(fx=fx, regime=regime, strife=strife, topic=topic, admits=rite.admits, bears=bears, for_id=fid, against_id=aid,
                    room=tuple(cells), factions=factions, presume=fx.get("presume_step") * tilt * SIDE_SIGN[arr_side] if tilt > 0 else 0.0,
                    rank_key=_rank_key(rite.issues[0] if rite.issues else None),
-                   lean=public_lean(w, close, topic, row), cited=tuple(cited), verb=verb)
+                   lean=public_lean(w, close, topic, row), cited=tuple(cited), verb=verb, speakers=tuple(house[0]) if house else ())
     room = tuple(_present(w, (seen or {}).get(x, w.persons[x]), side, decides, ctx, act) for x, (side, decides) in cells.items() if not house or side is None or x in house[0])
     filed = _filed_exhibits(w, verb, topic, knower) if exhibits is None else exhibits
     room, exhibits = _sitting_items(w, room, _on_axis(filed, _side_of(fid, subject)))
