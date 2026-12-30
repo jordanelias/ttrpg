@@ -210,6 +210,7 @@ suites:
     - vm_s2_d_tie
     - withheld_inquiry_rows
   se:
+    - money
     - cr08_census_weight
     - creed_divide
     - sides

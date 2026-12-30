@@ -2,22 +2,18 @@
 
 In order, each season, off what the larder draw gave: a town earns for each unit its people ate (`coin_per_unit_eaten`); the Church takes a tithe of that in proportion to the townspeople who hold its
 creed (`tithe_per_mille`); the house that governs the town takes its share of the rest (`lord_share_per_mille`) and the town keeps what is left; a town pays one coin a unit, as far as its purse goes, for
-food that walked to it from another place; and each army's house pays its keep (`keep_per_hundred` coins a hundred men), a commander sworn to another house's office being paid by that house. Men the
-purse does not cover are named to their commander; unpaid a second season running, their unit is disbanded and its men go home. No debt is kept. [ASSUMPTION; medium; Jordan to correct.]
+food that walked to it from another place; and each army's house pays its keep (`keep_per_hundred` coins a hundred men), a house that governs no town being kept by the house its commander is
+sworn to. Men the purse does not cover are named in an `army.unpaid` Event; unpaid a second season running, their unit is gone from the army and its men are home. No debt is kept. [ASSUMPTION; medium; Jordan to correct.]
 """
 from __future__ import annotations
-
-from engine.substrate import composition
 
 from ..data.requires import Observation
 from ..data.rosters import RUNG_KINDS, church_faction, roster
 from ..queries import world_q
-from ..queries.inputs import ArmyCommand
+from ..state.carriers import Event
+from ..state.ids import H, ROOT
 
 COIN = "coin"
-ARMY_UNPAID = "army.unpaid"
-#: The unit name the trained men no unit holds are counted under.
-UNASSIGNED = "unassigned"
 
 
 def house_rung(w, faction: str):
@@ -46,7 +42,7 @@ def units_of(record: dict) -> list:
     """`(unit name, men)` in the record's order, the unassigned men last; the absent are still the army's (`by_type`'s reading)."""
     rows = [(u["name"], sum(n for _c, n in u["assigned"]) + sum(e[2] for e in u.get("absent", ()))) for u in record["units"]]
     waiting = sum(n for _c, _t, n in record["trained"])
-    return rows + ([(UNASSIGNED, waiting)] if waiting else [])
+    return rows + ([(world_q.UNASSIGNED, waiting)] if waiting else [])
 
 
 def earnings(w, sub) -> tuple:
@@ -81,8 +77,8 @@ def opening_purses(w) -> None:
             w.rungs[rung].stores = {**(w.rungs[rung].stores or {}), COIN: coin * seasons}
 
 
-def money(w, token, sub) -> None:
-    """One season's coin, written once a purse through the `stores` write; then each army's keep, and what is not paid."""
+def money(w, token, sub) -> list:
+    """One season's coin, written once a purse through the `stores` write; then each army's keep. Returns the `army.unpaid` Events."""
     earned, walked = earnings(w, sub)
     purse: dict = {}                      # rung -> coin as this season leaves it
 
@@ -138,48 +134,33 @@ def money(w, token, sub) -> None:
         units = units_of(base)
         owed = sum(n for _u, n in units) * keep // 100
         paid = min(owed, held(payer)) if payer else 0
-        if payer and paid:
+        if paid:
             pay(payer, -paid)
-        armies.append((rec, base, units, owed, paid))
+        armies.append((rec, units, owed, paid))
     for rung in sorted(purse):
         if purse[rung] == (w.rungs[rung].stores or {}).get(COIN, 0):
             continue
         prior = w.last_emission_of("stores.changed", rung)
         w.write("stores", token, lambda rung=rung: w.rungs[rung].stores.update({COIN: purse[rung]}),
                 record_kind="Rung", fieldname="stores", driver="Event",
-                emits="stores.changed", subject=rung, causes=[prior] if prior else [world_q.ROOT])
-    for rec, base, units, owed, paid in armies:
-        _keep(w, token, rec, base, units, owed, paid, keep)
+                emits="stores.changed", subject=rung, causes=[prior] if prior else [ROOT])
+    return [ev for army in armies if (ev := _keep(w, *army, keep)) is not None]
 
 
-def _keep(w, token, rec, base: dict, units: list, owed: int, paid: int, keep: int) -> None:
-    """NAME WHO WAS NOT PAID, AND SEND HOME WHO WAS NOT PAID TWICE RUNNING. Units are paid in the record's order as far as the coin reaches; the record holds how many seasons running each unit has
-    gone unpaid (`unpaid`), written only when that changes."""
-    before = base.get("unpaid", {})
-    after, reach, covered = {}, 0, (paid * 100) // keep if keep else 0
+def _keep(w, rec, units: list, owed: int, paid: int, keep: int):
+    """NAME WHO WAS NOT PAID. Units are paid in the record's order as far as the coin reaches. The `army.unpaid` Event names each unit left and how many seasons running it has gone unpaid;
+    two running and the army is read without it, its men gone home (`world_q.army_read`; the Record itself is written only by a person's act). Returns the Event, or `None` where all were paid."""
+    if paid >= owed:
+        return None
+    before = world_q.unpaid_seasons(w, rec.id, w.tick - 1)
+    named, reach, covered = [], 0, paid * 100 // keep
     for name, men in units:
         reach += men
-        if paid < owed and men and reach > covered + 99 // max(1, keep):
-            after[name] = before.get(name, 0) + 1
-    gone = tuple(name for name, seasons in after.items() if seasons >= 2)
-    if not after and not before:
-        return
-    army = composition.require(world_q.ARMY)
-    new = base
-    for name in gone:
-        if name != UNASSIGNED:
-            new = army(ArmyCommand(new, "disband", {"name": name}))
-    if gone:                                              # the men of a disbanded unit, and the unassigned, go home
-        kept = {(c, t): n for c, t, n in base["trained"]} if UNASSIGNED not in gone else {}
-        for cohort, kind, n in new["trained"]:
-            home = n - kept.get((cohort, kind), 0)
-            if home > 0:
-                new = army(ArmyCommand(new, "discharge", {"cohort": cohort, "troop_type": kind, "count": home}))
-    new = {**new, "unpaid": {name: seasons for name, seasons in after.items() if name not in gone}}
-    if new == rec.subject_matter:
-        return
-    observed = tuple(Observation(rec.id, f"unpaid:{name}", seasons) for name, seasons in after.items())
-    prior = w.last_emission_of(ARMY_UNPAID, rec.id)
-    w.write("subject_matter", token, lambda: setattr(rec, "subject_matter", new),
-            record_kind="Record", fieldname="subject_matter", driver="Event",
-            emits=ARMY_UNPAID, subject=rec.id, causes=[prior] if prior else [world_q.ROOT], observed=observed)
+        if men and reach > covered:
+            named.append(Observation(rec.id, f"{world_q.UNPAID_STEM}{name}", before.get(name, 0) + 1))
+    if not named:
+        return None
+    last = next((e.id for _i, e in reversed(w.log.naming((rec.id,)))), ROOT)      # the last thing done to the army: the news is its commander's
+    ev = Event(id=H(w.world_seed, w.tick, rec.id, world_q.ARMY_UNPAID), kind=world_q.ARMY_UNPAID, changes=[], causes=[last], emitted_at=w.tick, observed=tuple(named))
+    w.log.append(ev)
+    return ev

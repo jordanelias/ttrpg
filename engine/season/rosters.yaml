@@ -2019,6 +2019,8 @@ rosters:
       hunger_ended: "hunger.ended"
       dearth_began: "dearth.began"
       dearth_ended: "dearth.ended"
+      # v19 MONEY (`loop/money.py`): an army's units its house did not pay this season.
+      army_unpaid: "army.unpaid"
 
   # B04.04 (U1 §1): the skills, by the `pursuit_axes` precedent -- this row POINTS at the one owner
   # (`references/descriptor_registry.yaml: capabilities`, read through `engine/substrate/descriptors.py::CAPABILITIES`)

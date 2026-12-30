@@ -6433,7 +6433,8 @@
             "hunger_began": "hunger.began",
             "hunger_ended": "hunger.ended",
             "dearth_began": "dearth.began",
-            "dearth_ended": "dearth.ended"
+            "dearth_ended": "dearth.ended",
+            "army_unpaid": "army.unpaid"
           }
         },
         "capabilities": {
@@ -19224,13 +19225,12 @@
           "field": "subject_matter",
           "steps": [
             "RES",
-            "ENC",
-            "MAT"
+            "ENC"
           ],
-          "class": "ACTS/MATTER",
+          "class": "ACTS",
           "social": "true",
           "by": "ED-IN-0306 phase 2 -- AN ARMY IS WRITTEN AFTER ITS MINT, the one Record kind that is. `recruit`, `form_unit`, `assign_troops` and `order_unit` (`loop/effects_army.py`) replace an `army` Record's content with the one `modules/mass_battle/armyrecord.py` returns for that command, so the row that said `subject_matter` is written once, inside `(Record, exists)`'s gate, no longer holds for this kind. Every other kind stays write-once: each effect declines a Record that is not an `army`. [ASSUMPTION; medium; Jordan to correct; revert: delete this row and the four verbs, and mint an army afresh for every change.]",
-          "emits": "`army.recruited` \u00b7 `army.formed` \u00b7 `army.assigned` \u00b7 `army.ordered` \u00b7 `army.disbanded` \u00b7 `army.discharged` \u00b7 `army.unpaid`"
+          "emits": "`army.recruited` \u00b7 `army.formed` \u00b7 `army.assigned` \u00b7 `army.ordered` \u00b7 `army.disbanded` \u00b7 `army.discharged`"
         },
         {
           "kind": "Rung",

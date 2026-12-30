@@ -516,6 +516,7 @@ weights:
   site.razed: 55
   rung.ceded: 55
   hunger.began: 50
+  army.unpaid: 50
   dearth.began: 50
   card.drawn: 50
   tenure.opened: 45

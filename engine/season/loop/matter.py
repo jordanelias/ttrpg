@@ -1560,9 +1560,10 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     emitted.extend(w._emitted_by_write)
     w._emitted_by_write.clear()
     # -- THE SEASON'S COIN (v19 MONEY): earnings, the tithe and the house's share, food paid for, armies kept; off what the draw gave.
-    money(w, token, sub)
+    unpaid = money(w, token, sub)
     emitted.extend(w._emitted_by_write)
     w._emitted_by_write.clear()
+    emitted.extend(unpaid)
     # -- HUNGER AND DEARTH BEGIN AND END (v17 HARDSHIP/1): read off the larders as this barrier leaves them; logged, not witnessed.
     _hardship_crossings(w)
     TRACE.step("MATTER", "leave")
