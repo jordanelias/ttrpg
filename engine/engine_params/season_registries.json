@@ -18745,7 +18745,7 @@
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "14-VM-C Edit 4: `loop/effects_army.py::_eff_discharge_troops` SENDS HOME troops through `armyrecord.apply`, `share` the band's `task_fraction`; a failed draw writes nothing and emits `discharge.balked`. A payload naming `cohort`, `troop_type` and `count` is one spoken command, its count the band's share rounded up (v17 ARMY/2); none is the doctrine's step (what the army holds over its target, a cohort the seat may no longer levy sent home whole). [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
+          "writes_note": "14-VM-C Edit 4: `loop/effects_army.py::_eff_discharge_troops` SENDS HOME troops through `armyrecord.apply`. v19 ROLLS: no die and no band. A payload naming `cohort`, `troop_type` and `count` is one spoken command, the whole count; none is the doctrine's step (what the army holds over its target, a cohort the seat may no longer levy sent home whole). [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
           "emits": [
             "army.discharged"
           ],

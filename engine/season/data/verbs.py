@@ -295,7 +295,7 @@ class VerbRow:
     # row the docket hears the matter under); `form` `full`, `abridged` or `auto`; `move` a `proceeding_moves` member that draws (`argue`); `item` `any`, or
     # `false` (the speaker is offered his own false items only, `person_q.false_items`: a `lie` is an `argue` on his own false word, V2 p2 §M).
     # `()` is the declared absence, every row but five; `seam/contest.py::contest` reads it (B24p.19) and the provider runs the proceeding for such a row, so
-    # a row that proceeds names no `governing:` and no `opposed_attribute:` (refused by `_check_proceeds`). B28.13: except a row with a `graded_tasks` route, whose
+    # a row that proceeds names no `governing:` and no `opposed_attribute:` (refused by `_check_proceeds`).
     proceeds: tuple = ()
     # B21.07 (VB-A commit A1): THE TENURE KINDS THIS ROW CLOSES, its `domain:` column (`release`'s, asserted against `RELEASABLE_KINDS` below;
     # `pardon`'s `[detain, ban]`); `()` for a row that closes nothing. The loader already read the column for loader invariant 6 and kept it

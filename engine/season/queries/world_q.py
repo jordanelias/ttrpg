@@ -7512,8 +7512,8 @@ def continuations(w: World, p: Person) -> tuple:
 
 
 # THE EVENT KINDS THAT ANSWER A WRIT (B21.22, `06_FA_decree_binds` edit 3): a claim of one of them, of the holder's own
-# doing (`Claim.doer`), on a writ means he has answered it, and `writs_addressed` no longer offers it. A won `construe` is
-# one (`terms.construed`, ORDERS/3); a lost one (`construal.failed`) is not, and he may still comply or defy. Refused at import unless each is emitted by a row answering a writ kind (`data/verbs.py::RECORD_SUBKINDS_BY_VERB`),
+# doing (`Claim.doer`), on a writ means he has answered it, and `writs_addressed` no longer offers it. A `construe` is
+# one (`terms.construed`, ORDERS/3; v19 ROLLS: it is not rolled, so there is no lost one). Refused at import unless each is emitted by a row answering a writ kind (`data/verbs.py::RECORD_SUBKINDS_BY_VERB`),
 # so a renamed emission cannot leave the net reading a kind no answer writes.
 _unanswering = WRIT_ANSWERED_KINDS - {k for v, kinds in RECORD_SUBKINDS_BY_VERB.items()
                                       if kinds & RECORD_REFERENT_KINDS for k in VERB_TABLE[v].emits}
