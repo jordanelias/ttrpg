@@ -117,6 +117,8 @@ def parse_asks(doc) -> tuple:
                 require_member(row[key], known, f"{where}: `{key}:` {row[key]!r} is unknown", where, _LAW)
         if not acts:
             raise Unspecified(f"{where}: {row!r}", where, needs="an act the lord answers by", law=_LAW)
+        if "dispatch" in acts and row.get("deed") is None:
+            raise Unspecified(f"{where}: answered by `dispatch` with no `deed:`", where, needs="the order it carries: a dispatch of no kind is not formed", law=_LAW)
         out.append(Ask(row["id"], acts, causes, row.get("form"), row.get("deed")))
     return tuple(out)
 

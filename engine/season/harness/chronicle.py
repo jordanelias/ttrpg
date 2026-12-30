@@ -1045,7 +1045,7 @@ def story(w, act_of: dict, names: Optional[dict] = None, t: Optional[Telling] = 
             return ""
         if a.verb == "riot":
             return f"the people of {place} were hungry"
-        return f"{place} was in want" if a.verb in ("petition", "dispatch") else ""
+        return f"{place} was in want" if a.verb == "petition" else ""
 
     def led_by(k) -> list:
         a = items[k][0]

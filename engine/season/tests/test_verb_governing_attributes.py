@@ -32,6 +32,7 @@ import pytest
 from engine.dice_engine import sigma_leverage as SL
 from engine.substrate import descriptors
 
+from ._dispatch_realm import mend_order
 from ..data import verbs as VERBS
 from ..data.rosters import GRADED_TASKS, roster_map
 from ..data.verbs import BRUTE_KINDS, VERB_TABLE
@@ -139,7 +140,7 @@ def test_a_brute_verb_twice_on_one_state_is_one_outcome_and_no_draw(monkeypatch)
         # B21.14: `confer` is drawn (`contests: a seat`), so the seat-authorised brute case is `convene`
         (gov, Act(id="b_convene", actor="p_high", verb="convene", payload={"subject": "S"}, via="off_duke")),
         (low, Act(id="b_release", actor="p_low", verb="release", payload={"subject": "p_mid"})),     # B28.05: `forgive` is drawn now (B25.06: `utter`); `release` is the own-authorised brute case
-        (gov, Act(id="b_dispatch", actor="p_high", verb="dispatch", via="off_duke", payload={"subject": "p_mid"})),
+        (gov, Act(id="b_dispatch", actor="p_high", verb="dispatch", via="off_duke", payload=mend_order(gov[0], "p_high", "p_mid", "S"))),
     )
     checked = 0
     for pair, act in cases:

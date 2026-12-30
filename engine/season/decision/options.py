@@ -17,7 +17,7 @@ string. Enforced BY PATH over this directory (`04 §E.1`).
 from __future__ import annotations
 
 import itertools
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Mapping, Optional
 from ..data.content import gravity, untried
 from ..data.geography import town_lands
 from ..data.requires import BROUGHT_KEY, HEARING_KEY, ISSUER_SEAT_KEY
@@ -87,10 +87,12 @@ _DISPOSAL_KINDS = frozenset(DISPOSAL_EVENTS.values())
 
 CITABLE_OCCASION = "citable"     # `world_q.OCCASION_TERMS`: the claims and papers a speech on the matter could file
 _ERRAND_VERBS = frozenset(OCCASION_ANSWERS.get("errand", {}).get("answered_by", ()))      # the verbs an errand is answered by (`rosters.yaml: occasion_answers`)
-_ERRAND_ORDER = "send_grain"       # v17 OFFER/4 (F11): the deed of an errand for a place known short of grain, a kind of `order_kinds.yaml`
-_MEND_ORDER = "mend"               # v19 FIELDS: and for a place whose harbour he knows was damaged; the other three have no producer here
-if not {_ERRAND_ORDER, _MEND_ORDER} <= {o.id for o in order_kinds()}:
-    raise Unspecified(f"`order_kinds.yaml` has no {_ERRAND_ORDER!r} or no {_MEND_ORDER!r}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
+_MUSTER_ORDER = "muster"            # ORDERS: a commander told to call men together (`muster_at` stamps); no place, no march
+_ATTEND_ORDER = "attend"            # ORDERS: a man called to a sitting (`duty_at` stamps)
+_HOLD_ORDER = "hold"               # ORDERS: a man in a besieged town told to stay there (`hold_at` stamps)
+_MEND_ORDER = "mend"               # v19 FIELDS: and for a place whose harbour he knows was damaged
+if not {_MEND_ORDER, _MUSTER_ORDER, _HOLD_ORDER, _ATTEND_ORDER} <= {o.id for o in order_kinds()}:
+    raise Unspecified(f"`order_kinds.yaml` lacks one of {(_MEND_ORDER, _MUSTER_ORDER, _HOLD_ORDER, _ATTEND_ORDER)}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
 CHARGE_CONJUNCT = "charge"       # the `requires_typed` conjunct name (`verb_table.yaml`) whose `said` is the wrong he holds, not the newest thing about the man
 
 
@@ -184,13 +186,19 @@ def _asked_again(p: Person, records: list) -> frozenset:
     return frozenset(out)
 
 
-def _errand_order(p: Person, ops: dict, place: "str | None", worn: frozenset) -> dict:
-    """An errand's operands: the place, and the order's deed where what he knows the place to lack is grain, else to mend where he knows its harbour was damaged (another lack, or a man's home, names none)."""
-    if place is None:
-        return ops
-    short = _from_shortfall_about(p, place, "amount", only="grain") is not None or _newest_stores(p, place).get("grain") == 0
-    deed = _ERRAND_ORDER if short else _MEND_ORDER if place in worn else None
-    return {**ops, "dest": place, "deed": deed} if deed else {**ops, "dest": place}
+def _errand_order(ops: dict, seat: "str | None", errand_at: Mapping, duties: set, worn: set, musters: set, holds: Mapping) -> dict:
+    """A `dispatch` bag with its order through `seat`: to hold, else to muster (no place), else to attend at the errand's place, else to mend there; a bag none of these names keeps what it carried."""
+    man = ops.get("subject")
+    place = errand_at.get((man, seat))
+    if place is not None:
+        deed = _ATTEND_ORDER if (man, place, seat) in duties else _MEND_ORDER if place in worn else None
+        if deed:
+            ops = {**ops, "dest": place, "deed": deed}
+    if (man, seat) in holds:
+        return {**ops, "deed": _HOLD_ORDER, "dest": holds[man, seat]}
+    if (man, seat) in musters:
+        return {**{k: v for k, v in ops.items() if k != "dest"}, "deed": _MUSTER_ORDER}
+    return ops
 
 
 def _stocked(p: Person, referent: str, fx: "Fixtures") -> bool:
@@ -329,7 +337,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     errand_at: dict = {}                # v17 OFFER/4: (man, seat) -> the place his errand is for (`errand_at` stamps)
     case_at: dict = {}                  # v19 SENTENCE: man -> the seats that can hear a case about him (`case_at` stamps)
     worn: set = set()                   # v19 FIELDS: the places he knows a harbour was damaged (`mend_at` stamps)
-    for stamp, name in sorted(q.occasions):
+    duties = {tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "duty_at"}      # ORDERS: (man, venue, seat)
+    for stamp, name in sorted(q.occasions, key=lambda o: (o[1] == "errand_at" and tuple(o[0].split(ERRAND_SEP)) not in duties, o)):      # a sitting before a damaged harbour
         if name == "case_at":
             man, seat = stamp.split(ERRAND_SEP)
             case_at.setdefault(man, set()).add(seat)
@@ -338,7 +347,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             errand_at.setdefault((man, seat), place)
         elif name == "mend_at":
             worn.add(stamp)
-    errand_men = {man for man, _ in errand_at}
+    musters = {tuple(stamp.split(ERRAND_SEP)) for stamp, name in q.occasions if name == "muster_at"}      # ORDERS: (commander, seat)
+    holds = {(man, seat): town for man, town, seat in (stamp.split(ERRAND_SEP) for stamp, name in q.occasions if name == "hold_at")}
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
             continue
@@ -853,10 +863,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") not in gone]
             if q.backers and row.referent_class == TARGET_CLASS:     # v19 MOTION: a plot's invitation does not ask a man already in
                 bagged = [(st, ops) for st, ops in bagged if ops.get(row.counterparty) not in q.backers]
-            if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place in need that prompted it (the first by stamp order where the man has several)
-                # an errand's man is ordered only by the seat the errand is for, so no other seat of his sends him with no place
-                bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)), worn)) for st, ops in bagged
-                          if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at]
+            if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place it is for (the first by stamp order where the man has several)
+                # ORDERS: a duty before an errand -- the man told to muster is not also offered an errand's journey, which shares his one opportunity (`opportunity_key`) and would always be taken
+                # first. An order says what it orders; one with no deed is not drawn.
+                bagged = [(st, order) for st, ops in bagged if (order := _errand_order(ops, st, errand_at, duties, worn, musters, holds)).get("deed")]
             if hearings and row.referent_class == PARTY_CLASS:      # HEAR/2: only through a seat that may hear him, and on the paper before it (`world_q.hearings_before`)
                 bagged = [(st, {**ops, HEARING_KEY: hearings[(subject, st)], **({BROUGHT_KEY: True} if relied else {})}) for st, ops in bagged if (subject, st) in hearings]
             if verb == _WARRANT_ROW:        # ARREST: a warrant goes to someone who can arrest -- never the person wanted, the sovereign or the issuer (who is no `to` of his own bag)
@@ -1127,7 +1137,7 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
     def may(verb: str) -> bool:
         return verb not in withheld and person_side_eligible(p, VERB_TABLE[verb])
 
-    for rid, ask_id, ground, petitioner, seat, targets, orders in pleas:
+    for rid, ask_id, ground, petitioner, seat, targets, orders, shut in pleas:
         targets = tuple(t for t in targets.split(",") if t)
         ask = by_id.get(ask_id)
         no = {"subject": rid, "plea": rid, PLEADER_KEY: petitioner, **({} if orders else {NO_DEFIANCE: True})}
@@ -1144,7 +1154,7 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
             if verb == "issue" and petitioner and seat:
                 out.append(Candidate(verb, rid, {"subject": rid, "to": petitioner, "at": ground, FORM_KEY: ask.form, VIA: seat, **mark}))
             elif verb == "dispatch" and seat:
-                out.extend(Candidate(verb, man, {"subject": man, "dest": dest, "deed": ask.deed, VIA: seat, **mark}) for man in sorted(commanded_read(p, seat) - {p.id}) for dest in targets or (ground,))
+                out.extend(Candidate(verb, man, {"subject": man, "dest": dest, "deed": ask.deed, VIA: seat, **mark}) for man in sorted(commanded_read(p, seat) - {p.id, *shut.split(",")}) for dest in targets or (ground,))
             elif verb == "open_case":
                 # JUDGING A CASE ANOTHER BRINGS IS THE OFFICE'S DUTY (`ED-SC-0105`), so it asks no dispute of the judge's own: the charge is the newest listed wrong he holds against the man, the paper's among them
                 held = listed_wrong(p.ledger, ground)

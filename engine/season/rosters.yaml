@@ -294,7 +294,7 @@ rosters:
     # that is already the kind's, a kind that is no member, and `form` on any kind but `dispensation`. SYN_A's `amounts` and `recites` (and `resolution`'s `recites`) are NOT
     # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
     optional:
-      dispensation: [form, warrant, amends, names_vote]      # `amends`: the order an upheld complaint gives, obeyed by being where it says
+      dispensation: [form, warrant, order, amends, names_vote]      # `order`: ORDERS, the kind a `dispatch` gives (`order_kinds.yaml`); `amends`: the order an upheld complaint gives, obeyed by being where it says
       # `names_vote` (v19 PARLIAMENT): the paper names who casts a town's vote and orders nothing; without it a paper about a town is an order
       case:         [offence, unheard] # v19 COURT NAMED: `unheard`, the sentence saying why no court can hear it, written only then. v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
       petition:     [cause, asks, said]     # v19 PLEA: why a town is hungry and what the paper asks (`asks.yaml` ids); `said`, the wrong the asker holds against a man complained of, as something told
@@ -5850,8 +5850,8 @@ rosters:
     petition_held: {answered_by: [march, covenant, dispatch, discharge_troops, issue, open_case, pardon, revoke, petition, "evade / defy"], slot: plea, asking: true}      # v19 PLEA: `slot: plea`, so only an answer naming the paper is worth it; `asking` marks a thing a person has put to him; it waits on him (`harness/play_surface.py::asked_of`)
     # v19 RISING: a petition of their own refused or left a season unanswered; refusing their lord answers it (`decision/options.py::_opening_set`).
     petition_refused: {answered_by: ["evade / defy"], slot: rise}
-    # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his granting `dispatch` may order, where his own ledger holds a place in that seat's purview in need
-    # (`queries/world_q.py::errands`); `dispatch`'s `subject` is the man. [ASSUMPTION; Jordan to correct; revert: delete this row and the `errand` term.]
+    # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his granting `dispatch` may order, where there is a damaged work or a sitting to send him to
+    # (`queries/world_q.py::errands`; ED-SE-0097: no shortfall); `dispatch`'s `subject` is the man. [ASSUMPTION; Jordan to correct; revert: delete this row and the `errand` term.]
     errand:      {answered_by: [dispatch]}
     # R08.in/1 (S-R08.02, S-R08.03, B51.17; ED-IN-0482): each row is `[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`.
     # `faction_seat`: the seats he was told of that belong to a faction he is in (`world_q.faction_seats`); `oblige` FORMS only on these (`narrows: true`), not on every seat his ledger names (H-493).

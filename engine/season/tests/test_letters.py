@@ -18,24 +18,27 @@ from ..state.carriers import Act, Claim, Event, Letter, Record, Tenure
 from ..state.gate import Change, death_subjects
 from ..state.ids import ROOT
 from ..state.world import decode, encode
+from ._dispatch_realm import mend_order
 from .test_travel import FAR, HOME, NEAR, STAYS, WHO, _drive, _move, _world as _roads
 
 DUKE, SEAT = "p_high", "off_duke"
 
 
-def _world(**where):
-    """`{person: where he stands}`; the Duke at `HOME`, the man at `FAR`. Nobody misses what is told in his town (`notice_arm` off): what is asked here is the day."""
+def _world(news=True, **where):
+    """`news`: the Duke's order rests on it (`_order`); a test of a man who has heard nothing asks for none. `{person: where he stands}`; the Duke at `HOME`, the man at `FAR`. Nobody misses what is told in his town (`notice_arm` off): what is asked here is the day."""
     w = flat_fold(_roads())
     w.fixtures = w.fixtures.sweep("notice_arm", "off")
     for pid, at in {DUKE: HOME, WHO: FAR, **where}.items():
         for t in w.tenures:
             if t.subject == pid and t.kind in ("contain", "reside"):
                 t.object = at
+    if news:
+        mend_order(w, DUKE, WHO, HOME)
     return w
 
 
 def _order(key="o1", to=WHO):
-    return Act(key, DUKE, "dispatch", via=SEAT, payload={"subject": to})
+    return Act(key, DUKE, "dispatch", via=SEAT, payload={"subject": to, "dest": HOME, "deed": "mend"})      # `_world` plants the news it rests on
 
 
 def _heard(w, pid):

@@ -24,7 +24,7 @@ from ..state.gate import BENCH_BASIS, TENURE_CLOSED, Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.instruments import INSTRUMENTS
-from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
+from ..data.rosters import CASE_KIND, CHALLENGE_KIND, FABRIC_NEWS, FACTION_BY_PROP, FORM_KEY, GROUNDS_KEY, is_warrant
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     BESIEGED_KINDS, PERSON_DIED, CAPTIVE_KINDS, PLACE_NEWS_KINDS, TAKEN_KINDS, TOWN_TAKEN, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
@@ -58,7 +58,7 @@ from ..epistemic import (CHANNEL_PREDICATES, STRIFE_REACH, _ended_entities, told
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
-from ..queries.person_q import COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_DECLINED, WRIT_ANSWERED_KINDS, BESTED, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, NOTHING_LEFT, addressed_to, addressees_of, conflict, content_kind, content_value, fade_kept, grievance_fade, held_longer, keep_opinions, ledger_weigh, lossy_copy, opinions_resting_on, refracted_confidence, regard_parts, _deed_grievance   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said, subject_of
@@ -109,6 +109,19 @@ require_member(SEAT_CHANNEL, WITNESS_CHANNELS,
 DELIVERY_CHANNEL = "document_key"
 require_member(DELIVERY_CHANNEL, WITNESS_CHANNELS, f"delivery channel {DELIVERY_CHANNEL!r} is not a `witness_channels` member",
                "rosters.yaml -- witness_channels", law="v12 B25.05 -- a sent document's delivery takes a channel's source; a name the roster does not carry is unsourced")
+
+ORDER_HELD = "order.held"       # ORDERS: the claim of a `hold` obeyed, read a season on (no Event: nothing happened)
+ORDER_ARRIVED = "travel.moved"     # ORDERS: the arrival a `comply` that sends is judged by, the Event `move` writes on the day he comes
+
+
+def _orders_done_by(w, act, kind: str) -> list:
+    """ORDERS `mend`, `muster`: `(id, Record)` for each order of `kind` to `act`'s actor that his deed answers to (a mend: at the site's rung), less those he refused."""
+    site = w.sites.get(subject_of(act)) if kind == "mend" else None
+    if kind == "mend" and site is None:
+        return []
+    refused = {x.subject for x in w.persons[act.actor].ledger if x.doer == act.actor and x.predicate == COMPLIANCE_WITHHELD} if act.actor in w.persons else set()
+    return [(rid, rec) for rid, rec in sorted(w.records.items()) if rec.kind == "dispensation" and rec.subject_matter.get("order") == kind and rid not in refused
+            and (kind != "mend" or rec.subject_matter.get("at") == site.rung) and addressed_to(rec.subject_matter, act.actor)]
 
 
 def _bench_warrant(rec, verb) -> bool:
@@ -940,18 +953,30 @@ def witness(self, token: Token, events: list[Event]) -> int:
     reported: dict = {}
     if obs_mode != "none" and SEAT_CHANNEL in live_channels(mode):
         admitted = {(pid, e.id) for pid, e, _ch in fan}
+        worn: list = []      # a worn site's read goes to its holders alone, one a town a holder over the whole barrier
         for e in events:
             if not e.observed or actor_of(w, e) is not None:
                 continue
             for o in e.observed:
+                if o.subject in w.sites:
+                    worn.append((o.subject, o.value, e.id))
+                    continue
                 for pid in world_q.governors_of(w, o.subject) + world_q.cohorts_told_of(w, o):    # B11F1.10: a stocked settlement's report also reaches the sibling settlements' cohorts
                     if (pid, e.id) not in admitted:
                         reported.setdefault((pid, e.id), set()).add(o.subject)
+        for pid, sid, _condition, eid in world_q.worn_news(w, worn):
+            if (pid, eid) not in admitted:
+                reported.setdefault((pid, eid), set()).add(sid)
         by_id = {e.id: e for e in events}
         fan = fan + [(pid, by_id[eid], SEAT_CHANNEL) for pid, eid in sorted(reported)]
         # B11F1.11 (v14 D-20 (4), c_famine BS-7): AN ACTORLESS COHORT DEATH IS KNOWN TO THE SEATS OVER WHERE IT HAPPENED (an individual's is not: it reaches those there, H-206). Not a read, so no `reported` entry (`only` None): the governor holds the Event's own claims, `person.died` and `exists:Person 0`.
         fan = fan + [(pid, e, SEAT_CHANNEL) for e in events if e.kind == PERSON_DIED and actor_of(w, e) is None and w.departed_cohort(anchor_of(w, e), e.emitted_at)
                      for pid in world_q.governors_of(w, world_q.event_place(w, e)) if (pid, e.id) not in admitted and (pid, e.id) not in reported]
+        # A MENDING REACHES THE HOLDERS WHO LAST HEARD THE SITE HAD FALLEN, once it stands WHOLE AGAIN (at its ceiling: a partial restore leaves it worn, and they keep knowing it). `worn_news` says who, one site at a time; `only` None, the Event's own claims.
+        fan = fan + [(pid, e, SEAT_CHANNEL) for e in events if e.kind == "site.restored"
+                     for c in e.changes if c.subject in w.sites and w.sites[c.subject].condition >= world_q.ceiling(w, w.sites[c.subject])
+                     for pid, sid, _condition, _eid in world_q.worn_news(w, ((c.subject, w.sites[c.subject].condition, e.id),))
+                     if (pid, e.id) not in admitted and getattr(world_q._fabric_claims_of(w, w.persons[pid]).get(sid), "predicate", None) in FABRIC_NEWS["lowers"]]
     # v12 B25.05 (S2B §3, v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop this block and `read_to_addressee`'s `petition` line]): A DOCUMENT
     # SENT TO ITS ADDRESSEE REACHES HIM. For a document newly minted of a kind `rosters.yaml: read_to_addressee` lists, by a verb it lists whose row asks no operand
     # present (`VerbRow.with_operands` empty: a petition is sent, a challenge is put to a man standing there), each addressee no channel admitted joins the
@@ -990,7 +1015,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         for e in events:
             act = self.act_of.get(e.id)
-            if act is None or act.verb not in WRIT_ANSWERS or not world_q.answers_a_writ(act.verb, e):
+            if act is None or act.verb not in WRIT_ANSWERS or not (world_q.answers_a_writ(act.verb, e) or e.kind == ORDER_ARRIVED):     # ORDERS: and the deed itself, seen: where he was sent, he came
                 continue
             answered = (act.payload or {}).get("subject") if isinstance(act.payload, dict) else None
             if world_q.is_offer(w, answered):     # v19 DECLINE: a no to an offer goes as a yes does, below, with the road's risk
@@ -1008,6 +1033,18 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 if (issuer, e.id) not in admitted:
                     admitted.add((issuer, e.id))
                     fan.append((issuer, e, DELIVERY_CHANNEL))
+        # ORDERS `mend`, `muster`: WHO SENT HIM SEES THE DEED, as with an arrival: the work mended at the place, the men raised.
+        for e in events:
+            act = self.act_of.get(e.id)
+            kind = None if act is None else world_q.ORDER_DEEDS.get(e.kind)
+            if kind is None:
+                continue
+            for rid, rec in _orders_done_by(w, act, kind):
+                if not world_q._lapsed(w, rec):
+                    issuer = world_q.issuer_of(w, rid)
+                    if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
+                        admitted.add((issuer, e.id))
+                        fan.append((issuer, e, DELIVERY_CHANNEL))
         # v17 M.D3: WHAT BECAME OF GOING TO SEE SOMEONE IS HELD BY THE TWO OF THEM, whichever still lives, and by nobody else: a no, another day, or a day that came and could not be kept.
         # Neither is drawn for: it was said to one by the other.
         for e in events:
@@ -1102,6 +1139,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 observed=notice_trail.get((p.id, e.id), ()))
         TRACE.claim(p.id, e.id, c.source)
         deposits += 1
+        # ORDERS `mend`: WHO SENT HIM LEARNS THE DEED AND, THE SITE NOT WHOLE, THAT IT IS STILL WORN: news of the mending alone would supersede what he knew (`world_q._fabric_claims_of`).
+        site = w.sites.get(c.subject) if c.predicate == "site.restored" else None
+        if site is not None and site.condition < world_q.ceiling(w, site) and (act := self.act_of.get(e.id)) is not None and any(
+                world_q.issuer_of(w, rid) == p.id for rid, _rec in _orders_done_by(w, act, "mend")):
+            _deposit(p, replace(c, id=H(w.world_seed, w.tick, p.id, f"still:{e.id}:{c.subject}"), predicate=world_q.SITE_WORN_PREDICATE, value=site.condition, doer=None), e, also, found)
     # B11 close (Phase 3, F-A4): THE CELLS THIS CALL'S ENDINGS WRITE, per person -- a same-call READ of one (an earlier Event's gating `exists:Person` at 1) is not deposited, so
     # the ending is the ONE same-call claim on the cell. Both at one `when`, `LedgerReader._best` keeps the first appended on a tie and `_believed_gone` the last, so a read
     # deposited beside the ending made the two readers of one cell disagree (the witness read the victim alive and believed him gone).
@@ -1135,6 +1177,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
     reached = {(pid, e.id) for pid, e, _c in fan}
     doubled = {(pid, eid) for pid, eid in reached if eid in twin and (pid, twin[eid]) in reached}
     taken_up = {e.id: got for e in {e.id: e for _p, e, _c in fan}.values() if (got := quarrel_heir(w, e))}      # AFTERMATH (v19): read before the parallel map
+    # ORDERS `mend`: WHAT THE GIVER KNOWS IS WORN AT THE PLACE, per order newly read -- `{Record id: (giver, his claims)}`, read here, before the parallel map, since it reads his ledger.
+    mend_news = {rid: (giver, world_q.worn_claims_at(w, w.persons[giver], rec.subject_matter.get("at")))
+                 for held_by in newly_held.values() for rid, (_h, rec) in held_by.items()
+                 if rec.kind == "dispensation" and rec.subject_matter.get("order") == "mend" and (giver := world_q.issuer_of(w, rid)) in w.persons}
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:
@@ -1501,6 +1547,20 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if refracting:
                 dc = _refract(dc, p, channel, gain, fx=cfx)
             _deposit(p, dc, e)
+            # ORDERS `mend`: the man ordered there is told which work is worn, as the giver holds it, with the giver as teller (`mend_news`, above) -- else `restore` is never offered him.
+            giver, worn = mend_news.get(rec.id, (None, ()))
+            if pid != giver and addressed_to(rec.subject_matter, pid):
+                for i, c in enumerate(worn):
+                    chain = tuple(c.chain) + (giver,)
+                    if any(h.subject == c.subject and h.predicate == c.predicate and h.value == c.value and (not h.chain or h.chain[0] == chain[0]) for h in p.ledger):
+                        continue
+                    mc = Claim(H(w.world_seed, w.tick, pid, f"mend:{e.id}:{rec.id}:{i}"), pid, c.subject, c.predicate, c.value, w.tick,
+                               "told_by", c.confidence, "own", e.day, chain=chain, touched=c.touched)
+                    if refracting:
+                        mc = _refract(mc, p, channel, gain, fx=cfx)
+                    if regime:
+                        mc = _credit(w, mc, pid, giver, regime, conf)
+                    _deposit(p, mc, e)
         # v12 B25.05: THE HOLDER OF A NEGLECTED PETITION, WITNESSING ITS FIRST STAGE RIPEN, TAKES `(addressee, petition.ignored, True)` -- a deed of the
         # addressee (`neglected`, above), at this channel's source, so neglect is remembered as a deed is and fades as no stored value does.
         if neglected.get(e.id, (None,))[0] == pid and only is None:
@@ -1771,6 +1831,20 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 continue
             _deposit(p, Claim(H(w.world_seed, w.tick, p.id, f"silent:{e.id}:{c.subject}"), p.id, c.subject, COMPLIANCE_WITHHELD, True, w.tick,
                               CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
+    # ORDERS `hold`: A SEASON ON, THE MAN TOLD TO HOLD A PLACE IS STILL SEEN THERE, and who sent him learns it. Once per writ. A man gone by then is told of by nothing here (lapse is the second landing).
+    for rid, rec in sorted((rid, rec) for rid, rec in w.records.items() if rec.kind == "dispensation" and rec.subject_matter.get("order") == "hold"):
+        if self.lap or world_q.made_at(w, rid) != w.tick - 1:      # judged once, at the first stretch of the next season
+            continue
+        issuer, to = world_q.issuer_of(w, rid), addressees_of(rec.subject_matter)
+        man = to[0] if to else None
+        p = w.persons.get(issuer)
+        if p is None or man not in w.persons or world_q.place_of(w, man) != rec.subject_matter.get("at") or any(x.subject == rid and x.predicate == ORDER_HELD for x in p.ledger):
+            continue
+        if not any(x.subject == rid and content_kind(x) == rec.kind for x in w.persons[man].ledger):     # the order never reached him: standing there is not holding it
+            continue
+        if any(x.subject == rid and x.doer == man and x.predicate == COMPLIANCE_WITHHELD for x in w.persons[man].ledger):     # he refused it: standing there is not holding it
+            continue
+        _deposit(p, Claim(H(w.world_seed, w.tick, p.id, f"held:{rid}"), p.id, rid, ORDER_HELD, True, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own"), w.first_event_naming(rid))
     w._in_parallel_map = False
     # v17 M.D2: A LETTER THAT FOUND NOBODY CAME BACK. Its writer learns of the one it was for that it lapsed, as one knows by a paper's business; of what became of him they are told only that he has died.
     for writer, e, sought, day in post.lapsed:

@@ -43,6 +43,30 @@ lanes:
           who names nobody loses the votes and is told; only one with a voice brings a motion; a voter answers by party, then a wrong, then regard, an oath only weighing; the day counts a question without its
           mover, and only those who heard and are free; a carried count empties a post of the realm, a tie does not, nor does any motion fewer than three people came to; leave to levy another's land is that count and never the asker's paper. The base falls by
           the fourteen tests of the petition-and-docket road for leave and of the old roll, which went with them.
+      - batch: v19 ORDERS, obeying, mending and lapse (2026-12-30)
+        added: 5
+        behaviour: >-
+          a deed done without a word is obedience; a complied muster is not repeated until men are raised; a giver who holds the town knows a partly mended site is still worn; a refused or lapsed order reports no later deed; a granted petition sends no man against the seat
+      - batch: v19 ORDERS, review faults (2026-12-30)
+        added: 8
+        behaviour: >-
+          an order to mend is caused by the wear and no order by a shortfall; no muster for a man who can raise nobody or whose side is against the seat, a war asked of each seat's house; a partly mended harbour is still known worn; a man who refused is not seen to have held, one who obeyed is not told again; each order is told as what it orders
+      - batch: v19 ORDERS, the cause is asked again (2026-12-30)
+        added: 3
+        behaviour: >-
+          An order is refused once its siege has lifted; a sitting the man cannot reach calls nobody; a holder who heard his harbour was worn hears it was mended.
+      - batch: v19 ORDERS, a holder hears of what he holds (2026-12-30)
+        added: 1
+        behaviour: >-
+          the holder of a harbour's land learns a storm wore it though he is elsewhere, and nobody else absent does
+      - batch: v19 ORDERS (2026-12-29)
+        added: 5
+        behaviour: >-
+          the one who sends a man learns that he came, not only that he said he would; a besieged town calls for the man who holds its army; a sitting heard of calls for a man; a man told to hold a besieged town is seen there a season on
+      - batch: v19 DECREES (2026-12-28)
+        added: 1
+        behaviour: >-
+          a decree is formed only on what ought to be, never on a thing held to be so (a piece of news or an outcome)
       - batch: v19 TRANSFER, returned goods land once (2026-12-30)
         added: 1
         behaviour: >-

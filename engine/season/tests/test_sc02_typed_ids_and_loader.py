@@ -25,6 +25,7 @@ import pytest
 from ..gaps import InstrumentDefect
 from ..state.carriers import Act, Office
 from ..state.ids import SeatId
+from ._dispatch_realm import mend_order
 from .test_u7_remit import DUKE, SEAT, _fold, _kinds, _world
 
 
@@ -270,7 +271,7 @@ def test_inv4_the_fold_earns_the_demanded_kind_at_every_refusal_site_not_only_th
     w, d = _world()
     row = VERB_TABLE["dispatch"]
     assert "person.demanded" in row.emits_on_refusal, "fixture: dispatch declares the kind"
-    nobody = {"subject": "nobody_the_world_holds"}
+    nobody = mend_order(w, DUKE, "nobody_the_world_holds", "S")
     gap = _resolve._refuse_party_gap(d, w, Act(id="pg", actor=DUKE, verb="dispatch", payload=dict(nobody)))
     assert [e.kind for e in gap] == ["dispatch.refused"], [e.kind for e in gap]
     earned = _fold(w, d, Act(id="pc", actor=DUKE, verb="dispatch", payload=dict(nobody), via=SEAT))

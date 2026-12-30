@@ -718,7 +718,7 @@ def test_the_days_run_on_until_he_halts_them(monkeypatch):
             halting.append(m)
             return {"halt": True}
         return {"pick": []} if "deliberation" in m else {"answer": "no"} if "approach" in m else {}
-    said = _piped(monkeypatch, _world(), DUKE, reply)
+    said = _piped(monkeypatch, _world(news=False), DUKE, reply)
     where = [(next(iter(m)), (m.get("runs_on") or m.get("stretch") or {}).get("stretch"), [x[0] for x in m.get("why", ())]) for m in said if "approach" not in m]
     # He has heard nothing when the first stretch opens, so nobody asks him anything there, and the season's own stop waits for the second.
     assert where == [("deliberation", 2, ["a season opens"]), ("runs_on", 3, []), ("deliberation", 3, []), ("runs_on", 4, []), ("runs_on", 5, []), ("end", None, [])], where
@@ -767,8 +767,8 @@ def test_a_court_he_is_called_to_is_on_his_calendar_from_the_day_he_hears_and_st
 # -- v17 SEAT/1: what became of what he chose --------------------------------------------------------------------
 
 KING = "p_npc_020"
-#: One done at a meeting, one the rules turn away, one long work: the three picks of the scripted seat.
-CHOSEN = (("confer", "off_knight_of_the_peace"), ("tie", "p_npc_052"), ("research", "works_hearth_auerheim"))
+#: One done at a meeting, one turned away, one long work: the three picks of the scripted seat.
+CHOSEN = (("confer", "off_knight_of_the_peace"), ("tie", "p_npc_050"), ("research", "works_hearth_auerheim"))
 
 
 class _Seat:
