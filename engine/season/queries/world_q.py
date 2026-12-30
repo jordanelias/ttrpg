@@ -12606,7 +12606,13 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         pairs = tuple((i, card[0]) for i in (*card[1], *(i for i, _c in card[2])))
         out[0] = replace(out[0], occasions=tuple(dict.fromkeys(pairs + out[0].occasions)))
     # v19 ROLLS: AND WHAT EACH PROPOSITION ASKED ABOUT SAYS (`Question.sworn`), so a word against his own lean weighs in the choice of it.
-    return [replace(q, sworn=said) if (said := tuple((i, w.propositions[i].predicate) for i in dict.fromkeys((*q.referents, *(i for i, _ in q.classes))) if i in w.propositions)) else q for q in out]
+    # AND WHAT THE TERMS OF EACH WRIT SAY, so obeying a deed leaned against weighs as giving one's word to it does.
+    def says(i):
+        rec = w.records.get(i)
+        t = rec.subject_matter.get("terms") if rec is not None and rec.kind == "dispensation" else i
+        return w.propositions[t].predicate if t in w.propositions else None
+
+    return [replace(q, sworn=said) if (said := tuple((i, p_) for i in dict.fromkeys((*q.referents, *(i for i, _ in q.classes))) if (p_ := says(i)) is not None)) else q for q in out]
 
 
 def occasioned_by(w: "World", q: Optional["Question"]) -> list:

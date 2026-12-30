@@ -1861,8 +1861,6 @@ rosters:
       # B28.03 (S1-B §2; W3-4a, C-25: nobody stands opposite the complier): obeying an order is drawn (one obedience edge, its `degree` the band; the writ's term, half at Partial), and so is
       # refusing it (emission-only: its consequence is the issuer's suspicion, a read). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98;
       # revert: drop `armed_by: task_draw_arm` from the two rows below].
-      comply:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      "evade / defy": {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
 
   # B07.01 (18-A edit 1 item 1, item 5; UNDECIDED (10)): THE `bookkeeping` CLASS -- an act that only records, utters or
   # schedules and changes no one else's body, holding or stores. A row that writes or emits `finding.made` is `contest`
@@ -1895,6 +1893,8 @@ rosters:
       pardon:           {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write (v17 L6, ED-FA-0080)"}
       issue:            {why: "v19 ROLLS (ED-IN-0615): writing and sending an order or a grant is the writer's own decision"}
       warrant:          {why: "v19 ROLLS (ED-IN-0615): writing a warrant is the judge's own decision"}
+      comply:           {why: "v19 ROLLS (ED-IN-0614): doing what one is ordered is the doer's own decision"}
+      "evade / defy":   {why: "v19 ROLLS (ED-IN-0614): refusing is the refuser's own decision"}
       commit:           {why: "v19 ROLLS (ED-IN-0615): giving one's word is the giver's own decision"}
       forgive:          {why: "v19 ROLLS (ED-IN-0615): letting a wrong go is the forgiver's own decision; the size of the wrong weighs in the choice"}
       construe:         {why: "v19 ROLLS (ED-IN-0615): how one reads a writ one holds is the reader's own decision"}
@@ -6827,9 +6827,7 @@ tables:
         "deed:impeachment.failed": -0.2   # B27.29 [ASSUMPTION; content; Jordan to correct (D-19); revert: delete this cell and its twin] a failed impeachment, held against the impeacher by the judges who saw it (H-672): it reads as a discredit of him -- an attempt to blacken a witness that did not stand is partisan, and presses down a standing that held; the sign and the axes are content
         confer:         -0.8    # carried: conferral seats an office; the paradigm top-down act
         evade / defy:    0.9    # carried: refusing a demand outright is the direct negation of command
-        "deed:compliance.failed": 0.45   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its three twins] S1-B §2: a botched obedience is judged LIGHTLY, at half of `compliance.withheld`'s cell (the `evade / defy` row's, which `align_kind` reads for it); without a cell it would fall back to `comply`'s own and be judged as an obedience
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
-        "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         "deed:plea.granted": 0.0   # v19 PLEA [ASSUMPTION; Jordan to correct]: granting a petition is judged by the act that grants it, not twice
         "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
         "deed:duel.fought": 0.0   # v19 DUELS [ASSUMPTION; Jordan to correct]: having fought one is judged by nobody; the challenge, the yield and the death are
@@ -6925,9 +6923,7 @@ tables:
         tie:            -0.5    # carried (a weaker fit, the draft flags it): the ancestral social technology
         knot:           -0.5    # B25.19: the `tie / knot` cell, carried to each half of the split
         evade / defy:    0.5    # carried: breaks with the expected, established course
-        "deed:compliance.failed": 0.25   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
-        "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         "deed:plea.granted": 0.0   # v19 PLEA [ASSUMPTION; Jordan to correct]: granting a petition is judged by the act that grants it, not twice
         "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
         "deed:duel.fought": 0.0   # v19 DUELS [ASSUMPTION; Jordan to correct]: having fought one is judged by nobody; the challenge, the yield and the death are
@@ -7217,7 +7213,6 @@ tables:
         dispatch:       null
         establish:      null
         evade / defy:   null
-        "deed:compliance.failed": 0.0   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here (it has none: 0.0, so `comply`'s cell is not read for a botch)
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         exchange:       null
         forge:          null
@@ -7372,9 +7367,7 @@ tables:
         commit:         -0.8    # carried: binds regardless of what later calculation would recommend
         utter:          -0.7    # carried: the uttered word binds the utterer whatever advantage later counsels
         evade / defy:    0.7    # carried: putting your own calculus over a demand
-        "deed:compliance.failed": 0.35   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
         "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
-        "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         "deed:plea.granted": 0.0   # v19 PLEA [ASSUMPTION; Jordan to correct]: granting a petition is judged by the act that grants it, not twice
         "deed:terms.declined": 0.0   # v19 DECLINE [ASSUMPTION; Jordan to correct]: turning down an offer is not judged, so `evade / defy`'s cell is not read for it
         "deed:duel.fought": 0.0   # v19 DUELS [ASSUMPTION; Jordan to correct]: having fought one is judged by nobody; the challenge, the yield and the death are
