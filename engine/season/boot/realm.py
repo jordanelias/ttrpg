@@ -26,7 +26,7 @@ from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
 from ..queries.person_q import stands_for, BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, content_value, holds_self_key, known_persons
-from ..queries.world_q import (HUNGER_KIND, townspeople, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_province, governing_hold,
+from ..queries.world_q import (HUNGER_KIND, settlement_at as town_of_rung, townspeople, RESIDE_KIND, WORKS_KIND, _site_rungs, labour, presence_map, ancestry, capacity, demanded, enclosing_province, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, seed_met, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for, works_plans
@@ -998,7 +998,8 @@ def seat_shrines(w: World) -> None:
     """v19 HOLY PLACES: THE OLD FAITH'S SHRINES, AS BUILDINGS. One `shrine` Site at every town with a crowd that stands for the old faith (`person_q.stands_for`'s `stands` reading). No
     town is named; a shrine has no owner of its own, so it is held by whoever holds the ground (`faction_q.owner_of`). [ASSUMPTION; Jordan to correct: where they stand]"""
     old = old_faith()
-    for town in sorted(r for r, g in w.rungs.items() if g.kind == HUNGER_KIND):
+    written = {town_of_rung(w, s.rung) for s in w.sites.values() if s.kind == SHRINE_KIND}      # one a town: a shrine the venue rows write (Oastad's Shore Shrine) is the town's
+    for town in sorted(r for r, g in w.rungs.items() if g.kind == HUNGER_KIND and r not in written):
         if any(old in stands_for(p, "stands") for p in townspeople(w, town)):
             sid = f"s_{town}_shrine"
             w.sites[sid] = Site(sid, town, SHRINE_KIND, condition=w.fixtures.get("condition_scale"))

@@ -2401,7 +2401,7 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     others = Counter(s.kind for s in w.sites.values() if s.kind not in ("dwelling", "garrison", "worship", "school", "templar_quarters"))
     from ..boot.realm import venues                       # plus the non-Church `site:` rows of the settlements' own venue blocks
     rowed = Counter(b["site"]["kind"] for block in venues().get("settlements", {}).values() for b in block.get("buildings", [])
-                    if "site" in b and b["site"]["kind"] not in ("worship", "school", "templar_quarters"))
+                    if "site" in b and b["site"]["kind"] not in ("worship", "school", "templar_quarters", "shrine"))      # shrines are counted whole, below
     shrines = Counter(shrine=sum(s.kind == "shrine" for s in w.sites.values()))    # v19 HOLY PLACES: placed by the crowds' creed (`seat_shrines`), not the endowment
     assert shrines["shrine"] and others == Counter({k: len(settlements) for k in producing}) + rowed + shrines, others
     assert all(w.sites[f"s_{_slug(sid)}_{k}"].rung == f"set_{_slug(sid)}" for sid in geography()["settlements"] if f"set_{_slug(sid)}" not in ruins for k in producing), "a place's ground is not its own"

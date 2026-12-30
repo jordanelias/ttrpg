@@ -55,7 +55,10 @@ def test_the_build_stands_shrines_where_the_old_faith_stands_and_leaves_the_prie
     shrines = [s for s in w.sites.values() if s.kind == "shrine"]
     assert len(shrines) >= 3
     old = old_faith()
-    assert all(any(old in q.stands_for(p, "stands") for p in q.townspeople(w, s.rung)) for s in shrines)
+    towns = [q.settlement_at(w, s.rung) for s in shrines]
+    assert len(set(towns)) == len(towns), "one shrine a town, the Shore Shrine being Oastad's"
+    assert any(s.rung != t for s, t in zip(shrines, towns))
+    assert all(any(old in q.stands_for(p, "stands") for p in q.townspeople(w, t)) for t in towns)
     lands = {r for s in w.sites.values() if s.kind == "worship" for r in q.ancestry(w, s.rung) if w.rungs[r].kind == "territory"}
     posts = [o for o in w.offices if o.startswith("off_priest_")]
     assert len(posts) == len(lands) >= 10
@@ -202,7 +205,7 @@ def test_only_the_church_tends_a_towns_crowd():
 
 def test_the_holder_of_the_ground_shuts_and_pulls_down_a_shrine_and_answers_for_it():
     w, d = _world()
-    shrine = next(s for s in w.sites.values() if s.kind == "shrine")
+    shrine = next(s for s in w.sites.values() if s.kind == "shrine" and w.rungs[s.rung].kind == "settlement")
     town = shrine.rung
     holder = next(x for x in sorted(w.persons) if q.holds_town_or_land(w, x, town))
     other = next(x for x in sorted(w.persons) if not w.persons[x].is_cohort and not q.holds_town_or_land(w, x, town))
@@ -228,7 +231,7 @@ def _offered(w, who, verb, sid):
 def test_a_shrine_is_shut_or_pulled_down_only_by_a_holder_against_it_and_mended_by_any_holder():
     w = build_realm(0)
     d = SeasonDriver(w)
-    shrine = next(s for s in w.sites.values() if s.kind == "shrine")
+    shrine = next(s for s in w.sites.values() if s.kind == "shrine" and w.rungs[s.rung].kind == "settlement")
     holder = next(x for x in sorted(w.persons) if q.holds_town_or_land(w, x, shrine.rung))
     stands = w.persons[holder]
     held = lambda: {s for s, _open in q.shrines_held(w, stands)}

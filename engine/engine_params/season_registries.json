@@ -13775,7 +13775,11 @@
               "quarter": "backstreets",
               "serves": [
                 "Einhir"
-              ]
+              ],
+              "site": {
+                "kind": "shrine",
+                "condition": 1000
+              }
             },
             {
               "slug": "gate_camp",
@@ -20635,8 +20639,8 @@
           ],
           "class": "ACTS",
           "social": "true",
-          "by": "IN-08 H10 (`12b`'s carrier; ED-IN-0251 R1/R2): `{affiliation: intensity}` over `affiliation_roster`, filled at world build from the cast; moved only by argument and consequence, never by evidence (\u00a79.3), on `(Person, pursuits)`'s precedent. From IN-08 `12e` H13 written by the crisis at scar threshold 3 (G-Q6: fold or destroyed; restabilise not built), through `loop/resolve.py::_conviction_crisis`, after the act's scar write",
-          "emits": "`conviction.moved`"
+          "by": "IN-08 H10 (`12b`'s carrier; ED-IN-0251 R1/R2): `{affiliation: intensity}` over `affiliation_roster`, filled at world build from the cast; moved only by argument and consequence, never by evidence (\u00a79.3), on `(Person, pursuits)`'s precedent. From v19 HOLY PLACES also by `argue`: a won sermon moves a town crowd's faith one step (`loop/effects_information.py::_sermon`), which earns `faith.moved`. From IN-08 `12e` H13 written by the crisis at scar threshold 3 (G-Q6: fold or destroyed; restabilise not built), through `loop/resolve.py::_conviction_crisis`, after the act's scar write",
+          "emits": "`conviction.moved` \u00b7 `faith.moved`"
         },
         {
           "kind": "Person",
