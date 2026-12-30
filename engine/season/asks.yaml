@@ -8,6 +8,6 @@ asks:
   - {id: open_road, acts: [march, covenant], causes: ["cut off by war"], form: null, deed: null}
   - {id: mend, acts: [dispatch], causes: ["a harbour broken"], form: null, deed: mend}
   - {id: send_home, acts: [discharge_troops], causes: ["short of hands"], form: null, deed: null}
-  - {id: spare_year, acts: [issue], causes: ["short of hands", "the harvest failed", "more mouths than food"], form: immunity, deed: null}
+  - {id: spare_year, acts: [issue], causes: ["short of hands", "the harvest failed", "the ship did not come", "more mouths than food"], form: immunity, deed: null}
   - {id: judge, acts: [open_case], causes: [], form: null, deed: null}
   - {id: dismiss, acts: [revoke], causes: [], form: null, deed: null}

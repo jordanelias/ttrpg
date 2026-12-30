@@ -1,0 +1,31 @@
+# v19 SITES: THE CARDS FROM OUTSIDE THE REALM, drawn at MATTER by `loop/matter.py::draw_cards`; `data/tensions.py` is their one loader, and the schema
+# is its. ED-WR-0079: foreign powers send envoys and trade, and no armies. Sources: `content/02_cards.md` 4.4-4.6. The envoy is the Katepano, the
+# empire's head on the frontier, there being no envoy seat. Every row is content drafted from that table, [ASSUMPTION; Jordan to correct].
+cards:
+  - id: card_late_ship
+    family: outside
+    text: the ship from Schoenland is late, and there is no sail
+    source: "content/02_cards.md 4.6: half of what the harbour brings in, for the season [ASSUMPTION; Jordan to correct]"
+    scale: settlement
+    where: {kind: harbour_town}
+    learns: place
+    effects:
+      - {kind: landings_short, per_mille: 500}
+  - id: card_prince_schooling
+    family: outside
+    text: a sealed letter from the Emperor asks that the young Prince have tutors chosen in the Empire
+    source: "content/02_cards.md 4.4, the Emperor asks for the Prince's schooling [ASSUMPTION; Jordan to correct]"
+    scale: realm
+    where: {kind: seat, seat: off_katepano, condition: seat_held_free}
+    learns: addressee
+    effects:
+      - {kind: paper_to, terms: [off_heir]}
+  - id: card_win_duke
+    family: outside
+    text: a sealed letter from the Emperor says one of the realm's dukes is unhappy, and to be their friend
+    source: "content/02_cards.md 4.5, the envoy is told to win a duke [ASSUMPTION; Jordan to correct]"
+    scale: realm
+    where: {kind: seat, seat: off_katepano, condition: seat_held_free}
+    learns: addressee
+    effects:
+      - {kind: paper_to, terms: [off_duke_varfell, off_duchess_hafenmark]}
