@@ -3311,6 +3311,12 @@ def addressees_of(said) -> tuple:
     return tuple(v) if isinstance(v, (list, tuple)) else ()
 
 
+def peace_answered(p: "Person") -> frozenset:
+    """THE WARS WHOSE PEACE `p` HAS HEARD ACCEPTED, by the paper it was made on (v19 WAR AND PEACE): the `terms` of each paper his ledger both reads and says was accepted. His own ledger, no World."""
+    done = {c.subject for c in p.ledger if c.predicate == "peace.accepted"}
+    return frozenset(s.get("terms") for c in p.ledger if c.subject in done and isinstance(s := content_said(c), dict))
+
+
 def peace_letters(p: "Person") -> dict:
     """THE WARS `p` HOLDS A PEACE ON BY LETTER (BONDS/4, v17), each to the letter: the `terms` of each `peace_letter` addressed to him that his own ledger says -- a letter gives its reader the text and
     never the paper. His own ledger, no World: the fold (`loop/effects_information.py::_holds_peace`) and the chooser (`decision/options.py::opening_set`) both ask here."""

@@ -223,7 +223,7 @@ def test_a_head_does_not_forget_a_war_until_its_peace_and_offers_nothing_else():
     forget(w, mint_token(w, WriteClass.INTERIOR), king, 300, frozenset())
     assert len(king.ledger) == 300 and sum(c in king.ledger for c in news) < 300, "premise: his memory is full and something had to go"
     made = {(c.operands["form"], c.operands["to"]) for q in Q.questions_for(w, king) for c in _formed(w, KING, q) if c.verb == "covenant" and c.subject == war.id}
-    assert made == {("peace", DUCHESS), ("peace_letter", DUCHESS)}, "to the head of the other side, and to no other leader"
+    assert made == {("peace_letter", DUCHESS)}, "by letter, since she is not there; to the head of the other side, and to no other leader"
     rank = lambda pred, subj: {held_longer(king, frozenset(), w.tick, Q.wars_heard_over(w, king))(c) for c in king.ledger if c.predicate == pred and c.subject == subj}
     assert rank("war.declared", war.id) == {2} and rank("tenure.opened", DUCHY_SEAT) == {2}
     assert _peace(w, war.id, DUCHESS, KING, HAF)[1] == ["peace.accepted"]
@@ -274,3 +274,25 @@ def test_the_town_a_head_asks_for_says_why_they_want_it():
     assert (demand.value, demand.predicate) == (rich, "grain") and Q.war_ground(w, duke, VAR, HAF) == (rich, "grain")
     said = CH.Words(w, CH.telling(), {DUKE: "Ada"}).act(act, "demand.made")
     assert said.startswith("Ada demanded ") and said.endswith(", for its grain"), said
+
+
+@pytest.mark.usefixtures("before_the_walls")
+def test_a_head_who_never_swore_to_the_war_is_asked_to_accept_its_peace():
+    """The Duchess declared and writes to the King; he is no sworn party to the war, and still he may say yes, and has reason to. CONTROLS: before the letter, and once he has answered."""
+    w = _seized()
+    king = w.persons[KING]
+    d = SeasonDriver(w)
+    _fold(w, d, Act("a_decl", DUCHESS, "declare", payload={"subject": CROWN}, via=SEATS[HAF]))
+    (war,) = _wars(w)
+    d.witness(mint_token(w, WriteClass.INTERIOR), w.log[-1:])
+    asked = lambda: {name for q in Q.questions_for(w, king) for i, name in q.occasions if i == war.id and name == "peace_offered"
+                     and any(c.verb == "commit" and c.subject == war.id for c in _formed(w, KING, q))}
+    assert not asked() and not any(t.kind == "commit" and t.object == war.id for t in king.tenures)
+    said = {"terms": war.id, "to": [KING], "at": None, "force": None, "form": "peace_letter"}
+    paper = next(e for n in range(20) for e in _fold(w, d, Act(f"a_letter{n}", DUCHESS, "covenant", payload={"subject": war.id, "to": KING, "form": "peace_letter"}, via=SEATS[HAF])) if e.kind == "covenant.offered")
+    rid = next(c.subject for c in paper.changes if c.subject in w.records)
+    king.ledger.append(_content_claim("c_letter", KING, rid, "dispensation", said))
+    assert asked() == {"peace_offered"}
+    assert [e.kind for e in _fold(w, d, Act("a_yes", KING, "commit", payload={"subject": war.id}))] == ["peace.accepted"] and not Q.at_war(w, HAF, CROWN)
+    d.witness(mint_token(w, WriteClass.INTERIOR), w.log[-1:])
+    assert not asked()

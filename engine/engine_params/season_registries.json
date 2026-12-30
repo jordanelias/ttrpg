@@ -3747,7 +3747,7 @@
           "made_by": "covenant",
           "in_person": true,
           "grantor_act": "issue",
-          "offered_when": "war_other_side",
+          "offered_when": "war_other_side_here",
           "term": null,
           "lapse": "reverts",
           "due": [],
@@ -10495,8 +10495,10 @@
           },
           "peace_offered": {
             "answered_by": [
+              "commit",
               "release"
-            ]
+            ],
+            "steps": 6
           },
           "war_aim": {
             "answered_by": [
@@ -10519,7 +10521,8 @@
           "war_spent": {
             "answered_by": [
               "covenant"
-            ]
+            ],
+            "steps": 6
           },
           "homeward": {
             "answered_by": [

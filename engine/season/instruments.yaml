@@ -94,7 +94,7 @@ forms:
     made_by:     covenant
     in_person:   true
     grantor_act: issue
-    offered_when: war_other_side
+    offered_when: war_other_side_here      # v19 WAR AND PEACE: to one who stands there; a letter reaches anyone
     term:        null
     lapse:       reverts
     due:         []

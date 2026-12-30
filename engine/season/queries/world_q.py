@@ -7485,8 +7485,9 @@ def vacancies(w: World, p: Person) -> tuple:
 def peace_offered(w: World, p: Person) -> tuple:
     """THE WARS HE IS COMMITTED TO ON WHICH PEACE IS OFFERED HIM (v17 PROMPTS/8; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and the
     `peace_offered` row]): each war of his own live `commit` for which he holds a peace addressed to him (the paper on his `hold`, or a letter's text in his ledger,
-    `peace_letters`) or his ledger holds a claim that a peace on it was accepted (`PEACE_ACCEPTED_KIND`). His own edges and ledger; the store only says which of them are wars."""
+    `peace_letters`), v19 WAR AND PEACE: and, for the head of either side, each war of their power's, sworn to or not; or his ledger holds a claim that a peace on it was accepted (`PEACE_ACCEPTED_KIND`). His own edges and ledger; the store only says which of them are wars."""
     wars = {t.object for t in p.tenures if t.kind == "commit" and t.live and getattr(w.propositions.get(t.object), "mood", None) == WAR_MOOD}
+    wars |= {x.id for x in w.propositions.values() if x.mood == WAR_MOOD and p.id in (head(w, x.subject), head(w, x.value)) and _war_waged(w, x)}
     if not wars:
         return ()
     accepted = {c.subject for c in p.ledger if c.predicate == PEACE_ACCEPTED_KIND}     # the claim names the `commit` given up, not the war

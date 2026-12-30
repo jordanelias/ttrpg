@@ -63,7 +63,7 @@ from ..queries.person_q import (
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, doubted, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
-    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, foes_declared, thought_to_hold, HELD_BY_PREDICATE,
+    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, foes_declared, peace_answered, present_persons, thought_to_hold, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows, listed_wrong,
     BUILD_TIME_GRIEVANCE, grievance_against, serious_wrong, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
@@ -473,7 +473,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 peace = posted | {_content_answer(c, "subject") for c in records
                                   if (content_said(c) or {}).get(FORM_KEY) in PEACE_FORMS and addressed_to(content_said(c), p.id)}
                 # ANSWERED ALREADY (no live word of his left on it): not offered again -- the fold would refuse it. Still waging: offered, a lettered war added where no question carries it.
-                refs = tuple(r for r in refs if r not in peace - on) + tuple(r for r in sorted(posted & on) if r not in refs)
+                # v19 WAR AND PEACE: a head answers for their power whether or not they ever swore to the war: open to them until they have said yes (`peace_answered`).
+                open_to = (peace if any(t.kind == "hold" and t.live and t.object in HEAD_SEATS for t in p.tenures) else on) - peace_answered(p)
+                refs = tuple(r for r in refs if r not in peace - open_to) + tuple(r for r in sorted(posted & open_to) if r not in refs)
                 on -= peace | _asked_again(p, records + posted_claims(p))     # and a covenant put to him since he gave that word: an older word answers no later paper
             refs = tuple(r for r in refs if r not in on)
         # v9 IN-12 step 13 (`rosters.yaml: own_stance_declines`): A VERB A PERSON FORMS ONLY ON A REFERENT HE
@@ -2426,9 +2428,9 @@ def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
 
 
 #: FORMS (v19, decision C9): ONE READER PER `instruments.yaml: offered_when`, each off what the person knows. A form none of them admits is not on the list.
-PEACE_REASON = "war_other_side"
 FORM_REASONS = {
-    PEACE_REASON: _war_other_side,
+    "war_other_side": _war_other_side,
+    "war_other_side_here": lambda o, s, to: _war_other_side(o, s, to) and to in present_persons(o.p.ledger, o.p.id),      # handed over at a meeting, or it stays with its maker
     "head_accepting": lambda o, s, to: to in o.heads and s not in o.wars and s not in FACTION_BY_PROP,       # on no war and no creed (`_eff_covenant`)
     "to_lower_unsworn": _to_lower_unsworn,
     "holds_land": lambda o, s, to: any(x.startswith(territory_rung_id("")) for x in o.seats),
@@ -2469,7 +2471,7 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None,
     forms = forms_made_by(row.verb, granted)
     offer = _Offer(p, granted)
     def drawn(b: dict) -> tuple:      # v19 WAR AND PEACE: over a war there is nothing to agree on but its peace
-        return tuple(f for f in forms if (INSTRUMENTS[f].offered_when == PEACE_REASON) == (b.get("subject") in offer.wars))
+        return tuple(f for f in forms if (f in PEACE_FORMS) == (b.get("subject") in offer.wars))
     return [{**b, FORM_KEY: f} for b in bags for f in drawn(b) if FORM_REASONS[INSTRUMENTS[f].offered_when](offer, b.get("subject"), b.get("to"))]
 
 

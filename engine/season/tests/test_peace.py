@@ -156,7 +156,9 @@ def test_a_peace_is_offered_only_on_a_war_the_maker_has_heard_declared(monkeypat
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
     foe_seat = HEAD_SEAT[FACTION_BY_PROP[ENEMY]]
     monkeypatch.setattr(options, "thought_to_hold", lambda p, seat: "x" if seat == foe_seat else "bystander")
-    assert forms(war) >= peace, "a war he heard declared is offered no peace"
+    assert forms(war) & peace == {"peace_letter"}, "a war he heard declared is offered no peace, or one handed to somebody who is not there"
+    monkeypatch.setattr(options, "present_persons", lambda ledger, pid: ("x", "foe", "bystander", "friend"))
+    assert forms(war) >= peace, "with the other side before him he may hand it over"
     assert forms(ENEMY) and not forms(ENEMY) & peace, "a peace was offered on terms that are no war"
     assert not forms(war, "foe") & peace, "a peace was offered to one who heads nothing"
     assert not forms(war, "bystander") & peace, "a peace was offered to the head of a power that is no party to the war"

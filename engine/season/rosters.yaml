@@ -5979,14 +5979,15 @@ rosters:
     ripe:        {answered_by: [motion]}
     # PROMPTS/8 (v17 part 3 §6; change 17): PEACE OFFERED. `peace_offered` (`world_q.peace_offered`: a war of his own commit on which he holds an offer of peace, or has heard
     # one accepted) is answered by `release`, leaving his side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
-    peace_offered: {answered_by: [release]}
-    # v19 WAR AND PEACE (`world_q.quarrels`) [ASSUMPTION; Jordan to correct: each at the common worth]. `war_aim`: a power the head has a reason against, to ask first and, a season on, to go to war with;
+    # v19 WAR AND PEACE: `commit` too, the yes a head gives for their power; at `field`'s worth, so peace weighs with a head what the next march does. [ASSUMPTION; Jordan to correct]
+    peace_offered: {answered_by: [commit, release], steps: 6}
+    # v19 WAR AND PEACE (`world_q.quarrels`) [ASSUMPTION; Jordan to correct: the first two at the common worth, the last at `field`'s]. `war_aim`: a power the head has a reason against, to ask first and, a season on, to go to war with;
     # `declare` FORMS only on these. `war_appeal`: a demand standing, to be laid before the King. `war_spent`: a war whose aim is met or past meeting, or a head taken: peace.
     war_aim:     {answered_by: [declare], narrows: true}
     war_appeal:  {answered_by: [petition]}
     # `demanded` (`world_q.demands_on`): a town of theirs another power has asked for; giving it up answers it and silence is a no. Worth less than most occasions: nobody gives up a town lightly.
     demanded:    {answered_by: [surrender], narrows: true, steps: 1}
-    war_spent:   {answered_by: [covenant]}
+    war_spent:   {answered_by: [covenant], steps: 6}
     # `homeward` (`world_q.homeward`): their army stands in the land of a power they have heard is at peace with theirs; leading it home answers. At `field`'s worth.
     homeward:    {answered_by: [march], steps: 6}
     fallen:      {answered_by: [march, petition], steps: 6}     # v19 AFTERMATH: a town of theirs they have heard is taken: go back for it, or carry it to their lord
