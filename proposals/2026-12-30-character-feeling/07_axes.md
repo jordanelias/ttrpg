@@ -2,6 +2,8 @@
 
 ## Status: PROPOSED. For Jordan to correct before anything is built. Nothing here is in the game.
 
+Where a choice was open, the coordinating session chose; each choice is Jordan's to overturn.
+
 The axes are Jordan's (`ED-IN-0607`). A stance marked **J** is in Jordan's words (`ED-IN-0606` to `0610`, on main). One marked with a letter comes from a design document, named below. A dash means none was found.
 
 | body | 1. Einhir religion / the Church | 2. Einhir politics / Altonian influence | 3a. Caste: southern / northern Einhir | 3b. Einhir / Altonians as peoples | 4. Valoria / the Empire | 5. Who rules the realm | 6. The realm / the Church's power |
@@ -9,18 +11,18 @@ The axes are Jordan's (`ED-IN-0607`). A stance marked **J** is in Jordan's words
 | **Valorsmark** (the Crown) | – *(1)* | – | – *(2)* | – | independent **J** | itself, to remain **J** | against it **J** |
 | **Hafenmark** | – | – | – | – | independent **J** | itself, to become **J** | against it **J** |
 | **Varfell** | keeps the old texts open **b** | end Altonian influence **a** | end the caste **J** | – | independent **J** | itself, to become **J** | against it **J**, and wants the Church expelled **a** |
-| **Church of Solmund**, and its Inquisition | spread orthodoxy, stamp out the rest **J** | against whatever the Restoration seeks **J** | against whatever the Restoration seeks **J**; presses on the southern Einhir **c** | – | – | – | for it, and in time to rule **J** |
+| **Church of Solmund**, and its Inquisition | spread orthodoxy, stamp out the rest **J** | against whatever the Restoration seeks **J** | against whatever the Restoration seeks **J**; presses on the southern Einhir **d** | – | – | – | for it, and in time to rule **J** |
 | **Restoration Movement** | the Einhir way **J** | end Altonian influence **J** | end the caste (approved, row 3) | – | – | – | – |
 | **Wardens** (not yet a body in the game) | Einhir: their threadwork is itself a threat to Church teaching **J** | – | shelter for the caste's victims **c** | – | – | – | – |
 | **Löwenritter** | – | – | – | – | independent *(3)* | whoever is sovereign **J** | – |
-| **Guilds** *(4)* | – | – | profit by it **c** | – | – | – | – |
+| **Guilds** *(4)* | – | – | – | – | – | – | – |
 | **Altonia** | – | keep its influence *(5)* | – | the Altonian people **J** | take Valoria back **J** | – | – |
 | **The realm's court and bureaucracy** | – | – | – | – | – *(3)* | the realm itself **J** | – |
 
-**a** `canon/03_canonical_timeline.md:144`, of Duke Vaynard. **b** The general ambition Varfell has today. **c** `faction_politics_v30.md`, lines 644 (Wardens), 657 (the Church's enforcement) and 673 (the Guilds, "caste profits"). That document is an archived design, so these three are for Jordan to keep or strike.
+**a** `canon/03_canonical_timeline.md:144`, of Duke Vaynard. **b** The general ambition Varfell has today. **c** `faction_politics_v30.md:644`, an archived design. **d** `canon/03_canonical_timeline.md:142`, of the Confessor: "Pastoral compassion and ethnic suppression are the same act."
 
 **Cells Jordan may want to fill or change.**
-1. The old design sets the Crown beside the Church against Einhir revival. The Queen wants the revival. The house is left blank.
+1. The old design sets the Crown beside the Church against Einhir revival. The Queen wants the revival. The house is left blank: King and Queen differ, and that is theirs as persons.
 2. The King is written as complicit in the caste "through cost-benefit, not malice", with "ethical doubt". Nothing says the house defends it.
 3. Jordan's word is that they serve the realm. Standing for its independence follows for soldiers and is less plain for clerks.
 4. The Guilds' one written quarrel, over being taxed, is on none of the axes.
@@ -30,7 +32,7 @@ The axes are Jordan's (`ED-IN-0607`). A stance marked **J** is in Jordan's words
 
 Two of the cast belong to them and to no house: **Edeyja, Warden-Chief**, who leads them, and **Orm, Second Senior Warden** (`references/npc_registry.yaml`). In the game today they are two unattached people, living in Kronmark and in the capital. Neither counts as Restoration. *Proposed:* make the Wardens a body with Edeyja's post at its head and Orm under her, seated at Askeheim in the Southernmost, where the registry places Orm.
 
-**Who believes the thread is real.** Only those who practise threadwork should. Edeyja and Orm are sure of it, as they should be. Four others partly believe: Maret Uln, Yrsa Vossen and the Riskbreaker Sigrid Torsvald, all written as having the gift, and **Duke Vaynard**, for whom the texts are old tales by Jordan's word. *Proposed:* only the Duke's belief is taken away. Varfell's old line would then read: *Varfell keeps the old Einhir tales and texts open to anyone.*
+**Who believes the thread is real.** Only those who practise threadwork should. Edeyja and Orm are sure of it, as they should be. Four others partly believe: Maret Uln, Yrsa Vossen and the Riskbreaker Sigrid Torsvald, all written as having the gift, and **Duke Vaynard**, for whom the texts are old tales by Jordan's word. *Proposed:* only the Duke's belief is taken away; the other three keep theirs, and know it is dangerous to say so to the Church. Varfell's old line would then read: *Varfell keeps the old Einhir tales and texts open to anyone.*
 
 ## How the game would use it
 
