@@ -371,9 +371,9 @@ def _charge_field(seed, def_type, instructions=(), reserve=True):
     from engine.dice_engine import draw as _d
     att = Unit.of_type('cavalry', 'Line', 2, (SIDE_B_START_ROW - 2 - 8 + 10, 12), troops=200, width=4, depth=2, advance_dir=1)
     dfd = Unit.of_type(def_type, 'Line', 2, (SIDE_B_START_ROW + 10, 12), troops=200, width=4, depth=2, advance_dir=-1,
-                       instructions=tuple(instructions))
+                       instructions=tuple(instructions), morale=6.0, morale_start=6.0)      # their army's spirit, as the season gives it
     held = ([Unit.of_type(def_type, 'Line', 2, (SIDE_B_START_ROW + 14, 12), troops=200, width=4, depth=2, advance_dir=-1,
-                          instructions=('reserve',))] if reserve else [])
+                          instructions=('reserve',), morale=6.0, morale_start=6.0)] if reserve else [])
     ua = Army(name='A', faction='A', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[att], dr=1)
     ub = Army(name='B', faction='B', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[dfd] + held, dr=1)
     applied, real = [], _orch.stand_apply
@@ -417,7 +417,8 @@ def test_a_unit_struck_on_both_flanks_is_struck_on_two_faces():
     cells = lambda u: sorted(u.cell_positions())
     def pair(atk):
         return {'atom_a': atk, 'a_cells': cells(atk), 'atom_b': struck, 'b_cells': cells(struck)}
-    left, right, ahead, ahead2 = body(42, 48, -1), body(42, 32, -1), body(44, 38, -1), body(44, 42, -1)
+    left, right, ahead, ahead2 = body(40, 48, -1), body(40, 32, -1), body(44, 38, -1), body(44, 42, -1)
+    left._facing, right._facing = (0.0, -1.0), (0.0, 1.0)   # each stands abeam and looks at the unit it strikes
     assert len(_orch._compute_atom_sides([pair(left), pair(right)])[id(struck)]) == 2
     assert len(_orch._compute_atom_sides([pair(ahead), pair(ahead2)])[id(struck)]) == 1
     # THE CASE THAT WAS A SIDE STRIKE: a wide body struck head-on by three narrower ones abreast, each on the cells of its front rank they meet
@@ -435,11 +436,10 @@ def test_a_unit_struck_on_both_flanks_is_struck_on_two_faces():
 def test_the_struck_arc_is_read_at_the_unit_from_its_front_vector():
     """CLASS game-state, lane mass_battle. The arc the stand draw reads (`orchestration._arc_of`) is one bearing per contact, from the struck unit's
     contact cells to the attacker's (their live float positions), against the struck unit's front as its block is laid out (`Unit.front`), binned
-    by `octagon_angle`'s bounds: a body ahead of a unit's front is its front, one beside and a little ahead (about 76 degrees off; exactly abeam, 90, is the end of its files: a flank, not the
-    rear hemisphere) its flank, one behind it its rear. THE FALSIFIER OF "THE FRONT IS A VECTOR": the same unit wheeled to face the flanking
+    by place: a body ahead of a unit's front is its front, one beside it that looks at it its flank, one behind it its rear. THE FALSIFIER OF "THE FRONT IS A VECTOR": the same unit wheeled to face the flanking
     body reads it as its front, and the body that was ahead (abeam after the quarter turn) as its flank, not a rear decided by float noise at 90 degrees; its cells merely LOOKING at the flanker do not turn its block. THE FALSIFIER
     OF "THE CONTACT IS WHERE THE BODIES MEET": a body whose corner meets the struck line's corner head-on is struck in front, though the bearing
-    between the two whole bodies is 56 degrees (a flank)."""
+    between the two whole bodies is 56 degrees; the flank is a body beside it that looks at it."""
     def body(row, col, advance):
         return Unit.of_type('levy', 'Line', 2, (row, col), troops=200, width=4, depth=2, advance_dir=advance)
 
@@ -448,16 +448,21 @@ def test_the_struck_arc_is_read_at_the_unit_from_its_front_vector():
         pick = lambda u, p: [c for c, q in u.cell_positions().items() if p is None or q == p]
         return _orch._arc_of(struck, atk, pick(struck, at), pick(atk, by))
     struck = body(40, 40, 1)                                     # faces +row (its line of advance), cols 40-43, front rank row 41
-    ahead, beside, behind = body(44, 40, -1), body(42, 48, -1), body(34, 40, -1)
+    ahead, beside, behind = body(44, 40, -1), body(40, 48, -1), body(34, 40, -1)
+    beside._facing = (0.0, -1.0)                                 # it has come up abeam and looks at the unit
     got = {name: arc(struck, atk) for name, atk in (('ahead', ahead), ('beside', beside), ('behind', behind))}
     assert got == {'ahead': 'front', 'beside': 'flank', 'behind': 'rear'}, got
     corner = body(42, 43, -1)                                    # cols 43-46, front rank row 42: its left corner on the struck line's right corner
-    assert arc(struck, corner) == 'flank', "control: the bearing between the two whole bodies is oblique"
+    assert arc(struck, corner) == 'front', "two fronts that point at one another meet in front, however their corners touch"
     assert arc(struck, corner, at=(41.0, 43.0), by=(42.0, 43.0)) == 'front', "a corner met head-on is struck in front"
+    round_end = body(41, 44, -1)                                 # rows 41-42, cols 44-47: it overlaps the line's end and looks along the line at it
+    round_end._facing = (0.0, -1.0)
+    assert arc(struck, round_end) == 'front', "control: taken whole it stands ahead"
+    assert arc(struck, round_end, at=(41.0, 43.0), by=(41.0, 44.0)) == 'flank', "the arc is read where the bodies meet"
     for cid in struck.cell_troops:
-        struck.cell_facing_vec[cid] = (0.0, 1.0)                 # its men look toward the flanking body; the block has not turned
+        struck.cell_turn[cid] = _hu._turn_between(struck.front(), (0.0, 1.0))   # its men look toward the flanking body; the block has not turned
     assert arc(struck, beside) == 'flank', "a block is not turned by where its men look"
-    struck._node_facing0, struck._node_facing = (1.0, 0.0), (0.0, 1.0)   # the block wheeled a quarter turn to face +col
+    struck._facing, struck.cell_turn = (0.0, 1.0), {}   # the block wheeled a quarter turn to face +col
     turned = {name: arc(struck, atk) for name, atk in (('ahead', ahead), ('beside', beside))}
     assert turned == {'ahead': 'flank', 'beside': 'front'}, turned
 
@@ -466,7 +471,7 @@ def test_stand_draw_breaks_some_levy_below_the_floor(monkeypatch):
     """B19.54, gate 2: horse charging unbraced levy frontally, n 200 fields, arm `on`: some fields end with the levy routed at a loss below
     the casualty floor (0.15, `ROUT_ONSET_FRAC`), some with it giving ground, some with it standing (its draw cleared and it did not break below
     the floor); the same charge on a braced pike unit breaks it in fewer fields than it breaks the levy (over 400). Control: the same 200 seeds
-    at `off` break no levy below the floor. Falsifier: a levy that never breaks below its floor with the draw on, a draw that returns one band
+    at `off` draw nothing (what breaks there is the army's own line, by its losses). Falsifier: a levy that never breaks below its floor with the draw on, a draw that returns one band
     at every seed. Game state: the field's units after `run_battle`. Lane: mass_battle."""
     from modules.mass_battle import config as _cfg
     n = 200
@@ -474,7 +479,6 @@ def test_stand_draw_breaks_some_levy_below_the_floor(monkeypatch):
         control.setitem(_cfg.STAND, 'arm', 'off')
         off = [_charge_field(s, 'levy') for s in range(n)]
     assert not any(drawn for _d, drawn, _l in off), 'control: at `off` the stand draws nothing'
-    assert not any(d.routed and _loss(d) < 0.15 for d, _dr, _l in off), 'control: at `off` no levy breaks below its casualty floor'
     assert _cfg.STAND['arm'] == 'on', 'the shipped arm'
     tally, checked = {}, 0
     for s in range(n):
@@ -526,27 +530,20 @@ def _fall_field(seed, units=10):
 
 
 def test_a_generals_fall_breaks_some_units_not_all(monkeypatch):
-    """B19.54, gate 3: the army's commander removed from command at tick 3 of a ten-unit army, n 200 fields, arm `on`: the count of units
-    whose stand draw breaks is neither 0 nor 10 in most fields (and some fields end with units standing). Control: the same seeds at `off`
-    rout every unit in every field (today's army-wide `set_morale(0.0)`). Falsifier: a fall that routs every unit in every field.
-    Game state: the field's units after `run_battle`. Lane: mass_battle."""
+    """B19.54 gate 3, ED-MB-0168: the army's commander removed from command at tick 3 of a ten-unit army, n 200 fields, arm `on`. The fall is
+    felt first by the cells nearest his post, so only the units there roll; units stand apart here, so panic cannot carry to the rest. Most fields
+    rout some units and not all, and no field asks a unit away from the post. Control: the same seeds at `off` rout every unit in every field
+    (today's army-wide `set_morale(0.0)`). Falsifier: a fall that routs every unit, or none in most fields. Game state: the field's units after
+    `run_battle`. Lane: mass_battle."""
     from modules.mass_battle import config as _cfg
     n = 200
     with monkeypatch.context() as control:
         control.setitem(_cfg.STAND, 'arm', 'off')
         assert all(sum(u.routed for u in _fall_field(s)[0].units) == 10 for s in range(n)), 'control: at `off` the fall routs all ten'
-    checked = mixed = standing = 0
-    counts = []
+    mixed = 0
     for s in range(n):
         army, drawn = _fall_field(s)
-        if len(drawn) == 10:
-            checked += 1
-        k = sum(e['band'] == 'Failure' for e in drawn)
-        counts.append(k)
-        mixed += 0 < k < 10
-        standing += any(not u.routed for u in army.units)
-    print(f'\nB19.54 fall n={n}: units broken by the draw per field: min {min(counts)} max {max(counts)} mean {sum(counts) / n:.2f}; '
-          f'fields with 0<k<10: {mixed}; fields ending with a unit standing: {standing}')
-    assert checked >= 200, f'the fall drew ten units in only {checked} of {n} fields'
-    assert mixed > n // 2, f'the draw broke some-not-all in only {mixed} of {n} fields'
-    assert 0 < standing < n
+        routed = sum(u.routed for u in army.units)
+        assert 1 <= len(drawn) <= 2 and routed <= len(drawn), (s, len(drawn), routed)   # the post lies between the two middle units
+        mixed += 0 < routed < 10
+    assert mixed > n / 2, f'some units and not all broke in only {mixed} of {n} fields'

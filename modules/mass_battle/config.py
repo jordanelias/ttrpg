@@ -2,7 +2,7 @@
 from dataclasses import dataclass, fields as _fields
 from modules.mass_battle.troop_types import table as _troops   # the troop file's reader: a data file, imports nothing of this package, so no cycle
 
-__all__ = ['BATTLEFIELD_SIZE', 'UNIT_GRID_SIZE', 'SIDE_A_START_ROW', 'SIDE_B_START_ROW', 'POOL_VARIANT', 'TIP_SUPPORT_ENABLED', 'TIP_SUPPORT_GAP', 'TROOPS_PER_TIER', 'TROOPS_PER_SIZE', 'CELL_FLOOR', 'CELL_CAP', 'MIN_CELLS_PER_UNIT', 'MIN_UNITS_PER_ARMY', 'MIN_ARMY_TROOPS', 'MB_TROOP_DENSITY_CAP', 'cell_cap_for', 'UNIT_ROUT_FLOOR', 'ROUT_CASCADE_FRAC', 'MB_CELL_MORALE', 'CELL_MORALE_PULL', 'CELL_BREAK_ROUT_FRAC', 'MAX_TROOPS_PER_UNIT', 'LINE_ASPECT', 'ENCIRCLEMENT_PENALTY', 'SUPPORT_STACK_ENABLED', 'SUPPORT_WEIGHTS', 'SUPPORT_WEIGHT_FLOOR', 'MB_SUPPORT_RANK_CAP', 'PUNCTURE_ENABLED', 'PUNCTURE_CAP', 'CASCADING_ENABLED', 'MAX_SUB_PHASES', 'TICKS_PER_PHASE', 'BLOCK_SIZE', 'CASUALTY_SCALE', 'STAMINA_MAX', 'MB_STOCHASTIC_ROUT', 'ROUT_ONSET_FRAC', 'ROUT_CAP_FRAC', 'MORALE_PHASE_CAP', 'DISCIPLINE_LOSS_THRESHOLD', 'VOLLEY_ENABLED', 'MB_VOLLEY_DENSITY_ENABLED', 'MB_VOLLEY_DENSITY_REF', 'MB_VOLLEY_DENSITY_FLOOR', 'MB_VOLLEY_DENSITY_CAP', 'MIN_DISCIPLINE', 'ANGLE_DEF_MOD', 'OCTAGON_DMG_MULT', 'MB_OCTAGON_DMG', 'FACING_REACTION_TICKS', 'MULTI_SIDE_SHOCK', 'OCTAGON_LOCAL_REACH', 'MB_FEIGNED_RETREAT', 'FEIGNED_RECOGNIZE_OB', 'FEIGNED_RETREAT_OB', 'OVEREXTEND_PENALTY', 'MB_RESERVE_COMMIT', 'RESERVE_COMMIT_TURN', 'MB_YIELD_EMERGENT', 'MB_YIELD_RALLY', 'YIELD_RALLY_MORALE_FRAC', 'MB_YIELD_POCKET', 'YIELD_POCKET_REACH', 'MB_YIELD_PACE', 'STANCE_SPEED_MOD', 'MB_INTENT_RESOLUTION', 'STANCE_COMMITMENT', 'INTENT_DEFENSE_D', 'SIGMA_HEAD_ENABLED', 'SIGMA_PER_D','MORALE_FIX', 'MORALE_EROSION_DAMP', 'MORALE_SIGMA_SCALE', 'MORALE_SIBLING_PULL', 'PER_CELL', 'MB_STAMINA_DRAIN', 'MB_STAMINA_REST', 'MB_DEPTH_ROTATE', 'MB_FRONTAGE_BLEND', 'MB_FRONTAGE_REF', 'MB_CLOSE_RANKS', 'MB_CELL_DAMAGE', 'MB_CHARGE_SIGMA', 'MB_SHOCK_FRONT', 'MB_SHOCK_BRACE_FLOOR', 'MB_SHOCK_HOLD_BRACE', 'MB_SHOCK_DISC_FULL', 'MB_SHOCK_DEPTH_FULL', 'MB_SHOCK_DEPTH_REF', 'MB_SHOCK_SHAKEN_GAIN', 'MB_CAVALRY_SPEED_MULT', 'MB_ENVELOP_SPEED_MULT', 'ENVELOP_STANDOFF', 'ENVELOP_ORBIT_CAP', 'MB_BRACE_ENABLED', 'MB_RECOIL_FRONTAL', 'MB_BRACE_SETUP_DELAY', 'MB_WHEEL', 'REAR_BLIND_DEG', 'FOV_HALF_DEG', 'MB_PIN_REACH', 'MB_REFUSE', 'MB_ENVELOP_MOD', 'MB_ENVELOP_DEPTH_RESIST', 'MB_POCKET_MOD', 'MB_POCKET_REACH', 'LANCHESTER_ENABLED', 'COMMAND_DEFAULT', 'ORDER_OBEY', 'STAND', 'CAPTURED', 'TROOP_TYPE_ROLES', 'ROLE_SPEC', 'MB_KITE_ENABLED', 'MB_KITE_STANDOFF', 'MB_NODE_COHESION', 'MB_CELL_EXCLUSION', 'ROUTE_WAYPOINT_EPS', 'ROUTE_BUDGET_TICKS', 'MB_AMMO_ENABLED', 'MB_VOLLEYS_START', 'MB_VOLLEYS_RESUPPLY', 'D_YIELD','MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT', 'MB_FACING_MODEL', 'MB_FACING_ATTENTION', 'MB_FACING_SLEW_BASE', 'MB_FACING_FOV_GATE', 'MB_FACING_ROUT', 'MB_ROLE_INSTRUCTIONS', 'REFORM_CHECK_ENABLED', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'MB_FIXING_FLANK', 'MB_ENVELOP_SHOCK', 'MB_VOLLEY_TARGETING']
+__all__ = ['MORALE_START_BASE', 'BATTLEFIELD_SIZE', 'UNIT_GRID_SIZE', 'SIDE_A_START_ROW', 'SIDE_B_START_ROW', 'POOL_VARIANT', 'TIP_SUPPORT_ENABLED', 'TIP_SUPPORT_GAP', 'TROOPS_PER_TIER', 'TROOPS_PER_SIZE', 'CELL_FLOOR', 'CELL_CAP', 'MIN_CELLS_PER_UNIT', 'MIN_UNITS_PER_ARMY', 'MIN_ARMY_TROOPS', 'MB_TROOP_DENSITY_CAP', 'cell_cap_for', 'UNIT_ROUT_FLOOR', 'MB_CELL_MORALE', 'MAX_TROOPS_PER_UNIT', 'LINE_ASPECT', 'ENCIRCLEMENT_PENALTY', 'SUPPORT_STACK_ENABLED', 'SUPPORT_WEIGHTS', 'SUPPORT_WEIGHT_FLOOR', 'MB_SUPPORT_RANK_CAP', 'PUNCTURE_ENABLED', 'PUNCTURE_CAP', 'TICKS_PER_PHASE', 'BLOCK_SIZE', 'CASUALTY_SCALE', 'STAMINA_MAX', 'ROUT_ONSET_FRAC', 'ROUT_CAP_FRAC', 'MORALE_PHASE_CAP', 'DISCIPLINE_LOSS_THRESHOLD', 'VOLLEY_ENABLED', 'MB_VOLLEY_DENSITY_ENABLED', 'MB_VOLLEY_DENSITY_REF', 'MB_VOLLEY_DENSITY_FLOOR', 'MB_VOLLEY_DENSITY_CAP', 'MIN_DISCIPLINE', 'ANGLE_DEF_MOD', 'OCTAGON_DMG_MULT', 'MB_OCTAGON_DMG', 'FACING_REACTION_TICKS', 'MULTI_SIDE_SHOCK', 'OCTAGON_LOCAL_REACH', 'MB_FEIGNED_RETREAT', 'FEIGNED_RECOGNIZE_OB', 'FEIGNED_RETREAT_OB', 'OVEREXTEND_PENALTY', 'MB_RESERVE_COMMIT', 'RESERVE_COMMIT_TURN', 'MB_YIELD_EMERGENT', 'MB_YIELD_RALLY', 'YIELD_RALLY_MORALE_FRAC', 'MB_YIELD_POCKET', 'YIELD_POCKET_REACH', 'MB_YIELD_PACE', 'STANCE_SPEED_MOD', 'MB_INTENT_RESOLUTION', 'STANCE_COMMITMENT', 'INTENT_DEFENSE_D', 'SIGMA_HEAD_ENABLED', 'SIGMA_PER_D','MORALE_FIX', 'MORALE_EROSION_DAMP', 'MORALE_SIGMA_SCALE', 'MORALE_SIBLING_PULL', 'PER_CELL', 'MB_STAMINA_DRAIN', 'MB_STAMINA_REST', 'MB_DEPTH_ROTATE', 'MB_FRONTAGE_BLEND', 'MB_FRONTAGE_REF', 'MB_CLOSE_RANKS', 'MB_CELL_DAMAGE', 'MB_CHARGE_SIGMA', 'MB_SHOCK_FRONT', 'MB_SHOCK_BRACE_FLOOR', 'MB_SHOCK_HOLD_BRACE', 'MB_SHOCK_DISC_FULL', 'MB_SHOCK_DEPTH_FULL', 'MB_SHOCK_DEPTH_REF', 'MB_SHOCK_SHAKEN_GAIN', 'MB_CAVALRY_SPEED_MULT', 'MB_ENVELOP_SPEED_MULT', 'ENVELOP_STANDOFF', 'ENVELOP_ORBIT_CAP', 'MB_BRACE_ENABLED', 'MB_RECOIL_FRONTAL', 'MB_BRACE_SETUP_DELAY', 'MB_WHEEL', 'REAR_BLIND_DEG', 'FOV_HALF_DEG', 'MB_PIN_REACH', 'MB_REFUSE', 'MB_ENVELOP_MOD', 'MB_ENVELOP_DEPTH_RESIST', 'MB_POCKET_MOD', 'MB_POCKET_REACH', 'LANCHESTER_ENABLED', 'COMMAND_DEFAULT', 'ORDER_OBEY', 'STAND', 'CAPTURED', 'TROOP_TYPE_ROLES', 'ROLE_SPEC', 'MB_KITE_ENABLED', 'MB_KITE_STANDOFF', 'MB_NODE_COHESION', 'ROUTE_WAYPOINT_EPS', 'ROUTE_BUDGET_TICKS', 'MB_AMMO_ENABLED', 'MB_VOLLEYS_START', 'MB_VOLLEYS_RESUPPLY', 'D_YIELD','MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT', 'MB_FACING_MODEL', 'MB_FACING_ATTENTION', 'MB_FACING_SLEW_BASE', 'MB_FACING_FOV_GATE', 'MB_FACING_ROUT', 'MB_ROLE_INSTRUCTIONS', 'REFORM_CHECK_ENABLED', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'MB_FIXING_FLANK', 'MB_ENVELOP_SHOCK', 'MB_VOLLEY_TARGETING']
 
 @dataclass(frozen=True)
 class EngineConfig:
@@ -16,13 +16,9 @@ class EngineConfig:
     name, and `tools/export_engine_params.py` carries the field to `engine/engine_params/mass_battle_v1.json`."""
     # the toggles and coefficients config.py once read from a process variable
     MB_CELL_MORALE: bool = True
-    CELL_BREAK_ROUT_FRAC: float = 0.5
-    CELL_MORALE_PULL: float = 0.25
-    ROUT_CASCADE_FRAC: float = 0.6
     MB_TROOP_DENSITY_CAP: bool = True
     MB_SUPPORT_RANK_CAP: bool = True
     CASUALTY_SCALE: float = 4.0
-    MB_STOCHASTIC_ROUT: bool = True
     MB_VOLLEY_DENSITY_ENABLED: bool = True
     MB_VOLLEY_DENSITY_REF: float = 80.0
     MB_VOLLEY_DENSITY_FLOOR: float = 0.5
@@ -47,7 +43,6 @@ class EngineConfig:
     SIGMA_HEAD_ENABLED: bool = True
     MORALE_FIX: bool = True
     PER_CELL: bool = True
-    MB_CELL_EXCLUSION: bool = True
     MB_NODE_COHESION: bool = True
     MB_CLOSE_RANKS: bool = True
     MB_CELL_DAMAGE: bool = True
@@ -76,7 +71,7 @@ class EngineConfig:
     FIELD_CONTACT: bool = True
     MB_FACING_MODEL: bool = True
     MB_FACING_ATTENTION: bool = True
-    MB_FACING_SLEW_BASE: float = 60.0
+    MB_FACING_SLEW_BASE: float = 60.0   # the legacy grid path's alone: on the field a cell turns by `Unit.turn_rate`
     MB_FACING_FOV_GATE: bool = True
     MB_FACING_ROUT: bool = True
     MB_ROLE_INSTRUCTIONS: bool = True
@@ -160,23 +155,13 @@ TROOPS_PER_SIZE = 100
 # ─── CONTINUOUS-SCALE CELL MODEL (Jordan directive 2026-06-03) ───
 # Units carry a continuous troop count (no discrete tiers). A cell holds CELL_FLOOR..CELL_CAP
 # fighting troops; user-set concentration trades cells for density (denser = fewer cells). A
-# subunit routs below UNIT_ROUT_FLOOR total. All-fight: every troop in a contacting cell
+# unit is not raised or kept below UNIT_ROUT_FLOOR total. All-fight: every troop in a contacting cell
 # contributes to the exchange (bounded-square, capped at CELL_CAP).
 CELL_FLOOR = 50             # min troops/cell; below this a cell merges into a neighbour (lifecycle)  # [JUSTIFIED: ED-MB-0101, Jordan 2026-11-20: "cells can hold 50-100 troops each"]
 CELL_CAP = 100              # max troops/cell that fight; beyond this, troops overflow to new cells  # [JUSTIFIED: ED-MB-0101, Jordan 2026-11-20: "cells can hold 50-100 troops each"]
 MIN_CELLS_PER_UNIT = 4      # a unit of at least MIN_CELLS_PER_UNIT x CELL_FLOOR troops has at least this many cells  # [JUSTIFIED: ED-MB-0101, Jordan 2026-11-20: "a unit is a minimum of 4 cells"]
 MIN_UNITS_PER_ARMY = 3      # an army is at least this many units (a warning at form time, not a refusal)  # [JUSTIFIED: ED-MB-0101, Jordan 2026-11-20: "the minimum number of units for an army would be 3"]
 MIN_ARMY_TROOPS = 1000    # an army is at least this many troops (a warning at form time, not a refusal)  # [JUSTIFIED: ED-MB-0101, Jordan 2026-11-20: "armies [are] a minimum of 1000 troops"]
-# [ED-MB-0041, Tier-3 experiment under Jordan's 2026-07-25 permission] ARMY BREAKS BY CONTAGION, not
-# by fighting to the last section. `Army.derive_rout` requires ALL units routed before the army
-# breaks, so with per-subunit breaking at the historical 15-30% band, sections that have already broken
-# would sit on the field absorbing casualties while their siblings fight on. Armies come apart once a
-# decisive portion of the line goes, and the rest routs by contagion rather than being destroyed in
-# place (du Picq's central claim about the moral, not physical, end of a battle).
-#
-# This is the fraction of an army's SPAWN strength that must sit in broken units before the whole body
-# breaks. 1.0 reproduces the all-units behaviour exactly. The number that lands is CALIBRATED-DEBT
-# until something outside the engine supports it.
 # [ED-MB-0041, Jordan directive 2026-07-25: "the cell needs to be the primitive for morale, discipline,
 # quality, stamina, route, health, armour, facing, damage, troops count, etc"] PHASE 1: MORALE.
 #
@@ -185,11 +170,10 @@ MIN_ARMY_TROOPS = 1000    # an army is at least this many troops (a warning at f
 # should be able to have worse morale than another cell in same subunit").
 #
 # The model is aggregate-up / modulate-down, per Jordan's framing: cells carry morale; the subunit's
-# holistic morale is the troop-weighted MEAN of its cells (so it is derived, not stored); and that
-# holistic value pulls its own cells back toward it (a steady body steadies a shaky corner, a
-# disintegrating one drags a firm corner down). Cohesion is what a formation IS -- men hold because the
-# men beside them hold -- so the pull rate is discipline-gated. Every body gets internal sections that
-# can break independently: the same contagion mechanism as ROUT_CASCADE_FRAC one level down (a
+# holistic morale is the troop-weighted MEAN of its cells (so it is derived, not stored). No cell is pulled to that mean:
+# steadiness and panic pass between neighbours (`orchestration.stand_spread`). Cohesion is what a formation IS -- men hold because the
+# men beside them hold. Every body gets internal sections that
+# can break independently: the same contagion mechanism as the army's line one level up (a
 # single-subunit army has no line to come apart otherwise).
 #
 # [ED-MB-0042, 2026-07-25 — the ledger entry covering all of phases 1/2/2b] `eff_morale` stops reading the
@@ -198,15 +182,7 @@ MIN_ARMY_TROOPS = 1000    # an army is at least this many troops (a warning at f
 # `pull_morale`. Reversible with MB_CELL_MORALE=0; `tools/ci_golden_modes_check.py` pins it '0' in four modes and '1' in
 # `cell_legacy_mor1`.
 MB_CELL_MORALE = DEFAULT.MB_CELL_MORALE   # default ON since ED-MB-0058 resolved the scalar-write no-op (ED-MB-0046 closed)
-# [ED-MB-0041 phase 2] Share of a subunit's LIVE troops standing in broken cells at which the body is
-# no longer a formation. The men are still present -- they have stopped being a fighting line, which is
-# what a local break is. Same shape as ROUT_CASCADE_FRAC one scale down (army:sections :: subunit:cells),
-# and deliberately the same UNCHOSEN status: the mechanism is du Picq's, the magnitude is not fitted.
-CELL_BREAK_ROUT_FRAC = DEFAULT.CELL_BREAK_ROUT_FRAC  # [CALIBRATED-DEBT: half the body's men in broken cells; mechanism grounded, magnitude unfitted — LIVE since MB_CELL_MORALE flipped ON 2026-07-25, so this is now a shipped unfitted magnitude, not a dormant one]
-CELL_MORALE_PULL = DEFAULT.CELL_MORALE_PULL  # [CALIBRATED-DEBT: cohesion pull rate toward the subunit mean; mechanism is du Picq's "men hold because their neighbours hold", magnitude unfitted]
-
-ROUT_CASCADE_FRAC = DEFAULT.ROUT_CASCADE_FRAC  # [A8, ED-MB-0067 Part A / ED-MB-0071 (corrected 2026-09-27 after adversarial review found the first choice, 0.5, under-evidenced): CALIBRATED-DEBT, chosen by sweep per this line's own prior rule -- workbench/rout_cascade_sweep.py against the 8 gauge/CAV rows with a multi-subunit side (H3/H4/H5/H6/H10/H11/C4/C7, derived procedurally -- a hand-curated first list wrongly dropped C4/C7; single-subunit armies, including every campaign army _faction_to_unit builds, are provably inert to this parameter by construction). At n=60, 0.6 and 0.5 are IDENTICAL on casualty-realism pass count (3/8: H3/H10/C7, up from 0/8 at the 1.0-0.7 inert plateau) and on 6 of 8 rows' raw numbers -- but 0.6 costs NOTHING on the win-share control (4/8, unchanged from baseline) while 0.5 regresses it by one row (H5 exits its band, 51.0%->43.4%). 0.6 STRICTLY DOMINATES 0.5 on every measured dimension; the earlier choice of 0.5 (matching the concept's own candidate) is not supported by the evidence once win-share is checked as a control (CLAUDE.md Sec.0.1 pt 4) -- disclosed as a correction, not quietly swapped. NOT a full fix: 5 of 8 rows still fail casualty-realism. Full table: ED-MB-0071's ledger row.]
-UNIT_ROUT_FLOOR = 80     # a subunit routs when its aggregate total falls below this  # [canonical: tests/coverage_matrix_archive.md §"2026-06-03 continuous-scale rework - step 1a" — footprint generator constants UNIT_ROUT_FLOOR=80/MAX_TROOPS_PER_UNIT=10000; the cell band is CELL_FLOOR=50/CELL_CAP=100 since ED-MB-0101]
+UNIT_ROUT_FLOOR = 80     # the smallest unit raised or kept (`armyrecord.py`, `troop_types/presets.py`); no battle rule reads it  # [canonical: tests/coverage_matrix_archive.md §"2026-06-03 continuous-scale rework - step 1a" — footprint generator constants UNIT_ROUT_FLOOR=80/MAX_TROOPS_PER_UNIT=10000; the cell band is CELL_FLOOR=50/CELL_CAP=100 since ED-MB-0101]
 MAX_TROOPS_PER_UNIT = 10000 # design ceiling on a single unit's troop count  # [canonical: tests/coverage_matrix_archive.md §"2026-06-03 continuous-scale rework - step 1a" — footprint generator constants UNIT_ROUT_FLOOR=80/MAX_TROOPS_PER_UNIT=10000; the cell band is CELL_FLOOR=50/CELL_CAP=100 since ED-MB-0101]
 # [ED-MB-0021 / P-DEC-3, spatial_model_v2_plan.md §9 — Jordan-RATIFIED mechanism: "a cavalry cell has a
 #  lower MAX density than infantry (fewer horses than men fit per unit area) — implement as a per-troop-
@@ -238,26 +214,13 @@ SUPPORT_WEIGHT_FLOOR = 0.3  # [CALIBRATED-DEBT: cell-support-stacking floor (F-i
 MB_SUPPORT_RANK_CAP = DEFAULT.MB_SUPPORT_RANK_CAP
 PUNCTURE_ENABLED = True
 PUNCTURE_CAP = 3
-CASCADING_ENABLED = True
-MAX_SUB_PHASES = 5  # [CALIBRATED-DEBT: cascading sub-phase resolution bound (F-iii) — magnitude fitted to engine behaviour, no external source; was tagged `canonical: sim_verification_ledger.json`, the bare-integer self-whitelist deleted in ED-MB-0041 Tier-0.1]
 TICKS_PER_PHASE = 6  # [CALIBRATED-DEBT: engine tick-resolution granularity — magnitude fitted to engine behaviour, no external source; was tagged `canonical: sim_verification_ledger.json`, the bare-integer self-whitelist deleted in ED-MB-0041 Tier-0.1]
 BLOCK_SIZE = 100  # [canonical: designs/provincial/mass_battle_v30.md §A.3 — Company scale]
 CASUALTY_SCALE = DEFAULT.CASUALTY_SCALE  # D-B: per-tick lethality. Default 4 = even units take ~3 turns to resolve (playable). TUNING.
 STAMINA_MAX = 100
 # [ED-MB-0031, Jordan 2026-07-23: "routs would occur as early as 15% losses with 30% the upper hand."]
-# STOCHASTIC ROUT BREAKPOINT: the canonical §A.4 casualty→morale steps don't even fire until 50% losses,
-# so units grind to ~58% casualties before breaking — far past the historical break point. This models the
-# du Picq will-to-fight collapse directly: each subunit draws its OWN break-point (fraction of casualties at
-# at which the will to fight snaps) in the [ROUT_ONSET, ROUT_CAP] band, SKEWED by its resilience (discipline + starting
-# morale) — a steady, disciplined body holds toward 30%, a shaken/loose one breaks toward 15%. When its
-# casualty fraction crosses that break-point it routs. Fractional throughout (a random draw + a fractional
-# band + fractional loss fraction), reproducible under the seeded RNG. It moves the byte-exact goldens when on
-# — it is NOT inert like the other MB_ flags; the draw is only consumed when on.
-# [ED-MB-0041, 2026-07-25] ON by default: this implements the du Picq 15-30% break band (ED-MB-0031); OFF,
-# units grind to ~58% casualties before breaking. A win-share gauge cannot tell a double envelopment from two
-# lines colliding, so the casualty scoreboard (loser casualties against the 15-30 band, winner against the 15
-# cap) is the instrument for this flag. Reversible in one step (MB_STOCHASTIC_ROUT=0).
-MB_STOCHASTIC_ROUT = DEFAULT.MB_STOCHASTIC_ROUT
+# The band a break-point is drawn in, a fraction of men felled, skewed by Discipline: each cell draws its own (`Unit.check_cell_breaks`), and so do each column and the unit
+# (`core/state.py::_break_of_losses`; ED-MB-0186).
 ROUT_ONSET_FRAC = 0.15  # [canonical: Jordan historical research 2026-07-23 — routs occur as early as 15% losses] casualty fraction where morale-break risk begins
 ROUT_CAP_FRAC   = 0.30  # [canonical: Jordan historical research 2026-07-23 — 30% the upper bound] casualty fraction by which a break is near-certain
 MORALE_PHASE_CAP = 3  # [CALIBRATED-DEBT: per-phase morale-loss bound — magnitude fitted to engine behaviour, no external source; was tagged `canonical: sim_verification_ledger.json`, the bare-integer self-whitelist deleted in ED-MB-0041 Tier-0.1]
@@ -312,9 +275,8 @@ OCTAGON_LOCAL_REACH = DEFAULT.OCTAGON_LOCAL_REACH
 #      the Feigned Retreat as a feint"). Success -> feint has no effect (pursuit proceeds normally).
 #      Failure (or no roll) -> the pursuer is deceived and (2) makes a Discipline check Ob 1
 #      (PP-256: "Pursuing-side Discipline check = Ob 1; hold P~87% at Disc4, ~40% at Disc1").
-#  Failing (2) -> the pursuer is OVEREXTENDED: it re-engages next turn at a bounded pool penalty
-#  (the feigning unit turns and re-engages the disorganised pursuer with advantage). GATED OFF by
-#  default so the multi-unit RNG stream is unchanged unless explicitly enabled (flip needs_jordan).
+#  Failing (2) -> the pursuer is OVEREXTENDED: it fights at a bounded penalty
+#  (the feigning unit turns and re-engages the disorganised pursuer with advantage).
 MB_FEIGNED_RETREAT = DEFAULT.MB_FEIGNED_RETREAT
 FEIGNED_RECOGNIZE_OB = DEFAULT.FEIGNED_RECOGNIZE_OB  # [canonical: mass_battle_v30.md §A.12 Clarification — Command Ob 2 to recognise the feint]
 FEIGNED_RETREAT_OB = DEFAULT.FEIGNED_RETREAT_OB      # [canonical: PP-256 / mass_combat.md §PP-256 — pursuing-side Discipline check Ob 1]
@@ -385,14 +347,6 @@ MORALE_SIBLING_PULL = 0.15   # [DG-4, ED-MB-0002, 2026-07-04 Jordan ruling: "[Un
 # (orchestration.py) it is a bottom-up complement to, not a replacement for. No existing primitive to
 # derive the exact magnitude from; the mechanic itself is Jordan-ruled, the constant is not.
 PER_CELL = DEFAULT.PER_CELL   # per-column density/depth/fatigue/charge layer. [movement/pathing audit gate 4, ED-MB-0001, Jordan-ratified 2026-07-02: "yes, all options/modules must be turned on."] DEFAULT FLIPPED 0 -> 1, same ED-1089 precedent as FIELD_MOVEMENT/MB_NODE_COHESION: unlocks charge shock, brace recoil, cavalry speed, fatigue, and the ED-1091/ED-1095 gates in the default/visualized configuration; grid oracle = explicit '0' pin (bat.py/test_mass_battle_byte_exact.py already pin both PER_CELL=0 and PER_CELL=1 explicitly per mode, not via ambient default, so no CI-pin gap here)
-# [ED-MB-0059, Jordan directive 2026-07-29] CELL BOUNDARY EXCLUSION, same side.
-# "we are using a field system so there shouldn't even be any assignment issues so long as cell
-# boundaries are respected." resolve_toi_and_commit's own docstring already states the invariant --
-# "two unit squares that must never interpenetrate" -- and applies it to same-side pairs as well as
-# CROSS-SIDE pairs (cells of two units on the SAME side would otherwise walk through each other). Reuses
-# the swept-SAT solve; no new magnitude, no RNG. Default ON per the directive: this is a built model being
-# switched on, not a new one being introduced.
-MB_CELL_EXCLUSION = DEFAULT.MB_CELL_EXCLUSION
 MB_NODE_COHESION = DEFAULT.MB_NODE_COHESION   # step 2: node-relational cohesion (cells=nodes at live positions, held by relational offsets). [ED-1089, Jordan-ratified 2026-07-02] DEFAULT FLIPPED 0 -> 1 together with FIELD_MOVEMENT (units.py) — the field toggle requires the node float path (run_battle asserts FIELD_MOVEMENT => MB_NODE_COHESION); grid oracle = both pinned '0'
 MB_STAMINA_DRAIN   = 12     # front-column stamina lost per clash it fights  # [CALIBRATED-DEBT: per-column fatigue chain (ED-1017) — magnitude fitted to engine behaviour, no external source; was tagged `canonical: sim_verification_ledger.json`, the bare-integer self-whitelist deleted in ED-MB-0041 Tier-0.1]
 MB_STAMINA_REST    = 5      # a non-engaged (reserve-fed) column recovers this per tick  # [CALIBRATED-DEBT: per-column fatigue chain (ED-1017) — magnitude fitted to engine behaviour, no external source; was tagged `canonical: sim_verification_ledger.json`, the bare-integer self-whitelist deleted in ED-MB-0041 Tier-0.1]
@@ -544,6 +498,8 @@ ORDER_OBEY = {
     'signal_reach': BATTLEFIELD_SIZE,   # [B19.23] the field, derived: was the literal 51
 }
 
+
+MORALE_START_BASE = 5  # [canonical: inherited default — the pre-port adapter's flat morale-start, carried by _faction_to_unit until d.1 and by _weighted_unit since]
 
 #: [B19.54] The stand block (`references/troops.yaml: stand`, read by `troop_types.table.stand`): `arm` `off` is the band-only reading (a body breaks
 #: by its casualty band alone, and a commander's fall routs every unit), `on` adds `orchestration.stand_draw`; `obstacle` is the draw's terms. A dict,

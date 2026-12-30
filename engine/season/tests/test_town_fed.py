@@ -79,6 +79,7 @@ def test_a_town_attacked_is_cut_off_beside_full_farms_and_says_so(monkeypatch):
         w.log.append(e)
     assert "field.lost" in {e.kind for e in w.log}
     assert world_q._beyond_towns(w)[FIELD] is None and world_q._beyond_towns(w)[home]
+    assert (world_q.CUT_FIELD, ground, None) in world_q.cut_off_by(w, FIELD), "the field that shut the town is not named"
     for kind in world_q.demanded(w, FIELD):
         w.rungs[FIELD].stores[kind] = 0
     w.tick += 1
@@ -91,6 +92,7 @@ def test_a_town_attacked_is_cut_off_beside_full_farms_and_says_so(monkeypatch):
     assert all(o.subject == FIELD for e in w.log for o in e.observed if str(o.predicate).startswith("shortfall:") and e.kind == "body.changed"), "short at a store that is full"
     assert f"hunger: {FIELD} (cut off by war)" in [x.name for x in report(w).of("strife")], "the report of the realm's troubles does not say why"
     assert world_q._beyond_towns(w)[FIELD], "the fighting is over and the roads are still shut"
+    assert not world_q.cut_off_by(w, FIELD)
 
 
 def test_no_food_reaches_a_town_from_land_its_holder_is_at_war_with():
@@ -103,11 +105,14 @@ def test_no_food_reaches_a_town_from_land_its_holder_is_at_war_with():
         return {r for t in held[by] for r in reach[t] or ()} & held[of]
     assert any("r_valoria" in world_q._beyond_towns(w)[t] for t in held[FOE])
     assert reached(OWN, FOE) and reached(FOE, OWN), "the control: at peace each land's surplus reaches the other's towns"
+    assert not [t for t in held[OWN] | held[FOE] if world_q.cut_off_by(w, t)]
     _crown_war(w, d)
     assert world_q.at_war(w, OWN, FOE)
     assert not reached(OWN, FOE) and not reached(FOE, OWN)
     assert not any("r_valoria" in (world_q._beyond_towns(w)[t] or ()) for t in held[FOE]), "a town fed from its enemy's treasury"
     assert reached(OWN, "fac_varfell") and reached(FOE, "fac_varfell"), "a land at peace with both feeds both"
+    cuts = {c for t in held[FOE] for c in world_q.cut_off_by(w, t)}
+    assert (world_q.CUT_ENEMY, "r_valoria", OWN) in cuts and {(c.how, c.who) for c in cuts} == {(world_q.CUT_ENEMY, OWN)}, cuts
 
 
 def test_a_declaration_shuts_no_town_and_an_army_that_marches_in_does(monkeypatch):
@@ -119,7 +124,7 @@ def test_a_declaration_shuts_no_town_and_an_army_that_marches_in_does(monkeypatc
     for e in _fold_one(w, _march_act(MARCHER, FIELD, MARCHER_SEAT)):
         w.log.append(e)
     w.tick += 5                                                                  # long after the field: the army still holds the town
-    assert world_q._beyond_towns(w)[FIELD] is None
+    assert world_q._beyond_towns(w)[FIELD] is None and world_q.cut_off_by(w, FIELD) == ((world_q.CUT_OCCUPIER, FIELD, OWN),)
 
 
 def test_a_crowd_past_its_food_goes_hungry_and_loses_people_until_it_is_fed():

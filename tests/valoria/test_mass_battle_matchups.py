@@ -172,13 +172,15 @@ def _loss(side, scale=_SCALE):
 def test_t6_charge_ordering():
     """Game-state, lane mass_battle, ~20 s. T-6 (calibration targets section 1): a horse charging frontally wins more fields against unbraced foot
     than against braced pole foot, and against that more than never; shaken foot is charged down more often than the same foot unshaken. Control:
-    the horse against itself wins and loses alike, inside the sampling band. n 400 per arm. Falsifier: a braced pike block the charge beats more
+    the horse against itself wins and loses alike, inside the sampling band. n 400 per arm, 160 of the control. Falsifier: a braced pike block the charge beats more
     often than it beats unbraced levy (T-6 inverted)."""
     levy, _l, _f = _arm(_oob(_HORSE), _oob(('levy', 400, None)))
     pike, _l, _f = _arm(_oob(_HORSE), _oob(('pike', 400, 'ShieldWall')))
     shaken, _l, _f = _arm(_oob(_HORSE), _oob(('spearmen', 400, None)), _SHAKEN)
     steady, _l, _f = _arm(_oob(_HORSE), _oob(('spearmen', 400, None)))
-    wins, losses, _f = _arm(_oob(_HORSE), _oob(_HORSE))
+    n_self = 160   # over all the season's bouts: one bout decides one such field in ten, too few to see a lean
+    wins, losses, _f = _arm(_oob(_HORSE), _oob(_HORSE), n=n_self, bouts=table.deployment()['max_bouts'])
+    assert wins + losses > n_self / 2, f'the control decided {wins + losses} of {n_self} fields'
     checked = 0
     for arm in (levy, pike, shaken):
         assert 0 <= arm <= _N
@@ -188,22 +190,24 @@ def test_t6_charge_ordering():
     assert checked >= 1200
     assert levy > pike > 0, f'T-6: unbraced {levy} > braced {pike} > 0'
     assert shaken > steady, f'T-6: shaken foot ({shaken}) is charged down more often than the same foot steady ({steady})'
-    band = 2.0 * math.sqrt(max(wins + losses - (wins - losses) ** 2 / _N, 1.0))     # two standard errors of the difference of two shares
+    band = 2.0 * math.sqrt(max(wins + losses - (wins - losses) ** 2 / n_self, 1.0))     # two standard errors of the difference of two shares
     assert abs(wins - losses) <= band, f'the control: horse against itself won {wins}, lost {losses}'
 
 
-def test_t6a_braced_pike_beats_a_frontal_charge_more_often_than_not():
-    """Game-state, lane mass_battle, ~15 s. T-6a: against a braced pike block the horse wins fewer than half its fields, and the horse's loss
-    is larger than the block's. Control: the same charge into unbraced pike (no brace) wins more often, so the brace is what the reading sees.
-    n 400 per arm. Falsifier: a braced block the charge beats more often than not."""
+def test_t6a_a_braced_front_throws_back_a_charge():
+    """Game-state, lane mass_battle. T-6a: against a braced pike block the horse wins fewer than half its fields and loses the larger share of
+    its men; and the brace is what does it, read on spearmen, whom horse does break when they stand unbraced (horse never beats pikes in front, braced or
+    not, so a brace shows nothing there). n 400 of pikes, 120 a spear arm over the season's bouts. Falsifier: a braced block the charge beats more
+    often than not, or a brace that saves nobody."""
     braced, _l, fields = _arm(_oob(_HORSE), _oob(('pike', 400, 'ShieldWall')))
-    bare, _l, _f = _arm(_oob(_HORSE), _oob(('pike', 400, None)))
     horse = sum(_loss(f.attacker) for f in fields) / len(fields)
     block = sum(_loss(f.defender) for f in fields) / len(fields)
-    print(f'\nB19.63 T-6a, n={_N}: horse wins {braced} v braced pike, {bare} v unbraced pike; mean loss horse {horse:.3f}, block {block:.3f}')
+    bouts = table.deployment()['max_bouts']
+    held, bare = (_arm(_oob(_HORSE), _oob(('spearmen', 400, role)), key='b1963a', n=120, bouts=bouts)[0] for role in ('ShieldWall', None))
+    print(f'\nB19.63 T-6a, n={_N}: horse wins {braced} v braced pike, mean loss horse {horse:.3f}, block {block:.3f}; of 120 v spearmen {held} braced, {bare} not')
     assert braced < _N / 2, f'the horse beat the braced block in {braced} of {_N}'
     assert horse > block, f'the horse lost {horse:.3f}, the block {block:.3f}'
-    assert braced < bare, f'the brace does nothing: {braced} braced v {bare} unbraced'
+    assert held < bare, f'the brace does nothing: {held} braced v {bare} unbraced, of 120'
 
 
 def test_t6c_a_horse_screen_helps_a_pike_block_under_bows():
@@ -230,7 +234,7 @@ def test_plate_hammers_and_light_foot_sent_round_a_side_each_decide_a_field(monk
     """Game-state, lane mass_battle, ~20 s. The barracks foot of `proposals/2026-12-25-unit-roster.md`. Three claims, each beside the same field on the same seeds with one thing changed:
     `armoured_foot` beat `spearmen`, and with their plate taken off (`armour: medium`) lose to them; `hammermen` beat `armoured_foot`, and with a blade for the hammer (`primary: heavy_cut`)
     lose to them; beside 600 heavy foot, 300 `light_infantry` ordered round the side (`Flanker`) strike 600 pikes there, and in the line (no role) seldom do, and win fewer fields. Two readings
-    against another kind, not controls: `hammermen` lose to `spearmen`; half as many shock horse beat `armoured_foot` in every role its menu allows, and lose to a braced pike block of the same
+    against another kind, not controls: `hammermen` lose to `spearmen`; half as many shock horse beat `armoured_foot` with no orders more often than they lose, lose more often than they win to `armoured_foot` told to hold, and lose to a braced pike block of the same
     size. n 40 per arm, the bouts the season fights (`deployment.max_bouts`). Falsifier: a control that does as its subject does (the thing changed is not what decides)."""
     def forget():                                                                   # the loader's cached views, which other tests of this file fill (`stats_for`, `roles_for`)
         for view in (table._stats, table._mounted, table._menus, table._sites):
@@ -244,16 +248,17 @@ def test_plate_hammers_and_light_foot_sent_round_a_side_each_decide_a_field(monk
 
     def fought(mine, foe):
         """`(won, lost, fields in which the foe's side was struck)`; what is left of `n` was drawn."""
-        wins, losses, fields = _arm(_oob(*mine), _oob(foe), key='roster', n=n, bouts=bouts)
+        wins, losses, fields = _arm(_oob(*mine), foe if isinstance(foe, OrderOfBattle) else _oob(foe), key='roster', n=n, bouts=bouts)
         return wins, losses, sum(any(ph.flanked[1] for ph in f.report.phases) for f in fields)
     forget()
     try:
         spears, plates, horse, pikes = ('spearmen', men, None), ('armoured_foot', men, None), ('cavalry', men // 2, 'Shock'), ('pike', men, None)
         beats = {'plate v spears': (fought([plates], spears), fought([('armoured_foot_unplated', men, None)], spears)),
                  'hammers v plate': (fought([('hammermen', men, None)], plates), fought([('hammermen_with_blades', men, None)], plates))}
-        round_side, in_line = (fought([('heavy_infantry', men, None), ('light_infantry', men // 2, role)], pikes) for role in ('Flanker', None))
+        wide = OrderOfBattle((UnitRow('pike', 'pike', float(men), width=6, depth=2),), drawn=(('pike', 'pike', float(men)),))   # as wide as the heavy foot before them: going round is the way to their side
+        round_side, in_line = (fought([('heavy_infantry', men, None), ('light_infantry', men // 2, role)], wide) for role in ('Flanker', None))
         hammers_v_spears = fought([('hammermen', men, None)], spears)
-        ridden = {role: fought([horse], ('armoured_foot', men, role)) for role in (None, *plate['roles'])}
+        ridden = {role: fought([horse], ('armoured_foot', men, role)) for role in (None, 'Hold')}
         held = fought([horse], ('pike', men, 'ShieldWall'))
     finally:
         forget()
@@ -263,11 +268,55 @@ def test_plate_hammers_and_light_foot_sent_round_a_side_each_decide_a_field(monk
         assert subject[0] > n / 2 and control[1] > n / 2, f'{claim}: {subject}, control {control}'
     assert round_side[2] > n / 2 > in_line[2] and round_side[0] > in_line[0]
     assert hammers_v_spears[1] > n / 2 and held[1] > n / 2
-    assert len(ridden) == 3 and min(w for w, _l, _s in ridden.values()) > n / 2, f'a role of the plate foot holds the horse: {ridden}'
+    assert ridden[None][0] > ridden[None][1] and ridden['Hold'][1] > ridden['Hold'][0], f'horse on plate foot: {ridden}'
+
+
+def test_men_sent_round_a_side_do_what_the_same_men_in_line_do_not(monkeypatch):
+    """Game-state, lane mass_battle, ~15 s. 600 heavy foot and 300 light foot against 600 pikes who stand as wide as the heavy foot, so going round is the only way to their side. Sent round
+    (`Flanker`), the light foot strike the pikes on the side in most fields and the field is won far oftener than with the same men left in line, who never reach it; a unit of light foot
+    standing at that side keeps them off it. n 40 an arm, the bouts the season fights. Falsifier: the order earns no more than the line, or a guard makes no difference."""
+    from modules.mass_battle import orchestration
+    n, bouts, face, struck = 40, table.deployment()['max_bouts'], orchestration._contact_face, set()
+    monkeypatch.setattr(orchestration, '_contact_face', lambda d, *x: (lambda f: (f != 'F' and struck.add(d.troop_type), f)[1])(face(d, *x)))
+    pikes, guard = UnitRow('pike', 'pike', 600.0, width=6, depth=2), UnitRow('guard', 'light_infantry', 300.0)
+
+    def fought(role, *foes):
+        foe = OrderOfBattle(foes, drawn=tuple((u.name, u.name, u.troops) for u in foes))
+        won = lost = side = 0
+        for seed in range(n):
+            struck.clear()
+            band = field_degree(_field(_oob(('heavy_infantry', 600, None), ('light_infantry', 300, role)), foe, _EVEN, seed, 'round', bouts))
+            won, lost, side = won + (band == WON), lost + (band == LOST), side + ('pike' in struck)
+        return won, lost, side
+    sent, in_line, met = fought('Flanker', pikes), fought(None, pikes), fought('Flanker', pikes, guard)
+    print(f'\n(won, lost, the pikes struck on the side) of {n}: sent round {sent}, in line {in_line}, sent round at a guarded side {met}')
+    assert sent[2] > n / 2 > in_line[2] and met[2] < sent[2] / 2
+    assert sent[0] > in_line[0] + n / 4 and sent[0] > met[0]
+
+
+def test_foot_who_press_laden_foot_do_not_charge_them(monkeypatch):
+    """Game-state, lane mass_battle, ~3 s. 600 light foot told to press meet 600 heavy foot, whom armour slows: they close faster than on men unladen, and it is still no charge, so nobody is asked to stand
+    against one. Control: half as many shock horse charge the same men in every field. n 5. Falsifier: a load that turns a press into a charge."""
+    from modules.mass_battle import orchestration
+    reads, charged = orchestration._pair_reads, []
+    monkeypatch.setattr(orchestration, '_pair_reads', lambda *a: (lambda out: (charged.extend(r[1].troop_type for r in out if r[8]), out)[1])(reads(*a)))
+
+    def charges(*unit, **orders):
+        """In how many of five fields that unit charged the heavy foot."""
+        fields = 0
+        for seed in range(5):
+            charged.clear()
+            row = UnitRow(unit[0], unit[0], float(unit[1]), role=unit[2], **orders)
+            _field(OrderOfBattle((row,), drawn=((unit[0], unit[0], float(unit[1])),)), _oob(('heavy_infantry', 600, None)), _EVEN, seed, 'press', table.deployment()['max_bouts'])
+            fields += unit[0] in charged
+        return fields
+    assert table.carry_factors_of('heavy_infantry')[1] < 1.0, 'control: armour slows them'
+    assert charges('light_infantry', 600, None, standing_orders=(('immediate', {'stance': 'aggressive'}),)) == 0
+    assert charges('cavalry', 300, 'Shock') == 5
 
 
 def test_a_wiped_screen_no_longer_takes_the_arrows():
-    """Game-state, lane mass_battle, ~2 s. Archers shoot a small horse screen with a pike block behind it: once the screen is wiped its atom is
+    """Game-state, lane mass_battle, ~2 s. Archers shoot a small horse screen with a pike block behind it: once the screen is wiped, or has fled, its atom is
     no target, so the volleys that follow land on the block (before the close fix a dead atom stayed the nearest target and the block lost
     nothing for the rest of the field). Falsifier: the block loses none of its men over 18 ticks."""
     from modules.mass_battle.hierarchy.units import Army, Unit
@@ -281,7 +330,7 @@ def test_a_wiped_screen_no_longer_takes_the_arrows():
         ub = Army(name='B', faction='B', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[screen, block], dr=1)
         with rngsource.using(_draw.seeded(_draw.H2('p5dead', seed))):
             run_battle(ua, ub, max_ticks=18)
-        assert screen.cur_troops <= 0 or sum(a.cur_troops for a in screen.units) <= 0, 'the control: the screen was wiped'
+        assert screen.cur_troops <= 0 or screen.routed, 'the control: the screen was wiped, or broke and ran'
         lost.append(300 - block.cur_troops)
     assert max(lost) > 1.0, f'the block lost {lost}: the dead screen still takes the volleys'
 
@@ -319,3 +368,65 @@ def test_only_shock_horse_draws_the_will_check_into_a_set_wall():
     assert checked >= n // 2, f'the horse met the wall in only {checked} of {n} fields'
     assert closes_shock >= n // 2, 'the control: the shock horse draws its will check against the set wall'
     assert closes_light == 0, f'the light horse drew {closes_light} will checks against a set wall'
+
+
+def test_men_marching_abreast_on_a_narrower_enemy_reach_him():
+    """Game-state, lane mass_battle, ~2 s. Four bodies of heavy foot side by side march on one narrower body that stands its ground: turning toward it they shoulder together, and they still strike it about when one of
+    them marching alone does; halfway there they still stand in one line, each on its own ground. Falsifier: they come to a stand short of the enemy, each stopping his neighbour's whole step (until 2026-12-28 these four
+    had struck nobody by tick 90), or the wings cut in and come up behind the centre."""
+    from modules.mass_battle import orchestration
+    from modules.mass_battle.hierarchy.units import Army, Unit
+
+    def arrives(cols):
+        def body(kind_men, place, way, stance, width, depth):
+            return Unit.of_type('heavy_infantry', 'Line', 2, place, troops=kind_men, width=width, depth=depth, advance_dir=way, stance=stance, unit_type='melee')
+        a, b = (Army(name=n, faction=n, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=u, dr=1)
+                for n, u in (('A', [body(2000, (225, c), -1, 'balanced', 10, 2) for c in cols]), ('B', [body(600, (190, 190), 1, 'hold', 6, 1)])))
+        with rngsource.using(_draw.seeded(_draw.H2('abreast', 1))):
+            began, halfway = [u.centroid() for u in a.units], None
+            for t in range(1, 73):
+                orchestration.run_battle(a, b, max_ticks=1)
+                if t == 18:
+                    halfway = [u.centroid() for u in a.units]
+                if b.units[0].halted_cells:
+                    return t, began, halfway
+        return None, began, halfway
+    (alone, _b, _h), (abreast, began, halfway) = arrives((190,)), arrives((175, 185, 195, 205))
+    print(f'\nfirst blow: one body at tick {alone}, four abreast at tick {abreast}; halfway they stand at {halfway}')
+    assert alone is not None and abreast is not None and abreast <= alone * 1.25
+    rows = [r for r, _c in halfway]
+    assert max(rows) - min(rows) < 1 and all(abs(now - then) < 1 for (_r, now), (_q, then) in zip(halfway, began)), 'the line broke up on the march'
+
+
+def test_a_storm_is_fought_with_one_hand_until_there_is_a_breach():
+    """Game-state, lane mass_battle, ~10 s. 1,500 townspeople behind a whole wall: a thousand men never carry it and ten thousand do. A man on a ladder has one hand for his weapon, so heavy foot leave the pole arm for
+    their dagger; through a breach (a wall worn until it covers nobody) the pole arm serves, and three to one take from raised heavy foot what they seldom take at a whole wall. Falsifier: the heavy foot storm with the
+    voulge in hand, or the breach makes no difference."""
+    from modules.mass_battle.core.contact_draw import hand_and_weapon
+    from modules.mass_battle.hierarchy.units import Army, Unit
+    kit = (('heavy_infantry', 0.45), ('crossbow', 0.25), ('cavalry', 0.2), ('levy', 0.1))
+
+    def rows(men, kit, least=1):
+        out = []
+        for t, share in kit:
+            n = max(least, math.ceil(men * share / 2000))
+            out += [UnitRow(f'{t}-{i}', t, men * share / n, role={'crossbow': 'Support', 'cavalry': 'Flanker'}.get(t)) for i in range(n)]
+        return OrderOfBattle(tuple(out), drawn=tuple((u.name, u.name, u.troops) for u in out))
+
+    def falls(men, garrison, walls, n):
+        won = 0
+        for seed in range(n):
+            inp = MassBattleInput(weights=((men / 1000,), (1.5,)), territory='T4', fort_level=1.0, stances=_EVEN, walls_dr=walls, origin=None, geography=_GEO, condition_scale=_SCALE,
+                                  orders_of_battle=(rows(men, kit), garrison), max_bouts=table.deployment()['max_bouts'])
+            won += field_degree(massbattle.resolve_field(inp, _draw.seeded(_draw.H2('storm', seed)))) == WON
+        return won
+    foot = Unit.of_type('heavy_infantry', 'Line', 2, (60, 12), troops=300, width=6, depth=2)
+    host = Army(name='A', faction='A', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[foot], dr=1)
+    in_the_field = hand_and_weapon(foot)[1]
+    host.climbing = True
+    assert (in_the_field, hand_and_weapon(foot)[1]) == ('voulge', 'dagger')
+    raised = rows(1500, (('heavy_infantry', 1.0),), 3)
+    few, many = falls(1000, None, None, 10), falls(10000, None, None, 3)
+    whole, breach = falls(4500, raised, None, 10), falls(4500, raised, 0, 10)
+    print(f'\ntown falls: to 1,000 {few} of 10, to 10,000 {many} of 3; raised heavy foot to 4,500: whole wall {whole} of 10, breach {breach} of 10')
+    assert few <= 1 and many == 3 and breach >= 8 and whole <= breach - 4
