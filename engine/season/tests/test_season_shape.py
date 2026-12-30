@@ -10192,7 +10192,7 @@ def test_the_populated_world_is_not_everybody_in_one_room():
         g = _goals_data.goal(t.object)
         for ref in goal_referents(w, w.persons[t.subject], oughts[t.object]):
             asked += 1
-            if ref not in w.persons and not (g is not None and g.object["kind"] == "rung" and ref in w.rungs):
+            if ref not in w.persons and not ((g is not None and g.object["kind"] == "rung" or t.object.startswith("prop_")) and ref in w.rungs):      # v19 WANTS: a person's own want may be about a place
                 bad.append((t.object, ref))
     assert asked >= n_cast and not bad, (
         f"{len(bad)} question referent(s) are neither a person nor a rung goal's rung: {bad[:4]}. Q4 emits "
