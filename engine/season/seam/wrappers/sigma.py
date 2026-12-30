@@ -2782,9 +2782,9 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
             _refuse("no_seat", f"{row['id']}: no seat of authority {row['authority']} at {venue}")
         if len(seats) < need:
             _refuse("short_bench", f"{row['id']}: {len(seats)} seat(s) offered for a quorum of {need}")
-    if ruling in seats:      # the one whose ruling this is presides
+    if ruling is not None:      # the one whose ruling this is sits and presides, whoever else the bench offers
         seats = [ruling, *(x for x in seats if x != ruling)]
-    seated = seats if close == "declared" else seats[:1] if close == "bench" else []
+    seated = seats if close == "declared" else seats[:1] if close == "bench" else [] if ruling is None else [ruling]
     # the room: who is a side and who decides are two cells; one person may hold both
     cells: dict = {}
 

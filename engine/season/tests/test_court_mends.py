@@ -79,3 +79,11 @@ def test_nobody_is_spoken_to_at_a_court_from_another_town():
     w.docket[0][world_q.DOCKET_VENUE] = "S"
     with pytest.raises(ValueError, match=r"refused\[absent\]"):
         say()
+
+
+def test_whoever_rules_is_always_in_the_room(monkeypatch):
+    """Where the bench offers another judge first, or not the determiner at all, the determiner still sits and presides."""
+    w, _ = _charged(BRINGER)
+    monkeypatch.setattr(sigma, "_bench_of", lambda *a, **k: ["p_other"])
+    seats = _seats(w)
+    assert seats[DUKE] == (None, True), seats
