@@ -669,7 +669,7 @@ DEFAULT_FIXTURES = Fixtures(
     # WANTS: WHAT A PERSON'S OWN WANT IS WORTH to an act toward whom or what it is about, on the occasion ladder (`decision/choose.py::want_term`): above the
     # call of office, below a wrong just done to them. No document gives the number. Swept 0 (control) / 1.5 (SHIPPED) / 4.5.
     # [ASSUMPTION; Jordan to correct: the card `### WANTS` gives the order alone]
-    want_steps=1.5,                   # `H-2421`
+    want_steps=1.5,                   # [CALIBRATED-DEBT: `H-2421`, swept above; an assumption for Jordan to correct]
     # ⚠ `W8` / `H-11`. #353 §10.4 makes `MatterKind` open and V2 gives the draw's SHAPE -- *from
     # the containing rung's stores, scaled by weight* -- and no weights. Registry row, not literal.
     subsistence_weight=SUBSISTENCE_WEIGHTS,

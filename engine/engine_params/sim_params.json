@@ -3981,7 +3981,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-2421`",
+      "note": "[CALIBRATED-DEBT: `H-2421`, swept above; an assumption for Jordan to correct]",
       "citation": null,
       "citation_grade": null
     },
