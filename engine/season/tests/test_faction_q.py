@@ -31,6 +31,7 @@ What each block proves, and the control that stops it passing vacuously:
 """
 from engine.season.boot.realm import build_realm
 from engine.season.loop.driver import SeasonDriver, mint_token
+from engine.season.data.geography import area_of
 from engine.season.data.matrix import WriteClass
 from engine.season.queries import faction_q, world_q
 from engine.season.state.carriers import Act, Tenure
@@ -293,7 +294,7 @@ def test_faction_weight_at_unit_territory_weights_is_the_unweighted_sum(monkeypa
     lives = world_q.residence_of(w)
     crown = world_q.members(w, "fac_valorsmark")
     terr = world_q.enclosing_territory(w, lives[crown[0]])
-    tid = rosters.territory_id_of(terr)
+    tid = area_of(terr)
     here = [m for m in crown if world_q.enclosing_territory(w, lives.get(m)) == terr]
     assert here, "the planted territory holds a member by construction"
     before = faction_q.weight(w, "fac_valorsmark")
