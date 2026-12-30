@@ -39,7 +39,7 @@ from ..seam.wrappers.mass_battle import provision_input
 from ..state.carriers import Event, Record, Tenure, is_clock_stage, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, Change, Token, death_subjects, seat_faction
 from ..state.ids import H, ROOT, draw_factory
-from .money import money
+from .money import PER_MILLE, money
 from ..trace_log import TRACE
 from engine.substrate import composition
 
@@ -126,10 +126,6 @@ def _need(w: "World", rid: str, kind: str) -> int:
     if units:
         need += units * dict(provision_input(w, units, rid, (), standing=True).ration).get(kind, 0)
     return need
-
-
-# [JUSTIFIED: engine/season/hole_register.yaml H-553 -- a unit, not a game value: the denominator of "per-mille", in which `rosters.yaml: store_spoil` states its rates]
-PER_MILLE = 1000
 
 
 def _spoilage() -> dict:

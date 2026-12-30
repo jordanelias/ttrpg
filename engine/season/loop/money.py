@@ -15,6 +15,8 @@ from ..queries import world_q
 from ..state.carriers import Event
 from ..state.ids import H, ROOT
 
+# [JUSTIFIED: engine/season/hole_register.yaml H-553 -- a unit, not a game value: the denominator of "per-mille", in which rates such as `rosters.yaml: store_spoil` and this module's shares are stated]
+PER_MILLE = 1000
 COIN = "coin"
 #: A kind of its own, not `stores.changed`: hunger's causes are read off that kind's last write at a place, and coin fed nobody.
 PURSE_CHANGED = "purse.changed"
@@ -82,7 +84,7 @@ def earnings(w, sub) -> tuple:
             for rung, units in parts:
                 if rung in w.rungs and world_q.settlement_at(w, rung) != town:
                     walked[town, rung] = walked.get((town, rung), 0) + units
-    return {town: units * per // 1000 for town, units in ate.items()}, walked
+    return {town: units * per // PER_MILLE for town, units in ate.items()}, walked
 
 
 def opening_purses(w) -> None:
@@ -116,10 +118,10 @@ def money(w, token, sub) -> list:
     for town in sorted(earned):
         coin = earned[town]
         share = world_q.creed_shares(w, town).get(creed, 0) if chapter else 0
-        tithe = int(coin * share * w.fixtures.get("tithe_per_mille")) // 1000
+        tithe = int(coin * share * w.fixtures.get("tithe_per_mille")) // PER_MILLE
         house = world_q.holder_faction_of(w, town)
         lord = _purse_rung(w, houses, house) if house else None
-        rent = (coin - tithe) * lord_share(w, town) // 1000 if lord else 0
+        rent = (coin - tithe) * lord_share(w, town) // PER_MILLE if lord else 0
         if tithe:
             pay(chapter, tithe)
         if rent:
