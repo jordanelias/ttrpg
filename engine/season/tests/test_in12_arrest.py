@@ -52,6 +52,7 @@ from unittest import mock
 import yaml
 
 from ..data import verbs as VERBS
+from ..data.days import NO
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import RESTRAINT_KINDS
@@ -94,6 +95,7 @@ def _world(**fx):
         w.persons[DUKE].ledger.append(Claim(f"c_knows_{who}", DUKE, who, "exists:Person", 1, 0,
                                             "firsthand", 100, "own"))
     d = SeasonDriver(w)
+    d._answer = lambda person, view, act: NO      # v19 ARREST: the wanted is asked; here they resist, so the contest is what these read
     d.matter(mint_token(w, WriteClass.MATTER), [])
     return w, d
 

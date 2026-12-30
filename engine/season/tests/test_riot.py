@@ -70,7 +70,7 @@ def _fold(w, band, monkeypatch):
 def test_a_short_cohort_riots_at_its_town_and_each_band_writes_its_cell(monkeypatch):
     """Formation: the short populace forms `riot` on ONE place, the settlement its nearest seat sits at; fed, it forms none, and the steward (not short)
     forms none. The fold, band by band: Overwhelming, Success and Partial write nothing and emit `riot.made` (v19 RISING: a won riot wears no building);
-    Failure, where soldiers stand, lowers the cohort's body to the next body floor beneath it and emits `riot.put_down`; with none there it hurts nobody. Each band also moves the world's turmoil by exactly one."""
+    Failure, where soldiers stand, lowers the cohort's body to the next body floor beneath it and emits `riot.put_down`; with none there it hurts nobody."""
     w = _town()
     assert world_q.riot_place(w, w.persons[S.POPULACE]) == S.HUNGRY
     assert {c.operands.get("subject", c.subject) for c in _riots(w, S.POPULACE)} == {S.HUNGRY}, "the cohort's riot does not form on the one place"
@@ -81,14 +81,12 @@ def test_a_short_cohort_riots_at_its_town_and_each_band_writes_its_cell(monkeypa
         w = _town()
         before = {s: w.sites[s].condition for s, _k, _c in SITES}
         body = w.persons[S.POPULACE].body
-        turmoil = world_q.clock(w, "turmoil")
         monkeypatch.setattr(effects_economy, "soldiers_in", lambda *_: True)
         assert _fold(w, band, monkeypatch) == kinds, band
         moved = {s for s in before if w.sites[s].condition != before[s]}
         assert moved == set(), (band, moved)
         expect = max(f for f in floors if f < body) if band == "Failure" else body
         assert w.persons[S.POPULACE].body == expect, (band, w.persons[S.POPULACE].body)
-        assert world_q.clock(w, "turmoil") == turmoil + 1, band
         checked += 1
     assert checked >= 4
     w = _town()

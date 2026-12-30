@@ -27,6 +27,7 @@ from ..loop.sides import sides_of
 from ..state.carriers import Act, Office, Rung
 from ..trace_log import TRACE
 from ..state.world import World
+from ._dispatch_realm import mend_order
 from ._before_walls import before_the_walls, give_men  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
 pytestmark = pytest.mark.usefixtures("before_the_walls")
@@ -112,10 +113,10 @@ def _case_revoke_names_the_clause_it_refused_on():
 def _case_dispatch_names_no_person_the_world_holds():
     w = P.tiny_world()
     ok, rows = _rows_of(lambda: _preds._req_dispatch(
-        w, Act(id="d_ok", actor="p_high", verb="dispatch", via="off_duke", payload={"subject": "p_low"})))   # B21.21: `via` is the seat that commands him
+        w, Act(id="d_ok", actor="p_high", verb="dispatch", via="off_duke", payload=mend_order(w, "p_high", "p_low", "S"))))   # B21.21: `via` is the seat that commands him
     assert ok is True and rows == [], rows
     out, rows = _rows_of(lambda: _preds._req_dispatch(
-        w, Act(id="d_no", actor="p_high", verb="dispatch", payload={"subject": "p_nobody"})))
+        w, Act(id="d_no", actor="p_high", verb="dispatch", payload=mend_order(w, "p_high", "p_nobody", "S"))))
     assert out is False and len(rows) == 1, rows
     assert _clause(rows[0]) == "a dispatch names no person the world holds"
     assert rows[0].what.endswith("p_high to 'p_nobody'") and rows[0].detail["chose"] == "refuse"

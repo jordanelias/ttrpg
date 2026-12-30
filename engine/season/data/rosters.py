@@ -628,6 +628,7 @@ def slug(text: str) -> str:
     return "".join(c if c.isalnum() else "_" for c in str(text).lower()).strip("_")
 
 
+REALM_RUNG = "r_valoria"         # [JUSTIFIED: an id SPELLING, not a game value -- the realm's own rung]
 _SETTLEMENT_RUNG_PREFIX = "set_"  # [JUSTIFIED: an id SPELLING, not a game value -- the settlement-rung half of `territory_rung_id`'s shape above]
 
 
@@ -747,6 +748,10 @@ for _k in RECORD_KINDS:
 if FORM_KEY not in RECORD_KIND_OPTIONAL.get(FORM_KIND, ()):
     raise Unspecified(f"`record_kinds.optional.{FORM_KIND}` lacks {FORM_KEY!r}, which `_mint_dispensation` writes (B32.05)", "rosters.yaml -- record_kinds.optional",
                       needs=f"`{FORM_KIND}: [{FORM_KEY}]`", law="v12 B32.03 -- the form a writ or covenant names is written into its content")
+NAMES_VOTE_KEY = "names_vote"      # v19 PARLIAMENT: the mark that tells a paper naming a town's voter from an order about the town
+if NAMES_VOTE_KEY not in RECORD_KIND_OPTIONAL.get(FORM_KIND, ()):
+    raise Unspecified(f"`record_kinds.optional.{FORM_KIND}` lacks {NAMES_VOTE_KEY!r}", "rosters.yaml -- record_kinds.optional", needs=f"`{FORM_KIND}: [{NAMES_VOTE_KEY}]`",
+                      law="ED-IN-0612 -- a head names who votes for a town")
 # v17 NOTICE/2 (change 7): WHICH CONTENT KEY MARKS A RECORD OF A KIND AS A WARRANT (`rosters.yaml: warrant_sourced.mark`), written by `_eff_warrant` alone.
 WARRANT_MARK = dict(roster_map("warrant_sourced", "mark"))
 for _k, _m in WARRANT_MARK.items():
@@ -754,6 +759,13 @@ for _k, _m in WARRANT_MARK.items():
         raise Unspecified(f"`warrant_sourced.mark` names {_k!r}: {_m!r}, which is no `record_kinds.optional` key of that kind", "rosters.yaml -- warrant_sourced.mark",
                           needs=f"a `record_kinds.optional.{_k}` member", law="change 7 -- a mark no document can carry would make no paper a warrant")
 AMENDS_KEY = "amends"      # `record_kinds.optional`: the order an upheld complaint gives
+#: The stem a refusal for want of reach leaves its actor: the ground the person it named answers to.
+WHERE_REFUSED = "stands_at"
+#: ARREST: ALL A PRISONER IS STILL OFFERED, AND ALL THEY STILL DO OF WHAT THEY CHOSE BEFORE THE ARREST -- what is said to whoever comes, and what is settled in their own mind. No court, writ, office,
+#: work or road. [ASSUMPTION; Jordan to correct: which acts custody leaves a person]
+CUSTODY_VERBS = frozenset({"tell", "lie", "forgive", "construe", "tend"})      # `tend`: a prisoner may still dress their own hurts
+#: The journeys that refuse a prisoner themselves, in their own words (`travel.blocked`): left to do so.
+CUSTODY_REFUSED_BY_ROW = frozenset({"move", "migrate"})
 
 
 def is_warrant(kind, content) -> bool:
@@ -1041,7 +1053,7 @@ def is_event_kind(k) -> bool:
 
 _FOLD_KEY_INELIGIBLE = "ineligible"
 _FOLD_KEY_REFUSED = "refused"
-_FOLD_KEYS_APPROACH = ("approach_refused", "approach_deferred", "approach_lapsed", "motion_lapsed")      # v17 M.D3
+_FOLD_KEYS_APPROACH = ("approach_refused", "approach_deferred", "approach_lapsed", "motion_lapsed", "vote_uncast")      # v17 M.D3
 
 
 def check_fold_kinds(mapping: dict) -> dict:
@@ -1071,7 +1083,7 @@ def check_fold_kinds(mapping: dict) -> dict:
 FOLD_KINDS = check_fold_kinds(roster_map("fold_kinds", "values"))
 FOLD_INELIGIBLE = FOLD_KINDS[_FOLD_KEY_INELIGIBLE]
 FOLD_REFUSED = FOLD_KINDS[_FOLD_KEY_REFUSED]
-APPROACH_REFUSED, APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED = APPROACH_KINDS = tuple(FOLD_KINDS[k] for k in _FOLD_KEYS_APPROACH)
+APPROACH_REFUSED, APPROACH_DEFERRED, APPROACH_LAPSED, MOTION_LAPSED, VOTE_UNCAST = APPROACH_KINDS = tuple(FOLD_KINDS[k] for k in _FOLD_KEYS_APPROACH)
 
 
 def check_logged_kinds(mapping: dict) -> dict:
@@ -1106,6 +1118,15 @@ for _k in CONSENT_RUNG_KINDS:
             law="v12 B24a.01 -- a consent row names a kind of rung the world holds")
 HUNGER_BANDS = roster("hunger_bands", ordered=True)
 SEASONS_OF_YEAR = roster("seasons_of_year", ordered=True)   # ED-IN-0332: its length IS the year
+MOTION_QUORUM = roster_map("motion_quorum", "values")["voters"]      # v19 PARLIAMENT: how many people must cast a vote for a motion to carry (`loop/effects_governance.py::_eff_motion`)
+if not isinstance(MOTION_QUORUM, int) or MOTION_QUORUM < 1:
+    raise Unspecified(f"`motion_quorum.voters` is {MOTION_QUORUM!r}", "rosters.yaml -- motion_quorum", needs="a whole number of people, one or more", law="v19 PARLIAMENT -- a count nobody came to carries nothing")
+# v19 PARLIAMENT: THE ONE DAY OF THE YEAR IT SITS (`rosters.yaml: parliament_sitting`), read by `queries/world_q.py::next_sitting`. Refused at import for a season the year lacks: it would never come.
+NO_NAMED_VOTE_SEATS = frozenset(roster("no_named_vote_seats"))      # v19 PARLIAMENT (ED-IN-0612)
+PARLIAMENT_SITTING = roster_map("parliament_sitting", "values")
+if set(PARLIAMENT_SITTING) != {"season", "day"} or PARLIAMENT_SITTING["season"] not in SEASONS_OF_YEAR or not isinstance(PARLIAMENT_SITTING["day"], int) or PARLIAMENT_SITTING["day"] < 1:
+    raise Unspecified(f"`parliament_sitting` is {dict(PARLIAMENT_SITTING)}", "rosters.yaml -- parliament_sitting", needs=f"`season`, one of {list(SEASONS_OF_YEAR)}, and `day`, a day of it",
+                      law="v19 PARLIAMENT -- a day that never comes counts nothing")
 
 
 def check_season_terms(mapping: dict, seasons) -> dict:
@@ -1756,6 +1777,10 @@ OFFERED_ONCE = frozenset(roster("offered_once"))            # v19 WANTS: the ver
 CHALLENGE_WRONGS = frozenset(roster("challenge_wrongs"))     # v19 DUELS: the deeds that harm as done
 OWN_WORTH = roster_map("own_worth", "values")      # ED-IN-0606: how much a person is one's own, by what makes them so
 HARM_GRADES = roster_map("harm_grades", "values")  # ED-IN-0606: how grave a harm each kind of deed is
+GOAL_DEEDS = roster_map("goal_deeds", "rows")      # ED-IN-0606: the deeds that serve an ambition or hurt it
+AMBITION_KINDS = frozenset(k for row in GOAL_DEEDS.values() for at in ("serves", "hurts", "arms") for k in row.get(at, ()))
+REALM_HOUSES = frozenset(roster_list("goal_deeds", "houses"))
+AXIS_SIDES = roster_map("political_axes", "bodies")          # ED-IN-0611: `{body: {axis: {side: strong | mild}}}`
 RELIEF_ACTS = roster("relief_acts")                # ED-IN-0606: the acts of war that can save a place
 ENDING_KINDS = frozenset(roster_list("harm_grades", "ends"))        # the harms that end the one they are done to, and with it every tie to them
 PLOT_PREDICATE = "plot"        # a plot's predicate and its id begin with it (`state/gate.py::is_plot`, `queries/world_q.py::plot_id`)
@@ -1850,7 +1875,10 @@ def collection_class(cls: str) -> str:
 #: IN-53 (H-207, DECISION 2026-10-13 D1): THE CLASSES A QUESTION MAY CARRY A REFERENT AS -- the
 #: closed set a `Question.classes` pair and a verb row's `referent_class:` column may name. A classed
 #: referent is a partition beside the plain `referents` (`rosters.yaml: referent_classes`' note).
-REFERENT_CLASSES = roster("referent_classes") | frozenset(record_subclass(k) for k in RECORD_KINDS)
+#: DECREES: a Proposition that says something to be done -- what ought to be, or a war to be waged -- which a person can be ordered to; `HOLDS` (a thing held to be so, news and outcomes among
+#: them), a claim to a territory and a faction's creed are none. Which those are is `queries/world_q.py::_class_pairs`.
+DEED_CLASS = "Proposition.Deed"
+REFERENT_CLASSES = roster("referent_classes") | frozenset(record_subclass(k) for k in RECORD_KINDS) | {DEED_CLASS}
 #: v10 REM-21 (AM-A-06's exclusion): THE CLASSES ONLY A STANDING OCCASION STAMPS -- held back from
 #: `queries/world_q.py::own_referents_of_class` (`rosters.yaml: occasion_only_classes`' note). A member
 #: that is no referent class would hold back nothing and let its namesake through, so it refuses here.

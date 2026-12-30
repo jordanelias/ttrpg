@@ -8,6 +8,7 @@ to the tree before) is a reading recorded at the commit, not pinned here.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -25,10 +26,20 @@ _SUBJECT = "p_goal_lean_x"        # the one referent: a person no one holds a st
 _GAINS = (0.0, 0.5, 1.0, 2.0)     # `H-477`'s sweep
 
 
+#: The shipped goals, read as ones without `deeds:`: a goal with them weighs by what is done to what it is about and has no lean (ED-IN-0606).
+_LEANING = tuple(replace(g, deeds=None, axis=None) for g in goals_data.goals())
+
+
+@pytest.fixture(autouse=True)
+def leaning():
+    with goals_data.rows_replaced(_LEANING):
+        yield
+
+
 def _opposed():
     """`(goal a, goal b, verb va, verb vb)`: two goals whose projected leans order two verbs OPPOSITE ways by a clear margin,
     found by scanning the loaded tables with the data owners (`to_axes`, `align`), never `score_terms`."""
-    goals, verbs = goals_data.goals(), sorted(VERB_TABLE)
+    goals, verbs = _LEANING, sorted(VERB_TABLE)
     pull = {(g.id, v): sum(to_axes(g.pursuits)[ax] * V.align(v, ax) for ax in PURSUIT_AXES) for g in goals for v in verbs}
     for a in goals:
         for b in goals:

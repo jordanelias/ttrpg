@@ -39,7 +39,7 @@ CIRCLE = {"body": "Inner Circle"}
 SPY = {"seat": "off_spymaster"}
 HEIR = "p_npc_031"
 KING = "p_npc_020"
-CIRCLE_HOLDERS = {"p_npc_036", "p_npc_037"}      # off_royal_marshal, off_lord_treasurer: Inner Circle
+CIRCLE_HOLDERS = {"p_npc_036"}      # off_royal_marshal: Inner Circle (the Treasurer left it at v19 PARLIAMENT)
 SPYMASTER = "p_npc_033"                          # Crown, no body
 
 
@@ -125,7 +125,7 @@ def test_in68_a_seat_goal_reaches_its_holder_and_not_another_holder_of_the_body(
                _row("g_spy", SPY, {"kind": "person", "case": "NPC-031"}),
                _row("g_marshal", {"seat": "off_royal_marshal"}, {"kind": "person", "case": "NPC-031"}))
     assert _committed(w, "g_spy") == {SPYMASTER}
-    assert _committed(w, "g_marshal") == {"p_npc_036"}, "not the treasurer, who sits in the same body"
+    assert _committed(w, "g_marshal") == {"p_npc_036"}
     assert w._goal_census["commits"] == 2
 
 

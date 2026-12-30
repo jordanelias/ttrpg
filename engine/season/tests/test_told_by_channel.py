@@ -23,6 +23,7 @@ when they stand in `Hh`.
 
 from __future__ import annotations
 
+from ._gov_fixtures import sees_whom_they_know
 from ..data.days import FIRST_DAY
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, WITNESS_CHANNELS
@@ -246,13 +247,13 @@ def test_t1_what_hearers_receive_is_decided_at_choose_not_at_witness():
     from ..state.carriers import Question, Sensation
 
     w = P.tiny_world()
-    w.fixtures = w.fixtures.sweep("telling_hearers", "known")  # B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
     teller, hearer, subject = "p_low", "p_mid", "Hh"
     tp = w.persons[teller]
     tp.ledger.append(Claim("c_held", teller, subject, "stores:grain", 8, 0, "firsthand", 37, "own"))
     # `T4`: a telling is told TO somebody the teller knows (`known_persons`), so the teller learns
     # the hearer exists -- the `existence` reading's shape -- or no `tell` is formed at all.
     tp.ledger.append(Claim("c_knows", teller, hearer, "exists:Person", 1, 0, "firsthand", 100, "own"))
+    sees_whom_they_know(w)
 
     # (1) CHOOSE -- through the real chooser, so `opening_set` is what sets `said`.
     w.step = Step.DELIBERATE
@@ -909,11 +910,11 @@ def test_t4_a_planted_false_with_claim_in_the_tellers_ledger_does_not_decline_th
 
     def tells_to_hearer(plant: bool) -> list:
         w = P.tiny_world()
-        w.fixtures = w.fixtures.sweep("telling_hearers", "known")  # B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
         teller, hearer, subject = "p_low", "p_mid", "Hh"
         tp = w.persons[teller]
         tp.ledger.append(Claim("c_held", teller, subject, "stores:grain", 8, 0, "firsthand", 37, "own"))
         tp.ledger.append(Claim("c_knows", teller, hearer, "exists:Person", 1, 0, "firsthand", 100, "own"))
+        sees_whom_they_know(w)
         if plant:
             tp.ledger.append(Claim("c_with", teller, hearer, f"with:{teller}", False, 0, "firsthand",
                                    100, "own"))

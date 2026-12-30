@@ -29,6 +29,8 @@ string. Enforced BY PATH over this directory (`04 §E.1`).
 
 from __future__ import annotations
 
+import functools
+
 from bisect import bisect_right
 from dataclasses import replace
 from itertools import chain
@@ -44,6 +46,7 @@ from ..data.rosters import AMOUNT_SHARE_KEY, CHALLENGE_KIND, FACTION_BY_PROP, FO
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, SEAT_ROW_BY_ID, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
+    CHOSEN_ANSWERS,
     CHOICE_RANGES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, SEAT_CONTESTS, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, VOCATION_SOURCED, act_key, align, align_choice, choice_values, opportunity_key,
     counterparty_of, leans_as, PLEADER_KEY, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
@@ -54,15 +57,16 @@ from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
 # imports `person_q` and `data/`); and `_stance_arm` calls it.
-from ..queries.person_q import (crisis_weights, wrong_size, word_against,
+from ..queries.person_q import (crisis_weights, wrong_size, word_against, _lean, first_deed_on,
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
     HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    DEED_TOUCHES, ambition_pull,                                              # ED-IN-0606: what a house's ambition adds
     content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, REFUSING_ANSWERS, WRIT_ANSWERED_KINDS,       # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
-from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number
+from ..data.rosters import AMBITION_KINDS, DONE_TO_HOLDER, OCCASION_ANSWERS, is_nonneg_number
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
 from ..state.carriers import EFFORT, PUT_OFF, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of, put_off
@@ -531,7 +535,8 @@ def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional
     align(c.verb, axis) * odds_weight`, the pursuit term's own dot over the GOAL's pursuits instead of the person's, in the same
     axis order (`_AXES`), with the same believed-odds factor. The goal is the one `q` is about: it applies where `q.source` is `need`,
     `q.about` is a row of `goals.yaml` and `p` holds a LIVE `commit` to it; otherwise 0.0. A person's own want (`prop_<cid>`) and a
-    creed are not rows of `goals.yaml` and carry no `pursuits:`, so their LEAN is 0.0; a want of their own weighs by `want_term` instead.
+    creed are not rows of `goals.yaml` and carry no `pursuits:`, so their LEAN is 0.0; a want of their own weighs by `want_term` instead. A goal with `deeds:` has no lean either (ED-IN-0606): it weighs by
+    `house_term`, on whatever is done to what it is about.
 
     The lean is exactly `0.0` at `aim_gain` 0, the CONTROL (the wants' control is `want_steps` 0), and nothing is read for it there (the odds query is not asked). The gain is refused below 0:
     a negative gain would score a goal's own business against the goal. `odds_weight` is asked only for a candidate the lean scores
@@ -539,7 +544,30 @@ def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional
     gain = fx.get("aim_gain")
     if not gain >= 0:                # `not >=`, so a NaN is refused too
         raise ValueError(f"aim_gain {gain} is not >= 0: a negative gain would score a goal's business against the goal (H-477)")
-    return goal_lean(p, c, fx, memo, odds, q, gain) + want_term(p, c, fx, memo, odds, q)      # one of the two is 0: a goal is no person's own want
+    return goal_lean(p, c, fx, memo, odds, q, gain) + want_term(p, c, fx, memo, odds, q) + house_term(p, c, fx, memo, odds)
+
+
+@functools.cache
+def _ambition_kinds(verb: str) -> frozenset:
+    """The deeds of `verb` that can serve or hurt an ambition and are its doer's own (`rosters.yaml: goal_deeds`, `deed_touches`)."""
+    row = VERB_TABLE.get(verb)
+    return frozenset(k for k in (() if row is None else row.deeds) if k in AMBITION_KINDS and k not in DONE_TO_HOLDER
+                     and DEED_TOUCHES.get(k, {}).get("by") in (None, verb) and DEED_TOUCHES.get(k, {}).get("doer", "actor") == "actor")
+
+
+def house_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable]) -> float:
+    """ED-IN-0606: WHAT THE AMBITIONS OF `p`'S HOUSES ADD TO A CANDIDATE, on any question: `person_q.ambition_pull` over the deeds the act does and whom or what it names, on the ladder `want_term` reads."""
+    kinds = _ambition_kinds(c.verb)
+    if not kinds:
+        return 0.0
+    about = sorted({x for x in (c.subject, stance_referent(p, c, fx, memo), (c.operands or {}).get("to")) if isinstance(x, str)})
+    if ("house", kinds, *about) not in memo:
+        memo["house", kinds, *about] = ambition_pull(p, kinds, about, fx)
+    steps = memo["house", kinds, *about]
+    if not steps:
+        return 0.0
+    g, share = stance_scalers(fx)
+    return (1.0 + g) * share * VALENCE_STEP * steps * odds_weight(p, c, fx, odds)
 
 
 def want_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
@@ -577,7 +605,7 @@ def goal_lean(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optiona
     lean = memo[_AIM]
     if q.about not in lean:
         goal = goals_data.goal(q.about, fx)          # B47.08: the world's own rows ride the `fx` it handed down (a drawn Tension's), no World
-        live = goal is not None and any(t.kind == "commit" and t.live and t.object == q.about for t in p.tenures)
+        live = goal is not None and goal.deeds is None and any(t.kind == "commit" and t.live and t.object == q.about for t in p.tenures)
         lean[q.about] = to_axes(goal.pursuits) if live else None
     axes = lean[q.about]
     if axes is None:
@@ -766,6 +794,10 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         by_choice = ltr_sum(axis_w[ax] * ltr_sum(choice_lean(k, v, ax) for k, v in chosen) for ax in _AXES)
         if by_choice != 0.0:
             pursuit += by_choice
+    # ED-IN-0614: nobody rolls to obey, so how ill one takes what the paper asks weighs here, once: obeying a paper whose making leans against their own pursuits is the less wanted,
+    # by that lean (what the obstacle of the old draw read). Positive leans add nothing.
+    if c.verb == "comply" and (made := first_deed_on(p.ledger, c.subject)) is not None:
+        pursuit += min(0.0, _lean(axis_w, made))
     stance = stance_term(p, c, fx, memo)
     row = VERB_TABLE.get(c.verb)
     if row is not None and row.weighs_wrong and c.subject:      # v19 ROLLS: a bigger wrong is chosen to be let go the less often
@@ -850,7 +882,7 @@ WAY_KEYS = (FORM_KEY, *CHOICE_RANGES)      # every closed choice a row is fanned
 
 
 #: B43.11 (ED-FA-0059): THE VERBS THAT ANSWER A WRIT, derived off the rows (the verbs whose `emits` holds a kind of `WRIT_ANSWERED_KINDS`: `comply` and `evade / defy`), never spelt.
-ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if WRIT_ANSWERED_KINDS & set(row.emits) and row.draw_kinds)     # ORDERS/3: a reading (`construe`, no `draw` clause) never displaces obeying or defying
+ANSWER_VERBS = CHOSEN_ANSWERS        # ORDERS/3: obeying and refusing; a reading (`construe`, contested) is no answer the packer counts
 
 
 def settle_answers(ranked: list) -> list:
@@ -899,6 +931,8 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures", draw=None) -> s
     So a no comes from disliking who asks, or from the thing going against what `p` lives for, and a stranger with an ordinary matter is received. Of `p`'s own question and of the odds
     nothing is read: neither is about whether to give someone a day [ASSUMPTION; Jordan to correct: zero is the line, since a day refused would otherwise go unused, and it adds no number].
     An act that is a line of their own is refused as they would refuse to do it (`strike_scruples`, on `draw`): one who will not plot is not drawn into another's plot (ED-IN-0606 D)."""
+    if act.verb == "arrest" and isinstance(act.payload, dict) and act.payload.get("serving"):
+        return _answer_arrest(p, act, fx)
     asked = {k: act.actor if v == p.id else v for k, v in act.payload.items()} if isinstance(act.payload, dict) else {}
     slot = VERB_TABLE[act.verb].counterparty or "subject"
     asked[slot if slot in asked else "subject"] = act.actor
@@ -910,6 +944,21 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures", draw=None) -> s
     gain, share = stance_scalers(fx)
     toward = (1.0 + gain) * share * _bounded(regard(p, act.actor, fx), fx.get("stance_clamp")) * admission_weight(p, c, fx, memo)       # as `score_terms` prices its own
     return NO if score_total((terms[0], toward, *terms[2:])) < 0 else YES
+
+
+def _answer_arrest(p: Person, act: Act, fx: "Fixtures") -> str:
+    """v19 ARREST: WHAT `p` SAYS TO AN OFFICER COME TO TAKE THEM: `YES` goes with them, `NO` resists. It is the ranking of obeying: resisting only where they would rather defy the warrant
+    than obey it, with their regard for the officer and for whoever issued it on the side of going; and where more stand with the officer than with them, only against an issuer they
+    think ill of [ASSUMPTION; medium; Jordan to correct: whether they believe themselves guilty is not weighed]."""
+    memo = deliberation_memo(p, fx)
+    memo[_ANSWERING] = True
+    writ, issuer = act.payload["serving"], act.payload.get("issuer")
+    go, stay = (score_total(score_terms(p, Candidate(verb, writ, {}), fx, memo)) for verb in ("comply", "evade / defy"))
+    gain, share = stance_scalers(fx)
+    go += sum((1.0 + gain) * share * _bounded(regard(p, who, fx), fx.get("stance_clamp")) for who in (act.actor, issuer) if who is not None)
+    if stay <= go:
+        return YES
+    return YES if act.payload.get("outnumbered") and not (issuer is not None and regard(p, issuer, fx) < 0) else NO
 
 
 class Request(NamedTuple):
@@ -1553,6 +1602,8 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
                 said[said.index("pursuit")] = f"pursuit:{name}"
             if "stance" in said and (name := felt_for(p, held, fx, memo)):
                 said[said.index("stance")] = f"stance:{name}"
+            if "aim" in said and house_term(p, held, fx, memo, None) > 0:
+                said[said.index("aim")] = "house"
             if "occasion" in said:
                 said[said.index("occasion")] = "occasion:" + occasion_of(p, held, q, fx, memo)[1]
             return "+".join(said)

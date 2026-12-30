@@ -1,5 +1,5 @@
 """`season.loop.effects_economy` -- labour, repair, damage, material transfer: work, restore,
-sabotage, transfer, exchange (v9 IN-33, restored at v10 REM-2B: `transfer`'s two-sided move, both ways).
+sabotage, transfer.
 
 Holds the fabric-raising pair
 (`work`/`restore`, both routed through the shared `_rise` formula, which stays local -- nothing
@@ -15,7 +15,7 @@ from __future__ import annotations
 from ..data.days import FIRST_DAY, day_after
 from ..queries import world_q
 from ..data.verbs import VERB_TABLE          # v16 B38.84: `riot`'s band-keyed writes, read by `_eff_riot`
-from ..queries.world_q import seat_faction, shut_to, soldiers_in, ceiling, home_of, price_of, share, upkeep_of, walls_between, works_for, is_broken
+from ..queries.world_q import seat_faction, shut_to, soldiers_in, ceiling, home_of, share, upkeep_of, walls_between, works_for, is_broken
 from ..state.carriers import Term
 from ..state.gate import NO_CHANGE, Change, Subject, may_renew
 from ..trace_log import TRACE
@@ -259,7 +259,8 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     giver would still pass: a run can be right about the thing it looks at and wrong about the
     world.
 
-    G4 -- WHAT IT NAMES: BOTH RUNGS, giver first, each whole -- the two `(Rung, stores)` writes.
+    G4 -- WHAT IT NAMES: inside one town, BOTH RUNGS, giver first, each whole -- the two `(Rung, stores)` writes, `transfer.made`. Between towns the
+    sending names the giving rung alone (`transfer.sent`) and the arrival emits `transfer.made` (`deliveries`, v19 TRANSFER).
     Two no-ops are visible to the gate: a transfer of `amount` 0, and a transfer from a rung TO
     ITSELF (the decrement and the increment land on one store and cancel). Each moves nothing and
     is `transfer.refused`."""
@@ -337,70 +338,6 @@ def deliveries(w: "World", now: tuple) -> list:
 
 def _land(rung, kind: str, amount) -> None:
     rung.stores = {**(rung.stores or {}), kind: (rung.stores or {}).get(kind, 0) + amount}
-
-
-@effect_for("exchange")
-def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v9 IN-33 (H-58), restored at v10 REM-2B: BOTH SIDES' STORES MOVE, EACH ONE WAY -- `_shift` twice,
-    `transfer`'s one body. The actor's side gives `amount` of `kind` from `from` to `to`; the other side
-    gives `a2` of `return_kind` from `to` back to `from` -- `a2` what its prices give (`world_q.price_of`, B12c.16), scaled by the band's terms (B12c.14). Matter is conserved per kind.
-
-    WHAT IT NAMES: both rungs, giver first, each earning `exchange.made` (`_eff_transfer`'s G4
-    contract). A rung trading with ITSELF moves nothing (each shift lands on the one store and
-    cancels), so the gate's no-op receipt refuses it as `exchange.refused`, exactly as a
-    self-transfer is refused -- no clause here.
-
-    DECLINES (`NO_CHANGE` -> `exchange.refused`): a side that is no rung (`_eff_transfer`'s reason:
-    an unperformable exchange refuses, it does not half-happen), and A KIND TRADED FOR ITSELF -- at
-    equal amounts it moves nothing, and at unequal ones it is a `transfer` of the difference
-    wearing an exchange's name; and (B12c.16) a priced return that is 0 or that the other side cannot cover, and a band `exchange_terms` names no terms for. Whether each side's store
-    covers its side is the precondition's (the row's two `scalar_threshold` conjuncts); `price_of` raises for a kind with no `price_base` row, which the load now refuses (every matter kind has one)."""
-    if walls_between(w, _operand(a, "from"), _operand(a, "to")):
-        return short_of(a, "a siege's walls stand between the two stores")
-    src = w.rungs.get(_operand(a, "from"))
-    dst = w.rungs.get(_operand(a, "to"))
-    kind, amount = _operand(a, "kind"), _operand(a, "amount")
-    back, back_amount = _operand(a, "return_kind"), _operand(a, "return_amount")
-    if src is None or dst is None or kind == back:
-        TRACE.decision(f"exchange of {kind!r} for {back!r} between {_operand(a, 'from')!r} and "
-                       f"{_operand(a, 'to')!r}: a side is no rung, or a kind is traded for itself",
-                       "E3/S27.1", chose="change nothing, so the fold emits the refusal",
-                       alternatives=["move one side anyway (matter leaves the world)"])
-        return NO_CHANGE
-    for what, n in (("amount", amount), ("return_amount", back_amount)):
-        if not whole_amount(n):
-            return _decline_amount(f"exchange's {what}", n)
-    # B12c.16 (CP-T08-05 item 3, AM-E-16): PAR IS THE OTHER SIDE'S PRICES, NOT THE OPERAND. For an offer of `amount` of `kind` for `return_kind`, the counterparty (`dst`) gives
-    # `a2 = amount x price_of(dst, kind) // price_of(dst, return_kind)`, at least 1; a kind it prices at 0, a return kind it prices at 0 (a glut: no ratio) or an `a2` it cannot cover is declined, and nothing moves. `return_amount`
-    # is the ask the row's second `scalar_threshold` conjunct checks the other side can meet; it is no longer what comes back. The band's terms below scale THIS `a2`, never a second rate.
-    price_given, price_asked = price_of(w, dst.id, kind), price_of(w, dst.id, back)
-    # REFUSE/4: GOODS WORTH LESS THAN ONE UNIT OF WHAT IS ASKED ARE AN UNFAIR OFFER, NOT AN IMPOSSIBLE ONE: the holder opposite has been asked and rolled against it (`unfair`), so where he agrees he
-    # parts with one unit. Goods the place prices at nothing, or a kind it is glutted with, still settle nothing. [ASSUMPTION; medium; Jordan to correct; revert: the bare floor, 0 declined]
-    par = max(1, amount * price_given // price_asked) if price_given and price_asked else 0
-    if par == 0 or par > (dst.stores or {}).get(back, 0):
-        TRACE.decision(f"exchange of {amount} {kind!r} for {back!r} at {dst.id!r}: its prices ({price_given} for {kind!r}, {price_asked} for {back!r}) give {par}, which is 0 or more than it holds",
-                       "B12c.16", chose="change nothing, so the fold emits the refusal", alternatives=["return `return_amount` regardless of the place's prices"])
-        return NO_CHANGE
-    back_amount = par
-    # B12c.14 (`14_VERBS_MATERIAL_B` §3): WHAT COMES BACK IS THE BAND'S TERMS OF PAR -- `Fixtures exchange_terms[band]` per-mille of `a2`, rounded UP, at least 1, and never more
-    # than the other side holds. The actor's own side is the whole of `amount`: the band prices the rate, not his give. No band (a hand-built call) is par, `a2` whole. A
-    # band the table names no terms for moves nothing (declined). Nothing else about the exchange scales, so what the other side gives up is what the actor receives: conserved at every band.
-    if res is not None:
-        terms = w.fixtures.get("exchange_terms").get(res.degree)
-        if terms is None:
-            TRACE.decision(f"exchange at band {res.degree!r}: `exchange_terms` names none", "B12c.14",
-                           chose="change nothing, so the fold emits the refusal", alternatives=["treat the band as par"])
-            return NO_CHANGE
-        # [JUSTIFIED: engine/season/hole_register.yaml H-556 -- 1000 is the per-mille unit `exchange_terms` is stated in (a unit, not a tuned value)]
-        back_amount = min((dst.stores or {}).get(back, 0), max(1, -((-back_amount * terms) // 1000)))
-        if not whole_amount(back_amount):
-            return _decline_amount("exchange's return_amount at the band's terms", back_amount)
-
-    def perform() -> None:
-        _shift(src, dst, kind, amount)
-        _shift(dst, src, back, back_amount)
-    return Change((Subject.entity("rungs", src.id, "exchange.made"),
-                   Subject.entity("rungs", dst.id, "exchange.made")), perform)
 
 
 def _renewals(w: "World", a: "Act", src: str, dst: str, amount) -> list:

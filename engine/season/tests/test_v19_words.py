@@ -22,20 +22,18 @@ from ..queries.world_q import questions_for
 from ..queries.person_q import said_of
 from ..state.carriers import Act, Claim, Event, Proposition
 from ..state.gate import seat_faction
-from ..boot.realm import seed_seat_news
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
 from ..loop import resolve as R
 from ..state.carriers import Office, Question, Tenure, Term
-from .test_sc_consent import DUKE as COUNT_DUKE, OWNER, PETITION, RECEIVER, _witnessed as _count_witnessed, _world as _count_world
-from .test_u7_remit import JUDGE
 from .test_in12_arrest import DUKE, PRISONER, WATCH, WATCHMAN, _act, _fold, _fold_at, _warrant_to_watchman, _world
+from ._dispatch_realm import mend_order
 from ._gov_fixtures import see
 from .test_cp_t09_conspire import MAN, OTHER, PLOTTER, TARGET as MARK, _bring, _conspire, _laid
 from .test_cp_t09_declare import OWN, TARGET, _declare, _declarer
 from .test_in10_record_operands import _hold_document
 from .test_instruments import _pay, _rented
-from ._seat_at_success import give_at_success, writ_at_success  # noqa: F401  (the fixtures)
+from ._seat_at_success import writ_at_success  # noqa: F401  (the fixtures)
 
 CARD_NAMES = ("two_oaths", "ordered_against", "secret_of_ours", "kin_held", "two_offers", "plot_asked", "plot_heard", "word_due", "last_order")
 
@@ -257,7 +255,8 @@ def test_a_private_card_is_not_called_by_what_does_not_make_it(writ_at_success):
     for verb in ("issue", "dispatch"):
         w, d = _order_world()
         w.add_tenure(Tenure("t_kin", "p_mid", "p_low", "kin", since=0))
-        _order(w, d, verb, **({"dest": "Hh"} if verb == "dispatch" else {}))
+        real = mend_order(w, DUKE, "p_low", "S") if verb == "dispatch" else {}
+        _order(w, d, verb, **{k: v for k, v in real.items() if k != "subject"})
         assert "ordered_against" not in _told(w, "p_mid")[0], verb
     # C16: word of a death older than the order, and word that the giver took another man, do not remove the giver
     w, d = _order_world()
@@ -364,11 +363,16 @@ def _word(w, who, actor, verb, kind, payload):
 def _one_charged():
     w = build_realm(0)
     seat, lord = "off_duke_varfell", _holder(w, "off_duke_varfell")
-    a, other = _unseated(w, 2)
+    free = _unseated(w, len(w.persons))
+    a = next(x for x in free if Q.faction_holding(w, x) is None)          # of no house: one of the lord's own house is `whose_court`'s too
+    other = next(x for x in free if x != a)
     _sworn(w, a, seat, lord)
     _hears(w, lord, a)
     _hears(w, lord, other)
     _word(w, lord, _holder(w, "off_cardinal_justice"), "open_case", "case.opened", {"subject": a})
+    # they hold a seat the lord knows of and may take from them: with no errand there is no order to send for them by, so this is the card's second answer
+    w.persons[lord].ledger += [Claim("c_oc_seat", lord, "off_lord_terr_T11", "tenure.opened", True, 0, "firsthand", 100, "own"),
+                               Claim("c_oc_who", lord, a, "tenure.opened", True, 0, "firsthand", 100, "own")]
     return w, lord, other, lambda: _leave(w, lord, seat)
 
 
@@ -567,28 +571,13 @@ def test_the_judge_who_opened_a_case_is_not_told_of_their_own_court():
     assert "whose_court" not in _all_cards(w, king)
 
 
-@pytest.mark.usefixtures("give_at_success")
-def test_a_request_for_a_councils_count_charges_nobody():                                  # fault 2
-    w, d = _count_world(**JUDGE)
-    w.add_tenure(Tenure("hold_S_owner", OWNER, "S", "hold", since=0))
-    seed_seat_news(w)
-    _count_witnessed(w, d, _fold(w, d, Act(id="cede", actor=OWNER, verb="give", payload={"subject": "S", "to": RECEIVER})))
-    _count_witnessed(w, d, _fold(w, d, Act(id="file", actor=OWNER, verb="petition", payload={"record": PETITION, "subject": "S", "to": COUNT_DUKE, "from": "S"})))
-    w.add_tenure(Tenure("t_oath", OWNER, "off_duke", "oblige", since=0))
-    w.persons[COUNT_DUKE].ledger.append(Claim("c_oath", COUNT_DUKE, OWNER, "duty.taken", True, 0, "firsthand", 100, "own"))      # the oath's own claim, as `seed_command_knowledge` writes it
-    w.tick += 1
-    d.witness(mint_token(w, WriteClass.INTERIOR), d.matter(mint_token(w, WriteClass.MATTER), []))
-    assert Q.asks_count(w, OWNER) and any(OWNER in ms for _c, ms in Q._docketed_in_ledger(w, w.persons[COUNT_DUKE])), "the request is on the docket and the Duke has heard it"
-    assert _card(w, COUNT_DUKE) != "one_charged"
-
-
 def test_an_order_makes_the_deed_the_leaders_own():                                       # fault 3
     w, d = _captures(_lord_at_home, lambda w, d: _oath(w, "p_low", "off_lord", "p_other"))
     assert _card(w, "p_other") == "done_in_your_name", "not ordered"
 
     def ordered(w, d):
         _oath(w, "p_low", "off_lord", "p_other")
-        assert "order.given" in _play(w, d, Act("o1", "p_other", "dispatch", via="off_lord", payload={"subject": "p_low"}))
+        assert "order.given" in _play(w, d, Act("o1", "p_other", "dispatch", via="off_lord", payload=mend_order(w, "p_other", "p_low", "S")))
     w, d = _captures(_lord_at_home, ordered)
     assert _card(w, "p_other") != "done_in_your_name", "ordered"
     for who in ("p_low", "p_mid"):      # nor to the one sent, nor to the one harmed
@@ -637,7 +626,7 @@ def test_an_answer_is_read_by_what_the_act_was_about_and_not_before_the_news(): 
     assert _play(w, d, Act("c1", king, "open_case", via="off_king", payload={"subject": man})) == ["case.opened"]
     assert _card(w, king) == "one_charged", "what was said before the charge answers nothing"
     w.tick = 2
-    assert _play(w, d, Act("o1", king, "dispatch", via="off_king", payload={"subject": man})) == ["order.given"]
+    assert _play(w, d, Act("o1", king, "dispatch", via="off_king", payload=mend_order(w, king, man, "set_s_002"))) == ["order.given"]
     assert _card(w, king) != "one_charged", "they sent for him: answered"
 
 

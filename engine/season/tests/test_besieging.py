@@ -7,6 +7,7 @@ from __future__ import annotations
 import dataclasses
 from unittest import mock
 
+from engine.season.tests._seat_at_success import war_at_will  # noqa: F401  (v19 WAR AND PEACE: the war is the question here, not the road to it)
 from engine.season.boot.chooser import chooser
 from engine.season.boot.realm import build_realm
 from engine.season.loop.driver import SeasonDriver
@@ -102,7 +103,7 @@ def test_a_colleagues_march_leaves_the_besieger_before_the_walls():
     assert world_q.fields_in_reach(w, w.persons[KING]) == ()      # v19 SIEGES: and no other place either, having no town of his own to relieve
 
 
-def test_peace_ends_a_siege_once_the_besieger_has_heard_of_it():
+def test_peace_ends_a_siege_once_the_besieger_has_heard_of_it(war_at_will):
     """game-state. The war ends by a peace: the besieger sits on until word of it reaches him, then lifts the siege, and the town keeps its holder."""
     w, d = _world()
     _season(w, d, {KING: Act("m_war", KING, "declare", payload={"subject": HAFENMARK}, via=KING_SEAT)})

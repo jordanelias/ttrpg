@@ -270,7 +270,7 @@ def test_in31_a_release_a_displacing_confer_and_a_matured_term_cost_nothing():
 # 10 -- DERIVED OPENERS; KIND_VERB UNMOVED ----------------------------------------------------------------
 
 def test_in31_ban_is_opened_by_determine_and_revoke_and_kind_verb_is_unmoved():
-    assert set(V._derive_openers_from_effects()[BAN_KIND]) == {"determine", "revoke"}
+    assert set(V._derive_openers_from_effects()[BAN_KIND]) == {"determine", "motion", "revoke"}      # v19 PARLIAMENT: a count that empties a post bars the man it removed
     assert V.KIND_VERB.get("tenure.opened") == "confer", "a second `tenure.opened` emitter unpriced confer"
     # B21.14: `revoke` is drawn -- its emits and writes are degree-keyed; at the ruled O/S bands they are what they were
     assert all(V.VERB_TABLE["revoke"].emits_at(b) == ("tenure.closed", "tenure.revoked") for b in ("Overwhelming", "Success"))
@@ -279,7 +279,7 @@ def test_in31_ban_is_opened_by_determine_and_revoke_and_kind_verb_is_unmoved():
 
 # 11 -- THE EXIT, ON THE BUILT REALM ---------------------------------------------------------------------
 
-_STEWARD, _VARFELL, _HAFEN = "off_lord_steward", "off_duke_varfell", "off_duchess_hafenmark"
+_SPY, _VARFELL, _HAFEN = "off_spymaster", "off_duke_varfell", "off_duchess_hafenmark"
 
 
 def _realm(place=True):
@@ -296,14 +296,14 @@ def _realm(place=True):
 
 
 def _exit_run(place=True):
-    """NPC-020 revokes, by hand-built acts through the fold: the appointed Lord Steward through
+    """NPC-020 revokes, by hand-built acts through the fold: the appointed Spymaster through
     `off_duke_valorsmark` (non-judging), the elected Duke of Varfell and the Duchess of Hafenmark
     (`inheritance` since H-1659, #737; `None` before) through `off_king`. `{office: (kinds, opened)}`."""
     w, d = _realm(place)
-    assert {o: w.offices[o].conferral for o in (_STEWARD, _VARFELL, _HAFEN)} == {
-        _STEWARD: "appointed", _VARFELL: "elected", _HAFEN: "inheritance"}
+    assert {o: w.offices[o].conferral for o in (_SPY, _VARFELL, _HAFEN)} == {
+        _SPY: "appointed", _VARFELL: "elected", _HAFEN: "inheritance"}
     out = {o: _fold(w, d, _revoke(f"rv_in31_{o}", "p_npc_020", o, via))
-           for o, via in ((_STEWARD, "off_duke_valorsmark"), (_VARFELL, "off_king"),
+           for o, via in ((_SPY, "off_duke_valorsmark"), (_VARFELL, "off_king"),
                           (_HAFEN, "off_king"))}
     return w, out
 
@@ -311,9 +311,9 @@ def _exit_run(place=True):
 def test_in31_the_exit_on_the_built_realm(monkeypatch):
     w, out = _exit_run()
     assert all(kinds == ["tenure.closed", "tenure.revoked"] for kinds, _ in out.values()), out
-    assert out[_STEWARD][1] == {(BAN_KIND, "p_npc_009", "off_duke_valorsmark")}, out
+    assert out[_SPY][1] == {(BAN_KIND, "p_npc_033", "off_duke_valorsmark")}, out
     assert out[_VARFELL][1] == out[_HAFEN][1] == set(), out
-    assert restrained(w, "p_npc_009", BAN_KIND)
+    assert restrained(w, "p_npc_033", BAN_KIND)
     assert not restrained(w, "p_npc_052", BAN_KIND) and not restrained(w, "p_npc_050", BAN_KIND)
     assert len({frozenset(o) for _, o in out.values()}) > 1, "one outcome whatever the provenance"
     # CONTROL 1: without the placement, the dukes are not revocable at all.
@@ -322,4 +322,4 @@ def test_in31_the_exit_on_the_built_realm(monkeypatch):
     # CONTROL 2, THE PLAN'S FALSIFIER OBSERVED LIVE: the mapping's one cost removed, in place.
     monkeypatch.setitem(G.REVOCATION_DISPOSAL, "appointed", None)
     w2, flat = _exit_run()
-    assert len({frozenset(o) for _, o in flat.values()}) == 1 and not restrained(w2, "p_npc_009", BAN_KIND)
+    assert len({frozenset(o) for _, o in flat.values()}) == 1 and not restrained(w2, "p_npc_033", BAN_KIND)

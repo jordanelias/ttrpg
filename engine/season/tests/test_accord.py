@@ -19,7 +19,9 @@ from ..queries import world_q as Q
 from ..seam.contest import Resolution
 from ..state.carriers import Act, Candidate, Person, Proposition, Tenure
 
-pytestmark = pytest.mark.notice_off
+from ._seat_at_success import war_at_will  # noqa: F401  (v19 WAR AND PEACE: the war is the question here, not the road to it)
+
+pytestmark = [pytest.mark.notice_off, pytest.mark.usefixtures("war_at_will")]
 
 CROWN, HAF = faction_prop_id("Valorsmark"), faction_prop_id("Hafenmark")
 

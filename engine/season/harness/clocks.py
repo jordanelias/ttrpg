@@ -6,9 +6,6 @@ first season run) in which each mark holds, or `never`:
     each clock band crossed   the TRUE fold (`world_q.clock`, the log's Events up to that season) and each head's BELIEVED fold (`person_q.believed_clock`, the
                               Events he holds a claim of, up to that season; his ledger as it ends, so a claim evicted since reads as never heard). The heads are
                               the persons `world_q.head` answers for, one per faction that has one. CARRIER
-    breakdown                 true: the Turmoil crisis band and `breakdown_sittings` of the last `breakdown_window` sittings of the determining arrangement
-                              (`queries/clock.py::sittings_failed_of`, to that season); believed: `person_q.believed_breakdown`
-                              per head. CARRIER
     claim                     the first `claim:<faction>:<rung>` Proposition (`world_q.CLAIM_MOOD`) uttered, by its `Proposition.when`. CARRIER
     civil war                 `faction_q.civil_war` of the two factions of a live WAR Proposition. A LIVE READING OF THE WORLD, so it is read after each season
                               (`observe`), never from the end state. CARRIER
@@ -21,8 +18,7 @@ first season run) in which each mark holds, or `never`:
     parliament                whether a `matter.determined` Event whose proceeding held `determining_arrangement()` follows (in the log's order) the first
                               `war.declared`; `None` for no war. EVENT KIND
 
-BREAKDOWN'S ARRANGEMENT is `parliamentary_debate`, which `arrangements.yaml` carries (`bench_basis: determine`); a tree without it reads the first arrangement whose
-bench's basis is `determine`. Pooled, a mark's share is the seeds reaching it by each season, with the first seasons' spread (min..max).
+Pooled, a mark's share is the seeds reaching it by each season, with the first seasons' spread (min..max).
 
     python -m engine.season.harness.clocks <seasons> <seed> [seed ...]
 """
@@ -36,12 +32,11 @@ from ..data.arrangements import determining_arrangement   # B21d.06: moved to `d
 from ..data.rosters import church_faction, clocks  # `church_faction`: B21d.06 moved it to `data/rosters.py`, its one owner
 from ..data.verbs import DISPOSAL_EVENTS
 from ..queries import faction_q, person_q, world_q
-from ..queries.clock import sittings_failed_of
 from . import populated
 
 WAR_KIND, SEIZED_KIND = "war.declared", "rung.seized"
 NEVER = "never"
-SINGLE_MARKS = ("breakdown", "claim", "declare", "civil war", "theocratic declare", "church rung.seized")
+SINGLE_MARKS = ("claim", "declare", "civil war", "theocratic declare", "church rung.seized")
 
 
 def heads(w) -> dict:
@@ -56,7 +51,7 @@ def band_marks() -> list:
 
 class Reading(NamedTuple):
     """ONE WORLD'S READING. `marks`: `{mark: first season or None}` of the true marks; `believed`: `{faction: {mark: first season or None}}` for each head (the band
-    marks and `breakdown`); `ends`: `{clock: (true value, {faction: his believed value})}` at the last season; `parliament_after_war`: `None` (no war), `True` or `False`."""
+    marks); `ends`: `{clock: (true value, {faction: his believed value})}` at the last season; `parliament_after_war`: `None` (no war), `True` or `False`."""
     marks: dict
     believed: dict
     ends: dict
@@ -88,12 +83,6 @@ def read_world(w, t0: int, seasons: int, civil: Optional[int] = None) -> Reading
     for name, row in clock_rows.items():
         for b in row.bands:
             marks[f"{name}:{b.name}"] = _first(ticks, lambda t, n=name, b=b: world_q.clock(w, n, t) >= at(b))
-    clock_name, crisis_name = person_q.BREAKDOWN_BAND
-    crisis = at(next(b for b in clock_rows[clock_name].bands if b.name == crisis_name))
-    sittings = world_q.sitting_events(w, w.log)
-    window, need = fx.get("breakdown_window"), fx.get("breakdown_sittings")
-    marks["breakdown"] = _first(ticks, lambda t: world_q.clock(w, clock_name, t) >= crisis
-                                and sittings_failed_of([s for s in sittings if s.tick <= t], arr, window) >= need)
     claims = [c.when for pid, c in w.propositions.items() if c.mood == world_q.CLAIM_MOOD and pid.startswith("claim:")]
     marks["claim"] = _earliest(claims, t0, seasons)
     wars = [e for e in w.log if e.kind == WAR_KIND]
@@ -104,7 +93,7 @@ def read_world(w, t0: int, seasons: int, civil: Optional[int] = None) -> Reading
     marks["church rung.seized"] = _earliest((ce.tick for ce in world_q.clock_events(w, seized) if ce.actor_faction == church), t0, seasons)
     marks["civil war"] = civil
     # the believed folds: each head's, over the Events he holds a claim of that were emitted by that season
-    of_clock, of_sitting = world_q.clock_events_by_claim(w), world_q.sitting_events_by_claim(w)
+    of_clock = world_q.clock_events_by_claim(w)
     believed, ends = {}, {n: (world_q.clock(w, n, ticks[-1]), {}) for n in clock_rows}
     for faction, pid in heads(w).items():
         p, got = w.persons[pid], {}
@@ -113,8 +102,6 @@ def read_world(w, t0: int, seasons: int, civil: Optional[int] = None) -> Reading
                 got[f"{name}:{b.name}"] = _first(ticks, lambda t, n=name, b=b: person_q.believed_clock(
                     p, n, {c: e for c, e in of_clock.items() if e.tick <= t}) >= at(b))
             ends[name][1][faction] = person_q.believed_clock(p, name, {c: e for c, e in of_clock.items() if e.tick <= ticks[-1]})
-        got["breakdown"] = _first(ticks, lambda t: person_q.believed_breakdown(
-            p, arr, {c: e for c, e in of_clock.items() if e.tick <= t}, {c: e for c, e in of_sitting.items() if e.tick <= t}, fx))
         believed[faction] = got
     after = None
     if wars:
@@ -158,8 +145,8 @@ def _fmt(season) -> str:
 
 
 def _believed_any(r: Reading) -> dict:
-    """`{mark: the earliest season any head believes it}` for the band marks and `breakdown`."""
-    keys = band_marks() + ["breakdown"]
+    """`{mark: the earliest season any head believes it}` for the band marks."""
+    keys = band_marks()
     return {k: min((b[k] for b in r.believed.values() if b[k] is not None), default=None) for k in keys}
 
 
@@ -173,7 +160,7 @@ def _seed_block(seed: int, r: Reading, seasons: int) -> list:
     for f, b in reach.items():
         out.append(f"    head of {f} believes: " + ", ".join(f"{k} {_fmt(v)}" for k, v in b.items() if v is not None))
     if not reach:
-        out.append(f"    no head believes any band or a breakdown ({len(r.believed)} heads read)")
+        out.append(f"    no head believes any band ({len(r.believed)} heads read)")
     out.append("  " + "; ".join(f"{m} {_fmt(r.marks[m])}" for m in SINGLE_MARKS))
     par = {None: "no war, so not asked", True: "yes", False: "no"}[r.parliament_after_war]
     out.append(f"  parliament still determines a matter after the first war: {par}")
@@ -183,7 +170,7 @@ def _seed_block(seed: int, r: Reading, seasons: int) -> list:
 def _pooled(m: dict) -> list:
     seeds, seasons, rs = m["seeds"], m["seasons"], m["readings"]
     rows = [(k, [rs[s].marks[k] for s in seeds]) for k in band_marks() + list(SINGLE_MARKS)]
-    rows += [(f"{k} (a head believes)", [_believed_any(rs[s])[k] for s in seeds]) for k in band_marks() + ["breakdown"]]
+    rows += [(f"{k} (a head believes)", [_believed_any(rs[s])[k] for s in seeds]) for k in band_marks()]
     out = [f"POOLED over seeds {list(seeds)}: the share of seeds reaching each mark by season 1..{seasons}, and the first seasons' spread"]
     for k, firsts in rows:
         got = [f for f in firsts if f is not None]
@@ -196,7 +183,7 @@ def _pooled(m: dict) -> list:
 
 def report(m: dict) -> str:
     out = [f"clock marks: {m['seasons']} seasons, seeds {list(m['seeds'])}",
-           f"breakdown counts sittings of: {determining_arrangement()}; believed folds: each faction's `world_q.head`", ""]
+           "believed folds: each faction's `world_q.head`", ""]
     for s in m["seeds"]:
         out += _seed_block(s, m["readings"][s], m["seasons"]) + [""]
     return "\n".join(out + _pooled(m))
