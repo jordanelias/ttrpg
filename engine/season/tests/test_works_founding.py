@@ -37,7 +37,7 @@ from ..data.matrix import Step, WriteClass
 from ..harness import probes as P
 from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token
-from ._commit_helpers import commits_at, declarations_at  # B28.08: a planted `commit` folds at Success (it is drawn); `declarations_at` the same for `create_record`
+from ._commit_helpers import declarations_at  # a planted `create_record` folds at Success (it is drawn)
 from ..queries import world_q
 from ..state.carriers import Act
 
@@ -85,9 +85,8 @@ def _fold(w, d, *acts):
     """One RESOLVE pass -- the staged clamp included -- its Events logged as `season` logs them."""
     for a in acts:
         a.form = ""             # long work is folded here as on its last day (v17 M.D8): what is asked is what it does
-    with commits_at():                                   # B28.08: `commit` is drawn; a planted commit is plumbing here, so it folds at Success
-        out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts),
-                        contest_max_depth=w.fixtures.get("contest_max_depth"))
+    out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts),
+                    contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)
     return out
 

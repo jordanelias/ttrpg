@@ -168,9 +168,8 @@ def test_loader_accepts_shapes_a_and_b_and_refuses_a_band_keyed_route_row():
     `reconstruct` a `form: inquiry` route. Shape (b) (`contests: "a task"`) is the first such verb's (UNDECIDED (6)): `sabotage`,
     since B12c.08, carries it and so is no route row here (`TASKS` is 23: R04.c4/2 B22.21 and B22.26 added five army rows (`recruit`'s sisters) to main's 18; 16 since B26.07 added `create_record`: 15 + 1; 15 since B22.13 moved `train` to the prize: 16 - 1; 16 since B22.08 moved `move` and `migrate` to the prize: 18 - 2; 18 since B22.31 moved `raze` to the prize: 19 - 1; 19 since B28.05 added `forgive`: 18 + 1; 18 since B12c.25 added `craft`: 17 + 1; 17 since B12c.21 moved `found` and `build` to the prize: 19 - 2; 19 since B12c.14 added `exchange`: 18 + 1; 18 since B12c.12 added `transfer`: 17 + 1); the shipped table loading is its control. Three planted rows are refused, each naming its verb: a
     band-keyed `writes:` on a route row, a flat `writes:` on a `contests:` row, a writing row in no class."""
-    # FIXTURE EDIT, NAMED (v19 MATERIALS): `craft` is deleted, so one `form: task` route fewer (24 -> 23).
-    # FIXTURE EDIT, NAMED (v19 TRANSFER): `transfer` rolls nothing, so one `form: task` route fewer (23 -> 22).
-    assert len(TASKS) == 22 and set(CONVERTED) - set(TASKS) == {"reconstruct"}, CONVERTED     # merge of R04.c7 with main: B26.07 `create_record`, B28.08 `commit` and B28.09 `covenant` each joined a `graded_tasks` route (15 + 3), plus B28.03's `comply` and `evade / defy` (+2), less `exchange`, contested by the other holder since v17 REFUSE/4 (-1)
+    # FIXTURE EDIT, NAMED (v19 MATERIALS): `craft` is deleted, so one `form: task` route fewer (24 -> 23). v19 ROLLS: nine routes dropped (23 -> 14); the two drill verbs kept theirs (14 -> 16). v19 TRANSFER: `transfer` rolls nothing (16 -> 15).
+    assert len(TASKS) == 15 and set(CONVERTED) - set(TASKS) == {"reconstruct"}, CONVERTED     # merge of R04.c7 with main: B26.07 `create_record`, B28.08 `commit` and B28.09 `covenant` each joined a `graded_tasks` route (15 + 3), plus B28.03's `comply` and `evade / defy` (+2), less `exchange`, contested by the other holder since v17 REFUSE/4 (-1)
     for v in ("sabotage", "found", "build", "raze", "move", "migrate"):                          # B12c.08, B12c.21, B22.31: shape (b)
         assert VERB_TABLE[v].contests == "a task" and v not in GRADED_TASKS and VERB_TABLE[v].writes_by_degree, v
     checked = 0
@@ -180,7 +179,7 @@ def test_loader_accepts_shapes_a_and_b_and_refuses_a_band_keyed_route_row():
         assert row.draw_kinds and set(row.draw_kinds).isdisjoint(row.emits_on_refusal), v   # a lost draw is no refusal
         assert row.refusal_for(DRAW_CLAUSE) == row.draw_kinds and row.difficulty and row.capability, v
         checked += 1
-    assert checked == 22
+    assert checked == 15
     assert GRADED_TASKS["reconstruct"]["form"] == "inquiry" and not VERB_TABLE["reconstruct"].writes
     assert _load() is None                                                     # CONTROL: shape (a) rows load as shipped
 
@@ -223,6 +222,8 @@ def gate1_counts(w) -> dict:
         if put_off(a.payload):
             continue                                 # v17 M.D5: an order put off is not drawn, and nothing has succeeded yet
         row = VERB_TABLE[a.verb]
+        if row.proceeds and not row.contests:
+            continue                                 # v19 ROLLS: `covenant`'s drafting is not drawn; its dice are its sitting's
         if a.verb in CONTEST_OWED:
             owed_success += e.kind in row.emits and e.kind not in row.emits_on_refusal
         elif e.kind in row.emits and e.kind not in row.emits_on_refusal:

@@ -50,7 +50,7 @@ from ..data.rosters import (FAITH_CREEDS, cohort_sides, MATERIALS, territory_id_
     DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS, WEATHER_OF_BAND,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
-    RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
+    RESTRAINT_KINDS, RUNG_KINDS, SCRUPLE_OVERRIDDEN, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
@@ -367,7 +367,7 @@ HOLDS_MOOD = "HOLDS"   # the mood of a reading a person holds to be so (S2B §2:
 def writ_terms(w: World, writ) -> Optional[Proposition]:
     """v12 B25.16 (S2B §2, step 1): THE PROPOSITION A WRIT'S TERMS NAME -- the id under its kind's about-key (`person_q.ABOUT_KEYS`, the one owner: `terms` for a
     dispensation) where it is a Proposition the world holds; `None` for no Record, a kind with no about-key, or terms that name anything else (a place, a person).
-    Read by `construal` and by the `clarity` member of the obstacle (`seam/wrappers/sigma.py::_clarity_of`)."""
+    Read by `construal`."""
     rec = w.records.get(writ) if isinstance(writ, str) else None
     content = getattr(rec, "subject_matter", None)
     tid = content.get(ABOUT_KEYS.get(rec.kind)) if isinstance(content, dict) else None
@@ -395,7 +395,7 @@ def maker_of(w: World, rid) -> Optional[str]:
 
 def issuer_of(w: World, rid) -> Optional[str]:
     """v12 B25.16 (OBS §2 member 25): THE PERSON WHO MADE THE RECORD `rid` -- the actor of the Act that caused its creating Event (`_creating_act`, `issuing_seat`'s read),
-    or `None` (a hand-planted Record, an Event no act caused). The issuer a construer may hold above himself (`seam/wrappers/sigma.py::_deference_of`)."""
+    or `None` (a hand-planted Record, an Event no act caused)."""
     actor = maker_of(w, rid)
     return actor if actor in w.persons else None
 
@@ -4232,7 +4232,7 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
         mine = seat_faction(w, seat) if seat is not None else None
         if mine not in pair:
             continue
-        if _covenant_strength(w, rid) <= 0:       # v19 AGREEMENTS: by leave only where the paper is in force -- a word older than it, or from a man it never reached, grants none
+        if not covenant_in_force(w, rid):       # v19 AGREEMENTS: by leave only where the paper is in force -- a word older than it, or from a man it never reached, grants none
             continue
         if any(not _enemies_in(w, maker.actor, pid, terms) and any(seat_faction(w, t.object) in pair - {mine} for t in w.seat_holds(pid)) for pid in addressees_of(content)):
             return True
@@ -7549,7 +7549,7 @@ def terms_to_hand(w: World, p: Person) -> tuple:
     for rid in held_record_ids(w, p):
         said = w.records[rid].subject_matter
         if (w.records[rid].kind != FORM_KIND or not isinstance(said, dict) or said.get(FORM_KEY) == PEACE_LETTER
-                or minting_verb(w, rid) not in TERMS_DRAFTED or issuer_of(w, rid) != p.id or covenant_in_force(w, rid) > 0 or any(c.subject == rid and c.predicate == TERMS_DECLINED for c in p.ledger)):
+                or minting_verb(w, rid) not in TERMS_DRAFTED or issuer_of(w, rid) != p.id or covenant_in_force(w, rid) or any(c.subject == rid and c.predicate == TERMS_DECLINED for c in p.ledger)):
             continue
         if any(t != p.id and t in w.persons and not w.persons[t].is_cohort and in_the_same_town(w, p.id, t) for t in addressees_of(said)):
             out.append(rid)
@@ -7688,8 +7688,8 @@ def continuations(w: World, p: Person) -> tuple:
 
 
 # THE EVENT KINDS THAT ANSWER A WRIT (B21.22, `06_FA_decree_binds` edit 3): a claim of one of them, of the holder's own
-# doing (`Claim.doer`), on a writ means he has answered it, and `writs_addressed` no longer offers it. A won `construe` is
-# one (`terms.construed`, ORDERS/3); a lost one (`construal.failed`) is not, and he may still comply or defy. Refused at import unless each is emitted by a row answering a writ kind (`data/verbs.py::RECORD_SUBKINDS_BY_VERB`),
+# doing (`Claim.doer`), on a writ means he has answered it, and `writs_addressed` no longer offers it. A `construe` is
+# one (`terms.construed`, ORDERS/3; v19 ROLLS: it is not rolled, so there is no lost one). Refused at import unless each is emitted by a row answering a writ kind (`data/verbs.py::RECORD_SUBKINDS_BY_VERB`),
 # so a renamed emission cannot leave the net reading a kind no answer writes.
 _unanswering = WRIT_ANSWERED_KINDS - {k for v, kinds in RECORD_SUBKINDS_BY_VERB.items()
                                       if kinds & RECORD_REFERENT_KINDS for k in VERB_TABLE[v].emits}
@@ -7774,7 +7774,7 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
 TENDER_KINDS = frozenset(k for v in DELIVERY_SOURCED for k in VERB_TABLE[v].emits)
 #: WAR/1: WHAT THE CHALLENGED HEARS WHEN HE IS CALLED OUT TO HIS FACE -- the call-out made (`challenge.issued`) or laughed off (`challenge.failed`),
 #: the first kind of each of those bands of the row. A firsthand claim of either on the challenge's Record serves it (`served_at`).
-CHALLENGE_SPOKEN_KINDS = frozenset(VERB_TABLE["challenge"].emits_at(DEGREE_LABEL[d])[0] for d in (Degree.SUCCESS, Degree.FAILURE))
+CHALLENGE_SPOKEN_KINDS = frozenset(VERB_TABLE["challenge"].emits[:2])     # issued, or laughed off
 
 
 def served(w: World, rid, pid) -> bool:
@@ -9295,8 +9295,7 @@ def side_in(w: World, p: Person, W: str) -> Optional[str]:
 
 def head(w: World, prop: str) -> "str | None":
     """WHO HEADS THE POWER `prop`: the live holder of its head seat (`rosters.yaml: factions.head_seat`; CR-86, ED-IN-0342, and v19 WAR AND PEACE, *"the head of a power is whoever
-    holds its head seat"*). `None` for a power with no head seat authored and while the seat is empty. A pledge makes nobody a head, whatever degree it was given at
-    (`commit_weight` reads that). Named `faction_q.head` by re-export (B21.65): `opinion_of` regards a faction's present head and `faction_q` imports this module."""
+    holds its head seat"*). `None` for a power with no head seat authored and while the seat is empty. A pledge makes nobody a head. Named `faction_q.head` by re-export (B21.65): `opinion_of` regards a faction's present head and `faction_q` imports this module."""
     TRACE.query("head", "resolver")
     seat = HEAD_SEAT.get(FACTION_BY_PROP.get(prop))
     if seat is None:
@@ -9304,18 +9303,6 @@ def head(w: World, prop: str) -> "str | None":
     held = [t.subject for t in edges_to(w, "hold", seat) if t.live]
     return held[-1] if held else None
 
-
-def commit_weight(w: World, t: Tenure) -> float:
-    """HOW STRONG A COMMITMENT IS (B28.08, S1-D §4): `Fixtures.degree_weight` at the band the `commit` edge `t` was given (`Tenure.degree`, written by `_eff_commit` from the draw's band).
-    THE ONE READER of a commitment's strength: `faction_q.weight` multiplies a member's weight by it, and `argue`'s `commitment` term (B28.10) and `covenant_in_force` (B28.09) read the same.
-    An edge with `degree` `None` (a seeded one, pre-change) weighs 1.0, as does a band the table names no weight for. [ASSUMPTION; medium; Jordan to correct; revert: `1.0`.]"""
-    return 1.0 if t.degree is None else float(w.fixtures.get("degree_weight").get(t.degree, 1.0))
-
-
-#: B28.09 (S1-B §3): A COVENANT'S `force` BY THE BAND ITS DRAFTING REACHED -- the ladder's own ordinal (`DEGREE_ORDINAL`: Overwhelming 3, Success 2, Partial 1, Failure 0), so no band table is written here and a lost draw's
-#: Failure, which mints no Record, would be 0. An instrument with no band (`force` `None`: an undrawn fold) reads as Success.
-_FORCE_BY_BAND = {DEGREE_LABEL[d]: n for d, n in DEGREE_ORDINAL.items()}
-_UNDRAWN_FORCE = _FORCE_BY_BAND[DEGREE_LABEL[Degree.SUCCESS]]
 
 
 def _word_answers(w: World, t: Tenure, drawn: int, day: int = 0) -> bool:
@@ -9340,6 +9327,12 @@ def _covenants_on(w: World, terms) -> list:
             and getattr(_creating_act(w, rid), "verb", None) in TERMS_DRAFTED]
 
 
+def answers_a_writ(verb: str, e) -> bool:
+    """WHETHER `e` IS WHAT AN ACT OF `verb` ANSWERED WITH: an Event at a band, or one of the row's own `emits:` (v19 ROLLS: an undrawn answer carries no band). A precondition
+    refusal answers nothing, nor does `scruple.overridden`, which is the actor's own and no word to anybody."""
+    return e.degree is not None or (e.kind != SCRUPLE_OVERRIDDEN and e.kind in VERB_TABLE[verb].emits)
+
+
 def offers_answered(w: World, act: "Act | None", e: Event) -> frozenset:
     """WHO DREW THE PAPERS OF TERMS THAT EVENT `e` OF `act` ANSWERS (v19 DELIVERED): the living makers of the covenants on the terms a `rosters.yaml: pledge_sourced` verb gave or refused its
     word on, among those addressed to the actor that he has read. Empty for every other act, and for a precondition refusal, which answers nothing. Resolver-side and read-only."""
@@ -9348,7 +9341,7 @@ def offers_answered(w: World, act: "Act | None", e: Event) -> frozenset:
     rid = act.payload.get("plea") if isinstance(act.payload, dict) else None
     if e.kind in (PLEA_GRANTED, TERMS_DECLINED) and rid in w.records:     # v19 PLEA: a lord's yes and no go back to the town that asked
         return frozenset({issuer_of(w, rid)} - {None, act.actor})
-    if e.degree is None:
+    if not answers_a_writ(act.verb, e):      # a precondition refusal answers nothing
         return frozenset()
     if act.verb in WRIT_ANSWERS:      # v19 DECLINE: the no to a paper of terms, the draw of it lost included
         rid = (act.payload or {}).get("subject")
@@ -9379,63 +9372,32 @@ def covenant_asks(w: World, pid: str, terms: str) -> bool:
     return any(pid in addressees_of(w.records[rid].subject_matter) and not any(_word_answers(w, t, made_at(w, rid), _made_day(w, rid)) for t in words) for rid in _covenants_on(w, terms))
 
 
-def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
-    """THE ONE BODY OF `covenant_in_force` AND `breach_strength`: `force x min(commit_weight)` over the parties of the covenant Record `rid`, `0.0` where it is none (no Record, a kind that is no dispensation, an
+def covenant_in_force(w: World, rid) -> bool:
+    """WHETHER THE COVENANT RECORD `rid` BINDS (B28.09, S1-B §3): every party holds a live `commit` on its terms. THE ONE READER of *in force*, computed on demand and stored nowhere. `False` where it is none (no Record, a kind that is no dispensation, an
     instrument no act of a `rosters.yaml: terms_drafted` verb made, terms that name no Proposition) or where a party holds no `commit` on its terms. The parties are its maker (`issuer_of`) and each man its `to` names;
-    a party's commit is his strongest one on the terms that is live, or, for `at` a tick, live or closed at that tick (the moment of a release, `breach_strength`). BONDS/3 (v17, change 6): a party
+    a party's commit is a live one on the terms. BONDS/3 (v17, change 6): a party
     other than the maker counts only a commit no older than the paper -- a word given before the terms were drawn up is no answer to it. v19 AGREEMENTS: and only where he has held the paper or (DELIVERED) read its text (`person_q.paper_read`; an `in_person` form needs the paper, and a peace by letter is not asked). It reads each party's ledger for whoever asks, as `order_ignored_by` does."""
     rec = w.records.get(rid) if isinstance(rid, str) else None
     content = getattr(rec, "subject_matter", None)
     if rec is None or rec.kind != "dispensation" or not isinstance(content, dict):
-        return 0.0
+        return False
     terms, to = content.get("terms"), content.get("to")
     act = _creating_act(w, rid)
     if terms not in w.propositions or getattr(act, "verb", None) not in TERMS_DRAFTED:
-        return 0.0
+        return False
     parties = {act.actor, *((to,) if isinstance(to, str) else to or ())}
-    words = [t for t in edges_to(w, "commit", terms) if t.subject in parties and (t.live if at is None else t.until in (None, at))]
-    # a word another took the place of that season was not his word at the release: the newer one was
-    past = {u.id for t in words for u in _words_replaced(w, t)}
-    held = {}
-    for t in words:
-        if t.id not in past and (t.subject == act.actor or _word_answers(w, t, made_at(w, rid), _made_day(w, rid))):
-            held[t.subject] = max(held.get(t.subject, 0.0), commit_weight(w, t))
-    if set(held) != parties:
-        return 0.0
+    held = {t.subject for t in edges_to(w, "commit", terms) if t.live and t.subject in parties
+            and (t.subject == act.actor or _word_answers(w, t, made_at(w, rid), _made_day(w, rid)))}
+    if held != parties:
+        return False
     # v19 AGREEMENTS: NOBODY IS HELD TO TERMS THAT NEVER REACHED HIM -- each party but the maker has held the paper, holds it now, or has read it as it was sent (DELIVERED; a peace by letter is not asked)
     unhanded = parties - {act.actor, *(t.subject for t in edges_to(w, "hold", rid))}
     # v19 DECLINE: one refused is closed for both, whatever word on its terms comes later
     if any(c.doer == x and c.subject == rid and c.predicate == TERMS_DECLINED for x in parties - {act.actor} if x in w.persons for c in w.persons[x].ledger):
-        return 0.0
+        return False
     if unhanded and content.get(FORM_KEY) != PEACE_LETTER and (_in_person(content) or not all(x in w.persons and paper_read(w.persons[x], rid) for x in unhanded)):
-        return 0.0
-    force = _FORCE_BY_BAND.get(content.get("force"), _UNDRAWN_FORCE)
-    return float(force * min(held.values()))
-
-
-def covenant_in_force(w: World, rid) -> float:
-    """HOW STRONGLY A COVENANT BINDS (B28.09, S1-B §3): `0.0` unless both its parties hold a live `commit` on its terms (and the other party has had it: `_covenant_strength`), else its `force` (the drafting draw's band, 3 / 2 / 1) times the weaker of the two commitments'
-    weights (`commit_weight`, the band each gave his word at). THE ONE READER of *in force*; its consumers -- FA's tribute `_renewals`, MB's `mustered`, B32.04's reading -- are named and not wired here. A reading, computed
-    on demand and stored nowhere. [ASSUMPTION; medium; Jordan to correct -- basis: S1-B §3 names `force x min(degree_weight)` and no unit; an instrument with no band reads as Success. revert: `force` 1.]"""
-    return _covenant_strength(w, rid)
-
-
-def breach_strength(w: World, e) -> float:
-    """HOW STRONG THE COVENANT WAS THAT AN EVENT BROKE (B28.09, S1-B §3, "Breach"): for a `commitment.ended` Event, the largest `covenant_in_force` of a covenant whose terms are the Proposition the `release` that caused it named and of which its
-    actor is a party, read AT THE MOMENT OF THE RELEASE (his own edge closed that tick still counts: `_covenant_strength`'s `at`); `0.0` for any other Event or a release that broke no covenant. Read by WITNESS to weigh the deposit."""
-    if e.kind != CREED_RELEASE_KIND:
-        return 0.0
-    act = causing_act(w, e)
-    terms = (getattr(act, "payload", None) or {}).get("subject") if act is not None else None
-    if terms not in w.propositions:
-        return 0.0
-    return max((_covenant_strength(w, rid, e.emitted_at) for rid in _covenants_on(w, terms) if _party_to(w, rid, act.actor)), default=0.0)
-
-
-def _party_to(w: World, rid, who: str) -> bool:
-    """IS `who` THE MAKER OR AN ADDRESSEE OF THE COVENANT RECORD `rid`?"""
-    to = w.records[rid].subject_matter.get("to")
-    return who in ((to,) if isinstance(to, str) else to or ()) or getattr(_creating_act(w, rid), "actor", None) == who
+        return False
+    return True
 
 
 # ---------------------------------------------------------------------------
@@ -9476,7 +9438,7 @@ def accords_in_force(w: World, faction: Optional[str]) -> dict:
     out: dict = {}
     for rid, rec in w.records.items():
         said = rec.subject_matter
-        if not (isinstance(said, dict) and said.get(FORM_KEY) == ACCORD_FORM) or issuer_of(w, rid) != top.subject or covenant_in_force(w, rid) <= 0:
+        if not (isinstance(said, dict) and said.get(FORM_KEY) == ACCORD_FORM) or issuer_of(w, rid) != top.subject or not covenant_in_force(w, rid):
             continue
         for pid in addressees_of(said):
             theirs = faction_of(w, pid)
@@ -9511,7 +9473,7 @@ def _term_runs(w: World, form, made: int, open_ended: Callable[[], bool]) -> boo
 
 def in_force(w: World, record) -> bool:
     """DOES THE INSTRUMENT STILL BIND (SYN_A §4 row 2; COL_A edit 7): the one reading `dues` and `breaches` ask.
-      * A covenant-made form binds while its parties keep their word (`covenant_in_force` above 0, B28.09's one reader of *in force*).
+      * A covenant-made form binds while its parties keep their word (`covenant_in_force`, B28.09's one reader of *in force*).
       * Its term: with a `term`, it runs `term` seasons from its making; with none, a covenant runs while the word is kept and a writ while a stage of the
         Record is unmatured (`a_stage_unmatured`: `Record.stages` is the writ's term, matured at MATTER; no MATTER pass is added).
       * Once the term has run, a form whose `lapse` is `stands` still binds; one whose `lapse` is `reverts` does not -- re-making it is a new instrument.
@@ -9523,7 +9485,7 @@ def in_force(w: World, record) -> bool:
     if form is None or made is None:
         return False
     covenant = form.made_by == "covenant"
-    if covenant and covenant_in_force(w, rec.id) <= 0:
+    if covenant and not covenant_in_force(w, rec.id):
         return False
     return _term_runs(w, form, made, lambda: covenant or a_stage_unmatured(w, rec))
 
@@ -9641,11 +9603,6 @@ def breaches(w: World, p: Person) -> tuple:
     """THE OTHER PARTY OF EACH INSTRUMENT `p` READS AS BROKEN (COL_A edit 5; `_broken`), sorted. A bystander, whatever he has heard, is party to nothing.
     The conferred seat COL_A also names is not stamped: no form here confers one (`instruments.yaml`'s header)."""
     return tuple(sorted({o for _rid, _content, others in _broken(w, p) for o in others if o != p.id and o in w.persons}))
-
-
-def breach_par(w: World) -> float:
-    """THE STRENGTH OF A PLAIN COVENANT (B28.09): an instrument drafted at Success between two men who gave their word at Success. A breach of one weighs in full; of a weaker one, in proportion. [ASSUMPTION; medium; Jordan to correct; revert: the weight is `confidence_default` for every breach.]"""
-    return float(_UNDRAWN_FORCE * w.fixtures.get("degree_weight").get(DEGREE_LABEL[Degree.SUCCESS], 1.0))
 
 
 def _restrained_under(w: World, p: Person, acts, kinds) -> tuple:
@@ -12749,7 +12706,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     if card:
         pairs = tuple((i, card[0]) for i in (*card[1], *(i for i, _c in card[2])))
         out[0] = replace(out[0], occasions=tuple(dict.fromkeys(pairs + out[0].occasions)))
-    return out
+    # v19 ROLLS: AND WHAT EACH PROPOSITION ASKED ABOUT SAYS (`Question.sworn`), so a word against his own lean weighs in the choice of it.
+    return [replace(q, sworn=said) if (said := tuple((i, w.propositions[i].predicate) for i in dict.fromkeys((*q.referents, *(i for i, _ in q.classes))) if i in w.propositions)) else q for q in out]
 
 
 def occasioned_by(w: "World", q: Optional["Question"]) -> list:
@@ -13353,19 +13311,20 @@ CONCLUDING_KINDS = STRIFE_KINDS["concludes"]
 # B38.60 (`09_WR_B_draws_not_thresholds` edit 4): the drawn degrees a closing move may conclude its strand on. `concludes` kinds are only ELIGIBLE: an
 # Event of one concludes a strand when the roll that resolved it (`Event.degree`) was a Success or an Overwhelming; a Partial leaves the strand open (a
 # contested settlement, which a later act may reopen), a Failure is no terminal move, and a kind whose verb resolves with no roll (`degree` `None`)
-# concludes nothing and is the verb owner's to make roll.
+# concludes nothing and is the verb owner's to make roll. EXCEPT `covenant.offered` (v19 ROLLS: drawing one up is not rolled): its eligibility is
+# `concludes_when_eligible`'s, a covenant in force.
 CONCLUDING_DEGREES = (DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.OVERWHELMING])
 COVENANT_OFFERED_KIND = "covenant.offered"
 
 
 def concludes_when_eligible(w: World, e) -> bool:
     """B38.60's ELIGIBILITY CLAUSE, THE ONE PREDICATE `flows_in` reads beside the drawn degree (`Move.terminal`): an Event of any kind other than `covenant.offered` is eligible as it stands; a `covenant.offered` is
-    eligible only where the covenant Record its Event names (a `change` subject that is a Record) has `covenant_in_force` above 0 AT THE READING -- both parties hold a live `commit` on its terms. An offer
+    eligible only where the covenant Record its Event names (a `change` subject that is a Record) has `covenant_in_force` AT THE READING -- both parties hold a live `commit` on its terms. An offer
     nobody has accepted, or one a party has since released, is a tender and not a settlement, so it closes no strand. The harness's `terminal_for` is the kind-and-code test passed to `flows_in` and
     is not a second reading of this: the clause sits in `flows_in`, so every caller reads it. STATED LIMIT: strands and commitments are read live and stored nowhere, so the clause reads the
     commitments as they stand when asked, not as they stood when the offer was made (a strand reads concluded while the covenant holds and open again when a party releases). [ASSUMPTION; medium; Jordan to
     correct; revert: drop the clause (this function and its call in `flows_in`).]"""
-    return e.kind != COVENANT_OFFERED_KIND or any(covenant_in_force(w, c.subject) > 0 for c in e.changes)
+    return e.kind != COVENANT_OFFERED_KIND or any(covenant_in_force(w, c.subject) for c in e.changes)
 # Every kind a strand can open on in the world reading, one list: the `opens` kinds, then the openers above (the
 # harness's route check reads it, so an opener added here cannot be left out of the check).
 OPENING_KINDS = (*sorted(OPENS_KINDS), OPENING_MARCH_KIND, OPENING_DEATH_KIND, *CONTENT_OPENING_KINDS)
@@ -14003,7 +13962,7 @@ def _world_strands(w: World, rd: _StrifeReading, terminal: Optional[Callable] = 
         content_opens = bool(prior)
         opening = opens or content_opens
         m = Move(e.id, i, e.kind, a.actor if a is not None else None, refs, None, opening,
-                 bool(term(e, a)) and not opening and e.degree in CONCLUDING_DEGREES and concludes_when_eligible(w, e))
+                 bool(term(e, a)) and not opening and (e.degree in CONCLUDING_DEGREES or e.kind == COVENANT_OFFERED_KIND) and concludes_when_eligible(w, e))
         s0 = _attach(rd, live, m, rule)
         if s0 is None:
             if prior is not None:

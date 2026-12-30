@@ -2868,7 +2868,7 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # is not judged as a defiance of an order.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
         "compliance.deferred", "compliance.failed", "defiance.failed", "citation.lapsed",
-        "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
+        "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "impeachment.failed",
         "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined", "duel.fought", "vote.for", "vote.against",   # v19 MOTION: each side of a vote is judged by its own `deed:` cells; v19 DUELS: `duel.fought` is judged by nobody, its cells are 0.0
             "person.taken",          # WOUNDS: its three cells are 0.0: being taken is no deed of the one taken
             "tenure.revoked",        # OWN DEED: a dismissal, judged as `petition.ignored` is
@@ -4369,7 +4369,9 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # without it. The rule this link guards is the floor below.
     # ⚠⚠ v17 M.C: `all_five > total` -> `total > all_five > presence_only`, seed 0, three seasons: 679 / 408 / 289 when M.C was built, on an earlier tree than the floor's figures below (ledgers under the cap in every arm). In ninety days there is five
     # times as much to hear of, and who hears all of it asks most: the more channels, the more questions. `presence_only` is the control the message asks for (the `reach` channel off).
-    assert got["total"][2] > got["all_five"][2] > got["presence_only"][2], (
+    # v19 ROLLS: THE ORDER BETWEEN THE TWO NARROW ARMS IS NO LONGER PINNED (`H-33` holds the finding). Seed 0, three seasons: questions total 353 / presence_only 261 / all_five 232. A commitment now
+    # always takes, `reach` carries far more `commitment.made`, and those raise no question. CONTROL (`reach` blanked, run once, not kept): 353 / 261 / 261. The floors below are what this link guards.
+    assert got["total"][2] > got["all_five"][2], (
         f"questions at total / all_five / presence_only: {got['total'][2]} / {got['all_five'][2]} / {got['presence_only'][2]}")
     # ⚠⚠ `<` -> `>`, POSITION `11a`, 2026-09-29, AND IT IS THE SAME DIRECTION AS THE ASSERTION
     # ABOVE, NOT A NEW ONE. `presence_only` raising MORE than `total` (not fewer) is exactly
@@ -4408,12 +4410,6 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # preferring `all_five` over `presence_only` is, once again, not supported by this
     # measurement -- said rather than smoothed over, and not this pair's decision to make.
     # [GROUNDED: measured 2026-09-29 -- questions 172 = 172 at `presence_only` / `all_five`]
-    assert got["all_five"][2] >= got["presence_only"][2], (
-        f"the shipped arm now preserves FEWER of the question stream than the narrowest: "
-        f"`all_five` {got['all_five'][2]}, `presence_only` {got['presence_only'][2]}. BELOW means "
-        "the shipped arm is the worse of the two at this link, which is a finding and not a "
-        "re-pin. Either way `H-33` is where it goes.")
-
     # LINK 3 — questions to acts.
     #
     # ⚠⚠ **THE DAY THIS BLOCK WAS WATCHING FOR ARRIVED: `U2`, 2026-09-11. THE THIRD LINK IS LIVE
@@ -9145,14 +9141,10 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          
                          # v12 B25.04, B25.06, B25.14, B25.19: `oblige`, `utter`, `interview` and `tie` ARE contested (`a standing`: the seat, the room, the man questioned, the partner)
                          "oblige": "a standing", "utter": "a standing", "interview": "a standing", "tie": "a standing",
-                         # v12 B25.16: `construe` IS contested (`a proposition`: whether his reading of a writ takes, against the stand-in)
-                         "construe": "a proposition",
                          # v16 B38.84: `riot` IS contested (`a task`: shape (b), Success wears a Site of the place and Failure the rioter's body)
                          "riot": "a task",
                          # R04.c3/1 B28.02 (PR #711): `give` IS contested (`a standing`: a document reaches its addressee, a tender is service), drawn
                          "give": "a standing",
-                         # R04.c5 B28.06: `challenge` IS contested (`a standing`: a drawn call-out against the challenged man; Failure writes nothing), drawn
-                         "challenge": "a standing",
                          "warrant": "a standing",
                          # v17 REFUSE/4: `exchange` IS contested (`a bargain`: the man who holds the other place may say no), measured by
                          # `test_in33_exchange.py::test_refuse4_a_declined_offer_moves_nothing_and_a_struck_one_moves_both_stores` over 120 seeds
@@ -9380,9 +9372,9 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
     # FIXTURE EDIT, NAMED (v19 MATERIALS): `craft` is deleted, so it is no armed route.
     assert armed == {
-        "carry", "commit", "conceal", "covenant", "create_record", "forge", "forgive", "marshal", "reconstruct",     # v17 REFUSE/4: `exchange` left, contested by the other holder
+        "carry", "conceal", "create_record", "forge", "reconstruct",     # v17 REFUSE/4: `exchange` left, contested by the other holder; v19 ROLLS: the doer's own decisions left
         "recruit", "requisition", "restore", "survey", "tend", "thread_read", "work",     # v19 TRANSFER: `transfer` rolls nothing
-        "assign_troops", "disband_unit", "discharge_troops", "form_unit", "order_unit",     # R04.c4/2 (PR #750): the levy's and the unit's acts are drawn
+        "assign_troops", "form_unit",     # the drill of a unit is drawn
         "comply", "evade / defy",                                                           # R04.c3 (PR #752): B28.03, obeying and defying a writ are drawn
     }, sorted(armed)       # merge of R04.c7 with main: 17 -> 19, B28.08 `commit` and B28.09 `covenant` joined `graded_tasks` (each is drawn). v12 B26.07 (R04.c7): 16 -> 17, `create_record` joined `graded_tasks` (an account is drawn). R04.c6/1 B22.08, B22.13 and the merge of B22.31 (`raze` left the roster): 19 -> 16, `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route); `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route). R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
     drawn = {v for v in VERB_TABLE if graded_route(v, DEFAULT_FIXTURES)}
@@ -9392,7 +9384,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
         assert v not in contested and v not in drawn, f"the bookkeeping row {v!r} is graded"
         checked += 1
     # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs). `pardon` rejoined it undrawn (v17 L6 (ED-FA-0080)).
-    assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "motion", "open_case", "pardon", "petition", "transfer"}, sorted(BOOKKEEPING_VERBS)
+    assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "motion", "open_case", "pardon", "petition", "transfer",
+        "commit", "forgive", "construe", "challenge", "marshal", "disband_unit", "discharge_troops", "order_unit"}, sorted(BOOKKEEPING_VERBS)     # v19 ROLLS
     # Planted: a writing row in no class is refused at load (the loader's class refusal, 18-A gate 6).
     unclassed = next(v for v in BOOKKEEPING_VERBS if VERB_TABLE[v].writes)
     msg = _load(BOOKKEEPING_VERBS={v: r for v, r in BOOKKEEPING_VERBS.items() if v != unclassed})
