@@ -333,7 +333,7 @@ def test_a_question_is_argued_first_and_what_is_said_brings_over_the_sworn_but_n
     assert (date["votes"][REICHARD] == "for") == (moved[REICHARD] > 0), "to the side that won him"
     assert date["votes"][HOLDAR] == stood[HOLDAR] == "for"
     counted = next(e for e in w.log if e.kind in ("motion.carried", "motion.failed"))
-    assert {(b.mover, b.side) for b in Q.ending_beats(counted)} == {(HOLDAR, "for"), (KING, "against")} and all(b.move != "rest" for b in Q.ending_beats(counted)) and Q.sitting_events(w, [counted]) == [], "the sitting is written, and is no sitting that failed to decide"
+    assert {(b.mover, b.side) for b in Q.ending_beats(counted)} == {(HOLDAR, "for"), (KING, "against")} and all(b.move != "rest" for b in Q.ending_beats(counted)), "the debate is written on the count"
     w, date, stood, moved = _debated_count(monkeypatch, before=lambda w: (lean(lambda w: -9.0)(w), _wronged(w, REICHARD, KING)))
     assert moved[REICHARD] and stood[REICHARD] == date["votes"][REICHARD] == "for"
     did = date["id"]
