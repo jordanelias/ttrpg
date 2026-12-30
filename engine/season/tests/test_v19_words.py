@@ -467,6 +467,16 @@ def test_an_office_card_stops_when_a_follower_is_released():
     assert "one_charged" not in _office_told(w, lord)[0], "a released follower still counts"
 
 
+def test_an_office_card_leaves_the_complaint_the_cause_of_the_case_opened_on_it():
+    """The first matching occasion names what an act answers (its cause, its worth): the complaint a judge holds still names a case opened on it."""
+    w, judge, _s, _cut = _charge_great()
+    _names, q = _office_told(w, judge)
+    names = {name for _i, name in q.occasions}
+    assert {"charge_great", "petition_held"} <= names, names
+    first = [name for i, name in q.occasions if i == "rec_plea"]
+    assert first.index("petition_held") < first.index("charge_great"), first
+
+
 def test_a_single_account_is_no_two_tellings():
     w, keeper, _s, _cut = _two_tellings()
     w.persons[keeper].ledger[:] = [c for c in w.persons[keeper].ledger if c.id != "c_tell1"]

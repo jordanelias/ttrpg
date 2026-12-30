@@ -36,7 +36,7 @@ from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import AMENDS_KEY, JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
-from ..data.verbs import aimed_at, reach_of
+from ..data.verbs import LIE_VERBS, aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
 from ..data.content import sentence_kind      # v19 SENTENCE: the one reading of the offence list's sentences
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
@@ -11399,8 +11399,8 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
             hearers = rest[1] if len(rest) > 1 else ()                             # whom the card's row says is told
             courts = {i for i, _c in classed if i in w.rungs and i not in w.persons}      # a court is answered by calling it, by nothing else said of the place
             about = set(ids) if since is None else {*ids, *(i for i, _c in classed if i not in courts)}
-            office = order < len(_OFFICE_CARDS)      # a telling settles no office card: the matter is still theirs to answer
-            if any(kind in answers and not (office and verb == "tell") and (subject in about or verb == "convene" and subject in courts) and (since is None or at > since)
+            office = order < len(_OFFICE_CARDS)      # a telling, true or false, settles no office card: the matter is still theirs to answer
+            if any(kind in answers and not (office and (verb == "tell" or verb in LIE_VERBS)) and (subject in about or verb == "convene" and subject in courts) and (since is None or at > since)
                    for kind, verb, subject, at in done):      # answered, or tried: not asked of them again while they remember it
                 continue
             if tie in allowed and (best is None or (CARD_TIES.index(tie), order) < best[0]):
@@ -12448,7 +12448,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         out[:1] = [replace(out[0], works=works)]
     if card:
         pairs = tuple((i, card[0]) for i in (*card[1], *(i for i, _c in card[2])))
-        out[0] = replace(out[0], occasions=tuple(dict.fromkeys(pairs + out[0].occasions)))
+        # An office card's pairs go LAST: the first match names what an act answers, so a warrant, a need, a complaint or a party before the bench keeps its own cause and worth.
+        office = card[0] in {name for name, _read in _OFFICE_CARDS}
+        out[0] = replace(out[0], occasions=tuple(dict.fromkeys(out[0].occasions + pairs if office else pairs + out[0].occasions)))
     return out
 
 
