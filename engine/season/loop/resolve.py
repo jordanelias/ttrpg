@@ -617,7 +617,7 @@ IMPEACHMENT_FAILED = "impeachment.failed"
 # S-R04.c3.03 (H-954 (1)): `utter`'s `proposition.believed` says the room took the word; with nobody in the room there is none to take it. Declared on the Overwhelming and Success bands, kept only by `_heard`.
 PROPOSITION_BELIEVED = "proposition.believed"
 
-# B10.24: declared on every row `rosters.yaml: pursuit_axes.refusable` lists (`data/verbs.py::check_refusable` refuses a row that does not); kept only when `_scruple_overridden` says so. The kind is `data/rosters.py::SCRUPLE_OVERRIDDEN`.
+# B10.24: declared on every row a person's `lines` may name (`boot/realm.py::_authored_lines` refuses a row that does not); kept only when `_scruple_overridden` says so. The kind is `data/rosters.py::SCRUPLE_OVERRIDDEN`.
 
 # B09.11: the kind `(Person, scar)` declares (`write_matrix.yaml`), emitted by `_scar_witnesses` beside its write.
 SCAR_TAKEN = "scar.taken"
@@ -1132,9 +1132,9 @@ def _impeachment_failed(w: "World", a: Act) -> bool:
 
 
 def _scruple_overridden(w: "World", a: Act) -> bool:
-    """B10.24: DID THE ACTOR DO WHAT HIS OWN SCRUPLE FORBADE HIM? True where the Scene the act was released in (`w.acts.scene_of`)
-    keeps, in its `forgone`, the act's own `(verb, subject)` at a positive margin -- a candidate his scruple (`options.scruple`)
-    marked and the chooser let stand, so he acted against it. `Scene.forgone` is the chooser's record, read here and nowhere else; an
+    """B10.24: DID THE ACTOR CROSS A LINE OF THEIR OWN (`Person.lines`)? True where the Scene the act was released in (`w.acts.scene_of`)
+    keeps, in its `forgone`, the act's own `(verb, subject)` at a positive margin -- a candidate one of their lines
+    marked (`choose.strike_scruples`) that they did all the same. `Scene.forgone` is the chooser's record, read here and nowhere else; an
     act with no Scene (a hand-built one) or a Scene that struck nothing is False. The Event is `confidence.broken`'s shape, EARNED BY
     THE ACT, NOT BY THE BAND, and for the same forced choice: the verb row declares the kind and the fold keeps it only on this."""
     sc = w.acts.scene_of(a.id)

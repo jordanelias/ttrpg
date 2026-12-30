@@ -434,7 +434,8 @@ def test_homage_is_not_offered_to_a_man_the_maker_knows_as_another_factions():
 def test_an_offer_already_made_is_not_made_again_to_the_same_person():
     """game-state (v19 WANTS). The maker's own claim of the paper keeps the same form on the same terms from being offered that person again. CONTROLS: it is offered them before; and it is offered another after."""
     w, d = _world()
-    pid = _utter(w, d)
+    pid = sorted(FACTION_BY_PROP)[0]                                # homage is made on the maker's house and no other matter
+    w.propositions[pid] = dataclasses.replace(w.propositions[_utter(w, d)], id=pid)
     duke = w.persons[DUKE]
     duke.tenures += [Tenure("high", DUKE, HEAD_SEATS[0], "hold", since=0), Tenure("own_word", DUKE, pid, "commit", since=0)]      # homage goes to one who stands lower
     third = next(x for x in sorted(w.persons) if x not in (DUKE, OTHER))

@@ -53,7 +53,7 @@ from ..data import files
 from ..data.matrix import Step, WriteClass, matrix_row
 from ..data.rosters import FACTION_BY_PROP, RESTRAINT_KINDS, SUCCESSIONS, UTTER_MOOD_BY_SOURCE, load_yaml, remit_or_default
 from ..data.verbs import REFUSAL_KINDS, VERB_TABLE
-from ..decision.sheet import development_space
+from ..decision.sheet import development_space, take_ranked
 from ..gaps import Forbidden
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..queries import faction_q, world_q
@@ -750,7 +750,7 @@ def _callback(w: World, chosen: tuple, verbs, out: Callable[[str], None]) -> Cal
 
     def pick_of(sheet) -> Sequence[int]:
         if spent:
-            return range(len(sheet.candidates))
+            return take_ranked(sheet)
         spent.append(True)
         for line in _grouped_by_remit(deliberation_lines(w, sheet, verbs), sheet.candidates):
             out(line)

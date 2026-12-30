@@ -12,8 +12,10 @@ and the cross-file helpers this file's effects call (`_exercised_office`, `_obli
 
 from __future__ import annotations
 
+from ..data.days import FIRST_DAY, day_after
+from ..queries import world_q
 from ..data.verbs import VERB_TABLE          # v16 B38.84: `riot`'s band-keyed writes, read by `_eff_riot`
-from ..queries.world_q import seat_faction, shut_to, soldiers_in, ceiling, home_of, price_of, share, upkeep_of, walls_between, works_for
+from ..queries.world_q import seat_faction, shut_to, soldiers_in, ceiling, home_of, price_of, share, upkeep_of, walls_between, works_for, is_broken
 from ..state.carriers import Term
 from ..state.gate import NO_CHANGE, Change, Subject, may_renew
 from ..trace_log import TRACE
@@ -223,23 +225,28 @@ def _eff_restore(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     finish what somebody else began"* (r2 §A.6.7) with no special case anywhere.
 
     DECLINES: a site that does not exist (a hand-built act that skipped the precondition) is
-    `NO_CHANGE` -> `restore.refused`; so is a BROKEN site (`condition <= 0`, `loop/matter.py::_broken_near`'s
+    `NO_CHANGE` -> `restore.refused`; so is a BROKEN site (`condition <= 0`, `queries/world_q.py::broken_near`'s
     reading) while `lattice_coupling` is non-zero -- a hole in the fabric is not repaired with mortar
     (B12a.65; the Mend that will answer it is B35's). At weight 0 the decline is unreached."""
     sid = _operand(a, "site")
     site = w.sites.get(sid)
     if site is None:
         return NO_CHANGE
-    if site.condition <= 0 and w.fixtures.get("lattice_coupling"):
+    if w.fixtures.get("lattice_coupling") and is_broken(w, site):
         TRACE.decision(f"restore at a broken Site (condition 0) while the lattice coupling runs -> {a.actor} at {sid!r}", "B12a.65",
                        chose="change nothing, so the fold emits the refusal",
                        alternatives=["raise the broken Site by `_rise` (the mortar the calamity's hole is not repaired with)"])
-        return NO_CHANGE
+        return short_of(a, "it is broken past mending")
     delta = _rise(w, site, res, ceil=True)
     if not delta:                   # at its ceiling: declined here, so long work is not begun for it (v17 M.D8); the fold's refusal is the one an empty stage drew
         return NO_CHANGE
     cell = Subject.staged("Site", sid, "condition")
     return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
+
+
+def carriage_days(w: "World", frm: str, to: str, tick=None):
+    """THE DAYS GOODS TAKE FROM RUNG `frm` TO RUNG `to`: the road's (`world_q.road_days`), `None` where it is shut."""
+    return world_q.road_days(w, frm, to, tick=tick)
 
 
 @effect_for("transfer")
@@ -281,33 +288,55 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         return NO_CHANGE
     if not whole_amount(amount):
         return _decline_amount("transfer", amount)
-    # B12c.12 (`14_VERBS_MATERIAL_B` §2): WHAT ARRIVES IS THE BAND'S SHARE OF WHAT WAS ASKED (`task_fraction` through `_scaled`, FLOORED: whole at Overwhelming and Success, half at
-    # Partial, none at Failure; no `res`, or a full band, is the whole). What does not arrive never left: `_shift` moves `moved` and `_renewals` pays for `moved`. A share that floors to 0 is declined.
-    moved = _scaled(amount, res)
-    if not whole_amount(moved):
-        return _decline_amount("transfer", moved)
-
-    renewed = _renewals(w, a, src.id, dst.id, moved)
+    # v19 TRANSFER: WHAT MAY BE SENT ARRIVES, WHOLE, AFTER THE ROAD'S DAYS. No roll. Beyond one settlement the goods leave `from` today and `deliveries` sets them down.
+    days = carriage_days(w, src.id, dst.id)
+    if days is None:
+        return short_of(a, "the road between the two stores is shut")
+    renewed = _renewals(w, a, src.id, dst.id, amount)
 
     def perform() -> None:
-        _shift(src, dst, kind, moved)
+        if days:
+            _debit(src, kind, amount)
+        else:
+            _shift(src, dst, kind, amount)
         for t, term in renewed:
             t.term = term
-    # BOTH SIDES, because §E3 says `transfer` writes `(Rung, stores)` twice -- one per side -- and
-    # a one-sided report would make the Event name half of what it did.
-    # ⚠ PLAN POSITION `17b`: EACH SUBJECT NOW NAMES THE KIND IT EARNS. The row declares
-    # `term.renewed` beside `transfer.made`, and a subject earning `None` earns EVERY declared kind
-    # (`loop/resolve.py::_fold`) -- so left as they were, the two rungs would publish a renewal on
-    # every transfer that renewed nothing, and one renewed edge would earn `term.renewed` ALONE and
-    # silently drop `transfer.made`. Named per kind, an ordinary transfer emits exactly what it
-    # always did. The renewed edges ride as `edge` subjects, judged by G3's diff (`renewal`).
-    # ⚠ THEIR RECEIPTS CARRY THE FIRST PAIR'S FIELD, `stores`, not `term` -- the fold mints every
-    # subject's receipt against the write pair the effect ran on (`_eff_confer`'s docstring has the
-    # history; `establish`'s re-stamped holds carry `exists` the same way). A known limit of the
-    # one-effect-per-act fold, not a claim that a Tenure's stores moved.
-    return Change((Subject.entity("rungs", src.id, "transfer.made"),
-                   Subject.entity("rungs", dst.id, "transfer.made"))
-                  + tuple(Subject.edge(t, "term.renewed") for t, _ in renewed), perform)
+    # EACH SUBJECT NAMES THE KIND IT EARNS (plan position `17b`): a subject earning `None` earns EVERY declared kind (`loop/resolve.py::_fold`). Goods on a road name the giving rung alone.
+    ends = (Subject.entity("rungs", src.id, "transfer.sent"),) if days else (Subject.entity("rungs", src.id, "transfer.made"), Subject.entity("rungs", dst.id, "transfer.made"))
+    return Change(ends + tuple(Subject.edge(t, "term.renewed") for t, _ in renewed), perform)
+
+
+def on_the_road(w: "World") -> list:
+    """v19 TRANSFER: `[(the `transfer.sent` Event, its Act, the day it is due)]` for goods not yet set down, oldest first; the day is `None` while the road is shut. Nothing is stored
+    for goods on a road: they are a `transfer.sent` Event that no later one names as its first cause (a delivery's first cause is the sending, any other act's is the act)."""
+    out, landed = [], {e.causes[0] for _, e in w.log.of_kinds(("transfer.made", "transfer.taken", "transfer.returned"))}
+    for _, sent in w.log.of_kinds(("transfer.sent",)):
+        if sent.id in landed:
+            continue
+        a = world_q.causing_act(w, sent)
+        days = carriage_days(w, _operand(a, "from"), _operand(a, "to"), tick=sent.emitted_at)
+        out.append((sent, a, None if days is None else day_after(w.fixtures, (sent.emitted_at, sent.day or FIRST_DAY), days)))
+    return out
+
+
+def deliveries(w: "World", now: tuple) -> list:
+    """`[(the `transfer.sent` Event, its Act, the Change)]` for goods due by `now` (`(season, day)`). They are held while a wall stands around where they are going or the road is shut; an enemy
+    holding a town the road goes through keeps them (`world_q.enemy_on_road`, the letters' rule without its draw); goods for a place that is gone go back to the store they left."""
+    out = []
+    for sent, a, due in on_the_road(w):
+        frm, to, kind, amount = (_operand(a, k) for k in ("from", "to", "kind", "amount"))
+        if due is None or due > now or carriage_days(w, frm, to, tick=sent.emitted_at) is None or walls_between(w, None, to):      # a wall around where they are going; one behind them holds nothing
+            continue
+        path = (world_q.route(w, frm, to) or ((), 0.0))[0][1:-1]
+        taker = world_q.enemy_on_road(w, a.actor, path, (a.actor,), world_q.holder_faction_of(w, frm))
+        end, earns = (next(r for r in path if (h := world_q.governing_hold(w, r)) is not None and h.subject == taker), "transfer.taken") if taker else (to, "transfer.made") if to in w.rungs else (frm, "transfer.returned")
+        if end in w.rungs:
+            out.append((sent, a, Change((Subject.entity("rungs", end, earns),), lambda end=end, kind=kind, amount=amount: _land(w.rungs[end], kind, amount))))
+    return out
+
+
+def _land(rung, kind: str, amount) -> None:
+    rung.stores = {**(rung.stores or {}), kind: (rung.stores or {}).get(kind, 0) + amount}
 
 
 @effect_for("exchange")

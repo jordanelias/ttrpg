@@ -17,6 +17,7 @@ import pytest
 from engine.season.data import cast
 from engine.season.gaps import Forbidden
 from engine.season.data.rosters import FACTION_BY_PROP, FACTIONS, HEAD_SEAT, office_faction
+from engine.season.state.containment import ancestry
 from engine.season.boot.realm import build_realm
 from engine.season.queries import faction_q
 from engine.season.state.gate import _ground_reaches, purview_reaches
@@ -72,7 +73,7 @@ def test_the_two_vassals_are_sworn_to_the_king_by_oblige_and_no_duke_lost_land()
     assert {"p_npc_050", "p_npc_052", "p_npc_070"} <= sworn          # the Duchess, the Duke, the Grand Master
     held = {d: [t.subject for t in w.tenures if t.kind == "contain" and t.object == d and t.live]
             for d in ("duchy_valorsmark", "duchy_hafenmark", "duchy_varfell")}
-    assert "terr_T12" in held["duchy_varfell"] and "terr_T8" in held["duchy_hafenmark"]
+    assert "duchy_varfell" in ancestry(w, "terr_T12") and "duchy_hafenmark" in ancestry(w, "terr_T8")
     assert held["duchy_valorsmark"], "the King's own duchy holds its territories (the geography's `Crown` rows)"
 
 

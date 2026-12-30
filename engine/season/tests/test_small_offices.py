@@ -38,7 +38,7 @@ def test_a_dead_commanders_army_goes_to_whoever_is_given_the_post():
 def test_a_duke_hands_a_town_to_a_deputy_and_takes_it_back():
     """game-state (DEPUTIES). A holder passes on the lord seat they hold themselves; the duchy seat stays theirs; the same seat takes it back."""
     w = build_realm(0)
-    duke, deputy, seat = "p_npc_050", "p_npc_008", "off_lord_terr_T8"
+    duke, deputy, seat = "p_npc_050", "p_npc_010", "off_lord_terr_T8"
     assert world_q.hold_force(w, seat).subject == duke and not gate.holds_a_town(w, deputy)
     out = SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [Act("dep_second", duke, "confer", payload={"subject": seat, "to": "p_npc_071"}, via="off_duchess_hafenmark")],
                                   contest_max_depth=w.fixtures.get("contest_max_depth"))
@@ -62,7 +62,7 @@ def test_a_dead_dukes_own_seat_goes_with_the_duchy_claim_and_no_seat_confers_it_
     duke, seat = "p_npc_050", "off_lord_terr_T8"
     _kill(w, duke)
     assert gate.waits_on_claim(w, w.offices[seat])
-    kings = SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [Act("kings", "p_npc_020", "confer", payload={"subject": seat, "to": "p_npc_008"}, via="off_king")],
+    kings = SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [Act("kings", "p_npc_020", "confer", payload={"subject": seat, "to": "p_npc_010"}, via="off_king")],
                                     contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(kings)
     assert world_q.hold_force(w, seat) is None and [e.kind for e in kings] in (["confer.unauthorized"], ["confer.no_basis"]), [e.kind for e in kings]
@@ -88,7 +88,7 @@ def _move_to(w, who, rung):
 def test_a_town_is_offered_from_away_to_one_person_who_has_none_and_is_not_barred():
     """game-state (DEPUTIES). Who stands in their town is offered no hand-over of it; away, they are. No town is offered to one barred, or who has one already; their own they may always take back."""
     w = build_realm(0)
-    duke, free, seat = "p_npc_050", "p_npc_008", "off_lord_terr_T8"
+    duke, free, seat = "p_npc_050", "p_npc_010", "off_lord_terr_T8"
     duchess = w.persons[duke]
     _move_to(w, duke, "terr_T8")
     assert seat not in world_q.vacancies(w, duchess)
