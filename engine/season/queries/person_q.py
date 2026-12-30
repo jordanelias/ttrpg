@@ -963,6 +963,19 @@ class _Filed:
         return {(c.subject, c.when) for c in self.claims if c.predicate in MARCH_FIELDS and c.value is True}
 
     @functools.cached_property
+    def stores(self) -> dict:
+        """`{rung: {stock kind: value}}`, the newest of these claims on each `(rung, "stores:<kind>")` by `(when, lap, ledger position)`, whatever its value."""
+        newest: dict = {}
+        for i, c in enumerate(self.claims):
+            stem, sep, kind = str(c.predicate).partition(":")
+            if sep and kind and stem == _requires.STOCK_PREDICATE:
+                kinds = newest.setdefault(c.subject, {})
+                key = (c.when, c.lap, i)
+                if kind not in kinds or key > kinds[kind][0]:
+                    kinds[kind] = (key, c.value)
+        return {rung: {k: v for k, (_key, v) in kinds.items()} for rung, kinds in newest.items()}
+
+    @functools.cached_property
     def kin_and_sworn(self) -> tuple:
         """`(kin named, those known to have sworn)`, the holder's own untold claims."""
         own = [c for c in self.claims if not c.chain]
@@ -1082,6 +1095,11 @@ def _filed(ledger) -> _Filed:
         kept = _Filed(ledger)
     _SEEN_KEPT[id(ledger)] = kept                           # asked last
     return kept
+
+
+def stores_said(p: "Person", rung) -> dict:
+    """WHAT `p`'S OWN LEDGER LAST SAID `rung` HOLDS, `{stock kind: value}`; read and never written. World-free."""
+    return _filed(p.ledger).stores.get(rung, {})
 
 
 def claims_by_id(ledger) -> dict:

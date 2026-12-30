@@ -8995,12 +8995,14 @@ def _replay_war_seat(w: World, rd: "_StrifeReading", p: Proposition) -> tuple:
         return (), None
     musters = not _call_only(rd, act, act.actor, p.subject)
     log = w.log
-    start = next(i for i, e in enumerate(log) if e.id == made.id)
+    start = _positions(log)[made.id]
     holder, captive, given = act.actor, False, None
     sat_by = None           # the id of the hold an Event opened on the seat: a term's lapse names it after its holder has died
     turns = [(start, musters)]
-    for i in range(start + 1, len(log)):
-        e = log[i]
+    read = (CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND, COMMITMENT_MADE_KIND, *SEAT_OPENING_KINDS, TENURE_CLOSED, PERSON_DIED, ARREST_KIND, DETENTION_ENDED_KIND, CAPTURED_KIND, TAKEN_KIND)
+    for i, e in _of_kinds(log, read):
+        if i <= start:
+            continue
         if e.kind in (CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND, COMMITMENT_MADE_KIND):
             a = causing_act(w, e)
             if a is None or not isinstance(a.payload, dict) or a.payload.get("subject") != p.id:
@@ -13836,14 +13838,22 @@ def era_condition_na() -> tuple:
                  and (c not in ERA_CONDITION_READERS or any(k not in EVENT_KINDS for k in _ERA_EMITS.get(c, ("<no kind>",)))))
 
 
+def _of_kinds(log, kinds):
+    """`(position, Event)` of `kinds` in log order, off the log's own index; a stand-in world whose log is a plain list is scanned."""
+    return log.of_kinds(kinds) if hasattr(log, "of_kinds") else [(i, e) for i, e in enumerate(log) if e.kind in kinds]
+
+
+def _positions(log) -> dict:
+    """`{Event id: position}`: the log's own map; built for a stand-in's plain list."""
+    return log.positions if hasattr(log, "positions") else {e.id: i for i, e in enumerate(log)}
+
+
 def _reader_marks(w: World, rd: _StrifeReading, only=None):
     """Each `ERA_CONDITION_READERS` row over the log, in order, a closing then an opening per Event: `(position, Event, condition, matter, Opening)`,
     one per matter opened or closed; `Opening` is `None` for a closing."""
     rows = {c: r for c, r in ERA_CONDITION_READERS.items() if only is None or c in only}     # each row reads its own memo and no other's
     kinds = frozenset(k for c in rows for k in _ERA_EMITS.get(c, ()))
-    for i, e in enumerate(w.log):
-        if e.kind not in kinds:
-            continue
+    for i, e in _of_kinds(w.log, kinds):
         a = causing_act(w, e)
         rd.memo["at"] = i
         for cond, (opens, closes) in rows.items():
@@ -13941,7 +13951,7 @@ def _war_row(w: World, t: Trouble, p: Proposition) -> Trouble:
     if via not in w.offices:
         return t
     log = w.log
-    at = {e.id: i for i, e in enumerate(log)}
+    at = _positions(log)            # not built again for each war
     turns, given = _war_seat_replay(w, p)
     newer = _war_replaced_by(w, p)
     logged = at.get(t.closed)
