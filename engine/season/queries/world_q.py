@@ -34,7 +34,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.rosters import AMENDS_KEY, BEYOND_BORDER, JOURNEY_VERBS
+from ..data.rosters import AMENDS_KEY, BESIEGED_KINDS, BEYOND_BORDER, JOURNEY_VERBS
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
@@ -4414,10 +4414,11 @@ def army_state(w: World, rid: str, actor: str, record: Optional[dict] = None, ra
 
 
 def armies_to_muster(w: World, p: Person) -> tuple:
-    """v19 ARMIES, the `muster` occasion: THE ARMY HE HOLDS WHILE ITS FACTION IS AT WAR AND IT HAS MEN STILL TO RAISE (`army_state`), so `recruit` is worth choosing. `()` in peace.
+    """v19 ARMIES, the `muster` occasion: THE ARMY HE HOLDS WHILE HE HAS HEARD ITS FACTION IS AT WAR (`wars_heard`, ED-WR-0124) AND IT HAS MEN STILL TO RAISE (`army_state`), so `recruit` is worth choosing. `()` in peace.
     [ASSUMPTION; Jordan to correct]"""
+    fighting = {f for x in wars_heard(w, p) for f in (x.subject, x.value)}
     return tuple(rid for rid in papers_held(w, p, {"army"})
-                 if at_war_anywhere(w, w.records[rid].subject_matter["faction"]) and army_state(w, rid, p.id, raising=True)["muster_room"])
+                 if w.records[rid].subject_matter["faction"] in fighting and army_state(w, rid, p.id, raising=True)["muster_room"])
 
 
 def other_army_records(w: World, rid: str) -> tuple:
@@ -6893,7 +6894,7 @@ def grievance_creeds(w: World, p: Person, doers: tuple) -> tuple:
 
 def war_fields(w: World, p: Person) -> tuple:
     """THE WAR'S TARGET SET, `at_war`'s FIRST PRODUCTION READER (B21b.12, CP-T09-02 (c); [ASSUMPTION; medium; Jordan to correct; revert: `questions_for` appends no
-    `war_fields`: a seat's targets are the towns its own ledger names]): for each live `hold` of `p` on a seat granting `MUSTER_ACT` or `SEIZURE_ACT` (`dispatch`
+    `war_fields`: a seat's targets are the towns its own ledger names]; ED-WR-0124: only of a war `p` has heard of, `wars_heard`): for each live `hold` of `p` on a seat granting `MUSTER_ACT` or `SEIZURE_ACT` (`dispatch`
     or `issue`), when the seat's own faction (`seat_faction`) is one of the two parties of a war that is LIVE (`at_war`: a declaration and a seated committer), the
     settlements the OTHER party holds (`holder_faction_of`), sorted by id -- EVERY one, for a seat whose own faction is a party (B43.10, GOVERN-048, f5 D-16;
     [ASSUMPTION; medium; Jordan to correct; revert: restore `gate.purview_reaches` for the parties' seats]); only those the seat's purview reaches
@@ -6908,7 +6909,7 @@ def war_fields(w: World, p: Person) -> tuple:
         if t.kind == "hold" and t.live and t.object in w.offices and not WAR_REMIT_ACTS.isdisjoint(t.granted_acts))]
     if not seats:
         return ()
-    wars = [x for x in w.propositions.values() if x.mood == WAR_MOOD and x.subject != x.value]
+    wars = wars_heard(w, p)
     if not wars:
         return ()
     out: set = set()
@@ -6917,8 +6918,6 @@ def war_fields(w: World, p: Person) -> tuple:
         foes: set = set()
         party_foes: set = set()          # B43.10: the foes of a war the seat's own faction is a party to
         for x in wars:
-            if not at_war(w, x.subject, x.value):
-                continue
             party = own in (x.subject, x.value)
             side = own
             if not party:
@@ -8418,9 +8417,9 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     out = set(war_fields(w, p)) | set(uncontrolled_in_purview(w, p))
     out.update(field_occasions(w, p, named))
     mine = {seat_faction(w, v) for v in _muster_seats(w, p)}
-    # A RELIEF: a town of his side that is shut in is a place he may march on, whatever he has been told of it [ASSUMPTION; Jordan to correct]
-    out.update(town for b in besiegers(w) for town in towns_shut_by(w, subject_of(b.under_way.act))
-               if holder_faction_of(w, town) in mine - {seat_faction(w, b.under_way.act.via)})
+    # A RELIEF: a town of their side that is shut in is a place they may march on, once `sieges_known` (ED-WR-0124) [ASSUMPTION; Jordan to correct]
+    for b, shut in sieges_known(w, p):
+        out.update(t for t in shut if holder_faction_of(w, t) in mine - {seat_faction(w, b.under_way.act.via)})
     out.update(town for town, _asks, _when in shut_heard(w, p) if shut_to(w, town, seat_faction(w, _muster_seats(w, p)[0]) if _muster_seats(w, p) else None))      # v19 RISING: a town they have HEARD will not answer them
     if p.id in {b.id for b in besiegers(w)}:      # he is not offered the siege he is already pressing
         own = subject_of(p.under_way.act)
@@ -8541,8 +8540,16 @@ def field_occasions(w: World, p: Person, named: Optional[frozenset] = None) -> d
     if not seats:
         return {}
     ctx, out = {}, {}   # each occasion reader memoises its own per-asker reads here (`foes`, `titles`/`mine`/`head`, `regard`)
+    known = None
     for r in places_named(w, p, named):
-        defenders = list(dict.fromkeys(d for v in seats if (d := field_defender(w, v, r)) is not None))
+        defenders = []
+        for v in seats:
+            if (siege := relief_of(w, seat_faction(w, v), r)) is not None:      # ED-WR-0124: the besiegers defend the ground only for someone who knows of the siege
+                known = {b.under_way.act.id for b, _ in sieges_known(w, p)} if known is None else known
+                if siege.id not in known:
+                    continue
+            if (d := field_defender(w, v, r)) is not None and d not in defenders:
+                defenders.append(d)
         occasion = next((o for o in MARCH_OCCASIONS if any(MARCH_OCCASION_READERS[o](w, p, r, d, ctx) for d in defenders)), None) if defenders else None
         if occasion is not None:
             out[r] = occasion
@@ -9619,29 +9626,23 @@ def matters_awaiting(w: World, p: Person) -> tuple:
     return tuple(out)
 
 
+def wars_heard(w: World, p: Person) -> tuple:
+    """ED-WR-0124: THE LIVE WARS `p` HAS HEARD OF -- a WAR Proposition whose id is among `ledger_names` of their own ledger or on a live edge of theirs (they uttered it or
+    committed), or that was declared through a seat they now hold (`_war_inherited`'s heir knows what the seat is at), and that is still waged (`_war_waged`: that war, not a later one between the two). What `p` believes and is offered reads this; only what resolves reads every live war."""
+    wars = [x for x in w.propositions.values() if x.mood == WAR_MOOD and x.subject != x.value]
+    if not wars:
+        return ()
+    known = ledger_names(p.ledger) | {t.object for t in p.tenures if t.live}
+    held = {t.object for t in p.tenures if t.live and t.kind == "hold"}
+    return tuple(x for x in wars if (x.id in known or getattr(_creating_act(w, x.id), "via", None) in held - {None}) and _war_waged(w, x))
+
+
 def _wars_known(w: World, p: Person) -> frozenset:
     """THE FACTIONS AT WAR WITH `p`'S, OVER A WAR HE KNOWS OF (B22.29, factored out of `enemies_heard`, its one other reader `fields_in_reach`): a `WAR_MOOD`
-    Proposition naming `p`'s faction (`faction_holding`) and another, `at_war` between the two, whose id is among `ledger_names` of his own ledger or on a live edge
-    of his. `frozenset()` for a person in no faction and in every world with no war Proposition."""
-    wars = [x for x in w.propositions.values() if x.mood == WAR_MOOD]
-    if not wars:
-        return frozenset()
-    mine = faction_holding(w, p.id)
-    if mine is None:
-        return frozenset()
-    known = None
-    foes = set()
-    for x in wars:
-        if mine not in (x.subject, x.value):
-            continue
-        other = x.value if x.subject == mine else x.subject
-        if other == mine or not at_war(w, mine, other):
-            continue
-        if known is None:
-            known = ledger_names(p.ledger) | {t.object for t in p.tenures if t.live}
-        if x.id in known:
-            foes.add(other)
-    return frozenset(foes)
+    Proposition of `wars_heard` naming `p`'s faction (`faction_holding`) and another. `frozenset()` for a person in no faction and in every world with no war Proposition."""
+    wars = wars_heard(w, p)
+    mine = faction_holding(w, p.id) if wars else None
+    return frozenset(x.value if x.subject == mine else x.subject for x in wars if mine in (x.subject, x.value))
 
 
 def enemies_heard(w: World, p: Person) -> tuple:
@@ -10890,17 +10891,32 @@ def _made_amends(w: World, pid: str, rec) -> bool:
     return any((t.until is None or t.until > since) and t.since < by and town in ancestry(w, t.object) for t in edges_of(w, "contain", pid))     # `at` may be ground in no town
 
 
+def sieges_known(w: World, p: Person):
+    """ED-WR-0124: `(besieger, the towns shut)` for each siege `p` has heard of or stands inside -- word of the town or of the besieger. Word that carries the march behind it
+    (`_act_behind`) is word of that siege alone, however late it lands; a telling carries none, so it counts where it landed no earlier than the siege began. What is offered about a siege reads this."""
+    said = [(c.subject, c.when, _act_behind(w, c)) for c in p.ledger if c.predicate in BESIEGED_KINDS]
+    at = place_of(w, p.id)
+    here = set(ancestry(w, at)) if at else set()
+    for b in besiegers(w):
+        target = subject_of(b.under_way.act)
+        shut = towns_shut_by(w, target)
+        if here.intersection(shut) or any(x in (target, b.id) and (a.id == b.under_way.act.id if a is not None and a.verb == "march" else when >= b.under_way.begun[0])
+                                          for x, when, a in said):
+            yield b, shut
+
+
 def towns_to_yield(w: World, p: Person) -> tuple:
     """THE BESIEGED TOWNS `p` MAY THINK OF SURRENDERING: a town a seat of his granting `dispatch` reaches, of that seat's own faction, under a siege that has stood a season (no help came),
-    that is hungry now. [ASSUMPTION; Jordan to correct: a season, and hunger; a town still fed holds out] Resolver-side and read-only; an occasion, never an admission: `surrender` is chosen or not."""
+    that is hungry now. [ASSUMPTION; Jordan to correct: a season, and hunger; a town still fed holds out] Resolver-side and read-only; an occasion, never an admission: `surrender` is chosen or not.
+    ED-WR-0124: only of a siege they have heard of or stand inside (`sieges_known`)."""
     seats = [o for o in (t.object for t in w.seat_holds(p.id) if "dispatch" in t.granted_acts) if o in w.offices]
     if not seats:
         return ()
     out, draw = set(), None
-    for b in besiegers(w):
+    for b, shut in sieges_known(w, p):
         if b.under_way.begun[0] >= w.tick:
             continue
-        for town in towns_shut_by(w, subject_of(b.under_way.act)):
+        for town in shut:
             holder = holder_faction_of(w, town)
             if holder is None or holder == seat_faction(w, b.under_way.act.via):
                 continue
@@ -14665,11 +14681,7 @@ def strife_in_force(w: World) -> Optional[str]:
     own `peace`). A Query computed when read, nothing stored (T-a): the kinds of the `troubles` still open (S3c; a trouble that has closed is not read, though the era it stood in runs
     on), each mapped by `context.strife_of` (a condition the map does not name, `contested`, `occupation`, reads nothing); where several map, the row with the highest `unrest`, the first in
     the roster's order on a tie `[ASSUMPTION; medium; Jordan to correct; revert: the first standing]`. The age is not read here: it stays `plain` (R-7).
-
-    ONE READING SERVES EVERYONE WHO CHOOSES (v17 M.C): the driver asks it once before DELIBERATE (`keep_strife`), whose world is frozen, and a chooser inside the map is answered from that;
-    anyone else, and a caller whose driver did not ask, reads the log."""
-    if w._in_parallel_map and (kept := w.barrier_cache_get("strife")) is not None:
-        return kept[0]
+"""
     # ONLY WHICH KINDS STAND IS ASKED, so `_trouble_over`, which builds every strand, is asked only of the closed rows that could change the answer: it can hold a closed row open over a
     # captive (its other rule closes a `contested`, which the map does not name). A kind already standing, or one below the worst already standing, cannot.
     of, unrest = CONTEXT["strife_of"], lambda c: CONTEXT["strife"][CONTEXT["strife_of"][c]]["unrest"]
@@ -14684,9 +14696,20 @@ def strife_in_force(w: World) -> Optional[str]:
     return max(rows, key=lambda r: CONTEXT["strife"][r]["unrest"]) if rows else None
 
 
-def keep_strife(w: World) -> None:
-    """`strife_in_force`, kept for the barrier (`(answer,)`, since the answer may be `None`)."""
-    w.cache_at_barrier("strife", lambda: (strife_in_force(w),))
+def strife_heard(w: World, p: Person) -> Optional[str]:
+    """ED-WR-0124: `strife_in_force` AS `p` HAS WORD OF IT, for the odds `p` believes: `war` where they have heard of a live war (`wars_heard`), `famine` where a dearth stands and the
+    town they are in is starving [ASSUMPTION; Jordan to correct: nobody is told of a dearth, so only the hungry know one], else `None`; the row with the highest `unrest` where both."""
+    rows = []
+    if wars_heard(w, p):
+        rows.append(CONTEXT["strife_of"]["foreign_war"])
+    at = place_of(w, p.id)
+    town = next((r for r in ancestry(w, at) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None) if at else None
+    dearths: set = set()
+    for _, e in w.log.of_kinds((DEARTH_BEGAN, DEARTH_ENDED)):      # one matter a realm, opened and ended by MATTER
+        (dearths.add if e.kind == DEARTH_BEGAN else dearths.discard)(e.observed[0].subject)
+    if dearths and town is not None and hunger(w, town)[0] == HUNGER_STARVING:
+        rows.append(CONTEXT["strife_of"]["dearth"])
+    return max(rows, key=lambda r: CONTEXT["strife"][r]["unrest"]) if rows else None
 
 
 def errands(w: World, p: Person) -> tuple:
