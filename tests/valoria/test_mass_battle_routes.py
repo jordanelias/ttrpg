@@ -371,9 +371,9 @@ def _charge_field(seed, def_type, instructions=(), reserve=True):
     from engine.dice_engine import draw as _d
     att = Unit.of_type('cavalry', 'Line', 2, (SIDE_B_START_ROW - 2 - 8 + 10, 12), troops=200, width=4, depth=2, advance_dir=1)
     dfd = Unit.of_type(def_type, 'Line', 2, (SIDE_B_START_ROW + 10, 12), troops=200, width=4, depth=2, advance_dir=-1,
-                       instructions=tuple(instructions))
+                       instructions=tuple(instructions), morale=6.0, morale_start=6.0)      # their army's spirit, as the season gives it
     held = ([Unit.of_type(def_type, 'Line', 2, (SIDE_B_START_ROW + 14, 12), troops=200, width=4, depth=2, advance_dir=-1,
-                          instructions=('reserve',))] if reserve else [])
+                          instructions=('reserve',), morale=6.0, morale_start=6.0)] if reserve else [])
     ua = Army(name='A', faction='A', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[att], dr=1)
     ub = Army(name='B', faction='B', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[dfd] + held, dr=1)
     applied, real = [], _orch.stand_apply

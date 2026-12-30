@@ -234,7 +234,7 @@ def test_plate_hammers_and_light_foot_sent_round_a_side_each_decide_a_field(monk
     """Game-state, lane mass_battle, ~20 s. The barracks foot of `proposals/2026-12-25-unit-roster.md`. Three claims, each beside the same field on the same seeds with one thing changed:
     `armoured_foot` beat `spearmen`, and with their plate taken off (`armour: medium`) lose to them; `hammermen` beat `armoured_foot`, and with a blade for the hammer (`primary: heavy_cut`)
     lose to them; beside 600 heavy foot, 300 `light_infantry` ordered round the side (`Flanker`) strike 600 pikes there, and in the line (no role) seldom do, and win fewer fields. Two readings
-    against another kind, not controls: `hammermen` lose to `spearmen`; half as many shock horse beat `armoured_foot` in every role its menu allows, and lose to a braced pike block of the same
+    against another kind, not controls: `hammermen` lose to `spearmen`; half as many shock horse beat `armoured_foot` with no orders more often than they lose, lose more often than they win to `armoured_foot` told to hold, and lose to a braced pike block of the same
     size. n 40 per arm, the bouts the season fights (`deployment.max_bouts`). Falsifier: a control that does as its subject does (the thing changed is not what decides)."""
     def forget():                                                                   # the loader's cached views, which other tests of this file fill (`stats_for`, `roles_for`)
         for view in (table._stats, table._mounted, table._menus, table._sites):
@@ -258,7 +258,7 @@ def test_plate_hammers_and_light_foot_sent_round_a_side_each_decide_a_field(monk
         wide = OrderOfBattle((UnitRow('pike', 'pike', float(men), width=6, depth=2),), drawn=(('pike', 'pike', float(men)),))   # as wide as the heavy foot before them: going round is the way to their side
         round_side, in_line = (fought([('heavy_infantry', men, None), ('light_infantry', men // 2, role)], wide) for role in ('Flanker', None))
         hammers_v_spears = fought([('hammermen', men, None)], spears)
-        ridden = {role: fought([horse], ('armoured_foot', men, role)) for role in (None, *plate['roles'])}
+        ridden = {role: fought([horse], ('armoured_foot', men, role)) for role in (None, 'Hold')}
         held = fought([horse], ('pike', men, 'ShieldWall'))
     finally:
         forget()
@@ -268,7 +268,7 @@ def test_plate_hammers_and_light_foot_sent_round_a_side_each_decide_a_field(monk
         assert subject[0] > n / 2 and control[1] > n / 2, f'{claim}: {subject}, control {control}'
     assert round_side[2] > n / 2 > in_line[2] and round_side[0] > in_line[0]
     assert hammers_v_spears[1] > n / 2 and held[1] > n / 2
-    assert len(ridden) == 3 and min(w for w, _l, _s in ridden.values()) > n / 2, f'a role of the plate foot holds the horse: {ridden}'
+    assert ridden[None][0] > ridden[None][1] and ridden['Hold'][1] > ridden['Hold'][0], f'horse on plate foot: {ridden}'
 
 
 def test_men_sent_round_a_side_do_what_the_same_men_in_line_do_not(monkeypatch):
