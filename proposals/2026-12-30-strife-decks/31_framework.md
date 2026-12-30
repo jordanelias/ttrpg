@@ -1,0 +1,241 @@
+# The framework: how the game understands a deck of strife
+
+## Status: PROPOSED. Deliverable B of `00_BRIEF.md`. Design only; nothing is built by it. Lane WR.
+
+The states each deck reads are in `30_deck_states.md`. The 44 cards and the earlier strife documents are in `32_cards_and_earlier_documents.md`.
+The order of building, and the run that could show this does nothing, are in `33_build_order.md`.
+
+---
+
+## 1. On one screen
+
+A **state** of the world passes its **line**. That plays a **card**. The card is news, carried at the pace of news. Those who have
+heard, and whom it concerns, are offered something to do about it. The card belongs to a **deck**, one of nine kinds of strife. What the
+deck adds is this: it knows which states are its own, which cards follow in kind, who has a part in such a quarrel, and what each could do.
+
+| step | what happens | what the deck contributes |
+|---|---|---|
+| 1. A state passes its line | hunger has stood two seasons; a second person claims the chair | which states count |
+| 2. A card is played | one event, on the record, at a place | which card, and what it is *over* |
+| 3. The world hears | riders, letters, talk; nobody is moved before they have heard | |
+| 4. Those concerned are asked | the lord looked to, and each side: the card's own question | |
+| 5. Those near are drawn in | kin, friends, the sworn, those who live there: one part each | which parts, and which acts |
+| 6. What they do makes new states | a plea unanswered, a town risen, an oath given back | while the strife is open, its further cards wait one season less |
+| 7. It ends | the matter is settled, answered, or gone, and people hear so | which endings are its own |
+
+Nothing in it chooses for anyone, writes an outcome, changes the odds of anything, or adds strifes into one figure.
+
+**Words.** A *trouble* is one open matter: a kind, a place, its sides (the plan's word, kept). A *strife* is a trouble together with all that has
+grown out of it. A *deck* is a kind of strife. *Looked to* means asked by the card because of one's office or because one is a side. *Near* means bound to somebody
+in it, or living where it is.
+
+---
+
+## 2. Where each thing lives
+
+One place for each. The middle column is the only home; nothing is copied.
+
+| thing | its one home | what is there |
+|---|---|---|
+| a state and its line | the kind's row of the plan's one trouble table (`world_q.troubles`, card TROUBLES) | what opens it, what closes it, **its deck, its line, its card** (three new fields) |
+| a card | `deck/strife.yaml` (card STRIFE DECK) | place-size, sentence, question, reason sentences, **its stage** (one new field) |
+| a deck | `rosters.yaml`, nine new rows | its name; the private and office cards that are parts in it; the act it adds for those near; what it has been known to turn into |
+| who may answer, and by what acts | `rosters.yaml: occasion_answers` | the plan's rows for holder and side; **one new row** for those near |
+| an open strife; its position; what a trouble is over; who is near | nowhere: worked out when asked | |
+| how much any of it weighs with a person | not here: the session on how people feel and choose | |
+
+So the framework adds five small things to the plan: four fields, nine short rows, one answer row, one tie (*lives there*), and one reading (*over*).
+It takes one thing away: the plan's separate rules for density and for three troubles at once become one shape of line.
+
+---
+
+## 3. A state's line: three shapes
+
+| shape | says | example |
+|---|---|---|
+| **happened** | one clear event | a second person claims the chair |
+| **stood** | a trouble has been open so many seasons, or so many since anything last happened in it | hungry two seasons and nothing sent; no fighting for two seasons |
+| **many** | the same thing so many times, over a place and its parts, within a stretch of seasons; or three different kinds in one place | levied twice in a year; more than half a province's towns |
+
+**A slow state keeps its history as two events.** Where something moves by degrees, the game writes one event as it passes its line and one as it
+falls back past a lower one. It already does this for hunger. "Since when", "how long" and "how often in three years" are then read from the record.
+No trend, tally or number is stored. The same few lines of code that do it for hunger take a short list instead (`loop/matter.py::_hardship_crossings`).
+
+**Deeds count on the day; slow states at the season's turn.** A figure belonging to a faction (its stance, creed or momentum) may be such a slow state once
+the session that defines those figures has done so. It changes at a season's end, by Jordan's ruling of 30 December. No line here uses one yet.
+
+**No line may be a date.** One that is passed in the same season in every world is struck out (`30_deck_states.md`, section 1, has five such).
+
+---
+
+## 4. An open strife
+
+**What a trouble is over.** A bread riot is *over* the hunger. A refusal is over the levy. A second claim is over the empty chair. This is read from what
+the act that opened it says prompted it, or from the chain of causes the record already keeps. It is not stored.
+
+**A strife** is a trouble that is over nothing, with every open trouble that is over it. **Its deck is that first trouble's deck.** So a shared card belongs, each time it is played, to
+the quarrel it came out of: *The town in arms* is a hunger card in a bread riot, a card of dues where the town rose over a levy, and a card of rank
+where it stands alone. The sentence says so. Where the record does not say what a trouble was over, the card falls to its own home deck.
+
+**Its position** is one of four stages, printed for the player and read by nothing in play:
+
+| stage | meaning | whose cards |
+|---|---|---|
+| **signs** | it is coming, and nobody is yet a side | the deck's own |
+| **opening** | it stands, and somebody is looked to | the deck's own |
+| **contest** | somebody has asked, refused, claimed, risen or fought | mostly shared by all decks |
+| **settling** | terms, a hearing, prisoners | mostly shared by all decks |
+
+*Ended* is every trouble in it closed. If the first trouble closes while another stands, the one left is a strife of its own, in its own deck: after
+the harvest, a bread riot unforgiven becomes a quarrel of governance, and nobody had to write that step.
+
+**An open strife's further cards come one season sooner.** A state that is over an open strife waits one season less before its card is played (never less than the event itself).
+A plea that has lain a year is ordinary; a plea about the empty chair that has lain a season is part of the story. This is the framework's
+bias towards strife cohering. It changes when something is *put before* people. It does not make the state come about, and it gives no card its successor.
+It is ours and not the study's.
+
+---
+
+## 5. Who is offered what
+
+### 5.1 Those looked to
+
+As the plan has it. The holder of the office that must answer, and each side, are asked the card's own question. Where a side is a house, the people asked are its leader and those of
+its officers whose seat the matter touches. A house decides nothing by itself.
+
+### 5.2 Those near: "pulls those within its vicinity towards itself"
+
+A **named person** who has heard of a card that still stands, and who is not looked to by it, is near when one of these ties binds them, nearest first:
+
+> kin · friend · sworn · lives there
+
+The first three are the ties the private cards already use (branch `claude/v19-private-cards`). *Lives there* is new, and last. The tie is to one of the people
+looked to **at the card's own place**, or to the place.
+
+A person has **one part, in one strife, at a time**: the nearest. It is chosen in this order.
+
+1. **One of the 28 private and office cards already written, if one fits.** Many are parts in a strife, and each deck lists its own. In a succession: *Your blessing on a claim*, *It went to someone else*,
+   *The last order*. In a quarrel over faith: *Whose court is it*, *What was said in front of you*. While the strife is open such a card is told before others of the same tie, and says
+   what it is part of ("…while the chair is disputed").
+2. **Otherwise the plain part**: ask for them, offer terms between them, carry word, **and one act that is the deck's own**.
+
+| deck | its private and office cards | the act it adds for those near |
+|---|---|---|
+| A hunger | *One store, two hungers*; *You have the holder's ear* | send what you have |
+| B succession | *The holder is failing*; *The heir comes of age*; *Your blessing on a claim*; *It went to someone else*; *The last order*; *The term runs out* | speak at the hearing of the claims |
+| C dues | *Ordered against your own* (the collector); *The word you gave* | send what you have |
+| D governance | *One of yours is charged*; *A charge against somebody great*; *The two you cannot both please*; *The paper only you hold*; *Done in your name* | speak at the hearing |
+| E strangers | *The gate left open*; *Kin in their hands*; *Two offers on the table*; *Mercy from an enemy* | send what you have |
+| F faith | *Whose court is it*; *What you saw, and what you were taught*; *What was said in front of you*; *Two tellings of one deed* | argue it in the open |
+| G rank | none of its own | speak at the hearing |
+| H soldiers | *Ordered against your own*; *The last order* | send what you have |
+| I persecution | *What you know about one of yours*; *One of yours is charged*; *A charge against somebody great* | speak at the hearing |
+| any | *Two oaths*; *You are asked to join them* | |
+
+No act that presses a quarrel is among the plain parts, so they cannot lean towards revolt (J-6). Refusing, joining, plotting and leaving stay exactly as open as they were.
+**Cards of the whole realm draw nobody near**: a quarter to a third of named people belong to a house at war, and telling them all is the old mistake.
+**Crowds get nothing new**: hunger, a wrong, being uprooted and a refused plea already prompt them.
+
+### 5.3 What "a lean" is, and what it is not
+
+It is what is offered, to whom, and by what tie. Once a person has heard, the town, the person or the hearing is *in front of them*, and acts can be formed upon it that
+could not be formed before. Nothing is taken away. No draw, obstacle or chance is touched (`ED-IN-0352`, ruling 3).
+**We set no weight.** By agreement with the session on how people feel and choose (30 December), a card names the tie, and that side says how much a tie is worth. Until it does, the common worth stands.
+
+**A limit in the code.** Telling, giving, forgiving and releasing cannot today be formed on what a card puts before someone; the private-cards branch mends that.
+Asking, sending, offering terms and calling a hearing can.
+
+---
+
+## 6. Will it move anyone? What a trial showed
+
+SEE_TRIAL
+
+**Why the earlier mark did nothing, and what differs.** The "within your strife" mark of 17 December changed the season by almost nothing. Its three faults can be read in the code:
+
+| the earlier mark | here |
+|---|---|
+| named no act that answers it, so no act gained by it | names three or four |
+| only reordered questions of equal standing | puts a place and a person before someone, so that an act on them can be formed |
+| fell on nearly everybody (about 4,100 of 4,170) | falls on those with a named tie, who have heard |
+
+---
+
+## 7. Several strifes at once
+
+They are never added up. They meet in four ways.
+
+1. **They share a card** (section 4).
+2. **One grows out of another.** A duke's broken oath cites the disputed chair. The page says "succession; has turned to a broken oath".
+3. **Three different troubles in one place** play one card that names them all and looks to the lord above as well (the plan's *failing town*).
+4. **One person in several.** Those looked to answer each. A person near several has one part, by the nearest tie.
+
+---
+
+## 8. How the player sees it
+
+One line for each strife the player's character has heard of. Every clause is a named state and its number, so the player is always told why.
+
+> **Hunger · Halvarshelm · since spring · contest.** Two seasons without grain, and nothing sent. The Duchess's own barns are full.
+> The Duchess is looked to. You are sworn to her: you might ask, send, or speak to her.
+
+There is no total, no meter and no "strife level".
+
+---
+
+## 9. Succession, worked through
+
+**The people** (from the data): King Almud Almqvist, 52; Queen Lenneth; Princess Elske, 26; Prince Torben, 13. Sworn to the throne: Duchess Inge Baralta of Hafenmark, Duke Magnus Vaynard of
+Varfell, Grand Master Lisbeth Ehrenwall of the Order. *An illustration of the framework. What becomes of the King is canon's to leave open.*
+
+| season | what people do, or what befalls them | state | card | who is told, and offered what | stage |
+|---|---|---|---|---|---|
+| 1 | The King sickens. No grown heir is named | B1, **happened** | *The holder is failing* | in private: the King, his family, those sworn to the seat | signs |
+| 3 | He dies, and nobody claims | the chair is empty | none yet | the death is news; those with a title are already prompted | signs |
+| 4 | Still nobody | B2, **stood one season: the slow card** | *The vacant chair* | looked to: Torben, the Queen, Elske. Near: the sworn. The Marshal, who holds an order of the dead King's, is told *The last order*; others may ask the Queen to act, or offer terms | opening |
+| 4 | Elske claims; the Queen claims as regent | B3, **happened: the single event** | *Two claimants*, that day | looked to: whoever may hear it, and both claimants (yield, press, agree, go to law). Near: the Confessor has *Your blessing on a claim*; others may speak at the hearing | contest |
+| 5 | Duke Magnus ends his oath to the throne and keeps Varfell | D7, over the disputed chair | *The oath given back*, as a succession card | the page: "has turned to a broken oath" | contest |
+| 6 | The claims are heard; one is judged good, the other yields | closed | none | those who knew are told who sits | the succession ends. The broken oath still stands, and is now a strife of governance |
+
+**The quiet road, which happened.** In world 0 of our runs the Grand Master died in the fourth season and her seat was claimed the same season. No card would have been played, and nothing would have leaned against that.
+**The slow road, which also happened.** In the same world the Chief Parliamentary Clerk's post stood empty six seasons and nobody was told. There B2 would have played its card.
+**Two things this does not plan again:** claiming, regency and estates (built), and telling those who may fill a post (branch `claude/v19-joining`).
+
+---
+
+## 10. The rulings this touches, in one sentence each
+
+| ruling | |
+|---|---|
+| `ED-WR-0122` | **Amended.** A trouble still opens only on an event, but the event may be a slow state passing its line, or the same thing happening again at one place (a second levy in a year, a court's third sentence); a single new burden, or a single sentence on an ordinary person, still plays nothing. |
+| `ED-WR-0124` | **Kept.** Every offer rests on the person's own knowledge of the played card, and ends when they learn it is over. |
+| `ED-IN-0352`, ruling 3 | **Kept.** The lean is what is offered, to whom, when, and by what tie. |
+| J-4 (a sum of people's own states may trigger strife) | **Narrowed.** What is summed is what was done in public: hungers, levies, refusals, pleas, sentences, risings. |
+| J-6 (never favour revolt) | **Kept.** And a card after which risings come oftener than after its stand-in is withdrawn. |
+
+**Private grievance: recommended that it call no card.** Three grounds. The summed grievance was built once, never passed its bar in three worlds, and was deleted.
+Counting named people's feelings would publish what nobody in the world could know, against the spirit of `ED-WR-0124`; `ED-WR-0117` (3) forbids adding up private conviction outright.
+And it is not needed: a grievance already prompts its holder to a plea, and the plea is counted. **What that costs:** a lord whom everyone quietly hates faces nothing until somebody acts.
+In our runs 4, 4 and 0 of some 54 crowds held a wrong of that weight against anyone at the eighth season, so the cost looks small today.
+
+---
+
+## 11. What rests on the study, and what is ours
+
+| from the strife study | ours |
+|---|---|
+| the nine kinds, and their names | the four stages |
+| that the middle of a strife is much the same in all of them, which is why its cards are shared | the three shapes of line, and every line |
+| that hunger and succession alone have moves of their own | who is near, and what they are offered |
+| which conditions were seen to build beforehand, and roughly how long | the season's haste of an open strife |
+| that a case may fall under two kinds | that a shared card belongs to what it is over |
+
+The study proposes no threshold and tests none. It says its categories are filing labels, and that they can barely be told apart by the moves within them. Read honestly,
+that is a warning: **a deck's grouping may help a player to understand and still do nothing to events.** Section 4 of `33_build_order.md` is built to find that out.
+
+## 12. Unsure of
+
+- Whether what a trouble is over can usually be read. It rests on acts recording what prompted them (card WORDS).
+- Whether "one season sooner" feeds on itself: more cards, more acts, more cards. One card in a place at a time is the brake; the run has an arm without it.
+- Whether a person near a strife often holds two cards of one tie. If hardly ever, the deck's list is a description and orders nothing.
+- `speak` can be formed only where a hearing has been called. Before that, those near a strife of succession, governance, rank or persecution can ask, offer terms and carry word.
