@@ -4,6 +4,8 @@
 (`registry.is_mounted`) or it carries the `pursue` instruction. `Army.speed` is not read.
 """
 
+import math
+
 import pytest
 
 import modules.mass_battle.hierarchy.units as _hu
@@ -83,6 +85,20 @@ def test_rally_roll_reads_the_commanders_record_and_the_armour_step():
 _FIELDS = 200
 
 
+def _gap(a, b):
+    """The distance between the nearest two places of the two bodies."""
+    return min(math.dist(p, q) for p in a.cells_float() for q in b.cells_float())
+
+
+def _in_reach(a, b, gap=4.0):
+    """The two armies brought `gap` apart: at four, horse reach a runner and foot cannot fight before one side breaks; foot told to chase catch only whom they touch (one)."""
+    rows = lambda x: [r for u in x.units for r, _c in u.cells_float()]
+    step = min(rows(a)) - max(rows(b)) - gap
+    for u in b.units:
+        u.translate(step, 0)
+    return a, b
+
+
 def _mirror(k, troop_type, instructions=None):
     """One mirror field, the side `k % 2` routed from the first tick: `(ran, loser, winner)` after `run_battle`."""
     from engine.dice_engine import draw
@@ -91,7 +107,7 @@ def _mirror(k, troop_type, instructions=None):
     spec = {'troop_type': troop_type, 'shape': 'Line', 'tier': 3}
     if instructions is not None:
         spec['instructions'] = tuple(instructions)
-    a, b = build_army([dict(spec)], 'A', 'A'), build_army([dict(spec)], 'B', 'B')
+    a, b = _in_reach(build_army([dict(spec)], 'A', 'A'), build_army([dict(spec)], 'B', 'B'), 4.0 if instructions is None else 1.0)
     loser, winner = (a, b) if k % 2 == 0 else (b, a)
     _break_will(loser)
     with rngsource.using(draw.seeded(draw.H2('b19_58', k))):
@@ -193,7 +209,7 @@ def test_rally_and_pursuit_draws_are_keyed_by_purpose():
     from modules.mass_battle.core.contact_draw import pursuit_z
 
     def fight(k, burn):
-        a, b = (build_army([{'troop_type': 'cavalry', 'shape': 'Line', 'tier': 3}], f, f) for f in 'AB')
+        a, b = _in_reach(*(build_army([{'troop_type': 'cavalry', 'shape': 'Line', 'tier': 3}], f, f) for f in 'AB'))
         _break_will((a, b)[k % 2])
         rng = draw.seeded(draw.H2('b19_58_keyed', k))
         for _ in range(burn):
@@ -361,13 +377,14 @@ def test_chase_casualties_are_the_contact_draw_under_the_pursuit_row(monkeypatch
 # ─── ED-MB-0170: a chase is a move, and it ends when there is nothing left to follow ──────────────────────────────────────────────────────────
 
 def test_a_chase_follows_a_fleeing_body_and_ends_when_it_is_gone():
-    """`ED-MB-0170`: a unit that chases follows a body that flees; with that body gone it is free to chase another; a unit slower than the runner does
-    not set out. Before the fix the chaser stood still and stayed bound to its first runner for the rest of the bout. Game state: the units' positions
-    after `chase_step`. Falsifier: a chaser that does not move, or one still bound to a runner with no men. Lane: mass_battle."""
+    """`ED-MB-0170`: horse close on foot who run; with that body gone they are free to chase another; foot weighed down by what they carry fall behind foot who run, fresh or spent, and foot
+    who are not keep up only while they have strength; a unit slower than the runner does not set out. Before the fix the chaser stood still and stayed bound to its first runner for the rest of the bout. Game state: the units' positions
+    after `chase_step` and the commit of the tick. Falsifier: a chaser that does not move, or one still bound to a runner with no men. Lane: mass_battle."""
     from engine.dice_engine import draw
     from modules.mass_battle import rngsource
     from modules.mass_battle.armies import build_army
     from modules.mass_battle.battle_loop import chase_step
+    from modules.mass_battle.hierarchy.units import resolve_toi_and_commit
 
     def army(faction, *specs):
         return build_army([dict({'shape': 'Line', 'tier': 3}, **s) for s in specs], faction, faction)
@@ -382,17 +399,38 @@ def test_a_chase_follows_a_fleeing_body_and_ends_when_it_is_gone():
         chaser.target_atom = runner   # what `run_battle` leaves for the chase site; it clears it again while the chase lasts
         chase_step(hunter, quarry, tick, chasing)
         chaser.target_atom = None
+        resolve_toi_and_commit(hunter.units, quarry.units)   # a chase asks for its move; the tick commits it with every other
         return chaser.centroid()[0] - before[0], runner.centroid()[0] - before[1]
 
     with rngsource.using(draw.seeded(draw.H2('ed_mb_0170', 0))):
         first.routed = True
+        apart = gap = _gap(chaser, first)
         for tick in (1, 2, 3):
             moved, fled = chase(first, tick)
-            assert fled * first.advance_dir < 0 and moved == pytest.approx(fled), (tick, moved, fled)
+            assert fled * first.advance_dir < 0 and _gap(chaser, first) <= gap + 1e-6 and moved * fled > 0, (tick, moved, fled)
+            gap = _gap(chaser, first)
+        assert gap < apart - 1.0, ('horse close on foot who run', apart, gap)
         first.cell_troops = {c: 0.0 for c in first.cell_troops}
         second.routed = True
+        apart = _gap(chaser, second)
         moved, fled = chase(second, 4)
-        assert fled * second.advance_dir < 0 and moved == pytest.approx(fled), ('a new runner', moved, fled)
+        assert fled * second.advance_dir < 0 and _gap(chaser, second) < apart, ('a new runner', moved, fled)
+
+        def opened(troop_type, spent):
+            """How far foot told to chase, touching foot who run, are left behind in three ticks."""
+            ours, theirs = _in_reach(army('A', {'troop_type': troop_type, 'instructions': ('pursue',)}), army('B', {'troop_type': 'light_infantry'}), 1.0)
+            (us,), (them,), kept = ours.units, theirs.units, {}
+            them.routed, before = True, _gap(us, them)
+            for b in ours.col_grid if spent else ():
+                b.stamina = 0.0
+            for tick in (1, 2, 3):
+                us.target_atom = them
+                chase_step(ours, theirs, tick, kept)
+                resolve_toi_and_commit(ours.units, theirs.units)
+            return _gap(us, them) - before
+        for spent in (False, True):
+            assert opened('armoured_foot', spent) > 0.1, 'loaded foot fall behind'
+        assert opened('light_infantry', False) == pytest.approx(0.0, abs=1e-6) and opened('light_infantry', True) > 0.1, 'foot who carry little keep up while they have strength'
 
         foot, horse = army('A', {'troop_type': 'heavy_infantry', 'instructions': ('pursue',)}), army('B', {'troop_type': 'cavalry'})
         horse.units[0].routed = True
@@ -401,3 +439,168 @@ def test_a_chase_follows_a_fleeing_body_and_ends_when_it_is_gone():
         none = {}
         chase_step(foot, horse, 1, none)
         assert none == {} and (foot.units[0].centroid(), horse.units[0].centroid()) == stood, 'foot cannot follow horse'
+
+
+def test_a_chased_unit_runs_from_its_chaser_through_the_battles_own_tick():
+    """Game state, lane mass_battle. One tick of `run_battle`: a routed unit of a standing army, chased by horse, goes toward its own rear, and the horse after it.
+    Falsifier: the runner is given an ordinary march at the enemy over its flight (it was, while the chase was a wanted move and the march was laid over it)."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.armies import build_army
+    from modules.mass_battle.battle_loop import run_battle
+    horse = build_army([{'shape': 'Line', 'tier': 3, 'troop_type': 'cavalry', 'starting_position': (200, 190)}], 'A', 'A')
+    levy = build_army([{'shape': 'Line', 'tier': 3, 'troop_type': 'levy', 'starting_position': p} for p in ((195, 190), (150, 230), (150, 250))], 'B', 'B')
+    chaser, runner = horse.units[0], levy.units[0]
+    runner.routed, chaser.target_atom = True, runner
+    at = chaser.centroid()[0], runner.centroid()[0]
+    with rngsource.using(draw.seeded(draw.H2('chase_in_the_tick', 0))):
+        got = run_battle(horse, levy, max_ticks=1)
+    assert got['chased'] == [('A', 0)] and not levy.routed
+    assert (runner.centroid()[0] - at[1]) * runner.advance_dir < -0.5, 'the runner did not run'
+    assert (chaser.centroid()[0] - at[0]) * chaser.advance_dir > 0.5, 'the chaser did not follow'
+
+
+def test_a_broken_unit_nobody_chases_leaves_those_who_broke_it():
+    """Game state, lane mass_battle. A broken unit in contact with foot, who do not chase: in six ticks it is gone from them and neither holds the other.
+    Falsifier: it stands where it broke and its victors are halted on it (it was so for as long as the bouts lasted)."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.armies import build_army
+    from modules.mass_battle.battle_loop import run_battle
+    foot = build_army([{'shape': 'Line', 'tier': 3, 'troop_type': 'heavy_infantry', 'starting_position': (200, 190)}], 'A', 'A')
+    levy = build_army([{'shape': 'Line', 'tier': 3, 'troop_type': 'levy', 'starting_position': p} for p in ((198, 190), (150, 230), (150, 250))], 'B', 'B')
+    victor, runner = foot.units[0], levy.units[0]
+    with rngsource.using(draw.seeded(draw.H2('unchased', 0))):
+        run_battle(foot, levy, max_ticks=1)
+        assert victor.halted_cells and runner.halted_cells, 'the control: the two are in contact'
+        runner.routed, at = True, runner.centroid()[0]
+        got = run_battle(foot, levy, max_ticks=6)
+    assert got['chased'] == [] and not levy.routed
+    assert (runner.centroid()[0] - at) * runner.advance_dir < -3.0, 'the broken unit did not leave'
+    assert not victor.halted_cells, 'its victors are still held by it'
+
+
+def test_a_broken_man_with_nowhere_to_run_is_taken_and_one_behind_his_friends_waits():
+    """Game state, lane mass_battle. One man of a broken unit with formed friends at his back and on both hands. An enemy touching him: he is taken at once (gone from the field, a prisoner,
+    off his army's count), or cut down where that enemy was told to take no prisoners. No enemy near: he stands and is not lost. No friend at his back: he runs, enemy or none. Falsifier: any arm does as another."""
+    from modules.mass_battle.armies import build_army
+    from modules.mass_battle.battle_loop import _run
+    lay = lambda t, row: {'shape': 'Line', 'tier': 3, 'troop_type': t, 'starting_position': (row, 190)}
+
+    def fate(pressed, walled, quarter=True):
+        foe, own = build_army([lay('heavy_infantry', 200)], 'A', 'A'), build_army([lay('levy', 100), lay('levy', 50)], 'B', 'B')
+        (runner, friends), back = own.units, -own.units[0].advance_dir
+        put = [(runner, [(150, 190)]), (friends, [(150, 189), (150, 191)] + [(150 + back, c) for c in (189, 190, 191) if walled]), (foe.units[0], [(150 - back, 190)] if pressed else [])]
+        for k, (u, places) in enumerate(put):    # the men under test where they are put, every other one far off and apart
+            places = places + [(300 + 10 * k, 5.0 * n) for n in range(len(u.cell_ids()) - len(places))]
+            u._node_pos = {c: (float(r), float(q)) for c, (r, q) in zip(sorted(u.cell_ids()), places)}
+        foe.units[0].captured = None if quarter else 0
+        man, runner.routed, count = sorted(runner.cell_ids())[0], True, own.hp
+        his = runner.cell_troops[man]
+        _run(foe, own, 1)
+        if man in runner.taken:
+            assert runner.taken == {man} and man not in runner.cell_positions() and count - own.hp == pytest.approx(his) == pytest.approx(runner.pursuit_lost)
+            return 'taken' if runner.captured_men == pytest.approx(his) else 'killed' if runner.captured_men == 0 else 'both'
+        assert own.hp == count
+        r, c, to_r, to_c = runner._node_pending_proposal[man]
+        return 'stands' if (r, c) == (to_r, to_c) else 'runs'
+    assert (fate(True, True), fate(False, True), fate(True, False), fate(False, False)) == ('taken', 'stands', 'runs', 'runs')
+    assert fate(True, True, quarter=False) == 'killed', 'an enemy ordered to take no prisoners took one'
+
+    # horse in line, friends at both hands, the next line two rows behind and the enemy touching: no room for a whole pace of three, room for one
+    from modules.mass_battle.battle_loop import _ways_out
+    from modules.mass_battle.hierarchy.units import Unit
+    horse = Unit.of_type('cavalry', 'Line', 3, (100, 100), troops=400, width=4, depth=2, advance_dir=1)
+    at = horse.cell_positions().values()
+    front, rear, left, right = max(r for r, _ in at), min(r for r, _ in at), min(c for _, c in at), max(c for _, c in at)
+    foes = [(front + 1.0, c) for _, c in at]
+    friends = [(r, c) for r in (front, rear) for k in range(6) for c in (left - 1 - k, right + 1 + k)]
+    ways, taken = _ways_out(horse, 3.0, foes, foes + friends + [(rear - 2.0, left - 6 + k) for k in range(16)])
+    assert len(ways) == 8 and not taken and all(w == pytest.approx((-1.0, 0.0)) for w in ways.values()), (ways, taken)
+
+
+def test_a_broken_unit_of_bowmen_shoots_nobody():
+    """Game state, lane mass_battle. Bowmen with their enemy in range fell somebody standing, and nobody once broken. Falsifier: men in flight go on shooting."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.armies import build_army
+    from modules.mass_battle.core.volley import volley_phase
+    lay = lambda t, row: [{'shape': 'Line', 'tier': 3, 'troop_type': t, 'starting_position': (row, 100)}]
+    bows, foe = build_army(lay('archers', 100), 'A', 'A'), build_army(lay('spearmen', 112), 'B', 'B')
+    felled = []
+    for broken in (False, True):
+        bows.units[0].routed = broken
+        with rngsource.using(draw.seeded(draw.H2('bowmen', 1))):
+            felled.append(volley_phase(bows, foe, 1)['loss_b'])
+    assert felled[0] > 0 and felled[1] == 0, felled
+
+
+def test_an_army_breaks_when_more_than_half_its_men_are_in_broken_files_and_nobody_fresh_is_left():
+    """Game state, lane mass_battle. Three units of a thousand, the files of one, then of two of them broken. One: the army stands. Two, all having fought: it routs. Two, with the third not yet in the fight: it stands for
+    that bout and routs in the next. Falsifier: it breaks at a third of its men, or before its fresh unit has had its bout, or that unit holds it up for ever."""
+    from modules.mass_battle.armies import build_army
+
+    def stands(broken, fresh, bouts):
+        army = build_army([{'shape': 'Line', 'tier': 4, 'troop_type': 'spearmen', 'starting_position': (100, 100 + 40 * k)} for k in range(3)], 'A', 'A')
+        for u in army.units:
+            u._fought = True
+        army.units[2]._fought = not fresh
+        for u in army.units[:broken]:
+            for c in u.cell_ids():
+                u.break_cell(c)
+        for army._bout in bouts:
+            army.derive_rout()
+        return not army.routed
+    assert stands(1, False, (1, 2)) and not stands(2, False, (1,))
+    assert stands(2, True, (1, 1)) and not stands(2, True, (1, 2))
+
+
+def test_a_charge_the_horse_refused_presses_nobody(monkeypatch):
+    """Game state, lane mass_battle. Horse ride at a braced pike block. Where their will fails at the points the two have not met: no cell of the pikes is strained by it and neither has fought.
+    Control: where it holds, both have. Falsifier: a charge that never went home tires the wall, or uses up its army's fresh horse."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import orchestration, rngsource
+    from modules.mass_battle.hierarchy.units import Army, Unit
+
+    def fought(closes):
+        monkeypatch.setattr(orchestration, 'charge_closes', lambda *_a: closes)
+        put = lambda t, row, way, stance: Unit.of_type(t, 'Line', 2, (row, 100), troops=400, width=4, depth=2, advance_dir=way, stance=stance, unit_type='melee')
+        horse, pikes = put('cavalry', 110, -1, 'aggressive'), put('pike', 100, 1, 'hold')
+        a, b = (Army(name=n, faction=n, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[u], dr=1) for n, u in (('A', horse), ('B', pikes)))
+        met, real = [], orchestration.resolve_engagements
+        monkeypatch.setattr(orchestration, 'resolve_engagements', lambda *x, **k: met.append(bool(x[2])) or real(*x, **k))
+        with rngsource.using(draw.seeded(draw.H2('refused', 1))):
+            while not (met and met[-1]) and len(met) < 30:
+                orchestration.run_battle(a, b, max_ticks=1)
+        monkeypatch.setattr(orchestration, 'resolve_engagements', real)
+        assert met[-1], 'vacuous: they never touched'
+        return getattr(horse, '_fought', False), getattr(pikes, '_fought', False), any(g.stamina < 100 for g in b.col_grid)
+    assert fought(True) == (True, True, True) and fought(False) == (False, False, False)
+
+
+def test_a_beaten_army_is_hunted_until_night_unless_the_hunters_are_called_back():
+    """Game state, lane mass_battle. Horse at the backs of a broken spear block. With a longer day left they fell more of it, tick by tick; told to leave the runners be at the first
+    window they fell fewer and stand down; a block out of their reach when night falls loses nobody. Falsifier: one blow whatever the day left, a call that changes nothing, or a blow
+    struck across the field."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.core.contact import _apply_order
+    from modules.mass_battle.hierarchy.units import Army, Order, Unit
+
+    def hunted(daylight, called=False, gap=1.0):
+        felled = 0.0
+        for seed in range(6):
+            horse = Unit.of_type('cavalry', 'Line', 3, (100, 100), troops=400, width=4, depth=2, advance_dir=1)
+            spears = Unit.of_type('spearmen', 'Line', 3, (110, 100), troops=800, width=8, depth=2, advance_dir=-1)
+            a, b = (Army(name=n, faction=n, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[u], dr=1) for n, u in (('A', horse), ('B', spears)))
+            b.command = 0                                            # nobody to rally them
+            b.routed = spears.routed = True
+            front, back = max(r for r, _ in horse.cells_float()), min(r for r, _ in spears.cells_float())
+            spears.translate(front + gap - back, 0)
+            word = lambda t: _apply_order(a, horse, Order('immediate', {'pursue': False}), t) if called else None
+            with rngsource.using(draw.seeded(draw.H2('hunted', seed))):
+                felled += _orch.rout_exits(a, b, 0, on_window=word, daylight=daylight)[1]
+            assert horse.called_back is called
+        return felled
+    short, long, called, far = hunted(6), hunted(36), hunted(36, called=True), hunted(6, gap=40.0)
+    assert 0 < short < long / 2 and called == short and far == 0, (short, long, called, far)

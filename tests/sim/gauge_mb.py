@@ -1098,13 +1098,13 @@ def _applied(cfg, ctl=None):
         put_item(config.ORDER_OBEY, 'arm', cfg['obey'])
         put_item(config.STAND, 'arm', cfg['stand_draw'])
         if cfg['pursuit'] == 'off':
-            put(orchestration, 'rout_exits', lambda unit_a, unit_b, tick: (0.0, 0.0))
-            put(battle_loop, 'chase_step', lambda unit_a, unit_b, t, chasing: None)
+            put(orchestration, 'rout_exits', lambda *_a, **_k: (0.0, 0.0))
+            put(battle_loop, 'chase_step', lambda *_a, **_k: None)
         if cfg['fortune_sigma']:
             real_vector, per_step = contact_draw.contact_vector, config.SIGMA_PER_D
             lvl = {}
             def fortune_vector(*a, **kw):
-                atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_front, a_share, fight_a, exposure_d, levels_d = a
+                atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_front, a_share, fight_a, exposure_d, levels_d, *sides = a
                 plant = str(ctl.get('plant'))
                 if plant.startswith('fortune_one_side') and unit_a.faction != 'A':
                     return real_vector(*a, **kw)
@@ -1113,7 +1113,7 @@ def _applied(cfg, ctl=None):
                     z = draw.seeded(draw.H2(k[0], f"fortune|{k[1]}|{k[2]}")).normal(0.0, 1.0)
                     lvl[k] = (abs(z) if plant == 'fortune_one_side' else z) * cfg['fortune_sigma'] / per_step   # the plant: side A's level only, and never a bad one
                     _COUNT['fortune'] += 1
-                return real_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_front, a_share, fight_a, exposure_d, tuple(levels_d) + (lvl[k],), **kw)
+                return real_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_front, a_share, fight_a, exposure_d, tuple(levels_d) + (lvl[k],), *sides, **kw)
             put(contact_draw, 'contact_vector', fortune_vector)
         if ctl.get('plant') == 'obey_success':
             real_obey = contact.obey

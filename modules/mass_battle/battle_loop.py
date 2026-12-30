@@ -4,9 +4,16 @@ ED-1043 (the mass-battle god-file split): CP-T04-03's stop test (`unit_conceded`
 `orchestration` re-exports it (`from modules.mass_battle.battle_loop import run_battle`), so every caller and
 every `orchestration.run_battle` name resolves there. Nothing imports this module directly: it needs
 `orchestration` loaded, which loads it."""
+import math
+
 from engine.dice_engine import fmath
-from modules.mass_battle.hierarchy.units import unit_conceded
-from modules.mass_battle.percell import carry_fatigue
+from modules.mass_battle.config import STANCE_SPEED_MOD
+from modules.mass_battle.core.state import judge_breaks
+from modules.mass_battle.geometry import CELL_RADIUS, TIE, nearest_point
+from modules.mass_battle.hierarchy.units import march_pace, unit_conceded
+from modules.mass_battle.percell import carry_fatigue, file_keys
+from modules.mass_battle.troop_types.registry import reach_for
+from modules.mass_battle.troop_types.table import carry_factors_of
 
 
 def _clash_drain():
@@ -16,20 +23,123 @@ def _clash_drain():
     return MB_STAMINA_DRAIN
 
 
-def _chase_pace(atom):
-    """Cells a tick a body covers when it runs or follows: foot one, horse `MB_CAVALRY_SPEED_MULT` times that (the one march pace, `ED-MB-0166` A5)."""
-    from modules.mass_battle.orchestration import MB_CAVALRY_SPEED_MULT, is_mounted
-    return MB_CAVALRY_SPEED_MULT if is_mounted(atom.troop_type) else 1.0
+def _run(unit_a, unit_b, t):
+    """THE BROKEN RUN, once a tick, both sides read before either moves. Each man of a broken unit makes for the nearest free ground away from the enemy: straight to
+    his own rear, else the least turn from it that no body bars. His fellows run too and bar nobody, unless one of them has nowhere to go. One who touches an
+    enemy and has nowhere to go is TAKEN: he leaves the field at once, a prisoner (cut down, where every enemy who touches him takes none). One barred only by his own side stands until they give way."""
+    from modules.mass_battle.orchestration import attribute_hp_loss, sync_col_grid, trace_event
+    fates = []
+    for army, foe in ((unit_a, unit_b), (unit_b, unit_a)):
+        for u in army.units:
+            if not (u.routed and u.present):
+                continue
+            pace = flight_pace(u)
+            if not hasattr(u, '_node_pos'):
+                u.want(-u.advance_dir * pace, 0)
+                continue
+            foes = [p for x in foe.units if x.present and not x.routed for p in x.cells_float()]
+            takers = [p for x in foe.units if x.present and not x.routed and x.captured is None for p in x.cells_float()]
+            bodies = [p for x in (*army.units, *foe.units) if x is not u and x.present for p in x.cells_float()]
+            ways, taken = _ways_out(u, pace, foes, bodies)
+            fates.append((army, u, ways, taken, {c for c in taken if not _touched(u.cell_positions()[c], takers)}))
+    for army, u, ways, taken, spared_none in fates:
+        u.want_cells({c: w for c, w in ways.items() if c not in taken})
+        if taken:
+            men, before = sum(u.cell_troops.get(c, 0.0) for c in taken), army.hp
+            alive = sum(u.cell_troops.get(c, 0.0) for c in taken if c not in spared_none)
+            for c in taken:
+                u.cell_troops[c] = 0.0
+                u._node_pos.pop(c, None)
+            u.taken |= taken
+            army.hp = max(0, army.hp - men)
+            attribute_hp_loss(army, before, army.hp, 'pursuit', t=t)
+            u.pursuit_lost += men
+            u.captured_men += alive   # none from an enemy ordered to take no prisoners (`Unit.captured`): he cuts them down
+            u._captured_seen = getattr(u, '_captured_seen', 0.0) + men   # settled here: `captured_exits` draws no share of them
+            trace_event('taken', t=t, side=army.faction, unit=getattr(u, 'name', '?'), men=men)
+            sync_col_grid(army)
+            army.recalc_size()
+
+
+def _ways_out(u, pace, foes, bodies):
+    """`(step of each cell, the cells taken)` for the broken unit `u`: `_run`'s rule for one unit, from where everyone stands."""
+    pos, D = u.cell_positions(), 2.0 * CELL_RADIUS
+    mid, stuck, ways, taken = u.centroid(), set(), {}, set()
+
+    aim = {}   # {cell: his ways out, best first}: read off the enemy alone, so once
+
+    def ways_of(c):
+        (r, k) = pos[c]
+        e = min(((r - f[0], k - f[1]) for f in foes), key=lambda q: q[0] * q[0] + q[1] * q[1], default=None)
+        tries = []
+        for turn in range(5):                                             # eighths of a circle off the straight way back
+            for a in ((turn, -turn) if 0 < turn < 4 else (turn,)):
+                x, y = -u.advance_dir * fmath.cos(a * math.pi / 4), fmath.sin(a * math.pi / 4)
+                off = 0.0 if e is None else x * e[0] + y * e[1]
+                if off >= -TIE:
+                    # [canonical: epsilon: float noise is no preference between two ways]
+                    tries.append((turn, -round(off, 6), -round(x * (r - mid[0]) + y * (k - mid[1]), 6), x, y))
+        return sorted(tries)
+
+    def way(c):
+        (r, k) = pos[c]
+        near = [(b[0] - r, b[1] - k) for b in (*bodies, *(pos[x] for x in stuck if x != c)) if abs(b[0] - r) < D + pace and abs(b[1] - k) < D + pace]
+        if c not in aim:
+            aim[c] = ways_of(c)
+        for _t, _o, _m, x, y in aim[c]:
+            for step in ((pace, D) if pace > D else (pace,)):             # no room for a horse's whole pace: one man's width the same way
+                along = [(dr * x + dk * y, abs(dr * y - dk * x), fmath.hypot(dr - step * x, dk - step * y)) for dr, dk in near]
+                if all(f <= TIE or (end >= D - TIE and (f >= step or aside >= D - TIE)) for f, aside, end in along):
+                    return step * x, step * y
+        return None
+
+    grown = True
+    while grown:                                                          # a man with nowhere to go bars those behind him
+        grown = False
+        for c in pos:
+            if c not in stuck:
+                ways[c] = way(c)
+                if ways[c] is None:
+                    stuck.add(c)
+                    grown = True
+    for c in stuck:
+        ways[c] = (0.0, 0.0)
+        if _touched(pos[c], foes):
+            taken.add(c)
+    return ways, taken
+
+
+_TOUCH = 0.1   # [JUSTIFIED: an assumption, fitted to nothing: a tenth of a pitch; two enemies no further apart than this touch]
+
+
+def _touched(at, foes):
+    return any(fmath.hypot(at[0] - f[0], at[1] - f[1]) <= 2.0 * CELL_RADIUS + _TOUCH for f in foes)
+
+
+def flight_pace(runner):
+    """A beaten man's pace: the hurried one (`STANCE_SPEED_MOD`), shortened by the armour he runs in; the arms he throws away."""
+    return (march_pace(runner) + STANCE_SPEED_MOD['aggressive']) * carry_factors_of(runner.troop_type, 'armour')[1]
+
+
+def chase_pace(chaser):
+    """A chaser's pace: hurried while a file of his has strength left (`chase_step` reads it), the march after, and what he carries shortens it."""
+    return (march_pace(chaser) + (STANCE_SPEED_MOD['aggressive'] if getattr(chaser, '_has_wind', True) else 0)) * carry_factors_of(chaser.troop_type, chaser.in_hand)[1]
 
 
 def _follows(chaser, runner):
     """Whether there is still a fleeing enemy for `chaser` to follow (`ED-MB-0170`): the runner is still routed, still has men, is still on the field
-    and is no faster than its chaser."""
-    if not runner.routed or runner.cur_troops <= 0 or _chase_pace(runner) > _chase_pace(chaser):
+    and is no faster than its chaser, or is within his reach still; and the chaser stands and has not been called back."""
+    if chaser.called_back or chaser.routed or chaser.disordered or not runner.routed or runner.cur_troops <= 0:
+        return False
+    if flight_pace(runner) > chase_pace(chaser) and not all(_reach(chaser, runner)[1:]):
         return False
     from modules.mass_battle.orchestration import BATTLEFIELD_SIZE
     row, col = runner.centroid()
     return 0 <= row < BATTLEFIELD_SIZE and 0 <= col < BATTLEFIELD_SIZE
+
+
+def _follows_still(now, atom):
+    return id(atom) in now and _follows(atom, now[id(atom)][1])
 
 
 def _chasing_now(chasing):
@@ -37,7 +147,41 @@ def _chasing_now(chasing):
     return {id(e[0]): e for e in chasing.values() if _follows(e[0], e[1])}
 
 
-def chase_step(unit_a, unit_b, t, chasing):
+def _files_of(army, atom):
+    """The living column blocks of `atom`'s men."""
+    keys = file_keys(army, atom, atom.cell_ids())
+    return [b for b in (getattr(army, 'col_grid', None) or ()) if b.alive() and b.col in keys]
+
+
+def _nearest_runner(atom, foe):
+    """The unit of the broken army `foe` that `atom` can follow and is nearest it, or None."""
+    mine = atom.centroid()
+    return min((x for x in foe.units if _follows(atom, x)), key=lambda x: min(fmath.hypot(p[0] - mine[0], p[1] - mine[1]) for p in x.cells_float()), default=None)
+
+
+def _reach(atom, runner):
+    """`(the nearest pair, atom's cells, the runner's)`: the living men of the two in reach of one another. The pair is `(distance, atom's place, the runner's)`, None where either has nobody."""
+    pos, his = ({c: p for c, p in u.cell_positions().items() if u.cell_troops.get(c, 0.0) > 0} for u in (atom, runner))
+    gaps = [(fmath.hypot(q[0] - p[0], q[1] - p[1]), c, d) for c, p in pos.items() for d, q in his.items()]
+    if not gaps:
+        return None, [], []
+    least, far = min(gaps), 2.0 * CELL_RADIUS + max(_TOUCH, reach_for(atom.troop_type, atom.in_hand))
+    near = [(c, d) for g, c, d in gaps if g <= far]
+    return (least[0], pos[least[1]], his[least[2]]), sorted({c for c, _d in near}), sorted({d for _c, d in near})
+
+
+def _close_on(atom, runner):
+    """`atom` asks to go straight at the nearest of `runner`'s men, its own pace and no further than touching him, with what he can run in a tick added, so that one at
+    a runner's back stays there. Returns the cells in reach of one another before anyone moves, `(its own, the runner's)`."""
+    nearest, mine, his = _reach(atom, runner)
+    if nearest is not None and nearest[0] > 0:
+        gap, p, q = nearest
+        step = min(chase_pace(atom), max(0.0, gap - 2.0 * CELL_RADIUS) + flight_pace(runner))
+        atom.want(step * (q[0] - p[0]) / gap, step * (q[1] - p[1]) / gap)
+    return mine, his
+
+
+def chase_step(unit_a, unit_b, t, chasing, rearguard=False):
     """THE CHASE INSIDE A BOUT (B19.59, 26_MASS_BATTLE_rout_pursuit_and_giving_ground section 3), once per tick before `assign_targets`, `stand.arm` on only.
     A unit whose last target (`target_atom`) has routed while its army stands decides what it does about the runners:
       - ordered `enemy_broken: pursue`, or no order and `may_pursue`: it pursues, no draw;
@@ -45,12 +189,13 @@ def chase_step(unit_a, unit_b, t, chasing):
       - ordered `enemy_broken: hold`: one Discipline draw against obstacle 1 on the one sampler, graded by `degree_from_net`, keyed on the field's key,
         bout, tick, army, unit slot and purpose `chase` (A-30), traced: Success or better holds and takes its next target, Partial holds but costs
         it a tick (`target_delay_ticks`), Failure pursues.
-    A CHASE IS A REAL MOVE (`ED-MB-0170`). Every tick it lasts the runner flees one tick's march toward its own rear and the chaser follows it, then
-    inflicts `pursuit_damage` on it (`pursuit_damage(..., target=)`; the men come off its army's hp and its own cells and are counted in its
-    `pursuit_lost`). It ends when there is no fleeing enemy to follow (`_follows`: rallied, no men left, off the field, or faster than the chaser), and
-    the chaser then picks its next target; a unit never stands over a body it is not chasing. `chasing` keeps every chase of the bout,
-    `(id(chaser), id(runner))` -> `[chaser, runner, ticks chased, side, slot]`: `run_battle` keeps a unit that is chasing out of every contact and
-    takes its columns' stamina down by one clash's drain per tick it chased. The magnitude is `pursuit_damage`'s, not tuned here."""
+    A CHASE IS A REAL MOVE (`ED-MB-0170`). Every tick a broken unit flees one tick's march (`_run`), chased or not. Its chaser strikes the runners its men can
+    reach (`pursuit_damage`; the men come off the runner's army and cells and are counted in its `pursuit_lost`), then closes on the nearest of them at its own
+    pace (`chase_pace`), and each file it brings tires by one clash. It ends when there is nobody left to follow (`_follows`: rallied, no men left, off the field, or faster
+    than the chaser), or when the chaser is called back by its commander (`Unit.called_back`); the chaser then picks its
+    next target. A unit never stands over a body it is not chasing. `chasing` keeps every chase of the bout, `(id(chaser), id(runner))` ->
+    `[chaser, runner, ticks chased, side, slot]`: `run_battle` keeps a unit that is chasing out of every contact.
+    Once an army has broken (`rout_exits`) every unit of it runs, so a chaser with no runner of its own takes the nearest; `rearguard`: it withdrew in order."""
     from modules.mass_battle.orchestration import (
         STAND, Degree, _draw, rngsource, pool_of, roll_net_continuous, degree_from_net, degree_label, may_pursue, pursuit_damage,
         chase_order, apply_to_subunit, attribute_hp_loss, trace_event)
@@ -60,11 +205,13 @@ def chase_step(unit_a, unit_b, t, chasing):
     now = _chasing_now(chasing)
     for side, me, foe in (('A', unit_a, unit_b), ('B', unit_b, unit_a)):
         for slot, atom in enumerate(me.units):
-            if atom.routed or atom.disordered:
+            if atom.routed or atom.disordered or getattr(atom, '_held_back', None) == bout:
                 continue
-            entry = now.get(id(atom))
+            files = _files_of(me, atom)
+            atom._has_wind = not files or any(b.stamina > 0 for b in files)
+            entry = now.get(id(atom)) if _follows_still(now, atom) else None
             if entry is None:
-                broken = atom.target_atom
+                broken = _nearest_runner(atom, foe) if foe.routed else atom.target_atom
                 if broken is None or not broken.routed or not _follows(atom, broken):
                     continue
                 order = chase_order(atom)
@@ -81,13 +228,15 @@ def chase_step(unit_a, unit_b, t, chasing):
                         atom.target_delay_ticks = max(atom.target_delay_ticks, 1)
                     goes = band is Degree.FAILURE
                 if not goes:
+                    if foe.routed and order is not None:
+                        atom._held_back = bout   # the whole army runs and it was asked once: it stays in hand
                     continue
                 entry = chasing.setdefault((id(atom), id(broken)), [atom, broken, 0, side, slot])
             entry[2] += 1
-            flight = -entry[1].advance_dir * _chase_pace(entry[1])   # toward the runner's own rear, the way its rout facing looks
-            entry[1].translate(flight, 0)
-            atom.translate(flight, 0)
-            dmg = pursuit_damage(me, atom, foe, tick=t, target=entry[1])
+            for b in files:
+                b.stamina = max(0.0, b.stamina - _clash_drain() * carry_fatigue(me, b))
+            touching = _close_on(atom, entry[1])
+            dmg = pursuit_damage(me, atom, foe, tick=t, target=entry[1], touching=touching, rearguard=rearguard) if all(touching) else 0.0
             if dmg <= 0:
                 continue
             broken, hp_before, before = entry[1], foe.hp, entry[1].cur_troops
@@ -96,6 +245,21 @@ def chase_step(unit_a, unit_b, t, chasing):
             apply_to_subunit(foe, broken, dmg)
             foe.recalc_size()
             broken.pursuit_lost += max(0.0, before - broken.cur_troops)
+    _run(unit_a, unit_b, t)
+
+
+def _face_point(atom, foes, at):
+    """The point a unit is ordered to turn its front toward: the enemy LINE it is up against, not one unit in it. Each of its cells finds the nearest
+    standing enemy; the mean of those bearings, laid off from the unit's own centroid. An order that names one enemy unit names the line.
+    A unit not yet fighting looks to the enemies who are free to strike it, if any are, before those its friends hold already.
+    `at` is where every unit's cells stand, read once for all."""
+    ordered = atom.order_target_idx is not None or atom.target_condition not in (None, 'nearest')
+    standing = [atom.target_atom] if ordered else [x for x in foes if x.present and not x.routed]
+    free = [] if atom.halted_cells else [x for x in standing if not x.halted_cells]
+    line = [p for x in free or standing for p in at[id(x)]] or at[id(atom.target_atom)]
+    mine, (r, c) = at[id(atom)], atom.centroid()
+    near = [nearest_point(p, line) for p in mine]
+    return (r + sum(q[0] - p[0] for p, q in zip(mine, near)) / len(mine), c + sum(q[1] - p[1] for p, q in zip(mine, near)) / len(mine))
 
 
 def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6)]
@@ -124,13 +288,13 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     # while it lived there (a patch on `orchestration.<name>` is still seen), and so that this module need not
     # import `orchestration` at load (it imports this one).
     from modules.mass_battle.orchestration import (
-        CASCADING_ENABLED, FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
+        FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
         MB_ENVELOP_SHOCK, MB_FRONTAGE_BLEND, MB_FRONTAGE_REF, MB_NODE_COHESION, PER_CELL,
-        STAND, UNIT_ROUT_FLOOR, TICKS_PER_PHASE, rout_exits, captured_exits, stand_fall,
-        _engaged_cols, _engaged_cells, _is_moving_atom, _unit_snapshot, apply_to_subunit, assign_targets, file_keys,
+        STAND, TICKS_PER_PHASE, rout_exits, captured_exits, stand_fall, stand_lost, stand_spread, stand_strain,
+        _engaged_cols, _engaged_cells, _is_moving_atom, _unit_snapshot, apply_to_subunit, assign_targets,
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
-        resolve_engagements, resolve_engagements_cascading, resolve_toi_and_commit, separate_all_bodies,
+        resolve_engagements, resolve_feigned_retreat, resolve_toi_and_commit, separate_all_bodies,
         sync_col_grid, trace_event, tracing_on, tracing_spatial, turn_to_face_aggressors, update_stamina, volley_phase,
     )
     # [movement-substrate review 06 — coordinate-field migration] The continuous COORDINATE FIELD requires
@@ -142,32 +306,28 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     assert (not FIELD_MOVEMENT) or MB_NODE_COHESION, \
         "FIELD_MOVEMENT=1 requires MB_NODE_COHESION=1 (the coordinate field runs on the node float path)"
     # [B19.12] The BOUT: each entry is one more engagement turn of these armies, and the contact draw's key carries it
-    # (`contact_draw.contact_key`, MBA §1.3 step 5: `(field, bout, tick, pair, side, cell)`), so a later turn -- or an instrument
+    # (`contact_draw.contact_key`, MBA §1.3 step 5: `(field, bout, tick, striker, struck, cell)`), so a later turn -- or an instrument
     # stepping the field one tick a call -- never re-reads an earlier turn's draws at the same tick number. Both armies carry it.
     unit_a._bout = unit_b._bout = max(getattr(unit_a, '_bout', 0), getattr(unit_b, '_bout', 0)) + 1
     ticks = 0
     current_phase = 0
     separate_all_bodies(unit_a, unit_b)   # an army is deployed clear of itself and of the enemy
-    # [ED-MB-0048 / A3] battle-scoped totals for the sub-phase truncation counter; see
-    # resolve_engagements_cascading. Zero on every shipped workload measured so far — the
-    # value of carrying them is that a non-zero is now READABLE rather than needing a probe.
-    trunc_groups = trunc_pairs = 0
-    trunc_troops = 0.0
-    max_groups = 0
     broke, _named = [], set()
     chasing = {}   # [B19.59] the units that left the fight to chase a broken unit, for the rest of this bout (`chase_step`)
 
     def _in_fight(pairs):
-        """The contact pairs without any a chasing unit: it has left the fight (the list itself when none has)."""
+        """The contact pairs without any a chasing unit or a broken one: each has left the fight."""
         now = _chasing_now(chasing)
-        return [p for p in pairs if id(p["atom_a"]) not in now and id(p["atom_b"]) not in now] if now else pairs
+        return [p for p in pairs if not any(u.routed or id(u) in now for u in (p["atom_a"], p["atom_b"]))]
 
     def _note_breaks(side, army):
-        """Name each unit of a STANDING army that is routed now and was not named before, in unit order."""
-        if army.routed:
+        """Name each unit of a STANDING army that is routed now and was not named before, in unit order. An army whose files gave way under it with no
+        unit named yet broke where most of a unit's files were gone: that unit is named."""
+        gone = [a.broken_cell_share() for a in army.units]
+        if army.routed and (any(s == side for s, _i in broke) or max(gone) <= 0):
             return
         for i, atom in enumerate(army.units):
-            if atom.routed and (side, i) not in _named:
+            if ((i == gone.index(max(gone))) if army.routed else atom.routed) and (side, i) not in _named:
                 _named.add((side, i))
                 broke.append((side, i))
                 trace_event('broke', side=side, unit=i, t=t)   # B20.05: when it broke, for the field's report (`t` is the loop's own, read at the call)
@@ -195,12 +355,15 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
             p["atom_b"].halted_cells.update(p["b_cells"])
         # [Stage C] check_orders BEFORE assign_targets -- a fired order's behavior dict may itself set
         # target_condition/target_delay_ticks/stance/instructions, so orders must land first.
-        b_cells_set = set(c for sub in unit_b.units for c in sub.cells())
-        a_cells_set = set(c for sub in unit_a.units for c in sub.cells())
+        b_cells_set = set(c for sub in unit_b.units if not sub.routed for c in sub.cells())   # a broken unit is no enemy to march on (`assign_targets`)
+        a_cells_set = set(c for sub in unit_a.units if not sub.routed for c in sub.cells())
         check_orders(unit_a, t, b_cells_set)
         check_orders(unit_b, t, a_cells_set)
         chase_step(unit_a, unit_b, t, chasing)   # [B19.59] hold or chase, once a tick, before the pick (`stand.arm` on only)
         assign_targets(unit_a, unit_b)
+        for own, foe in ((unit_a, unit_b), (unit_b, unit_a)):
+            if any(getattr(a, '_feigner', False) for a in own.units):
+                resolve_feigned_retreat(foe, own, t)   # a bait has just turned: does it hold, and who is taken in
         for _c in _chasing_now(chasing).values():
             _c[0].target_atom = None             # a chasing unit fights no one
         # SIMULTANEOUS RESOLUTION — cache all target centroids BEFORE any atom moves, so both sides see each
@@ -211,6 +374,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         for atom in unit_a.units + unit_b.units:
             if atom.target_atom:
                 cached_centroids[id(atom)] = atom.target_atom.centroid()
+        at = {id(x): x.cells() for army in (unit_a, unit_b) for x in army.units}
+        faces_to = {id(atom): _face_point(atom, foe.units, at) for own, foe in ((unit_a, unit_b), (unit_b, unit_a)) for atom in own.units if atom.target_atom and atom.present}   # which way each turns, read with the centroids: before anyone moves
 
         # [Stage C] Escort / formation-relative positioning ("hold position in front of the marching
         # archers"). A screening subunit (escort_of set) has no enemy target yet, so it is not in
@@ -221,8 +386,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # escort_offset ROTATED into its current facing frame (not the static spawn-time advance_dir), so
         # screening survives the escorted unit wheeling/enveloping/sweeping.
         def _escort_facing(sub):
-            if MB_NODE_COHESION and getattr(sub, '_node_facing', None) is not None:
-                fr, fc = sub._node_facing
+            if MB_NODE_COHESION:
+                fr, fc = sub.front()
             elif sub.cell_facing_vec:
                 _vecs = list(sub.cell_facing_vec.values())
                 fr = sum(v[0] for v in _vecs) / len(_vecs)
@@ -249,6 +414,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                 _fr, _fc = _escort_facing(_esc)
                 _ex, _ey = _esc.centroid()
                 _dr, _dc = atom.escort_offset
+                faces_to[id(atom)] = tuple(p + f for p, f in zip(atom.centroid(), _esc.front()))   # an escort looks the way the unit it screens looks
                 cached_centroids[id(atom)] = (_ex + _dr * _fr - _dc * _fc, _ey + _dr * _fc + _dc * _fr)
 
         def _cells_float_of(unit):
@@ -273,16 +439,18 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # goal/_resolve_maneuver_goal chain is what actually supplies the route as the goal.
         # [F5] The route clause is gated on the node path actually being active -- see _is_moving_atom's own
         # docstring.
-        moving_a = [atom for atom in unit_a.units if _is_moving_atom(atom)]
-        moving_b = [atom for atom in unit_b.units if _is_moving_atom(atom)]
+        # A runner and its chaser have asked for their move already (`chase_step`, `Unit.want`): no ordinary march is laid over it.
+        moving_a, moving_b = ([atom for atom in army.units if atom.present and _is_moving_atom(atom) and not hasattr(atom, '_node_pending_proposal')] for army in (unit_a, unit_b))
+        for atom in moving_a + moving_b:
+            atom.keep_step()
         for atom in moving_a:
             # per-subunit formation-hold: each subunit advances on its OWN Discipline
             # (single-subunit inherits -> == unit.discipline -> byte-exact)
             atom.advance_cells(atom.eff_discipline, cached_centroids.get(id(atom)),
-                               enemy_cells=b_cells_set, enemy_cells_float=b_cells_float)
+                               enemy_cells=b_cells_set, enemy_cells_float=b_cells_float, face_to=faces_to.get(id(atom)))
         for atom in moving_b:
             atom.advance_cells(atom.eff_discipline, cached_centroids.get(id(atom)),
-                               enemy_cells=a_cells_set, enemy_cells_float=a_cells_float)
+                               enemy_cells=a_cells_set, enemy_cells_float=a_cells_float, face_to=faces_to.get(id(atom)))
         # [TOI refactor] On the FIELD_MOVEMENT path, the advance_cells calls above only PROPOSED (uncapped)
         # end-of-tick positions for every atom on BOTH sides -- enemy_cells_float being non-empty
         # (b_cells_float/a_cells_float, built above) signals _node_advance to defer rather than commit. Resolve
@@ -304,16 +472,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # [canonical: Jordan design 2026-05-12 — same-cell contention rules]
         resolve_cross_side_contention(unit_a, unit_b)
         pairs = _in_fight(find_contacts(unit_a, unit_b))
-        result = (resolve_engagements_cascading(unit_a, unit_b, pairs, t=t)
-                  if CASCADING_ENABLED
-                  else resolve_engagements(unit_a, unit_b, pairs, t=t))
-        # [ED-MB-0048 / A3] Accumulate the truncation counters. `.get` because the keys exist
-        # only on the cascading path — truncation is a property of sub-phase grouping and cannot
-        # occur when CASCADING_ENABLED is off, so their absence there is correct, not a gap.
-        trunc_groups += result.get("truncated_groups", 0)
-        trunc_pairs += result.get("truncated_pairs", 0)
-        trunc_troops += result.get("truncated_troops", 0.0)
-        max_groups = max(max_groups, result.get("n_groups", 0))
+        result = resolve_engagements(unit_a, unit_b, pairs, t=t)
         # Apply Phase 2 Volley + Phase 5 Engagement damage simultaneously at Phase 6 Step 1
         # [canonical: mass_battle_v30.md §A.7 — Volley/Thread/Engagement damage applied together]
         # [B19.51, MBA-05] A volley's loss is the drawn count of men `C` (`core/volley.py`), added to `hp` (the raw troop count) as it is: the
@@ -392,14 +551,14 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                 # stays simultaneous — neither side's reflow sees the other mid-tick), rear cells step up
                 # to refill the leading ranks toward spawn density, depleting from the back. Re-sync the
                 # emergent column grid from the moved cell state. Gated OFF -> byte-exact (skipped entirely).
-                for _a in unit_a.units:
-                    _a.close_ranks()
-                for _a in unit_b.units:
-                    _a.close_ranks()
+                for _a in unit_a.units + unit_b.units:
+                    if not _a.routed:   # men in flight close no ranks
+                        _a.close_ranks()
                 sync_col_grid(unit_a)
                 sync_col_grid(unit_b)
-            update_stamina(unit_a, pairs)   # Increment 3: drain engaged (depth-damped), rest others
-            update_stamina(unit_b, pairs)
+            _running = set(_chasing_now(chasing))   # a unit running after the broken is no reserve at rest
+            update_stamina(unit_a, result["met"], _running)   # Increment 3: drain engaged (depth-damped), rest others
+            update_stamina(unit_b, result["met"], _running)
         # [ED-MB-0052 / C1] Attribution brackets the EXISTING assignment; the arithmetic below is
         # byte-identical to what it replaced. Melee and volley are separated by computing each
         # side's split from the same terms the assignment uses — no second derivation of either.
@@ -425,11 +584,13 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
             atom.reforming = False             # a change of weapon has cost its tick (`Unit.rearm`), whether a standing order made it this tick or the commander between two
         unit_a.recalc_size()
         unit_b.recalc_size()
+        for _do in result.get("after", ()):
+            _do()
         # Discipline degradation runs at phase_boundary (D-6). Per-tick integer Size changes are rare at
         # TroopCount HP scale. check_drift still runs per-tick for formation coherence.
-        for u in [unit_a, unit_b]:
-            if not u.routed and not u.disordered:
-                u.check_drift()
+        drifted = [u.check_drift() for u in (unit_a, unit_b) if not u.routed and not u.disordered]
+        if any(drifted):
+            separate_all_bodies(unit_a, unit_b)   # a block that lost its shape was laid out afresh where others may stand
         # SIMULTANEOUS MORALE — compute erosion for both units, then check rout for both, so ordering cannot
         # affect which unit routs first within a single tick.
         # [canonical: designs/provincial/mass_battle_v30.md §A.4 — generalship]
@@ -451,13 +612,15 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # the rear/flank damage multiplier (ED-MB-0018) a CONTRIBUTING CAUSE of morale collapse; C3 ruled it
         # "checked against Discipline". This is that check, at the scale run_battle already commits damage at
         # (above, dmg_a/dmg_b — NOT the multi-unit loop's cross-pair post-processing (`systems/mass_battle/sim/multi.py`)). A unit flagged shocked
-        # this tick (result["shocked_a"/"shocked_b"], OR-accumulated over every engaged pair/sub-phase) rolls
+        # this tick (result["shocked_a"/"shocked_b"], OR-accumulated over every engaged pair) rolls
         # discipline_check_cascade (Ob 1, named in the trace as kind='shock'); on FAIL (does not resist), the damage it received this tick erodes
         # morale by the SAME formula the multi-unit loop's freed_attacker path uses (erosion = dmg /
         # (agg_discipline x command), via cascade_morale_hit). The sibling CHARGE-shock branches in
         # resolve_engagements are a different mechanism. MB_ENVELOP_SHOCK-gated defensively (shocked_a/b can
         # only be True when it is already on) — byte-exact OFF, same convention as every other MB_ flag here.
-        if MB_ENVELOP_SHOCK:
+        # [ED-MB-0168] With cells standing for themselves the cells struck on a flank or rear roll on their own Discipline (`orchestration.stand_sites`)
+        # and panic carries it, so the army-wide hit would count the same fright twice: it runs only at the stand draw's `off` arm.
+        if MB_ENVELOP_SHOCK and STAND['arm'] != 'on':
             for u, _shocked, _dmg in ((unit_a, result.get("shocked_a", False), result["dmg_a"]),
                                        (unit_b, result.get("shocked_b", False), result["dmg_b"])):
                 if not _shocked or u.routed or u.disordered:
@@ -466,20 +629,38 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                 if _sdisc > 0 and u.command > 0 and not discipline_check_cascade(u, tick=t):
                     u.cascade_morale_hit(_dmg / (_sdisc * u.span()))   # the commander's span: the hit is army-wide (27A-5)
 
+        judge_breaks(*(u for u in (unit_a, unit_b) if not u.routed))   # by losses, before any fright
+        if STAND['arm'] == 'on':   # [ED-MB-0168] the pulled-apart support first, then panic cell to cell, one ring a tick, before the rout check
+            stand_strain(unit_a, unit_b, result["met"], t)
+            for u in [unit_a, unit_b]:
+                if not u.routed:
+                    stand_spread(u, t)
+
         # Rout check AFTER both erosions applied — per-subunit, then derive the unit rout
-        # [ED-MB-0041 Tier-2] The two rout triggers share one clock: morale collapse and the annihilation
-        # trigger (troop_total below UNIT_ROUT_FLOOR) are both checked here, per TICK, since both mean "this
-        # body has stopped being a body". rout_resolution still runs the same check at the phase boundary
-        # (setting an already-set flag is harmless), so its canonical §A.12 sequencing is untouched.
+        # [ED-MB-0041 Tier-2] Morale collapse and a unit with no column left are both checked here, per TICK; rout_resolution runs the
+        # same check at the phase boundary (setting an already-set flag is harmless), so its canonical §A.12 sequencing is untouched.
         for u in [unit_a, unit_b]:
             if u.routed:
                 continue
             for atom in u.units:
-                if not atom.routed and (atom.eff_morale <= 0
-                                        or atom.troop_total() < UNIT_ROUT_FLOOR):
+                if not atom.routed and (atom.eff_morale <= 0 or atom.unit_gone()):
                     atom.routed = True
             _note_breaks('A' if u is unit_a else 'B', u)       # B17.03: named BEFORE `derive_rout` sweeps the rest
-            u.derive_rout()   # single-subunit: fires iff old `u.morale<=0` did (byte-exact)
+        for u in (unit_a, unit_b):
+            u.line_gone()                                      # noted the tick it goes: men cut down afterwards do not mend it
+            if STAND['arm'] == 'on' and not u.routed:
+                stand_lost(u, t)
+                for atom in u.units:
+                    atom.routed = atom.routed or atom.eff_morale <= 0 or atom.unit_gone()
+                _note_breaks('A' if u is unit_a else 'B', u)
+        # An army whose line has given way fights on until word of it runs down the line, at the phase's end, where both armies are judged together
+        # (`phase_boundary`). They are judged together at once when the fight stops sooner: at the bout's last tick, or when either is out, has conceded, has
+        # nobody left standing, or (at the stand draw's `off` arm) has lost its commander.
+        if t == max_ticks or any(u.routed or unit_conceded(u) or not any(a.present and not a.routed for a in u.units)
+                                 or (u.command <= 0 and STAND['arm'] != 'on') for u in (unit_a, unit_b)):
+            for u in (unit_a, unit_b):
+                u.derive_rout()
+                _note_breaks('A' if u is unit_a else 'B', u)
         # v15: phase boundary — morale_check_phase, rout_resolution
         # are now populated (G-1 + G-2). rally/reform/threadwork remain empty.
         if t % TICKS_PER_PHASE == 0:
@@ -490,21 +671,14 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
             if (on_window is not None and t < max_ticks and not (unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied)
                     and not (unit_conceded(unit_a) or unit_conceded(unit_b))):
                 on_window(t)
-        # A cell with enemies on it turns toward them (per cell, rate-limited); then no two bodies interpenetrate at the
-        # end of any tick, whatever step last wrote a position.
+        # A cell with enemies on it turns toward them (per cell, rate-limited).
         turn_to_face_aggressors(unit_a, unit_b)
-        separate_all_bodies(unit_a, unit_b)
         if tracing_spatial():
             trace_event('positions', t=t, a=_unit_snapshot(unit_a), b=_unit_snapshot(unit_b))
-    for _atom, _broken, _n, _side, _slot in chasing.values():   # [B19.59] a chaser re-enters the next bout with one clash's drain off its columns per tick it chased
-        _army = unit_a if _side == 'A' else unit_b
-        _cols = file_keys(_army, _atom, _atom.cell_ids())
-        for _b in (getattr(_army, 'col_grid', None) or ()):
-            if _b.alive() and _b.col in _cols:
-                _b.stamina = max(0.0, _b.stamina - _n * _clash_drain() * carry_fatigue(_army, _b))
     # [B19.58] THE ROUT'S TWO EXITS, once, after the tick loop and before `winner` is computed (`orchestration.rout_exits`): the routed side's rally
     # draw, then each pursuing unit of the other side's chase. A rallied side's `routed` is cleared and it is still the field's loser (it left the field).
-    a_pursuit_loss, b_pursuit_loss = rout_exits(unit_a, unit_b, ticks)
+    a_pursuit_loss, b_pursuit_loss = rout_exits(unit_a, unit_b, ticks, chasing, on_window,
+                                                daylight=max_ticks * max(1, getattr(unit_a, 'max_bouts', 1) - unit_a._bout + 1) - ticks)
     captured_exits(unit_a, unit_b, chasing, ticks)   # [B19.60] of the men either chase felled, the share taken alive (behind `stand.arm`)
     a_out, b_out = unit_a.routed or unit_a.rallied, unit_b.routed or unit_b.rallied
     winner = ("A" if not a_out and b_out else
@@ -516,11 +690,6 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
             "a_hp_pct": round(unit_a.hp / unit_a.hp_max * 100, 1) if unit_a.hp_max else 0,
             "b_hp_pct": round(unit_b.hp / unit_b.hp_max * 100, 1) if unit_b.hp_max else 0,
             "a_morale": unit_a.morale, "b_morale": unit_b.morale,
-            # [ED-MB-0048 / A3] sub-phase truncation, battle-scoped. Not in trial_vector, so it
-            # cannot move a golden; readable by any harness that wants to know whether the
-            # MAX_SUB_PHASES bound bit during a run.
-            "truncated_groups": trunc_groups, "truncated_pairs": trunc_pairs,
-            "truncated_troops": trunc_troops, "max_groups": max_groups,
             # B17.03: the order the units broke in, `(side, unit index)` -- read by `massbattle` for `SideOutcome.broke_first`.
             "broke": broke,
             # B19.58: whether the routed side rallied, and the men each side lost to the other's pursuit (0 for the side that was not chased).

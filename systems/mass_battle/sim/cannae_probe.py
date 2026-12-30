@@ -80,8 +80,9 @@ def carthage(arm, lights):
     release = () if arm == 'wings_hold' else (('enemy_range:6', {'stance': 'aggressive'}),)
     wings = [UnitRow(f'africans_{s}', 'heavy_infantry', 600, post=p, posture='hold', standing_orders=release)  # [GROUNDED: Polybius 3.114, at a tenth]
              for s, p in (('l', 'left'), ('r', 'right'))]
-    horse = [UnitRow('heavy_horse', 'cavalry', 650, post='left', posture='aggressive', standing_orders=(('enemy_broken', {'pursue': False}),)),  # [GROUNDED: Polybius 3.113, at a tenth]
-             UnitRow('numidians', 'light_cavalry', 350, post='right', posture='aggressive', standing_orders=(('enemy_broken', {'pursue': False}),))]  # [GROUNDED: Polybius 3.113, at a tenth]
+    # The horse carry the order to go round the enemy (`Flanker`, the `envelop` instruction): at Cannae they rode round behind the Roman foot (Polybius 3.116).
+    horse = [UnitRow('heavy_horse', 'cavalry', 650, role='Flanker', post='left', posture='aggressive', standing_orders=(('enemy_broken', {'pursue': False}),)),  # [GROUNDED: Polybius 3.113 and 3.116, at a tenth]
+             UnitRow('numidians', 'light_cavalry', 350, role='Flanker', post='right', posture='aggressive', standing_orders=(('enemy_broken', {'pursue': False}),))]  # [GROUNDED: Polybius 3.113 and 3.116, at a tenth]
     extra = [UnitRow('slingers', 'sling', 300)] if lights else []  # [GROUNDED: Polybius 3.113, at a tenth]
     return OrderOfBattle(tuple(centre + wings + horse + extra), strategy='envelopment', formation='envelopment')
 

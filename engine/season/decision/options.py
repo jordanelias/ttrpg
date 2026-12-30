@@ -1125,6 +1125,9 @@ def _plea_answers(p: Person, pleas: list, formed: list, withheld: frozenset) -> 
                 held = listed_wrong(p.ledger, ground)
                 if held is not None:
                     out.append(Candidate(verb, ground, {"subject": ground, "said": held[0], DOCKET_PETITION: rid, **({VIA: seat} if seat else {}), **mark}))
+            elif verb == "pardon":
+                if seat:      # the seat the man is held on (`open_asks`), the only one whose pardon ends it
+                    out.append(Candidate(verb, ground, {"subject": ground, VIA: seat, **mark}))
             elif verb == "discharge_troops":
                 out.extend(Candidate(verb, army, {"subject": army, **mark}) for army in targets)
             else:
@@ -2510,7 +2513,8 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     # below only for an addressee in it.
     if row.counterparty_class:
         # v12 B25.24: ONE LORD A MATTER -- the class is stamped nearest first (`governors_named`), and `person_q.petition_addressee` takes the first that is not the subject
-        addressee = petition_addressee(q.referents_for(row.counterparty_class), subject)
+        pardoner = next((h for man, h in (tuple(i.split(ERRAND_SEP)) for i, name in q.occasions if name == "pardon_at") if man == subject), None) if row.verb == "petition" else None      # v19 STRAWS: a held man's release is asked of who holds him
+        addressee = pardoner or petition_addressee(q.referents_for(row.counterparty_class), subject)
         people = (addressee,) if addressee is not None else ()
     # v12 B25.14 (S2C §3; CP-T06-05): ON THE QUESTION HE WAS ASKED (it carries the man who asked as `Asker`, `world_q.asked_questions`), A ROW THAT ANSWERS ONE
     # (`tell`, `lie`: `rosters.yaml: occasion_answers`, `asked`) FANS OVER THE ASKER ALONE -- he answers the man who asked, or keeps silent (the chooser forms the act or

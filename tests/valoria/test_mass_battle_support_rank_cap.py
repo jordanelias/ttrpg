@@ -13,29 +13,35 @@ digit, so the flip moved no number that the OFF arm reads.
 The forces: a tier-4 Line (7 files x 5 ranks) and a tier-4 Column (5 files x 7 ranks) — 35 cells and the
 same 800 troops each, so the only difference is depth. Contact is each force's front rank (orig row 0).
 """
+import math
 import os
 
 import pytest
 
 import modules.mass_battle.config as C
 from modules.mass_battle.troop_types.registry import support_ranks_for, support_weight
-from modules.mass_battle.core.exchange import _pair_engaged_troops
+from modules.mass_battle.core.exchange import _support_at, ranks_behind
 from modules.mass_battle.hierarchy.units import Unit
 
 from .test_reach_weapon_class import _charge_vs_brace, _standing, field_path  # noqa: F401  (fixture re-export)
 from engine.dice_engine import draw
+
+def _engaged(atom, front):
+    """The men `atom` brings to bear on a contact of its cells `front`: theirs, and the weight of those who back them, as the contact draw reads it."""
+    return math.fsum(x for c, behind in ranks_behind(atom, front).items() for x in (atom.cell_troops[c], *(m * _support_at(d, atom.troop_type, atom.in_hand) for d, m in behind)))
+
 
 _TYPES = ('infantry', 'heavy_infantry', 'pike', 'cavalry')
 _SHAPES = ('Line', 'Column')
 
 # Measured on the pre-MB-07 tree (HEAD bec707aa, Python 3.11.17): full engaged troops and the share
 # carried by ranks past each type's cap. Identical for every type uncapped (troop_type was not read).
-_UNCAPPED_FULL = {'Line': 560.0000000000002, 'Column': 468.5714285714283}
+_UNCAPPED_FULL = {'Line': 560.0, 'Column': 468.57142857142856}
 _UNCAPPED_BEYOND = {
-    ('infantry', 'Line'): 240.00000000000028, ('infantry', 'Column'): 239.99999999999974,
-    ('heavy_infantry', 'Line'): 128.00000000000028, ('heavy_infantry', 'Column'): 159.99999999999977,
-    ('pike', 'Line'): 48.00000000000023, ('pike', 'Column'): 102.85714285714266,
-    ('cavalry', 'Line'): 128.00000000000028, ('cavalry', 'Column'): 159.99999999999977,
+    ('infantry', 'Line'): 240.0, ('infantry', 'Column'): 239.99999999999997,
+    ('heavy_infantry', 'Line'): 128.0, ('heavy_infantry', 'Column'): 160.0,
+    ('pike', 'Line'): 48.0, ('pike', 'Column'): 102.85714285714283,
+    ('cavalry', 'Line'): 128.0, ('cavalry', 'Column'): 160.0,
 }
 
 
@@ -53,13 +59,13 @@ _cap = support_ranks_for
 def _pool(troop_type, shape):
     """(full engaged troops, the share carried by ranks past the cap, troops removed to measure it)."""
     atom, front = _force(troop_type, shape)
-    full = _pair_engaged_troops(atom, front)
+    full = _engaged(atom, front)
     removed = 0.0
     for pid in list(atom.cell_troops):
         if pid[0] > _cap(troop_type):           # depth behind contact rank 0 == orig row
             removed += atom.cell_troops[pid]
             atom.cell_troops[pid] = 0.0
-    return full, full - _pair_engaged_troops(atom, front), removed
+    return full, full - _engaged(atom, front), removed
 
 
 @pytest.fixture
@@ -195,7 +201,7 @@ def test_capped_pike_outfights_levy_in_standing_melee(field_path, monkeypatch):
 def _engaged_by_resolve_field(monkeypatch, weight):
     """The troops `resolve_field` would bring to bear on contact for a headcount side of `weight`: the Army it builds
     is captured at `_run_and_grade` (no battle is fought), and its one subunit is read through the same
-    `_pair_engaged_troops` the battle's pools use, with the front rank (orig row 0) as the contact. Returns (troops, engaged, ranks)."""
+    `ranks_behind` the contact draw uses, with the front rank (orig row 0) as the contact. Returns (troops, engaged, ranks)."""
     from engine.season.queries.inputs import MassBattleInput
     from engine.season.tests._field_outcomes import SCALE
     from modules.mass_battle import massbattle
@@ -210,7 +216,7 @@ def _engaged_by_resolve_field(monkeypatch, weight):
     ids = atom.cell_ids()
     front = {cid for cid in ids if cid[0] == 0}
     assert front
-    return atom.cur_troops, _pair_engaged_troops(atom, front), len({cid[0] for cid in ids})
+    return atom.cur_troops, _engaged(atom, front), len({cid[0] for cid in ids})
 
 
 def test_resolve_field_at_3000_troops_engages_every_trooper_the_cap_never_binds(monkeypatch):
