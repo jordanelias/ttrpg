@@ -316,11 +316,11 @@ def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float
     where the claim's `seen.who` pairing names the judge (`deed_doer`: never `referent` himself, so no case is skipped for the doer being the party), and `1` where it names none (a told copy
     carries no sighting unless `Fixtures.told_pairing` is on). The judge's STORED half is used, so nothing recurses through `regard`. Rule: Δ regard(p, x) = 0 - sentence_gain x relation(p, judge).
     Person-side (AX-2). `regard_parts` is the one reader (B27.04, SC_C edit 3): a sentence is not a deed OF `referent` (`attributed_deeds` never reads it) but the judge's word about him, and `regard` adds `sentence_gain x sentenced`. `regard_gain` is `Fixtures regard_gain` (H-179); the default `0.0` is the control (every relation 1)."""
+    filed = _filed(p.ledger)      # filed once a ledger: a chooser asks this of every person it weighs
     seen = functools.cache(lambda: _seen_index(p.ledger))
-    given = functools.cache(lambda: {(h.when, h.lap, h.chain) for h in p.ledger if h.predicate == HELD_BY_PREDICATE and h.value == referent})     # a seat a bench GAVE him is no sentence
     total = 0.0
-    for c in p.ledger:
-        if c.subject != referent or c.predicate not in COUNTERPARTY_KINDS or not is_deed(c) or (c.predicate == DETERMINED_KIND and (c.when, c.lap, c.chain) in given()):
+    for c in filed.sentences.get(referent, ()):
+        if c.predicate == DETERMINED_KIND and (c.when, c.lap, c.chain) in filed.given_seats.get(referent, ()):      # a seat a bench GAVE him is no sentence
             continue
         if any((c.subject, st) in seen()[1].get((c.when, c.lap), ()) for st in _KIND_STRATA[c.predicate]):
             continue                # `referent` was seen DOING it (the judge's or arrester's own claim, deposited on the act's anchor): a sentence is held of the one it was done TO
@@ -686,8 +686,11 @@ def own_station(p: Person) -> int:
 
 def named_station(ledger, x: str) -> int:
     """HOW HIGH `x`'s OFFICE STANDS, AS THE HOLDER'S OWN LEDGER NAMES IT: the greatest `seat_rank` of the rostered seats `holders_named` says `x`
-    holds, 0 for none (B21d.05). World-free."""
-    return max((seat_rank(s) for s in SEAT_ROW_BY_ID if x in holders_named(ledger, s)), default=0)
+    holds, 0 for none (B21d.05). World-free. Filed with the ledger (`_Filed`): a maker of offers weighs many names, and his claims do not change while he does."""
+    filed = _filed(ledger)
+    if x not in filed.stations:
+        filed.stations[x] = max((seat_rank(s) for s in SEAT_ROW_BY_ID if x in holders_named(ledger, s)), default=0)
+    return filed.stations[x]
 
 
 def house_named(ledger, who: str) -> Optional[str]:
@@ -928,6 +931,25 @@ class _Filed:
         self.recent: dict = {}             # `recent_claims`' answers, by the window
         self.houses: dict = {}             # `house_named`'s answers, by the person asked
         self.seat_holders = None           # the `SeatHolders` those share
+        self.stations: dict = {}           # `named_station`'s answers, by the person asked
+
+    @functools.cached_property
+    def sentences(self) -> dict:
+        """`{subject: the deed claims of a `COUNTERPARTY_KINDS` kind about them}`: what `sentenced_deeds` weighs."""
+        out: dict = {}
+        for c in self.claims:
+            if c.predicate in COUNTERPARTY_KINDS and is_deed(c):
+                out.setdefault(c.subject, []).append(c)
+        return out
+
+    @functools.cached_property
+    def given_seats(self) -> dict:
+        """`{person: the (when, lap, chain) of each claim that they were given a seat}`."""
+        out: dict = {}
+        for c in self.claims:
+            if c.predicate == HELD_BY_PREDICATE and isinstance(c.value, str):
+                out.setdefault(c.value, set()).add((c.when, c.lap, c.chain))
+        return out
 
     @functools.cached_property
     def releases(self) -> dict:

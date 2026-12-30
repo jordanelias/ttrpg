@@ -280,6 +280,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     people: Optional[tuple] = None
     sought: Optional[frozenset] = None  # whom he looked for and never saw, that finding stale (OFFER/1), for the same rows
     shown_to: Optional[tuple] = None    # FORGERY: whom a forged paper could be handed to, read once
+    thought: dict = {}                  # and how well they think of each person a paper could lie about, read once: the fan asks it of every paper
     spent = None                        # FORGERY: `person_q.forgery_spent`, read once
     hearers: Optional[tuple] = None     # B11.08, B11.69: `telling_hearers`, for a row whose cell has a `with` conjunct (on `to`: the fan; on `subject`: the referent)
     records: Optional[list] = None
@@ -890,7 +891,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         # the one they think best of first: a name is not a rank
                         shown_to = tuple(sorted((h for h in officers.intersection(hearers) if h not in (None, p.id) and h not in gone), key=lambda h: (-regard(p, h, fx), h)))
                     other = next((h for h in shown_to if h != against), None)
-                    if other is None or regard(p, against, fx) >= 0:
+                    if other is None:
+                        continue
+                    if against not in thought:
+                        thought[against] = regard(p, against, fx)
+                    if thought[against] >= 0:
                         continue
                     if spent is None:
                         spent = forgery_spent(p)
@@ -2401,6 +2406,7 @@ class _Offer:
         self.wars = {c.subject for c in p.ledger if c.predicate == "war.declared"}
         self.ours = officers_named(p, office_factions(p))
         self.seats = frozenset(t.object for t in p.tenures if t.kind == "hold" and t.live)
+        self.station = own_station(p)      # once: the homage reason asks it of every addressee
         self.heads = (frozenset(h for s in HEAD_SEATS[1:] for h in holders_named(p.ledger, s)) - {p.id}
                       if HEAD_SEATS and HEAD_SEATS[0] in self.seats else frozenset())      # ACCORD (v17): only the highest head has lands to bind
 
@@ -2415,7 +2421,7 @@ def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
     if subject in FACTION_BY_PROP and (faction_named(o.p.ledger, to) not in (None, subject)
                                        or not any(t.kind == "commit" and t.live and t.object == subject for t in o.p.tenures)):
         return False
-    return to is not None and to not in o.ours and named_station(o.p.ledger, to) < own_station(o.p)
+    return to is not None and to not in o.ours and named_station(o.p.ledger, to) < o.station
 
 
 #: FORMS (v19, decision C9): ONE READER PER `instruments.yaml: offered_when`, each off what the person knows. A form none of them admits is not on the list.
