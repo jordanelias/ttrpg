@@ -11,15 +11,15 @@ from __future__ import annotations
 from contextlib import contextmanager
 
 from ..boot.realm import build_realm as _shipped_realm
-from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP
+from ..data.fixtures import DEFAULT_FIXTURES
 from ..harness.flat_fold import flat_fold_fixtures
 
 MARCH_SEATS = (("p_npc_033", "off_spymaster"), ("p_npc_013", "off_cardinal_prudence"))
 
 def armyless_fixtures():
-    """B22.33: THE SHIPPED REALM'S FIXTURES AT `armies_at_build: off` (the control), read at call time as `build_realm` reads its own (`DEFAULT_FIXTURES.sweep(*REALM_SWEEP)`: a mark that sets a `DEFAULT_FIXTURES` value, `flat_fold`'s, is covered; `REALM_FIXTURES` is a copy made at import, and
+    """B22.33: THE SHIPPED REALM'S FIXTURES AT `armies_at_build: off` (the control), read at call time as `build_realm` reads its own (`DEFAULT_FIXTURES`: a mark that sets a `DEFAULT_FIXTURES` value, `flat_fold`'s, is covered; `REALM_FIXTURES` is a copy made at import, and
     is not). For a test whose world mints, plants or compares the armies itself; one owner of the sweep."""
-    return DEFAULT_FIXTURES.sweep(*REALM_SWEEP).sweep("armies_at_build", "off")
+    return DEFAULT_FIXTURES.sweep("armies_at_build", "off")
 
 
 @contextmanager

@@ -19,7 +19,7 @@ THE SHAPE (`subject_matter`'s exact key set, which `rosters.yaml: record_kinds` 
                   the troop file's depth and the width its troops fill; B19.17, `orderofbattle.cells_for`), and `post`, where it
                   stands in the army's formation (absent -> its class's `default_post`; B19.18), and `absent`, `((cohort, kind, count, tick[, through]), ...)`, the men a battle took
                   out of `assigned` that are alive and still the cohort's (kind in `ABSENT_KINDS`: injured, fled; `tick` the season the loss was written, `through` the season
-                  `world_q.army_strength` has drawn their return through, absent -> `tick`; B22.02), and `last_field`, `(tick, stamina_left)`, the season the unit last fought and the share
+                  `world_q.army_strength` has drawn their return through, absent -> `tick`; B22.02), and `last_field`, `(season, day, stamina_left)`, when the unit last fought and the share
                   of full stamina it ended with (absent -> none; B22.03), `drill`, a whole number (absent -> 0; `ED-IN-0627`), what its drill adds to the Discipline of its kind (`orderofbattle._spec_for`), `new`, the men who joined since its last drill, and `drilled`, the season of that drill. The unit row's optional keys are
                   named here and nowhere else: `rosters.yaml: record_kinds` mirrors the record's top-level keys only
     commander_post  the NAME of the unit the commander rides with, or None for the army's rear centre (27A-3); `validate`
@@ -55,7 +55,7 @@ from modules.mass_battle.troop_types.registry import ROLE_OF, TROOP_TYPE_STATS, 
 
 __all__ = ['KEYS', 'new', 'raised', 'by_type', 'unassigned', 'form', 'assign', 'release', 'order', 'set_strategy', 'set_commander_post',
            'validate', 'to_order_of_battle', 'apply', 'OPS', 'fielded', 'disband', 'discharge', 'cohort_claims', 'options', 'post_holders',
-           'commander_unit_for', 'window_odds', 'ABSENT_KINDS', 'LOSS_KINDS', 'lose', 'restore', 'strike', 'rested', 'under_arms',
+           'commander_unit_for', 'window_odds', 'ABSENT_KINDS', 'LOSS_KINDS', 'lose', 'restore', 'strike', 'entering', 'under_arms',
            'DEFAULT_DOCTRINE', 'DEFAULT_FOOTING', 'FOOTING_SHARE', 'target', 'step', 'set_doctrine', 'set_footing']
 
 #: `subject_matter`'s exact key set. `engine/season/rosters.yaml: record_kinds.values.army` mirrors it and a test pins
@@ -316,7 +316,7 @@ def _with_absent(sf: dict, absent: tuple) -> dict:
 def lose(record: dict, name: str, losses, tick: int = 0, last_field=None, fought: bool = False) -> dict:
     """B22.02: the record after a battle took men from unit `name`. `losses` is `((cohort, dead, injured, fled, taken), ...)`, whole counts of the four `LOSS_KINDS` of that cohort's
     men in the unit; `assigned` falls by all four (refused below zero), and the injured and the fled are appended to the unit's `absent` as `(cohort, kind, count, tick)`, the
-    dead and the taken gone from the row (they are the battle's own record). `last_field`, `(tick, stamina_left)`, is written to the row when given (B22.03); `losses=()` with one is
+    dead and the taken gone from the row (they are the battle's own record). `last_field`, `(season, day, stamina_left)`, is written to the row when given (B22.03); `losses=()` with one is
     that write alone. A loss of nobody changes nothing."""
     i = _sf_index(record, name)
     sf = record['units'][i]
@@ -371,10 +371,14 @@ def strike(record: dict, name: str, cohort: str, kind: str, count, tick=None) ->
     return _replace_sf(record, i, _with_absent(sf, absent))
 
 
-def rested(stamina_left: float) -> float:
-    """B22.03: the share of full stamina a unit enters a SECOND field at, the share it ended its first with plus one lull's recovery (`fatigue.lull_recover`, the stamina a column block
-    regains at a lull, on the 0..`STAMINA_MAX` scale), capped at 1. What the men carry does not slow this rest, as it slows the lull's (`percell.carry_fatigue`): owed when `fatigue.carry` is turned on. The one place the lull's amount is put on the share scale; the host reads it by role."""
-    return min(1.0, float(stamina_left) + _troops.fatigue()['lull_recover'] / STAMINA_MAX)
+def entering(left: Optional[float], rested: int, road: int, arrived: int, hungry: bool) -> float:
+    """THE SHARE OF FULL STAMINA A UNIT ENTERS A FIELD AT (`references/troops.yaml: fatigue`): the lowest of what its last battle, its march and an empty store leave it, none added to another. `left` is what it ended its last
+    battle with (None: it has fought none) and `rested` the days it has stayed put since; `road` the days of its march and `arrived` the days since that ended; `hungry`, its lord's store cannot feed it abroad."""
+    f = _troops.fatigue()
+    day, fresh = f['day_rest'], float(STAMINA_MAX)
+    battle = fresh if left is None else left * STAMINA_MAX + day * max(0, rested)
+    march = fresh - min(f['road_most'], f['road_day'] * max(0, road - 1)) + day * max(0, arrived)
+    return max(0.0, min(fresh, battle, march, f['hungry'] if hungry else fresh)) / STAMINA_MAX
 
 
 _UNSET = object()
@@ -530,9 +534,9 @@ def validate(record: dict) -> None:
             if isinstance(sf.get(col, 0), bool) or not isinstance(sf.get(col, 0), int) or sf.get(col, 0) < 0:
                 raise ValueError(f"unit {sf['name']!r}: {col} is a whole number of at least 0, got {sf[col]!r}")
         lf = sf.get('last_field')
-        if lf is not None and not (isinstance(lf, (tuple, list)) and len(lf) == 2 and isinstance(lf[0], int) and not isinstance(lf[0], bool) and lf[0] >= 0
-                                   and isinstance(lf[1], (int, float)) and not isinstance(lf[1], bool) and 0.0 <= lf[1] <= 1.0):
-            raise ValueError(f"unit {sf['name']!r}: last_field is (tick, a stamina share in [0, 1]), got {lf!r}")
+        if lf is not None and not (isinstance(lf, (tuple, list)) and len(lf) == 3 and all(isinstance(n, int) and not isinstance(n, bool) and n >= 0 for n in lf[:2])
+                                   and isinstance(lf[2], (int, float)) and not isinstance(lf[2], bool) and 0.0 <= lf[2] <= 1.0):
+            raise ValueError(f"unit {sf['name']!r}: last_field is (season, day, a stamina share in [0, 1]), got {lf!r}")
 
 
 def to_order_of_battle(record: dict, fitness: Optional[Callable[[str], float]] = None) -> OrderOfBattle:

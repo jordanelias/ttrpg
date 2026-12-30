@@ -174,7 +174,7 @@ DATA = {'_generated': 'tools/export_troops.py -- do not hand-edit; edit referenc
                'first_tick': {'exposure_a': 0.0, 'exposure_d': 1.0, 'levels_a': 0, 'levels_d': 0},
                'stand': 0.0,
                'status': 'seed'}],
- 'fatigue': {'lull_recover': 30, 'carry': 'off', 'carry_laps': 0},
+ 'fatigue': {'lull_recover': 30, 'day_rest': 30, 'road_day': 3, 'road_most': 15, 'hungry': 85},
  'drill': {'lowest': -1, 'highest': 1, 'new_one_in': 3},
  'deployment': {'cell_troops': 50,
                 'arm': 'grid',

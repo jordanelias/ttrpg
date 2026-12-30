@@ -546,8 +546,10 @@
   ],
   "fatigue": {
     "lull_recover": 30,
-    "carry": "off",
-    "carry_laps": 0
+    "day_rest": 30,
+    "road_day": 3,
+    "road_most": 15,
+    "hungry": 85
   },
   "drill": {
     "lowest": -1,

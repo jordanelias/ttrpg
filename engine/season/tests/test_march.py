@@ -1741,7 +1741,7 @@ def test_a_duchy_seat_never_passes_by_a_seizure():
 
 # ---- B22.03 to B22.05 (`27_MB_E`): what an army carries back -- stamina, the loss by kind on the unit row, the men who come back -----------------------
 # One hand-built world (the Crown's cohort `c_att` and the Church's `c_def`, one army Record each, one unit `wall` holding the cohort's whole 120), a planted `FieldOutcome` folded through the
-# real driver, the effect, the fold and the gate real. `fatigue.carry` is shipped off and `aftermath.recuperation` on (B98.53); each test sets the block it needs on `engine.substrate.troops`,
+# real driver, the effect, the fold and the gate real. `aftermath.recuperation` is shipped on (B98.53); each test sets the block it needs on `engine.substrate.troops`,
 # the host's reader, as a test sets a fixture. Game state: the `Record.subject_matter`, `Person.body` and the field's input the real fold and builder write and read. Lane: season_loop.
 
 _BANDS = ("Overwhelming", "Success", "Partial", "Failure")
@@ -1758,10 +1758,9 @@ def _aftermath_block(**over):
     return block
 
 
-def _arms(monkeypatch, *, carry="off", aftermath=None):
-    """`carry` as given; `aftermath` the block planted, or by default the CONTROL (`recuperation: off`), since the shipped block is on (B98.53) and a test of the arm off asks for it."""
+def _arms(monkeypatch, *, aftermath=None):
+    """`aftermath` the block planted, or by default the CONTROL (`recuperation: off`), since the shipped block is on (B98.53) and a test of the arm off asks for it."""
     from engine.substrate import troops
-    monkeypatch.setattr(troops, "FATIGUE", {**troops.FATIGUE, "carry": carry})
     monkeypatch.setattr(troops, "AFTERMATH", _aftermath_block(recuperation="off") if aftermath is None else aftermath)
 
 
@@ -1813,18 +1812,18 @@ def _next_field_troops(w):
 
 
 def test_recuperation_off_is_the_body_loop_unchanged(monkeypatch):
-    """B22.04's control: with the arm off a fought army field cuts the cohort's body by its part's share and writes NOTHING on the army row (no `absent`, no `last_field`) -- the loop as it was.
+    """B22.04's control: with the arm off a fought army field cuts the cohort's body by its part's share and writes no loss on the army row (no `absent`), only the day the unit last fought and that a raw unit is raw no longer.
     Falsifier: a row written, or a body cut by anything but the share. Control, the same fold with the arm on, writes both."""
     _arms(monkeypatch)
     w = _army_world()
     before = w.persons[_CA].body
     _army_fold(w, "Lost", _army_outcome((0.5, 0.6, "stood"), (1.0, 1.0, "stood")))
     assert w.persons[_CA].body == max(1, before * round(SCALE * 0.5) // SCALE)
-    assert set(_unit(w, "army_a")) == set(_unit(_army_world(), "army_a")) and _unit(w, "army_a")["assigned"] == ((_CA, 120),)
+    assert set(_unit(w, "army_a")) - {"last_field", "drilled"} == set(_unit(_army_world(), "army_a")) - {"drill"} and _unit(w, "army_a")["assigned"] == ((_CA, 120),)
     _arms(monkeypatch, aftermath=_aftermath_block())
     on = _army_world()
     _army_fold(on, "Lost", _army_outcome((0.5, 0.6, "stood"), (1.0, 1.0, "stood")))
-    assert _unit(on, "army_a")["absent"] and _unit(on, "army_a")["last_field"][1] == 0.6, "control: the arm on must write the row"
+    assert _unit(on, "army_a")["absent"] and _unit(on, "army_a")["last_field"][2] == 0.6, "control: the arm on must write the row"
 
 
 def test_a_loss_is_never_counted_in_both_the_body_and_the_row(monkeypatch):
@@ -1846,35 +1845,73 @@ def test_a_loss_is_never_counted_in_both_the_body_and_the_row(monkeypatch):
 
 
 def test_a_drawn_field_writes_both_sides_last_field(monkeypatch):
-    """B22.04 step 5: on a stalemate `_casualties` is reached and BOTH sides' unit rows hold `last_field` `(this season, the stamina their part ended with)`, as on `Won` and `Lost`; at the shipped
-    `fatigue.carry: off` and recuperation off neither row is written (control)."""
-    _arms(monkeypatch, carry="on")
+    """B22.04 step 5: on a stalemate `_casualties` is reached and BOTH sides' unit rows hold `last_field`, `(this season, this day, the stamina their part ended with)`, as on `Won` and `Lost`,
+    and with recuperation off no loss is written beside it."""
+    _arms(monkeypatch)
     w = _army_world()
+    w.today = 7
     events = _army_fold(w, "Drawn", _army_outcome((0.8, 0.4, "stood"), (0.8, 0.7, "stood")))
     assert ("field.drawn", "Drawn") in [(e.kind, e.degree) for e in events], [e.kind for e in events]
-    assert _unit(w, "army_a")["last_field"] == (w.tick, 0.4) and _unit(w, "army_d")["last_field"] == (w.tick, 0.7)
-    assert "absent" not in _unit(w, "army_a"), "carry alone writes no loss on the row"
+    assert _unit(w, "army_a")["last_field"] == (w.tick, w.today, 0.4) and _unit(w, "army_d")["last_field"] == (w.tick, w.today, 0.7)
+    assert "absent" not in _unit(w, "army_a"), "a tired unit's row says nothing of a loss"
+
+
+def _entered(w, day, *, actor=None):
+    """What the Crown's one unit and the Church's side would enter a field on `day` at."""
+    from engine.season.seam.wrappers.mass_battle import field_input
+    w.today = day
+    return field_input(w, world_q.mustered(w, _AORIGIN, _AA), world_q.mustered(w, _ATARGET, _AD), _ATARGET, factions=(_AA, _AD), actor=actor).entry_stamina
+
+
+def test_an_army_comes_to_its_next_field_tired_and_a_day_of_rest_mends_thirty(monkeypatch):
+    """v19 TIRED AND HUNGRY (decision A5): a unit that ended a battle at 40 of 100 fights the same day at 40, the day after at 70 and two days after fresh, and a season on fresh; the side that ended fresh is
+    fresh throughout. Falsifier: a second battle entered at full stamina, or one still tired days after it was rested."""
     _arms(monkeypatch)
-    off = _army_world()
-    _army_fold(off, "Drawn", _army_outcome((0.8, 0.4, "stood"), (0.8, 0.7, "stood")))
-    assert "last_field" not in _unit(off, "army_a") and "last_field" not in _unit(off, "army_d")
-
-
-def test_a_second_field_in_one_lap_is_entered_at_the_stamina_left(monkeypatch):
-    """B22.03 gate 6: with `fatigue.carry: on`, the second field's `entry_stamina`, per unit, is the first's `stamina_left` plus one lull's recovery (`fatigue.lull_recover` 30 of `STAMINA_MAX` 100: 0.4 -> 0.7);
-    a side whose unit never fought stays at 1.0; a field a season later (`carry_laps` 0) is entered at full. Falsifier: a second battle entered at full stamina. Controls: `carry: off` reads the input's
-    default whatever the row holds. (The lap is a driver local the World does not hold; the unit's season is the measure.)"""
-    _arms(monkeypatch, carry="on")
     w = _army_world()
-    rest_away(w, _CA)                                    # v19: a cohort's men left at home stand beside its army as units of their own; this gate reads the army's one unit
+    rest_away(w, _CA)                                    # a cohort's men left at home stand beside its army as units of their own; this reads the army's one unit
+    w.today = 5
     _army_fold(w, "Drawn", _army_outcome((0.8, 0.4, "stood"), (1.0, 1.0, "stood")))
-    _t, inp = _next_field_troops(w)
-    assert inp.entry_stamina == ((0.7,), 1.0), inp.entry_stamina
+    fought = _unit(w, "army_a")["last_field"][1]
+    assert [_entered(w, fought + n) for n in (0, 1, 2)] == [(0.4, 1.0), (0.7, 1.0), (1.0, 1.0)]
     w.tick += 1
-    assert _next_field_troops(w)[1].entry_stamina == (1.0, 1.0), "a field a season on is entered at full"
-    w.tick -= 1
-    _arms(monkeypatch, carry="off")
-    assert _next_field_troops(w)[1].entry_stamina == (1.0, 1.0), "the control: carry off enters every field at full"
+    assert _entered(w, 1) == (1.0, 1.0)
+
+
+def test_a_long_march_tires_an_army_until_it_has_sat_a_day_and_a_battle_on_the_road_is_not_rested_by_marching(monkeypatch):
+    """v19 TIRED AND HUNGRY: an army comes up from a march of four days at 91 of 100 (3 a day beyond the first) and is fresh once it has sat a day before the walls; and a unit that fought the day it set out
+    has had no rest on the road, so it comes up at what that battle left it. Control: one day's march tires nobody."""
+    from engine.season.state.carriers import Underway
+    from engine.season.queries.world_q import NO_END
+    _arms(monkeypatch)
+    w = _army_world()
+    rest_away(w, _CA)
+    lead = world_q.army_commander(w, _AA, world_q.mustered(w, _AORIGIN, _AA))[1]
+    act = w.acts.append(Act(id="m_road", actor=lead, verb="march", payload={"subject": _ATARGET}, via="off_royal_marshal"))
+    on_road = lambda begun, until: setattr(w.persons[lead], "under_way", Underway(act, _ATARGET, _AORIGIN, (w.tick, begun), until, to=_ATARGET))
+    on_road(3, (w.tick, 7))
+    assert _entered(w, 7, actor=lead)[0] == 0.91
+    on_road(6, (w.tick, 7))
+    assert _entered(w, 7, actor=lead)[0] == 1.0, "the control: a day's march tires nobody"
+    on_road(7, NO_END)
+    assert _entered(w, 8, actor=lead)[0] == 1.0, "a day before the walls"
+    w.persons[lead].under_way = None
+    _army_fold(w, "Drawn", _army_outcome((0.8, 0.4, "stood"), (1.0, 1.0, "stood")))
+    fought = _unit(w, "army_a")["last_field"][1]
+    on_road(fought, (w.tick, fought + 4))
+    assert _entered(w, fought + 4, actor=lead)[0] == 0.4, "marching is not rest"
+
+
+def test_an_army_its_lord_cannot_feed_comes_to_the_field_hungry_and_rest_does_not_mend_it(monkeypatch):
+    """v19 TIRED AND HUNGRY (decision A7: the store never says how many fight): the men abroad whose store holds less than their ration enter at 85 of 100 on every day, and at full once it holds it. Fixture edit,
+    named: who is abroad and what they eat from is planted on `world_q.away`, whose own rule `test_standing_ration.py` reads."""
+    _arms(monkeypatch)
+    w = _army_world()
+    rest_away(w, _CA)
+    monkeypatch.setattr(world_q, "away", lambda w_: {_CA: (1, "terr_T1")})
+    w.rungs["terr_T1"].stores = {}
+    assert [_entered(w, day)[0] for day in (2, 30)] == [0.85, 0.85] and _entered(w, 2)[1] == 1.0
+    w.rungs["terr_T1"].stores = dict(world_q.field_ration(w))
+    assert _entered(w, 2)[0] == 1.0
 
 
 # ---- B22.05: the strength a reader sees adds the men who come back, by a keyed draw ------------------------------------------------------------------
@@ -1985,9 +2022,9 @@ def test_a_cohort_at_half_body_fields_half_its_weight_on_both_paths(monkeypatch)
     """B22.33 (BS-5): a cohort fields its weight as fit as its body is, by ONE expression (`mass_battle._fit`), read by the army path (`_order_of_battle`'s `fit`) and by a headcount side
     (`field_input`'s `weights`). Hand-built: the Church's six at `set_s_036` as cohorts of weight 10, one at half body -- its weight in the field is 5 and the other five stay 10 (the headcount
     path); the Crown's army with every cohort at half body fields half its troops (the army path: the realm's `army_fac_valorsmark_0`). CONTROL: at full body, the weights are the weights."""
-    from engine.season.data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP
+    from engine.season.data.fixtures import DEFAULT_FIXTURES
     from engine.season.seam.wrappers import mass_battle as MB
-    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep(*REALM_SWEEP))               # the shipped arm, `armies_at_build: mustered` (this file's realm is built at `off`)
+    w = build_realm(0, fixtures=DEFAULT_FIXTURES)               # the shipped arm, `armies_at_build: mustered` (this file's realm is built at `off`)
     side = world_q.mustered(w, "set_s_036", "fac_church_of_solmund")
     _weigh(w, side, 10)
     full = w.fixtures.get("condition_scale")

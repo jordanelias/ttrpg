@@ -420,8 +420,8 @@ rows:
     emits:   "—"   # R05.del/1 (ED-IN-0453): `record.staged` had no producer and left; departs from ARCHITECTURE_V2.md §D3, listed for overrule
   - kind:    "Record"
     field:   "subject_matter"
-    # `ENC` ADDED AT B22.04 (`27_MB_E` 27E-3): `march`'s fold, at ENCOUNTER, writes what a battle took from each unit of the armies it fought (`armyrecord.lose`) under `aftermath.recuperation: on`, and the unit's `last_field` under
-    # `fatigue.carry: on`; neither is written at the shipped arms.
+    # `ENC` ADDED AT B22.04 (`27_MB_E` 27E-3): `march`'s fold, at ENCOUNTER, writes what a battle took from each unit of the armies it fought (`armyrecord.lose`) under `aftermath.recuperation: on`, and the unit's `last_field`, when
+    # and how tired it last fought.
     steps:   [RES, ENC]
     class:   "ACTS"
     social:  "true"
@@ -451,15 +451,11 @@ rows:
     emits:   "`rung.founded`"
   - kind:    "Rung"
     field:   "stores"
-    steps:   [MAT, RES, ENC]
+    steps:   [MAT, RES]
     class:   "MATTER/ACTS"
     social:  "false"
     by:      "DR-1"
     emits:   "`stores.changed`"
-    # ⚠ `ENC` ADDED AT v9 IN-52 ON `(Person, body)`'s M4 PRECEDENT just above: a fought field eats its
-    # ration from each side's treasury at the ENCOUNTER step (`_eff_march`, the levy-to-field feed's
-    # debit, LF-3), where `march`'s prize row defers. `ENCOUNTER` shares RESOLVE's write class
-    # (`data/matrix.py`), so `class:` is unchanged.
   - kind:    "Rung"
     field:   "yield"
     steps:   [MAT]

@@ -180,7 +180,7 @@ from ..trace_log import TRACE
 # v9 IN-07 E1: the `settlements` module's records (the one host leaf a module imports) and the
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (ArmyCommand, ArmyOptionsQuery, Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
-                     ProduceInput, Sitting, SpellInput, SubsistInput, Under, is_dismissed, is_failed, is_filed, is_first, is_voided, written)
+                     ProduceInput, ProvisionInput, Sitting, SpellInput, SubsistInput, Under, is_dismissed, is_failed, is_filed, is_first, is_voided, written)
 from ..data.fixtures import ENTRY_DRAW_ON, PARLIAMENT_READINGS, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition, troops as _troops
 
@@ -2691,16 +2691,13 @@ DRAWN_UNDER = "settlements.drawn_under"
 HOUSING = "settlements.housing"
 FABRIC = "settlements.fabric"
 FORTIFICATION = "settlements.fortification"
-#: v9 IN-52: the levy-to-field feed's query. Its caller is the field adapter
-#: (`seam/wrappers/mass_battle.py::resolve`, which reads the role from here), not a wrapper in this file;
-#: it is declared here so the one host need the driver checks stays one tuple.
+#: What a store can feed of the army abroad that eats from it: called by MATTER's standing ration (`loop/matter.py`) and by `unfed` below.
 PROVISION = "settlements.provision"
 
 
 def field_ration(w: World) -> dict:
-    """B12b.47 (U5d_SE §4), THE RATION A FIELD EATS: `subsistence_weight` cut to the kinds the `field_ration_kinds` fixture lists, so a
-    kind bounds a field only if the fixture lists it AND `subsistence_weight` weights it. The one reader: `provision_input` (the bound
-    and the debit) and the driver's `field_provisioning` refusal read it, so neither can name a kind the other does not."""
+    """B12b.47 (U5d_SE §4), THE RATION AN ARMY ABROAD EATS: `subsistence_weight` cut to the kinds the `field_ration_kinds` fixture lists, so a
+    kind is eaten only if the fixture lists it AND `subsistence_weight` weights it. The one reader of both: `provision_input` (what the army eats) and `unfed` (whether it can)."""
     listed = set(w.fixtures.get("field_ration_kinds"))
     return {k: r for k, r in w.fixtures.get("subsistence_weight").items() if k in listed}
 
@@ -5044,6 +5041,17 @@ def away(w: World) -> dict:
                 units, at = out.get(c, (0, treasury))
                 out[c] = (min(w.persons[c].weight, units + n), at)
     return out
+
+
+def unfed(w: World, side) -> bool:
+    """v19 TIRED AND HUNGRY: WHETHER ANY OF `side` STAND IN AN ARMY ABROAD WHOSE STORE CANNOT FEED IT NOW: of what the store holds, `settlements.provision` feeds fewer than all who eat from it (`away`)."""
+    eats = away(w)
+    stores = {eats[p][1] for p in side if p in eats}
+    if not stores:
+        return False
+    ration = tuple(sorted(field_ration(w).items()))
+    return any(_entry(PROVISION)(ProvisionInput(units, tuple((w.rungs[t].stores or {}).items()), ration)).troops < units
+               for t in stores if (units := sum(n for n, at in eats.values() if at == t)))
 
 
 def standing_order(w: World, faction: Optional[str], place: Optional[str]):

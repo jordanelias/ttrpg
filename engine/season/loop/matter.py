@@ -123,7 +123,7 @@ def _need(w: "World", rid: str, kind: str) -> int:
                if t in w.rungs and w.rungs[t].kind == "settlement")
     units = sum(u for u, treasury in world_q.away(w).values() if treasury == rid)
     if units:
-        need += units * dict(provision_input(w, units, rid, (), standing=True).ration).get(kind, 0)
+        need += units * dict(provision_input(w, units, rid).ration).get(kind, 0)
     return need
 
 
@@ -578,7 +578,7 @@ def _standing_ration(w: "World", token: Token, larder_after: dict, short_seen: d
         now = dict(w.rungs[treasury].stores or {})
         post = {**now, **larder_after.get(treasury, {})}
         eaten = tuple((k, now.get(k, 0) - post.get(k, 0)) for k in sorted(now) if now.get(k, 0) != post.get(k, 0))
-        inp = provision_input(w, units, treasury, eaten, standing=True)
+        inp = provision_input(w, units, treasury, eaten)
         fed = prov(inp)
         if fed.troops < units:
             starved.add(treasury)

@@ -730,6 +730,8 @@ class World:
         self.dates: dict[str, dict] = {}
         #: THE SEASON STEP'S EVENTS NOT YET LOGGED, as lists: ENCOUNTER sets it, so that a fold can ask what has already been done today (`world_q.spoken_to`); empty otherwise, and no state.
         self._in_hand: tuple = ()
+        #: THE DAY OF THE SEASON BEING FOLDED, lent by the driver (`SeasonDriver.day`) as the Events above are, so that a fold can say how long ago a thing was; no state.
+        self.today: int = 0
         # B12c.10 (`IS-B3-SE-06`, `proposals/v12_B11_finding_what_is_hidden.md` (4)): THE RUNGS NOBODY HAS BEEN TOLD OF EXCEPT THEIR KEEPERS -- a rung id, authored content (the content item
         # fills it at build from a `hidden:` key; none is authored yet, so it is empty and every reader below is the control). A hidden place is a WITHHELD CLAIM, not a `Rung` field (`04`
         # bars a social aggregate there): this set only names which rung the channels withhold and which a `surveil` can find (`queries/world_q.py::is_hidden`). Authored once, never

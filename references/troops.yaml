@@ -168,13 +168,14 @@ matchups:
 # What tires a body (`fatigue`, a closed set of rows, each a bare number): `lull_recover` is the stamina a column block regains at
 # each between-turn lull, on the 0..STAMINA_MAX scale (B19.28: `BETWEEN_TURN_STAMINA_RECOVERY`, `orchestration.py`, deleted; its one reader
 # is `modules/mass_battle/orchestration.py::between_turn_recovery`, B19.22, which the lull between two bouts of a field calls). The other rows (`clash_drain`, `rest`, `fast_move_drain`, `entry`) are B31.06's.
-# B22.03: `carry` (`off | on`) is whether a unit that fought lately is entered at the stamina it ended with plus one lull's recovery (`armyrecord.rested`) rather than at full
-# (`seam/wrappers/mass_battle.py::field_input`, which reads the unit row's `last_field`); `off` is the control, every field entered at full. `carry_laps` is how many seasons after its last
-# field a unit still carries it: 0, the season it fought in only (the season's pass, a `lap`, is a driver local the World does not hold, so the season is the measure).
+# HOW TIRED OR HUNGRY A UNIT ENTERS A FIELD (v19 TIRED AND HUNGRY; `armyrecord.entering`, the lowest cause counting and no two added). Each a number of the same 0..100: `day_rest`, what a day the army stays put gives back;
+# `road_day`, what each day of a march past the first takes, at most `road_most`; `hungry`, the most a unit has while its lord's store cannot feed the army abroad, whatever its rest. [ASSUMPTION; Jordan to correct: the four]
 fatigue:
   lull_recover: 30         # BETWEEN_TURN_STAMINA_RECOVERY (orchestration.py), per lull (today)
-  carry: 'off'                 # quoted: unquoted, YAML reads off and on as booleans and the loader refuses them
-  carry_laps: 0
+  day_rest: 30
+  road_day: 3
+  road_most: 15
+  hungry: 85
 
 # DRILL (`ED-IN-0627`; `proposals/2026-12-30-places-and-orders/02_what_lords_order.md` section 5). A unit's `drill` is a whole number added to the discipline of its kind, never below 1 (`orderofbattle._spec_for`, the one reader): `lowest` raw, 0 as
 # raised, `highest` trained. A newly formed unit starts at `lowest`; a kind already at discipline 1, the levy, at 0, for it can go no lower. A season's drill adds one step (`armyrecord.drill`), and a battle fought lifts a raw unit to 0 and no further, one step a
