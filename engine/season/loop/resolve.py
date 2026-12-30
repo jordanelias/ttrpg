@@ -52,7 +52,7 @@ from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
-from ..queries.world_q import CITES_CLAUSE, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, serves_warrant, pleas_answered, besiegers
+from ..queries.world_q import CITES_CLAUSE, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, serves_warrant, pleas_answered, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant
 from ..state.containment import ground_of, home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -546,7 +546,7 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
             # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
             # v12 B26.07: `admitting_cell` -- the row's cell, less its `own_ledger` conjuncts for an `admits_unsaid` row's act carrying no `said`.
-            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via, a.verb), binding_from_act(a))
+            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via, a.verb, a.payload.get("plea") if isinstance(a.payload, dict) else None), binding_from_act(a))
             ok = verdict.value is True
         else:
             pred = REQUIRES_PREDICATES.get(a.verb)
@@ -1094,7 +1094,7 @@ def _fold(self, w: "World", token: Token, a: Act,
         _scar_witnesses(w, token, a, out, self._scar_tally)
     if _gives_way:
         out.extend(_act_events(self, w, a, (SCRUPLE_OVERRIDDEN,), None, None, verdict.observed, formed_by=formed))
-    return _answers_a_plea(self, w, a, out, changed, _degree, _lost, formed)
+    return _refuses_the_lord(self, w, a, _answers_a_plea(self, w, a, out, changed, _degree, _lost, formed), _degree, formed)
 
 
 def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, lost: bool, formed) -> list:
@@ -1109,9 +1109,18 @@ def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, 
         if pleas_answered(w).get(rid):      # something of it is already granted: a later no takes nothing back
             return out
         return [replace(e, observed=tuple(e.observed) + (Observation(rid, PLEA_PREDICATE, REFUSED_PLEA),)) if e.kind == TERMS_DECLINED else e for e in out]
-    if d.get("ask") is None or REFUSED_PLEA in pleas_answered(w).get(rid, ()) or lost or (a.verb == "march" and degree not in (WON, UNOPPOSED)) or (not changed and degree == _FAILURE):     # a march grants when the field is taken: not declared, drawn, invested or lost
+    if d.get("ask") is None or REFUSED_PLEA in pleas_answered(w).get(rid, ()) and not _may_yet_grant(w, rid) or lost or (a.verb == "march" and degree not in (WON, UNOPPOSED)) or (not changed and degree == _FAILURE):     # a march grants when the field is taken: not declared, drawn, invested or lost
         return out
     return out + _act_events(self, w, a, (PLEA_GRANTED,), [], degree, (Observation(rid, PLEA_PREDICATE, d["ask"]),), formed_by=formed)      # no changes: the news is of the paper, not of whatever the granting act moved
+
+
+def _refuses_the_lord(self, w: "World", a: Act, out: list, degree, formed) -> list:
+    """v19 RISING: A TOWN'S OWN REFUSAL (`evade / defy` naming its petition under `rise`) is a `town.refused` beside it, observing the town -- what `world_q.risen` reads."""
+    d = a.payload if isinstance(a.payload, dict) else {}
+    town = grievance_unmet(w, a.actor, d.get("rise")) if isinstance(d.get("rise"), str) else None
+    if town is None:
+        return out
+    return out + _act_events(self, w, a, (TOWN_REFUSED,), [], degree, (Observation(town, ROSE_PREDICATE, d["rise"]),), formed_by=formed)
 
 
 def _heard(w: "World", a: Act) -> bool:

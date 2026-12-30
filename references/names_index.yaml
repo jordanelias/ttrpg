@@ -754,6 +754,7 @@ entries:
   event.train.refused: {canonical: "training refused", category: event_kind, enforce: warn}
   event.training.fruitless: {canonical: "training came to nothing", category: event_kind, enforce: warn}
   event.training.practised: {canonical: "training practised", category: event_kind, enforce: warn}
+  event.town.refused: {canonical: "a town refuses its lord", category: event_kind, enforce: warn}
   event.transfer.failed: {canonical: "transfer failed", category: event_kind, enforce: warn}
   event.transfer.made: {canonical: "transfer made", category: event_kind, enforce: warn}
   event.transfer.refused: {canonical: "transfer refused", category: event_kind, enforce: warn}
