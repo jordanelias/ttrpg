@@ -143,7 +143,8 @@ def test_tell_forms_for_persons_it_formed_for_none():
     on, off = _seeing_those_they_know(build_realm(0)), _seeing_those_they_know(build_realm(0, acquaintances=False))
     # B21b.02: the guards' oaths give the King, the Duchess and the Duke a `duty.taken` claim each, 2 -> 4 (the test's own derivation)
     # v19 OFFICIALS: the cardinals are sworn to the Confessor, so he too is told of men sworn to him, 4 -> 5
-    assert _tell_formers(off) == len(_oath_knowers(off)) == 5, (_tell_formers(off), sorted(_oath_knowers(off)))
+    # v19 small offices: the Riskbreakers are sworn to the Grand Master, who is told of them, 5 -> 6
+    assert _tell_formers(off) == len(_oath_knowers(off)) == 6, (_tell_formers(off), sorted(_oath_knowers(off)))
     assert _tell_formers(on) == 42
 
 
