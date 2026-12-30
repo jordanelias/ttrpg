@@ -1588,7 +1588,11 @@ def exercisable_seats(p: Person, row: "Optional[VerbRow]") -> tuple:
     several (`H-134`). Traces nothing: the admission it mirrors already traced."""
     if row is None:
         return ()
-    return _admitted_through(p, row, trace=False)[1]
+    seats = _admitted_through(p, row, trace=False)[1]
+    if row.verb == "declare" and len(seats) > 1:      # v19 WAR AND PEACE: the head of a power speaks for it through a seat of that power, never another's they also hold
+        led = {org_faction("seat", t.object) for t in p.tenures if t.kind == "hold" and t.live and t.object in HEAD_SEATS}
+        return tuple(s for s in seats if org_faction("seat", s) in led) or seats
+    return seats
 
 
 def seat_of(p: Person, c: Candidate) -> Optional[str]:

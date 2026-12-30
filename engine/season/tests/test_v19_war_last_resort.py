@@ -9,6 +9,7 @@ import pytest
 from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
 from ..data.rosters import HEAD_SEAT, SEEN_PREDICATE
+from ..data.verbs import VERB_TABLE
 from ..decision import assemble, options
 from ..epistemic import Seen
 from ..harness import chronicle as CH
@@ -306,3 +307,14 @@ def test_a_head_who_never_swore_to_the_war_is_asked_to_accept_its_peace():
     assert [e.kind for e in _fold(w, d, Act("a_yes", KING, "commit", payload={"subject": war.id}))] == ["peace.accepted"] and not Q.at_war(w, HAF, CROWN)
     d.witness(mint_token(w, WriteClass.INTERIOR), w.log[-1:])
     assert not asked()
+
+
+def test_a_head_who_holds_another_powers_seat_declares_through_their_own():
+    """The Duke also commands the Riskbreakers, who are the Loewenritter's: the demand goes out through a seat of Varfell's, or it is refused. CONTROL: for giving orders to soldiers both seats serve."""
+    w = build_realm(0)
+    duke, other = w.persons[DUKE], "off_riskbreaker_commander"
+    w.add_tenure(Tenure("t_other", DUKE, other, "hold", since=w.tick))
+    _hates(w, DUKE, DUCHESS)
+    assert {SEATS[VAR], other} <= set(options.exercisable_seats(duke, VERB_TABLE["march"]))
+    made = {options.seat_of(duke, c) for q in Q.questions_for(w, duke) for c in _formed(w, DUKE, q) if c.verb == "declare" and c.subject == HAF}
+    assert made == {SEATS[VAR]}

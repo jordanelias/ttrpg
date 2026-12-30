@@ -8760,8 +8760,6 @@ def _occasion_grievance(w: World, p: Person, r: str, defender: str, ctx: dict) -
     floor = w.fixtures.get("march_grievance_regard")
     if floor is None:
         return False
-    if declares_for(w, p):      # v19 WAR AND PEACE: a head has war for that, and the road to it (`war_stage`); riding out on a quarrel is a lord's
-        return False
     held = governing_hold(w, r)
     if held is None or held.subject == p.id:
         return False
@@ -8784,7 +8782,9 @@ def field_occasions(w: World, p: Person, named: Optional[frozenset] = None) -> d
     """`{rung: occasion}` -- THE PLACES `places_named` READS FROM `p`'S OWN LEDGER THAT HE MAY MARCH ON, AND ON WHICH OCCASION (B23.12; B22.29's war arm, generalised):
     for each, a live seat of his granting `MUSTER_ACT` gets a `field_defender` (someone defends the ground against that seat), and the first member of `rosters.yaml:
     march_occasions`, in its order, whose reader (`MARCH_OCCASION_READERS`) holds against that defender names the occasion. A place nobody defends against him is not
-    here (`uncontrolled_in_purview` and `war_fields` reach their own). `{}` for a man who holds no such seat."""
+    here (`uncontrolled_in_purview` and `war_fields` reach their own). `{}` for a man who holds no such seat.
+    BETWEEN POWERS OF THE REALM ONLY A WAR IS AN OCCASION (v19 WAR AND PEACE, WAR-106): war is the last resort, and no lord begins one with his own soldiers over a claim or a quarrel. The other
+    two are for ground held by a power from outside, on whom no war is declared. [ASSUMPTION; Jordan to correct]"""
     seats = _muster_seats(w, p)
     if not seats:
         return {}
@@ -8799,7 +8799,7 @@ def field_occasions(w: World, p: Person, named: Optional[frozenset] = None) -> d
                     continue
             if (d := field_defender(w, v, r)) is not None and d not in defenders:
                 defenders.append(d)
-        occasion = next((o for o in MARCH_OCCASIONS if any(MARCH_OCCASION_READERS[o](w, p, r, d, ctx) for d in defenders)), None) if defenders else None
+        occasion = next((o for o in MARCH_OCCASIONS if any((o == "war" or d in FOREIGN_FACTION_IDS) and MARCH_OCCASION_READERS[o](w, p, r, d, ctx) for d in defenders)), None)
         if occasion is not None:
             out[r] = occasion
     return out

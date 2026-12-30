@@ -1570,7 +1570,8 @@ rosters:
       A CLOSED, ORDERED ROSTER of three members: `war` (the defender is a faction he knows his own is at war with), `claim` (he, or his faction's
       head, has a claim to the place: a `successions` title to a seat anchored on it, a seat of his there that another's `seize` or `revoke`
       closed, or a live `commit` to his faction's `claim:<faction>:<rung>`), `grievance` (his regard for the person holding the place is below the
-      Fixture `march_grievance_regard`). What each member MEANS is code, one reader per member in `queries/world_q.py::MARCH_OCCASION_READERS`,
+      Fixture `march_grievance_regard`). Between powers of the realm only `war` is one (v19 WAR AND PEACE: war is the last resort); the other two are for ground a power
+      from outside holds. What each member MEANS is code, one reader per member in `queries/world_q.py::MARCH_OCCASION_READERS`,
       which refuses at import any member here that names no reader; the first that holds, in this order, is the occasion the place is offered on
       (`world_q.field_occasions`). AN OCCASION, NEVER AN ADMISSION (A-103): no `requires_typed` conjunct of `march` names one, and the fold refuses no
       march for want of one; the threshold opens the occasion and decides nothing (A-47). [ASSUMPTION: the member names, from IS-B3-FA-04's
