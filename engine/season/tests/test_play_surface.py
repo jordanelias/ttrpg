@@ -548,7 +548,7 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
     from ..queries.person_q import HAND_PREDICATE, HOLD_OPEN_KINDS, SEEN_PREDICATE
     from ..data.rosters import PERSON_DIED
     from ..queries import world_q
-    r = SC.run("life", 1, 1, person=SEATED)    # seed 1: the season must leave a sighting to alter, which seed 0 no longer does (workplan v17 CHOOSE/1)
+    r = SC.run("life", 3, 1, person=SEATED)    # the season must leave a sighting to alter: seed 0 stopped (workplan v17 CHOOSE/1), and 1 and 2 with the small offices; 3 is the first after (seeds 2-6 run once)
     w, ending = r["world"], r["ending"]
     assert ending is not None
     # a person with a doer row, whose sighting is the pairing of it, and none of whose claims the season has already left stale (v17 DEC-2: the control below needs every
@@ -610,7 +610,7 @@ def _openings(w, pid, plan, seasons=1):
         p = w.persons[pid]
         before = book[0]
         kept = PS.noted(w, p, off, before or PS.Kept(), (w.tick, *stretch_days(w.fixtures, d.lap)))
-        out.append((d.day, PS.calendar_rows(p, kept), PS.sent_rows(p, kept), PS.stop_reasons(p, kept, before)))
+        out.append((d.day, PS.calendar_rows(w, p, kept), PS.sent_rows(p, kept), PS.stop_reasons(p, kept, before)))
         book[0] = kept
     real = SeasonDriver.deliberate
 
@@ -664,7 +664,7 @@ def test_what_is_booked_begins_and_one_that_lapsed_stops_the_days():
     blank = type("Off", (), {"rows": ()})()
     early = PS.noted(w, p, blank, PS.Kept(), (0, 19, 36))
     assert PS.stop_reasons(p, early, early) == ()
-    assert PS.calendar_rows(p, early) == ({"mark": "firm", "what": "tie", "subject": DUKE, "with": WHO, "from": (0, 40), "until": (0, 41)},)
+    assert PS.calendar_rows(w, p, early) == ({"mark": "firm", "what": "tie", "subject": DUKE, "with": WHO, "from": (0, 40), "until": (0, 41)},)
     p.ledger.append(Claim("lost", DUKE, WHO, "approach.lapsed", "dead", 0, "firsthand", 90, "own", 31, doer=DUKE))     # as WITNESS stamps it for the one who asked
     p.ledger.append(Claim("not_his", DUKE, "p_low", "approach.lapsed", "dead", 0, "firsthand", 90, "own", 31))
     due = PS.noted(w, p, blank, early, (0, 37, 54))
@@ -688,12 +688,12 @@ def test_a_pick_stays_until_it_begins_or_he_hears_it_cannot_happen():
     p.ledger.append(Claim("dead", DUKE, WHO, "exists:Person", 0, 0, "told_by", 90, "own", 40))
     gone = PS.noted(w, p, offered(b), kept, (0, 37, 54))
     assert PS.stop_reasons(p, gone, kept) == ((PS.BROKEN, key(a)),)
-    assert [(r["what"], r["possible"]) for r in PS.calendar_rows(p, gone)] == [("tie", False), ("survey", True)]
+    assert [(r["what"], r["possible"]) for r in PS.calendar_rows(w, p, gone)] == [("tie", False), ("survey", True)]
     # What he is in the middle of is a plan no longer: it has begun, and the calendar says it is firm.
     from ..state.carriers import Underway
     p.under_way = Underway(Act("s", DUKE, "survey", payload={"subject": "x_1"}, form="work"), "S", "S", (0, 20), (0, 60))
     begun = PS.noted(w, p, offered(b), kept, (0, 37, 54))
-    assert begun.picks == (key(a),) and [(r["mark"], r["what"]) for r in PS.calendar_rows(p, begun)] == [("firm", "survey"), ("own", "tie")]
+    assert begun.picks == (key(a),) and [(r["mark"], r["what"]) for r in PS.calendar_rows(w, p, begun)] == [("firm", "survey"), ("own", "tie")]
 
 
 def _piped(monkeypatch, w, seat, replies, seasons=1):

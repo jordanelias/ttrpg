@@ -88,7 +88,7 @@ def _apply(w: "World", a: "Act", op: str, args: dict, kind: str, res: "Resolutio
 
 def _levied_through_seat(w: "World", a: "Act", faction: str, raising: bool = False) -> tuple:
     """The cohorts the doctrine's step may raise or send home for this act: those the actor's seat may levy (`world_q.levy_cohorts`) THROUGH THE SEAT THE ACT NAMES (`a.via`, `may_levy`)."""
-    return tuple(c for c in world_q.levy_cohorts(w, a.actor) if may_levy(w, a.actor, a.via, c[0], faction)
+    return tuple(c for c in world_q.levy_cohorts(w, a.actor, raising) if may_levy(w, a.actor, a.via, c[0], faction, raising=raising)
                  and not (raising and world_q.barred_from_raising(w, faction, c[0])))
 
 
@@ -220,7 +220,7 @@ def _eff_discharge_troops(w: "World", a: "Act", res: "Resolution | None" = None)
         if 0 < left < world_q.army_floor() <= world_q.army_men(base):       # a peace target under the least an army holds does not cut it below that [ASSUMPTION; Jordan to correct]
             return short_of(a, "the army would be left too small to be one")
         return _apply(w, a, "discharge", facts, "army.discharged", res)
-    if not isinstance(cohort, str) or not may_levy(w, a.actor, a.via, cohort, rec.subject_matter["faction"]):
+    if not isinstance(cohort, str) or not may_levy(w, a.actor, a.via, cohort, rec.subject_matter["faction"], raising=False):
         return NO_CHANGE
     args = _payload(a, "cohort", "troop_type", "count")
     if isinstance(args.get("count"), int):               # v17 ARMY/2: the named number is the band's share of it, as the doctrine's step is, rounded up

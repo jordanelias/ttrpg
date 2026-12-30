@@ -2043,7 +2043,7 @@ def test_13d_iii_a_seat_may_not_list_its_own_holder_among_its_obligees(monkeypat
 
     real = OFFICES_SEATS
     withs = [r for r in real if r.get("obligees")]
-    assert [r["id"] for r in withs] == ["off_king", "off_confessor", "off_restoration_leader"], [r["id"] for r in withs]
+    assert [r["id"] for r in withs] == ["off_king", "off_confessor", "off_grand_master", "off_restoration_leader"], [r["id"] for r in withs]
     row = next(r for r in withs if r["id"] == "off_restoration_leader")
     assert row["holder"] not in row["obligees"], "the real row already lists its holder"
     rows = [dict(r, obligees=list(r["obligees"]) + [r["holder"]]) if r is row else r for r in real]
@@ -2268,7 +2268,7 @@ def test_13d_iii_an_authored_obligee_serves_the_seat_with_no_term(_realm13):
     act to declare one (`04 §B.8`'s `term?`, lawful null)."""
     w = _realm13
     withs = [r for r in _seat_rows() if r.get("obligees")]
-    assert [r["id"] for r in withs] == ["off_king", "off_confessor", "off_restoration_leader"], withs
+    assert [r["id"] for r in withs] == ["off_king", "off_confessor", "off_grand_master", "off_restoration_leader"], withs
     # CR-86 (ED-IN-0342): the King's three are the Grand Master and the two vassals (the Duchess, the Duke), in row order
     # B21b.02 (the guards ship on): the King's guard cohort holds a live `oblige` to his seat as well (`seat_guards`; ED-IN-0317)
     for row_id, sworn in (("off_king", ["p_npc_070", "p_npc_050", "p_npc_052", "p_npc_009", "p_npc_036", "p_npc_037", "p_npc_033", "p_npc_008", "cohort_guard_off_king"]), ("off_confessor", ["p_npc_038", "p_npc_013", "p_npc_040", "p_npc_039"]), ("off_restoration_leader", ["p_npc_041"])):
@@ -2393,9 +2393,12 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     from ..data.rosters import FOREIGN_CAST
     from ..boot.realm import _slug
     alt = {f"set_{_slug(p['settlement']['code'])}" for p in FOREIGN_CAST.values()}
-    from ..data.geography import geography                      # MAP-1: nor an `unpeopled` ruin, which is given nothing
+    from ..data.geography import geography, town_of             # MAP-1: nor an `unpeopled` ruin, which is given nothing
     ruins = {f"set_{_slug(sid)}" for sid, s in geography()["settlements"].items() if s.get("unpeopled")}
-    settlements = [r for r in w.rungs.values() if r.kind == "settlement" and r.id not in alt | ruins]
+    # v19 PROVINCES: the census is by the map's entries, thirty-seven peopled, seventeen of them places (`community` rungs) under their towns, their producing ground still their own.
+    settlements = [w.rungs[f"set_{_slug(sid)}"] for sid in geography()["settlements"] if f"set_{_slug(sid)}" not in ruins]
+    towns = [r for r in w.rungs.values() if r.kind == "settlement" and r.id not in alt | ruins]
+    assert len(settlements) == 37 and len(towns) == 20 and {r.id for r in towns} == {f"set_{_slug(town_of(sid))}" for sid in geography()["settlements"]} - ruins
     outside = [r for r in w.rungs.values() if r.id in alt]
     # B12a.51: the producing Sites a realm mints are its `endowment_mode`'s list (`uniform`, shipped: `harbour`, `seam`), not every `SITE_YIELD` kind (`field` is the `ground` arm's).
     producing = [k for k in SITE_ENDOWMENT["uniform"] if SITE_YIELD[k]]
@@ -2406,6 +2409,7 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     rowed = Counter(b["site"]["kind"] for block in venues().get("settlements", {}).values() for b in block.get("buildings", [])
                     if "site" in b and b["site"]["kind"] not in ("worship", "school", "templar_quarters"))
     assert others == Counter({k: len(settlements) for k in producing}) + rowed, others
+    assert all(w.sites[f"s_{_slug(sid)}_{k}"].rung == f"set_{_slug(sid)}" for sid in geography()["settlements"] if f"set_{_slug(sid)}" not in ruins for k in producing), "a place's ground is not its own"
     assert len(outside) == 1, "control: the Altonian settlement is seated by default (ED-IN-0310)"
     assert not [x for x in w.sites.values() if x.id.startswith(outside[0].id)], "the Altonian settlement was minted Sites"
     garrisons = [s for s in w.sites.values() if s.kind == "garrison"]
@@ -2719,8 +2723,8 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     dw = {s.id for s in _dwellings(w)}
     qs, heads, inner = [], [], driver.questions_for
 
-    def spy(w_, p, since=None, flows=None):
-        out = inner(w_, p, since, flows)
+    def spy(w_, p, since=None):
+        out = inner(w_, p, since)
         qs.extend(out)
         heads.extend(out[:1])
         return out

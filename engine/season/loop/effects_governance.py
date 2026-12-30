@@ -23,10 +23,10 @@ from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_nam
 from ..queries import world_q
 from .effects_shared import short_of
 from ..queries.inputs import VOIDED_STAGE
-from ..queries.world_q import BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals
+from ..queries.world_q import RESOLUTION_KIND, RESOLUTION_SEAT_KEY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals, seat_faction, shut_to
 from ..queries.world_q import hold_force, inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
-from ..state.carriers import Tenure, Term, subject_of
-from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claim_titles, claimable_seats, last_dead_holder, may_claim, regency_ends,
+from ..state.carriers import Tenure, Term, in_custody, subject_of
+from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claim_titles, claimable_seats, last_dead_holder, may_claim, post_army, regency_ends,
                           has_revocation_disposal, may_appeal, passes_a_seat, revocation_disposal)
 from ..state.ids import H
 
@@ -148,10 +148,14 @@ def _eff_confer(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
             term = provisional
     nt = Tenure(H(w.world_seed, w.tick, to, f"hold:{obj}"), to, obj, "hold", w.tick, term=term)
 
+    army = [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{o}"), to, o, "hold", w.tick, term=term) for o in post_army(w, w.offices[obj])]     # v19 small offices: the army goes with the post
+
     def perform() -> None:
         for t in closed:
             t.until = w.tick
         w.add_tenure(nt)
+        for t in army:
+            w.add_tenure(t)
     # ⚠ PER-KIND. Conferring onto an UNHELD office closes nothing, and a flat list would make the
     # fold publish `tenure.closed` anyway -- a state change that did not happen (the
     # fabricated-`person.died` class). Each subject carries the kind it earns, and a kind no moved
@@ -169,7 +173,7 @@ def _eff_confer(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     # `tenure.closed` Receipt naming a Tenure into claims about the two entities that Tenure
     # connects, on the same read `_ch_document_key` already does. One reader rule serves `confer`,
     # `revoke` and `release` alike, rather than three effects each inventing their own legible id.
-    return Change((Subject.edge(nt, "tenure.opened"),)
+    return Change(tuple(Subject.edge(t, "tenure.opened") for t in (nt, *army))
                   + tuple(Subject.edge(t, TENURE_CLOSED) for t in closed), perform)
 
 
@@ -418,7 +422,7 @@ def _eff_revoke(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     # v11 CR-37 (B21c.05) step 4, THE DECLINE: a seat whose revocation basis needs a carried motion (`CONCURRED_BASES`) is stripped only by an
     # actor holding a resolution naming it and its current holder, made through another seat -- `_req_revoke`'s `concurrence` clause asked
     # again, so an act that skipped the precondition strips nobody. A guard on the basis's membership, never a branch on its value.
-    if off is not None and off.revocation in CONCURRED_BASES and not any(
+    if off is not None and off.revocation in CONCURRED_BASES and not world_q.motion_carried(w, obj) and not any(
             confirming_resolutions(w, a.actor, a.via, obj, t.subject) for t in closed):
         return NO_CHANGE
     # B21.69 (`IS-B3-FA-07`, A-105): A REDUCTION IS A REVOCATION, DRAWN AS ONE. Where the act declares `keeps` (the acts the holder keeps), the bands that
@@ -613,6 +617,67 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     return Change((Subject.entity("dates", did, earns=scheduled), *(Subject.entity("records", f, earns=voided, fields=("stages",)) for f in dict.fromkeys(f for f, _, _ in unmarked))), perform)
 
 
+@effect_for("motion")
+def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
+    """v19 MOTION: A MOTION AGAINST A HOLDER. Brought (no `MOTION_KEY`), it is a Date like `convene`'s, holder None (no docket): at the post's seat of land, on the earliest day those
+    called can ride in (`world_q.earliest_sitting`). `called`: the mover and, on a seat only Parliament can move against (`CONCURRED_BASES`), its members and the holder; else the
+    plot's members and those sworn to the post. On that day (`loop/calendar.py::fall_due`) this act COUNTS who came: being there is the vote; nothing is rolled (a cohort is
+    one). Carried: a `resolution` naming the post and the holder, `motion.carried`. Failed: `motion.failed` (a plot's names go out, `epistemic.py`) and the holder keeps a grudge
+    against the plot's members and whoever voted for. Either way every member's word to the mover's plot ends. [ASSUMPTION; Jordan to correct: a carried motion licenses that tenure alone.]"""
+    subject = _operand(a, "subject")
+    scheduled, carried, failed, for_, against = VERB_TABLE[a.verb].emits
+    did = a.payload.get(world_q.MOTION_KEY) if isinstance(a.payload, dict) else None
+    if did is None:
+        opened = world_q.motion_open(w, w.persons[a.actor], subject, (w.tick, a.day or FIRST_DAY))
+        if opened is None:
+            return NO_CHANGE
+        seat, plot = opened
+        venue = w.offices[seat].rung
+        if w.offices[seat].revocation in CONCURRED_BASES:
+            called = tuple(dict.fromkeys([a.actor, *world_q.members_of(w, world_q.PARLIAMENT), subject]))
+        else:
+            called = tuple(dict.fromkeys([a.actor, *world_q.plot_members(w, plot), *world_q.sworn_men(w, seat)]))
+        due = world_q.first_court_day(w, a.actor, world_q.earliest_sitting(w, a.actor, venue, (w.tick, a.day or FIRST_DAY), called))      # a day they have free, as a court they call
+        of = plot or seat
+        did = H(w.world_seed, w.tick, a.actor, f"motion:{of}:{due[0]}.{due[1]}")
+
+        def name_day() -> None:
+            # roster-exempt: MECHANISM -- a Date's own field names, `_eff_convene`'s, and the motion's: its plot or seat, the seat, and whom it is against.
+            w.dates[did] = {"id": did, "venue": venue, "holder": None, "due_at": due[0], "due_day": due[1], "caller": a.actor, "called": called,
+                            "motion": of, "seat": seat, "against": subject, "named_by": a.id, "convening_attached": True}
+        return Change((Subject.entity("dates", did, earns=scheduled),), name_day)
+
+    if did not in w.dates:
+        return NO_CHANGE
+    d = w.dates[did]
+    seat, holder, of = d["seat"], d["against"], d["motion"]
+    votes = {x: side for x in d["called"] if x in w.persons and world_q.motion_present(w, x, did) and (side := world_q.motion_side(w, x, did))}      # whoever came and has a side; coming is the vote
+    ayes = [x for x, side in votes.items() if side == "for"]
+    passed = len(ayes) > len(votes) - len(ayes)
+    members = world_q.plot_members(w, of) if of in w.propositions else []
+    words = [t for x in members for t in w.persons[x].tenures if t.kind == "commit" and t.object == of and t.live]
+    record = world_q.motion_record(w, seat, holder)
+    mint = None
+    if passed and record not in w.records:
+        mint = _mint_document(w, replace(a, payload={"record": record}), RESOLUTION_KIND, {RESOLUTION_SEAT_KEY: seat, "to": [holder]}, d["venue"], earns=carried)
+    grudged = [] if passed else [(x, -1.0, w.fixtures.get("field_grudge_weight")) for x in dict.fromkeys([*members, *ayes]) if x != holder]
+
+    def close() -> None:
+        w.dates[did] = {**d, "votes": votes, **({} if passed else {"failed": w.tick})}
+        if mint is not None:
+            mint.apply()
+        for t in words:
+            t.until = w.tick
+        held = list(w.persons[holder].stance or [])
+        if new := [g for g in grudged if g not in held]:
+            w.persons[holder].stance = held + new
+    marked = () if passed else (Subject.entity("dates", did, earns=failed),)
+    marked += tuple(Subject.entity("dates", did, earns=kind) for kind, side in ((for_, "for"), (against, "against")) if side in votes.values())      # each side's Event names everyone on it (`epistemic.claim_subjects`)
+    if any(g not in (w.persons[holder].stance or ()) for g in grudged):      # the holder's new grudge is a write of this act, and receipted
+        marked += (Subject.entity("persons", holder, earns=failed, fields=("stance",)),)
+    return Change((*(mint.subjects if mint is not None else ()), *marked, *(Subject.edge(t, carried if passed else failed) for t in words)), close)
+
+
 @effect_for("oblige")
 def _eff_oblige(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """§E3 `oblige`: the actor takes a duty to a seat -- a new `oblige` Tenure opens, subject the
@@ -738,6 +803,8 @@ def _eff_requisition(w: "World", a: "Act", res: "Resolution | None" = None) -> C
         return NO_CHANGE
     if world_q.walls_between(w, src.id, dst.id):
         return short_of(a, "a siege's walls stand between the two stores")
+    if shut_to(w, _operand(a, "subject"), seat_faction(w, a.via)):      # v19 RISING: nothing is taken from a risen town
+        return short_of(a, "the town has risen and gives its lord nothing")
     # B07.02 (18-A edit 5): "the share of `amount` taken" is the band's (`_scaled`; no band, or a full one, takes it all). GOODS/2 (W5): rounded UP, so a half success on one measure takes the one.
     amount = _scaled(amount, res, ceil=True) if isinstance(amount, int) else amount
     if not whole_amount(amount):    # H-306: a requisition of 0 (a share of none, Failure's) is declined here

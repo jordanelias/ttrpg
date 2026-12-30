@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 123,
-    "total": 632,
-    "uncited": 509,
+    "total": 633,
+    "uncited": 510,
     "of_which_assumption_grade": 7
   },
-  "count": 632,
+  "count": 633,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 68,
+    "engine.season": 69,
     "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
@@ -953,6 +953,17 @@
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
       "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.NO_CARDS",
+      "name": "NO_CARDS",
+      "value": -1,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/world_q.py",
+      "note": "v19 ROADS: a season before any, so `road_days(tick=NO_CARDS)` is the road with no card on it",
       "citation": null,
       "citation_grade": null
     },
@@ -4916,17 +4927,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.stamp_flow_within",
-      "name": "stamp_flow_within",
-      "value": true,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-1593`, swept False (the control, the revert) / True (SHIPPED) / True with `stamp_flow_stakes` False (the within-stamp alone)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.flow_salience_gain",
       "name": "flow_salience_gain",
       "value": 0.5,
@@ -5104,7 +5104,7 @@
       "kind": "vector",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-156`, swept (\"thread_read\",) (SHIPPED; v19 MATERIALS deleted `craft`) / (\"destroy_record\", \"reconstruct\", \"thread_read\") (control: the burning held out, B26.09's state); was B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2",
+      "note": "`H-156`, swept (\"thread_read\",) (SHIPPED: v19 MATERIALS deleted `craft`) / (\"destroy_record\", \"reconstruct\", \"thread_read\") (control: the burning held out, B26.09's state); was B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2",
       "citation": null,
       "citation_grade": null
     },
@@ -7002,6 +7002,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-635`, swept None (control, revert) / 2.0 (the floor, SHIPPED) / 3.0 / +inf (total)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.betrayal_band_head",
+      "name": "betrayal_band_head",
+      "value": 3.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },
