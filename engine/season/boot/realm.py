@@ -1343,11 +1343,11 @@ def seed_stores(w: World, geo: dict) -> None:
     draw = subsistence_draw(w)
     seasons = w.fixtures.get("granary_seasons")
     for sid, row in geo["settlements"].items():
-        # v19 PROVINCES: each entry is reckoned by its own ground and its own mouths, as it was; what a place makes and its granary row's arithmetic are kept in its town's store.
+        # v19 PROVINCES: each entry is reckoned by its own ground and its own mouths, as it was; what a place makes and its granary row are kept in its town's store.
         own, srid = settlement_rung_id(sid), settlement_rung_id(town_of(sid, geo))
         made: dict = {}          # a year's harvest of a grown kind, a season's of any other
         for site in sorted(w.sites.values(), key=lambda s: s.id):
-            if site.id.startswith(f"s_{_slug(sid)}_"):
+            if site.rung == own:
                 for k, n in (SITE_YIELD.get(site.kind) or {}).items():
                     made[k] = made.get(k, 0) + n
         if made:
@@ -1950,9 +1950,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         for k in endowment_for(w.fixtures, sid, geo["settlements"][sid]["territory"]):
             minted[k] = minted.get(k, 0) + 1
             s_id = f"s_{_slug(sid)}_{k}" if minted[k] == 1 else f"s_{_slug(sid)}_{k}_{minted[k]}"
-            # v19 PROVINCES: a place's producing ground is its town's (its food and iron go to the town's store, which its own people draw from up the ladder); what yields nothing stays at the place.
-            ground = town_of(sid, geo) if k in SITE_YIELD else sid
-            w.sites[s_id] = Site(s_id, settlement_rung_id(ground), k,
+            w.sites[s_id] = Site(s_id, settlement_rung_id(sid), k,
                                  condition=w.fixtures.get("condition_scale"))
 
     # -- a dwelling per hearth, at the hearth (`ED-SE-0055`) -----------------------------------
@@ -1993,6 +1991,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # own scope -- there is no second garrison-bearing rung kind to seed against, and `condition
     # scale` matches every other Site's starting value, so a fresh realm starts every settlement
     # equally fortified: every settlement march target here is a `WALLS` field.
+    # v19 PROVINCES: a folded place keeps its own garrison, and `fortification_of` counts it among its town's walls (the place is no march target of its own).
     # ⚠ READ ON THE BATTLE PATH (`H-150`, `hole_register.yaml`).
     # `seam/wrappers/mass_battle.py` reads `world_q.fortification_of` at the march target and hands
     # it, with the target's territory, to `terrain.py::terrain_row_for_territory`: a garrison at

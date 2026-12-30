@@ -58,10 +58,7 @@ def _settlements(territory: str) -> list[str]:
 
 
 def _producing_at(w, sid: str) -> list:
-    """The producing Sites the entry `sid` was given, each read to stand on its town's rung (v19 PROVINCES: a place's ground is its town's, and what it makes goes to the town's store)."""
-    got = sorted((s for s in w.sites.values() if s.id.startswith(f"s_{_slug(sid)}_") and s.kind in PRODUCING), key=lambda s: s.id)
-    assert all(s.rung == f"set_{_slug(town_of(sid))}" for s in got), [(s.id, s.rung) for s in got]
-    return got
+    return sorted((s for s in w.sites.values() if s.rung == f"set_{_slug(sid)}" and s.kind in PRODUCING), key=lambda s: s.id)
 
 
 def _towns() -> list:

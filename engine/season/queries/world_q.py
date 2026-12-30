@@ -2849,7 +2849,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
             return CUT_OFF
     at = harvest_tick(w)
     hands, scale = dict(labour_ratios(w)), w.fixtures.get("condition_scale")
-    here = [s for s in w.sites.values() if s.rung in fed_by]
+    here = [s for s in w.sites.values() if settlement_at(w, s.rung) in fed_by]
     worn: dict = {}      # v19 PLEA: what a broken harbour fails to land, and what the missing hands fail to bring in
     idle: dict = {}
     for s in here:
@@ -2861,7 +2861,7 @@ def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = Non
         return HARBOUR_BROKEN
     lost: dict = {}
     for s in w.sites.values():
-        ground = enclosing_province(w, s.rung) if s.rung in fed_by and at is not None else None
+        ground = enclosing_province(w, s.rung) if settlement_at(w, s.rung) in fed_by and at is not None else None
         if ground is None or season_band_of(w, ground, at) != "bad":
             continue
         for k, base in (SITE_YIELD.get(s.kind) or {}).items():

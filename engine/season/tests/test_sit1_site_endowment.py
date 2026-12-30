@@ -7,10 +7,10 @@ from __future__ import annotations
 
 import pytest
 
-from ..boot.realm import _slug, build_realm, settlement_rung_id
+from ..boot.realm import build_realm, settlement_rung_id
 from ..data import fixtures as FX
 from ..data.fixtures import SITE_YIELD
-from ..data.geography import geography, town_of
+from ..data.geography import geography
 from ..harness.populated import run
 
 OVERRIDDEN = sorted(FX.SITE_ENDOWMENT["settlement"])
@@ -18,12 +18,10 @@ PRODUCING = ("harbour", "field")          # FIXTURE EDIT, NAMED (v19 MATERIALS):
 
 
 def _yield(w, sid) -> dict:
-    """The base yield of the producing Sites the entry `sid` was given, at full condition and before the hands (`site_crew`) scale it. Each is read to stand on its town's rung
-    (v19 PROVINCES: a place's ground is its town's, so a town's rung carries its own and its places')."""
+    """The base yield of the settlement's own producing Sites, at full condition and before the hands (`site_crew`) scale it."""
     made: dict = {}
     for s in w.sites.values():
-        if s.id.startswith(f"s_{_slug(sid)}_") and s.kind in PRODUCING:
-            assert s.rung == settlement_rung_id(town_of(sid)), (s.id, s.rung)
+        if s.rung == settlement_rung_id(sid) and s.kind in PRODUCING:
             for kind, n in SITE_YIELD[s.kind].items():
                 made[kind] = made.get(kind, 0) + n
     return made

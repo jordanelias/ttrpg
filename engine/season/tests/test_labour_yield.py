@@ -93,6 +93,26 @@ def test_hands_are_counted_in_heads_and_not_in_health_and_a_visitor_is_no_hand()
     assert world_q.labour(w, rung) == before
 
 
+def test_a_villages_own_crowd_works_its_fields_and_what_they_bring_in_is_its_towns():
+    """v19 PROVINCES: a place keeps its ground and its hands (lose half its crowd and ITS harvest falls, not its town's), and what it brings in goes to the town's store, never its own."""
+    whole, halved = _fresh(), _fresh()
+    village, town = next((s.rung, world_q.settlement_at(whole, s.rung)) for s in sorted(whole.sites.values(), key=lambda s: s.id)
+                         if s.kind == "field" and world_q.settlement_at(whole, s.rung) != s.rung)
+    crowd = next(p for p in world_q.presence(halved, village) if halved.persons[p].is_cohort)
+    for w in (whole, halved):          # each made with a crowd of four; one has since lost two
+        w.fixtures = w.fixtures.sweep("hands_at_founding", tuple((r, 4 if r == village else n) for r, n in w.fixtures.get("hands_at_founding")))
+    whole.persons[crowd].weight, halved.persons[crowd].weight = 4, 2
+    as_built, ratios = dict(world_q.labour_ratios(whole)), dict(world_q.labour_ratios(halved))
+    assert ratios[village] < 0.51 and as_built[village] > 0.9 and ratios.get(town) == as_built.get(town), (as_built.get(village), ratios[village])
+    stored = []
+    for w in (whole, halved):
+        before = (w.rungs[town].stores or {}).get("grain", 0)
+        _barrier(w, AUTUMN, stocked=0)
+        assert _harvest(w, village) > 0 and not (w.rungs[village].stores or {}).get("grain")
+        stored.append((w.rungs[town].stores or {}).get("grain", 0) - before)
+    assert stored[1] < stored[0], stored
+
+
 def test_the_built_realm_makes_the_salt_it_eats():
     """The built realm at seed 1, one barrier with no card: the salt stock is no lower after it (v18 FOOD/1, A2; kept from the table of hands' file)."""
     w = build_realm(1)
