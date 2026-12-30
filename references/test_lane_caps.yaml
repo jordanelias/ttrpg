@@ -243,6 +243,10 @@ lanes:
         added: 1
         behaviour: >-
           Each town reads surplus, enough or short for food, salt, wood and iron, and a shortage names only a cause the world holds.
+      - batch: workplan v19 PROVINCES part 2 (2026-12-29)
+        added: 1
+        behaviour: >-
+          A village's own crowd works its fields, and what they bring in goes to its town's store.
   engine:
     base: 1017
     warrants: []
