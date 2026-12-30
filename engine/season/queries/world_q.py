@@ -35,7 +35,7 @@ from ..data.matrix import Step
 from ..data.tensions import CARD_CALLED, CARD_KINDS, CARD_SPELL, TROUBLE_PREDICATE, card_of
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, JOURNEY_VERBS
-from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WORK, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
+from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
 from ..data.content import sentence_kind      # v19 SENTENCE: the one reading of the offence list's sentences
@@ -6017,10 +6017,9 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
     towns: dict = {}
     courts_opened: dict = {}         # venue -> (whom a court there calls, whether it can sit this season)
     officers = officers_heard_of(w, p)
-    # v19 MOTION, GATHERINGS: THE DAY THEY NAMED THEMSELVES, for a motion not yet counted or a gathering on a card. They set out on no road, and begin no long work, that cannot bring them
-    # back to it, or the day lapses for want of them.
+    # v19 MOTION: THE DAY THEY NAMED THEMSELVES AND HAVE NOT YET COUNTED. They set out on no road that cannot bring them back to it, or the day lapses for want of them.
     named = min((((d["due_at"], due_day(d)), d["venue"]) for d in w.dates.values()
-                 if ("motion" in d or "card" in d) and d.get("caller") == p.id and not d.get("closed") and (d["due_at"], due_day(d)) >= opening(w)), default=None)
+                 if d.get("motion") and d.get("caller") == p.id and (d["due_at"], due_day(d)) >= opening(w)), default=None)
 
     def town(x: str) -> Optional[str]:
         if x not in towns:
@@ -6028,12 +6027,12 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         return towns[x]
 
     def strands(verb: str, payload: Any, r: Reach) -> bool:
-        """Would the road `r` sets them on, or the long work it holds them at, end too late to be at the day they named?"""
-        to = _bound_for(w, p, verb, payload) if r.form == ROAD else r.other if r.marches else stands if r.form == WORK else None
+        """Would the road `r` sets them on end too late to be at the day they named?"""
+        to = _bound_for(w, p, verb, payload) if r.form == ROAD else r.other if r.marches else None
         if to is None:
             return False
         when, venue = named
-        days = r.days if r.form in (ROAD, WORK) else army_days(w, march_origin(w, p.id), to)
+        days = r.days if r.form == ROAD else army_days(w, march_origin(w, p.id), to)
         back = 0 if venue in ancestry(w, to) or to in ancestry(w, venue) else road_days(w, to, venue)
         return back is None or day_after(w.fixtures, opening(w), days + back) > when
 
@@ -6364,15 +6363,6 @@ def earliest_sitting(w: World, caller: str, venue: Optional[str], now: tuple, ca
             continue                                        # no road brings him
         ready.append(day_after(fx, next_opening(fx, day_after(fx, now, rides)), goes))
     return max(ready, default=next_opening(fx, now))
-
-
-def free_to_ride(w: World, pid: str, venue: str) -> tuple:
-    """`(season, day)` `pid` can first be at a court at `venue` once the long work holding them is done and they have ridden there; `(0, 0)` where none holds them, or it has no end, or it is at the court."""
-    p = w.persons[pid]
-    u = at_work(w, p)
-    if u is None or u.until == NO_END or in_court(w, pid, venue) or (road := road_to_sitting(w, place_of(w, pid), venue, pid)[0]) is None:
-        return (0, 0)
-    return day_after(w.fixtures, next_opening(w.fixtures, u.until), road)
 
 
 def tells_of_sitting(w: World, c, did: str) -> bool:
