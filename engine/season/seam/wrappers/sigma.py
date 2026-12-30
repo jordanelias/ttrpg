@@ -2691,6 +2691,13 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
         claimants = [subject]
     elif asked and subject != claimants[0]:
         claimants = claimants[:1]
+    # v19 COURT MENDS: THE ONE WHO BROUGHT A CHARGE ACCUSES IT, AND WHOEVER RULES ONLY RULES. Seated first, the determiner was the accuser and, alone, judged their own side. The accuser is seated
+    # where they stand in that court; away, nobody is seated for them. [ASSUMPTION; medium; Jordan to correct: an absent accuser is not spoken for.]
+    ruling = None
+    if verb == "determine" and not asked and judge is None and subject in w.persons and len(claimants) > 1:
+        bringer = _world_q.bringer_of(w, subject)
+        if bringer not in (None, claimants[0], subject) and _world_q.in_court(w, bringer, _world_q.court_of(w, subject)):
+            ruling, claimants = claimants[0], [bringer, subject]
     fid = claimants[0]
     aid = next((c for c in claimants[1:] if c != fid), None)
     if len(claimants) > 1 and claimants[1] == fid:
@@ -2708,6 +2715,9 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     strife = CONTEXT["strife"][read or STRIFE]
     heard = _world_q.sits_at(w, topic) if _heard_on_docket(verb) else None                     # v19 COURT: a matter on a court's list is heard at that court, and its public is whoever stands there, not the accused's own room
     venue = heard or place_of(w, topic) or place_of(w, fid)         # [ASSUMPTION; Jordan to correct: the matter's place, not the actor's (the seam's own rule is the act's venue: loop/sides.py); basis: B24p.13's builder reads the matter's venue]
+    # v19 COURT MENDS: BOTH MUST BE THERE: nothing is said at a court to somebody who is not in its town.
+    if verb == "speak" and aid is not None and aid != fid and venue is not None and not _world_q.in_court(w, aid, venue):
+        _refuse("absent", f"{aid} is not where {venue} sits to be spoken to")
     floor = row["floor"] if regime["floor"] is None else regime["floor"]
     # B24.10, the engagement read (HEAR_B edit 6): until Batch B28 (`28_CORE_scene_access_A`) lands it, every attendee at the venue is present and free to
     # sit ("at its control the sitting assumes attendees free", NEG's Depends line); `presence` is that read, and B28's engagement filter composes here
@@ -2772,6 +2782,8 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
             _refuse("no_seat", f"{row['id']}: no seat of authority {row['authority']} at {venue}")
         if len(seats) < need:
             _refuse("short_bench", f"{row['id']}: {len(seats)} seat(s) offered for a quorum of {need}")
+    if ruling in seats:      # the one whose ruling this is presides
+        seats = [ruling, *(x for x in seats if x != ruling)]
     seated = seats if close == "declared" else seats[:1] if close == "bench" else []
     # the room: who is a side and who decides are two cells; one person may hold both
     cells: dict = {}
@@ -2819,7 +2831,8 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     dials["reads"] = {g: r["reads"] for g, r in GROUNDS.items()}
     inp = Input(rite=rite, matter=topic if topic is not None else (subject or ""), room=room,
                 grounds=tuple((g, r["reason"], era[g]) for g, r in GROUNDS.items()), dials=MappingProxyType(dials), state=state,
-                frames=tuple(sorted({(c, t) for p in room for c, t, _, _ in p.holds})), first_heard=first_heard, answered_over=answered_over, exhibits=exhibits)
+                frames=tuple(sorted({(c, t) for p in room for c, t, _, _ in p.holds})), first_heard=first_heard, answered_over=answered_over, exhibits=exhibits,
+                opens=verb == "argue")      # to argue is to open with an argument
     return inp, card(inp, row, Arrangement(arr if tilt > 0 else None, tilt, None if tilt <= 0 else other_side(arr_side), tuple(recused)))
 
 

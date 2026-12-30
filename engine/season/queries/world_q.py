@@ -13061,8 +13061,10 @@ class WorldReader:
             row = docketed_row(w, subject)          # B24a.04: the authority of the row the matter is docketed under (None: a computed matter, asked none)
             # v17 M.D6: and he is where the court is: a judge who did not come is not on that bench.
             court = stored_court(w, subject)        # v19 COURT NAMED: a stored court is ruled by a seat that sits over it -- a duke's does not hear the King's case
+            own = (self._verb == "determine" and bringer_of(w, subject) == self._actor          # v19 COURT MENDS: nobody judges a charge they brought while another lawful judge can
+                   and any(x != self._actor for x in judging_set(w, court_of(w, subject), subject)))
             return (may_determine(w, self._actor, arg, subject, row["id"] if row is not None else None) and in_court(w, self._actor, court_of(w, subject))
-                    and (court is None or sits_over(w, w.offices[arg], court)))
+                    and (court is None or sits_over(w, w.offices[arg], court)) and not own)
         if stem == "bench.size":
             # `determine`'s quorum, the LEFT side: how many persons sit on the bench for the
             # subject's place -- `judging_set`, the one owner of the bench (`H-32`). Distinct

@@ -611,6 +611,7 @@ class Input:
     first_heard: bool = False
     answered_over: Optional[float] = None
     exhibits: tuple = ()
+    opens: bool = False      # v19 COURT MENDS: the bearer's first turn is an argument, never a rest (`argue`)
 
     def __post_init__(self):
         room, rite, state = self.room, self.rite, self.state
