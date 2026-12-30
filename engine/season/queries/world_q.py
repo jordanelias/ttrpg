@@ -67,7 +67,8 @@ from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the 
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, PEACE_LETTER, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import CARD_TIES, FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
-from ..data.rosters import FAITH_HEAD_POSTS, MEMORY_KEEPER_POSTS, VIOLENT_DEED_VERBS
+from ..data.rosters import FAITH_HEAD_CREEDS, FAITH_HEAD_POSTS, MEMORY_KEEPER_POSTS, VIOLENT_DEED_VERBS
+from ..data import claims_seed
 from ..data.verbs import KIND_VERB, PLEDGE_SOURCED
 from ..data.content import asks
 from ..data.verbs import _remit_acts_of      # the one reading of a row's `remit:` acts
@@ -10692,52 +10693,87 @@ def _followers(w: World, p: Person, k: dict) -> dict:
 
 #: The acts whose word an office card is called by: a case, a warrant, a plea, a challenge and a claim on a seat.
 _NEWS_VERBS = ("open_case", "warrant", "petition", "challenge", "succeed")
+#: The acts among them that are put to one person: word of one is news only to who made it and who it was put to; the rest of the realm has it, where at all, off the docket.
+_ADDRESSED_VERBS = ("petition", "warrant")
+
+
+def _at(c) -> tuple:
+    """When a claim was deposited: season, then day."""
+    return (c.when, c.lap)
 
 
 def _heard_news(w: World, p: Person, k: dict) -> tuple:
-    """`((verb, actor, subject), ...)` for each of `_NEWS_VERBS`' acts `p` has word of from this season or last, in ledger order; one pass over his ledger, kept on `k`."""
+    """`((verb, actor, subject, seat or None, at), ...)` for each of `_NEWS_VERBS`' acts `p` has word of from this season or last, the first word of each; one pass over his ledger, kept on `k`."""
     if "news" not in k:
         kinds = frozenset(kind for v in _NEWS_VERBS for kind in VERB_TABLE[v].emits)
-        out = []
+        out: dict = {}
         for c in p.ledger:
             if c.when >= w.tick - 1 and c.predicate in kinds and (act := _act_behind(w, c)) is not None and act.verb in _NEWS_VERBS and isinstance(act.payload, dict):
-                out.append((act.verb, act.actor, act.payload.get("subject")))
-        k["news"] = tuple(dict.fromkeys(out))
+                if act.verb in _ADDRESSED_VERBS and p.id not in (act.actor, act.payload.get("to")):
+                    continue
+                key = (act.verb, act.actor, act.payload.get("subject"), act.via)
+                out[key] = min(out.get(key, _at(c)), _at(c))
+        k["news"] = tuple((*key, at) for key, at in out.items())
     return k["news"]
 
 
-def _listed(w: World, p: Person, k: dict) -> tuple:
-    """The docketed persons `p` has word of being listed, sorted."""
+def _listed(w: World, p: Person, k: dict) -> dict:
+    """`{person: (first word of it, the body of the court, or None)}` for each person `p` has word of being listed on a docket, sorted. A request for a council's count charges nobody (`asks_count`)."""
     if "listed" not in k:
-        k["listed"] = tuple(sorted({m for _c, ms in _docketed_in_ledger(w, p) for m in ms if m in w.persons}))
+        out: dict = {}
+        for c, ms in _docketed_in_ledger(w, p):
+            for m in ms:
+                if m not in w.persons or asks_count(w, m):
+                    continue
+                act = _act_behind(w, c)
+                if act is not None and act.via is not None:
+                    court = seat_faction(w, act.via)
+                elif act is not None:
+                    court = faction_holding(w, act.actor)
+                else:
+                    at = stored_court(w, m)
+                    court = holder_faction_of(w, at) if at else None
+                prior = out.get(m)
+                out[m] = (min(prior[0], _at(c)), prior[1] or court) if prior else (_at(c), court)
+        k["listed"] = dict(sorted(out.items()))
     return k["listed"]
 
 
-def _charged(w: World, p: Person, k: dict) -> frozenset:
-    """Who `p` has word is charged: the subject of a case or a warrant heard of, or a person listed on a docket."""
-    return frozenset(x for v, _a, x in _heard_news(w, p, k) if v in ("open_case", "warrant") and x in w.persons) | frozenset(_listed(w, p, k))
+def _charged(w: World, p: Person, k: dict) -> dict:
+    """`{person: first word of it}` for who `p` has word is charged: the subject of a case or a warrant heard of, or a person listed on a docket."""
+    out = {m: at for m, (at, _court) in _listed(w, p, k).items()}
+    for v, _a, x, _via, at in _heard_news(w, p, k):
+        if v in ("open_case", "warrant") and x in w.persons:
+            out[x] = min(out.get(x, at), at)
+    return out
 
 
 def _card_two_of_yours(w, p, k):
     """Two sworn to the same seat have a case, plea or challenge against each other: for the holder of the seat, and for each of the two."""
-    pairs = {}      # (a, b) as heard -> the docketed person, where the quarrel is a case
-    for v, actor, subject in _heard_news(w, p, k):
+    pairs: dict = {}      # (a, b) -> (first word, the docketed person where the quarrel is a case)
+    listed = _listed(w, p, k)
+
+    def add(a, b, at, matter):
+        was = pairs.get((a, b))
+        pairs[(a, b)] = (min(was[0], at), was[1] or matter) if was else (at, matter)
+
+    for v, actor, subject, _via, at in _heard_news(w, p, k):
         if v in ("open_case", "petition", "challenge") and actor in w.persons and subject in w.persons and actor != subject:
-            pairs.setdefault((actor, subject), subject if subject in _listed(w, p, k) else None)
-    for m in _listed(w, p, k):
+            add(actor, subject, at, subject if subject in listed else None)
+    for m, (at, _court) in listed.items():
         if (by := bringer_of(w, m)) is not None and by != m:
-            pairs[(by, m)] = m
+            add(by, m, at, m)
     out, mine = [], _followers(w, p, k)
     lieges = set(_sworn_seats(w, p))
-    for (a, b), matter in sorted(pairs.items(), key=lambda x: x[0]):
-        listed = ((matter, MATTER_CLASS),) if matter else ()
+    for (a, b), (at, matter) in sorted(pairs.items(), key=lambda x: x[0]):
+        case = ((matter, MATTER_CLASS),) if matter else ()
         if p.id not in (a, b) and a in mine and b in mine and mine[a] == mine[b]:
             rung = w.offices[mine[a]].rung
-            out.append((_nearest(k["ties"], a, b), (a, b), listed + (((rung, w.class_of(rung)),) if rung else ())))
+            out.append((_nearest(k["ties"], a, b), (a, b), case + (((rung, w.class_of(rung)),) if rung else ()), at))
         elif p.id in (a, b):
             other = b if a == p.id else a
-            if other in _filed(p.ledger).kin_and_sworn[1] and lieges & set(_sworn_seats(w, w.persons[other])):
-                out.append((_nearest(k["ties"], other), (other,), listed + (((other, COMPLAINT_CLASS),) if unfiled_matters(w, p, (other,)) else ())))
+            if other in w.persons and lieges & set(_sworn_seats(w, w.persons[other])):      # sworn beside them: the oath itself is the tie, where no nearer one is
+                out.append((k["ties"].get(other, "sworn"), (other,), case + (((other, COMPLAINT_CLASS),) if unfiled_matters(w, p, (other,)) else ()), at))
     return out
 
 
@@ -10746,65 +10782,92 @@ def _card_one_charged(w, p, k):
     charged = _charged(w, p, k)
     if not charged:
         return []
-    out, mine = [], _followers(w, p, k)
+    out, mine, listed = [], _followers(w, p, k), _listed(w, p, k)
+
+    def case(x):
+        return ((x, MATTER_CLASS),) if x in listed else ()
+
     for x in sorted(mine):
         if x in charged:
             seats = tuple((s, w.class_of(s)) for s in sorted(w.offices) if s not in _seats_held(w, p) and x in holders_named(p.ledger, s))      # what may be taken from them
-            out.append((_nearest(k["ties"], x), (x,), seats + (((x, MATTER_CLASS),) if x in _listed(w, p, k) else ())))
+            out.append((_nearest(k["ties"], x), (x,), seats + case(x), charged[x]))
     if _seats_held(w, p):
         before = None
         for x in sorted(charged):
-            if x != p.id and x not in mine and x in _filed(p.ledger).kin_and_sworn[1]:
+            if x != p.id and x not in mine and x in w.persons and _sworn_seats(w, w.persons[x]):
                 before = accused_before(w, p) if before is None else before
                 if x in before:
-                    out.append((_nearest(k["ties"], x), (x,), ((x, MATTER_CLASS),) if x in _listed(w, p, k) else ()))
+                    out.append((_nearest(k["ties"], x), (x,), case(x), charged[x]))
     if p.id in charged and _sworn_seats(w, p):
-        out.append(("sworn", (p.id,), ((p.id, MATTER_CLASS),) if p.id in _listed(w, p, k) else ()))
+        out.append(("sworn", (p.id,), case(p.id), charged[p.id]))
     return out
 
 
 def _card_whose_court(w, p, k):
-    """A case opened by one body's judge over a person of another's: for the lord they are under, who can judge, and for the judge who opened it."""
-    out, mine = [], faction_holding(w, p.id)
-    for v, actor, x in _heard_news(w, p, k):
-        if v != "open_case" or x not in w.persons or x == p.id:
+    """A case opened by one body's judge over a person of another's: for the lord they are under, who can judge, and for the judge who opened it, while they hold the post."""
+    if not _judges(p):
+        return []
+    out, mine, held = [], faction_holding(w, p.id), _seats_held(w, p)
+    cases: dict = {}      # (accused, who opened it, or None off the docket) -> (first word, the court's body)
+    for v, actor, x, via, at in _heard_news(w, p, k):
+        if v == "open_case" and (actor != p.id or via in held):
+            cases[(x, actor)] = (at, seat_faction(w, via) if via else faction_holding(w, actor))
+    for x, (at, court) in _listed(w, p, k).items():
+        if not any(x == y for y, _a in cases):
+            cases[(x, None)] = (at, court)
+    for (x, actor), (at, court) in sorted(cases.items(), key=lambda e: (e[0][0], e[0][1] or "")):
+        if x not in w.persons or x == p.id:
             continue
-        theirs, court = faction_holding(w, x), faction_holding(w, actor)
+        theirs = faction_holding(w, x)
         if not theirs or not court or theirs == court:
             continue
+        classed: tuple = ()
         if actor != p.id:
-            if mine != theirs or not _judges(p):
+            if mine != theirs:
                 continue
-            ground = {w.offices[s].rung for s in _seats_held(w, p)} - {None}
+            ground = {w.offices[s].rung for s in held} - {None}
             if x not in _followers(w, p, k) and not any(ground & set(ancestry(w, r)) for r in whereabouts_named(w, p, (x,))):
                 continue
-            classed = (((actor, COMPLAINT_CLASS),) if unfiled_matters(w, p, (actor,)) else ()) + ((x, ACCUSABLE_CLASS),)
-        else:
-            classed = ()
-        out.append((_nearest(k["ties"], x), (x,), classed + (((x, MATTER_CLASS),) if x in _listed(w, p, k) else ())))
+            classed = (((actor, COMPLAINT_CLASS),) if actor and unfiled_matters(w, p, (actor,)) else ()) + ((x, ACCUSABLE_CLASS),)
+        out.append((_nearest(k["ties"], x), (x,), classed + (((x, MATTER_CLASS),) if x in _listed(w, p, k) else ()), at))
     return out
 
 
 def _card_charge_great(w, p, k):
-    """A plea in a judge's hands against somebody who holds a seat, as the judge knows it."""
+    """A plea in a judge's hands against somebody who holds a seat, as the judge knows it, or has sworn followers they know of."""
     if not _judges(p):
         return []
     out = []
     for rid in pleas_held(w, p):
         x = _petition_terms(w.records[rid].subject_matter)
-        if x not in w.persons or x == p.id or not any(x in holders_named(p.ledger, s) for s in sorted(w.offices)):
+        if x not in w.persons or x == p.id:
             continue
-        out.append((_nearest(k["ties"], issuer_of(w, rid), x), (x, rid), ((x, ACCUSABLE_CLASS),)))
+        theirs = set(_seats_held(w, w.persons[x]))
+        if not (any(x in holders_named(p.ledger, s) for s in sorted(w.offices))
+                or any(f in w.persons and theirs & set(_sworn_seats(w, w.persons[f])) for f in sorted(_filed(p.ledger).kin_and_sworn[1]))):
+            continue
+        at = min((_at(c) for c in p.ledger if c.subject == rid), default=(w.tick, 0))
+        out.append((_nearest(k["ties"], issuer_of(w, rid), x), (x, rid), ((x, ACCUSABLE_CLASS),), at))
     return out
 
 
 def _claimants(w, p, k) -> dict:
-    """`{seat: the two or more who claim it}`, as `p` has word of this season or last."""
+    """`{seat: (the two or more who claim it, when the second was heard of)}`, as `p` has word of this season or last, over a seat `p` has heard is still empty (a claim that took it ends the dispute)."""
     out: dict = {}
-    for v, actor, seat in _heard_news(w, p, k):
+    for v, actor, seat, _via, at in _heard_news(w, p, k):
         if v == "succeed" and seat in w.offices and actor in w.persons:
-            out.setdefault(seat, set()).add(actor)
-    return {s: tuple(sorted(c)) for s, c in sorted(out.items()) if len(c) > 1}
+            was = out.setdefault(seat, {})
+            was[actor] = min(was.get(actor, at), at)
+    return {s: (tuple(sorted(c)), sorted(c.values())[1]) for s, c in sorted(out.items()) if len(c) > 1 and vacant_named(p.ledger, s)}
+
+
+def _of_the_faith(w, head: str, who: str) -> bool:
+    """Is `who` of the faith the post `head` heads: they stand for its creed where the roster names one (`faith_head_posts: creed`), else they are of its faction (its custom)."""
+    creed = FAITH_HEAD_CREEDS.get(w.offices[head].post)
+    if creed is not None:
+        return creed in stands_for(w.persons[who], "stands")
+    faith = seat_faction(w, head)
+    return bool(faith) and faction_holding(w, who) == faith
 
 
 def _card_your_blessing(w, p, k):
@@ -10815,41 +10878,47 @@ def _card_your_blessing(w, p, k):
     out = []
     heads = tuple(s for s in sorted(w.offices) if w.offices[s].post in FAITH_HEAD_POSTS)
     held = _seats_held(w, p)
-    for seat, claim in disputed.items():
+    for _seat, (claim, at) in disputed.items():
         for h in heads:
-            faith = seat_faction(w, h)
-            if not faith or not any(faction_holding(w, c) == faith for c in claim):
+            if not any(_of_the_faith(w, h, c) for c in claim):
                 continue
             if h in held and p.id not in claim:
                 rung = w.offices[h].rung
-                out.append((_nearest(k["ties"], *claim), claim, ((rung, w.class_of(rung)),) if rung else ()))
+                out.append((_nearest(k["ties"], *claim), claim, ((rung, w.class_of(rung)),) if rung else (), at))
             elif p.id in claim:
                 head = believed_holder(p, h) or next(iter(holders_named(p.ledger, h)), None)
                 ids = tuple(c for c in claim if c != p.id) + ((head,) if head in w.persons and head != p.id else ())
-                out.append((_nearest(k["ties"], *ids), ids, ()))
+                out.append((_nearest(k["ties"], *ids), ids, (), at))
     return out
 
 
 def _card_term_ends(w, p, k):
     """A post held for a set term, in its last season."""
-    return [("bound", (t.object, p.id), ()) for t in sorted(p.tenures, key=lambda t: t.object)
+    return [("bound", (t.object, p.id), (), (w.tick, -math.inf)) for t in sorted(p.tenures, key=lambda t: t.object)
             if t.live and t.kind == "hold" and t.object in w.offices and t.term is not None and t.term.matures_at - w.tick == 1]
 
 
 def _card_two_tellings(w, p, k):
-    """A keeper of memory holds two accounts of one thing that disagree: the same subject, matter and day, told two ways."""
+    """A keeper of memory holds two accounts of one remembered thing that disagree: the same subject and matter told two ways, of those the histories seed (`claims/histories.yaml`)."""
     if not any(w.offices[s].post in MEMORY_KEEPER_POSTS for s in _seats_held(w, p)):
         return []
     told: dict = {}
     for c in p.ledger:
-        if isinstance(c.value, str) and ":" not in c.predicate and c.predicate not in (HELD_BY_PREDICATE, "hold"):
-            told.setdefault((c.subject, c.predicate, c.when), set()).add(c.value)
-    about = tuple(dict.fromkeys(key[0] for key, values in sorted(told.items()) if len(values) > 1))
-    return [(_nearest(k["ties"], x), (x,), ()) for x in about]
+        if c.predicate in claims_seed.history_predicates() and not isinstance(c.value, bool):
+            values = told.setdefault((c.subject, c.predicate), {})
+            values[c.value] = min(values.get(c.value, _at(c)), _at(c))
+    about: dict = {}
+    for (x, _predicate), values in sorted(told.items()):
+        if len(values) > 1:
+            at = sorted(values.values())[1]
+            about[x] = min(about.get(x, at), at)
+    return [(_nearest(k["ties"], x), (x,), (), at) for x, at in about.items()]
 
 
+#: Kinds a violent row also emits for lawful acts: letting go of a tie, and a body's practice.
+_NO_DEED_KINDS = frozenset({"tenure.closed", "capability.raised"})
 #: The kinds of a hidden or violent deed an office card is called by, and of the orders a leader gives that make a deed theirs.
-_IN_NAME_KINDS = frozenset(COVERT_KINDS) | frozenset(kind for v in VIOLENT_DEED_VERBS for kind in VERB_TABLE[v].emits)
+_IN_NAME_KINDS = (frozenset(COVERT_KINDS) | frozenset(kind for v in VIOLENT_DEED_VERBS for kind in VERB_TABLE[v].emits)) - _NO_DEED_KINDS
 _ORDER_KINDS = frozenset(kind for v in ("dispatch", "issue", "warrant") for kind in VERB_TABLE[v].emits)
 
 
@@ -10859,8 +10928,7 @@ def _card_done_in_your_name(w, p, k):
     if not any(c.predicate in _IN_NAME_KINDS for c in recent):
         return []
     out, mine, filed = [], _followers(w, p, k), _filed(p.ledger)
-    sworn = filed.kin_and_sworn[1]
-    ordered = {o.subject for o in recent if o.doer == p.id and o.predicate in _ORDER_KINDS}
+    ordered = {act.payload.get("to") or act.payload.get("subject") for c, act in _heard_acts(w, p, tuple(_ORDER_KINDS)) if act.actor == p.id and c.when >= w.tick - 1}
 
     def of_theirs(x):
         return ((x, COMPLAINT_CLASS),) if unfiled_matters(w, p, (x,)) else ()
@@ -10875,16 +10943,16 @@ def _card_done_in_your_name(w, p, k):
             if not c.chain and not any(x in w.persons and x not in mine and x not in (doer, p.id) for x in touched):      # nobody outside knows
                 continue
             seats = tuple((s, w.class_of(s)) for s in sorted(w.offices) if s not in _seats_held(w, p) and doer in holders_named(p.ledger, s))
-            out.append((_nearest(k["ties"], doer), (doer,), seats + of_theirs(doer) + (((doer, ACCUSABLE_CLASS),) if _judges(p) else ())))
-        elif p.id in touched and doer in sworn:
-            out.append((_nearest(k["ties"], doer), (doer,), of_theirs(doer)))
+            out.append((_nearest(k["ties"], doer), (doer,), seats + of_theirs(doer) + (((doer, ACCUSABLE_CLASS),) if _judges(p) else ()), _at(c)))
+        elif p.id in touched and _sworn_seats(w, w.persons[doer]):
+            out.append((_nearest(k["ties"], doer), (doer,), of_theirs(doer), _at(c)))
     lieges = tuple(dict.fromkeys(h for s in _sworn_seats(w, p) if (h := believed_holder(p, s) or next(iter(holders_named(p.ledger, s)), None)) in w.persons and h != p.id))
     if lieges:
         for c in recent:
             if c.doer == p.id and c.predicate in _IN_NAME_KINDS:
                 harmed = tuple(sorted(x for x in _touched(p, c, filed) if x in w.persons and x != p.id))
                 if harmed:
-                    out.append(("sworn", harmed + lieges, ()))
+                    out.append(("sworn", harmed + lieges, (), _at(c)))
     return out
 
 
@@ -10905,14 +10973,22 @@ def private_card(w: World, p: Person, writs: tuple, asking: tuple, owed: tuple) 
         return None
     k = {"ties": _ties(w, p), "writs": writs, "asking": asking, "owed": owed}
     best = None
-    mine = [c for c in p.ledger if c.doer == p.id and c.when >= w.tick - 1]      # what they have done themselves, this season or last
+    done = []      # what they have done themselves, this season or last: the kind it left, the act's verb, what the act was about, and when
+    for c in p.ledger:
+        if c.doer == p.id and c.when >= w.tick - 1:
+            act = _act_behind(w, c)
+            said = act.payload if act is not None and isinstance(act.payload, dict) else None
+            done.append((c.predicate, act.verb if said is not None else None, said.get("subject") if said is not None else c.subject, (c.when, c.lap)))
     for order, (name, read) in enumerate((*_OFFICE_CARDS, *_PRIVATE_CARDS)):
         row = OCCASION_ANSWERS.get(name, {})
         allowed = row.get("tie", ())
         answers = frozenset(kind for v in row.get("answered_by", ()) for kind in VERB_TABLE[v].emits) if allowed else frozenset()
-        for tie, ids, classed in (read(w, p, k) if allowed else ()):
-            about = (*ids, *(i for i, _c in classed)) if order < len(_OFFICE_CARDS) else ids      # an office card's seat and court are answered too
-            if any(c.predicate in answers and c.subject in about for c in mine):      # answered, or tried: not asked of them again while they remember it
+        for tie, ids, classed, *since in (read(w, p, k) if allowed else ()):
+            since = since[0] if since else None                                    # an office card's news: only an act after it answers it (the act that is the news does not)
+            courts = {i for i, _c in classed if i in w.rungs and i not in w.persons}      # a court is answered by calling it, by nothing else said of the place
+            about = set(ids) if since is None else {*ids, *(i for i, _c in classed if i not in courts)}
+            if any(kind in answers and (subject in about or verb == "convene" and subject in courts) and (since is None or at > since)
+                   for kind, verb, subject, at in done):      # answered, or tried: not asked of them again while they remember it
                 continue
             if tie in allowed and (best is None or (CARD_TIES.index(tie), order) < best[0]):
                 best = (CARD_TIES.index(tie), order), (name, tuple(dict.fromkeys(ids)), classed)

@@ -8193,12 +8193,15 @@
           ]
         },
         "faith_head_posts": {
-          "source": "workplan v19 part 13, OFFICE CARDS (O10, `Your blessing on a claim`): the Confessor, or the Skald-Chief in Varfell. Named by the post, never by who holds it. [ASSUMPTION; Jordan to correct]",
+          "source": "workplan v19 part 13, OFFICE CARDS (O10, `Your blessing on a claim`): the Confessor, or the Skald-Chief in Varfell. Named by the post, never by who holds it. `creed:` the creed a head's faith is, where it is one: a claimant is of the faith who stands for it; a head with no row (the Skald-Chief) is read by custom, the claimant's faction. [ASSUMPTION; Jordan to correct]",
           "open": false,
           "values": [
             "Confessor",
             "Skald-Chief"
-          ]
+          ],
+          "creed": {
+            "Confessor": "solmund_orthodoxy"
+          }
         },
         "memory_keeper_posts": {
           "source": "workplan v19 part 13, OFFICE CARDS (O12, `Two tellings of one deed`): the keepers of memory: Skald-Chief, Clerk, Confessor, Cardinal of Temperance. [ASSUMPTION; Jordan to correct]",

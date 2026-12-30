@@ -3273,6 +3273,11 @@ def check_clock_kinds(kinds) -> None:
 CARD_TIES = tuple(_ROSTERS["card_ties"]["values"])
 #: v19 OFFICE CARDS: the posts that head a faith and the posts that keep memory, and the verbs whose deeds are violent.
 FAITH_HEAD_POSTS = frozenset(_ROSTERS["faith_head_posts"]["values"])
+#: `{post: creed}` for the heads whose faith is a creed stood for; a head with no row is read by its faction (its custom).
+FAITH_HEAD_CREEDS = dict(_ROSTERS["faith_head_posts"]["creed"])
+if not set(FAITH_HEAD_CREEDS) <= FAITH_HEAD_POSTS or not set(FAITH_HEAD_CREEDS.values()) <= set(_ROSTERS["faith_creeds"]["values"]):
+    raise Unspecified(f"rosters.yaml `faith_head_posts: creed` {FAITH_HEAD_CREEDS!r} names a post not in `values:` or a creed not in `faith_creeds`", "rosters.yaml -- faith_head_posts",
+                      needs="`<post of values>: <faith_creeds member>`", law="v19 OFFICE CARDS -- a head's faith is a rostered creed")
 MEMORY_KEEPER_POSTS = frozenset(_ROSTERS["memory_keeper_posts"]["values"])
 VIOLENT_DEED_VERBS = tuple(_ROSTERS["violent_deed_verbs"]["values"])
 

@@ -18,19 +18,23 @@ from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as Q
 from ..queries.world_q import questions_for
+from ..queries.person_q import said_of
 from ..state.carriers import Act, Claim, Event, Proposition
 from ..state.gate import seat_faction
+from ..boot.realm import seed_seat_news
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
 from ..loop import resolve as R
-from ..state.carriers import Question, Tenure, Term
+from ..state.carriers import Office, Question, Tenure, Term
+from .test_sc_consent import DUKE as COUNT_DUKE, OWNER, PETITION, RECEIVER, _witnessed as _count_witnessed, _world as _count_world
+from .test_u7_remit import JUDGE
 from .test_in12_arrest import DUKE, PRISONER, WATCH, WATCHMAN, _act, _fold, _fold_at, _warrant_to_watchman, _world
 from ._gov_fixtures import see
 from .test_cp_t09_conspire import MAN, OTHER, PLOTTER, TARGET as MARK, _bring, _conspire, _laid
 from .test_cp_t09_declare import OWN, TARGET, _declare, _declarer
 from .test_in10_record_operands import _hold_document
 from .test_instruments import _pay, _rented
-from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture)
+from ._seat_at_success import give_at_success, writ_at_success  # noqa: F401  (the fixtures)
 
 CARD_NAMES = ("two_oaths", "ordered_against", "secret_of_ours", "kin_held", "two_offers", "plot_asked", "plot_heard", "word_due", "last_order")
 
@@ -406,15 +410,9 @@ def _charge_great():
 
 
 def _your_blessing():
-    w = build_realm(0)
-    head = _holder(w, "off_confessor")
-    claim = [m for m in sorted(Q.members(w, seat_faction(w, "off_confessor")))
-             if m != head and not w.persons[m].is_cohort][:2]
+    w, head, claim = _disputed_hafenmark(creed=True)
     other = next(x for x in _unseated(w, 6) if x not in claim)
-    for x in (*claim, other):
-        _hears(w, head, x)
-    for c, kind in zip(claim, ("succession.claimed", "succession.contested")):
-        _word(w, head, c, "succeed", kind, {"subject": "off_cardinal_prudence"})
+    _hears(w, head, other)
     return w, head, other, lambda: _leave(w, head, "off_confessor")
 
 
@@ -471,21 +469,15 @@ def test_an_office_card_is_told_to_the_post_and_answered_two_ways(card):
     assert card not in _office_told(w, who)[0], "still called after the post was left"
 
 
-def test_an_office_card_stops_when_a_follower_is_released_and_is_not_asked_once_answered():
+def test_an_office_card_stops_when_a_follower_is_released():
     w, lord, _s, _cut = _one_charged()
     charged = next(c.subject for c in w.persons[lord].ledger if c.id.startswith("c_swore_"))
-    w.persons[lord].ledger.append(Claim("c_told", lord, charged, "news.told", True, w.tick, "firsthand", 100, "own", doer=lord))
-    assert "one_charged" not in _office_told(w, lord)[0], "asked again though answered"
-    w.persons[lord].ledger.pop()
+    assert "one_charged" in _office_told(w, lord)[0]
     _leave(w, charged, "off_duke_varfell", "oblige")
     assert "one_charged" not in _office_told(w, lord)[0], "a released follower still counts"
 
 
-def test_an_ordered_deed_is_not_done_in_your_name_and_a_single_claim_is_no_two_tellings():
-    w, lord, _s, _cut = _done_in_your_name()
-    deed = next(c for c in w.persons[lord].ledger if c.id == "c_deed")
-    w.persons[lord].ledger.append(Claim("c_order", lord, deed.subject, "order.given", True, w.tick, "firsthand", 100, "own", doer=lord))
-    assert "done_in_your_name" not in _office_told(w, lord)[0]
+def test_a_single_account_is_no_two_tellings():
     w, keeper, _s, _cut = _two_tellings()
     w.persons[keeper].ledger[:] = [c for c in w.persons[keeper].ledger if c.id != "c_tell1"]
     assert "two_tellings" not in _office_told(w, keeper)[0]
@@ -496,3 +488,240 @@ def test_the_cards_add_no_narrowing_and_loosen_none():
     from ..data.rosters import OCCASION_ANSWERS, OCCASION_NARROWS
     assert set(OCCASION_NARROWS) == {"confer", "convene", "oblige", "surrender", "warrant"}
     assert all(OCCASION_ANSWERS[n]["tie"] for n in OFFICE_NAMES)
+
+
+# --- v19 OFFICE CARDS, the review's ten: each from acts the game folds and witnesses, no claim planted -------------------------------------------------------------------------------
+
+KING_PAIR = ("p_npc_009", "p_npc_036")      # two sworn to the King's seat who stand where he does at build
+
+
+def _play(w, d, act, band="Success"):
+    """`act` folded at `band` and witnessed: every claim it leaves is the game's own."""
+    out = _fold_at(w, d, band, act)
+    for e in out:
+        d.act_of[e.id] = act      # as `resolve` records it: what a telling carries is read off the act
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return [e.kind for e in out]
+
+
+def _card(w, pid):
+    w.discard_caches()
+    got = Q.private_card(w, w.persons[pid], (), (), ())
+    return got[0] if got else None
+
+
+def _realm():
+    w = build_realm(0)
+    return w, SeasonDriver(w), _holder(w, "off_king")
+
+
+def _move_to(w, pid, other):
+    """Put `pid` in the room `other` is in: the ground is moved, and nobody is told anything."""
+    for t in w.persons[pid].tenures:
+        if t.kind == "contain" and t.live:
+            t.until = 0
+    w.add_tenure(Tenure(f"t_stand_{pid}", pid, Q.place_of(w, other), "contain", since=0))
+    w.discard_caches()
+
+
+def _lord_at_home():
+    """`tiny_world`: `p_other` holds a lord's seat, `p_low` is sworn to it and holds a watch seat, all of them in one hearth."""
+    w = P.tiny_world()
+    w.offices["off_lord"] = Office("off_lord", "Lord", "S", ["dispatch", "determine"], faction="Crown")
+    w.offices["off_watch"] = Office("off_watch", "Watch", "D", ["dispatch", "determine"], scope_rung="D", faction="Crown")
+    w.add_tenure(Tenure("t_lord", "p_other", "off_lord", "hold", since=0))
+    w.add_tenure(Tenure("t_watch", "p_low", "off_watch", "hold", since=0))
+    d = SeasonDriver(w)
+    d.matter(mint_token(w, WriteClass.MATTER), [])
+    return w, d
+
+
+def _tells(w, d, teller, hearer, subject, only):
+    """`teller` tells `hearer` about `subject` the one thing they have of it under a predicate in `only`, chosen as `opening_set` chooses it (`said_of`)."""
+    held = w.persons[teller].ledger
+    held[:] = [c for c in held if c.subject != subject or c.predicate in only]
+    assert _play(w, d, Act(f"tl_{teller}_{hearer}_{len(w.log)}", teller, "tell", payload={"subject": subject, "to": hearer, "said": said_of(held, subject, w.fixtures)})) == ["news.told"]
+
+
+def _oath(w, man, seat, lord=None):
+    """`man` sworn to `seat` as the world is made: the edge, and for `lord` the claim `seed_command_knowledge` writes of it."""
+    w.add_tenure(Tenure(f"t_oath_{man}", man, seat, "oblige", since=0))
+    if lord:
+        w.persons[lord].ledger.append(Claim(f"c_oath_{lord}_{man}", lord, man, "duty.taken", True, 0, "firsthand", 100, "own"))
+    w.discard_caches()
+
+
+def _captures(build, then=None):
+    """The first `(w, d)` of `build()` in which `p_low`, after `then`, takes `p_mid` (the scene is fought; act ids are scanned for one they yield in)."""
+    for n in range(80):
+        w, d = build()
+        if then:
+            then(w, d)
+        out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(f"cap{n}", "p_low", "capture", via="off_watch", payload={"subject": "p_mid"})], w.fixtures.get("contest_max_depth"))
+        out = out + d.encounter(mint_token(w, WriteClass.ACTS), out, w.fixtures.get("contest_max_depth"))
+        w.log.extend(out)
+        if "person.captured" in [e.kind for e in out]:
+            d.witness(mint_token(w, WriteClass.INTERIOR), out)
+            _tells(w, d, "p_mid", "p_other", "p_low", ("person.captured",))      # word of it reaches the lord as a telling
+            return w, d
+    raise AssertionError("no scene ended in the captive's yield")
+
+
+def test_a_judge_out_of_the_post_is_told_of_no_court():                                   # fault 1
+    w, d, king = _realm()
+    accused = _holder(w, "off_duke_varfell")
+    assert _play(w, d, Act("c1", king, "open_case", via="off_king", payload={"subject": accused})) == ["case.opened"]
+    assert _card(w, king) == "whose_court"
+    assert "tenure.closed" in _play(w, d, Act("r1", king, "release", payload={"subject": "off_king"}))
+    assert _card(w, king) != "whose_court"
+
+
+@pytest.mark.usefixtures("give_at_success")
+def test_a_request_for_a_councils_count_charges_nobody():                                  # fault 2
+    w, d = _count_world(**JUDGE)
+    w.add_tenure(Tenure("hold_S_owner", OWNER, "S", "hold", since=0))
+    seed_seat_news(w)
+    _count_witnessed(w, d, _fold(w, d, Act(id="cede", actor=OWNER, verb="give", payload={"subject": "S", "to": RECEIVER})))
+    _count_witnessed(w, d, _fold(w, d, Act(id="file", actor=OWNER, verb="petition", payload={"record": PETITION, "subject": "S", "to": COUNT_DUKE, "from": "S"})))
+    w.add_tenure(Tenure("t_oath", OWNER, "off_duke", "oblige", since=0))
+    w.persons[COUNT_DUKE].ledger.append(Claim("c_oath", COUNT_DUKE, OWNER, "duty.taken", True, 0, "firsthand", 100, "own"))      # the oath's own claim, as `seed_command_knowledge` writes it
+    w.tick += 1
+    d.witness(mint_token(w, WriteClass.INTERIOR), d.matter(mint_token(w, WriteClass.MATTER), []))
+    assert Q.asks_count(w, OWNER) and any(OWNER in ms for _c, ms in Q._docketed_in_ledger(w, w.persons[COUNT_DUKE])), "the request is on the docket and the Duke has heard it"
+    assert _card(w, COUNT_DUKE) != "one_charged"
+
+
+def test_an_order_makes_the_deed_the_leaders_own():                                       # fault 3
+    w, d = _captures(_lord_at_home, lambda w, d: _oath(w, "p_low", "off_lord", "p_other"))
+    assert _card(w, "p_other") == "done_in_your_name", "not ordered"
+
+    def ordered(w, d):
+        _oath(w, "p_low", "off_lord", "p_other")
+        assert "order.given" in _play(w, d, Act("o1", "p_other", "dispatch", via="off_lord", payload={"subject": "p_low"}))
+    w, d = _captures(_lord_at_home, ordered)
+    assert _card(w, "p_other") != "done_in_your_name", "ordered"
+
+
+def test_letting_go_of_a_bond_is_no_violent_deed():                                       # fault 4
+    w, d, king = _realm()
+    man = KING_PAIR[0]
+    edge = next(t for t in w.persons[man].tenures if t.live and t.kind == "commit" and t.object.startswith("prop_"))
+    _move_to(w, king, "p_npc_052")                                                          # the King is away when it happens
+    assert "tenure.closed" in _play(w, d, Act("r1", man, "release", payload={"subject": edge.object}))
+    teller = next(x for x, p in sorted(w.persons.items()) if x not in (man, king)
+                  and any(c.subject == edge.id and c.predicate == "seen" and getattr(c.value, "who", None) == man for c in p.ledger))
+    _move_to(w, king, teller)
+    w.persons[king].ledger[:] = [c for c in w.persons[king].ledger if c.subject != edge.id]      # the proclamation passed him by
+    _tells(w, d, teller, king, edge.id, ("tenure.closed", "seen"))                          # and hears of it from one who saw
+    assert any(c.predicate == "tenure.closed" and c.chain for c in w.persons[king].ledger)
+    assert _card(w, king) != "done_in_your_name"
+
+
+def test_a_later_telling_pairs_with_the_seeded_account_and_two_journeys_do_not():           # fault 5
+    w, d, _king = _realm()
+    keeper, teller = _holder(w, "off_skald_chief"), "p_npc_008"
+    _move_to(w, teller, keeper)
+    assert _card(w, keeper) != "two_tellings"
+    w.tick = 1
+    _tells(w, d, teller, keeper, "r_valoria", ("conquest_was",))
+    assert len({c.value for c in w.persons[keeper].ledger if c.predicate == "conquest_was"}) == 2
+    assert _card(w, keeper) == "two_tellings"
+    w, d, _king = _realm()
+    keeper = _holder(w, "off_skald_chief")
+    goer = "p_npc_008"
+    _move_to(w, goer, keeper)
+    for n, to in enumerate((Q.place_of(w, _holder(w, "off_king")), Q.place_of(w, keeper))):
+        _play(w, d, Act(f"mv{n}", goer, "move", payload={"subject": to}))
+    assert _card(w, keeper) != "two_tellings"
+
+
+def test_an_answer_is_read_by_what_the_act_was_about_and_not_before_the_news():             # fault 6
+    w, d, king = _realm()
+    man, hearer = KING_PAIR
+    w.persons[king].ledger.append(Claim("c_knows", king, man, "exists:Person", 1, 0, "firsthand", 100, "own"))
+    assert _play(w, d, Act("t0", king, "tell", payload={"subject": man, "to": hearer})) == ["news.told"]
+    w.tick = 1
+    assert _play(w, d, Act("c1", king, "open_case", via="off_king", payload={"subject": man})) == ["case.opened"]
+    assert _card(w, king) == "one_charged", "what was said before the charge answers nothing"
+    w.tick = 2
+    assert _play(w, d, Act("o1", king, "dispatch", via="off_king", payload={"subject": man})) == ["order.given"]
+    assert _card(w, king) != "one_charged", "they sent for him: answered"
+
+
+def test_a_plea_or_warrant_is_news_only_to_who_it_was_put_to():                            # fault 7
+    w, d, king = _realm()
+    man, other = KING_PAIR
+    assert _play(w, d, Act("p1", man, "petition", payload={"subject": other, "to": _holder(w, "off_duke_varfell"), "from": Q.place_of(w, man)})) == ["petition.filed"]
+    assert any(c.predicate == "petition.filed" for c in w.persons[king].ledger), "the King stood by"
+    assert _card(w, king) != "two_of_yours"
+    _play(w, d, Act("c1", king, "open_case", via="off_king", payload={"subject": "p_npc_052"}))
+    assert _play(w, d, Act("w1", king, "warrant", via="off_king", payload={"subject": "p_npc_052", "to": "p_npc_033"})) == ["warrant.issued"]
+    stander = next(x for x in sorted(w.persons) if x not in (king, "p_npc_033") and any(c.predicate == "warrant.issued" for c in w.persons[x].ledger))
+    assert not [n for n in Q._heard_news(w, w.persons[stander], {}) if n[0] == "warrant"], stander
+
+
+def test_officer_judge_and_harmed_need_no_word_of_the_oath_only_the_oath():                # fault 8
+    w, d, king = _realm()
+    man, other = KING_PAIR
+    assert _play(w, d, Act("p1", man, "petition", payload={"subject": other, "to": king, "from": Q.place_of(w, man)})) == ["petition.filed"]
+    assert not any(c.predicate == "duty.taken" and c.subject == other for c in w.persons[man].ledger)
+    assert _card(w, man) == "two_of_yours", "the officer"
+    w, d, king = _realm()
+    cardinal = next(x for x in sorted(Q.members(w, seat_faction(w, "off_confessor"))) if any(t.kind == "oblige" and t.live and t.object == "off_confessor" for t in w.persons[x].tenures)
+                    and not any(c.predicate == "duty.taken" and c.subject == x for c in w.persons[king].ledger))
+    w.persons[king].ledger[:] = [c for c in w.persons[king].ledger if not (c.predicate == "duty.taken" and c.subject == cardinal)]
+    assert _play(w, d, Act("c1", king, "open_case", via="off_king", payload={"subject": cardinal})) == ["case.opened"]
+    assert _card(w, king) in ("one_charged", "whose_court"), "the judge"
+    assert any(n == "one_charged" for n in _all_cards(w, king)), "the judge"
+    w, d = _captures(_lord_at_home, lambda w, d: _oath(w, "p_low", "off_lord"))
+    assert _card(w, "p_mid") == "done_in_your_name", "the harmed"
+
+
+def _all_cards(w, pid):
+    """Every office card whose moment is on `pid`, before one is picked."""
+    w.discard_caches()
+    p = w.persons[pid]
+    k = {"ties": Q._ties(w, p), "writs": (), "asking": (), "owed": ()}
+    return {name for name, read in Q._OFFICE_CARDS if read(w, p, k)}
+
+
+def test_a_blessing_is_asked_over_a_seat_still_empty_and_by_a_claimant_of_the_creed():       # fault 9
+    w, head, claim = _disputed_hafenmark(creed=False)
+    assert _card(w, head) != "your_blessing", "no claimant stands for the faith's creed"
+    w, head, claim = _disputed_hafenmark(creed=True)
+    assert _card(w, head) == "your_blessing"
+    w, d, _king = _realm()
+    skald, seat = _holder(w, "off_skald_chief"), "off_duke_varfell"
+    duke = _holder(w, seat)
+    a, b = [x for x in sorted(Q.members(w, "fac_varfell")) if x not in (duke, skald) and w.seat_holds(x) and not w.persons[x].is_cohort][:2]
+    _play(w, d, Act("r1", duke, "release", payload={"subject": seat}))
+    assert _play(w, d, Act("s1", a, "succeed", payload={"subject": seat}), "Failure") == ["succession.contested"]
+    assert "succession.claimed" in _play(w, d, Act("s2", b, "succeed", payload={"subject": seat}))
+    assert _card(w, skald) != "your_blessing", "the seat has been taken"
+
+
+def _disputed_hafenmark(creed):
+    """The Duchess lays her seat down and two of its officers claim it in vain; with `creed`, the first of them stands for the Church's creed."""
+    w, d, _king = _realm()
+    head, seat = _holder(w, "off_confessor"), "off_duchess_hafenmark"
+    duchess = _holder(w, seat)
+    claim = [x for x in ("p_npc_081", "p_npc_071") if x != duchess]
+    if creed:
+        w.persons[claim[0]].conviction["solmund_orthodoxy"] = 5
+    _play(w, d, Act("r1", duchess, "release", payload={"subject": seat}))
+    for n, c in enumerate(claim):
+        assert _play(w, d, Act(f"s{n}", c, "succeed", payload={"subject": seat}), "Failure") == ["succession.contested"]
+    return w, head, claim
+
+
+def test_a_great_man_is_one_with_followers_too():                                          # fault 10
+    w = P.tiny_world()
+    w.offices["off_bench"] = Office("off_bench", "Bench", "R", ["determine"], faction="Crown")
+    w.add_tenure(Tenure("t_bench", "p_king", "off_bench", "hold", since=0))
+    d = SeasonDriver(w)
+    d.matter(mint_token(w, WriteClass.MATTER), [])
+    w.add_tenure(Tenure("t_oath", "p_low", "off_duke", "oblige", since=0))
+    w.persons["p_king"].ledger.append(Claim("c_oath", "p_king", "p_low", "duty.taken", True, 0, "firsthand", 100, "own"))
+    assert _play(w, d, Act("p1", "p_mid", "petition", payload={"record": "pet", "subject": "p_high", "to": "p_king", "from": "Hh"})) == ["petition.filed"]
+    assert not Q.holders_named(w.persons["p_king"].ledger, "off_duke")
+    assert _card(w, "p_king") == "charge_great"

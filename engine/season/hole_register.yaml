@@ -9961,7 +9961,7 @@ rows:
     kind:      "RULING"
     owner:     "Jordan, who corrects the assumption; `engine/season/rosters.yaml: faith_head_posts` the one home. READER: `engine/season/queries/world_q.py::private_card`"
     grade:     "assumption"
-    default:   "Confessor, Skald-Chief -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    default:   "Confessor (faith: stands for solmund_orthodoxy), Skald-Chief (custom: faction) -- SHIPPED [ASSUMPTION; Jordan to correct]"
     site:      "rosters faith_head_posts, read where a disputed seat is told to the head of a claimant's faith"
     sweep:     ["Confessor, Skald-Chief (SHIPPED)", "Confessor alone", "Confessor, Skald-Chief and the Restoration Leader"]
     unblocks:  "who is asked to bless a claim"
