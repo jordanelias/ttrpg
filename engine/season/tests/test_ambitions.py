@@ -113,12 +113,14 @@ def test_every_aim_at_somebody_or_some_place_says_what_serves_it():
 
 def test_a_dismissal_played_out_is_felt_by_those_who_saw_it(realm):
     """Through the fold and WITNESS. The one stripped is still the lord he was when it was done, and it counts once, though two Events tell of it."""
-    from .test_own_deed import KING, SACKED, _play
+    from .test_own_deed import KING, _play
     w, by = realm
+    post = "off_guard_captain"                # one he may still empty himself: a post of the realm is Parliament's to empty
+    sacked = next(t.subject for t in w.tenures if t.object == post and t.kind == "hold" and t.live)
     onlooker = by["Wilhelm Voss"].id          # a lord of the King's own house
     before = PQ._cause(w.persons[onlooker], KING, w.fixtures)
-    after, got = _play(w, KING, "revoke", "tenure.revoked", (SACKED, onlooker), via="off_duke_valorsmark", subject="off_royal_marshal")
-    assert SACKED not in PQ._sat(after.persons[onlooker], "off_royal_marshal")
+    after, got = _play(w, KING, "revoke", "tenure.revoked", (sacked, onlooker), via="off_duke_valorsmark", subject=post)
+    assert sacked not in PQ._sat(after.persons[onlooker], post)
     assert {c.predicate for c in got[onlooker]} >= {"tenure.revoked", "tenure.closed"}
     assert PQ._cause(after.persons[onlooker], KING, after.fixtures) == before - 1
     assert _felt(w, w.persons[onlooker], by["Olaf Geirson"].id, "stance.moved", KING) == 1          # a lord of another house forgives the King
