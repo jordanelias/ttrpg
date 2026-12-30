@@ -227,6 +227,8 @@ def test_a_tithe_is_agreed_paid_for_a_season_then_broken_and_never_paid_from_not
     lord = _lord(w, head)
     heard = q.questions_for(w, w.persons[head])
     assert (TITHE_PROP, q.tithe_lords(w, head), False) in heard[0].flock
+    first = opening_set(w.persons[head], assemble(w.persons[head], heard[0], w.fixtures.get("ledger_cap")), heard[0], w.fixtures)
+    assert {c.operands["to"] for c in first if c.operands.get("form") == "tithe"} == set(q.tithe_lords(w, head)), "a tithe is asked of the lords and nobody else"
     rid = _offer(w, d, head, lord)
     _until(w, d, "y", lord, "commit", {"subject": TITHE_PROP}, "commitment.made")
     seat = w.records[rid].rung
