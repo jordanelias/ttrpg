@@ -524,6 +524,12 @@ rosters:
       is weighed by. An oath is not here yet: it waits until an answer to an order reads what the order asks.
     values: {self: 5, kin: 5, home: 3, charge: 2, friend: 2}
 
+  relief_acts:
+    source: "ED-IN-0606 (what one feels for a place weighs on what is done to it; the coordinating session's word, 2026-12-30)"
+    note: >-
+      THE ACTS OF WAR THAT CAN SAVE A PLACE AS WELL AS TAKE IT. Toward one the actor knows another power holds by force or besieges (`person_q.beset`), what they feel for it pulls toward the act and not away.
+    values: [march, seize, seize_place]
+
   harm_grades:
     source: "ED-IN-0606 (the same design, changes B and C)"
     note: >-

@@ -1715,8 +1715,8 @@ verbs:
     source:      "ARCHITECTURE_V2.md §E3, transcribed"
   - verb:        "march"
     public:      true
-    regard_sign: 0
-    regard_sign_note: "ED-IN-0606: it is done to whoever holds the place, and may relieve it as well as take it, so what one feels for the place says nothing."
+    regard_sign: -1
+    regard_sign_note: "ED-IN-0606: war done to a place harms it; it helps one that another power has taken or besieges (`rosters.yaml: relief_acts`)."
     stratum:     "contested_physical"
     capability:  "none"
     capability_note: "undeclared at authoring; every person rolls the untrained default. The field's skill enters at the `field` site, on the commander's record (`27_MB_A`)."
@@ -1805,8 +1805,8 @@ verbs:
   # ===========================================================================================
   - verb:        "surrender"
     public:      false
-    regard_sign: 0
-    regard_sign_note: "ED-IN-0606: it spares the place and loses it."
+    regard_sign: -1
+    regard_sign_note: "ED-IN-0606: it gives the place away."
     stratum:     "binding_decision"
     eligibility: ["remit:dispatch"]
     beneficiary: "none"
@@ -2574,8 +2574,8 @@ verbs:
     source:      "`proposals/2026-11-12-subsystem-audit-suite/proposals/U5d_SE_cohort_heavy_moves_and_caste.md` edit 3 (A-56, A-80, A-81); workplan v12 B38.51, B38.84; ED-WR-0024"
   - verb:        "seize"
     public:      false
-    regard_sign: 0
-    regard_sign_note: "ED-IN-0606: it is done to whoever holds the place, and may relieve it as well as take it, so what one feels for the place says nothing."
+    regard_sign: -1
+    regard_sign_note: "ED-IN-0606: a place taken is harmed; one won back from another power is helped (`rosters.yaml: relief_acts`)."
     stratum:     "uncontested_material"
     difficulty:  "routine"
     difficulty_note: "v12 B26.11 (`14_VERBS_MATERIAL_D` §6): `routine`, the obstacle the row names, plus the opposition: the subject is a paper, no person, so `seam/wrappers/sigma.py::_opposite_of` hands the roll the composer's stand-in (`opposed_ob(pool_default)`, D-U1-02). The source's opposition is the HOLDER's skill score through `opposed_ob` (A-79); reading the holder opposite a Record subject is `sigma.py`'s, outside this row's keys, and is NOT BUILT [ASSUMPTION; medium; Jordan to correct]."
@@ -2621,8 +2621,8 @@ verbs:
     source:      "v9 IN-12 step 6 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §9.1 `:1662-1698`"
   - verb:        "seize_place"
     public:      false
-    regard_sign: 0
-    regard_sign_note: "ED-IN-0606: it is done to whoever holds the place, and may relieve it as well as take it, so what one feels for the place says nothing."
+    regard_sign: -1
+    regard_sign_note: "ED-IN-0606: a place taken is harmed; one won back from another power is helped (`rosters.yaml: relief_acts`)."
     difficulty:  "routine"
     difficulty_note: "B23.04 (MAT-D §6): `routine` plus the sworn weight at the place as the OBS member `watch` (member 22, reused; `seam/wrappers/sigma.py::_occupied_row_writes(verb, \"Tenure.since\")`). [ASSUMPTION: the name; not `occupy`, which A-66 uses for holding ground without title; U1 to confirm.]"
     capability:  "none"

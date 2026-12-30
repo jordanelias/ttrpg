@@ -47,7 +47,7 @@ from ..data.verbs import (
     counterparty_of, prize_step, spends_form, DELIVERY_SOURCED, TERMS_DRAFTED,
 )
 from ..data.instruments import PEACE_LETTER
-from ..data.rosters import SHOWN_KEY
+from ..data.rosters import RELIEF_ACTS, SHOWN_KEY
 from ..data.rosters import FORM_KEY
 from ..gaps import Unspecified
 from ..data.matrix import Step
@@ -58,7 +58,7 @@ from ..queries.person_q import (crisis_weights,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     foes_declared, house_named,                      # v19 OWN DEED: `house_standing`
     HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
-    content_said, terms_worth, own_by, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
+    content_said, terms_worth, beset, own_by, own_worth, regard_parts,                                       # v19 ASKED: what an offer's terms are worth to him
     COMPLIANCE_DEFERRED, WRIT_ANSWERED_KINDS,                         # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number
@@ -70,6 +70,7 @@ from ..trace_log import TRACE
 # `make_chooser`'s score calls it; `options` never imports this module.
 # `seat_of` is `options.py`'s own G3 helper (`via=seat_of(...)`, below).
 from .budget import Allowance, days_taken, first_reply
+from ..state.containment import lives_in
 from .options import VIOLENT_OPPONENT_VERBS, _opening_set, opening_set, project, refusal_tolerance, scruple, seat_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
@@ -247,6 +248,9 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     return subject
 
 
+HOME_CHANGED = "residence.changed"      # the kind of a row that moves where one lives
+
+
 #: The referent classes on which an act on oneself still reads regard (`rosters.yaml: self_regard_classes`).
 SELF_REGARD_CLASSES = roster("self_regard_classes")
 
@@ -283,6 +287,12 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
         return r
     if subject == p.id:
         return r if row.referent_class in SELF_REGARD_CLASSES else 0.0
+    # ED-IN-0606: war done to a place one knows another power took or besieges is done to save it; and to settle elsewhere is to leave home, whatever land one governs there.
+    if c.verb in RELIEF_ACTS and r > 0 and beset(p, subject):
+        return r
+    if HOME_CHANGED in row.emits:
+        home = lives_in(p)
+        r = r - own_worth(p, subject) - (own_by(p, home)[1] if home is not None else 0.0)
     return row.regard_sign * r
 
 

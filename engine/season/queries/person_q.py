@@ -47,7 +47,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.instruments import PEACE_LETTER
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
-from ..data.rosters import CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, OWN_WORTH, TOWN_TAKEN, crowd_of
+from ..data.rosters import BESIEGED_KINDS, CHALLENGE_WRONGS, ENDING_KINDS, HARM_GRADES, OWN_WORTH, TAKEN_KINDS, TOWN_TAKEN, crowd_of
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
 from ..data.instruments import INSTRUMENTS                   # v12 B32.01: the forms `kept` reads an instrument's clauses off
@@ -414,6 +414,16 @@ def _harms(p: Person, referent: str) -> tuple:
         if cost > worst.get((kind, x), (0.0, True))[0]:
             worst[kind, x] = (cost, bool(c.firsthand))
     return tuple(0.0 - ltr_sum(cost for cost, seen in worst.values() if seen is half) for half in (True, False))
+
+
+def beset(p: Person, place: str) -> bool:
+    """DOES `p` KNOW OF `place` THAT ANOTHER POWER LAST TOOK OR BESIEGED IT (ED-IN-0606): the newest of their claims of a siege pressed on it, a seizure of it or its fall names somebody who is neither `p` nor an
+    officer of a house of theirs. Their own ledger alone (AX-2)."""
+    news = [c for c in p.ledger if c.predicate in WAR_ON_PLACES and place in (c.subject, c.touched)]
+    by = None
+    for c in sorted(news, key=lambda c: (c.when, c.lap)):
+        by = (c.value if c.predicate == TOWN_TAKEN else c.subject if c.subject != place else deed_doer(c, _filed(p.ledger).seen)) or by
+    return by is not None and by not in {p.id, *officers_named(p, _houses(p))}
 
 
 def deeds_judged_steps(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0,
@@ -970,6 +980,7 @@ PAIRED_KINDS = frozenset(k for k in _verbs.DEED_KINDS if k not in _verbs.KIND_VE
 DEED_TOUCHES = roster_map("deed_touches", "rows")          # v19 OWN DEED: `{kind: {doer, touched, weigh, patient}}`; WITNESS stamps `Claim.touched` off it (`epistemic.deed_touch`)
 if unsaid := set(HARM_GRADES) - PAIRED_KINDS - set(DEED_TOUCHES):
     raise Forbidden(f"`harm_grades` names kinds whose claims say nobody was harmed: {sorted(unsaid)}", "rosters.yaml -- harm_grades", needs="a `deed_touches` row for each", law="ED-IN-0606")
+WAR_ON_PLACES = TAKEN_KINDS | frozenset(BESIEGED_KINDS) | {TOWN_TAKEN}
 CONTEST_MARK = float(roster_map("contest_marks", "mark")["steps"])   # what one lost contest costs the winner in the loser's eyes, on a deed's unit
 BESTED = "bested"                       # the predicate of the loser's claim that names who beat him (`rosters.yaml: contest_marks`)
 WAR_DECLARED_KIND = "war.declared"      # `declare`'s kind, read off `war_claims`

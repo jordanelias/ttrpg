@@ -5676,6 +5676,15 @@
             "friend": 2
           }
         },
+        "relief_acts": {
+          "source": "ED-IN-0606 (what one feels for a place weighs on what is done to it; the coordinating session's word, 2026-12-30)",
+          "note": "THE ACTS OF WAR THAT CAN SAVE A PLACE AS WELL AS TAKE IT. Toward one the actor knows another power holds by force or besieges (`person_q.beset`), what they feel for it pulls toward the act and not away.",
+          "values": [
+            "march",
+            "seize",
+            "seize_place"
+          ]
+        },
         "harm_grades": {
           "source": "ED-IN-0606 (the same design, changes B and C)",
           "note": "HOW GRAVE A HARM EACH KIND OF DEED DOES TO THE ONE IT TOUCHES, and every kind that harms at all: a death 3, a seizure of a person, a post or land 2, a wound or a siege's hunger 1, anything else a third. `person_q._harms` weighs each by how much the one touched is the onlooker's own. Each must say whom it was done to: a paired deed, or a `deed_touches` row. LEFT OUT, because their claims name nobody harmed: a forged, seized or destroyed paper, a plot's target, prisoners taken on a field. [ASSUMPTION; Jordan to correct: which grade each kind takes; revert: delete the member.]",
@@ -15847,8 +15856,8 @@
         {
           "verb": "march",
           "public": true,
-          "regard_sign": 0,
-          "regard_sign_note": "ED-IN-0606: it is done to whoever holds the place, and may relieve it as well as take it, so what one feels for the place says nothing.",
+          "regard_sign": -1,
+          "regard_sign_note": "ED-IN-0606: war done to a place harms it; it helps one that another power has taken or besieges (`rosters.yaml: relief_acts`).",
           "stratum": "contested_physical",
           "capability": "none",
           "capability_note": "undeclared at authoring; every person rolls the untrained default. The field's skill enters at the `field` site, on the commander's record (`27_MB_A`).",
@@ -16014,8 +16023,8 @@
         {
           "verb": "surrender",
           "public": false,
-          "regard_sign": 0,
-          "regard_sign_note": "ED-IN-0606: it spares the place and loses it.",
+          "regard_sign": -1,
+          "regard_sign_note": "ED-IN-0606: it gives the place away.",
           "stratum": "binding_decision",
           "eligibility": [
             "remit:dispatch"
@@ -17391,8 +17400,8 @@
         {
           "verb": "seize",
           "public": false,
-          "regard_sign": 0,
-          "regard_sign_note": "ED-IN-0606: it is done to whoever holds the place, and may relieve it as well as take it, so what one feels for the place says nothing.",
+          "regard_sign": -1,
+          "regard_sign_note": "ED-IN-0606: a place taken is harmed; one won back from another power is helped (`rosters.yaml: relief_acts`).",
           "stratum": "uncontested_material",
           "difficulty": "routine",
           "difficulty_note": "v12 B26.11 (`14_VERBS_MATERIAL_D` \u00a76): `routine`, the obstacle the row names, plus the opposition: the subject is a paper, no person, so `seam/wrappers/sigma.py::_opposite_of` hands the roll the composer's stand-in (`opposed_ob(pool_default)`, D-U1-02). The source's opposition is the HOLDER's skill score through `opposed_ob` (A-79); reading the holder opposite a Record subject is `sigma.py`'s, outside this row's keys, and is NOT BUILT [ASSUMPTION; medium; Jordan to correct].",
@@ -17472,8 +17481,8 @@
         {
           "verb": "seize_place",
           "public": false,
-          "regard_sign": 0,
-          "regard_sign_note": "ED-IN-0606: it is done to whoever holds the place, and may relieve it as well as take it, so what one feels for the place says nothing.",
+          "regard_sign": -1,
+          "regard_sign_note": "ED-IN-0606: a place taken is harmed; one won back from another power is helped (`rosters.yaml: relief_acts`).",
           "difficulty": "routine",
           "difficulty_note": "B23.04 (MAT-D \u00a76): `routine` plus the sworn weight at the place as the OBS member `watch` (member 22, reused; `seam/wrappers/sigma.py::_occupied_row_writes(verb, \"Tenure.since\")`). [ASSUMPTION: the name; not `occupy`, which A-66 uses for holding ground without title; U1 to confirm.]",
           "capability": "none",

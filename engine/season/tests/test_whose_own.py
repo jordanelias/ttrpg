@@ -53,6 +53,24 @@ def test_a_person_spares_their_own_town_and_feeds_it_first(realm):
     assert PQ.own_by(kolbrun, "cohort_" + home)[0] == "home"          # its people as well
 
 
+def test_war_on_ones_own_town_is_shunned_unless_it_saves_the_town_and_surrender_gives_it_away(realm):
+    w, by = realm
+    duchess, duke, town = by["Inge Baralta"], by["Magnus Vaynard"].id, "set_s_023"
+    officer = next(x for x in PQ.officers_named(duchess, PQ._houses(duchess)) if x != duchess.id)
+    for verb in ("march", "seize_place"):
+        assert _stance(w, duchess, verb, town) < _stance(w, duchess, verb, "set_s_031") == 0.0
+        assert _stance(w, _saw(duchess, (duke, "siege.pressed", town)), verb, town) > 0          # to march on a town another power besieges is to relieve it
+        assert _stance(w, _saw(duchess, (officer, "siege.pressed", town)), verb, town) < 0
+    assert _stance(w, _saw(duchess, (duke, "siege.pressed", town)), "surrender", town) < 0
+
+
+def test_to_settle_elsewhere_is_to_leave_home_whatever_one_governs_there(realm):
+    w, by = realm
+    kolbrun, duchess = by["Kolbrun Thale"], by["Inge Baralta"]
+    assert _stance(w, kolbrun, "migrate", "set_s_036") < 0
+    assert _stance(w, duchess, "migrate", "set_s_023") == _stance(w, duchess, "migrate", "set_s_031") < 0
+
+
 def test_a_town_under_a_land_one_holds_is_in_ones_charge(realm):
     w, by = realm
     assert PQ.own_by(by["Inge Baralta"], "set_s_023") == ("charge", 2.0)
