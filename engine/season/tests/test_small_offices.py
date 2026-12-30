@@ -1,10 +1,11 @@
-"""v19 small offices (the coordinator's branch after MOTION): a dead commander's army goes with the post; no seat confers a duke's own territory seat."""
+"""v19 small offices (the coordinator's branch after MOTION): a dead commander's army goes with the post; a duke hands their own lord seat to a deputy and it goes with the duchy when they die."""
 from __future__ import annotations
 
 from ..boot.realm import build_realm
 from ..data.matrix import WriteClass
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
+from ..state import gate
 from ..state.carriers import Act
 from .test_cp_t02_06_continuations import _kill
 
@@ -34,11 +35,35 @@ def test_a_dead_commanders_army_goes_to_whoever_is_given_the_post():
     assert world_q.army_of(w, "fac_church_of_solmund") == army
 
 
-def test_a_dukes_own_seat_is_claimed_with_the_duchy_and_conferred_by_no_seat():
-    """game-state. The territory seat each duke holds opens to the claim of the duchy's title and to no conferral."""
+def test_a_duke_hands_a_town_to_a_deputy_and_takes_it_back():
+    """game-state (DEPUTIES). A holder passes on the lord seat they hold themselves; the duchy seat stays theirs; the same seat takes it back."""
     w = build_realm(0)
-    checked = 0
-    for t, title in (("off_lord_terr_T1", "off_duchess_hafenmark"), ("off_lord_terr_T8", "off_duchess_hafenmark"), ("off_lord_terr_T12", "off_duke_varfell")):
-        assert w.offices[t].conferral == "inheritance" and title in world_q.claim_titles(w, t)
-        checked += 1
-    assert checked == 3
+    duke, deputy, seat = "p_npc_050", "p_npc_071", "off_lord_terr_T8"
+    assert world_q.hold_force(w, seat).subject == duke
+    for verb, payload in (("confer", {"subject": seat, "to": deputy}), ("revoke", {"subject": seat})):
+        for x in range(8):                       # both are drawn
+            if (world_q.hold_force(w, seat) is None) == (verb == "revoke") and (verb == "revoke" or world_q.hold_force(w, seat).subject == deputy):
+                break
+            d = SeasonDriver(w)
+            act = Act(f"dep{verb}{x}", duke, verb, payload=dict(payload), via="off_duchess_hafenmark")
+            w.log.extend(d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth")))
+        held = world_q.hold_force(w, seat)
+        assert (held is not None and held.subject == deputy) if verb == "confer" else held is None, verb
+        assert world_q.hold_force(w, "off_duchess_hafenmark").subject == duke
+
+
+def test_a_dead_dukes_own_seat_goes_with_the_duchy_claim_and_no_seat_confers_it_meanwhile():
+    """game-state (DEPUTIES). The seat the dead duke held waits on the claim; whoever takes the duchy takes it."""
+    w = build_realm(0)
+    duke, seat = "p_npc_050", "off_lord_terr_T8"
+    _kill(w, duke)
+    assert gate.waits_on_claim(w, w.offices[seat])
+    heir = next(p for p in sorted(world_q.members_of(w, world_q.PARLIAMENT)) if any(t.object in gate.claim_titles(w, "off_duchess_hafenmark") for t in w.seat_holds(p)))
+    d = SeasonDriver(w)
+    for x in range(8):
+        if world_q.hold_force(w, "off_duchess_hafenmark") is not None:
+            break
+        act = Act(f"claim{x}", heir, "succeed", payload={"subject": "off_duchess_hafenmark"})
+        w.log.extend(d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth")))
+    assert world_q.hold_force(w, "off_duchess_hafenmark").subject == heir == world_q.hold_force(w, seat).subject
+    assert not gate.waits_on_claim(w, w.offices[seat])

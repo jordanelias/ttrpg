@@ -1642,6 +1642,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 chance = (c.verb,)            # one claim opens every seat they may claim (`_eff_succeed`), so naming them one by one would be extra draws at the same seats
             if (to := (c.operands or {}).get("to")) and house_standing(p, to, standing) == IN_ARMS_STANDING:
                 continue                      # v19 small offices: of his own motion he offers no post to one in arms against his house; a player may name them
+            if to == p.id and any(t.kind == "hold" and t.live and t.object == c.subject for t in p.tenures):
+                continue                      # v19 DEPUTIES: handing a seat they hold to themselves is nothing
         if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
             continue
         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)

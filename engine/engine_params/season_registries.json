@@ -4467,8 +4467,8 @@
             "convene"
           ],
           "modifier": "minor",
-          "conferral": "inheritance",
-          "revocation": null,
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
           "holder": "NPC-020",
           "obligees": [],
           "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
@@ -4634,8 +4634,8 @@
             "convene"
           ],
           "modifier": "minor",
-          "conferral": "inheritance",
-          "revocation": null,
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
           "holder": "NPC-052",
           "obligees": [],
           "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
@@ -4696,8 +4696,8 @@
             "convene"
           ],
           "modifier": "minor",
-          "conferral": "inheritance",
-          "revocation": null,
+          "conferral": "appointed",
+          "revocation": "rung_above_same_faction",
           "holder": "NPC-050",
           "obligees": [],
           "source": "proposals/2026-12-26-detail-and-playability.md \u00a75",
@@ -8690,16 +8690,7 @@
               "off_princess",
               "off_duchess_hafenmark",
               "off_duke_varfell"
-            ],
-            "off_lord_terr_T1": [
-              "off_heir",
-              "off_widow_regent",
-              "off_princess",
-              "off_duchess_hafenmark",
-              "off_duke_varfell"
-            ],
-            "off_lord_terr_T8": "off_duchess_hafenmark",
-            "off_lord_terr_T12": "off_duke_varfell"
+            ]
           }
         },
         "continuation_ties": {
