@@ -3593,7 +3593,11 @@ def believed_dead(p: Person, who: str) -> bool:
     filed = _filed(p.ledger)
     if all(c.value for c in filed.cell(who, KNOWN_PERSON_CLAIM.get("predicate"))) and not filed.cell(who, PERSON_DIED):
         return False
-    return heard_dead(p.ledger, who, (0, 0))
+    if not heard_dead(p.ledger, who, (0, 0)):
+        return False
+    said = filed.cell(who, KNOWN_PERSON_CLAIM.get("predicate"))      # newest word wins: heard since, and only since, that they live
+    alive = max(((c.when, c.lap) for c in said if c.value), default=None)
+    return alive is None or any((c.when, c.lap) >= alive for c in (*(c for c in said if not c.value), *filed.cell(who, PERSON_DIED)))
 
 
 def gave_up(p: Person, seat: str, since: int) -> bool:

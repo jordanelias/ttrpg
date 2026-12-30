@@ -142,7 +142,7 @@ from .person_q import _KIND_STRATA, deed_doers, stance_toward   # `stance_toward
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
 from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOURCED
-from .person_q import PAIRED_KINDS, opinion
+from .person_q import COUNTERPARTY_KINDS, PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
 from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Site, Tenure, Underway, confined, in_custody, put_off, subject_of
@@ -10713,7 +10713,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         docketed = lambda: held is not None and not own and held.predicate in DOCKETING_KINDS and any(m in about and m in w.persons and m != p.id and judges_over(m) for m in docketed_by(w, held))
         if own_wants and docketed():                  # a matter before their bench is not passed over for a want, though it is about whom they want something of
             return (-1, 2.0) + tie
-        if own_wants and held is not None and not own and (p.id in about or held.touched == p.id) and (held.predicate in PAIRED_KINDS and held.subject == p.id or deed_valence(axis_w(), held) < 0):      # `touched`: the claim says itself whom it was done to
+        if own_wants and held is not None and not own and (p.id in about or held.touched == p.id) and (held.predicate in COUNTERPARTY_KINDS and held.subject == p.id or deed_valence(axis_w(), held) < 0):      # `touched`: the claim says itself whom it was done to
             return (-1, 3.0) + tie
         # CR-10, arm D2 (A1-05): the own-act screen demotes a tier-0 echo and tiers 2 and 4 as ever, and
         # SPARES a tier-1 one -- a claim recording his own act on his own tenure's object or inside his
@@ -11343,7 +11343,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # below 0 by his own `legitimacy`, or the target of the plot he holds), as `Target` -- `conspire` forms on them. Empty for a man who reads no holder below 0 and holds
     # no plot, and then the output is byte-identical.
     held_terms.append(("plot_target", tuple((h, TARGET_CLASS) for h in plot_targets(w, p))))
-    held_terms.append(("supplanted", tuple((h, c) for h in supplanted for c in (TARGET_CLASS, COMPLAINT_CLASS))))      # WANTS
+    held_terms.append(("supplanted", (*((h, TARGET_CLASS) for h in supplanted),      # WANTS; a plea their lord still holds is not filed again
+                                      *((h, COMPLAINT_CLASS) for h in unfiled_matters(w, p, supplanted)))))
     # v12 B25.05 (S2B §3; v14 D-21 (a), (b) [ASSUMPTION; medium; Jordan to correct; revert: drop these lines, `petition` declares `Person`]): AND THE MATTERS HE MAY
     # PETITION ABOUT (`complaints_held`: a shortfall where he stands, the doer of a covert deed he holds), as `Complaint` -- `petition` forms on them -- and, only
     # beside one, THE SEAT-HOLDERS HIS LEDGER NAMES OVER WHERE HE STANDS (`governors_named`), as `Governor` -- `petition`'s `to` fans over them. Empty for a man

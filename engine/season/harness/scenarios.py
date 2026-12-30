@@ -546,7 +546,10 @@ def met_ambitions(w: World, pid: Optional[str]) -> list:
     now = world_q.ambitions(w, p)
     gave_way = [x.prop for x in w.fixtures.get("own_wants") if x.holder == pid and x.after is None and x.prop not in now      # a won first want leaves `ambitions` for the second; a second still waiting is not yet theirs
                 and any(t.kind == "commit" and t.live and t.object == x.prop for t in p.tenures)]
-    return [a for a in (*now, *gave_way) if world_q.aim_state(w, p, w.propositions[a]) == "met" and not world_q.met_at_build(w, a)]
+    def false_report(a):      # a want settled by a death wins a life only where the one is dead in fact
+        x = goals_data.want(a, w.fixtures)
+        return x is not None and x.met is None and x.about in w.persons
+    return [a for a in (*now, *gave_way) if world_q.aim_state(w, p, w.propositions[a]) == "met" and not world_q.met_at_build(w, a) and not false_report(a)]
 
 
 def life_ending(w: World, pid: Optional[str], seasons_left: int) -> Optional[str]:

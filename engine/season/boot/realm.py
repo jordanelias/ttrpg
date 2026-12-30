@@ -2496,8 +2496,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # -- WHAT EACH ORGANIZATION IS FOR: THE GOALS (v9 IN-68, A-32) ---------------------------------
     # AFTER the creed (its members are the faction goal's), the offices (a body's and a seat's holders)
     # and the ties (so a goal Proposition cannot enter a tie's pools), and before the cohorts, which
-    # commit to nothing. World-gen only: a person committed here stays committed through a succession
-    # unless a `release` ends it, while a `seat_holders` referent follows the seat (IN-67). `goals=False`
+    # commit to nothing. World-gen only: a person committed here keeps the edge through a succession
+    # unless a `release` ends it (a seat's or body's aim counts only while they hold the office, `world_q.ambitions`), while a `seat_holders` referent follows the seat (IN-67). `goals=False`
     # builds the control arm.
     # v9 FA-06: the world that seats an organization no row is about REFUSES (`goals_complete`).
     # B12b.45: the drawn Tension's goal rows are seeded beside them, in the one call (`derives` resolves across all three).
