@@ -314,3 +314,16 @@ def test_an_upheld_complaint_orders_the_accused_to_the_complainants_town(monkeyp
         assert world_q.order_ignored_by(w, rid) is None, "they are there"
         edge.since = w.tick
         assert world_q.order_ignored_by(w, rid) == (DUKE, PARTY), "they came after its time ran out"
+
+
+def test_a_lord_of_two_seats_is_offered_the_ruling_only_through_the_one_that_may_hear_it():
+    """One who holds two judging seats is offered a ruling through the seat the matter is listed for them under. CONTROL: with no reading of which may hear, through both."""
+    for listed, expect in ((True, {"off_second"}), (False, {"off_duke", "off_second"})):
+        w, d = _world()
+        duke, fx = w.persons[DUKE], w.fixtures
+        _holds(w, DUKE, PARTY, "exists:Person")
+        w.offices["off_second"] = Office("off_second", "Second Duke", "D", ["determine"], faction="Valorsmark")
+        w.add_tenure(Tenure("t_second", DUKE, "off_second", "hold", since=0))
+        q = Question("q:rule", "need", (PARTY,), PARTY, classes=((PARTY, "Party"),), hearings=((PARTY, "off_second", None),) if listed else ())
+        seats = {c.operands.get(VIA) for c in opening_set(duke, View(duke.id, [], fx.get("view_k"), q), q, fx) if c.verb == "determine"}
+        assert seats == expect, (listed, seats)
