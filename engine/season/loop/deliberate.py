@@ -38,7 +38,7 @@ from __future__ import annotations
 from ..decision import standing_of
 from ..gaps import InstrumentDefect
 from ..state.carriers import Asked, Scene, Sensation, subject_of as _subject_of
-from ..state.ids import H
+from ..state.ids import H, draw_factory
 
 from copy import deepcopy
 from dataclasses import replace
@@ -360,7 +360,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     released_scenes = dict(sorted(released_scenes.items(), key=lambda kv: nth[kv[1].actor]))
     w._in_parallel_map = False
     _settle_approaches(self, released_scenes, spread, departs, deciders, promised, last,
-                       getattr(choose, "answer", None) or (lambda p, v, act: decision.answer_request(p, v, act, w.fixtures)))
+                       getattr(choose, "answer", None) or (lambda p, v, act: decision.answer_request(p, v, act, w.fixtures, draw_factory(w.world_seed, lambda: w.tick))))
     _say_before_they_go(self, released_scenes, departs)
     TRACE.step("DELIBERATE", "leave")
     return released_scenes
