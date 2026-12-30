@@ -5575,7 +5575,7 @@ rosters:
     note: >-
       `values` are the nine DECKS. One row a kind: `deck`; `card`, the card it plays, or `null` for a kind that plays none; `clock`, the seasons from its opening to its deadline (a Fixture's
       name, or a whole number), `null` where nothing runs out; and `line`, when it plays: `stood`, the seasons it must have stood (0, played as it happens); `many` in `within` seasons, the same thing so
-      often; `share` of a land's towns (or seats) and `least` so many, with `of` the kind counted and `over` the lands it is counted in. `by`, `asker` and `below` say whose act, whose
+      often; `share` of a land's towns (or seats) and `least` so many, with `of` the kind counted and `over` the lands it is counted in. `asker` and `below` say whose
       plea and what part of a body's health the kind is about.
       NO LINE HERE IS SETTLED: each is the design's guess, printed season by season by `harness/troubles.py`, and nothing in play reads one. NOT READ: a town turned against its lord
       (card S4 waits for what a wrong is worth to be built); an heir come of age (birth years are the same in every world, so it is a date); what waits for pay, laws, divided towns, torn

@@ -28,11 +28,11 @@ from . import populated
 
 
 class Passed(NamedTuple):
-    """One trouble that passed its line: `over` is the kind it is over, `heard` the season the holder of its place heard of it (`None`: nobody holds it, or they have not), `at_once` that it was
-    by the season's close."""
+    """One trouble that passed its line: `over` is the kind it is over; `held`, that somebody holds its place; `at_once`, that they had heard of it when the season
+    closed, and `heard`, by the last season."""
     kind: str
     place: Optional[str]
-    level: Optional[str]
+    level: str
     sides: tuple
     season: int
     over: Optional[str]
@@ -46,18 +46,23 @@ def _holder(w, place: Optional[str]):
     return w.persons.get(held.subject) if held is not None else None
 
 
+def level_of(w, kind: str, place: Optional[str]) -> str:
+    """The kind of land a kind counted over lands stands in; blank for every other."""
+    return w.rungs[place].kind if "of" in TROUBLE_KINDS[kind].line and place in w.rungs else ""
+
+
 def read(w, now: int, stood: set) -> tuple:
-    """`(the troubles that passed their line in the season `now`, the keys of those standing past it, how many of each kind stand)`; `stood` is last season's keys."""
+    """`(every trouble, those that passed their line in the season `now`, the keys of those standing past it, how many stand of each kind at each level)`; `stood` is last season's keys."""
     rows = world_q.every_trouble(w, now)
     past = [t for t in rows if world_q.past_line(t, now)]
     key = lambda t: t[:3]
     standing = {key(t) for t in past if t.closed_season is None}
     new = [t for t in past if world_q.line_season(t) == now and key(t) not in stood]
-    return rows, list(dict.fromkeys(new)), standing, Counter(k for k, *_ in standing)
+    return rows, list(dict.fromkeys(new)), standing, Counter((k, level_of(w, k, place)) for k, place, _ in standing)
 
 
 def run(seed: int, seasons: int) -> dict:
-    """One world: `{passed: [Passed], open: {kind: most at once}}`."""
+    """One world: `{passed: [Passed], open: {(kind, level): most at once}}`."""
     w, found, stood, most = build_realm(seed), [], set(), Counter()
 
     def after(w) -> None:
@@ -65,15 +70,18 @@ def run(seed: int, seasons: int) -> dict:
         now = w.tick - 1
         rows, new, stood, count = read(w, now, stood)
         most.update({k: n - most[k] for k, n in count.items() if n > most[k]})
+        knows: dict = {}
         for t in new:
             over, lord = world_q.trouble_over(w, t, rows), _holder(w, t.place)
-            heard = lord is not None and bool(world_q.troubles_known(w, lord, [t]))
-            found.append((t, over.kind if over is not None else None, lord.id if lord is not None else None, heard, now))
+            if lord is not None and lord.id not in knows:
+                knows[lord.id] = {x[:2] + (x.opened,) for x, _ in world_q.troubles_known(w, lord, rows, now)}
+            heard = lord is not None and t[:2] + (t.opened,) in knows[lord.id]
+            found.append((t, over.kind if over is not None else None, lord.id if lord is not None else None, heard, now, level_of(w, t.kind, t.place), rows))
     populated.run(seasons, seed, w=w, on_season=after)
     out = []
-    for t, over, lord, heard, now in found:
-        late = heard or (lord in w.persons and bool(world_q.troubles_known(w, w.persons[lord], [t])))
-        out.append(Passed(t.kind, t.place, w.rungs[t.place].kind if t.place in w.rungs else None, t.sides, now, over, lord is not None, heard, late))
+    for t, over, lord, heard, now, level, rows in found:
+        late = heard or (lord in w.persons and any(x[:2] == t[:2] for x, _ in world_q.troubles_known(w, w.persons[lord], [r for r in rows if r == t or "of" in TROUBLE_KINDS[t.kind].line or t.kind == world_q.FAILING_PLACE], now)))
+        out.append(Passed(t.kind, t.place, level, t.sides, now, over, lord is not None, heard, late))
     return {"passed": out, "open": most}
 
 
@@ -88,9 +96,9 @@ def report(worlds: dict, seasons: int) -> str:
     rows: dict = defaultdict(list)
     for seed, got in worlds.items():
         for p in got["passed"]:
-            rows[(p.kind, p.level if "of" in TROUBLE_KINDS[p.kind].line else "")].append((seed, p))
+            rows[(p.kind, p.level)].append((seed, p))
     for kind, row in TROUBLE_KINDS.items():
-        levels = sorted(lv or "" for k, lv in rows if k == kind) or [""]
+        levels = sorted(lv for k, lv in rows if k == kind) or [""]
         for level in levels:
             got = rows.get((kind, level), [])
             seen = defaultdict(set)
@@ -100,7 +108,7 @@ def report(worlds: dict, seasons: int) -> str:
             held = [p for _, p in got if p.held]
             by, a_world = Counter(p.season for _, p in got), Counter(s for s, _ in got)
             out.append(f"{row.deck:<13} {kind:<18} {level:<11} " + "".join(f"{by[n] or '.':>3}" for n in range(seasons)) + " " + f"{' '.join(str(a_world[s]) for s in worlds):<14} "
-                       + (f"{same:>6} {max(g['open'][kind] for g in worlds.values()):>4} {sum(p.over is None for _, p in got):>4} "
+                       + (f"{same:>6} {max(g['open'][(kind, level)] for g in worlds.values()):>4} {sum(p.over is None for _, p in got):>4} "
                           f"{f'{sum(p.at_once for p in held)}, {sum(p.heard for p in held)} of {len(held)}':>13}" if got else "never")
                        + ("   A DATE" if got and same == len(got) else ""))
     over = Counter((p.kind, p.over) for g in worlds.values() for p in g["passed"] if p.over is not None)

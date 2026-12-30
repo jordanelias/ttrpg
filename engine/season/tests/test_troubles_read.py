@@ -46,6 +46,12 @@ def test_an_occupied_town_that_starves_names_who_keeps_the_food_from_it(monkeypa
     assert W.trouble_over(w, hunger, rows) is None or W.trouble_over(w, hunger, rows).kind == "occupation"
     assert W.past_line(hunger, began) and not W.past_line(kept, began) and W.past_line(kept, began + 1), "a hunger is told at once, and who keeps it up only once it has stood"
     assert w.content_hash() == before
+    (held,) = _of(rows, "occupation")
+    lord = next(p for p in w.persons.values() if not p.is_cohort and p.id != MARCHER)
+    lord.ledger[:] = [Claim("c_later", lord.id, MARCHER, "army.arrived", True, held.opened_season + 1, "told_by", 90, "own")]
+    assert W.troubles_known(w, lord, [held]) == [], "word of another march by the same commander was taken for this one"
+    lord.ledger.append(Claim("c_this", lord.id, FIELD, "army.arrived", True, held.opened_season + 1, "told_by", 90, "own"))
+    assert W.troubles_known(w, lord, [held]) == [(held, held.opened_season + 1)]
 
 
 def test_nobody_knows_of_a_hunger_before_they_have_heard(monkeypatch):
@@ -56,7 +62,7 @@ def test_nobody_knows_of_a_hunger_before_they_have_heard(monkeypatch):
         r.stores = {k: 0 for k in (r.stores or {})}
     _barrier(w, SeasonDriver(w))
     rows = [t for t in W.every_trouble(w) if t.kind == "hunger" and t.place == FIELD]
-    lord.ledger.clear()
+    lord.ledger[:] = [Claim("c_other", lord.id, "set_s_001", "shortfall:grain", 3, w.tick, "told_by", 90, "own")]
     assert rows and W.troubles_known(w, lord, rows) == []
     lord.ledger.append(Claim("c_word", lord.id, FIELD, "shortfall:grain", 3, w.tick, "told_by", 90, "own"))
     assert W.troubles_known(w, lord, rows) == [(rows[0], w.tick)]
