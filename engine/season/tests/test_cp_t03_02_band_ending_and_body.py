@@ -237,7 +237,7 @@ def test_an_answered_challenge_is_no_aggression_against_the_accepter(challenge_a
             continue
         ledger = w.persons[ROOM].ledger
         assert any(c.predicate == "accept.declared" for c in ledger), (i, "the bystander holds no accept.declared claim")
-        attributed = list(PQ.attributed_deeds(ledger, ACCEPTER))
+        attributed = [c for c in PQ.attributed_deeds(ledger, ACCEPTER) if c.predicate != "duel.fought"]      # v19 DUELS: that he fought is his, and judged by nobody
         assert not any(c.predicate == "accept.declared" for c in attributed), (i, "held against the accepter")
         if not attributed:       # no wound of his making is held against him: nothing is left to dispute
             assert not _dispute(w, ROOM, ACCEPTER), (i, "the bystander disputes the man who answered the challenge")

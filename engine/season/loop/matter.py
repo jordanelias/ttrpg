@@ -93,23 +93,29 @@ def _stock_report(w: "World", rid: str, update: dict, mode: str, stocked_before:
     stores_after = {**(w.rungs[rid].stores or {}), **update}
     if mode == "crossing" and world_q.requisitionable(w, rid, stores_after) == stocked_before.get(rid):
         return ()
-    kind = w.fixtures.get("default_store_kind")
-    units = stores_after.get(kind, 0)
-    # B12c.03 + B12c.34 (terminal critique F1): the spoilage write at the barrier's end attaches its own report, and WITNESS keeps ONE `stores:<kind>` Observation per (rung, kind) per call, which
-    # one by hash order; so a report on a write BEFORE the spoilage reads the level AFTER it (`spoiled` False projects it, the spoilage write's own report is already net and passes True), and
-    # either report that is kept is the level the rung ends the season with.
-    rate = 0 if spoiled else _spoilage().get(kind, 0)
-    last = not (rate and units)      # v19 SUPPLY: a store that spoils reports again, last; the need rides that report alone, after the towns under it are written
-    if rate and units:
-        units -= -(-units * rate // PER_MILLE)
-    need = (Observation(rid, f"{NEED_PREDICATE}:{kind}", _need(w, rid, kind)),) if last else ()
-    return (Observation(rid, f"stores:{kind}", units),) + need
+    # v19 TRADE: every kind people live on is reported (grain and salt), each with its need, and the default store's kind among them.
+    out: tuple = ()
+    kinds = sorted({w.fixtures.get("default_store_kind"), *w.fixtures.get("subsistence_weight")})
+    # v19 SUPPLY/TRADE: a store that spoils reports again, last; every need rides that report alone, after the towns under it are written
+    last = spoiled or not any(_spoilage().get(k, 0) and stores_after.get(k, 0) for k in kinds)
+    for kind in kinds:
+        units = stores_after.get(kind, 0)
+        # B12c.03 + B12c.34 (terminal critique F1): the spoilage write at the barrier's end attaches its own report, and WITNESS keeps ONE `stores:<kind>` Observation per (rung, kind) per call, which
+        # one by hash order; so a report on a write BEFORE the spoilage reads the level AFTER it (`spoiled` False projects it, the spoilage write's own report is already net and passes True), and
+        # either report that is kept is the level the rung ends the season with.
+        rate = 0 if spoiled else _spoilage().get(kind, 0)
+        if rate and units:
+            units -= -(-units * rate // PER_MILLE)
+        out += (Observation(rid, f"stores:{kind}", units),)
+        if last:
+            out += (Observation(rid, f"{NEED_PREDICATE}:{kind}", _need(w, rid, kind)),)
+    return out
 
 
 def _need(w: "World", rid: str, kind: str) -> int:
     """v19 SUPPLY: what one season asks of `rid`'s store of `kind`. A town's is its residents' subsistence (`demanded`). A store above towns is asked for what the towns under it cannot
     cover from their own (they eat from above) and for the ration of the armies abroad that eat from it (`away`)."""
-    if w.rungs[rid].kind == "settlement":
+    if w.rungs[rid].kind in world_q.SETTLING_KINDS:      # a hearth, a community and a town are asked for what their own people eat
         return world_q.demanded(w, rid).get(kind, 0)
     common = world_q.common_stores(w, world_q.home_of(w))
     need = sum(max(0, world_q.demanded(w, t).get(kind, 0) - sum((w.rungs[r].stores or {}).get(kind, 0) for r in (t, *common.get(t, ())))) for t in descendants(w, rid)
