@@ -5862,6 +5862,8 @@ rosters:
     # claim, which a lord refused a levy does not hold. [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `uncounted` term]
     # v19 TORN GROUND: two prompts, each at the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the rows and their terms]
     instructed:       {answered_by: [tell, conceal]}
+    ruin:             {answered_by: [examine, tell]}
+    ruin_preached:    {answered_by: [utter]}      # named to one who holds a Church office
     dearth:           {answered_by: [transfer, petition]}
     dearth_away:      {answered_by: [exchange]}
     dearth_leave:     {answered_by: [migrate], cohorts_only: true}    # `questions_for` names it to no cohort: the common people do not move before they are hungry (Jordan, 2026-12-24)

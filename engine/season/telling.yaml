@@ -457,6 +457,8 @@ occasions:
   petition_held: "a petition lay before them"
   petition_refused: "their petition had not been met"
   errand: "a place in their charge was in want"
+  ruin: "they had just learned of the ruin"
+  ruin_preached: "they had just learned of the ruin, and preached on it"
   instructed: "they held an instruction not yet acted on"
   dearth: "the harvest had failed at home"
   dearth_away: "the harvest at home had failed, and there was grain elsewhere"

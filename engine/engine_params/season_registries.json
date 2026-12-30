@@ -9993,6 +9993,17 @@
               "conceal"
             ]
           },
+          "ruin": {
+            "answered_by": [
+              "examine",
+              "tell"
+            ]
+          },
+          "ruin_preached": {
+            "answered_by": [
+              "utter"
+            ]
+          },
           "dearth": {
             "answered_by": [
               "transfer",

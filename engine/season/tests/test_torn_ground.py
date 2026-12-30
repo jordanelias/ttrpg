@@ -97,3 +97,24 @@ def test_a_failed_harvest_offers_a_petition_about_the_town(monkeypatch):
             w.rungs[r].stores = {}
     p = next(p for p in w.persons.values() if not p.is_cohort and W.settlement_at(w, W.lives_in(p)) == town and W.governors_named(w, p))
     assert ("petition", town) in _offered(w, p, monkeypatch)
+
+
+def test_the_season_one_who_knows_the_place_first_learns_of_the_ruin_they_are_offered_looking_at_it_and_telling(monkeypatch):
+    """game-state. Once: a season later the same knowledge asks nothing."""
+    w = build_realm(0)
+    near = W.broken_near(w)[0]
+    sid = next(s for s in sorted(near) if W.settlement_at(w, w.sites[s].rung))
+    p = next(p for p in w.persons.values() if not p.is_cohort and p.ledger)
+    for t in w.tenures:
+        if t.subject == p.id and t.kind == "contain" and t.live:
+            t.object = w.sites[sid].rung
+    p.ledger[:] = [c for c in p.ledger if c.subject not in near]
+    p.ledger.append(replace(p.ledger[0], id="c_ruin", subject=sid, predicate="exists:Site", value=True, when=w.tick))
+    w.discard_caches()
+    assert W.ruin_learned(w, p) == (sid,)
+    head = W.questions_for(w, p)[0]
+    assert head.id == f"q:ruin:{sid}" and (sid, "ruin") in head.occasions
+    offered = _offered(w, p, monkeypatch)
+    assert ("examine", sid) in offered
+    w.tick += 1
+    assert W.ruin_learned(w, p) == ()

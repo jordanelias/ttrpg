@@ -34,7 +34,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.rosters import AMENDS_KEY, JOURNEY_VERBS
+from ..data.rosters import AMENDS_KEY, JOURNEY_VERBS, church_faction
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
@@ -10795,6 +10795,29 @@ def broken_near(w: "World") -> tuple:
     return near, where, by_terr
 
 
+def ruin_learned(w: World, p: Person) -> tuple:
+    """v19 TORN GROUND: `(site,)`, THE RUIN ON `p`'S MIND THE SEASON THEY FIRST LEARN OF IT, else `()`. One who knows the place at first hand: they live, hold a post or have stood in a territory the strain
+    has touched (`broken_near`), and their oldest claim of a strained site is this season's. The site is the one they stand at, where they have a claim of it (`examine` asks presence). A crowd is not asked."""
+    if p.is_cohort or not w.fixtures.get("lattice_coupling"):
+        return ()
+    near = broken_near(w)[0]
+    known = [c for c in p.ledger if c.subject in near]
+    if not known or min(c.when for c in known) != w.tick:
+        return ()
+    touched = {enclosing_province(w, w.sites[sid].rung) for sid in near}
+    first_hand = (lives_in(p), *(t.seat_rung for t in p.tenures if t.live), *(t.object for t in edges_of(w, "contain", p.id)))
+    if not any(enclosing_province(w, r) in touched for r in first_hand if r is not None):
+        return ()
+    at = place_of(w, p.id)
+    return (min((w.sites[c.subject].rung != at, c.subject) for c in known)[1],)
+
+
+def holds_church_post(w: World, p: Person) -> bool:
+    """Does `p` hold an office of the Church (`rosters.church_faction`)?"""
+    church = church_faction()
+    return any(t.kind == "hold" and t.live and t.object in w.offices and w.offices[t.object].faction == church for t in p.tenures)
+
+
 def instructions_held(w: World, p: Person) -> tuple:
     """v19 TORN GROUND: THE SEALED INSTRUCTIONS `p` HOLDS AND HAS NOT ACTED ON, sorted: a paper on his own live `hold` whose terms are a `paper_to` card's (`loop/matter.py::_card_paper_to`),
     that no act of his has named. [ASSUMPTION; Jordan to correct: any act naming the paper answers it]"""
@@ -11203,7 +11226,7 @@ OCCASION_TERMS = (
     "breach", "due", "errand_at", "case_at", "mend_at",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     *(name for name, _read in _PRIVATE_CARDS),      # v19 PRIVATE CARDS (`private_card`)
     "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
-    "instructed", "dearth", "dearth_away", "dearth_leave")     # v19 TORN GROUND: `instructions_held`, `failed_towns` and the ways out
+    "instructed", "dearth", "dearth_away", "dearth_leave", "ruin", "ruin_preached")     # v19 TORN GROUND: `instructions_held`, `failed_towns` and the ways out
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
@@ -11830,6 +11853,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         if own := [c for c in p.ledger if c.subject == rid and content_said(c) is not None]:
             out.append(Question(f"q:paper:{rid}", "claim_landed", (rid,), _reader_at(w, own).belief_among().id, mandatory=max(c.when for c in own) == w.tick))
 
+    # v19 TORN GROUND: THE RUIN IS ON THEIR MIND ONCE, when they first learn of it (`ruin_learned`): one question about it that comes first, so it can be examined or told of. [ASSUMPTION; Jordan to correct]
+    for sid in (ruin := ruin_learned(w, p)):
+        out.append(Question(f"q:ruin:{sid}", "claim_landed", (sid,), [c.id for c in p.ledger if c.subject == sid][-1], mandatory=True))
+
     # v9 IN-57: the order is `attention_key`'s tiered read of the person's own state; the
     # `(source, q.id)` key is its final tiebreak (hole_register H-54).
     # B10.71 (A-47): a MANDATORY question sorts ahead of every other, `attention_key` ordering within each side; with none
@@ -12011,6 +12038,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("taker", tuple(dict.fromkeys((*takers_heard(w, p), *bereaved_by(w, p))))),     # AFTERMATH (v19): a town of theirs heard taken or entered; who took it, or killed one dear, hated or bound to them
              # APPENDED LAST: THE BESIEGED TOWNS HE MAY THINK OF SURRENDERING (`towns_to_yield`), as `Rung` -- the occasion `siege`, which `surrender` alone answers (`narrows: true`).
              ("siege", towns_to_yield(w, p)),
+             ("ruin", ruin), ("ruin_preached", ruin if ruin and holds_church_post(w, p) else ()),
              # v19 MOTION: A CARRIED MOTION HE MAY ACT ON (`motions_to_act_on`), as `Person` and `Office` -- the occasion `carried`, which `revoke` answers.
              ("carried", motions_to_act_on(w, p, told)),
              # v19 TORN GROUND, APPENDED LAST: the towns of his whose harvest failed, and the ways out of them.
