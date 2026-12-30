@@ -222,9 +222,9 @@ def contact_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_
 
 
 def _side_rolls(atk, unit_atk, a_cells, a_links, a_widths, a_share, fight_a, a_mods, dfd, unit_d, d_cells, d_share, d_mods,
-                d_weights_red, exposure_base, levels_d, bout, t, store):
+                d_weights_red, exposure_base, levels_d, bout, t, store, unnerved=()):
     """Every cell of the striking body in this contact rolls for itself (ED-MB-0167) against the cells IT touches: their own facing
-    (`d_mods`, the octagon arc) sets the exposure, their own files' fatigue the round. A broken cell strikes nobody. The felled are
+    (`d_mods`, the octagon arc) sets the exposure, their own files' fatigue the round. A broken cell strikes nobody, nor one `unnerved` by a charge before it struck. The felled are
     written on the touched cells (`store`, `_accum_cell_damage`), and the total returned."""
     behind = ranks_behind(atk, a_share or a_cells) if fight_a and SUPPORT_STACK_ENABLED else {}
     broken = getattr(atk, 'cell_broken', None)
@@ -235,7 +235,7 @@ def _side_rolls(atk, unit_atk, a_cells, a_links, a_widths, a_share, fight_a, a_m
     points = _subunit_braced(atk, t) and pole_in_hand(atk.troop_type, atk.in_hand)   # a line set to receive horse
     total, apos, dpos = 0.0, atk.cell_positions(), dfd.cell_positions()
     for c in sorted(set(a_cells)):
-        if troops.get(c, 0.0) <= 0 or (broken is not None and broken(c)):
+        if troops.get(c, 0.0) <= 0 or c in unnerved or (broken is not None and broken(c)):
             continue
         # a man strikes only the enemy he looks at; one who has come up beside him strikes first, until he has turned
         targets = [d for d in a_links.get(c, ()) if dfd.cell_troops.get(d, 0.0) > 0 and looks_at(apos[c], dpos[d], atk.get_cell_facing(*c))]
@@ -266,7 +266,7 @@ def _morale_level(unit, atom):
 
 
 def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_mod, a_fixed_other, b_fixed_other, eng_counts,
-                       _atom_sides, _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t=None, first_tick=None):
+                       _atom_sides, _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t=None, first_tick=None, unnerved=None):
     """One contact pair's melee resolution, by the contact draw (B19.12, MBA-04 step 2): each side's casualties are the other side's
     measured felling chance over its exposure and support, drawn once on its own key, and land on the receiving side's contact cells.
     Returns `(cas_a, cas_b, shocked_a, shocked_b)`: the casualties to A and to B (the caller accumulates them) and the two
@@ -399,10 +399,10 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
     # [ED-MB-0167] Each cell in contact rolls for itself; no one draw decides a pair. `cas_a` is what B's cells felled of A's.
     cas_a = _side_rolls(atom_b, unit_b, p["b_cells"], p.get("b_links"), p.get("b_widths"), b_share, fight_b, _b_cm, atom_a, unit_a,
                         p["a_cells"], a_share, _a_cm, _red, base_a, on_a, bout, t,
-                        cell_dmg_a if MB_CELL_DAMAGE else None)
+                        cell_dmg_a if MB_CELL_DAMAGE else None, (unnerved or {}).get(id(atom_b), ()))
     cas_b = _side_rolls(atom_a, unit_a, p["a_cells"], p.get("a_links"), p.get("a_widths"), a_share, fight_a, _a_cm, atom_b, unit_b,
                         p["b_cells"], b_share, _b_cm, _red, base_b, on_b, bout, t,
-                        cell_dmg_b if MB_CELL_DAMAGE else None)
+                        cell_dmg_b if MB_CELL_DAMAGE else None, (unnerved or {}).get(id(atom_a), ()))
     trace_event('melee', exp_a=round(exp_a, 4), exp_b=round(exp_b, 4),
                 cas_a=round(cas_a, 2), cas_b=round(cas_b, 2), arc_a=round(arc_a, 4), arc_b=round(arc_b, 4),
                 side_a=bool(set(_atom_sides.get(id(atom_a), ())) - {'F'}), side_b=bool(set(_atom_sides.get(id(atom_b), ())) - {'F'}))   # struck on a side or behind, by place: the field's report (`flanked`)

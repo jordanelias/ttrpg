@@ -583,7 +583,10 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                 if not atom.routed and (atom.eff_morale <= 0 or atom.unit_gone()):
                     atom.routed = True
             _note_breaks('A' if u is unit_a else 'B', u)       # B17.03: named BEFORE `derive_rout` sweeps the rest
-            u.derive_rout()   # single-subunit: fires iff old `u.morale<=0` did (byte-exact)
+            # An army whose line has given way fights on until word of it runs down the line, at the phase's end, where both armies are judged together
+            # (`phase_boundary`; the bout's last tick is one); an army with nobody left standing is beaten at once.
+            if t == max_ticks or not any(a.present and not a.routed for a in u.units):
+                u.derive_rout()
             _note_breaks('A' if u is unit_a else 'B', u)
         # v15: phase boundary — morale_check_phase, rout_resolution
         # are now populated (G-1 + G-2). rally/reform/threadwork remain empty.

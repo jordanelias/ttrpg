@@ -46,7 +46,7 @@ _MORALE_CEIL = 7  # [JUSTIFIED: Morale's canon ceiling, mass_battle_v30.md:230-2
 #: nothing written. It is the flat value (`morale=5`) every unit started at before d.1: the control arm.
 #: ⚠ Not the shipped world: with `loyalty_toward_creed` True, `boot/realm.py` seeds each member's loyalty row
 #: on the creed id `_side_stance` reads as morale (`H-256`; `_morale_start`).
-_MORALE_START_BASE = 5  # [canonical: inherited default — the pre-port adapter's flat morale-start, carried by _faction_to_unit until d.1 and by _weighted_unit since; see GAP above]
+_MORALE_START_BASE = _config.MORALE_START_BASE
 
 
 def _round_half_up(x):
