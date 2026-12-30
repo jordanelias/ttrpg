@@ -711,7 +711,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     hearers = telling_hearers(p.ledger, p.id, fx)
                 if people is None:
                     people = known_persons(p.ledger, p.id)
-                if subject in people and subject not in hearers:
+                if subject in people and subject not in hearers and not (q is not None and q.flock and subject in q.flock[1]):
                     # OFFER/1: SAVE ONE HE LOOKED FOR BEFORE HE TRAVELLED AND HAS NEVER SEEN. The refusal taught him that they exist, so they would count as known and unseen and never be sought
                     # again; he may try once where he now is (a finding still fresh is `gone`, above).
                     if sought is None:
@@ -839,6 +839,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 if not to_of and subject not in plain:
                     continue
                 fanned = tuple(dict.fromkeys(tuple(fanned or ()) + to_of)) if subject in plain else to_of
+            if fanned is not None and q.flock and subject == q.flock[0] and _hears_by_presence(row):      # v19 HOLY PLACES: at his pulpit, the town's crowds are whom he speaks to
+                fanned = tuple(dict.fromkeys((*fanned, *q.flock[1])))
             bagged = [(st, ops) for st in (duty_seats or (None,))
                       for ops in operand_bags(p, row, q, subject, fx, seat=st, people=fanned,
                                               records=records, tick=tick)]

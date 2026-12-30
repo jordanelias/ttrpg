@@ -35,7 +35,7 @@ from ..data.matrix import Step
 from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import AMENDS_KEY, BESIEGED_KINDS, BEYOND_BORDER, JOURNEY_VERBS
-from ..data.rosters import PARISH, church_creed, old_faith   # v19 HOLY PLACES, PARISH
+from ..data.rosters import PARISH, church_creed, church_faction, old_faith   # v19 HOLY PLACES, PARISH
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
@@ -9807,7 +9807,8 @@ def wounded_with(w: World, p: Person) -> tuple:
     as `Wounded` (B12c.06; `data/verbs.py::WOUNDED_CLASS`, no collection), the class `tend` alone declares, so no other `Person`-classed row forms on a man because he is
     hurt (it was `Person` before, and each of them formed on him). Resolver-side and read-only. `()` for a whole man who
     holds no belief of a wounded body beside him."""
-    out = [p.id] if p.body < p.body_ceiling else []
+    out = [p.id] if p.body < p.body_ceiling and not is_townspeople(w, p.id) else []      # v19 HOLY PLACES: a town's crowd does not tend itself (`flock` below)
+    out += [c for c in flock(w, p.id) if w.persons[c].body < w.persons[c].body_ceiling]     # v19 HOLY PLACES: the town's sick, to the man who may tend them
     newest: dict = {}
     for i, c in enumerate(p.ledger):
         if c.predicate != BODY_STEM or c.subject == p.id or not isinstance(c.value, (int, float)):
@@ -11303,6 +11304,7 @@ OCCASION_TERMS = (
     "carried", "ripe",
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
     "estate", "uprooted", "fallen", "taker",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
+    "pulpit",      # v19 HOLY PLACES: the Church's creed, for its man where he has a town to speak to
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "muster",      # v19 ARMIES: the army a commander at war holds under strength (`armies_to_muster`)
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
@@ -12251,6 +12253,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     hearings = hearings_before(w, p, parties_before(w, p, sittings))
     held_terms.append(("party", tuple((m, PARTY_CLASS) for m in dict.fromkeys(m for m, _seat, _paper in hearings))))
     held_terms.append(("restrained", tuple((x, RESTRAINED_CLASS) for x in restrained_on_seats(w, p))))
+    crowds = flock(w, p.id)      # v19 HOLY PLACES: a church's man where a church stands may speak to the town on the Church's creed
+    held_terms.append(("pulpit", ((church_faction(), "Proposition"),) if crowds else ()))
     held_terms.append(("accused", tuple((m, DOCKETED_CLASS) for m in accused_before(w, p))))        # S-R04.c3.02: the accused a live docket item names before his bench, as `Docketed`; `warrant` forms only on them
     if out or added or any(pcs for _, pcs in held_terms):
         held_terms.append(("enemy", tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))))
@@ -12336,6 +12340,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # v19 MOTION: AND WHO IS ALREADY IN HIS PLOT (`Question.backers`; he asked them, so he knows), so the same invitation is not made again to one of them.
     if out and (plot := plot_held(w, p)) is not None:
         out[:1] = [replace(out[0], backers=tuple(plot_members(w, plot.id)))]
+    crowds = flock(w, p.id)      # v19 HOLY PLACES: and whom he may address at his pulpit
+    if crowds and out:
+        out[:1] = [replace(out[0], flock=(church_faction(), crowds))]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
     if out and owed:
         out[:1] = [replace(out[0], owed=owed)]

@@ -10077,6 +10077,12 @@
             ],
             "steps": 6
           },
+          "pulpit": {
+            "answered_by": [
+              "argue"
+            ],
+            "steps": 6
+          },
           "suit": {
             "answered_by": [
               "speak"

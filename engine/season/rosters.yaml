@@ -5880,6 +5880,8 @@ rosters:
     matter:      {answered_by: [convene], steps: 6, narrows: true}      # v19 COURT (D2): a court is called only where something waits, so `convene` FORMS only on such a tier
     # `party` (v18 JUSTICE/1): a man before his bench at a sitting (`world_q.parties_before`); `determine` answers it, at `field`'s worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     party:       {answered_by: [determine], steps: 6}
+    # v19 HOLY PLACES: a church's man with a town to speak to (`world_q.flock`); `argue` answers it, at the field's worth. [ASSUMPTION; Jordan to correct]
+    pulpit:      {answered_by: [argue], steps: 6}
     # v19 COURT (D2): a matter he brought, or that is about him, at a court of this stretch (`world_q.suits_before`); `speak` answers it, at the judge's worth. [ASSUMPTION; Jordan to correct; revert: delete the row and the `suit` term]
     suit:        {answered_by: [speak], steps: 6}
     # `siege`: a besieged town a seat of his may give up, after a season with no help, hungry (`world_q.towns_to_yield`); `surrender` FORMS only on these.
