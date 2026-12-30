@@ -33,6 +33,7 @@ from ..epistemic import CHANNEL_PREDICATES, observers_for
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.cast import faction_leader
 from ..boot.realm import build_realm
+from ..boot.realm import parish_rows
 from ..loop import predicates as _preds
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
@@ -2142,6 +2143,7 @@ def test_13d_iii_a_cap_keeps_exactly_the_seats_whose_holders_it_kept():
     w = build_realm(seed=0, cap=cap)
     kept = {r["id"] for r in OFFICES_SEATS if r["holder"] is None or f"p_{r['holder'].lower().replace('-', '_')}" in w.persons}   # SEA-3: an empty seat is built whatever the cap
     assert 0 < len(kept) < len(OFFICES_SEATS) == 49, len(kept)
+    kept |= {r["id"] for r in parish_rows(w)}     # FIXTURE EDIT, NAMED (v19 PARISH): a priest's post is built empty, one per territory with a church, whatever the cap
     assert set(w._office_census["authored"]) == kept, sorted(set(w._office_census["authored"]) ^ kept)
     assert row["id"] in w._office_census["authored"]
     assert f"p_{obligee.lower().replace('-', '_')}" not in w.persons
@@ -2218,7 +2220,7 @@ def test_13d_iii_every_seat_the_realm_builds_has_a_rung(_realm13):
     w = _realm13
     cen = w._office_census
     assert cen["unauthored"] == [], cen["unauthored"]
-    assert len(w.offices) == cen["seated"] + 3 and w.offices, (len(w.offices), cen["seated"])   # SEA-3: three seats are built empty, so nobody is seated in them
+    assert len(w.offices) == cen["seated"] + 3 + len(parish_rows(w)) and w.offices, (len(w.offices), cen["seated"])   # SEA-3: three seats are built empty; v19 PARISH: and the priest posts
     anchored = 0
     for oid, off in w.offices.items():
         if oid in cen["unauthored"]:
@@ -2239,10 +2241,10 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
     w = _realm13
     from ..data.rosters import FOREIGN_SEATS
     foreign_ids = {r["id"] for r in FOREIGN_SEATS}
-    rows = {r["id"]: r for r in (*_seat_rows(), *FOREIGN_SEATS)}
+    rows = {r["id"]: r for r in (*_seat_rows(), *FOREIGN_SEATS, *parish_rows(w))}      # v19 PARISH: a priest's post has its row too
     minted = w._office_census["minted"]
     # ED-IN-0310: the Altonian seats (`offices.yaml: foreign_seats`) are minted from their rows too; the six realm rows are unchanged.
-    assert set(minted) - foreign_ids == {"off_duke_valorsmark", "off_lord_steward", "off_cardinal_fortitude",
+    assert set(minted) - foreign_ids - {r["id"] for r in parish_rows(w)} == {"off_duke_valorsmark", "off_lord_steward", "off_cardinal_fortitude",
                                           "off_cardinal_temperance", "off_senior_inquisitor",
                                           "off_restoration_leader",
                                           "off_knight_of_the_peace", "off_investigator", "off_riskbreaker_commander"} | {f"off_lord_terr_T{n}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 17)}, minted   # SEA-3: built empty
@@ -2258,7 +2260,7 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
         assert [t.subject for t in holds] == ([] if row["holder"] is None else [f"p_{row['holder'].lower().replace('-', '_')}"]), rid   # SEA-3: an empty seat has no hold
         assert all(h.granted_acts == tuple(off.remit_acts) for h in holds), rid
         checked += 1
-    assert checked == 25     # v19 OFFICIALS: + the 14 lord seats; 6 -> 8 at ED-IN-0310 (the two Altonian rows); 8 -> 11 at SEA-3 (the three empty Order seats)
+    assert checked == 25 + len(parish_rows(w))     # v19 PARISH: + the priest posts, built empty. v19 OFFICIALS: + the 14 lord seats; 6 -> 8 at ED-IN-0310 (the two Altonian rows); 8 -> 11 at SEA-3 (the three empty Order seats)
 
 
 def test_13d_iii_an_authored_obligee_serves_the_seat_with_no_term(_realm13):
@@ -2402,13 +2404,14 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     from ..boot.realm import venues                       # plus the non-Church `site:` rows of the settlements' own venue blocks
     rowed = Counter(b["site"]["kind"] for block in venues().get("settlements", {}).values() for b in block.get("buildings", [])
                     if "site" in b and b["site"]["kind"] not in ("worship", "school", "templar_quarters"))
-    assert others == Counter({k: len(settlements) for k in producing}) + rowed, others
+    shrines = Counter(shrine=sum(s.kind == "shrine" for s in w.sites.values()))    # v19 HOLY PLACES: placed by the crowds' creed (`seat_shrines`), not the endowment
+    assert shrines["shrine"] and others == Counter({k: len(settlements) for k in producing}) + rowed + shrines, others
     assert all(w.sites[f"s_{_slug(sid)}_{k}"].rung == f"set_{_slug(sid)}" for sid in geography()["settlements"] if f"set_{_slug(sid)}" not in ruins for k in producing), "a place's ground is not its own"
     garrisons = [s for s in w.sites.values() if s.kind == "garrison"]
     assert len(garrisons) == len(settlements), (
         f"{len(garrisons)} garrison Sites for {len(settlements)} settlements -- not one each")
     assert len(w.sites) == (len(settlements) * len(producing) + len(_hearths(w))
-                             + len(settlements) + sum(rowed.values())
+                             + len(settlements) + sum(rowed.values()) + shrines["shrine"]
                              + sum(1 for x in w.sites.values() if x.kind in ("worship", "school", "templar_quarters"))), len(w.sites)
     assert not [s.id for s in w.sites.values() if s.id in w.rungs], "a Site id shadows a rung id"
 

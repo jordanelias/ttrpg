@@ -5512,12 +5512,14 @@ def test_the_generic_remit_seats_every_office_and_unblocks_the_nine():
     # testing default (every shipped seat has a row). A row naming nothing leaves its seat with an empty remit, lawfully.
     assert len(offices) >= 19, f"the realm seats {len(offices)} offices; the fixture has moved"
     from ..data.rosters import SEAT_ROW_BY_ID
+    from ..boot.realm import parish_rows      # FIXTURE EDIT, NAMED (v19 PARISH): a priest's post's row is `offices.yaml: parish`, one per territory with a church
+    rows = {**SEAT_ROW_BY_ID, **{r["id"]: r for r in parish_rows(w)}}
     assert w._office_census["unauthored"] == [], w._office_census["unauthored"]
     checked = 0
     for oid in w._office_census["authored"].values():
         off = w.offices[oid]
-        assert set(off.remit_acts) == set(SEAT_ROW_BY_ID[off.id]["remit_acts"]), (
-            f"{off.id}: grant {sorted(off.remit_acts)} is not its row's {SEAT_ROW_BY_ID[off.id]['remit_acts']}")
+        assert set(off.remit_acts) == set(rows[off.id]["remit_acts"]), (
+            f"{off.id}: grant {sorted(off.remit_acts)} is not its row's {rows[off.id]['remit_acts']}")
         checked += 1
     assert checked == len(offices), (checked, len(offices))
 
@@ -7599,6 +7601,9 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     from ..data.verbs import OWN_STANCE_DECLINES
     WALK_LEDGER: frozenset = frozenset(CONCLUDING_VERBS) | OWN_STANCE_DECLINES | frozenset(v for v, r in VERB_TABLE.items() if r.referent_class == VANTAGE_CLASS)
     # S-R04.c3.02 ADDED `warrant` BESIDE THEM: it forms only on a `Docketed` referent (`world_q.accused_before`, which `q` carries none of) and its one `remit:` alternative is `issue`, which `p_low` holds no office to.
+    # v19 HOLY PLACES: a row formed only on a shrine on ground its holder has (`Shrine`), which `q` does not stamp and `p_low` holds none of. Read off the column, never a verb name.
+    from ..data.verbs import SHRINE_CLASS
+    WALK_LEDGER |= frozenset(v for v, r in VERB_TABLE.items() if r.referent_class == SHRINE_CLASS)
     WALK_EXCLUDES: frozenset = (frozenset({"march", "raze", "capture", "declare", "retain", "conspire", "seize_place", "warrant", "marshal", "surrender"}) | WALK_REMIT | WALK_NAMED | WALK_WARRANT
                                 | WALK_HELD | WALK_LEDGER)
     cands = [c for c in decision.opening_set(p, v, q, w.fixtures)
@@ -9216,7 +9221,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # 64 -> 65, `lie` (v11 CR-27, re-recorded at the B10-13 pin commit, P15), contested (`a standing`, `tell`'s prize; the contested
     # set above moves with it), a re-record.
     # FIXTURE EDIT, NAMED (v19 MATERIALS): `craft` is deleted, 75 -> 74.
-    assert len(VERB_TABLE) == 75, len(VERB_TABLE)    # v19 MOTION: `motion`, 74 -> 75. S-R04.c3.02: `warrant`, B23.04: `seize_place`, B38.84: `riot`, 72 -> 75. B25.19: 71 -> 72 (the `tie / knot` row splits into `tie`, contested, and `knot`, declined; the contested set above gains `tie`). B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
+    assert len(VERB_TABLE) == 77, len(VERB_TABLE)    # v19 HOLY PLACES: `shut`, `pull_down`, 75 -> 77. v19 MOTION: `motion`, 74 -> 75. S-R04.c3.02: `warrant`, B23.04: `seize_place`, B38.84: `riot`, 72 -> 75. B25.19: 71 -> 72 (the `tie / knot` row splits into `tie`, contested, and `knot`, declined; the contested set above gains `tie`). B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
     # AND THE SIX ARE SIX, not a row that says six. This is the half of the pin that the old
     # count could not express: a table carrying the placeholder passed `== 32` while no act in it
     # could be formed, and `runs/CASELOG_NPC.md:64` reported the same case as a blocked one.
@@ -9419,7 +9424,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
         assert v not in contested and v not in drawn, f"the bookkeeping row {v!r} is graded"
         checked += 1
     # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs). `pardon` rejoined it undrawn (v17 L6 (ED-FA-0080)).
-    assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "motion", "open_case", "pardon", "petition"}, sorted(BOOKKEEPING_VERBS)
+    assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "motion", "open_case", "pardon", "petition", "pull_down", "shut"}, sorted(BOOKKEEPING_VERBS)
     # Planted: a writing row in no class is refused at load (the loader's class refusal, 18-A gate 6).
     unclassed = next(v for v in BOOKKEEPING_VERBS if VERB_TABLE[v].writes)
     msg = _load(BOOKKEEPING_VERBS={v: r for v, r in BOOKKEEPING_VERBS.items() if v != unclassed})
