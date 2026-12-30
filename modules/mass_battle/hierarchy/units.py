@@ -1539,6 +1539,19 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 return True
         return False
 
+    def _marches_in_line(self):
+        """Whether it is foot who go forward with the line: standing, and with no order of its own to hold, press, give way or go round."""
+        return (self.present and not self.routed and not self.disordered and not is_mounted(self.troop_type) and self.eff_stance == 'balanced' and not self.yield_active
+                and self._route_idx >= len(self.route) and not {'envelop', 'sweep', 'kite'} & set(self.instructions))
+
+    def _step_kept(self):
+        """What the men carry leaves of a step (1.0 for men strong enough for all of it). Foot who go forward with the line keep the step of the most laden of it, so that a unit beside slower friends,
+        to guard their side or merely next to them, does not walk ahead and meet the enemy alone. [ASSUMPTION; Jordan to correct: the line is every such unit of the army, near or far]"""
+        own = carry_factors_of(self.troop_type, self.in_hand)[1]
+        if self._u() is None or not self._marches_in_line():
+            return own
+        return min([own, *(carry_factors_of(x.troop_type, x.in_hand)[1] for x in self._u().units if x._marches_in_line())])
+
     def _node_advance(self, discipline, target_centroid, enemy_cells=None, enemy_cells_float=None, face_to=None):
         """Node-path advance (step 2, increment a): the formation translates toward the target as a
         body (vector-halt at adjacency preserved); each cell is carried by that whole step and relaxes toward its
@@ -1596,7 +1609,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             vel *= MB_ENVELOP_SPEED_MULT
         if FIELD_MOVEMENT:
             # continuous field velocity (no grid floor); what the men carry shortens the whole step, pressing or not (`troops.yaml`: `strength`, `secondary`): exactly 1.0 for men strong enough for all of it
-            _sf = max(0.0, vel + stance_mod) * carry_factors_of(self.troop_type, self.in_hand)[1]
+            _sf = max(0.0, vel + stance_mod) * self._step_kept()
             # Keep a whole velocity as an int: a float 1.0 vs int 1 changes downstream int-typed
             # speed-differential / cell_last_speed / charge-momentum reads (and the recorded digest).
             # Only a genuinely FRACTIONAL velocity
