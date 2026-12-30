@@ -10313,7 +10313,7 @@ def _made_amends(w: World, pid: str, rec) -> bool:
     since = first.emitted_at if first is not None else w.tick
     by = max((st[0] for st in rec.stages if is_clock_stage(st)), default=w.tick)
     town = rec.subject_matter.get("at")
-    return any((t.until is None or t.until > since) and t.since <= by and settlement_at(w, t.object) == town for t in edges_of(w, "contain", pid))
+    return any((t.until is None or t.until > since) and t.since <= by and town in ancestry(w, t.object) for t in edges_of(w, "contain", pid))     # `at` may be ground in no town
 
 
 def towns_to_yield(w: World, p: Person) -> tuple:
