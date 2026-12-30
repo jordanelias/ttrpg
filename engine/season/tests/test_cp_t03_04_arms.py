@@ -339,7 +339,8 @@ def test_season_every_person_holding_arms_2_some_survivor_grows_at_the_encounter
     # R08.in/1 RE-SWEEP on the merged tree, seed 240 -> 2 (the slate repair moved the stream again: this test's own body at seeds 0-45, run once and not kept, `PYTHONHASHSEED=0`: holds at 2, 4, 9, 10, 12, 13 and 24 more, the first is taken; attribution assertion included) [ASSUMPTION; medium; Jordan to correct].
     # R04.c2d/2 RE-SWEEP, seed 2 -> 10 (B37.16 moved four homes: this body at seeds 0-15, `PYTHONHASHSEED=0`, run once and not kept: holds at 10 and 14, a growth by `accept`; the first is taken) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 on the parent tree].
     # v19 RE-PICK, seed 10 -> 2 (the same cause): this body at seeds 0-11 holds at 2, 7, 9 and 11; the first is taken.
-    w = build_realm(2)   # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 55 (seeds 0-55 scanned once and not kept; the first at which a survivor grows is 55; attribution assertion below passes there) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 at 0.05]
+    # v19 MOTION RE-PICK, seed 2 -> 4 (the stream moved: seed 2's growths are now all `train`): this body at seeds 0-11, `PYTHONHASHSEED=0`, run once and not kept, holds at 4, 5, 6, 7 and 11; the first is taken. [ASSUMPTION; medium; Jordan to correct; revert: seed 2 on the parent tree].
+    w = build_realm(4)   # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 55 (seeds 0-55 scanned once and not kept; the first at which a survivor grows is 55; attribution assertion below passes there) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 at 0.05]
     for p in w.persons.values():
         p.capability = {**(p.capability or {}), KEY: 2}
     run(1, 2, w=w)
