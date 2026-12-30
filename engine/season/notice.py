@@ -66,7 +66,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
 
     `trail`, where given, is filled `{(pid, e.id): (Observation, ...)}` with the reason trail (D-U1-06): the band, the level `notice_ob` names, the two level steps, the cover's quality,
     and every term the composer made the obstacle of -- WITNESS records it on the deposit's `observed`."""
-    if e.kind not in DEED_KINDS:
+    if e.kind not in DEED_KINDS or EP.arrived_paper(e):      # SITES: nobody draws to notice what is put in their own hands
         return None
     if ch == "reach" and EP.realm_news(e.kind):
         return None                 # NEWS (v19): news of the realm is told in every town, and nobody draws to hear it

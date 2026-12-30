@@ -52,7 +52,7 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QU
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, _ended_entities, told_of, taken_place, quarrel_heir, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, _ended_entities, told_of, taken_place, quarrel_heir, realm_news, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, contest_mark, deed_touch, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
@@ -786,7 +786,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
                 drawn.append((pid, e, ch))
-            elif realm_news(e.kind):            # NEWS (v19): who missed the deed still hears it in their town, as news and not as something seen
+            elif realm_news(e.kind) or town_news(w, e, pid):            # NEWS (v19), SITES: who missed the deed still hears it in their town, as news and not as something seen
                 del noticed[(pid, e.id)]
                 notice_trail.pop((pid, e.id), None)
                 missed_deed.add((pid, e.id))

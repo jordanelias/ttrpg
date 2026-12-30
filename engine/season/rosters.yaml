@@ -471,6 +471,7 @@ rosters:
       duel.fought: settlement      # v19 DUELS: told where the wound travels, so whoever hears of the hurt hears it was a duel accepted
       card.spread: territory     # a card on a territory is news to everyone in it
       card.spell: territory      # and so is the year's turning poor
+      site.built: settlement     # SITES: a new building is town news, measured from where it stands (`town_news`), however far off its builder was
       duty.lapsed: realm    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; unchanged
       # v14 B51.12 (R-23 part 3; J-4, J-5): A STRIFE OPENER IS KNOWN IN THE SETTLEMENT WHERE IT HAPPENED. `from_strife` carries the kinds of `strife_kinds.opens` (`compliance.withheld`, `site.damaged`
       # and `arrest.made` among them, which `from_unrest` does not) to the settlement, so its residents hold a claim of it and `world_q.flows_known` / `flow_stakes` reach more than the one or
@@ -480,6 +481,15 @@ rosters:
       # [ASSUMPTION; medium; Jordan to correct; revert: `Fixtures strife_reach` False, or delete this row]
       from_strife: settlement   # H-1143
       matter.docketed: realm
+
+  town_news:
+    source: "v19 SITES (code-change trace row 5.2): a smithy ordered from a distance was begun and unknown in its own town. [ASSUMPTION; medium; Jordan to correct]"
+    open: false
+    note: >-
+      KINDS WHOSE NEWS BELONGS TO THE TOWN WHERE THE THING STANDS. Their `reach` (above) is measured from the Site the Event names, not from where its actor stood, and a
+      resident who misses the notice draw still has it as news (`loop/witness.py`). Each must have a `witness_channels.event_reach` row. A reach of `settlement` alone does not
+      do it: the town's one resident failed the notice draw, and the reach was measured from the actor's place, not the building's.
+    values: [site.built]
 
   matter_docketing_kinds:
     source: "S-R04.c3.01 (workplan v16 §7.3 `R04.c3j/1`; coordinator ruling (ii-a), 2026-12-16)"
@@ -3254,9 +3264,10 @@ rosters:
       refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it
       binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`).
       A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`,
-      `store_share`, `site_share`, `body_step`, `garrison_loss`; a grievance card takes `seed_fact` and `goal`. A further kind is a new reader,
+      `store_share`, `site_share`, `body_step`, `garrison_loss`, `paper_to` (a sealed instruction put in a seat holder's hands), `landings_short` (a harbour takes in less this
+      season); a grievance card takes `seed_fact` and `goal`. A further kind is a new reader,
       a design change and not a table edit.
-    values: [goal, yield_scale, seed_fact, set_spell, store_share, site_share, body_step, garrison_loss]
+    values: [goal, yield_scale, seed_fact, set_spell, store_share, site_share, body_step, garrison_loss, paper_to, landings_short]
 
   card_families:
     source: "X1 (proposals/2026-12-24-coordination/13_content.md section 3.1) -- the families of the one deck."

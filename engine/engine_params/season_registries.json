@@ -974,6 +974,7 @@
           "causes": [
             "short of hands",
             "the harvest failed",
+            "the ship did not come",
             "more mouths than food"
           ],
           "form": "immunity",
@@ -2510,6 +2511,70 @@
         }
       ]
     },
+    "engine/season/deck/outside.yaml": {
+      "cards": [
+        {
+          "id": "card_late_ship",
+          "family": "outside",
+          "text": "the ship from Schoenland is late, and there is no sail",
+          "source": "content/02_cards.md 4.6: half of what the harbour brings in, for the season [ASSUMPTION; Jordan to correct]",
+          "scale": "settlement",
+          "where": {
+            "kind": "harbour_town"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "landings_short",
+              "per_mille": 500
+            }
+          ]
+        },
+        {
+          "id": "card_prince_schooling",
+          "family": "outside",
+          "text": "a sealed letter from the Emperor asks that the young Prince have tutors chosen in the Empire",
+          "source": "content/02_cards.md 4.4, the Emperor asks for the Prince's schooling [ASSUMPTION; Jordan to correct]",
+          "scale": "realm",
+          "where": {
+            "kind": "seat",
+            "seat": "off_katepano",
+            "condition": "seat_held_free"
+          },
+          "learns": "addressee",
+          "effects": [
+            {
+              "kind": "paper_to",
+              "terms": [
+                "off_heir"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "card_win_duke",
+          "family": "outside",
+          "text": "a sealed letter from the Emperor says one of the realm's dukes is unhappy, and to be their friend",
+          "source": "content/02_cards.md 4.5, the envoy is told to win a duke [ASSUMPTION; Jordan to correct]",
+          "scale": "realm",
+          "where": {
+            "kind": "seat",
+            "seat": "off_katepano",
+            "condition": "seat_held_free"
+          },
+          "learns": "addressee",
+          "effects": [
+            {
+              "kind": "paper_to",
+              "terms": [
+                "off_duke_varfell",
+                "off_duchess_hafenmark"
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "engine/season/deck/sickness.yaml": {
       "cards": [
         {
@@ -2546,6 +2611,46 @@
             {
               "kind": "garrison_loss",
               "per_mille": 200
+            }
+          ]
+        },
+        {
+          "id": "card_road_fever",
+          "family": "sickness",
+          "text": "somebody came home from a sick town, and now the house has the fever",
+          "source": "content/02_cards.md 3.1 (the basis of v19), Fever on the road: everyone at home there worsens one step [ASSUMPTION; Jordan to correct]",
+          "scale": "household",
+          "where": {
+            "kind": "household",
+            "condition": "guest_from_a_sick_place"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "body_step"
+            }
+          ]
+        }
+      ]
+    },
+    "engine/season/deck/tear.yaml": {
+      "cards": [
+        {
+          "id": "card_crop_wrong",
+          "family": "tear",
+          "text": "the crop here comes up wrong, the wrong colour and tasting of nothing, and it is thrown away",
+          "source": "content/02_cards.md 4.2, the crop that comes up wrong: a tenth of the fullest grain store [ASSUMPTION; Jordan to correct]",
+          "scale": "territory",
+          "where": {
+            "kind": "farming_territory",
+            "condition": "borders_broken_site"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "store_share",
+              "store": "grain",
+              "per_mille": 100
             }
           ]
         }
@@ -2604,6 +2709,25 @@
             {
               "kind": "site_share",
               "site": "harbour",
+              "per_mille": 200
+            }
+          ]
+        },
+        {
+          "id": "card_river_low_fields",
+          "family": "weather",
+          "text": "the river takes the low fields, and a fifth of the good ground lies under silt until hands mend it",
+          "source": "content/02_cards.md 2.3 (the basis of v19): one field loses a fifth of its condition [ASSUMPTION; Jordan to correct]",
+          "scale": "territory",
+          "where": {
+            "kind": "farming_territory",
+            "condition": "spring"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "site_share",
+              "site": "field",
               "per_mille": 200
             }
           ]
@@ -5431,10 +5555,19 @@
             "duel.fought": "settlement",
             "card.spread": "territory",
             "card.spell": "territory",
+            "site.built": "settlement",
             "duty.lapsed": "realm",
             "from_strife": "settlement",
             "matter.docketed": "realm"
           }
+        },
+        "town_news": {
+          "source": "v19 SITES (code-change trace row 5.2): a smithy ordered from a distance was begun and unknown in its own town. [ASSUMPTION; medium; Jordan to correct]",
+          "open": false,
+          "note": "KINDS WHOSE NEWS BELONGS TO THE TOWN WHERE THE THING STANDS. Their `reach` (above) is measured from the Site the Event names, not from where its actor stood, and a resident who misses the notice draw still has it as news (`loop/witness.py`). Each must have a `witness_channels.event_reach` row. A reach of `settlement` alone does not do it: the town's one resident failed the notice draw, and the reach was measured from the actor's place, not the building's.",
+          "values": [
+            "site.built"
+          ]
         },
         "matter_docketing_kinds": {
           "source": "S-R04.c3.01 (workplan v16 \u00a77.3 `R04.c3j/1`; coordinator ruling (ii-a), 2026-12-16)",
@@ -7453,7 +7586,7 @@
         "tension_effects": {
           "source": "B12b.45 (CL-EVENTS commit (3), the Tensions receiver) -- what a card of `engine/season/tensions.yaml` may do at the world's making.",
           "open": false,
-          "note": "A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; a tension fires nothing later and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`, `store_share`, `site_share`, `body_step`, `garrison_loss`; a grievance card takes `seed_fact` and `goal`. A further kind is a new reader, a design change and not a table edit.",
+          "note": "A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; a tension fires nothing later and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`, `store_share`, `site_share`, `body_step`, `garrison_loss`, `paper_to` (a sealed instruction put in a seat holder's hands), `landings_short` (a harbour takes in less this season); a grievance card takes `seed_fact` and `goal`. A further kind is a new reader, a design change and not a table edit.",
           "values": [
             "goal",
             "yield_scale",
@@ -7462,7 +7595,9 @@
             "store_share",
             "site_share",
             "body_step",
-            "garrison_loss"
+            "garrison_loss",
+            "paper_to",
+            "landings_short"
           ]
         },
         "card_families": {
@@ -19302,6 +19437,17 @@
           "social": "true",
           "by": "D7 \u2014 `create` by an act (\u00a713). \u26a0 PLAN POSITION `15` FOLDED TWO ROWS INTO THIS ONE: `(Petition, exists)` and `(Dispensation, exists)` (W2/H-43, both `[RES]`, ACTS, `social: true` -- identical to this row) are deleted, because a petition and a dispensation are KINDS of `Record` (`04_CODE_ARCHITECTURE.md` \u00a7B.5, `rosters.yaml: record_kinds`). H-43's point survives the fold unchanged: creation goes THROUGH the gate, on this row. Their two kinds are carried here so the fold drops nothing either row declared",
           "emits": "`record.created` \u00b7 `record.destroyed` \u00b7 `petition.filed` \u00b7 `dispensation.issued` \u00b7 `faction.surveyed` \u00b7 `record.forged`"
+        },
+        {
+          "kind": "Record",
+          "field": "received",
+          "steps": [
+            "MAT"
+          ],
+          "class": "MATTER",
+          "social": "false",
+          "by": "v19 SITES (DEC-4). A sealed instruction from a foreign power reaches its envoy: a card MATTER draws (`deck/outside.yaml`, effect `paper_to`) makes one `dispensation` held by the seat's holder. No act in the realm makes it, so `(Record, exists)`, which only an act may write, does not.",
+          "emits": "`record.created`"
         },
         {
           "kind": "Record",
