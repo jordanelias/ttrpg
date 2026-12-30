@@ -64,7 +64,7 @@ def test_rem30_development_space_taking_the_ranking_is_the_automated_chooser():
     for build, seasons in ((lambda: HL.build_world(0), 2), (lambda: build_realm(0), 1)):
         off = _run(build(), seasons)
         w = build()
-        pid = sorted(w.persons)[0] if len(w.persons) > 3 else "p_carin"
+        pid = min(i for i, p in w.persons.items() if not p.is_cohort) if len(w.persons) > 3 else "p_carin"
         seen: list = []
         on = _run(w, seasons, pid, _counting(take_ranked, seen))
         assert on == off

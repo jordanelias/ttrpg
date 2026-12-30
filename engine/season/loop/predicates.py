@@ -45,7 +45,7 @@ from ..trace_log import TRACE
 # `has_conferral_basis` still reaches both preconditions that call it by that name.
 from ..state.gate import (  # noqa: F401 -- `REVOCATION_RULES`, `in_holdings`, `seated_on_the_rung_above` re-exported
     CONCURRED_BASES, CONFIRMED_BASES, REVOCATION_RULES, across_chains, has_conferral_basis, has_filler, has_revocation_disposal, in_holdings,
-    may_claim, may_fill, may_revoke, may_sit, may_wage, purview_reaches, seat_hold, seated_on_the_rung_above, scope_reaches)
+    may_claim, may_fill, may_revoke, waits_on_claim, holds_a_town, lord_seat, may_sit, may_wage, purview_reaches, seat_hold, seated_on_the_rung_above, scope_reaches)
 
 
 # A `requires:` predicate. The table states preconditions in PROSE, which the fold cannot read --
@@ -194,6 +194,8 @@ def _req_confer(w: "World", a: "Act") -> Answer:
     if conferee == a.actor and across_chains(w, a.via, obj):
         return _refuse_at("self_across_chains", f"{a.actor} via {a.via!r} on {obj!r}",
                           "a confer on himself of a seat of another chain of seats")
+    if waits_on_claim(w, off):
+        return _refuse_at("basis", f"{a.actor} on {obj!r}", "a confer of a dead duke's own seat before the duchy is taken")
     tenures = w.tenures                    # one view for the three scans below
     if not any(t.kind == "hold" and t.object == obj and t.live for t in tenures):
         return ADMITTED                    # 1-per-object satisfied
@@ -212,12 +214,14 @@ def _req_confer(w: "World", a: "Act") -> Answer:
     # H-133 (B21b.23): EVERY live holder of the seat, the set `_eff_confer` closes (a seat has one live `hold` in every built world, so for one holder this reads
     # as before; the refusal names the holder it refused on).
     holders = [t.subject for t in tenures if t.kind == "hold" and t.object == obj and t.live]
+    if a.actor in holders and conferee != a.actor and lord_seat(w, off) and holds_a_town(w, conferee):
+        return _refuse_at("held", f"{a.actor} to {conferee!r} on {obj!r}", "a hand-over to one who already sits as lord of a town")      # v19 DEPUTIES
     if not holders or conferee in holders:
         # B-I close, Phase 3 F1: conferring a seat on its own holder changes nothing but closes and
         # reopens his edge
         return _refuse_at("held", f"{a.actor} to {conferee!r} on {obj!r}", "a confer of a seat on its own holder")
     for holder in holders:
-        if any(t.kind == "commit" and t.subject == holder and t.live for t in tenures):
+        if not (holder == a.actor and lord_seat(w, off)) and any(t.kind == "commit" and t.subject == holder and t.live for t in tenures):      # v19 DEPUTIES: one may pass on a town they hold themselves
             return _refuse_at("held", f"{a.actor} displacing {holder!r} on {obj!r}",
                               "a confer displacing a holder who carries a live commit")
     # G3: displacing the holder CLOSES HIS EDGE -- T-o, through the seat exercised.

@@ -154,6 +154,7 @@ def test_d2_no_writ_or_order_to_a_person_the_seat_does_not_command():
     assert all(_commanded_by_a_seat(w, "p_npc_020", a) for _, a in king)
 
     w2 = build_realm(1)
+    w2.fixtures = w2.fixtures.sweep("own_wants", ())     # v19 WANTS: the man he commands heads his season again, not whom he wants something of
     kat = _orders(w2, "p_npc_089", [("p_npc_011", "duty.taken")])
     # v19 ORDERS: a bare journey orders nobody, and the Katepano's man stands in the only place of his purview, so no order (`dispatch`) has a cause; the writ to him is what shows the narrowing
     assert ("issue", "p_npc_011") in kat, "the writ to the man the Katepano commands did not form"

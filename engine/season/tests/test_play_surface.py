@@ -767,7 +767,7 @@ def test_a_court_he_is_called_to_is_on_his_calendar_from_the_day_he_hears_and_st
 
 KING = "p_npc_020"
 #: One done at a meeting, one turned away, one long work: the three picks of the scripted seat.
-CHOSEN = (("confer", "off_knight_of_the_peace"), ("tie", "cohort_guard_off_king"), ("research", "works_hearth_auerheim"))
+CHOSEN = (("confer", "off_knight_of_the_peace"), ("tie", "p_npc_050"), ("research", "works_hearth_auerheim"))
 
 
 class _Seat:
@@ -818,8 +818,10 @@ def test_a_scripted_seat_reads_what_became_of_all_three_picks(seat_run):
     assert first["fates"] == []
     fates = {(f["verb"], f["about"][0]): f for f in second["fates"]}
     ran, refused, waits = (fates[k] for k in CHOSEN)
+    if ran["fate"] == "waited":      # a day set with the other party: told the stretch it is held
+        ran = next(f for f in seat_run.deliberations()[2]["fates"] if (f["verb"], f["about"][0]) == CHOSEN[0])
     assert ran["fate"] == "ran" and ran["why"]["outcomes"], ran
-    assert refused["fate"] == "refused" and refused["why"]["outcomes"][0]["kind"] == "approach.refused", refused
+    assert refused["fate"] == "refused" and refused["why"]["outcomes"][0]["kind"] == "tie.refused", refused
     assert waits["fate"] == "waited" and waits["why"]["reason"] == "under_way", waits
     told = [(f["verb"], f["about"][0]) for m in seat_run.deliberations()[1:] for f in m["fates"] if f["fate"] != "waited"]
     assert len(told) == len(set(told)), "a thing that is over is told once"
