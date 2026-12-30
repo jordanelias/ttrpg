@@ -11,7 +11,8 @@ from ..state.world import WriteClass
 from .test_drw1_draw import _draws
 
 SEASONS = 8
-ROWS = {"card_drought": "farming_territory", "card_granary_rot": "settlement", "card_storm_on_the_quay": "harbour_town", "card_river_low_fields": "farming_territory"}
+ROWS = {"card_drought": "farming_territory", "card_granary_rot": "settlement", "card_storm_on_the_quay": "harbour_town", "card_river_low_fields": "farming_territory",
+        "card_hard_winter": "territory", "card_river_up": "settlement"}
 
 
 def _run(seed: int, deck: tuple):
@@ -45,6 +46,9 @@ def test_each_card_falls_and_changes_its_place():
             elif card == "card_granary_rot":
                 lost = [e for e in whole.log if e.kind == "stores.changed" and e.emitted_at == tick and fell_from(whole, e, place)]
                 assert lost, (seed, tick, place)
+            elif card in ("card_hard_winter", "card_river_up"):
+                fallen = {c.id for c in whole.log if c.kind in tensions.CARD_KINDS and any(o.predicate.endswith(card) for o in c.observed)}
+                assert fallen and not any(fallen & set(e.causes) for e in whole.log), "it writes nothing: the roads read it back"
             else:
                 worn = [whole.sites[e.changes[0].subject].rung for e in whole.log if e.kind == "condition.worn" and e.emitted_at == tick and card_cause(whole, e)]
                 assert any(place in {r, *world_q.ancestry(whole, r)} for r in worn), (seed, tick, place)

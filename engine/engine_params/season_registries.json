@@ -2653,6 +2653,25 @@
               "per_mille": 100
             }
           ]
+        },
+        {
+          "id": "card_long_road",
+          "family": "tear",
+          "text": "the road beside the broken ground takes longer than it is, and nobody can say where the days go",
+          "source": "content/02_cards.md 4.3: a leg longer, and nobody is told beforehand [ASSUMPTION; Jordan to correct]",
+          "scale": "territory",
+          "where": {
+            "kind": "territory",
+            "condition": "borders_broken_site"
+          },
+          "learns": "addressee",
+          "effects": [
+            {
+              "kind": "road_days",
+              "legs": 1,
+              "why": "nothing they can name"
+            }
+          ]
         }
       ]
     },
@@ -2729,6 +2748,44 @@
               "kind": "site_share",
               "site": "field",
               "per_mille": 200
+            }
+          ]
+        },
+        {
+          "id": "card_hard_winter",
+          "family": "weather",
+          "text": "snow closes the roads, and journeys here take twice as long",
+          "source": "content/02_cards.md 2.1 (the basis of v19) [ASSUMPTION; Jordan to correct]",
+          "scale": "territory",
+          "where": {
+            "kind": "territory",
+            "condition": "winter"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "road_days",
+              "times": 2,
+              "why": "snow"
+            }
+          ]
+        },
+        {
+          "id": "card_river_up",
+          "family": "weather",
+          "text": "the river is up, and whoever goes through here waits for it",
+          "source": "content/02_cards.md 2.2: a leg longer [ASSUMPTION; Jordan to correct]",
+          "scale": "settlement",
+          "where": {
+            "kind": "settlement",
+            "condition": "spring_or_autumn"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "road_days",
+              "legs": 1,
+              "why": "the river"
             }
           ]
         }
@@ -4862,7 +4919,7 @@
           ],
           "modifier": "minor",
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "same_rung_same_faction",
           "holder": "NPC-040",
           "obligees": [],
           "source": "systems/world/reference/worldbuilding_v30.md:39",
@@ -4887,7 +4944,7 @@
           ],
           "modifier": "minor",
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "same_rung_same_faction",
           "holder": "NPC-038",
           "obligees": [],
           "source": "systems/world/reference/worldbuilding_v30.md:40; cases/exercises/NPC-038.yaml (authored office overlay)",
@@ -4907,7 +4964,7 @@
           ],
           "modifier": "minor",
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "same_rung_same_faction",
           "holder": "NPC-013",
           "obligees": [],
           "source": "systems/world/reference/worldbuilding_v30.md:41",
@@ -4927,7 +4984,7 @@
           ],
           "modifier": "minor",
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "same_rung_same_faction",
           "holder": "NPC-039",
           "obligees": [],
           "source": "systems/world/reference/worldbuilding_v30.md:42",
@@ -4950,7 +5007,7 @@
           ],
           "modifier": "minor",
           "conferral": "appointed",
-          "revocation": null,
+          "revocation": "same_rung_same_faction",
           "holder": "NPC-004",
           "obligees": [],
           "source": "faction_politics_v30.md -- \"Cardinal Justice (alternate) / Senior Inquisitor\"",
@@ -5616,6 +5673,15 @@
             "field.won"
           ]
         },
+        "captive_kinds": {
+          "source": "v19 PRIVATE CARDS, the coordinator's ruling (2026-12-29): a capture is owed by name as a death is",
+          "note": "A PERSON IS TAKEN (the `detain` edge the Event opens): owed by name, at a rider's pace, to the captive's kin, ties and sworn lord (`epistemic.told_of`).",
+          "values": [
+            "arrest.made",
+            "person.captured",
+            "person.taken"
+          ]
+        },
         "besieged_kinds": {
           "source": "v19 AFTERMATH, the coordinator's play (2026-12-28): a siege is told to the land's holder and the province's lord",
           "note": "A SIEGE IS LAID AT A PLACE (the act's `subject`): owed by name as a taken town is (`epistemic.told_of`), and nothing has fallen, so no `town.taken` claim and no occasion.",
@@ -5791,7 +5857,8 @@
             "Paper",
             "Damning",
             "Warranted",
-            "Vantage"
+            "Vantage",
+            "Ripe"
           ]
         },
         "occasion_only_classes": {
@@ -5825,7 +5892,8 @@
             "Paper",
             "Damning",
             "Warranted",
-            "Vantage"
+            "Vantage",
+            "Ripe"
           ]
         },
         "question_own_classes": {
@@ -6451,6 +6519,9 @@
             "verb_table"
           ],
           "values": {
+            "motion": {
+              "why": "v19 MOTION: a day is named and later counted; who is for it is who turns up, and nothing is rolled"
+            },
             "convene": {
               "why": "a sitting is scheduled; what it decides is its members' acts [ASSUMPTION: the producer's sentence, 18-A gives none]"
             },
@@ -6554,7 +6625,8 @@
             "refused": "act.refused",
             "approach_refused": "approach.refused",
             "approach_deferred": "approach.deferred",
-            "approach_lapsed": "approach.lapsed"
+            "approach_lapsed": "approach.lapsed",
+            "motion_lapsed": "motion.lapsed"
           }
         },
         "logged_kinds": {
@@ -7578,7 +7650,7 @@
         "tension_effects": {
           "source": "B12b.45 (CL-EVENTS commit (3), the Tensions receiver) -- what a card of `engine/season/tensions.yaml` may do at the world's making.",
           "open": false,
-          "note": "A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; a tension fires nothing later and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`, `store_share`, `site_share`, `body_step`, `garrison_loss`, `paper_to` (a sealed instruction put in a seat holder's hands), `landings_short` (a harbour takes in less this season); a grievance card takes `seed_fact` and `goal`. A further kind is a new reader, a design change and not a table edit.",
+          "note": "A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; a tension fires nothing later and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`, `store_share`, `site_share`, `body_step`, `garrison_loss`, `paper_to` (a sealed instruction put in a seat holder's hands), `road_days` (the season's journeys through a place take longer), `landings_short` (a harbour takes in less this season); a grievance card takes `seed_fact` and `goal`. A further kind is a new reader, a design change and not a table edit.",
           "values": [
             "goal",
             "yield_scale",
@@ -7589,7 +7661,8 @@
             "body_step",
             "garrison_loss",
             "paper_to",
-            "landings_short"
+            "landings_short",
+            "road_days"
           ]
         },
         "card_families": {
@@ -8174,6 +8247,16 @@
             "beneficiary"
           ]
         },
+        "card_ties": {
+          "source": "workplan v19 part 13 \u00a71: one private card at a time to a person, the nearest tie first: kin, friend, sworn lord, faith [the coordinator's; Jordan to correct]. No card rests on faith yet: nobody holds word of another's creed. `bound` (the paper or word itself) comes last.",
+          "open": false,
+          "values": [
+            "kin",
+            "friend",
+            "sworn",
+            "bound"
+          ]
+        },
         "faith_creeds": {
           "source": "ED-WR-0117 (3); workplan v19 part 10, DIVIDED TOWNS: the faith's two rival creeds, Solmund's and the Einhir's. [PROVISIONAL, the director to correct: the faith first]",
           "open": false,
@@ -8614,7 +8697,7 @@
         "revocation_bases": {
           "source": "JORDAN, ED-IN-0256 ruling (3), 2026-09-18, VERBATIM: *\"rung above of same faction\"* -- WHO MAY STRIP A SEAT. Plan position `13d-i`; closes the `is_title` branch (`H-109`).",
           "open": false,
-          "note": "\u26a0 FIVE VALUES. `rung_above_in_holdings` (JORDAN, 2026-10-12: *\"it's not ONLY based on hierarchy of rungs, but also where it is placed in holdings\"*): the seat's rung is one of the revoker's HOLDINGS and the revoker sits on the rung directly above; a seat whose rung nobody holds is stripped by nobody, its holder resigns. `rung_above_same_faction`, the one value ED-IN-0256 ruled: the holder of a seat on the rung DIRECTLY ABOVE the seat's own rung, in the SAME faction -- structural, NOT a rank comparison, and applied to every seat alike. `same_rung_same_faction` (B21b.25, IN-48's early dismissal of a regent, a seat conferred over a domain on the SAME rung as the title seat): the holder of ANY other seat on the revoked seat's own rung, of its faction, whose grant carries `revoke` -- the principal's seat is one such sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: no shipped row does. A seat with NO declared basis (`None`) is revocable by nobody, which is what r2's `none` meant; it needs no member of its own. \u26a0 THIS ROSTER NAMES THE BASIS AND NOTHING ELSE -- the `fan_out_modes` split above. The rule is BEHAVIOUR and lives in `state/gate.py` (`REVOCATION_RULES`), which refuses at IMPORT if a member here has no rule there or the reverse, so the roster cannot grow a value the resolver silently treats as another. v11 CR-37 (B21c.05): `joint_concurrence` -- a seat stripped only when one body's carried motion and a second body's act agree. The revoking seat belongs to a body named in `concurring_bodies` (below; the gate's rule), AND (`state/gate.py::CONCURRED_BASES`) the revoking actor holds a live `resolution` naming the seat and its current holder, made by a determination through a seat other than the revoking one (`queries/world_q.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record, K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, its rule and `concurring_bodies`, `off_king` back to null.] B23.02 (A-58, C3-L7): `holder_of_rung` -- a seat anchored on the seized place itself (`world_q.seats_on`), stripped by whoever holds that place: the actor HOLDS the seat's own rung (`in_holdings`, the second conjunct of `rung_above_in_holdings` alone, since a seizer sits on no seat above a seized territory). It is the rule `_take_hold` closes the seats of a seized place by. The rule is `in_holdings` ALONE, so a `revoke` reaches such a seat too: any actor who holds its rung and sits in a seat whose grant carries `revoke` may strip it. No shipped row declares it (the three T1 council rows it was first given were returned to `rung_above_same_faction`). [ASSUMPTION; medium; Jordan to correct; revert: drop the member and its rule.]",
+          "note": "\u26a0 FIVE VALUES. `rung_above_in_holdings` (JORDAN, 2026-10-12: *\"it's not ONLY based on hierarchy of rungs, but also where it is placed in holdings\"*): the seat's rung is one of the revoker's HOLDINGS and the revoker sits on the rung directly above; a seat whose rung nobody holds is stripped by nobody, its holder resigns. `rung_above_same_faction`, the one value ED-IN-0256 ruled: the holder of a seat on the rung DIRECTLY ABOVE the seat's own rung, in the SAME faction -- structural, NOT a rank comparison, and applied to every seat alike. `same_rung_same_faction` (B21b.25, IN-48's early dismissal of a regent, a seat conferred over a domain on the SAME rung as the title seat): the holder of ANY other seat on the revoked seat's own rung, of its faction, whose grant carries `revoke` -- the principal's seat is one such sibling, not the only one, and no seat is named by its conferrer (`Tenure.conferrer` is not a field). Only a seat that DECLARES it reaches it: the four cardinals and the senior inquisitor (v19 MOTION, A-35) do; no other shipped row does. A seat with NO declared basis (`None`) is revocable by nobody, which is what r2's `none` meant; it needs no member of its own. \u26a0 THIS ROSTER NAMES THE BASIS AND NOTHING ELSE -- the `fan_out_modes` split above. The rule is BEHAVIOUR and lives in `state/gate.py` (`REVOCATION_RULES`), which refuses at IMPORT if a member here has no rule there or the reverse, so the roster cannot grow a value the resolver silently treats as another. v11 CR-37 (B21c.05): `joint_concurrence` -- a seat stripped only when one body's carried motion and a second body's act agree. The revoking seat belongs to a body named in `concurring_bodies` (below; the gate's rule), AND (`state/gate.py::CONCURRED_BASES`) the revoking actor holds a live `resolution` naming the seat and its current holder, made by a determination through a seat other than the revoking one (`queries/world_q.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record, K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, its rule and `concurring_bodies`, `off_king` back to null.] B23.02 (A-58, C3-L7): `holder_of_rung` -- a seat anchored on the seized place itself (`world_q.seats_on`), stripped by whoever holds that place: the actor HOLDS the seat's own rung (`in_holdings`, the second conjunct of `rung_above_in_holdings` alone, since a seizer sits on no seat above a seized territory). It is the rule `_take_hold` closes the seats of a seized place by. The rule is `in_holdings` ALONE, so a `revoke` reaches such a seat too: any actor who holds its rung and sits in a seat whose grant carries `revoke` may strip it. No shipped row declares it (the three T1 council rows it was first given were returned to `rung_above_same_faction`). [ASSUMPTION; medium; Jordan to correct; revert: drop the member and its rule.]",
           "values": [
             "rung_above_same_faction",
             "rung_above_in_holdings",
@@ -9971,6 +10054,16 @@
               "challenge"
             ]
           },
+          "carried": {
+            "answered_by": [
+              "revoke"
+            ]
+          },
+          "ripe": {
+            "answered_by": [
+              "motion"
+            ]
+          },
           "peace_offered": {
             "answered_by": [
               "release"
@@ -9996,6 +10089,120 @@
               "recruit"
             ],
             "steps": 6
+          },
+          "two_oaths": {
+            "answered_by": [
+              "release",
+              "tell",
+              "speak"
+            ],
+            "tie": [
+              "sworn"
+            ]
+          },
+          "ordered_against": {
+            "answered_by": [
+              "comply",
+              "evade / defy",
+              "construe",
+              "tell"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn"
+            ]
+          },
+          "secret_of_ours": {
+            "answered_by": [
+              "tell",
+              "interview",
+              "petition",
+              "open_case",
+              "lie"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn"
+            ]
+          },
+          "kin_held": {
+            "answered_by": [
+              "petition",
+              "move",
+              "tell",
+              "march"
+            ],
+            "tie": [
+              "kin",
+              "friend"
+            ]
+          },
+          "two_offers": {
+            "answered_by": [
+              "commit",
+              "give",
+              "tell"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "plot_asked": {
+            "answered_by": [
+              "tell",
+              "interview"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "plot_heard": {
+            "answered_by": [
+              "tell",
+              "interview"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "word_due": {
+            "answered_by": [
+              "tell",
+              "transfer",
+              "restore"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
+          },
+          "last_order": {
+            "answered_by": [
+              "comply",
+              "evade / defy",
+              "construe",
+              "tell",
+              "move"
+            ],
+            "tie": [
+              "kin",
+              "friend",
+              "sworn",
+              "bound"
+            ]
           }
         },
         "forgeable_kinds": {
@@ -10937,7 +11144,9 @@
           "source": "the retired pursuit-cells draft (its `FORK:` row in `references/restructure_ledger.md`) \u00a73 (the re-cell over the seven axes), FOLDED INTO THE BUILD by Jordan 2026-10-06 (RS-1, ED-IN-0291), plus the six table verbs the draft does not cell (`build`, `found`, `give`, `march`, `migrate`, `survey`), celled in IN-08's cells commit by the draft's own method (each cell's reason below). Formula: ARCHITECTURE_V2.md \u00a7F2 \u2014 `score(c) = \u03a3_axis axis_weight[axis] \u00b7 alignment(c.verb, axis)`, the person's axis weights being their pursuits projected through `pursuit_projection`.",
           "row": "H-66",
           "default_cell": 0.0,
-          "uncelled": {},
+          "uncelled": {
+            "motion": "v19 MOTION: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above): no source gives a motion a lean on any axis; it is worth what the occasion `ripe` is worth. Revert: the seven cells, IN-08's method."
+          },
           "choices": {
             "retreat_at": {
               "none": {
@@ -10997,6 +11206,8 @@
               "deed:citation.lapsed": 0.3,
               "establish": -0.7,
               "revoke": -0.7,
+              "deed:vote.for": 0.9,
+              "deed:vote.against": -0.6,
               "issue": -0.6,
               "warrant": -0.6,
               "comply": -0.6,
@@ -11127,6 +11338,8 @@
               "move": null,
               "petition": null,
               "revoke": null,
+              "deed:vote.for": 0.5,
+              "deed:vote.against": -0.3,
               "speak": null,
               "examine": null,
               "thread_read": null,
@@ -11371,6 +11584,7 @@
               "open_case": null,
               "petition": null,
               "revoke": null,
+              "deed:vote.against": -0.3,
               "speak": null,
               "succeed": null,
               "examine": null,
@@ -11562,6 +11776,8 @@
               "petition": null,
               "release": null,
               "revoke": null,
+              "deed:vote.for": 0.7,
+              "deed:vote.against": -0.3,
               "speak": null,
               "succeed": null,
               "examine": null,
@@ -12823,6 +13039,11 @@
           "small": false
         },
         "petition": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "motion": {
           "how": "writing",
           "days": 0,
           "small": false
@@ -16765,6 +16986,48 @@
           "grade": "assumption",
           "grade_note": "an argued addition (CP-T09-09, AM-F-17; `FA \u00a73.3` S7): the matrix rows `(Tenure, since)` and `(Proposition, exists)` are the tree's; the row, its `Target` class and the three kinds are B21b.18's. Its seven alignment cells are content: [ASSUMPTION; content, Jordan's to correct].",
           "source": "v12 B21b.18 (`workplans/valoria_master_workplan_v12_part21_cont.md`), on CP-T09-09 (`proposals/2026-10-23-subsystem-completion/2026-10-23-subsystem-completion-09-factions-war-diplomacy.md`), AM-F-17"
+        },
+        {
+          "verb": "motion",
+          "public": true,
+          "stratum": "binding_decision",
+          "stratum_note": "v19 MOTION: a motion is a decision put to a body, so its news goes to the realm (`rosters.yaml: event_reach`), and with a failed one the plotters' names.",
+          "eligibility": [
+            "own"
+          ],
+          "beneficiary": "actor",
+          "regard_sign": -1,
+          "brute": "own",
+          "brute_note": "v19 MOTION: it is counted on a named day, never rolled.",
+          "referent_class": "Ripe",
+          "referent_class_note": "v19 MOTION: a holder the asker may bring a motion against (`queries/world_q.py::motions_open`): the target of their ripe plot, or whoever holds a seat only Parliament can move against who has wronged or not heard them.",
+          "requires": "the actor may bring a motion against the man named (a live plot, or a member of Parliament he has wronged or not heard) and none is still to be counted; to count it, its day is today",
+          "requires_typed": "none",
+          "requires_typed_note": "v19 MOTION: the grammar has no cell for a commit to a plot, nor for a Date still to be counted; `loop/predicates.py::_req_motion` owns it.",
+          "writes": [
+            "Date.due_at",
+            "ConveningCondition.attached",
+            "Record.exists",
+            "Tenure.since",
+            "Tenure.until",
+            "Person.stance"
+          ],
+          "writes_note": "v19 MOTION (`loop/effects_governance.py::_eff_motion`): bringing it writes the Date; counting it writes the carried `resolution` and its maker's hold, ends each member's word to the plot, and on a failure the holder's grudges.",
+          "emits": [
+            "date.scheduled",
+            "motion.carried",
+            "motion.failed",
+            "vote.for",
+            "vote.against"
+          ],
+          "borrows": [
+            "date.scheduled"
+          ],
+          "emits_on_refusal": [
+            "motion.refused"
+          ],
+          "grade": "assumption",
+          "source": "v19 MOTION part 2"
         },
         {
           "verb": "revoke",

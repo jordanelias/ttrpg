@@ -1,5 +1,5 @@
 # v17 DEC-2 (E02): THE WEATHER CARDS, drawn at MATTER by `loop/matter.py::draw_cards`; `data/tensions.py` is their one loader, and the schema is its.
-# No hard winter and no delay to travellers: neither has a value anywhere (`13_content` section 1.5). Sources: CN 04 section 1. Every row is content
+# v19 ROADS: the hard winter and the river up lengthen the season's journeys (`queries/world_q.py::road_days`). Sources: CN 04 section 1. Every row is content
 # drafted from that table, [ASSUMPTION; Jordan to correct].
 cards:
   - id: card_drought
@@ -38,3 +38,21 @@ cards:
     learns: place
     effects:
       - {kind: site_share, site: field, per_mille: 200}
+  - id: card_hard_winter
+    family: weather
+    text: snow closes the roads, and journeys here take twice as long
+    source: "content/02_cards.md 2.1 (the basis of v19) [ASSUMPTION; Jordan to correct]"
+    scale: territory
+    where: {kind: territory, condition: winter}
+    learns: place
+    effects:
+      - {kind: road_days, times: 2, why: snow}
+  - id: card_river_up
+    family: weather
+    text: the river is up, and whoever goes through here waits for it
+    source: "content/02_cards.md 2.2: a leg longer [ASSUMPTION; Jordan to correct]"
+    scale: settlement
+    where: {kind: settlement, condition: spring_or_autumn}
+    learns: place
+    effects:
+      - {kind: road_days, legs: 1, why: the river}

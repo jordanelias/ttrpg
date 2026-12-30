@@ -132,7 +132,7 @@ def test_who_meets_him_on_the_day_he_leaves_and_on_no_day_after(monkeypatch):
 def test_nobody_goes_to_see_a_man_on_a_road(monkeypatch):
     """He is far off when the second stretch opens: whoever means to visit him then is not put to him at all."""
     _band(monkeypatch, "Success")
-    monkeypatch.setattr(world_q, "road_days", lambda w, a, b, kind="traveller": 40)
+    monkeypatch.setattr(world_q, "road_days", lambda *a, **k: 40)
     from ..loop import effects_migration
     monkeypatch.setattr(effects_migration, "road_days", lambda *a, **k: 40)
     w = _world()
