@@ -52,7 +52,7 @@ from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QU
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (CHANNEL_PREDICATES, _ended_entities, told_of, taken_place, quarrel_heir, realm_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, _ended_entities, told_of, taken_place, quarrel_heir, realm_news, town_news, released_as_heard, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, contest_mark, deed_touch, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
@@ -786,7 +786,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
                 drawn.append((pid, e, ch))
-            elif realm_news(e.kind):            # NEWS (v19): who missed the deed still hears it in their town, as news and not as something seen
+            elif realm_news(e.kind) or town_news(w, e, pid):            # NEWS (v19), SITES: who missed the deed still hears it in their town, as news and not as something seen
                 del noticed[(pid, e.id)]
                 notice_trail.pop((pid, e.id), None)
                 missed_deed.add((pid, e.id))
@@ -915,8 +915,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
                if rec.kind in READ_TO_ADDRESSEE or rec.kind in PROCLAIMED}
     # v19 AGREEMENTS: THE MAKING OF A PAPER OF TERMS, `(Event id, Record id)` -- where it passed into another's hand that same day (a covenant drawn up with the other side in the
     # room), its maker, the Event's actor, reads it below first hand as if he held it, so he knows what he wrote and can notice it broken. No later hand-over, no bystander.
+    # THE SAME FOR A FORGER (a row whose `how` is `drafting`): the copy is slipped on the day it is made, and without this he never learns which lie he has told.
+    drafting = {eid for eid in newly_held if getattr(VERB_TABLE.get(getattr(self.act_of.get(eid), "verb", None)), "how", None) == "drafting"}
     drafted = {(eid, rid) for eid, held_by in newly_held.items() for rid, (_h, rec) in held_by.items()
-               if made_by.get(rid) in TERMS_DRAFTED and w.first_event_naming(rid).id == eid}
+               if (made_by.get(rid) in TERMS_DRAFTED or eid in drafting) and w.first_event_naming(rid).id == eid}
     # v9 IN-22 (#457 `CARRY-SHORTFALL`, `H-160` limit 2): AN ACTORLESS EVENT'S READS REACH THE SEATS
     # WHOSE PURVIEW CONTAINS WHAT WAS READ. MATTER's larder pass is the one actorless writer of
     # `observed` (`loop/matter.py`, `19d`): a drained larder's `(rung, "shortfall:<kind>", units)`.
