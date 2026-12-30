@@ -10,6 +10,7 @@ import pytest
 from ..boot.realm import build_realm
 from ..data import rosters, tensions
 from ..data.matrix import Step, WriteClass
+from ..data.requires import Observation
 from ..loop import matter as M
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
@@ -93,7 +94,7 @@ def test_hands_are_counted_in_heads_and_not_in_health_and_a_visitor_is_no_hand()
     assert world_q.labour(w, rung) == before
 
 
-def test_a_villages_own_crowd_works_its_fields_and_what_they_bring_in_is_its_towns():
+def test_a_villages_own_crowd_works_its_fields_and_what_they_bring_in_is_its_towns(monkeypatch):
     """v19 PROVINCES: a place keeps its ground and its hands (lose half its crowd and ITS harvest falls, not its town's), and what it brings in goes to the town's store, never its own."""
     whole, halved = _fresh(), _fresh()
     village, town = next((s.rung, world_q.settlement_at(whole, s.rung)) for s in sorted(whole.sites.values(), key=lambda s: s.id)
@@ -111,6 +112,15 @@ def test_a_villages_own_crowd_works_its_fields_and_what_they_bring_in_is_its_tow
         assert _harvest(w, village) > 0 and not (w.rungs[village].stores or {}).get("grain")
         stored.append((w.rungs[town].stores or {}).get("grain", 0) - before)
     assert stored[1] < stored[0], stored
+    # its town's dearth is told to it, and reads to it as a sign about where it stands
+    other = next(p for p in world_q.presence(whole, town) if whole.persons[p].is_cohort)
+    short = Observation(town, "shortfall:grain", 10)
+    assert crowd in world_q.cohorts_told_of(whole, short) and other not in world_q.cohorts_told_of(whole, short)   # CONTROL: the town's own crowd stands there
+    who, seen = whole.persons[crowd], []
+    monkeypatch.setattr(world_q, "governors_named", lambda _w, _p: seen.append(_p.id) or ("lord",))
+    assert world_q.unrest_governors(whole, who) == ()                        # CONTROL: they have heard of no dearth
+    who.ledger.append(Claim("c_short", crowd, town, "shortfall:grain", 10, whole.tick, "inferred", 100, None))
+    assert world_q.unrest_governors(whole, who) == ("lord",)
 
 
 def test_the_built_realm_makes_the_salt_it_eats():
