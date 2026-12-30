@@ -1820,7 +1820,6 @@ rosters:
       work:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       restore:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       requisition: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      transfer:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       forge:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       conceal:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       survey:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
@@ -1866,6 +1865,7 @@ rosters:
       # `utter` left this class at B25.06 (S2B §1, U-6): whether the room believes a word is drawn (`contests: "a standing"`), and a row is exactly one class.
       # `commit` left this class at B28.08 (S1-D §4): giving one's word is drawn (a `graded_tasks` route), and a row is exactly one class.
       # `oblige` left this class at B25.04 (S2B §4, U-6): swearing to a seat is drawn (`contests: "a standing"`), and a row is exactly one class.
+      transfer:         {why: "v19 TRANSFER: what may be sent arrives, taking the road's days; only what is on the road holds it or takes it, and nothing is rolled"}
       motion:           {why: "v19 MOTION: a day is named and later counted; who is for it is who turns up, and nothing is rolled"}
       convene:          {why: "a sitting is scheduled; what it decides is its members' acts [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       dispatch:         {why: "an order is sent; its addressee's compliance is his act [ASSUMPTION: the producer's sentence, 18-A gives none]"}
@@ -2244,10 +2244,6 @@ rosters:
       was done, as a bystander's notice draw meets it -- the deed Event's own band (`Event.degree`, where it is one of the ladder's four) sized by `deed_band_step` (below), listed only where
       it weighs (Failure's step is 0). Read by ONE host function (`sigma.py::_deed_band_term`), reached only through `notice.py::notice`'s obstacle: no act's own roll carries it. A deed done
       well is noticed less often.
-      B12c.12 adds `distance` (host, last; OBS §2 member 20, U5c C-21; `14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `distance_step`]): how far
-      a store has to be carried -- `distance_step` x the count of `contain` edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`), listed only where it weighs
-      (`distance_step` ships 0.5, B98.46; 0 is the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first; `comply`, `move`
-      and `migrate` do not yet name it (H-1343).
       B28.02 adds `unwelcome` (host, last; OBS §2 member 19, S1-B §1; the name is the source's): how ill the receiver of a tendered document takes its
       terms -- `unwelcome_step x` the hostile half of the receiver's own valuation of the document's terms against his pursuits (`sigma.py::_unwelcome_of`,
       read from the receiver's side), for a row this roster's `delivery_sourced` names (`give`), and listed only where it weighs (`unwelcome_step`: control 0,
@@ -2281,7 +2277,7 @@ rosters:
       v17 REFUSE/4 adds `unfair` (host, last), read for a row whose prize is `opposed_by: keeper` (`exchange`): the share of the ask his goods do not pay for at the other place's prices. [ASSUMPTION; medium; Jordan to
       correct; revert: the member, its `bound:` cell and `unfair_step`.]
     ordered: true
-    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance, establishment, dissent, clarity, deference, unwelcome, grievance, scar, garrison, backlog, violated, cross_pressure, divergence, unfair]
+    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, establishment, dissent, clarity, deference, unwelcome, grievance, scar, garrison, backlog, violated, cross_pressure, divergence, unfair]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
     # host's in composition order; revert: the four rows and their `bound:` cells.]
     bound:
@@ -2312,7 +2308,6 @@ rosters:
       wound: host
       watch: host
       deed_band: host
-      distance: host
       clarity: host
       deference: host
       unwelcome: host
@@ -5512,7 +5507,7 @@ rosters:
               plot.laid, plot.joined]    # B21s.04: the two plot kinds, the one of the eight emitted kinds `joins` takes (a mover; neither concludes, OP and SP end no case)
       never: [argument.lost, argument.won, commitment.ended, commitment.made, date.scheduled, duty.declined, duty.probation, duty.refused,
               duty.taken, duty.lapsed, news.told, order.given, residence.changed, stance.moved, travel.moved, travel.ordered,
-              war.declared, person.captured, person.taken, place.surrendered, order.marshaled, siege.pressed, field.drawn, tenure.revoked]
+              war.declared, transfer.sent, transfer.taken, transfer.returned, person.captured, person.taken, place.surrendered, order.marshaled, siege.pressed, field.drawn, tenure.revoked]
               # B21s.04: the other six of the eight, read by the instrument and no strand's move. [ASSUMPTION; Jordan to correct; revert: move one to `joins`.] ⚠ `war.declared`, `place.surrendered`,
               # `person.captured`, `siege.pressed` and `field.drawn` map only to codes that end a case (OW and XA; SB; CA; WN), so `joins` would put each in `concludes` (`test_strife_kinds.py`'s derivation) and a declaration of war would end a strand, and the realm's era with it
       concludes: [army.arrived, petition.carried, covenant.offered, matter.determined, dispensation.issued,

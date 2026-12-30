@@ -948,6 +948,9 @@ def told_of(w: "World", e) -> frozenset:
         if e.kind in BESIEGED_KINDS and side is not None and world_q.holder_faction_of(w, place) == side:
             return frozenset()      # sitting down before their own town, to have it back from whoever stands in it, takes nothing
         out = _lords_of(w, place, e.emitted_at, act.actor, side)
+    elif e.kind in world_q.GOODS_LOST_KINDS:      # v19 TRANSFER: the sender hears, wherever they are, that their goods did not arrive
+        act = causing_act(w, e)
+        out = {act.actor} if act is not None else set()
     elif e.kind in VOTE_KINDS:      # v19 MOTION: each vote is told to the one it was against, wherever they are
         out = {causing_act(w, e).payload.get("subject")}
     else:
