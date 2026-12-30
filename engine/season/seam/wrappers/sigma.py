@@ -118,7 +118,7 @@ from ...queries.inputs import (SIDE_SIGN, SIDES, Card, Choice, Input, Item, Marg
                                is_answered, is_filed, is_first, other_side)
 # The room's two resolver-side reads. The host READS them; the module composes the obstacle they move.
 from ...queries.faction_q import weight as faction_weight
-from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, guard_weight, hold_force, court_of, in_court, judging_set, ladder_distance, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of, stock_thirds_asked, hands_own_terms, declines_offer, accepts_offer, serves_warrant
+from ...queries.world_q import admitted_kinds, ambitions, case_file_for, declared_votes_by_member, docketed_row, faction_holding, faction_of, guard_weight, hold_force, court_of, in_court, judging_set, ladder_distance, petitioned_seat, place_of, presence, proofs, rattled_since, reception, residence_of, side_of, stock_thirds_asked, hands_own_terms, declines_offer, accepts_offer
 from ...state.carriers import EFFORT, Said, effort_of
 from ...state.gate import BENCH_BASIS, OFFICE_AUTHORITIES, UNDECLARED_DISPOSAL, across_chains, seat_faction, seat_has_authority, sits_over
 from ...state.ids import draw_factory
@@ -880,8 +880,6 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         counts.update(unfair=_unfair_of(w, act))
     if carriage is not None:                                                    # B28.04: a petition is made harder by the matters already before the room (OBS member 23)
         counts.update(backlog=_world_q.venue_backlog(w, carriage[0]))
-    if _obeys_a_writ(verb):                                                     # B28.03: an obedience is made harder by what the writ's making asks against his own pursuits (OBS member 14)
-        counts.update(violated=_unwelcome_of(w, claimants[0], act))
     if _pledges(verb):                                                          # B28.08: a pledge is made harder by what the Proposition asks against his own pursuits (OBS member 14); no contrariness owner, so member 15 reads none
         counts.update(violated=_violated_of(w, claimants[0], subject))
     if _drafts_terms(verb):                                                     # B28.09: a covenant is made harder by terms that lean against the man they bind (OBS member 18), and by his regard for the maker
@@ -1338,8 +1336,8 @@ def _swears_to_exercised_seat(verb: str) -> bool:
     """DOES AN ACT OF `verb` BIND ITS COUNTERPARTY BY AN OATH TO THE SEAT IT IS EXERCISED THROUGH (B21b.16)? Read off the effects, never a verb's name, as
     `_stakes_kind` is: the verb opens an `oblige` (`data/verbs.py::_OPENERS_FROM_EFFECTS`). Of the three that do, `oblige` is uncontested and `determine`
     proceeds, so this is `retain`'s alone to reach the composer today; a later verb that swears a man to a seat reads the same two terms. B28.03: a WRIT'S ANSWER
-    (`_obeys_a_writ`: `comply`, which opens an `oblige` too) is excluded -- its edge is an obedience the complier opens, not an oath a seat binds him by."""
-    return verb in _OPENERS_FROM_EFFECTS.get("oblige", ()) and not _obeys_a_writ(verb)
+    (an answer to a writ: `comply`, which opens an `oblige` too) is excluded -- its edge is an obedience the complier opens, not an oath a seat binds him by."""
+    return verb in _OPENERS_FROM_EFFECTS.get("oblige", ()) and verb not in WRIT_ANSWERS
 
 
 def _rival_tie_of(w: Any, via: Optional[str], man: Optional[str]) -> int:
@@ -1722,14 +1720,6 @@ def _pledges(verb: str) -> bool:
     return verb in PLEDGE_SOURCED
 
 
-def _obeys_a_writ(verb: str) -> bool:
-    """DOES AN ACT OF `verb` OBEY A WRIT ADDRESSED TO THE ACTOR (B28.03, S1-B §2)? Read off `rosters.yaml: writ_answers` (`data/verbs.py::WRIT_ANSWERS`) AND the effects (the verb opens an
-    `oblige`, `data/verbs.py::_OPENERS_FROM_EFFECTS`: the obedience owed the issuing seat), never a verb's name, so `violated` (OBS member 14) is a term of an obedience's obstacle and not of a
-    refusal's. Its reading is `_unwelcome_of`'s with the actor as the receiver: the hostile half of his valuation of the deed the writ records, by his own pursuits -- an order against
-    what he holds is the harder to carry out. [ASSUMPTION; medium; Jordan to correct -- basis: S1-B §2, "`violated` ... `violated_pursuits` of the terms' lean, his own"; revert: `False`.]"""
-    return verb in WRIT_ANSWERS and verb in _OPENERS_FROM_EFFECTS.get("oblige", ())
-
-
 def _violated_of(w: Any, actor: Optional[str], prop_id: Optional[str]) -> float:
     """HOW FAR THE PROPOSITION HE GIVES HIS WORD TO LEANS AGAINST HIS OWN PURSUITS (B28.08, S1-D §4; OBS §2 member 14): the hostile half of his own valuation of the Proposition's
     predicate read as a deed kind, by his own projected pursuits (`person_q._lean`, the one scoring of a deed kind, `deeds_judged`'s; `projected_axes`), positive only: a word whose terms lean
@@ -2024,7 +2014,7 @@ def _rolled_as(w: Any, act: Any, owner: str = _PROVIDER) -> Optional[tuple]:
         if not parties:
             return None
         return parties, subject, (rung if prize.get("heard_by") else None), None, prize, seat_named_by(w, act, contests[0])
-    if declines_offer(w, act) or accepts_offer(w, act) or serves_warrant(w, act):      # v19 DECLINE, REGARD, ARREST: an offer's answer and an officer setting out are not drawn
+    if declines_offer(w, act) or accepts_offer(w, act):      # v19 DECLINE, REGARD: an offer's answer is not drawn
         return None
     route = graded_route(act.verb, w.fixtures)          # B07.01: the fold's own reading of the route (`task_draw_arm`)
     if route is not None and route.get("provider") == owner:

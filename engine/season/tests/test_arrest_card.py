@@ -168,17 +168,3 @@ def test_an_officer_who_obeys_goes_and_makes_the_arrest():
     assert "arrest.refused" in kinds and "arrest.made" not in kinds and "arrest.refused" in heard, kinds
     kinds, heard = run("evade / defy", True)
     assert not [k for k in kinds if k.startswith("arrest.")] and "compliance.withheld" in heard, kinds
-
-
-def test_an_officer_obeying_a_warrant_is_not_drawn():
-    """An officer who chooses to obey a warrant sets out: no draw. CONTROL: the same answer by a man of no arresting seat, or to an order that is no warrant, is drawn as before."""
-    from ..state.carriers import Act
-    w = _world()
-    for rid, marks in (("wr", {"warrant": True}), ("order", {})):
-        w.records[rid] = Record(rid, "S", "dispensation", subject_matter={"terms": WANTED, "to": [OFFICER], "at": "S", "force": "Success", **marks}, stages=[])
-
-    def obeys(who, rid):
-        return world_q.serves_warrant(w, Act(id="c", actor=who, verb="comply", payload={"subject": rid}))
-
-    assert obeys(OFFICER, "wr")
-    assert not obeys(OTHER, "wr") and not obeys(OFFICER, "order")

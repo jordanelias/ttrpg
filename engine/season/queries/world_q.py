@@ -162,7 +162,7 @@ from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
 from ..state.gate import BENCH_BASIS, CONCURRED_BASES, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, ban_reaches, claim_titles, claimable_seats, heir_of, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, purview_of, provide_land_holder, provide_quarrel_reader, purview_reaches, scope_reaches, seat_hold, sits_over, provide_shut_reader
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
-from ..state.gate import MUSTER_ACT, WARRANT_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of
+from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
 # TO A SEAT. `purview_reaches`' oblige clause asks it, and the gate may not import this module, so
 # its one body lives in `state/gate.py`; `world_q.sworn_to is gate.sworn_to`. `establishment_of`
@@ -7337,14 +7337,6 @@ def declines_offer(w: World, a: Act) -> bool:
     (there is no nerve to find, as for a maker's own hand-over) and reports `terms.declined`, never `compliance.withheld`. Read by `_grade`, the fold and the chooser's odds."""
     rid = a.payload.get("subject") if isinstance(a.payload, dict) else None
     return a.verb in REFUSING_ANSWERS and is_offer(w, rid)
-
-
-def serves_warrant(w: World, a: Act) -> bool:
-    """v19 ARREST: IS `a` AN OFFICER OBEYING A WARRANT -- a `comply` on a warrant by one who holds a seat granted `WARRANT_ACT`. Having chosen to, they set out: it takes no draw
-    (the doubt is in finding and taking the person, which `arrest` draws). Read by the fold (`loop/resolve.py::_grade`) and by the chooser's odds (`seam/wrappers/sigma.py::_rolled_as`)."""
-    rid = a.payload.get("subject") if isinstance(a.payload, dict) else None
-    rec = w.records.get(rid) if isinstance(rid, str) else None
-    return a.verb == "comply" and rec is not None and is_warrant(rec.kind, rec.subject_matter) and any(WARRANT_ACT in t.granted_acts for t in w.seat_holds(a.actor))
 
 
 def hands_own_terms(w: World, a: Act) -> bool:
