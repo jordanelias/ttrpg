@@ -564,6 +564,8 @@ def test_a_season_or_a_battle_drills_a_unit_a_step_and_new_men_cost_it_one():
     assert at(A.assign(A.assign(trained, 'u', 'c1', 75), 'u', 'c1', 75)) == 0, 'a few at a time are as new'
     assert at(A.assign(A.drill(A.assign(trained, 'u', 'c1', 100), 'u', 9), 'u', 'c1', 100)) == 1, 'men who have drilled are new no longer'
     assert at(A.assign(A.release(A.assign(trained, 'u', 'c1', 100), 'u', 'c1', 100), 'u', 'c1', 1)) == 1, 'new men who have left are counted no longer'
+    raised = A.assign(seasons[1], 'u', 'c1', 60)
+    assert at(raised) == 0 and A_unit(raised, 'u')['new'] == 60 and A_unit(A.lose(raised, 'u', (('c1', 180, 0, 0, 0),), 9), 'u')['new'] == 30, 'nor of a unit no better than as raised'
     hurt = A.lose(trained, 'u', (('c1', 0, 240, 0, 0),), 9)
     assert at(A.assign(hurt, 'u', 'c1', 30)) == 1, 'the wounded who will come back are still its men'
     assert at(A.assign(levy, 'u', 'c1', 600)) == 0, 'a levy goes no lower'
