@@ -1086,6 +1086,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             fan.append((pid, e, ch))
     cited = set()      # what a paper or a case rests on, read for the cap at the end of this step
     terms_stem = RECORD_CONTENT.get("predicate")
+    answered = world_q.pleas_answered(w)
     for r in w.records.values():
         content = r.subject_matter if isinstance(r.subject_matter, dict) else {}
         if r.kind == CHALLENGE_KIND:
@@ -1102,6 +1103,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
         if r.kind == "dispensation" and content.get(FORM_KEY) in INSTRUMENTS:     # v19 DELIVERED: a paper read by post binds only while its reader has its text (`person_q.paper_read`)
             cited.add((r.id, f"{terms_stem}:{r.kind}", str(content_value(content))))
             cited.add((r.id, TERMS_DECLINED, "True"))     # v19 DECLINE: and the no to it stays with whoever holds that, or the paper would reopen
+        if r.kind == world_q.PETITION_RECORD_KIND and content.get("cause") and r.id not in answered:     # v19 PLEA: a waiting petition is not forgotten; once answered it may be
+            cited.add((r.id, f"{terms_stem}:{r.kind}", str(content_value(content))))
     fade = w.fixtures.claim_decay() / w.fixtures.get("confidence_default") if w.fixtures.get("grievance_fades") else 0.0
     for _pid, p in sorted(w.persons.items()):     # kept opinions wear with the season, once, for everyone, whether or not he forgets today
         if any(row[1] < w.tick for row in p.remembered.values()):

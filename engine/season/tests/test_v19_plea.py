@@ -96,6 +96,10 @@ def test_a_hungry_town_says_why_and_asks_and_its_lord_grants_refuses_or_is_silen
         assert (W.petition_ignored_by(w, f"pet{i}") is None) is answered
     assert not _answers(w, lords[0], "pet0") and not _answers(w, lords[1], "pet1"), "an answered plea waits on nobody"
     assert [waiting(i) for i in range(3)] == [False, False, True]
+    w.fixtures = w.fixtures.sweep("ledger_cap", 5)      # a full memory: the petition still waiting stays in it
+    _run(w, d, Act(id="more", actor=lords[2], verb="petition", payload={"record": "another", "subject": PLEADERS[2], "to": lords[2], "from": PLEADERS[2]}))
+    holds = lambda i: any(c.subject == f"pet{i}" and c.predicate == "content:petition" for c in w.persons[lords[i]].ledger)
+    assert holds(2), "a waiting petition was forgotten"
 
 
 def test_each_cause_of_hunger_has_its_own_ask_and_a_crowd_goes_to_a_seat_that_can_grant_one(monkeypatch):
