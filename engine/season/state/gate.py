@@ -29,6 +29,7 @@ from ..data.arrangements import ARRANGEMENTS, kinds_of
 from ..data.geography import area_of, town_lands
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
+from ..data.rosters import PLOT_PREDICATE
 from ..data.rosters import (
     AUTHORITY_BY_FACTION, BAN_KIND, territory_rung_id, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
     ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
@@ -338,7 +339,6 @@ RETAIN_ACT = "confer"
 RECRUITMENT = "recruitment"
 # A PLOT, as a Proposition: mood OUGHT (so `commit` to it is an ambition, `world_q.ambitions`), `subject` the target seat's holder, `predicate` `plot:<seat>`.
 # One owner of the spelling, read by `may_recruit` and by `queries/world_q.py` (`plot_held`, `plot_targets`) and `_eff_conspire`.
-PLOT_PREDICATE = "plot"
 PLOT_MOOD = "OUGHT"
 
 
@@ -909,6 +909,33 @@ def post_army(w: "World", off: Office, besides: Optional[Tenure] = None) -> tupl
         return ()
     return tuple(o for o in w.estates[dead]["objects"] if o in w.records and w.records[o].kind == "army"
                  and not any(t.kind == "hold" and t.object == o and t.live and (besides is None or t.subject != besides.subject) for t in w.tenures))
+
+
+def lord_seat(w: "World", off: Office) -> bool:
+    """IS `off` THE LORD'S SEAT OF ONE TOWN AND ITS LAND (a territory rung)?"""
+    return off.post == "Lord" and off.rung in w.rungs and w.rungs[off.rung].kind == "territory"
+
+
+def holds_a_town(w: "World", pid: Optional[str]) -> bool:
+    """DOES `pid` ALREADY SIT AS THE LORD OF A TOWN? v19 DEPUTIES: such a person is given no other town's seat to keep."""
+    return any(t.kind == "hold" and t.live and t.subject == pid and t.object in w.offices and lord_seat(w, w.offices[t.object]) for t in w.tenures)
+
+
+def carried_seats(w: "World", dead: str, heads) -> tuple:
+    """v19 DEPUTIES: THE LORD SEATS THAT GO WITH THE HEAD SEATS `heads`: those `dead` died holding of a claimed head seat's own house, still empty. A duchess who was also
+    queen leaves each house its own towns; a seat handed to a deputy is the deputy's and goes nowhere. [ASSUMPTION; medium; Jordan to correct]"""
+    held = w.estates[dead]["objects"] if dead in w.estates else ()
+    houses = {w.offices[o].faction for o in heads if o in HEAD_SEATS and o in held}
+    return tuple(o for o in held if o in w.offices and w.offices[o].faction in houses and lord_seat(w, w.offices[o])
+                 and not any(t.kind == "hold" and t.object == o and t.live for t in w.tenures))
+
+
+def waits_on_claim(w: "World", off: Office) -> bool:
+    """v19 DEPUTIES: IS `off` A DEAD DUKE'S OWN LORD SEAT WHOSE HOUSE'S HEAD SEAT STILL STANDS EMPTY? No seat confers it then: the claim carries it."""
+    if not w.estates or (dead := last_dead_holder(w, off.id)) is None:
+        return False
+    empty = [o for o in w.estates[dead]["objects"] if o in HEAD_SEATS and not any(t.kind == "hold" and t.object == o and t.live for t in w.tenures)]
+    return off.id in carried_seats(w, dead, empty)
 
 
 def regency_ends(w: "World", actor: str) -> Optional[int]:
@@ -2037,6 +2064,12 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
             if off is not None and h.kind == "hold" and h.live and h.subject == t.subject and h.since == w.tick \
                     and t.object in post_army(w, off, besides=h) and may_fill(w, actor, via, off):
                 return CONFERRAL
+    # v19 DEPUTIES: THE DEAD DUKE'S OWN LORD SEAT, opened by whoever takes a head seat of theirs in this same write (`_eff_succeed`).
+    if opened and seat is not None and owner == actor and may_sit(w, t.subject) and lord_seat(w, seat) and w.estates:
+        dead = last_dead_holder(w, seat.id, besides=t)
+        if dead is not None and any(h.kind == "hold" and h.live and h.subject == actor and h.since == w.tick and h.object in HEAD_SEATS
+                                    and h.object in w.estates[dead]["objects"] and w.offices[h.object].faction == seat.faction for h in w.tenures):
+            return CLAIM
     if seat is None:
         return None
     if closed and may_revoke(w, actor, via, seat):

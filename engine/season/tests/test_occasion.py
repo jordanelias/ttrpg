@@ -237,10 +237,10 @@ def test_an_oath_to_a_seat_is_weighed_by_its_believed_holder():
     swapped = person(-25, 25)
     assert CH.stance_term(swapped, Candidate("oblige", A), fx) < CH.stance_term(swapped, Candidate("oblige", B), fx), "swapping the two regards did not swap the ranks"
     p = person(25, -25)
-    sign = CH.VERB_TABLE["speak"].regard_sign
-    assert sign != 0 and CH.VERB_TABLE["speak"].referent_class != "Office", "fixture: a signed row that declares no Office class"
-    assert CH._stance_arm(p, Candidate("speak", ha), fx, None) == sign * 25.0 and CH._stance_arm(p, Candidate("speak", hb), fx, None) == sign * -25.0, "control: a person subject reads his own regard"
-    assert CH._stance_arm(p, Candidate("speak", A), fx, None) == 0.0, "control: a row that declares no Office class reads the seat id, as before"
+    sign = CH.VERB_TABLE["retain"].regard_sign
+    assert sign != 0 and CH.VERB_TABLE["retain"].referent_class != "Office", "fixture: a signed row that declares no Office class"
+    assert CH._stance_arm(p, Candidate("retain", ha), fx, None) == sign * 25.0 and CH._stance_arm(p, Candidate("retain", hb), fx, None) == sign * -25.0, "control: a person subject reads his own regard"
+    assert CH._stance_arm(p, Candidate("retain", A), fx, None) == 0.0, "control: a row that declares no Office class reads the seat id, as before"
 
 
 def _arrest_rank(w, pid, prisoner, sizes=None):

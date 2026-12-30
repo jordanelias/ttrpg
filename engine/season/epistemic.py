@@ -330,6 +330,9 @@ def _named_role(w: "World", e: "Event", act, role: str) -> Optional[str]:
 
     if role in ("to", "subject"):
         return pay.get(role)
+    if role == "town":                            # the town the thing or place named stands in, else the place itself
+        at = w.sites[subject].rung if subject in w.sites else subject
+        return world_q.settlement_at(w, at) or at
     if role == "of_subject":                      # the person named, else whoever holds the seat, the place or the paper named
         return held(subject)
     if role == "unseated":                        # who lost the seat

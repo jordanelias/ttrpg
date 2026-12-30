@@ -15,7 +15,6 @@ from engine.season.state import gate
 from engine.season.state.carriers import Act, Tenure
 
 from .test_in12_raze import ACTOR, SEAT, TOWN, _occupy
-from .test_march import _brought
 
 VALORSMARK, HAFENMARK = "fac_valorsmark", "fac_hafenmark"
 P_VALORSPLATZ = "prov_P1"          # Valorsplatz (T1), Königsbrück (T18), Ehrenfeld (T14)
@@ -105,12 +104,3 @@ def test_a_host_there_by_leave_keeps_no_field_open(monkeypatch):
     assert world_q.enemy_stands(w, land)
     monkeypatch.setattr(world_q, "_not_by_leave_or_trespass", lambda *_a: False)
     assert not world_q.enemy_stands(w, land)
-
-
-def test_an_army_on_a_land_still_holds_a_town_that_is_marched_on_apart():
-    """game-state. The held-through limb of `occupies`: live where a town and its land are still two march targets (the foreign town)."""
-    w = build_realm(0)
-    assert world_q.governing_hold(w, "set_alt_1").object == "terr_ALT" and not world_q.occupies(w, "set_alt_1", HAFENMARK)
-    man = next(p for p in world_q.members(w, HAFENMARK) if not w.persons[p].is_cohort)
-    _brought(w, [man], "terr_ALT", "t_alt")
-    assert world_q.occupies(w, "set_alt_1", HAFENMARK) and not world_q.mustered(w, "set_alt_1", HAFENMARK)

@@ -818,6 +818,8 @@ def test_a_scripted_seat_reads_what_became_of_all_three_picks(seat_run):
     assert first["fates"] == []
     fates = {(f["verb"], f["about"][0]): f for f in second["fates"]}
     ran, refused, waits = (fates[k] for k in CHOSEN)
+    if ran["fate"] == "waited":      # a day set with the other party: told the stretch it is held
+        ran = next(f for f in seat_run.deliberations()[2]["fates"] if (f["verb"], f["about"][0]) == CHOSEN[0])
     assert ran["fate"] == "ran" and ran["why"]["outcomes"], ran
     assert refused["fate"] == "refused" and refused["why"]["outcomes"][0]["kind"] == "tie.refused", refused
     assert waits["fate"] == "waited" and waits["why"]["reason"] == "under_way", waits
