@@ -59,18 +59,19 @@ def test_a_man_already_in_the_plot_is_not_asked_again():
 
 # -- part 2: the motion ------------------------------------------------------------------------------------------------------------------------------------------------
 BRINGER, BACKER, HOLDER, SEAT, SUPERIOR, VIA = "p_npc_081", "p_npc_082", "p_npc_073", "off_lord_terr_T4", "p_npc_052", "off_duke_varfell"
+THIRD = "p_npc_083"
 SWORN = ("p_npc_004", "p_npc_008", "p_npc_009")
 
 
-def _plot(sworn: int = 0):
-    """A realm with a plot of two against the Lord of T4, both standing with him, `sworn` men of his there too."""
+def _plot(sworn: int = 0, third: bool = False):
+    """A realm with a plot of two against the Lord of T4, or of three (`THIRD`), all standing with him, `sworn` men of his there too."""
     w = build_realm(0)
-    for who in (BRINGER, BACKER, *SWORN[:sworn]):
+    for who in (BRINGER, BACKER, *([THIRD] if third else []), *SWORN[:sworn]):
         _bring(w, who, HOLDER)
     pid = Q.plot_id(BRINGER, SEAT, HOLDER)
     prop, hold = _mint_utterance(w, BRINGER, pid, "OUGHT", HOLDER, f"plot:{SEAT}", None)
     w.propositions[pid] = prop
-    for t in (hold, _commit_edge(w, BRINGER, pid, "a_plot"), _commit_edge(w, BACKER, pid, "a_plot")):
+    for t in (hold, _commit_edge(w, BRINGER, pid, "a_plot"), _commit_edge(w, BACKER, pid, "a_plot"), *([_commit_edge(w, THIRD, pid, "a_plot")] if third else [])):
         w.add_tenure(t)
     for who in SWORN[:sworn]:
         w.add_tenure(Tenure(f"t_sworn_{who}", who, SEAT, "oblige", since=w.tick))
@@ -128,7 +129,7 @@ def test_a_motion_carried_on_its_day_lets_the_superior_strip_the_post_with_no_dr
     control, _ = _plot()
     _fold(control, revoke("a_control"))
     assert drawn == ["a_control"], "control failed -- with no motion the revoke is drawn"
-    w, pid = _plot()
+    w, pid = _plot(third=True)
     d, _ = _bring_motion(w)
     _to_the_count(d, w)
     assert [e.kind for e in w.log if e.kind.startswith("motion.")] == ["motion.carried"]
@@ -142,6 +143,15 @@ def test_a_motion_carried_on_its_day_lets_the_superior_strip_the_post_with_no_dr
     assert any(c.verb == "revoke" and c.subject == SEAT for q in Q.questions_for(w, w.persons[SUPERIOR]) for c in _formed(w, SUPERIOR, q))
     _, out = _fold(w, revoke("a_strip"))
     assert drawn == ["a_control"] and [e.kind for e in out] == ["tenure.closed", "tenure.revoked"] and Q.motion_record(w, SEAT, HOLDER) is None
+
+
+def test_a_motion_too_few_came_to_does_not_carry():
+    """game-state (v19 PARLIAMENT, `rosters.yaml: motion_quorum`). Two for and nobody against carry nothing; the three of the test above do."""
+    w, _ = _plot()
+    d, _ = _bring_motion(w)
+    _to_the_count(d, w)
+    (date,) = _motions(w)
+    assert date["votes"] == {BRINGER: "for", BACKER: "for"} and [e.kind for e in w.log if e.kind.startswith("motion.")] == ["motion.failed"]
 
 
 def test_a_motion_outnumbered_by_the_sworn_fails_and_the_holder_knows_them():

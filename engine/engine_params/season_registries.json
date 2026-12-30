@@ -7913,6 +7913,14 @@
             "dispensation": "warrant"
           }
         },
+        "motion_quorum": {
+          "source": "The coordinator's condition on v19 PARLIAMENT (2026-12-30): a motion two people came to decides nothing. The number: three make a body, the old Roman rule for a college (Digest 50.16.85).",
+          "open": false,
+          "note": "HOW MANY PEOPLE MUST CAST A VOTE FOR A MOTION TO CARRY (`loop/effects_governance.py::_eff_motion`), in Parliament and in any other count alike: people, not the towns they vote for. Under it the motion fails, whichever way they voted. [ASSUMPTION; Jordan to correct: three, and one number for every body]",
+          "values": {
+            "voters": 3
+          }
+        },
         "parliament_sitting": {
           "source": "ED-IN-0612 (Jordan, 2026-12-30), the approved proposal's one fixed day a year that nobody calls; the day itself is the coordinator's builder's.",
           "open": false,

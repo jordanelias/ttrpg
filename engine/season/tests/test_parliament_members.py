@@ -222,18 +222,19 @@ def test_a_carried_count_empties_a_post_of_the_realm_and_nobody_else_can():
     assert next(a for a in (w.acts.get(c) for c in counted.causes) if a is not None).actor == KING, "the King presides where he is no party"
 
 
-def test_a_failed_count_leaves_the_post_and_a_tie_fails():
+def test_a_tie_fails_and_leaves_the_post():
     w = build_realm(0)
     _wronged(w, HOLDAR, MARSHAL)
     d, did = _moves(w, HOLDAR, MARSHAL)
+    lean = {"p_npc_081": 1.0, "p_npc_082": -1.0}
     for x in Q.members_of(w):
         if x not in (HOLDAR, MARSHAL):
             _likes(w, x, MARSHAL, 0.0), _likes(w, x, HOLDAR, 0.0)
-            _likes(w, x, HOLDAR, Q.regard(w.persons[x], MARSHAL, w.fixtures) - Q.regard(w.persons[x], HOLDAR, w.fixtures))
+            _likes(w, x, HOLDAR, Q.regard(w.persons[x], MARSHAL, w.fixtures) - Q.regard(w.persons[x], HOLDAR, w.fixtures) + lean.get(x, 0.0))
     for x in Q.members_of(w):
-        assert Q.motion_side(w, x, did) == {HOLDAR: "for", MARSHAL: "against"}.get(x), x
+        assert Q.motion_side(w, x, did) == {HOLDAR: "for", MARSHAL: "against", "p_npc_081": "for", "p_npc_082": "against"}.get(x), x
     _to_the_sitting(w, d, did)
-    assert w.dates[did]["votes"] == {HOLDAR: "for", MARSHAL: "against"} and w.dates[did].get("failed") is not None
+    assert w.dates[did]["votes"] == {HOLDAR: "for", MARSHAL: "against", "p_npc_081": "for", "p_npc_082": "against"} and w.dates[did].get("failed") is not None
     assert Q.hold_force(w, MARSHAL_SEAT).subject == MARSHAL
 
 

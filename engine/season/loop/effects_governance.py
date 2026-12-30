@@ -15,7 +15,7 @@ import math
 from dataclasses import replace
 from typing import Optional
 
-from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID
+from ..data.rosters import BINDS_BASES, MOTION_QUORUM, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID
 from ..data.days import FIRST_DAY, day_after, season_days
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
@@ -625,7 +625,7 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     realm, or leave to levy or give away land, the act's subject then the land) waits for the one sitting day of the year (`next_sitting`) at the realm; its members, whoever presides and
     whoever it touches are written to. Any other is named at the post's seat of land, on the earliest day those called can ride in (`earliest_sitting`): the plot's members and those sworn to the post.
     On that day (`loop/calendar.py::fall_due`) this act COUNTS, and nothing is rolled. A plot's is counted by its mover, and coming is the vote; a cohort is one. Parliament's is counted by whoever presides, whether or not
-    its mover is there: one vote a town (`votes_held`), by those who have heard of it and are no prisoners (`motion_side`). More for than against carries.
+    its mover is there: one vote a town (`votes_held`), by those who have heard of it and are no prisoners (`motion_side`). More for than against carries, where at least `rosters.yaml: motion_quorum` people voted.
     CARRIED: a post of the realm is empty; on any other post a `resolution` names the post and the holder; leave is a `resolution` in the hand of whoever presides, naming the land and whoever asked (`consented`).
     FAILED: a plot's names go out (`epistemic.py`), and the holder keeps a grudge against its members and whoever voted for. Either way every member's word to the mover's plot ends.
     [ASSUMPTION; Jordan to correct: a carried motion licenses that tenure alone.]"""
@@ -662,7 +662,7 @@ def _eff_motion(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     cast = world_q.votes_held(w) if parliament else {x: 1 for x in d["called"]}      # what each one's side counts for
     votes = {x: side for x in cast if x in w.persons and world_q.motion_present(w, x, did) and (side := world_q.motion_side(w, x, did))}
     cast = {x: cast[x] for x in votes}
-    passed = sum(n if votes[x] == "for" else -n for x, n in cast.items()) > 0
+    passed = len(votes) >= MOTION_QUORUM and sum(n if votes[x] == "for" else -n for x, n in cast.items()) > 0
     members = world_q.plot_members(w, of) if of in w.propositions else []
     words = [t for x in members for t in w.persons[x].tenures if t.kind == "commit" and t.object == of and t.live]
     record = f"rec:{a.id}" if d.get("leave") else world_q.motion_record(w, seat, holder)

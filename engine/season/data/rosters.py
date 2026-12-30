@@ -1166,6 +1166,9 @@ for _k in CONSENT_RUNG_KINDS:
             law="v12 B24a.01 -- a consent row names a kind of rung the world holds")
 HUNGER_BANDS = roster("hunger_bands", ordered=True)
 SEASONS_OF_YEAR = roster("seasons_of_year", ordered=True)   # ED-IN-0332: its length IS the year
+MOTION_QUORUM = roster_map("motion_quorum", "values")["voters"]      # v19 PARLIAMENT: how many people must cast a vote for a motion to carry (`loop/effects_governance.py::_eff_motion`)
+if not isinstance(MOTION_QUORUM, int) or MOTION_QUORUM < 1:
+    raise Unspecified(f"`motion_quorum.voters` is {MOTION_QUORUM!r}", "rosters.yaml -- motion_quorum", needs="a whole number of people, one or more", law="v19 PARLIAMENT -- a count nobody came to carries nothing")
 # v19 PARLIAMENT: THE ONE DAY OF THE YEAR IT SITS (`rosters.yaml: parliament_sitting`), read by `queries/world_q.py::next_sitting`. Refused at import for a season the year lacks: it would never come.
 PARLIAMENT_SITTING = roster_map("parliament_sitting", "values")
 if set(PARLIAMENT_SITTING) != {"season", "day"} or PARLIAMENT_SITTING["season"] not in SEASONS_OF_YEAR or not isinstance(PARLIAMENT_SITTING["day"], int) or PARLIAMENT_SITTING["day"] < 1:
