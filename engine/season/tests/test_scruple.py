@@ -137,7 +137,8 @@ def test_a_season_keeps_what_a_line_cost_and_tells_what_crossed_it(monkeypatch):
         score = {id(c): x for c, x in scored}
         assert len(leads) == len(scenes)
         for sc, lead in zip(scenes, leads):
-            did = {(a.verb, subject_of(a) or "") for a in sc.acts if a.verb in lines}
+            answered = {(c.verb, c.subject or "") for c, _ in scored if _choose.leans_as(c.verb, c.operands) not in lines}          # to refuse a plea is not to defy an order, and no line of theirs
+            did = {(a.verb, subject_of(a) or "") for a in sc.acts if a.verb in lines} - answered
             assert all(stands(p, v, s) for v, s in did), (p.id, did)
             if id(lead) in score:           # not the road to a promised court, which is packed before anything is weighed
                 forgone = {(v, s) for v, s, _ in sc.forgone}
