@@ -234,7 +234,7 @@ def _eff_restore(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         TRACE.decision(f"restore at a broken Site (condition 0) while the lattice coupling runs -> {a.actor} at {sid!r}", "B12a.65",
                        chose="change nothing, so the fold emits the refusal",
                        alternatives=["raise the broken Site by `_rise` (the mortar the calamity's hole is not repaired with)"])
-        return NO_CHANGE
+        return short_of(a, "it is broken past mending")
     delta = _rise(w, site, res, ceil=True)
     if not delta:                   # at its ceiling: declined here, so long work is not begun for it (v17 M.D8); the fold's refusal is the one an empty stage drew
         return NO_CHANGE

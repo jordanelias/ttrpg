@@ -3841,7 +3841,8 @@ def on_road(p: Person, a: Act) -> bool:
 
 def _road_of(w: World, u: Underway) -> list:
     """The towns of the road the army `u` is on, from the one it left to where it is going; of a land with towns in it, the nearest, as `army_days` reckons its road."""
-    _days, a, b = min(army_roads(w, u.origin, u.to, tick=u.begun[0]), default=(0, u.origin, u.to))
+    start = u.mustered or u.origin
+    _days, a, b = min(army_roads(w, start, u.to, tick=u.begun[0]), default=(0, start, u.to))
     return list(route(w, a, b)[0]) or [settlement_at(w, a) or a, settlement_at(w, b) or b]
 
 
@@ -10751,6 +10752,11 @@ def _made_amends(w: World, pid: str, rec) -> bool:
     return any((t.until is None or t.until > since) and t.since < by and town in ancestry(w, t.object) for t in edges_of(w, "contain", pid))     # `at` may be ground in no town
 
 
+def _broken(w: "World", s: Site) -> bool:
+    """A Site at condition 0 that no live works plans: a building begun and not yet raised is not a hole in the fabric."""
+    return s.condition <= 0 and not works_for(w, s.rung, s.kind)
+
+
 @kept_while_reading
 def broken_near(w: "World") -> tuple:
     """`({site id: [the broken Sites (condition <= 0) of its own and bordering territories, itself excluded]}, {territory: [its Sites]})`, read from
@@ -10768,7 +10774,7 @@ def broken_near(w: "World") -> tuple:
         if t is None:
             continue
         broken = [n for u in (t, *sorted(borders.get(t, ()))) for n in by_terr.get(u, ())
-                  if n != sid and w.sites[n].condition <= 0]
+                  if n != sid and _broken(w, w.sites[n])]
         if broken:
             near[sid] = broken
     return near, where, by_terr
@@ -10800,12 +10806,22 @@ def instructions_held(w: World, p: Person) -> tuple:
     return tuple(sorted(r for r in held if r not in named_by_him))
 
 
+@kept_while_reading
+def _towns_governed(w: World) -> dict:
+    """v19 TORN GROUND: `{holder: the towns whose governing hold is theirs}`: a lord's hold is on a territory or a duchy, seldom on the town."""
+    out: dict = {}
+    for rid in sorted(w.rungs):
+        if w.rungs[rid].kind == HUNGER_KIND and (t := governing_hold(w, rid)) is not None:
+            out.setdefault(t.subject, []).append(rid)
+    return out
+
+
 def failed_towns(w: World, p: Person) -> tuple:
-    """v19 TORN GROUND: THE TOWNS OF HIS WHOSE HARVEST FAILED THIS SEASON (`failed_harvest_at`), sorted: the one he lives in (`lives_in`, not where he stands) and each whose seat he holds. The season of the harvest
+    """v19 TORN GROUND: THE TOWNS OF HIS WHOSE HARVEST FAILED THIS SEASON (`failed_harvest_at`), sorted: the one he lives in (`lives_in`, not where he stands) and each he holds or governs. The season of the harvest
     alone, before anyone is hungry of it."""
     if harvest_tick(w) != w.tick:
         return ()
-    towns = {settlement_at(w, lives_in(p)), *(settlement_at(w, t.seat_rung) for t in p.tenures if t.live and t.seat_rung is not None)} - {None}
+    towns = {settlement_at(w, lives_in(p)), *_towns_governed(w).get(p.id, ())} - {None}
     return tuple(sorted(r for r in towns if failed_harvest_at(w, r)))
 
 
@@ -12098,7 +12114,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     held_terms.append(("fallen", tuple((r, c) for r in lost for c in (FIELD_CLASS, COMPLAINT_CLASS))))
     held_terms.append(("taker", (*((x, ACCUSABLE_CLASS) for x in within_reach(w, p, wrongers)), *((x, c) for x in wrongers for c in (DISPUTANT_CLASS, TARGET_CLASS) if c != TARGET_CLASS or may_plot_against(w, p, x)))))
     giving = _giving_rungs(w, p) if failed else ()      # v19 TORN GROUND: a failed town is a complaint to carry, and, where he would not be giving from it, a place to send grain
-    held_terms.append(("dearth", tuple((t, c) for t in failed for c in ((COMPLAINT_CLASS,) if t in giving else (COMPLAINT_CLASS, NEEDY_CLASS)))))
+    unfiled = unfiled_matters(w, p, failed)
+    held_terms.append(("dearth", (*((t, COMPLAINT_CLASS) for t in unfiled), *((t, NEEDY_CLASS) for t in failed if t not in giving))))
     held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or failed or towns_lost(w, p) or (card and any(cls == COMPLAINT_CLASS for _i, cls in card[2])) else ()))
     # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and the `rosters.yaml: class_sourced` roster]): AND THE RUNGS HE HOLDS
     # (`holdings_of`, the one owner: every rung a live `hold` of his names; a man knows his own lands, so no ledger gate), as `Held` -- no collection, `Founder`'s shape;
@@ -12173,7 +12190,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
                            # v19 SENTENCE: THE SEATS OF HIS THAT CAN HEAR EACH MAN HE MAY CHARGE (`within_reach`'s reading, seat by seat), so a case is offered through no other
                            + tuple((ERRAND_SEP.join((d, s.id)), "case_at") for d in dict.fromkeys((*accused, *wrongers)) for s in bench_seats(w, p) if scope_reaches(w, s, ground_of(w, d), d))
                            + tuple((ERRAND_SEP.join(row), "plea_ask") for row in open_asks(w, p))
-                           + (tuple((rid, "mend_at") for rid in sorted(worn_known(w, p))) if errand_rows else ()), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
+                           + (tuple((rid, "mend_at") for rid in sorted(worn_known(w, p)) if rid not in w.sites or w.sites[rid].condition > 0 or not w.fixtures.get("lattice_coupling")) if errand_rows else ()), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
         out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
     # ARE ABOUT (`leads_named`), as the occasion `lead`, NAMED ONLY: no classed referent is added, so formation is untouched and only the occasion's worth reads it. Rides the question

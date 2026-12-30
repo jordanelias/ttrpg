@@ -71,6 +71,8 @@ def test_a_failed_harvest_prompts_the_towns_people_in_that_season_alone(monkeypa
             w.rungs[r].stores = {}
     w.discard_caches()
     assert town in W.failed_towns(w, p) and town in _occasions(w, p)["dearth"]
+    held = W.governing_hold(w, town)
+    assert held is not None and town in W.failed_towns(w, w.persons[held.subject]), "whoever governs the town, wherever they live"
     monkeypatch.setattr(W, "harvest_tick", lambda w_, t=None: w_.tick - 1)
     w.discard_caches()
     assert W.failed_towns(w, p) == ()
