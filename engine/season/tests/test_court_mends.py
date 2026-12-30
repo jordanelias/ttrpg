@@ -20,13 +20,15 @@ def _charged(accuser):
     return w, d
 
 
-def test_a_judge_who_brought_the_charge_does_not_judge_it_where_another_lawful_judge_can(monkeypatch):
+def test_a_judge_who_brought_the_charge_waits_for_another_judge_only_while_one_stands_there(monkeypatch):
     w, _ = _charged(DUKE)
-    reader = __import__("engine.season.queries.world_q", fromlist=["WorldReader"]).WorldReader
-    monkeypatch.setattr(world_q, "judging_set", lambda *a, **k: [DUKE])
-    alone = reader(w, DUKE, False, "off_duke", "determine").read(PARTY, "bench:off_duke")
-    monkeypatch.setattr(world_q, "judging_set", lambda *a, **k: [DUKE, BRINGER])
-    assert alone is True and reader(w, DUKE, False, "off_duke", "determine").read(PARTY, "bench:off_duke") is False
+    for name, stand_in in (("judging_set", lambda *a: [DUKE, BRINGER]), ("may_determine", lambda *a: True), ("sits_over", lambda *a: True),
+                           ("bench_seats", lambda *a: [w.offices["off_duke"]])):
+        monkeypatch.setattr(world_q, name, stand_in)
+    monkeypatch.setattr(world_q, "bench_present", lambda w_, judges, matter: list(judges))
+    another_there = world_q._room_allows(w, DUKE, PARTY)
+    monkeypatch.setattr(world_q, "bench_present", lambda w_, judges, matter: [DUKE])
+    assert another_there is False and world_q._room_allows(w, DUKE, PARTY) is True
 
 
 def test_nobody_is_spoken_to_at_a_court_from_another_town():

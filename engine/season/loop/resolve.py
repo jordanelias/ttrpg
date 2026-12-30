@@ -54,7 +54,7 @@ from ..queries.person_q import (COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, TERMS_
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries import world_q
-from ..queries.world_q import CITES_CLAUSE, PASSED_PLEA, PETITION_FILED, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, PLEA_WHY, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, accepts_offer, declines_offer, grant_failed, pleas_held, plea_town, road_enemies, pleas_answered, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant, spoken_to, AT_STEM, settlement_at, whereabouts_told
+from ..queries.world_q import CITES_CLAUSE, PASSED_PLEA, PETITION_FILED, PETITION_RECORD_KIND, PLEA_GRANTED, PLEA_PREDICATE, PLEA_WHY, REFUSED_PLEA, WorldReader, ceiling, demanded_person, docketing_event_of, filings, hands_own_terms, held_in_place, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new, speech_band, warrants_for, issuer_of, accepts_offer, declines_offer, grant_failed, pleas_held, plea_town, road_enemies, pleas_answered, besiegers, ROSE_PREDICATE, TOWN_REFUSED, grievance_unmet, _may_yet_grant, spoken_to, AT_STEM, settlement_at, whereabouts_told
 from ..state.containment import ground_of, home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -748,7 +748,7 @@ def _refusal_degree(row: "VerbRow", degree):
     """B07.10: the band a REFUSAL Event carries. A task row (`draw_kinds` set) is drawn before its write is known, so a
     refusal after the draw is a precondition failed, not an outcome: `None`, as `_admits`'s and `_refuse_party_gap`'s refusals
     carry none. A contested row keeps its band, unless no band could have carried it (`refuse`'s `impossible`). The `draw` clause's `<verb>.failed` keeps its band (an outcome)."""
-    return None if row.draw_kinds else degree
+    return None if row.draw_kinds or row.verb in CHOSEN_ANSWERS else degree      # ED-IN-0614: a chosen answer is handed its band before it is checked
 
 
 #: The lost end of the ladder a rolled act lands on. A fight's bands, a march's and the deferral token are not on it.
@@ -1724,8 +1724,12 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
     prize = _deferred_prize(w, contests)
     if prize is not None:
         return self._fold(w, token, a, Resolution(prize["declares"], {}))
-    if a.verb == "arrest" and isinstance(a.payload, dict) and a.payload.get("quiet"):      # v19 ARREST: they go with the officer; nothing is contested
-        return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
+    if a.verb == "arrest" and isinstance(a.payload, dict):      # v19 ARREST: whoever is wanted is asked, however the arrest was chosen; only resisting is contested
+        wanted = a.payload.get("subject")
+        writ = next(iter(warrants_for(w, a.actor, wanted)), None) if wanted in w.persons else None
+        if writ is not None and self._goes_quietly(a.actor, wanted, {**a.payload, "serving": a.payload.get("serving", writ), "issuer": issuer_of(w, writ)}):
+            a.payload["quiet"] = True
+            return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     if hands_own_terms(w, a):      # the paper passes; refusing it is the answer (their word, tearing it up, or silence), not the hand-over
         return self._fold(w, token, a, Resolution(_HANDED_BAND, {}))
     if contest_max_depth is None:
