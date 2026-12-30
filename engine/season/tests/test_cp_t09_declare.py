@@ -124,8 +124,9 @@ def test_declare_on_his_own_faction_is_refused():
 # --- B21b.12 (CP-T09-02 (b), (c), (d)): THE WAR'S OCCASION, ITS TARGET SET, AND RALLYING --------------------
 
 def _declare(w, d, pid, target=TARGET):
-    cand = _declare_candidates(w, pid, target)[0]
-    return _fold(w, d, Act(f"a_decl_{pid}", pid, "declare", payload=_payload_of(cand), via=seat_of(w.persons[pid], cand)))
+    with P.war_at_will():
+        cand = _declare_candidates(w, pid, target)[0]
+        return _fold(w, d, Act(f"a_decl_{pid}", pid, "declare", payload=_payload_of(cand), via=seat_of(w.persons[pid], cand)))
 
 
 def _walk(w, pid):
@@ -491,17 +492,17 @@ def test_a_duchess_who_inherits_the_throne_declares_for_the_crown():
     assert Q.at_war(w, OWN, TARGET) and not Q.at_war(w, FOE, TARGET)
 
 
-def test_a_power_from_outside_the_realm_brings_no_war_into_it():
-    """ED-FA-0113: Altonia has no head seat authored, and neither its one muster-holder nor any other member of it may declare."""
+def test_a_faction_with_no_head_seat_goes_to_war_by_any_member_who_wages():
+    """Altonia has no head seat authored: its one muster-holder may declare for it, and a member of it who sits in no such seat may not. (In play it never comes to that: ED-FA-0113, `world_q.war_stage`.)"""
     w = build_realm(0)
     d = SeasonDriver(w)
     faction = "fac_altonia"
     assert FACTION_BY_PROP[faction] not in HEAD_SEAT
     pid, seat = _muster_seats(w, faction)[0]
     unseated = next(p for p in sorted(Q.members(w, faction)) if p != pid)
-    assert not gate.may_declare(w, pid, faction) and not gate.may_declare(w, unseated, faction)
-    assert _fold(w, d, Act("a_decl", pid, "declare", payload={"subject": OWN}, via=seat))[0].kind == "declare.refused"
-    assert not Q.at_war(w, faction, OWN)
+    assert gate.may_declare(w, pid, faction) and not gate.may_declare(w, unseated, faction)
+    assert _fold(w, d, Act("a_decl", pid, "declare", payload={"subject": OWN}, via=seat))[0].kind == "war.declared"
+    assert Q.at_war(w, faction, OWN)
 
 
 # --- v19 WAR'S HEIRS (WAR-009): a war passes to whoever takes the declaring seat, or closes with nobody left to wage it -------------
@@ -653,21 +654,21 @@ def _case_dated_by_the_last_holder():
 
 
 def _case_a_newer_declaration_during_custody():
-    """A detained declarer's war is off, the enemy declares, the declarer is freed: one war stands for the pair, not two."""
+    """A detained declarer's war still stands (v19 WAR AND PEACE), so the enemy has none to declare, and one war stands for the pair before and after they are freed."""
     w = build_realm(0)
     d = SeasonDriver(w)
     king, duchess = _sitting(w, HEAD_SEAT["Valorsmark"]), _sitting(w, HEAD_SEAT["Hafenmark"])
     assert _fold(w, d, Act("a_first", king, "declare", payload={"subject": FOE}, via=HEAD_SEAT["Valorsmark"]))[0].kind == "war.declared"
     held = Tenure("t_held", king, HEAD_SEAT["Valorsmark"], gate.DETAIN_KIND, w.tick)
     w.add_tenure(held)
-    assert not Q.at_war(w, OWN, FOE)
-    assert _fold(w, d, Act("a_back", duchess, "declare", payload={"subject": OWN}, via=HEAD_SEAT["Hafenmark"]))[0].kind == "war.declared"
+    assert Q.at_war(w, OWN, FOE)
+    assert _fold(w, d, Act("a_back", duchess, "declare", payload={"subject": OWN}, via=HEAD_SEAT["Hafenmark"]))[0].kind == "declare.refused"
     held.until = w.tick
-    assert Q.war_between(w, OWN, FOE).id == "prop:a_back" and len(_troubled(w)) == 1, _troubled(w)
+    assert Q.war_between(w, OWN, FOE).id == "prop:a_first" and len(_troubled(w)) == 1, _troubled(w)
 
 
 def _case_a_declarer_arrested():
-    """The declarer is taken and an `arrest.made` Event records it (a restraint of its own, no part of the war): both readings say no war while they are held."""
+    """The declarer is taken and an `arrest.made` Event records it (a restraint of its own, no part of the war): the war goes on, for it is waged by the post and not by whether its holder is free (v19 WAR AND PEACE)."""
     w = build_realm(0)
     d = SeasonDriver(w)
     king, duchess = _sitting(w, HEAD_SEAT["Valorsmark"]), _sitting(w, HEAD_SEAT["Hafenmark"])
@@ -675,7 +676,7 @@ def _case_a_declarer_arrested():
     w.tick = 1
     w.add_tenure(Tenure("t_taken", king, HEAD_SEAT["Valorsmark"], gate.DETAIN_KIND, w.tick))
     w.log.append(Event("e_taken", "arrest.made", [P.apparatus_receipt(w, "t_taken", "set", "Tenure", "since")], [ROOT], w.tick))
-    _both(w, False)
+    _both(w, True)
 
 
 def _case_left_once():

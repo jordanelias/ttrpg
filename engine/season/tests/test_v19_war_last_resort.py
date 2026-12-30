@@ -44,6 +44,9 @@ def test_nobody_goes_to_war_at_the_start_for_a_dislike_alone():
     _hates(w, DUKE, DUCHESS)
     assert Q.quarrels(w, w.persons[DUKE])[0] == (HAF,) and Q.holder_faction_of(w, Q.war_aim(w, w.persons[DUKE], VAR, HAF)) == HAF
     assert Q.war_stage(w, w.persons[DUKE], VAR, HAF) == Q.WAR_ASK
+    katepano, abroad = "p_npc_089", "fac_altonia"          # ED-FA-0113: nobody from outside the realm brings a war into it, and nobody in it declares one on them
+    _hates(w, katepano, KING), _hates(w, KING, katepano)
+    assert abroad in Q.declares_for(w, w.persons[katepano]) and Q.quarrels(w, w.persons[katepano])[0] == () and Q.war_stage(w, w.persons[KING], CROWN, abroad) is None
 
 
 def test_a_war_comes_after_a_demand_and_the_king_and_a_season_of_neither_answering():

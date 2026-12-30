@@ -29,7 +29,7 @@ from ..data.arrangements import ARRANGEMENTS, kinds_of
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import (
-    AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, FOREIGN_FACTION_IDS, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
+    AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
     ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -1459,8 +1459,6 @@ def may_declare(w: "World", person: Optional[str], faction: Optional[str]) -> bo
     heads the Crown), is not in custody, and SOME seat of the faction can wage the war (`may_wage` of whoever holds it), which need not be his: the
     Confessor musters nobody and the Church's judges do; his declaration is a call, and the war stands when a muster-holder of either party commits (`world_q.at_war`, A-20). A faction with no head seat authored keeps the older
     rule: any live member of it who `may_wage` (Altonia's one muster-holder; the Guilds, Schoenland and an emerged party hold no such seat)."""
-    if faction in FOREIGN_FACTION_IDS:      # ED-FA-0113: a power from outside the realm brings no army into it
-        return False
     head = HEAD_SEAT.get(FACTION_BY_PROP.get(faction))
     if head is None:
         return may_wage(w, person, faction) and _committed_to(w, person, faction)
