@@ -10518,6 +10518,40 @@
             "narrows": true,
             "steps": 6
           },
+          "instructed": {
+            "answered_by": [
+              "tell",
+              "conceal"
+            ]
+          },
+          "ruin": {
+            "answered_by": [
+              "examine",
+              "tell"
+            ]
+          },
+          "ruin_preached": {
+            "answered_by": [
+              "utter"
+            ]
+          },
+          "dearth": {
+            "answered_by": [
+              "transfer",
+              "petition"
+            ]
+          },
+          "dearth_away": {
+            "answered_by": [
+              "exchange"
+            ]
+          },
+          "dearth_leave": {
+            "answered_by": [
+              "migrate"
+            ],
+            "cohorts_only": true
+          },
           "uncounted": {
             "answered_by": [
               "petition"

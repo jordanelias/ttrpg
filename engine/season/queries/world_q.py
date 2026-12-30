@@ -32,9 +32,9 @@ from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `
 from engine.dice_engine.fmath import ltr_sum
 
 from ..data.matrix import Step
-from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of
+from ..data.tensions import CARD_KINDS, CARD_SPELL, card_of, deck
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.rosters import AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, JOURNEY_VERBS
+from ..data.rosters import AMENDS_KEY, ARMY_UNPAID, BESIEGED_KINDS, BEYOND_BORDER, JOURNEY_VERBS, church_faction
 from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, WROTE, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form, sentenced      # B24p.16: `proceeding_row`; v19 SENTENCE
@@ -3771,6 +3771,7 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
     return band, (Fraction(A, D) if D else Fraction(0)), unmet
 
 
+@kept_while_reading
 def failed_harvest_at(w: World, rung_id: str) -> bool:
     """DTH-1 (v17, K02): HAS THE HARVEST FAILED HERE WITH TOO LITTLE PUT BY? True where the weather of the last harvest over the settlement's territory was
     bad (`season_band_of` at `harvest_tick`, what MATTER's yield was scaled by) and, for some grown kind its people eat (`demanded`, `rosters.yaml:
@@ -3782,8 +3783,7 @@ def failed_harvest_at(w: World, rung_id: str) -> bool:
     is the territory's: a town with no field of its own still counts.
 
     Read it inside a season, after MATTER: it asks the newest harvest season at or before this tick, so between seasons (the tick already advanced
-    into a harvest season) it reads the harvest not yet taken. A Query: it writes nothing, and it is not the realm-wide `dearth` of `rosters.yaml: era_conditions`. No caller yet: OCC-1's `dearth`
-    occasion row is its reader. LIMIT, `hunger`'s: a treasury ABOVE the settlement, which a draw can reach, is not counted."""
+    into a harvest season) it reads the harvest not yet taken. A Query: it writes nothing, and it is not the realm-wide `dearth` of `rosters.yaml: era_conditions`. `failed_towns` is its reader. LIMIT, `hunger`'s: a treasury ABOVE the settlement, which a draw can reach, is not counted."""
     rung = w.rungs.get(rung_id)
     if rung is None or rung.kind != HUNGER_KIND:
         raise InstrumentDefect(f"`failed_harvest_at` asked of {rung_id!r}, which is not a {HUNGER_KIND!r} rung")
@@ -3915,7 +3915,8 @@ def on_road(p: Person, a: Act) -> bool:
 
 def _road_of(w: World, u: Underway) -> list:
     """The towns of the road the army `u` is on, from the one it left to where it is going; of a land with towns in it, the nearest, as `army_days` reckons its road."""
-    _days, a, b = min(army_roads(w, u.origin, u.to, tick=u.begun[0]), default=(0, u.origin, u.to))
+    start = u.mustered or u.origin
+    _days, a, b = min(army_roads(w, start, u.to, tick=u.begun[0]), default=(0, start, u.to))
     return list(route(w, a, b)[0]) or [settlement_at(w, a) or a, settlement_at(w, b) or b]
 
 
@@ -5234,7 +5235,7 @@ def expected_until(w: World, pid: str, u) -> tuple:
     if u.place is not None or u.until == NO_END:
         return u.until
     days = army_days if u.act.verb == "march" else road_days
-    real, known = (days(w, u.origin, u.to, knower=k, tick=u.begun[0]) for k in (None, pid))
+    real, known = (days(w, u.mustered or u.origin, u.to, knower=k, tick=u.begun[0]) for k in (None, pid))
     return u.until if real is None or known is None else day_after(w.fixtures, u.until, known - real)
 
 
@@ -11145,6 +11146,87 @@ def sieges_known(w: World, p: Person):
             yield b, shut
 
 
+def is_broken(w: "World", s: Site) -> bool:
+    """A Site at condition 0 that no live works plans: a building begun and not yet raised is not a hole in the fabric."""
+    return s.condition <= 0 and not works_for(w, s.rung, s.kind)
+
+
+@kept_while_reading
+def broken_near(w: "World") -> tuple:
+    """`({site id: [the broken Sites (condition <= 0) of its own and bordering territories, itself excluded]}, {territory: [its Sites]})`, read from
+    the Sites' CURRENT conditions (the caller reads it before any wear is written, so it is the barrier's opening reading); a Site with none is absent.
+    `A-40`'s one reading of *who is beside a hole in the fabric*: the pull (`_lattice_strain`, B12a.63) and the break's draw (`_rupture_rows`, B12a.64)
+    both read it here, so the two cannot disagree about which Sites are strained. A Site with no territory above it has no neighbour."""
+    borders = geo_data.adjacent_territories()
+    where = {sid: enclosing_province(w, w.sites[sid].rung) for sid in sorted(w.sites)}
+    by_terr: dict = {}
+    for sid, t in where.items():
+        if t is not None:
+            by_terr.setdefault(t, []).append(sid)
+    near: dict = {}
+    for sid, t in where.items():
+        if t is None:
+            continue
+        broken = [n for u in (t, *sorted(borders.get(t, ()))) for n in by_terr.get(u, ())
+                  if n != sid and is_broken(w, w.sites[n])]
+        if broken:
+            near[sid] = broken
+    return near, where, by_terr
+
+
+def ruin_learned(w: World, p: Person) -> tuple:
+    """v19 TORN GROUND: `(site,)`, THE RUIN ON `p`'S MIND THE SEASON THEY FIRST LEARN OF IT, else `()`. One who knows the place at first hand: they live, hold a post or have stood in a territory the strain
+    has touched (`broken_near`), and their oldest claim of a strained site is this season's. The site is the one they stand at, where they have a claim of it (`examine` asks presence). A crowd is not asked."""
+    if p.is_cohort or not w.fixtures.get("lattice_coupling"):
+        return ()
+    near = broken_near(w)[0]
+    known = [c for c in p.ledger if c.subject in near]
+    if not known or min(c.when for c in known) != w.tick:
+        return ()
+    touched = {enclosing_province(w, w.sites[sid].rung) for sid in near}
+    first_hand = (lives_in(p), *(t.seat_rung for t in p.tenures if t.live), *(t.object for t in edges_of(w, "contain", p.id)))
+    if not any(enclosing_province(w, r) in touched for r in first_hand if r is not None):
+        return ()
+    at = place_of(w, p.id)
+    return (min((w.sites[c.subject].rung != at, c.subject) for c in known)[1],)
+
+
+def holds_church_post(w: World, p: Person) -> bool:
+    """Does `p` hold an office of the Church (`rosters.church_faction`)?"""
+    church = church_faction()
+    return any(t.kind == "hold" and t.live and t.object in w.offices and w.offices[t.object].faction == church for t in p.tenures)
+
+
+def instructions_held(w: World, p: Person) -> tuple:
+    """v19 TORN GROUND: THE SEALED INSTRUCTIONS `p` HOLDS AND HAS NOT ACTED ON, sorted: a paper on his own live `hold` whose terms are a `paper_to` card's (`loop/matter.py::_card_paper_to`),
+    that no act of his has named. [ASSUMPTION; Jordan to correct: any act naming the paper answers it]"""
+    sealed = {t for c in deck() for kind, args in c.effects if kind == "paper_to" for t in args["terms"]}
+    held = [r for r in held_record_ids(w, p) if (w.records[r].subject_matter or {}).get("terms") in sealed]
+    if not held:
+        return ()
+    named_by_him = {subject_of(a) for a in w.acts if a.actor == p.id}
+    return tuple(sorted(r for r in held if r not in named_by_him))
+
+
+@kept_while_reading
+def _towns_governed(w: World) -> dict:
+    """v19 TORN GROUND: `{holder: the towns whose governing hold is theirs}`: a lord's hold is on a territory or a duchy, seldom on the town."""
+    out: dict = {}
+    for rid in sorted(w.rungs):
+        if w.rungs[rid].kind == HUNGER_KIND and (t := governing_hold(w, rid)) is not None:
+            out.setdefault(t.subject, []).append(rid)
+    return out
+
+
+def failed_towns(w: World, p: Person) -> tuple:
+    """v19 TORN GROUND: THE TOWNS OF HIS WHOSE HARVEST FAILED THIS SEASON (`failed_harvest_at`), sorted: the one he lives in (`lives_in`, not where he stands) and each he holds or governs. The season of the harvest
+    alone, before anyone is hungry of it."""
+    if harvest_tick(w) != w.tick:
+        return ()
+    towns = {settlement_at(w, lives_in(p)), *_towns_governed(w).get(p.id, ())} - {None}
+    return tuple(sorted(r for r in towns if failed_harvest_at(w, r)))
+
+
 def towns_to_yield(w: World, p: Person) -> tuple:
     """THE BESIEGED TOWNS `p` MAY THINK OF SURRENDERING: a town a seat of his granting `dispatch` reaches, of that seat's own faction, under a siege that has stood a season (no help came),
     that is hungry now. [ASSUMPTION; Jordan to correct: a season, and hunger; a town still fed holds out] Resolver-side and read-only; an occasion, never an admission: `surrender` is chosen or not.
@@ -11579,7 +11661,8 @@ OCCASION_TERMS = (
     *(name for name, _read in _PRIVATE_CARDS),      # v19 PRIVATE CARDS (`private_card`)
     "spoken_of", "spoken_answer",                  # v19 STRAWS: the teller of talk against him (`talked_of`)
     "last_straw",                                  # v19 STRAWS: a lord or town he already holds something against, after fresh word touching it (`strawed`)
-    "siege")                                       # a besieged town he may think of surrendering (`towns_to_yield`)
+    "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
+    "instructed", "dearth", "dearth_away", "dearth_leave", "ruin", "ruin_preached")     # v19 TORN GROUND: `instructions_held`, `failed_towns` and the ways out
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
@@ -12231,6 +12314,15 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # form where he holds none (the authored works; `works_question`). No source is added; `attention_key` sorts it (a held works is among his own live-tenure objects: tier 1).
     works = works_unmade(w, p)
     out.extend(works_question(w, p, rid) for rid, _plan in works)
+    # v19 TORN GROUND: ONE WHO HOLDS A SEALED INSTRUCTION IS ASKED ABOUT IT, the paper the one plain referent (`tell` and `conceal` form on no classed id); the works question's shape, `about` their claim of what it says.
+    # IN THE SEASON IT ARRIVES IT COMES FIRST (`mandatory`): the first question is the one they answer. After that it waits its turn. [ASSUMPTION; Jordan to correct]
+    for rid in (sealed := instructions_held(w, p)):
+        if own := [c for c in p.ledger if c.subject == rid and content_said(c) is not None]:
+            out.append(Question(f"q:paper:{rid}", "claim_landed", (rid,), _reader_at(w, own).belief_among().id, mandatory=max(c.when for c in own) == w.tick))
+
+    # v19 TORN GROUND: THE RUIN IS ON THEIR MIND ONCE, when they first learn of it (`ruin_learned`): one question about it that comes first, so it can be examined or told of. [ASSUMPTION; Jordan to correct]
+    for sid in (ruin := ruin_learned(w, p)):
+        out.append(Question(f"q:ruin:{sid}", "claim_landed", (sid,), [c.id for c in p.ledger if c.subject == sid][-1], mandatory=True))
 
     # v9 IN-57: the order is `attention_key`'s tiered read of the person's own state; the
     # `(source, q.id)` key is its final tiebreak (hole_register H-54).
@@ -12355,6 +12447,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         out[0] = replace(out[0], card=card[1])
     talkers = talked_of(w, p, floor)      # v19 STRAWS: read once: two terms and `Accusable`
     straws = strawed(w, p, floor)
+    failed = failed_towns(w, p)
+    markets, settlements = markets_known(w, p), settlements_named(w, p, told)
     terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
@@ -12418,11 +12512,15 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("taker", tuple(dict.fromkeys((*takers_heard(w, p), *bereaved_by(w, p))))),     # AFTERMATH (v19): a town of theirs heard taken or entered; who took it, or killed one dear, hated or bound to them
              # APPENDED LAST: THE BESIEGED TOWNS HE MAY THINK OF SURRENDERING (`towns_to_yield`), as `Rung` -- the occasion `siege`, which `surrender` alone answers (`narrows: true`).
              ("siege", towns_to_yield(w, p)),
+             ("ruin", ruin), ("ruin_preached", ruin if ruin and holds_church_post(w, p) else ()),
              # v19 MOTION: A CARRIED MOTION HE MAY ACT ON (`motions_to_act_on`), as `Person` and `Office` -- the occasion `carried`, which `revoke` answers.
              ("carried", motions_to_act_on(w, p, told)),
              # v19 STRAWS, SPOKEN OF: THE TELLER OF TALK AGAINST HIM (`talked_of`), as `Person` -- `interview` forms on him. Two names, one row per slot: `spoken_of` is the answer
              # whose SUBJECT is the teller, `spoken_answer` the telling addressed `to` him.
-             ("spoken_of", talkers), ("spoken_answer", talkers))
+             ("spoken_of", talkers), ("spoken_answer", talkers),
+             # v19 TORN GROUND, APPENDED LAST: the towns of his whose harvest failed, and the ways out of them.
+             ("dearth_away", tuple(r for r in markets if r not in failed) if failed else ()),
+             ("dearth_leave", tuple(r for r in settlements if r not in failed) if failed and not p.is_cohort else ()))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
@@ -12478,8 +12576,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2; [ASSUMPTION; medium; Jordan to correct; revert: drop these two lines and `exchange`'s and `migrate`'s `referent_class` to `Rung`]): AND THE STOCKED
     # PLACES HE HAS HEARD OF BESIDE HIS OWN (`markets_known`), as `Market`, which `exchange` alone declares; AND THE PLACES HE HAS BEEN TOLD OF THAT ARE SETTLEMENTS (`settlements_named`), as `Settlement`, which `migrate`
     # alone declares. The `Rung` stamp above is kept, exactly as it was, so `move`, `march` and `convene` form as they did. Each is empty for a man who has heard of no such place, and then the output is byte-identical.
-    held_terms.append(("market", tuple((r, MARKET_CLASS) for r in markets_known(w, p))))
-    held_terms.append(("settlement", tuple((r, SETTLEMENT_CLASS) for r in settlements_named(w, p, told))))
+    held_terms.append(("market", tuple((r, MARKET_CLASS) for r in markets)))
+    held_terms.append(("settlement", tuple((r, SETTLEMENT_CLASS) for r in settlements)))
     # S-R04.c6.01 part 2 (H-1347; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `move`'s `referent_class` to `Rung`]): AND EVERY PLACE STAMPED `Rung` ABOVE THAT A PERSON MAY BE PLACED AT BY
     # HIS OWN GOING (`havens_among`: the splice's rungs less the `arrival_only_kinds`), as `Haven`, which `move` alone declares -- so `move` is no longer formed on a territory it always declined. The `Rung`
     # stamp is kept, so `march` (`Field`), `convene`, `seize` and the rest form as they did. Empty where no rung is stamped.
@@ -12530,7 +12628,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     strawed_at = straws + asked_again + (((rising, *straws[0][1:]),) if rising is not None else ())
     held_terms.append(("last_straw", (*((x, COMPLAINT_CLASS) for x, _s, _o in straws if x in w.persons), *((x, TARGET_CLASS) for x, _s, _o in straws if x in w.persons and may_plot_against(w, p, x)), *((m, COMPLAINT_CLASS) for m, _s, _o in asked_again),
                                       *(((rising, RESTIVE_CLASS),) if rising is not None else ()))))
-    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or supplanted or straws or towns_lost(w, p) or (card and any(cls == COMPLAINT_CLASS for _i, cls in card[2])) else ()))
+    giving = _giving_rungs(w, p) if failed else ()      # v19 TORN GROUND: a failed town is a complaint to carry, and, where he would not be giving from it, a place to send grain
+    unfiled = unfiled_matters(w, p, failed)
+    held_terms.append(("dearth", (*((t, COMPLAINT_CLASS) for t in unfiled), *((t, NEEDY_CLASS) for t in failed if t not in giving))))
+    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or supplanted or straws or failed or towns_lost(w, p) or (card and any(cls == COMPLAINT_CLASS for _i, cls in card[2])) else ()))
     # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and the `rosters.yaml: class_sourced` roster]): AND THE RUNGS HE HOLDS
     # (`holdings_of`, the one owner: every rung a live `hold` of his names; a man knows his own lands, so no ledger gate), as `Held` -- no collection, `Founder`'s shape;
     # no row declares it, and `decision/options.py::opening_set` offers the unclassed `give` on it, so a holder may give a place he holds. Not `Rung`: every `Rung` row
@@ -12607,7 +12708,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
                            # v19 STRAWS: and whom a plea for a held man's pardon goes to, the holder of the seat and not the nearest lord
                            + tuple((ERRAND_SEP.join((card[1][0], i)), "pardon_at") for i, c in (card[2] if card else ()) if c == GOVERNOR_CLASS)
                            + tuple((ERRAND_SEP.join((m, x)), "pardon_at") for x, _s, o in straws if x in w.persons and o in w.records and pleads_for(w, p, m := _petition_terms(w.records[o].subject_matter)))      # a friend's plea raised again goes to the same holder
-                           + (tuple((rid, "mend_at") for rid in sorted(worn_known(w, p))) if errand_rows else ()), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
+                           + (tuple((rid, "mend_at") for rid in sorted(worn_known(w, p)) if rid not in w.sites or w.sites[rid].condition > 0 or not w.fixtures.get("lattice_coupling")) if errand_rows else ()), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
         out[:1] = [replace(stamped, straws=strawed_at + tuple((o, s, o) for _x, s, o in asked_again)) if strawed_at else stamped]      # the plea's own id too: its refusal is told with the straw      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
     # ARE ABOUT (`leads_named`), as the occasion `lead`, NAMED ONLY: no classed referent is added, so formation is untouched and only the occasion's worth reads it. Rides the question
@@ -12616,6 +12717,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         # (Jordan, 2026-12-24) THE COMMON PEOPLE'S NEED, NAMED ONLY, as `lead`: no classed referent, and the id is the person's own, so no candidate's subject matches it and it adds no
         # worth. `rosters.yaml: occasion_answers`' `uprooted` row (`cohorts_only`) has a cohort form `migrate` only on a question that names it.
         out[0] = _stamped(out[0], (), w, named=((p.id, "uprooted"),))
+    # v19 TORN GROUND: AND THE SEALED PAPER THEY HOLD, NAMED ONLY, as a peace offered is: a `Record` class stamp would put a writ's answers on it.
+    if out and sealed:
+        out[0] = _stamped(out[0], (), w, named=tuple((r, "instructed") for r in sealed))
     # v17 PROMPTS/8: AND A PEACE OFFERED HIM, NAMED ONLY on the question he answers: `release` forms on his own commit already, so no class is stamped.
     if out and (offered := peace_offered(w, p)):
         out[0] = _stamped(out[0], (), w, named=tuple((i, "peace_offered") for i in offered))

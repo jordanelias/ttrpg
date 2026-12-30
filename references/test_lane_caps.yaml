@@ -102,6 +102,10 @@ lanes:
         added: 15
         behaviour: >-
           Each private card is told to the person whose position it is, not to a bystander and not with the tie cut, and at least two answers form for them; what does not make a card does not call it.
+      - batch: workplan v19 TORN GROUND
+        added: 8
+        behaviour: >-
+          One who holds a sealed instruction, or whose town's harvest failed is prompted. A day refused for an unheard road says so; an army is told what lay on the road it took.
       - batch: workplan v19 ROADS
         added: 7
         behaviour: >-

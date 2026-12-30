@@ -2386,7 +2386,7 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     from ..data.fixtures import DEFAULT_FIXTURES, SITE_ENDOWMENT, SITE_YIELD
     # B12a.99: the shipped realm is `ground` since B12a.54 (a harbour or a seam in some settlements, a `field` in others, none in the rest); the census this test derives is the
     # `uniform` arm's (one of each producing kind in every settlement), so the world is pinned to it (the arm is named in `SITE_ENDOWMENT["uniform"]` below).
-    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("training_mode", "uniform"))   # no barracks either (B22.17 ships `ground`)
+    w = build_realm(0, wound=False, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("training_mode", "uniform"))   # no barracks either (B22.17 ships `ground`)
     from ..boot.realm import _slug
     from ..data.geography import geography, town_of             # MAP-1: nor an `unpeopled` ruin, which is given nothing
     ruins = {f"set_{_slug(sid)}" for sid, s in geography()["settlements"].items() if s.get("unpeopled")}
@@ -2711,7 +2711,7 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     from ..harness import populated
     from ..loop import driver
 
-    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
+    w = build_realm(0, wound=False, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
     dw = {s.id for s in _dwellings(w)}
     qs, heads, inner = [], [], driver.questions_for
 

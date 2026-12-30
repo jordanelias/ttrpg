@@ -900,6 +900,7 @@ class Underway:
     why: tuple = ()             # the Events that occasioned it: its Scene is not saved with the world, and its own Events cite them on its last day
     to: Optional[str] = None    # M.D1, a journey's: the rung he is going to; `until` is the day he is there
     by: tuple = ()              # the settlements his road goes through, the last one's own included
+    mustered: Optional[str] = None      # v19 TORN GROUND, a march's: the town its army set out from, whose road it takes (`origin` is where this one stood)
     settles: bool = False       # he goes to live there, and not to visit (`migrate`)
 
 

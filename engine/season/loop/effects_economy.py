@@ -15,7 +15,7 @@ from __future__ import annotations
 from ..data.days import FIRST_DAY, day_after
 from ..queries import world_q
 from ..data.verbs import VERB_TABLE          # v16 B38.84: `riot`'s band-keyed writes, read by `_eff_riot`
-from ..queries.world_q import seat_faction, shut_to, soldiers_in, ceiling, home_of, price_of, share, upkeep_of, walls_between, works_for
+from ..queries.world_q import seat_faction, shut_to, soldiers_in, ceiling, home_of, price_of, share, upkeep_of, walls_between, works_for, is_broken
 from ..state.carriers import Term
 from ..state.gate import NO_CHANGE, Change, Subject, may_renew
 from ..trace_log import TRACE
@@ -225,18 +225,18 @@ def _eff_restore(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     finish what somebody else began"* (r2 §A.6.7) with no special case anywhere.
 
     DECLINES: a site that does not exist (a hand-built act that skipped the precondition) is
-    `NO_CHANGE` -> `restore.refused`; so is a BROKEN site (`condition <= 0`, `loop/matter.py::_broken_near`'s
+    `NO_CHANGE` -> `restore.refused`; so is a BROKEN site (`condition <= 0`, `queries/world_q.py::broken_near`'s
     reading) while `lattice_coupling` is non-zero -- a hole in the fabric is not repaired with mortar
     (B12a.65; the Mend that will answer it is B35's). At weight 0 the decline is unreached."""
     sid = _operand(a, "site")
     site = w.sites.get(sid)
     if site is None:
         return NO_CHANGE
-    if site.condition <= 0 and w.fixtures.get("lattice_coupling"):
+    if w.fixtures.get("lattice_coupling") and is_broken(w, site):
         TRACE.decision(f"restore at a broken Site (condition 0) while the lattice coupling runs -> {a.actor} at {sid!r}", "B12a.65",
                        chose="change nothing, so the fold emits the refusal",
                        alternatives=["raise the broken Site by `_rise` (the mortar the calamity's hole is not repaired with)"])
-        return NO_CHANGE
+        return short_of(a, "it is broken past mending")
     delta = _rise(w, site, res, ceil=True)
     if not delta:                   # at its ceiling: declined here, so long work is not begun for it (v17 M.D8); the fold's refusal is the one an empty stage drew
         return NO_CHANGE
