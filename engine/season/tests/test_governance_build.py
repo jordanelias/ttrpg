@@ -2395,7 +2395,7 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     alt = {f"set_{_slug(p['settlement']['code'])}" for p in FOREIGN_CAST.values()}
     from ..data.geography import geography, town_of             # MAP-1: nor an `unpeopled` ruin, which is given nothing
     ruins = {f"set_{_slug(sid)}" for sid, s in geography()["settlements"].items() if s.get("unpeopled")}
-    # v19 PROVINCES: the census is by the map's entries, thirty-seven peopled, seventeen of them places (`community` rungs) whose producing ground stands on their town's rung.
+    # v19 PROVINCES: the census is by the map's entries, thirty-seven peopled, seventeen of them places (`community` rungs) under their towns, their producing ground still their own.
     settlements = [w.rungs[f"set_{_slug(sid)}"] for sid in geography()["settlements"] if f"set_{_slug(sid)}" not in ruins]
     towns = [r for r in w.rungs.values() if r.kind == "settlement" and r.id not in alt | ruins]
     assert len(settlements) == 37 and len(towns) == 20 and {r.id for r in towns} == {f"set_{_slug(town_of(sid))}" for sid in geography()["settlements"]} - ruins
