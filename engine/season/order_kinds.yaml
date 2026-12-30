@@ -8,5 +8,5 @@ order_kinds:
   # `remit a due` (nothing performs them).
   - {id: carry_word, deed: tell, args: [person, message, recipient], obeyed: "news.told: the recipient holds the message"}
   - {id: mend, deed: restore, args: [person, building], obeyed: "site.restored or a work done on the building"}
-  - {id: attend, deed: move, args: [person, date], obeyed: "the person is present at the sitting on that date"}
-  - {id: muster, deed: march, args: [person, place], obeyed: "the commander's army stands at the place"}
+  - {id: attend, deed: move, args: [person, date], obeyed: "the person arrives at the venue of the sitting"}
+  - {id: muster, deed: recruit, args: [person], obeyed: "army.recruited: men are raised into the commander's army"}

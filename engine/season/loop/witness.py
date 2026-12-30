@@ -969,9 +969,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # B11F1.11 (v14 D-20 (4), c_famine BS-7): AN ACTORLESS COHORT DEATH IS KNOWN TO THE SEATS OVER WHERE IT HAPPENED (an individual's is not: it reaches those there, H-206). Not a read, so no `reported` entry (`only` None): the governor holds the Event's own claims, `person.died` and `exists:Person 0`.
         fan = fan + [(pid, e, SEAT_CHANNEL) for e in events if e.kind == PERSON_DIED and actor_of(w, e) is None and w.departed_cohort(anchor_of(w, e), e.emitted_at)
                      for pid in world_q.governors_of(w, world_q.event_place(w, e)) if (pid, e.id) not in admitted and (pid, e.id) not in reported]
-        # A MENDING REACHES THE HOLDERS WHO LAST HEARD THE SITE HAD FALLEN, so no one orders men to a site already mended. `worn_news` says who, one site at a time; `only` None, the Event's own claims.
+        # A MENDING REACHES THE HOLDERS WHO LAST HEARD THE SITE HAD FALLEN, once it stands WHOLE AGAIN (at its ceiling: a partial restore leaves it worn, and they keep knowing it). `worn_news` says who, one site at a time; `only` None, the Event's own claims.
         fan = fan + [(pid, e, SEAT_CHANNEL) for e in events if e.kind == "site.restored"
-                     for c in e.changes if c.subject in w.sites
+                     for c in e.changes if c.subject in w.sites and w.sites[c.subject].condition >= world_q.ceiling(w, w.sites[c.subject])
                      for pid, sid, _condition, _eid in world_q.worn_news(w, ((c.subject, w.sites[c.subject].condition, e.id),))
                      if (pid, e.id) not in admitted and getattr(world_q._fabric_claims_of(w, w.persons[pid]).get(sid), "predicate", None) in FABRIC_NEWS["lowers"]]
     # v12 B25.05 (S2B §3, v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop this block and `read_to_addressee`'s `petition` line]): A DOCUMENT
@@ -1843,12 +1843,14 @@ def witness(self, token: Token, events: list[Event]) -> int:
                               CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
     # ORDERS `hold`: A SEASON ON, THE MAN TOLD TO HOLD A PLACE IS STILL SEEN THERE, and who sent him learns it. Once per writ. A man gone by then is told of by nothing here (lapse is the second landing).
     for rid, rec in sorted(w.records.items()):
-        if rec.kind != "dispensation" or rec.subject_matter.get("order") != "hold" or (made := world_q.made_at(w, rid)) is None or made >= w.tick:
+        if rec.kind != "dispensation" or rec.subject_matter.get("order") != "hold" or world_q.made_at(w, rid) != w.tick - 1:
             continue
         issuer, to = world_q.issuer_of(w, rid), addressees_of(rec.subject_matter)
         man = to[0] if to else None
         p = w.persons.get(issuer)
         if p is None or man not in w.persons or world_q.place_of(w, man) != rec.subject_matter.get("at") or any(x.subject == rid and x.predicate == ORDER_HELD for x in p.ledger):
+            continue
+        if any(x.subject == rid and x.doer == man and x.predicate == COMPLIANCE_WITHHELD for x in w.persons[man].ledger):     # he refused it: standing there is not holding it
             continue
         _deposit(p, Claim(H(w.world_seed, w.tick, p.id, f"held:{rid}"), p.id, rid, ORDER_HELD, True, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own"), w.first_event_naming(rid))
     w._in_parallel_map = False

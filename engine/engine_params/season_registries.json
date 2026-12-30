@@ -5387,16 +5387,15 @@
             "person",
             "date"
           ],
-          "obeyed": "the person is present at the sitting on that date"
+          "obeyed": "the person arrives at the venue of the sitting"
         },
         {
           "id": "muster",
-          "deed": "march",
+          "deed": "recruit",
           "args": [
-            "person",
-            "place"
+            "person"
           ],
-          "obeyed": "the commander's army stands at the place"
+          "obeyed": "army.recruited: men are raised into the commander's army"
         }
       ]
     },

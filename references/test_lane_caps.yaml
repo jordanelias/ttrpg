@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3838
     warrants:
+      - batch: v19 ORDERS, review faults (2026-12-30)
+        added: 8
+        behaviour: >-
+          an order to mend is caused by the wear and no order by a shortfall; no muster for a man who can raise nobody or whose side is against the seat, a war asked of each seat's house; a partly mended harbour is still known worn; a man who refused is not seen to have held, one who obeyed is not told again; each order is told as what it orders
       - batch: v19 ORDERS, the cause is asked again (2026-12-30)
         added: 3
         behaviour: >-

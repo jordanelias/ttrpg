@@ -533,6 +533,7 @@ def p9():
     w = tiny_world()
     log = []
     # an order is of a kind and rests on news: the duke has heard the harbour at S is worn, so he may send the clerk to mend it
+    # [JUSTIFIED: any worn condition below full would do; the probe only needs the duke to have heard the harbour is worn]
     w.persons["p_high"].ledger.append(Claim("c_worn", "p_high", "site_seam", world_q.SITE_WORN_PREDICATE, 40, 0, "firsthand", 100, "own"))
     def choose(p, v, s, ask_budget):
         if p.id == "p_high":
