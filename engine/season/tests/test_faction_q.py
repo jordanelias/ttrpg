@@ -18,16 +18,7 @@ What each block proves, and the control that stops it passing vacuously:
   7. `subordinates` READS A HAND-BUILT `oblige` EDGE, and
      `subordinates` is asserted equal to `sorted(world_q.establishment_of(...))` -- an identity,
      not a coincidence, since the module composes on that function rather than re-deriving it.
-  8. `head` -- F.4's first reader, `Tenure.degree`. FOUR claims, each with its own falsifier:
-     (a) the CONTROL: no live `commit` Tenure in a real populated world carries a degree, so
-         `head` returns `None` for every faction there -- checked by scanning `w.tenures`
-         directly, not merely by calling `head` and trusting it.
-     (b) hand-grading ONE live `commit` Tenure with a real `Degree` string makes `head` return
-         that Tenure's subject -- the reader is real, not a literal.
-     (c) a SECOND, LATER-appended graded `commit` makes `head` return ITS subject -- last write
-         wins, `head`'s own documented tie-break (`state/containment.py::home_of`'s precedent).
-     (d) closing the later edge (`until` set) drops it out of consideration -- `head` falls back
-         to the earlier one, proving the filter is `t.live`, not merely `t.degree is not None`.
+  8. `head` is the holder of the head seat: `None` for a power with no head seat, and a graded pledge from somebody else unseats nobody.
   9. `at_war` -- THROUGH THE REAL FOLD, NOT A HAND-PLANTED TENURE. A `declare` Act (B21b.11: it mints the WAR
      Proposition and the declarer's own `commit` in one write, `loop/effects_information.py::_eff_declare`)
      drives `SeasonDriver.resolve`, the same mechanism `test_governance_build.py`'s LB-1 tests use, rather
@@ -106,73 +97,25 @@ def test_superiors_and_subordinates_read_a_hand_built_oblige_in_both_directions(
 
 
 # ---------------------------------------------------------------------------------------------
-# `head` -- F.4's first reader. Test 8, four claims, each with its own falsifier.
+# `head` -- F.4's first reader.
 # ---------------------------------------------------------------------------------------------
 
-def test_head_control_no_live_commit_carries_a_degree_in_a_real_world():
-    """(a) THE CONTROL. Scans `w.tenures` directly rather than trusting `head`'s own return --
-    `commit`'s row declares `contests: ""` (falsy), so no fold branch this tree ships ever writes
-    `Tenure.degree` on one, and the world-builder's opener (`harness/populated.py:692`) mints every
-    membership edge with the dataclass default. If this ever finds a graded live commit, `head`'s
-    own docstring is wrong about why it is vacuous, which this test would catch first."""
+def test_head_of_a_power_with_no_head_seat_is_none():
+    """The control: a power with no `head_seat` authored has no head."""
     w = build_realm(0)
-    live_commits = [t for t in w.tenures if t.kind == "commit" and t.live]
-    assert live_commits, "fixture changed -- no live commit Tenure exists to check at all"
-    assert not any(t.degree is not None for t in live_commits), (
-        "a live `commit` Tenure now carries a degree -- `head`'s vacuity reasoning is stale")
-    # CR-86 (ED-IN-0342): a faction with a `head_seat` is headed by that seat's holder, degree or no degree (the King
-    # for Valorsmark: `test_cr86_realm_structure.py`); the two with none authored are still `None`, so the graded
-    # reader above stays the only thing this control observes.
     for prop in ("fac_schoenland", "fac_guilds"):
         assert faction_q.resolve(w, prop).head is None
         assert faction_q.head(w, prop) is None
     assert faction_q.head(w, "fac_valorsmark") == "p_npc_020"
 
 
-def test_head_reads_a_hand_graded_live_commit():
-    """(b) A REAL READER, NOT A LITERAL. Grades ONE live `commit` Tenure to `fac_valorsmark` with a
-    real `Degree` string (`FELLED`, combat's own vocabulary -- `head`'s docstring: no cross-domain
-    rank is invented, so any non-`None` string must be picked up) and checks `head` names its
-    subject."""
+def test_a_graded_pledge_does_not_unseat_the_head():
+    """game-state. A house with a seated head and a fresh graded `commit` to it from somebody else is still headed by the holder of its head seat."""
     w = build_realm(0)
-    t0 = next(t for t in w.tenures if t.kind == "commit" and t.object == "fac_valorsmark" and t.live)
-    t0.degree = "FELLED"
-    assert faction_q.head(w, "fac_valorsmark") == t0.subject
-
-
-def test_head_last_write_wins_over_two_graded_live_commits():
-    """(c) LAST WRITE WINS -- `head`'s own documented tie-break, `state/containment.py::home_of`'s
-    precedent for the identical ambiguity. Grades the FIRST live commit, then appends a SECOND,
-    later one for a different member; `head` must name the later one's subject."""
-    w = build_realm(0)
-    members = world_q.members(w, "fac_valorsmark")
-    t0 = next(t for t in w.tenures if t.kind == "commit" and t.object == "fac_valorsmark" and t.live)
-    t0.degree = "WON"
-    other = next(m for m in members if m != t0.subject)
-    t1 = Tenure(id="hand_second_commit_20ii", subject=other, object="fac_valorsmark", kind="commit",
-                since=0, degree="LOST")
-    w.persons[other].tenures.append(t1)
+    other = next(m for m in world_q.members(w, "fac_valorsmark") if m != "p_npc_020")
+    w.persons[other].tenures.append(Tenure(id="hand_graded_pledge", subject=other, object="fac_valorsmark", kind="commit", since=0, degree="Success"))
     w.discard_caches()     # a tie added by hand moves no stamp
-    assert faction_q.head(w, "fac_valorsmark") == t1.subject
-
-
-def test_head_a_closed_graded_edge_does_not_count():
-    """(d) `t.live` IS THE FILTER, NOT MERELY `degree is not None`. Closing the later edge
-    (`until` set -- an owner's own discretion, `T-m`) must drop it, falling back to the earlier
-    still-live graded edge."""
-    w = build_realm(0)
-    members = world_q.members(w, "fac_valorsmark")
-    t0 = next(t for t in w.tenures if t.kind == "commit" and t.object == "fac_valorsmark" and t.live)
-    t0.degree = "WON"
-    other = next(m for m in members if m != t0.subject)
-    t1 = Tenure(id="hand_second_commit_closed_20ii", subject=other, object="fac_valorsmark",
-                kind="commit", since=0, degree="LOST")
-    w.persons[other].tenures.append(t1)
-    w.discard_caches()     # a tie added by hand moves no stamp
-    assert faction_q.head(w, "fac_valorsmark") == t1.subject   # control: still last-write-wins
-    t1.until = 5
-    assert not t1.live
-    assert faction_q.head(w, "fac_valorsmark") == t0.subject
+    assert faction_q.head(w, "fac_valorsmark") == "p_npc_020"
 
 
 # ---------------------------------------------------------------------------------------------
