@@ -71,7 +71,7 @@ def test_held_is_read_by_give_alone():
     q = _head(w, GIVER)
     bare = replace(q, classes=tuple(pc for pc in q.classes if pc[1] != HELD_CLASS))
     on, off = _formed_on(w, GIVER, q), _formed_on(w, GIVER, bare)
-    others = lambda cs: sorted((c.verb, sorted(c.operands.items())) for c in cs if c.subject == RUNG and c.verb != "give")
+    others = lambda cs: sorted(((c.verb, sorted(c.operands.items())) for c in cs if c.subject == RUNG and c.verb != "give"), key=repr)
     assert others(on) == others(off)
     gift = lambda cs: [c for c in cs if c.verb == "give" and c.subject == RUNG]
     assert gift(on) and not gift(off), (gift(on), gift(off))
