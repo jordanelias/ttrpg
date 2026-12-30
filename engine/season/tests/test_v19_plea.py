@@ -220,15 +220,15 @@ def test_a_town_pleads_past_a_lord_it_has_heard_is_captive():
     def news(n, predicate, when):
         p.ledger.append(Claim(f"c_{n}", p.id, lord, predicate, True, when, "told_by", 100, "own", chain=("p_npc_020",)))
 
-    news("taken", "arrest.made", 1)
+    news("taken", "person.taken", 1)
     assert W.governors_named(w, p)[0] != lord
     news("freed", "detention.ended", 2)
     assert W.governors_named(w, p)[0] == lord
 
 
 def test_one_offer_of_peace_answers_every_plea_for_that_road(monkeypatch):
-    """game-state. Two towns ask one lord to open the road; one offer to whoever cuts it is counted a grant for both. CONTROL: an offer to someone who cuts neither grants only the plea it names."""
-    for enemy, want in (("p_foe", {"pet0", "pet1"}), ("p_other_man", {"pet0"})):
+    """game-state. Two towns ask one lord to open the road; one offer to whoever cuts it is counted a grant for both. Each town hears. CONTROL: an offer to someone who cuts no road grants nothing."""
+    for enemy, want in (("p_foe", {"pet0", "pet1"}), ("p_other_man", set())):
         w = build_realm(0)
         d = SeasonDriver(w)
         monkeypatch.setattr(W, "hunger_cause", lambda *a, **k: W.CUT_OFF)
@@ -243,6 +243,9 @@ def test_one_offer_of_peace_answers_every_plea_for_that_road(monkeypatch):
         w.acts.append(act)
         out = R._answers_a_plea(d, w, act, [], [object()], None, False, None)
         assert {o.subject for e in out for o in e.observed} == want, (enemy, out)
+        if want:
+            granted = next(e for e in out if e.kind == W.PLEA_GRANTED)
+            assert W.offers_answered(w, act, granted) == {W.issuer_of(w, "pet0"), W.issuer_of(w, "pet1")} - {None, lord}
 
 
 def test_a_grant_that_leaves_the_cause_standing_does_not_close_the_matter():
@@ -259,10 +262,14 @@ def test_a_grant_that_leaves_the_cause_standing_does_not_close_the_matter():
     w.tick += 1
     assert W.grant_failed(w, "pet") and "pet" in W.pleas_held(w, w.persons[lord])
     assert "evade / defy" in _answers(w, lord, "pet")
+    assert "plea.granted" in _run(w, d, Act(id="again", actor=lord, verb="issue", via=g.operands["via"], payload=dict(g.operands)))
+    assert not W.grant_failed(w, "pet") and "pet" not in W.pleas_held(w, w.persons[lord]), "a second grant closes it again"
 
 
 def test_a_written_answer_owed_is_packed_before_a_paper_nobody_asked_for():
     """game-state. A lord with one written piece left answers the plea and not the unasked writ, though the writ is scored higher. CONTROL: with no plea on the question the order stands."""
+    letters = [Candidate("covenant", "s", {"to": to, "plea": "pet", "ask": "open_road"}) for to in ("p_foe", "p_other_foe")]
+    assert len(settle_answers(Ranked(letters))) == 1, "one offer of peace a plea"
     w = build_realm(0)
     p = w.persons["p_npc_052"]
     unasked = Candidate("issue", "a_creed", {"to": "p_npc_036"})
@@ -272,24 +279,6 @@ def test_a_written_answer_owed_is_packed_before_a_paper_nobody_asked_for():
     q = Question("q", "need", ("pet",), "pet", occasions=(("pet", "petition_held"),))
     assert [c.subject for c in owed_first(p, ranked, 5, w.fixtures, q)] == ["pet", "a_creed"]
     assert [c.subject for c in owed_first(p, ranked, 5, w.fixtures, replace(q, occasions=()))] == ["a_creed", "pet"]
-
-
-@pytest.mark.usefixtures("give_at_success", "covenant_at_success")
-def test_a_refused_offer_reaches_the_town_that_was_told_its_plea_was_granted():
-    """game-state. The offer that granted a town's plea is turned down by letter: the town hears it, as the maker does. CONTROL: a town whose plea that offer did not grant hears nothing."""
-    for granted in (True, False):
-        w, d = _world()
-        pid = _utter(w, d)
-        _move(w, OTHER, "R")
-        assert _run(w, d, Act(id="f", actor="p_low", verb="petition", payload={"record": "pet_t", "subject": "Hh", "to": DUKE, "from": "Hh"})) == ["petition.filed"]
-        assert _draw(w, d, pid) == ["covenant.offered"]
-        offer = w.records["rec:cv_c"]
-        if granted:
-            w.log.append(Event(id="ev_g", kind=W.PLEA_GRANTED, changes=[], causes=[w.first_event_naming(offer.id).causes[0]], emitted_at=w.tick,
-                               observed=(Observation("pet_t", W.PLEA_PREDICATE, "open_road"),)))
-        assert _run(w, d, Act(id="no", actor=OTHER, verb="evade / defy", payload={"subject": "rec:cv_c"}, form=WROTE))[0] == "terms.declined"
-        heard = any(c.predicate == "terms.declined" and c.subject == "rec:cv_c" for c in w.persons["p_low"].ledger)
-        assert heard is granted, (granted, heard)
 
 
 def _leaned(w, pid, q, c):

@@ -2968,13 +2968,13 @@ _GRANT_GRACE = 2
 
 
 def granted_at(w: World) -> dict:
-    """`{petition: (the first season anything of it was granted, the acts that granted)}`, off the log's `plea.granted` Events."""
+    """`{petition: (the latest season anything of it was granted, the acts that granted)}`, off the log's `plea.granted` Events."""
     out: dict = {}
     for _i, e in w.log.of_kinds((PLEA_GRANTED,)):
         for o in e.observed:
             if o.predicate == PLEA_PREDICATE:
                 tick, acts_ = out.get(o.subject, (e.emitted_at, ()))
-                out[o.subject] = (min(tick, e.emitted_at), (*acts_, e.causes[0]))
+                out[o.subject] = (max(tick, e.emitted_at), (*acts_, e.causes[0]))
     return out
 
 
@@ -2986,7 +2986,15 @@ def grant_failed(w: World, rid: str) -> bool:
     at = granted_at(w).get(rid)
     if at is None or w.tick < at[0] + _GRANT_GRACE:
         return False
-    return _standing_hunger(w, settlement_at(w, _petition_terms(rec.subject_matter))) is not None or issuer_of(w, rid) in w._subsistence_shortfall
+    town = settlement_at(w, _petition_terms(rec.subject_matter))
+    began = _standing_hunger(w, town)
+    if began is None:
+        if issuer_of(w, rid) not in w._subsistence_shortfall:
+            return False
+    elif began.emitted_at > at[0]:       # a hunger that began after the grant is its own matter
+        return False
+    now = hunger_cause(w, town, subsistence_draw(w)) if town is not None else None
+    return now is None or now == rec.subject_matter["cause"]
 
 
 def _offer_failed_for(w: World, town: str) -> bool:
@@ -5792,7 +5800,8 @@ def commands(w: World, actor: Optional[str], via: Optional[str], person_id: str)
 
 
 def could_order(w: World, asker: Optional[str], person_id: str) -> bool:
-    """v19 PLEA: COULD `asker` HAVE ORDERED `person_id`, through any seat they hold? `commands`, asked of each. A no to one who could is defiance, and to nobody else."""
+    """v19 PLEA: COULD `asker` HAVE ORDERED `person_id`, through any seat they hold? `commands`, asked of each. A no to one who could is defiance, and to nobody else.
+    A NAMED DEPARTURE from AX-2: it reads live seats, which the person answering may not yet know have changed."""
     return asker in w.persons and any(commands(w, asker, t.object, person_id) for t in w.seat_holds(asker))
 
 
@@ -9109,17 +9118,15 @@ def offers_answered(w: World, act: "Act | None", e: Event) -> frozenset:
     if act is None:
         return frozenset()
     rid = act.payload.get("plea") if isinstance(act.payload, dict) else None
-    if e.kind in (PLEA_GRANTED, TERMS_DECLINED) and rid in w.records:     # v19 PLEA: a lord's yes and no go back to the town that asked
-        return frozenset({issuer_of(w, rid)} - {None, act.actor})
+    if e.kind in (PLEA_GRANTED, TERMS_DECLINED) and rid in w.records:     # v19 PLEA: a lord's yes and no go back to every town it answers
+        asked = {rid, *(o.subject for o in e.observed if o.predicate == PLEA_PREDICATE)}
+        return frozenset({issuer_of(w, r) for r in asked} - {None, act.actor})
     if e.degree is None:
         return frozenset()
     if act.verb in WRIT_ANSWERS:      # v19 DECLINE: the no to a paper of terms, the draw of it lost included
         rid = (act.payload or {}).get("subject")
         maker = issuer_of(w, rid) if is_offer(w, rid) else None
-        made = w.first_event_naming(rid) if maker is not None else None
-        offer = made.causes[0] if made is not None and made.causes else None      # v19 PLEA: and, where the offer granted pleas, the towns that asked hear it was turned down
-        towns = {issuer_of(w, r) for r, (_t, acts_) in granted_at(w).items() if offer in acts_}
-        return frozenset({maker, *towns} - {None, act.actor})
+        return frozenset({maker} - {None, act.actor})
     if act.verb not in PLEDGE_SOURCED:
         return frozenset()
     terms, who = (act.payload or {}).get("subject"), w.persons.get(act.actor)
@@ -11568,7 +11575,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # paper of terms is regarded through its maker and not its seat. The entry is `(maker, paper, predicate of its terms)`, so that a yes (on the terms) and a no (on the paper) are known for one answer
     # (`decision/choose.py::pack_scenes`); of several offers on the same terms the newest speaks. A forged paper names nobody.
     # v19 PLEA: a fourth element stands only where the maker could have ordered him (`could_order`), for whether a no to them is defiance
-    makers = tuple((i, (maker, rid, getattr(w.propositions.get(w.records[rid].subject_matter.get("terms")), "predicate", None), *((True,) if could_order(w, maker, p.id) else ()))) for rid in sorted((r for r in terms_asking if r in w.records), key=lambda r: (made_at(w, r) or 0, _made_day(w, r), r))
+    makers = tuple((i, (maker, rid, getattr(w.propositions.get(w.records[rid].subject_matter.get("terms")), "predicate", None), *((True,) if could_order(w, maker, p.id) else ()))) for rid in sorted((r for r in {*terms_asking, *writs} if r in w.records), key=lambda r: (made_at(w, r) or 0, _made_day(w, r), r))
                    if minting_verb(w, rid) in TERMS_DRAFTED and (maker := issuer_of(w, rid)) is not None for i in (rid, w.records[rid].subject_matter.get("terms")))
     if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None) + makers):
         out[:1] = [replace(out[0], issuers=issuers)]

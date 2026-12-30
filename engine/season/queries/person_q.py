@@ -3699,7 +3699,8 @@ def believed_holder(p: Person, x: str, at: Optional[int] = None) -> Optional[str
 
 
 #: v19 PLEA: the news that a person was taken into custody, and the news that they were let go
-TAKING_NEWS, RELEASE_NEWS = frozenset(("arrest.made", "person.captured", "person.taken")), "detention.ended"
+#: `arrest.made` and `person.captured` are claimed about the taker as well as the taken, and news from afar shows no hand, so they are not read (a limit).
+TAKING_NEWS, RELEASE_NEWS = frozenset(("person.taken",)), "detention.ended"
 
 
 def heard_captive(ledger, who: str) -> bool:

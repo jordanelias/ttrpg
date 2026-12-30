@@ -247,7 +247,7 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
 SELF_REGARD_CLASSES = roster("self_regard_classes")
 
 
-#: v19 PLEA: the grants that are also done AT somebody (a march, an offer of peace): their own feeling about that somebody stays beside the asker's.
+#: v19 PLEA: the grants that are also done AT something (a march on ground, an offer on a war): whatever their row already weighs there stays beside the asker's regard.
 _PLEA_GRANTS_DONE_AT = ("march", "covenant")
 
 
@@ -815,11 +815,16 @@ def settle_answers(ranked: list) -> list:
 """
     seen: set = set()
     sides: dict = {}         # v19 PLEA: a petition is granted or refused, never both: the first drawn side stands (further grants of other asks are the same side)
+    offered: set = set()     # one offer of peace a plea: it answers every plea for that road
     kept = []
     for c in ranked:
         plea = (c.operands or {}).get("plea")
         if plea is not None and sides.setdefault(plea, c.verb in ANSWER_VERBS) != (c.verb in ANSWER_VERBS):
             continue
+        if plea is not None and c.verb == "covenant":
+            if plea in offered:
+                continue
+            offered.add(plea)
         if c.verb in ANSWER_VERBS and c.subject:
             if c.subject in seen:
                 continue

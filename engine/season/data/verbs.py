@@ -3713,7 +3713,7 @@ def align(verb: str, axis: str) -> float:
     return float(ALIGNMENT.get(axis, {}).get(verb, ALIGNMENT_DEFAULT_CELL))
 
 
-#: v19 PLEA (the coordinator's ruling, 29 December): the mark on a written no to one who does not stand over the person writing it (`person_q.stands_over`, set where the Candidate
+#: v19 PLEA (the coordinator's ruling, 29 December): the mark on a written no to one who could not have ordered the person writing it (`world_q.could_order`, set where the Candidate
 #: forms). It rides the act, so the chooser and WITNESS read one fact.
 NO_DEFIANCE = "no_defiance"
 #: v19 PLEA: whose asking a Candidate answers, so their regard is what is weighed. A scoring input, dropped from the act (`decision/choose.py::_payload_of`).

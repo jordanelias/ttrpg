@@ -1107,6 +1107,11 @@ def _answers_a_plea(self, w: "World", a: Act, out: list, changed: list, degree, 
             town = settlement_at(w, said.get("terms")) if said.get("terms") in w.rungs else None
             if other != rid and d["ask"] in (said.get("asks") or ()) and town is not None and d.get("to") in road_enemies(w, town):
                 also.append(other)
+    if a.verb == "covenant" and d.get("ask") is not None:      # a peace grants only when it goes to whoever cuts that town's road
+        said = rec.subject_matter or {}
+        town = settlement_at(w, said.get("terms")) if said.get("terms") in w.rungs else None
+        if town is None or d.get("to") not in road_enemies(w, town):
+            return out
     if d.get("ask") is None or REFUSED_PLEA in pleas_answered(w).get(rid, ()) or lost or (a.verb == "march" and degree not in (WON, UNOPPOSED)) or (not changed and degree == _FAILURE):     # a march grants when the field is taken: not declared, drawn, invested or lost
         return out
     seen = tuple(Observation(r, PLEA_PREDICATE, d["ask"]) for r in (rid, *also))
