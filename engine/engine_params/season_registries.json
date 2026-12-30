@@ -18664,7 +18664,7 @@
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_form_unit` forms units through `armyrecord.apply` (`form`): the doctrine's step is one unit per kind of trained troop that has none, a spoken command one named unit; `args['band']` makes a Partial's unit raw (one step less steady, `references/troops.yaml: drill`). A failed draw writes nothing and emits `unit.unformed`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
+          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_form_unit` forms units through `armyrecord.apply` (`form`): the doctrine's step is one unit per kind of trained troop that has none, a spoken command one named unit; its men are not yet drilled, whatever the band (`references/troops.yaml: drill`, `ED-IN-0627`). A failed draw writes nothing and emits `unit.unformed`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
           "emits": [
             "army.formed"
           ],
