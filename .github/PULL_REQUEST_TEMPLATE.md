@@ -8,6 +8,15 @@
 - **Lane:** <!-- MB / PC / FI / SC / FA / WR / IN / GO / SE (or "cross-cutting IN") -->
 - **IDs allocated:** <!-- ED-<LANE>-NNNN, PP-NNN — allocated from references/id_reservations.yaml (next_free, never max+1) -->
 
+## Review record (code changes: every line filled, or it does not merge; `methodology-close`)
+| | run, or not run and why | commit read | what came of it |
+|---|---|---|---|
+| 1. Premise check | | | |
+| 2. Reviewers and cross-examiner | | | |
+| 3. Code review, simplify, layer conformance | | | |
+| 4. Terminal critique | | | |
+| **Removed or renamed** (settings, fields, functions, act kinds, files) | | | |
+
 ## ED-1094 checklist (merge ratifies PROPOSED contents by default)
 - [ ] **Ratify-on-merge done in THIS PR:** any doc/doctrine/ledger entry this PR lands as `PROPOSED`/`provisional` has its `## Status:` line, ED `status`/`needs_jordan`, and `CURRENT.md` row flipped **in this same change** — not left for an unprompted follow-up.
 - [ ] **Held-back items called out loudly ABOVE:** anything needing separate explicit sign-off beyond ordinary merge review is named prominently in this body as *held back* (never bundled silently into routine work).

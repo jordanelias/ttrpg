@@ -337,6 +337,15 @@ Same as 2.5 — the orchestrator applies or rejects with a measurement, in this 
 
 ---
 
+## THE RECORD: WHAT THE PULL REQUEST MUST SAY BEFORE THE CLOSE IS DONE
+
+The pull request carries the table of `.github/PULL_REQUEST_TEMPLATE.md`, "Review record": one line for each of the four
+phases, and one for what the change removed or renamed. Each phase reads *run*, with the commit it read and what came of
+it, or *not run*, with the reason. A phase cut short is *not run*, never *run*. **While a line is blank the close is not
+finished and nobody merges it** (Jordan, 2026-12-30). The removed-or-renamed line names every setting, field, function,
+act kind and file this change took away, so that whoever merges can search the other open branches for each; "none" is
+an answer.
+
 ## GUARDRAILS
 
 - **Produces edits, not documents.** No directory beyond `skills/methodology-close/`, no findings
@@ -362,6 +371,7 @@ Same as 2.5 — the orchestrator applies or rejects with a measurement, in this 
 
 | the claim | what would show it false |
 |---|---|
+| "the close is finished" | a blank line in the pull request's review record, or a phase cut short and recorded as run |
 | "the premise check ran" | the diff changed code or data the game runs and the phase was skipped with no stated reason; or a premise's verdict was read from code or notes, not a run; or a depth (EXECUTES, FORMS, FIRES) is claimed beyond what the run reached; or a premise sentence was written from the diff's docstrings; or no blind predictor ran and no reason for skipping it is stated |
 | "Phase 1 found nothing" | no control (P, N, C or M) named as having been run and able to fail — only an absent finding |
 | "the fan matched the plan" | more or fewer independent lenses existed in the plan than agonists were dispatched, with no stated collapse or split reason |
