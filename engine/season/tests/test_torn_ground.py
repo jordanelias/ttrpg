@@ -1,4 +1,4 @@
-"""Workplan v19 TORN GROUND: the strain spreading from the south, a sealed instruction and a failed harvest each put a person's question a prompt."""
+"""Workplan v19 TORN GROUND: a sealed instruction and a failed harvest each put a person's question a prompt."""
 from __future__ import annotations
 
 from dataclasses import replace
@@ -24,27 +24,9 @@ def _sealed_terms() -> str:
     return next(args["terms"][0] for c in tensions.deck() for kind, args in c.effects if kind == "paper_to")
 
 
-def test_the_four_prompts_are_rostered():
-    assert {"failing_together", "instructed", "dearth", "dearth_away", "dearth_leave"} <= set(OCCASION_ANSWERS)
+def test_the_prompts_are_rostered():
+    assert {"instructed", "dearth", "dearth_away", "dearth_leave"} <= set(OCCASION_ANSWERS)
     assert "migrate" in OCCASION_COHORT_NARROWS and "convene" in OCCASION_NARROWS, "no prompt frees the common people to move, or a court to be called for nothing"
-
-
-def test_one_who_has_stood_in_two_failing_places_is_prompted_and_one_who_has_stood_in_one_is_not():
-    """game-state."""
-    w = build_realm(0)
-    near = W.broken_near(w)[0]
-    towns = {W.settlement_at(w, w.sites[s].rung): s for s in sorted(near) if W.settlement_at(w, w.sites[s].rung)}
-    (first, a), (second, b) = sorted(towns.items())[:2]
-    p = w.persons[sorted(w.persons)[0]]
-    for t in [t for t in w.tenures if t.subject == p.id and t.kind == "contain"]:
-        t.object = w.sites[a].rung
-    seen = next(c for q in w.persons.values() for c in q.ledger)
-    p.ledger.extend(replace(seen, id=f"c_{s}", subject=s, when=w.tick) for s in (a, b))
-    w.discard_caches()
-    assert W.places_strained(w, p) == ()
-    w.add_tenure(Tenure("t_was", p.id, w.sites[b].rung, "contain", 0, until=0))
-    w.discard_caches()
-    assert set(W.places_strained(w, p)) == {a} == _occasions(w, p)["failing_together"], "the one they stand at, which they can examine"
 
 
 def test_a_sealed_instruction_prompts_its_holder_until_an_act_of_theirs_names_it():

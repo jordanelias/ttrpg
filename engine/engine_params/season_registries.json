@@ -9975,11 +9975,6 @@
             "narrows": true,
             "steps": 6
           },
-          "failing_together": {
-            "answered_by": [
-              "examine"
-            ]
-          },
           "instructed": {
             "answered_by": [
               "tell",

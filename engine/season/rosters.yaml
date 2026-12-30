@@ -5856,8 +5856,7 @@ rosters:
     siege:       {answered_by: [surrender], narrows: true, steps: 6}
     # `uncounted` (v18 COUNCIL/1): a rung he was refused for want of a council's count and still lacks (`world_q.rungs_lacking`); `petition` answers it. Its own row because `complaint` asks a shortfall
     # claim, which a lord refused a levy does not hold. [ASSUMPTION; medium; Jordan to correct; revert: delete the row and the `uncounted` term]
-    # v19 TORN GROUND: three prompts, each at the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the rows and their terms]
-    failing_together: {answered_by: [examine]}
+    # v19 TORN GROUND: two prompts, each at the common worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the rows and their terms]
     instructed:       {answered_by: [tell, conceal]}
     dearth:           {answered_by: [transfer, petition]}
     dearth_away:      {answered_by: [exchange]}

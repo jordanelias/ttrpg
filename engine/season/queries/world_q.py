@@ -10780,21 +10780,6 @@ def broken_near(w: "World") -> tuple:
     return near, where, by_terr
 
 
-def places_strained(w: World, p: Person) -> tuple:
-    """v19 TORN GROUND: THE FAILING SITES `p` HAS A CLAIM OF AND STANDS AT (`examine` asks presence), WHERE HE HAS STOOD IN TWO FAILING PLACES, sorted. A site is failing where the strain reaches it (`broken_near`, at
-    `lattice_coupling` above 0); a place is a settlement holding one, and where he has stood is his own `contain` edges, live and closed. `()` for one who has stood in fewer."""
-    if not w.fixtures.get("lattice_coupling"):
-        return ()
-    stood = {settlement_at(w, t.object) for t in edges_of(w, "contain", p.id)} - {None}
-    if len(stood) < 2:
-        return ()
-    here = {sid: town for sid in broken_near(w)[0] if (town := settlement_at(w, w.sites[sid].rung)) in stood}      # few have stood in two places, so this is read for few
-    if len(set(here.values())) < 2:
-        return ()
-    at = place_of(w, p.id)
-    return tuple(sorted({c.subject for c in p.ledger if c.subject in here and w.sites[c.subject].rung == at}))
-
-
 def instructions_held(w: World, p: Person) -> tuple:
     """v19 TORN GROUND: THE SEALED INSTRUCTIONS `p` HOLDS AND HAS NOT ACTED ON, sorted: a paper on his own live `hold` whose terms are a `paper_to` card's (`loop/matter.py::_card_paper_to`),
     that no act of his has named. [ASSUMPTION; Jordan to correct: any act naming the paper answers it]"""
@@ -11202,7 +11187,7 @@ OCCASION_TERMS = (
     "breach", "due", "errand_at", "case_at", "mend_at",        # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     *(name for name, _read in _PRIVATE_CARDS),      # v19 PRIVATE CARDS (`private_card`)
     "siege",                                       # a besieged town he may think of surrendering (`towns_to_yield`)
-    "failing_together", "instructed", "dearth", "dearth_away", "dearth_leave")     # v19 TORN GROUND: `places_strained`, `instructions_held`, `failed_towns` and the ways out
+    "instructed", "dearth", "dearth_away", "dearth_leave")     # v19 TORN GROUND: `instructions_held`, `failed_towns` and the ways out
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
@@ -12012,8 +11997,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("siege", towns_to_yield(w, p)),
              # v19 MOTION: A CARRIED MOTION HE MAY ACT ON (`motions_to_act_on`), as `Person` and `Office` -- the occasion `carried`, which `revoke` answers.
              ("carried", motions_to_act_on(w, p, told)),
-             # v19 TORN GROUND, APPENDED LAST: the failing sites of one who has stood in two failing places; the sealed instructions he holds unanswered; the towns of his whose harvest failed, and the ways out of them.
-             ("failing_together", places_strained(w, p)),
+             # v19 TORN GROUND, APPENDED LAST: the towns of his whose harvest failed, and the ways out of them.
              ("dearth_away", tuple(r for r in markets if r not in failed) if failed else ()),
              ("dearth_leave", tuple(r for r in settlements if r not in failed) if failed and not p.is_cohort else ()))
     added = tuple(i for _, ids in terms for i in ids)
