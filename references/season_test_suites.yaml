@@ -86,6 +86,7 @@ suites:
     - vm_s1_b_documents
     - vm_s1_d_grievance
   fa:
+    - order_faults
     - occupation_by_march
     - strife_execution
     - command_basis
