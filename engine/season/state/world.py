@@ -752,6 +752,7 @@ class World:
         self.step: Optional[Step] = None
         self.frozen = False
         self._barrier_cache: dict = {}
+        self.field_estimates: dict = {}     # `mass_battle.field_estimate`'s memo of commanders' own estimates, keyed on all they are made from; no part of the world's state
         self._in_parallel_map = False
         self.writes: list[tuple] = []
         # `W4`. The Events `write()` emitted during the current barrier, so a caller that needs an

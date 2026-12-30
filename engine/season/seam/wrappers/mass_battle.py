@@ -836,7 +836,7 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     `believed_field_samples` (a belief is not a measurement; the display's `estimate_samples` stays the display's) and the stream is keyed
     `(world_seed, tick, actor, "estimate.field")` (A-30). THE AQ-X1 RULE STANDS AS RESTATED: no NPC reads the WORLD's odds -- the world's defenders,
     walls and orders are not read on this arm -- and any person may reckon on what he believes. NO CLOSED FORM (A-1; MGR §8): the shares are the one resolver
-    sampled. No cache is kept: a cache keyed on the frozen input is lawful and nothing asks twice in a tick that is not already one private stream.
+    sampled. A commander's estimate is kept (`World.field_estimates`) under its stream's key and everything it was made from, so asking again is answered and any change is sampled afresh.
 
     ⚠ THE RNG IS PRIVATE AND IS NOT A SEASON DRAW (`_estimate.py`): `content_hash` and the draw counter are those of a
     world that never asked, and the shares are the distribution the field is drawn from, not a forecast of the battle the
@@ -873,6 +873,9 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     fed = _fed(w, inp, (world_q.seat_treasury(w, via), theirs))
     troops = (fed[0].troops, fed[1].troops if believed is None else strength)
     rng = rng_of(w, actor, "estimate" if believed is None else "estimate.field")
+    made_from = None if believed is None else (rng.key, n, repr(inp), troops)      # a commander's own estimate: the same dice on the same field is the same answer
+    if made_from is not None and (kept := w.field_estimates.get(made_from)) is not None:
+        return dict(kept)
     tally = dict.fromkeys(ESTIMATE_BANDS, 0)
     squad_inp = squad_input(w, inp, rung, actor) if believed is None and squad_field(w, inp) else None
     squad_duel = nested_entry("combat.round", 1, w.fixtures) if squad_inp is not None else None      # once, as `resolve` builds it
@@ -885,7 +888,10 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
             # B17.04: a field the module refuses is refused every sample alike; `resolve`'s dict, as for any refusal here.
             return dict(got, module=_PROVIDER)
         tally[field_degree(got)] += 1
-    return dict(status="ESTIMATED", module=_PROVIDER, samples=n, **{b: c / n for b, c in tally.items()})
+    got = dict(status="ESTIMATED", module=_PROVIDER, samples=n, **{b: c / n for b, c in tally.items()})
+    if made_from is not None:
+        w.field_estimates[made_from] = dict(got)
+    return got
 
 
 def believed_field(w: Any, believer: Any, place: str) -> Optional[dict]:
