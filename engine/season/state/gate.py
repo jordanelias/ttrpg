@@ -28,6 +28,7 @@ from typing import Any, Callable, Optional
 from ..data.arrangements import ARRANGEMENTS, kinds_of
 from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
+from ..data.rosters import PLOT_PREDICATE
 from ..data.rosters import (
     AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, HEAD_SEATS, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
     ESTATE_HEIR_ORDER, SEASONS_OF_YEAR, REGENT_FOR, SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
@@ -337,7 +338,6 @@ RETAIN_ACT = "confer"
 RECRUITMENT = "recruitment"
 # A PLOT, as a Proposition: mood OUGHT (so `commit` to it is an ambition, `world_q.ambitions`), `subject` the target seat's holder, `predicate` `plot:<seat>`.
 # One owner of the spelling, read by `may_recruit` and by `queries/world_q.py` (`plot_held`, `plot_targets`) and `_eff_conspire`.
-PLOT_PREDICATE = "plot"
 PLOT_MOOD = "OUGHT"
 
 
