@@ -42,7 +42,7 @@ from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, D
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
 from ..seam.wrappers.sigma import _rank_gap_of, _witnesses_of
-from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
+from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, attributed_deeds, argued_pursuits, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, serious_wrong, held_cites, listed_wrong, PAIRED_KINDS, PERSON_SUBJECT_KINDS, lossy_copy, peace_letters, posted_claims
 from ..queries.world_q import (
     reception,
     covenant_asks,
@@ -418,7 +418,10 @@ def _last_known(w: "World", issuer: str, wanted: str) -> Optional[str]:
     p = w.persons.get(issuer)
     held = [(c.when, c.lap, i, c.value) for i, c in enumerate(p.ledger if p is not None else ()) if c.predicate in (AT_STEM, WHERE_REFUSED) and c.subject == wanted and w.class_of(c.value) == "Rung"]
     at = max(held, key=lambda h: h[:3])[3] if held else residence_of(w).get(wanted)
-    return settlement_at(w, at) if at is not None else None
+    town = settlement_at(w, at) if at is not None else None
+    if town is None and (home := residence_of(w).get(wanted)) is not None:      # last heard of in no town (on a march, say): their home
+        town = settlement_at(w, home)
+    return town
 
 
 def _officer_for(w: "World", judge: str, seat: str, wanted: str, town: Optional[str]) -> Optional[str]:
@@ -1397,7 +1400,9 @@ def _founded_confession(w: "World", prisoner: str, case: str) -> bool:
     if p is None or not isinstance(charge, dict) or charge.get("predicate") not in DEED_KINDS:
         return True
     whom = charge.get("subject")
-    return any(c.doer == prisoner and c.predicate == charge["predicate"] and c.value == charge.get("value") and whom in (prisoner, c.subject) for c in p.ledger)
+    # their own doing: a claim stamped with them as doer, or one they hold first hand that names them as the doer though another acted (an arrest they resisted, a blow they struck back)
+    theirs = [c for c in p.ledger if c.doer == prisoner] + [c for c in attributed_deeds(p.ledger, prisoner) if c.doer is None and c.firsthand]
+    return any(c.predicate == charge["predicate"] and c.value == charge.get("value") and whom in (prisoner, c.subject) for c in theirs)
 
 
 @effect_for("argue")
