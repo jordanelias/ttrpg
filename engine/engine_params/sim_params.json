@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 123,
-    "total": 639,
-    "uncited": 516,
+    "total": 640,
+    "uncited": 517,
     "of_which_assumption_grade": 7
   },
-  "count": 639,
+  "count": 640,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 69,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 338,
+    "engine.season.settings": 339,
     "engine.season.realm": 11
   },
   "params": [
@@ -7079,6 +7079,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-635`, swept None (control, revert) / 2.0 (the floor, SHIPPED) / 3.0 / +inf (total)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.betrayal_band_head",
+      "name": "betrayal_band_head",
+      "value": 3.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },
