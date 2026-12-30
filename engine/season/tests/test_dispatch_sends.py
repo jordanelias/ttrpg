@@ -345,9 +345,9 @@ def test_a_sitting_his_man_cannot_reach_before_it_ends_calls_for_nobody():
     assert world_q.duties_due(w, lord) == (), "he would arrive after it ended"
     w.dates["court1"]["due_day"] = in_time
     assert (MAN, TO, "attend") in world_q.duties_due(w, lord), "CONTROL: he arrives on its last day"
-    late = _resolve(w, d, Act(id="at_late", actor=DUKE, verb="dispatch", via=SEAT, day=now[1] + 1, payload={"subject": MAN, "dest": TO, "deed": "attend"}))
+    late = _resolve(w, d, Act(id="at_late", actor=DUKE, verb="dispatch", via=SEAT, day=world_q.next_opening(fx, now)[1] + 1, payload={"subject": MAN, "dest": TO, "deed": "attend"}))
     assert _kinds(late) == ["dispatch.refused"] and "rec:at_late" not in w.records, _kinds(late)
-    sent = _resolve(w, d, Act(id="at_ok", actor=DUKE, verb="dispatch", via=SEAT, day=first, payload={"subject": MAN, "dest": TO, "deed": "attend"}))
+    sent = _resolve(w, d, Act(id="at_ok", actor=DUKE, verb="dispatch", via=SEAT, day=now[1], payload={"subject": MAN, "dest": TO, "deed": "attend"}))
     assert _kinds(sent) == ["order.given"], _kinds(sent)
 
 
