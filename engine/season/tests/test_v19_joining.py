@@ -158,3 +158,19 @@ def test_no_post_crosses_to_a_rivals_man_and_no_oath_goes_downward():
     under = next(w.offices[o] for o in sorted(w.offices) if o.startswith("off_lord_terr_") and w.offices[o].faction == "Varfell")
     assert world_q.stands_over(w, duke, under)
     assert not world_q.stands_over(w, holder(under.id), w.offices["off_duke_varfell"])
+
+
+def test_a_head_counts_their_own_house_when_asked_to_leave_it():
+    """A head pays for their house though sworn elsewhere since, and pays the oath, not the posts, for taking up a cause."""
+    w = build_realm(0)
+    SeasonDriver(w)
+    duke = world_q.hold_force(w, "off_duke_varfell").subject
+    p = w.persons[duke]
+    cost = lambda to: leaving_term(p, SimpleNamespace(verb="commit", subject=to), w.fixtures, {})
+    cause, house = cost("fac_church_of_solmund"), cost("fac_valorsmark")
+    assert house < cause < 0, (cause, house)
+    for t in p.tenures:
+        if t.kind == "commit" and t.object == "fac_varfell":
+            t.until = w.tick
+    w.discard_caches()
+    assert cost("fac_valorsmark") == house, "a head no longer sworn to their house paid nothing to leave it"
