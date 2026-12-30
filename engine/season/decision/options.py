@@ -63,7 +63,7 @@ from ..queries.person_q import (
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, doubted, faction_named, forgery_spent, SeatHolders, heard_dead, held_against, holds_kept, holds_mark, known_persons, ledger_names, ledger_range,
     SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, listed_wrong, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
-    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, HELD_BY_PREDICATE,
+    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news, believed_holder, thought_to_hold, HELD_BY_PREDICATE,
     _judgement_factor, _judgement_rows, listed_wrong,
     BUILD_TIME_GRIEVANCE, grievance_against, serious_wrong, named_station, office_factions, officers_named, own_station, seat_rank,      # B21d.05: the duty decline's readers
     REFUSING_ANSWERS, answered_writs,                                                                          # v19 DECLINE
@@ -469,7 +469,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if verb == "commit":
                 if records is None:
                     records = held_record_claims(p, tick, decay)
-                posted = peace_letters(p)
+                posted = set(peace_letters(p))
                 peace = posted | {_content_answer(c, "subject") for c in records
                                   if (content_said(c) or {}).get(FORM_KEY) in PEACE_FORMS and addressed_to(content_said(c), p.id)}
                 # ANSWERED ALREADY (no live word of his left on it): not offered again -- the fold would refuse it. Still waging: offered, a lettered war added where no question carries it.
@@ -2407,12 +2407,13 @@ class _Offer:
         self.wars = {c.subject for c in p.ledger if c.predicate == "war.declared"}
         self.ours = officers_named(p, office_factions(p))
         self.seats = frozenset(t.object for t in p.tenures if t.kind == "hold" and t.live)
+        self.leaders = frozenset(thought_to_hold(p, s) for s in HEAD_SEATS) - {p.id, None}
         self.heads = (frozenset(h for s in HEAD_SEATS[1:] for h in holders_named(p.ledger, s)) - {p.id}
                       if HEAD_SEATS and HEAD_SEATS[0] in self.seats else frozenset())      # ACCORD (v17): only the highest head has lands to bind
 
 
 def _war_other_side(o: _Offer, subject, to) -> bool:
-    return subject in o.wars and to not in o.ours
+    return subject in o.wars and to in o.leaders and to not in o.ours      # v19 WAR AND PEACE: to a power's head, never to one's own officer
 
 
 def _to_lower_unsworn(o: "_Offer", subject, to) -> bool:
@@ -2580,7 +2581,8 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     # below only for an addressee in it.
     if row.counterparty_class:
         # v12 B25.24: ONE LORD A MATTER -- the class is stamped nearest first (`governors_named`), and `person_q.petition_addressee` takes the first that is not the subject
-        addressee = petition_addressee(q.referents_for(row.counterparty_class), subject)
+        crown = tuple(filter(None, (thought_to_hold(p, HEAD_SEATS[0]),))) if (subject, "war_appeal") in q.occasions else ()      # v19 WAR AND PEACE: a demand is laid before the King, whoever sits nearer
+        addressee = petition_addressee(crown or q.referents_for(row.counterparty_class), subject)
         people = (addressee,) if addressee is not None else ()
     # v12 B25.14 (S2C §3; CP-T06-05): ON THE QUESTION HE WAS ASKED (it carries the man who asked as `Asker`, `world_q.asked_questions`), A ROW THAT ANSWERS ONE
     # (`tell`, `lie`: `rosters.yaml: occasion_answers`, `asked`) FANS OVER THE ASKER ALONE -- he answers the man who asked, or keeps silent (the chooser forms the act or

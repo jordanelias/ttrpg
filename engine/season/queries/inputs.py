@@ -487,6 +487,7 @@ def is_declined(st) -> bool:
 # the determining act, written by `_eff_determine`). The Event kind is the one `convene` and `determine` declare for it.
 # [JUSTIFIED: `voided` 4 cells: the cell count of the stage shape written above, a width read to tell one stage from another in a case file's `Record.stages` (B27.12), not a tunable.]
 VOIDED_STAGE, VOIDED_KIND = "voided", "matter.voided"
+ACCEPTED_STAGE = "accepted"         # v19 WAR AND PEACE: `(tick, "accepted", war, act)` on a peace, written once by the other side's head: it ends that war for both sides
 STRUCK_CAUSE = "struck"        # the host's cause; `"bench"` and `"quorum"` are the `determine` conjunct names a refusal answered at (`world_q.void_cause`)
 
 

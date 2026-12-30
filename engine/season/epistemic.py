@@ -823,12 +823,12 @@ def _ch_reach(w: "World", e, pid) -> bool:
     return enemy is not None and _within(w, reach, enemy[1], here)
 
 
-WAR_DECLARED = "war.declared"           # `declare`'s kind
+WAR_DECLARED, DEMAND_MADE = "war.declared", "demand.made"      # `declare`'s kinds: the war, and the asking before it (v19 WAR AND PEACE)
 
 
 def declared_on(w: "World", e) -> Optional[tuple]:
-    """NEWS (v19): `(head, place)` of the power a `war.declared` Event declares on -- who holds its head seat and where they are, or the seat's rung -- or `None` for any other Event, or a power with no head seat."""
-    if e.kind != WAR_DECLARED:
+    """NEWS (v19): `(head, place)` of the power a `war.declared` Event declares on, or a `demand.made` is made of -- who holds its head seat and where they are, or the seat's rung -- or `None` for any other Event, or a power with no head seat."""
+    if e.kind not in (WAR_DECLARED, DEMAND_MADE):
         return None
     act = causing_act(w, e)
     pay = getattr(act, "payload", None)

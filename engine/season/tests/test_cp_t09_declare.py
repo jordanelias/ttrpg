@@ -8,8 +8,7 @@ the shipped `SeasonDriver.resolve`.
 from __future__ import annotations
 
 from engine.season.boot.realm import build_realm
-from engine.season.data.rosters import FACTION_BY_PROP, HEAD_SEAT, SEEN_PREDICATE
-from engine.season.epistemic import Seen
+from engine.season.data.rosters import FACTION_BY_PROP, HEAD_SEAT
 from engine.season.data.matrix import WriteClass
 from engine.season.decision.choose import _payload_of
 from engine.season.decision.options import seat_of
@@ -25,7 +24,9 @@ from .test_in53_vacancy_need import _formed
 import pytest
 from ._seat_at_success import covenant_at_success, give_at_success, seat_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
 
-pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
+from ._seat_at_success import war_at_will  # noqa: F401  (v19 WAR AND PEACE: the war is the question here, not the road to it)
+
+pytestmark = pytest.mark.usefixtures("give_at_success", "war_at_will")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
 
 OWN, TARGET = "fac_valorsmark", "fac_guilds"
 
@@ -125,41 +126,6 @@ def test_declare_on_his_own_faction_is_refused():
 def _declare(w, d, pid, target=TARGET):
     cand = _declare_candidates(w, pid, target)[0]
     return _fold(w, d, Act(f"a_decl_{pid}", pid, "declare", payload=_payload_of(cand), via=seat_of(w.persons[pid], cand)))
-
-
-def _wound(w, pid, doer_faction, n):
-    """`pid` holds the firsthand claim of one of his own faction's men wounded (`body.changed`) with the `seen.who` pairing naming a member of `doer_faction`: the
-    deed `opinion_referents` reads. Returns the doer."""
-    victim = [m for m in Q.members(w, OWN) if m != pid][n]       # one victim a wound: two sightings of one man pair no doer (IN-58)
-    doer = Q.members(w, doer_faction)[0]
-    w.persons[pid].ledger += [
-        Claim(f"c_wound_{n}", pid, victim, Q.WOUND_KIND, True, 0, "firsthand", 100, "own", 0, doer=doer),
-        Claim(f"c_wound_seen_{n}", pid, victim, SEEN_PREDICATE, Seen(stratum="contested_physical", marks=(), who=doer), 0, "firsthand", 100, "own", 0)]
-    return doer
-
-
-def test_a_wound_by_a_disliked_faction_forms_declare():
-    """(b): a seated muster-holder (the declarer, told of no creed) holding the firsthand claim of his man WOUNDED by a member of a faction he reads below
-    indifference forms `declare` on that faction's creed, which nothing told him of; the control reads the same man wounded by a faction he favours and forms
-    none. Folded, the war is live both ways and a person away from the declarer holds the `war.declared` claim at WITNESS."""
-    w = build_realm(0)
-    d = SeasonDriver(w)
-    pid = _declarer(w, told=False)
-    me = w.persons[pid]
-    assert Q.opinion_of(w, me, TARGET) < 0 <= Q.opinion_of(w, me, "fac_varfell"), "the pair is not the one the falsifier needs"
-    assert _declare_candidates(w, pid, TARGET) == [], "control failed -- declare forms on an untold creed with no wound"
-    _wound(w, pid, "fac_varfell", 0)
-    assert _declare_candidates(w, pid, "fac_varfell") == [] and _declare_candidates(w, pid, TARGET) == [], "a wound by a favoured faction raised a creed"
-    doer = _wound(w, pid, TARGET, 1)
-    assert Q.opinion_referents(w, me, next(c for c in me.ledger if c.id == "c_wound_1"))[0] == doer, "the wound is not one he judges"
-    assert _declare_candidates(w, pid, TARGET), "the wound raised no declare"
-    out = _declare(w, d, pid)
-    assert [e.kind for e in out] == ["war.declared"], [e.kind for e in out]
-    assert Q.at_war(w, OWN, TARGET) and Q.at_war(w, TARGET, OWN)
-    d.witness(mint_token(w, WriteClass.INTERIOR), out)
-    here = Q.place_of(w, pid)
-    assert [p for p in sorted(w.persons) if p != pid and Q.place_of(w, p) != here
-            and any(c.predicate == "war.declared" for c in w.persons[p].ledger)], "no one away from the declarer holds the declaration"
 
 
 def _walk(w, pid):
@@ -342,7 +308,7 @@ def test_every_muster_holder_knows_each_rival_creed_at_build():
         rivals = [f for f in creeds if f not in mine]
         assert rivals and set(rivals) <= set(heard), (pid, sorted(set(rivals) - set(heard)))
         below = [f for f in rivals if Q.opinion_of(w, p, f) < Q.INDIFFERENCE]
-        if _heads(w, pid):
+        if Q.declares_for(w, p):
             assert list(Q.war_targets(w, p, heard)) == below, (pid, Q.war_targets(w, p, heard), below)
             pairs += len(below)
         else:
@@ -524,17 +490,17 @@ def test_a_duchess_who_inherits_the_throne_declares_for_the_crown():
     assert Q.at_war(w, OWN, TARGET) and not Q.at_war(w, FOE, TARGET)
 
 
-def test_a_faction_with_no_head_seat_goes_to_war_by_any_member_who_wages():
-    """Altonia has no head seat authored: its one muster-holder declares, and the war stands. A member of it who sits in no such seat does not."""
+def test_a_power_from_outside_the_realm_brings_no_war_into_it():
+    """ED-FA-0113: Altonia has no head seat authored, and neither its one muster-holder nor any other member of it may declare."""
     w = build_realm(0)
     d = SeasonDriver(w)
     faction = "fac_altonia"
     assert FACTION_BY_PROP[faction] not in HEAD_SEAT
     pid, seat = _muster_seats(w, faction)[0]
     unseated = next(p for p in sorted(Q.members(w, faction)) if p != pid)
-    assert gate.may_declare(w, pid, faction) and not gate.may_declare(w, unseated, faction)
-    assert _fold(w, d, Act("a_decl", pid, "declare", payload={"subject": OWN}, via=seat))[0].kind == "war.declared"
-    assert Q.at_war(w, faction, OWN)
+    assert not gate.may_declare(w, pid, faction) and not gate.may_declare(w, unseated, faction)
+    assert _fold(w, d, Act("a_decl", pid, "declare", payload={"subject": OWN}, via=seat))[0].kind == "declare.refused"
+    assert not Q.at_war(w, faction, OWN)
 
 
 # --- v19 WAR'S HEIRS (WAR-009): a war passes to whoever takes the declaring seat, or closes with nobody left to wage it -------------

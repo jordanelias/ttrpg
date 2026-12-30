@@ -21,6 +21,7 @@ Six parts, each read here through the code that carries it:
 """
 from __future__ import annotations
 
+from engine.season.tests._seat_at_success import war_at_will  # noqa: F401  (v19 WAR AND PEACE: the war is the question here, not the road to it)
 import dataclasses
 
 import pytest
@@ -167,7 +168,7 @@ def test_the_roster_is_refused_at_import_for_an_unknown_verb_and_the_reader_set_
 # (1) THE WAR STAMP, ON THE REALM, DRIVEN BY A WAR PROPOSITION AND A LIVE COMMIT
 
 
-def test_enemies_heard_stamps_the_other_faction_only_once_he_knows_of_a_live_war():
+def test_enemies_heard_stamps_the_other_faction_only_once_he_knows_of_a_live_war(war_at_will):
     w = build_realm(0)
     me = "p_npc_033"                                    # the Spymaster (a Valorsmark officer)
     mine = world_q.faction_holding(w, me)

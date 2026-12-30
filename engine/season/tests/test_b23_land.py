@@ -24,7 +24,9 @@ from ._march_road import comes_up
 import pytest
 from ._before_walls import before_the_walls, give_men  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
-pytestmark = pytest.mark.usefixtures("before_the_walls")
+from ._seat_at_success import war_at_will  # noqa: F401  (v19 WAR AND PEACE: the war is the question here, not the road to it)
+
+pytestmark = pytest.mark.usefixtures("before_the_walls", "war_at_will")
 
 HAFENMARK = "fac_hafenmark"
 DUCHESS, DUCHY_SEAT = "p_npc_050", "off_duchess_hafenmark"     # the Hafenmark seat granting `issue`: she grants the leave
@@ -83,7 +85,8 @@ def test_a_faction_present_under_a_live_covenant_does_not_occupy():
     assert _planted(w, "Success") == ["rung.seized"] and world_q.holder_faction_of(w, TOWN) == CROWN
 
 
-def test_a_peace_offered_between_enemies_is_no_leave_and_an_ally_keeps_his():
+def test_a_peace_offered_between_enemies_is_no_leave_and_an_ally_keeps_his(monkeypatch):
+    monkeypatch.setattr(world_q, "speaks_for", lambda w, pid, faction: True)      # the marshal writes for the Crown here: the leave is the question, not who may make the peace
     """game-state. Both heads are sworn to the war, so their two commits are to the war and not to the paper that names it: while the Duchess's peace is unanswered neither side has leave and the
     Crown's army still occupies. The same of a peace the Crown writes as Varfell's ally. CONTROL: the covenant that made him the ally, on the same war, is leave between the two allies."""
     varfell, duke, duke_seat = "fac_varfell", "p_npc_052", "off_duke_varfell"

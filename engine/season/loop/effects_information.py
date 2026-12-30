@@ -37,8 +37,8 @@ from ..data.rosters import (
     RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at, pressed)
 from ..gaps import Forbidden
 from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DEED_KINDS, DISPOSING_BANDS, SAID_KEY, TERMS_DRAFTED, VERB_TABLE
-from ..queries import faction_q
-from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
+from ..queries import faction_q, world_q
+from ..queries.inputs import (ACCEPTED_STAGE, ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
 from ..seam.wrappers.sigma import _rank_gap_of, _witnesses_of
@@ -444,6 +444,10 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     terms = _operand(a, "subject")
     form, on_a_war, creed = a.payload.get(FORM_KEY) if isinstance(a.payload, dict) else None, w.propositions[terms].mood == WAR_MOOD, is_faction_proposition(terms, w.propositions[terms])
     # BONDS/4: a peace is drawn up on a war and on nothing else. An accord on neither a war nor a creed: to give one's word to it would be to join the war against him, or his faction, and not to accept him.
+    if form in PEACE_FORMS and on_a_war:      # v19 WAR AND PEACE: a peace is made between the two sides' heads and nobody else
+        war, to = w.propositions[terms], next(iter(addressees_of(_addressed(_content_of(a, "dispensation")))), None)
+        if not any(world_q.speaks_for(w, a.actor, x) and world_q.speaks_for(w, to, y) for x, y in ((war.subject, war.value), (war.value, war.subject))):
+            return NO_CHANGE
     if (form in PEACE_FORMS and not on_a_war) or (form == ACCORD_FORM and (on_a_war or creed)):
         return NO_CHANGE
     made = _mint_dispensation(w, a, None if res is None else res.degree)
@@ -2165,18 +2169,20 @@ def _holds_commit(w: "World", actor: str, prop_id: str) -> bool:
     return person is not None and any(t.kind == "commit" and t.object == prop_id and t.live for t in person.tenures)
 
 
-def _holds_peace(w: "World", actor: str, war: str) -> bool:
-    """Has `actor`, addressed to him, a peace on the war `war` -- the paper in his hand, or a letter whose text he holds? (BONDS/4, v17.)"""
+def _peace_held(w: "World", actor: str, war: str) -> Optional[str]:
+    """The peace on the war `war` that `actor`, addressed to him, holds -- the paper in his hand, or a letter whose text he holds -- or `None` (BONDS/4, v17)."""
     person = w.persons.get(actor)
-    if person is not None and war in peace_letters(person):
-        return True
-    for t in (person.tenures if person is not None else ()):
+    if person is None:
+        return None
+    if (letter := peace_letters(person).get(war)) is not None:
+        return letter
+    for t in person.tenures:
         rec = w.records.get(t.object) if t.kind == "hold" and t.live else None
         said = rec.subject_matter if rec is not None and rec.kind == "dispensation" else None
         if (isinstance(said, dict) and said.get(FORM_KEY) in PEACE_FORMS and said.get("terms") == war
                 and addressed_to(said, actor)):
-            return True
-    return False
+            return t.object
+    return None
 
 
 def _commit_edge(w: "World", actor: str, prop_id: str, act_id: str, degree: Optional[str] = None) -> Tenure:
@@ -2218,19 +2224,35 @@ def _eff_declare(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     [ASSUMPTION; medium; Jordan to correct; revert: delete the row and this effect, `at_war` back to B21's `may_wage` conjunct alone.]"""
     target = _operand(a, "subject")
     own = seat_faction(w, a.via)
-    pid = f"prop:{a.id}"
-    if (own is None or target == own or target not in FACTION_BY_PROP or target not in w.propositions or pid in w.propositions
+    if (own is None or target == own or target not in FACTION_BY_PROP or target not in w.propositions
             or faction_q.at_war(w, own, target) or war_called(w, a.actor, own, target)
             or not faction_q.members(w, target) or not may_declare(w, a.actor, own)):
         return NO_CHANGE
+    stage = world_q.war_stage(w, w.persons[a.actor], own, target)
+    if stage not in (world_q.WAR_ASK, world_q.WAR_OPEN):
+        return NO_CHANGE
+    war, asked = VERB_TABLE[a.verb].emits
+    aim = world_q.war_aim(w, w.persons[a.actor], own, target)
+    if stage == world_q.WAR_ASK:      # v19 WAR AND PEACE: they say what they want of the other power, before everyone, and wait
+        did = f"demand:{a.id}"
+        demand, kept = _mint_utterance(w, a.actor, did, world_q.DEMAND_MOOD, own, "yield" if aim in w.rungs else "amends", aim)
+
+        def ask() -> None:
+            w.propositions[did] = demand
+            w.add_tenure(kept)
+        return Change((Subject.entity("propositions", did, earns=asked),), ask)
+    pid = f"prop:{a.id}"
+    if pid in w.propositions:
+        return NO_CHANGE
     prop, held = _mint_utterance(w, a.actor, pid, WAR_MOOD, own, "", target)
+    prop = replace(prop, scope=aim)      # what the war is for
     edge = _commit_edge(w, a.actor, pid, a.id)
 
     def perform() -> None:
         w.propositions[pid] = prop
         w.add_tenure(held)
         w.add_tenure(edge)
-    return Change((Subject.entity("propositions", pid), Subject.edge(edge)), perform)
+    return Change((Subject.entity("propositions", pid, earns=war), Subject.edge(edge, war)), perform)
 
 
 #: The two kinds `conspire` earns, each by the subject that makes it (`Subject(earns=)`): the plot laid (the first act) and a man joined to it. The row declares both on every
@@ -2335,11 +2357,17 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     older = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.object == prop_id and t.live]
     # BONDS/4 (v17, change 17): HIS ANSWER TO A PEACE IN HIS HAND IS TO STOP, NOT TO JOIN. His own live commits to that war close and none opens (`at_war` reads any live
     # one as waging it). The maker's stay his to release: the gate admits only the owner's closure (`T-m`). Holding none, there is nothing to give up.
-    if w.propositions[prop_id].mood == WAR_MOOD and _holds_peace(w, a.actor, prop_id):
+    if w.propositions[prop_id].mood == WAR_MOOD and (paper := _peace_held(w, a.actor, prop_id)) is not None:
+        war = w.propositions[prop_id]
+        maker = world_q.issuer_of(w, paper)
+        ends = any(world_q.speaks_for(w, a.actor, x) and world_q.speaks_for(w, maker, y) for x, y in ((war.subject, war.value), (war.value, war.subject)))      # v19 WAR AND PEACE: the two sides' own heads
+
         def give_up() -> None:
             for t in older:
                 t.until = w.tick
-        return Change(tuple(Subject.edge(t, "peace.accepted") for t in older), give_up)
+            if ends:
+                w.records[paper].stages = [*w.records[paper].stages, (w.tick, ACCEPTED_STAGE, prop_id, a.id)]
+        return Change((*(Subject.edge(t, "peace.accepted") for t in older), *((Subject.entity("records", paper, earns="peace.accepted", fields=("stages",)),) if ends else ())), give_up)
     if refused_this_season(w, a.actor, prop_id):      # v19 DECLINE: no yes to what he has just said no to (`commitment.refused`)
         return NO_CHANGE
     if older and not (covenant_asks(w, a.actor, prop_id) or _paper_unanswered(w, a.actor, prop_id, older)):     # BONDS/2: a second live word to one thing changes nothing (`commitment.refused`)

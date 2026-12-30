@@ -16,7 +16,9 @@ from .test_cp_t09_declare import OWN, _declarer
 from .test_in10_record_operands import _formed, _hold_document
 from .test_in12_covenant import DUKE, OTHER, _covenant, _live, _utter, _world
 
-pytestmark = pytest.mark.notice_off
+from ._seat_at_success import war_at_will  # noqa: F401  (v19 WAR AND PEACE: the war is the question here, not the road to it)
+
+pytestmark = [pytest.mark.notice_off, pytest.mark.usefixtures("war_at_will")]
 
 WAR = "prop_war"
 ENEMY = "fac_varfell"   # a faction with a seat that may wage (`gate.may_wage`)
@@ -72,7 +74,8 @@ def test_a_peace_in_his_hand_is_no_order_to_obey():
         assert bool(got & {"comply", "evade / defy", "construe"}) is order, (form, got)
 
 
-def test_a_peace_is_drawn_up_on_a_war_and_on_nothing_else():
+def test_a_peace_is_drawn_up_on_a_war_and_on_nothing_else(monkeypatch):
+    monkeypatch.setattr(Q, "speaks_for", lambda w, pid, faction: (pid, faction) in ((DUKE, "fac_a"), (OTHER, "fac_b")))      # the tiny world seats no heads
     w, d = _world()
     pid = _utter(w, d)
     act = _covenant(pid, key="cv_bad")
@@ -148,8 +151,11 @@ def test_a_peace_is_offered_only_on_a_war_the_maker_has_heard_declared(monkeypat
     for t in me.tenures:
         if t.object == seat:
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
+    monkeypatch.setattr(options, "thought_to_hold", lambda p, seat: "x")
     assert forms(war) >= peace, "a war he heard declared is offered no peace"
     assert forms(ENEMY) and not forms(ENEMY) & peace, "a peace was offered on terms that are no war"
+    assert not forms(war, "foe") & peace, "a peace was offered to one who heads nothing"
+    monkeypatch.setattr(options, "thought_to_hold", lambda p, seat: "foe")
     monkeypatch.setattr(options, "officers_named", lambda p, facs: {"friend": "a seat"})
     assert forms(war, "foe") >= peace and not forms(war, "friend") & peace, "a peace was offered to a man of his own side"
     monkeypatch.setattr(options, "holders_named", lambda ledger, seat: ["foe"])
@@ -161,7 +167,8 @@ def test_every_paper_but_the_envoys_reaches_a_distant_enemy(monkeypatch, form, r
     w, d, head, seat, war = _declared_and_heard(monkeypatch)
     w.fixtures = w.fixtures.sweep("intercept_chance", 0.0)   # NOTICE/4: the road, not the form, is what a draw decides
     here = Q.place_of(w, head)
-    far = next(p for p in sorted(Q.members(w, ENEMY)) if Q.place_of(w, p) != here)
+    far = Q.head(w, ENEMY)
+    assert Q.place_of(w, far) != here
     w.step, w.frozen = Step.RESOLVE, False
     out = d._fold(w, mint_token(w, WriteClass.ACTS), Act("a_cov", head, "covenant", via=seat, payload={"subject": war, "to": far, "form": form}),
                   Resolution("Success", {}))
@@ -178,7 +185,8 @@ def test_a_peace_sent_by_letter_is_offered_and_accepted_by_the_far_combatant(mon
         w, d, head, seat, war = _declared_and_heard(monkeypatch)
         w.fixtures = w.fixtures.sweep("intercept_chance", 0.0)   # NOTICE/4: the road, not the form, is what a draw decides
         here = Q.place_of(w, head)
-        far = next(p for p in sorted(Q.members(w, ENEMY)) if Q.place_of(w, p) != here)
+        far = Q.head(w, ENEMY)
+        assert Q.place_of(w, far) != here
         assert _fold(w, d, _commit(far, war, "c_far")) == ["commitment.made"]
         w.step, w.frozen = Step.RESOLVE, False
         out = d._fold(w, mint_token(w, WriteClass.ACTS), Act("a_cov", head, "covenant", via=seat, payload={"subject": war, "to": far, "form": form}),

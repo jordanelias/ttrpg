@@ -756,6 +756,7 @@ entries:
   event.travel.turned_back: {canonical: "journey turned back", category: event_kind, enforce: warn}
   event.utter.refused: {canonical: "speaking refused", category: event_kind, enforce: warn}
   event.utterance.empty: {canonical: "nothing to say", category: event_kind, enforce: warn}
+  event.demand.made: {canonical: "demand made", category: event_kind, enforce: warn}
   event.war.declared: {canonical: "war declared", category: event_kind, enforce: warn}
   event.weight.changed: {canonical: "headcount changed", category: event_kind, enforce: warn}
   event.work.failed: {canonical: "labour came to nothing", category: event_kind, enforce: warn}

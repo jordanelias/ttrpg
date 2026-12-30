@@ -384,6 +384,7 @@ sentences:
   utter.refused: "{who} could not speak out about {whom}"
   utterance.empty: "{who} spoke and said nothing about {whom}"
   war.declared: "{who} declared war on {whom}"
+  demand.made: "{who} made a demand of {whom}"
   warrant.ignored: "{who}'s warrant for {whom} was ignored"
   warrant.issued: "{who} issued a warrant for {whom}"
   warrant.refused: "{who} could not issue a warrant for {whom}"
@@ -518,6 +519,7 @@ weights:
   rung.razed: 100
   rung.seized: 90
   war.declared: 90
+  demand.made: 70
   person.died: 85
   field.won: 80
   field.lost: 80

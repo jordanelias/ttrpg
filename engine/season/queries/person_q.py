@@ -3295,11 +3295,11 @@ def addressees_of(said) -> tuple:
     return tuple(v) if isinstance(v, (list, tuple)) else ()
 
 
-def peace_letters(p: "Person") -> frozenset:
-    """THE WARS `p` HOLDS A PEACE ON BY LETTER (BONDS/4, v17): the `terms` of each `peace_letter` addressed to him that his own ledger says -- a letter gives its reader the text and
+def peace_letters(p: "Person") -> dict:
+    """THE WARS `p` HOLDS A PEACE ON BY LETTER (BONDS/4, v17), each to the letter: the `terms` of each `peace_letter` addressed to him that his own ledger says -- a letter gives its reader the text and
     never the paper. His own ledger, no World: the fold (`loop/effects_information.py::_holds_peace`) and the chooser (`decision/options.py::opening_set`) both ask here."""
-    said = (content_said(c) for c in p.ledger)
-    return frozenset(s.get("terms") for s in said if isinstance(s, dict) and s.get(FORM_KEY) == PEACE_LETTER and addressed_to(s, p.id))
+    said = ((c.subject, content_said(c)) for c in p.ledger)
+    return {s.get("terms"): rid for rid, s in said if isinstance(s, dict) and s.get(FORM_KEY) == PEACE_LETTER and addressed_to(s, p.id)}
 
 
 def paper_read(p: "Person", rid: str) -> bool:
@@ -3666,6 +3666,11 @@ def believed_holder(p: Person, x: str, at: Optional[int] = None) -> Optional[str
     still names the dead holder."""
     best = believed_holder_claim(p, x, at)
     return None if best is None else best.value
+
+
+def thought_to_hold(p: Person, seat: str) -> Optional[str]:
+    """Whom `p` takes to sit in `seat`: who they believe holds it (`believed_holder`), else the newest their ledger names (`holders_named`), else `None`."""
+    return believed_holder(p, seat) or next(iter(holders_named(p.ledger, seat)), None)
 
 
 def heard_dead(ledger, who: Optional[str], since: tuple) -> bool:
