@@ -893,7 +893,7 @@ ARMY_STATE_STEMS = ("muster_room", "surplus", "unformed", "unassigned", "underst
 # ⚠ v12 B25.16: `reads_otherwise`: `relation` (form 5) asked of the act's SUBJECT (a writ) and the actor -- *does the actor read the writ's terms otherwise* (the terms name a
 # Proposition and his own ledger's newest claim on its cell holds another value; `queries/world_q.py::construal`, the one owner). `construe`'s third conjunct: S2B §2's steps
 # 1-2 asked before the draw, so a refused act costs no draw. WORLD-ONLY (below): the terms' value is the writ's, which his ledger need not hold. One stem; no form, no operand.
-# Named once (`READS_OTHERWISE_STEM`) for this roster pair and the obstacle's row test (`sigma._construes`); the reader's branch (`world_q.WorldReader.read`) spells the literal, which the stem closure reads.
+# Named once (`READS_OTHERWISE_STEM`) for this roster pair; the reader's branch (`world_q.WorldReader.read`) spells the literal, which the stem closure reads.
 READS_OTHERWISE_STEM = "reads_otherwise"
 # ⚠ ED-FA-0059: `awaiting`: `relation` (form 5) asked of the act's SUBJECT (a writ) and the actor -- *is it addressed to him and has he not answered it*. `comply`'s, `evade / defy`'s and
 # `construe`'s conjunct, so an order is answered only by the man it names and once. WORLD-ONLY (below): the person forms only on the writs `world_q.writs_addressed` stamps.

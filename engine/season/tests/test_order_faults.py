@@ -270,7 +270,7 @@ def test_a_refused_or_lapsed_order_reports_no_later_deed(monkeypatch):
 def test_a_petition_granted_sends_no_man_whose_side_is_against_the_seat(monkeypatch):
     w, _ = _besieged()
     ask = next(a for a in asks() if "dispatch" in a.acts)
-    monkeypatch.setattr(world_q, "open_asks", lambda _w, _p: (("rec:p", ask.id, CROWN_TOWN, "", KING_SEAT, "", ""),))
+    monkeypatch.setattr(world_q, "open_asks", lambda _w, _p: (("rec:p", ask.id, CROWN_TOWN, "", KING_SEAT, "", "", ""),))
     stands = lambda: world_q.order_stands(w, Act(id="o", actor=KING, verb="dispatch", via=KING_SEAT,
                                                  payload={"subject": MARSHAL, "dest": CROWN_TOWN, "deed": ask.deed, "plea": "rec:p", "ask": ask.id}))
     assert stands(), "CONTROL"
@@ -280,5 +280,5 @@ def test_a_petition_granted_sends_no_man_whose_side_is_against_the_seat(monkeypa
     king = w.persons[KING]
     monkeypatch.setattr(options, "commanded_read", lambda _p, _s: frozenset({MARSHAL, MAN}))
     monkeypatch.setattr(options, "person_side_eligible", lambda _p, _row: True)
-    sent = {c.subject for c in options._plea_answers(king, [("rec:p", ask.id, CROWN_TOWN, "", KING_SEAT, "", MARSHAL)], [], frozenset()) if c.verb == "dispatch"}
+    sent = {c.subject for c in options._plea_answers(king, [("rec:p", ask.id, CROWN_TOWN, "", KING_SEAT, "", "", MARSHAL)], [], frozenset()) if c.verb == "dispatch"}
     assert sent == {MAN}

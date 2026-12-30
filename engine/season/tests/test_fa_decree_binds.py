@@ -30,7 +30,7 @@ from ..gaps import Unspecified
 from ..seam import Resolution
 from ..state.ids import H
 from .test_in10_record_operands import _resolve
-from ._seat_at_success import covenant_at_success, give_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
+from ._seat_at_success import give_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
 from .test_in12_covenant import DUKE, OTHER, SEAT, _covenant, _utter, _world
 from .test_in53_vacancy_need import _formed
 from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture; its reason is in its module)
@@ -77,7 +77,7 @@ def test_a_bystander_who_witnessed_the_issue_holds_its_terms():
     assert checked >= 3
 
 
-@pytest.mark.usefixtures("covenant_at_success", "give_at_success")      # B28.09, B28.02: the drafting and the following hand-over are drawn; this test is about who learns its terms
+@pytest.mark.usefixtures("give_at_success")      # B28.09, B28.02: the drafting and the following hand-over are drawn; this test is about who learns its terms
 def test_a_covenant_is_read_by_its_two_parties_alone():
     """D-U1-05's falsifier: `covenant` mints a `dispensation` through `issue`'s body and proclaims nothing: its terms reach the counterparty because the paper passes into his hand where he
     stands (v19 AGREEMENTS) and its maker, who wrote them, and no bystander (A-21 keeps covenants in person)."""
@@ -134,7 +134,7 @@ def test_a_hearer_told_of_the_issue_holds_its_terms():
 # whose terms his own ledger holds naming him, where the issuing seat commands him (A-22), less those he answered.
 
 THREE = ("comply", "evade / defy", "construe")
-EMITS = {"comply": "compliance.given", "evade / defy": "compliance.withheld", "construe": "terms.distorted"}
+EMITS = {"comply": "compliance.given", "evade / defy": "compliance.withheld", "construe": "terms.construed"}
 
 
 def _offered(w, pid, rid):
@@ -186,7 +186,7 @@ def test_a_reading_and_an_answer_to_one_order_never_share_a_scene():
         assert all(len(verbs) <= 1 for verbs in scenes), (seed, scenes)
         both += sum(len(verbs) for verbs in scenes) == 2
     assert both >= 10, both
-    out = _resolve(w, d, Act(id="a2", actor=OTHER, verb="construe", payload={"subject": rid}))        # "a2": a draw the reading takes
+    out = _resolve(w, d, Act(id="a2", actor=OTHER, verb="construe", payload={"subject": rid}))    
     assert out[0].kind == "terms.construed", [e.kind for e in out]
     w.log.extend(e for e in out if e not in w.log)          # v17 M.C: the day's Events are logged at its end, and witnessed only when the stretch ends
     with answers_at():
@@ -243,11 +243,10 @@ def test_writs_addressed_nets_an_answered_writ():
         rec, other = w.records["rec:fa_is"], w.persons[OTHER]
         other.ledger.append(Claim("c_seen_answer", OTHER, rec.id, EMITS["comply"], True, w.tick, "firsthand", 100, "own"))
         assert world_q.writs_addressed(w, other) == (rec.id,), "a witnessed answer is not his own"
-        with answers_at():                     # B28.03: the answer is drawn; the netting is read here, so it folds at Success (`construe` is contested, not drawn this way, and still draws)
-            out = _resolve(w, d, Act(id="a2" if verb == "construe" else "fa_ans", actor=OTHER, verb=verb, payload={"subject": rec.id}))    # "a2": a draw the reading takes
+        with answers_at():                     # B28.03: the answer is drawn; the netting is read here, so it folds at Success (`construe` is not drawn)
+            out = _resolve(w, d, Act(id="a2" if verb == "construe" else "fa_ans", actor=OTHER, verb=verb, payload={"subject": rec.id}))
         assert verb != "construe" or out[0].kind == "terms.construed", [e.kind for e in out]
-        # B25.16: `construe` is drawn (S2B §2), so its act's kind is its band's -- the reading taking (`terms.construed`) or not (`construal.failed`), never its refusal
-        answered = EMITS[verb] if verb != "construe" else out[0].kind
+        answered = EMITS[verb]
         assert answered in [e.kind for e in out] and answered in VERB_TABLE[verb].emits, [e.kind for e in out]
         d.witness(mint_token(w, WriteClass.INTERIOR), out)
         # B25.16: a construal's Event names the reading he minted where it took (the deposit is about it and about him), never only the writ
@@ -550,27 +549,6 @@ def test_three_seasons_of_failed_defiance_leave_the_giver_suspecting_three_times
         d.witness(mint_token(w, WriteClass.INTERIOR), out)
         _mature_all(w, d, rec)
     assert person_q.suspicions(w.persons[DUKE]).get(OTHER) == 3
-
-
-def test_a_reading_that_fails_leaves_the_order_outstanding():
-    """ORDERS/3(b)'s control: only a WON reading answers."""
-    w, d = _construe_scene()
-    out = _resolve(w, d, Act(id="fa_ans", actor=OTHER, verb="construe", payload={"subject": "rec:fa_is"}))
-    assert [e.kind for e in out] == ["construal.failed"], [e.kind for e in out]
-    d.witness(mint_token(w, WriteClass.INTERIOR), out)
-    assert world_q.writs_addressed(w, w.persons[OTHER]) == ("rec:fa_is",)
-
-
-def test_a_writ_answer_that_is_neither_drawn_nor_contested_is_refused_at_load(monkeypatch):
-    """ORDERS/3: the loader admits a contested row (`construe`) and still refuses one that is neither."""
-    import dataclasses
-
-    from ..data import verbs as V
-    from ..gaps import Forbidden
-    assert "construe" in V._load_writ_answers(["construe"])
-    monkeypatch.setitem(V.VERB_TABLE, "construe", dataclasses.replace(VERB_TABLE["construe"], contests=""))
-    with pytest.raises(Forbidden, match="neither drawn"):
-        V._load_writ_answers(["construe"])
 
 
 def test_an_order_never_delivered_leaves_nothing_and_an_answered_one_counts_no_silence():

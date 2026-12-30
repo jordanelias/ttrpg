@@ -40,14 +40,11 @@ from ..loop import effects_information
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.matter import _die
 from ..queries import world_q
-from ..seam import Resolution
 from ..seam.wrappers import combat
 from ..state.carriers import Act, Office, Record, Tenure
 from ..state.world import Claim
 
-from ._seat_at_success import challenge_at_success  # noqa: F401  (the fixture; its reason is in its module)
 
-pytestmark = pytest.mark.usefixtures("challenge_at_success")   # B28.06: the Record, `accept` and the duel are the question here, not the issue's draw
 
 ACC, CHAL, THIRD = "p_low", "p_mid", "p_other"     # tiny_world: all three live at the hearth `Hh`
 TRIES = 80                                            # accept act ids scanned for a scene of a given shape
@@ -163,7 +160,7 @@ def test_a_challenge_mints_a_record_whose_stakes_hold_the_term_and_whose_terms_h
     w, _ = _challenged("blood")
     rec = w.records["rec:ch0"]
     assert rec.kind == "challenge"
-    assert rec.subject_matter == {"terms": ACC, "to": [ACC], "stakes": "blood", "challenger": CHAL, "force": "Success", "laughed": None,   # B28.06: the issue's band (`challenge_at_success`)
+    assert rec.subject_matter == {"terms": ACC, "to": [ACC], "stakes": "blood", "challenger": CHAL, "force": None, "laughed": None,   # no band: the call-out is not drawn
                                   "grounds": []}            # B28.38: the dispute is answered by hand here (`_a_dispute_behind_every_challenge`), so no wrong grounds it
     assert world_q.stakes_of(w, rec.id) == "blood" != rec.subject_matter["terms"]     # the key split
     assert any(t.kind == "hold" and t.subject == CHAL and t.object == rec.id and t.live for t in w.tenures)
@@ -376,17 +373,17 @@ def test_the_names_reader_answers_off_the_one_map():
 SPOKEN = "rec:ch0"
 
 
-def _spoken(band=Degree.SUCCESS, stakes=None, aid="ch0"):
-    """`CHAL` calls `ACC` out to his face, at `band`: the real fold, then the real WITNESS, so `ACC` hears it."""
+def _spoken(laughed=False, stakes=None, aid="ch0"):
+    """`CHAL` calls `ACC` out to his face, landed or laughed off: the real fold, then the real WITNESS, so `ACC` hears it."""
     w, d = _world()
-    with mock.patch.object(effects_information, "_laughed_off", lambda *a: "room"):     # v19 DUELS: a failed call-out here has its reason; when it has none is `test_v19_duels.py`'s
-        out = _say(w, d, band, aid, stakes)
+    out = _say(w, d, laughed, aid, stakes)
     return w, d, out
 
 
-def _say(w, d, band=Degree.SUCCESS, aid="ch0", stakes=None):
+def _say(w, d, laughed=False, aid="ch0", stakes=None):
     w.step, w.frozen = Step.RESOLVE, False
-    out = d._fold(w, mint_token(w, WriteClass.ACTS), _challenge(stakes, aid=aid), Resolution(DEGREE_LABEL[band], {}))
+    with mock.patch.object(effects_information, "_laughed_off", lambda *a: "room" if laughed else None):     # when the room has a reason is `test_v19_duels.py`'s
+        out = d._fold(w, mint_token(w, WriteClass.ACTS), _challenge(stakes, aid=aid))
     w.log.extend(out)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     return out
@@ -420,10 +417,10 @@ def test_once_the_decline_has_been_read_the_challenge_cannot_be_fought():
 def test_a_laughed_off_challenger_can_challenge_again():
     """The paper stays in his hand, but the room laughed: by his own ledger it is closed, so it declines no new `challenge` of his. CONTROL: one that
     landed still does. The man he called out may still answer, so until the window has passed HE is not offered again: the fold would refuse a second."""
-    for band, holds in ((Degree.FAILURE, False), (Degree.SUCCESS, True)):
-        w, d, _ = _spoken(band)
-        assert holds_own_document(w.persons[CHAL], "challenge") == holds, band
-    w, d, _ = _spoken(Degree.FAILURE)
+    for laughed, holds in ((True, False), (False, True)):
+        w, d, _ = _spoken(laughed)
+        assert holds_own_document(w.persons[CHAL], "challenge") == holds, laughed
+    w, d, _ = _spoken(True)
     for season, offered in enumerate((False, False, True)):
         assert (ACC in world_q.disputes_held(w, w.persons[CHAL])) == offered, season
         assert _kinds(_say(w, d, aid=f"ch_again{season}")) == ["challenge.issued" if offered else "challenge.refused"], season
@@ -431,7 +428,7 @@ def test_a_laughed_off_challenger_can_challenge_again():
 
 
 def test_a_laughed_off_challenge_stands_and_refusing_it_costs_nothing():
-    w, d, out = _spoken(Degree.FAILURE)
+    w, d, out = _spoken(True)
     assert _kinds(out) == ["challenge.failed"]
     assert w.records[SPOKEN].subject_matter["force"] == DEGREE_LABEL[Degree.FAILURE]
     assert world_q.challenges_heard(w, w.persons[ACC]) == (), "a call-out laughed off is not there to accept (v19 DUELS)"
