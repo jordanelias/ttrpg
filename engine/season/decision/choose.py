@@ -534,6 +534,9 @@ def answers_challenge(c: Candidate) -> bool:
     return CHALLENGE_KIND in RECORD_SUBKINDS_BY_VERB.get(c.verb, ())
 
 
+_OBEY_OR_REFUSE = ("comply", "evade / defy")
+
+
 def duty_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
     """WHAT HOLDING AN OFFICE ADDS TO A CANDIDATE (B21d.05, CR-88 (3) restated as B10.30's `aim`, and ED-IN-0347's price of `accept`), at
     `Fixtures duty_weight` (H-635):
@@ -546,6 +549,10 @@ def duty_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optiona
         his own office's rank (`person_q.own_station`, never `standing_of`; a seatless man 0), WAIVED where the challenger (`to`) is stamped `Enemy`
         on `q` (`options._war_context`) and `p`'s ledger names him at a station at or above `p`'s own: the realm's dispute, a peer whose fall
         could settle it (AR-52: *"a king would see no reason to duel unless the country was at the brink of war and the duel could solve it"*).
+
+      * AN ORDER TO AN OFFICE-HOLDER (v19 ARREST) -- `+ duty_weight` on obeying a writ and `- duty_weight` on refusing it (`comply` and `evade / defy`, by each row's `regard_sign`; `construe` reads the terms and is neither), for anyone who holds a
+        seat: serving the orders of one's office is its duty. What outweighs it is what the other terms already name, a dislike of the sender above all. [ASSUMPTION; Jordan to correct: the weight
+        is the office slot's own, and one seat is as bound as another.]
 
     A score term, an input to the drawn choice (A-47), never a decline. Exactly `0.0` at `duty_weight` 0 -- the CONTROL -- and nothing is read
     there; refused below 0 (a negative weight would score the faction's business against it). [ASSUMPTION; medium; Jordan to correct; revert: no
@@ -563,6 +570,8 @@ def duty_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optiona
         goal = goals_data.goal(q.about, fx)          # B47.08, as `goal_lean`
         if goal is not None and goals_data.org_faction(goal.org_kind, goal.org) in memo[_DUTY]:
             out = goal_lean(p, c, fx, memo, odds, q, weight)
+    if c.verb in _OBEY_OR_REFUSE and own_station(p):
+        out += weight * VERB_TABLE[c.verb].regard_sign
     if answers_challenge(c):
         mine = own_station(p)
         if mine:
